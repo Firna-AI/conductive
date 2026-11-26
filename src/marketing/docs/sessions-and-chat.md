@@ -374,6 +374,7 @@ The tab that you read stays shown.
 The answer shows in a small panel by the text.
 On a phone, the panel is a sheet over half the screen.
 Drag its handle up to see more.
+When a turn ends, the panel shows the top of the answer, unless you read an earlier part of its chat.
 Ask a follow-up at the foot of the panel.
 A follow-up during a turn guides that turn.
 **Stop** ends the turn.
@@ -404,7 +405,7 @@ On a phone, use a long press.
   With either close, if the shown tab closes, this tab shows.
 - Drag a tab to place it elsewhere in the row.
 
-File and diff tabs share the row on a computer.
+File, diff, and skill tabs share the row on a computer.
 A phone shows the session tabs there.
 
 Each tab in the row keeps your place when you open another tab or another workspace.

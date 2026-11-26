@@ -1,5 +1,6 @@
 import { productName } from '../shared/brand'
 import { list, paragraph, text, type LegalDocument } from './legal-text'
+import { privacyOperationItems } from './privacy-operations'
 
 /**
  * The section of the privacy notice that lists the personal data that
@@ -140,7 +141,7 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         only after a member allows it.`,
       text`Endpoint models: ${productName} reads the endpoint's model list
         with its key when you or an admin save the login or select Refresh. For a
-        personal login, you use Refresh on your account page. For an org
+        personal login, you use Refresh in your Account settings. For an org
         login, an admin uses Refresh on the Agents tab of the org settings.
         When you or an admin save a Codex endpoint whose address gives no
         model list, it can read the list a second time, at that address with
@@ -183,39 +184,7 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         ${productName} deletes its own copy. The file stays in the cloud
         computer. Removing the workspace from the list keeps its chat
         history until the org is deleted.`,
-      text`Services: a service is a named program outside an agent turn.
-        ${productName} keeps its filtered name, short program label, folder,
-        state, times, exit result, ports, and originating session when it
-        can match that session. Otherwise, the source shows Local command.
-        This context does not prove which person started it. The list
-        and control results let members follow and manage services.
-        The saved full command, environment values, and raw logs stay in
-        runtime storage on the cloud computer. ${productName} reads and
-        filters recent output when a member opens or reloads its log.
-        It sends that excerpt to the member to show the log.`,
-      text`Operational logs: ${productName} records when the program that
-        runs workspace agents connects to the service or disconnects.
-        It also records turns that end without a Stop request, including
-        whether they finished, stopped, or failed.
-        It also records work on a message from that program when a restart
-        of the service ends that work. That record holds the kind of the
-        work, how far it got, the event type and number, and the size of the
-        message. To find such work, ${productName} keeps a short note of
-        the work that starts in the first 30 seconds after the program
-        connects. It keeps the note while the work runs, and after a
-        restart until the program connects again.
-        These records include the workspace ID and any available turn,
-        connection, and event stream IDs, and communication protocol version.
-        When available, they also include a random ID for each start of that
-        program. The team uses these logs to investigate connection problems,
-        program restarts, and interrupted agent work. These logs hold no tokens,
-        secret values, message text, file contents, or connection close reasons.
-        ${productName} also records when each step of a cloud computer
-        build and of a workspace start begins and ends, with the IDs of the
-        org, the workspace, and the build or the start, and the time of its calls to
-        other services. The team uses these records to make builds and
-        starts faster. They hold no names of repositories or branches, and
-        no message text, file contents, or secret values.`,
+      ...privacyOperationItems,
       text`Mac commands: ${productName} keeps each request and its result.
         They record the command, its folder, its reason, its time limit,
         and the output. A request also names the Mac that gets it.
@@ -231,8 +200,8 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         value or the output of the command.`,
       text`Your code: your repositories and files live in the cloud
         computers that ${productName} runs for your org. ${productName}
-        reads a file or a diff when you open it, and a picture that an
-        agent answer shows, to show it to you. The
+        reads a file, a diff, or the text of a skill when you open it, and
+        a picture that an agent answer shows, to show it to you. The
         agents send their model requests through ${productName} to
         Anthropic, OpenAI, or the chosen endpoint.
         Agent settings in the repository can send them to another address
@@ -265,7 +234,7 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         reads a merged pull request from GitHub for a workspace, and when
         GitHub sends the event of the merge, also for an archived workspace.
         The records are for the counts of merged pull requests on the Stats
-        tab of your account page.`,
+        tab of your Account settings.`,
       text`Feedback: your message and any screenshots help the team answer
         questions, find problems, and improve ${productName}. Each message
         includes your ${productName} user ID, GitHub user ID and login, the
@@ -287,7 +256,8 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         workspace page that you opened in each org. The address holds the
         IDs of the org, the workspace, and the session, the preview, the
         port of a preview, or the terminal. It can also hold the name of a
-        tool and the path of an open file. A switch to the org opens that
+        tool, the path of an open file, or the agent and the name of an
+        open skill. A switch to the org opens that
         page again. The addresses stay in your browser, also after you sign
         out, until you clear its saved data.`,
     ),
