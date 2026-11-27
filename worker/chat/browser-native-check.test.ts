@@ -25,7 +25,7 @@ it('answers a tab that asks for checks at the open and at a check frame after a 
   const sockets: WebSocket[] = []
   try {
     await seedBrowserRuntime(runtime)
-    const tab = await controls.open(TEST_ORIGIN, '&checks=1')
+    const tab = await controls.open(TEST_ORIGIN, { checks: true })
     sockets.push(tab.socket)
     expect(tab.history).toEqual(PONG)
     expect(record(await tab.inbox.next()).type).toBe('history')
@@ -61,7 +61,7 @@ it('closes a tab whose access ended at its check frame, with no answer', async (
   const sockets: WebSocket[] = []
   try {
     await seedBrowserRuntime(runtime)
-    const tab = await controls.open(TEST_ORIGIN, '&checks=1')
+    const tab = await controls.open(TEST_ORIGIN, { checks: true })
     sockets.push(tab.socket)
     await tab.inbox.next()
     // A grant lasts at most 30 seconds.
