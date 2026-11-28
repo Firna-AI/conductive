@@ -11,6 +11,7 @@ import type { EnvVarForm } from './EnvVarsSection'
 import type { ReadOnlyCause } from '../../../../../src/ui/components/settings/readOnlyCause'
 import type { SkillsLookup } from '../../../../../src/ui/components/settings/skillsCopy'
 import { skillsSection } from '../../entries/components/settings/SkillsSection.mockup'
+import type { SkillsRules } from './SkillsRulesFile'
 import type { SkillsTrust } from './SkillsTrust'
 import { tabIntro } from '../../entries/components/settings/TabIntro.mockup'
 import { defined } from '../../defined'
@@ -105,10 +106,10 @@ function buildsOf(computer: OrgComputer): OrgBuilds {
  * skills repository. `readOnly` shows them without edit fields and
  * actions, for a member who is not an admin (decision 57), and for
  * everyone in a suspended org. `envForm` opens a form of the env vars.
- * `skillsDraft` is the unsaved text of the Skills field, and `skillsTrust`
- * the trust choice of the repository that the section names.
- * `repositoryNotice` shows the repository changes that the computer does
- * not hold yet, under the intro.
+ * `skillsDraft` is the unsaved text of the Skills field, `skillsRules` the
+ * rules file, and `skillsTrust` the trust choice of the repository that the
+ * section names. `repositoryNotice` shows the repository changes that the
+ * computer does not hold yet, under the intro.
  */
 export function ComputerTab(props: {
   org: string
@@ -120,6 +121,8 @@ export function ComputerTab(props: {
   envForm?: EnvVarForm
   /** The text of the Skills field, when an admin changed it and has not saved. */
   skillsDraft?: string
+  /** The rules file, while the Skills section names a repository. */
+  skillsRules?: SkillsRules
   /** The trust choice, while the Skills section names a repository. */
   skillsTrust?: SkillsTrust
   /** The repository notice, while a repository change waits for a build. */
@@ -183,6 +186,7 @@ export function ComputerTab(props: {
           lookup: computer.skillsLookup,
           readOnly: props.readOnly,
           repository: computer.skillsRepository,
+          rules: props.skillsRules,
           trust: props.skillsTrust,
         })}
       />
