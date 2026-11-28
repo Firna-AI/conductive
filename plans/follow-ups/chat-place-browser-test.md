@@ -3,13 +3,13 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, review round 1, finding 4, the browser test that the branch split off.
-- **Location:** `desktop/tests/`, beside `desktop/tests/chat-menu-clipping.spec.ts` and `desktop/tests/approval-region.spec.ts:10-35`, which build the development page the same way. `src/chat/dev/dev-answers.ts`, `src/chat/dev/dev-pictures.ts`, `src/chat/dev/dev-options.ts:58-66` and `:129-138`, and the `answer` row of `src/chat/dev/README.md:63`, for a new fixture. `src/chat/README.md:187-193` and `src/chat/tests.md`, which describe the checks. The code under test: `src/chat/components/reading-place.ts`, `src/chat/components/place-text.ts`, `src/chat/components/place-steps.ts`, and `showPlace` of `src/chat/components/chat-place.ts`. The layout that the test meets: `src/ui/components/chat/AnswerPicture.module.css:34-52`, the box of 240 px, `src/ui/components/chat/ChatPane.module.css:16`, the scroll box that keeps its bottom in place, and `src/chat/ui/near-view.ts:16`. The fake layout of today: `src/chat/components/picture-place-test-kit.tsx:19-44`.
+- **Location:** `desktop/tests/`, beside `desktop/tests/chat-menu-clipping.spec.ts` and `desktop/tests/approval-region.spec.ts:10-35`, which build the development page the same way. `src/chat/dev/dev-answers.ts`, `src/chat/dev/dev-pictures.ts`, `src/chat/dev/dev-options.ts:58-66` and `:129-138`, and the `answer` row of `src/chat/dev/README.md:63`, for a new fixture. `src/chat/README.md:187-193` and `src/chat/tests.md`, which describe the checks. The code under test: `src/chat/components/place-keeper.ts`, `src/chat/components/place-marks.ts`, `src/chat/components/place-text.ts`, `src/chat/components/place-steps.ts`, and `showPlace` of `src/chat/components/chat-place.ts`. The layout that the test meets: `src/ui/components/chat/AnswerPicture.module.css:34-52`, the box of 240 px, `src/ui/components/chat/ChatPane.module.css:16`, the scroll box that keeps its bottom in place, and `src/chat/ui/near-view.ts:16`. The fake layout of today: `src/chat/components/picture-place-test-kit.tsx:19-44`.
 - **Reason:** The spec reaches the desktop package and the development page, outside the files of the branch that found the need, and it needs ten recorded runs in Electron, which run only on a Mac or under `xvfb-run`.
 
 - **Source:** Review. **Category:** Test.
 - **Terms:**
-  - **Keeper:** the code that keeps the reader's place while the reader reads higher up, in `src/chat/components/reading-place.ts`.
-  - **Read text:** the first character of the text at the top of the chat, which the keeper keeps in place through each change of size.
+  - **Keeper:** the code that keeps the reader's place while the reader reads higher up, `ReadingPlace` in `src/chat/components/place-keeper.ts`.
+  - **Read text:** the part that the reader reads at the top of the chat, which the keeper keeps in place through each change of size: the first text, chip, or picture that shows under the top edge.
   - **Development page:** the page of `src/chat/dev/` that runs the chat on a fake API, with scripted answers that its address chooses.
   - **Desktop spec:** a test under `desktop/tests/` that opens a page in an Electron window with `@playwright/test` and measures it.
 - **Background:**
@@ -40,6 +40,9 @@
   - `plans/follow-ups/explain-popover-handle-edges-browser-test.md` and `plans/follow-ups/chat-dev-long-turn.md`, the same kind of fix: a desktop spec of the development page, and a new option of it.
   - `plans/follow-ups/chat-keeper-per-session.md`, the same file: its fix needs a browser check of the scroll, which B can give.
   - `plans/follow-ups/composer-bar-layout-test.md`, a shared harness, for a browser test of the composer bar.
+  - `plans/follow-ups/chat-place-after-each-resize.md`, a shared check: B can add a resize of the box, such as a composer that grows, while the reader reads higher up.
+  - `plans/follow-ups/chat-place-cut-last-picture.md`, a shared check: B can add a step where the top edge cuts the last picture of an answer deeper than the picture.
+  - `plans/follow-ups/chat-place-memory-seam.md`, the same file: it names the fake layout of `src/chat/components/picture-place-test-kit.tsx`, which B replaces with a real layout.
   - Commit `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, adds `desktop/tests/chat-scroll.spec.ts` for the scroll of the chat. When it merges, B can extend that spec.
 - **Recommendation:** B. It uses the desktop harness that already runs in CI, and it checks the real layout that the keeper depends on, with no new gate step.
 - **Action:** fix after merge, apply B, because it reaches the desktop package and the development page, outside the files of the branch that found it.

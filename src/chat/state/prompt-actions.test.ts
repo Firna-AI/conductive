@@ -137,7 +137,7 @@ describe('a fixed prompt of the member', () => {
       row: 'item:x',
       offset: 0,
       steps: [],
-      text: null,
+      point: null,
     })
 
     expect(await chat.controller.sendPrompt(prompt)).toBe('sent')

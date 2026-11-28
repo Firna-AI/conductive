@@ -97,6 +97,43 @@ describe('the place of the reader in the chat', () => {
     expect(chat.topOf(byText('Item 39.'))).toBe(100)
   })
 
+  it('keeps the read line in place when the chat gets narrower and the text of the answer wraps again at the same height', async () => {
+    const { emit, resize } = await mountLongTurn()
+    const text = 'Sixty characters of one paragraph wrap on lines of twenty...'
+    const heights = new Map([
+      ['Item 38.', 40],
+      [text, 80],
+      ['Item 40.', 40],
+      ['Item 41.', 40],
+      ['Item 42.', 40],
+    ])
+    const answer = [...heights.keys()].join('\n\n')
+    await act(async () => emit(said('answer-4', answer, 'turn-3')))
+    await waitFor(() => queryByText('Item 40.'), 'the long answer')
+    let [width, perLine] = [600, 20]
+    const chat = layOutChat({
+      blockHeight: paragraphHeights(heights),
+      width: () => width,
+      charactersPerLine: () => perLine,
+    })
+    await resize()
+    // The top of the chat cuts the paragraph under its first line, at the
+    // character 20 that starts its second line.
+    chat.read(byText(text), 80)
+    expect(chat.scrollTop()).toBeLessThan(0)
+
+    // Nine characters fit on a line, so the character 20 starts the third
+    // line, and the paragraph keeps its height.
+    ;[width, perLine] = [270, 9]
+    await resize()
+    const node = byText(text).firstChild
+    if (!(node instanceof Text)) throw new Error('The paragraph has no text')
+    const range = document.createRange()
+    range.setStart(node, 20)
+    range.setEnd(node, 21)
+    expect(range.getBoundingClientRect().top).toBe(100)
+  })
+
   it('shows the bottom when the user sends a message while reading higher up, and keeps the read row for a message of another member', async () => {
     const { emit, resize } = await mountLongTurn()
     const chat = layOutChat()

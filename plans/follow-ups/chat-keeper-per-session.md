@@ -23,5 +23,8 @@
 - **Left out:** None.
 - **Wider fix:** B. It removes the check by hand.
 - **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/chat-place-memory-seam.md`, the same code: its option C changes the type of the place that `ChatPane` gets for each session. Build either change so that each session keeps one place object.
+  - `plans/follow-ups/chat-place-after-each-resize.md` and `plans/follow-ups/chat-scroll-undone-by-size-change.md`, the same file: each changes `src/chat/components/reading-place.ts` or the keeper that it makes.
 - **Recommendation:** B. A key is the React way to give each session its own state.
 - **Action:** fix after merge, apply B, because it changes the mount of the chat box and needs a browser check.

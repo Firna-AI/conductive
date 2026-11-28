@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, a measurement in Chrome during its fix round. The keeper had the same behaviour before that branch.
-- **Location:** `src/chat/components/reading-place.ts`: `note` at lines 101-104, with the guard at line 102, `keep` at lines 106-109, `settle` at lines 111-116, `resized` at lines 147-150, and the scroll listener and the `ResizeObserver` of `useReadingPlace` at lines 245-249. `src/chat/components/useFold.ts:78`, which calls `keep`. `src/chat/components/chat-layout-test-kit.ts:165-169`, `layoutAgain`, which models the clamp of the scroll position. `src/chat/components/ReadingPlace.dom.test.tsx:32` and `:55`, the fold tests, which check the place after a clamp.
+- **Location:** `src/chat/components/place-keeper.ts`, the class `ReadingPlace`: `note` at lines 92-95, with the guard at line 93, `keep` at lines 97-100, `settle` at lines 102-108, `resized` at lines 139-142, and `sizeChanged` at lines 145-150. `src/chat/components/reading-place.ts:58-61`, where `useReadingPlace` makes the `ResizeObserver`, adds the scroll listener, and observes the transcript and the box. `src/chat/components/useFold.ts:78`, which calls `keep`. `src/chat/components/chat-layout-test-kit.ts:184-188`, `layoutAgain`, which models the clamp of the scroll position. `src/chat/components/ReadingPlace.dom.test.tsx:32` and `:55`, the fold tests, which check the place after a clamp.
 - **Reason:** A fix exists in an open pull request that is far behind `main`, and the choice between that fix and a wider one needs the user.
 
 - **Source:** Implementation. **Category:** Product bug.
@@ -13,7 +13,7 @@
   - **Clamp:** the move of the scroll position that the browser makes itself when the content gets shorter and the old position no longer fits.
   - **Fold:** a part of the chat that opens and closes on a click on its line, such as the work fold of an ended turn.
 - **Background:**
-  - `docs/protocol/chat-scroll.md:13-15` says that the row that the reader reads keeps its place, and that the chat keeps the newest message in view at the bottom.
+  - `docs/protocol/chat-scroll.md:11-14` says that the row that the reader reads keeps its place, and that the chat keeps the newest message in view at the bottom.
   - The chat scrolls in a box that keeps its bottom in place, so its scroll position counts up to 0 at the bottom. A scroll event can report a clamp before the `ResizeObserver` calls back, and the guard keeps the place of the last note for `settle` then.
   - Commit `a9b901b1f` of 2026-11-11, on branch `calummoore/chat-auto-scroll-issue` in pull request #213, fixed this case with option B and tests. Commit `8fad6a252` on the same branch added `desktop/tests/chat-scroll.spec.ts`, a check in Chrome. Pull request #213 is still open, and its branch is many releases behind `main`.
 - **Problem:** When a change of size lands in the same frame as a scroll of the reader, the scroll event meets the guard and notes nothing, so `settle` moves the chat back by the scroll of the reader. A measurement in headless Chrome scrolled a long answer up in steps of 250 px while its pictures came, and one step snapped back by exactly 250 px. Commit `a9b901b1f` met the same undo with a plain new agent message, which also undid a scroll to the end, so the chat stopped following new output.
@@ -29,6 +29,8 @@
 - **Related:**
   - `plans/follow-ups/explain-answer-top-after-resize.md`, the same code: its option D also changes what `ReadingPlace` does after a change of size, and tells a scroll of the member from the keeper's own scroll by the position that it set, as B does.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: this snap-back can make the browser test of that item fail.
+  - `plans/follow-ups/chat-place-after-each-resize.md`, the same code: its option B also changes `settle` and `resized`. It does not wait for this answer, but it must keep the scroll of the reader in the same frame.
+  - `plans/follow-ups/chat-place-cut-last-picture.md`, the same code: its option B changes `moved`, which `settle` calls.
   - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, `plans/follow-ups/chat-keeper-per-session.md`, and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same file: each changes `src/chat/components/reading-place.ts`.
 - **Recommendation:** D. It covers the case that B leaves open, and B needs a rebase of a branch from 2026-11-11 onto a keeper that changed since.
 - **Action:** ask the user, because pull request #213 holds a built fix of the same problem, and the choice between finishing it and building D is the user's.

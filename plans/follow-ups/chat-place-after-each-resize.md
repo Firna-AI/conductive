@@ -1,0 +1,36 @@
+# A resized chat box moves the read text
+
+- **Severity:** Low. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, review round 2, the wider fix of finding 9, and the problem outside the scope from its check.
+- **Location:** `src/chat/components/place-keeper.ts`, the class `ReadingPlace`: `settle` at lines 102-108, `resized` at lines 139-142, `sizeChanged` at lines 145-150, and `moved` at lines 188-198. `src/chat/components/reading-place.ts:58-61`, where `useReadingPlace` makes the `ResizeObserver` and observes the transcript and the box. `src/chat/components/chat-layout-test-kit.ts:57`, which fixes the box of the tests at 120 px high. `src/chat/explain/PopoverChat.tsx:179`, which also draws `ChatPane`, with `src/chat/explain/PopoverAnswerTop.dom.test.tsx`. Texts that B makes stale: `src/chat/key-code.md`, the entry of `components/reading-place.ts`, the doc of `ChatPane` in `src/chat/components/ChatPane.tsx:14-15`, and the class doc of `ReadingPlace` at `place-keeper.ts:41-54`.
+- **Reason:** The fix changes what the keeper does at each resize of the box, and it needs checks in the chat of a session and in the popover of an explanation.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Keeper:** `ReadingPlace`, which keeps the point that the reader reads at the top of the chat in place while the reader reads higher up. The point is a character of text, or a chip or a picture.
+  - **Box:** the scroll box of the chat. It keeps its bottom in place, so its scroll position counts up to 0 at the bottom.
+  - **Footer request:** a Mac command or a secret request that waits, which shows above the composer, from `waiting` in `src/chat/components/session-parts.tsx:113-127`.
+- **Background:**
+  - `docs/protocol/chat-scroll.md:12-14` says that the row that the reader reads keeps its place while the reader reads higher up.
+  - `resized` moves the chat only when the height or the width of the transcript changed since the last `settle`. A resize of the box alone only notes the place again.
+  - A box that gets shorter keeps its bottom, so the text in view moves up by the full change. A box that gets taller moves it down the same way. A composer that grows or shrinks, a footer request, and a phone keyboard, through `--ui-screen-height` of `src/app/keyboard-viewport.ts`, change the height of the box.
+- **Problem:** While the reader read higher up, a box that got 40 px shorter moved the read character 40 px up in a Chrome probe, on the branch that found it and on `origin/main`.
+- **Screenshot:** No picture was taken. A picture would show the chat of a session before and after the composer grows, with a box around the read line that moves up by the same height.
+- **Impact if no action:** When the composer grows, such as for a long message, or a keyboard opens, the reader loses the lines at the top of the view.
+- **Root question:** How does the chat keep the read point in place through each resize of the box?
+- **Options:**
+  - **A.** Keep the behaviour. Cost: a resize of the box still moves the text. Effort: Small.
+  - **B.** On each resize that the observer reports, compare the kept point with its place below the top of the box, and move the chat when it moved, through `settle` and `moved`. A test needs a box height that can change in `chat-layout-test-kit.ts`. Cost: a reader just above the bottom keeps the top of the view while the composer grows, in place of the bottom, and that case needs its own check. Effort: Medium.
+- **Left out:** Browser scroll anchoring keeps an element, not the read character, and it does not apply in a box that keeps its bottom. Notes that stop at each resize leave the moved text out of view, and the next change of height then moves the chat by an old distance.
+- **Wider fix:** B. It covers each resize of the box or the transcript that the observer reports.
+- **Previous examples:** The same branch fixed a change of width that wraps the text again at the same height, through `sizeChanged` in `place-keeper.ts` and the test of a narrower chat in `src/chat/components/ReadingPlace.dom.test.tsx`.
+- **Related:**
+  - `plans/follow-ups/explain-answer-top-after-resize.md`, the same code: its option D also changes what the keeper does after a change of size. Build both together.
+  - `plans/follow-ups/chat-scroll-undone-by-size-change.md`, the same code and work that can wait: it changes `settle` and the guard of `note`, and it waits for the user. B does not need its answer, but build B so that it keeps the scroll of the reader in the same frame.
+  - `plans/follow-ups/chat-scroll-rule-names-row.md`, the same requirement: it asks the user for the words of the rule that B serves.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can add a resize of the box while the reader reads higher up.
+  - `plans/follow-ups/chat-place-cut-last-picture.md`, the same code: it changes what `moved` holds.
+  - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, `plans/follow-ups/chat-keeper-per-session.md`, and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same files: each changes `src/chat/components/place-keeper.ts` or `src/chat/components/reading-place.ts`.
+- **Recommendation:** B. It keeps the read point through each resize with one rule.
+- **Action:** fix after merge, apply B, because it changes the behaviour at each resize of the box, which `docs/protocol/chat-scroll.md:12-14` already asks for, and it needs checks in two chats.

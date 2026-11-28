@@ -1,12 +1,12 @@
 import type { TabPlaces } from '../../app/tab-places'
 import type { Reading } from './place-marks'
 import {
+  pointAt,
+  pointStepOf,
   stepDown,
   stepsOf,
-  textAt,
-  textStepOf,
   type PlaceStep,
-  type TextStep,
+  type PointStep,
 } from './place-steps'
 
 /** The place of a reader at a row of the transcript. */
@@ -15,7 +15,7 @@ interface RowPlace {
   row: string
   offset: number
   steps: readonly PlaceStep[]
-  text: TextStep | null
+  point: PointStep | null
 }
 
 /**
@@ -23,9 +23,10 @@ interface RowPlace {
  * the transcript, by the key of the row and the distance of its top below the
  * top of the box. The distance is negative when the row starts above the box.
  * The steps lead from the row down to the element at the top of the box, and
- * the text step to the first character of the text that the reader read
- * there. So that text shows at its place again, also when a picture above it
- * in the same row draws its box again, with another height.
+ * the point step to the point that the reader read there: a character of
+ * text, or a chip or a picture under a picture that the top cut. So that
+ * point shows at its place again, also when a picture above it in the same
+ * row draws its box again, with another height.
  */
 export type ChatPlace = { kind: 'bottom' } | RowPlace
 
@@ -79,14 +80,14 @@ export function placeAt(reading: Reading | null): ChatPlace {
   if (!reading || !keyed || !key) return bottom
   if (keyed !== row) {
     const offset = keyed.getBoundingClientRect().top - reading.edge
-    return { kind: 'row', row: key, offset, steps: [], text: null }
+    return { kind: 'row', row: key, offset, steps: [], point: null }
   }
   return {
     kind: 'row',
     row: key,
     offset: reading.marks[0].top - reading.edge,
     steps: stepsOf(reading),
-    text: textStepOf(reading),
+    point: pointStepOf(reading),
   }
 }
 
@@ -119,7 +120,7 @@ export function showPlace(
     return
   }
   const { top, offset } =
-    textAt(row, place.text) ?? stepDown(row, place.offset, place.steps)
+    pointAt(row, place.point) ?? stepDown(row, place.offset, place.steps)
   scroller.scrollTop += top - (scroller.getBoundingClientRect().top + offset)
 }
 

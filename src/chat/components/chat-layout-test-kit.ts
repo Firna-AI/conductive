@@ -1,3 +1,4 @@
+import { act } from 'react'
 import { onTestFinished, vi } from 'vitest'
 import { byText, queryByLabel } from '../../test-support/dom-queries'
 import {
@@ -39,7 +40,9 @@ function chatBoxOf(
  * `innerBox` gives it there, else the box of the blocks that it holds, else
  * an empty box. Its text stands on one line with the box of its element.
  * Each element in another row takes the box of its row, and its text has
- * no box.
+ * no box. With `charactersPerLine`, the text of a block wraps on lines of
+ * 20 px with that many characters each, from the top of its element.
+ * `width` gives the width of the transcript, 0 by default.
  */
 export function layOutChat(
   options: {
@@ -47,6 +50,8 @@ export function layOutChat(
     rowHeight?: (row: Element) => number
     blockHeight?: BlockHeight
     innerBox?: InnerBox
+    charactersPerLine?: () => number
+    width?: () => number
   } = {},
 ) {
   const [top, height] = [100, 120]
@@ -108,7 +113,8 @@ export function layOutChat(
       own(shown.scroller)
       const y = top + height - position - below(rowOwn)
       if (this === shown.transcript) {
-        return DOMRect.fromRect({ y, height: content() })
+        const width = options.width?.() ?? 0
+        return DOMRect.fromRect({ y, width, height: content() })
       }
       return (
         blockBox(this, rowOwn, y, blockHeight, options.innerBox) ??
@@ -116,25 +122,33 @@ export function layOutChat(
       )
     },
   )
-  const textBox = (range: Range) => {
+  /** The lines of the text of `range`, one box for each line. */
+  const textLines = (range: Range): DOMRect[] => {
     const element = range.startContainer.parentElement
     const row = rows().find((each) => element && each.contains(element))
-    if (!element || !row || blocksOf(row, blockHeight).length === 0) {
-      return new DOMRect()
-    }
-    return element.getBoundingClientRect()
+    if (!element || !row || blocksOf(row, blockHeight).length === 0) return []
+    const box = element.getBoundingClientRect()
+    if (box.width === 0 && box.height === 0) return []
+    const perLine = options.charactersPerLine?.()
+    if (!perLine) return [box]
+    const first = Math.floor(range.startOffset / perLine)
+    const last = Math.floor((range.endOffset - 1) / perLine)
+    return Array.from({ length: last - first + 1 }, (_, line) =>
+      DOMRect.fromRect({ y: box.top + (first + line) * 20, height: 20 }),
+    )
   }
   vi.spyOn(Range.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Range) {
-      return textBox(this)
+      const lines = textLines(this)
+      const [first, last] = [lines.at(0), lines.at(-1)]
+      if (!first || !last) return new DOMRect()
+      return DOMRect.fromRect({ y: first.top, height: last.bottom - first.top })
     },
   )
   vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function (
     this: Range,
   ) {
-    const box = textBox(this)
-    const lines = box.width === 0 && box.height === 0 ? [] : [box]
-    return lines as unknown as DOMRectList
+    return textLines(this) as unknown as DOMRectList
   })
   const rowOf = (text: string) => {
     const shown = byText(text)
@@ -142,7 +156,12 @@ export function layOutChat(
     if (!found) throw new Error(`No row shows "${text}"`)
     return found
   }
-  const scroll = () => box().scroller.dispatchEvent(new Event('scroll'))
+  // A scroll event can set the state of the chat, such as its button to the
+  // bottom, so it comes inside act.
+  const scroll = () =>
+    act(() => {
+      box().scroller.dispatchEvent(new Event('scroll'))
+    })
   return {
     rowOf,
     scrollTop: () => box().scroller.scrollTop,

@@ -3,12 +3,12 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, review round 1, finding 3, and a new problem from its check.
-- **Location:** `src/chat/components/place-steps.ts`, `stepsOf`, `textStepOf`, `follow`, and `stepDown`. `src/chat/components/chat-place.ts`, `RowPlace`, `placeAt`, and `showPlace`. `src/chat/components/place-text.ts`, `readText` and `shows`. `src/chat/components/reading-place.ts`, `notePlace`, which writes the place at each scroll. `src/chat/markdown/answer-parts.ts:136-143`, `imageParts`. `src/chat/components/answer-drawing.tsx:14`, `ShowsWords`. `src/chat/explain/text-model.ts:82`, `textModel`. `src/chat/explain/quote-match.ts:84`, `findQuote`. `src/chat/explain/selection.ts`, `explainableSelection`, `offsetAt`, and `pointAt`. `src/chat/components/TabPlace.dom.test.tsx`, the tests of a tab return, with `paragraphHeights` of `src/chat/components/block-layout-test-kit.ts`.
+- **Location:** `src/chat/components/place-steps.ts`, `stepsOf`, `pointStepOf`, `follow`, and `stepDown`. `src/chat/components/chat-place.ts`, `RowPlace`, `placeAt`, and `showPlace`. `src/chat/components/place-point.ts`, `readPoint`. `src/chat/components/place-text.ts`, `shows`. `src/chat/components/place-keeper.ts`, `notePlace`, which writes the place at each scroll. `src/chat/markdown/answer-parts.ts:136-143`, `imageParts`. `src/chat/components/answer-drawing.tsx:14`, `ShowsWords`. `src/chat/explain/text-model.ts:82`, `textModel`. `src/chat/explain/quote-match.ts:84`, `findQuote`. `src/chat/explain/selection.ts`, `explainableSelection`, `offsetAt`, and `pointAt`. `src/chat/components/TabPlace.dom.test.tsx`, the tests of a tab return, with `paragraphHeights` of `src/chat/components/block-layout-test-kit.ts`.
 - **Reason:** The case needs a block that appears or disappears while another tab shows, and the recommended fix reuses the Explain code, outside the files of the branch that found it.
 
 - **Source:** Review. **Category:** Product bug.
 - **Terms:**
-  - **Saved place:** the place that a session tab keeps in memory while another tab shows: the key of the top row in view, the steps down to the element at the top of the box, and a step to the first character of the text there, each with its distance below the top of the box.
+  - **Saved place:** the place that a session tab keeps in memory while another tab shows: the key of the top row in view, the steps down to the element at the top of the box, and a step to the point there, a character of text or a chip or a picture, each with its distance below the top of the box.
   - **Step:** one level of the saved place: the index of a child among the children of its element, and the tag name of the child.
   - **Explain:** the feature that explains a selected quote of an agent message, and marks the quote in the message.
   - **Quote matcher:** `textModel` and `findQuote` of `src/chat/explain/`, which read the visible text of a message and find a saved quote in it again by its words and its context.
@@ -31,5 +31,6 @@
 - **Related:**
   - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, the same code: both change the restore in `src/chat/components/place-steps.ts`. A fix of either must keep `shows`, the rule of what shows in `src/chat/components/place-text.ts`, and the fallback of the other.
   - `plans/follow-ups/chat-scroll-rule-names-row.md`, the same requirement: its option A states as a rule that the read text comes back, which is the root question of this item.
+  - `plans/follow-ups/chat-place-cut-last-picture.md`, the same code: its option B lets the saved place name the row after the read row, and changes `readPoint`.
 - **Recommendation:** A. It reuses the quote matcher of Explain at a Medium effort, and it also covers a change inside a paragraph, which B and D miss.
 - **Action:** fix after merge, apply A, because the case is rare and A reaches the Explain code, outside the files of the branch that found it.

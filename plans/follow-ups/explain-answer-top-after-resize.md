@@ -3,14 +3,14 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-24, from the branch `calummoore/auto-scroll-final-message-knfd`, finding 2 of review round 1. Extended the same day with finding 6 of review round 2 (late history), and with a phone case that the check of finding 5 of round 2 found.
-- **Location:** `src/chat/components/reading-place.ts`, `answerTop` and its effect in `useReadingPlace`. `src/chat/explain/MarkParts.tsx`, where the open mark registers its box. `src/chat/explain/popover-place.ts`, `placePanel` and `usePanelPlace`. `src/chat/explain/PopoverChat.tsx`, where it gives `answer`. `src/chat/explain/useExplain.ts`, which loads the history of an explanation when its popover opens. `src/ui/components/explain/ExplainPopover.module.css`, the heights of the phone sheet. `src/test-support/fake-workspace-routes.ts`, the fake history.
+- **Location:** `src/chat/components/place-keeper.ts`, `answerTop` of `ReadingPlace`, and its effect in `useReadingPlace` of `src/chat/components/reading-place.ts`. `src/chat/explain/MarkParts.tsx`, where the open mark registers its box. `src/chat/explain/popover-place.ts`, `placePanel` and `usePanelPlace`. `src/chat/explain/PopoverChat.tsx`, where it gives `answer`. `src/chat/explain/useExplain.ts`, which loads the history of an explanation when its popover opens. `src/ui/components/explain/ExplainPopover.module.css`, the heights of the phone sheet. `src/test-support/fake-workspace-routes.ts`, the fake history.
 - **Reason:** Each case needs an unusual browser, a late history load, or a resize before the member scrolls, and one keeper change fixes all of them.
 
 - **Source:** Review. **Category:** Product bug.
 - **Terms:**
   - **Explain popover:** the small chat panel by a marked quote, which shows the chat of an explanation session.
   - **Fallback positioning:** on a desktop browser without CSS anchor positioning, `placePanel` measures the room by the mark and sets the place and the height of the panel.
-  - **Reading-place keeper:** `ReadingPlace` in `src/chat/components/reading-place.ts`, which keeps the row that the reader reads in place for each change of size. The chat scrolls in a box that keeps its bottom in place.
+  - **Reading-place keeper:** `ReadingPlace` in `src/chat/components/place-keeper.ts`, which keeps the row that the reader reads in place for each change of size. The chat scrolls in a box that keeps its bottom in place.
 - **Background:**
   - When a turn ends, or the popover opens on an ended turn, the popover chat shows the top of the answer, while the chat is at the bottom (`docs/protocol/explain.md`, asked by the user on 24 November 2026). The keeper places the answer once for each new answer ID.
   - A reopened popover can show a finished answer from history at once. With fallback positioning, the panel can get its final height only after the marked text registers its box, which is after the first placement.
@@ -31,6 +31,8 @@
 - **Left out:** A fixed delay, because it fails when the mark registers late. Keeping the read row through a change of size of the box alone, because an answer that fit at first leaves no row to keep. Scroll snapping on the answer row, because it pulls a reader who reads higher up.
 - **Wider fix:** D. It does not need to know when fallback positioning sizes the panel. C, the first recommendation of the review, is a direct fix for that detail only.
 - **Previous examples:** Commit `42c238a0c`, which fixed the follow-up field that this variable-height popover pushed out of view.
-- **Related:** `plans/follow-ups/explain-answer-top-misses-split-answer.md` changes the same placement, which row it targets. One change can do both.
+- **Related:**
+  - `plans/follow-ups/explain-answer-top-misses-split-answer.md` changes the same placement, which row it targets. One change can do both.
+  - `plans/follow-ups/chat-place-after-each-resize.md`, the same code: its option B moves the chat at each resize of the box, through `settle` of `ReadingPlace`, which D also changes. Build both together.
 - **Recommendation:** D. F is the Small direct fix of late history alone, if it is wanted before D. It keeps the start of the answer through each change of size until the member scrolls, whatever the cause, and it lives in the keeper, which already observes both sizes.
 - **Action:** fix after merge, apply D, because the defect needs an unusual browser, timing, or resize, which is rare.

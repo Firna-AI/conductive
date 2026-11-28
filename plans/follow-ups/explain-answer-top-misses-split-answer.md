@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-24, from the branch `calummoore/auto-scroll-final-message-knfd`, finding 1 of review round 1.
-- **Location:** `src/shared/transcript/turn-work.ts`, `newestAnswer` and `answerOf`. `src/shared/transcript/transcript-entries.ts`, `groupEntries`. `src/chat/explain/PopoverChat.tsx`, where it gives `answer` to `ChatPane`. `src/chat/components/reading-place.ts`, `answerTop`. `src/chat/components/chat-place.ts`, `showPlace`.
+- **Location:** `src/shared/transcript/turn-work.ts`, `newestAnswer` and `answerOf`. `src/shared/transcript/transcript-entries.ts`, `groupEntries`. `src/chat/explain/PopoverChat.tsx`, where it gives `answer` to `ChatPane`. `src/chat/components/place-keeper.ts`, `answerTop`. `src/chat/components/chat-place.ts`, `showPlace`.
 - **Reason:** Normal use does not meet the case, because the tool call of a Mac command usually sits between the two agent messages.
 
 - **Source:** Review. **Category:** Product bug.
@@ -28,6 +28,8 @@
 - **Left out:** Always scrolling to the last agent message, because it hides the start of an answer that spans several messages. A fallback in `showPlace`, because the keeper cannot tell which fold took the row, and a session tab needs the bottom when its read row is gone.
 - **Wider fix:** C. The renderer and the popover then use one answer boundary, also when the fold rule changes shape.
 - **Previous examples:** Commit `97f90da1b`, which made an insert end the answer.
-- **Related:** `plans/follow-ups/explain-answer-top-after-resize.md` changes the same placement, when it runs. One change can do both.
+- **Related:**
+  - `plans/follow-ups/explain-answer-top-after-resize.md` changes the same placement, when it runs. One change can do both.
+  - `plans/follow-ups/chat-place-after-each-resize.md`, the same file: it changes what `ReadingPlace` in `src/chat/components/place-keeper.ts` does at each resize, beside `answerTop`.
 - **Recommendation:** C. One calculation gives both the folds and the target. Add a popover test with a card between two agent messages and a long last message, in `src/chat/explain/PopoverAnswerTop.dom.test.tsx`. Keep the existing test of an answer of two adjacent messages in that file, which checks that the popover shows the first of them: the new test of a split answer starts at the last message, so it cannot catch a selector that gives only the last message.
 - **Action:** fix after merge, apply C, because the defect needs an insert between two otherwise adjacent agent messages, which is rare.

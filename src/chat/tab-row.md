@@ -175,16 +175,17 @@ the requirements.
   bottom, or the key of the top row in view with the distance of its top
   below the top of the box. The place also keeps the steps from that row
   down to the element at the top of the box: the index and the tag of each
-  element, with the distance of its top. Its text step leads to the first
-  character of the text there, with the distance of that character. A new
-  mount draws each picture as its box again until its read ends, so the
-  row can have another height above that text. The chat shows the text
-  step, else the steps, which stop at an element of another kind, such as
+  element, with the distance of its top. Its point step leads to the point
+  that the reader read there, a character of text or a chip or a picture,
+  with the distance of that point. A new mount draws each picture as its
+  box again until its read ends, so the row can have another height above
+  that point. The chat shows the point step, else the steps, which stop at
+  an element of another kind, such as
   the box of a picture where the picture showed, or at an element that the
   page does not show. `TranscriptView` puts each entry, pending
   message, and the running turn in one row with a `data-row` key, which
   lays out its parts as the transcript does. The keeper of the reader's
-  place in `components/reading-place.ts` writes the place at each note, and
+  place in `components/place-keeper.ts` writes the place at each note, and
   a new keeper, for another session or a new mount, shows the kept place.
   A row that left the transcript gives the bottom. Each send of this tab,
   also a fixed prompt while a file tab shows, puts the place of its session

@@ -208,20 +208,29 @@ is relative to `src/chat/`, the folder of this guide.
   full text. A message line with a table opens the table under the line.
 - `components/ToolGroup.tsx`: a run of tool calls, with `FoldLine` and
   `CallLine`, which the work fold shares.
-- `components/reading-place.ts`: the keeper of the reader's place, which
-  `ChatPane` gives through `ChatKeeper`. While the reader is scrolled up, it
-  keeps the text at the top of the box in place for every change of size of
-  the transcript, such as a picture that comes higher up in the same long
-  answer, or the picture that the top of the box cuts. `readPlace` of
-  `components/place-marks.ts` finds that text: the top row in view, then
-  at each level the first element that ends under the top of the box, by a
-  binary search, then the first character under the top of the box.
-  `components/place-text.ts` reads that character, with `shows`, the rule
-  of what the page shows, which the marks, the text, and a kept place
-  share. The text of a chip or a picture, in a `data-mention` span, holds
-  no place, so the label of the box of a picture never does. When the
-  character no longer shows, the deepest mark that shows keeps the place.
-  When that row folds away, the fold that took it keeps its place. A new message that the user sends from the chat, which shows as a
+- `components/reading-place.ts`: `useReadingPlace`, which makes the keeper
+  of the reader's place, and `ChatKeeper`, through which `ChatPane` gives
+  it. The keeper is `ReadingPlace` in `components/place-keeper.ts`. While
+  the reader is scrolled up, it keeps the point that the reader reads at
+  the top of the box in place for every change of size of the transcript,
+  such as a picture that comes higher up in the same long answer, or the
+  picture that the top of the box cuts. A change of width counts too,
+  because the text can wrap again at the same height. `readPlace` of
+  `components/place-marks.ts` finds that point: the top row in view, then
+  at each level the first element that ends under the top of the box, by
+  a binary search for blocks and in order for the inline parts of a
+  paragraph. Then `readPoint` of `components/place-point.ts` reads the
+  first text, chip, or picture in view under the top of the box, from the
+  start of the block that holds the last mark, so the text before a
+  picture in the same paragraph counts. A chip or a picture, in a
+  `data-mention` span, holds the point only when it starts under the top
+  of the box, and the label of the box of a picture never holds it. When
+  no point shows, such as when a picture fills the box, the deepest mark
+  keeps the place. `components/place-text.ts` holds `shows`, the rule of
+  what the page shows, `boxOf`, the box of an element, which takes in the
+  boxes of the children of an inline element, such as the span around a
+  picture, and the reads of a character. When that row folds away, the
+  fold that took it keeps its place. A new message that the user sends from the chat, which shows as a
   pending message of the session, takes the chat to its bottom. At each
   note it writes the place of the shown session, and a new keeper shows the
   place that the session kept. Each new `answer` of `ChatPane`, which only

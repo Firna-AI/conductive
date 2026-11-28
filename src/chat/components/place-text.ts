@@ -5,8 +5,58 @@ export interface TextMark {
   top: number
 }
 
+/** The top and the bottom edge of the scroll box, in the window. */
+export interface View {
+  top: number
+  bottom: number
+}
+
 /** Whether a box is empty, such as the box of an element that is not drawn. */
 export const noBox = (box: DOMRect) => box.width === 0 && box.height === 0
+
+/** Whether `element` lays out inline, with no box of its own size. */
+function isInlineBox(element: Element): boolean {
+  const display = getComputedStyle(element).display
+  return display === '' || display === 'inline'
+}
+
+/** Whether `element` stands in a line of text, such as a link or a picture. */
+export function isInline(element: Element): boolean {
+  const display = getComputedStyle(element).display
+  return display === '' || display.startsWith('inline')
+}
+
+/** Whether `element` lays out as a block, with lines of its own. */
+export function isBlock(element: Element): boolean {
+  const display = getComputedStyle(element).display
+  return (
+    display !== '' && display !== 'contents' && !display.startsWith('inline')
+  )
+}
+
+/**
+ * The box of `element` as the page shows it. An inline element, such as the
+ * span around a picture, can have a box smaller than the box of a picture
+ * that it holds, so its box also takes in the boxes of its child elements.
+ */
+export function boxOf(element: Element): DOMRect {
+  const own = element.getBoundingClientRect()
+  if (element.childElementCount === 0 || !isInlineBox(element)) return own
+  let [top, bottom] = noBox(own) ? [Infinity, -Infinity] : [own.top, own.bottom]
+  for (const child of Array.from(element.children)) {
+    const box = child.getBoundingClientRect()
+    if (noBox(box)) continue
+    top = Math.min(top, box.top)
+    bottom = Math.max(bottom, box.bottom)
+  }
+  if (top > bottom) return own
+  return DOMRect.fromRect({
+    x: own.x,
+    y: top,
+    width: own.width,
+    height: bottom - top,
+  })
+}
 
 /**
  * Whether the page shows `element`: it draws a box, and nothing hides it,
@@ -15,7 +65,7 @@ export const noBox = (box: DOMRect) => box.width === 0 && box.height === 0
  */
 export function shows(
   element: Element,
-  box: DOMRect = element.getBoundingClientRect(),
+  box: DOMRect = boxOf(element),
 ): boolean {
   if (noBox(box)) return false
   return (
@@ -23,15 +73,10 @@ export function shows(
   )
 }
 
-/**
- * Whether the text of `node` holds a place: the page shows its element,
- * and no chip or picture holds it. The box of a picture shows its label
- * only until the picture comes, so its text holds no place.
- */
-function holdsPlace(node: Text): boolean {
+/** Whether the page shows the element of the text of `node`. */
+export function shown(node: Text): boolean {
   const element = node.parentElement
-  if (!element || element.closest('[data-mention]')) return false
-  return shows(element)
+  return !!element && shows(element)
 }
 
 /** The box of the character of `node` at `offset`, through `range`. */
@@ -41,6 +86,13 @@ function characterBox(range: Range, node: Text, offset: number): DOMRect {
   return range.getBoundingClientRect()
 }
 
+/** The bottom of the last line of the text of `node`, or null with none. */
+export function lastLineBottom(range: Range, node: Text): number | null {
+  range.selectNodeContents(node)
+  const lines = range.getClientRects()
+  return lines.length > 0 ? lines[lines.length - 1].bottom : null
+}
+
 /**
  * The first character of `node` that ends under the top edge `edge` of the
  * scroll box, with its top. The lines of the text stand one under the
@@ -48,12 +100,10 @@ function characterBox(range: Range, node: Text, offset: number): DOMRect {
  * space at the end of a line, holds no place. The search stops at such a
  * character, and the scan from there passes it.
  */
-function characterUnder(node: Text, edge: number): TextMark | null {
+export function characterUnder(node: Text, edge: number): TextMark | null {
   const range = node.ownerDocument.createRange()
-  range.selectNodeContents(node)
-  const lines = range.getClientRects()
-  const last = lines.length > 0 ? lines[lines.length - 1] : null
-  if (!last || last.bottom <= edge) return null
+  const bottom = lastLineBottom(range, node)
+  if (bottom === null || bottom <= edge) return null
   let [low, high] = [0, node.length]
   while (low < high) {
     const middle = Math.floor((low + high) / 2)
@@ -69,34 +119,11 @@ function characterUnder(node: Text, edge: number): TextMark | null {
 }
 
 /**
- * The first character under the top edge `edge` of the scroll box of the
- * text of `row` that holds a place, from `start` on: the text in `start`
- * first, then the text after it. Null when the row has no such text, such
- * as an answer that ends with a picture.
- */
-export function readText(
-  row: Element,
-  start: Element,
-  edge: number,
-): TextMark | null {
-  const walker = row.ownerDocument.createTreeWalker(row, NodeFilter.SHOW_TEXT)
-  walker.currentNode = start
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!(node instanceof Text) || !holdsPlace(node)) continue
-    const mark = characterUnder(node, edge)
-    if (mark) return mark
-  }
-  return null
-}
-
-/**
  * The top of the character of `node` at `offset` now, or null when its
- * text left the page, no longer reaches it, or no longer holds a place.
+ * text left the page, no longer reaches it, or the page hides it.
  */
 export function textTop(node: Text, offset: number): number | null {
-  if (!node.isConnected || offset >= node.length || !holdsPlace(node)) {
-    return null
-  }
+  if (!node.isConnected || offset >= node.length || !shown(node)) return null
   const box = characterBox(node.ownerDocument.createRange(), node, offset)
   return noBox(box) ? null : box.top
 }

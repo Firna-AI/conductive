@@ -1,5 +1,6 @@
 import { act, useState } from 'react'
 import pictureStyles from '../../ui/components/chat/AnswerPicture.module.css'
+import { TabPlaces } from '../../app/tab-places'
 import type { ChatPictures } from '../../files/page/picture-reads'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { mount } from '../../test-support/mount'
@@ -8,7 +9,7 @@ import { pictureMentions } from '../links/picture-test-kit'
 import { MentionsProvider } from '../mentions/MentionsContext'
 import { AgentText } from './AgentText'
 import type { BlockHeight, InnerBox } from './block-layout-test-kit'
-import type { ChatPlace, PlaceMemory } from './chat-place'
+import { placeMemory, type ChatPlace } from './chat-place'
 import { ChatPane } from './ChatPane'
 import { stubResizes } from './reading-place-test-kit'
 
@@ -58,21 +59,16 @@ const newer = ['A newer message.', 'Another message.', 'The newest message.']
 
 /**
  * Mounts the chat pane with an older message, an answer of `text` with its
- * pictures, and three newer messages, with `reader` as the picture reader and a
- * kept place, as a session tab has. Each row has its key. `showTab(false)`
- * shows a file tab in place of the chat, and `showTab(true)` draws the chat
- * anew, as a switch of tabs does.
+ * pictures, and three newer messages, with `reader` as the picture reader.
+ * The kept place of the session lives in a `TabPlaces` store, as for a
+ * session tab. Each row has its key. `showTab(false)` shows a file tab in
+ * place of the chat, and `showTab(true)` draws the chat anew, as a switch
+ * of tabs does.
  */
 export async function mountAnswer(text: string, reader: ChatPictures) {
   const resize = stubResizes()
   const { mentions } = await pictureMentions(reader)
-  let kept: ChatPlace | undefined
-  const place: PlaceMemory = {
-    read: () => kept,
-    write: (next) => {
-      kept = next
-    },
-  }
+  const place = placeMemory(new TabPlaces<ChatPlace>(), 'session-1')
   let show: (shown: boolean) => void = () => {}
   function Host() {
     const [shown, setShown] = useState(true)

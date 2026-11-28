@@ -136,7 +136,14 @@ higher up, and checks the read row and the newest message at the bottom.
 While the reader reads higher up, a message of another member keeps the
 read row in place, and a message that the user sends goes to the bottom.
 In a long answer, a picture above or below the read text that changes its
-size keeps that text in place.
+size keeps that text in place, and so does a narrower chat whose text
+wraps again at the same height.
+`components/place-marks.test.ts` gives a row its boxes and lines of text,
+and checks the place that `readPlace` reads: the line in view before a
+picture in the same paragraph, the second picture of a paragraph through
+the span around it, a picture beside a shorter picture on its line, the
+next picture under a picture that the top cuts before the text under them,
+and no text under the view when a picture fills it.
 `components/TabPlace.dom.test.tsx` uses the same layout. It shows another
 session tab, or a page in place of the chat as a file tab does, and checks
 the read row after output came in the meantime. It also checks the read
@@ -148,7 +155,8 @@ session that kept no place, the read row of a session whose sent message
 still waits, a send after a switch of session tabs, and the bottom of a
 session that the user closed and opened again.
 `components/PicturePlace.dom.test.tsx` mounts the chat pane with an answer
-whose pictures come through the picture reader, with a kept place. While
+whose pictures come through the picture reader, with the kept place of a
+session in a `TabPlaces` store. While
 the top of the chat cuts the box of a picture, the text under the picture
 keeps its place when the picture comes, also after a switch of tabs that
 draws the box again. When two pictures come at once at the end of an
@@ -162,7 +170,8 @@ also takes the label of another chat and the height of each row, as the
 popover tests of a long answer use it. It also takes the height of each
 block of a row, such as each paragraph of an answer, which
 `components/block-layout-test-kit.ts` lays out one under the other, the
-box of a part of a block, and a box for the text of a block.
+box of a part of a block, and a box for the text of a block, which can
+wrap on lines of a number of characters, and the width of the transcript.
 `components/TabDrag.dom.test.tsx` mounts the chat with the real
 `FileTabItem` of the Files screens and drags tabs with pointer events over
 boxes that `components/tab-drag-test-kit.tsx` gives them. The file tab of

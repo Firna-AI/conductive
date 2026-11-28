@@ -1,5 +1,5 @@
 import type { Reading } from './place-marks'
-import { shows, textTop } from './place-text'
+import { boxOf, shows, textTop } from './place-text'
 
 /**
  * A step from an element down to one of its children: the index of the
@@ -16,17 +16,21 @@ export interface PlaceStep extends PathStep {
 }
 
 /**
- * The text that the reader read: the path from the row to the element that
- * holds its text, the index of that text among the child nodes of the
- * element, its character, and the distance of the top of that character
- * below the top of the box.
+ * The point that the reader read: the path from the row to the element of
+ * the point, and the distance of the top of the point below the top of the
+ * box. For a character of text, the element holds the text, and the step
+ * also gives the index of the text among the child nodes of the element,
+ * and the character. For a chip or a picture, the element is its span.
  */
-export interface TextStep {
-  path: readonly PathStep[]
-  node: number
-  character: number
-  offset: number
-}
+export type PointStep =
+  | {
+      kind: 'text'
+      path: readonly PathStep[]
+      node: number
+      character: number
+      offset: number
+    }
+  | { kind: 'box'; path: readonly PathStep[]; offset: number }
 
 /** The steps from the row of `reading` down to its last mark. */
 export function stepsOf({ marks, edge }: Reading): PlaceStep[] {
@@ -54,19 +58,18 @@ function indexOf(child: Element, from?: { element: Element; index: number }) {
 }
 
 /**
- * The step of the read text of `reading`, or null when it has none. Its
- * path follows the marks down to the deepest mark that holds the text, then
- * the elements under that mark. The text stands in the last mark or after
- * it. So when the next mark does not hold it, the child that holds it comes
- * after the next mark, and its index counts on from the index of that mark.
+ * The path from the row of `marks` down to `target`, an element of the row.
+ * It follows the marks down to the deepest mark that holds the target,
+ * then the elements under that mark. The target often comes after the next
+ * mark, such as the text under a picture, so the index of the child that
+ * holds it counts on from the index of that mark, with no search of a long
+ * list. Null when no mark holds the target.
  */
-export function textStepOf({ marks, text, edge }: Reading): TextStep | null {
-  const holder = text?.node.parentElement
-  if (!text || !holder) return null
+function pathTo(marks: Reading['marks'], target: Element): PathStep[] | null {
   const [, ...inner] = marks
   const under: Element[] = []
   let depth = -1
-  for (let at: Element | null = holder; at && depth < 0;) {
+  for (let at: Element | null = target; at && depth < 0;) {
     depth = marks.findIndex(({ element }) => element === at)
     if (depth < 0) under.unshift(at)
     at = at.parentElement
@@ -79,8 +82,22 @@ export function textStepOf({ marks, text, edge }: Reading): TextStep | null {
     const from = level === 0 ? inner.at(depth) : undefined
     path.push({ index: indexOf(child, from), tag: child.tagName })
   })
-  const node = Array.from(holder.childNodes).indexOf(text.node)
-  return { path, node, character: text.offset, offset: text.top - edge }
+  return path
+}
+
+/** The step of the point of `reading`, or null when it has none. */
+export function pointStepOf({ marks, point, edge }: Reading): PointStep | null {
+  if (!point) return null
+  const offset = point.top - edge
+  if (point.kind === 'box') {
+    const path = pathTo(marks, point.element)
+    return path ? { kind: 'box', path, offset } : null
+  }
+  const holder = point.node.parentElement
+  const path = holder ? pathTo(marks, holder) : null
+  if (!holder || !path) return null
+  const node = Array.from(holder.childNodes).indexOf(point.node)
+  return { kind: 'text', path, node, character: point.offset, offset }
 }
 
 /**
@@ -98,14 +115,17 @@ function follow(row: Element, path: readonly PathStep[]): Element | null {
 }
 
 /**
- * The read text of `step` in `row` now: the top of its character, with the
- * distance that it had below the top of the box. Null when that text does
- * not show there anymore.
+ * The point of `step` in `row` now: its top, with the distance that it had
+ * below the top of the box. Null when that point does not show there
+ * anymore.
  */
-export function textAt(row: Element, step: TextStep | null) {
-  const node = step && follow(row, step.path)?.childNodes.item(step.node)
-  if (!step || !(node instanceof Text)) return null
-  const top = textTop(node, step.character)
+export function pointAt(row: Element, step: PointStep | null) {
+  const element = step ? follow(row, step.path) : null
+  if (!step || !element) return null
+  if (step.kind === 'box')
+    return { top: boxOf(element).top, offset: step.offset }
+  const node = element.childNodes.item(step.node)
+  const top = node instanceof Text ? textTop(node, step.character) : null
   return top === null ? null : { top, offset: step.offset }
 }
 
@@ -128,5 +148,5 @@ export function stepDown(
     element = child
     distance = step.offset
   }
-  return { top: element.getBoundingClientRect().top, offset: distance }
+  return { top: boxOf(element).top, offset: distance }
 }
