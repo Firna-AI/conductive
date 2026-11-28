@@ -1,6 +1,6 @@
 # Rules file of the skills repository
 
-Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered every decision on 2026-11-28. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered decisions 1 to 4 on 2026-11-28. Decision 5 is open. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 An org admin names one public GitHub skills repository in the Skills
 section of the org settings. The runner copies it into each cloud computer
@@ -200,20 +200,60 @@ question, and added options D, E, and F. Its report is in
 - **Action:** ask the user, because D stops files that Claude reads on
   `main` today, and that needs the user's approval.
 
+### Decision 5: the org rules file can pull in local files
+
+Open. Asked on 2026-11-28, after the runs of Milestone 3. The options
+check of 2026-11-28 added options F, G, and H, and changed the
+recommendation from D to F. Its evidence is in
+`.context/skills-rules-file/decision-5-check/`.
+
+- **Severity:** High. **Effort:** Small.
+- **Source:** Implementation (Milestone 3 runs, `.context/skills-rules-file/m3-evidence.md`).
+- **Category:** Security.
+- **Location:** `runner/sdk-helper/src/providers/claude.ts:182`
+- **Terms:**
+  - **Import:** a line `@path` in a Claude rules file. Claude reads that file into the context as part of the rules, recursively (up to a fixed depth).
+- **Background:** The design (plan `plans/skills-rules-file.md`) gives Claude the org rules file as `~/.conductive/claude/CLAUDE.md` with the `user` setting source, so that it comes before the repository rules. Codex does not follow imports. The trust choice of the Skills section already controls inline commands, which Claude runs while it reads text, before the model chooses.
+- **Problem:** Claude follows every import of a user rules file without approval: relative, absolute, and `~/` paths (run). A relative import resolves against `~/.conductive/claude/`, or inside the copy when the file is a symlink into the copy (run). In an extra folder with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`, an outside import did not load (run).
+- **Impact if no action:** Anyone who can push to the public skills repository can make every Claude session of the org read any file that the agent user can read, such as `/run/ascii-secrets/env.sh` (mode 0600, owner `user`), with no tool call that the chat shows.
+- **Root question:** Which local files may the org rules file bring into a Claude session without the agent choosing to read them?
+- **Options:**
+  - **A.** Allow every import, and document the risk in the protocol doc and the guide. Effort: Small.
+  - **B.** Give Claude the file in an extra folder with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`. Claude then skips outside imports. The org rules then come after the repository rules, so they win on a conflict. Effort: Small.
+  - **C.** The helper removes every import line from the text that it writes. Imports inside the copy stop working too. Effort: Small.
+  - **D.** The helper expands the imports itself, recursively: an import of a file inside the copy is replaced by its text, and an import that leaves the copy, or points nowhere, is removed with a log warning. The written file then holds no import. Effort: Medium.
+  - **E.** As D, but while an admin trusts the repository, imports outside the copy load too, as trust allows inline commands. Effort: Medium.
+  - **F.** As B, in one fixed runner folder. The text starts with one line, for both agents, that says the rules of the workspace's repository win on a conflict. Claude's own check then stops every import that leaves the repository folder, in any syntax (run). The runner keeps `settingSources: ['project']`, so the transcript cleanup and the other user folders never apply. Imports inside the copy stop working. Effort: Small.
+  - **G.** The runner writes a regular file in `~/code/.claude/rules/`. Claude reads it after `~/.claude/CLAUDE.md` and before the repository rules, and it refuses outside imports (run). The file then sits in the members' own folders, and a member's own Claude reads it too. Effort: Medium.
+  - **H.** As the design, with the whole text in one code fence. No import loads (run). The effect of fenced text on how well the model follows the rules is unknown. Effort: Small.
+- **Left out:**
+  - A `claudeMdExcludes` allow-list. It relies on two undocumented behaviours, and a missed path stops a file that loads today.
+  - A lookup that shows the imports to the admin. A later commit arrives within 5 minutes, and nobody sees it.
+  - The `local-agent` entry point of Claude, where user files skip outside imports. It changes the mode of Claude.
+- **Wider fix:** F, because Claude's own check covers every import syntax. D must copy the syntax of Claude, so it is a direct fix.
+- **Previous examples:** Inline commands of org skills run only with trust (`docs/protocol/org-skills-trust.md`). Links that leave the copy are removed from skill folders (`docs/protocol/org-skills.md`, "What loads").
+- **Recommendation:** F. Claude's own check stops every outside import with no parser to maintain, and its one cost hits no known file: `global/AGENTS.md` of Firna-AI/skills holds no import. The first recommendation was D. The options check found that D must copy the quirks of Claude's import syntax, such as imports inside list code spans and table rows.
+- **Action:** ask the user, because no requirement says what an org rules file may read, and the options differ in a security trade-off.
+
 ## Design
 
 Each point is the agent's own call, made on 2026-11-28, unless it names a
 decision.
 
 - Storage: a new D1 column `settings.skills_rules_file`, `TEXT NOT NULL
-  DEFAULT ''`. A trigger clears it when `skills_repository` changes, as
+  DEFAULT ''`. A trigger clears it when `skills_repository` changes to
+  another repository, compared without letter case, as
   `migrations/202611181130_org_skills_repository_trust.sql` clears trust.
+  A link or a change of letter case of the same repository keeps the
+  path, as `replacesSkillsRepository` in `src/app/skills-trust.ts` says.
   Reason: the previous Worker then never keeps a path of an old
   repository.
 - Save: the Worker stores the path as typed, after it trims white space
   and a leading `./`. A Save without the field keeps the saved path, so
   older apps keep working. A Save that changes or removes the repository
-  clears the path.
+  clears the path, unless the same Save sends a path for the new
+  repository. The Worker writes that path after the repository, so the
+  trigger cannot clear it, as for a trust grant in the same Save.
 - The Worker adds no new rejection for the path. It applies only the
   string check of the other settings fields, in
   `worker/app-api/feature-shell-access.ts`. The runner checks the path,
@@ -231,31 +271,32 @@ decision.
   copy. For any other path, a missing file, or a failed read, it warns in
   the runner log and loads no rules. No turn fails.
 - Before the first copy ends, no rules load, as no skills load.
-- Claude: the helper writes the text to `CLAUDE.md` in the Claude
-  configuration folder that the runner owns, `~/.conductive/claude`. It
-  adds the `user` source to `settingSources`. Claude then reads the org
-  rules as user rules, before the repository rules. Reason: the
-  repository rules then come last for both agents. Nothing else writes
-  user settings in that folder. Milestone 3 confirms that the `user`
-  source loads nothing else there. If it does, the fallback is an extra
-  folder with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`, which Claude
-  reads after the repository rules.
+- Claude: the place of the file waits for decision 5. With option F, the
+  helper writes `CLAUDE.md` in one fixed runner folder, adds it to
+  `additionalDirectories`, and sets
+  `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`. `settingSources` stays
+  `['project']`. Claude then reads the org file after the repository
+  rules, so its text starts with one line that says the repository rules
+  win on a conflict. Codex gets the same line.
+- If decision 5 keeps the `user` source, the runner also sets
+  `cleanupPeriodDays: 36500` in the flag settings of `claudeStart`.
+  Reason: Milestone 3 showed that the `user` source turns on a 30-day
+  cleanup of the transcripts that the runner resumes. It also loads the
+  user `settings.json`, skills, agents, commands, and output styles of
+  `~/.conductive/claude`, which the runner keeps empty.
 - Codex: the helper writes `AGENTS.md` into the shared Codex home and
   into each session home. It removes these files when no rules load.
   Codex reads its home file before the repository rules.
-- Codex counts its home file in its 32 KiB total for rules files, and it
-  cuts the repository rules first. So the runner raises
-  `project_doc_max_bytes` by the size of the org file. Reason: the org
-  file then never cuts the repository rules. Milestone 3 confirms this
-  count.
-- Home rules files, from decision 4 A with the join. The order for both
-  agents is the org rules file, then the home rules file, then the
-  repository rules. Reason: the more personal and the more specific rules
-  then come later.
+- The runner does not change `project_doc_max_bytes` of Codex.
+  Milestone 3 showed that Codex never cuts its home file, and that the
+  repository rules keep their own 32 KiB. A raise would load more of a
+  large repository `AGENTS.md` than `main` does.
+- Home rules files, from decision 4 A with the join. For Codex the order
+  is the org rules file, then the home rules file, then the repository
+  rules. Claude's order depends on decision 5.
   - Claude reads `~/.claude/CLAUDE.md` and the other home rules files by
-    its own search of the parent folders. The runner adds nothing for
-    them. If Milestone 3 shows another order, the runner joins
-    `~/.claude/CLAUDE.md` into the Claude file in place of the search.
+    its own search of the parent folders, and it refuses their outside
+    imports (Milestone 3). The runner adds nothing for them.
   - Codex: the runner joins `~/.codex/AGENTS.md`, when it exists, after
     the org file, with a blank line and a comment line that names each
     source. With a home file and no org file, Codex gets the home file
@@ -263,18 +304,23 @@ decision.
     computer before.
   - When the two texts are the same, the runner gives the text once.
     Reason: an old manual install links the same file, and a second copy
-    costs context in every turn.
+    costs context in every turn. For Codex, the join holds it once. For
+    Claude, the runner writes no org file while `~/.claude/CLAUDE.md`
+    holds the same text, because Claude loads a duplicate twice.
   - The runner reads the home file at each turn, as the org file. A
     missing or unreadable home file gives a log warning only when it is
     a link that points nowhere.
-  - The Codex size limit grows by the size of the whole joined file.
-- The file loads without trust. It holds plain text. Claude can follow
-  `@` imports in it. An import outside the copy needs approval, and the
-  runner gives Claude no approval for it.
+  - Codex does not follow `@` imports (Milestone 3), so the join raises
+    no import question.
+- An org file that is added or changed during a session reaches the
+  session at its next turn. For Claude, the new text then comes after the
+  repository rules for the rest of that session.
+- The file loads without trust. It holds plain text. Decision 5 decides
+  which `@` imports Claude may follow from it.
 - Size, from decision 3: over 32 KiB, the file still loads. The runner
   writes a warning to its log. The lookup sees the size in the file tree,
-  and the Skills section shows a notice. Reason for 32 KiB: it is the
-  default limit of Codex for its rules files.
+  and the Skills section shows a notice. Reason for 32 KiB: Codex warns
+  when its rules files together pass 32 KiB.
 - Detection, from decision 2: the lookup suggests only `global/AGENTS.md`.
   It never suggests a root `AGENTS.md` or `CLAUDE.md`. Reason: a root file
   of a skills repository usually holds the rules for work on that
@@ -283,7 +329,21 @@ decision.
   With an empty field and a found `global/AGENTS.md`, the field shows that
   path as a suggestion with one action that fills it.
 - The lookup shows whether the saved path exists in the file tree. A
-  missing file gives a notice. Save still stores the path.
+  missing file or a folder gives the notice that the file was not found.
+  A link counts as found, with no size notice, because the tree gives the
+  size of the link, not of its target. Save still stores the path.
+- When GitHub cuts the file tree short, the section shows no rules file
+  notice and no suggestion, as the skills list shows only its note.
+- The notice of a private repository says that agents get no skills or
+  rules from it while a path is saved.
+- One timing text: the hints of the repository and of the rules file
+  both say that changes apply at the next start or resume of each cloud
+  computer.
+- Design calls from the mockups: the field shows only while the
+  Repository field names a repository. The order is Repository, Rules
+  file, then the trust switch. The suggestion is a line with the button
+  "Use this file", which only fills the field. A new repository in the
+  draft empties the field. The notices sit with the lookup results.
 - No user-facing text names a sandbox provider.
 
 ## Milestone 1: Mockups
@@ -295,15 +355,16 @@ Depends on: none
 The Skills section gets the Rules file field and its notices, for admins,
 for members, and for a suspended org.
 
-- [ ] Add the Rules file field to
+- [x] Add the Rules file field to
       `docs/mockups/src/entries/app/org-settings/cloud-computer/skills/`.
-- [ ] Add a child page for each state: a found `global/AGENTS.md` with an
+- [x] Add a child page for each state: a found `global/AGENTS.md` with an
       empty field, a saved path that the lookup finds, a saved path that
       it does not find, and a file over 32 KiB.
-- [ ] Show the saved path as text for a member who is not an admin.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that
-      the mockups show.
+- [x] Show the saved path as text for a member who is not an admin.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Update the design and the TODOs of this plan for each problem that
+      the mockups show. The report is in
+      `.context/skills-rules-file/milestone-1-report.md`.
 
 ## Milestone 2: Documentation and protocol
 
@@ -313,7 +374,12 @@ Depends on: 1
       decisions 2 C and 3 A. State the rules file, its path, detection,
       size warning, and Save rules.
 - [ ] State the lookup notices of the rules file in
-      `docs/protocol/org-skills-list.md`.
+      `docs/protocol/org-skills-list.md`, with the cut tree, the folder,
+      the link, and the private repository.
+- [ ] Add `app/org-settings/cloud-computer/skills/rules-file` where
+      `docs/protocol/org-skills.md` and `org-skills-list.md` list the
+      mockup pages.
+- [ ] State decision 5.
 - [ ] State when the rules file updates in
       `docs/protocol/org-skills-copy.md`.
 - [ ] State in `docs/protocol/agent-instructions-delivery.md` that the
@@ -335,22 +401,23 @@ Depends on: none
 These checks confirm the facts that the design relies on. Save the
 evidence under `.context/skills-rules-file/`.
 
-- [ ] Confirm that Claude reads `CLAUDE.md` of its configuration folder
+- [x] Confirm that Claude reads `CLAUDE.md` of its configuration folder
       with the `user` source, before the repository rules. Confirm that
       the `user` source loads nothing else from that folder.
-- [ ] Confirm that a Claude subagent gets that file.
-- [ ] Confirm that Codex reads `AGENTS.md` of its home, also in a resumed
+- [x] Confirm that a Claude subagent gets that file.
+- [x] Confirm that Codex reads `AGENTS.md` of its home, also in a resumed
       session, and its place in the order of the repository rules.
-- [ ] Confirm whether Codex counts its home file in
+- [x] Confirm whether Codex counts its home file in
       `project_doc_max_bytes`, and which file it cuts first.
-- [ ] For decision 4, confirm that Claude reads `~/.claude/CLAUDE.md`
+- [x] For decision 4, confirm that Claude reads `~/.claude/CLAUDE.md`
       after the org file and before the repository rules.
 - [ ] Check two problems that the options check found outside this
       change. Codex may count the agent instructions in its 32 KiB total.
       Claude reads no `AGENTS.md`, so a repository with only `AGENTS.md`
       gives Claude no repository rules. Record a follow-up item for each
       one that holds.
-- [ ] Update the design for each result that differs.
+- [x] Update the design for each result that differs. The evidence is in
+      `.context/skills-rules-file/m3-evidence.md`.
 
 ## Milestone 4: Storage, Worker, and sandbox settings
 
@@ -361,8 +428,11 @@ Depends on: 2, 3
 - [ ] Read and save the path in `worker/app-api/feature-settings.ts` and
       `worker/app-api/feature-settings-data.ts`, and in
       `src/shared/org-settings.ts`.
-- [ ] Add the found rules file and its size to the lookup in
-      `worker/app-api/feature-skills.ts`.
+- [ ] Add two values to the lookup in `worker/app-api/feature-skills.ts`:
+      whether the tree holds `global/AGENTS.md`, and the kind and the size
+      of the saved path. Add Worker tests for both, and for a cut tree.
+- [ ] Add a Worker test for a Save that sends a new repository and a
+      path together.
 - [ ] Pass `CONDUCTIVE_SKILLS_RULES_FILE` in
       `worker/lifecycle/sandbox-environment.ts`.
 - [ ] Add Worker tests for Save, the clear on a changed repository, the
@@ -378,7 +448,8 @@ Depends on: 2, 3
       `crates/cnd-runner-interface/`. Run the type generator.
 - [ ] Read and check the file at each turn in the helper. Warn for a
       refused path, a failed read, and a file over 32 KiB.
-- [ ] Give the file to Claude and Codex, as the design says.
+- [ ] Give the file to Codex, as the design says.
+- [ ] Give the file to Claude, as decision 5 says.
 - [ ] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
       says for decision 4. Add tests for the join, its order, and a home
       file without an org file.
@@ -393,8 +464,12 @@ Tags: ui
 Depends on: 1, 4
 
 - [ ] Add the Rules file field, its suggestion, and its notices to
-      `src/members/MemberComputerTab.tsx` and
-      `src/members/MemberComputerView.tsx`, as the mockups show.
+      `src/shell/settings/SkillsSection.tsx`, and the read-only row to
+      `src/members/ComputerSections.tsx`, as the mockups show.
+- [ ] Move `docs/mockups/src/components/settings/skillsRulesFileCopy.ts`
+      and the rules file part to `src/ui/components/settings/`.
+- [ ] Use the timing words of the design in the repository hint, and the
+      private notice words for a saved path.
 - [ ] Add tests for the field and the notices.
 - [ ] Check the section in a browser. Save a screenshot under
       `.context/skills-rules-file/`.
