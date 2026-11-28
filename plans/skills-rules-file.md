@@ -1,6 +1,6 @@
 # Rules file of the skills repository
 
-Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach on 2026-11-28. Decision 4 is open. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered every decision on 2026-11-28. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 An org admin names one public GitHub skills repository in the Skills
 section of the org settings. The runner copies it into each cloud computer
@@ -114,8 +114,16 @@ but warn on larger file".
 
 ### Decision 4: other rules files in the cloud computer
 
-Open. Asked on 2026-11-28, after Cal asked "what if the user has their
-own agents.md?". The options check of 2026-11-28 widened the root
+Answered on 2026-11-28: Cal chose **A** with his own change: "we should
+apply both - concat if needed". Each agent follows the org rules file and
+the member's own home rules file. Where an agent reads only one such file,
+the runner joins them into one file. The agent's reading of the answer:
+Claude already reads `~/.claude/CLAUDE.md`, so it needs no join. Codex
+cannot see `~/.codex/AGENTS.md`, because the runner gives it its own home.
+So the runner joins that file to the org file in the one `AGENTS.md` that
+Codex reads. The design gives the details. The record below is the item
+as Cal saw it. Asked on 2026-11-28, after Cal asked "what if the user has
+their own agents.md?". The options check of 2026-11-28 widened the root
 question, and added options D, E, and F. Its report is in
 `.context/skills-rules-file/options-check-decision-4.md`.
 
@@ -240,6 +248,26 @@ decision.
   `project_doc_max_bytes` by the size of the org file. Reason: the org
   file then never cuts the repository rules. Milestone 3 confirms this
   count.
+- Home rules files, from decision 4 A with the join. The order for both
+  agents is the org rules file, then the home rules file, then the
+  repository rules. Reason: the more personal and the more specific rules
+  then come later.
+  - Claude reads `~/.claude/CLAUDE.md` and the other home rules files by
+    its own search of the parent folders. The runner adds nothing for
+    them. If Milestone 3 shows another order, the runner joins
+    `~/.claude/CLAUDE.md` into the Claude file in place of the search.
+  - Codex: the runner joins `~/.codex/AGENTS.md`, when it exists, after
+    the org file, with a blank line and a comment line that names each
+    source. With a home file and no org file, Codex gets the home file
+    alone. This is new for Codex: it never read that file in a cloud
+    computer before.
+  - When the two texts are the same, the runner gives the text once.
+    Reason: an old manual install links the same file, and a second copy
+    costs context in every turn.
+  - The runner reads the home file at each turn, as the org file. A
+    missing or unreadable home file gives a log warning only when it is
+    a link that points nowhere.
+  - The Codex size limit grows by the size of the whole joined file.
 - The file loads without trust. It holds plain text. Claude can follow
   `@` imports in it. An import outside the copy needs approval, and the
   runner gives Claude no approval for it.
@@ -291,7 +319,8 @@ Depends on: 1
 - [ ] State in `docs/protocol/agent-instructions-delivery.md` that the
       rules file of the skills repository reaches the agents as a rules
       file, apart from the agent instructions, and why.
-- [ ] State the answer of decision 4.
+- [ ] State decision 4 A with the join: each agent follows the org rules
+      file and its home rules file.
 - [ ] Update the Cloud computer guide in
       `src/marketing/docs/cloud-computer.md`. Read every public guide in
       full for sentences that restate the changed facts.
@@ -314,8 +343,8 @@ evidence under `.context/skills-rules-file/`.
       session, and its place in the order of the repository rules.
 - [ ] Confirm whether Codex counts its home file in
       `project_doc_max_bytes`, and which file it cuts first.
-- [ ] For decision 4 B, D, or E, confirm that `claudeMdExcludes` can
-      skip the home rules files.
+- [ ] For decision 4, confirm that Claude reads `~/.claude/CLAUDE.md`
+      after the org file and before the repository rules.
 - [ ] Check two problems that the options check found outside this
       change. Codex may count the agent instructions in its 32 KiB total.
       Claude reads no `AGENTS.md`, so a repository with only `AGENTS.md`
@@ -350,7 +379,9 @@ Depends on: 2, 3
 - [ ] Read and check the file at each turn in the helper. Warn for a
       refused path, a failed read, and a file over 32 KiB.
 - [ ] Give the file to Claude and Codex, as the design says.
-- [ ] Apply the answer of decision 4.
+- [ ] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
+      says for decision 4. Add tests for the join, its order, and a home
+      file without an org file.
 - [ ] Add tests for the path checks, the size warning, the Claude folder,
       and the Codex homes.
 - [ ] Update the runner, cnd-runner, and interface READMEs.
