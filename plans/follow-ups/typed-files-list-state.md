@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-13, from branch `calummoore/lima-3o44`, review findings 1 and 3.
-- **Location:** `src/files/model/files-store.ts`, `src/files/model/files-snapshot.ts`, `src/files/panel/FilesPanel.tsx:49-51`, `worker/files/errors.ts:4-18`.
+- **Location:** `src/files/model/files-store.ts`, `src/files/model/files-snapshot.ts`, `src/files/panel/FilesPanel.tsx:49-51`, `worker/files/errors.ts:10-26`.
 - **Reason:** the change touches the files store and its snapshot type, which the branch did not change, and the direct fix already ends the visible defect.
 
 - **Terms:**
@@ -15,15 +15,15 @@
 - **Root question:** How does each screen learn whether a list loads, is saved, has no saved copy, or failed to load?
 - **Options:**
   - **A.** Keep the inference in `FilesPanel`, and make `notSaved` also require the status 503. Add a 502 case to `src/files/panel/WaitingLists.test.tsx`. Effort: Small.
-  - **B.** Make the files store publish one state for each list: `loading`, `saved`, `absent` only from a 503 `file_unavailable` reply, or `failed`. `FilesPanel` switches on that value. Update the store tests and the panel tests. Effort: Medium.
+  - **B.** Make the files store publish one state for each list: `loading`, `saved`, `absent` only from a 503 `file_unavailable` reply, or `failed`. `FilesPanel` switches on that value. Update the store tests and the panel tests. Two other items add one state each to this type, as **Related** says: `recovering`, and a state for a list that is not the latest. Effort: Medium.
 - **Left out:** A new Worker error code for "no saved list" changes an API reply and its Worker tests, and the 503 status already gives the same fact.
 - **Wider fix:** B. A type with distinct states removes the inference from `null`.
 - **Previous examples:** Commit `85ca44e9` (#298): the GitHub bar showed "Loading from GitHub" although the app had a stored state.
 - **Related:**
-  - `plans/follow-ups/files-lists-share-recovery.md`: the same code. Its option C does that item and option B of this item in one change.
-  - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: this item is the wider fix of that item. It then needs one more state, for a list that is not the latest, which the pull request bar reads as unknown local work.
+  - `plans/follow-ups/files-lists-share-recovery.md`: the same code. Its option C does that item and option B of this item in one change. It adds the state `recovering`, for a list that waits for a read of the whole list. Changes marks that wait with `stale` at `src/files/model/files-changes-sync.ts:13`, and the tree with `treeStale`.
+  - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: this item is the wider fix of that item. Its option B adds one more state, for a list that is not the latest. The pull request bar reads that state as unknown local work.
   - `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`: the same panel code. A tree whose recovery read failed must fit the typed load state.
   - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: the same damaged saved list. A bucket that a full report never rewrites keeps the HTTP 502 read, which `notSaved` shows as no saved copy.
-  - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same damaged saved list. Its option A drops such a list at a failed read, so the next Changes read answers HTTP 503 in place of HTTP 502. Option B here then shows the dropped list as `absent`, not as `failed`.
+  - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same damaged saved list. Cal chose its option A on 28 November 2026. A drops such a list at a failed read, so the next Changes read answers HTTP 503 in place of HTTP 502. Option B here then shows the dropped list as `absent`, not as `failed`.
 - **Recommendation:** B. It removes the wrong case for each screen that reads a list.
 - **Action:** fix after merge, apply B, because it changes the files store outside the branch, the direct fix already ends the common defect, and the 502 case needs an unreadable saved copy.

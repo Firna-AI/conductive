@@ -26,6 +26,8 @@
 
 **Wider fix:** A is the rule for the class.
 
+**Related:** `plans/follow-ups/changes-deltas-activation.md`: the same case. Its rollout in two releases and its rollback limit are the changes deltas case that the Background cites. A general rule would cover that case.
+
 **Recommendation:** A.
 
 **Action:** ask the user, because it is a process rule for every agent.

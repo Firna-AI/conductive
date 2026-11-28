@@ -1,26 +1,33 @@
 # Changes reads and connects cost the whole list
 
-- **Severity:** Low. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
+- **Severity:** Low. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, the costs that its plan leaves out.
-- **Location:** `worker/files/list-reads.ts`, `worker/files/bucket-read.ts`, `crates/cnd-runner/src/reports/handler.rs`, and `src/files/panel/ChangeList.tsx`.
+- **Location:** `worker/files/list-reads.ts:36` (`workspaceFileLists`), `worker/files/bucket-read.ts:78` (`readBucketList`), `crates/cnd-runner/src/reports/handler.rs:128` (the full refresh at each connect), and `src/files/panel/ChangeList.tsx:109` (the loop that draws every row).
 - **Reason:** The changes deltas change covers the cost of each edit only, and these costs come with each read, connect, or draw.
 
 - **Terms:**
   - **Changes delta:** the event `changes.changed`, an update of the branch changes list with only the rows that change, as `docs/protocol/changes-deltas.md` says.
-- **Background:** Since changes deltas, one edit costs a current tab about 0.5 KB at 5,000 listed rows, in place of about 590 KB. The measurement of 27 November 2026 in the local Worker harness gave 11 storage row changes per edit at both 1,000 and 5,000 rows. Three costs still grow with the list. Each Files read of the changes list returns the complete list. The runner sends a full changes list after each connect, in parts of at most 256 KiB, and the Worker joins them. The Changes panel draws every row, with no virtual list.
-- **Problem:** A later change that raises or removes `FILE_CHANGES_REPORT_MAX_FILES` makes each of these three costs grow with it. At 5,000 rows a full list is about 590 KB.
+  - **Current tab:** a tab whose event socket address has `forms=changes.changed` (`src/shared/events.ts:20`). It gets each changes delta.
+- **Background:**
+  - `FILE_CHANGES_REPORT_MAX_FILES` limits the changes list to 1,000 listed rows (`crates/cnd-runner-interface/src/file_changes.rs:195`, `src/shared/files.ts:50`).
+  - On 26 November 2026, Cal chose to raise that limit to about 5,000 files in its own change, and changes deltas as a separate change. Branch `calummoore/truncation-question-lbd6` holds the raise, which has not merged yet.
+  - A measurement of 27 November 2026 in the local Worker harness gave the size of a full list. It was about 118 KB at 1,000 rows and about 590 KB at 5,000 rows.
+  - Since changes deltas, one edit costs a current tab about 0.5 KB at 5,000 listed rows, in place of about 590 KB. The same measurement gave 11 storage row changes per edit at both 1,000 and 5,000 rows.
+  - Three costs still grow with the list. Each Files read of the changes list returns the complete list. The runner sends a full changes list after each connect, in parts of at most 256 KiB, and the Worker joins them. The Changes panel draws every row, with no virtual list.
+- **Problem:** The raise of the limit to about 5,000 files makes each of these three costs grow with it. At 5,000 rows, a full list is about 590 KB, in place of about 118 KB at 1,000 rows.
 - **Impact if no action:** A higher limit keeps a large cost for each new tab, each reconnect, and each draw of the Changes panel.
 - **Root question:** How do a new tab, a reconnect, and the Changes panel get the changes list at a cost that does not grow with its size?
 - **Options:**
   - **A.** Draw the Changes panel as a virtual list, so only the visible rows mount. Effort: Medium.
-  - **B.** As A, and give the changes read pages, so a tab reads the rows that it shows first. Effort: Large.
-  - **C.** As B, and make the runner send a delta after a reconnect of the same stream when the Worker confirms the revision that it holds. Effort: Large.
-- **Left out:** A lower limit. It undoes the goal of the changes deltas change, which is to let a later change raise the limit.
+  - **B.** As A, and give the changes read pages, so a tab reads the rows that it shows first. This changes the Changes read of the Worker API: "A browser file response holds a complete report", in "Parts and revisions" of `docs/protocol/file-reports.md:104`. So B needs a user decision. Effort: Large.
+  - **C.** As B, and make the runner send a delta after a reconnect of the same stream when the Worker confirms the revision that it holds. This changes the full changes list "after each connect" in "When a full list goes" of `docs/protocol/changes-deltas.md:68-71` and in "Parts and revisions" of `docs/protocol/file-reports.md:65-68`. So C needs a user decision too. Effort: Large.
+- **Left out:** A lower limit. It undoes the goal of the changes deltas change, which is to let a later change raise the limit. It also goes against the raise that Cal chose on 26 November 2026.
 - **Wider fix:** C, because it bounds each of the three costs.
 - **Previous examples:** `plans/follow-ups/large-changed-folder-first-draw.md`, the same drawing cost in All files.
 - **Related:**
   - `plans/follow-ups/large-changed-folder-first-draw.md`, the same cause in the tree. One virtual list component can serve both panels.
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md`, the same cause in the diff read. Each diff read loads the whole saved list only to take its base branch. That item removes this read cost.
-- **Recommendation:** A. It removes the cost that a member feels most, and B and C wait for a higher limit.
-- **Action:** fix after merge, apply A, because the current limit keeps these costs bounded until a later change raises it.
+  - `plans/follow-ups/bounded-legacy-chunk-reads.md`, the same code. Its options change the bounded reads of `worker/files/bucket-read.ts`, and option B here pages `readBucketList` in the same file. Make the second change on top of the first.
+- **Recommendation:** A. It removes the cost that a member feels most, and it changes no requirement. C best protects the codebase, because it bounds each of the three costs, but it needs a user decision.
+- **Action:** fix after merge, apply A, because the limit of 1,000 rows keeps these costs bounded until the raise to about 5,000 files merges.

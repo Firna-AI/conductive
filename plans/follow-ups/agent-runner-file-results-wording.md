@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-23, from branch `calummoore/object-memory-history-and-files-state-14g5` (Milestone 1 docs check).
-- **Location:** `docs/protocol/agent-runner.md:198`
+- **Location:** `docs/protocol/agent-runner.md:204-208`, the sentence at `:208`
 - **Reason:** The sentence is older than the history retention change and changes no requirement of that change.
 
 **Terms**

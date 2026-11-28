@@ -15,7 +15,7 @@
   - The same section says that the Durable Object also hides each value that a run with secrets used, as "The exact-copy filter" in `docs/protocol/secret-requests.md` says.
   - The Privacy page says: "Screens hide each exact copy of a secret value in these paths and names" (`src/marketing/privacy.ts`).
   - `runnerOutputSecretValues` (`worker/chat/runner-output.ts`) joins the secret env vars of the last start with the used values. The runner receipt filters each runner event with it.
-  - Since this branch, the tree and Changes reads build their label filter from these values in the workspace Durable Object, through `runnerOutputLabelFilter` (`worker/files/list-reads.ts`). So the fix of this branch covers the tree read fully.
+  - Since this branch, the tree and Changes reads build their label filter from these values in the workspace Durable Object, through `runnerOutputLabelFilter`. That reader is defined at `worker/chat/runner-output.ts:35`, and `worker/files/list-reads.ts:55` calls it. So the fix of this branch covers the tree read fully.
   - The diff read and the file read still build their filter from `runningOutputSecrets` only, the secret env vars of the last start (`worker/files/handlers.ts:74-75`). The filter labels a diff at `:102` and a file at `:131`.
   - A file page and a diff page show the label of their read in their header (`pageLabel` at `src/files/model/file-labels.ts:59`, used by `src/files/page/FilePage.tsx:88` and `src/files/page/DiffPage.tsx:69`).
   - Four other screen labels use the same filter of the env vars only:
@@ -31,7 +31,7 @@
 - **Options:**
   - **A.** Build the filter of the diff and file reads from the same values as the tree and Changes reads. Read `runnerOutputLabelFilter` in a read of the workspace Durable Object, as `workspaceFileLists` in `worker/files/list-reads.ts` does since this branch. Expose it through `WorkspaceFileLists`, and use it in place of the filter at `worker/files/handlers.ts:74-75`. Extend `worker/files/secret-path-labels.test.ts` with a used org secret and a temporary value, for a diff read and a file read. Cost: each diff and file read also reads and decrypts the used values. Effort: Small.
   - **B.** Give every screen label of a workspace one filter reader.
-    - Make one reader, such as `runnerOutputLabelFilter`, the only way to build a screen label filter of a workspace.
+    - Make one reader the only way to build a screen label filter of a workspace. `runnerOutputLabelFilter` at `worker/chat/runner-output.ts:35` can be that reader.
     - Move the diff and file reads onto it, as A does.
     - Move the four other screen labels onto it: `worker/chat/workspace-labels.ts:15`, `worker/github/output.ts:24`, `worker/lifecycle/continue-output.ts:15`, and `worker/lifecycle/repository-change-output.ts:20`.
     - A caller outside the workspace Durable Object reads the used values through one call into it.
@@ -50,6 +50,7 @@
   - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: work that waits for this fix. Its option B makes each open file and diff read again after a full list. Those reads hide a newly used value only after this fix.
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md`: the same code, the diff branch of `createFilesHandler`. Make the second change on top of the first.
   - `plans/follow-ups/file-reads-have-no-time-limit.md` and `plans/follow-ups/file-reads-after-access-ends.md`: the same code in the diff and file branches of `createFilesHandler`. No options conflict. Make the second change on top of the first.
+  - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/start-step-branch-labels-unmasked.md`: a shared fix. That item labels the start steps with the secret env vars of the last start only. With B here, label them with the one filter reader too.
 - **Recommendation:** B. One filter reader for each screen label hides the used values on every screen of a workspace, and a new label cannot miss them. A alone fixes only the file and diff pages.
 - **Action:** fix after merge, apply B, because `origin/main` has the same filters, and B reaches screens outside the changes deltas change.

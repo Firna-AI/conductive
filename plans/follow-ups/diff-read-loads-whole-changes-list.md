@@ -17,10 +17,11 @@
   - The manifest already holds `baseBranch` for the bucket layout. Each full list and each changes delta writes it. In the old layout, the fields live in the list chunks.
   - `parseDiff` refuses a runner reply that names another base than the request, with HTTP 502 (`worker/files/content.ts:78`). Commit `c41f62825` keeps each diff on the base of the saved list, also after a rename of the default branch.
   - `worker/files/base-branch.test.ts:27` checks that a diff read sends the stored workspace base to the runner.
-  - A full list is about 0.1 MB at the current limit of 1,000 rows, `FILE_CHANGES_REPORT_MAX_FILES`, and about 0.6 MB at 5,000 rows.
+  - `FILE_CHANGES_REPORT_MAX_FILES` limits the list to 1,000 rows today. On 26 November 2026, Cal chose to raise it to about 5,000 files in its own change. Branch `calummoore/truncation-question-lbd6` holds that change, which has not merged yet.
+  - A measurement of 27 November 2026 in the local Worker harness gave the size of a full list. It was about 118 KB at 1,000 rows and about 590 KB at 5,000 rows.
 - **Problem:** Each diff read loads and checks the whole saved Changes list only to take one header field. So damage anywhere in the list fails every diff read with HTTP 502. Each diff read also costs a read of the whole list.
 - **Screenshot:** None, because the damage case needs damaged stored data in a live workspace. A picture would box "This diff didn't open" in a diff tab of a file whose row the damage does not touch.
-- **Impact if no action:** One damaged bucket of the saved list makes every diff tab of the workspace fail, also for rows that the damage does not touch. A later change that raises the row limit makes each diff read cost more.
+- **Impact if no action:** One damaged bucket of the saved list makes every diff tab of the workspace fail, also for rows that the damage does not touch. The raise to about 5,000 files makes each diff read load about 590 KB in place of about 118 KB.
 - **Root question:** How does a diff read learn the base of the saved Changes list without a read of the whole list?
 - **Options:**
   - **A.** Read the base from the manifest.
@@ -43,5 +44,6 @@
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: options that interact. Its option A drops a damaged list at each reader, the diff read among them. After A here, the diff read reads only the manifest, so it finds no damage in the rows.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: the same code, the diff branch of `createFilesHandler`. Make the second change on top of the first.
   - `plans/follow-ups/file-reads-have-no-time-limit.md` and `plans/follow-ups/file-reads-after-access-ends.md`: the same code in `createFilesHandler`. No options conflict. Make the second change on top of the first.
+  - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same code. Both items concern the base of each diff read and the base check of `parseDiff` at `worker/files/content.ts:78`. Option C there lets the Worker accept the base of D1, which **Left out** here rejects. Option A here reads the base from the manifest.
 - **Recommendation:** A. One small manifest read gives the same base, and damage in the rows no longer fails each diff.
 - **Action:** fix after merge, apply A, because `origin/main` has the same diff read, outside the purpose of the changes deltas change.

@@ -39,6 +39,7 @@
 - **Related:**
   - `plans/follow-ups/native-long-history-fixture.md`: the same class in the long history tests. That item gives them one native seeding fixture, and it leaves out the lint because the lint needed the user. Cal chose that lint for this item on 28 November 2026.
   - `plans/follow-ups/standalone-files-transaction-tests.md`: the same class in the file projection tests. `createFilesStorage` in `worker/files/test-support/storage.ts:74` simulates its transaction in a longer body, so the rule of B does not match it.
-- **Recommendation:** B. It keeps the class out at a small cost, and A alone lets a new store in. A branch can apply A before the answer.
+  - `plans/follow-ups/polling-wait-deadline-lint.md` and `plans/follow-ups/test-fixed-sleeps-lint.md`: options that conflict. Option B of each also adds a `no-restricted-syntax` rule for test files in `eslint.config.js`. In flat config, a later block with the same rule for the same files replaces the earlier selectors. The comment at `eslint.config.js:94` says this for `no-restricted-imports`. So one `no-restricted-syntax` block for test files must hold the selectors of all three items.
+- **Recommendation:** B. It keeps the class out at a small cost, and A alone lets a new store in.
 - **Decision:** Cal, 28 November 2026: B, with the new lint rule.
 - **Action:** fix after merge, apply B, because it reaches files outside the changes deltas branch.

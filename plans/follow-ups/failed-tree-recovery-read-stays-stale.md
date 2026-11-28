@@ -18,15 +18,16 @@
   - `AllFiles` (`src/files/panel/FilesPanel.tsx:95`) offers Try again only when no tree exists. The notice under the lists shows only for a failed repair or for the unavailable mark of the sandbox.
   - Since this branch, Changes handles the same case in two ways. A failed recovery read without a cutoff drops the old list (`mergeChangesRead` in `src/files/model/files-changes-sync.ts`). A completed replay retries the stale read (`replayed` in `src/files/model/files-store.ts:171`).
 - **Problem:** After a failed tree recovery read without a cutoff, All files shows the old tree with no notice and no Try again. No new tree read starts until the next file event, and an empty replay only publishes the saved state.
+- **Screenshot:** None, because the case needs a recovery read that fails on the network in a live workspace. A picture would box the old rows of All files, with no notice and no Try again.
 - **Impact if no action:** After the connection returns, All files can show old rows until another file event or a reload. A member can then open a file that no longer exists, or miss a new file.
 - **Root question:** How does All files become current again, or show that it is not current, after its recovery read fails?
 - **Options:**
   - **A.** Retry a stale tree read when a replay completes, as `replayed` in `src/files/model/files-store.ts` does for Changes. Keep the old tree in view. A read that keeps failing while the socket stays open still leaves a stale tree with no notice. Effort: Small.
   - **B.** Do A. Also drop the old tree when its recovery read fails without a cutoff, as a failed read with a cutoff already does. All files then shows "The files didn't load" with Try again, as Changes does since this branch. A short failure hides the whole tree until a read succeeds. Effort: Small.
-  - **C.** Do A. Keep the old tree. While its recovery read has failed, show the existing notice "The latest list of all files is unavailable" under the lists, with no time. `UnavailableLists` (`src/files/panel/UnavailableLists.tsx:44`) already shows that notice with no time for the unavailable mark of the sandbox. It needs a sentence in "Notices of a failed repair" of `docs/protocol/workspace-events.md`, which names only failed repairs, and a mockup variant. Effort: Medium.
+  - **C.** Do A. Keep the old tree. While its recovery read has failed, show the existing notice "The latest list of all files is unavailable" under the lists, with no time. `Rows` at `src/files/panel/UnavailableLists.tsx:44` already shows that notice with no time for the unavailable mark of the sandbox. `UnavailableLists` at `:58` shows `Rows`. It needs a sentence in "Notices of a failed repair" of `docs/protocol/workspace-events.md`, which names only failed repairs, and a mockup variant. Effort: Medium.
   - **D.** Give both lists one policy that retries a failed read with backoff while the socket stays open. It adds background requests, and a read that always fails still shows no notice. Effort: Medium.
 - **Left out:** Wait for the next file event, because an idle workspace then stays stale.
-- **Wider fix:** B, through the shared recovery of `plans/follow-ups/files-lists-share-recovery.md`. Both lists then keep one rule for a failed recovery read.
+- **Wider fix:** None in this item, because option B of `plans/follow-ups/files-lists-share-recovery.md` holds it. That shared recovery gives both lists one rule for a failed recovery read. B here fixes only the tree.
 - **Previous examples:** The review of this branch found the same defect in Changes, and the branch fixed it with A and B for that list.
 - **Related:**
   - `plans/follow-ups/files-lists-share-recovery.md`: the same code. Make this fix on top of that item, or in the same change.

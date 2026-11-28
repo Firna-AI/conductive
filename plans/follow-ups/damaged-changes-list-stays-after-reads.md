@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 2, finding 302.
-- **Location:** `workspaceFileLists` in `worker/files/list-reads.ts`, `FilesState.changes` at `worker/files/state.ts:152`, `queueLocalClean` at `worker/merge-queue/local-work.ts:34`, `presentCompleteChanges` in `worker/chat/browser-changes.ts`, `dropSavedChanges` at `worker/files/storage.ts:161`, `writeBucket` at `worker/files/bucket-write.ts:94`, and "Checks and repairs" in `docs/protocol/changes-deltas.md`.
+- **Location:** `workspaceFileLists` at `worker/files/list-reads.ts:36`, `FilesState.changes` at `worker/files/state.ts:152`, `queueLocalClean` at `worker/merge-queue/local-work.ts:34`, `presentCompleteChanges` at `worker/chat/browser-changes.ts:36`, `dropSavedChanges` at `worker/files/storage.ts:161`, `writeBucket` at `worker/files/bucket-write.ts:94`, and "Checks and repairs" in `docs/protocol/changes-deltas.md`.
 - **Reason:** The fix reaches the Changes read, the diff read, and the merge queue, which the changes deltas branch did not change.
 
 - **Terms:**
@@ -26,7 +26,7 @@
   - The merge queue reads the list only for a stopped workspace or a workspace in error (`queueLocalClean` at `worker/merge-queue/local-work.ts:34`).
   - The Changes read and the diff read then answer HTTP 502. The replay leaves the event out. No reader drops the list.
   - The test case "missing untouched bucket chunk" (`worker/chat/runner-changes-damage.test.ts:63`) passes only with an older tab open, because the receipt then reads the whole list.
-- **Problem:** With only current tabs open, no delta reads a damaged bucket that the delta does not edit. So each Changes read and each diff read fail with HTTP 502 while edits succeed. The failure lasts until a delta edits that bucket, or until a delta comes while an older tab is open. A full list after a connect leaves the bucket damaged while its rows stay the same.
+- **Problem:** With only current tabs open, no delta reads a damaged bucket that the delta does not edit. So each Changes read and each diff read fail with HTTP 502 while edits succeed. The failure lasts until a delta edits that bucket, or until a delta comes while an older tab is open.
 - **Screenshot:** None, because the problem needs damaged stored data in a live workspace. A picture would box "The changes didn't load" in the Changes panel of a current tab after an edit that the workspace took.
 - **Impact if no action:** One damaged bucket can keep Changes and each diff unavailable for each member of the workspace. A restart of the cloud computer does not end it while the rows of that bucket stay the same.
 - **Root question:** How does the workspace repair a saved Changes list that a reader finds damaged, when no delta reads the damaged part?
@@ -58,6 +58,7 @@
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md`: options that interact. Its fix makes the diff read read only the manifest. Then the diff read finds no damage in the rows, and the other three readers still drop the list.
   - `plans/follow-ups/typed-files-list-state.md`: the same damaged list, seen in the browser. After a drop, the Changes read answers HTTP 503 in place of HTTP 502. The panel checks only the error code `file_unavailable`, so it shows both in the same way.
   - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
+  - `plans/follow-ups/merge-queue-wake-sources.md`: the same code in `worker/merge-queue/local-work.ts`. After option A drops the list, `queueLocalClean` returns `unavailable` at `worker/merge-queue/local-work.ts:35` until the next full list. That item owns how the queue wakes from such a wait.
 - **Recommendation:** A. It drops each damaged list that a reader finds, so the next delta or full list rebuilds it through the repair that exists. Choose B if an idle workspace must get its list back before the next edit or connect.
 - **Decision:** Cal, 28 November 2026: A. The branch that applies it extends the drop rule of "Checks and repairs" in `docs/protocol/changes-deltas.md` from a delta to a read in the same change, with this decision and its date.
 - **Action:** fix after merge, apply A, because it reaches readers outside the changes deltas branch.

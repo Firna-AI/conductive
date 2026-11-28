@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, findings 202 and 204.
-- **Location:** `src/files/model/files-sync.ts` (`FilesSync`, `fetchedTree`, `syncRead`, `syncDelta`, and `syncEvent`), `src/files/model/files-changes-sync.ts`, `src/files/model/files-list-deltas.ts`, and the reads of `treeStale` in `src/files/model/files-store.ts`.
+- **Location:** `src/files/model/files-sync.ts:28` (`FilesSync`), `:64` (`fetchedTree`), `:90` (`syncRead`), `:133` (`syncDelta`), and `:159` (`syncEvent`). `src/files/model/files-changes-sync.ts:7` (`ChangesSync`) and `:19` (`replaceChanges`). `src/files/model/files-list-deltas.ts:7` (`mergePendingDeltas`). The reads of `treeStale` at `src/files/model/files-store.ts:101`, `:224`, and `:258`.
 - **Reason:** The shared logic changes the tree recovery that `origin/main` already has, which is outside the purpose of the changes deltas change.
 
 - **Terms:**
@@ -33,6 +33,7 @@
 - **Previous examples:** Commit `4fdb5bc7d` gave the tree its queue after a read cutoff (`src/files/model/files-tree-repair.test.ts:100`). The first Changes recovery of this branch had no queue, so the tab discarded each reply while new deltas arrived. The review of this branch found that, and it found the missed reset that passed all 263 Files tests.
 - **Related:**
   - `plans/follow-ups/typed-files-list-state.md`: the same code. Option C does both items in one change.
+  - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: options that interact. Its option B adds a state for a list that is not the latest to the same typed load state that option C here extends. Build both states into one type.
   - `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`: the same code, in the tree branch of `syncRead`. Make that fix on top of B, or in the same change, so that both lists keep one rule for a failed recovery read.
   - `plans/follow-ups/git-attribute-edit-stale-diff-heading.md`: the same code for its options D and E only, which change the paths that a delta touches. Make the second change on top of the first.
 - **Recommendation:** B. With one state, one replace step, and one merge, a transition that uses the step cannot keep an old mark. The next fix of one list then reaches the other.

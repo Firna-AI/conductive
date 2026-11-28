@@ -14,6 +14,8 @@
   - One known case is the workspace "mokly plan reuse editor files" (ID `I9gPRN_CBcK6E3Y4DYBJiJYHCpPqHVqI8hxeH3e5xGM`, Durable Object ID `2f563499f0d934d5bccdb85a38648e32a60e87e9438ebfc278d6d41b309e4cb1`). It reset at 13:19, 13:26, and 13:29 UTC on 18 November 2026 with no tab open. Each runner message took 0.8 to 2.2 s of CPU, and the runner reconnected about every 3 s.
   - The change keeps only the newest changes list in the history, stores file events above 4 KiB as chunks, bounds each history page to lists of four events and 4 MiB, checks report parts once at the last part, and writes the projection in 64 hash buckets. A local harness at 10 times the first incident's repository measured the largest runner message at 40 MB instead of 63 MB, and a small tree delta at 0.5 MB instead of 42 MB.
   - A later change, changes deltas, also keeps the newest changes delta after the newest full changes list in the history, as `docs/protocol/chat-history.md` says. A runner sends deltas only after a welcome accepts them, and a welcome accepts them only while the Worker variable `CHANGES_DELTAS` is `"on"`. An older tab or an older Mac app then gets each delta as the complete changes list.
+  - `wrangler.jsonc:37` sets `CHANGES_DELTAS` to `"off"`. So no runner sends deltas until the activation that `plans/follow-ups/changes-deltas-activation.md` holds.
+  - This check does not wait for that activation, and it does not repeat after it. The activation task holds its own one-day memory check. After the activation, the Worker builds a complete list from the saved rows for each delta while an older tab or Mac app is open.
 - **Task:**
   1. After the deploy of the change, wait one day.
   2. In the Workers Logs, search the workspace Durable Object namespace for `exceededMemory` and memory resets during that day.
@@ -22,3 +24,4 @@
 - **Impact if no action:** A remaining memory path in production stays unseen until users report a failing workspace.
 - **Needs:** The deployed change, one day of traffic, and read access to the production Cloudflare logs and analytics.
 - **Done when:** One day of logs after the deploy shows no memory reset of the incident workspaces, or each reset is recorded with its cause in a new follow-up item.
+- **Related:** `plans/follow-ups/changes-deltas-activation.md`: the same memory check, one day after the activation of changes deltas. That task holds its own check, so this check does not repeat after the activation.

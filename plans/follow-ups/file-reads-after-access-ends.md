@@ -14,7 +14,7 @@
 - **Background:**
   - A file tab reads a file with `GET .../files/content`, and a diff tab reads a diff with `GET .../files/diff`. Both go to `createFilesHandler` in `worker/files/handlers.ts`.
   - The handler checks the sign-in and the org membership with `gate` (line 39), and the workspace with `filesWorkspace` (line 62).
-  - It then sends the read to the runner through `RunnerFiles` (`worker/files/runner.ts:73-94`), or it reads the file through the fallback file read (lines 118-133). It returns the filtered reply with no second check (line 147).
+  - It then sends the read to the runner through `RunnerFiles` (`worker/files/runner.ts:73-94`), or it reads the file through the fallback file read (lines 115-130). It returns the filtered reply with no second check (line 144).
   - A file or diff read through the runner has no time limit, as `plans/follow-ups/file-reads-have-no-time-limit.md` records. It waits for the reply, a disconnect, or the end of the browser request.
   - The runner connection checks only the workspace token of the runner before it sends (`authorize` and `AuthenticatedRunner.send` in `worker/chat/authenticated-runner.ts:36-54`).
   - A removal from the org signals only the workspaces that the removed member owns (`removeOrgMember` in `worker/members/membership.ts:46-67`).

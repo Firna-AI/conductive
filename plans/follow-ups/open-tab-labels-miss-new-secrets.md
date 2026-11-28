@@ -4,7 +4,7 @@
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 2, finding 301.
 - **Location:** `src/files/model/files-sync.ts:201`, `worker/secrets/run-values.ts:122`, `worker/secrets/request-answer.ts:157`, `worker/secrets/request-records.ts:125` and `:148`, `worker/chat/repair-refusal.ts:28`, "Lost workspace updates" in `docs/protocol/lost-workspace-updates.md`, "The exact-copy filter" in `docs/protocol/secret-requests.md`, and "Events" in `docs/protocol/workspace-events.md`.
-- **Reason:** The fix reaches the secret records and adds a request cause, outside the changes deltas branch, and the gap starts only when deltas are turned on.
+- **Reason:** The fix reaches the secret records and adds a request cause outside the changes deltas branch, and the Changes gap starts only with deltas.
 
 - **Terms:**
   - **Changes delta:** The runner event `changes.changed`. It carries only the rows of the branch changes list that change, as `docs/protocol/changes-deltas.md` says.
@@ -23,12 +23,12 @@
   - The sources grow when a run first uses an org secret, at `view.secrets.use` (`worker/secrets/run-values.ts:122`). They also grow when a member gives a temporary value, at `view.secrets.saveValue` (`worker/secrets/request-answer.ts:157`).
   - The Worker filters the labels of each runner event when it takes the event. A delta carries only the rows that change, so an unchanged row keeps the label of its receipt.
   - Since this branch, the Worker filters with the current values each list that it builds from the saved rows. These are the complete list for older tabs, live and in replay, and the tree and Changes reads. A replay also filters each stored full list again.
-  - A replay sends each stored delta as the Worker stored it.
+  - A replay sends each stored delta as the Worker stored it. So a tab that replays a delta from before a new value gets the old labels of its rows.
   - A current tab applies a delta only to the rows that the delta names (`syncEvent` at `src/files/model/files-sync.ts:201`).
   - On `origin/main`, each Changes update was a full list. So the next update after a new value masked every row again.
-- **Problem:** A current tab that stays open keeps the old label of each unchanged Changes row after a new value joins the filter. So that tab can show a secret value that each new read hides. Each open tab keeps the old labels of unchanged tree entries in the same way. This is also so on `origin/main`, because tree deltas carry only the entries that change. A tab that replays a stored delta from before the new value gets the old labels of its rows too.
-- **Screenshot:** None, because no copy of the app gets deltas while `CHANGES_DELTAS` stays `"off"`. A picture would box a Changes row whose label shows a synthetic secret value. The current tab stayed open while a run first used that value.
-- **Impact if no action:** After the activation, a tab that stays open can show a secret value in Changes. All files can already show it on `origin/main`. This lasts until the tab reloads or gets a full list. The next full list comes at the latest after the next connect of the cloud computer. The two forms then differ in that label.
+- **Problem:** A current tab that stays open keeps the old label of each unchanged Changes row after a new value joins the filter. At the next delta, an older tab gets that row with the new value hidden, so the two forms differ in that label. Each open tab keeps the old labels of unchanged tree entries in the same way, also on `origin/main`.
+- **Screenshot:** None, because no copy of the app gets changes deltas yet, and the All files case needs a live run that uses a secret. A picture would box a Changes row whose label shows a synthetic secret value. The current tab stayed open while a run first used that value.
+- **Impact if no action:** Such a tab can show a secret value that each new read hides: in All files today, and in Changes after the activation. It lasts until the tab reloads or gets a full list, which comes at the latest after the next connect of the cloud computer.
 - **Root question:** How does a label that an open tab already holds come to hide a secret value that becomes active later?
 - **Options:**
   - **A.** Accept the gap and state it.
@@ -38,7 +38,8 @@
     - The Privacy page says that screens hide each exact copy of a secret value in paths and names. Change that sentence too. Read both legal pages and each public guide in full, as `CLAUDE.md` asks for each change of a protocol fact.
     - Effort: Small.
   - **B.** Ask the connected runner for full lists. When the exact-copy filter gets a new value, send the connected runner one `report.refresh` for `changes.updated` and one for `files.snapshot`. Give each a new command ID and no refusal marker.
-    - Send the requests after the commit of each change that adds a value: `worker/secrets/run-values.ts:122` and `worker/secrets/request-answer.ts:157`. A secret env var changes only at a start, and each connect already sends full lists.
+    - Mark the refresh in the two writers of the value records, when they add a value: `use` and `saveValue` of `SecretRequestRecords` (`worker/secrets/request-records.ts:148` and `:125`). Each later caller of them is then covered.
+    - Send the requests after the commit of each change that holds such a mark. Today these changes are at `worker/secrets/run-values.ts:122` and `worker/secrets/request-answer.ts:157`. A secret env var changes only at a start, and each connect already sends full lists.
     - Keep each request in a record apart from the repair record of `refuseReportRepair` (`worker/chat/repair-refusal.ts:28`). A refused answer then gets the normal repair, and no failed-repair notice shows for the request itself.
     - Send no request of a kind while a pending repair of that kind waits for its full list. That full list also passes the new filter. A failed repair sends no new request, so it does not count.
     - The full lists pass the receipt filter with the new value. So the saved lists, the stored history, each open tab of both forms, and each later read get the masked labels.
@@ -55,11 +56,12 @@
   - The runner filter, because the runner does not know the values of org secrets or of temporary values.
   - Full lists for every tab while an older tab is open, because Cal rejected them on 26 November 2026.
   - A full list in place of each delta, because it brings back the cost of each edit that changes deltas remove.
-- **Wider fix:** B. It reuses a request, full reports, and readers that every runner and every tab already have. So each copy of a label gets the new filter. Mark the refresh in `use` and `saveValue` of `SecretRequestRecords` (`worker/secrets/request-records.ts`), the two writers of the value records. Each later caller of them is then covered.
+- **Wider fix:** B. It reuses a request, full reports, and readers that every runner and every tab already have. So each copy of a label gets the new filter. Its mark in the two writers of the value records also covers each later caller of them.
 - **Previous examples:** Commit `b3bba92fe` added masked path and branch labels at the browser boundaries. Commit `10184854a` moved fresh labels into the shared event path. This branch filters each list that the Worker builds from saved rows with the current values.
 - **Related:**
-  - `plans/follow-ups/changes-deltas-activation.md`: the same rollout. The gap of this item starts with that activation. Answer this item before the activation, or accept the gap until its fix ships.
+  - `plans/follow-ups/changes-deltas-activation.md`: the same rollout. The Changes gap of this item starts with that activation. Answer this item before the activation, or accept the gap until its fix ships.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: work that option B needs. After a full list, each open file and diff reads again. Those reads hide a newly used value only after that fix.
+  - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
 - **Recommendation:** B. It masks the label in each open tab of both forms and in the stored history. Each runner and each tab already handle its request and its full lists. Choose A if a full tree and a full list for each new value cost too much for this rare case.
 - **Decision:** Cal, 28 November 2026: B. The branch that applies it adds the request cause to `docs/protocol/lost-workspace-updates.md` and the trigger to "The exact-copy filter" in `docs/protocol/secret-requests.md` in the same change, with this decision and its date.

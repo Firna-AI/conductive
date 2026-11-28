@@ -10,19 +10,26 @@
 - **Native storage:** the SQLite storage of the production workspace Durable Object, which the chat tests run through `nativeChatStore`.
 - **Forward page:** one page of stored chat history in event order. Since 24 November 2026 a page ends at 4 MiB of shown events, the connection budget, or 2,048 stored steps.
 
-**Background:** Forward pages became much larger on 24 November 2026, so a test that checks a page break now seeds thousands of events. Each test builds its own seeding. One test used a hand-written in-memory store until the review moved it back to native storage. The user chose on an earlier date to run chat tests on the real object, not on a hand-written store. Since 27 November 2026, `historyMemory()` in `worker/chat/history-memory.test-support.ts` returns `ChatData` without `transaction`. So the typecheck rejects a `ChatStore` over it, and the helper only stages records for native seeds.
+**Background:**
+- Forward pages became much larger on 24 November 2026, so a test that checks a page break now seeds thousands of events. Each test builds its own seeding.
+- One test used a hand-written in-memory store until the review moved it back to native storage. The user chose on an earlier date to run chat tests on the real object, not on a hand-written store.
+- Since 27 November 2026, `historyMemory()` in `worker/chat/history-memory.test-support.ts` returns `ChatData` without `transaction`. So the typecheck rejects a `ChatStore` over it, and the helper only stages records for native seeds.
+- `seedHistory` in the same file stages its records through `historyMemory()`. Outside that file, the one caller is `worker/chat/browser-native-replay.test.ts:30`, which stages one large file report to reach the page byte limit of a replay.
 
-**Problem:** Each long-history test supplies its own seeding, and a new test can again reach for a hand-written store.
+**Problem:** Each long-history test supplies its own seeding, so each new page-break test repeats that setup.
 
-**Impact if no action:** Long-history tests stay slow to write, and one of them can again test a store that production does not use.
+**Impact if no action:** Long-history tests stay slow to write, and each separate seeding can miss the index state that production writes.
 
 **Root question:** How do long-history tests seed and read many events on native storage with one shared setup?
 
 **Options:**
-- **A.** Add one fixture in the native test object that seeds many stored events in batches, with the index state that production writes, and move the long-history tests to it. The fixture must seed both stored layouts of file events: the descriptor with chunks, and the inline event that the Worker before PR #675 stored up to 1 MiB. Effort: Medium.
+- **A.** Add one fixture in the native test object that seeds many stored events in batches, with the index state that production writes, and move the long-history tests to it. The fixture must seed both stored layouts of file events: the descriptor with chunks, and the inline event that the Worker before PR #675 stored up to 1 MiB. Move `worker/chat/browser-native-replay.test.ts` to the fixture too, so that no test stages records by hand. Effort: Medium.
 - **B.** Give the forward read a `limits` input, as the newest-first read already has, so tests can force page breaks with small fixtures. It adds a product input that production never sets. Effort: Medium.
 
-**Left out:** A lint against hand-written stores: `plans/follow-ups/hand-written-chat-store-lint.md` adds it, as Cal chose on 28 November 2026.
+**Left out:**
+- A lint against hand-written stores: `plans/follow-ups/hand-written-chat-store-lint.md` adds it, as Cal chose on 28 November 2026.
+- A hand-written store that seeds the events, because the user chose to run chat tests on the real object.
+- Only two options remain, because a page-break test needs either many seeded events or a smaller page limit.
 
 **Wider fix:** None in this item. Since 27 November 2026, no test can build a `ChatStore` over `historyMemory()`. The lint of `plans/follow-ups/hand-written-chat-store-lint.md` would stop the other hand-written stores.
 

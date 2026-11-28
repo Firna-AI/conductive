@@ -1,10 +1,10 @@
 # A Git attribute edit leaves diff headings stale
 
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Fix after merge.
+- **Kind:** Needs decision.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, finding 1.
 - **Location:** `crates/cnd-runner/src/reports/changes.rs:74`, `crates/cnd-runner/src/reports/updates.rs:156`, `crates/cnd-runner/src/reports/refreshes.rs:54`, `crates/cnd-runner/src/repository/diff.rs:86`, and "When a full list goes" in `docs/protocol/changes-deltas.md`.
-- **Reason:** The bug is Low and Rare, and no user meets it while `CHANGES_DELTAS` stays `"off"`, so a later branch can fix it before the activation.
+- **Reason:** B adds a case to a protocol rule, which needs the user, and the listed-row case reaches no user while `CHANGES_DELTAS` stays `"off"`.
 
 - **Terms:**
   - **Changes delta:** The runner event `changes.changed`. It carries only the rows of the branch changes list that change, as `docs/protocol/changes-deltas.md` says.
@@ -15,7 +15,9 @@
   - An open diff tab reads its patch again when an update names its path. A full changes list names each path of the old and the new list. A changes delta names only the paths of its removes and upserts.
   - The tree update of the same scan names each path whose content changes (`crates/cnd-runner/src/reports/updates.rs:156`).
   - The runner sends a full list in place of a delta after a change of the base commit or of the base branch. The baseline filter of `ChangesHistory::update` makes that choice (`crates/cnd-runner/src/reports/changes.rs:74-80`).
-  - The reason is in "When a full list goes" of `docs/protocol/changes-deltas.md`. After a change of the base, each listed diff can change with no change of its row.
+  - The reason is in "When a full list goes" of `docs/protocol/changes-deltas.md`. After a change of the base, each listed diff can change with no change of its row. Cal approved that rule and its reason with the plan of this branch on 27 November 2026.
+  - No protocol doc requires in general that an open diff reads again when its patch changes. The docs name fixed cases only: a refreshed path, the rows of a delta, a full list, and a full tree after a repair.
+  - "In the browser" in `docs/protocol/changes-deltas.md` says that a Git attribute edit can also change a listed diff without changing its row. It gives that case no rule.
   - The diff read and the line counts use the attributes of the work tree (`crates/cnd-runner/src/repository/diff.rs:86` and `crates/cnd-runner/src/repository/changes.rs:88`).
   - The open diff of an omitted row has the same stale heading after an attribute edit, also on `origin/main`. `omitted_diff_paths` (`crates/cnd-runner/src/reports/refreshes.rs:54`) refreshes such a diff only after a change of the base commit or of a row of the complete list.
   - An edit of `.git/info/attributes` or of a Git setting changes no file of the work tree, so it sends no event, also on `origin/main`. This item does not cover it.
@@ -26,7 +28,7 @@
 - **Root question:** How does each open diff learn that its patch changed when its row and its contents stay the same?
 - **Options:**
   - **A.** Refresh through the tree update each listed row, with its previous path, in the folder of the changed attribute file and below it. Keep the refresh budgets, and add a regression with a real Git diff. It can read again diffs whose patch stays the same. Effort: Medium.
-  - **B.** Send a full changes list when a Git attribute file changes. Add one condition to the baseline filter of `ChangesHistory::update` (`crates/cnd-runner/src/reports/changes.rs:74`): no path that `content_paths` returns ends in `.gitattributes`. Add the case beside the base change in "When a full list goes" of `docs/protocol/changes-deltas.md`. Add a regression with a real Git diff. It sends every row after a rare edit. Effort: Small.
+  - **B.** Send a full changes list when a Git attribute file changes. Add one condition to the baseline filter of `ChangesHistory::update` (`crates/cnd-runner/src/reports/changes.rs:74`): no path that `content_paths` returns has the file name `.gitattributes`. A test of the end of the path is not enough, because it also matches a name such as `x.gitattributes`. Add the case beside the base change in "When a full list goes" of `docs/protocol/changes-deltas.md`. Add a regression with a real Git diff. It sends every row after a rare edit. Effort: Small.
   - **C.** Record the effective Git diff settings of each listed path in each scan, and refresh each path whose settings change. It adds Git work to each scan. Effort: Large.
   - **D.** In the browser, make each applied changes delta read each open diff again. It needs no list of the inputs of a patch. It changes the browser refresh rules of `docs/protocol/changes-deltas.md`, and each edit again reads each open diff of each tab. A Mac app with the web app of this release keeps the defect. Effort: Small.
   - **E.** In the browser, when a delta touches a `.gitattributes` path, touch each Changes path in its folder and below it. A Git rule then lives in the browser. A Mac app with the web app of this release keeps the defect. Effort: Small.
@@ -39,11 +41,11 @@
   - Read an open diff again on focus or on a timer, because the heading stays stale while the tab stays in view.
   - A rule in the Worker, because the Worker holds no Git state and sees the same path events as the browser.
   - A new header field that tells tabs to read the listed diffs again. It adds a wire field, Worker storage, and a browser rule, and B needs no new field.
-- **Wider fix:** D. It needs no list of the inputs of a patch, so it also covers a later input. It changes a browser requirement of `docs/protocol/changes-deltas.md`, which needs the user, and it brings back a read of each open diff for each edit.
+- **Wider fix:** H. The full-list check and the refresh plan then share one comparison value, so a later input of a patch needs one change. Its full list and its tree refreshes reach every reader, also an older Mac app. It changes "When a full list goes" and the refresh rule of `docs/protocol/file-reports.md`, which needs the user. D needs no list of the inputs of a patch. But with D, an older Mac app keeps the defect, and each edit reads each open diff again.
 - **Previous examples:** Commit `d0801ded8` added the refreshes of omitted diffs after a base change, in `crates/cnd-runner/src/reports/refreshes.rs`. `plans/follow-ups/base-rename-omitted-diff-stale.md` records a missed refresh after a rename of the base branch. `plans/follow-ups/reverted-file-tab-stays-stale.md` records an open file whose refresh never comes.
 - **Related:**
-  - `plans/follow-ups/changes-deltas-activation.md`: work that waits for this fix. Release the fix to the sandboxes before the activation pull request sets `CHANGES_DELTAS` to `"on"`, or the activation ships the defect.
+  - `plans/follow-ups/changes-deltas-activation.md`: work that waits for this fix. Release the fix to the sandboxes before the activation pull request sets `CHANGES_DELTAS` to `"on"`, or the activation ships the defect. So the answer to this item blocks the activation too.
   - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same class and the same function, `omitted_diff_paths`. Option H fixes both items.
   - `plans/follow-ups/files-lists-share-recovery.md`: the same browser code for options D and E only, in `src/files/model/files-changes-sync.ts` and `src/files/model/files-sync.ts`. Make the second change on top of the first.
 - **Recommendation:** B. One condition in the runner puts the rare attribute edit under the full-list rule of a base change, which every reader already follows. H best protects the codebase, because it also refreshes the omitted rows and closes `plans/follow-ups/base-rename-omitted-diff-stale.md`.
-- **Action:** fix after merge, apply B, because the bug is Low and Rare, and `CHANGES_DELTAS` stays `"off"` until the activation pull request.
+- **Action:** ask the user, because B adds a case to "When a full list goes" in `docs/protocol/changes-deltas.md`, and no requirement or user decision covers it.

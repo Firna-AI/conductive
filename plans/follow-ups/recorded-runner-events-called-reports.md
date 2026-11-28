@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, outside the scope.
-- **Location:** `src/test-support/README.md:51`, `worker/test-support/README.md:164`, and `src/test-support/recorded-files.ts:87`.
+- **Location:** `src/test-support/README.md:51-52`, `worker/test-support/README.md:164`, and `src/test-support/recorded-files.ts:87`.
 - **Reason:** `origin/main` has the same fixture and the same words, and the changes deltas change did not touch them.
 
 - **Terms:**
@@ -24,6 +24,6 @@
   - A script that writes the list of forms, because a tool and a new check cost more than one fixture needs.
   - So two real choices remain: correct words in the guides, or a pointer from the guides to the code.
 - **Wider fix:** B. A guide that names the fixture and points to its code stays correct when an event changes.
-- **Previous examples:** Commit `d46c855ae` wrote a list of the `FileEvent` forms in `src/shared/README.md` that left out tree deltas.
+- **Previous examples:** Commit `d46c855ae` wrote "`FileEvent` contains complete browser reports." in `src/shared/README.md`. That sentence left out tree deltas.
 - **Recommendation:** B. The facts then live once, beside the events that they describe.
 - **Action:** fix after merge, apply B, because the words are on `origin/main`, outside the changes deltas change.
