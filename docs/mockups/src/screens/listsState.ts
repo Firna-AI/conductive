@@ -9,8 +9,8 @@ export const listsStateProperties = {
   /**
    * The lists of All files and Changes: limited, or complete, as without
    * this property. The limited lists belong to a branch with 68,412 files
-   * and folders that changes 2,243 files. All files keeps 50,000 entries and
-   * Changes keeps 1,000 files. Each list shows a notice of what it leaves
+   * and folders that changes 3,243 files. All files keeps 50,000 entries and
+   * Changes keeps 2,000 files. Each list shows a notice of what it leaves
    * out, and the summary and the tab of Changes count the whole change.
    * `tree` and `lostUpdate` add the notices of a list that is not the
    * latest one beside them. The property is optional, because the parts

@@ -17,7 +17,7 @@ import { nextEnvelope } from './recorded-repairs'
  * The lists of a large branch as a new runner reports them, for the
  * development pages: the story of `app/files/limited` in the mockups. The
  * branch recorded the address answers of its tests again. Changes keeps
- * 1,000 files and its omitted totals count the 1,243 others. All files
+ * 2,000 files and its omitted totals count the 1,243 others. All files
  * keeps 50,000 entries, leaves out 18,412, and has no `tsconfig.json`.
  * Development and tests only.
  */

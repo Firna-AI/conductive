@@ -13,7 +13,7 @@
 - **Terms:**
   - **Saved list:** The last file list that the workspace received before a newer list became unavailable or its repair failed.
   - **Unavailable notice:** The amber row under the Files lists, such as "The latest list of all files is unavailable" or "The latest list of changes is unavailable" with the time since the repair failed.
-  - **Large-branch example:** The catalogue pages whose lists are limited: All files keeps 50,000 of 68,412 entries, and Changes lists 1,000 of 2,243 files.
+  - **Large-branch example:** The catalogue pages whose lists are limited: All files keeps 50,000 of 68,412 entries, and Changes lists 2,000 of 3,243 files.
   - **Link table:** `docs/mockups/src/limitedListPaths.ts`. `ScreenLink` reads it through the `LinkPages` context that `WorkspaceScreen` sets, so each file link of a large-branch page opens the large-branch copy of the page.
 - **Background:** The app keeps the saved list and its unavailable notice in every view, also while a file is open, until the next complete list arrives (`docs/mockups/src/screens/lostUpdates.tsx:37`, `docs/mockups/src/components/files/FilesPanel.tsx:204`). A catalogue page draws one fixed state, and a Mokly link cannot carry state, so each destination needs its own page.
 - **Problem:** On `app/files/changes/limited/repair-failed` and `app/files/limited/unavailable`, a press on a file, a list tab, or a phone back link opens a page whose lists look current, with no amber notice. The saved complete-list pages on `main` do the same: `app/chat/lost-updates`, `app/chat/unavailable-files`, and the `saved-list` and `no-list` part pages of the files panel link to `app/files/diff`, `app/files/code`, `app/files/markdown`, and `app/files/changes`.

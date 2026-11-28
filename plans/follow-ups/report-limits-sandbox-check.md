@@ -7,9 +7,9 @@
 - **Reason:** The check needs the deployed Worker and a sandbox whose cloud computer software has its normal update to the new runner.
 
 - **Terms:**
-  - **Report limits:** New cloud computer software reports at most 50,000 file tree entries and 1,000 changed files, with the counts of what it leaves out (`docs/protocol/file-reports.md`).
+  - **Report limits:** New cloud computer software reports at most 50,000 file tree entries and 2,000 changed files, with the counts of what it leaves out (`docs/protocol/file-reports.md`).
 - **Background:** The change limits the file tree and changes reports of new runners, keeps the omitted totals in the Worker, and shows them in the Files panel. Older runners keep complete lists until their normal update. Tests and one-time measurements covered the change before the merge, with a synthetic large branch.
-- **Task:** In a workspace whose cloud computer runs the new runner, use a branch with more than 50,000 tree entries and more than 1,000 changed files.
+- **Task:** In a workspace whose cloud computer runs the new runner, use a branch with more than 50,000 tree entries and more than 2,000 changed files.
   - Confirm that All files lists 50,000 entries and shows the notice with the number left out.
   - Confirm that the Changes tab and summary count the whole change, and that its notice gives the number of files left out.
   - Reconnect the cloud computer, and confirm that both notices stay with the same counts.

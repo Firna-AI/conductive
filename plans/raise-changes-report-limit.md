@@ -133,6 +133,14 @@ Contract owners:
   costs more CPU than before the limit. E best protects the codebase.
 - **Action:** ask the user, because the options trade coverage against
   the cost of each report and each draw, and no option is clearly best.
+- **Outcome:** A. Cal answered "impl" on 26 November 2026, after the
+  message that recommended A. The orchestrator read it as approval of
+  the plan with the recommended option.
+
+Design call, 26 November 2026, the orchestrator: the mockup story keeps
+its 1,243 omitted files and their line totals, and lists 2,000 files. So
+the branch changes 3,243 files, which add 80,728 lines and remove 25,809
+lines. Reason: the notice text and most tests keep their numbers.
 
 Measured cost: Milestone 3 measures the Worker CPU, the rows written, and
 the bytes of one report at 1,000 files and at the chosen limit, with two
@@ -150,32 +158,33 @@ Depends on: none
 The limited Changes story of the mockups lists 1,000 files and leaves out
 1,243. It changes to the new limit.
 
-- [ ] Update `docs/mockups/src/fixtures/limitedFiles.ts` so that Changes
+- [x] Update `docs/mockups/src/fixtures/limitedFiles.ts` so that Changes
       lists the new limit and leaves out 1,243 files. Update the totals
       and the doc comments.
-- [ ] Update the notes of
+- [x] Update the notes of
       `docs/mockups/src/entries/app/files/changes/limited/index.mockup.tsx`
       and `docs/mockups/src/screens/listsState.ts`. Record Cal's decision
       of 26 November 2026 beside the record of M4 = F.
-- [ ] Update `docs/mockups/catalogue-attachments-and-files.md`.
-- [ ] Run `npm run mockups:check`. Smoke-test `app/files/changes/limited`
+- [x] Update `docs/mockups/catalogue-attachments-and-files.md`.
+- [x] Run `npm run mockups:check`. Smoke-test `app/files/changes/limited`
       and `app/files/limited` with `npm run mockups:serve`.
-- [ ] Update the design and the TODOs of this plan for each problem that
+- [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
+- Evidence: `.context/raise-changes-report-limit/mockups-check.log`.
 
 ## Milestone 2: Documentation and protocol
 
 Depends on: 1
 
-- [ ] Update [Report limits](../docs/protocol/file-reports.md#report-limits)
+- [x] Update [Report limits](../docs/protocol/file-reports.md#report-limits)
       with the new limit and Cal's decision of 26 November 2026.
-- [ ] Update `runner/file-reports.md` and `runner/event-limits.md`.
-- [ ] Update `src/marketing/docs/files-and-changes.md`. Read every public
+- [x] Update `runner/file-reports.md` and `runner/event-limits.md`.
+- [x] Update `src/marketing/docs/files-and-changes.md`. Read every public
       guide in full for other sentences that restate the limit.
-- [ ] Read the Terms page in `src/marketing/terms.ts` and the Privacy
+- [x] Read the Terms page in `src/marketing/terms.ts` and the Privacy
       page in `src/marketing/privacy.ts` in full. Update each sentence
       that restates the limit. Today none does.
-- [ ] Update the follow-up items
+- [x] Update the follow-up items
       `plans/follow-ups/base-rename-omitted-diff-stale.md` and
       `plans/follow-ups/report-limits-sandbox-check.md`.
 
@@ -183,27 +192,30 @@ Depends on: 1
 
 Depends on: 2
 
-- [ ] Set `FILE_CHANGES_REPORT_MAX_FILES` in
+- [x] Set `FILE_CHANGES_REPORT_MAX_FILES` in
       `crates/cnd-runner-interface/src/file_changes.rs` and in
       `src/shared/files.ts`.
-- [ ] Update the development lists in
+- [x] Update the development lists in
       `src/test-support/limited-file-lists.ts` and
       `src/files/development.md`.
-- [ ] Update the expected texts of the limited list tests, such as
+- [x] Update the expected texts of the limited list tests, such as
       `src/files/panel/LimitedLists.test.tsx` and
       `src/files/panel/FilesPanel.test.tsx`.
-- [ ] Measure the Worker CPU, the rows written, and the bytes of one
+- [x] Measure the Worker CPU, the rows written, and the bytes of one
       report at 1,000 files and at the new limit, with two open tabs.
       Measure the first draw and the re-render of Changes in the browser.
       Save the result under `.context/raise-changes-report-limit/`.
-- [ ] Run the Rust checks and the targeted tests of `AGENTS.md`.
+      Result: about 1.3 to 1.8 times the Worker time of 1,000 files, one
+      part of 254 KB, and about twice the draw time of Changes, in line
+      with the estimate. Evidence: `measurements.md` in that folder.
+- [x] Run the Rust checks and the targeted tests of `AGENTS.md`.
 
 ## Milestone 4: Verification, commit, review, and pull request
 
 Depends on: 1, 2, 3
 
-- [ ] Run the complete gate and the Rust checks named in `AGENTS.md`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Run the complete gate and the Rust checks named in `AGENTS.md`.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

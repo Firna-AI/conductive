@@ -57,7 +57,7 @@ branch.
 
 The scan collects tracked paths, untracked paths, and paths from the base
 commit. Each scan stays complete. Only the reports keep at most 50,000
-tree entries and 1,000 changed files, as
+tree entries and 2,000 changed files, as
 [Report limits](../docs/protocol/file-reports.md#report-limits) says.
 Ignored context files join the tree and its readable content
 identities. They do not join the Git changes or checkpoint identities.

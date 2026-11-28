@@ -106,11 +106,11 @@ it(
     // A limited list counts the whole change, with its omitted totals.
     server.json('GET', filePaths.changes(org, id), {
       ...toolFixtures().changes,
-      summary: { files: 1_000, added: 24_862, removed: 7_966 },
+      summary: { files: 2_000, added: 49_724, removed: 15_932 },
       omitted: { files: 1_243, added: 31_004, removed: 9_877 },
     })
     expect(text(await panel(server, 'changes'))).toMatch(
-      /^All files Changes 2,243 Checks 2,243 files changed \+55,866 −17,843 The totals include 1,243 files that are not listed\. Review them in the terminal, or ask the agent\. src\/app\/checkout\/ useAddressAutocomplete\.ts /,
+      /^All files Changes 3,243 Checks 3,243 files changed \+80,728 −25,809 The totals include 1,243 files that are not listed\. Review them in the terminal, or ask the agent\. src\/app\/checkout\/ useAddressAutocomplete\.ts /,
     )
   },
 )

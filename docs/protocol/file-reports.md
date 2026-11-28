@@ -31,11 +31,16 @@ decision number names a dated record, as
   Reason: paths have no fixed byte length, so an item count cannot bound an event.
 - A complete tree report of a new runner holds at most 50,000 entries.
   Files and folders count together, and each path counts once.
-- A complete changes report of a new runner holds at most 1,000 changed
-  files.
+- A complete changes report of a new runner holds at most 2,000 changed
+  files (Cal, 26 November 2026).
 - Reason: the Durable Object of one workspace has a memory limit of
   128 MB. Large reports passed that limit while the object stored,
   published, or replayed them (Cal, 20 November 2026).
+- Reason for 2,000 changed files: the stored history keeps only the newest
+  changes list. So the changes limit bounds the cost of each report: the
+  work of the workspace, the bytes to each tab, and the draw of Changes.
+  2,000 files fit one part and keep that cost small. 5,000 and 10,000
+  files, and a byte budget beside the count, were not chosen.
 - These ways were not chosen:
   - A changes list at most once in N seconds. The panel then lags.
   - Deltas of the changes list. They change the runner, the Worker, the
