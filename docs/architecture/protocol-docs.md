@@ -205,6 +205,9 @@ This page lists each protocol doc and what it covers.
     text, its key, the written prompt, the explanation and its anchor, the
     marks in the parent chat, the popover, a closed explanation, and
     read-only workspaces.
+    - [The Explain popover](../protocol/explain-popover.md): the place of
+      the popover, its follow-up field, Expand and Close, its keys and
+      focus, and its size on a computer.
 - [Model favourites](../protocol/model-favourites.md): the favourites of
   each member, the rows and the marks of the model menu, All models, the
   hidden favourites, and the Favourites section of Preferences.
@@ -221,9 +224,12 @@ This page lists each protocol doc and what it covers.
   - [Chat links](../protocol/chat-links.md): the links of agent messages
     and of sent messages, the labels of Markdown links, the images of
     agent messages, local addresses, and links in code.
+  - [Chat code blocks](../protocol/chat-code-blocks.md): the colours of
+    the code blocks of agent messages and of the file preview, from their
+    fence labels, and the Copy code button.
   - [Chat message lines](../protocol/chat-message-lines.md): how each agent
     message shows as one line in the work of a turn, closed and open, with
-    its tables, headings, quotes, rules, and line breaks.
+    its tables, headings, quotes, rules, code blocks, and line breaks.
 - [GitHub tokens](../protocol/github-tokens.md): the git and CLI account
   scope of a cloud computer, the author of each commit in a sandbox, the copy
   and lookup of the skills repository, and the GitHub actions of the
@@ -242,8 +248,8 @@ This page lists each protocol doc and what it covers.
     of a change note, and the access of a turn, which does not depend on
     the sender line.
   - [Agent instructions: facts that change](../protocol/agent-instructions-changes.md):
-    the parent, the depth, and the capabilities, which can change during a
-    session.
+    the branches, the parent, the depth, and the capabilities, which can
+    change during a session.
   - [Base prompts](../protocol/base-prompts.md): the base prompt of Claude
     agents and the base instructions of Codex agents.
   - [Agent instructions: how each agent gets them](../protocol/agent-instructions-delivery.md):
