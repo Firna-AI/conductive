@@ -227,9 +227,18 @@ async fn base_change_and_new_uncommitted_file_after_tree_repair_refresh_the_omit
     assert_eq!(listed_changes(&events), (vec!["a-untracked"], Some(1)));
 }
 
+/// The Changes limit of the return tests. The capped case passes it.
+const RETURN_CHANGES_LIMIT: usize = 2;
+
 async fn check_return_to_original_base(deletions: usize) {
     let original = named_snapshot(&["live"]);
-    let h = Fixture::new(original.clone());
+    let h = Fixture::with_limits(
+        original.clone(),
+        ReportLimits {
+            changed_files: RETURN_CHANGES_LIMIT,
+            ..ReportLimits::default()
+        },
+    );
     h.files.refresh(true, None, None).await.unwrap();
     assert_eq!(listed_changes(&h.take()), (vec![], Some(0)));
 
@@ -260,12 +269,12 @@ async fn check_return_to_original_base(deletions: usize) {
 
 #[tokio::test]
 async fn restores_diffs_after_returning_from_a_tree_repair_with_capped_deletions() {
-    check_return_to_original_base(1_001).await;
+    check_return_to_original_base(RETURN_CHANGES_LIMIT + 1).await;
 }
 
 #[tokio::test]
 async fn restores_diffs_after_returning_from_a_tree_repair_with_complete_changes() {
-    check_return_to_original_base(2).await;
+    check_return_to_original_base(RETURN_CHANGES_LIMIT).await;
 }
 
 #[tokio::test]

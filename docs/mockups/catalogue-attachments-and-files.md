@@ -160,6 +160,8 @@ its tests again. So it holds 68,412 files and folders, and it changes
 3,243 files. Each limited list shows its notice in a quiet row: at the top
 of All files, and under the summary of Changes. The row stays in view
 while the rows scroll. Each count comes from the list, not from the limit.
+Each page draws only the first rows of its lists, and every count belongs
+to the whole report.
 The file counts of the Changes tab and of the summary, the line totals,
 and the counts in the notices, show with thousands separators. Items 1 F
 and 2 B show only
@@ -184,8 +186,8 @@ standard pages.
   after a read of the files that failed. The row at the top keeps its
   count, and the amber notice "The latest list of all files is unavailable"
   stays under the lists, with no time.
-- `app/files/changes/limited` has Changes with 2,000 files, in the order of
-  Changes, by path. The summary and the Changes tab give the whole change:
+- `app/files/changes/limited` has Changes that lists 2,000 files and draws
+  the first of them, in the order of Changes, by path. The summary and the Changes tab give the whole change:
   3,243 files, which add 80,728 lines and remove 25,809 lines. The row under
   the summary says "The totals include 1,243 files that are not listed.
   Review them in the terminal, or ask the agent." Its `repair-failed`

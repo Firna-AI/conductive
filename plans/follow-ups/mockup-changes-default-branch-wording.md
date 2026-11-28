@@ -3,13 +3,13 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-23, from branch `calummoore/object-memory-runner-report-limits-0m1g`, a problem that the round 3 finding checks found outside the scope.
-- **Location:** `docs/mockups/src/entries/app/files/changes/index.mockup.tsx:11` and `docs/mockups/src/components/files/ChangeList.tsx:93`.
+- **Location:** `docs/mockups/src/entries/app/files/changes/index.mockup.tsx:11`, `docs/mockups/src/components/files/ChangeList.tsx:93`, `docs/mockups/src/entries/components/files/ChangeList.mockup.tsx:19`, `docs/mockups/src/entries/app/files/diff/index.mockup.tsx:12`, and `docs/mockups/src/fixtures/files.ts:3`.
 - **Reason:** The wording is already on `main`, and the change that found it only added a sentence after it.
 
 - **Severity:** Low. **Effort:** Small.
 - **Source:** Review.
 - **Category:** Docs or spec.
-- **Location:** `docs/mockups/src/entries/app/files/changes/index.mockup.tsx:11` and `docs/mockups/src/components/files/ChangeList.tsx:93`.
+- **Location:** `docs/mockups/src/entries/app/files/changes/index.mockup.tsx:11`, `docs/mockups/src/components/files/ChangeList.tsx:93`, `docs/mockups/src/entries/components/files/ChangeList.mockup.tsx:19`, `docs/mockups/src/entries/app/files/diff/index.mockup.tsx:12`, and `docs/mockups/src/fixtures/files.ts:3`.
 - **Terms:**
   - **Base branch:** The branch that a workspace compares its branch with. It is the default branch unless the member picked another branch.
 - **Background:** `docs/protocol/workspace-tools.md:134` says that Changes compares from the merge base with the workspace's base branch. `docs/protocol/base-branches.md:53-54` says that a workspace can start from a picked base branch.

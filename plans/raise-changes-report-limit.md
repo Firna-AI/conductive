@@ -18,9 +18,10 @@ each scan whose changes data changed. Its measurements, from
 the deleted plan at commit `7d89b5a7e`: at 1,000 files, CPU per agent
 edit fell from about 55 ms to 27 ms, rows written fell from 82 to 59, and
 history growth fell from 0.43 MB to 0.11 MB per edit. Since then, the
-stored history keeps only the newest changes list, as
-[Chat history](../docs/protocol/chat-history.md) says. So a larger list no
-longer grows the history with each edit.
+stored history can drop each earlier changes list, as
+[Chat history](../docs/protocol/chat-history.md) says. Lists stored before
+that rule stay. So a larger list no longer grows the new history with each
+edit.
 
 Cal's decision of 26 November 2026: "1 = A, followed by B as a separate
 change".
@@ -216,6 +217,16 @@ Depends on: 1, 2, 3
 
 - [x] Run the complete gate and the Rust checks named in `AGENTS.md`.
 - [x] Commit with Conventional Commits and push the branch.
+- [x] Measure again for review finding 2, because the first Worker
+      measurement had no CPU time, no rows written, no open tabs, and no
+      report in two parts. Result, with two tabs and one agent edit for
+      each report: at 2,000 files the Worker uses about 55 ms of CPU for
+      each report, against 21 to 32 ms at 1,000 files. That is about twice
+      the CPU, not 1.33 times as the estimate said. It equals the cost
+      before the limit of 1,000 files. A report of 2,000 files with paths
+      of 80 bytes takes two parts and sends 310 KB to each tab. It writes
+      29 storage keys, against 19. The orchestrator reports this to Cal
+      before the pull request merges. Evidence: `measurements.md`, round 2.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

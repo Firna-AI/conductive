@@ -7,6 +7,7 @@ use std::os::unix::fs::symlink;
 
 use cnd_runner_interface::file_changes::{
     BranchChangedFile, ChangeKind, ChangedFile, ChangesResponse, ChangesResponseSummary,
+    FILE_CHANGES_REPORT_MAX_FILES,
 };
 use cnd_runner_interface::file_tree::{FileEntry, FileEntryKind};
 
@@ -203,7 +204,7 @@ async fn snapshot_keeps_entries_changes_and_both_identity_maps_for_mixed_git_sta
 #[tokio::test]
 async fn changes_after_the_report_limit_keep_marks_turn_rows_and_rename_content() {
     let h = Fixture::new().await;
-    for index in 0..1_000 {
+    for index in 0..FILE_CHANGES_REPORT_MAX_FILES {
         h.write(&format!("filler/{index:04}.txt"), b"one line\n");
     }
     h.git(&["add", "--", "filler"]);
@@ -219,7 +220,7 @@ async fn changes_after_the_report_limit_keep_marks_turn_rows_and_rename_content(
         .changes
         .files
         .iter()
-        .skip(1_000)
+        .skip(FILE_CHANGES_REPORT_MAX_FILES as usize)
         .map(|file| file.changed_file.path.as_str())
         .collect();
     assert_eq!(
@@ -229,10 +230,10 @@ async fn changes_after_the_report_limit_keep_marks_turn_rows_and_rename_content(
             paths_after_limit.as_slice(),
         ),
         (
-            1_002,
+            2_002,
             ChangesResponseSummary {
-                files: 1_002,
-                added: 1_003,
+                files: 2_002,
+                added: 2_003,
                 removed: 1,
             },
             &["README.md", "z-renamed.txt"][..],
