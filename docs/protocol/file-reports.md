@@ -36,15 +36,17 @@ decision number names a dated record, as
 - Reason: the Durable Object of one workspace has a memory limit of
   128 MB. Large reports passed that limit while the object stored,
   published, or replayed them (Cal, 20 November 2026).
-- Reason for 2,000 changed files: the changes limit bounds the rows of
-  each changes report of a new runner and of each draw of Changes. The
-  bytes of a report also grow with the length of its paths, within the
-  part rules below. The stored history can drop earlier changes lists, as
-  [Chat history](chat-history.md) says.
+- Reason for 2,000 changed files: a limit of 1,000 files left out many
+  files of large branches. The stored history can drop earlier changes
+  lists, as [Chat history](chat-history.md) says, so a larger list of a
+  new runner adds less to the history than it did before that rule. The
+  bytes of a report grow with its count and with the length of its paths,
+  within the part rules below.
 - These limits of the changes report were not chosen:
-  - 5,000 or 10,000 files. The cost of each report and of each draw grows
-    with the count, and these counts cost each report more than before
-    the limit of 1,000 files.
+  - 1,000 files. Large branches lose too many listed files.
+  - 5,000 or 10,000 files. The cost of each report of a new runner and of
+    each draw of its list grows with the count. These counts cost each
+    report more than before the limit of 1,000 files.
   - A byte budget beside the count. The listed count then changes from one
     repository to the next.
 - These ways were not chosen:

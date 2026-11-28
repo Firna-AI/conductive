@@ -227,7 +227,7 @@ Depends on: 1, 2, 3
       of 80 bytes takes two parts and sends 310 KB to each tab. It writes
       29 storage keys, against 19. The orchestrator reports this to Cal
       before the pull request merges. Evidence: `measurements.md`, round 2.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
