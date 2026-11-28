@@ -1,10 +1,10 @@
 # Open tabs show a newly used secret value
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Needs decision.
+- **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 2, finding 301.
 - **Location:** `src/files/model/files-sync.ts:201`, `worker/secrets/run-values.ts:122`, `worker/secrets/request-answer.ts:157`, `worker/secrets/request-records.ts:125` and `:148`, `worker/chat/repair-refusal.ts:28`, "Lost workspace updates" in `docs/protocol/lost-workspace-updates.md`, "The exact-copy filter" in `docs/protocol/secret-requests.md`, and "Events" in `docs/protocol/workspace-events.md`.
-- **Reason:** Each option changes a rule of a protocol doc, and only the user can change such a rule.
+- **Reason:** The fix reaches the secret records and adds a request cause, outside the changes deltas branch, and the gap starts only when deltas are turned on.
 
 - **Terms:**
   - **Changes delta:** The runner event `changes.changed`. It carries only the rows of the branch changes list that change, as `docs/protocol/changes-deltas.md` says.
@@ -62,4 +62,5 @@
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: work that option B needs. After a full list, each open file and diff reads again. Those reads hide a newly used value only after that fix.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
 - **Recommendation:** B. It masks the label in each open tab of both forms and in the stored history. Each runner and each tab already handle its request and its full lists. Choose A if a full tree and a full list for each new value cost too much for this rare case.
-- **Action:** ask the user, because B adds a request cause to `docs/protocol/lost-workspace-updates.md`, and no user decision covers that change.
+- **Decision:** Cal, 28 November 2026: B. The branch that applies it adds the request cause to `docs/protocol/lost-workspace-updates.md` and the trigger to "The exact-copy filter" in `docs/protocol/secret-requests.md` in the same change, with this decision and its date.
+- **Action:** fix after merge, apply B, because it reaches the secret records outside the changes deltas branch. It must ship before `CHANGES_DELTAS` is turned on, as `plans/follow-ups/changes-deltas-activation.md` says.

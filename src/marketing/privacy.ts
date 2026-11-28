@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 2 December 2026.`,
+  it uses it, and who gets it. Effective date: 3 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',

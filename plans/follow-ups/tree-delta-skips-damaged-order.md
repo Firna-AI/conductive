@@ -1,10 +1,10 @@
 # Tree deltas leave a damaged order unread
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Outside the scope.
+- **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 2, outside the scope.
 - **Location:** `writeTreeDelta` at `worker/files/bucket-delta.ts:144`, its order guard at `worker/files/bucket-delta.ts:170`, `readOrderText` at `worker/files/bucket-write.ts:122`, and the tree read of `workspaceFileLists` in `worker/files/list-reads.ts`.
-- **Reason:** `origin/main` has the same code, and the fix waits for the open decision of `plans/follow-ups/failing-file-event-blocks-runner-events.md`.
+- **Reason:** `origin/main` has the same code, and the fix must ship with or after the fix of `plans/follow-ups/failing-file-event-blocks-runner-events.md`.
 
 - **Terms:**
   - **Tree delta:** The runner event `files.changed`. It carries only the entries of the file tree that change. An upsert of an unchanged entry reports a content edit of that path.
@@ -38,8 +38,9 @@
 - **Wider fix:** B. It drops each damaged tree that a read finds, whatever part is damaged, with one rule for both lists.
 - **Previous examples:** This branch removed the same guard from the changes delta, so that a delta with no rows also reads the order text (`applyChangesDelta` in `worker/files/bucket-changes-delta.ts`). Commit `45d1ce51e` made a full tree rebuild an unreadable order text.
 - **Related:**
-  - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: work that waits for the answer. Until that item is fixed, a tree delta that finds damage blocks the runner stream. Apply this fix with or after that fix.
+  - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: work that this fix waits for. Until that item is fixed, a tree delta that finds damage blocks the runner stream. Apply this fix with or after that fix.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same class in the Changes list. Option B here is the tree form of its option A.
   - `plans/follow-ups/bounded-legacy-chunk-reads.md`: the same code. `retainOrder` and `readOrderText` hold the order checks that that item shares with the reader. Make the second change on top of the first.
 - **Recommendation:** A. One small read at each edit finds the damage at once, and the fix of the blocking item then repairs it with a full tree. B best protects the codebase, because it also repairs a damaged tree bucket that no delta reads.
-- **Action:** ask the user, because no option is clearly best before the answer to `plans/follow-ups/failing-file-event-blocks-runner-events.md`.
+- **Decision:** Cal, 28 November 2026: A. On the same day, Cal chose B for `plans/follow-ups/failing-file-event-blocks-runner-events.md`, a limit on repeated failures of a file event.
+- **Action:** fix after merge, apply A, because it must ship with or after the fix of `plans/follow-ups/failing-file-event-blocks-runner-events.md`.

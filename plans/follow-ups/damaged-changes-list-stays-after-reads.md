@@ -1,10 +1,10 @@
 # A damaged Changes list stays after failed reads
 
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Needs decision.
+- **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 2, finding 302.
 - **Location:** `workspaceFileLists` in `worker/files/list-reads.ts`, `FilesState.changes` at `worker/files/state.ts:152`, `queueLocalClean` at `worker/merge-queue/local-work.ts:34`, `presentCompleteChanges` in `worker/chat/browser-changes.ts`, `dropSavedChanges` at `worker/files/storage.ts:161`, `writeBucket` at `worker/files/bucket-write.ts:94`, and "Checks and repairs" in `docs/protocol/changes-deltas.md`.
-- **Reason:** The fix extends the drop rule of `docs/protocol/changes-deltas.md` from a delta to a read, and no user decision covers that change.
+- **Reason:** The fix reaches the Changes read, the diff read, and the merge queue, which the changes deltas branch did not change.
 
 - **Terms:**
   - **Changes delta:** The runner event `changes.changed`. It carries only the rows of the branch changes list that change, as `docs/protocol/changes-deltas.md` says.
@@ -59,4 +59,5 @@
   - `plans/follow-ups/typed-files-list-state.md`: the same damaged list, seen in the browser. After a drop, the Changes read answers HTTP 503 in place of HTTP 502. The panel checks only the error code `file_unavailable`, so it shows both in the same way.
   - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
 - **Recommendation:** A. It drops each damaged list that a reader finds, so the next delta or full list rebuilds it through the repair that exists. Choose B if an idle workspace must get its list back before the next edit or connect.
-- **Action:** ask the user, because A extends the drop rule of `docs/protocol/changes-deltas.md` from a delta to a read, and no user decision covers that change.
+- **Decision:** Cal, 28 November 2026: A. The branch that applies it extends the drop rule of "Checks and repairs" in `docs/protocol/changes-deltas.md` from a delta to a read in the same change, with this decision and its date.
+- **Action:** fix after merge, apply A, because it reaches readers outside the changes deltas branch.

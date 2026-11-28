@@ -1,10 +1,10 @@
 # Tests can still build hand-written chat stores
 
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
-- **Kind:** Needs decision.
+- **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, finding 104.
 - **Location:** `eslint.config.js`, `worker/chat/runner-connection-store.test.ts:7`, and `worker/chat/history-file-storage.test.ts:123`.
-- **Reason:** The fix that stops the class adds a lint rule, which the always-on rules leave to the user.
+- **Reason:** The fix reaches `eslint.config.js` and a test from `origin/main`, outside the changes deltas branch.
 
 - **Terms:**
   - **Chat storage:** The `ChatStorage` type of `worker/chat/types.ts`, which `ChatStore` writes through. Its `transaction` runs the work of one change in one storage transaction.
@@ -37,7 +37,8 @@
 - **Wider fix:** B. The lint catches each new store of this shape. No structural fix stops the shape without a forbidden cast.
 - **Previous examples:** Commit `fb6290c24` removed `MemoryChatStorage` on 9 November 2026. Commit `424bf736d` added the hand-written store of `worker/chat/runner-connection-store.test.ts` on 18 November 2026. The review of this branch found three new history test cases over `historyMemory()`.
 - **Related:**
-  - `plans/follow-ups/native-long-history-fixture.md`: the same class in the long history tests. That item gives them one native seeding fixture, and it leaves out the lint because the lint needs the user. This item asks the user for that lint.
+  - `plans/follow-ups/native-long-history-fixture.md`: the same class in the long history tests. That item gives them one native seeding fixture, and it leaves out the lint because the lint needed the user. Cal chose that lint for this item on 28 November 2026.
   - `plans/follow-ups/standalone-files-transaction-tests.md`: the same class in the file projection tests. `createFilesStorage` in `worker/files/test-support/storage.ts:74` simulates its transaction in a longer body, so the rule of B does not match it.
 - **Recommendation:** B. It keeps the class out at a small cost, and A alone lets a new store in. A branch can apply A before the answer.
-- **Action:** ask the user, because B adds a lint rule, and the always-on rules reserve that choice for the user.
+- **Decision:** Cal, 28 November 2026: B, with the new lint rule.
+- **Action:** fix after merge, apply B, because it reaches files outside the changes deltas branch.

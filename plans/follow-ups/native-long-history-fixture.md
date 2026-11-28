@@ -22,11 +22,11 @@
 - **A.** Add one fixture in the native test object that seeds many stored events in batches, with the index state that production writes, and move the long-history tests to it. The fixture must seed both stored layouts of file events: the descriptor with chunks, and the inline event that the Worker before PR #675 stored up to 1 MiB. Effort: Medium.
 - **B.** Give the forward read a `limits` input, as the newest-first read already has, so tests can force page breaks with small fixtures. It adds a product input that production never sets. Effort: Medium.
 
-**Left out:** A lint against hand-written stores: a new check needs the user, and `plans/follow-ups/hand-written-chat-store-lint.md` asks the user for it.
+**Left out:** A lint against hand-written stores: `plans/follow-ups/hand-written-chat-store-lint.md` adds it, as Cal chose on 28 November 2026.
 
 **Wider fix:** None in this item. Since 27 November 2026, no test can build a `ChatStore` over `historyMemory()`. The lint of `plans/follow-ups/hand-written-chat-store-lint.md` would stop the other hand-written stores.
 
-**Related:** `plans/follow-ups/hand-written-chat-store-lint.md`: the same class. That item asks the user for the lint that this item leaves out, and it moves `worker/chat/runner-connection-store.test.ts` onto native storage.
+**Related:** `plans/follow-ups/hand-written-chat-store-lint.md`: the same class. That item adds the lint that this item leaves out, and it moves `worker/chat/runner-connection-store.test.ts` onto native storage.
 
 **Recommendation:** A. One batched native fixture serves each long-history test.
 

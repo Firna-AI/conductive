@@ -80,6 +80,31 @@ Replaced ways: none. The full list stays for older runners, older readers, each 
 - **Action:** ask the user, because the recommended option adds a new refusal, which the repository rules reserve for Cal.
 - **Answer:** **Cal, 27 November 2026: A.** Cal approved the plan the same day.
 
+### 3. Privacy page omits kept file list changes
+
+- **Severity:** Low. **Effort:** Small.
+- **Source:** Implementation.
+- **Category:** Docs or spec.
+- **Location:** `src/marketing/privacy-uses.ts:174`.
+- **Background:** The Privacy page said that Conductive "keeps the last file list and the last summary of changes of each workspace". The stored history keeps each tree delta, the newest full tree, and, since this change, the newest full changes list and the newest changes delta after it.
+- **Root question:** Should the Privacy page say exactly what the chat history keeps of the file list and of the summary of changes?
+- **Options:**
+  - **A.** Keep the sentence. It describes the current lists, not the history. Effort: Small.
+  - **B.** Change it to "It keeps the last file list, each change to that list, and the last summary of changes of each workspace. It can also keep an earlier summary of changes, with the newest change after that summary." Set a new effective date. Effort: Small.
+- **Recommendation:** B. It states the kept data exactly.
+- **Answer:** **Cal, 28 November 2026: B.** This change applies it, with the Privacy effective date of 28 November 2026.
+
+### Answers for follow-up items, 28 November 2026
+
+Cal chose the recommended option of each review item that waited for him. Each item records its choice, and a later branch applies it:
+
+- `plans/follow-ups/failing-file-event-blocks-runner-events.md`: B, a limit on repeated failures of a file event, with a refusal and a repair.
+- `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: A, drop a damaged saved Changes list at a read.
+- `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: B, ask the runner for full lists when a secret value becomes active. It must ship before the activation.
+- `plans/follow-ups/tree-delta-skips-damaged-order.md`: A, read the tree order text on each tree delta, with or after the first item.
+- `plans/follow-ups/hand-written-chat-store-lint.md`: B, move the last hand-written chat store to native storage and add a lint rule.
+- **Orchestrator call, 28 November 2026:** these five fixes ship in later branches, not in this one. Reason: each reaches code outside this diff, such as the tree path, the secret records, or `eslint.config.js`, and this branch has used its two review fix rounds.
+
 ## Design
 
 Each call below is marked as the orchestrator's call, dated 26 November 2026, unless it names Cal.
