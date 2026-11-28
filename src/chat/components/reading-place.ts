@@ -12,7 +12,8 @@ import {
   showPlace,
   type PlaceMemory,
 } from './chat-place'
-import { placeMarks, type Marks } from './place-marks'
+import { readPlace, type Reading } from './place-marks'
+import { shows, textTop } from './place-text'
 
 /** What a part of the chat asks of the keeper of the reader's place. */
 export interface RowKeeper {
@@ -38,11 +39,10 @@ export const ChatKeeper = createContext<RowKeeper>({
 })
 
 /**
- * A place to keep: the marks from a row down to the element that the reader
- * reads, each with its top then, and the rows above that row then.
+ * A place to keep: the reading of a note, with the marks from a row down to
+ * the text that the reader reads, and the rows above that row then.
  */
-interface Kept {
-  marks: Marks
+interface Kept extends Reading {
   above: readonly Element[]
 }
 
@@ -61,9 +61,10 @@ const atBottom = (scroller: HTMLElement) => scroller.scrollTop >= -1
  * and a browser keeps the read row only while the old distance from the
  * bottom fits the new range. So at each scroll, while the reader is scrolled
  * up, the keeper notes the top row in view, with the marks of its elements
- * down to the text at the top of the box. After each change of size, it
- * moves the chat by the distance that the deepest mark that stays moved,
- * which is zero where the browser kept it. So a change of size above that
+ * down to the first character of the text at the top of the box. After each
+ * change of size, it moves the chat by the distance that this character
+ * moved, else the deepest mark that the page still shows. That distance is
+ * zero where the browser kept the text. So a change of size above that
  * text, also in the same long answer, moves nothing. At the bottom it notes
  * no row, so the newest message stays in view.
  */
@@ -103,7 +104,8 @@ class ReadingPlace implements RowKeeper {
   }
 
   keep(row: Element): void {
-    this.kept = { marks: [{ element: row, top: topOf(row) }], above: [] }
+    const marks: Kept['marks'] = [{ element: row, top: topOf(row) }]
+    this.kept = { marks, text: null, edge: topOf(this.scroller), above: [] }
   }
 
   settle(): void {
@@ -120,7 +122,7 @@ class ReadingPlace implements RowKeeper {
   bottom(): void {
     this.kept = null
     this.scroller.scrollTop = 0
-    this.memory?.write(placeAt(this.scroller, null))
+    this.memory?.write(placeAt(null))
   }
 
   /**
@@ -153,12 +155,13 @@ class ReadingPlace implements RowKeeper {
    */
   private notePlace(): void {
     this.kept = atBottom(this.scroller) ? null : this.topPlace()
-    this.memory?.write(placeAt(this.scroller, this.kept?.marks ?? null))
+    this.memory?.write(placeAt(this.kept))
   }
 
   /**
    * The first row of the transcript whose bottom shows in the box, with the
-   * marks of its elements down to the text at the top of the box.
+   * marks of its elements down to the text at the top of the box, and that
+   * text.
    */
   private topPlace(): Kept | null {
     const rows = Array.from(this.transcript.children)
@@ -171,16 +174,22 @@ class ReadingPlace implements RowKeeper {
     }
     const row = rows.at(low)
     if (!row) return null
-    return { marks: placeMarks(row, edge), above: rows.slice(0, low) }
+    return { ...readPlace(row, edge), above: rows.slice(0, low) }
   }
 
   /**
-   * How far the kept place moved since the note: its deepest mark that
-   * stays in the page, such as the paragraph of a picture whose box left,
-   * else the row that took the place of its row. Null when none shows.
+   * How far the kept place moved since the note: its character of text,
+   * else its deepest mark that the page still shows, such as the link of a
+   * picture whose box left, else the row that took the place of its row.
+   * Null when none shows.
    */
   private moved(kept: Kept): number | null {
-    const mark = kept.marks.findLast(({ element }) => element.isConnected)
+    const { text } = kept
+    const top = text ? textTop(text.node, text.offset) : null
+    if (text && top !== null) return top - text.top
+    const mark = kept.marks.findLast(
+      ({ element }) => element.isConnected && shows(element),
+    )
     if (mark) return topOf(mark.element) - mark.top
     const row = this.successor(kept)
     return row ? topOf(row) - kept.marks[0].top : null

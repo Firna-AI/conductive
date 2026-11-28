@@ -141,16 +141,28 @@ size keeps that text in place.
 session tab, or a page in place of the chat as a file tab does, and checks
 the read row after output came in the meantime. It also checks the read
 text of a long answer when a picture above it draws its box again, then
-its picture. It also checks the bottom
+its picture, and the place of the answer when the read paragraph no longer
+shows. It also checks the bottom
 for a reader at the bottom, for a read row that folded away, and for a
 session that kept no place, the read row of a session whose sent message
 still waits, a send after a switch of session tabs, and the bottom of a
-session that the user closed and opened again. `components/reading-place-test-kit.tsx` holds
-the long turn and the layout of both files. Its `layOutChat` also takes the
-label of another chat and the height of each row, as the popover tests of
-a long answer use it. It also takes the height of each block of a row, such
-as each paragraph of an answer, which `components/block-layout-test-kit.ts`
-lays out one under the other.
+session that the user closed and opened again.
+`components/PicturePlace.dom.test.tsx` mounts the chat pane with an answer
+whose pictures come through the picture reader, with a kept place. While
+the top of the chat cuts the box of a picture, the text under the picture
+keeps its place when the picture comes, also after a switch of tabs that
+draws the box again. When two pictures come at once at the end of an
+answer, the picture that the top cuts keeps its place, also after a
+switch of tabs. `components/picture-place-test-kit.tsx` mounts that
+answer and gives the heights of its paragraphs and the box of the icon of
+a picture box. `components/reading-place-test-kit.tsx` holds the long turn
+and the stand-in for `ResizeObserver`. `layOutChat` of
+`components/chat-layout-test-kit.ts` lays out the chat of these files. It
+also takes the label of another chat and the height of each row, as the
+popover tests of a long answer use it. It also takes the height of each
+block of a row, such as each paragraph of an answer, which
+`components/block-layout-test-kit.ts` lays out one under the other, the
+box of a part of a block, and a box for the text of a block.
 `components/TabDrag.dom.test.tsx` mounts the chat with the real
 `FileTabItem` of the Files screens and drags tabs with pointer events over
 boxes that `components/tab-drag-test-kit.tsx` gives them. The file tab of

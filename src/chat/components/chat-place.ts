@@ -1,16 +1,13 @@
 import type { TabPlaces } from '../../app/tab-places'
-import type { Marks } from './place-marks'
-
-/**
- * A step from an element of a place down to one of its children: the index
- * of the child among the children of the element, the tag name of the
- * child, and the distance of its top below the top of the box.
- */
-interface PlaceStep {
-  index: number
-  tag: string
-  offset: number
-}
+import type { Reading } from './place-marks'
+import {
+  stepDown,
+  stepsOf,
+  textAt,
+  textStepOf,
+  type PlaceStep,
+  type TextStep,
+} from './place-steps'
 
 /** The place of a reader at a row of the transcript. */
 interface RowPlace {
@@ -18,15 +15,17 @@ interface RowPlace {
   row: string
   offset: number
   steps: readonly PlaceStep[]
+  text: TextStep | null
 }
 
 /**
  * Where the reader left the chat of a session: at the bottom, or at a row of
  * the transcript, by the key of the row and the distance of its top below the
  * top of the box. The distance is negative when the row starts above the box.
- * The steps lead from the row down to the text at the top of the box. So that
- * text shows at its place again, also when a picture above it in the same
- * row draws its box again, with another height.
+ * The steps lead from the row down to the element at the top of the box, and
+ * the text step to the first character of the text that the reader read
+ * there. So that text shows at its place again, also when a picture above it
+ * in the same row draws its box again, with another height.
  */
 export type ChatPlace = { kind: 'bottom' } | RowPlace
 
@@ -68,33 +67,27 @@ function keyedFrom(row: Element | null): Element | null {
 }
 
 /**
- * The steps from the row of `marks` down to their last mark, with the
- * distance of each below `top`, the top of the box.
+ * The place of the reader of `reading`, from the positions of its note, or
+ * the bottom when `reading` is null. A row with no key, such as the line of
+ * an earlier page that loads, gives its place to the next row with a key,
+ * with no steps.
  */
-function stepsOf(marks: Marks, top: number): PlaceStep[] {
-  const [, ...inner] = marks
-  return inner.map((mark) => ({
-    index: mark.index,
-    tag: mark.element.tagName,
-    offset: mark.top - top,
-  }))
-}
-
-/**
- * The place of a reader whose top row in view is the row of `marks`, which
- * then lead down to the text at the top of the box, or the bottom when
- * `marks` is null. A row with no key, such as the line of an earlier page
- * that loads, gives its place to the next row with a key, with no steps.
- */
-export function placeAt(scroller: Element, marks: Marks | null): ChatPlace {
-  const row = marks?.[0].element ?? null
+export function placeAt(reading: Reading | null): ChatPlace {
+  const row = reading?.marks[0].element ?? null
   const keyed = keyedFrom(row)
   const key = keyed?.getAttribute(rowKeyAttribute)
-  if (!keyed || !key) return bottom
-  const top = scroller.getBoundingClientRect().top
-  const offset = keyed.getBoundingClientRect().top - top
-  const steps = marks && keyed === row ? stepsOf(marks, top) : []
-  return { kind: 'row', row: key, offset, steps }
+  if (!reading || !keyed || !key) return bottom
+  if (keyed !== row) {
+    const offset = keyed.getBoundingClientRect().top - reading.edge
+    return { kind: 'row', row: key, offset, steps: [], text: null }
+  }
+  return {
+    kind: 'row',
+    row: key,
+    offset: reading.marks[0].top - reading.edge,
+    steps: stepsOf(reading),
+    text: textStepOf(reading),
+  }
 }
 
 /** The row of `transcript` with the key `key`, if it shows. */
@@ -106,26 +99,10 @@ function rowOf(transcript: Element, key: string): Element | null {
 }
 
 /**
- * The deepest element that the steps of `place` find from `row`, with its
- * distance below the top of the box. The steps stop at a child of another
- * kind, such as the box of a picture where the picture showed, so they give
- * the nearest element that they found before it.
- */
-function stepDown(row: Element, place: RowPlace) {
-  let element = row
-  let offset = place.offset
-  for (const step of place.steps) {
-    const child = element.children.item(step.index)
-    if (child?.tagName !== step.tag) break
-    element = child
-    offset = step.offset
-  }
-  return { element, offset }
-}
-
-/**
  * Shows `place` in `scroller`, with the text that the reader read at the
- * top of the box at its place again. The box keeps its bottom in place, so
+ * top of the box at its place again. When that text no longer shows, the
+ * deepest element of its steps that shows takes its place. The box keeps
+ * its bottom in place, so
  * a scroll position of 0 is the bottom. A row that the transcript no longer
  * shows, such as a run of tool calls that a work fold took, gives the
  * bottom, because a guess at another row can show a place that the reader
@@ -141,9 +118,9 @@ export function showPlace(
     scroller.scrollTop = 0
     return
   }
-  const { element, offset } = stepDown(row, place)
-  const top = scroller.getBoundingClientRect().top + offset
-  scroller.scrollTop += element.getBoundingClientRect().top - top
+  const { top, offset } =
+    textAt(row, place.text) ?? stepDown(row, place.offset, place.steps)
+  scroller.scrollTop += top - (scroller.getBoundingClientRect().top + offset)
 }
 
 /**

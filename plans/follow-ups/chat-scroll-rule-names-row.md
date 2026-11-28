@@ -1,0 +1,31 @@
+# Scroll rule names the row, not the text
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, a new problem from the check of review round 1, finding 1.
+- **Location:** `docs/protocol/chat-scroll.md:13-15` and `docs/protocol/chat-scroll.md:31-35`, the rules of the reader's place. `docs/protocol/tab-row.md:53-55`, which restates the rule for a session tab and links the stub at `docs/protocol/chat-and-events.md:132-135`. `src/marketing/docs/sessions-and-chat.md:429-431`, the public guide.
+- **Reason:** The fix changes the words of a requirement in a protocol doc, and the user decides each requirement.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Row:** one item of the transcript of the chat, such as one agent answer, one member message, or one run of tool calls. A long answer with many screenshots is one row.
+  - **Keeper:** the code that keeps the reader's place while the reader reads higher up, in `src/chat/components/reading-place.ts`.
+  - **Saved place:** the place that a session tab keeps in memory while another tab shows, so that the chat can show it again on return.
+- **Background:**
+  - `docs/protocol/chat-scroll.md` says: "While the user reads higher up, the row that they read keeps its place. A message of another member, the output of an agent, and a fold that closes do not move it." It also says: "When the tab shows again, the row that the user read is at the same place." The public guide says: "A session tab returns to the message you read." No legal page restates the rule.
+  - An earlier keeper kept the top of the whole row. Each screenshot of an answer first shows a box of 240 px, then the picture at its own height. So a picture that came higher up in the same long answer moved the text in view: a measurement of a long answer with 42 screenshots counted 3,126 px of such moves in one scroll up through it.
+  - The keeper now keeps the first character of the text at the top of the chat. When the top row shows no such text, such as at a picture that ends an answer, it keeps the deepest element at the top of the chat that the page shows. The saved place of a tab leads to the same character or element.
+- **Problem:** The rule does not say which part of a long row keeps its place, and "the row that they read" also reads as the top of the whole row. Read that way, the doc contradicts the keeper, which now lets the top of a long row move to keep the text.
+- **Impact if no action:** A later change can keep the top of the whole row again and bring the jumps back, and a review cannot tell from the rule that this is wrong.
+- **Root question:** How does the spec say which part of the chat keeps its place while the user reads higher up?
+- **Options:**
+  - **A.** Change both rules of `docs/protocol/chat-scroll.md` to the text that the user reads at the top of the chat, or the part at the top of the chat when it holds no text. Add a picture that comes in an answer to the changes that do not move it. Restate it in `docs/protocol/tab-row.md:53-55`. The guide sentence of `src/marketing/docs/sessions-and-chat.md:429-431` can stay, because the message that the user read still comes back. Effort: Small.
+  - **B.** Keep the words of the docs. Cost: read literally, the doc contradicts the keeper, and the tests of the keeper alone hold the case. Effort: Small.
+- **Left out:** Only two approaches exist, because the choice is only whether the doc states the rule more exactly.
+- **Wider fix:** None. The `documentation` skill already says that a doc changes with the behaviour, and the user decides each requirement.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, the same rule: its option D adds a rule to the bullet of `docs/protocol/chat-scroll.md:31-35` that option A rewrites. Write both changes together.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same requirement: option A states as a rule that the read text comes back, which that item works toward.
+- **Recommendation:** A. The rule then says what the user sees, and a review can check the case against it.
+- **Action:** ask the user, because A changes the words of a requirement in a protocol doc, and no user decision covers that change.

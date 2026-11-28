@@ -1,0 +1,45 @@
+# The reader's place has no browser test
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, review round 1, finding 4, the browser test that the branch split off.
+- **Location:** `desktop/tests/`, beside `desktop/tests/chat-menu-clipping.spec.ts` and `desktop/tests/approval-region.spec.ts:10-35`, which build the development page the same way. `src/chat/dev/dev-answers.ts`, `src/chat/dev/dev-pictures.ts`, `src/chat/dev/dev-options.ts:58-66` and `:129-138`, and the `answer` row of `src/chat/dev/README.md:63`, for a new fixture. `src/chat/README.md:187-193` and `src/chat/tests.md`, which describe the checks. The code under test: `src/chat/components/reading-place.ts`, `src/chat/components/place-text.ts`, `src/chat/components/place-steps.ts`, and `showPlace` of `src/chat/components/chat-place.ts`. The layout that the test meets: `src/ui/components/chat/AnswerPicture.module.css:34-52`, the box of 240 px, `src/ui/components/chat/ChatPane.module.css:16`, the scroll box that keeps its bottom in place, and `src/chat/ui/near-view.ts:16`. The fake layout of today: `src/chat/components/picture-place-test-kit.tsx:19-44`.
+- **Reason:** The spec reaches the desktop package and the development page, outside the files of the branch that found the need, and it needs ten recorded runs in Electron, which run only on a Mac or under `xvfb-run`.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Keeper:** the code that keeps the reader's place while the reader reads higher up, in `src/chat/components/reading-place.ts`.
+  - **Read text:** the first character of the text at the top of the chat, which the keeper keeps in place through each change of size.
+  - **Development page:** the page of `src/chat/dev/` that runs the chat on a fake API, with scripted answers that its address chooses.
+  - **Desktop spec:** a test under `desktop/tests/` that opens a page in an Electron window with `@playwright/test` and measures it.
+- **Background:**
+  - The tests of the keeper run in happy-dom, which lays out nothing. `src/chat/components/picture-place-test-kit.tsx:19-44` gives a picture box 240 px, a picture 84 px, and the icon of a box a place 112 px down, as its CSS centres it. So a change of `src/ui/components/chat/AnswerPicture.module.css` passes the tests.
+  - The review of the branch found that 23 tests passed with the tag check of the saved place removed, and a Chrome probe then moved the picture link 112 px on a tab return. The branch added `src/chat/components/PicturePlace.dom.test.tsx` with real picture markup, but still with the fake layout.
+  - One-time measurements in headless Chrome used a long answer of 42 Markdown images: 35 pictures in four sizes and 7 images with no file, whose reads fail. The code of `origin/main` moved the text in view 3,126 px in one scroll up, 1,314 px of it from the failed reads. Commit `aab3c4838` moved it 0 px in that run, but 156 px when the top of the chat cut the box of a picture. The fix round after it moved it 0 px there, and 251 px in the scroll up: one snap-back of 250 px and 1 px of rounding.
+  - `.github/workflows/desktop-mac-checks.yml:47` runs `npm --prefix desktop run test:electron` on Mac runners, and `.github/workflows/desktop-ci.yml` runs it for each pull request that changes `src/**`. `main` requires only the `Complete gate` and `Rust gate` checks, so a failing desktop spec does not block a merge. On Linux, `desktop/scripts/smoke.ts` needs `xvfb-run`.
+- **Problem:** No test fails when a change of the markup or the CSS of a picture, or of the scroll box, makes the read text jump in a real layout. The cuts of 156 px that commit `aab3c4838` fixed, and the 112 px move of the tag check, passed the tests of `origin/main`.
+- **Impact if no action:** A later change can bring the jumps back, and only a person who scrolls a long answer with pictures sees them.
+- **Root question:** How does the project notice that the read text moves in a real browser while the pictures of an answer come?
+- **Options:**
+  - **A.** Add no test. Measure by hand after each change to the keeper or to the pictures. Cost: the check depends on a person, and the method is not in the repository. Effort: Small.
+  - **B.** Add a desktop spec as the regression test of this defect.
+    - Add an option of the development page for a long answer with pictures in list items. Give each image its own path, because `createPictureReads` in `src/files/page/picture-reads.ts` keeps one result for each path of a message. Use a few sizes, a picture of 1200 × 160 px that shows 84 px high, and one image with no file.
+    - The spec sends a message to start the answer, shows another session tab and then the tab of the answer, so that each picture draws its box again, and scrolls up in steps. A picture reads only within 400 px of the view.
+    - After each step, it waits for the reads by their state, not by a fixed time. Each read of the development page waits 2.5 s (`src/chat/dev/dev-mentions.ts:17`), and each spec has 60 s (`desktop/playwright.config.ts:9`), so use few pictures or a shorter wait.
+    - It measures the read text, not the middle of the view, because a picture inside the view moves the text under it by design. It allows 1 px of rounding. It also checks a picture that the top of the chat cuts, and a tab return.
+    - Share the build of the development page with the two specs that already build it. Record ten runs, as the `testing` skill asks for a new browser test.
+    - Cost: a slower desktop job, and a fixture to keep. Effort: Medium.
+  - **C.** Add a Playwright spec of the development page to the Linux gate, which is a required check. Cost: a browser and a new step in `npm run check`, which needs the user's approval. Effort: Medium.
+- **Left out:** A check of the mockup catalogue fails the goal: it runs no keeper and no picture reads, so it cannot show a jump. A test in happy-dom fails the goal, because it has no layout.
+- **Wider fix:** None. B is the regression test of this defect in a real layout. A test for each kind of layout change of the class would need the user's approval, as the `testing` skill says.
+- **Previous examples:** Commit `aab3c4838`, which fixed jumps of 156 px for a picture of 84 px and about 220 px for a failed read that the tests did not catch. `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, a move of 252 px from a hidden line break.
+- **Related:**
+  - `plans/follow-ups/chat-scroll-undone-by-size-change.md`, a shared check: its snap-back can make B fail, so fix it first or keep the scroll steps clear of the reads.
+  - `plans/follow-ups/chat-scroll-rule-names-row.md`, the same rule: B checks the rule that that item asks the user to write.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md` and `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, the same code: B's tab return checks the restore that they change.
+  - `plans/follow-ups/explain-popover-handle-edges-browser-test.md` and `plans/follow-ups/chat-dev-long-turn.md`, the same kind of fix: a desktop spec of the development page, and a new option of it.
+  - `plans/follow-ups/chat-keeper-per-session.md`, the same file: its fix needs a browser check of the scroll, which B can give.
+  - `plans/follow-ups/composer-bar-layout-test.md`, a shared harness, for a browser test of the composer bar.
+  - Commit `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, adds `desktop/tests/chat-scroll.spec.ts` for the scroll of the chat. When it merges, B can extend that spec.
+- **Recommendation:** B. It uses the desktop harness that already runs in CI, and it checks the real layout that the keeper depends on, with no new gate step.
+- **Action:** fix after merge, apply B, because it reaches the desktop package and the development page, outside the files of the branch that found it.

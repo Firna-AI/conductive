@@ -14,13 +14,9 @@ import { sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { paragraphHeights } from './block-layout-test-kit'
+import { layOutChat } from './chat-layout-test-kit'
 import { said } from './event-kit'
-import {
-  ended,
-  layOutChat,
-  mountLongTurn,
-  older,
-} from './reading-place-test-kit'
+import { ended, mountLongTurn, older } from './reading-place-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
@@ -87,6 +83,28 @@ describe('the place of each session tab', () => {
     chat.layoutAgain()
     await resize()
     expect(chat.topOf(byText('Nine exits fit no class.'))).toBe(100)
+  })
+
+  it('gives back the place of the answer when the read paragraph no longer shows after another tab showed', async () => {
+    const { emit, resize } = await mountLongTurn()
+    const heights = new Map(
+      ['Item 38.', 'Item 39.', 'Nine exits fit no class.', 'Item 40.']
+        .concat(['Item 41.', 'Item 42.'])
+        .map((text) => [text, 40]),
+    )
+    const text = [...heights.keys()].join('\n\n')
+    await act(async () => emit(said('answer-4', text, 'turn-3')))
+    await waitFor(() => queryByText('Item 39.'), 'the long answer')
+    const chat = layOutChat({ blockHeight: paragraphHeights(heights) })
+    await resize()
+    chat.read(byText('Nine exits fit no class.'), 100)
+    expect(chat.scrollTop()).toBeLessThan(0)
+
+    // The read paragraph draws no box when the chat shows again, as the
+    // text of a fold that starts closed again.
+    await visitOtherTab(() => heights.delete('Nine exits fit no class.'))
+    await resize()
+    expect(chat.topOf(byText('Item 39.'))).toBe(60)
   })
 
   it('shows the bottom with the newest output when the reader was at the bottom', async () => {

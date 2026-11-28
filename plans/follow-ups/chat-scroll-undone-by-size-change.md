@@ -1,0 +1,34 @@
+# A change of size undoes a reader's scroll
+
+- **Severity:** Medium. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, a measurement in Chrome during its fix round. The keeper had the same behaviour before that branch.
+- **Location:** `src/chat/components/reading-place.ts`: `note` at lines 101-104, with the guard at line 102, `keep` at lines 106-109, `settle` at lines 111-116, `resized` at lines 147-150, and the scroll listener and the `ResizeObserver` of `useReadingPlace` at lines 245-249. `src/chat/components/useFold.ts:78`, which calls `keep`. `src/chat/components/chat-layout-test-kit.ts:165-169`, `layoutAgain`, which models the clamp of the scroll position. `src/chat/components/ReadingPlace.dom.test.tsx:32` and `:55`, the fold tests, which check the place after a clamp.
+- **Reason:** A fix exists in an open pull request that is far behind `main`, and the choice between that fix and a wider one needs the user.
+
+- **Source:** Implementation. **Category:** Product bug.
+- **Terms:**
+  - **Keeper:** the code that keeps the reader's place while the reader reads higher up. At each scroll event, `note` notes the place. When the `ResizeObserver` sees a change of size, `settle` moves the chat by the distance that the place moved.
+  - **The guard:** `if (heightOf(this.transcript) !== this.height) return` in `note`. While the height of the transcript differs from its height at the last `settle`, `note` notes nothing. The check is exact, so a change smaller than 1 px counts.
+  - **Clamp:** the move of the scroll position that the browser makes itself when the content gets shorter and the old position no longer fits.
+  - **Fold:** a part of the chat that opens and closes on a click on its line, such as the work fold of an ended turn.
+- **Background:**
+  - `docs/protocol/chat-scroll.md:13-15` says that the row that the reader reads keeps its place, and that the chat keeps the newest message in view at the bottom.
+  - The chat scrolls in a box that keeps its bottom in place, so its scroll position counts up to 0 at the bottom. A scroll event can report a clamp before the `ResizeObserver` calls back, and the guard keeps the place of the last note for `settle` then.
+  - Commit `a9b901b1f` of 2026-11-11, on branch `calummoore/chat-auto-scroll-issue` in pull request #213, fixed this case with option B and tests. Commit `8fad6a252` on the same branch added `desktop/tests/chat-scroll.spec.ts`, a check in Chrome. Pull request #213 is still open, and its branch is many releases behind `main`.
+- **Problem:** When a change of size lands in the same frame as a scroll of the reader, the scroll event meets the guard and notes nothing, so `settle` moves the chat back by the scroll of the reader. A measurement in headless Chrome scrolled a long answer up in steps of 250 px while its pictures came, and one step snapped back by exactly 250 px. Commit `a9b901b1f` met the same undo with a plain new agent message, which also undid a scroll to the end, so the chat stopped following new output.
+- **Impact if no action:** A scroll step of the reader snaps back now and then while output or pictures come. A scroll to the end can stay above the bottom, because `note` returns at the guard before `notePlace` checks for the bottom.
+- **Root question:** How does the keeper keep the scroll of the reader when a change of size lands in the same frame, and still keep the place after a clamp?
+- **Options:**
+  - **A.** Keep the guard. Cost: the snap-back stays. Effort: Small.
+  - **B.** Bring `a9b901b1f` up to date with the current keeper. It notes the scroll position with the place, also in `keep`. `settle` moves the chat only by the part of the move that the scroll position does not explain, unless the old position no longer fits, the clamp test `kept.at < top - 1`. It needs `overflow-anchor: none` on the scroll box, or a row moves twice, and nothing in `src/` sets it today. Risk: commit `8fad6a252` recorded that B still undoes a scroll in a frame where the transcript gets shorter: "after an 80 px scroll down, the read row ended at 128 px, not at 48 px". Effort: Medium.
+  - **D.** Settle in the same task as each change of the transcript, through a `MutationObserver` on the transcript, before a scroll event can come. A review of `a9b901b1f` on 2026-11-11 recommended this as the wider fix, because it also covers a transcript that gets shorter. Cost: a size that changes without a change of the page, such as a picture that its browser decodes later, still needs the `ResizeObserver`, and each change of the page forces a layout while an agent streams and the reader is scrolled up, so its cost needs a check. Effort: Medium.
+- **Left out:** Drop the guard: the scroll event of a clamp would then note the clamped place. Settle first on a scroll event while a change of size waits: the place noted before already holds the scroll of the reader, so `settle` moves the chat back the same way, only earlier. Distances below the box in place of tops in the window: at the top of the chat, a fold that closes below would move the chat down.
+- **Wider fix:** D. It removes the frame in which a scroll and a change of size can meet, also when the transcript gets shorter.
+- **Previous examples:** Commits `a9b901b1f` and `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213.
+- **Related:**
+  - `plans/follow-ups/explain-answer-top-after-resize.md`, the same code: its option D also changes what `ReadingPlace` does after a change of size, and tells a scroll of the member from the keeper's own scroll by the position that it set, as B does.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: this snap-back can make the browser test of that item fail.
+  - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, `plans/follow-ups/chat-keeper-per-session.md`, and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same file: each changes `src/chat/components/reading-place.ts`.
+- **Recommendation:** D. It covers the case that B leaves open, and B needs a rebase of a branch from 2026-11-11 onto a keeper that changed since.
+- **Action:** ask the user, because pull request #213 holds a built fix of the same problem, and the choice between finishing it and building D is the user's.

@@ -1,0 +1,35 @@
+# A tab return can show the wrong paragraph
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-11-28, from branch `calummoore/screenshots-screenshots-4k6r`, review round 1, finding 3, and a new problem from its check.
+- **Location:** `src/chat/components/place-steps.ts`, `stepsOf`, `textStepOf`, `follow`, and `stepDown`. `src/chat/components/chat-place.ts`, `RowPlace`, `placeAt`, and `showPlace`. `src/chat/components/place-text.ts`, `readText` and `shows`. `src/chat/components/reading-place.ts`, `notePlace`, which writes the place at each scroll. `src/chat/markdown/answer-parts.ts:136-143`, `imageParts`. `src/chat/components/answer-drawing.tsx:14`, `ShowsWords`. `src/chat/explain/text-model.ts:82`, `textModel`. `src/chat/explain/quote-match.ts:84`, `findQuote`. `src/chat/explain/selection.ts`, `explainableSelection`, `offsetAt`, and `pointAt`. `src/chat/components/TabPlace.dom.test.tsx`, the tests of a tab return, with `paragraphHeights` of `src/chat/components/block-layout-test-kit.ts`.
+- **Reason:** The case needs a block that appears or disappears while another tab shows, and the recommended fix reuses the Explain code, outside the files of the branch that found it.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Saved place:** the place that a session tab keeps in memory while another tab shows: the key of the top row in view, the steps down to the element at the top of the box, and a step to the first character of the text there, each with its distance below the top of the box.
+  - **Step:** one level of the saved place: the index of a child among the children of its element, and the tag name of the child.
+  - **Explain:** the feature that explains a selected quote of an agent message, and marks the quote in the message.
+  - **Quote matcher:** `textModel` and `findQuote` of `src/chat/explain/`, which read the visible text of a message and find a saved quote in it again by its words and its context.
+- **Background:**
+  - Each return to a session tab draws the chat anew, and the restore follows the steps of the saved place. Each step accepts the child at its index when the tag name matches and `shows` says that the page shows it.
+  - A heading made only of a Markdown image shows no words when the image names neither a file of the tree nor a web address, through `imageParts` at `src/chat/markdown/answer-parts.ts:136-143`. `ShowsWords` in `src/chat/components/answer-drawing.tsx` then draws nothing, as `docs/protocol/chat-markdown.md` asks for a heading with no text. So the heading comes and goes as the file tree of the workspace changes, also while another tab shows.
+  - The quote matcher keeps at most 300 characters of context on each side of a quote, in `src/chat/explain/selection.ts`. Only the mounted tests of `src/chat/explain/ExplainMarks.dom.test.tsx` reach it, with one match and one miss. No test finds a repeated quote by its context.
+- **Problem:** When an earlier block appears or disappears, the next block takes the index of the read block, and the restore accepts it because the tags match: a Chrome probe restored paragraph C at the saved place of paragraph B after such a heading left, and one paragraph back when one appeared. The same match applies inside a paragraph, where a file link whose file leaves the tree turns into text, so a nearby inline element of the same tag can take its index.
+- **Impact if no action:** The reader can come back one paragraph off, and can miss part of the answer or read part of it again.
+- **Root question:** How does a tab return show the text that the reader read, and no other text, after other parts of the answer appear or disappear?
+- **Options:**
+  - **A.** Save a quote of the read words with the place, and find it again with the quote matcher. The keeper writes the place at each scroll, and `textModel` reads the style of each element of its root, so build the quote from the read character only when the place is written, with a few words of context, or only when the chat hides. Keep the steps, with the guard of D, as the fallback when the read words changed. Add tests of a repeated quote. Effort: Medium.
+  - **B.** Give each Markdown block an identifier before the renderer decides whether it shows, and save the identifier in each step. Cost: a change to the shared answer renderer, and it misses a change inside a paragraph. Effort: Medium.
+  - **C.** Save a position in the source text of the message, and resolve it to the visible text on return. Cost: it reaches the Markdown parser and the renderer. Effort: Large.
+  - **D.** Save with each step the tags of the siblings before its child, and stop at the last step whose earlier siblings still match. Cost: the exact text is lost when the guard stops. Effort: Small.
+  - **E.** Make `ShowsWords` draw a hidden element in place of a heading with no words, so blocks keep their indexes. Cost: it covers only that case, and the spacing rules of `src/ui/components/chat/ChatItemView.module.css` see the hidden element. Effort: Small.
+- **Left out:** A second check of the tag cannot tell two paragraphs apart. A check of the number of children fails the goal, because a live answer that grows while another tab shows changes the count.
+- **Wider fix:** A. It finds the read text by its words, so it holds when any other element appears or disappears, at any level. C also prevents the class, at a Large effort.
+- **Previous examples:** `plans/follow-ups/list-reads-replay-completed-moves.md`, where a stale list position named the wrong item.
+- **Related:**
+  - `plans/follow-ups/chat-place-read-text-in-closed-fold.md`, the same code: both change the restore in `src/chat/components/place-steps.ts`. A fix of either must keep `shows`, the rule of what shows in `src/chat/components/place-text.ts`, and the fallback of the other.
+  - `plans/follow-ups/chat-scroll-rule-names-row.md`, the same requirement: its option A states as a rule that the read text comes back, which is the root question of this item.
+- **Recommendation:** A. It reuses the quote matcher of Explain at a Medium effort, and it also covers a change inside a paragraph, which B and D miss.
+- **Action:** fix after merge, apply A, because the case is rare and A reaches the Explain code, outside the files of the branch that found it.

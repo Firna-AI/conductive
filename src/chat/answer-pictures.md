@@ -56,6 +56,12 @@ states the requirements. These parts read and draw the pictures:
   result that the reader kept, and the picture shows again.
 - A picture is a link, so a press on a picture in an open message line
   opens the file, and `useFold` leaves the line open.
+- The keeper of the reader's place reads no text in a span with
+  `data-mention`. So the label of the box of a picture never holds the
+  reader's place, and a picture that comes does not move the text that
+  the reader reads.
+  [The scroll of the chat](../../docs/protocol/chat-scroll.md) gives the
+  rules of the reader's place.
 - In the box and the picture states, `FilePicture` puts its link in a
   span with `data-mention`, beside a `ChipCopyText` with the Markdown
   image as the agent wrote it. So a copy gives that Markdown, as a copy of
