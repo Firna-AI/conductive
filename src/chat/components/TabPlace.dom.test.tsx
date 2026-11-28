@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { workspaceSessions } from '../../../docs/mockups/src/fixtures/sessions'
 import {
   byRole,
+  byText,
   queryByRole,
   queryByText,
 } from '../../test-support/dom-queries'
@@ -12,6 +13,7 @@ import { MOUNTED_TEST_TIMEOUT, press, waitFor } from '../../test-support/mount'
 import { sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
+import { paragraphHeights } from './block-layout-test-kit'
 import { said } from './event-kit'
 import {
   ended,
@@ -53,6 +55,38 @@ describe('the place of each session tab', () => {
     await resize()
     expect(chat.topOf(chat.rowOf(older))).toBe(100)
     expect(chat.scrollTop()).toBeLessThan(0)
+  })
+
+  it('gives back the text that the reader read in a long answer after another tab showed, also when a picture above it draws its box again', async () => {
+    const { emit, resize } = await mountLongTurn()
+    // The paragraphs of a long answer, with a screenshot that came as a
+    // picture of 84 px.
+    const heights = new Map([
+      ['Item 38.', 40],
+      ['Screenshot of item 38.', 84],
+      ['Item 39.', 40],
+      ['Nine exits fit no class.', 40],
+      ['Item 40.', 40],
+      ['Item 41.', 40],
+      ['Item 42.', 40],
+    ])
+    const text = [...heights.keys()].join('\n\n')
+    await act(async () => emit(said('answer-4', text, 'turn-3')))
+    await waitFor(() => queryByText('Item 39.'), 'the long answer')
+    const chat = layOutChat({ blockHeight: paragraphHeights(heights) })
+    await resize()
+    chat.read(byText('Nine exits fit no class.'), 100)
+    expect(chat.scrollTop()).toBeLessThan(0)
+
+    // The chat that shows again draws the box of 240 px of the screenshot
+    // until its read and its decode end, then the picture again.
+    await visitOtherTab(() => heights.set('Screenshot of item 38.', 240))
+    await resize()
+    expect(chat.topOf(byText('Nine exits fit no class.'))).toBe(100)
+    heights.set('Screenshot of item 38.', 84)
+    chat.layoutAgain()
+    await resize()
+    expect(chat.topOf(byText('Nine exits fit no class.'))).toBe(100)
   })
 
   it('shows the bottom with the newest output when the reader was at the bottom', async () => {

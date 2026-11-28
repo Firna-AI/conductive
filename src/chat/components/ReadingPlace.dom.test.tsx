@@ -3,12 +3,15 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   byRole,
+  byText,
   queryByRole,
   queryByText,
 } from '../../test-support/dom-queries'
 import { fakeUsers } from '../../test-support/fixtures/core'
 import { asMessageField, typeMessage } from '../../test-support/message-field'
 import { MOUNTED_TEST_TIMEOUT, press, waitFor } from '../../test-support/mount'
+import { paragraphHeights } from './block-layout-test-kit'
+import { said } from './event-kit'
 import {
   ended,
   fold,
@@ -60,6 +63,38 @@ describe('the place of the reader in the chat', () => {
     chat.layoutAgain()
     await resize()
     expect(chat.topOf(chat.rowOf(fold))).toBe(100)
+  })
+
+  it('keeps the text that the reader reads in place when a picture above or below it in the same answer changes its size', async () => {
+    const { emit, resize } = await mountLongTurn()
+    // The paragraphs of a long answer. Each screenshot first takes the
+    // 240 px of the box of a picture whose read runs.
+    const heights = new Map([
+      ['Item 38.', 40],
+      ['Screenshot of item 38.', 240],
+      ['Item 39.', 40],
+      ['Nine exits fit no class.', 40],
+      ['Screenshot of item 39.', 240],
+    ])
+    const answer = [...heights.keys()].join('\n\n')
+    await act(async () => emit(said('answer-4', answer, 'turn-3')))
+    await waitFor(() => queryByText('Item 39.'), 'the long answer')
+    const chat = layOutChat({ blockHeight: paragraphHeights(heights) })
+    await resize()
+    chat.read(byText('Item 39.'), 100)
+
+    // The screenshot above the view, in the same answer, shows as a
+    // picture of 84 px.
+    heights.set('Screenshot of item 38.', 84)
+    chat.layoutAgain()
+    await resize()
+    expect(chat.topOf(byText('Item 39.'))).toBe(100)
+
+    // The screenshot under the read text shows as a picture of 120 px.
+    heights.set('Screenshot of item 39.', 120)
+    chat.layoutAgain()
+    await resize()
+    expect(chat.topOf(byText('Item 39.'))).toBe(100)
   })
 
   it('shows the bottom when the user sends a message while reading higher up, and keeps the read row for a message of another member', async () => {

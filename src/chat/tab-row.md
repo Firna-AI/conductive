@@ -173,7 +173,12 @@ the requirements.
   [The scroll of the chat](../../docs/protocol/chat-and-events.md#the-scroll-of-the-chat)
   says. `ChatController.places` keeps the place of each session tab: the
   bottom, or the key of the top row in view with the distance of its top
-  below the top of the box. `TranscriptView` puts each entry, pending
+  below the top of the box. The place also keeps the steps from that row
+  down to the text at the top of the box: the index and the tag of each
+  element, with the distance of its top. A new mount draws each picture as
+  its box again until its read ends, so the row can have another height
+  above that text. The steps stop at an element of another kind, such as
+  the box of a picture where the picture showed. `TranscriptView` puts each entry, pending
   message, and the running turn in one row with a `data-row` key, which
   lays out its parts as the transcript does. The keeper of the reader's
   place in `components/reading-place.ts` writes the place at each note, and

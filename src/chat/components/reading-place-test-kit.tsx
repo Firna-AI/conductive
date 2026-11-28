@@ -13,6 +13,7 @@ import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { holdAnimationFrames, mount, waitFor } from '../../test-support/mount'
 import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import { WorkspaceChat } from '../WorkspaceChat'
+import { blockBox, blocksOf, type BlockHeight } from './block-layout-test-kit'
 import { rowKeyAttribute } from './chat-place'
 import { ended, said, turn, update } from './event-kit'
 
@@ -141,13 +142,29 @@ function chatBoxOf(
  * the bottom to 0. A row's top follows the rows below it. A browser keeps
  * each position in the range, and a new box, such as after the chat shows
  * again, starts at the bottom. `label` names the chat, "Chat" by default.
+ *
+ * `blockHeight` gives the height of each block of a row, such as each
+ * paragraph of an answer. A row with blocks holds them one under the other
+ * from its top, and is as high as they are together. Each element in such
+ * a row takes the box of the block that holds it, else the box of the
+ * blocks that it holds, else an empty box. Each element in another row
+ * takes the box of its row.
  */
 export function layOutChat(
-  options: { label?: string; rowHeight?: (row: Element) => number } = {},
+  options: {
+    label?: string
+    rowHeight?: (row: Element) => number
+    blockHeight?: BlockHeight
+  } = {},
 ) {
   const [top, height] = [100, 120]
   const label = options.label ?? 'Chat'
-  const rowHeight = options.rowHeight ?? (() => 40)
+  const blockHeight = options.blockHeight ?? (() => undefined)
+  const rowHeight = (row: Element) => {
+    const blocks = blocksOf(row, blockHeight)
+    if (blocks.length === 0) return options.rowHeight?.(row) ?? 40
+    return blocks.reduce((total, block) => total + (blockHeight(block) ?? 0), 0)
+  }
   const chatBox = () => chatBoxOf(label)
   const box = () => {
     const found = chatBox()
@@ -198,10 +215,13 @@ export function layOutChat(
       // A new box starts at the bottom, also before its first scroll.
       own(shown.scroller)
       const y = top + height - position - below(rowOwn)
-      return DOMRect.fromRect({
-        y,
-        height: this === shown?.transcript ? content() : rowHeight(rowOwn),
-      })
+      if (this === shown.transcript) {
+        return DOMRect.fromRect({ y, height: content() })
+      }
+      return (
+        blockBox(this, rowOwn, y, blockHeight) ??
+        DOMRect.fromRect({ y, height: rowHeight(rowOwn) })
+      )
     },
   )
   const rowOf = (text: string) => {

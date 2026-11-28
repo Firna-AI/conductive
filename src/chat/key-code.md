@@ -210,9 +210,12 @@ is relative to `src/chat/`, the folder of this guide.
   `CallLine`, which the work fold shares.
 - `components/reading-place.ts`: the keeper of the reader's place, which
   `ChatPane` gives through `ChatKeeper`. While the reader is scrolled up, it
-  keeps the top row in view in place for every change of size of the
-  transcript. When that row folds away, the fold that took it keeps its
-  place. A new message that the user sends from the chat, which shows as a
+  keeps the text at the top of the box in place for every change of size of
+  the transcript, such as a picture that comes higher up in the same long
+  answer. `placeMarks` of `components/place-marks.ts` finds that text: the
+  top row in view, then at each level the first element that ends under
+  the top of the box, by a binary search. When that row folds away, the
+  fold that took it keeps its place. A new message that the user sends from the chat, which shows as a
   pending message of the session, takes the chat to its bottom. At each
   note it writes the place of the shown session, and a new keeper shows the
   place that the session kept. Each new `answer` of `ChatPane`, which only
@@ -224,7 +227,9 @@ is relative to `src/chat/`, the folder of this guide.
   press calls `bottom` of the keeper.
 - `components/chat-place.ts`: the place of a session tab, at the bottom or
   at a row by its `data-row` key, which `components/transcript-rows.tsx`
-  gives each row. `showPlace` shows a kept place exactly, and
+  gives each row, with the steps from that row down to the text at the top
+  of the box. `showPlace` shows a kept place exactly, with that text at its
+  place, also when a picture above it draws its box again, and
   `revealRowTop` shows the top of a row only when it is above the box, as
   the answer of the popover needs.
   `ChatController.places` keeps the place of each session tab.
