@@ -84,6 +84,14 @@ describe('the restore of the shown tab at a return to the workspace', () => {
     expect(navigation.history).toEqual([filesHref(org, id, diffTab)])
   })
 
+  test('the first show of the address of the workspace keeps Preview of the saved diff tab', async () => {
+    holdAnimationFrames()
+    const preview: FilesTab = { ...diffTab, mode: 'preview' }
+    const server = serverWith([preview], preview)
+    const { navigation } = await openTab(server, bare)
+    expect(navigation.history).toEqual([filesHref(org, id, preview)])
+  })
+
   test('the first show of the address of the workspace shows the saved skill tab, after the read of the view', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()

@@ -65,14 +65,15 @@ export function useAddressList(
  */
 export function useOpenTab(saved: SavedView, tab: FilesTab): void {
   const known = useViewKnown(saved)
-  const { path } = tab
-  const mode = tab.kind === 'file' ? tab.mode : null
+  const { kind, path, mode } = tab
   useEffect(() => {
     if (!known) return
     const shown: FilesTab =
-      mode === null ? { kind: 'diff', path } : { kind: 'file', path, mode }
+      kind === 'file'
+        ? { kind, path, mode }
+        : { kind, path, ...(mode === 'preview' ? { mode } : {}) }
     saved.updateView((view) => withActiveTab(view, shown))
-  }, [saved, known, path, mode])
+  }, [saved, known, kind, path, mode])
 }
 
 /**

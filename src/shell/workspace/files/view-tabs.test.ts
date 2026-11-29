@@ -95,6 +95,17 @@ describe('the temporary tab of the saved view', () => {
     expect(withActiveTab(view, readme)).toBe(view)
   })
 
+  test('switching a diff tab between Diff and Preview keeps its place and temporary mark', () => {
+    const diff = { kind: 'diff', path: 'README.md' } as const
+    const preview = { ...diff, mode: 'preview' } as const
+    const view = viewOf([first, diff, second], diff, diff)
+
+    const shown = withActiveTab(view, preview)
+    expect(shown).toStrictEqual(viewOf([first, preview, second], preview, diff))
+    expect(withActiveTab(shown, preview)).toBe(shown)
+    expect(withActiveTab(shown, diff)).toStrictEqual(view)
+  })
+
   test('a mark that names no open tab gives way to a new temporary tab at the end of the row', () => {
     const view = viewOf([first, form], form, { kind: 'file', path: 'gone.md' })
 

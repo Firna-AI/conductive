@@ -65,9 +65,19 @@ const listStates: readonly DevLists[] = ['complete', 'limited']
 
 const lists: readonly FileListKind[] = ['all', 'changes', 'checks']
 
+const diffPrefix = 'diff:'
+const diffPreviewPrefix = 'diff-preview:'
+
 function parseTab(value: string | null): FilesTab | null {
   if (!value) return null
-  if (value.startsWith('diff:')) return { kind: 'diff', path: value.slice(5) }
+  if (value.startsWith(diffPrefix))
+    return { kind: 'diff', path: value.slice(diffPrefix.length) }
+  if (value.startsWith(diffPreviewPrefix))
+    return {
+      kind: 'diff',
+      path: value.slice(diffPreviewPrefix.length),
+      mode: 'preview',
+    }
   const match = /^file:(preview|source):(.+)$/.exec(value)
   if (!match) return null
   const mode: FileMode = match[1] === 'source' ? 'source' : 'preview'
@@ -75,9 +85,11 @@ function parseTab(value: string | null): FilesTab | null {
 }
 
 function formatTab(tab: FilesTab): string {
-  return tab.kind === 'diff'
-    ? `diff:${tab.path}`
-    : `file:${tab.mode}:${tab.path}`
+  if (tab.kind === 'diff') {
+    const prefix = tab.mode === 'preview' ? diffPreviewPrefix : diffPrefix
+    return `${prefix}${tab.path}`
+  }
+  return `file:${tab.mode}:${tab.path}`
 }
 
 export function readView(search: string): DevView {

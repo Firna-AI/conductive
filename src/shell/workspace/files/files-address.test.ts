@@ -2,6 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { addressLines, filesHref, filesPlace } from './files-address'
 
 const file = { kind: 'file', path: 'src/app.ts', mode: 'source' } as const
+const diff = { kind: 'diff', path: 'public/checkout page.html' } as const
+
+it.each([
+  ['diff', diff],
+  ['diff-preview', { ...diff, mode: 'preview' }],
+] as const)('writes and reads the %s address', (segment, tab) => {
+  expect({
+    href: filesHref('org', 'ws', tab),
+    place: filesPlace(['files', segment, 'public', 'checkout page.html']),
+  }).toStrictEqual({
+    href: `/orgs/org/workspaces/ws/files/${segment}/public/checkout%20page.html`,
+    place: tab,
+  })
+})
 
 describe('the lines of a file tab address', () => {
   it('writes the lines in the query and reads them back', () => {

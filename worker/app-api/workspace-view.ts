@@ -30,7 +30,12 @@ function viewTab(value: unknown): WorkspaceTab {
   const tab = record(value)
   if (tab.kind === 'session')
     return { kind: 'session', sessionId: identifier(tab.sessionId) }
-  if (tab.kind === 'diff') return { kind: 'diff', path: identifier(tab.path) }
+  if (tab.kind === 'diff')
+    return {
+      kind: 'diff',
+      path: identifier(tab.path),
+      ...(tab.mode === 'preview' ? { mode: tab.mode } : {}),
+    }
   if (tab.kind === 'file' && (tab.mode === 'preview' || tab.mode === 'source'))
     return { kind: 'file', path: identifier(tab.path), mode: tab.mode }
   if (tab.kind === 'preview' && isTabPort(tab.port))

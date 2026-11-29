@@ -24,14 +24,12 @@ export function sameFilesTab(left: FilesTab, right: FilesTab): boolean {
 }
 
 /**
- * Whether two tabs are the same tab in the same mode. A file tab has a
- * mode, and its key names none, so two file tabs also compare their modes.
+ * Whether two tabs have the same key and display mode. A file or diff
+ * tab has a mode of its own, and its key names its kind and path.
  */
 function equalTabs(left: WorkspaceTab | null, right: WorkspaceTab): boolean {
   if (left === null || tabKey(left) !== tabKey(right)) return false
-  return (
-    left.kind !== 'file' || right.kind !== 'file' || left.mode === right.mode
-  )
+  return !isFilesTab(left) || !isFilesTab(right) || left.mode === right.mode
 }
 
 /** The file and diff tabs of a view, in the order of the tab row. */
@@ -80,10 +78,10 @@ function indexOf(
 /**
  * The view with this file, diff, or skill tab open and active, after a
  * press or a visit by address. A tab of the same file, diff, or skill
- * shows, and a file tab takes the place of its other mode. The mark stays,
- * because it names no mode. A file, a diff, or a skill with no tab opens in
- * the temporary tab: in the place of the tab that the mark names, of any of
- * these kinds, else at the end of the row. The mark then names it. A view
+ * shows. A file or diff tab takes the place of its other mode. The mark
+ * identifies that tab by kind and path. A file, diff, or skill with no tab
+ * opens in the temporary tab, in the place of the marked tab if it exists.
+ * Otherwise it opens at the end of the row. The mark then names it. A view
  * that shows the tab already stays the same object, so nothing saves.
  */
 export function withActiveTab(

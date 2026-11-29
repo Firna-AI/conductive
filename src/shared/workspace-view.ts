@@ -18,7 +18,7 @@ export type SkillTab = { kind: 'skill' } & SkillIdentity
 export type WorkspaceTab =
   | { kind: 'session'; sessionId: string }
   | { kind: 'file'; path: string; mode: 'preview' | 'source' }
-  | { kind: 'diff'; path: string }
+  | { kind: 'diff'; path: string; mode?: 'preview' }
   /** The Preview tab of one port of the sandbox. A port has at most one. */
   | { kind: 'preview'; port: number }
   | SkillTab

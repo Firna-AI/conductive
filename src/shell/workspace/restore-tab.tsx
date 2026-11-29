@@ -24,7 +24,7 @@ function tabHref(
         mode: tab.mode,
       })
     case 'diff':
-      return filesHref(orgId, workspaceId, { kind: 'diff', path: tab.path })
+      return filesHref(orgId, workspaceId, tab)
     case 'preview':
       return previewPortHref(orgId, workspaceId, tab.port)
     case 'skill':

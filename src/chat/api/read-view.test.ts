@@ -12,6 +12,25 @@ const view = {
   tool: 'terminal',
 }
 
+it('reads only the preview mode of diff tabs', () => {
+  const legacy = { kind: 'diff', path: 'src/app.ts' }
+  const unknown = { kind: 'diff', path: 'src/other.ts' }
+  const current = { kind: 'diff', path: 'public/checkout.html' }
+  const preview = { ...current, mode: 'preview' }
+  const input = {
+    ...view,
+    tabs: [legacy, { ...unknown, mode: 'source' }, preview],
+    activeTab: preview,
+    temporaryTab: preview,
+  }
+
+  expect(readViewReply({ view: input }).view).toStrictEqual({
+    ...input,
+    tabs: [legacy, unknown, preview],
+    temporaryTab: current,
+  })
+})
+
 it('reads a temporary file or diff tab without a display mode', () => {
   for (const temporaryTab of [
     { kind: 'file', path: 'README.md' },

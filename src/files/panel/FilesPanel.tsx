@@ -160,7 +160,7 @@ function Changes(props: ListProps) {
     <ChangeList
       changes={changes}
       navigation={props.navigation}
-      openPath={open?.kind === 'diff' ? open.path : null}
+      openTab={open?.kind === 'diff' ? open : null}
       rowMenu={props.rowMenu}
     />
   )

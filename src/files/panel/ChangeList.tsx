@@ -34,18 +34,18 @@ function Row({
 }: {
   file: BranchChangedFile
   open: boolean
+  tab: DiffTab
   navigation: FilesNavigation
   menu: Omit<RowMenuBinding, 'ref'>
   /** The link of the row, for the focus after its menu closes. */
   ref: RefCallback<HTMLElement>
 }) {
-  const { file, menu } = props
+  const { file, menu, tab } = props
   const { folder, name } = splitPath(pathLabel(file))
   const previous = file.previousDisplayPath ?? file.previousPath
   const label = previous
     ? `${changeLabels[file.change]} from ${previous}`
     : undefined
-  const tab: DiffTab = { kind: 'diff', path: file.path }
   return (
     <FilesLink
       {...menu.handlers}
@@ -83,12 +83,12 @@ function Row({
  */
 export function ChangeList(props: {
   changes: ChangesResponse
-  openPath: string | null
+  openTab: DiffTab | null
   navigation: FilesNavigation
   /** The items of the menu of each row. Without it, no row has a menu. */
   rowMenu?: RowMenuItems
 }) {
-  const { changes } = props
+  const { changes, openTab } = props
   const { files } = changes
   const totals = wholeChange(changes.summary, changes.omitted)
   const omitted = changes.omitted?.files ?? 0
@@ -108,14 +108,16 @@ export function ChangeList(props: {
         <ul aria-label="Changed files" className={styles.list}>
           {files.map((file, index) => {
             const { ref, ...bound } = menu.bind(menuRows[index])
+            const open = file.path === openTab?.path
             return (
               <li key={file.path}>
                 <Row
                   file={file}
                   menu={bound}
                   navigation={props.navigation}
-                  open={file.path === props.openPath}
+                  open={open}
                   ref={ref}
+                  tab={open ? openTab : { kind: 'diff', path: file.path }}
                 />
               </li>
             )

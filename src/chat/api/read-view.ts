@@ -29,7 +29,11 @@ function readTab(value: unknown): WorkspaceTab {
     case 'session':
       return { kind: 'session', sessionId: text(source.sessionId) }
     case 'diff':
-      return { kind: 'diff', path: text(source.path) }
+      return {
+        kind: 'diff',
+        path: text(source.path),
+        ...(source.mode === 'preview' ? { mode: source.mode } : {}),
+      }
     case 'preview':
       if (!isTabPort(source.port)) throw new UnreadableResponse('port')
       return { kind: 'preview', port: source.port }

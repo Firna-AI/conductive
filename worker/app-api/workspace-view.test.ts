@@ -97,6 +97,30 @@ it('returns no temporary tab for a new view and for older saved views', async ()
   })
 })
 
+it('keeps only the preview mode of diff tabs through a save and a load', async () => {
+  const legacy = { kind: 'diff', path: 'src/app.ts' }
+  const unknown = { kind: 'diff', path: 'src/other.ts' }
+  const current = { kind: 'diff', path: 'public/checkout.html' }
+  const preview = { ...current, mode: 'preview' }
+  const input = {
+    ...view,
+    tabs: [legacy, { ...unknown, mode: 'source' }, preview],
+    activeTab: preview,
+    temporaryTab: preview,
+  }
+  const expected = {
+    ...input,
+    tabs: [legacy, unknown, preview],
+    temporaryTab: current,
+  }
+  const saved = await requestView('PUT', input)
+  expect(saved.status).toBe(200)
+  expect(await saved.json()).toHaveProperty('view', expected)
+  const loaded = await requestView()
+  expect(loaded.status).toBe(200)
+  expect(await loaded.json()).toHaveProperty('view', expected)
+})
+
 it('keeps a valid terminal ID through saves and reads, including unknown IDs', async () => {
   for (const terminal of ['workspace', '0123456789abcdef0123456789abcdef']) {
     const expected = { ...view, temporaryTab: null, terminal }

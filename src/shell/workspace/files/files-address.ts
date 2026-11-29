@@ -30,7 +30,7 @@ export type FilesPlace = { kind: 'saved-list' } | FilesTarget
  * - `files`: the list of the saved view.
  * - `files/all`, `files/changes`, and `files/checks`: a list.
  * - `files/preview/<path>` and `files/source/<path>`: a file tab.
- * - `files/diff/<path>`: a diff tab.
+ * - A diff tab uses `files/diff/<path>` or `files/diff-preview/<path>`.
  *
  * Another address under `files` shows the list of the saved view.
  */
@@ -43,6 +43,8 @@ export function filesPlace(view: readonly string[]): FilesPlace | null {
   const mode = modes.find((item) => item === kind)
   if (mode && path !== '') return { kind: 'file', path, mode }
   if (kind === 'diff' && path !== '') return { kind: 'diff', path }
+  if (kind === 'diff-preview' && path !== '')
+    return { kind: 'diff', path, mode: 'preview' }
   return { kind: 'saved-list' }
 }
 
@@ -93,7 +95,7 @@ export function filesHref(
         orgId,
         workspaceId,
         FILES,
-        'diff',
+        target.mode === 'preview' ? 'diff-preview' : 'diff',
         ...target.path.split('/'),
       )
   }
