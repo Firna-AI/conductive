@@ -114,6 +114,20 @@ Preview tool, and the hidden Desktop:
   it as one small file, from `worker/previews/opening-page.ts`. Its
   `failed` variant has "Preview not available" and asks the user to open
   the preview again from the workspace.
+- `app/tools/preview-expanded` has the page of the Preview tab of port
+  3000 in a large window over the whole app, after Expand, on the dim
+  layer of a dialog. The header of the window names the page, and holds
+  Reload, Open, and Close. Close, Escape, and a press on the dim layer
+  close the window, and the page stays in its tab. A phone has no Expand,
+  so its view shows the Preview page. Its variants:
+  - `html` has the page of report.html in the same window, after Expand
+    in the header of its file tab. Close shows the file tab again. On a
+    phone, the file shows as a page of the Files tab.
+  - `diff-html` has the page of docs/mockups/checkout.html in the same
+    window, after Expand in the header of its diff tab in Preview, from
+    diff tab preview decision 1 C of 29 November 2026. Close shows the
+    diff tab in Preview again, as `app/files/diff/html` draws it. On a
+    phone, the diff tab shows as a page of the Files tab.
 - `app/tools/services` has the services of the Preview tool, from
   services decision 19 A of 20 November 2026. A service is a named server
   that runs outside every agent turn, until the cloud computer stops, and

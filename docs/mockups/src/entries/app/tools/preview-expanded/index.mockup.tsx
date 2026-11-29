@@ -43,5 +43,21 @@ export const previewExpanded = defineScreen({
         tool: 'terminal',
       },
     },
+    {
+      slug: 'diff-html',
+      title: 'HTML page of a diff tab',
+      description:
+        'A press on Expand in the header of the diff tab of checkout.html, in Preview, showed the page of the file in the same large window. The header of the window names the file, and holds Reload, Open, and Close, as for a Preview tab. Close shows the diff tab in Preview again, with its page as the member left it. On a phone the diff tab shows as a page of the Files tab, with no Expand.',
+      rationale:
+        'Cal chose C of diff tab preview decision 1 on 29 November 2026: the diff tab of an HTML file shows its page in Preview, with Reload, Open, and Expand, as the tab of the file has them. A design call of the same day opens the large window of the page from Expand of the diff tab, and Close shows the diff tab in Preview again.',
+      props: {
+        banner: 'checks-failed',
+        files: 'changes',
+        focus: 'files',
+        tab: 'diff-html-preview',
+        temporary: 'opened',
+        tool: 'terminal',
+      },
+    },
   ],
 })

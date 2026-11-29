@@ -19,6 +19,12 @@
  * cannot serve the files of the workspace yet. `html-failed` shows a
  * preview that did not open, with the message of the server.
  *
+ * `diff-markdown-preview` shows the diff tab of README.md in Preview, and
+ * `diff-html-preview` the diff tab of the mockup of the checkout in Preview,
+ * with its page in a frame (diff tab preview decision 1 C). `diff-html`
+ * shows the diff tab of the mockup in Diff, as a press on its row in
+ * Changes opens it.
+ *
  * `preview` shows the page of port 3000 in its Preview tab, beside the
  * Preview tab of port 6006 (decision 291). `preview-behind` shows the first
  * session, and both Preview tabs stay in the row with their pages loaded.
@@ -43,6 +49,9 @@ export const tabStates = [
   'code-lines',
   'markdown',
   'diff',
+  'diff-markdown-preview',
+  'diff-html-preview',
+  'diff-html',
   'unnamed-file',
   'image',
   'image-not-drawn',

@@ -5,9 +5,9 @@ layouts, the design tokens, and the shared parts. This page gives the
 messages that wait for the sandbox and the tab row of the centre column,
 with its temporary tab, the menu of a row of the Files panel, and the
 notices of the file lists of a large branch. It gives the page of an HTML
-file in its tab, the skill tab, the terminal tabs, and the services of the
-Preview tool. It also gives the number of a workspace with Copy link, and
-the bars of the cloud computer.
+file in its tab, the switch of a diff tab, the skill tab, the terminal
+tabs, and the services of the Preview tool. It also gives the number of a
+workspace with Copy link, and the bars of the cloud computer.
 
 - While a sandbox starts, also for the first time, Send queues each
   message in the workspace, as `app/new-workspace/waiting` shows. A queued
@@ -139,6 +139,18 @@ the bars of the cloud computer.
     "The preview couldn't open", the message of the server, and Try
     again, as a Preview tab shows it. The words live in
     [`src/ui/components/tools/previewCopy.ts`](../../src/ui/components/tools/previewCopy.ts).
+- The diff tab of a Markdown file, and of an HTML file that the file tab
+  can preview, has a switch between Preview and Diff, from diff tab
+  preview decision 1 C, as `app/files/diff/html` and
+  `app/files/diff/markdown` show. The switch has the look and the place of
+  the switch between Preview and Source: icons only, Preview first with
+  the eye icon, and Diff with the icon of a diff. A diff tab opens in
+  Diff. In Preview, the tab shows what the file tab shows in Preview, and
+  the header keeps the changed lines, Copy, and Download, because the tab
+  still names a change. The page of an HTML file adds Reload, Expand, and
+  Open, as its file tab does. A code file and a deleted file have no
+  switch, as `app/files/diff` shows. `FilePage` in `src/components/files/`
+  draws both switches.
 - `SkillPage` in `src/components/files/` draws the skill tab, from skill
   tab decision 1 B, as `app/skill-mentions/tab` shows. The tab has the
   skill icon and the name of the skill as its title. The page keeps the

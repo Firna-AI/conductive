@@ -14,6 +14,9 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
     case 'code':
     case 'code-lines':
     case 'markdown':
+    case 'diff-markdown-preview':
+    case 'diff-html-preview':
+    case 'diff-html':
       return state.tab
     case 'diff':
       return state.paths === 'masked' ? 'masked-diff' : 'diff'
@@ -52,6 +55,9 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
 export function backFrom(open: FileTabView): BackLink {
   switch (open) {
     case 'diff':
+    case 'diff-markdown-preview':
+    case 'diff-html-preview':
+    case 'diff-html':
       return { label: 'Changes', to: paths.filesChanges }
     case 'masked-diff':
       return { label: 'Changes', to: paths.maskedPathsChanges }

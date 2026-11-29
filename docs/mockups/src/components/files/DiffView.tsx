@@ -1,5 +1,6 @@
 import type { DiffHunkStart, DiffLine } from '../../fixtures/fileContents'
-import { CodeTokens } from './CodeView'
+import { CodeTokens, Tokens, tokensOf } from './CodeView'
+import type { Token } from './highlight'
 import styles from './code.module.css'
 
 type Hunk = { start: DiffHunkStart; lines: readonly DiffLine[] }
@@ -13,18 +14,40 @@ const lineClass = {
 } as const
 
 /**
- * A unified diff with old and new line numbers and syntax colours. Lines of
- * code repeat and have no key, so each line keeps the plain `CodeTokens`.
+ * The coloured tokens of each line of a hunk, in the colours of the
+ * language of `path`, or none without a path.
  */
-export function DiffView(props: { hunks: readonly Hunk[] }) {
+function hunkTokens(
+  hunk: Hunk,
+  path: string | undefined,
+): Token[][] | undefined {
+  if (path === undefined) return undefined
+  const texts = hunk.lines.map((line) =>
+    line.kind === 'hunk' ? '' : line.text,
+  )
+  return tokensOf(texts, path)
+}
+
+/**
+ * A unified diff with old and new line numbers and syntax colours. With the
+ * path of the file, the lines take the colours that the code view of the
+ * app gives the language of its name, such as HTML, as the diff of the app
+ * does. Without it, the small TypeScript highlighter of the mockups colours
+ * each line. Lines of code repeat and have no key, so each line keeps its
+ * plain tokens.
+ */
+export function DiffView(props: { hunks: readonly Hunk[]; path?: string }) {
   const rows = props.hunks.flatMap((hunk) => {
+    const tokens = hunkTokens(hunk, props.path)
     let oldLine = hunk.start.old
     let newLine = hunk.start.new
-    return hunk.lines.map((line) => {
-      if (line.kind === 'hunk') return { line, old: '', new: '' }
+    return hunk.lines.map((line, index) => {
+      if (line.kind === 'hunk') {
+        return { line, old: '', new: '', tokens: undefined }
+      }
       const old = line.kind === 'added' ? '' : String(oldLine++)
       const next = line.kind === 'removed' ? '' : String(newLine++)
-      return { line, old, new: next }
+      return { line, old, new: next, tokens: tokens?.[index] }
     })
   })
   return (
@@ -44,7 +67,11 @@ export function DiffView(props: { hunks: readonly Hunk[] }) {
               <span className={styles.number}>{row.new}</span>
               <span className={styles.sign}>{signs[row.line.kind]}</span>
               <span className={styles.text}>
-                <CodeTokens line={row.line.text} />
+                {row.tokens ? (
+                  <Tokens tokens={row.tokens} />
+                ) : (
+                  <CodeTokens line={row.line.text} />
+                )}
               </span>
             </div>
           ),

@@ -12,12 +12,12 @@ import { answerShot } from '../fixtures/answerFiles'
 import { screenshotCopy } from '../fixtures/attachments'
 import { detectedServers, openPort, openPorts } from '../fixtures/previews'
 import { previewTabLabel } from '../../../../src/ui/components/tools/previewCopy'
+import { openDiffOf } from '../components/files/diffSpecs'
 import { branchPictures, splitPath } from '../fixtures/files'
-import { maskedDiffPath } from '../fixtures/maskedFiles'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
-import { htmlTab } from './workspaceFileTab'
+import { htmlTab, openFile } from './workspaceFileTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
@@ -212,15 +212,15 @@ export function tabsFor(
       selected: true,
     })
   }
-  if (state.tab === 'diff') {
-    const masked = state.paths === 'masked'
+  const diff = openDiffOf(openFile(state))
+  if (diff) {
     tabs.push({
       key: 'diff',
       kind: 'diff',
-      title: masked ? splitPath(maskedDiffPath).name : 'AddressForm.tsx',
-      to: masked ? paths.maskedPaths : paths.diff,
+      title: splitPath(diff.path).name,
+      to: diff.to,
       selected: true,
-      hidesPath: masked,
+      hidesPath: state.paths === 'masked',
     })
   }
   const picture = pictureTab(state)

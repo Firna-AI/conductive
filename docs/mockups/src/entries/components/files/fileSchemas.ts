@@ -92,4 +92,7 @@ export const fileTabViews = [
   'html-opening',
   'html-older-software',
   'html-failed',
+  'diff-markdown-preview',
+  'diff-html-preview',
+  'diff-html',
 ] as const satisfies readonly FileTabView[]

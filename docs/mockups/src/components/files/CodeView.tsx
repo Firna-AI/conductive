@@ -16,7 +16,7 @@ const tokenClass: Readonly<Record<TokenKind, string>> = {
 }
 
 /** The coloured tokens of one line. */
-function Tokens(props: { tokens: readonly Token[] }) {
+export function Tokens(props: { tokens: readonly Token[] }) {
   return props.tokens.map((token, index) => (
     <span className={tokenClass[token.kind]} key={index}>
       {token.text}
@@ -35,7 +35,7 @@ export function CodeTokens(props: { line: string }) {
  * such as HTML. Without it, the small TypeScript highlighter of the
  * mockups colours each line.
  */
-function tokensOf(lines: readonly string[], path?: string): Token[][] {
+export function tokensOf(lines: readonly string[], path?: string): Token[][] {
   if (path === undefined) return lines.map(highlightLine)
   return highlightLines(lines, languageOf(splitPath(path).name))
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { defined } from '../defined'
 import type { FileTabView } from '../components/files/FilesPanel'
+import { diffPaths } from '../diffPaths'
 import { filePage } from '../entries/components/files/FilePage.mockup'
 import { skillPage } from '../entries/components/files/SkillPage.mockup'
 import { plansAgent } from '../fixtures/skillFiles'
@@ -15,7 +16,8 @@ import type { WorkspaceState } from './workspaceState'
 
 /**
  * The screen of the open file in its large window, which Expand shows: the
- * page of an HTML file, or a picture.
+ * page of an HTML file, from its file tab or from its diff tab, or a
+ * picture.
  */
 function expandedScreen(file: FileTabView): string | undefined {
   switch (file) {
@@ -23,6 +25,8 @@ function expandedScreen(file: FileTabView): string | undefined {
     case 'attachment':
     case 'screenshot':
       return paths.imageExpanded
+    case 'diff-html-preview':
+      return diffPaths.htmlExpanded
     default:
       return paths.htmlExpanded
   }

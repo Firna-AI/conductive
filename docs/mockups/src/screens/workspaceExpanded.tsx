@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { CheckoutMockupPage } from '../components/files/CheckoutMockupPage'
 import { ExpandedPicture } from '../components/files/ExpandedPicture'
 import { ReportPage } from '../components/files/ReportPage'
 import { imageView } from '../entries/components/files/ImageView.mockup'
@@ -7,6 +8,8 @@ import { CheckoutPicture, screenshotSize } from '../fixtures/pictures'
 import { ExpandedPreview } from '../components/tools/ExpandedPreview'
 import { previewTabLabel } from '../../../../src/ui/components/tools/previewCopy'
 import { StorefrontPage } from '../components/tools/StorefrontPage'
+import { diffPaths } from '../diffPaths'
+import { checkoutMockup, checkoutMockupUrl } from '../fixtures/checkoutMockup'
 import { branchPictures, contextFiles, splitPath } from '../fixtures/files'
 import { detectedServers, openPort, previewUrl } from '../fixtures/previews'
 import { reportUrl } from '../fixtures/reportFile'
@@ -41,9 +44,10 @@ function expandedPicture(): ReactNode {
 
 /**
  * The page of the shown tab in its large window over the whole app, after
- * Expand: the picture of an image file, the page of the HTML report, or
- * else the page of the Preview tab of port 3000. Only the desktop has
- * Expand.
+ * Expand: the picture of an image file, the page of the HTML report, the
+ * page of the mockup of the checkout from its diff tab in Preview, or else
+ * the page of the Preview tab of port 3000. Close shows the tab again.
+ * Only the desktop has Expand.
  */
 export function expandedPage(state: WorkspaceState): ReactNode {
   if (openFile(state) === 'image') return expandedPicture()
@@ -55,6 +59,17 @@ export function expandedPage(state: WorkspaceState): ReactNode {
         title={splitPath(contextFiles.report).name}
       >
         <ReportPage />
+      </ExpandedPreview>
+    )
+  }
+  if (openFile(state) === 'diff-html-preview') {
+    return (
+      <ExpandedPreview
+        closeTo={diffPaths.html}
+        href={checkoutMockupUrl}
+        title={splitPath(checkoutMockup.path).name}
+      >
+        <CheckoutMockupPage />
       </ExpandedPreview>
     )
   }

@@ -82,7 +82,7 @@ ${timeRows}
  * file. Its `path` query names the file, so the browser opens the page at
  * that path, from option A of HTML preview decision 3.
  */
-function launchAt(previewId: string, path: string): string {
+export function launchAt(previewId: string, path: string): string {
   const url = new URL(
     previewPath(orgs.acme.key, checkoutAutocomplete.key, previewId),
     `https://${appDomain}`,

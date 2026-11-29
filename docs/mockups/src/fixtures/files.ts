@@ -124,6 +124,14 @@ export type ChangedFile = {
   diff?: boolean
 }
 
+/** The change of README.md, whose diff tab the mockups draw in Preview. */
+export const readmeChange: ChangedFile = {
+  path: 'README.md',
+  change: 'modified',
+  added: 4,
+  removed: 1,
+}
+
 export const changedFiles: readonly ChangedFile[] = [
   {
     path: 'src/app/checkout/useAddressAutocomplete.ts',
@@ -150,7 +158,7 @@ export const changedFiles: readonly ChangedFile[] = [
     added: 52,
     removed: 0,
   },
-  { path: 'README.md', change: 'modified', added: 4, removed: 1 },
+  readmeChange,
 ]
 
 export const changeLabels: Readonly<Record<ChangeKind, string>> = {

@@ -1,0 +1,38 @@
+import { defineScreen } from '@mokly/mokly'
+import { WorkspaceScreen } from '../../../../../screens/WorkspaceScreen'
+import {
+  readyWorkspace,
+  workspaceStateSchema,
+} from '../../../../../screens/workspaceState'
+
+export const filesDiffHtml = defineScreen({
+  title: 'Diff tab of an HTML page',
+  description:
+    'The branch changed docs/mockups/checkout.html, a mockup of the checkout that the repository keeps as a web page: the list of address suggestions now shows under the address field. A press on its row in Changes opened its diff tab in the temporary tab, in Diff, as the diff variant shows. Preview in the switch shows the page of the file in a frame under the header, as the tab of the file shows it in Preview, with its own styles. Preview shows the file of the branch, not its old version. The header keeps the actions of the diff tab: the path with the diff icon and Download, then Reload, Expand, and Open of the page, then the changed lines, Copy, and the switch between Preview and Diff. Preview comes first in the switch, with the eye icon, and Diff has the icon of a diff. The row of the page is marked in Changes. On a phone the diff tab shows as a page of the Files tab, with the way back to Changes. Reload and Open take a second line of its header, right above the page, and a phone has no Expand.',
+  rationale:
+    'Cal chose C of diff tab preview decision 1 on 29 November 2026: the diff tab of a Markdown file, or of an HTML file that its file tab can preview, gets a switch between Diff and Preview. So a member who reviews a changed page, such as a mockup that an agent wrote, sees the page from Changes. The design calls of the same day give the switch the look and the place of the switch of a file tab, with Preview first. The page comes from the files preview, with Reload, Open, and Expand, as the tab of the file has them, and both tabs of one path share the kept frame of the page, because they show the same file. The header keeps the changed lines, Copy, and Download, because the tab still names a change. The address and the saved view keep the mode, so the tab keeps Preview after a reload. Only these pages draw the branch with the change to the mockup, so only their Changes list it. Expand shows the page in its large window, as app/tools/preview-expanded/diff-html draws it, and Close shows this tab again.',
+  relatedDocs: ['docs/protocol/html-file-preview.md'],
+  propSchema: workspaceStateSchema,
+  props: {
+    ...readyWorkspace,
+    banner: 'checks-failed',
+    files: 'changes',
+    focus: 'files',
+    tab: 'diff-html-preview',
+    temporary: 'opened',
+  },
+  render: (props, context) => (
+    <WorkspaceScreen state={props} viewport={context.viewport} />
+  ),
+  variants: [
+    {
+      slug: 'diff',
+      title: 'In Diff',
+      description:
+        'The same diff tab in Diff, as a press on the row of the page in Changes opens it: the unified diff of the file, with the old and the new line numbers and the colours of HTML. The change puts the list of suggestions in place of the hint under the address field, and the styles of the list in place of the style of the hint. The switch shows Diff. The header has no Reload, Expand, or Open, because no page shows.',
+      rationale:
+        'A diff tab opens in Diff, also from Changes, because Changes exists to review a change, as a design call of 29 November 2026 says. So a press in Changes keeps the behaviour of a diff tab from before the switch.',
+      props: { tab: 'diff-html' },
+    },
+  ],
+})

@@ -1,0 +1,85 @@
+/*
+ * The mockup of the checkout, as a browser draws the file. It is the
+ * member's own page, so it keeps its own light colours in both colour
+ * schemes. Its sizes are the sizes of the styles of the file at 4/5: 1em
+ * here is 12 px for the 15 px of the file, as for the report.
+ */
+.page {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 2.133em;
+  background: #f3f4f6;
+  color: #111827;
+  font-family: var(--ui-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.title {
+  margin: 0;
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+.step {
+  margin: 0.4em 0 0;
+  color: #4b5563;
+}
+
+.card {
+  box-sizing: border-box;
+  max-width: 28em;
+  margin-top: 1.2em;
+  padding: 0.533em 1.6em 1.6em;
+  border-radius: 1.067em;
+  background: #ffffff;
+}
+
+.label {
+  display: block;
+  margin-top: 1.067em;
+  color: #6b7280;
+}
+
+.field {
+  display: block;
+  box-sizing: border-box;
+  height: 2.933em;
+  margin-top: 0.267em;
+  padding: 0 0.933em;
+  border: 1px solid #d1d5db;
+  border-radius: 0.667em;
+  line-height: calc(2.933em - 2px);
+}
+
+/* The field with the focus, while the member types the address. */
+.focused {
+  border: 2px solid #2563eb;
+  line-height: calc(2.933em - 4px);
+}
+
+.suggestions {
+  margin: 0.267em 0 0;
+  padding: 0.267em 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.8em;
+  list-style: none;
+}
+
+.suggestion {
+  padding: 0.533em 0.933em;
+}
+
+/* The suggestion that Enter picks. */
+.current {
+  background: #eff6ff;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 1.6em;
+  padding: 0.667em 1.067em;
+  border-radius: 0.667em;
+  background: #111827;
+  color: #ffffff;
+}

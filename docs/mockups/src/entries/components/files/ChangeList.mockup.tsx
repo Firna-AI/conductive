@@ -21,11 +21,22 @@ export const changeList = defineComponent({
   propSchema: {
     type: 'object',
     additionalProperties: false,
-    required: ['files', 'diffOpen'],
+    required: ['files'],
     properties: {
       files: { type: 'array', items: changedFileSchema },
-      /** The diff of a file is the open tab, so its row is marked. */
-      diffOpen: { type: 'boolean' },
+      /**
+       * The open diff tab: its file, whose row is marked, and its page,
+       * which a press on that row shows.
+       */
+      open: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['path', 'to'],
+        properties: {
+          path: { type: 'string', minLength: 1 },
+          to: { type: 'string', minLength: 1 },
+        },
+      },
       /** The page of the diff, when it differs from the plain diff. */
       diffTo: { type: 'string', minLength: 1 },
       /** The open menu of a row, at the pointer or under a sheet. */
@@ -34,13 +45,13 @@ export const changeList = defineComponent({
       totals: limitedTotalsSchema,
     },
   } as const,
-  props: { files: changedFiles, diffOpen: false },
+  props: { files: changedFiles },
   render: (props) => (
     <ChangeList
-      diffOpen={props.diffOpen}
       diffTo={props.diffTo}
       files={props.files}
       menu={props.menu}
+      open={props.open}
       totals={props.totals}
     />
   ),
@@ -49,7 +60,9 @@ export const changeList = defineComponent({
       slug: 'diff-open',
       title: 'Diff open',
       description: 'The diff of AddressForm.tsx is the open tab.',
-      props: { diffOpen: true },
+      props: {
+        open: { path: 'src/app/checkout/AddressForm.tsx', to: paths.diff },
+      },
     },
     {
       slug: 'empty',

@@ -106,6 +106,40 @@ marked in the open context folder of All files. Its variants:
   failure of a Preview tab: "The preview couldn't open", the message of
   the server, and Try again. The header has no Reload and no Open.
 
+AddressForm.tsx is a code file, so the header of its diff tab in
+`app/files/diff` has no switch. From diff tab preview decision 1 C, which
+Cal chose on 29 November 2026, the diff tab of a Markdown file, and of an
+HTML file that the file tab can preview, has a switch between Preview and
+Diff. The switch has the look and the place of the switch of a file tab.
+Preview comes first, with the eye icon, and Diff has the icon of a diff. A
+diff tab opens in Diff, also from Changes. A deleted file and a code file
+get no switch. In Preview, the tab shows what the file tab shows in
+Preview, and the header keeps the changed lines, Copy, and Download. The
+`limited` page of `app/files/diff` moved from a saved state of the page
+into its own folder, and it kept its path. So the page shows only its
+canonical screen. Its child pages:
+
+- `app/files/diff/html` has the diff tab of docs/mockups/checkout.html in
+  Preview. The branch changed this mockup of the checkout, which the
+  repository keeps as a web page, so its page shows the list of address
+  suggestions under the address field. The page shows in a frame under
+  the header, as its file tab shows it. The header has Download beside
+  the path, then Reload, Expand, and Open, then the changed lines, Copy,
+  and the switch. On a phone, Reload and Open take a second line of the
+  header, right above the page, and the phone has no Expand. Expand shows
+  the page in its large window, as `app/tools/preview-expanded/diff-html`
+  draws it, and Close shows the diff tab in Preview again. Only the pages
+  of this diff tab draw the branch with the change to the mockup, so only
+  their Changes list it, with its row marked. Its `diff` variant has the
+  same tab in Diff, as a press on the row opens it, with the colours of
+  HTML and no Reload, Expand, or Open.
+- `app/files/diff/markdown` has the diff tab of README.md in Preview: the
+  new text of the file, rendered as the file tab shows it, beside Changes
+  with the row of README.md marked.
+- `app/files/diff/limited` has the same diff of AddressForm.tsx beside the
+  limited lists of a large branch, as the lists of a large branch below
+  give.
+
 `app/files/temporary` draws the temporary tab, from decisions 284 to 287.
 Its canonical screen has README.md, which a press in All files opened in
 the temporary tab at the end of the row, with its title in italics.
@@ -194,12 +228,12 @@ standard pages.
   variant has the saved list after a failed repair. The totals and the row
   stay, and the amber notice "The latest list of changes is unavailable"
   stays under the lists, with its time.
-- `app/files/diff/limited`, `app/files/code/limited`, and
-  `app/files/markdown/limited` are the `limited` variants of the file pages.
-  They have the diff of AddressForm.tsx, the code file
-  useAddressAutocomplete.ts, and README.md open beside the limited lists,
-  with the row of the open file marked. On a phone, the back link of each
-  file page opens its limited list.
+- `app/files/diff/limited` is a child page of the diff page, and
+  `app/files/code/limited` and `app/files/markdown/limited` are the
+  `limited` variants of the file pages. They have the diff of
+  AddressForm.tsx, the code file useAddressAutocomplete.ts, and README.md
+  open beside the limited lists, with the row of the open file marked. On a
+  phone, the back link of each file page opens its limited list.
 
 `app/file-mentions/list/limited` has the list of `@` of the same branch, as
 [workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)

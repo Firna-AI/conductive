@@ -22,6 +22,7 @@ import { codeView } from '../../entries/components/files/CodeView.mockup'
 import type { LineRange } from './CodeView'
 import { diffStat } from '../../entries/components/files/DiffStat.mockup'
 import { diffView } from '../../entries/components/files/DiffView.mockup'
+import { diffPreviewSpec } from './diffSpecs'
 import type { FileTabView } from './FilesPanel'
 import { htmlSpec } from './htmlSpecs'
 import { imageView } from '../../entries/components/files/ImageView.mockup'
@@ -44,6 +45,13 @@ export type FileSpec = {
    * between Preview and Source, which shows this view.
    */
   mode?: 'preview' | 'source'
+  /**
+   * The diff tab of a Markdown or an HTML file shows the file rendered or
+   * its diff, so the header has the switch between Preview and Diff, which
+   * shows this view (diff tab preview decision 1 C). The diff of a code
+   * file has no switch.
+   */
+  diffMode?: 'preview' | 'diff'
   /**
    * The address of the page that the tab shows in a frame, which Open opens
    * in a new tab. The header then has Reload and Open.
@@ -225,5 +233,9 @@ export function specFor(view: FileTabView, expandTo?: string): FileSpec {
     case 'html-older-software':
     case 'html-failed':
       return htmlSpec(view)
+    case 'diff-markdown-preview':
+    case 'diff-html-preview':
+    case 'diff-html':
+      return diffPreviewSpec(view)
   }
 }

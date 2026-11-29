@@ -1,7 +1,6 @@
 import { defineScreen } from '@mokly/mokly'
 import { WorkspaceScreen } from '../../../../screens/WorkspaceScreen'
 import {
-  largeBranchState,
   readyWorkspace,
   workspaceStateSchema,
 } from '../../../../screens/workspaceState'
@@ -9,9 +8,9 @@ import {
 export const filesDiff = defineScreen({
   title: 'Diff preview',
   description:
-    'A press on AddressForm.tsx in Changes opened its diff against the default branch in the temporary tab, at the end of the row. Its title shows in italics, and the next press on a file or a diff replaces it. useAddressAutocomplete.ts stays open as a kept tab, with an upright title.',
+    'A press on AddressForm.tsx in Changes opened its diff against the default branch in the temporary tab, at the end of the row. Its title shows in italics, and the next press on a file or a diff replaces it. useAddressAutocomplete.ts stays open as a kept tab, with an upright title. AddressForm.tsx is a code file, so the header of its diff has no switch. The child pages show the diff tab of an HTML page and of a Markdown file, each with the switch between Preview and Diff, and the same diff beside the limited lists of a large branch.',
   rationale:
-    'Moved here from a saved state of the Files page, with the same path, so that page shows only its canonical screen. The user chose option B of decision 284 on 11 November 2026: a press on a changed file opens its diff in the temporary tab, as a press in All files opens a file. The Temporary tab page shows the next press and the ways to keep the tab.',
+    'Moved here from a saved state of the Files page, with the same path, so that page shows only its canonical screen. The user chose option B of decision 284 on 11 November 2026: a press on a changed file opens its diff in the temporary tab, as a press in All files opens a file. The Temporary tab page shows the next press and the ways to keep the tab. Cal chose C of diff tab preview decision 1 on 29 November 2026: only the diff tab of a Markdown file, or of an HTML file that its file tab can preview, has the switch between Preview and Diff. A code file has no preview, and a deleted file has no file to show, so their diff tabs have no switch. The page with the limited lists moved from a saved state of this page into its own folder, with the same path, so this page shows only its canonical screen.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
@@ -25,15 +24,4 @@ export const filesDiff = defineScreen({
   render: (props, context) => (
     <WorkspaceScreen state={props} viewport={context.viewport} />
   ),
-  variants: [
-    {
-      slug: 'limited',
-      title: 'Beside limited lists',
-      description:
-        'The same diff in a large branch, whose Changes lists 1,000 of its 2,243 changed files. The right column keeps the limited Changes, with the row of AddressForm.tsx marked and the notice under the summary. Each file link of the screen opens the limited page of its file or list: the rows and the tabs of the lists, the file tabs, and the chips of the chat. On a phone, the back link opens the limited Changes, and the Files tab opens the limited All files. The Checks tab and the other views of the workspace keep their standard pages.',
-      rationale:
-        'Runner file report limits keep the same lists while the member opens a file, from decision M4 = F, which Cal chose on 20 November 2026, and items 1 F, 2 B, and 3 A of 23 November 2026. One table of limited pages, which `ScreenLink` reads on a limited screen, sends each file link to its limited page. So no link drops back to the complete lists, as review finding 6 of 23 November 2026 asked.',
-      props: { ...largeBranchState },
-    },
-  ],
 })

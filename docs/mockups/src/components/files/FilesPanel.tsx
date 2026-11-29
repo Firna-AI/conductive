@@ -16,6 +16,7 @@ import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { changeList } from '../../entries/components/files/ChangeList.mockup'
 import { checksList } from '../../entries/components/files/ChecksList.mockup'
 import { listNotice } from '../../entries/components/files/ListNotice.mockup'
+import { changesFor, openDiffOf } from './diffSpecs'
 import type { FileRowMenu } from './FileRowMenu'
 import { FileTabs } from './FileTabs'
 import { fileTree } from '../../entries/components/files/FileTree.mockup'
@@ -45,7 +46,9 @@ export type TreeState = (typeof treeStates)[number]
  * of the agent in the closed context folder. Then the HTML report of the
  * context folder: its page, its source, the wait until its page loads, the
  * notice of older cloud computer software, and a preview that did not
- * open.
+ * open. Then the diff tabs with the switch between Preview and Diff:
+ * README.md in Preview, and the mockup of the checkout in Preview and in
+ * Diff.
  */
 export type FileTabView =
   | 'code'
@@ -63,6 +66,9 @@ export type FileTabView =
   | 'html-opening'
   | 'html-older-software'
   | 'html-failed'
+  | 'diff-markdown-preview'
+  | 'diff-html-preview'
+  | 'diff-html'
 
 /** The open tab whose row All files marks: a file of the tree. */
 function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
@@ -120,7 +126,9 @@ function withOpenFolder(
  * the notice of a list that is not the latest one, and the Changes tab
  * counts the whole change. While `only` filters the changes, the rows are
  * no longer the list of the large branch, so its totals and its notice of
- * Changes stay out, and the tab counts the rows.
+ * Changes stay out, and the tab counts the rows. Changes marks the row of
+ * the open diff, and only the diff tab of the mockup of the checkout lists
+ * that page, as `changesFor` says.
  * `markdownTo` is the page that the row of README.md in All files leads to,
  * when it differs from its plain preview, such as with a kept skill tab.
  */
@@ -143,7 +151,9 @@ export function FilesPanel(props: {
   const masked = !limited && props.paths === 'masked'
   const files = limited ?? filesFor(props.paths ?? 'plain')
   const changes = props.edited
-    ? files.changes.filter((file) => !only || only.includes(file.path))
+    ? changesFor(files.changes, open).filter(
+        (file) => !only || only.includes(file.path),
+      )
     : []
   const totals = props.edited && !only ? limited?.totals : undefined
   const names = new Set(changes.map((file) => splitPath(file.path).name))
@@ -204,11 +214,10 @@ export function FilesPanel(props: {
       ) : null}
       {view === 'changes' && lists ? (
         <changeList.Component
-          diffOpen={open === 'diff' || open === 'masked-diff'}
           diffTo={masked ? paths.maskedPaths : paths.diff}
           files={changes}
           moklyInstance="change-list"
-          {...defined({ menu: props.menu, totals })}
+          {...defined({ menu: props.menu, open: openDiffOf(open), totals })}
         />
       ) : null}
       {props.tree === 'saved' ? (
