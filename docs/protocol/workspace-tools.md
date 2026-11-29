@@ -113,6 +113,9 @@ decision of the change that reads Markdown with one parser, as
 - A new temporary tab opens at the end of the tab row of the centre column.
   A replaced one keeps its place, as
   [The tab row](agents-and-sessions.md#the-tab-row) says.
+- The diff tab of a Markdown or HTML file can have a switch between
+  Preview and Diff, as [Preview in the diff tab](diff-tab-preview.md)
+  says.
 - A right click on a row of All files or Changes opens its row menu, with
   Add to chat and Copy path, as [File row menu](file-row-menu.md) says.
 - The agent runner watches the repository and reports both lists.

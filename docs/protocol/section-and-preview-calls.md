@@ -54,7 +54,7 @@ number names a dated record, as
   ends. Reason: Conductor's `preview get` gives the preview of a workspace.
 - The list also holds the previews that members opened in the app. It
   leaves out the [files preview](html-file-preview.md#the-files-preview)
-  of the HTML file tabs.
+  that shows the pages of HTML files.
 - `open_preview` takes a workspace and a port. It opens a preview of that
   port, as a member does in the app, with the checks of
   [Port previews](port-previews.md). Reason: Conductor's `preview set`

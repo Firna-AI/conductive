@@ -71,6 +71,19 @@ screen, its props, and the services that the shell passes to it.
   line, as a change of type gives both. Each section of the patch starts at
   its `diff --git` line, and only the whole header lines of a section, before
   its first hunk, count, so no text of the file reads as a header.
+- On `DiffPage`, the diff of a Markdown file, and of an HTML file whose
+  file tab has Preview, has a view switch between Preview and Diff, as
+  [Preview in the diff tab](../../docs/protocol/diff-tab-preview.md) says.
+  A press in Changes opens the tab in Diff, but the row of the diff tab
+  that shows links to that tab in its mode, as the row of the file tab
+  that shows in All files does. The switch navigates to the same tab with
+  the other mode, as on `FilePage`. A deleted file and a binary diff have
+  no switch, so their diff tabs show Diff. Preview of a Markdown file
+  renders the `newContent` of the `DiffResponse` with the Markdown preview.
+  So it reads nothing more, and a diff over the read limit shows its error
+  in both modes. Preview of an HTML file shows its page, as
+  [The page of an HTML file](html-page.md) says. The header keeps the
+  changed lines, Copy, and Download in both modes.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell
   gives it the read of the text, the description from the skills list,
@@ -100,7 +113,8 @@ that parses the Markdown of a preview, and what the preview shows while
 it waits for the worker or when the worker fails.
 
 [The page of an HTML file](html-page.md) gives the tab of an HTML file:
-its views, the `htmlPreview` prop that the shell gives, and its read.
+its views, the `htmlPreview` prop that the shell gives, and its read. It
+also gives the page of the diff tab of an HTML file.
 
 Each screen takes `layout`: `desktop`, or `phone` with touch targets of at
 least 40 px. On a phone, a file page and a diff page link back to All

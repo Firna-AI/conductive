@@ -1,8 +1,9 @@
 # HTML file preview
 
 This doc holds the requirements and the decisions in force for the
-preview of HTML files. It covers the tab of an HTML file, the files
-preview that shows its page, and the files that a page can load.
+preview of HTML files. It covers the file tab and the diff tab of an HTML
+file, the files preview that shows its page, and the files that a page
+can load.
 [File server](file-server.md) gives the rules of the file server of the
 agent runner. It belongs to
 [Files and changes](workspace-tools.md#files-and-changes).
@@ -13,9 +14,13 @@ number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An HTML
 preview decision number names a decision of the change that shows HTML
 files rendered. A sandbox files decision number names a decision of the
-change that shows agent pages with their files and fonts. The
+change that shows agent pages with their files and fonts. A diff tab
+preview decision number names a decision of the change that adds Preview
+to the diff tab of a Markdown or HTML file, as
+[Preview in the diff tab](diff-tab-preview.md) says. The
 [mockup catalogue](../mockups/catalogue-attachments-and-files.md) draws
-the tab at `app/files/html`, on desktop and on a phone.
+the file tab at `app/files/html`, and the diff tab at
+`app/files/diff/html`, on desktop and on a phone.
 
 ## Terms
 
@@ -125,6 +130,26 @@ the tab at `app/files/html`, on desktop and on a phone.
 - Source, Copy, and Download give the file as it is on disk. The changes
   that the [file server](file-server.md#local-file-addresses) makes apply
   only to the files preview.
+
+## The diff tab of an HTML file
+
+- The diff tab of an HTML file has the switch between Preview and Diff
+  only when the file has Preview by the rules above, as
+  [Preview in the diff tab](diff-tab-preview.md#the-switch) says (diff tab
+  preview decision 1 C, 29 November 2026).
+- In Preview, the diff tab follows each rule of this doc for the page of
+  an HTML file, with Diff in place of Source. So it shows the page in a
+  frame from the files preview, with Reload, Open, and Expand.
+- The page has no read limit in the diff tab either. So a diff over the
+  read limit shows its error only in Diff.
+- On desktop, the diff tab and the file tab of one path show the same
+  loaded page. A change from one tab to the other does not load the page
+  again, so the page stays as the member left it. Reason: both tabs show
+  the same file on disk.
+- Expand of the diff tab shows the page in the same large window. When the
+  window closes, the diff tab shows in Preview again. The
+  [mockups](../mockups/catalogue-workspace-tools.md) draw the window at
+  `app/tools/preview-expanded`, in its `diff-html` variant.
 
 ## Older software
 

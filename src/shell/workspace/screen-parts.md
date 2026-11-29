@@ -126,7 +126,8 @@ takes its place. The address after the workspace names what shows:
 | `files` | The Files tab of a phone, with the list of the saved view |
 | `files/all`, `files/changes`, `files/checks` | That list |
 | `files/preview/<path>`, `files/source/<path>` | The file tab, in that mode |
-| `files/diff/<path>` | The diff tab |
+| `files/diff/<path>` | The diff tab, in Diff |
+| `files/diff-preview/<path>` | The diff tab, in Preview |
 
 Each folder of a path is a part of the address. Another address under
 `files` shows the list of the saved view.
@@ -158,7 +159,8 @@ Each folder of a path is a part of the address. Another address under
   temporary tab, clears the mark. The tab then stays in its place as a kept
   tab. The second click of the double-click opens nothing again, and the
   double-click selects no text. A switch between the preview and the
-  source keeps the mark, because the mark names no mode. While the chat has
+  source of a file tab, or between the preview and the diff of a diff tab,
+  keeps the mark, because the mark names no mode. While the chat has
   not read the view, a double-click keeps nothing, as no click saves then.
 - Keep open in the tab menu of the temporary tab clears the mark in the
   same way: the shell gives only that tab a `keep` for the chat. A move of
@@ -198,7 +200,7 @@ Each folder of a path is a part of the address. Another address under
   of the saved view too, though the row of a phone shows no file tabs.
 - The links of the file preview open through the one link opener of the
   screen, as [The chat of the workspace](#the-chat-of-the-workspace) says.
-  The tab of an HTML file shows its page as
+  The file tab and the diff tab of an HTML file show its page as
   [The tabs of HTML files](html-tabs.md) says.
 - The lists show while the sandbox is stopped or failed, from the copy
   that the workspace keeps. While the sandbox starts, and while the app
@@ -229,7 +231,8 @@ Each folder of a path is a part of the address. Another address under
   a second click on the tab or on its file does. A tab that opens while
   the open of the workspace still resumes the sandbox sends no second
   Resume.
-- A switch between the preview and the source keeps the tab, so it starts
+- A switch between the preview and the source of a file tab, or between
+  the preview and the diff of a diff tab, keeps the tab, so it starts
   nothing. The address of the screen at its first show starts nothing
   there either, because the open of the workspace resumes the sandbox. The
   address of a restored tab counts as that first address, through

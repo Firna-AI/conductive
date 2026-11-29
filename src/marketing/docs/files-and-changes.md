@@ -1,6 +1,6 @@
 ---
 title: Files and changes
-description: Read repository files, preview HTML pages, inspect branch changes, copy paths or content, and add files to chat.
+description: Read repository files, preview Markdown and HTML, inspect branch changes, copy paths or content, and add files to chat.
 group: Work
 order: 30
 ---
@@ -95,23 +95,26 @@ Restore an archived workspace within 14 days before opening its attached files.
 
 ## Preview an HTML file
 
-An HTML file opens as a page, with its styles, pictures, and scripts.
+The preview shows the HTML page with its styles, pictures, and scripts.
 For example, an agent can write a report as a web page in `.context/`.
 
 1. Open **All files**.
 2. Select a file whose name ends in `.html` or `.htm`.
 3. Read the page in **Preview**, or select **Source** to read its text.
 
+From **Changes**, follow the steps to [preview a changed file](#preview-a-changed-file).
+
 The page runs on a separate domain from Conductive, as a port preview does.
 Use **Reload** to load the page again.
-Use **Expand** to show the page in a large window over the whole app.
+On a computer, use **Expand** to show the page in a large window over the whole app.
 Use **Open** to show the page in a new browser tab.
 In the Mac app, **Open** uses your default browser.
 
 The page loads again by itself when its own file changes.
 After a change to another file, such as its style file, select **Reload**.
 A chip with a line, such as `report.html:12`, opens **Source** with that line in view.
-A file whose path label hides a secret value shows only **Source**.
+An HTML file whose name starts with a dot, such as `.draft.html`, opens as text.
+An HTML file whose path label hides a secret value also opens as text.
 
 The page loads other files of the repository by their addresses, such as `style.css`.
 An address that starts with `/` can name a file from the top of the repository.
@@ -240,6 +243,22 @@ Commits not pushed, with no files left to commit, give **Push** priority instead
 It replaces Merge, **Ready for review**, and the fix actions until that work is pushed.
 Some uncommitted work can exist without a visible diff in this list.
 Use `git status` in **Terminal** to inspect it.
+
+## Preview a changed file
+
+1. Open **Changes**.
+2. Select a changed Markdown file or an HTML file that you can preview from **All files**.
+   A new diff tab opens in **Diff**.
+3. Select **Preview** in the tab's header.
+
+**Preview** shows the current file as rendered Markdown or as an HTML page.
+An HTML preview offers **Reload** and **Open**.
+On a computer, it also offers **Expand**.
+Select **Diff** to see the line changes again.
+A deleted file shows only its diff.
+
+The header keeps **Copy** and **Download** in both views.
+It shows the counts of added and removed lines when there is room.
 
 ## Copy or download content
 

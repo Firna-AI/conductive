@@ -2,9 +2,10 @@
 
 This doc holds the requirements and the decisions in force for the files
 that the page of an HTML file can load from the files preview. It belongs
-to [HTML file preview](html-file-preview.md), which covers the tab of an
-HTML file and the files preview. [File server](file-server.md) gives the
-rules of the file server that serves these files. The terms are those of
+to [HTML file preview](html-file-preview.md), which covers the file tab
+and the diff tab of an HTML file, and the files preview.
+[File server](file-server.md) gives the rules of the file server that
+serves these files. The terms are those of
 [HTML file preview](html-file-preview.md#terms) and of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)

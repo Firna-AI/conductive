@@ -125,7 +125,7 @@ files rendered, as [HTML file preview](html-file-preview.md) says.
   before the redemption. A path that is not valid gets the same 404 as an
   invalid grant, and the grant stays unused.
 - A launch without a path opens the root of its preview hostname.
-- Only the tab of an HTML file sends a path, as
+- Only the file tab and the diff tab of an HTML file send a path, as
   [HTML file preview](html-file-preview.md) says. A local address in chat
   text still opens its preview without its path, as
   [Port previews](port-previews.md) says.

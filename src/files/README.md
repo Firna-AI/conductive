@@ -9,15 +9,19 @@ An image file, which is a PNG, JPEG, GIF, or WebP file, opens as a
 picture, which zooms and expands. An HTML file opens its page in a frame
 from the files preview of the workspace. A changed file opens its unified
 diff, with the same syntax colours. A code block of rendered Markdown
-takes the same colours from its fence label. A skill tab shows the text
-of one skill with the parts of a file page, as [The screens](screens.md)
-says. The requirements are in
+takes the same colours from its fence label. The diff of a Markdown file,
+or of an HTML file that shows its page, also has a switch to Preview,
+which shows the file as its file tab shows it in Preview. A skill tab
+shows the text of one skill with the parts of a file page, as
+[The screens](screens.md) says. The requirements are in
 [Files and changes](../../docs/protocol/workspace-tools.md#files-and-changes),
+[Preview in the diff tab](../../docs/protocol/diff-tab-preview.md),
 [HTML file preview](../../docs/protocol/html-file-preview.md), and
 [Chat code blocks](../../docs/protocol/chat-code-blocks.md#colours).
 The visual spec is the `app/files` page of the
 [mockup catalogue](../../docs/mockups/README.md), `app/files/html` for the
-tab of an HTML file, `app/chat/unavailable-files` for a tree that the
+tab of an HTML file, `app/files/diff/markdown` and `app/files/diff/html`
+for a diff tab in Preview, `app/chat/unavailable-files` for a tree that the
 cloud computer could not read, and `app/files/limited` and
 `app/files/changes/limited` for lists whose reports leave out entries.
 

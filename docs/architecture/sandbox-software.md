@@ -194,8 +194,8 @@ sandbox. The previewed server then gets its local address as `Host`
 states the rules of the relay.
 
 The file server is a part of the agent runner. It serves the files of the
-workspace's repository folder over HTTP, for the files preview of the HTML
-file tabs. The preview relay forwards each request of a files preview to
+workspace's repository folder over HTTP, for the files preview of the pages
+of HTML files. The preview relay forwards each request of a files preview to
 it, as to any port. The runner announces the file server to its workspace,
 and the file server updates with the runner, also at an install at idle.
 [File server](../protocol/file-server.md) states its rules. Reason: the runner already knows the repository folder,

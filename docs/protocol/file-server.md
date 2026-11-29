@@ -3,8 +3,8 @@
 This doc holds the requirements and the decisions in force for the file
 server of the agent runner, which serves the page of an HTML file and the
 files that it loads. It belongs to [HTML file preview](html-file-preview.md),
-which covers the tab of an HTML file, the files preview, and
-[the files that a page can load](html-page-files.md).
+which covers the file tab and the diff tab of an HTML file, the files
+preview, and [the files that a page can load](html-page-files.md).
 The other terms are those of [HTML file preview](html-file-preview.md#terms)
 and of the [architecture doc](../architecture.md#terms). A decision number
 names a dated record, as

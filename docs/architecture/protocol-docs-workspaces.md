@@ -94,9 +94,14 @@ protocol docs.
     All files and Changes, with Add to chat and Copy path, Copy path in
     the tab menu of a file or diff tab, and the paths whose label hides a
     secret value.
+  - [Preview in the diff tab](../protocol/diff-tab-preview.md): the
+    switch between Preview and Diff in the diff tab of a Markdown or HTML
+    file, which diff tabs have it, a press in Changes, what Preview shows,
+    and the mode in the address and the saved view.
   - [HTML file preview](../protocol/html-file-preview.md): the Preview
-    and Source switch of an HTML file tab, the files preview of a
-    workspace, and the files that a page can load.
+    and Source switch of an HTML file tab, the page in the diff tab of an
+    HTML file, the files preview of a workspace, and the files that a page
+    can load.
     - [File server](../protocol/file-server.md): the file server of the
       agent runner, which serves the page and its files.
       - [File server fonts](../protocol/file-server-fonts.md): the system
