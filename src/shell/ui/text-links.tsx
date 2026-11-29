@@ -64,7 +64,7 @@ const LinkStateContext = createContext<LinkState>({
 })
 
 /** Outside a screen that opens links, no address is a page of the app. */
-const outside: WebLinkContext = { appOrigin: '', isAppPage: () => false }
+const outside: WebLinkContext = { appOrigin: '', appPage: () => null }
 
 /**
  * Where an address leads. Outside a screen, every accepted address is a

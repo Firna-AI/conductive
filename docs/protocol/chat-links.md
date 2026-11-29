@@ -18,7 +18,9 @@ decision number, such as chat link decision 1, names the dated record of
 one decision of the change that makes each web address of chat text a
 link. A Markdown parser decision, such as Markdown parser decision 5 A, is
 a decision of the change that reads Markdown with one parser, as
-[Chat Markdown](chat-markdown.md) says.
+[Chat Markdown](chat-markdown.md) says. A preview link decision, such as
+preview link decision 1 C, is a decision of the change that opens the
+launch address of a preview in the Preview tool.
 
 ## Links
 
@@ -46,8 +48,10 @@ a decision of the change that reads Markdown with one parser, as
   with its query and its hash. So a press never leads out of the app, also
   for an address with doubled slashes.
 - A click with a modifier key keeps the action of the browser.
-- An address at the app origin that names no page, such as an address of
-  the API, stays text.
+- The launch address of a preview is a link of the app too, as
+  [Preview links](#preview-links) says. Any other address at the app
+  origin that names no page, such as another address of the API, stays
+  text.
 - A press on a [local address](#local-addresses) opens the preview of its
   port. A press on any other link opens a new tab with
   `noopener noreferrer`, and the Mac app opens it in the default browser.
@@ -148,6 +152,28 @@ a decision of the change that reads Markdown with one parser, as
   app runs on a local host, as in development.
 - In a read-only workspace, such as an archived workspace, a local address
   stays text. Reason: no server runs there.
+
+### Preview links
+
+- The launch address of a port preview is the link that the agent tools
+  give for each preview, as
+  [Previews](section-and-preview-calls.md#previews) says. In chat text it
+  is a link of the app (preview link decision 1 C).
+- A press opens that preview in the Preview tool of its workspace, in the
+  same window. The page is the page of the app that names that preview:
+  on desktop the Preview tab of its port, and on a phone the Preview page
+  with that preview. A preview that is still open shows with no new open.
+- A launch address of another workspace opens the Preview tool of that
+  workspace, as each link of the app to that workspace does.
+- The hash of the launch address does not carry over. A launch address
+  with a query, such as the path of a file, stays text. Reason: the
+  Preview tool shows no path.
+- Reason: an agent gives the launch address of each preview that it
+  opens, and the member then stays in the app. A new tab at the launch
+  address was rejected, because the member leaves the app. Agent
+  instructions that ask for a local address in its place were rejected,
+  and so was an app address in the reply of the tool. Older answers keep
+  their launch addresses, so both would leave those links as text.
 
 ### Links in code
 

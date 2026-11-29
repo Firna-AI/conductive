@@ -11,15 +11,15 @@ import {
 } from '../../../../../src/markdown/web-links'
 import type { Workspace as AppWorkspace } from '../../../../../src/shared/generated/Workspace'
 import { appDomain } from '../../../../../src/shared/brand'
+import { appPageOf } from '../../../../../src/shell/workspace/app-page'
 import { people } from '../../fixtures/members'
 import { orgs } from '../../fixtures/orgs'
 import type { ChatRow, ChatSession } from './chatWorkspaces'
 
-/** The mockups supply the app origin and the router's page check. */
+/** The mockups supply the app origin and the pages of the app. */
 const linkContext: WebLinkContext = {
   appOrigin: `https://${appDomain}`,
-  isAppPage: (url) =>
-    parseRoute(url.pathname, url.search).screen !== 'not-found',
+  appPage: appPageOf,
 }
 
 /** Where a web address of chat text leads, or undefined when it stays text. */

@@ -1,21 +1,17 @@
 import { useContext, useMemo, type ReactNode } from 'react'
 import { useNavigation } from '../../app/navigation'
-import { parseRoute } from '../../app/router'
 import { useServices } from '../../app/services'
 import { PanelContext } from '../layout/panels'
 import { LinkOpeningProvider, type LinkOpening } from '../ui/text-links'
+import { appPageOf } from './app-page'
 import type { WorkspaceContext } from './features'
 import { previewPortHref } from './tools/tool-address'
-
-/** Whether the router reads a page of the app at an address. */
-function isAppPage(url: URL): boolean {
-  return parseRoute(url.pathname, url.search).screen !== 'not-found'
-}
 
 /**
  * How the links of untrusted text open in the screen of a workspace. An
  * address at the origin of the app host that names a page of the app opens
- * that page in the same window, as an `AppLink` does. A local
+ * that page in the same window, as an `AppLink` does. So does the launch
+ * address of a preview, which opens the preview in the Preview tool. A local
  * address opens the preview of its port: on desktop in the Preview tab of
  * the port, with the right column shown, and on a phone on the page of the
  * Preview tool. A read-only workspace, such as an
@@ -31,7 +27,7 @@ function useLinkOpening(context: WorkspaceContext): LinkOpening {
     const href = (port: number) => previewPortHref(org.id, workspace.id, port)
     return {
       appOrigin,
-      isAppPage,
+      appPage: appPageOf,
       ports: readOnly
         ? null
         : {

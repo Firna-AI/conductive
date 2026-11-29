@@ -3,8 +3,9 @@ import { expect, it } from 'vitest'
 import prose from '../../ui/components/common/MarkdownProse.module.css'
 import textLink from '../../ui/components/common/TextLink.module.css'
 import { memoryNavigation, NavigationContext } from '../../app/navigation'
-import { parseRoute, routes } from '../../app/router'
+import { routes } from '../../app/router'
 import { orgPath } from '../../shared/api'
+import { appPageOf } from '../../shell/workspace/app-page'
 import {
   LinkOpeningProvider,
   type LinkOpening,
@@ -26,8 +27,7 @@ function render(text: string): string {
  */
 const opening: LinkOpening = {
   appOrigin: FAKE_ORIGIN,
-  isAppPage: (url) =>
-    parseRoute(url.pathname, url.search).screen !== 'not-found',
+  appPage: appPageOf,
   ports: { href: (port) => `/preview/${port}`, open: () => {} },
 }
 

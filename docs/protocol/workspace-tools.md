@@ -67,6 +67,9 @@ decision of the change that reads Markdown with one parser, as
 - A link that names neither a page of the app nor a
   [local address](chat-links.md#local-addresses) opens a new tab with
   `noopener noreferrer`, as in chat text.
+- The launch address of a preview opens that preview in the Preview tool,
+  as in chat text. [Preview links](chat-links.md#preview-links) gives the
+  rules.
 - Unlike chat text, the Markdown preview also links a `mailto` address,
   an address with a user name or a password, and an address of the app
   that names no page.
