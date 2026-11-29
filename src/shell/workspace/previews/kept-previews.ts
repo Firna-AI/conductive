@@ -4,6 +4,7 @@ import type { PreviewsStore } from '../../../previews/previewsStore'
 import { useApp, useOrgServices } from '../../context'
 import type { WorkspaceContext } from '../features'
 import { shownWorkspaces } from '../tab-memory'
+import { toolPlace } from '../tools/tool-address'
 
 /**
  * The kept previews of the open workspace: one store for each shown
@@ -49,6 +50,22 @@ export function usePreviewsConnection(context: WorkspaceContext): void {
     if (!runs) return undefined
     return connectPreviews(store, { fetch, subscribe, seeded })
   }, [store, fetch, subscribe, seeded, runs])
+}
+
+/**
+ * Seeks the preview that the address names, such as the page of the link of
+ * a preview that an agent opened, while the sandbox runs. It seeks once for
+ * each new preview ID of the address, on desktop and on a phone, so a list
+ * that predates that preview reads again, as `seekPreview` says.
+ */
+export function usePreviewSeek(context: WorkspaceContext): void {
+  const store = useKeptPreviews(context)
+  const place = toolPlace(context.view)
+  const runs = context.sandbox === 'ready'
+  const previewId = runs && place?.tool === 'preview' ? place.previewId : null
+  useEffect(() => {
+    if (previewId !== null) store.dispatch({ type: 'seek', previewId })
+  }, [store, previewId])
 }
 
 /**

@@ -163,6 +163,10 @@ launch address of a preview in the Preview tool.
   same window. The page is the page of the app that names that preview:
   on desktop the Preview tab of its port, and on a phone the Preview page
   with that preview. A preview that is still open shows with no new open.
+- A press also shows a preview that opened after the app read its list of
+  previews, such as one that the agent just opened. When the list lacks
+  the preview, the app reads the list once more. Reason: no event
+  announces a new preview.
 - A launch address of another workspace opens the Preview tool of that
   workspace, as each link of the app to that workspace does.
 - The hash of the launch address does not carry over. A launch address

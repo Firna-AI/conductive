@@ -3,6 +3,7 @@ import type { ListeningPort } from '../shared/generated/ListeningPort'
 import type { WorkspaceEvent } from '../shared/events'
 
 import type { ToolError } from '../terminal/tool-parts/request'
+import { loadedList, seekPreview } from './preview-seek'
 
 export interface PreviewsState {
   /**
@@ -18,6 +19,11 @@ export interface PreviewsState {
   load: { state: 'loading' } | { state: 'failed'; error: ToolError } | null
   /** The list read that counts. Try again starts a new read. */
   read: number
+  /**
+   * The preview that an address named while a read ran. The answer of that
+   * read decides: a list without it reads once more.
+   */
+  sought: string | null
   previews: readonly Preview[]
   /** Revoked previews stay hidden, also when a later list still has them. */
   revoked: ReadonlySet<string>
@@ -31,6 +37,11 @@ export interface PreviewsState {
 
 export type PreviewsAction =
   | { type: 'load' }
+  /**
+   * An address names this preview, such as the link of a preview that an
+   * agent opened. A list without it reads again.
+   */
+  | { type: 'seek'; previewId: string }
   | { type: 'workspace-seeded' }
   | { type: 'loaded'; previews: readonly Preview[] }
   | { type: 'load-failed'; error: ToolError }
@@ -49,6 +60,7 @@ export const initialPreviews: PreviewsState = {
   portsFailedAt: null,
   load: { state: 'loading' },
   read: 1,
+  sought: null,
   previews: [],
   revoked: new Set(),
   opening: false,
@@ -182,8 +194,10 @@ export function previewsReducer(
       }
     case 'load':
       return { ...state, load: { state: 'loading' }, read: state.read + 1 }
+    case 'seek':
+      return seekPreview(state, action.previewId)
     case 'loaded':
-      return { ...state, load: null, previews: action.previews }
+      return loadedList(state, action.previews)
     case 'load-failed':
       return { ...state, load: { state: 'failed', error: action.error } }
     case 'open':

@@ -13,7 +13,7 @@
   - Terminal links decision 1 B: a local address opens the Preview tool at its port, and every other link opens in the user's browser. The protocol doc and the public guide state this rule.
   - The code follows the chat rule of `docs/protocol/chat-links.md`: an app page opens in the app, in the same window, and any other address of the app origin, such as `/api/...`, opens nothing.
   - The Mac app drops each new window to the app origin, in `desktop/src/navigation.ts`. So a new tab to an app page opens nothing there.
-- **Problem:** In the web app, a terminal link to an app page opens in the same window, and an app address that is no page opens nothing. The terminal rules and the guide do not say this.
+- **Problem:** In the web app, a terminal link to an app page opens in the same window, and an app address that is no page opens nothing. The terminal rules and the guide do not say this. The launch address of a preview is the one exception that the rules now state: it opens that preview in the Preview tool (preview link decision 1 C, branch `calummoore/markdown-links-issue-noha`).
 - **Impact if no action:** The terminal behaviour and its requirements disagree.
 - **Root question:** Must terminal links to the app origin follow the chat rule, or the new-tab rule of terminal links decision 1 B?
 - **Options:**
