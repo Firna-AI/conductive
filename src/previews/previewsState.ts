@@ -199,7 +199,12 @@ export function previewsReducer(
     case 'loaded':
       return loadedList(state, action.previews)
     case 'load-failed':
-      return { ...state, load: { state: 'failed', error: action.error } }
+      // The failed read decides nothing for a sought preview.
+      return {
+        ...state,
+        load: { state: 'failed', error: action.error },
+        sought: null,
+      }
     case 'open':
       return { ...state, opening: true, openError: null }
     case 'opened': {

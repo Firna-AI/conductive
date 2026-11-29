@@ -23,7 +23,8 @@ function render(text: string): string {
 
 /**
  * The link opener of a workspace screen whose servers run: the app origin
- * of the tests, the check of the router for a page, and port previews.
+ * of the tests, the pages of the app of the workspace screen, and port
+ * previews.
  */
 const opening: LinkOpening = {
   appOrigin: FAKE_ORIGIN,

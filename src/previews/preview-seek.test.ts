@@ -64,6 +64,22 @@ describe('the seek of the preview that an address names', () => {
     ])
   })
 
+  it('forgets it when the running read fails, so a later answer reads nothing more for it', () => {
+    const failed = reduce(
+      { type: 'seek', previewId: opened.id },
+      {
+        type: 'load-failed',
+        error: { code: 'internal', message: 'The list failed.' },
+      },
+      { type: 'load' },
+    )
+    const answered = previewsReducer(failed, {
+      type: 'loaded',
+      previews: [first],
+    })
+    expect(readOf(answered)).toEqual({ read: 2, loading: false })
+  })
+
   it('reads again at once when the loaded list lacks it, and not when the list holds it', () => {
     const loaded = reduce({ type: 'loaded', previews: [first] })
     expect([
