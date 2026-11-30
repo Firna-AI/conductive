@@ -37,7 +37,10 @@ export const filesPanel = defineComponent({
       banner: { enum: bannerStates },
       /** The list of All files: the latest, a saved one, or none. */
       tree: { enum: treeStates },
-      /** The lists of All files and Changes: complete, or limited. */
+      /**
+       * The lists of All files and Changes: complete, limited, or with the
+       * change to the mockup of the checkout.
+       */
       lists: { enum: listStates },
       /** The file of the open tab, whose row the lists mark. */
       open: { enum: fileTabViews },

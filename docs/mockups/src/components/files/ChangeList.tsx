@@ -69,7 +69,8 @@ function Row(props: {
 /**
  * The page that a press on the row of `file` shows: the open diff tab of
  * the file, because a press on a file that has a tab shows that tab, or
- * else the page of its drawn diff.
+ * else the page of its drawn diff. That page is its own `diffPage`, or the
+ * `diffTo` of the list.
  */
 function pageOf(
   file: ChangedFile,
@@ -77,6 +78,7 @@ function pageOf(
   diffTo: string,
 ): string | undefined {
   if (open?.path === file.path) return open.to
+  if (file.diffPage) return file.diffPage
   return file.diff ? diffTo : undefined
 }
 

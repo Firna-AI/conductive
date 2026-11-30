@@ -128,11 +128,25 @@ canonical screen. Its child pages:
   and the switch. On a phone, Reload and Open take a second line of the
   header, right above the page, and the phone has no Expand. Expand shows
   the page in its large window, as `app/tools/preview-expanded/diff-html`
-  draws it, and Close shows the diff tab in Preview again. Only the pages
-  of this diff tab draw the branch with the change to the mockup, so only
-  their Changes list it, with its row marked. Its `diff` variant has the
-  same tab in Diff, as a press on the row opens it, with the colours of
-  HTML and no Reload, Expand, or Open.
+  draws it, and Close shows the diff tab in Preview again. Its variants:
+  - `diff` has the same tab in Diff, as a press on the row opens it, with
+    the colours of HTML and no Reload, Expand, or Open.
+  - `changes` has the Changes of the same branch, which the back link of
+    the diff tab opens on a phone. It lists six files: the five files of
+    the branch, then the mockup. A press on the row of the mockup opens
+    its diff tab in Diff.
+
+  The marketing pictures show the Changes of five files, so the shared
+  list keeps five files. The pages of this diff tab and
+  `app/tools/preview-expanded/diff-html` draw the branch that changed the
+  mockup too. They spread `mockupBranchState` of `src/mockupBranch.ts`, so
+  their Changes lists the six files of one list there, with the row of an
+  open diff marked. Each link to Changes on these pages opens the
+  `changes` variant: the Changes tab, and the back link of a phone. The
+  table of `src/mockupBranch.ts` does this, as the table of
+  `src/limitedListPaths.ts` does for a large branch. The other links keep
+  their pages, such as All files, the diff of AddressForm.tsx, and the
+  Checks tab.
 - `app/files/diff/markdown` has the diff tab of README.md in Preview: the
   new text of the file, rendered as the file tab shows it, beside Changes
   with the row of README.md marked.

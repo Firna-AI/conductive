@@ -54,20 +54,6 @@ export function openDiffOf(
 }
 
 /**
- * The changes that Changes lists while the tab of `view` shows. Only the
- * pages of the diff tab of the mockup of the checkout draw the branch with
- * the change to that page, so only they list it, after the other files.
- */
-export function changesFor(
-  changes: readonly ChangedFile[],
-  view: FileTabView | undefined,
-): readonly ChangedFile[] {
-  return openDiffOf(view)?.path === checkoutMockup.path
-    ? [...changes, checkoutMockupChange]
-    : changes
-}
-
-/**
  * The header of the diff tab of a changed file: its path with the icon of a
  * diff, and its changed lines.
  */

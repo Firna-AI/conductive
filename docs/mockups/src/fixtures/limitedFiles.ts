@@ -6,9 +6,11 @@ import { changedFiles, type ChangedFile, type TreeEntry } from './files'
 /**
  * The lists of All files and Changes: complete, or limited, as the lists of
  * a large branch are, from runner file report limits. A limited list leaves
- * out entries and says how many in its notice.
+ * out entries and says how many in its notice. `with-mockup` is the
+ * complete lists of the branch that changed the mockup of the checkout too,
+ * whose Changes lists that page, as `src/mockupBranch.ts` gives it.
  */
-export const listStates = ['complete', 'limited'] as const
+export const listStates = ['complete', 'limited', 'with-mockup'] as const
 
 export type ListState = (typeof listStates)[number]
 

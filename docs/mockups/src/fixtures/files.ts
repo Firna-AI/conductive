@@ -122,6 +122,12 @@ export type ChangedFile = {
   removed: number
   /** The file has a drawn diff, which opening it from Changes shows. */
   diff?: boolean
+  /**
+   * The page of its drawn diff, when it is not the page of the diff that
+   * the list gives, such as the diff tab of the mockup of the checkout.
+   * Changes opens it.
+   */
+  diffPage?: string
 }
 
 /** The change of README.md, whose diff tab the mockups draw in Preview. */

@@ -152,7 +152,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/skillPaths.ts` for the skill tab, and `src/diffPaths.ts` for the diff tabs with a switch between Preview and Diff, and for the large window of the page of one |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/skillPaths.ts` for the skill tab, `src/diffPaths.ts` for the diff tabs with a switch between Preview and Diff, and for the large window of the page of one, and `src/mockupBranch.ts` for the branch that changed the mockup of the checkout too: its changed files and the pages that its links keep |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
@@ -187,9 +187,12 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   `src/screens/rowMenuState.ts` holds the open menu of a row of All files
   or Changes, which `src/screens/workspaceRowMenu.ts` draws, and the toast
   after Copy path. `src/screens/listsState.ts` holds the lists of All files
-  and Changes, complete or limited. Each page of the large branch spreads
-  `largeBranchState` of `src/screens/workspaceState.ts`, the one place that
-  sets limited lists, so its pages also show the same checks.
+  and Changes: complete, limited, or with the change to the mockup of the
+  checkout. Each page of the large branch spreads `largeBranchState` of
+  `src/screens/workspaceState.ts`, the one place that sets limited lists,
+  so its pages also show the same checks. Each page of the branch that
+  changed the mockup spreads `mockupBranchState` of `src/mockupBranch.ts`,
+  which also gives its six changed files.
   `src/fixtures/limitedFiles.ts` fills the lists of a large branch, and All
   files draws its rows from one list of kept entries there. The list of `@`
   searches the same list while the lists are limited, as
@@ -223,8 +226,11 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   the Files tab of a phone, the file tabs, and the file chips of the chat.
   Each other link keeps its page, such as the Checks tab and the tools.
   The page of the registered files panel gives the same table while its
-  `lists` prop is limited. Inside an enclosing table, such as the table of
-  a workspace screen, `LinkPages` keeps the enclosing table.
+  `lists` prop is limited. While the lists show the change to the mockup of
+  the checkout, the table of `src/mockupBranch.ts` sends each link to
+  Changes to the Changes of that branch, `app/files/diff/html/changes`.
+  Inside an enclosing table, such as the table of a workspace screen,
+  `LinkPages` keeps the enclosing table.
 - A screen takes a part that the app uses too from
   [`src/ui/`](../../src/ui/README.md). A part that only the mockups use
   lives in `src/components/`. When the app starts to use such a part, the

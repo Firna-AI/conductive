@@ -174,7 +174,7 @@ export function FilesContent(props: {
       {...defined({
         checksTop: props.checksTop,
         // Complete lists pass nothing, so the panel keeps its earlier props.
-        lists: state.lists === 'limited' ? state.lists : undefined,
+        lists: state.lists === 'complete' ? undefined : state.lists,
         markdownTo: readmeBesideKeptSkill(state),
         menu: rowMenuOf(state, props.viewport),
         only: changedPaths(state),

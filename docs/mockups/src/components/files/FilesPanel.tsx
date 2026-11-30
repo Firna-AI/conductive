@@ -16,7 +16,8 @@ import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { changeList } from '../../entries/components/files/ChangeList.mockup'
 import { checksList } from '../../entries/components/files/ChecksList.mockup'
 import { listNotice } from '../../entries/components/files/ListNotice.mockup'
-import { changesFor, openDiffOf } from './diffSpecs'
+import { mockupBranchChanges } from '../../mockupBranch'
+import { openDiffOf } from './diffSpecs'
 import type { FileRowMenu } from './FileRowMenu'
 import { FileTabs } from './FileTabs'
 import { fileTree } from '../../entries/components/files/FileTree.mockup'
@@ -126,9 +127,9 @@ function withOpenFolder(
  * the notice of a list that is not the latest one, and the Changes tab
  * counts the whole change. While `only` filters the changes, the rows are
  * no longer the list of the large branch, so its totals and its notice of
- * Changes stay out, and the tab counts the rows. Changes marks the row of
- * the open diff, and only the diff tab of the mockup of the checkout lists
- * that page, as `changesFor` says.
+ * Changes stay out, and the tab counts the rows. `lists` with the mockup
+ * show the changes of the branch that changed the mockup of the checkout
+ * too, from `src/mockupBranch.ts`. Changes marks the row of the open diff.
  * `markdownTo` is the page that the row of README.md in All files leads to,
  * when it differs from its plain preview, such as with a kept skill tab.
  */
@@ -150,10 +151,10 @@ export function FilesPanel(props: {
   const limited = props.lists === 'limited' ? limitedLists : undefined
   const masked = !limited && props.paths === 'masked'
   const files = limited ?? filesFor(props.paths ?? 'plain')
+  const listed =
+    props.lists === 'with-mockup' ? mockupBranchChanges : files.changes
   const changes = props.edited
-    ? changesFor(files.changes, open).filter(
-        (file) => !only || only.includes(file.path),
-      )
+    ? listed.filter((file) => !only || only.includes(file.path))
     : []
   const totals = props.edited && !only ? limited?.totals : undefined
   const names = new Set(changes.map((file) => splitPath(file.path).name))

@@ -1,4 +1,5 @@
 import { defineScreen } from '@mokly/mokly'
+import { mockupBranchState } from '../../../../mockupBranch'
 import { WorkspaceScreen } from '../../../../screens/WorkspaceScreen'
 import {
   readyWorkspace,
@@ -57,6 +58,7 @@ export const previewExpanded = defineScreen({
         tab: 'diff-html-preview',
         temporary: 'opened',
         tool: 'terminal',
+        ...mockupBranchState,
       },
     },
   ],

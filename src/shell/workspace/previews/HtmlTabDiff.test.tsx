@@ -35,6 +35,9 @@ vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 const { org, workspace: id } = FAKE_IDS
 const diffTab = { kind: 'diff', path, mode: 'preview' } as const
 const diffHref = filesHref(org, id, diffTab)
+/** The large window that Expand opens, while it shows. */
+const windowOf = (view: HTMLElement) =>
+  view.querySelector<HTMLElement>('[role="dialog"]')
 
 /**
  * The fake API with the report, its diff, and a saved view that holds the
@@ -63,7 +66,7 @@ function serverWithBothTabs(): FakeApiServer {
 }
 
 describe('the diff tab of an HTML file', () => {
-  test('shows the loaded page of the file tab of its path in Preview with no new open, keeps it loaded in Diff, and the page goes when the last tab of its path closes', async () => {
+  test('shows the loaded page of the file tab of its path in Preview with no new open, shows it in the large window at Expand and in Preview again at Close, keeps it loaded in Diff, and the page goes when the last tab of its path closes', async () => {
     holdAnimationFrames()
     const server = serverWithBothTabs()
     const { view, navigation } = await openTab(server, reportHref)
@@ -87,6 +90,29 @@ describe('the diff tab of an HTML file', () => {
       expand: true,
       opens: 1,
     })
+
+    // Changes does not list the report, so the changed lines of the header
+    // come from the diff reply.
+    await waitFor(
+      () => queryByRole('img', '1 lines added, 1 removed', pageOf(view)),
+      'the diff reply',
+    )
+    click(byRole('button', 'Expand', pageOf(view)))
+    await settle()
+    expect({
+      name: windowOf(view)?.getAttribute('aria-label'),
+      holdsFrame: windowOf(view)?.contains(frame) ?? false,
+    }).toEqual({ name: 'report.html', holdsFrame: true })
+    click(byRole('button', 'Close', windowOf(view) ?? view))
+    await settle()
+    expect({
+      window: windowOf(view),
+      at: navigation.href(),
+      checked: queryByRole('radio', 'Preview', pageOf(view))?.getAttribute(
+        'aria-checked',
+      ),
+      shown: frameOf(view) === frame && !hidden(),
+    }).toEqual({ window: null, at: diffHref, checked: 'true', shown: true })
 
     click(byRole('radio', 'Diff', pageOf(view)))
     await settle()

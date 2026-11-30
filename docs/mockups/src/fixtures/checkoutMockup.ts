@@ -116,7 +116,7 @@ function count(kind: 'added' | 'removed'): number {
 
 /**
  * The change of the mockup as Changes lists it, with the lines of its
- * diff. Only the pages of its diff tab list it, as `changesFor` says.
+ * diff. Only the pages of the branch of `src/mockupBranch.ts` list it.
  */
 export const checkoutMockupChange: ChangedFile = {
   path: checkoutMockup.path,

@@ -22,6 +22,8 @@ export const changedFileSchema = {
     removed: { type: 'integer', minimum: 0 },
     /** The file has a drawn diff, which opening it from Changes shows. */
     diff: { type: 'boolean' },
+    /** The page of its drawn diff, when the list does not give it. */
+    diffPage: { type: 'string', minLength: 1 },
   },
 } as const
 
