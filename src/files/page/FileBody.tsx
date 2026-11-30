@@ -7,9 +7,10 @@ import { splitPath, type FileMode } from '../navigation'
 import { isMarkdown } from '../code/file-kind'
 import { ActionButton } from '../ui/actions'
 import { EmptyState } from '../ui/EmptyState'
-import { LoadingFile } from '../ui/FileStates'
+import { LoadingFile, ReadError } from '../ui/FileStates'
 import { decodePicture, type DecodedPicture } from './decode-picture'
 import type { FileView } from './file-view'
+import type { ShownFile } from './use-shown-file'
 import { PictureInTab } from './ZoomablePicture'
 
 /** A file that the page does not show, with its download. */
@@ -112,6 +113,37 @@ export function FileContent(props: {
       marked={props.lines}
       name={splitPath(props.path).name}
       text={view.viewText}
+    />
+  )
+}
+
+/**
+ * The file that a page reads, under the header of the page: the failure of
+ * its read with Try again, the file as `FileContent` shows it, or the wait
+ * while it reads.
+ */
+export function ShownFileContent(props: {
+  file: ShownFile
+  path: string
+  name: string
+  mode: FileMode
+  /** The lines that the text view shows in view and marked. */
+  lines?: MarkedLines | null
+  onDownload?: () => void
+}) {
+  const { state, view, retry } = props.file
+  if (state?.status === 'failed' && state.error.kind !== 'aborted') {
+    return <ReadError error={state.error} onRetry={retry} subject="file" />
+  }
+  if (!view) return <LoadingFile />
+  return (
+    <FileContent
+      lines={props.lines}
+      mode={props.mode}
+      name={props.name}
+      onDownload={props.onDownload}
+      path={props.path}
+      view={view}
     />
   )
 }

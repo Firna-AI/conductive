@@ -79,10 +79,14 @@ screen, its props, and the services that the shell passes to it.
   that shows in All files does. The switch navigates to the same tab with
   the other mode, as on `FilePage`. A deleted file and a binary diff have
   no switch. A diff tab without the switch shows Diff, also when its
-  address names Preview. Preview of a Markdown file renders the
-  `newContent` of the `DiffResponse` with the Markdown preview. So it reads
-  nothing more, and a diff over the read limit shows its error in both
-  modes. Preview of an HTML file shows its page from the `htmlPreview`
+  address names Preview. Preview of a Markdown file reads the file and
+  renders it as `FilePage` does, through `useShownFile` of
+  `page/use-shown-file.ts`, because the `newContent` of the `DiffResponse`
+  is the form that Git stores, which differs from the file for a link or
+  a Git filter. It reads the file only while it shows Preview. The error
+  of the diff read comes first, so a diff over the read limit shows its
+  error in both modes. Diff, the changed lines, and Copy keep the text of
+  the diff. Preview of an HTML file shows its page from the `htmlPreview`
   prop, as [The page of an HTML file](html-page.md) says. The header keeps
   the changed lines, Copy, and Download in both modes.
 - `SkillPage` shows one skill tab, with the parts of a file page, as

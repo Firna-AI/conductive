@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useSyncExternalStore,
 } from 'react'
 import page from '../../../ui/components/tools/PreviewPage.module.css'
@@ -13,6 +14,7 @@ import { filesTabsOf } from '../files/view-tabs'
 import { useSavedView, useViewKnown } from '../saved-view'
 import { ExpandableFrames } from './ExpandableFrames'
 import { useFilesPreviewState } from './kept-files-preview'
+import { useRenderedPages } from './rendered-pages'
 
 /** The page of an HTML file that a tab shows in its frame. */
 export interface FramedPage {
@@ -123,6 +125,19 @@ export class PageFrames {
     this.set({ ...this.snapshot, pages })
   }
 
+  /**
+   * Forgets the page of each path that no open file tab or diff tab names,
+   * apart from the page that shows. So a page whose tabs all closed starts
+   * from nothing at its next show.
+   */
+  prune(open: ReadonlySet<string>): void {
+    const { pages, shown } = this.snapshot
+    const kept = pages.filter(
+      (each) => each.path === shown || open.has(each.path),
+    )
+    if (kept.length < pages.length) this.set({ ...this.snapshot, pages: kept })
+  }
+
   private set(next: PageFramesSnapshot): void {
     const { pages, shown, expanded } = this.snapshot
     if (
@@ -174,7 +189,10 @@ export function usePageFrames(): PageFrames | null {
  * shows, until the last tab of its path closes, the file tab or the diff
  * tab, or its files preview ends. The page that shows stays while its
  * files preview ends, as when the cloud computer stops, because its tab
- * keeps the page that it already shows.
+ * keeps the page that it already shows. A page that went, and each page
+ * when these frames mount again, loads only at the next show of its page,
+ * as `useRenderedPages` says. The frames forget the page of each path that
+ * no open tab names.
  *
  * Expand shows the page that shows in its large window, while its files
  * preview lives. The window closes at Close, when another tab shows, and
@@ -195,12 +213,18 @@ export function KeptPageFrames(props: {
   const view = useSavedView(context.savedView)
   const known = useViewKnown(context.savedView)
   // The file tab and the diff tab of one path share its page.
-  const open = new Set(filesTabsOf(view).map((tab) => tab.path))
+  const open = useMemo(
+    () => new Set(filesTabsOf(view).map((tab) => tab.path)),
+    [view],
+  )
+  useEffect(() => {
+    if (known) frames.prune(open)
+  }, [frames, known, open, shown])
   const live = state.preview?.id ?? null
-  const kept = pages.filter(
-    (each) =>
-      each.path === shown ||
-      ((!known || open.has(each.path)) && each.preview.id === live),
+  const kept = useRenderedPages(
+    pages,
+    shown,
+    (each) => (!known || open.has(each.path)) && each.preview.id === live,
   )
   const shownPage = kept.find((each) => each.path === shown) ?? null
   const expandedPage =

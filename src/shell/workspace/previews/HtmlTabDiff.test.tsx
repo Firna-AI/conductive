@@ -2,14 +2,16 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
+import type { ChangesResponse } from '../../../shared/generated/ChangesResponse'
 import type { DiffResponse } from '../../../shared/generated/DiffResponse'
 import { filePaths } from '../../../shared/files'
 import { previewLaunchUrl } from '../../../shared/previews'
 import { workspaceViewPath } from '../../../shared/workspace-view'
-import { byRole, queryByRole } from '../../../test-support/dom-queries'
+import { byLabel, byRole, queryByRole } from '../../../test-support/dom-queries'
 import type { FakeApiServer } from '../../../test-support/fake-api'
 import { fakeFilesPreview } from '../../../test-support/fake-tool-routes'
 import { FAKE_IDS } from '../../../test-support/fixtures/core'
+import { toolFixtures } from '../../../test-support/fixtures/tools'
 import { workspaceFixtures } from '../../../test-support/fixtures/workspaces'
 import {
   holdAnimationFrames,
@@ -18,7 +20,7 @@ import {
 } from '../../../test-support/mount'
 import { click, settle } from '../../test-mount'
 import { filesHref } from '../files/files-address'
-import { openTab } from '../wiring-test-kit'
+import { linkTo, openTab } from '../wiring-test-kit'
 import {
   frameOf,
   openCount,
@@ -39,12 +41,8 @@ const diffHref = filesHref(org, id, diffTab)
 const windowOf = (view: HTMLElement) =>
   view.querySelector<HTMLElement>('[role="dialog"]')
 
-/**
- * The fake API with the report, its diff, and a saved view that holds the
- * file tab and the diff tab of the report, in Preview.
- */
-function serverWithBothTabs(): FakeApiServer {
-  const server = serverWithReport()
+/** Gives the report its diff against the base branch: its heading changed. */
+function withReportDiff(server: FakeApiServer): FakeApiServer {
   server.json('GET', filePaths.diff(org, id, path), {
     path,
     baseBranch: 'main',
@@ -54,6 +52,35 @@ function serverWithBothTabs(): FakeApiServer {
     patch:
       '@@ -1,2 +1,2 @@\n <!doctype html>\n-<h1>Report</h1>\n+<h1>Checkout report</h1>\n',
   } satisfies DiffResponse)
+  return server
+}
+
+/** The fake API with the report and its diff, which Changes lists. */
+function serverWithChangedReport(): FakeApiServer {
+  const server = withReportDiff(serverWithReport(true))
+  const { changes } = toolFixtures()
+  const { summary } = changes
+  server.json('GET', filePaths.changes(org, id), {
+    ...changes,
+    files: [
+      ...changes.files,
+      { path, change: 'modified', added: 1, removed: 1, uncommitted: true },
+    ],
+    summary: {
+      files: summary.files + 1,
+      added: summary.added + 1,
+      removed: summary.removed + 1,
+    },
+  } satisfies ChangesResponse)
+  return server
+}
+
+/**
+ * The fake API with the report, its diff, and a saved view that holds the
+ * file tab and the diff tab of the report, in Preview.
+ */
+function serverWithBothTabs(): FakeApiServer {
+  const server = withReportDiff(serverWithReport())
   const { view: saved } = workspaceFixtures().view
   server.json('GET', workspaceViewPath(org, id), {
     view: {
@@ -153,6 +180,42 @@ describe('the diff tab of an HTML file', () => {
       failed: false,
       frame: previewLaunchUrl(opened, path),
       opens: 2,
+    })
+  })
+
+  test('starts no frame when the diff tab opens again in Diff from Changes after it closed while it showed the page, and starts a new frame at Preview', async () => {
+    holdAnimationFrames()
+    const server = serverWithChangedReport()
+    const { view } = await openTab(server, diffHref)
+    const first = await waitFor(() => frameOf(view), 'the page of the diff tab')
+
+    click(byRole('button', 'Close report.html changes', view))
+    await settle()
+    const closed = frameOf(view)
+    const changes = byLabel('Changed files', byLabel('Files and tools', view))
+    click(linkTo(changes, filesHref(org, id, { kind: 'diff', path })))
+    await settle()
+    expect({
+      closed,
+      reopened: frameOf(view),
+      checked: queryByRole('radio', 'Diff', pageOf(view))?.getAttribute(
+        'aria-checked',
+      ),
+      opens: openCount(server),
+    }).toEqual({ closed: null, reopened: null, checked: 'true', opens: 1 })
+
+    click(byRole('radio', 'Preview', pageOf(view)))
+    const frame = await waitFor(() => frameOf(view), 'the page at Preview')
+    expect({
+      renewed: frame !== first,
+      hidden: frame.closest('[hidden]') !== null,
+      address: frame.getAttribute('src'),
+      opens: openCount(server),
+    }).toEqual({
+      renewed: true,
+      hidden: false,
+      address: previewLaunchUrl(opened, path),
+      opens: 1,
     })
   })
 })

@@ -44,6 +44,9 @@ Each call below is my call, of 29 November 2026.
 5. Markdown in Preview renders the new text of the diff reply. So Preview
    needs no second read, and a diff over the read limit shows the same
    error in both modes.
+   Changed on 30 November 2026 after review finding 6: Preview reads the
+   file as the file tab does, because Git's stored form differs from the
+   file for filters and links.
 6. An HTML file in Preview shows its page from the files preview, with
    Reload, Open, and Expand, as its file tab does. The diff tab and the
    file tab of one path share the kept frame of that page. Reason: they

@@ -228,7 +228,10 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   The page of the registered files panel gives the same table while its
   `lists` prop is limited. While the lists show the change to the mockup of
   the checkout, the table of `src/mockupBranch.ts` sends each link to
-  Changes to the Changes of that branch, `app/files/diff/html/changes`.
+  Changes to the Changes of that branch, `app/files/diff/html/changes`,
+  and each link to the diff of AddressForm.tsx to its diff on that branch,
+  `app/files/diff/mockup-branch`. The All files tab, the Files tab of a
+  phone, the kept code tab, and the session tabs keep their pages there.
   Inside an enclosing table, such as the table of a workspace screen,
   `LinkPages` keeps the enclosing table.
 - A screen takes a part that the app uses too from

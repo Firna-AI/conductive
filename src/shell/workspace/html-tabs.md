@@ -123,6 +123,12 @@ request and imports nothing from the Preview tool.
   last tab of its path closes, or when its files preview ends. The frame
   that shows stays after the end of its files preview, because its tab
   keeps the page.
+- A frame that went mounts again only at the next show of its page, also
+  when a tab of its path opens again in Source or Diff. When the kept
+  frames mount again, as when the window comes back from the width of a
+  phone, each frame waits for its next show too. `useRenderedPages` of
+  `previews/rendered-pages.ts` gives the frames that stay, and the
+  `PageFrames` forget the page of each path that no open tab names.
 - The file page or the diff page then keeps only its header, and the frame
   takes the room under it. A frame keeps its place in the order, because a
   frame that moves loads again.

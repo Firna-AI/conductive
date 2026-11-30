@@ -25,9 +25,9 @@ function tableOf(
  * stays with the lists of the large branch: the rows and the tabs of the
  * lists, the back links and the Files tab of a phone, the file tabs of the
  * centre column, and the file chips of the chat. While the lists show the
- * change to the mockup of the checkout, each link to Changes opens the
- * Changes of that branch, as `src/mockupBranch.ts` says. Complete lists
- * keep every page. The registered files panel uses it too, for its own
+ * change to the mockup of the checkout, each link to Changes and to the
+ * diff of AddressForm.tsx opens its page on that branch, as
+ * `src/mockupBranch.ts` says. Complete lists keep every page. The registered files panel uses it too, for its own
  * page. Inside a workspace screen, the table of the screen stays, as
  * `LinkPages` says.
  */

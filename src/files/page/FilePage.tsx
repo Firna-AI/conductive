@@ -1,6 +1,5 @@
-import { useMemo, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { MarkedLines } from '../code/CodeView'
-import type { FilesClient } from '../api/files-client'
 import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
 import { splitLines } from '../model/file-text'
@@ -8,21 +7,16 @@ import type { FileTab, FilesLayout, FilesNavigation } from '../navigation'
 import { isMarkdown, showsAsPage } from '../code/file-kind'
 import { useFilesSnapshot } from '../panel/FilesPanel'
 import { classes } from '../ui/classes'
-import { LoadingFile, ReadError } from '../ui/FileStates'
 import { LayoutRoot } from '../ui/layout'
 import type { FileActionTargets } from './file-actions'
-import { FileContent } from './FileBody'
-import { fileView } from './file-view'
+import { ShownFileContent } from './FileBody'
 import type { HtmlPreview } from './html-preview'
 import { PageHeader } from './PageHeader'
 import { useFileActions } from './use-file-actions'
-import { useFollowed } from './use-followed'
 import { useHtmlPage } from './use-html-page'
+import { useShownFile } from './use-shown-file'
 import { ViewSwitch } from './ViewSwitch'
 import styles from './FilePage.module.css'
-
-const readFile = (client: FilesClient, path: string, signal: AbortSignal) =>
-  client.readFile(path, signal)
 
 /** The line count of a text in the header of a page, such as "24 lines". */
 export function lineCount(lines: number): string {
@@ -75,27 +69,20 @@ export function FilePage(props: {
 }) {
   const { files, tab, navigation, placeholder } = props
   const snapshot = useFilesSnapshot(files)
-  const { state: read, retry } = useFollowed(
-    files,
-    readFile,
-    tab.path,
-    !placeholder,
-  )
-  const kept = props.keepShown === true && read?.status === 'ready'
-  const state = !placeholder || kept ? read : null
+  const file = useShownFile(files, tab.path, {
+    reads: true,
+    placeholder: Boolean(placeholder),
+    keepShown: props.keepShown === true,
+  })
+  const { state, view } = file
   const actions = useFileActions(files.client, tab.path, props.targets)
-  const reply = state?.status === 'ready' ? state.value : null
-  const label = pageLabel(snapshot, tab.path, 'file', reply)
+  const label = pageLabel(snapshot, tab.path, 'file', file.reply)
   const markdown = isMarkdown(tab.path)
   const html =
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
   const rendered = (markdown || html) && tab.mode === 'preview'
-  const view = useMemo(
-    () => (reply ? fileView(tab.path, reply) : null),
-    [tab.path, reply],
-  )
   const text = view?.kind === 'text' ? view : null
   const shownAsCode = text !== null && !rendered
   const download =
@@ -106,24 +93,22 @@ export function FilePage(props: {
     keepShown: props.keepShown === true,
     missing: state?.status === 'failed' && state.error.kind === 'not-found',
   })
-  let body: ReactNode = <LoadingFile />
+  let body: ReactNode
   if (shownPage) {
     body = shownPage.body
   } else if (placeholder && (page !== undefined || !state)) {
     // A page of an HTML file that shows nothing yet gives way to the
     // placeholder too, also while the page keeps the text of its read.
     body = placeholder
-  } else if (state?.status === 'failed' && state.error.kind !== 'aborted') {
-    body = <ReadError error={state.error} onRetry={retry} subject="file" />
-  } else if (view) {
+  } else {
     body = (
-      <FileContent
+      <ShownFileContent
+        file={file}
         lines={props.lines}
         mode={tab.mode}
         name={labelName(label)}
         onDownload={download}
         path={tab.path}
-        view={view}
       />
     )
   }

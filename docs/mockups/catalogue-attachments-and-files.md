@@ -137,22 +137,32 @@ canonical screen. Its child pages:
     its diff tab in Diff.
 
   The marketing pictures show the Changes of five files, so the shared
-  list keeps five files. The pages of this diff tab and
+  list keeps five files. The pages of this diff tab,
+  `app/files/diff/mockup-branch`, and
   `app/tools/preview-expanded/diff-html` draw the branch that changed the
   mockup too. They spread `mockupBranchState` of `src/mockupBranch.ts`, so
   their Changes lists the six files of one list there, with the row of an
-  open diff marked. Each link to Changes on these pages opens the
-  `changes` variant: the Changes tab, and the back link of a phone. The
-  table of `src/mockupBranch.ts` does this, as the table of
-  `src/limitedListPaths.ts` does for a large branch. The other links keep
-  their pages, such as All files, the diff of AddressForm.tsx, and the
-  Checks tab.
+  open diff marked. The table of `src/mockupBranch.ts` keeps this branch,
+  as the table of `src/limitedListPaths.ts` keeps a large branch. Each
+  link to Changes on these pages opens the `changes` variant: the Changes
+  tab, and the back link of a phone. Each link to the diff of
+  AddressForm.tsx opens `app/files/diff/mockup-branch`: its row, its tab,
+  and its chip in the chat. The All files tab, the Files tab of a phone,
+  the kept tab of useAddressAutocomplete.ts, the session tabs, and the
+  Checks tab open their standard pages, as the Checks tab and the tools do
+  for a large branch.
 - `app/files/diff/markdown` has the diff tab of README.md in Preview: the
   new text of the file, rendered as the file tab shows it, beside Changes
   with the row of README.md marked.
 - `app/files/diff/limited` has the same diff of AddressForm.tsx beside the
   limited lists of a large branch, as the lists of a large branch below
   give.
+- `app/files/diff/mockup-branch` has the same diff of AddressForm.tsx on
+  the branch that changed the mockup too, beside its Changes of six files
+  with the row of AddressForm.tsx marked. A press on that row, or on the
+  chip of AddressForm.tsx in the chat, opens it from each page of that
+  branch. Its Changes tab and its back link on a phone open
+  `app/files/diff/html/changes`.
 
 `app/files/temporary` draws the temporary tab, from decisions 284 to 287.
 Its canonical screen has README.md, which a press in All files opened in

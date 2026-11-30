@@ -17,8 +17,8 @@ export const listsStateProperties = {
    * whole change. `tree` and `lostUpdate` add the notices of a list that is
    * not the latest one beside them. With the mockup, Changes lists
    * docs/mockups/checkout.html after the five files of the branch, and each
-   * link to Changes keeps that list, as `src/mockupBranch.ts` says. The
-   * property is optional, because the parts
+   * link to Changes and to the diff of AddressForm.tsx keeps that list, as
+   * `src/mockupBranch.ts` says. The property is optional, because the parts
    * that take the whole state, such as `FilesContent`, then keep the props
    * of every earlier state, so Mokly's Changes lists no earlier screen.
    */

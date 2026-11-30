@@ -121,6 +121,15 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
   for (const { path, reply, status } of Object.values(tabs)) {
     server.json('GET', filePaths.diff(org, id, path), reply, status)
   }
+  // Preview of a Markdown file reads the file, as its file tab does.
+  const guide = '# Guide\n'
+  server.json('GET', filePaths.content(org, id, 'docs/guide.md'), {
+    path: 'docs/guide.md',
+    mediaType: 'text/markdown',
+    encoding: 'utf-8',
+    content: guide,
+    sizeBytes: new TextEncoder().encode(guide).byteLength,
+  })
   const held = heldFetch(server)
   const files = await startedFiles(server, held)
   const shown: Record<string, unknown> = {}

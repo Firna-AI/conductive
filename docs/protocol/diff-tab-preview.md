@@ -53,10 +53,11 @@ the diff tab in Preview at `app/files/diff/markdown` and
 ## Preview
 
 - Preview shows what the file tab shows in Preview.
-- For a Markdown file, Preview renders the new text of the diff, with the
-  rules of the Markdown preview in
-  [Files and changes](workspace-tools.md#files-and-changes). So a diff
-  over the read limit shows the same error in both modes.
+- For a Markdown file, Preview renders the file as the file tab reads it,
+  with the rules of the Markdown preview in
+  [Files and changes](workspace-tools.md#files-and-changes). The error of
+  the diff comes first, so a diff over the read limit shows the same error
+  in both modes.
 - For an HTML file, Preview shows the page of the file, as
   [The diff tab of an HTML file](html-file-preview.md#the-diff-tab-of-an-html-file)
   says.

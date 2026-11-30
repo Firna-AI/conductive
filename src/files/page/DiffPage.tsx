@@ -4,7 +4,6 @@ import { isMarkdown, showsAsPage } from '../code/file-kind'
 import { changedLines, deletesFile, parsePatch } from '../diff/parse-patch'
 import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
-import { textOf } from '../model/file-text'
 import type { DiffTab, FilesLayout, FilesNavigation } from '../navigation'
 import { useFilesSnapshot } from '../panel/FilesPanel'
 import { classes } from '../ui/classes'
@@ -14,12 +13,13 @@ import { ReadError } from '../ui/FileStates'
 import { LayoutRoot } from '../ui/layout'
 import { DiffContent } from './DiffBody'
 import type { FileActionTargets } from './file-actions'
-import { FileContent } from './FileBody'
+import { ShownFileContent } from './FileBody'
 import type { HtmlPreview } from './html-preview'
 import { PageHeader } from './PageHeader'
 import { useFileActions } from './use-file-actions'
 import { useFollowed } from './use-followed'
 import { useHtmlPage } from './use-html-page'
+import { useShownFile } from './use-shown-file'
 import { ViewSwitch } from './ViewSwitch'
 import styles from './FilePage.module.css'
 
@@ -34,10 +34,12 @@ const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
  *
  * The diff of a Markdown file, and of an HTML file whose file tab has
  * Preview, has a switch between Preview and Diff. Preview shows what the
- * file tab shows in Preview: the new text of the diff rendered, so it reads
- * nothing more, or the page of the HTML file, which has no read limit. A
- * deleted file and a binary diff have no file to render, so they have no
- * switch, and their tabs show Diff also when the address names Preview.
+ * file tab shows in Preview: the file rendered as the file tab reads it,
+ * after the diff read and its error, or the page of the HTML file, which
+ * has no read limit. Diff, the changed lines, and Copy keep the text of the
+ * diff. A deleted file and a binary diff have no file to render, so they
+ * have no switch, and their tabs show Diff also when the address names
+ * Preview.
  *
  * A diff over the read limit offers no Download. A binary diff links to
  * the file tab in place of Download, and the file tab offers Download
@@ -102,39 +104,43 @@ export function DiffPage(props: {
       ? undefined
       : actions.download
   const newText = diff && !diff.binary ? diff.newContent : null
-  const text = useMemo(
-    () => (newText === null ? null : textOf(newText)),
-    [newText],
-  )
+  const markdown = isMarkdown(tab.path)
   const html =
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
-  const switches =
-    (isMarkdown(tab.path) || html) && !deleted && diff?.binary !== true
+  const switches = (markdown || html) && !deleted && diff?.binary !== true
   const preview = switches && tab.mode === 'preview'
+  // Preview of a Markdown file reads the file, as its file tab does.
+  const markdownPreview = markdown && preview
+  const file = useShownFile(files, tab.path, {
+    reads: markdownPreview,
+    placeholder: Boolean(placeholder),
+    keepShown: props.keepShown === true,
+  })
   const page = html && preview ? props.htmlPreview : undefined
   const shownPage = useHtmlPage(page, {
     placeholder: Boolean(placeholder),
     keepShown: props.keepShown === true,
     missing: failed === 'not-found',
   })
+  // A placeholder takes the place of a Preview that shows nothing yet.
+  const waits = page !== undefined || (markdownPreview && !file.state)
   let body: ReactNode = <Loading label="Opening the diff" />
   if (shownPage) {
     body = shownPage.body
-  } else if (placeholder && (page !== undefined || !state)) {
-    // A page of an HTML file that shows nothing yet gives way to the
-    // placeholder too, also while the page keeps its diff.
+  } else if (placeholder && (waits || !state)) {
     body = placeholder
   } else if (state?.status === 'failed' && state.error.kind !== 'aborted') {
     body = <ReadError error={state.error} onRetry={retry} subject="diff" />
-  } else if (preview && text) {
+  } else if (markdownPreview && diff) {
     body = (
-      <FileContent
+      <ShownFileContent
+        file={file}
         mode="preview"
         name={labelName(label)}
+        onDownload={download}
         path={tab.path}
-        view={text}
       />
     )
   } else if (diff) {
