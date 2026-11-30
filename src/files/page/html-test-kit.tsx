@@ -1,4 +1,5 @@
 import { act, type ReactNode } from 'react'
+import type { DiffResponse } from '../../shared/generated/DiffResponse'
 import type { FileResponse } from '../../shared/generated/FileResponse'
 import type { FileTreeResponse } from '../../shared/generated/FileTreeResponse'
 import { filePaths } from '../../shared/files'
@@ -12,7 +13,8 @@ import {
   shownRows,
   startedFiles,
 } from '../mount-test-kit'
-import type { FileMode } from '../navigation'
+import type { DiffTab, FileMode } from '../navigation'
+import { DiffPage } from './DiffPage'
 import { FilePage } from './FilePage'
 import type { HtmlPageView, HtmlPreview } from './html-preview'
 
@@ -37,8 +39,19 @@ export function htmlFile(filePath: string, content: string): FileResponse {
   }
 }
 
+/** The diff of the report against the base branch: its heading changed. */
+export const reportDiff: DiffResponse = {
+  path: reportPath,
+  baseBranch: 'main',
+  oldContent: '<!doctype html>\n<h1>Report</h1>\n',
+  newContent: reportSource,
+  binary: false,
+  patch:
+    '@@ -1,2 +1,2 @@\n <!doctype html>\n-<h1>Report</h1>\n+<h1>Checkout report</h1>\n',
+}
+
 /** The fake API with the report in All files, so its label is known at once. */
-export function serverWithReport(read: unknown, status = 200): FakeApiServer {
+function serverWithTree(): FakeApiServer {
   const server = new FakeApiServer()
   const tree: FileTreeResponse = {
     revision: 1,
@@ -48,7 +61,23 @@ export function serverWithReport(read: unknown, status = 200): FakeApiServer {
     ],
   }
   server.json('GET', filePaths.tree(org, id), tree)
+  return server
+}
+
+/** The fake API with the report, which gives `read` to a read of its text. */
+export function serverWithReport(read: unknown, status = 200): FakeApiServer {
+  const server = serverWithTree()
   server.json('GET', filePaths.content(org, id, reportPath), read, status)
+  return server
+}
+
+/** The fake API with the report, which gives `read` to a read of its diff. */
+export function serverWithReportDiff(
+  read: unknown,
+  status = 200,
+): FakeApiServer {
+  const server = serverWithTree()
+  server.json('GET', filePaths.diff(org, id, reportPath), read, status)
   return server
 }
 
@@ -121,6 +150,37 @@ export async function mountedReport(server: FakeApiServer, path = reportPath) {
         }}
       />,
     )
+  const release = () =>
+    act(async () => {
+      await held.release()
+    })
+  return { view, navigation, render, release }
+}
+
+/**
+ * The diff page of the report over the fake API, as the shell mounts it:
+ * in Preview, or in Diff.
+ */
+export async function mountedReportDiff(server: FakeApiServer) {
+  const view = mountRoot()
+  const held = heldFetch(server)
+  const files = await startedFiles(server, held)
+  const navigation = testNavigation()
+  const render = (preview: HtmlPreview, mode: 'preview' | 'diff') => {
+    const tab: DiffTab =
+      mode === 'preview'
+        ? { kind: 'diff', path: reportPath, mode }
+        : { kind: 'diff', path: reportPath }
+    view.render(
+      <DiffPage
+        files={files}
+        htmlPreview={preview}
+        layout="desktop"
+        navigation={navigation}
+        tab={tab}
+      />,
+    )
+  }
   const release = () =>
     act(async () => {
       await held.release()

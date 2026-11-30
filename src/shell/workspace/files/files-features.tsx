@@ -48,8 +48,8 @@ import { useFileTargets, useKeptFiles } from './workspace-files'
  * stopped or starts, and one whose later start failed, keep the file that
  * the page shows, as they keep the lists, and the page of an HTML file that
  * shows in its frame. Otherwise the state of the sandbox takes the place of
- * the content, which is the wait while it starts. The tab of an HTML file
- * gets its page from the files preview of the workspace.
+ * the content, which is the wait while it starts. The file tab and the diff
+ * tab of an HTML file get its page from the files preview of the workspace.
  */
 function TabPage(props: {
   context: WorkspaceContext
@@ -80,7 +80,7 @@ function TabPage(props: {
       tab={tab}
     />
   ) : (
-    <DiffPage {...common} key={tab.path} tab={tab} />
+    <DiffPage {...common} htmlPreview={htmlPreview} key={tab.path} tab={tab} />
   )
 }
 

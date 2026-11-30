@@ -78,12 +78,13 @@ screen, its props, and the services that the shell passes to it.
   that shows links to that tab in its mode, as the row of the file tab
   that shows in All files does. The switch navigates to the same tab with
   the other mode, as on `FilePage`. A deleted file and a binary diff have
-  no switch, so their diff tabs show Diff. Preview of a Markdown file
-  renders the `newContent` of the `DiffResponse` with the Markdown preview.
-  So it reads nothing more, and a diff over the read limit shows its error
-  in both modes. Preview of an HTML file shows its page, as
-  [The page of an HTML file](html-page.md) says. The header keeps the
-  changed lines, Copy, and Download in both modes.
+  no switch. A diff tab without the switch shows Diff, also when its
+  address names Preview. Preview of a Markdown file renders the
+  `newContent` of the `DiffResponse` with the Markdown preview. So it reads
+  nothing more, and a diff over the read limit shows its error in both
+  modes. Preview of an HTML file shows its page from the `htmlPreview`
+  prop, as [The page of an HTML file](html-page.md) says. The header keeps
+  the changed lines, Copy, and Download in both modes.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell
   gives it the read of the text, the description from the skills list,

@@ -254,6 +254,17 @@ export function registerDevFiles(
     diffOf('notes.txt', null, samples.notes),
     diffOf('.env.example', samples.envExample, null),
     {
+      path: '.context/report.html',
+      baseBranch: 'main',
+      oldContent: reportHtml.replace(
+        samples.reportMatches.after,
+        samples.reportMatches.before,
+      ),
+      newContent: reportHtml,
+      patch: samples.reportPatch,
+      binary: false,
+    },
+    {
       path: 'public/hero.png',
       baseBranch: 'main',
       oldContent: null,

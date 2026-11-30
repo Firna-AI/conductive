@@ -58,9 +58,11 @@ request and imports nothing from the Preview tool.
   show, when the app has none. A show is the first show of the page, a
   visit that shows the tab again, as `useTabVisits` says, and Reload or
   Try again while the app has no files preview. It waits while the cloud
-  computer does not run and while an open runs. One hook serves each file
-  tab and each diff tab of the centre, so a new tab ends the show, the
-  failure, and the page of the last one.
+  computer does not run and while an open runs. `useOpenAtShow` of
+  `previews/open-at-show.ts` sends the open. One hook serves each file tab
+  and each diff tab of the centre, so a new tab ends the show, the
+  failure, and the page of the last one, also the other tab of the same
+  file.
 - For the hook, the cloud computer runs only while the screen shows Ready
   and the files preview store is in a running period. So a return that
   first shows the saved Ready state sends no open. Meanwhile the page
@@ -128,6 +130,6 @@ request and imports nothing from the Preview tool.
   nothing is kept.
 
 `previews/HtmlTabs.test.tsx`, `previews/HtmlTabKeep.test.tsx`,
-`previews/HtmlTabFrames.test.tsx`, `previews/HtmlTabReturn.test.tsx`, and
-`previews/HtmlTabStarting.test.tsx` mount the whole app over the fake API
-and check these rules.
+`previews/HtmlTabFrames.test.tsx`, `previews/HtmlTabReturn.test.tsx`,
+`previews/HtmlTabStarting.test.tsx`, and `previews/HtmlTabDiff.test.tsx`
+mount the whole app over the fake API and check these rules.

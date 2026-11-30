@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 /**
  * What the Preview of an HTML file shows in place of its text, as the shell
- * gives it to the file page.
+ * gives it to the file page and the diff page.
  */
 export type HtmlPageView =
   /**
@@ -12,11 +12,11 @@ export type HtmlPageView =
   | { kind: 'opening' }
   /**
    * The page of the file in its frame, from the files preview. The file
-   * page renders `frame` only while it shows this view, so a frame starts
-   * only for a file whose page may show. With `kept`, `frame` draws nothing
-   * in place: it puts the page into the frames that the shell keeps under
-   * the file page, loaded while another tab shows. The file page then keeps
-   * only its header.
+   * page and the diff page render `frame` only while they show this view,
+   * so a frame starts only for a file whose page may show. With `kept`,
+   * `frame` draws nothing in place: it puts the page into the frames that
+   * the shell keeps under the page, loaded while another tab shows. The
+   * page then keeps only its header.
    */
   | { kind: 'page'; frame: ReactNode; kept: boolean }
   /** The open failed: the message of the server, and Try again. */
@@ -28,10 +28,10 @@ export type HtmlPageView =
   | { kind: 'older-software' }
 
 /**
- * The preview of an HTML file, which the shell gives the file page. The
- * file page draws each view, and the shell owns the files preview: its
- * open, its frame, and its link. So the Files code sends no preview
- * request.
+ * The preview of an HTML file, which the shell gives the file page and the
+ * diff page. The page draws each view, and the shell owns the files
+ * preview: its open, its frame, and its link. So the Files code sends no
+ * preview request.
  */
 export interface HtmlPreview {
   view: HtmlPageView
@@ -53,8 +53,8 @@ export interface HtmlPreview {
   expand: (() => void) | null
   /**
    * Runs while the page shows the Preview of the file, from a layout effect,
-   * and its result runs when the page stops showing it: at Source, at
-   * another tab, or at a state that takes its place. Keep it stable. The
+   * and its result runs when the page stops showing it: at Source or Diff,
+   * at another tab, or at a state that takes its place. Keep it stable. The
    * shell opens the files preview only while a show runs.
    */
   show: () => () => void

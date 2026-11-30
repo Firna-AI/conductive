@@ -189,7 +189,11 @@ export function SkillPage(props: {
           </div>
           <div className={styles.end}>
             {lines ? <span className={styles.meta}>{lines}</span> : null}
-            <ViewSwitch mode={props.mode} onChange={props.onMode} />
+            <ViewSwitch
+              mode={props.mode}
+              onChange={props.onMode}
+              other="source"
+            />
           </div>
         </div>
         {props.description ? (

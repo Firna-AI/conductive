@@ -52,11 +52,12 @@ export function samePage(left: FramedPage, right: FramedPage): boolean {
 
 /**
  * The pages of the tabs of HTML files on desktop, each in its frame, so a
- * page stays loaded while another tab shows. Only `KeptPageFrame`, which the
- * file page renders while it shows the page, puts a page here with `show`,
- * and the page mounts at that first show. A page keeps its place in the
- * order, because a frame that moves loads again. Each screen of a workspace
- * has its own.
+ * page stays loaded while another tab shows. The file tab and the diff tab
+ * of one path share its page, because they show the same file. Only
+ * `KeptPageFrame`, which the file page and the diff page render while they
+ * show the page, puts a page here with `show`, and the page mounts at that
+ * first show. A page keeps its place in the order, because a frame that
+ * moves loads again. Each screen of a workspace has its own.
  */
 export class PageFrames {
   private snapshot: PageFramesSnapshot = {
@@ -138,11 +139,12 @@ export class PageFrames {
 
 /**
  * Puts the page into the kept frames, and shows it there, while the file
- * page renders it. The file page renders it only while it shows the page
- * of its file, so no other file can start a frame: not a tab in Source,
- * and not a file whose label hides a secret value or is not known yet. Its
- * end hides the page, which stays loaded while its tab is open and its
- * files preview lives. It draws nothing in place.
+ * page or the diff page renders it. The page renders it only while it
+ * shows the page of its file, so no other file can start a frame: not a
+ * tab in Source or Diff, and not a file whose label hides a secret value or
+ * is not known yet. Its end hides the page, which stays loaded while a tab
+ * of its path is open and its files preview lives. It draws nothing in
+ * place.
  */
 export function KeptPageFrame(props: { frames: PageFrames; page: FramedPage }) {
   const { frames } = props
@@ -169,9 +171,10 @@ export function usePageFrames(): PageFrames | null {
  * The kept pages of the tabs of HTML files, each in its frame, under the
  * tab that shows, as the pages of the Preview tabs. Only the page that its
  * tab shows is visible. A page stays loaded and hidden while another tab
- * shows, until its tab closes or its files preview ends. The page that
- * shows stays while its files preview ends, as when the cloud computer
- * stops, because its tab keeps the page that it already shows.
+ * shows, until the last tab of its path closes, the file tab or the diff
+ * tab, or its files preview ends. The page that shows stays while its
+ * files preview ends, as when the cloud computer stops, because its tab
+ * keeps the page that it already shows.
  *
  * Expand shows the page that shows in its large window, while its files
  * preview lives. The window closes at Close, when another tab shows, and
@@ -191,11 +194,8 @@ export function KeptPageFrames(props: {
   const { state } = useFilesPreviewState(context)
   const view = useSavedView(context.savedView)
   const known = useViewKnown(context.savedView)
-  const open = new Set(
-    filesTabsOf(view)
-      .filter((tab) => tab.kind === 'file')
-      .map((tab) => tab.path),
-  )
+  // The file tab and the diff tab of one path share its page.
+  const open = new Set(filesTabsOf(view).map((tab) => tab.path))
   const live = state.preview?.id ?? null
   const kept = pages.filter(
     (each) =>

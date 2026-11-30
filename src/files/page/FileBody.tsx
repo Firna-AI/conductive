@@ -70,9 +70,10 @@ function Picture(props: {
 
 /**
  * The content of a file page: a picture, rendered Markdown, or text with
- * line numbers. The text views show the view text, without a leading byte
- * order mark. `name` is the file name of the label of the path, which
- * names the picture.
+ * line numbers. The diff page shows its Preview of a Markdown file with it
+ * too. The text views show the view text, without a leading byte order
+ * mark. `name` is the file name of the label of the path, which names the
+ * picture.
  */
 export function FileContent(props: {
   path: string

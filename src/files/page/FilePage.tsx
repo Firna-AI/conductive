@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { MarkedLines } from '../code/CodeView'
 import type { FilesClient } from '../api/files-client'
 import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
@@ -14,10 +14,10 @@ import type { FileActionTargets } from './file-actions'
 import { FileContent } from './FileBody'
 import { fileView } from './file-view'
 import type { HtmlPreview } from './html-preview'
-import { HtmlPageActions, HtmlPageBody } from './HtmlPagePreview'
 import { PageHeader } from './PageHeader'
 import { useFileActions } from './use-file-actions'
 import { useFollowed } from './use-followed'
+import { useHtmlPage } from './use-html-page'
 import { ViewSwitch } from './ViewSwitch'
 import styles from './FilePage.module.css'
 
@@ -101,18 +101,14 @@ export function FilePage(props: {
   const download =
     state?.status === 'ready' && !placeholder ? actions.download : undefined
   const page = html && tab.mode === 'preview' ? props.htmlPreview : undefined
-  const missing = state?.status === 'failed' && state.error.kind === 'not-found'
-  const keptPage = props.keepShown === true && page?.view.kind === 'page'
-  const showsPage = page !== undefined && (!placeholder || keptPage) && !missing
-  const show = page?.show
-  useLayoutEffect(
-    () => (showsPage && show ? show() : undefined),
-    [showsPage, show],
-  )
-  const below = showsPage && page.view.kind === 'page' && page.view.kept
+  const shownPage = useHtmlPage(page, {
+    placeholder: Boolean(placeholder),
+    keepShown: props.keepShown === true,
+    missing: state?.status === 'failed' && state.error.kind === 'not-found',
+  })
   let body: ReactNode = <LoadingFile />
-  if (showsPage) {
-    body = <HtmlPageBody preview={page} />
+  if (shownPage) {
+    body = shownPage.body
   } else if (placeholder && (page !== undefined || !state)) {
     // A page of an HTML file that shows nothing yet gives way to the
     // placeholder too, also while the page keeps the text of its read.
@@ -131,7 +127,7 @@ export function FilePage(props: {
       />
     )
   }
-  const opens = page?.view.kind === 'opening' || page?.view.kind === 'page'
+  const below = shownPage?.below === true
   return (
     <LayoutRoot
       className={classes(styles.page, below && styles.headerOnly)}
@@ -152,9 +148,7 @@ export function FilePage(props: {
         onCopy={text ? () => actions.copy(text.text) : undefined}
         label={label}
         onDownload={download}
-        pageActions={
-          showsPage && opens ? <HtmlPageActions preview={page} /> : undefined
-        }
+        pageActions={shownPage?.actions}
         path={tab.path}
         status={actions.status}
         viewSwitch={
@@ -164,6 +158,7 @@ export function FilePage(props: {
               onChange={(mode) =>
                 navigation.navigate({ kind: 'file', path: tab.path, mode })
               }
+              other="source"
             />
           ) : undefined
         }

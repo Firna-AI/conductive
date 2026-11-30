@@ -39,7 +39,9 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   label that a screen shows for a real path, and `hidesSecret` and
   `tabHidesSecret`, the shared check of a label that hides a secret value.
 - `panel/FilesPanel.tsx`, `page/FilePage.tsx`, `page/DiffPage.tsx`, and
-  `tabs/FileTabItem.tsx`: the screens. `page/SkillPage.tsx` draws a skill
+  `tabs/FileTabItem.tsx`: the screens. `page/DiffBody.tsx` draws a diff
+  page in Diff, and `page/ViewSwitch.tsx` the switch of a file tab, a
+  diff tab, and a skill tab. `page/SkillPage.tsx` draws a skill
   tab with the same parts, and `page/skill-body.ts` gives the Markdown body
   of a skill text after its front matter.
 - `page/file-view.ts`: `fileView`, what a file page shows of one read:
@@ -107,8 +109,9 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   `EntryIcon`, the one icon map of All files, the tabs, the list of `@`,
   and the file chips.
 - `page/html-preview.ts` and `page/HtmlPagePreview.tsx`: the
-  `htmlPreview` prop of `FilePage`, and the drawing of its views and of
-  Reload and Open.
+  `htmlPreview` prop of `FilePage` and `DiffPage`, and the drawing of its
+  views and of Reload and Open. `page/use-html-page.tsx` gives both pages
+  the page, its actions, and its show.
 - `code/fence-languages.ts` gives the language of a fence label, and
   `code/fence-lines.ts` colours the lines of a code block from it, up to
   `maxColouredLength`.

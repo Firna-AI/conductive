@@ -180,12 +180,14 @@ this guide.
   open workspace, its snapshot, and its connection, with the end of the
   files preview at its expiry and at a stop of the cloud computer.
 - `previews/use-html-preview.tsx`: `useHtmlPreview`, the `htmlPreview` of
-  the file page of an HTML file: its open at each show, its failure, its
-  frame, Reload, and Open. `previews/page-frames.tsx`: `PageFrames` and
-  `KeptPageFrames`, the frames that the chat keeps on desktop, and
-  `KeptPageFrame`, the element through which only the file page puts a
-  page there. [The tabs of HTML files](html-tabs.md) gives the rules, and
-  the `previews/HtmlTab*.test.tsx` files check them over the fake API.
+  the file page and the diff page of an HTML file: its shows, its failure,
+  its frame, Reload, and Open. `previews/open-at-show.ts`:
+  `useOpenAtShow`, the open of the files preview at each show.
+  `previews/page-frames.tsx`: `PageFrames` and `KeptPageFrames`, the
+  frames that the chat keeps on desktop, and `KeptPageFrame`, the element
+  through which only the file page and the diff page put a page there.
+  [The tabs of HTML files](html-tabs.md) gives the rules, and the
+  `previews/HtmlTab*.test.tsx` files check them over the fake API.
 - `ContinueDialog.tsx`: the question of Continue with the local work, which
   the shared `LocalWorkList` lists.
 - `repository/RepositoryControl.tsx`: the repository of the header, its

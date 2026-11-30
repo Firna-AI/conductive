@@ -17,7 +17,9 @@ it.
   `reload`, an `expand`, and a stable `show`. The page calls `show` from a
   layout effect while it shows the Preview of the file, and the result
   when it stops. So the shell opens the files preview only while the page
-  shows it, and the Files code sends no preview request.
+  shows it, and the Files code sends no preview request. `useHtmlPage` of
+  `page/use-html-page.tsx` gives the file page and the diff page the page,
+  its actions, and its show.
 - The view is the wait, the page in its frame, a failed open, or the
   notice of older software. `page/HtmlPagePreview.tsx` draws each one with
   the shared parts and words: the look of the launch page with
@@ -66,5 +68,6 @@ with the syntax colours of HTML. Preview shows the page, as
 
 [The tabs of HTML files](../shell/workspace/html-tabs.md) gives how the
 shell opens and keeps the files preview. `page/HtmlPreview.mounted.test.tsx`
-and `page/HtmlPageStates.mounted.test.tsx` check the page with a preview
-that stands in for the shell.
+and `page/HtmlPageStates.mounted.test.tsx` check the page of the file tab,
+and `page/DiffHtmlPreview.mounted.test.tsx` the page of the diff tab, with
+a preview that stands in for the shell.

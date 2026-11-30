@@ -1,26 +1,26 @@
 import { useMemo, type ReactNode } from 'react'
-import { FileBox, FileDiff } from 'lucide-react'
 import type { FilesClient } from '../api/files-client'
-import { DiffView } from '../diff/DiffView'
+import { isMarkdown, showsAsPage } from '../code/file-kind'
 import { changedLines, deletesFile, parsePatch } from '../diff/parse-patch'
-import { labelName, pageLabel } from '../model/file-labels'
+import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
-import {
-  splitPath,
-  type DiffTab,
-  type FilesLayout,
-  type FilesNavigation,
-} from '../navigation'
+import { textOf } from '../model/file-text'
+import type { DiffTab, FilesLayout, FilesNavigation } from '../navigation'
 import { useFilesSnapshot } from '../panel/FilesPanel'
-import { ActionLink } from '../ui/actions'
+import { classes } from '../ui/classes'
 import { DiffStat } from '../ui/DiffStat'
-import { EmptyState, Loading } from '../ui/EmptyState'
+import { Loading } from '../ui/EmptyState'
 import { ReadError } from '../ui/FileStates'
 import { LayoutRoot } from '../ui/layout'
+import { DiffContent } from './DiffBody'
 import type { FileActionTargets } from './file-actions'
+import { FileContent } from './FileBody'
+import type { HtmlPreview } from './html-preview'
 import { PageHeader } from './PageHeader'
 import { useFileActions } from './use-file-actions'
 import { useFollowed } from './use-followed'
+import { useHtmlPage } from './use-html-page'
+import { ViewSwitch } from './ViewSwitch'
 import styles from './FilePage.module.css'
 
 const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
@@ -32,12 +32,20 @@ const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
  * with a way back to Changes. It reads the diff again when the changes or
  * the file change.
  *
+ * The diff of a Markdown file, and of an HTML file whose file tab has
+ * Preview, has a switch between Preview and Diff. Preview shows what the
+ * file tab shows in Preview: the new text of the diff rendered, so it reads
+ * nothing more, or the page of the HTML file, which has no read limit. A
+ * deleted file and a binary diff have no file to render, so they have no
+ * switch, and their tabs show Diff also when the address names Preview.
+ *
  * A diff over the read limit offers no Download. A binary diff links to
  * the file tab in place of Download, and the file tab offers Download
  * when the file fits the limit. A deleted file gets neither. While
  * Changes lists the path, its row gives the changed lines of the header
  * and the deletion, also while a placeholder shows. A path that Changes
- * leaves out takes both from its own diff reply.
+ * leaves out takes both from its own diff reply. The header keeps the
+ * changed lines, Copy, and Download in both modes.
  */
 export function DiffPage(props: {
   files: WorkspaceFiles
@@ -50,10 +58,18 @@ export function DiffPage(props: {
    * run. The page then reads nothing and offers no Download.
    */
   placeholder?: ReactNode
-  /** Keeps a diff that the page already shows, in place of the placeholder. */
+  /**
+   * Keeps a diff that the page already shows, in place of the placeholder,
+   * and so a page of an HTML file that shows in its frame.
+   */
   keepShown?: boolean
+  /**
+   * The page of an HTML file, from the shell. Without it, the diff of an
+   * HTML file has no Preview.
+   */
+  htmlPreview?: HtmlPreview
 }) {
-  const { files, tab, placeholder } = props
+  const { files, tab, navigation, placeholder } = props
   const snapshot = useFilesSnapshot(files)
   const changed = snapshot.changes?.files.find((file) => file.path === tab.path)
   const { state: read, retry } = useFollowed(
@@ -86,43 +102,56 @@ export function DiffPage(props: {
       ? undefined
       : actions.download
   const newText = diff && !diff.binary ? diff.newContent : null
+  const text = useMemo(
+    () => (newText === null ? null : textOf(newText)),
+    [newText],
+  )
+  const html =
+    props.htmlPreview !== undefined &&
+    showsAsPage(tab.path) &&
+    !tabHidesSecret(tab.path, label)
+  const switches =
+    (isMarkdown(tab.path) || html) && !deleted && diff?.binary !== true
+  const preview = switches && tab.mode === 'preview'
+  const page = html && preview ? props.htmlPreview : undefined
+  const shownPage = useHtmlPage(page, {
+    placeholder: Boolean(placeholder),
+    keepShown: props.keepShown === true,
+    missing: failed === 'not-found',
+  })
   let body: ReactNode = <Loading label="Opening the diff" />
-  if (placeholder && !state) {
+  if (shownPage) {
+    body = shownPage.body
+  } else if (placeholder && (page !== undefined || !state)) {
+    // A page of an HTML file that shows nothing yet gives way to the
+    // placeholder too, also while the page keeps its diff.
     body = placeholder
   } else if (state?.status === 'failed' && state.error.kind !== 'aborted') {
     body = <ReadError error={state.error} onRetry={retry} subject="diff" />
-  } else if (diff?.binary) {
+  } else if (preview && text) {
     body = (
-      <EmptyState
-        action={
-          deleted ? undefined : (
-            <ActionLink
-              navigation={props.navigation}
-              to={{ kind: 'file', path: tab.path, mode: 'preview' }}
-            >
-              Open the file
-            </ActionLink>
-          )
-        }
-        icon={FileBox}
-        title="This binary file changed"
+      <FileContent
+        mode="preview"
+        name={labelName(label)}
+        path={tab.path}
+        view={text}
       />
     )
-  } else if (diff && rows.length === 0) {
-    body = <EmptyState icon={FileDiff} title="The lines did not change" />
   } else if (diff) {
     body = (
-      <DiffView
-        name={splitPath(tab.path).name}
-        newContent={diff.newContent}
-        oldContent={diff.oldContent}
+      <DiffContent
+        deleted={deleted}
+        diff={diff}
+        navigation={navigation}
+        path={tab.path}
         rows={rows}
       />
     )
   }
+  const below = shownPage?.below === true
   return (
     <LayoutRoot
-      className={styles.page}
+      className={classes(styles.page, below && styles.headerOnly)}
       label={labelName(label)}
       layout={props.layout}
     >
@@ -139,14 +168,31 @@ export function DiffPage(props: {
             <DiffStat added={lines.added} removed={lines.removed} />
           ) : undefined
         }
-        navigation={props.navigation}
+        navigation={navigation}
         onCopy={newText === null ? undefined : () => actions.copy(newText)}
         label={label}
         onDownload={download}
+        pageActions={shownPage?.actions}
         path={tab.path}
         status={actions.status}
+        viewSwitch={
+          switches ? (
+            <ViewSwitch
+              mode={preview ? 'preview' : 'diff'}
+              onChange={(mode) =>
+                navigation.navigate(
+                  mode === 'preview'
+                    ? { kind: 'diff', path: tab.path, mode }
+                    : { kind: 'diff', path: tab.path },
+                )
+              }
+              other="diff"
+            />
+          ) : undefined
+        }
       />
-      <div className={styles.body}>{body}</div>
+      {/* A kept frame draws nothing in place, but it must still render. */}
+      {below ? body : <div className={styles.body}>{body}</div>}
     </LayoutRoot>
   )
 }

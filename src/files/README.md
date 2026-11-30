@@ -278,8 +278,8 @@ worker.
 `page/picture-test-kit.tsx` opens a file page with a given read. Its
 `fakeDecoder` draws or refuses each picture by hand, in place of the image
 decoder of the browser. These tests do not run that decoder.
-`page/html-test-kit.tsx` opens the page of an HTML file with a preview that
-stands in for the shell. The other screen tests keep their static markup
+`page/html-test-kit.tsx` opens the file page or the diff page of an HTML
+file with a preview that stands in for the shell. The other screen tests keep their static markup
 checks in Node.
 
 ## Key code

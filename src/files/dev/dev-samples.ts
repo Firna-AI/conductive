@@ -134,6 +134,18 @@ Check the manual fallback on a slow network.
 Ask design about the suggestion list.
 `
 
+/** The change of the HTML report: the count of matching suggestions. */
+export const reportMatches = { before: '112 of them', after: '118 of them' }
+
+/** The patch of the HTML report, for the change of `reportMatches`. */
+export const reportPatch = `@@ -10,5 +10,5 @@
+     <p class="meta">Test run of 18 November 2026</p>
+     <p>
+-      The tests typed 120 addresses into the checkout form. 112 of them got a
++      The tests typed 120 addresses into the checkout form. 118 of them got a
+       matching suggestion.
+     </p>`
+
 /** Unified patches for a new file and a deleted file. */
 export function addedPatch(text: string): string {
   const lines = text.replace(/\n$/, '').split('\n')

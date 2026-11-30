@@ -73,7 +73,7 @@ function Page(props: {
   return tab.kind === 'file' ? (
     <FilePage {...common} htmlPreview={htmlPreview} key={tab.path} tab={tab} />
   ) : (
-    <DiffPage {...common} key={tab.path} tab={tab} />
+    <DiffPage {...common} htmlPreview={htmlPreview} key={tab.path} tab={tab} />
   )
 }
 

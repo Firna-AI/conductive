@@ -27,6 +27,15 @@ export function fileText(file: FileResponse): FileText {
     if (decoded === null) return { kind: 'binary' }
     text = decoded
   }
+  return textOf(text)
+}
+
+/**
+ * A decoded text, such as the new text of a diff, as `fileText` gives the
+ * text of a file: the original text, and the view text without one leading
+ * BOM. A text that holds a NUL character is binary.
+ */
+export function textOf(text: string): FileText {
   if (text.includes('\u0000')) return { kind: 'binary' }
   return {
     kind: 'text',

@@ -12,7 +12,7 @@ The address holds the state of the page:
 | `layout`   | `desktop`, or `phone`                                         |
 | `theme`    | `dark`, or `light`                                            |
 | `list`     | `all`, `changes`, or `checks`                                 |
-| `tab`      | `file:preview:<path>`, `file:source:<path>`, or `diff:<path>` |
+| `tab`      | `file:preview:<path>`, `file:source:<path>`, `diff:<path>`, or `diff-preview:<path>` |
 | `scenario` | `mockup`, the mockup data, or `live`, which includes the recorded updates |
 | `repair`   | `all-files`, `changes`, or both, as `all-files,changes`, with failed repairs from the list reads |
 | `tree`     | `saved`, or `none`: the cloud computer could not read the files, and All files keeps the saved tree, or no tree was saved |
@@ -43,7 +43,11 @@ cutoff. The stream starts after the list reads, as it does in the app.
 
 `?tab=file:preview:.context/report.html` shows the page of an HTML report
 with a style file, as `app/files/html` of the mockups draws it.
-`?tab=file:source:.context/report.html` shows its source. The fake API
+`?tab=file:source:.context/report.html` shows its source.
+`?tab=diff:.context/report.html` shows a change of one line of the
+report, and `?tab=diff-preview:.context/report.html` shows its diff tab
+in Preview, as `app/files/diff/html` draws it. Changes does not list the
+report, so its diff tab takes its changed lines from the diff. The fake API
 serves no preview domain, so the page stands in for the files preview of
 the shell with `dev/dev-html-preview.tsx`: the frame loads the stub page
 `dev/pages/report.html`, which loads `report.css` beside it, from the

@@ -170,24 +170,24 @@ Depends on: 3
 Show the switch and Preview on the diff tab, to the mockups of
 Milestone 1.
 
-- [ ] Generalise `ViewSwitch` for the modes of a diff tab.
-- [ ] Show the switch on `DiffPage` by design calls 1 and 2.
-- [ ] Render the Markdown of the new text in Preview.
-- [ ] Give the diff tab of an HTML file its page: let `useHtmlPreview`
+- [x] Generalise `ViewSwitch` for the modes of a diff tab.
+- [x] Show the switch on `DiffPage` by design calls 1 and 2.
+- [x] Render the Markdown of the new text in Preview.
+- [x] Give the diff tab of an HTML file its page: let `useHtmlPreview`
       serve a diff tab, and let the kept frames of `page-frames.tsx` keep
       the page of a diff tab too.
-- [ ] Split `DiffPage.tsx` so that each file stays under about 200 lines.
-- [ ] Add mounted tests: the switch, Markdown Preview, HTML Preview, and
+- [x] Split `DiffPage.tsx` so that each file stays under about 200 lines.
+- [x] Add mounted tests: the switch, Markdown Preview, HTML Preview, and
       no switch for a deleted file, for code, and for a dot name.
-- [ ] Check the diff tab in a browser on desktop and on a phone. Save the
+- [x] Check the diff tab in a browser on desktop and on a phone. Save the
       screenshots under `.context/diff-tab-preview/`.
 
 ## Milestone 5: Verification, commit, review, and pull request
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests and the complete gate named in `CLAUDE.md`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Run the targeted tests and the complete gate named in `CLAUDE.md`.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
