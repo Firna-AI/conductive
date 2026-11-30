@@ -112,8 +112,11 @@ function PreviewToolBody(props: PreviewToolProps) {
 
   const reloadList = () => dispatch({ type: 'load' })
 
+  // A preview that the address names, and whose state the app reads, waits
+  // too, so the frame of another preview never shows first.
+  const lookingUp = route.previewId !== null && state.lookup === route.previewId
   let content
-  if (state.load?.state === 'loading') {
+  if (state.load?.state === 'loading' || lookingUp) {
     content = <ToolWaiting label="Loading previews" />
   } else if (state.load?.state === 'failed') {
     content = (

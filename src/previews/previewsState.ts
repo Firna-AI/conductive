@@ -3,7 +3,7 @@ import type { ListeningPort } from '../shared/generated/ListeningPort'
 import type { WorkspaceEvent } from '../shared/events'
 
 import type { ToolError } from '../terminal/tool-parts/request'
-import { loadedList, seekPreview } from './preview-seek'
+import { lookedUp } from './preview-lookup'
 
 export interface PreviewsState {
   /**
@@ -20,10 +20,10 @@ export interface PreviewsState {
   /** The list read that counts. Try again starts a new read. */
   read: number
   /**
-   * The preview that an address named while a read ran. The answer of that
-   * read decides: a list without it reads once more.
+   * The preview whose state the app reads, because an address names it and
+   * the list lacks it. While it reads, the page of that address waits.
    */
-  sought: string | null
+  lookup: string | null
   previews: readonly Preview[]
   /** Revoked previews stay hidden, also when a later list still has them. */
   revoked: ReadonlySet<string>
@@ -37,11 +37,10 @@ export interface PreviewsState {
 
 export type PreviewsAction =
   | { type: 'load' }
-  /**
-   * An address names this preview, such as the link of a preview that an
-   * agent opened. A list without it reads again.
-   */
-  | { type: 'seek'; previewId: string }
+  /** The app reads the state of a preview that an address names. */
+  | { type: 'lookup'; previewId: string }
+  /** The read ended. An open preview joins the list. */
+  | { type: 'looked-up'; previewId: string; preview: Preview | null }
   | { type: 'workspace-seeded' }
   | { type: 'loaded'; previews: readonly Preview[] }
   | { type: 'load-failed'; error: ToolError }
@@ -60,7 +59,7 @@ export const initialPreviews: PreviewsState = {
   portsFailedAt: null,
   load: { state: 'loading' },
   read: 1,
-  sought: null,
+  lookup: null,
   previews: [],
   revoked: new Set(),
   opening: false,
@@ -194,17 +193,14 @@ export function previewsReducer(
       }
     case 'load':
       return { ...state, load: { state: 'loading' }, read: state.read + 1 }
-    case 'seek':
-      return seekPreview(state, action.previewId)
+    case 'lookup':
+      return { ...state, lookup: action.previewId }
+    case 'looked-up':
+      return lookedUp(state, action.previewId, action.preview)
     case 'loaded':
-      return loadedList(state, action.previews)
+      return { ...state, load: null, previews: action.previews }
     case 'load-failed':
-      // The failed read decides nothing for a sought preview.
-      return {
-        ...state,
-        load: { state: 'failed', error: action.error },
-        sought: null,
-      }
+      return { ...state, load: { state: 'failed', error: action.error } }
     case 'open':
       return { ...state, opening: true, openError: null }
     case 'opened': {

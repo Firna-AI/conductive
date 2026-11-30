@@ -81,12 +81,15 @@ the workspace screen draws, as
   object, and the tab goes when the server confirms it. The button waits
   while its request runs. A failed close shows its message under the tabs,
   with the port of the preview, also when that tab is not the shown tab.
-- An address can name a preview that the list lacks, such as the link of a
-  preview that an agent opened after the list loaded. The shell then sends
-  `seek` with its ID, once for each new ID of the address. A loaded list
-  that lacks it reads once more. While a read runs, its answer decides,
-  because it may have started before the preview opened. A revoked
-  preview reads nothing. `preview-seek.ts` holds the rule.
+- An address can name a preview that the loaded list lacks, such as the
+  link of a preview that an agent opened after the list loaded, or of one
+  that ended. The shell then reads the state of that preview with
+  `readPreviewState`, once for each new ID of the address, and sends
+  `lookup` and `looked-up`. An open preview joins the list, unless a
+  revoke ended it meanwhile. While `lookup` names the preview of the
+  address, the phone page waits, so the frame of another preview never
+  shows first. A Worker without the route answers 404, which reads as
+  unknown. `preview-lookup.ts` holds the rule of the reducer.
 - A `preview.revoked` event of the same workspace removes its preview. A
   later list does not bring it back, and neither does a new `subscribe`. An
   event of another workspace changes nothing. The preview reducer takes the
@@ -261,10 +264,10 @@ port preview: no list and no tab of the Preview tool holds it.
   desktop tool lists. `previewOfPort` gives the oldest preview of a port. The reducer takes the tool's actions and the
   events.
 - `previewsStore.ts`: the tool store, and the action of a failed repair.
-- `preview-seek.ts`: the seek of the preview that an address names, and
-  the one more read of a list that lacks it.
-- `previewsApi.ts`: list, open, and close requests, and the open of the
-  files preview.
+- `preview-lookup.ts`: the end of the read of one preview, which adds an
+  open preview to the list.
+- `previewsApi.ts`: list, open, and close requests, the read of the state
+  of one preview, and the open of the files preview.
 - `services/servicesStore.ts`: `ServicesStore`, the services of one
   workspace in one running period, its reads, `watch`, `control`, and
   `readLog`. `services/servicesState.ts`: its state, `servicesView`, and

@@ -3,7 +3,12 @@
 import { describe, expect, test, vi } from 'vitest'
 import { routes } from '../../../app/router'
 import { requestLines } from '../../../app/test-kit'
-import { previewPath, previewsPath } from '../../../shared/previews'
+import type { Preview } from '../../../shared/generated/Preview'
+import {
+  previewPath,
+  previewsPath,
+  previewStatePath,
+} from '../../../shared/previews'
 import { byLabel } from '../../../test-support/dom-queries'
 import { FakeApiServer } from '../../../test-support/fake-api'
 import {
@@ -28,7 +33,6 @@ vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const { org, workspace: id, session: sessionId } = FAKE_IDS
 const listed = toolFixtures().preview.preview
-const listRead = `GET ${previewsPath(org, id)}`
 
 /** A preview of port 8080 that an agent opened after the list loaded. */
 const agentOpened = {
@@ -40,6 +44,19 @@ const agentOpened = {
 
 /** The Preview tool page of `agentOpened`, which its link opens. */
 const agentPage = toolHref(org, id, 'preview', agentOpened.id)
+
+/** The read of the state of `agentOpened`, as a request line. */
+const stateRead = `GET ${previewStatePath(org, id, agentOpened.id)}`
+const listRead = `GET ${previewsPath(org, id)}`
+
+/** How often the app read the list and the state of `agentOpened`. */
+function readsOf(server: FakeApiServer) {
+  const lines = requestLines(server)
+  return {
+    lists: lines.filter((line) => line === listRead).length,
+    states: lines.filter((line) => line === stateRead).length,
+  }
+}
 
 /** The page of the app that the launch address of `preview` opens. */
 function pageOf(preview: { url: string }): string {
@@ -73,12 +90,17 @@ function answer(server: FakeApiServer, text: string) {
 }
 
 /**
- * Opens the chat with the list of the fake API loaded. Then an agent opens
- * `agentOpened` and gives its launch address in an answer, and the member
- * presses that link. `link` gives the address and the target of the link
- * before the press.
+ * Opens the chat with the list of the fake API loaded, which lacks
+ * `agentOpened`. Then an agent gives the launch address of `agentOpened` in
+ * an answer, and the member presses that link. The fake API answers the
+ * read of its state with `state`, and an open with `opens` when given.
+ * `link` gives the words and the target of the link before the press.
  */
-async function followNewLink(viewport: Viewport) {
+async function followLink(
+  viewport: Viewport,
+  state: { body: unknown; status?: number },
+  opens?: Preview,
+) {
   holdAnimationFrames()
   const server = new FakeApiServer()
   const { view, navigation } = await openTab(
@@ -87,9 +109,9 @@ async function followNewLink(viewport: Viewport) {
     { viewport },
   )
   await settle()
-  server.json('GET', previewsPath(org, id), {
-    previews: [listed, agentOpened],
-  })
+  const path = previewStatePath(org, id, agentOpened.id)
+  server.json('GET', path, state.body, state.status)
+  if (opens) server.json('POST', previewsPath(org, id), { preview: opens }, 201)
   answer(server, `Open [the new preview](${agentOpened.url}).`)
   await settle()
   // A missing link fails the assertion of `link`, not this lookup.
@@ -102,6 +124,8 @@ async function followNewLink(viewport: Viewport) {
   await settle()
   return { server, view, navigation, link }
 }
+
+const sameWindow = { text: 'the new preview', target: null }
 
 describe('the launch address of a preview in the app', () => {
   // The list of the fake API holds this preview, of port 3000.
@@ -126,38 +150,67 @@ describe('the launch address of a preview in the app', () => {
     })
   })
 
-  test('on desktop, a press on the link of a preview that opened after the list loaded reads the list again and shows its port', async () => {
-    const { server, view, navigation, link } = await followNewLink('desktop')
-    const tab = previewPortHref(org, id, agentOpened.port)
+  test('on desktop, a press on the link of a preview that opened after the list loaded reads its state and shows its port', async () => {
+    const { server, view, navigation, link } = await followLink('desktop', {
+      body: { state: 'open', preview: agentOpened },
+    })
 
     expect({
       link,
       frame: frameTitles(view).includes('Preview of port 8080'),
       at: navigation.href(),
-      reads: requestLines(server).filter((line) => line === listRead).length,
+      reads: readsOf(server),
       opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
     }).toEqual({
-      link: { text: 'the new preview', target: null },
+      link: sameWindow,
       frame: true,
-      at: tab,
-      reads: 2,
+      at: previewPortHref(org, id, agentOpened.port),
+      reads: { lists: 1, states: 1 },
       opens: [],
     })
   })
 
-  test('on a phone, a press on the link of a preview that opened after the list loaded reads the list again and shows that preview', async () => {
-    const { server, view, link } = await followNewLink('phone')
+  test('on a phone, a press on the link of a preview that opened after the list loaded reads its state and shows that preview', async () => {
+    const { server, view, link } = await followLink('phone', {
+      body: { state: 'open', preview: agentOpened },
+    })
 
     expect({
       link,
       tab: currents(view, agentPage),
-      reads: requestLines(server).filter((line) => line === listRead).length,
+      reads: readsOf(server),
       opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
     }).toEqual({
-      link: { text: 'the new preview', target: null },
+      link: sameWindow,
       tab: ['page'],
-      reads: 2,
+      reads: { lists: 1, states: 1 },
       opens: [],
     })
+  })
+
+  test('on desktop, a press on the link of an ended preview shows the Preview tab of its port, which opens a new preview', async () => {
+    const reopened = { ...agentOpened, id: 'preview-8080-new' }
+    const { server, navigation } = await followLink(
+      'desktop',
+      { body: { state: 'ended', port: 8080 } },
+      reopened,
+    )
+
+    expect({
+      at: navigation.href(),
+      opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
+    }).toEqual({
+      at: previewPortHref(org, id, 8080),
+      opens: [{ port: 8080 }],
+    })
+  })
+
+  test('on desktop, a press on the link of a preview that the workspace never had shows the Preview tool', async () => {
+    const { navigation } = await followLink('desktop', {
+      body: { error: { code: 'preview_not_found', message: 'Gone.' } },
+      status: 404,
+    })
+
+    expect(navigation.href()).toBe(toolHref(org, id, 'preview'))
   })
 })

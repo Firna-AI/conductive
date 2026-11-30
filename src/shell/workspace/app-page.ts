@@ -6,10 +6,10 @@ import { toolHref } from './tools/tool-address'
 /**
  * The page of the app that an address at the app origin opens, or null
  * when it opens none. A page of the router opens itself. The launch
- * address of a preview, which the agent tools give, opens that preview in
- * the Preview tool of its workspace, with no hash. A launch address with a
- * query, such as the path of an HTML file, opens none, because the Preview
- * tool shows no path.
+ * address of a preview, which the agent tools give, opens the page of that
+ * preview in the Preview tool of its workspace, with no hash. A launch
+ * address with a query, such as the path of an HTML file, opens none,
+ * because the Preview tool shows no path.
  */
 export function appPageOf(url: URL): string | null {
   if (parseRoute(url.pathname, url.search).screen !== 'not-found') {

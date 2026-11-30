@@ -27,7 +27,7 @@ tools.
 | `terminal` | The Terminal tool, with the saved terminal or the first |
 | `terminal/<terminalId>` | The Terminal tool, with that terminal. A terminal that is not in the list shows the saved one, or the first, and the address moves to it |
 | `preview` | The Preview tool |
-| `preview/<previewId>` | On a phone, the Preview page with that preview. On desktop, the Preview tab of its port. A list that lacks the preview reads once more, as `usePreviewSeek` asks |
+| `preview/<previewId>` | On a phone, the Preview page with that preview. On desktop, the Preview tab of its port. A preview that the list lacks reads its state, as `usePreviewLookup` says: an ended one gives the address of its port, and an unknown one gives `preview` |
 | `preview/port/<port>` | On a phone, the Preview page, which shows or opens the preview of that port. On desktop, the Preview tab of that port |
 | `desktop` | The Terminal tool, because Desktop is hidden |
 

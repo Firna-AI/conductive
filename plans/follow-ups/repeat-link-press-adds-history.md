@@ -19,6 +19,6 @@
 - **Left out:** A comparison before the settle step misses the preview-ID form. A `popstate` handler leaves the entries in the Back menu.
 - **Wider fix:** B, with the shared settle function, so the answers about second and ended previews change one place.
 - **Previous examples:** `plans/follow-ups/rewritten-link-address-adds-history.md` (its rewrite case no longer occurs since `1e01de21f`), `plans/follow-ups/repeated-file-click-adds-history-entry.md`.
-- **Related:** `plans/follow-ups/preview-link-second-preview-of-a-port.md` and `plans/follow-ups/preview-link-ended-preview.md` change what the settle function returns.
+- **Related:** the settle function must follow preview link decisions 4 A and 5 D in `docs/protocol/chat-links.md`: a link settles on the Preview tab of its preview's port, and an ended preview settles on the address of its port.
 - **Recommendation:** B.
 - **Action:** fix after merge, apply B, because the shared change reaches beyond preview links.

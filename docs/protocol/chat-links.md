@@ -160,13 +160,34 @@ launch address of a preview in the Preview tool.
   [Previews](section-and-preview-calls.md#previews) says. In chat text it
   is a link of the app (preview link decision 1 C).
 - A press opens that preview in the Preview tool of its workspace, in the
-  same window. The page is the page of the app that names that preview:
-  on desktop the Preview tab of its port, and on a phone the Preview page
-  with that preview. A preview that is still open shows with no new open.
-- A press also shows a preview that opened after the app read its list of
-  previews, such as one that the agent just opened. When the list lacks
-  the preview, the app reads the list once more. Reason: no event
-  announces a new preview.
+  same window. On a phone, the Preview page shows that preview. On
+  desktop, the Preview tab of its port shows. A preview that is still open
+  shows with no new open.
+- When a port has two open previews, the desktop Preview tab of the port
+  shows the oldest one, also for the link of the newer one (preview link
+  decision 4 A). Reason: the tab keeps the page of the member, with its
+  cookies and storage. A tab that follows each linked preview was
+  rejected, because it loads the page again on a new hostname at each
+  newer link. To keep the two in step, the agent tools ask agents to give
+  the open preview of a port, as
+  [Previews](section-and-preview-calls.md#previews) says.
+- When the list of previews that the app holds lacks the preview, the app
+  asks for the state of that one preview (preview link decision 5 D).
+  Reason: no event announces a new preview, and a list of open previews
+  says nothing of an ended one. The page waits for the answer.
+  - An open preview, such as one that the agent just opened, shows as
+    above.
+  - For an ended preview, the address of its port takes the place of the
+    address of the link. So the Preview tool opens a new preview of that
+    port with no notice, as for a [local address](#local-addresses).
+  - For a preview that the workspace never had, the Preview tool shows
+    its list.
+  - On desktop, the right column then shows, as for a local address.
+  - A failed answer changes no address.
+- Reason: one press then shows the linked server, also from an older
+  answer, because every preview ends when the cloud computer stops and
+  after 24 hours. A notice that the preview ended was rejected, because
+  it needs a second press to reach the same server.
 - A launch address of another workspace opens the Preview tool of that
   workspace, as each link of the app to that workspace does.
 - The hash of the launch address does not carry over. A launch address

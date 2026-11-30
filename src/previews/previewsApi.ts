@@ -1,7 +1,13 @@
 import type { OpenPreviewRequest } from '../shared/generated/OpenPreviewRequest'
 import type { Preview } from '../shared/generated/Preview'
 import type { EmptyRequest } from '../shared/api'
-import { filesPreviewPath, previewPath, previewsPath } from '../shared/previews'
+import {
+  filesPreviewPath,
+  previewPath,
+  previewsPath,
+  previewStatePath,
+  type PreviewStateResponse,
+} from '../shared/previews'
 import {
   isRecord,
   requestJson,
@@ -41,6 +47,43 @@ export function listPreviews(
     { method: 'GET', path, signal },
     parsePreviews,
   )
+}
+
+/** The state of one preview, or `unknown` for a preview it never had. */
+export type PreviewLookup = PreviewStateResponse | { state: 'unknown' }
+
+function parseState(body: unknown): PreviewStateResponse | null {
+  if (!isRecord(body)) return null
+  if (body.state === 'open') {
+    const preview = parsePreview(body.preview)
+    return preview && { state: 'open', preview }
+  }
+  if (body.state === 'ended' && typeof body.port === 'number') {
+    return { state: 'ended', port: body.port }
+  }
+  return null
+}
+
+/**
+ * Reads the state of one preview of the workspace: open, ended with its
+ * port, or unknown. A Worker without the route answers 404 too, so an
+ * older Worker reads as unknown.
+ */
+export async function readPreviewState(
+  workspace: ToolRequests,
+  previewId: string,
+): Promise<ToolResult<PreviewLookup>> {
+  const { orgId, workspaceId } = workspace
+  const result = await requestJson(
+    workspace.fetch,
+    { method: 'GET', path: previewStatePath(orgId, workspaceId, previewId) },
+    parseState,
+  )
+  const missing = ['preview_not_found', 'not_found']
+  if (!result.ok && missing.includes(result.error.code)) {
+    return { ok: true, value: { state: 'unknown' } }
+  }
+  return result
 }
 
 /** Opens a preview of one port of the sandbox. */

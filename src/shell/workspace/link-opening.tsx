@@ -11,7 +11,7 @@ import { previewPortHref } from './tools/tool-address'
  * How the links of untrusted text open in the screen of a workspace. An
  * address at the origin of the app host that names a page of the app opens
  * that page in the same window, as an `AppLink` does. So does the launch
- * address of a preview, which opens the preview in the Preview tool. A local
+ * address of a preview, which opens its page in the Preview tool. A local
  * address opens the preview of its port: on desktop in the Preview tab of
  * the port, with the right column shown, and on a phone on the page of the
  * Preview tool. A read-only workspace, such as an
