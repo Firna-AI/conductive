@@ -31,5 +31,8 @@
 - **Related:**
   - `plans/follow-ups/explain-answer-top-after-resize.md` changes the same placement, when it runs. One change can do both.
   - `plans/follow-ups/chat-place-after-each-resize.md`, the same file: it changes what `ReadingPlace` in `src/chat/components/place-keeper.ts` does at each resize, beside `answerTop`.
+  - `plans/follow-ups/chat-place-script-scroll-snap-back.md`, the same file: it changes `ReadingPlace`, beside `answerTop`.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same function: it changes the restore of `showPlace`.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec checks `showPlace` and `ReadingPlace` in a real layout.
 - **Recommendation:** C. One calculation gives both the folds and the target. Add a popover test with a card between two agent messages and a long last message, in `src/chat/explain/PopoverAnswerTop.dom.test.tsx`. Keep the existing test of an answer of two adjacent messages in that file, which checks that the popover shows the first of them: the new test of a split answer starts at the last message, so it cannot catch a selector that gives only the last message.
 - **Action:** fix after merge, apply C, because the defect needs an insert between two otherwise adjacent agent messages, which is rare.

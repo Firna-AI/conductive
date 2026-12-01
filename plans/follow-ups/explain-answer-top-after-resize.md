@@ -34,5 +34,7 @@
 - **Related:**
   - `plans/follow-ups/explain-answer-top-misses-split-answer.md` changes the same placement, which row it targets. One change can do both.
   - `plans/follow-ups/chat-place-after-each-resize.md`, the same code: its option B moves the chat at each resize of the box, through `settle` of `ReadingPlace`, which D also changes. Build both together.
+  - `plans/follow-ups/chat-place-script-scroll-snap-back.md`, the same code: its option B tells a scroll that no note saw by the scroll position, as D does for the scroll of the member. Build both together.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec checks `ReadingPlace` in a real layout.
 - **Recommendation:** D. F is the Small direct fix of late history alone, if it is wanted before D. It keeps the start of the answer through each change of size until the member scrolls, whatever the cause, and it lives in the keeper, which already observes both sizes.
 - **Action:** fix after merge, apply D, because the defect needs an unusual browser, timing, or resize, which is rare.

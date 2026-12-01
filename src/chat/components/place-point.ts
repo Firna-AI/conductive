@@ -144,7 +144,8 @@ function blockOf(row: Element, start: Element): Element {
  * counts. Then the parts after it count, such as the text or the next
  * picture under a picture that the edge cuts. Null when the first such
  * part is out of view, such as when a picture fills the view, or when the
- * row has none: then the keeper holds the deepest mark.
+ * row has none. Then the next row in view can hold the point, as
+ * `readRows` says, else the keeper holds the deepest mark.
  */
 export function readPoint(
   row: Element,

@@ -60,7 +60,10 @@ states the requirements. These parts read and draw the pictures:
   one part, and reads no text in it. So the label of the box of a picture
   never holds the reader's place, and a picture that comes does not move
   the text that the reader reads. A picture holds the place only when it
-  starts under the top of the chat.
+  starts under the top of the chat. When the top of the chat cuts a
+  picture and nothing under it in its row shows, such as at the end of an
+  answer, the next row in view holds the place, so the picture that comes
+  moves nothing under it.
   [The scroll of the chat](../../docs/protocol/chat-scroll.md) gives the
   rules of the reader's place.
 - In the box and the picture states, `FilePicture` puts its link in a

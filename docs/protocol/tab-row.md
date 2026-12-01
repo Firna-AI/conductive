@@ -50,7 +50,8 @@ adds the menu of the rows of All files and Changes, as
   drop places could still hide. A row that wraps onto more lines was
   rejected, because the chat would move down when a tab opens.
 - Each tab of the row keeps the reader's place while another tab or another
-  workspace shows. A session tab keeps the row that the user read, as
+  workspace shows. A session tab keeps the part of the chat that the user
+  read, as
   [The scroll of the chat](chat-and-events.md#the-scroll-of-the-chat)
   says. A file, diff, or skill tab keeps its scroll offset, one for each
   of its views, such as the code and the preview of a Markdown file. A

@@ -215,27 +215,32 @@ is relative to `src/chat/`, the folder of this guide.
   the top of the box in place for every change of size of the transcript,
   such as a picture that comes higher up in the same long answer, or the
   picture that the top of the box cuts. A change of width counts too,
-  because the text can wrap again at the same height. `readPlace` of
-  `components/place-marks.ts` finds that point: the top row in view, then
-  at each level the first element that ends under the top of the box, by
-  a binary search for blocks and in order for the inline parts of a
-  paragraph. Then `readPoint` of `components/place-point.ts` reads the
-  first text, chip, or picture in view under the top of the box, from the
-  start of the block that holds the last mark, so the text before a
-  picture in the same paragraph counts. A chip or a picture, in a
-  `data-mention` span, holds the point only when it starts under the top
-  of the box, and the label of the box of a picture never holds it. When
-  no point shows, such as when a picture fills the box, the deepest mark
-  keeps the place. `components/place-text.ts` holds `shows`, the rule of
-  what the page shows, `boxOf`, the box of an element, which takes in the
-  boxes of the children of an inline element, such as the span around a
-  picture, and the reads of a character. When that row folds away, the
-  fold that took it keeps its place. A new message that the user sends from the chat, which shows as a
-  pending message of the session, takes the chat to its bottom. At each
-  note it writes the place of the shown session, and a new keeper shows the
-  place that the session kept. Each new `answer` of `ChatPane`, which only
-  the popover of an explanation gives, shows the top of that message while
-  the chat is at the bottom.
+  because the text can wrap again at the same height. A `MutationObserver`
+  settles in the task of each change of the page, so a scroll of the
+  reader in the same frame stays, and the `ResizeObserver` settles each
+  other change of size. `readRows` of `components/place-marks.ts` finds
+  that point: the top row in view, then with `readPlace` at each level the
+  first element that ends under the top of the box, by a binary search
+  for blocks and in order for the inline parts of a paragraph. Then
+  `readPoint` of `components/place-point.ts` reads the first text, chip,
+  or picture in view under the top of the box, from the start of the
+  block that holds the last mark, so the text before a picture in the
+  same paragraph counts. A chip or a picture, in a `data-mention` span,
+  holds the point only when it starts under the top of the box, and the
+  label of the box of a picture never holds it. When the top row shows no
+  point, such as at a picture that the top cuts at the end of an answer,
+  the next row that shows one in the box holds the place. When no point
+  shows, such as when a picture fills the box, the deepest mark keeps the
+  place. `components/place-text.ts` holds `shows`, the rule of what the
+  page shows, `boxOf`, the box of an element, which takes in the boxes of
+  the children of an inline element, such as the span around a picture,
+  and the reads of a character. When the read row folds away, the fold
+  that took it keeps its place. A new message that the user sends from the
+  chat, which shows as a pending message of the session, takes the chat to
+  its bottom. At each note it writes the place of the shown session, and a
+  new keeper shows the place that the session kept. Each new `answer` of
+  `ChatPane`, which only the popover of an explanation gives, shows the
+  top of that message while the chat is at the bottom.
 - `components/scrolled-up.ts`: `useScrolledUp` says whether the reader
   reads at least `scrolledUpFrom` above the bottom. While they do,
   `ChatPane` shows the shared `ToBottomButton` above the footer, and a
@@ -243,13 +248,16 @@ is relative to `src/chat/`, the folder of this guide.
 - `components/chat-place.ts`: the place of a session tab, at the bottom or
   at a row by its `data-row` key, which `components/transcript-rows.tsx`
   gives each row, with the steps from that row down to the element and the
-  character of the text at the top of the box. `components/place-steps.ts`
-  writes and follows these steps. `showPlace` shows a kept place exactly,
-  with that text at its place, also when a picture above it draws its box
-  again, and
+  point at the top of the box. `components/place-steps.ts` writes and
+  follows these steps. `showPlace` shows a kept place exactly, with that
+  point at its place, also when a picture above it draws its box again.
+  When the point no longer shows, such as in a fold that starts closed
+  again, the deepest element of the steps that shows takes its place, and
+  its top shows at the top of the box when it would end above the box.
   `revealRowTop` shows the top of a row only when it is above the box, as
-  the answer of the popover needs.
-  `ChatController.places` keeps the place of each session tab.
+  the answer of the popover needs. `ChatController.places` keeps the place
+  of each session tab, and `PlaceMemory`, which only `placeMemory` builds,
+  reads and writes the place of one session there.
 - `components/useFold.ts`: `useFold` opens and closes a fold on a click on
   its line, and gives the line to the keeper, also at the bottom of the
   chat, so the line keeps its place.

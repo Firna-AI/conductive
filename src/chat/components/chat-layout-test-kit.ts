@@ -26,6 +26,22 @@ function chatBoxOf(
 }
 
 /**
+ * Whether `element` is in the content of a closed fold: in a closed
+ * `<details>`, outside its line, its `<summary>`.
+ */
+function inClosedFold(element: Element): boolean {
+  for (
+    let fold = element.parentElement?.closest('details');
+    fold;
+    fold = fold.parentElement?.closest('details')
+  ) {
+    const line = fold.querySelector(':scope > summary')
+    if (!fold.open && !line?.contains(element)) return true
+  }
+  return false
+}
+
+/**
  * Lays the chat out as a browser lays out its reversed scroll box: the box
  * shows 120 px from 100 px down, each row of the transcript is 40 px high,
  * or as high as `rowHeight` gives, and the scroll position counts up from
@@ -42,7 +58,12 @@ function chatBoxOf(
  * Each element in another row takes the box of its row, and its text has
  * no box. With `charactersPerLine`, the text of a block wraps on lines of
  * 20 px with that many characters each, from the top of its element.
- * `width` gives the width of the transcript, 0 by default.
+ * `width` gives the width of the transcript and of each block, 0 by
+ * default.
+ *
+ * As a browser, `checkVisibility()` says that the content of a closed fold
+ * does not show, while that content keeps its box. happy-dom checks only
+ * the `display` of an element and of its parents.
  */
 export function layOutChat(
   options: {
@@ -112,16 +133,23 @@ export function layOutChat(
       // A new box starts at the bottom, also before its first scroll.
       own(shown.scroller)
       const y = top + height - position - below(rowOwn)
+      const width = options.width?.() ?? 0
       if (this === shown.transcript) {
-        const width = options.width?.() ?? 0
         return DOMRect.fromRect({ y, width, height: content() })
       }
       return (
-        blockBox(this, rowOwn, y, blockHeight, options.innerBox) ??
+        blockBox(this, rowOwn, y, blockHeight, options.innerBox, width) ??
         DOMRect.fromRect({ y, height: rowHeight(rowOwn) })
       )
     },
   )
+  const { checkVisibility } = Element.prototype
+  vi.spyOn(Element.prototype, 'checkVisibility').mockImplementation(function (
+    this: Element,
+    visibility?: CheckVisibilityOptions,
+  ) {
+    return !inClosedFold(this) && checkVisibility.call(this, visibility)
+  })
   /** The lines of the text of `range`, one box for each line. */
   const textLines = (range: Range): DOMRect[] => {
     const element = range.startContainer.parentElement
@@ -169,6 +197,14 @@ export function layOutChat(
     /** Scrolls as the reader does, so that the row shows at this top. */
     read(element: Element, at: number) {
       box().scroller.scrollTop += element.getBoundingClientRect().top - at
+      scroll()
+    },
+    /**
+     * Scrolls by `distance` as the reader does, such as with a turn of the
+     * wheel. A negative distance reads higher up.
+     */
+    scrollBy(distance: number) {
+      box().scroller.scrollTop += distance
       scroll()
     },
     /** Scrolls to the bottom, as the reader does. */

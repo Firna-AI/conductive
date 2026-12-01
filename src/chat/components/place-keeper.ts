@@ -5,7 +5,7 @@ import {
   showPlace,
   type PlaceMemory,
 } from './chat-place'
-import { readPlace, type Reading } from './place-marks'
+import { readRows, type Reading } from './place-marks'
 import { pointTop } from './place-point'
 import { boxOf, shows } from './place-text'
 
@@ -39,18 +39,19 @@ const widthOf = (element: Element) => element.getBoundingClientRect().width
 const atBottom = (scroller: HTMLElement) => scroller.scrollTop >= -1
 
 /**
- * Keeps the row that the reader reads in place for every change of size of
- * the transcript. The chat scrolls in a box that keeps its bottom in place,
- * and a browser keeps the read row only while the old distance from the
- * bottom fits the new range. So at each scroll, while the reader is scrolled
- * up, the keeper notes the top row in view, with the marks of its elements
- * down to the point that the reader reads at the top of the box: a
+ * Keeps the point that the reader reads in place for every change of size
+ * of the transcript. The chat scrolls in a box that keeps its bottom in
+ * place, and a browser keeps the read point only while the old distance
+ * from the bottom fits the new range. So at each scroll, while the reader
+ * is scrolled up, the keeper notes the row that holds the point at the top
+ * of the box, with the marks of its elements down to that point: a
  * character of text, or a chip or a picture under a picture that the top
- * cuts. After each change of size, it moves the chat by the distance that
- * this point moved, else the deepest mark that the page still shows. That
- * distance is zero where the browser kept the point. So a change of size
- * above that point, also in the same long answer, moves nothing. At the
- * bottom it notes no row, so the newest message stays in view.
+ * cuts, also in the next row, as `readRows` says. After each change of
+ * size, it moves the chat by the distance that this point moved, else the
+ * deepest mark that the page still shows. That distance is zero where the
+ * browser kept the point. So a change of size above that point, also in the
+ * same long answer, moves nothing. At the bottom it notes no row, so the
+ * newest message stays in view.
  */
 export class ReadingPlace implements RowKeeper {
   private readonly scroller: HTMLElement
@@ -141,6 +142,19 @@ export class ReadingPlace implements RowKeeper {
     else this.note()
   }
 
+  /**
+   * The page changed in the transcript, such as by output or by a picture
+   * that came. While a place is kept, a change of size settles at once, in
+   * the task of the change. A scroll of the reader in the same frame comes
+   * after it, so its note finds the new height and keeps that scroll. At
+   * the bottom no place is kept, so output that streams there costs no
+   * layout here. A size that changes with no change of the page, such as of
+   * a picture that its browser decodes, settles at `resized`.
+   */
+  changed(): void {
+    if (this.kept && this.sizeChanged()) this.settle()
+  }
+
   /** Whether the size of the transcript changed since the last `settle`. */
   private sizeChanged(): boolean {
     const { transcript } = this
@@ -159,24 +173,16 @@ export class ReadingPlace implements RowKeeper {
   }
 
   /**
-   * The first row of the transcript whose bottom shows in the box, with the
-   * marks of its elements down to the text at the top of the box, and that
-   * text.
+   * The row of the transcript that holds the place at the top of the box,
+   * with the marks of its elements down to the point there, and that point,
+   * as `readRows` says.
    */
   private topPlace(): Kept | null {
     const rows = Array.from(this.transcript.children)
     const box = this.scroller.getBoundingClientRect()
-    const edge = box.top
-    let [low, high] = [0, rows.length]
-    while (low < high) {
-      const middle = Math.floor((low + high) / 2)
-      if (rows[middle].getBoundingClientRect().bottom > edge) high = middle
-      else low = middle + 1
-    }
-    const row = rows.at(low)
-    if (!row) return null
-    const view = { top: box.top, bottom: box.bottom }
-    return { ...readPlace(row, view), above: rows.slice(0, low) }
+    const read = readRows(rows, { top: box.top, bottom: box.bottom })
+    if (!read) return null
+    return { ...read.reading, above: rows.slice(0, read.index) }
   }
 
   /**

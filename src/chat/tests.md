@@ -137,7 +137,9 @@ While the reader reads higher up, a message of another member keeps the
 read row in place, and a message that the user sends goes to the bottom.
 In a long answer, a picture above or below the read text that changes its
 size keeps that text in place, and so does a narrower chat whose text
-wraps again at the same height.
+wraps again at the same height. A scroll of the reader in the same frame
+as new output stays, also before the observer of sizes hears of the
+output.
 `components/place-marks.test.ts` gives a row its boxes and lines of text,
 and checks the place that `readPlace` reads: the line in view before a
 picture in the same paragraph, the second picture of a paragraph through
@@ -149,7 +151,9 @@ session tab, or a page in place of the chat as a file tab does, and checks
 the read row after output came in the meantime. It also checks the read
 text of a long answer when a picture above it draws its box again, then
 its picture, and the place of the answer when the read paragraph no longer
-shows. It also checks the bottom
+shows. When the reader read in an open fold, the line of the fold, which
+starts closed again, shows at the top of the chat. It also checks the
+bottom
 for a reader at the bottom, for a read row that folded away, and for a
 session that kept no place, the read row of a session whose sent message
 still waits, a send after a switch of session tabs, and the bottom of a
@@ -160,18 +164,24 @@ session in a `TabPlaces` store. While
 the top of the chat cuts the box of a picture, the text under the picture
 keeps its place when the picture comes, also after a switch of tabs that
 draws the box again. When two pictures come at once at the end of an
-answer, the picture that the top cuts keeps its place, also after a
-switch of tabs. `components/picture-place-test-kit.tsx` mounts that
+answer, the picture that the top cuts keeps its place while its box fills
+the view, then the message that shows under it, also after a switch of
+tabs. When the top cuts the last box of an answer deeper than its picture
+comes, the next message keeps its place, also after a switch of tabs.
+`components/picture-place-test-kit.tsx` mounts that
 answer and gives the heights of its paragraphs and the box of the icon of
 a picture box. `components/reading-place-test-kit.tsx` holds the long turn
 and the stand-in for `ResizeObserver`. `layOutChat` of
 `components/chat-layout-test-kit.ts` lays out the chat of these files. It
 also takes the label of another chat and the height of each row, as the
 popover tests of a long answer use it. It also takes the height of each
-block of a row, such as each paragraph of an answer, which
-`components/block-layout-test-kit.ts` lays out one under the other, the
-box of a part of a block, and a box for the text of a block, which can
-wrap on lines of a number of characters, and the width of the transcript.
+block of a row, such as each paragraph of an answer or each step of a
+fold that is a row, which `components/block-layout-test-kit.ts` lays out
+one under the other, the box of a part of a block, and a box for the text
+of a block, which can wrap on lines of a number of characters, and the
+width of the transcript and its blocks. As a browser, its
+`checkVisibility()` says that the content of a closed fold does not show,
+and `scrollBy` scrolls by a distance, as a turn of the wheel does.
 `components/TabDrag.dom.test.tsx` mounts the chat with the real
 `FileTabItem` of the Files screens and drags tabs with pointer events over
 boxes that `components/tab-drag-test-kit.tsx` gives them. The file tab of

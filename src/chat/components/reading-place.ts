@@ -21,9 +21,11 @@ export const ChatKeeper = createContext<RowKeeper>({
 })
 
 /**
- * The keeper of the reader's place in a chat. It notes the read row at each
- * scroll of `scroller`, and settles after each change of size that a
- * `ResizeObserver` sees in `transcript` or in `scroller`. `shown` says
+ * The keeper of the reader's place in a chat. It notes the read place at
+ * each scroll of `scroller`. It settles in the task of each change of the
+ * page in `transcript` that a `MutationObserver` sees, so a scroll of the
+ * reader in the same frame stays. It also settles after each change of size
+ * that a `ResizeObserver` sees in `transcript` or in `scroller`. `shown` says
  * whether the chat shows its transcript. `sent` holds the IDs of the
  * messages that the user sent from this chat and that wait for their reply.
  * Each new ID shows the bottom of the chat, also while the reader is
@@ -55,13 +57,21 @@ export function useReadingPlace(
     if (!shown || !box || !rows) return
     const current = new ReadingPlace(box, rows, memory)
     const note = () => current.note()
+    const changes = new MutationObserver(() => current.changed())
     const observer = new ResizeObserver(() => current.resized())
     box.addEventListener('scroll', note, { passive: true })
+    changes.observe(rows, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
     observer.observe(rows)
     observer.observe(box)
     place.current = current
     return () => {
       place.current = null
+      changes.disconnect()
       observer.disconnect()
       box.removeEventListener('scroll', note)
     }

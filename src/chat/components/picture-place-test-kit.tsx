@@ -54,16 +54,23 @@ export function shotLink(name: 'after' | 'before'): Element {
   return link
 }
 
-/** The messages under the answer, so that the chat can scroll under it. */
-const newer = ['A newer message.', 'Another message.', 'The newest message.']
+/**
+ * The messages under the answer, so that the chat can scroll under it. Each
+ * is a paragraph, so its text lies on the lines of its block.
+ */
+export const newer = [
+  'A newer message.',
+  'Another message.',
+  'The newest message.',
+]
 
 /**
  * Mounts the chat pane with an older message, an answer of `text` with its
- * pictures, and three newer messages, with `reader` as the picture reader.
- * The kept place of the session lives in a `TabPlaces` store, as for a
- * session tab. Each row has its key. `showTab(false)` shows a file tab in
- * place of the chat, and `showTab(true)` draws the chat anew, as a switch
- * of tabs does.
+ * pictures, and the three `newer` messages, with `reader` as the picture
+ * reader. The kept place of the session lives in a `TabPlaces` store, as
+ * for a session tab. Each row has its key. `showTab(false)` shows a file
+ * tab in place of the chat, and `showTab(true)` draws the chat anew, as a
+ * switch of tabs does.
  */
 export async function mountAnswer(text: string, reader: ChatPictures) {
   const resize = stubResizes()
@@ -81,7 +88,7 @@ export async function mountAnswer(text: string, reader: ChatPictures) {
         </div>
         {newer.map((message, index) => (
           <div data-row={`item:newer-${index}`} key={message}>
-            {message}
+            <p>{message}</p>
           </div>
         ))}
       </ChatPane>

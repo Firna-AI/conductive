@@ -30,14 +30,35 @@ interface RowPlace {
  */
 export type ChatPlace = { kind: 'bottom' } | RowPlace
 
-/** The kept place of the shown session, which the keeper reads and writes. */
-export interface PlaceMemory {
-  read(): ChatPlace | undefined
-  write(place: ChatPlace): void
-}
-
 /** The places of the session tabs of one chat, by session ID. */
 export type ChatPlaces = TabPlaces<ChatPlace>
+
+/**
+ * The kept place of the shown session, which the keeper reads and writes:
+ * the place of a session in the store of the places of the session tabs.
+ * Only `placeMemory` builds one. Its private fields make TypeScript reject
+ * an object with `read` and `write` in its place, so each place, also of a
+ * test, lives in the store of the product.
+ */
+class PlaceMemory {
+  private readonly places: ChatPlaces
+  private readonly sessionId: string
+
+  constructor(places: ChatPlaces, sessionId: string) {
+    this.places = places
+    this.sessionId = sessionId
+  }
+
+  read(): ChatPlace | undefined {
+    return this.places.get(this.sessionId)
+  }
+
+  write(place: ChatPlace): void {
+    this.places.set(this.sessionId, place)
+  }
+}
+
+export type { PlaceMemory }
 
 /** The attribute that holds the key of each row of the transcript. */
 export const rowKeyAttribute = 'data-row'
@@ -52,10 +73,7 @@ export function placeMemory(
   places: ChatPlaces,
   sessionId: string,
 ): PlaceMemory {
-  return {
-    read: () => places.get(sessionId),
-    write: (place) => places.set(sessionId, place),
-  }
+  return new PlaceMemory(places, sessionId)
 }
 
 /** `row`, or the first row after it with a key. */
@@ -100,10 +118,12 @@ function rowOf(transcript: Element, key: string): Element | null {
 }
 
 /**
- * Shows `place` in `scroller`, with the text that the reader read at the
- * top of the box at its place again. When that text no longer shows, the
- * deepest element of its steps that shows takes its place. The box keeps
- * its bottom in place, so
+ * Shows `place` in `scroller`, with the point that the reader read at the
+ * top of the box at its place again. When that point no longer shows, the
+ * deepest element of its steps that shows takes its place, such as the
+ * line of a fold that starts closed again. When that element would end
+ * above the box at its place, its top shows at the top of the box, so the
+ * reader sees where the point went. The box keeps its bottom in place, so
  * a scroll position of 0 is the bottom. A row that the transcript no longer
  * shows, such as a run of tool calls that a work fold took, gives the
  * bottom, because a guess at another row can show a place that the reader
@@ -119,9 +139,15 @@ export function showPlace(
     scroller.scrollTop = 0
     return
   }
-  const { top, offset } =
-    pointAt(row, place.point) ?? stepDown(row, place.offset, place.steps)
-  scroller.scrollTop += top - (scroller.getBoundingClientRect().top + offset)
+  const edge = scroller.getBoundingClientRect().top
+  const point = pointAt(row, place.point)
+  if (point) {
+    scroller.scrollTop += point.top - (edge + point.offset)
+    return
+  }
+  const { top, bottom, offset } = stepDown(row, place.offset, place.steps)
+  const distance = bottom - top + offset > 0 ? offset : 0
+  scroller.scrollTop += top - (edge + distance)
 }
 
 /**

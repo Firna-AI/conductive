@@ -1,0 +1,40 @@
+# A scroll that a script sets can snap back
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, found while the branch built the settle in the task of each change of the page.
+- **Location:** `src/chat/components/place-keeper.ts`, the class `ReadingPlace`: `note` at lines 93-96, `settle` at lines 103-109, `changed` at lines 154-156, and `moved` at lines 194-204. `src/chat/components/reading-place.ts:60-70`, the observers and the scroll listener. `src/chat/explain/popover-place.ts:164-180`, `useMarkAboveSheet`, which scrolls the chat with `scrollBy`, called at `src/chat/explain/ExplainPopover.tsx:63`. `src/chat/components/ReadingPlace.dom.test.tsx:55`, the test of a scroll of the reader in the same frame as new output. `src/ui/components/chat/ChatPane.module.css`, the style of the scroll box.
+- **Reason:** The race of a scroll that a script sets is older than the branch that found it, and its fix changes the settle of the keeper, which needs checks in Chrome of a clamp and of scroll anchoring.
+
+- **Source:** Implementation. **Category:** Product bug.
+- **Terms:**
+  - **Keeper:** `ReadingPlace`, which keeps the point that the reader reads at the top of the chat in place while the reader reads higher up.
+  - **Note:** the place that the keeper reads at each scroll event: the elements from the row down to the read point, with their tops.
+  - **Settle:** the move of the chat by the distance that the noted point moved, after a change of size.
+  - **Explain sheet:** the panel of an explanation that a phone shows over the lower part of the chat. As it opens, it scrolls the chat so that the highlighted quote stands above it.
+  - **Clamp:** a move of the scroll position that the browser makes itself when the content gets shorter and the old position no longer fits.
+- **Background:**
+  - `docs/protocol/chat-scroll.md` says that while the user reads higher up, the part that they read keeps its place.
+  - The keeper settles in the task of each change of the page in the transcript, through a `MutationObserver`, and after each other change of size, through a `ResizeObserver`.
+  - A scroll with the wheel, a finger, or the keyboard applies its distance in the frame, right before its scroll event, so no task runs between them. So each change of the page settles before such a scroll, and the scroll event then notes the place after the scroll.
+  - A scroll that a script sets, such as `scrollBy` of `useMarkAboveSheet`, applies at once, and its scroll event comes in the next frame. A change of the page in between settles with the note from before that scroll. The browser scrolls the same way for its find bar, which this item did not check.
+  - The Explain sheet renders in `ExplainLayer`, beside `ChatPane` at `src/chat/components/SessionChat.tsx:242`, so the `ChatKeeper` context of `ChatPane` does not reach `useMarkAboveSheet`. `ChatKeeper` has only `keep` and `settle`.
+- **Problem:** That settle moves the chat back by the scroll of the script. In headless Chrome on 2026-12-01, a measurement script scrolled a long answer with pictures up in steps of 250 px by setting `scrollTop`. One step came back by exactly 250 px when a picture under the view came. The same check with real wheel input moved the read text by exactly 250 px in each of 110 steps, with the `MutationObserver` of the keeper and without it.
+- **Screenshot:** None, because a still picture cannot show a scroll that comes back.
+- **Impact if no action:** Now and then, a scroll that the app or the browser sets, such as the scroll that the Explain sheet makes on a phone, can come back when output or a picture comes at the same moment.
+- **Root question:** How does the keeper keep a scroll that a script sets, when a change of the page comes before the scroll event of that scroll?
+- **Options:**
+  - **A.** Keep the behaviour. Cost: the rare snap-back stays for a scroll that a script sets. Effort: Small.
+  - **B.** Note the scroll position with each note. When `settle` finds a position that no note saw, it counts that change as a scroll and moves the chat only by the rest. It must tell such a scroll from a clamp, which also changes the position when the content gets shorter: a clamp ends at the end of the range. It needs `overflow-anchor: none` on the scroll box, because the scroll anchoring of Chrome also moves the position with no note. Nothing in `src/` sets it today. Add a case to `src/chat/components/ReadingPlace.dom.test.tsx` that sets the position as a script does, and keep the clamp cases of that file. Cost: an older attempt of this kind, commit `a9b901b1f` of pull request #213, set `overflow-anchor: none` and still undid a scroll in a frame where the transcript got shorter: "after an 80 px scroll down, the read row ended at 128 px, not at 48 px". Effort: Medium.
+  - **C.** After its `scrollBy`, `useMarkAboveSheet` sends a `scroll` event to the chat box at once, so the keeper notes the place of that scroll before a change of the page can land. Cost: each other listener of the box runs once more, and a scroll of the browser itself, such as of its find bar, stays. Effort: Small.
+- **Left out:** Settle at the scroll event while a change waits: the note before it holds the place from before the scroll, so the chat moves back the same way, only earlier. A note in the task of each change of the page before the settle: the layout has already changed, so the note loses the move that the settle needs. A `note` of `ChatKeeper` for the sheet: the sheet renders outside `ChatPane`, so it needs the same path to the box as C, with more code.
+- **Wider fix:** B. It covers each scroll that no note saw, also of the browser, once it tells a clamp apart.
+- **Previous examples:** Commits `a9b901b1f` and `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, met the same undo with a new agent message.
+- **Related:**
+  - `plans/follow-ups/explain-answer-top-after-resize.md`, the same code: its option D changes what `ReadingPlace` does after a change of size, covers the phone sheet, and tells the scroll of the member apart by the position that the keeper set, as B does. Build both together.
+  - `plans/follow-ups/chat-place-after-each-resize.md`, the same code: its option B also changes `settle`, and must keep each scroll of the reader.
+  - `plans/follow-ups/chat-keeper-per-session.md`, the same file: its option B moves `useReadingPlace`, with the observers that this item names.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md` and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same file: they change `notePlace` and `answerTop` of `ReadingPlace`.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can scroll with real input and with a script.
+- **Recommendation:** B. It keeps each scroll that no note saw, also of the browser. C is the Small fix of the one scroll of the app, if B waits.
+- **Action:** fix after merge, apply B, because the case is rare and older than the branch that found it, and B needs checks in Chrome of a clamp and of scroll anchoring.

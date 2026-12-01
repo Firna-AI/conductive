@@ -52,6 +52,19 @@ describe('the place of the reader in the chat', () => {
     ])
   })
 
+  it('keeps the scroll of the reader that comes in the same frame as new output, before the observer of sizes hears of the output', async () => {
+    const { emit, resize } = await mountLongTurn()
+    const chat = layOutChat()
+    await resize()
+    chat.read(chat.rowOf(older), 100)
+
+    await act(async () => emit(said('late', 'Late output.', 'turn-3')))
+    await waitFor(() => queryByText('Late output.'), 'the output')
+    chat.scrollBy(-30)
+    await resize()
+    expect(chat.topOf(chat.rowOf(older))).toBe(130)
+  })
+
   it('keeps the line of the fold in place when the row that the reader reads folds away', async () => {
     const { emit, resize } = await mountLongTurn()
     const chat = layOutChat()

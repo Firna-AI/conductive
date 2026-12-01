@@ -172,26 +172,31 @@ the requirements.
   shows, as
   [The scroll of the chat](../../docs/protocol/chat-and-events.md#the-scroll-of-the-chat)
   says. `ChatController.places` keeps the place of each session tab: the
-  bottom, or the key of the top row in view with the distance of its top
-  below the top of the box. The place also keeps the steps from that row
-  down to the element at the top of the box: the index and the tag of each
-  element, with the distance of its top. Its point step leads to the point
-  that the reader read there, a character of text or a chip or a picture,
-  with the distance of that point. A new mount draws each picture as its
-  box again until its read ends, so the row can have another height above
-  that point. The chat shows the point step, else the steps, which stop at
-  an element of another kind, such as
+  bottom, or the key of the row that holds the read point, mostly the top
+  row in view, with the distance of its top below the top of the box. The
+  place also keeps the steps from that row down to the element at the top of
+  the box: the index and the tag of each element, with the distance of its
+  top. Its point step leads to the point that the reader read there, a
+  character of text or a chip or a picture, with the distance of that point.
+  A new mount draws each picture as its box again until its read ends, so
+  the row can have another height above that point. The chat shows the point
+  step, else the steps, which stop at an element of another kind, such as
   the box of a picture where the picture showed, or at an element that the
-  page does not show. `TranscriptView` puts each entry, pending
-  message, and the running turn in one row with a `data-row` key, which
-  lays out its parts as the transcript does. The keeper of the reader's
-  place in `components/place-keeper.ts` writes the place at each note, and
-  a new keeper, for another session or a new mount, shows the kept place.
-  A row that left the transcript gives the bottom. Each send of this tab,
-  also a fixed prompt while a file tab shows, puts the place of its session
-  at the bottom. The places live in a `TabPlaces` store of
-  [the web app](../app/tab-places.ts). The chat gives it each list of the
-  session tabs through `useFollowTabs`, and a session that leaves the tabs,
-  such as at a close, forgets its place, so it opens at the bottom again. The kept files of the
-  workspace keep the offset of each file and diff tab, as the
+  page does not show. When the element where they stop would end above the
+  box at its distance, such as the line of a fold that starts closed again,
+  its top shows at the top of the box. `PlaceMemory`, which only
+  `placeMemory` builds from that store and a session ID, reads and writes
+  the place of one session, so a test also keeps it in that store.
+  `TranscriptView` puts each entry, pending message, and the running turn in
+  one row with a `data-row` key, which lays out its parts as the transcript
+  does. The keeper of the reader's place in `components/place-keeper.ts`
+  writes the place at each note, and a new keeper, for another session or a
+  new mount, shows the kept place. A row that left the transcript gives the
+  bottom. Each send of this tab, also a fixed prompt while a file tab shows,
+  puts the place of its session at the bottom. The places live in a
+  `TabPlaces` store of [the web app](../app/tab-places.ts). The chat gives
+  it each list of the session tabs through `useFollowTabs`, and a session
+  that leaves the tabs, such as at a close, forgets its place, so it opens
+  at the bottom again. The kept files of the workspace keep the offset of
+  each file and diff tab, as the
   [Files README](../files/README.md#kept-scroll-offsets) says.

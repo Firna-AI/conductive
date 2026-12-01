@@ -130,11 +130,12 @@ export function pointAt(row: Element, step: PointStep | null) {
 }
 
 /**
- * The deepest element that `steps` find from `row`, with its top now and
- * the distance that it had below the top of the box. `offset` is the
- * distance of the row. The steps stop at a child of another kind, such as
- * the box of a picture where the picture showed. They also stop at a child
- * that the page does not show, such as a part of a closed fold.
+ * The deepest element that `steps` find from `row`, with its top and its
+ * bottom now, and the distance that it had below the top of the box.
+ * `offset` is the distance of the row. The steps stop at a child of another
+ * kind, such as the box of a picture where the picture showed. They also
+ * stop at a child that the page does not show, such as a part of a closed
+ * fold.
  */
 export function stepDown(
   row: Element,
@@ -148,5 +149,6 @@ export function stepDown(
     element = child
     distance = step.offset
   }
-  return { top: boxOf(element).top, offset: distance }
+  const { top, bottom } = boxOf(element)
+  return { top, bottom, offset: distance }
 }

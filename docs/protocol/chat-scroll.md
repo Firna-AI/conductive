@@ -1,7 +1,7 @@
 # The scroll of the chat
 
 This page holds the requirements and the decisions in force for the
-scroll of a workspace chat: the row that stays in view, the button to the
+scroll of a workspace chat: the part that stays in view, the button to the
 bottom, the scroll after a send, and the place that each session tab
 keeps. It belongs to
 [Chat and events](chat-and-events.md), which states what the chat shows.
@@ -10,9 +10,19 @@ The terms are those of the [architecture doc](../architecture.md#terms).
 ## The scroll
 
 - At the bottom, the chat keeps the newest message in view.
-- While the user reads higher up, the row that they read keeps its place.
-  A message of another member, the output of an agent, and a fold that
-  closes do not move it.
+- While the user reads higher up, the part that they read keeps its place.
+  That part is the first text, chip, or picture that shows at the top of
+  the chat, in the order of reading: the line of text that the top edge
+  cuts, or the first line under it, or a chip or a picture that starts at
+  the edge or under it. A picture that the top edge cuts keeps its place
+  only when nothing under it shows. A message of another member, the
+  output of an agent, a picture that comes in an answer, and a fold that
+  closes do not move that part.
+- Reason: an answer can show many pictures, and each picture first shows
+  a box of another height. A place at the top of the whole message was
+  rejected, because each picture that came above the view in the same
+  answer moved the text that the user read. The user chose this on 1
+  December 2026.
 - While the user reads higher up, a small round button shows above the
   right end of the composer. A press shows the bottom of the chat, with
   the newest message. The button hides at the bottom and near it, so a
@@ -30,9 +40,20 @@ The terms are those of the [architecture doc](../architecture.md#terms).
   the place of a reader who reads an earlier part of the chat.
 - Each session tab keeps the reader's place while another tab, another
   workspace, or another page of the app shows. When the tab shows again, the
-  row that the user read is at the same place. A chat that was at the bottom
-  shows the bottom again, with the output that came in the meantime. When
-  the read row is gone, the chat shows the bottom.
+  part that the user read is at the same place. A chat that was at the
+  bottom shows the bottom again, with the output that came in the meantime.
+  When the item of the chat that held that part is gone, such as a run of
+  tool calls that went into the fold of an ended turn, the chat shows the
+  bottom.
+- When the part that the user read no longer shows, such as text in a fold
+  that starts closed again, the nearest part that holds it and shows takes
+  its place, such as the line of that fold. When that part would end above
+  the chat at its place, its top shows at the top of the chat.
+- Reason: the user sees at once where the read text went, and opens the
+  fold to read on. A fold that opens again by itself was rejected, because
+  each fold starts closed, as
+  [The work of a turn](chat-and-events.md#the-work-of-a-turn) says. The
+  user chose this on 1 December 2026.
 - The places stay while the browser tab keeps the workspace. A reload
   forgets them, and each chat then opens at the bottom.
 - Reason: the user who looks at another tab comes back to read on. A saved
