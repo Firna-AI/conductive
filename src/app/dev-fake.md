@@ -14,9 +14,17 @@ watch, as the mockups draw them at `app/chat/wakes`. The `wake-up-` and
 at `app/chat/wake-ups`: three pending wake-ups, a long text, a wake-up
 that starts a turn or joins the running turn, the lines of each cause of a
 wake-up that could not start, and the lines of each kind of Cancel beside
-one pending wake-up. The fake reads the pending wake-ups of a session from
-its events, and Cancel adds the end of the wake-up for the signed-in
-member, as `src/test-support/fake-wake-ups.ts` says.
+one pending wake-up. The `wake-up-stop` values give a Stop that cancelled
+the wake-ups of its turn beside the card of an earlier wake-up: two, one,
+a stop through the workspace tools, and the Stop of a member who left. The
+fake reads the pending wake-ups of a session from its events, and Cancel
+adds the end of the wake-up for the signed-in member, as
+`src/test-support/fake-wake-ups.ts` says. With `wake-up-reopened`, the
+wake-up of the closed session `proxy-timeouts` comes due a few seconds
+after the page opens. The fake then opens the session again, adds the
+wake-up line, and starts its turn, so its tab comes back at the end of the
+row, as `dev/wake-up-reopen-seed.ts` says. The state of the workspace in
+the header does not change.
 
 `dev/workspace-routes.ts` gives the detail and seed of a workspace with
 the cutoff of its own event log. Resume gives its event number. Each

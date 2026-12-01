@@ -150,8 +150,6 @@ pub enum WakeUpCancelSource {
 pub enum WakeUpFailure {
     /// The workspace was archived.
     Archived,
-    /// A retained event from before wake-ups could reopen a closed session.
-    SessionClosed,
     /// The sender no longer has member access.
     SenderUnavailable,
     /// The starter no longer shares their login with the sender.

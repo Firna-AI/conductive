@@ -20,15 +20,14 @@ interface WakeOrigin {
   senderUserId: string
 }
 
-type CurrentWakeFailure = Exclude<WakeUpFailure, { kind: 'session-closed' }>
 type WakeAdmission =
   | ({ kind: 'admitted' } & AdmittedNotice)
-  | CurrentWakeFailure
+  | WakeUpFailure
   | { kind: 'session-unavailable' }
   | { kind: 'session-closing' }
 type SenderAccess =
   | ({ kind: 'admitted' } & Pick<AdmittedNotice, 'session' | 'user'>)
-  | Exclude<CurrentWakeFailure, { kind: 'archived' }>
+  | Exclude<WakeUpFailure, { kind: 'archived' }>
 
 /** The caller holds the chat queue. A running turn keeps its sender. */
 export async function admitWake(

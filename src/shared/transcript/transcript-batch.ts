@@ -13,6 +13,7 @@ import {
 import type { TurnItem } from './item-placement'
 import { foldLate } from './late-events'
 import { foldRefused } from './refused-events'
+import { foldStopRequest } from './stop-requests'
 import type { Transcript } from './transcript'
 import { foldTurn } from './turn-events'
 import { endShownTurn, foldRecord } from './turn-records'
@@ -26,6 +27,7 @@ export class TranscriptBatch {
   readonly turns: FoldTurns
   readonly items: FoldItems
   readonly stopRequests: Record<string, Transcript['stopRequests'][string]>
+  readonly cancelledWakeUps: Record<string, readonly string[]>
   readonly turnCompletions: Record<string, Completion>
   turn: Transcript['turn']
   retryMessageId: string | null
@@ -43,6 +45,7 @@ export class TranscriptBatch {
     this.turn = start.turn
     this.retryMessageId = start.retryMessageId
     this.stopRequests = { ...start.stopRequests }
+    this.cancelledWakeUps = { ...start.cancelledWakeUps }
     this.turnCompletions = { ...start.turnCompletions }
   }
 
@@ -157,18 +160,7 @@ export class TranscriptBatch {
         this.take(event.turnId, event.messageId)
         return
       case 'turn.stop-requested':
-        if (!Object.hasOwn(this.stopRequests, event.turnId)) {
-          this.changed = true
-          Object.defineProperty(this.stopRequests, event.turnId, {
-            value:
-              'requestedBySession' in event
-                ? event.requestedBySession
-                : event.requestedById,
-            enumerable: true,
-            writable: true,
-            configurable: true,
-          })
-        }
+        if (foldStopRequest(this, event)) this.changed = true
         return
       default: {
         if (late) {
@@ -208,6 +200,7 @@ export class TranscriptBatch {
         turn: this.turn,
         retryMessageId: this.retryMessageId,
         stopRequests: this.stopRequests,
+        cancelledWakeUps: this.cancelledWakeUps,
         turnCompletions: this.turnCompletions,
       },
       times: this.times ?? this.knownTimes,

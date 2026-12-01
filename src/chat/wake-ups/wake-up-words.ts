@@ -46,7 +46,6 @@ function missOf(
     case 'login-not-shared':
       return { kind: 'next-message' }
     case 'archived':
-    case 'session-closed':
       return { kind: reason.kind }
     case 'login-unavailable': {
       const { owner } = reason

@@ -92,6 +92,10 @@ export const choices = {
     'wake-up-during-turn',
     'wake-up-not-started',
     'wake-up-cancelled',
+    'wake-up-stop',
+    'wake-up-stop-one',
+    'wake-up-stop-from',
+    'wake-up-stop-left',
   ],
   workspace: ['existing', 'new'],
   state: [

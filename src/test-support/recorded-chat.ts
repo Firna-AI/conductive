@@ -6,6 +6,10 @@ import type { TurnStopRequester } from '../shared/generated/TurnStopRequester'
 import { FAKE_IDS, FAKE_ORIGIN, FAKE_TIME } from './fixtures/core'
 import { workspaceFixtures } from './fixtures/workspaces'
 import {
+  recordedWakeUpStops,
+  type RecordedWakeUpStopScenario,
+} from './recorded-wake-up-stops'
+import {
   recordedWakeUps,
   type RecordedWakeUpScenario,
 } from './recorded-wake-ups'
@@ -23,8 +27,14 @@ export type RecordedChatScenario =
   | 'refused-events'
   | 'sent-by'
   | 'stopped-from'
+  /**
+   * The finished first turn. The dev fake then opens a closed session
+   * again through its wake-up, as `seedWakeUpReopen` says.
+   */
+  | 'wake-up-reopened'
   | RecordedWakeScenario
   | RecordedWakeUpScenario
+  | RecordedWakeUpStopScenario
 
 const { message } = workspaceFixtures()
 const turn = { sessionId: FAKE_IDS.session, turnId: 'turn-1' }
@@ -137,8 +147,10 @@ function stoppedTurn(requester: TurnStopRequester): readonly ChatEvent[] {
 
 const records: Readonly<Record<RecordedChatScenario, readonly ChatEvent[]>> = {
   history: [...beginning, ...completed],
+  'wake-up-reopened': [...beginning, ...completed],
   ...recordedWakes([...beginning, ...completed], message),
   ...recordedWakeUps([...beginning, ...completed], message),
+  ...recordedWakeUpStops([...beginning, ...completed], message),
   'sent-by': [...beginning, ...completed, sentBy],
   running: beginning,
   steer: [

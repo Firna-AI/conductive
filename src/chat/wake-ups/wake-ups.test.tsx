@@ -258,7 +258,6 @@ describe('the end line of a wake-up', () => {
         `The wake-up for yesterday at 09:00 could not start. The agent can go on after ${action}.`,
         "The wake-up for yesterday at 18:30 could not start. The agent can go on after an admin connects Acme's Claude login again.",
         'The wake-up for today at 06:00 could not start. The agent can go on at the next message.',
-        'The wake-up for today at 07:00 could not start, because the session was closed.',
       ]) {
         expect(text()).toContain(line)
       }

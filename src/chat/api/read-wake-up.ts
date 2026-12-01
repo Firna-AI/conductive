@@ -58,7 +58,6 @@ function readCancelSource(value: unknown): WakeUpCancelSource {
 
 const failure = oneOf<WakeUpFailure['kind']>({
   archived: true,
-  'session-closed': true,
   'sender-unavailable': true,
   'login-not-shared': true,
   'login-unavailable': true,

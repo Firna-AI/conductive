@@ -90,7 +90,9 @@ the line through that message, as
 
 `turn.stop-requested` uses the generated `TurnStopRequested` type.
 The Worker includes `cancelledWakeUpIds` when Stop cancels pending
-wake-ups. A stored event from an older Worker can omit the field.
+wake-ups. A stored event from an older Worker can omit the field. The
+chat reader keeps the list, and drops a list that it cannot read, so the
+event still names who stopped the turn.
 
 `session.wake-up-scheduled`, `session.wake-up-fired`, and
 `session.wake-up-ended` are the wake-up events of one session, of the

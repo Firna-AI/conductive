@@ -12,7 +12,7 @@ import type { MessageDraft } from '../../shared/messages'
 
 import { readTurnSpeed } from '../../shared/chat-events'
 import { readAnchor } from './read-anchor'
-import { readStopRequester } from './read-stop'
+import { readStopRequested } from './read-stop'
 import { readCapabilityChangeNote } from './read-capability-change'
 import { readChangedFile } from './read-changed-file'
 import { readContinued, readRepositoryChanged } from './read-continued'
@@ -291,7 +291,7 @@ export function readChatEvent(source: Record<string, unknown>): ChatEvent {
         durationMs: count(source.durationMs),
       }
     case 'turn.stop-requested':
-      return { ...turn, type: source.type, ...readStopRequester(source) }
+      return readStopRequested(source, turn)
   }
   throw new UnreadableResponse('type')
 }

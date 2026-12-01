@@ -43,7 +43,7 @@ function miss(
         agent: reason.agent === 'claude' ? 'Claude' : 'Codex',
       }
     }
-    default:
+    case 'archived':
       return reason
   }
 }

@@ -21,13 +21,21 @@ interface KnownWakeUp {
   stage: 'pending' | 'fired' | 'ended'
 }
 
-/** The wake-ups of one session, as the Worker keeps them, in the order set. */
+/**
+ * The wake-ups of one session, as the Worker keeps them, in the order set.
+ * A Stop that names the wake-ups that it cancelled ends them, as an end
+ * event does.
+ */
 function wakeUpsOf(
   events: readonly WorkspaceEventEnvelope[],
   workspaceId: string,
   sessionId: string,
 ): Map<string, KnownWakeUp> {
   const known = new Map<string, KnownWakeUp>()
+  const end = (wakeUpId: string, stage: KnownWakeUp['stage']) => {
+    const entry = known.get(wakeUpId)
+    if (entry) entry.stage = stage
+  }
   for (const envelope of events) {
     const { event } = envelope
     if (envelope.workspaceId !== workspaceId) continue
@@ -37,11 +45,11 @@ function wakeUpsOf(
       if (!known.has(wakeUp.id))
         known.set(wakeUp.id, { wakeUp, stage: 'pending' })
     } else if (event.type === 'session.wake-up-fired') {
-      const entry = known.get(event.wakeUpId)
-      if (entry) entry.stage = 'fired'
+      end(event.wakeUpId, 'fired')
     } else if (event.type === 'session.wake-up-ended') {
-      const entry = known.get(event.wakeUpId)
-      if (entry) entry.stage = 'ended'
+      end(event.wakeUpId, 'ended')
+    } else if (event.type === 'turn.stop-requested') {
+      for (const id of event.cancelledWakeUpIds ?? []) end(id, 'ended')
     }
   }
   return known

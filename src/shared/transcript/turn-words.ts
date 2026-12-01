@@ -4,6 +4,7 @@ import {
   memberStopped,
   stoppedUnnamed,
   stoppedFrom,
+  wakeUpsCancelled,
 } from '../../ui/components/chat/stopCopy'
 import type { StopSessionReference } from '../generated/StopSessionReference'
 import type { User } from '../api'
@@ -141,18 +142,31 @@ export function stoppedAttribution(
     : { kind: 'text', text: stoppedLine(by, readers) }
 }
 
+/** How many pending wake-ups the Stop requests of a turn cancelled. */
+function cancelledWakeUpCount(transcript: Transcript, turnId: string): number {
+  const { cancelledWakeUps } = transcript
+  return Object.hasOwn(cancelledWakeUps, turnId)
+    ? cancelledWakeUps[turnId].length
+    : 0
+}
+
 /**
- * The notes of the line of a stopped turn: its standard speed, then its
- * files that the line does not list. A file row of the turn, such as one
- * from a late end, shows these instead, beside its duration.
+ * The notes of the line of a stopped turn: the pending wake-ups that its
+ * Stop cancelled, then its standard speed, then its files that the line
+ * does not list. A file row of the turn, such as one from a late end, shows
+ * the speed and the files instead, beside its duration. The wake-ups stay
+ * on the line, because they record what the Stop did.
  */
 export function stoppedNotes(transcript: Transcript, turnId: string): string[] {
-  if (hasFileRow(transcript, turnId)) return []
+  const cancelled = cancelledWakeUpCount(transcript, turnId)
+  const wakeUps = cancelled > 0 ? [wakeUpsCancelled(cancelled)] : []
+  if (hasFileRow(transcript, turnId)) return wakeUps
   const speed = standardSpeedLine(transcript, turnId)
   const completion = completionOf(transcript, turnId)
   const files =
     (completion?.files.length ?? 0) + (completion?.omittedFileCount ?? 0)
   return [
+    ...wakeUps,
     ...(speed === undefined ? [] : [speed]),
     ...(files > 0 ? [unlistedFiles(files)] : []),
     ...(filesUnread(transcript, turnId) ? [turnFilesUnavailable] : []),

@@ -177,6 +177,20 @@ it('keeps the speed of a fast turn, and reads an end with no speed or an unreada
   })
 })
 
+it('keeps the wake-ups that a Stop cancelled, and reads a Stop with no list or an unreadable one without it', () => {
+  const stop = { ...turn, type: 'turn.stop-requested', requestedById: 'cal' }
+  const read = (cancelledWakeUpIds: unknown) =>
+    readEnvelope(envelope({ ...stop, cancelledWakeUpIds })).event
+  const dropped = [undefined, null, [], 'reset', ['reset', 7]]
+  expect({
+    kept: read(['reset', 'early']),
+    dropped: dropped.map(read),
+  }).toEqual({
+    kept: { ...stop, cancelledWakeUpIds: ['reset', 'early'] },
+    dropped: dropped.map(() => stop),
+  })
+})
+
 it('reads a workspace with no name, as a new workspace has until its title comes', () => {
   const { workspace } = workspaceFixtures().created
   const owner = senderSnapshot(workspace.owner)

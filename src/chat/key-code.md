@@ -193,7 +193,8 @@ is relative to `src/chat/`, the folder of this guide.
   event from the shared `lostCopy.ts`. The line of a stopped turn uses
   the shared `StopLine`: the words of a member's Stop or of a stop
   without one, or "Stopped from" and the chip of the stopping session,
-  then the notes of the turn. `components/TurnEnd.tsx` draws the
+  then the notes of the turn, the wake-ups that the Stop cancelled
+  first. `components/TurnEnd.tsx` draws the
   end of a finished turn: the line of its end reason, from the shared
   `EndReasonLine.tsx`, above its duration and its files, and the note of a
   fast turn at standard speed, from the shared `StandardSpeedNote.tsx`,

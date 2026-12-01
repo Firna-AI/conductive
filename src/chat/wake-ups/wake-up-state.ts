@@ -13,16 +13,16 @@ interface SetWakeUp {
  * The pending wake-ups of the sessions of the workspace, as this tab knows
  * them, by ID. The newest read of each session gives its pending wake-ups
  * at the event number of the read. The events give each wake-up that an
- * agent set, and each one that fired or ended. A wake-up that fired or
- * ended never waits again, so the order in which the events and the reads
- * arrive changes nothing, as `pendingWakeUps` says.
+ * agent set, and each one that fired, ended, or that a Stop cancelled. Such
+ * a wake-up never waits again, so the order in which the events and the
+ * reads arrive changes nothing, as `pendingWakeUps` says.
  */
 export interface WakeUpsState {
   /** The newest read of the pending wake-ups of each session, by its ID. */
   reads: Readonly<Record<string, SessionWakeUpsResponse>>
   /** Each wake-up that an event set, by its ID. */
   set: Readonly<Record<string, SetWakeUp>>
-  /** The IDs of the wake-ups that fired or ended. */
+  /** The IDs of the wake-ups that fired, ended, or that a Stop cancelled. */
   over: Readonly<Record<string, true>>
   /** The IDs of the wake-ups whose Cancel of this tab waits for its reply. */
   cancels: Readonly<Record<string, true>>
@@ -37,8 +37,10 @@ export const initialWakeUps: WakeUpsState = {
 
 /**
  * The state after the wake-up events of one batch, such as a page of the
- * history or a live event. A repeat of an event changes nothing. A batch
- * without a wake-up event gives the same state.
+ * history or a live event. A Stop that cancelled the wake-ups of its turn
+ * names them, and their cards go at once (wake-up decision 6 B). A repeat
+ * of an event changes nothing. A batch without a wake-up event gives the
+ * same state.
  */
 export function withWakeUpEvents(
   state: WakeUpsState,
@@ -60,6 +62,10 @@ export function withWakeUpEvents(
       case 'session.wake-up-fired':
       case 'session.wake-up-ended':
         next = withWakeUpOver(next, event.wakeUpId)
+        break
+      case 'turn.stop-requested':
+        for (const id of event.cancelledWakeUpIds ?? [])
+          next = withWakeUpOver(next, id)
         break
     }
   }

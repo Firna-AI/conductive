@@ -95,12 +95,12 @@ export function cancelledFromText(time: string, session: string): string {
  * turn acts for left the org, or the starter no longer shares the login
  * with that member. `reconnect`: the login of the session is gone, so its
  * owner, or for the org login an admin, connects it again. `agent` is the
- * name of the agent, such as "Claude". The other two name the cause.
+ * name of the agent, such as "Claude". `archived` names the cause. A closed
+ * session is no such case, because its wake-up opens it again.
  */
 export type WakeUpMiss =
   | { kind: 'next-message' }
   | { kind: 'reconnect'; owner: SessionLoginOwner; agent: string }
-  | { kind: 'session-closed' }
   | { kind: 'archived' }
 
 /**
@@ -115,8 +115,6 @@ export function notStarted(time: string, miss: WakeUpMiss): string {
       return `${lead}. The agent can go on at the next message.`
     case 'reconnect':
       return `${lead}. The agent can go on after ${reconnectAction(miss.owner, miss.agent)} again.`
-    case 'session-closed':
-      return `${lead}, because the session was closed.`
     case 'archived':
       return `${lead}, because the workspace was archived.`
   }

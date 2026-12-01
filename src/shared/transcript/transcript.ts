@@ -138,6 +138,12 @@ export interface Transcript {
    * request alone ends nothing: the turn runs until it ends as stopped.
    */
   stopRequests: Readonly<Record<string, string | StopSessionReference>>
+  /**
+   * The IDs of the pending wake-ups that the Stop requests of each turn
+   * cancelled, by turn ID, once each. The line of the stopped turn counts
+   * them (wake-up decision 6 B). They stay after the end of the turn.
+   */
+  cancelledWakeUps: Readonly<Record<string, readonly string[]>>
 }
 
 export const emptyTranscript: Transcript = {
@@ -147,6 +153,7 @@ export const emptyTranscript: Transcript = {
   retryMessageId: null,
   turnCompletions: {},
   stopRequests: {},
+  cancelledWakeUps: {},
 }
 
 /** Applies one event with the same private working copy used by batch folds. */

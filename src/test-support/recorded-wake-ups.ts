@@ -31,10 +31,10 @@ export const wakeUpTimes = {
   yesterdayMorning: today - 15 * hour,
   yesterdayEvening: today - 5.5 * hour,
   earlyToday: today + 6 * hour,
-  thisMorning: today + 7 * hour,
   sevenThirty: today + 7.5 * hour,
   evening: today + 18.5 * hour,
   afterMidnight: today + 24.5 * hour,
+  tomorrowEarly: today + 30 * hour,
   tomorrow: today + 33 * hour,
   /** Monday 18 January at 09:00. */
   nextMonday: today + 81 * hour,
@@ -78,24 +78,38 @@ export function wakeUpEnded(id: string, at: number, outcome: WakeUpEnd) {
   } as const satisfies ChatEvent
 }
 
-const run = (
+/** A run of a command by the agent in a turn. */
+export const run = (
   turnId: string,
   id: string,
   target: string,
   state?: ToolCall['state'],
 ) => call(turnId, 'run', id, target, state)
 
+/** A wake-up that a turn sets: its ID, its time, and its text. */
+type SetWakeUp = readonly [string, number, string]
+
+/** The calls of a turn that set each of `wakeUps`, with their events. */
+export function settingCalls(
+  turnId: string,
+  wakeUps: readonly SetWakeUp[],
+): ChatEvent[] {
+  return wakeUps.flatMap(([id, at, text]) => [
+    run(turnId, `set-${id}`, 'conductive wake-ups schedule'),
+    wakeUpScheduled(id, at, text),
+  ])
+}
+
 /**
- * The recorded chats of the wake-ups of the agent of the first session,
- * as the mockups draw them at `app/chat/wake-ups`. Each follows the
- * finished turn of `history`, and a turn in which the agent set its
- * wake-ups with the workspace tools and ended its reply. `message` is the
- * first message of the session.
+ * The steps of the recorded wake-up chats of the first session: a message
+ * of its member, the start of a turn for messages, and a turn after
+ * `history` that sets wake-ups and ends. `message` is the first message of
+ * the session, whose sender sends each message.
  */
-export function recordedWakeUps(
+export function wakeUpSteps(
   history: readonly ChatEvent[],
   message: UserMessage,
-): Readonly<Record<RecordedWakeUpScenario, readonly ChatEvent[]>> {
+) {
   const asked = (id: string, text: string): ChatEvent => ({
     type: 'message.accepted',
     message: { ...message, id, text },
@@ -115,25 +129,37 @@ export function recordedWakeUps(
   /** A turn that sets each of `wakeUps`, then ends with `answer`. */
   const setting = (
     ask: string,
-    wakeUps: readonly (readonly [string, number, string])[],
+    wakeUps: readonly SetWakeUp[],
     answer: string,
   ): ChatEvent[] => [
     ...history,
     asked('set-ask', ask),
     started('turn-2', ['set-ask']),
-    ...wakeUps.flatMap(([id, at, text]) => [
-      run('turn-2', `set-${id}`, 'conductive wake-ups schedule'),
-      wakeUpScheduled(id, at, text),
-    ]),
+    ...settingCalls('turn-2', wakeUps),
     answered('turn-2', 'set-answer', answer, ['set-ask']),
     finished('turn-2', 9_000, ['set-ask']),
   ]
+  return { asked, started, setting }
+}
+
+/**
+ * The recorded chats of the wake-ups of the agent of the first session,
+ * as the mockups draw them at `app/chat/wake-ups`. Each follows the
+ * finished turn of `history`, and a turn in which the agent set its
+ * wake-ups with the workspace tools and ended its reply. `message` is the
+ * first message of the session.
+ */
+export function recordedWakeUps(
+  history: readonly ChatEvent[],
+  message: UserMessage,
+): Readonly<Record<RecordedWakeUpScenario, readonly ChatEvent[]>> {
+  const { asked, started, setting } = wakeUpSteps(history, message)
   const checks = setting(
     'The checks of #482 take a while. Check them tomorrow at 07:30 London time, and fix any failure.',
     [['checks', wakeUpTimes.sevenThirty, wakeUpTexts.checks]],
     'I set a wake-up for tomorrow at 07:30 London time. Then I read the checks of #482 and fix any failure.',
   )
-  const three: (readonly [string, number, string])[] = [
+  const three: SetWakeUp[] = [
     ['checks', wakeUpTimes.tomorrow, wakeUpTexts.checks],
     ['preview', wakeUpTimes.evening, wakeUpTexts.preview],
     ['review', wakeUpTimes.nextMonday, wakeUpTexts.review],
@@ -188,9 +214,8 @@ export function recordedWakeUps(
           ['personal', wakeUpTimes.yesterdayMorning, wakeUpTexts.checks],
           ['org', wakeUpTimes.yesterdayEvening, wakeUpTexts.preview],
           ['sender', wakeUpTimes.earlyToday, wakeUpTexts.review],
-          ['closed', wakeUpTimes.thisMorning, wakeUpTexts.checks],
         ],
-        'I set five wake-ups, one for each check in the plan.',
+        'I set four wake-ups, one for each check in the plan.',
       ),
       wakeUpEnded(
         'archived',
@@ -219,11 +244,6 @@ export function recordedWakeUps(
         'sender',
         wakeUpTimes.earlyToday,
         missed({ kind: 'sender-unavailable' }),
-      ),
-      wakeUpEnded(
-        'closed',
-        wakeUpTimes.thisMorning,
-        missed({ kind: 'session-closed' }),
       ),
     ],
     'wake-up-cancelled': [

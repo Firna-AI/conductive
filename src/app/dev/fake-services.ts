@@ -46,6 +46,7 @@ import { settingsRoutes } from './settings-routes'
 import { seedSkills, skillsRoutes } from './skills-routes'
 import { seedSkillChips, skillTabRoutes } from './skill-tab-routes'
 import { admitOpenSignup, waitlistRoutes } from './waitlist-routes'
+import { seedWakeUpReopen } from './wake-up-reopen-seed'
 import { workspaceRoutes } from './workspace-routes'
 
 /**
@@ -77,6 +78,7 @@ export function createFakeServices(search: string): AppServices {
   seedSecretRequests(backend, server.events, options.secrets)
   seedCapabilityNotes(server.events, options.capabilities)
   seedSkillChips(server.events, options.skillChips, options.skillRead)
+  seedWakeUpReopen(backend, options.server.conversation)
   const signedOut: Route[] = options.signedOut
     ? [
         {

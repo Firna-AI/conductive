@@ -423,9 +423,16 @@ Depends on: 8, 10
 
 Use the `ui implementor` action.
 
-- [ ] Render the stop line with the dropped wake-ups, in the chat, the loaded history, and a copy.
-- [ ] Bring a reopened session back to the tabs from the live events. Remove the closed-session words of the could-not-start line.
-- [ ] Check the screens in a browser at desktop and phone sizes. Save the screenshots in `.context/agent-wake/`.
+- [x] Render the stop line with the dropped wake-ups, in the chat, the loaded history, and a copy.
+- [x] Bring a reopened session back to the tabs from the live events. Remove the closed-session words of the could-not-start line.
+- [x] Check the screens in a browser at desktop and phone sizes. Save the screenshots in `.context/agent-wake/`.
+
+The report is `.context/agent-wake/reports/m11-chat.md`, the check logs are in `.context/agent-wake/m11/`, and the screenshots are in `.context/agent-wake/m11-screenshots/`. The closed-session cause is gone from the Rust type, its generated type, the Worker, the app, its fixture, and its test, as option B of finding 1 in `.context/agent-wake/reports/m8-mockups.md` says. Implementation calls on 1 December 2026:
+
+- The transcript keeps the IDs of the wake-ups that the Stop requests of a turn cancelled, once each, also after the turn ends. The note counts them. Reason: each Stop request sends its own event, and a later Stop of a running turn can cancel a wake-up that the turn set after the first Stop.
+- The browser reader drops a list of cancelled wake-ups that it cannot read, and keeps the rest of the Stop event. Reason: the stop line still names who stopped the turn, as the reader of the speed of a turn drops a speed that it cannot read.
+- The reopen needed no new tab code: `placeSession` already puts the tab at the end of the row and keeps the shown tab. A new test confirms it.
+- The dev fake shows a live reopen with `conversation=wake-up-reopened`, and the Stop chats with the `wake-up-stop` values. Reason: a browser check of a live reopen needs an event after the page opens.
 
 ## Milestone 12: Verification and review of decisions 6, 7, and 8
 

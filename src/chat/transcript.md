@@ -33,6 +33,11 @@ the parts of the chat that draw the transcript.
 - A finished turn ends its file list with the files that the runner left out, such as "47 more files".
   A stopped line adds the count of its stopped completion: "You stopped the agent · 5 changed files not listed".
   The counts come from `turnCompletions`. A zero count shows nothing.
+- A Stop request can name the pending wake-ups that it cancelled, in `cancelledWakeUpIds` (wake-up decision 6 B).
+  The reader keeps a list of IDs and drops a list that it cannot read, so the event still names who stopped the turn. An older event without the list cancels nothing.
+  `Transcript.cancelledWakeUps` keeps the IDs of each turn once each, also from a later Stop of the same turn, and keeps them after the turn ends.
+  The first note of the stopped line counts them: "You stopped the agent · 2 wake-ups cancelled", from `wakeUpsCancelled` of the shared `stopCopy.ts`.
+  The note stays on the stopped line when a late end moves the notes of the speed and of the files to its file row. The copied transcript gives the same words in its stop line.
 - A completion can say that the cloud computer could not read the changed files: `filesUnavailable` is true, with no files and no omitted count.
   The reader keeps only the value true, and it refuses nothing new. `turnCompletions` keeps the mark with the completion.
   A finished turn then ends with its duration and "Changed files unavailable" in place of its files.

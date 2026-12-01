@@ -7,8 +7,6 @@ import { TurnCompletion } from './turn-completion'
 import type { StoredTurn } from './types'
 import { admitWake } from './wake-admission'
 
-type WakeFailure = Exclude<WakeUpFailure, { kind: 'session-closed' }>
-
 export async function authorizeWakeUpResume(
   operation: ChatOperation,
   receipt: WakeUpResume,
@@ -37,7 +35,7 @@ export async function authorizeWakeUpResume(
 export async function endUndeliveredWakeUp(
   operation: ChatOperation,
   receipt: WakeUpResume,
-  reason: WakeFailure,
+  reason: WakeUpFailure,
   generation?: number,
 ): Promise<void> {
   const { messageId, sessionId } = receipt

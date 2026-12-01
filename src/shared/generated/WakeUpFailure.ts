@@ -7,7 +7,6 @@ import type { SessionLogin } from './SessionLogin.js'
  */
 export type WakeUpFailure =
   | { kind: 'archived' }
-  | { kind: 'session-closed' }
   | { kind: 'sender-unavailable' }
   | { kind: 'login-not-shared' }
   | {
