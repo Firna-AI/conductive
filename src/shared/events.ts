@@ -96,3 +96,11 @@ export type NewestChatHistoryResponse = ChatHistoryPage & {
 export type WorkspaceSocketMessage =
   | { type: 'history'; history: ChatHistoryResponse }
   | { type: 'event'; envelope: WorkspaceEventEnvelope }
+
+/**
+ * The check frame that a tab sends on its event socket, and the answer of
+ * the workspace object. The platform answers the exact frame without a wake
+ * of the object. The tab treats a missing answer as a dead connection.
+ */
+export const EVENT_SOCKET_PING = '{"type":"browser.ping"}'
+export const EVENT_SOCKET_PONG = '{"type":"browser.pong"}'

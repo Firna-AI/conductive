@@ -217,6 +217,10 @@ npm run typecheck
   that a failed second page closes the socket, removes the tab, and logs
   one `unexpected_error`. A third case checks that an invalid cursor gets
   `400 invalid_input`.
+- `browser-native-check.test.ts` sends the tab check frame on a real tab
+  socket, before and during a sleep of the object. The `inspect` control
+  gives the answer pair of the object, so the case also checks the pair
+  before the first frame and after the wake.
 - `browser-native-access.test.ts` checks the tab access clocks through
   member fences and a wake, expiry while access and lifecycle work wait,
   and expiry with failed lifecycle reads and writes. `closeBrowserPeers`

@@ -1,3 +1,4 @@
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PONG } from '../../src/shared/events'
 import type { WorkspaceLinkContext } from '../data/workspace-link'
 import type {
   WorkspaceSockets,
@@ -72,6 +73,7 @@ export class BrowserConnections extends BrowserTabs {
             number: access.presentation.number,
           },
         })
+        native.sockets.autoRespond(EVENT_SOCKET_PING, EVENT_SOCKET_PONG)
         this.connections.set(socket, presented)
         persist = this.stateWriter(id)
       }
