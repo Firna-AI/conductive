@@ -32,5 +32,6 @@
   - `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same code, the stopped ends that a failed restart writes.
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code, the stopped ends that `stopTurnsForRestart` writes.
   - `plans/follow-ups/runner-readiness-per-process.md`: only option C here waits for it, because C needs a fresh readiness signal.
+  - `plans/follow-ups/manual-restart-drops-waiting-message.md`: the same `TurnCompletion` code. Its options B and D change what a stopped end does with a waiting message, and its option A adds Worker stopped ends at a manual Restart. Apply them in one branch, or keep the order of the turn-end steps.
 - **Recommendation:** B. It prevents the same wrong file result in each stop path.
 - **Action:** fix after merge, apply B, because a Medium product bug with the likelihood Rare gets fix after merge.

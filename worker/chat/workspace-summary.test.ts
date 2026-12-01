@@ -140,7 +140,7 @@ it('recovers a legacy summary title and original turn end beyond the first histo
   })
 })
 
-it('says that a message waits only while the runner has not received it, and only when asked', async () => {
+it('reports a waiting turn until the runner starts it, and only when asked', async () => {
   const fixture = await createChatFixture(harness)
   const session = await fixture.createSession()
   const asked = { messageWaiting: true }
@@ -157,6 +157,21 @@ it('says that a message waits only while the runner has not received it, and onl
   )
   const runner = await fixture.connect()
   runner.emit({ type: 'runner.ready' })
+  await fixture.drain()
+  expect(
+    await fixture.chat.workspaceSummary(WORKSPACE_ID, asked),
+  ).toMatchObject({ messageWaiting: true, working: true })
+  const command = runner.commands.find((entry) => entry.type === 'turn')
+  if (!command) throw new Error('The turn command is missing.')
+  runner.emit({
+    type: 'turn.started',
+    sessionId: session.id,
+    turnId: command.turnId,
+    senderId: command.message.sender.id,
+    startedAt: fixture.clock.now(),
+    choice: command.message.choice,
+    messageIds: [command.message.id],
+  })
   await fixture.drain()
   expect(
     await fixture.chat.workspaceSummary(WORKSPACE_ID, asked),

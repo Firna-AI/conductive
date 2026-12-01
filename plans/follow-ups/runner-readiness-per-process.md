@@ -41,5 +41,6 @@
 - **Related:**
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code and a shared wider fix. One rule can serve both items. A ready event before the restart command is submitted cancels the restart. After the submission, only the ready event of a process that connected after the command ends the restart. Test the two fixes together.
   - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`: only its option C waits for this item, because C needs a fresh readiness signal.
+  - `plans/follow-ups/manual-restart-drops-waiting-message.md`: the same cause. The saved ready flag lets the Worker send a `message` command to a new runner process after a manual Restart, before the runner ends the old turn, so the process drops the message.
 - **Recommendation:** B. It ends the false proof on each path, and it keeps the readiness of a reconnect of the same process. C is the smallest step for Restart alone.
 - **Action:** ask the user, because B changes how Restart and each resume on `origin/main` decide readiness, and it changes the rule in `docs/protocol/runner-warnings.md` that the process-start ID serves only the warnings. No recorded user decision covers either change.

@@ -9,9 +9,11 @@ export interface ChatWorkspaceSummary {
   lastOutputEventNumber: number
   working: boolean
   /**
-   * Whether a message waits in the queue, as `oldestWaitingMessageAt`
-   * says. Only a read that asks for it sets it. An object that runs older
-   * code leaves it out.
+   * Whether a message waits for the runner, as `oldestWaitingMessageAt` says.
+   * This includes the first message of an open turn with a pending
+   * `turn` command.
+   * Only a read that asks for it sets it. An object that runs older code
+   * leaves it out.
    */
   messageWaiting?: boolean
 }

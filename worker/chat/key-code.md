@@ -42,16 +42,17 @@ first.
   stores either a Worker title or a runner title.
 - `workspace-summary.ts`: `WorkspaceSummaryProjection`, the summary that
   `readChatWorkspaceSummary` returns.
-- `workspace-stop.ts`: `stopDispatchedTurns`, which ends each running or
-  stopping turn as stopped with `TurnCompletion.stopped`.
+- `workspace-stop.ts` defines `stopDispatchedTurns`, which uses
+  `TurnCompletion.stopped` to end running or stopping turns.
   `WorkspaceOperations.stop` runs it when the lifecycle state becomes
-  stopped or error. `WorkspaceOperations.stopTurnsForRestart` runs it
-  in the chat queue after the final access checks and the submission
-  record of an automatic restart. The Worker then sends the restart
-  command outside the queue. With the `keepQueued` ID source, it first
-  moves each message that the runner has not received to a new turn, so
-  that the message waits for the next runner. The restart always passes
-  that source. The stop passes it only after a failed automatic restart.
+  stopped or error. `WorkspaceOperations.stopTurnsForRestart` runs it in
+  the chat queue after the final access checks and the submission record.
+  The automatic restart keeps each running turn with a pending `turn`
+  command. It moves queued later messages of each kept turn to a
+  following turn. The Worker then sends the restart command outside the
+  queue. With the `keepQueued` ID source, `stopDispatchedTurns` moves
+  queued messages of ended turns to new turns. An automatic restart and
+  its failure path both pass this source.
 - `browser-authorization.ts`: `authorizeChatBrowser`, the browser gate of
   the object. With the body that the gate already read, it runs
   `gateAccess` in place of `gate`, and finds the workspace again.
