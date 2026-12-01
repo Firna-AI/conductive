@@ -32,7 +32,7 @@
 - **Previous examples:** Commits `a9b901b1f` and `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, met the same undo with a new agent message.
 - **Related:**
   - `plans/follow-ups/explain-answer-top-after-resize.md`, the same code: its option D changes what `ReadingPlace` does after a change of size, covers the phone sheet, and tells the scroll of the member apart by the position that the keeper set, as B does. Build both together.
-  - `plans/follow-ups/chat-place-after-each-resize.md`, the same code: its option B also changes `settle`, and must keep each scroll of the reader.
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, the same code, with options that conflict: its options B and D move the chat at each change of the page, so a scroll that a script sets comes back more often. Fix that item first. Option B of this item turns the scroll anchoring of Chrome off, which brings the 240 px move of that item to Chrome, so B comes after that fix. When this item must land first, apply its option C.
   - `plans/follow-ups/chat-keeper-per-session.md`, the same file: its option B moves `useReadingPlace`, with the observers that this item names.
   - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md` and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same file: they change `notePlace` and `answerTop` of `ReadingPlace`.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can scroll with real input and with a script.

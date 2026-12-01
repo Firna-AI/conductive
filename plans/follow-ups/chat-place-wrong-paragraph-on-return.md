@@ -33,8 +33,11 @@
 - **Previous examples:** `plans/follow-ups/list-reads-replay-completed-moves.md`, where a stale list position named the wrong item.
 - **Related:**
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec checks the tab return that this item changes.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same code: its option D changes the fallback that option A of this item must keep, so land it before or with A.
+  - `plans/follow-ups/chat-place-search-starts-inside-part.md`, the same code: option A builds its quote from the read point that that item fixes.
+  - `plans/follow-ups/chat-place-fold-line-label-above.md`, the same code: its option B changes the fallback of `showPlace` that a fix of this item must keep.
   - `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same function: it names `showPlace`, which this item changes.
-  - `plans/follow-ups/chat-place-after-each-resize.md` and `plans/follow-ups/chat-place-script-scroll-snap-back.md`, the same code: they change the note and the settle of `ReadingPlace`, which option A reads.
+  - `plans/follow-ups/chat-place-move-without-size-change.md` and `plans/follow-ups/chat-place-script-scroll-snap-back.md`, the same code: they change the note and the settle of `ReadingPlace`, which option A reads.
   - `plans/follow-ups/chat-keeper-per-session.md`, the same test: it changes how the chat mounts at a switch of tabs, which runs the restore, and it shares `TabPlace.dom.test.tsx`.
 - **Recommendation:** A. It reuses the quote matcher of Explain at a Medium effort, and it also covers a change inside a paragraph, which B and D miss.
 - **Action:** fix after merge, apply A, because the case is rare and A reaches the Explain code, outside the files of the branch that found it.

@@ -29,7 +29,7 @@
     - Add an option of the development page for a long answer with pictures in list items. Give each image its own path, because `createPictureReads` in `src/files/page/picture-reads.ts` keeps one result for each path of a message. Use a few sizes, a picture of 1200 × 160 px that shows 84 px high, and one image with no file.
     - The spec sends a message to start the answer, shows another session tab and then the tab of the answer, so that each picture draws its box again, and scrolls up in steps. A picture reads only within 400 px of the view.
     - After each step, it waits for the reads by their state, not by a fixed time. Each read of the development page waits 2.5 s (`src/chat/dev/dev-mentions.ts:17`), and each spec has 60 s (`desktop/playwright.config.ts:9`), so use few pictures or a shorter wait.
-    - It measures the read text, not the middle of the view, because a picture inside the view moves the text under it by design. It allows 1 px of rounding. It also checks a picture that the top of the chat cuts, the last picture of an answer that the top cuts deeper than the picture comes, where the next message keeps its place, a scroll in the same moment as a load, and a tab return, also after a read in an open fold.
+    - It measures the read text, not the middle of the view, because a picture inside the view moves the text under it by design. It allows 1 px of rounding. It also checks a picture that the top of the chat cuts, the last picture of an answer that the top cuts deeper than the picture comes, where the next message keeps its place, words beside a cut picture that came, a caption that keeps its paragraph height when its picture comes, a scroll in the same moment as a load, pictures that turn into links while the reader reads, and a tab return, also after a read in an open fold.
     - Share the build of the development page with the two specs that already build it. Record ten runs, as the `testing` skill asks for a new browser test.
     - Commit `8fad6a252` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, holds `desktop/tests/chat-scroll.spec.ts`, a spec of the scroll of the chat. B can start from its steps, but must not depend on it, because that pull request is still open.
     - Cost: a slower desktop job, and a fixture to keep. Effort: Medium.
@@ -43,7 +43,10 @@
   - `plans/follow-ups/chat-keeper-per-session.md`, a shared check: its fix needs a browser check of the scroll, which B can give.
   - `plans/follow-ups/explain-answer-top-after-resize.md` and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same code: they change `ReadingPlace`, `showPlace`, and `revealRowTop`, which B checks.
   - `plans/follow-ups/composer-bar-layout-test.md`, a shared harness, for a browser test of the composer bar.
+  - `plans/follow-ups/chat-place-search-starts-inside-part.md`, a shared check: happy-dom applies no picture CSS, so B can add words beside a cut picture that came.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, a shared check: B can turn the pictures into links while the reader reads, with "Stop the sandbox" of the development page.
+  - `plans/follow-ups/chat-place-fold-line-label-above.md`, a shared check: B checks a tab return after a read in an open fold.
   - `plans/follow-ups/chat-place-script-scroll-snap-back.md`, a shared check: B can scroll with real input and with a script.
-  - `plans/follow-ups/chat-place-after-each-resize.md`, a shared check: B can add a resize of the box, such as a composer that grows, while the reader reads higher up.
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, a shared check: B can add a resize of the box, such as a composer that grows, while the reader reads higher up.
 - **Recommendation:** B. It uses the desktop harness that already runs in CI, and it checks the real layout that the keeper depends on, with no new gate step.
 - **Action:** fix after merge, apply B, because it reaches the desktop package and the development page, outside the files of the branch that found it.
