@@ -14,7 +14,7 @@
   - **Org rules file:** the one file of the org's skills repository whose path an admin saves in the Skills section of the org settings. Both agents follow it in each session.
 - **Background:**
   - The runner starts `codex-cli 0.170.0` as `codex app-server`, with the `config` values of `codexSettings` in `runner/sdk-helper/src/providers/codex-settings.ts`. The repository folder is the working folder.
-  - The Codex home is `~/.conductive/codex` (`runner/sdk-helper/src/providers/environment.ts:33`). For a ChatGPT sign-in, it is a folder of the session, `~/.conductive/codex/session-homes/session-<hash>` (`runner/sdk-helper/src/providers/codex.ts:75` and `runner/sdk-helper/src/providers/codex-credentials.ts:19-34`). So Codex reads no `~/.codex/AGENTS.md` of the cloud computer.
+  - Each Codex session, for every login kind, has its own home, `~/.conductive/codex/session-homes/session-<hash>`, which links the entries of the shared home `~/.conductive/codex` (`runner/sdk-helper/src/providers/codex-credentials.ts`). So Codex reads no `~/.codex/AGENTS.md` of the cloud computer on its own. The runner joins that file into the generated rules only when the org has a rules file or the file exists, as `docs/protocol/org-skills-rules-file.md` says.
   - Codex reads no file above the Git root, and it reads no `CLAUDE.md`.
   - The Codex setting `project_doc_fallback_filenames` names other file names that Codex reads in a folder without `AGENTS.md`. Its default is `[]`.
   - The Codex setting `project_doc_max_bytes` limits the project docs. Its default is 32,768 bytes. Run `t6` of 2026-11-28 cut a repository `AGENTS.md` of 40 KB at 32,768 bytes. Run `t5` of the same day loaded a home `AGENTS.md` of 40 KB in full.

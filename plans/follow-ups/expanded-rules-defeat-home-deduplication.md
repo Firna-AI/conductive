@@ -3,40 +3,50 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 9.
-- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:80-85`, `runner/sdk-helper/src/providers/codex-skills.ts:82-95`, `runner/sdk-helper/src/providers/rules-file.ts:109-132`, `docs/protocol/org-skills-rules-file.md:247-250`.
+- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:80-85`, `runner/sdk-helper/src/providers/codex-skills.ts:72-95`, `runner/sdk-helper/src/providers/rules-file.ts:109-132`, `runner/sdk-helper/src/providers/rules-start.test.ts:82`, `runner/sdk-helper/src/providers/rules-start.test.ts:136`, `docs/protocol/org-skills-rules-file.md:238-239`, `docs/protocol/org-skills-rules-file.md:247-250`.
 - **Reason:** The duplicate needs an old manual install whose text the expansion changes, and the known rules file holds no `@`.
 
 - **Terms:**
   - **Org rules file:** the file of the org's skills repository whose path an admin saves in the Skills section of the org settings. The runner expands its imports before either agent gets the text.
   - **Home rules file:** a rules file of the cloud computer outside the repository folder, other than the org rules file, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`.
-  - **Old manual install:** a link that an earlier setup left in a cloud computer, such as `~/.claude/CLAUDE.md` to `~/.futex/skills/global/AGENTS.md`. It never updates.
+  - **Old manual install:** a copy of a skills repository in the cloud computer, such as `~/.futex/skills`, with home rules files that link into it. It does not follow new commits of the repository.
 - **Background:**
   - On 2026-11-28, Cal chose that each agent follows the org rules file and the home rules files (rules file decision 4 A). For Codex, the runner joins them in one `AGENTS.md`.
-  - When an org text and a home text are the same, each agent gets one copy, because an old manual install can link the same file, and a second copy costs context in each turn. `docs/protocol/org-skills-rules-file.md:247-250` states the rule in terms of the expanded org text.
+  - `docs/protocol/org-skills-rules-file.md:238-239` says that Claude reads its home rules files, such as `~/.claude/CLAUDE.md`, as it does without an org rules file.
+  - When an org text and a home text are the same, each agent gets one copy, because an old manual install can link the same file, and a second copy costs context in each turn. That was the agent's design call of 2026-11-28. `docs/protocol/org-skills-rules-file.md:247-250` states the rule in terms of the expanded org text.
   - A run of 2026-11-28 against Claude showed that Claude does not remove a duplicate text. The same line in `$CLAUDE_CONFIG_DIR/CLAUDE.md` and `~/.claude/CLAUDE.md` reached the model request twice.
   - `readOrgRules` (`runner/sdk-helper/src/providers/rules-file.ts:109-132`) returns only the expanded text. It puts the file text in place of each import inside the skills copy, and a backslash before each other `@`, such as a mention.
   - Claude: `prepareClaudeRules` writes no org file when `org === home.text` (`runner/sdk-helper/src/providers/claude-skills.ts:80-85`). Claude then reads `~/.claude/CLAUDE.md` by its own search of the parent folders of the repository folder.
-  - Codex: `prepareCodexRules` keeps one copy of each text in `new Set([org, personal.text, shared.text])` (`runner/sdk-helper/src/providers/codex-skills.ts:82-95`).
+  - Codex: `prepareCodexRules` reads `personal` from `~/.codex/AGENTS.md`, and `shared` from `~/.conductive/codex/AGENTS.override.md`, or from `~/.conductive/codex/AGENTS.md` when no override exists (`runner/sdk-helper/src/providers/codex-skills.ts:72-79`).
+  - It then keeps one copy of each text with `new Set([org, personal.text, shared.text].filter((text) => text !== null))` (`codex-skills.ts:82-86`), and joins the rest (lines 87-95).
   - The org text is expanded, and each home text is raw. So one `@` in the source makes the two texts differ.
-  - The cloud computer of the review has an old manual install: `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` both link `~/.futex/skills/global/AGENTS.md`. The current `global/AGENTS.md` of `Firna-AI/skills` holds no `@`, so the expansion leaves its text unchanged.
+  - The tests of equal texts use text that the expansion leaves unchanged: `rules-start.test.ts:82` for Claude, and the case with the home text "Org rules" in the test at `rules-start.test.ts:136` for Codex.
+  - Claude can leave out one home rules file only with its `claudeMdExcludes` setting. A Claude start gets its flag settings from `claudeStart` (`runner/sdk-helper/src/providers/claude-effort.ts:49`), which `runner/sdk-helper/src/providers/claude.ts:184` calls. Nobody checked whether that setting skips a home rules file that is a link.
   - Claude follows no import of a home rules file that leaves the repository folder, as a run of 2026-11-28 showed.
-  - Claude can leave out one home rules file for a turn only with its `claudeMdExcludes` setting. Nobody checked whether that setting skips a home rules file that is a link.
-- **Problem:** Both providers compare the expanded org text with the raw home text. In a fixture with the same source text and the plain mention "Ask @member." in both files, Codex wrote both texts, and Claude loaded both files. The tests of equal texts use text that the expansion leaves unchanged.
+  - The cloud computer of the review has an old manual install: `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` both link `~/.futex/skills/global/AGENTS.md`. The current `global/AGENTS.md` of `Firna-AI/skills` holds no `@`, so the expansion leaves its text unchanged.
+- **Problem:** Both providers compare the expanded org text with the raw home text. In a fixture with the same source text and the plain mention "Ask @member." in both files, Codex wrote both texts, and Claude loaded both files.
 - **Impact if no action:** An old manual install can give the agents the same rules twice in each turn, which costs context. With imports, the agents also get the expanded rules beside a second copy of their source.
 - **Root question:** How does each agent get equal source rules only once, and keep the expanded imports?
 - **Options:**
-  - **A.** In each provider, compare the source text before expansion. On a match, keep the expanded org text, and leave out the equal home text for that turn. For Claude, this needs `claudeMdExcludes`. Effort: Small.
-  - **B.** Give both providers one rules selection step. It takes the source texts and the expanded org text, and returns the texts to deliver. Each provider then delivers that selection through its own files. Add a regression test with a mention and an import. Update the rule at `docs/protocol/org-skills-rules-file.md:247-250`. Effort: Medium.
+  - **A.** In each provider, compare the source text before expansion. On a match, keep the expanded org text, and leave out the equal home text for that turn. For Claude, this needs `claudeMdExcludes`, and it changes the sentence at lines 238-239 for that case: Claude then reads the org copy, not the home file. Effort: Small.
+  - **B.** Give both providers one rules selection step. It takes the source texts and the expanded org text, and returns the texts to deliver. Each provider then delivers that selection through its own files. The details:
+    - For Claude, the selection leaves out an equal `~/.claude/CLAUDE.md` with `claudeMdExcludes`, as in A.
+    - Add a regression test with a mention and an import, beside the two tests of equal texts.
+    - Update the rules at lines 238-239 and 247-250, so that they compare the source texts. This keeps their reason, one copy when a home file holds the same source, and it keeps rules file decision 4 A, because each agent still follows the text of both files once.
+    - Check the guide sentences at `src/marketing/docs/cloud-computer.md:278-281`, which restate lines 238-239, and both legal pages, as `CLAUDE.md` asks for a changed protocol fact.
+    - Effort: Medium.
   - **C.** Compare the source text before expansion. On a match, Codex writes only the expanded org text. Claude gets no org file and reads the home file, as today for equal texts. Cost: Claude follows no import of the home file that leaves the repository folder, so Claude loses the imported text. Effort: Small.
 - **Left out:**
   - A hash of the two current texts. It still compares expanded text with raw text.
   - Leave out every home rules file. It removes distinct local rules, which rules file decision 4 A keeps.
 - **Wider fix:** B, because both providers then decide on duplicates from the same source data.
-- **Previous examples:** On 2026-11-28, the cloud computer of the change had an old manual install, last updated on 2026-11-20: `~/.claude/CLAUDE.md` links `~/.futex/skills/global/AGENTS.md`. That install is the reason for the rule of one copy.
+- **Previous examples:** On 2026-11-28, the cloud computer of the change had the same old manual install: `~/.claude/CLAUDE.md` links `~/.futex/skills/global/AGENTS.md`. That install is the reason for the rule of one copy.
 - **Related:**
   - `plans/follow-ups/claude-rules-file-shared-by-sessions.md`: the same code, `prepareClaudeRules`. Build both changes together, because both change how the runner chooses and writes the Claude rules file.
   - `plans/follow-ups/rules-file-imports-unlike-claude.md`: the same code. That fix changes which `@` paths expand. B compares the source texts before any expansion, so it does not depend on that fix.
   - `plans/follow-ups/claude-skips-large-rules-file.md`: the same code, `claude-skills.ts:80-85`.
-  - `plans/follow-ups/claude-skips-repository-agents-md.md`: the same Claude settings. Its options set a plugin option in the settings of each Claude start, where options A and B here would set `claudeMdExcludes`. Its Left out line rejects `claudeMdExcludes` for all home rules files.
+  - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same file, `rules-file.ts`, but another function. The fixes are separate.
+  - `plans/follow-ups/claude-skips-repository-agents-md.md`: the same Claude settings. Its options set a plugin option in the flag settings of each Claude start, where options A and B here set `claudeMdExcludes`. Its Left out line rejects `claudeMdExcludes` for all home rules files.
+  - `plans/follow-ups/org-skills-deployed-smoke-test.md`: the same cause. The org install script cloned `futex-ai/skills` into `~/.futex/skills`, and step 5 of that task asks the user whether to remove that install. A removal ends the duplicate in that org.
 - **Recommendation:** B. Both providers then keep the safe expanded text and apply one rule to the source texts. If `claudeMdExcludes` cannot skip a home file that is a link, use C for Claude.
 - **Action:** fix after merge, apply B, because the duplicate needs an old manual install whose text the expansion changes, and the known `global/AGENTS.md` holds no `@`.

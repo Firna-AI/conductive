@@ -16,7 +16,8 @@
   - `expandImports` (`runner/sdk-helper/src/providers/rules-file.ts:63-98`) takes each `@` that does not follow a letter or a digit (`IMPORT_CANDIDATE`, line 19). It takes the path up to the next white space (line 70). It applies this rule everywhere, also in code blocks and code spans.
   - That rule was the agent's design call of 2026-12-01. Reason: Claude finds imports in the text tokens of its Markdown reader, so a broader rule cannot miss a new token kind. A copy of Claude's exact rule was rejected, because a Claude update can change it.
   - `escapeImports` (lines 100-107) then puts a backslash before each `@` that is still a candidate.
-  - Claude 2.1.318, which the runner starts, finds imports with these rules, read from its own program:
+  - The runner pins Claude with `@anthropic-ai/claude-agent-sdk` 0.3.318 (`runner/sdk-helper/package.json:15`), whose `claudeCodeVersion` is 2.1.318. The program is `runner/sdk-helper/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude`.
+  - Claude 2.1.318 finds imports with these rules, read from that program:
     - It reads the Markdown tokens with `marked`, and it skips the `code` and `codespan` tokens.
     - In each text token, an import is an `@` at the start or after white space, then a path: `/(?:^|\s)@((?:[^\s\\]|\\ )+)/g`. So a backslash and a space stay in the path.
     - It cuts the path at the first `#`. Then it turns each backslash and space into a space.
@@ -43,5 +44,6 @@
   - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same code, `resolveCopyFile`. Turn a backslash and a space into a space, and cut at `#`, only in the import scanner. The saved path of the rules file stays as typed.
   - `plans/follow-ups/claude-skips-large-rules-file.md`: the same code. Imports can make the delivered text larger than the saved file, so a size check must measure the text after expansion.
   - `plans/follow-ups/expanded-rules-defeat-home-deduplication.md`: the same code. Its fix compares the source texts before this expansion.
+  - `plans/follow-ups/claude-rules-file-shared-by-sessions.md`: the same file, `rules-file.ts`, but other functions. The fixes are separate.
 - **Recommendation:** A. It gives both agents the text of the two missed forms at the least cost. B best protects the rules text, because it also stops the expansion inside code.
 - **Action:** fix after merge, apply A, because the likelihood is Rare, the severity is Medium, and the known rules file, `global/AGENTS.md` of `Firna-AI/skills`, holds no `@`.
