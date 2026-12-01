@@ -1,0 +1,32 @@
+# Hosted MCP server for outside apps
+
+- **Severity:** Medium. **Effort:** Large. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-01, from branch `calummoore/perth-75ko`, item 15 of the questions that the user answered on 1 December 2026, outside the scope of preset MCP servers.
+- **Location:** None.
+- **Reason:** The user chose to build the hosted MCP server as a change of its own, so it waits for its own brainstorm and plan.
+
+- **Terms:**
+  - **MCP server:** a program or a web address that gives an agent the tools of a service, through the Model Context Protocol.
+  - **Outside app:** an MCP client that runs outside Conductive, such as an agent on the computer of a member.
+  - **Workspace tools:** the calls that the agents of a cloud computer use to read and change the workspaces of their org. The program `conductive` serves them as the stdio MCP server `conductive mcp`, from `crates/cnd-tools/`.
+  - **Workspace token:** the secret of one workspace that its cloud computer gets at each start. The workspace tools send it to the Worker.
+- **Background:**
+  - The agents of each cloud computer get the workspace tools as a local MCP server. With the workspace token of that cloud computer, they read and change the workspaces, the sessions, and the messages of the org, as `docs/protocol/tokens-and-secrets.md:26-64` and `docs/protocol/agent-tool-access.md` say.
+  - An outside app has no way to call Conductive through MCP.
+  - On 1 December 2026 the user chose option C below: a remote MCP address with an OAuth sign-in on the Worker. It is a change of its own. It is not part of the change that adds preset MCP servers for the agents of the cloud computers.
+  - The Conductor comparison page listed "Hosted MCP server" as a row. Commit `8872e9252` removed that page on 16 November 2026, so no row needs an update.
+  - The change for preset MCP servers plans the route `/v1/mcp/<server>` on `api.conductive.build` for the agents of the cloud computers. When that change has merged, the hosted server needs another path.
+  - The brainstorm still has these questions: which calls the server gives and whether they match the workspace tools, which orgs and rights one sign-in reaches, the hostname and the path of the address, the consent page, the lifetime of a sign-in, and how a member sees and revokes the outside apps that signed in.
+- **Problem:** An outside app, such as an agent on the computer of a member, cannot read or act on the workspaces of Conductive through MCP.
+- **Impact if no action:** Members cannot use their Conductive workspaces from the agents and the tools that they run outside Conductive.
+- **Root question:** How does an outside app reach the workspaces of a member through MCP?
+- **Options:**
+  - **A.** A local stdio MCP server from the Mac app or from a CLI on the computer of the member. It signs in as the member. Cost: it works only where the program runs, and each computer needs it. Effort: Large.
+  - **B.** A remote MCP address on the Worker that takes a personal access token, which a member makes in Settings. Cost: a long-lived token that a person can copy and leak, and a new list of tokens with their revocation. Effort: Large.
+  - **C.** A remote MCP address on the Worker with an OAuth sign-in on the Worker. Each outside app signs in as one member, and the member can revoke it. Cost: an OAuth authorization server in the Worker, with its consent page, its client registration, and its token renewal. Effort: Large.
+- **Left out:** The workspace token as the credential of an outside app. The hosted server must never reuse it. Each process of a cloud computer can read it, it reaches each workspace of the org, and a copy keeps working after the member who copied it leaves the org, as `docs/protocol/isolation.md:131-146` says.
+- **Wider fix:** None, because the answer sets one way in for outside apps.
+- **Previous examples:** The workspace tools of each cloud computer, in `crates/cnd-tools/`.
+- **Recommendation:** C, as the user chose on 1 December 2026. Each outside app then acts as one signed-in member, with the rights of that member, and no person copies a long-lived token.
+- **Action:** fix after merge, apply C, because the user chose C on 1 December 2026 as a change of its own. First brainstorm the remaining questions with the `brainstorming` skill, then write its own plan under `plans/`.
