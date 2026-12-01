@@ -18,7 +18,7 @@
   - **Lookup:** The Worker's read of the saved repository's file tree on GitHub, which gives the list of skills in the Skills section.
   - **Selector:** `findSkillFolders` in `src/shared/skill-folders.ts`, which the lookup and the helper both call with a list of relative paths.
   - **Folder layout:** The rule that selects skill folders under `skills/`, at the top level, or as one root skill at the repository root.
-- **Background:** An org admin saves one public GitHub repository of skills, and both agents get its skill folders. A repository with a `skills` folder at its top must load skills only from that folder. The root and top-level layouts apply only when that folder is absent. The runner removes unsafe links from the copy before the helper selects folders. `docs/protocol/org-skills.md:145-157` states these rules.
+- **Background:** An org admin saves one public GitHub repository of skills, and both agents get its skill folders. A repository with a `skills` folder at its top must load skills only from that folder. The root and top-level layouts apply only when that folder is absent. The runner removes unsafe links from the copy before the helper selects folders. `docs/protocol/org-skills.md:154-166` states these rules.
 - **Problem:** The helper records files and links, but it omits directory entries. Consider a valid root `SKILL.md` and a dangling link at `skills/escape`. The runner removes the link but leaves `skills/`, so the helper wrongly selects the root skill.
 - **Impact if no action:** Both agents load instructions that the folder layout excludes. The lookup correctly reports no skills for the same repository.
 - **Root question:** How do the agents keep the correct skill layout when a folder has no files?
@@ -28,7 +28,7 @@
   - **C.** Give the shared selector an explicit layout input. Make both callers determine directory presence before selection. Update the selector and caller tests, and carry over the root-skill cases at `src/shared/skill-folders.test.ts:40-49`. A caller can still answer the folder question from files, so C adds no protection for the two existing callers. Effort: Medium.
 - **Left out:**
   - A and B are one approach in the helper walk. C is a second approach in the shared selector. The independent check found no other real choice.
-  - Keep unsafe links. This breaks link confinement, a security rule at `docs/protocol/org-skills.md:147`.
+  - Keep unsafe links. This breaks link confinement, a security rule at `docs/protocol/org-skills.md:156`.
   - Choose the layout from the files that remain. This breaks the approved rule that the layout depends on whether the `skills` folder exists. The protocol, the public guide, and the Worker test state that rule.
   - Let the runner write a Git-tree file list for the helper. It decides the layout before link removal. A removed root `SKILL.md` link would then still select a root skill that the copy cannot load. It also needs a new file and a new path from the runner to the helper. B is better on every point.
   - Let the runner remove empty folders. This fails the goal, because the helper still would not see `skills/`.
@@ -49,9 +49,9 @@
 
 The independent check reworded the root question. The first question named only one trigger, link removal. A `skills/` folder that holds only submodules can give the same wrong layout without any link.
 
-- The runner keeps removing links that leave the copy or point nowhere. Source: `docs/protocol/org-skills.md:147` and the runner's link removal. The reason holds. Kept.
-- The layout depends on whether the `skills` folder exists, not on the files that remain in it. Source: `docs/protocol/org-skills.md:148-157`, the public guide at `src/marketing/docs/cloud-computer.md:161-178`, and the Worker test. The reason holds. Kept.
-- The agents select from the closed copy on disk, not from the Git tree. Source: "the skill folders of the copy" at `docs/protocol/org-skills.md:145`, and the code. The reason holds. Kept.
+- The runner keeps removing links that leave the copy or point nowhere. Source: `docs/protocol/org-skills.md:156` and the runner's link removal. The reason holds. Kept.
+- The layout depends on whether the `skills` folder exists, not on the files that remain in it. Source: `docs/protocol/org-skills.md:157-166`, the public guide at `src/marketing/docs/cloud-computer.md:161-178`, and the Worker test. The reason holds. Kept.
+- The agents select from the closed copy on disk, not from the Git tree. Source: "the skill folders of the copy" at `docs/protocol/org-skills.md:154`, and the code. The reason holds. Kept.
 - Only the helper side changes, because the lookup is right. Source: the impact of the finding. This holds for folders. For removed `SKILL.md` links, the lookup is the wrong side. `plans/follow-ups/skills-lookup-unsafe-instruction-link.md` records that separate problem. Kept.
 - Link removal is the only trigger. Source: the background and the first root question of the finding. This does not hold, because submodules can give the same result. No option has to drop it, because A, B, and C all read physical folders. Only the root question and the wording of the regression change.
 
@@ -65,7 +65,7 @@ The independent check reworded the root question. The first question named only 
    - At `worker/app-api/skills-github.ts:84-85`, the Worker records a GitHub tree folder as `skills/`. So it gets the `skills` layout and shows the no-skills notice, at lines 94-98.
    - Both agents use this path. `claude-skills.ts:14` and `codex-skills.ts:35` call `prepareSkillView`. It calls `selectAgentSkills` at `skill-view.ts:93`, which calls `orgSkillFolders` at `skills.ts:60`. These four files are in `runner/sdk-helper/src/providers/`.
 2. The branch that found the defect also added its code. None of the four code files of the **Location** field exists on `origin/main` at `f85ffc2cf`. The helper walk has skipped folders since commit `303756dd5`. The Worker has recorded `path/` since commit `5b8b6f384`. Link removal came with commit `a5e749503`.
-3. The rule says what the finding claims, at `docs/protocol/org-skills.md:145-157`. `docs/protocol/org-skills-list.md:25-27` says that the lookup uses the same rule. The public guide repeats it at `src/marketing/docs/cloud-computer.md:161`, `:171`, and `:178`.
+3. The rule says what the finding claims, at `docs/protocol/org-skills.md:154-166`. `docs/protocol/org-skills-list.md:31-33` says that the lookup uses the same rule. The public guide repeats it at `src/marketing/docs/cloud-computer.md:161`, `:171`, and `:178`.
 4. The impact is visible. The agents load a root skill, or top-level skills, that the list does not show. The section shows the no-skills notice. For a repository that an admin trusts under `docs/protocol/org-skills-trust.md`, Claude also keeps the inline commands of that root skill. Trust covers the whole repository, so this does not raise the grade.
 5. The grades fit.
    - Medium: the list and the agents disagree, and the rule breaks. But the extra skill comes from the chosen repository, and no intended skill is lost. An earlier High defect, where a child skill replaced a root skill, lost an intended skill.

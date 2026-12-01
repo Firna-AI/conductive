@@ -1,0 +1,43 @@
+# Codex gets no rules from a CLAUDE.md-only repository
+
+- **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), from the agent checks of its Milestone 3 on 2026-11-28.
+- **Location:** `runner/sdk-helper/src/providers/codex-settings.ts:21-37` (the `config` values of each Codex start).
+- **Reason:** The rules file change does not change which repository rules Codex reads, and the fix adds a rule for which files Codex reads, which needs the user's choice.
+
+- **Source:** Implementation. **Category:** Product bug.
+- **Terms:**
+  - **Repository rules:** the `AGENTS.md` and `CLAUDE.md` files of the workspace's own repository.
+  - **Project doc:** the name that Codex gives a rules file of the repository. Codex reads `AGENTS.md` in the Git root and in each folder down to the working folder.
+  - **Codex home:** the folder that `CODEX_HOME` names. Codex reads the `AGENTS.md` of this folder before the project docs, and it never cuts that file.
+  - **Org rules file:** the one file of the org's skills repository whose path an admin saves in the Skills section of the org settings. Both agents follow it in each session.
+- **Background:**
+  - The runner starts `codex-cli 0.170.0` as `codex app-server`, with the `config` values of `codexSettings` in `runner/sdk-helper/src/providers/codex-settings.ts`. The repository folder is the working folder.
+  - The Codex home is `~/.conductive/codex` (`runner/sdk-helper/src/providers/environment.ts:33`). For a ChatGPT sign-in, it is a folder of the session, `~/.conductive/codex/session-homes/session-<hash>` (`runner/sdk-helper/src/providers/codex.ts:75` and `runner/sdk-helper/src/providers/codex-credentials.ts:19-34`). So Codex reads no `~/.codex/AGENTS.md` of the cloud computer.
+  - Codex reads no file above the Git root, and it reads no `CLAUDE.md`.
+  - The Codex setting `project_doc_fallback_filenames` names other file names that Codex reads in a folder without `AGENTS.md`. Its default is `[]`.
+  - The Codex setting `project_doc_max_bytes` limits the project docs. Its default is 32,768 bytes. Run `t6` of 2026-11-28 cut a repository `AGENTS.md` of 40 KB at 32,768 bytes. Run `t5` of the same day loaded a home `AGENTS.md` of 40 KB in full.
+  - Claude reads `CLAUDE.md`. So many repositories keep their agent rules only in `CLAUDE.md`.
+  - On 2026-11-28, the user chose rules file decision 4 A with a join: the runner joins `~/.codex/AGENTS.md` of the cloud computer to the org rules file, in the one `AGENTS.md` of the Codex home. `docs/protocol/org-skills-rules-file.md`, under "Home rules files", states it. That join adds no repository rules.
+  - No protocol doc states yet which repository rules files each agent reads. The term Rules file in `docs/protocol/org-skills.md` says: "Claude reads `CLAUDE.md` files, or `AGENTS.md` files when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files."
+  - Run `x1-start` of 2026-11-28 showed that Codex read the `AGENTS.md` of its home and of the repository. It did not read `~/.codex/AGENTS.md`, `~/AGENTS.md`, `~/code/AGENTS.md`, or any `CLAUDE.md`.
+  - Nobody ran the fix of option B.
+- **Problem:** In a repository with only `CLAUDE.md`, Codex gets no repository rules. Run `x4-claude-only` of 2026-11-28 showed it, against `codex-cli 0.170.0` with a local fake model server that recorded each model request.
+- **Impact if no action:** Codex ignores the rules of such a repository, with no sign in the app. Claude follows them in the same workspace, so the two agents act in different ways.
+- **Root question:** Which repository rules does Codex follow when the repository keeps them only in `CLAUDE.md`?
+- **Options:**
+  - **A.** Tell users in the public guide `src/marketing/docs/cloud-computer.md`, near "Add a rules file", to add an `AGENTS.md` to such a repository. Each repository then needs a change. Effort: Small.
+  - **B.** Set `project_doc_fallback_filenames = ["CLAUDE.md"]` in the `config` values of each Codex start. Codex then reads `CLAUDE.md` in each folder without `AGENTS.md`, within the limit of `project_doc_max_bytes`. An `@` import line of such a file reaches Codex as text, because Codex follows no imports. Effort: Small.
+  - **C.** The runner joins the `CLAUDE.md` of the repository root to the `AGENTS.md` of each Codex home when the repository has no `AGENTS.md`. Nested folders then get nothing. Codex never cuts that text, as run `t5` showed for a home file, unlike a project doc. Effort: Medium.
+  - Each option except A adds a requirement. The fix states it in a protocol doc, and it updates the term Rules file in `docs/protocol/org-skills.md`.
+- **Left out:**
+  - An `AGENTS.md` that the runner writes into a repository folder without one. The list of changed files in the app then shows it as a new file, and a commit of an agent can add it to the repository.
+  - Change nothing. Codex then keeps ignoring the rules of such a repository.
+- **Wider fix:** B, because the own setting of Codex covers each folder and each repository, with no change in each repository.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/claude-skips-repository-agents-md.md` has the same class for Claude: an agent that gets no rules from a repository that keeps them in the file of the other agent. One rule for both agents can answer both items.
+  - `plans/follow-ups/codex-0-170-real-login-check.md` names the same file, `codex-settings.ts`. Its check with real logins can also confirm option B, when B lands first.
+- **Recommendation:** B. One setting of Codex covers each folder, in the same way as `AGENTS.md`. Run it once first, because nobody ran it.
+- **Action:** ask the user, because B adds behaviour at a boundary that no requirement covers: which repository rules files Codex reads.

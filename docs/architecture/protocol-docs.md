@@ -253,7 +253,8 @@ This page lists each protocol doc and what it covers.
   - [Base prompts](../protocol/base-prompts.md): the base prompt of Claude
     agents and the base instructions of Codex agents.
   - [Agent instructions: how each agent gets them](../protocol/agent-instructions-delivery.md):
-    the system instructions of each agent, and the ways that were rejected.
+    the system instructions of each agent, the ways that were rejected,
+    and why the rules file of the skills repository takes another way.
 - [Waitlist](../protocol/waitlist.md): app access, the waitlist screen, the
   ways in, the approval email, and the record of app access.
 - [Invite and referral codes](../protocol/waitlist-codes.md): the codes of

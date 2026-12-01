@@ -33,6 +33,7 @@ than decision 4.
 
 Contract owners:
 
+- [Org skills: the rules file](../docs/protocol/org-skills-rules-file.md).
 - [Org skills](../docs/protocol/org-skills.md#what-loads),
   [The copy](../docs/protocol/org-skills-copy.md), and
   [The list of skills](../docs/protocol/org-skills-list.md).
@@ -275,16 +276,20 @@ decision.
 - Before the first copy ends, no rules load, as no skills load.
 - Imports, from decision 5 D. The helper builds one rules text from the
   saved file before it gives the text to either agent:
-  - An import candidate is an `@` at the start of a line or after white
-    space, followed by a path that ends at white space. This is Claude's
-    rule. The helper applies it everywhere in the text, also in code
-    blocks and code spans. Reason: a helper that skips code must copy
-    each odd case of Claude's parser, and a missed case leaves a live
-    import.
+  - An import candidate is each `@` that does not follow a letter or a
+    digit. Its path runs to the next white space. The helper applies this
+    rule everywhere in the text, also in code blocks and code spans.
+    Reason: Claude reads imports from the text tokens of its Markdown
+    reader, so it also imports after bold text, after a code span, after
+    an escape, and inside link brackets (Milestone 2 check of the saved
+    scan). A rule that catches more than Claude's cannot miss a new token
+    kind. A copy of Claude's exact rule was rejected, because a Claude
+    update can change it. A rule for every `@` was rejected, because it
+    also changes e-mail addresses. Agent's call, 2026-12-01.
   - A candidate whose path is relative, and that resolves to a regular
     UTF-8 file inside the copy, is replaced by the text of that file. The
-    helper expands that text in the same way, up to five levels, as
-    Claude does. A file that is already open on the path is not expanded
+    helper expands that text in the same way, at most five files deep,
+    with the saved file as the first, as Claude does (Milestone 3 run). A file that is already open on the path is not expanded
     again.
   - Each other candidate stays as text, with a backslash before its `@`.
     Claude reads `\@` as text, not as an import (Milestone 3). Reason:
@@ -294,6 +299,8 @@ decision.
     path, or a path that resolves outside the copy, gives a log warning.
     A candidate that points nowhere gives no warning, because most are
     mentions.
+- While an org rules file loads, the runner writes a warning to its log
+  when a home rules file exists, as option A of decision 4 says.
   - The expanded text holds no live import. Both agents get the same
     expanded text.
 - Claude: the helper writes the expanded text to `CLAUDE.md` in the
@@ -393,29 +400,29 @@ for members, and for a suspended org.
 
 Depends on: 1
 
-- [ ] Replace skills decision 3 A in `docs/protocol/org-skills.md` with
+- [x] Replace skills decision 3 A in `docs/protocol/org-skills.md` with
       decisions 2 C and 3 A. State the rules file, its path, detection,
       size warning, and Save rules.
-- [ ] State the lookup notices of the rules file in
+- [x] State the lookup notices of the rules file in
       `docs/protocol/org-skills-list.md`, with the cut tree, the folder,
       the link, and the private repository.
-- [ ] Add `app/org-settings/cloud-computer/skills/rules-file` where
+- [x] Add `app/org-settings/cloud-computer/skills/rules-file` where
       `docs/protocol/org-skills.md` and `org-skills-list.md` list the
       mockup pages.
-- [ ] State decision 5 D: which imports expand, and which stay as text.
-- [ ] State when the rules file updates in
+- [x] State decision 5 D: which imports expand, and which stay as text.
+- [x] State when the rules file updates in
       `docs/protocol/org-skills-copy.md`.
-- [ ] State in `docs/protocol/agent-instructions-delivery.md` that the
+- [x] State in `docs/protocol/agent-instructions-delivery.md` that the
       rules file of the skills repository reaches the agents as a rules
       file, apart from the agent instructions, and why.
-- [ ] State decision 4 A with the join: each agent follows the org rules
+- [x] State decision 4 A with the join: each agent follows the org rules
       file and its home rules file.
-- [ ] Update the Cloud computer guide in
+- [x] Update the Cloud computer guide in
       `src/marketing/docs/cloud-computer.md`. Read every public guide in
       full for sentences that restate the changed facts.
-- [ ] Read the Terms and Privacy pages in full. Update each sentence that
+- [x] Read the Terms and Privacy pages in full. Update each sentence that
       restates a changed fact. A Terms change also sets its effective date.
-- [ ] Check each relative link of each changed Markdown file.
+- [x] Check each relative link of each changed Markdown file.
 
 ## Milestone 3: Check the agent behaviour
 
@@ -434,7 +441,7 @@ evidence under `.context/skills-rules-file/`.
       `project_doc_max_bytes`, and which file it cuts first.
 - [x] For decision 4, confirm that Claude reads `~/.claude/CLAUDE.md`
       after the org file and before the repository rules.
-- [ ] Check two problems that the options check found outside this
+- [x] Check two problems that the options check found outside this
       change. Codex may count the agent instructions in its 32 KiB total.
       Claude reads no `AGENTS.md`, so a repository with only `AGENTS.md`
       gives Claude no repository rules. Record a follow-up item for each
@@ -476,6 +483,16 @@ Depends on: 2, 3
       for an import inside the copy, a nested import, the depth limit, a
       loop, an absolute and a `~/` path, a `..` path that leaves the copy,
       a mention, and a candidate in a code block.
+- [ ] Test the import rule with the cases of the saved scan in
+      `.context/skills-rules-file/decision-5-check/scan.mjs`: an import
+      after bold text, after a code span, after an escape, and inside link
+      brackets. Check the written text with Claude's own parser, as that
+      scan does, and confirm that no import stays live.
+- [ ] Warn in the runner log when a home rules file exists while an org
+      rules file loads.
+- [ ] Rewrite the reason in `docs/protocol/skill-sources.md` that says the
+      runner starts Claude with the project settings only. The runner
+      keeps the user folder of Claude without skills.
 - [ ] Give the file to Claude with the `user` source and
       `cleanupPeriodDays`, as the design says.
 - [ ] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
