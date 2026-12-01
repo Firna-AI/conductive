@@ -1,4 +1,8 @@
-import { isScheduledWakeUp, type PendingCommand } from './pending-command'
+import {
+  isScheduledWakeUp,
+  type PendingMessageCommand,
+} from './pending-command'
+import type { FiredWakeUpDelivery } from './session-wake-up-records'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 
@@ -6,26 +10,26 @@ import type { StoredTurn } from './types'
 export async function continueUnanswered(
   transaction: ChatTransaction,
   previous: StoredTurn,
-  pending: readonly PendingCommand[],
+  commands: ReadonlyMap<string, PendingMessageCommand>,
   randomId: () => string,
   keep: {
     messages: 'unanswered' | 'queued' | 'none'
-    scheduledWakeUps: boolean
+    scheduledWakeUps: ReadonlyMap<string, FiredWakeUpDelivery | undefined>
+    waitForRunnerEnd?: string
   },
 ): Promise<string[]> {
   const turns: StoredTurn[] = []
   let next: StoredTurn | undefined
   let hasScheduledWake = false
-  for (const command of pending) {
+  for (const id of previous.messageIds) {
+    const command = commands.get(id)
+    const scheduledWake = keep.scheduledWakeUps.has(id)
     if (
-      (command.type !== 'turn' && command.type !== 'message') ||
-      command.turnId !== previous.id
+      !scheduledWake &&
+      (!command || isScheduledWakeUp(command) || keep.messages === 'none')
     )
       continue
-    const scheduledWake = isScheduledWakeUp(command)
-    if (scheduledWake ? !keep.scheduledWakeUps : keep.messages === 'none')
-      continue
-    const message = await transaction.message(command.messageId)
+    const message = await transaction.message(id)
     if (
       !message ||
       (!scheduledWake &&
@@ -46,6 +50,9 @@ export async function continueUnanswered(
         state: 'queued',
         closeAfterStop: false,
         stopRequest: null,
+        ...(keep.waitForRunnerEnd
+          ? { waitForRunnerEnd: keep.waitForRunnerEnd }
+          : {}),
       }
       turns.push(next)
       hasScheduledWake = false
@@ -55,7 +62,13 @@ export async function continueUnanswered(
     next.messageIds.push(message.id)
     await transaction.saveMessageTurn(message.id, next.id)
     await transaction.saveCommand({
-      ...command,
+      ...(command ?? {
+        sessionId: previous.sessionId,
+        messageId: id,
+        wakeUp: true,
+        scheduledWakeUpId: keep.scheduledWakeUps.get(id)?.delivery.id,
+        attachments: [],
+      }),
       commandId: randomId(),
       type,
       turnId: next.id,

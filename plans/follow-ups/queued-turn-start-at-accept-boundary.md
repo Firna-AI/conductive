@@ -5,6 +5,7 @@
 - **Added:** 2026-11-16, from branch `calummoore/quito-0ojg` (pull request #379), the wider fix of review finding 1.
 - **Updated:** 2026-11-20, from read-only watch-call research. The additional resume-recovery gap below has not been reproduced.
 - **Updated:** 2026-11-23, from the review of `calummoore/agent-scheduling-wake-future-nlp0`. The shared boundary also covers watch wakes and scheduled wake-ups.
+- **Updated:** 2026-12-01. A confirmed computer stop restores the start request for each wake-up it moves.
 - **Location:** `worker/chat/session-watches.ts`, `worker/chat/session-wake-ups.ts`, `worker/chat/wake-resume.ts`, `worker/tools/session-write-composition.ts`, and `worker/secrets/notice-delivery.ts`.
 - **Reason:** The shared fix changes admission for every automatically queued turn. The direct wake-up and watch fixes keep their own retry.
 
@@ -28,7 +29,7 @@
 - **Root question:** How does each turn that the server queues reach a ready computer, without each path having to remember it?
 - **Options:**
   - **A.** Keep a helper for each path, and check each new path in review. Effort: Small.
-  - **B.** Make the start the default at the accept boundary. Save the start intent with each accepted automatic turn or message command. After the chat queue releases, flush a connected runner or start the computer in the cases of an open. Keep the intent until handoff, accepted start, or a deliberate wait such as Try again. Move scheduled wake-ups, watch wakes, late secret answers, and session-tool writes to this path. The browser message path opts out because the app open already starts the computer. Session-tool writes keep their `resume` reply. Effort: Large.
+  - **B.** Make the start the default at the accept boundary. Save the start intent with each accepted automatic turn or message command. After the chat queue releases, flush a connected runner or start the computer in the cases of an open. Keep the intent through handoff until the automatic input has an answer or reaches a deliberate wait such as Try again. The same rule can use a new start intent when a computer stop moves the input to a new automatic turn. Move scheduled wake-ups, watch wakes, late secret answers, and session-tool writes to this path. The browser message path opts out because the app open already starts the computer. Session-tool writes keep their `resume` reply. Effort: Large.
 - **Left out:** A computer that starts whenever any queued turn exists, because a turn that cannot dispatch would restart the computer after each idle stop.
 - **Wider fix:** B. It removes the class, because no path can skip the step.
 - **Previous examples:** The late notice of a secret request first exposed the gap. The scheduled wake-up and watch resume tests also cover a stop that disconnects the runner before the workspace reports Stopped.

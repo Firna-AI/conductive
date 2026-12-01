@@ -57,6 +57,7 @@ export function createWorkspaceLifecycle(
             state.workspaceId,
             state.automaticRestartAt !== undefined && restartFailed,
             restartFailed,
+            isConfirmedStopped(state) && !restartFailed,
           )
         }
         return projected

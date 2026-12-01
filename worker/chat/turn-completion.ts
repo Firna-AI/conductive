@@ -1,19 +1,41 @@
 import type { Session } from '../../src/shared/generated/Session'
 
 import { continueUnanswered } from './continuation'
+import { turnMessageCommands } from './pending-command'
+import { readySessionWatches } from './session-watch-end'
+import { unansweredWakeUps } from './session-wake-up-answers'
+import type { FiredWakeUpDelivery } from './session-wake-up-records'
 import { firstStopRequester } from './stop-request'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
-import { readySessionWatches } from './session-watch-end'
 
 type TurnEnd =
-  | { state: 'stopped'; local?: { keepQueued: boolean } }
+  | {
+      state: 'stopped'
+      local?: {
+        keepQueued: boolean
+        waitForRunnerEnd?: true
+        confirmedComputerStop?: boolean
+      }
+      emptyContinuationOf?: string
+    }
   | {
       state: 'failed'
       retryMessageId?: string
       error?: { code: string; message: string }
+      interrupt?: true
+      runnerVersionRefused?: true
     }
   | { state: 'finished' }
+
+export async function removeTurnInterrupts(
+  view: ChatTransaction,
+  turn: StoredTurn,
+) {
+  for (const command of await view.pending())
+    if (command.type === 'interrupt' && command.turnId === turn.id)
+      await view.removeCommand(command.commandId)
+}
 
 /** Commit an end and advance the session and its waiting turns together. */
 export class TurnCompletion {
@@ -42,30 +64,56 @@ export class TurnCompletion {
     )
     turn.started ??= turn.state === 'running' || turn.state === 'stopping'
     const leaveOpen = !turn.closeAfterStop && this.session.closedAt === null
-    const keepWakeUps = leaveOpen && noStopRequest
+    const versionRefused = end.state === 'failed' && end.runnerVersionRefused
+    const keepWakeUps = leaveOpen && noStopRequest && !versionRefused
     const localStop = end.state === 'stopped' ? end.local : undefined
     const keepUnanswered =
       (end.state === 'finished' && !turn.loginFailure) ||
-      (turn.refusedWakeUp && noStopRequest)
+      (turn.refusedWakeUp && noStopRequest && !versionRefused)
     const keepOtherInput = keepUnanswered
       ? 'unanswered'
       : localStop?.keepQueued
         ? 'queued'
         : 'none'
     const pending = await this.transaction.pending()
+    const commands = turnMessageCommands(pending, turn)
+    const scheduled = keepWakeUps
+      ? await unansweredWakeUps(
+          this.transaction,
+          turn,
+          commands,
+          end.state === 'failed' || turn.loginFailure ? 'joined' : 'all',
+        )
+      : new Map<string, FiredWakeUpDelivery | undefined>()
+    const interruptId =
+      (end.state === 'failed' && end.interrupt) ||
+      (localStop?.waitForRunnerEnd && scheduled.size)
+        ? this.randomId()
+        : undefined
     const moved =
-      leaveOpen && (keepWakeUps || keepOtherInput !== 'none')
+      leaveOpen && (scheduled.size || keepOtherInput !== 'none')
         ? await continueUnanswered(
             this.transaction,
             turn,
-            pending,
+            commands,
             this.randomId,
             {
               messages: keepOtherInput,
-              scheduledWakeUps: keepWakeUps,
+              scheduledWakeUps: scheduled,
+              waitForRunnerEnd: interruptId,
             },
           )
         : []
+    if (localStop?.confirmedComputerStop) {
+      const deliveries = moved.flatMap((id) => {
+        const wake = scheduled.get(id)
+        return wake ? [wake.delivery] : []
+      })
+      await this.transaction.wakeUps.restoreResumes(
+        deliveries,
+        this.transaction.now,
+      )
+    }
     if (localStop && !turn.loginFailure) {
       const movedIds = new Set(moved)
       await this.transaction.emit(
@@ -82,7 +130,16 @@ export class TurnCompletion {
         occurredAt,
       )
     }
-    if (turn.loginFailure) {
+    if (versionRefused) {
+      for (const wake of (
+        await this.transaction.wakeUps.firedForMessages(turn.messageIds)
+      ).values())
+        if (!wake.answered)
+          await this.transaction.wakeUps.endDelivery(wake.delivery)
+      if (turn.waitForRunnerEnd)
+        await this.transaction.removeCommand(turn.waitForRunnerEnd)
+      delete turn.loginFailure
+    } else if (turn.loginFailure) {
       const retryMessageId = turn.messageIds[0]
       const error = { code: 'agent_login_required', message: turn.loginFailure }
       await this.transaction.emit({
@@ -108,6 +165,13 @@ export class TurnCompletion {
       if ('turnId' in command && command.turnId === turn.id)
         await this.transaction.removeCommand(command.commandId)
     }
+    if (interruptId)
+      await this.transaction.saveCommand({
+        type: 'interrupt',
+        commandId: interruptId,
+        sessionId: turn.sessionId,
+        turnId: turn.id,
+      })
     await this.transaction.capabilityNotes.release(turn.sessionId, turn.id)
     await this.transaction.saveTurn(turn)
     await this.transaction.queueFixes.end(
@@ -117,6 +181,7 @@ export class TurnCompletion {
       this.transaction.now,
     )
     await readySessionWatches(this.transaction, turn)
+    let preceding: string | undefined
     if (this.session.activeTurnId === turn.id) {
       this.session.retryMessageId =
         end.state === 'failed' &&
@@ -129,8 +194,17 @@ export class TurnCompletion {
         await this.cancelWaiting(following)
       }
     } else {
-      await this.unlink(turn.id, following)
+      preceding = await this.unlink(turn.id, following)
     }
+    if (
+      end.state === 'stopped' &&
+      end.emptyContinuationOf &&
+      (await this.transaction.newestTurn(this.session.id)) === turn.id
+    )
+      await this.transaction.saveNewestTurn(
+        this.session.id,
+        preceding ?? end.emptyContinuationOf,
+      )
     await this.saveSession()
     this.transaction.endedTurns.push({
       turnId: turn.id,
@@ -163,7 +237,7 @@ export class TurnCompletion {
   private async unlink(
     turnId: string,
     following: string | null,
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     let currentId = this.session.activeTurnId
     while (currentId) {
       const current = await this.transaction.turn(currentId)
@@ -171,7 +245,7 @@ export class TurnCompletion {
       if (current.nextTurnId === turnId) {
         current.nextTurnId = following
         await this.transaction.saveTurn(current)
-        return
+        return current.id
       }
       currentId = current.nextTurnId ?? null
     }

@@ -47,11 +47,15 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says.
   its workspace tools follow the setter.
 - A running turn that a wake-up joins keeps its own sender and the rights
   of that sender, as for a message of another member that joins a turn.
-- When a turn ends without an explicit Stop, a later turn of the session
-  takes each unanswered wake-up. This includes a failure, a cloud
-  computer stop, and a restart of the software or the cloud computer.
-  A failed turn that passes a wake-up to a later turn offers no Try again.
+- After a stop or restart without an explicit Stop, a later turn of the
+  session takes each unanswered wake-up. When the cloud computer stops,
+  that later turn can start it again under the setter's current rights.
+- After a failure, a later turn takes each unanswered wake-up that joined
+  the failed turn. When a wake-up started the failed turn, the usual
+  Try again rule applies. A failed turn that passes a wake-up to a later
+  turn offers no Try again.
   [Messages](messages-and-attachments.md#messages) gives the retry rule.
+- Refusal of an outdated runner fails the turn and ends its wake-up there.
 - That later turn acts for the setter, also when messages of other members
   move with the wake-up. The messages and the wake-up keep their order.
 - At delivery, the membership and session login checks apply to the

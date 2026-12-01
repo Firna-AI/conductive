@@ -8,6 +8,7 @@ import type { IncomingRunnerEnvelope } from './runner-input'
 import type { ChatTransaction } from './store'
 import { refuseReportRepair } from './repair-refusal'
 import { verifiedTurn } from './turn-context'
+import { removeTurnInterrupts } from './turn-completion'
 import { TurnLifecycle } from './turn-lifecycle'
 import { isRecord } from '../http'
 
@@ -61,17 +62,14 @@ export async function refuseRunnerEvent(
   await transaction.emit(marker, occurredAt)
   if (type === 'skills.updated')
     await transaction.skills.refused(message.streamId, repairFailed, occurredAt)
-  if (
-    target?.active &&
-    !target.ended &&
-    target.started === true &&
-    (type === 'turn.completed' || type === 'turn.failed')
-  ) {
-    await new TurnLifecycle(transaction, target.session).runnerEnded(
-      target.turn,
-      null,
-      occurredAt,
-      randomId,
-    )
+  if (target && (type === 'turn.completed' || type === 'turn.failed')) {
+    if (target.ended) await removeTurnInterrupts(transaction, target.turn)
+    else if (target.active && target.started === true)
+      await new TurnLifecycle(transaction, target.session).runnerEnded(
+        target.turn,
+        null,
+        occurredAt,
+        randomId,
+      )
   }
 }

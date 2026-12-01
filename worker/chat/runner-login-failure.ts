@@ -28,8 +28,13 @@ export async function failCommandLogin(
         return
       const session = await transaction.session(turn.sessionId)
       if (!session || session.activeTurnId !== turn.id) return
-      if (isScheduledWakeUp(command))
+      if (isScheduledWakeUp(command)) {
         await transaction.removeCommand(command.commandId)
+        await transaction.wakeUps.endDeliveryForMessage(
+          command.messageId,
+          command.scheduledWakeUpId,
+        )
+      }
       await new TurnLifecycle(transaction, session).fail(
         turn.id,
         reason ??

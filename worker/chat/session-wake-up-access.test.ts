@@ -158,6 +158,7 @@ it.each(['completion', 'computer restart'] as const)(
       f.runner.emit(terminalEvent(running, 'finished'))
     } else {
       await f.chat.stopWorkspace(WORKSPACE_ID, true)
+      f.runner.emit(terminalEvent(running, 'stopped'))
       await f.connect(f.runner)
       f.runner.emit({ type: 'runner.ready' })
     }

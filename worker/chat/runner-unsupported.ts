@@ -1,5 +1,5 @@
 import type { ChatStore } from './store'
-import { TurnLifecycle } from './turn-lifecycle'
+import { TurnCompletion } from './turn-completion'
 import type { ChatDependencies } from './types'
 import type { WorkspaceEventEnvelope } from './workspace-events'
 
@@ -16,31 +16,38 @@ export async function failUnsupportedRunner(
     workspaceId,
     async (transaction) => {
       for (const session of await transaction.sessions()) {
-        const lifecycle = new TurnLifecycle(transaction, session)
+        const completion = new TurnCompletion(
+          transaction,
+          session,
+          dependencies.randomId,
+        )
         let turn = session.activeTurnId
           ? await transaction.turn(session.activeTurnId)
           : undefined
         while (turn && ['queued', 'running', 'stopping'].includes(turn.state)) {
           const nextTurnId = turn.nextTurnId
-          await lifecycle.runnerEnded(
-            turn,
-            {
-              type: 'turn.failed',
-              sessionId: session.id,
-              turnId: turn.id,
-              error: {
-                code: 'runner_protocol_unsupported',
-                message: unsupportedRunnerReason,
-              },
-              retryMessageId: turn.messageIds[0] ?? '',
-              durationMs: Math.max(
-                0,
-                transaction.now - (turn.startedAt ?? transaction.now),
-              ),
-            },
-            transaction.now,
-            dependencies.randomId,
-          )
+          const error = {
+            code: 'runner_protocol_unsupported',
+            message: unsupportedRunnerReason,
+          }
+          const retryMessageId = turn.messageIds[0] ?? ''
+          await transaction.emit({
+            type: 'turn.failed',
+            sessionId: session.id,
+            turnId: turn.id,
+            error,
+            retryMessageId,
+            durationMs: Math.max(
+              0,
+              transaction.now - (turn.startedAt ?? transaction.now),
+            ),
+          })
+          await completion.finish(turn, {
+            state: 'failed',
+            error,
+            retryMessageId,
+            runnerVersionRefused: true,
+          })
           turn = nextTurnId ? await transaction.turn(nextTurnId) : undefined
         }
       }

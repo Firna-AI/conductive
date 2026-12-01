@@ -245,9 +245,14 @@ export function createWorkspaceIntegration(
           sender: identity,
         })
       },
-      stopped: async (id, keepQueued, restartFailed) => {
+      stopped: async (id, keepQueued, restartFailed, confirmedComputerStop) => {
         for (const hook of stoppedHooks) await hook(id, restartFailed)
-        await chat.stopWorkspace(id, keepQueued, restartFailed)
+        await chat.stopWorkspace(
+          id,
+          keepQueued,
+          restartFailed,
+          confirmedComputerStop,
+        )
         context.waitUntil(reconcileStopped())
       },
     },

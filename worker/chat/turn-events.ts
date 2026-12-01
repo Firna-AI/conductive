@@ -1,9 +1,13 @@
 import type { AgentChatEvent } from '../../src/shared/generated/AgentChatEvent'
 import { HttpError } from '../http'
 import { markSent } from './messages'
+import { isScheduledWakeUp } from './pending-command'
+import { removeReplayedWakeUp } from './replayed-wake-up-answer'
 import { readRunnerEventIdentity } from './runner-event-identity'
+import { isWakeUpAnswer } from './session-wake-up-answers'
 import { sameAgent } from './sessions'
 import type { ChatTransaction } from './store'
+import { removeTurnInterrupts } from './turn-completion'
 import { verifiedTurn } from './turn-context'
 import { TurnLifecycle } from './turn-lifecycle'
 
@@ -95,6 +99,16 @@ export async function prepareAgentEvent(
       olderRunner = true
   }
   return async () => {
+    if (isWakeUpAnswer(event)) {
+      for (const [
+        messageId,
+        wake,
+      ] of await transaction.wakeUps.firedForMessages(acknowledged)) {
+        await transaction.wakeUps.answer(wake)
+        if (target.ended)
+          await removeReplayedWakeUp(transaction, session, turn, messageId)
+      }
+    }
     if (
       (event.type === 'assistant.completed' ||
         event.type === 'turn.completed' ||
@@ -123,19 +137,8 @@ export async function prepareAgentEvent(
       }
     }
     if (target.ended) {
-      if (
-        turn.state === 'failed' &&
-        turn.started === true &&
-        (event.type === 'turn.completed' || event.type === 'turn.failed')
-      )
-        for (const command of await transaction.pending()) {
-          if (
-            command.type === 'interrupt' &&
-            command.sessionId === session.id &&
-            command.turnId === turn.id
-          )
-            await transaction.removeCommand(command.commandId)
-        }
+      if (event.type === 'turn.completed' || event.type === 'turn.failed')
+        await removeTurnInterrupts(transaction, turn)
       await transaction.emit(event, occurredAt, true)
       return
     }
@@ -150,7 +153,12 @@ export async function prepareAgentEvent(
       if (
         (command.type === 'turn' || command.type === 'message') &&
         command.turnId === turn.id &&
-        acknowledged.includes(command.messageId)
+        acknowledged.includes(command.messageId) &&
+        !(
+          event.type === 'turn.completed' &&
+          event.state === 'stopped' &&
+          isScheduledWakeUp(command)
+        )
       ) {
         await transaction.removeCommand(command.commandId)
       }

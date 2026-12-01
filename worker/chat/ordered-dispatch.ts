@@ -29,10 +29,10 @@ export async function commandDispatchState(
   if (!session) return 'skip'
   if ('turnId' in command) {
     const turn = await view.turn(command.turnId)
-    // Copy and runner-compatibility failures can stop a process after ending its turn.
+    // Some local ends still need the runner to end its work and replay its answers.
     if (
       command.type === 'interrupt' &&
-      turn?.state === 'failed' &&
+      (turn?.state === 'failed' || turn?.state === 'stopped') &&
       turn.started === true
     )
       return 'send'
@@ -43,6 +43,12 @@ export async function commandDispatchState(
       turn.state === 'failed'
     )
       return 'skip'
+    if (
+      'messageId' in command &&
+      turn.waitForRunnerEnd &&
+      (await view.command(turn.waitForRunnerEnd))
+    )
+      return 'wait'
   }
   if (await new TurnLifecycle(view, session).canDispatch(command)) return 'send'
   return session.closedAt === null ? 'wait' : 'skip'

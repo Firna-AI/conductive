@@ -20,6 +20,6 @@
 - **Left out:** Sending the refused command would bypass the new access check. Leaving the turn running would still strand the input.
 - **Wider fix:** A. The turn lifecycle can apply one stop and continuation rule to each refused first command.
 - **Previous examples:** A scheduled wake-up uses the interrupt response to settle a refused first command. `worker/chat/session-wake-up-refused.test.ts` covers both transport cases.
-- **Related:** [Runner liveness after a provider stop](runner-liveness-after-provider-stop.md) describes the difference between a send and an acknowledgement during recovery.
+- **Related:** [Runner liveness after a provider stop](runner-liveness-after-provider-stop.md) describes the difference between a send and an acknowledgement during recovery. [Turn end required cause](turn-end-required-cause.md) sets the input rule once an end is decided. This item also has to settle an ordinary first send whose receipt is missing.
 - **Recommendation:** A. It uses the existing runner protocol and provides a confirmed end before another turn starts.
 - **Action:** fix after merge, apply A, because the ordinary command path is outside the scheduled wake-up change.

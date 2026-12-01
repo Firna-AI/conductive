@@ -78,6 +78,8 @@ export interface StoredTurn {
   stopRequest?: TurnStopRequester | null
   /** Internal waiting work. Older records have no successor. */
   nextTurnId?: string | null
+  /** Interrupt command for the old turn whose end must reach the Worker first. */
+  waitForRunnerEnd?: string
   gateway?: TurnTokenState
   /** The dispatched own endpoint model, without login metadata or secrets. */
   endpointModel?: string

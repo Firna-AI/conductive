@@ -1,7 +1,7 @@
 import type { RunnerChangeModel } from '../../src/shared/generated/RunnerChangeModel'
 import type { RunnerInterrupt } from '../../src/shared/generated/RunnerInterrupt'
 import type { RunnerNotice } from '../../src/shared/generated/RunnerNotice'
-import type { StoredAttachment } from './types'
+import type { StoredAttachment, StoredTurn } from './types'
 
 /** Credentials enter only the live command, after this record is read. */
 export type PendingCommand =
@@ -21,8 +21,22 @@ export type PendingCommand =
   /** A notice keeps only note IDs. Dispatch reads the words from history. */
   | (Omit<RunnerNotice, 'notices'> & { noticeIds: readonly string[] })
 
-export function isScheduledWakeUp(
-  command: Extract<PendingCommand, { messageId: string }>,
-): boolean {
+export function isScheduledWakeUp(command: PendingMessageCommand): boolean {
   return command.wakeUp === true && command.sessionWatchId === undefined
+}
+
+export type PendingMessageCommand = Extract<
+  PendingCommand,
+  { messageId: string }
+>
+
+export function turnMessageCommands(
+  pending: readonly PendingCommand[],
+  turn: StoredTurn,
+): Map<string, PendingMessageCommand> {
+  const messages = new Map<string, PendingMessageCommand>()
+  for (const command of pending)
+    if ('messageId' in command && command.turnId === turn.id)
+      messages.set(command.messageId, command)
+  return messages
 }

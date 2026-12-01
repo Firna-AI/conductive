@@ -36,6 +36,7 @@ export interface WorkspacePlatform {
     workspaceId: string,
     keepQueued?: boolean,
     restartFailed?: boolean,
+    confirmedComputerStop?: boolean,
   ): Promise<void>
   stopping?(workspaceId: string): Promise<void>
   deviceWaiting?(workspaceId: string): Promise<boolean>

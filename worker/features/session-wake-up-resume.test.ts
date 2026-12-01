@@ -195,3 +195,40 @@ it('retains a scheduled wake-up after lifecycle admission refuses its resume', a
     start: { kind: 'resume' },
   })
 })
+
+it('resumes the computer for a moved wake-up after a confirmed stop', async () => {
+  const active = (fixture = await agentWriteFixture(bundle))
+  const sandbox = 'bx_wake_up'
+  const actor = await readyWakeCaller(active, sandbox)
+  const at = DEVICE_TEST_NOW + 60_000
+  const { wakeUp } = await scheduleWakeUp(active, {
+    at,
+    text: 'Check after stop',
+  })
+  await actor.advanceStartAlarm(at)
+  const fired = (await wakeUpEvents(active)).find(
+    (event) => event.type === 'session.wake-up-fired',
+  )
+  if (!fired) throw new Error('The fired wake-up is missing.')
+  expect(fired).toMatchObject({
+    wakeUpId: wakeUp.id,
+    turnId: active.sourceTurnId,
+  })
+  expect(await active.sourceRunner.inbox.next()).toMatchObject({
+    type: 'message',
+    turnId: active.sourceTurnId,
+    message: { id: fired.messageId, sender: { id: 'member' } },
+  })
+  expect(active.boat.resumeIds).toEqual([])
+
+  active.boat.states.set(sandbox, 'archived')
+  await actor.lifecycleStopped()
+  expect(await actor.readLifecycle()).toMatchObject({ state: 'stopped' })
+  expect(active.boat.resumeIds).toEqual([])
+  await actor.advanceStartAlarm(at + 1)
+  expect(active.boat.resumeIds).toEqual([sandbox])
+  expect(await actor.readLifecycle()).toMatchObject({
+    state: 'starting',
+    start: { kind: 'resume' },
+  })
+})

@@ -11,6 +11,11 @@ import {
   type ChatFixture,
 } from './harness.test-support'
 import { sessionRecord } from './retry.test-support'
+import {
+  firedWakeUp,
+  scheduleCallerWakeUp,
+} from './session-wake-up.test-support'
+import { watchFixture } from './session-watch.test-support'
 
 let harness: TestHarness
 beforeAll(async () => {
@@ -128,6 +133,56 @@ it.each([
       await fixture.actor.api.controls.captureWarnings(false)
       await fixture.chat.closeConnections()
     }
+  },
+)
+
+it.each(['queued', 'stopping'] as const)(
+  'settles a %s wake-up once when an outdated runner connects twice',
+  async (state) => {
+    const f = await watchFixture(harness, true)
+    const wakeUp = await scheduleCallerWakeUp(f)
+    await f.finishCaller()
+    if (state === 'queued') await f.disconnect(f.runner)
+    await f.fire()
+    const fired = await firedWakeUp(f, wakeUp.id)
+    if (state === 'stopping') {
+      await f.disconnect(f.runner)
+      await f.send(f.source.id, 'other-input-in-refused-turn')
+      await f.env.DB.prepare(
+        'DELETE FROM org_members WHERE org_id = ? AND user_id = ?',
+      )
+        .bind(f.org.id, f.member.id)
+        .run()
+      await f.connect(f.runner)
+    }
+    const storedTurns = () =>
+      f.chat.store.read(WORKSPACE_ID, async (view) =>
+        (await view.turns()).filter((turn) => turn.sessionId === f.source.id),
+      )
+    const before = await storedTurns()
+    expect(before.find((turn) => turn.id === fired.turnId)?.state).toBe(state)
+
+    expect(await hello(f, 1)).toEqual({ closed: 1, messages: [] })
+    expect(await hello(f, 1)).toEqual({ closed: 1, messages: [] })
+
+    const failures = (await f.history(f.source.id)).events.flatMap(
+      ({ event }) => (event.type === 'turn.failed' ? [event] : []),
+    )
+    expect(failures).toMatchObject([
+      { turnId: fired.turnId, error: { code: 'runner_protocol_unsupported' } },
+    ])
+    expect((await storedTurns()).map(({ id }) => id)).toEqual(
+      before.map(({ id }) => id),
+    )
+    expect(await sessionRecord(f, f.source.id)).toMatchObject({
+      activeTurnId: null,
+    })
+    expect(
+      await f.chat.store.read(WORKSPACE_ID, async (view) => ({
+        commands: await view.pending(),
+        resumes: await view.wakeUps.resumes(),
+      })),
+    ).toEqual({ commands: [], resumes: [] })
   },
 )
 

@@ -7,12 +7,17 @@ import {
 import { cleanupBusy } from '../members/cleanup-lease'
 
 const root = 'chat:session-wake-up:'
-const recordKey = (id: string) => `${root}record:${encodeURIComponent(id)}`
+const recordPrefix = `${root}record:`
+const recordKey = (id: string) => `${recordPrefix}${encodeURIComponent(id)}`
+const messageKey = (id: string) => `${root}message:${encodeURIComponent(id)}`
+const messageIndexKey = `${root}message-index`
 const repeatKey = (hash: string) => `${root}repeat:${hash}`
 const duePrefix = `${root}due:`
 const resumePrefix = `${root}resume:`
 const sessionPrefix = (id: string) =>
   `${root}session:${encodeURIComponent(id)}:`
+
+export const SESSION_WAKE_UP_ALARM = 'alarm:session-wake-ups'
 
 function timeKey(at: number): string {
   return String(BigInt(at) + BigInt(Number.MAX_SAFE_INTEGER)).padStart(17, '0')
@@ -30,9 +35,14 @@ export type PendingWakeUp = {
   wakeUp: WakeUp
 }
 
-type SettledWakeUp =
-  | { stage: 'fired'; sessionId: string; delivery?: WakeUpResume }
-  | { stage: 'ended'; sessionId: string }
+type FiredWakeUp = {
+  stage: 'fired'
+  sessionId: string
+  delivery?: WakeUpResume
+  answered?: boolean
+}
+export type FiredWakeUpDelivery = FiredWakeUp & { delivery: WakeUpResume }
+type SettledWakeUp = FiredWakeUp | { stage: 'ended'; sessionId: string }
 type WakeUpRecord = PendingWakeUp | SettledWakeUp
 
 export interface WakeUpResume {
@@ -103,8 +113,60 @@ export class SessionWakeUpRecords {
       messageId,
       at: wakeUp.at,
     }
-    await this.settle(record, { stage: 'fired', sessionId, delivery })
+    await this.settle(record, {
+      stage: 'fired',
+      sessionId,
+      delivery,
+      answered: false,
+    })
+    await this.data.put(messageKey(messageId), delivery.id)
     await this.data.put(`${resumePrefix}${delivery.id}`, delivery)
+  }
+
+  async firedForMessages(
+    messageIds: readonly string[],
+  ): Promise<Map<string, FiredWakeUpDelivery>> {
+    const deliveries = new Map<string, FiredWakeUpDelivery>()
+    if (!messageIds.length) return deliveries
+    await this.indexFiredMessages()
+    for (const messageId of messageIds) {
+      const id = await this.data.get<string>(messageKey(messageId))
+      if (id === undefined) continue
+      const record = await this.record(id)
+      if (record?.stage === 'fired' && record.delivery?.messageId === messageId)
+        deliveries.set(messageId, { ...record, delivery: record.delivery })
+    }
+    return deliveries
+  }
+
+  async answer(record: FiredWakeUpDelivery): Promise<void> {
+    if (record.answered === true) return
+    const { id } = record.delivery
+    await this.data.put(recordKey(id), { ...record, answered: true })
+    await this.finishResume(id)
+  }
+
+  /** Older fired records have a delivery but no lookup by message ID. */
+  private async indexFiredMessages(): Promise<void> {
+    if (await this.data.get<boolean>(messageIndexKey)) return
+    let startAfter: string | undefined
+    for (;;) {
+      const page = await this.data.list<WakeUpRecord>({
+        prefix: recordPrefix,
+        startAfter,
+        limit: 64,
+      })
+      for (const [key, record] of page) {
+        if (record.stage === 'fired' && record.delivery)
+          await this.data.put(
+            messageKey(record.delivery.messageId),
+            record.delivery.id,
+          )
+        startAfter = key
+      }
+      if (page.size < 64) break
+    }
+    await this.data.put(messageIndexKey, true)
   }
 
   async cancelFromTurn(sessionId: string, turnId: string): Promise<string[]> {
@@ -197,11 +259,31 @@ export class SessionWakeUpRecords {
     await this.data.delete(`${resumePrefix}${id}`)
   }
 
+  async restoreResumes(
+    deliveries: readonly WakeUpResume[],
+    at: number,
+  ): Promise<void> {
+    if (!deliveries.length) return
+    for (const delivery of deliveries)
+      await this.data.put(`${resumePrefix}${delivery.id}`, delivery)
+    const previous = await this.data.get<number>(SESSION_WAKE_UP_ALARM)
+    await this.data.put(SESSION_WAKE_UP_ALARM, Math.min(previous ?? at, at))
+  }
+
   async endDelivery(receipt: WakeUpResume): Promise<void> {
     await this.data.put(recordKey(receipt.id), {
       stage: 'ended',
       sessionId: receipt.sessionId,
     } satisfies SettledWakeUp)
+    await this.data.delete(messageKey(receipt.messageId))
     await this.finishResume(receipt.id)
+  }
+
+  async endDeliveryForMessage(
+    messageId: string,
+    wakeUpId?: string,
+  ): Promise<void> {
+    const delivery = await this.deliveryForMessage(messageId, wakeUpId)
+    if (delivery) await this.endDelivery(delivery)
   }
 }

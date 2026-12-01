@@ -5,9 +5,9 @@ These files belong to the [chat backend](README.md#wake-ups).
 - [session-wake-ups.ts](session-wake-ups.ts) owns the queue work for
   schedule, tool cancel, delivery, and the alarm.
 - [session-wake-up-records.ts](session-wake-up-records.ts) keeps the
-  pending, repeat, and resume indexes. It saves the setter's turn with the
-  pending record. The fired record keeps the message identity and setter
-  for dispatch after the resume receipt goes.
+  pending, repeat, message, and resume indexes. It saves the setter's turn
+  with the pending record. The fired record keeps the message ID, setter,
+  and answer state after the resume receipt goes.
 - [session-wake-up-delivery.ts](session-wake-up-delivery.ts) checks the
   org and records the fired message or the cause that ended the wake-up.
   A wake-up reopens a closed session through
@@ -21,9 +21,13 @@ These files belong to the [chat backend](README.md#wake-ups).
   the setter before dispatch. [session-wake-up-resume.ts](session-wake-up-resume.ts)
   ends the wake-up if access fails. If the refused command starts a turn,
   the Worker stops that turn and waits for the runner's end if it sent the
-  command. [turn-completion.ts](turn-completion.ts) keeps unacknowledged
-  wake-ups at turn ends without an explicit Stop. [continuation.ts](continuation.ts)
+  command. [turn-completion.ts](turn-completion.ts) checks which wake-ups
+  still need an answer and can move. At a confirmed computer stop it
+  restores the moved wake-ups' resume records. [continuation.ts](continuation.ts)
   keeps each moved wake-up in a turn with the setter's rights.
+- [turn-events.ts](turn-events.ts) records answers before ending a turn or
+  releasing a replacement. [replayed-wake-up-answer.ts](replayed-wake-up-answer.ts)
+  removes a wake-up from its replacement when the old runner answer arrives.
 - [stop-request.ts](stop-request.ts) removes the pending wake-ups of the
   stopped turn. It adds their IDs to the Stop event in the same transaction.
 - [session-wake-up-route.ts](session-wake-up-route.ts) reads the browser

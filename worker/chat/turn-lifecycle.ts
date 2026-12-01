@@ -141,15 +141,8 @@ export class TurnLifecycle {
       const running = turn.state !== 'queued'
       await new TurnCompletion(this.transaction, this.session, randomId).finish(
         turn,
-        { state: 'failed' },
+        { state: 'failed', ...(running ? { interrupt: true } : {}) },
       )
-      if (running)
-        await this.transaction.saveCommand({
-          type: 'interrupt',
-          commandId: randomId(),
-          sessionId: this.session.id,
-          turnId,
-        })
     } else await this.stop(turn.id, randomId())
   }
 

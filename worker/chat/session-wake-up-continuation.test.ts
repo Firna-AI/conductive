@@ -52,9 +52,11 @@ it.each([
   ).toMatchObject({ state: 'sent' })
   await f.send(f.source.id, 'sent-member-message')
 
-  if (end === 'failure' || end === 'runner stop') {
+  if (end === 'failure') {
+    f.runner.emit(terminalEvent(running, 'failed'))
+  } else if (end === 'runner stop') {
     f.runner.emit(
-      terminalEvent(running, end === 'failure' ? 'failed' : 'stopped'),
+      terminalEvent(running, 'stopped', [running.message.id, fired.messageId]),
     )
   } else {
     await f.disconnect(f.runner)
@@ -62,6 +64,13 @@ it.each([
       await f.chat.stopTurnsForRestart(WORKSPACE_ID)
     else await f.chat.stopWorkspace(WORKSPACE_ID)
     await f.connect(f.runner)
+    expect(messageCommands(f.runner, fired.messageId)).toMatchObject([
+      { type: 'message', turnId: running.turnId },
+    ])
+    expect(f.runner.commands).toContainEqual(
+      expect.objectContaining({ type: 'interrupt', turnId: running.turnId }),
+    )
+    f.runner.emit(terminalEvent(running, 'stopped'))
   }
   await f.drain()
 
@@ -88,6 +97,16 @@ it.each([
     const retry = await retryRequest(f, f.source.id, 'owner-turn')
     expect(retry.status).toBe(409)
     expect(await retry.json()).toEqual(retryUnavailable)
+
+    if (continuation.type !== 'turn')
+      throw new Error('The joined wake-up did not start a new turn.')
+    f.runner.emit(terminalEvent(continuation, 'failed'))
+    await f.drain()
+    expect(messageCommands(f.runner, fired.messageId)).toEqual(commands)
+    expect(await sessionRecord(f, f.source.id)).toMatchObject({
+      activeTurnId: null,
+      retryMessageId: fired.messageId,
+    })
   }
 })
 

@@ -38,8 +38,11 @@ A wake that joins a running turn keeps that turn's sender.
 A wake-up lets an agent continue the work of its own session at a later time.
 When a wake-up starts a new turn, that turn acts for the sender of the turn that set the wake-up.
 A wake-up that joins a running turn keeps that turn's sender.
-If a turn ends without an explicit **Stop** before the agent answers a wake-up, a later turn takes it.
-That turn acts for the sender of the turn that set the wake-up.
+After a stop or restart without an explicit **Stop**, a later turn takes an unanswered wake-up.
+After a failure, a later turn takes an unanswered wake-up if it joined the failed turn.
+If the wake-up started the failed turn, the usual **Try again** rule applies.
+The later turn acts for the sender of the turn that set the wake-up.
+When Conductive refuses outdated agent software, the turn fails and the wake-up ends there.
 
 | Action | Account or person it uses |
 | --- | --- |

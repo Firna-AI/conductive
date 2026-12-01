@@ -42,8 +42,13 @@ export async function failRepositoryTurn(
       if (session?.activeTurnId !== turn.id) return
       const retryMessageId = turn.messageIds[0]
       if (!retryMessageId) return
-      if (isScheduledWakeUp(command))
+      if (isScheduledWakeUp(command)) {
         await transaction.removeCommand(command.commandId)
+        await transaction.wakeUps.endDeliveryForMessage(
+          command.messageId,
+          command.scheduledWakeUpId,
+        )
+      }
       await transaction.emit({
         type: 'turn.failed',
         sessionId: session.id,

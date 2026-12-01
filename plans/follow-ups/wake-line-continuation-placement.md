@@ -5,6 +5,7 @@
 - **Added:** 2026-11-20, from implementation item 9 during watch chat verification on `calummoore/wake-a-session-when-a-turn-ends-b5kh`.
 - **Updated:** 2026-11-23, from the review of `calummoore/agent-scheduling-wake-future-nlp0`.
 - **Updated:** 2026-12-01, from the same branch's third review.
+- **Updated:** 2026-12-01, from the same branch's fourth review.
 - **Location:** `src/shared/transcript/fold-turns.ts`, `src/shared/transcript/fold-items.ts`, `src/shared/transcript/transcript-lookups.ts`, and `worker/chat/continuation.ts`.
 - **Reason:** This display defect needs an unusual command-arrival race, and its correction costs the same after merge.
 
@@ -13,7 +14,7 @@
   - **Hidden message:** the ordinary agent message that carries that line, without a member bubble.
   - **Continuation:** a new turn that takes unanswered input from an ended turn.
   - **Known turn:** the transcript's record of a turn and its input message IDs.
-- **Background:** A wake can join a running turn. The Worker sends its command and records `message.sent` before the runner acknowledges it. A finished turn can leave that command unanswered. A failed turn, a runner-reported stop, a computer stop, or a software restart can leave a scheduled wake-up unanswered too. The Worker moves its pending command and message mapping to a continuation. The wake must follow its hidden message into that turn.
+- **Background:** A wake can join a running turn. The Worker records `message.sent` before the runner acknowledges the command. A later turn can take an unanswered scheduled wake-up after a stop or restart, or after a failure if the wake-up joined the failed turn. The Worker uses the fired record's answer state when it moves a scheduled wake-up. The wake line must follow its hidden message into the turn that takes it.
 - **Problem:** The runner can end the old turn before it handles the wake command. Both known turns retain the hidden ID after the continuation starts. The fold and the exported lookup select the first known turn. The wake line keeps its old place. A continuation can also fail before `turn.started`. Its `turn.failed` event can identify the hidden input by `retryMessageId`.
 - **Impact if no action:** Chat can show the wake before the old turn's later work and end row. Copy and `read_session` can put it under the wrong agent heading. Delivery still reaches the continuation, and no message is lost.
 - **Root question:** How should a wake follow the turn that takes its unanswered input?
@@ -29,4 +30,4 @@
 - **Action:** fix after merge, apply A, because this Rare product defect has Medium severity and becomes no harder to fix later.
 - **Done when:** Update `fold-turns.ts`, `fold-items.ts`, and `transcript-lookups.ts` together. The first owns the fold's turn mapping. The second owns the item's position and work group. The third gives the published transcript the same mapping. Test each kind of wake with `message.sent` on turn A, later A work, A's end, then the continuation B with the hidden ID. Include a failed or stopped turn A for a scheduled wake-up. Test B answering the input and B failing before `turn.started`. In both cases the line follows A's end and precedes B's work or failure. Chat, copy, and `read_session` agree. Keep the ordinary member-message placement for option A.
 
-The review traced the event order in code. `runner-delivery.ts` calls `DeliveryState.sent` after the socket send. Runner events with acknowledged message IDs remove pending commands. `messages.ts` emits `message.sent` once. The continuation's `turn.started` adds the hidden ID to its known turn. The transcript keeps the older turn's claim.
+The review traced the event order in code. `runner-delivery.ts` calls `DeliveryState.sent` after the socket send. A `turn.started` receipt removes the pending start command. `turn-events.ts` records a scheduled wake-up's answer separately. `messages.ts` emits `message.sent` once. The continuation's `turn.started` adds the hidden ID to its known turn. The transcript keeps the older turn's claim.

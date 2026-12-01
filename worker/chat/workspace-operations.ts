@@ -129,6 +129,7 @@ export class WorkspaceOperations {
     workspaceId: string,
     keepQueued?: boolean,
     restartFailed?: boolean,
+    confirmedComputerStop?: boolean,
   ): Promise<void> {
     const { store, bind, publish, closeRunner, dependencies } = this.options
     bind(workspaceId)
@@ -141,6 +142,7 @@ export class WorkspaceOperations {
         await stopDispatchedTurns(
           transaction,
           keepQueued ? dependencies.randomId : undefined,
+          confirmedComputerStop,
         )
       },
       publish,

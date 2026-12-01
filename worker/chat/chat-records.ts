@@ -5,7 +5,7 @@ import { attachmentCopyKey } from './attachment-record'
 import { normalizeSession, type StoredSession } from './session-storage'
 import { CHAT_ROOT, chatKey } from './storage-keys'
 import type { ChatData, ModelSessionCreation, StoredTurn } from './types'
-import type { PendingCommand } from './pending-command'
+import type { PendingCommand, PendingMessageCommand } from './pending-command'
 import type { ToolSessionRequest } from './tool-session-requests'
 import { QueueFixRecords } from './queue-fix-records'
 
@@ -14,6 +14,12 @@ const FIRST_SESSION_KEY = `${CHAT_ROOT}first-session`
 interface FirstSession {
   id: string
   messageId?: string
+}
+
+interface StoredCommand {
+  command: PendingCommand
+  order: number
+  deliveredTo?: string
 }
 
 export class ChatRecords {
@@ -60,15 +66,23 @@ export class ChatRecords {
     commandId: string,
     connectionId: string,
   ): Promise<void> {
-    const record = await this.data.get<{
-      command: PendingCommand
-      order: number
-      deliveredTo?: string
-    }>(chatKey('command', commandId))
+    const record = await this.data.get<StoredCommand>(
+      chatKey('command', commandId),
+    )
     if (record)
       await this.data.put(chatKey('command', commandId), {
         ...record,
         deliveredTo: connectionId,
+      })
+  }
+
+  async promoteCommand(command: PendingMessageCommand): Promise<void> {
+    const key = chatKey('command', command.commandId)
+    const record = await this.data.get<StoredCommand>(key)
+    if (record)
+      await this.data.put<StoredCommand>(key, {
+        ...record,
+        command: { ...command, type: 'turn' },
       })
   }
   async removeCommand(commandId: string): Promise<void> {

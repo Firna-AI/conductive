@@ -353,7 +353,7 @@ The session's tab comes back at the end of the tab row for every member.
 The tab that you read stays shown.
 **Session history** shows no sign of a pending wake-up.
 
-A wake-up never repeats.
+Each wake-up fires at most once.
 The agent can set another wake-up during its turn to continue again.
 An automatic idle stop of the cloud computer keeps the pending wake-ups.
 Archive keeps them too.
@@ -580,10 +580,13 @@ When a wake-up starts a new turn, its GitHub operations and Mac requests follow 
 Its commits name that person.
 A wake-up that joins a running turn keeps that turn's GitHub account, commit author, and receiving Mac.
 The agent can still identify the person whose turn set the wake-up.
-If a turn ends without an explicit **Stop** before the agent answers a wake-up, a later turn takes it.
-This includes a failure, a computer stop, and a restart.
+After a stop or restart without an explicit **Stop**, a later turn takes an unanswered wake-up.
+After a cloud computer stop, the later turn can start the computer again.
+After a failure, a later turn takes an unanswered wake-up if it joined the failed turn.
+If the wake-up started the failed turn, the usual **Try again** rule applies.
 The later turn acts for the person whose turn set the wake-up.
 A failed turn that passes on a wake-up offers no **Try again**.
+When Conductive refuses outdated agent software, the turn fails and the wake-up ends there.
 
 An agent tool creates a session or sends a message as the sender of its calling turn.
 That sender must still belong to the org.

@@ -43,6 +43,7 @@ export async function startTurn(
 export function terminalEvent(
   turn: RunnerTurn,
   state: 'stopped' | 'failed' | 'finished',
+  userMessageIds = [turn.message.id],
 ): AgentChatEvent {
   const context = { sessionId: turn.sessionId, turnId: turn.turnId }
   return state === 'failed'
@@ -62,7 +63,7 @@ export function terminalEvent(
           { path: 'changed.ts', change: 'modified', added: 2, removed: 1 },
         ],
         omittedFileCount: 0,
-        userMessageIds: [turn.message.id],
+        userMessageIds,
       }
 }
 

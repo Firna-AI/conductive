@@ -239,18 +239,16 @@ export class AttachmentPreparation {
               ? 0
               : Math.max(0, view.now - turn.startedAt),
         })
-        await new TurnCompletion(view, session).finish(turn, {
+        await new TurnCompletion(
+          view,
+          session,
+          this.dependencies.randomId,
+        ).finish(turn, {
           state: 'failed',
           retryMessageId: outbound.messageId,
           error: failure,
+          ...(running ? { interrupt: true } : {}),
         })
-        if (running)
-          await view.saveCommand({
-            type: 'interrupt',
-            commandId: this.dependencies.randomId(),
-            sessionId: session.id,
-            turnId: turn.id,
-          })
       },
       this.publish,
     )
