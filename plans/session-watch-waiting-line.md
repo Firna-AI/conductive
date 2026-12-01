@@ -1,0 +1,129 @@
+# Show a line while a session watch waits
+
+Status: Active. On branch `calummoore/agent-waiting-indicator-7hve`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+
+An agent can watch one turn of another session with `watch_session` or `conductive sessions watch`, then end its reply. When the watched turn ends, the Worker adds the wake line "A turn finished in [chip]" to the calling session and starts a turn there. Until that wake, the chat of the calling session shows nothing. So a member cannot tell a session that waits from a session that is done. This change shows a muted line "Waiting for a turn in [chip]" for each watch that waits. When the wake arrives, the wake line shows in the same place.
+
+The change does not add a waiting state to the session list, the session tab, or the workspace. It adds no call that lists or cancels a watch. It changes no rule of delivery, Stop, or resume.
+
+## Decisions
+
+### Waiting-line decision 1: Show a line while a watch waits
+
+Cal asked on 1 December 2026: "it would be nice if we could see a small line when the agent waits for another session ... once it wakes the same line would update to the current line". The brainstorm notes are in `.context/waiting-line/brainstorm.md`.
+
+- **Root question:** How does the chat of a calling session know that a watch waits, and when that wait ends?
+- **Options:**
+  - **A.** The app finds `watch_session` tool calls with the result `watching` in the transcript. It shows a line until a wake with the same watch ID or a Stop line appears. This option does not see the CLI form, which runs inside a shell call. It depends on the result text and on the tool names of each agent. It leaves a line waiting forever when no wake is sent. Effort: Medium.
+  - **B.** The Worker records each waiting watch in the calling session and sends it to the open tabs. The wake, a Stop, and a wake that is not sent remove the record. Effort: Large.
+- **Left out:** A line in the history at the place of the call, changed in place at the wake. It puts the wake line above the agent's reply, and the new turn shows below that reply. A waiting state on the session tab or the session list does not meet the request for a line. Changing nothing does not meet the goal.
+- **Choice:** B. Cal answered "1 = B" on 1 December 2026. Reason: only the Worker knows every way that a wait ends, so the line is never wrong.
+
+## Design
+
+### Design calls
+
+These are my calls, made on 1 December 2026, unless a line says otherwise.
+
+- The line reads "Waiting for a turn in", then the session chip of the watched session. It uses the centred, muted style of `WakeLine`. Reason: the wake line takes the same place, so the change at the wake is small.
+- The waiting line uses the `Bell` icon, and the wake line keeps `BellRing`. Reason: the bell rings when the wait ends, so the two lines read as one line that changes.
+- Each waiting watch gets its own line, in the order in which the watches were set. Reason: each line then changes into its own wake line.
+- The waiting lines sit below the last item of the chat, also while a turn of the calling session runs. They move down as new items arrive. Reason: the wake line shows at its place in the order of events, which is the end of the chat at the time of the wake.
+- An explicit Stop of the calling session removes its waiting lines and adds no line. Reason: the Stop drops those wakes, and the protocol rejected a line for a wake that is not sent.
+- A wake that the Worker does not send, such as a wake to a closed session, removes its waiting line too.
+- The waiting line is live state, not history. A copy of the chat, `read_session`, and the agent get no text for it. Reason: the agent set the watch itself, and a copy must not show a wait that ended long ago.
+- The waiting watches travel as an optional field `waitingWatches` on the session record, not as a new chat event. Reason: the first load of a workspace and each `session.updated` event carry the session record. An event can sit in a history page that the app has not loaded yet. Older copies of the app ignore an unknown field of the session record.
+- The calling workspace holds the waiting records. The tool route writes the record there after the watched workspace sets the watch. Reason: Stop, the wake, and a wake that is not sent all run in the calling workspace, so each can remove the record in the same transaction.
+- A failed write of the waiting record does not fail the watch call. The Worker logs a warning, and the watch still wakes the session. Reason: the line only helps the member, and the wake is the requirement.
+- The write of the waiting record does nothing when the calling workspace already holds a receipt for the watch, or when the stop nonce of the calling session changed since the watch was set, or when the session is closed. Reason: a fast wake or a Stop can arrive before the write.
+- The tool session summary and the other tool replies do not include `waitingWatches`. Reason: the protocol says that no call lists a watch.
+
+### Data
+
+- New Rust type `SessionWatchWaiting` in `crates/cnd-runner-interface/src/tools/session_watches.rs`: the watch ID, the watched workspace ID, the watched session as `AgentSessionLink`, the watched turn ID, and the time the watch was set.
+- New optional field `waiting_watches: Vec<SessionWatchWaiting>` on `Session` in `crates/cnd-runner-interface/src/tools/session_types.rs`, with `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. Older records have no field and read as no waiting watches.
+- The previous Worker keeps working on the new records. It reads the session record and ignores the field. A save by the previous Worker can drop the field, and then the line goes away early, but the wake still arrives.
+
+### Worker flow
+
+1. The tool route calls `watchSession` on the watched workspace, as it does now.
+2. When the result is `watching`, the route calls a new method of the calling workspace with the watch ID, the caller turn, and the watched session.
+3. The calling workspace checks the receipt, the stop nonce, and the session. Then it adds the entry to `waitingWatches`, saves the session, and emits `session.updated`. A repeat with the same watch ID changes nothing.
+4. `acceptSessionWatchNotice` removes the entry in the same transaction that saves the wake, also when the receipt is `suppressed`.
+5. `invalidateSessionWatches` removes every entry of the session at an explicit Stop. A close that stops a turn uses the same path.
+
+Contract owners:
+
+- [Session watches](../docs/protocol/session-watches.md).
+- [Chat and events](../docs/protocol/chat-and-events.md).
+- The [mockup catalogue](../docs/mockups/catalogue-chat-and-automations.md) and the [turn ends design](../docs/mockups/design-turn-ends.md).
+- The [chat README](../worker/chat/README.md) and the [UI README](../src/ui/README.md).
+
+## Milestone 1: Mockups
+
+Tags: mockup
+
+Depends on: none
+
+Add the waiting line to the shared UI and to the `app/chat/wakes` entry, so that the screens show the wait before the wake.
+
+- [ ] Add the words "Waiting for a turn in" to `src/ui/components/chat/wakeCopy.ts`.
+- [ ] Add a waiting form of `WakeLine` in `src/ui/components/chat/`, with the `Bell` icon. Keep `BellRing` for the wake.
+- [ ] Add screens to `docs/mockups/src/entries/app/chat/wakes/index.mockup.tsx`:
+  - [ ] One waiting line after the agent's reply.
+  - [ ] The same chat after the wake, with the wake line in the same place.
+  - [ ] Two waiting lines, one for a session in another workspace.
+  - [ ] A waiting line below a turn that runs.
+  - [ ] A phone width, with the chip on its own line.
+- [ ] Run `npm run mockups:check`. Smoke-test the changed screens with `npm run mockups:serve` and save screenshots under `.context/session-watch-waiting-line/`.
+- [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
+
+## Milestone 2: Documentation and protocol
+
+Depends on: 1
+
+State the waiting line as a requirement, with waiting-line decision 1.
+
+- [ ] Add a section "The waiting line" to `docs/protocol/session-watches.md`. It gives the words, the place, the removal at the wake, at a Stop, and for a wake that is not sent, and that copies and agents get no text for it.
+- [ ] Add the waiting line to "What the chat shows" in `docs/protocol/chat-and-events.md`. Keep the rule that background work shows no wait line.
+- [ ] Update `docs/mockups/design-turn-ends.md` and `docs/mockups/catalogue-chat-and-automations.md` for the new screens and the waiting form of `WakeLine`.
+- [ ] Update `worker/chat/README.md` with the waiting record and its owner.
+- [ ] Read both legal pages and each public guide in `src/marketing/docs/` in full. Update each sentence that restates a changed fact.
+
+## Milestone 3: Waiting records in the Worker
+
+Depends on: 2
+
+Record each waiting watch in the calling session, and remove it at each end of the wait.
+
+- [ ] Add `SessionWatchWaiting` and the optional `waiting_watches` field of `Session`. Run `cargo run -p cnd-runner-interface --example export_bindings`.
+- [ ] Add the calling-workspace method that adds an entry, with the receipt, stop nonce, and closed-session checks.
+- [ ] Call it from `worker/tools/session-watch-route.ts` after a `watching` result. Log a warning and keep the reply when it fails.
+- [ ] Remove the entry in `acceptSessionWatchNotice` for an accepted and for a suppressed wake.
+- [ ] Remove all entries of the session in `invalidateSessionWatches`.
+- [ ] Check that tool replies do not include `waitingWatches`.
+- [ ] Add Worker tests: a watch adds one entry, a repeat adds none, a wake removes it, a suppressed wake removes it, a Stop removes it, a fast wake before the write adds none, and a watch in the same workspace works.
+- [ ] Run the Rust checks and the targeted Worker tests.
+
+## Milestone 4: Waiting lines in the chat
+
+Tags: ui
+
+Depends on: 3
+
+Show the waiting lines from the session record.
+
+- [ ] Read `waitingWatches` in `readSession` in `src/chat/api/read-chat.ts`. A record without the field reads as no waiting watches.
+- [ ] Show one waiting line for each entry below the last item of the chat, with the session chip of the watched session.
+- [ ] Add DOM tests: the line shows, it moves below a new message, it goes away at the wake and the wake line shows, and it goes away at a Stop.
+- [ ] Check the chat in a browser with `npm run dev`. Save screenshots under `.context/session-watch-waiting-line/`.
+
+## Milestone 5: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run `npm run check` and the Rust checks named in `CLAUDE.md`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
+- [ ] Open the pull request. Its description gives the decision and the design calls of this plan with their dates, a permalink to this plan, and the follow-up items that the change adds.
