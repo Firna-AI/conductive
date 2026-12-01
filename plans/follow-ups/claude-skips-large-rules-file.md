@@ -1,0 +1,43 @@
+# Claude silently skips a rules file over 4 MiB
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 1, which waits for the user's answer.
+- **Location:** `runner/sdk-helper/src/providers/rules-file.ts:123-124`, `runner/sdk-helper/src/providers/claude-skills.ts:80-85`, `src/ui/components/settings/skillsRulesFileCopy.ts:74-78`, `docs/protocol/org-skills-rules-file.md:139-155`, `docs/protocol/org-skills-list.md:119-122`, `src/marketing/docs/cloud-computer.md:271`, `src/marketing/docs/cloud-computer.md:317`.
+- **Reason:** Each fix changes the promise that agents follow all of a rules file over 32 KiB, which follows from the user's choice of 2026-11-28, so the user must choose.
+
+- **Terms:**
+  - **Org rules file:** the file of the org's skills repository whose path an admin saves in the Skills section of the org settings. The runner expands its imports before either agent gets the text.
+  - **Large-file notice:** the notice of the Skills section for a saved rules file over 32 KB. It says that agents still follow all of it.
+  - **Runner log:** the private log of the runner in the cloud computer. The app does not show it.
+  - **Context window:** the most text that a model can read in one request.
+- **Background:**
+  - On 2026-11-28, Cal chose no size limit of Conductive's own for the org rules file, with a warning for a larger file (rules file decision 3 A). `docs/protocol/org-skills-rules-file.md:139-155` states that a file over 32 KiB still loads in full. 32 KiB is the total of rules files above which Codex warns.
+  - For a saved file over 32 KiB, the helper writes "The org rules file exceeds 32 KiB. It will load in full." to the runner log (`runner/sdk-helper/src/providers/rules-file.ts:123-124`). It measures the saved file only, before the imports expand.
+  - The large-file notice reads: "`<path>` is over 32 KB. Agents still follow all of it, but it takes up context in every session." (`src/ui/components/settings/skillsRulesFileCopy.ts:74-78`, `docs/protocol/org-skills-list.md:119-122`). The lookup measures the size from the GitHub tree, so it sees the saved file only.
+  - The public guide says the same at `src/marketing/docs/cloud-computer.md:271` and `src/marketing/docs/cloud-computer.md:317`.
+  - The helper gives Claude the expanded text as one user rules file, `~/.conductive/claude/CLAUDE.md` (`runner/sdk-helper/src/providers/claude-skills.ts:80-85`).
+  - On 2026-11-16, the user rejected a warning only in the runner log for the skills list, because admins then believe that agents have skills that they do not have (skills decision 7, `docs/protocol/org-skills-list.md:77-79`).
+  - A run of 2026-11-28 showed that Claude loads a 60 KB user rules file and a 60 KB repository rules file in full.
+- **Problem:** Claude 2.1.318 reads a rules file only up to 4,194,304 bytes (4 MiB), and it skips a larger file with only a debug line. In a loopback check, the marker text of a 60 KiB file reached the model request. At 4,194,305 bytes, Claude left the file out and the turn succeeded, while the runner log still said that the file would load in full.
+- **Screenshot:** In Cloud computer, Skills, with a saved rules file over 4 MiB, the large-file notice says that agents still follow all of it.
+- **Impact if no action:** An org can run Claude turns without any of its shared rules while the Skills section says that agents follow them. Imports can push a smaller saved file past 32 KiB or 4 MiB with no warning, and text above the context window can make turns fail.
+- **Root question:** What should an admin expect when the delivered rules, after imports, are too large for an agent to use in full?
+- **Options:**
+  - **A.** Keep Save permissive, and state that the agents' own limits apply. Warn in the runner log on the size of the delivered text, and name Claude's limit of 4 MiB for one file. Change the large-file notice, the guide, and the protocol doc, so that they name the context window and no longer promise the whole file. Effort: Medium.
+  - **B.** Give Claude the expanded text as several ordered rules files, each under the limit of one file. Check their order and content at the provider boundary. The model still has a finite context window: 4 MiB is about 1 million tokens, so B mostly turns a silent skip into failed turns. Effort: Large.
+  - **C.** When the delivered text passes Claude's limit, write a short rules file that tells Claude where the full rules are, so that Claude can read them with a tool. Effort: Medium.
+  - **D.** Confirm which rules files each Claude turn loaded, with Claude's `InstructionsLoaded` hook. Show a notice in the session through a new runner message when the org rules did not load. Effort: Large.
+  - **E.** Make the lookup expand the imports from GitHub, so that the size notice measures the delivered text. Effort: Large.
+- **Left out:**
+  - A size limit of Conductive at Save. It refuses files that rules file decision 3 A accepts, and it is a new rejection.
+  - A Codex setting. It cannot change how Claude loads its files.
+  - A cut of the text at the limit. Rules file decision 3 rejected a cut, because the rules at its end are then lost without notice.
+- **Wider fix:** D, because it reports each case where the org rules did not reach a Claude turn, whatever the cause.
+- **Previous examples:** In Codex, the repository rules keep their own limit of 32 KiB, and the org rules file takes none of that room (`docs/protocol/org-skills-rules-file.md:153-155`).
+- **Related:**
+  - `plans/follow-ups/claude-rules-file-shared-by-sessions.md`: the same code. Option B here writes several files into the Claude settings folder that that item makes private for each session.
+  - `plans/follow-ups/expanded-rules-defeat-home-deduplication.md`: the same code, `claude-skills.ts:80-85`.
+  - `plans/follow-ups/rules-file-imports-unlike-claude.md`: the same code. A size check must measure the text after the imports expand, and that item changes which imports expand.
+- **Recommendation:** A, with the runner warning on the delivered size, and the notice, the guide, and the protocol doc naming the context window. It makes the promise true and keeps the permissive Save that the user chose. D best protects the org, because it shows each skipped load in the session.
+- **Action:** ask the user, because A changes the promise in `docs/protocol/org-skills-rules-file.md:141-142` and in the large-file notice that agents follow all of a file over 32 KiB, and no recorded user decision covers that change.

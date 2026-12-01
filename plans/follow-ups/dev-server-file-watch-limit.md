@@ -26,5 +26,6 @@
 - **Left out:** Treating `ENOSPC` as a disk-space failure does not address the reported resource. Always disabling watches removes normal reloads. An unmeasured limit increase does not identify the cause.
 - **Wider fix:** A can remove unnecessary watch allocation at its owner. First identify that owner. No allocation cause has been confirmed.
 - **Previous examples:** No matching file-watch-limit follow-up was found. The observed failure affected several mockup paths in one server start.
+- **Related:** `plans/follow-ups/dev-server-watches-context-folder.md` has the same symptom. It found that Vite watches `.context/` and the mockup build in `mokly-static/`, and on 1 December 2026 each ENOSPC line of one run named a path under `mokly-static/`. Its option B can be the release of unneeded watches that option A here looks for.
 - **Recommendation:** A. Find the allocation cause before choosing a lasting configuration change.
 - **Action:** fix after merge, apply A, because this development-environment investigation is independent of repository trust.

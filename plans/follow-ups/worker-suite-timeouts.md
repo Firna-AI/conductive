@@ -143,6 +143,13 @@
   - A related rerun with `--maxWorkers=3` had 24 timeouts in 17 of 112 files.
   - A reviewer saw these tests time out and then pass in a focused rerun: `worker/lifecycle/image-build-recovery.test.ts` ("keeps the good image across build and provider failures and publishes a successful retry"), `worker/lifecycle/image-sources/deadline.test.ts` ("returns each alarm while native Git runs and renews the builder before allowing install after revocation"), two tests of `worker/lifecycle/image-sources/parallel.test.ts`, and `worker/lifecycle/image-sources/poll-recovery.test.ts` ("keeps a native source fetch after a temporary status error and resumes without repeating commands").
   - Suspected sources: resource contention, and a slow cloud computer for the two files that time out alone.
+- On 1 December 2026, `npm run check` of branch `calummoore/using-optional-path-to-global-agents-md-h5oz` at commit `3d8b3de1c` passed every static check. The suite ran 1,788 files in 1,098.93 seconds. 6,171 tests passed and 1 failed, with no skips.
+  - `worker/chat/integration/failed-first-start-retry.test.ts:63`: `retries the same failed workspace with a fresh token and dispatches every stored message once in order` failed after 15,257 ms with `Error: Test timed out in 15000ms.`
+  - The cloud computer had 4 CPUs and about 8 GB of memory, and it was under memory load during the run.
+  - The branch does not change the test file. The test runs a workspace start, which builds the sandbox environment that the branch changed.
+  - Three runs of the file alone each passed, in about 4 seconds. No source, assertion, or timeout changed.
+  - Memory load during the full run is the suspected source. The blocked await and the cause remain unknown.
+- **Related:** `plans/follow-ups/tests-time-out-under-machine-load.md` has the same cause and records this test too. That item asks the user how such tests stay correct on a busy machine. This item holds the evidence of full-suite runs and the task to find the source.
 - **Task:** Find the source of these timeouts. Compare focused and full runs at the same path, then compare paths with the same test set. Make the tests deterministic with readiness signals, event order, or isolated state. Keep each assertion. Add no retry, sleep, skip, or longer timeout.
 - **Impact if no action:** A complete check can fail while a focused run passes. This can hide a real regression or delay another branch.
 - **Needs:** Node 24 and a Conductive workspace that can run the full suite.

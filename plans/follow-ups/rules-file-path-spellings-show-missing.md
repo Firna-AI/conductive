@@ -1,0 +1,48 @@
+# Equivalent rules file paths show as missing
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 7, with the Save case that its finding check found.
+- **Location:** `worker/app-api/skills-github.ts:113`, `runner/sdk-helper/src/providers/rules-file.ts:44-61`, `src/shared/skills-repository-settings.ts:6-8`, `src/app/skills-lookup.ts:76-94`, `src/ui/components/settings/skillsRulesFileCopy.ts:64-73`, `docs/protocol/org-skills-list.md:108-110`, `docs/protocol/org-skills-rules-file.md:94-95`.
+- **Reason:** The false notice needs an unusual spelling of the path, and the same fix stays available after the merge.
+
+- **Terms:**
+  - **Org rules file:** the file of the org's skills repository whose path an admin saves in the Skills section of the org settings. Both agents follow it in each session.
+  - **Skills copy:** the copy of one commit of the skills repository in each cloud computer, under `~/.conductive/skills/repositories/<owner>/<name>/commits/<commit>/<name>`.
+  - **Lookup:** the request `GET /api/orgs/:orgId/settings/skills`. The Worker reads the file tree of the saved repository on GitHub and returns its skills and a result for the saved rules file path.
+  - **Missing-file notice:** the notice under the Rules file field that says the repository has no file at the saved path, so agents get no rules from it.
+- **Background:**
+  - Save removes white space at both ends of the path and one `./` at its start. It stores the rest as typed (`normalizeSkillsRulesFile` in `src/shared/skills-repository-settings.ts:6-8`, and `docs/protocol/org-skills-rules-file.md:94-95`).
+  - The runner resolves the saved path in the skills copy with `resolveCopyFile` (`runner/sdk-helper/src/providers/rules-file.ts:44-61`). It refuses an absolute path, a `~/` path, and a path that leaves the copy. Then it follows links with `realpath`. So the file system decides which file a path names.
+  - The lookup compares the saved text with the path of each tree entry as exact text (`worker/app-api/skills-github.ts:113`). With no equal entry, it reports the path as missing, and the section shows the missing-file notice (`src/ui/components/settings/skillsRulesFileCopy.ts:64-73`).
+  - `docs/protocol/org-skills-list.md:108-110` says that a path that names no entry of the tree, or names a folder, gives the missing-file notice.
+  - `rulesFileNotice` (`src/app/skills-lookup.ts:76-94`) shows a notice only when the `rulesFile.path` of the lookup equals the saved text. So the lookup must keep returning the saved spelling.
+  - GitHub gives a link as one tree entry, with no entries for the files under a linked folder. The lookup counts a link file as found, with no size notice (`docs/protocol/org-skills-list.md:115-116`).
+  - The copy folder takes the name part of the repository, such as `skills` for `Firna-AI/skills` (`crates/cnd-runner/src/skills/disk.rs:168-171`).
+  - A run of `readOrgRules` at the branch head used a test copy named `skills`. The copy held `global/AGENTS.md`, a folder `x`, and a link `rules` to `global`. After the Save trim, it gave these results:
+    - The file loaded for `global//AGENTS.md`, `global/./AGENTS.md`, `x/../global/AGENTS.md`, `rules/AGENTS.md`, and `../skills/global/AGENTS.md`.
+    - The file also loaded for `./global/AGENTS.md`, which Save keeps from the typed `././global/AGENTS.md`.
+    - `y/../global/AGENTS.md` loaded no rules, because the folder `y` does not exist. The runner warned "The org rules file could not be read from the skills copy."
+    - Save stored the typed `.//global/AGENTS.md` as `/global/AGENTS.md`. The runner refused it with the warning "The org rules file path leaves the skills copy."
+  - The lookup matches none of these spellings, because no tree entry has that exact text.
+- **Problem:** The runner loads the file for several spellings of one path, but the lookup reports each of them as missing. Save also turns `.//global/AGENTS.md` into the absolute path `/global/AGENTS.md`, which the runner refuses.
+- **Screenshot:** In Cloud computer, Skills, with `global//AGENTS.md` saved, the section shows the notice that `global//AGENTS.md` was not found, under the Rules file field.
+- **Impact if no action:** The Skills section tells an admin that agents get no rules while the file loads. An admin who types `.//global/AGENTS.md` gets no rules, and the field then shows `/global/AGENTS.md`.
+- **Root question:** How do the Skills section and the runner agree on whether a saved path names a file of the copy?
+- **Options:**
+  - **A.** For the lookup only, remove empty and `.` segments and resolve `..` segments before the match. Keep the saved spelling. Add a Worker test for the false notice. Effort: Small.
+  - **B.** Resolve the saved path against the folder and file entries of the tree in one function of the lookup. Resolve a `..` segment only where the tree holds the folder before it. Keep the stored text and the link rule. Effort: Medium.
+  - **C.** Store the one tree path at Save. This changes the Save rule of `docs/protocol/org-skills-rules-file.md:94-95`, which stores the rest as typed, so it needs the user's choice. Effort: Small.
+  - **D.** Make the runner refuse a path with an empty, `.`, or `..` segment, or with a link in a folder segment. This is a stricter rule, so it needs the user's choice. Effort: Small.
+  - **E.** Put one function in `src/shared/` that maps the saved text to one path of the repository tree. Use it in the runner and in the lookup. The runner keeps its checks for links and for paths that leave the copy. The function accepts each spelling that the runner loads today, such as `../skills/global/AGENTS.md` for `Firna-AI/skills`, so that E adds no refusal. The lookup keeps returning the saved spelling, and it can count a path under a linked folder as found, as it counts a link file. Change the Save trim so that it keeps a `./` that another `/` follows, and update `docs/protocol/org-skills-rules-file.md:94-95`. Effort: Medium.
+- **Left out:**
+  - A refusal at Save of a path that the runner would refuse. It is a new rejection, and `docs/protocol/org-skills-rules-file.md:97-101` says that Save adds none.
+  - A read of the file from GitHub at each lookup. It adds a request, and the tree already shows a regular file.
+- **Wider fix:** E, because one function then decides for the runner and for the lookup which file a saved path names.
+- **Previous examples:** `plans/follow-ups/skills-lookup-unsafe-instruction-link.md` and `plans/follow-ups/skills-layout-empty-directory.md` record other places where the lookup reads the GitHub tree unlike the runner reads the copy.
+- **Related:**
+  - `plans/follow-ups/skills-list-stays-loading.md`: the same code, `rulesFileNotice`. It shows a notice only for a lookup whose path equals the saved text, so E must keep the saved spelling in `rulesFile.path`.
+  - `plans/follow-ups/rules-file-imports-unlike-claude.md`: the same code, `resolveCopyFile`. Its fix changes how an import path reads, and the saved path of the rules file stays as typed.
+  - `plans/follow-ups/skills-lookup-unsafe-instruction-link.md` and `plans/follow-ups/skills-layout-empty-directory.md`: the same class in `worker/app-api/skills-github.ts`, as Previous examples says. Their fixes do not depend on this one.
+- **Recommendation:** E. The runner and the lookup then give the same answer for each spelling, and the saved text stays as typed. B fixes only the lookup, so the two sides can still differ.
+- **Action:** fix after merge, apply E, because the false notice needs an unusual spelling of the path, and the same fix stays available after the merge.

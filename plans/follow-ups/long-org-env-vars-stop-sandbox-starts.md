@@ -1,0 +1,40 @@
+# Long org env vars stop every sandbox start
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository). It holds the wider fix D of review finding 4, and a problem on `main` that the same review found outside its scope.
+- **Location:** `worker/app-api/feature-settings.ts:27-46`, `worker/lifecycle/sandbox-environment.ts:82-123`, `worker/lifecycle/image-software.ts:110-115`, `image/runner-start.sh:3-7`, `worker/sandbox/e2b/environment.ts:33-35`, `docs/protocol/workspaces-and-sandboxes.md:150-151`.
+- **Reason:** The fix must choose what a cloud computer does with an org env var that Linux cannot pass to a program, and no requirement says it.
+
+- **Terms:**
+  - **Org env var:** a name and a value that an admin saves in the Env vars section of the org settings.
+  - **Sandbox environment:** the variables that `sandboxEnvironment` builds for a sandbox at each start and resume. It holds the org env vars and the app's own variables.
+  - **Env file:** `/run/ascii-secrets/env.sh` in the sandbox. It holds the sandbox environment as `export` lines.
+- **Background:**
+  - `docs/protocol/workspaces-and-sandboxes.md:150-151` says that each sandbox gets the org's env vars at create and at each resume (decision 17).
+  - `environmentChanges` (`worker/app-api/feature-settings.ts:27-46`) accepts any text as the value of an org env var. The only bound is the request body limit of 1,000,000 bytes (`worker/http/request-body.ts:27`). More saves can add more values.
+  - `sandboxEnvironment` (`worker/lifecycle/sandbox-environment.ts:82-123`) puts every org env var into the sandbox environment, with no size check.
+  - The provider puts the sandbox environment into the env file. Boat gets the values in its create, resume, and fork requests (`worker/sandbox/boat.ts:134`, `worker/sandbox/boat.ts:163`, `worker/sandbox/boat.ts:176`). For E2B, `writeEnvironment` writes one `export` line for each value (`worker/sandbox/e2b/environment.ts:33-35`).
+  - The startup command sources the env file with `set -a`, then starts `bash` for the startup script (`worker/lifecycle/image-software.ts:110-115`). So each later program gets every variable. The runner launcher sources the env file again before it starts the runner (`image/runner-start.sh:3-7`).
+  - Linux refuses to start a program when one `NAME=value` entry with its end byte passes 131,072 bytes. It also refuses when all arguments and entries together pass 2,097,152 bytes, with the default stack limit of 8 MiB.
+  - A run on a cloud computer on 2026-12-01 started a program with an entry of 131,072 bytes. At 131,073 bytes, the start failed with `Argument list too long`.
+  - The rules file change met the same failure for the saved rules file path. Its fix passes `/invalid-rules-file-path` for a path over 4,096 UTF-8 bytes or with a NUL character (`sandboxRulesFilePath`, `worker/lifecycle/sandbox-environment.ts:48-57`). The runner then warns and continues without the org rules file.
+  - The finding check of the same review found that the shell drops a NUL character of a value in the E2B env file. So a value with a NUL character reaches the sandbox changed.
+- **Problem:** An org env var whose entry passes 128 KiB makes the startup command fail when it starts `bash`, before the startup script and the runner run. So every start and every resume of each workspace of the org fails, and terminal scripts that source the env file fail too. This holds on `main` today.
+- **Impact if no action:** One long value blocks the agents and the terminals in every workspace of the org, with an error that does not name the value. Values that are each under the limit can still pass the total limit together.
+- **Root question:** How does each cloud computer start when the sandbox environment holds a value that Linux cannot pass to a program?
+- **Options:**
+  - **A.** Before each start and resume, the Worker checks each entry and the total against the Linux limits. When one passes a limit, the Worker stops the start before the sandbox runs anything, with an error that names the variable and the limit. Starts still fail, but an admin learns which value to change. Effort: Small.
+  - **B.** Refuse at Save an org env var whose entry passes 128 KiB, or a Save that makes the total pass the limit. This adds a new rejection, which needs the user's approval. Values that are already stored still need A or C. Effort: Small.
+  - **C.** Before each start and resume, the Worker checks each entry and the total against the Linux limits. It leaves out each org env var whose entry passes the limit, and the largest ones until the total fits. It starts the sandbox, and writes a warning that names each variable to the start log. This adds an exception to decision 17, so `docs/protocol/workspaces-and-sandboxes.md` needs a new sentence. Effort: Medium.
+- **Left out:**
+  - Cut a long value to the limit. The program then gets a wrong value with no sign.
+  - Carry the org env vars outside the environment of each program, such as in a file. Programs and scripts read env vars from their environment, so each use of an org env var breaks.
+  - Change nothing. Every start of the org keeps failing until an admin finds the long value.
+- **Wider fix:** C, because it checks every value of the sandbox environment at the one place that builds it, and no long value then stops a start.
+- **Previous examples:** The saved rules file path, which the rules file change bounds in `sandboxRulesFilePath` (`worker/lifecycle/sandbox-environment.ts:48-57`). The request body budget in `worker/http/request-body.ts:15-28` bounds data before it crosses a runtime boundary.
+- **Related:**
+  - `plans/follow-ups/org-node-options-reach-sandbox-software.md`: the same cause. Every org env var reaches each program of the sandbox through the env file and `image/runner-start.sh`. That item covers a value that stops the SDK helper. This item covers a value that is too long to pass at all.
+  - `plans/follow-ups/org-env-turns-off-agent-tls-checks.md`: the same cause and file, `image/runner-start.sh:3`. That item covers values that weaken the TLS checks of the agents.
+- **Recommendation:** C. Each cloud computer then starts, and the start log names each value that it left out. A keeps every start of the org failing, and B also needs the user's approval and leaves the stored values.
+- **Action:** ask the user, because C adds an exception to decision 17, that each sandbox gets the org's env vars, and no recorded user decision covers it.

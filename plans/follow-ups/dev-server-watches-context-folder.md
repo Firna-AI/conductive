@@ -1,22 +1,27 @@
-# The dev server watches the context folder
+# The dev server watches folders it never serves
 
-- **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
-- **Added:** 2026-11-20, from the branch `calummoore/delft-39rk` (workspace starts from another branch), Milestone 16.
+- **Added:** 2026-11-20, from the branch `calummoore/delft-39rk` (workspace starts from another branch), Milestone 16. More evidence on 2026-12-01, from the branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository).
 - **Location:** `vite.config.ts`.
-- **Reason:** The branch that found it changed no part of the dev server.
+- **Reason:** The branches that found it changed no part of the dev server.
 
 - **Source:** Implementation.
 - **Category:** Process.
 - **Terms:**
   - **Context folder:** `.context/` in the repository. Git ignores it. Agents keep notes, screenshots, and logs there.
+  - **Mockup build:** `mokly-static/` in the repository. `npm run mockups:check` writes it, and Git ignores it.
 - **Background:**
-  - `npm run dev` builds the marketing site, then starts Vite with a file watcher.
+  - `npm run dev` builds the marketing site, then starts Vite with a file watcher. `vite.config.ts` sets no `server.watch` option.
   - In a workspace cloud computer on 20 November 2026, Vite stopped at once with the error ENOSPC: it reached the limit of file watchers.
   - The repository then held about 30,700 files under `.context/`. The sandbox runner already held about 17,300 of the 65,536 file watchers that the machine allows.
   - The same Vite configuration with its file watcher off ran.
-- **Problem:** Vite watches every file of the repository, also the context folder, so a workspace with many agent notes cannot start the dev server.
-- **Impact if no action:** Members and agents cannot run `npm run dev` in a busy workspace, and they cannot check UI work in the browser.
+  - On 1 December 2026, in another workspace cloud computer, `npm run mockups:check` reported "Built Mokly to mokly-static (26164 files)." A later build with the same 26,164 files held them in 8,950 folders.
+  - Directly after that build, `npm run dev` started Vite 8.3.6, which printed 18,337 lines such as `file watcher error: ENOSPC: System limit for number of file watchers reached, watch '/home/user/code/conductive/mokly-static/mokly-viewer/diffs/generations/<hash>/snapshots/after/mokly-generated/app/mac-commands/unavailable/index.mobile.html'`.
+  - Each of these lines named a path under `mokly-static/`. That machine also allows 65,536 file watchers. Vite still printed its local address.
+  - A second `npm run dev` on the same machine, 19 minutes later, printed no ENOSPC line. The record does not show what changed between the two runs.
+- **Problem:** Vite watches every file of the repository, also the context folder and the mockup build. So a workspace with many agent notes, or with a mockup build, runs out of file watchers. Then Vite stops at once, or it starts without a watch on the files past the limit.
+- **Impact if no action:** Members and agents cannot run `npm run dev` in a busy workspace, or they get no reload for some files, so they cannot check UI work in the browser.
 - **Root question:** How does the dev server watch only the files that it serves?
 - **Options:**
   - **A.** Add `**/.context/**` to `server.watch.ignored` in `vite.config.ts`. Effort: Small.
@@ -24,6 +29,7 @@
   - **C.** Raise the limit of file watchers in the image of the cloud computer. Cost: a change of the image, and the next large folder hits the limit again. Effort: Medium.
 - **Left out:** A dev server without a file watcher, because members need the reload on each change.
 - **Wider fix:** B. It covers each folder that Vite does not serve.
-- **Previous examples:** None found.
+- **Previous examples:** `plans/follow-ups/dev-server-file-watch-limit.md`: on 18 November 2026, the dev server ran out of file watchers on paths under `docs/mockups/src/entries/`.
+- **Related:** `plans/follow-ups/dev-server-file-watch-limit.md` has the same symptom, ENOSPC from the dev server, with no confirmed owner of the watchers. This item names folders that Vite watches without need, so option B here can settle the investigation of that item.
 - **Recommendation:** B. It keeps the reload and stays far below the limit.
-- **Action:** fix after merge, apply B, because the change is in the dev setup, outside this branch.
+- **Action:** fix after merge, apply B, because the change is in the dev setup, outside the branches that found it.
