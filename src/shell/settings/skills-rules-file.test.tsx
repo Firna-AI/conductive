@@ -120,6 +120,34 @@ describe('the rules file of an admin', () => {
     })
   })
 
+  test('an emptied field and a switch turned off for the saved repository send an empty path and an empty grant', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer()
+    server.json(
+      'GET',
+      settingsPath,
+      settingsWith('global/AGENTS.md', {
+        trustedSkillsRepository: 'acme/agent-skills',
+      }),
+    )
+    server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
+    const view = await mountedTab(server)
+    const input = rulesField(view)
+    if (!input) throw new Error('The Rules file field is missing.')
+    typeText(input, '')
+    click(byRole('switch', 'Trust this skills repository', view))
+    server.json('PATCH', settingsPath, settingsWith(''))
+    click(byRole('button', 'Save repository', view))
+    await settle()
+    expect(await settingsWrites(server)).toEqual([
+      {
+        skillsRepository: 'acme/agent-skills',
+        skillsRulesFile: '',
+        trustedSkillsRepository: '',
+      },
+    ])
+  })
+
   test('another repository in the field empties the Rules file field with the hint of a new repository and no suggestion, a link to the same repository keeps the path, the saved repository gets its path back, and Save sends the same path typed for the new repository', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
@@ -198,7 +226,6 @@ describe('the rules file of an admin', () => {
         {
           skillsRepository: 'https://github.com/acme/team-skills',
           skillsRulesFile: 'global/AGENTS.md',
-          trustedSkillsRepository: '',
         },
       ],
       stored: {

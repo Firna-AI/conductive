@@ -28,19 +28,24 @@ export interface SkillsChoice {
  * The draft of the Skills section: the choice that it shows, and the
  * record of the values that the admin changed. Save repository sends only
  * these values with the text of the Repository field, so a save never
- * brings back a path or a trust choice that another admin saved later.
+ * brings back or clears a path or a trust choice that another admin saved.
+ * A value records a change only while it differs from the value that its
+ * control shows untouched, as `untouchedSkillsChoice` gives it. So, for
+ * another repository, an empty Rules file field and a switch that is off
+ * record no change.
  */
 export interface SkillsDraft extends SkillsChoice {
   edited: {
     /**
-     * The path differs from the saved path, or the field names another
-     * repository, which starts without a rules file.
+     * The path differs from the saved path, or, while the field names
+     * another repository, the field has text.
      */
     rulesFile: boolean
     /**
-     * The trust choice differs from the saved choice, or the text of the
-     * field differs from the saved text, because each edit of the text
-     * turns the switch off.
+     * The trust choice differs from the saved choice, or, while the field
+     * names another repository, the switch is on. Each edit of the text
+     * turns the switch off, so after such an edit, the switch of a trusted
+     * saved repository records a change.
      */
     trusted: boolean
   }
@@ -109,6 +114,21 @@ export function replacesSkillsRepository(text: string, saved: string): boolean {
 }
 
 /**
+ * What the Rules file field and the switch show for the text of the
+ * Repository field while the admin leaves them untouched: the saved path
+ * and the saved trust choice while the text names the saved repository.
+ * Another repository starts without a rules file and untrusted.
+ */
+function untouchedSkillsChoice(
+  text: string,
+  saved: SkillsChoice,
+): Omit<SkillsChoice, 'repository'> {
+  return replacesSkillsRepository(text, saved.repository)
+    ? { rulesFile: '', trusted: false }
+    : { rulesFile: saved.rulesFile, trusted: saved.trusted }
+}
+
+/**
  * The draft after an edit of the Repository field. Each edit turns the
  * switch off, so trust never passes to another repository. The Rules file
  * field keeps its text while the field names the same repository, such as
@@ -127,50 +147,66 @@ export function withSkillsRepository(
   )
   const rulesFile = sameRepository
     ? draft.rulesFile
-    : replacesSkillsRepository(text, saved.repository)
-      ? ''
-      : saved.rulesFile
+    : untouchedSkillsChoice(text, saved).rulesFile
   return { repository: text, rulesFile, trusted: false }
 }
 
 /**
  * The draft of a choice, with the record of each value that differs from
- * the saved choice, as `SkillsDraft` says. The draft of the saved choice
- * records no edit.
+ * its untouched value, as `SkillsDraft` says. The draft of the saved
+ * choice records no edit.
  */
 export function skillsDraft(
   choice: SkillsChoice,
   saved: SkillsChoice,
 ): SkillsDraft {
+  const untouched = untouchedSkillsChoice(choice.repository, saved)
   return {
     repository: choice.repository,
     rulesFile: choice.rulesFile,
     trusted: choice.trusted,
     edited: {
-      rulesFile:
-        choice.rulesFile !== saved.rulesFile ||
-        replacesSkillsRepository(choice.repository, saved.repository),
-      trusted:
-        choice.trusted !== saved.trusted ||
-        choice.repository !== saved.repository,
+      rulesFile: choice.rulesFile !== untouched.rulesFile,
+      trusted: choice.trusted !== untouched.trusted,
     },
+  }
+}
+
+/**
+ * The choice of a draft with the text `repository`: each value that the
+ * admin changed stays, and each other value shows its untouched value for
+ * `saved`.
+ */
+function keptSkillsChoice(
+  draft: SkillsDraft,
+  repository: string,
+  saved: SkillsChoice,
+): SkillsChoice {
+  const untouched = untouchedSkillsChoice(repository, saved)
+  return {
+    repository,
+    rulesFile: draft.edited.rulesFile ? draft.rulesFile : untouched.rulesFile,
+    trusted: draft.edited.trusted ? draft.trusted : untouched.trusted,
   }
 }
 
 /**
  * The draft after the saved choice changed from `before` to `saved`, such
  * as after the save of another section brought the save of another admin.
+ * Each value that the admin changed stays, also while its save waits.
  *
+ * - A draft that names another repository than `before` keeps its text,
+ *   because the admin typed that repository. When `saved` names the same
+ *   repository, each value that the admin did not change takes its saved
+ *   value. Until then, the draft stays.
+ * - Any other draft without a change takes the newer saved choice.
  * - While the draft and both saved choices name the same repository, each
  *   value that the admin did not change takes the newer saved value, also
- *   the text of the field. Each changed value stays, also while its save
- *   waits.
- * - When the newer choice names another repository, a draft without an
- *   edit takes it. A draft with an edit keeps its repository, which is now
- *   a new one: its path and its trust choice stay only where the admin
- *   changed them, so no value of the old saved choice goes out with it.
- * - A draft that names another repository than `before` stays, because
- *   the admin typed that repository.
+ *   the text of the field.
+ * - When the newer choice names another repository, a draft with a change
+ *   keeps its repository, which is now a new one: its path and its trust
+ *   choice stay only where the admin changed them, so no value of the old
+ *   saved choice goes out with it.
  */
 export function followSkillsDraft(
   draft: SkillsDraft,
@@ -178,27 +214,16 @@ export function followSkillsDraft(
   saved: SkillsChoice,
 ): SkillsDraft {
   if (replacesSkillsRepository(draft.repository, before.repository)) {
-    return draft
+    return replacesSkillsRepository(draft.repository, saved.repository)
+      ? draft
+      : skillsDraft(keptSkillsChoice(draft, draft.repository, saved), saved)
   }
   if (sameSkillsChoice(draft, before)) return skillsDraft(saved, saved)
-  const { edited } = draft
-  if (replacesSkillsRepository(saved.repository, before.repository)) {
-    const kept = {
-      repository: draft.repository,
-      rulesFile: edited.rulesFile ? draft.rulesFile : '',
-      trusted: edited.trusted && draft.trusted,
-    }
-    return skillsDraft(kept, saved)
-  }
-  const followed = {
-    repository:
-      draft.repository === before.repository
-        ? saved.repository
-        : draft.repository,
-    rulesFile: edited.rulesFile ? draft.rulesFile : saved.rulesFile,
-    trusted: edited.trusted ? draft.trusted : saved.trusted,
-  }
-  return skillsDraft(followed, saved)
+  const followsText =
+    draft.repository === before.repository &&
+    !replacesSkillsRepository(saved.repository, before.repository)
+  const repository = followsText ? saved.repository : draft.repository
+  return skillsDraft(keptSkillsChoice(draft, repository, saved), saved)
 }
 
 /**
@@ -235,9 +260,13 @@ export function settleSkillsDraft(
  * The write of Save repository. It sends the text of the field as typed,
  * and only the values that the draft records as edited: the path of the
  * Rules file field, and a trust grant that names the same text, or empty
- * text while the switch is off. The Worker keeps each value that the write
- * does not send, while the write names the saved repository. For another
- * repository, the draft records both values as edited, so they go out.
+ * text while the switch is off. So the write of another repository sends
+ * a path only while the field has text, and a grant only while the switch
+ * is on. The Worker keeps each value that the write does not send, while
+ * the write names the repository that the Worker holds, also the values of
+ * another admin's save of it. The Worker clears both values when the write
+ * names another repository, as
+ * [Save](../../docs/protocol/org-skills-rules-file.md#save) says.
  */
 export function skillsChoiceWrite(
   draft: SkillsDraft,

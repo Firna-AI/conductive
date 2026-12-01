@@ -89,13 +89,7 @@ describe('the Skills section of an admin', () => {
         saveOff: true,
         skills: ['release-notes'],
       },
-      writes: [
-        {
-          skillsRepository: 'https://github.com/acme/team-skills',
-          skillsRulesFile: '',
-          trustedSkillsRepository: '',
-        },
-      ],
+      writes: [{ skillsRepository: 'https://github.com/acme/team-skills' }],
       lookups: 2,
     })
   })
@@ -126,13 +120,7 @@ describe('the Skills section of an admin', () => {
       trust: null,
       skills: null,
       notices: [],
-      writes: [
-        {
-          skillsRepository: '',
-          skillsRulesFile: '',
-          trustedSkillsRepository: '',
-        },
-      ],
+      writes: [{ skillsRepository: '' }],
     })
   })
 
@@ -155,12 +143,7 @@ describe('the Skills section of an admin', () => {
       value: 'acme/agent-skills',
       saveOff: true,
       skills: ['updated-skill'],
-      writes: [
-        {
-          skillsRepository: 'https://github.com/acme/agent-skills',
-          trustedSkillsRepository: '',
-        },
-      ],
+      writes: [{ skillsRepository: 'https://github.com/acme/agent-skills' }],
       lookups: 2,
     })
   })

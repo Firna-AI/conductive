@@ -10,7 +10,7 @@ import {
 import { byRole, queryByRole } from '../../test-support/dom-queries'
 import type { FakeApiServer } from '../../test-support/fake-api'
 import { coreFixtures, FAKE_IDS } from '../../test-support/fixtures/core'
-import { mountScreen, settle } from '../test-mount'
+import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp } from '../test-render'
 import { ComputerTab } from './ComputerTab'
 
@@ -19,6 +19,21 @@ export const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
 
 /** The settings route of Acme, which saves the skills repository. */
 export const settingsPath = orgSettingsPaths.settings(FAKE_IDS.org)
+
+/** The startup script that the admin saves while the Skills draft waits. */
+export const script = 'npm run dev'
+
+/**
+ * Saves the startup script of the tab. The answer of its save gives the
+ * settings that the server holds, also the save of another admin.
+ */
+export function saveStartupScript(view: HTMLElement): void {
+  const editor = byRole('textbox', 'Startup script', view)
+  const section = editor.closest('section')
+  if (!section) throw new Error('The Startup script section is missing.')
+  typeText(editor, script)
+  click(byRole('button', 'Save script', section))
+}
 
 /** A lookup of acme/agent-skills that found these skills, or a notice. */
 export function lookup(

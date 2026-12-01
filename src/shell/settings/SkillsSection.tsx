@@ -146,12 +146,12 @@ function LookupResults(props: {
  * the `global/AGENTS.md` that the lookup found in the saved repository.
  * Save repository waits for a change of any of them, and saves them in
  * one write. The write sends the path and the trust choice only when the
- * draft changed them, so a save never brings back a value that another
- * admin saved later. While the field names the saved repository, each
- * value that the admin did not change shows the newest saved value. A
- * failed save keeps the draft. The draft settles to the choice that the
- * answer saved, such as an untrusted repository when the Worker saved no
- * grant.
+ * admin changed them, so a save never brings back or clears a value that
+ * another admin saved. While the field names the saved repository, also
+ * after another admin saved the one that the admin typed, each value that
+ * the admin did not change shows the newest saved value. A failed save
+ * keeps the draft. The draft settles to the choice that the answer saved,
+ * such as an untrusted repository when the Worker saved no grant.
  */
 export function SkillsSection(props: {
   computer: ComputerModel

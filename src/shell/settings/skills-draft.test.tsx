@@ -21,6 +21,8 @@ import {
   rulesField,
   rulesOf,
   saveOff,
+  saveStartupScript,
+  script,
   settingsPath,
   settingsWith,
   settingsWrites,
@@ -29,21 +31,6 @@ import {
 } from './test-skills'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
-
-/** The startup script that the admin saves while the Skills draft waits. */
-const script = 'npm run dev'
-
-/**
- * Saves the startup script of the tab. The answer of its save gives the
- * settings that the server holds, also the save of another admin.
- */
-function saveStartupScript(view: HTMLElement): void {
-  const editor = byRole('textbox', 'Startup script', view)
-  const section = editor.closest('section')
-  if (!section) throw new Error('The Startup script section is missing.')
-  typeText(editor, script)
-  click(byRole('button', 'Save script', section))
-}
 
 /**
  * The tab of Acme with a computer model of the test, so that the test can
@@ -195,7 +182,6 @@ describe('the Skills draft of an admin while another admin saves', () => {
         {
           skillsRepository: 'acme/agent-skills',
           skillsRulesFile: 'global/AGENTS.md',
-          trustedSkillsRepository: '',
         },
       ],
     })
