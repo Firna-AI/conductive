@@ -26,6 +26,30 @@ compare two rendered versions.
   out: open a Markdown or HTML file from Changes as a file tab, because
   it hides the diff, which is the purpose of Changes.
 
+- **Review item 1, the HTML page starts before the binary reply: F**,
+  drop the binary rule for Markdown and HTML (Cal, 1 December 2026). The
+  diff tab of a Markdown file, and of an HTML file that has Preview, has
+  the switch unless the file is deleted, as its file tab does. A file that
+  is not text shows in Preview what its file tab shows. Not chosen: A and
+  B, wait for the diff reply, because each open in Preview waits. D, drop
+  the rule for HTML only, because the rule has no reason for Markdown
+  either since Markdown Preview reads the file. E, keep the rule and
+  remember the last reply, because it keeps a rule without a reason.
+  This replaces design call 11.
+- **Review item 2, size errors carry no label or file state: F** (Cal,
+  1 December 2026). Every size error of the file route and the diff route
+  carries the filtered label of its path, and the size error of the diff
+  route says whether the current file exists. A missing field means
+  unknown, so older runners and Workers keep today's behaviour. Not
+  chosen: A, change nothing. B, the diff route only. D, a Worker-only file
+  state from a second runner read. This replaces the direct fix of review
+  finding 2 (a second file read in the app).
+- **Review item 3, Markdown diff Preview shows the size error: G** (Cal,
+  1 December 2026). Markdown Preview shows the result of its own file
+  read, also when the diff is over the read limit: the rendered file when
+  it fits, else the error of the file read. Diff keeps the size error. Not
+  chosen: A, change nothing. This changes design call 5.
+
 ## Design calls
 
 Each call below is my call, of 29 November 2026.
@@ -64,6 +88,7 @@ Each call below is my call, of 29 November 2026.
     (`app/tools/preview-expanded`, variant `diff-html`). This is item 2 B
     of the mockup review of 29 November 2026.
 11. A binary diff gets no switch. Reason: it has no text to render.
+    Replaced on 1 December 2026 by review item 1 F.
 12. A press on the row of Changes whose diff tab shows keeps the mode of
     that tab, as a row of All files keeps the mode of its file tab.
     Reason: a press on the row of the open tab must not change its view.
@@ -184,6 +209,51 @@ Milestone 1.
       no switch for a deleted file, for code, and for a dot name.
 - [x] Check the diff tab in a browser on desktop and on a phone. Save the
       screenshots under `.context/diff-tab-preview/`.
+
+## Milestone 6: Size errors carry the label and the file state
+
+Depends on: none
+
+Review item 2 F. Backend and wire only, with the protocol text of the
+size errors.
+
+- [ ] The runner adds whether the current file exists to the size error
+      of a diff read, in `crates/cnd-runner-interface/` and
+      `crates/cnd-runner/`, with tests. Regenerate `src/shared/generated/`.
+- [ ] The Worker adds the filtered label of the request path to every
+      size error of the file route and the diff route, and passes the
+      file state of the diff route, with tests. A missing runner field
+      stays missing.
+- [ ] The app reads both optional fields into the `too-large` error of
+      `src/files/api/files-errors.ts`, with tests.
+- [ ] State the fields in the protocol docs of the file and diff routes.
+
+## Milestone 7: Preview rules of the diff tab after the review
+
+Tags: ui
+
+Depends on: 6
+
+Review items 1 F and 3 G, and the use of the facts of Milestone 6.
+
+- [ ] Drop the binary rule: one eligibility state decides the switch, the
+      Markdown file read, and the page. Only the deletion of a path that
+      Changes leaves out waits for the reply.
+- [ ] Markdown Preview shows the result of its file read also when the
+      diff is over the read limit.
+- [ ] A size error with a label records the label for every tab of the
+      path, and a diff size error that says the file is gone counts as a
+      deletion. So a large HTML file outside the lists gets Preview in its
+      file tab and its diff tab.
+- [ ] Update `docs/protocol/diff-tab-preview.md`,
+      `docs/protocol/html-file-preview.md`, the Files READMEs, and the
+      guide, and read the legal pages.
+- [ ] Mounted tests for each rule, each failed once on purpose and run 10
+      times.
+- [ ] Delete the follow-up items that this milestone and Milestone 6 fix:
+      `diff-preview-before-binary-reply.md`, `size-error-label-wider-fix.md`,
+      `diff-markdown-preview-over-limit.md`, and
+      `diff-size-error-preview-facts.md`.
 
 ## Milestone 5: Verification, commit, review, and pull request
 
