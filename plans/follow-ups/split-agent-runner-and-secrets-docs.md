@@ -18,5 +18,6 @@
 - **Left out:** Change nothing, because the length rule stays in force.
 - **Wider fix:** None. The `documentation` skill already holds the rule.
 - **Previous examples:** `docs/protocol/github-banner.md` (about 320 lines) and `docs/protocol/explain.md` (about 312 lines) also pass the target.
+- **Related:** `plans/follow-ups/runner-connection-rules-in-protocol-docs.md` adds the runner connection health rules to `agent-runner.md` or to a new linked page, and its options also split this doc. `plans/follow-ups/runner-liveness-after-provider-stop.md` names a section that the split moves. One change can do the split and those doc changes.
 - **Recommendation:** A. A split by topic reaches the target and follows the pattern of the other protocol docs.
 - **Action:** fix after merge, apply A, because the split is unrelated to skill tabs.

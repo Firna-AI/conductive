@@ -39,4 +39,6 @@
   - A workspace with a still-running protocol 2 runner from before hibernation deployed. Its active version must be checked directly.
   - For the suspension step only, an operator account, which the `OPERATOR_GITHUB_IDS` setting of the deployment names.
 - **Done when:** Each step passes on the deployed app. The record names the browser, the Mac app version, the org image build of the cloud computer, the workspace, each action, and its result. Each defect gets its own follow-up item. The record holds no credential, token, or personal data.
-- **Related:** [measure-deployed-durable-object-idle-usage.md](measure-deployed-durable-object-idle-usage.md): the other post-merge task of the same change. The two tasks need no fixed order.
+- **Related:**
+  - [measure-deployed-durable-object-idle-usage.md](measure-deployed-durable-object-idle-usage.md): the other post-merge task of the same change. The two tasks need no fixed order.
+  - `plans/follow-ups/runner-heartbeat-production-check.md` checks on production that the Cloudflare runtime answers the runner's WebSocket Pings on the same hibernatable runner socket. Each idle runner sends a Ping every 30 seconds.

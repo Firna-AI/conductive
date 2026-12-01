@@ -1,0 +1,46 @@
+# Protocol docs lack the runner connection health rules
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-01, from branch `calummoore/runner-reconnect-after-a-stalled-morv`, decision 2 of its plan. An options check on the same day added option D, left out a Worker test, and changed the recommendation from B to D.
+- **Location:** `docs/protocol/agent-runner.md`, section "The agent runner" (lines 23 to 205). `docs/architecture/protocol-docs-chat.md:37`, the list entry of that doc.
+- **Reason:** The branch that added the rules was allowed to change only the docs that it made wrong, and the user reviews each new requirement.
+
+- **Terms:**
+  - **Runner:** the program `conductive runner` in each cloud computer. It keeps one WebSocket to the Durable Object of its workspace.
+  - **Hello:** the first message of the runner on a new connection. It names the workspace, the event stream, and the features of the runner.
+  - **Welcome:** the answer of the Durable Object to the hello. It gives the last event number that the workspace saved.
+  - **Heartbeat:** the WebSocket protocol Ping that the runner sends every 30 seconds, and the Pong that the Cloudflare runtime sends back.
+- **Background:**
+  - On 30 November 2026 a runner waited 21 hours on a connect with no time limit. On 1 December 2026 Cal chose time limits on the connect and on the first welcome, and a heartbeat. The other choices were time limits alone, and a systemd watchdog that restarts the runner service. The task that recorded the choice gave no reasons. The agent's summary: time limits alone miss an open socket that dies with no close, and a watchdog restart stops each running turn and each process that an agent started.
+  - The values are design calls of the agent, of 1 December 2026. They live in `crates/cnd-runner/src/clock.rs` and `crates/cnd-runner/src/socket.rs`. The stall count lives in `crates/cnd-runner/src/runtime.rs` and `crates/cnd-runner/src/runtime/connection.rs`, and the silence waits in `crates/cnd-runner/src/runtime/heartbeat.rs` and `crates/cnd-runner/src/link/status.rs`. No file holds the reasons, so this list gives them:
+    - A connect attempt has 30 seconds, from the TCP connect to the sent hello. The welcome has 60 seconds from the hello to the arrival of a valid welcome frame.
+    - Each attempt that ends at the connect limit or at the welcome limit doubles both limits for the next attempt, up to 4 minutes, and a welcome resets them. Reason: a fixed limit can cut a slow but working connect on each try.
+    - The runner sends a Ping every 30 seconds. It closes a connection that receives no frame for 90 seconds, and connects again. Reason: a working idle connection gets a Pong at least every 30 seconds, so three missed answers ride out a short stall.
+    - The heartbeat uses WebSocket protocol Pings, not a JSON ping message that `setWebSocketAutoResponse` answers. Reason: protocol Pings need no Worker change and no new runner message, and the previous Worker reads a JSON ping as an unknown runner message. The Durable Object never sees a protocol Ping, so a liveness rule of the object itself would need such a JSON ping.
+    - The silence limit starts again while a send or a Ping of the runner waits, while the runner works on a frame that it received, and while it checks a repository move. Reason: a Ping waits behind a large send on the same socket, and the runner reads no frame during such work, so a slow link or a slow save must not count as silent.
+    - The socket sets `TCP_USER_TIMEOUT` to 90 seconds. Reason: a dead socket can hold a send, and the kernel then ends it.
+  - The Worker side must answer each Ping. The Cloudflare runtime does so for the hibernatable runner socket, as the Cloudflare page "Use WebSockets", section "Automatic ping/pong handling", says. So the Worker has no code for it.
+  - `docs/protocol/agent-runner.md` has 272 lines. The `documentation` skill sets a target of about 250 lines for a protocol doc, and it splits a doc above the target when a change touches it.
+  - The crate README `crates/cnd-runner/README.md` states the time limits and the Ping, but not the duty of the Worker side.
+- **Problem:** No protocol doc states the time limits, the heartbeat, or the duty of the Worker side to answer each Ping. A search of `docs/protocol/` and `docs/architecture/` for Ping, Pong, and heartbeat finds no runner rule. The choice of 1 December 2026 is in no protocol doc either.
+- **Impact if no action:** A later change of either side, such as a relay that does not answer Pings, has no protocol rule to warn it. Without a Pong, each idle runner reconnects about every 90 seconds, runs a full file scan each time, and never installs a release at idle.
+- **Root question:** Where do the requirements of the runner connection live, so that a later change to either side keeps them?
+- **Options:**
+  - **A.** Keep the protocol docs as they are. The crate README states the time limits. Cost: no doc states that the Worker side must answer each Ping, which is the gap of the problem. Effort: Small.
+  - **B.** Add the rules, their reasons, and the choice of 1 December 2026 to "The agent runner" in `docs/protocol/agent-runner.md`: the time limits, the Ping interval, and the duty of the Worker side to answer each Ping. Split the doc, because it is above its length target. `plans/follow-ups/split-agent-runner-and-secrets-docs.md` already plans that split. Then read both legal pages and each public guide in `src/marketing/docs/` in full, as `AGENTS.md` says. Effort: Medium.
+  - **D.** Move the connection rules of "The agent runner" to a new linked page, such as `docs/protocol/runner-connection.md`: the start, the socket, the protocol version, the hello fields, and the new rules with their reasons and the choice of 1 December 2026. Keep a short linked section in `agent-runner.md`. List the page in `docs/architecture/protocol-docs-chat.md`. 15 files link to `agent-runner.md#the-agent-runner`. Point each link that cites a hello or version fact to the new page. Lines that cite only the page with no anchor escape such a search, as `plans/follow-ups/section-move-stale-citations.md` warns. Update the follow-up items that cite this section: the **Location** of `plans/follow-ups/runner-liveness-after-provider-stop.md` and of `plans/follow-ups/runner-readiness-per-process.md`, `plans/follow-ups/verify-deployed-hibernation-compatibility.md`, which names `agent-runner.md` as the place of the runner socket rules, and `plans/follow-ups/agent-runner-file-results-wording.md` and `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`, which cite lines inside the section. Their line numbers are already out of date. Then read both legal pages and each public guide in full. Effort: Medium.
+- **Left out:**
+  - A permanent Worker test that sends a Ping in the local Cloudflare runtime and expects a Pong. The Pong comes from the Cloudflare runtime, so such a test is a one-time proof of a third-party behaviour under the `testing` skill.
+  - "Do B in a later pull request", option C of the source decision. Each option of this item runs in a later pull request, so it equals B.
+  - Change nothing and keep no record. It fails the goal, because no doc then states that the runner needs a Pong.
+- **Wider fix:** None. The `documentation` skill already says that a behaviour change updates its protocol doc.
+- **Previous examples:** `docs/protocol/terminal-shell.md` holds the reconnect rule of a terminal connection, with Cal's choice of 17 November 2026. The heartbeat of the Mac app, `DEVICE_HEARTBEAT_MS` and `DEVICE_LEASE_MS` in `src/shared/device.ts`, is in no protocol doc.
+- **Related:**
+  - `plans/follow-ups/runner-heartbeat-production-check.md` checks that the production runtime answers the Pings that these rules would require.
+  - `plans/follow-ups/runner-socket-reads-during-local-work.md` would change how the silence limit treats slow local work, which these rules would state.
+  - `plans/follow-ups/split-agent-runner-and-secrets-docs.md` plans a split of the same doc, `agent-runner.md`. One change can do that split and B or D.
+  - `plans/follow-ups/runner-liveness-after-provider-stop.md` names the same section, and its option B adds another liveness rule there, with a JSON ping that the object can see. Its options and these options must agree.
+  - `plans/follow-ups/runner-readiness-per-process.md` names the same section, and its option B changes the hello. D moves the hello fields.
+- **Recommendation:** D. All connection rules of the runner, old and new, then live on one page under the length target.
+- **Action:** ask the user, because the recommended option adds requirements for new behaviour at the runner boundary, and the user reviews each new requirement.
