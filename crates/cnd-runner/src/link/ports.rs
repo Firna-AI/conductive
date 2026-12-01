@@ -43,8 +43,9 @@ pub trait RunnerLink: Send + Sync {
     async fn connect(&self) -> Result<()>;
     /// Check the current socket with a WebSocket Ping.
     async fn ping(&self) -> Result<()>;
-    /// Read the current connection's welcome state without waiting for a lock.
-    fn welcomed(&self) -> bool;
+    /// Read whether a welcome for the current connection passed its frame checks.
+    /// This method never waits for a lock.
+    fn welcome_received(&self) -> bool;
     /// Check for pending sends or Pings without waiting for a lock.
     /// Pending writes include waits for the connection or socket sender.
     fn sending(&self) -> bool;

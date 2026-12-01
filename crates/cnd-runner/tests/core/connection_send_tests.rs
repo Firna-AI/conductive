@@ -17,6 +17,7 @@ use tokio::sync::oneshot;
 use crate::support::events::title;
 use crate::support::fixture::Fixture;
 use crate::support::runtime::{Running, hellos};
+use crate::support::workspace_state::SendKind;
 
 #[tokio::test(start_paused = true)]
 async fn keeps_a_connection_while_its_resend_outlasts_the_limits() {
@@ -28,10 +29,10 @@ async fn keeps_a_connection_while_its_resend_outlasts_the_limits() {
         let mut state = h.endpoint.state.lock().await;
         state.answer_pings = false;
         state.confirm = true;
-        state.hold_next_event = Some(held);
+        state.hold_next_send = Some((SendKind::Event, held));
     }
     let mut running = Running::start(&h).await;
-    assert!(h.endpoint.state.lock().await.hold_next_event.is_none());
+    assert!(h.endpoint.state.lock().await.hold_next_send.is_none());
 
     running.advance(Duration::from_secs(30)).await;
     running.advance(Duration::from_secs(30)).await;
@@ -73,13 +74,13 @@ async fn ends_waiting_writes_after_a_failed_send_and_replays_the_event() {
         let mut state = h.endpoint.state.lock().await;
         state.answer_pings = false;
         state.confirm = true;
-        state.hold_next_event = Some(held);
+        state.hold_next_send = Some((SendKind::Event, held));
         state.stall_next_close = true;
     }
     let event = title("Saved while the socket stalled");
     let mut emitting = h.link.emit(event.clone(), None);
     assert!(poll!(&mut emitting).is_pending());
-    assert!(h.endpoint.state.lock().await.hold_next_event.is_none());
+    assert!(h.endpoint.state.lock().await.hold_next_send.is_none());
 
     h.endpoint
         .inject(WorkspaceToRunner::RunnerCommand(Box::new(

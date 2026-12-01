@@ -35,6 +35,8 @@ A store has pending state and committed state. A failed save rejects its
 call and keeps its pending changes. Later saves write the complete pending
 state. Sends and resends read only committed events. A confirmation removes
 an accepted turn record only when it covers the turn's end.
+Each state save that starts finishes before the next save starts, even if
+its caller stops waiting.
 
 If a state save fails with ENOSPC, the runner calls `conductive disk
 free-reserve` through `sudo -n` and retries the save once. The runner logs
@@ -70,7 +72,7 @@ counts, and event numbers must fit JavaScript's safe integer range.
 
 The runtime retries a dropped or failed connection after one second.
 The first connect attempt has 30 seconds to open the WebSocket and send hello.
-The first welcome has 60 seconds from hello to the accepted welcome frame.
+The first welcome has 60 seconds from hello to receipt of a valid welcome frame.
 Each connect or welcome timeout doubles both limits for the next attempt.
 Each limit is capped at four minutes. A welcome resets both limits.
 The runtime schedules a WebSocket Ping every 30 seconds from the start of the connection.
@@ -322,8 +324,8 @@ tests start a small Node 24 fixture through real private pipes. No test needs
 an agent login or a cloud computer.
 The in-memory endpoint models cursors, gaps, duplicates, refusal confirmations,
 and connection drops. It answers Pings by default. Tests can disable the replies
-and hold connects, event sends, and closes. The production socket test uses
-in-memory WebSocket streams to check control frames and JSON messages.
+and hold connects, hello sends, event sends, and closes. The production socket
+test uses in-memory WebSocket streams to check control frames and JSON messages.
 
 ### Key Code
 

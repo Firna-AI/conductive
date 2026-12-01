@@ -216,6 +216,16 @@ day questioned the first time limits. The calls below hold its answers.
   iterations. An arm body that waited for the same lock then waited
   forever, and the parked future was never polled. This is the
   "futurelock" pattern of Oxide RFD 609.
+- **A state save that started finishes before the next save starts.** The
+  disk writer takes a lock and runs the file work on its own task, which
+  keeps the lock until the work ends, also when its caller stops waiting.
+  The welcome flag is set when the welcome frame arrives, before its save.
+  My call, from review finding 1 of round 1, 1 December 2026. Reason: a
+  time limit can drop a link step during its confirmation save. Tokio
+  goes on with the file work, so a later save could open the same `.next`
+  file or see an earlier rename publish a partial file. A corrupt state
+  file stops the next start. The lock at the disk covers every caller,
+  also Stop and the exits that `origin/main` already had.
 - **A long turn keeps its connection.** The Pongs and the confirmations go
   on during a turn, and a send that waits holds the silence limit. A
   reconnect also stops no turn.
@@ -320,12 +330,18 @@ Depends on: 1, 2, 3
       `cargo clippy --workspace --all-targets -- -D warnings`,
       `cargo test -p cnd-runner`, and `cargo test --workspace`. Run each
       new asynchronous test 10 times.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+  - Round 1, commit `70afa3126`: three findings, each `fix now`. Finding
+    1, High: a time limit can cut a state save, applied E. Finding 2,
+    Medium: the handshake tests miss the hello stage and the growth
+    rules, applied D. Finding 3, Low: the timeout exits stop the
+    connection tasks twice, applied A. The record is
+    `.context/reviews/calummoore/runner-reconnect-after-a-stalled-morv/findings.md`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the

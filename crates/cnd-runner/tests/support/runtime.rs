@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use cnd_runner::clock::Clock;
 use cnd_runner::error::{Error, Result};
 use cnd_runner::runtime::{CommandHandler, RunExit, Runner, RunnerCore};
 use cnd_runner::update::NoUpdates;
@@ -17,7 +18,7 @@ use tokio::task::yield_now;
 use tokio::time::advance;
 
 use super::fixture::{FixedClock, Fixture};
-use super::workspace::State;
+use super::workspace_state::State;
 
 struct Handler(AtomicUsize);
 
@@ -51,12 +52,17 @@ pub(crate) struct Running {
 impl Running {
     /// Start the runner over the fixture's saved link and store.
     pub(crate) async fn start(h: &Fixture) -> Self {
+        Self::start_with_clock(h, Arc::new(FixedClock)).await
+    }
+
+    /// Start the runner with the given clock for connection timers and retries.
+    pub(crate) async fn start_with_clock(h: &Fixture, clock: Arc<dyn Clock>) -> Self {
         let (stop, shutdown) = watch::channel(false);
         let handler = Arc::new(Handler(AtomicUsize::new(0)));
         let core = RunnerCore::new(
             h.link.clone(),
             h.store.clone(),
-            Arc::new(FixedClock),
+            clock,
             handler.clone(),
             Arc::new(NoUpdates),
         );

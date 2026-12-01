@@ -114,7 +114,7 @@ impl SavedRunnerLink {
             active.generation += 1;
             active.welcomed = false;
             active.services = false;
-            self.status.set_welcomed(false);
+            self.status.set_welcome_received(false);
             active.socket.take().inspect(|socket| socket.cancel())
         };
         if let Some(active) = current {
@@ -229,8 +229,8 @@ impl RunnerLink for SavedRunnerLink {
         self.write(&active, active.socket.ping()).await
     }
 
-    fn welcomed(&self) -> bool {
-        self.status.welcomed()
+    fn welcome_received(&self) -> bool {
+        self.status.welcome_received()
     }
 
     fn sending(&self) -> bool {

@@ -1,6 +1,5 @@
 //! In-memory workspace endpoint: hello, cursors, gaps, duplicates, and refusals.
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::future::pending;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,7 +13,9 @@ use cnd_runner_interface::runner_handshake::{
     RunnerConfirm, RunnerEventEnvelope, RunnerHello, RunnerProtocolVersion, RunnerResend,
     RunnerToWorkspace, RunnerWelcome, WorkspaceToRunner,
 };
-use tokio::sync::{Mutex, mpsc, oneshot};
+use tokio::sync::{Mutex, mpsc};
+
+use super::workspace_state::State;
 
 pub(crate) fn request() -> ConnectionRequest {
     ConnectionRequest {
@@ -23,69 +24,10 @@ pub(crate) fn request() -> ConnectionRequest {
     }
 }
 
+#[derive(Default)]
 pub(crate) struct Endpoint {
     pub state: Mutex<State>,
     incoming: Mutex<Option<mpsc::UnboundedSender<Frame>>>,
-}
-
-pub(crate) struct State {
-    pub received: Vec<RunnerToWorkspace>,
-    pub events: Vec<RunnerEventEnvelope>,
-    pub refusals: Vec<u64>,
-    pub confirm: bool,
-    pub welcome: bool,
-    pub complete_tool_details: Option<bool>,
-    pub services: Option<bool>,
-    pub drop_next: bool,
-    pub refuse: BTreeSet<u64>,
-    /// Number of calls to the workspace connector.
-    pub connect_attempts: usize,
-    /// Pause the next call to the connector until the test supplies its result.
-    pub hold_next_connect: Option<oneshot::Receiver<Result<()>>>,
-    /// Number of socket closes that finished.
-    pub closed_sockets: usize,
-    /// Whether the endpoint answers each Ping with a Pong.
-    pub answer_pings: bool,
-    /// Number of Pings written to the endpoint.
-    pub pings: usize,
-    /// Pause the next event send while it holds the socket sender.
-    pub hold_next_event: Option<oneshot::Receiver<Result<()>>>,
-    /// Number of move refusals that tried to acquire a socket sender.
-    pub move_refusal_attempts: usize,
-    /// Number of closes that reached the socket sender.
-    pub close_attempts: usize,
-    /// Keep the next socket close pending.
-    pub stall_next_close: bool,
-    cursors: BTreeMap<String, u64>,
-}
-
-impl Default for Endpoint {
-    fn default() -> Self {
-        Self {
-            incoming: Mutex::new(None),
-            state: Mutex::new(State {
-                received: vec![],
-                events: vec![],
-                refusals: vec![],
-                confirm: false,
-                welcome: true,
-                complete_tool_details: None,
-                services: None,
-                drop_next: false,
-                refuse: BTreeSet::new(),
-                connect_attempts: 0,
-                hold_next_connect: None,
-                closed_sockets: 0,
-                answer_pings: true,
-                pings: 0,
-                hold_next_event: None,
-                move_refusal_attempts: 0,
-                close_attempts: 0,
-                stall_next_close: false,
-                cursors: BTreeMap::new(),
-            }),
-        }
-    }
 }
 
 impl Endpoint {
@@ -140,6 +82,9 @@ impl Connector for EndpointConnector {
         let held = {
             let mut state = self.0.state.lock().await;
             state.connect_attempts += 1;
+            if std::mem::take(&mut state.fail_next_connect) {
+                return Err(Error::Disconnected);
+            }
             state.hold_next_connect.take()
         };
         if let Some(held) = held {
@@ -176,11 +121,9 @@ impl Socket for Connection {
         if self.closed.load(Ordering::SeqCst) {
             return Err(Error::Disconnected);
         }
-        if matches!(message, RunnerToWorkspace::RunnerEventEnvelope(_)) {
-            let held = self.endpoint.state.lock().await.hold_next_event.take();
-            if let Some(held) = held {
-                held.await.unwrap()?;
-            }
+        let held = self.endpoint.state.lock().await.take_held_send(message);
+        if let Some(held) = held {
+            held.await.unwrap()?;
         }
         let message: RunnerToWorkspace = codec::decode(&codec::encode(message)?).unwrap();
         let mut state = self.endpoint.state.lock().await;

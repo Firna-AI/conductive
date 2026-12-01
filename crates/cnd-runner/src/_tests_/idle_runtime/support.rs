@@ -41,7 +41,7 @@ impl RunnerLink for Link {
         let _ = self.input.send(LinkUpdate::Progress);
         Ok(())
     }
-    fn welcomed(&self) -> bool {
+    fn welcome_received(&self) -> bool {
         true
     }
     fn sending(&self) -> bool {

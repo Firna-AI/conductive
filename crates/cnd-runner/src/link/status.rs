@@ -2,22 +2,22 @@
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-/// Welcome and pending writes for the link's connection timers.
+/// Welcome receipt and pending writes for the link's connection timers.
 #[derive(Default)]
 pub(super) struct LinkStatus {
-    welcomed: AtomicBool,
+    welcome_received: AtomicBool,
     writes: AtomicUsize,
 }
 
 impl LinkStatus {
-    /// Publish welcome state while the caller holds the connection mutex.
-    pub(super) fn set_welcomed(&self, welcomed: bool) {
-        self.welcomed.store(welcomed, Ordering::Relaxed);
+    /// Publish welcome receipt while the caller holds the connection mutex.
+    pub(super) fn set_welcome_received(&self, received: bool) {
+        self.welcome_received.store(received, Ordering::Relaxed);
     }
 
-    /// Read whether the current connection accepted welcome.
-    pub(super) fn welcomed(&self) -> bool {
-        self.welcomed.load(Ordering::Relaxed)
+    /// Read whether the current connection received its welcome frame.
+    pub(super) fn welcome_received(&self) -> bool {
+        self.welcome_received.load(Ordering::Relaxed)
     }
 
     /// Read whether a write is in progress or waiting.

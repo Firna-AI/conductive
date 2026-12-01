@@ -64,8 +64,15 @@ impl SavedRunnerLink {
                 services,
                 ..
             }) => {
-                if welcomed || stream_id != stream {
-                    return Err(Error::InvalidWelcome);
+                {
+                    let active = self.connection.lock().await;
+                    if active.generation != generation {
+                        return Ok(LinkUpdate::Progress);
+                    }
+                    if active.welcomed || stream_id != stream {
+                        return Err(Error::InvalidWelcome);
+                    }
+                    self.status.set_welcome_received(true);
                 }
                 self.store.confirm(confirmed_through).await?;
                 {
@@ -76,7 +83,6 @@ impl SavedRunnerLink {
                     active.welcomed = true;
                     active.complete_tool_details = complete_tool_details == Some(true);
                     active.services = self.services_offered && services == Some(true);
-                    self.status.set_welcomed(true);
                 }
                 self.resend(confirmed_through + 1).await;
                 Ok(LinkUpdate::Connected)
