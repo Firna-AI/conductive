@@ -1,8 +1,10 @@
 import { filePaths } from '../../src/shared/files'
+import { deletesFile } from '../../src/files/diff/parse-patch'
 import {
   filterChanges,
   filterDiffResponse,
   filterFileResponse,
+  filterPathLabel,
   filterTree,
 } from '../../src/shared/output-fields'
 import { OutputSanitizer } from '../../src/shared/output-sanitizer'
@@ -32,9 +34,22 @@ export interface FilesHandlerOptions {
 }
 
 /** Standalone gated handler. No storage, runner, or provider access precedes authorization. */
+/**
+ * The label of the path of a size error. Unlike a reply, a size error always
+ * names its label, also when it equals the path, because there a missing
+ * label means an older Worker that sent none.
+ */
+function sizeLabel(
+  value: { path: string; displayPath?: string },
+  text: (value: string) => string,
+): string {
+  return filterPathLabel(value, text).displayPath ?? value.path
+}
+
 export function createFilesHandler(options: FilesHandlerOptions) {
   checkByteLimit(options.maxFileBytes)
   return async (request: Request, env: AppEnv): Promise<Response> => {
+    let sizeErrorLabel: (() => string) | undefined
     try {
       const context = await gate(request, env, options.now())
       const url = new URL(request.url)
@@ -79,6 +94,7 @@ export function createFilesHandler(options: FilesHandlerOptions) {
       } else {
         const files = await options.workspaceFiles(workspace)
         const path = readFilePath(url.searchParams.get('path'))
+        sizeErrorLabel = () => sizeLabel({ path }, text)
         if (
           url.pathname ===
           new URL(paths.diff(context.org.id, workspaceId, path), url).pathname
@@ -99,8 +115,17 @@ export function createFilesHandler(options: FilesHandlerOptions) {
               content === null
                 ? 0
                 : new TextEncoder().encode(content).byteLength
-            if (size > options.maxFileBytes)
-              throw new FileTooLargeError(size, options.maxFileBytes)
+            if (size > options.maxFileBytes) {
+              sizeErrorLabel = () => sizeLabel(diff, text)
+              const currentExists =
+                diff.newContent !== null ||
+                (diff.binary && !deletesFile(diff.patch))
+              throw new FileTooLargeError(
+                size,
+                options.maxFileBytes,
+                currentExists,
+              )
+            }
           }
           response = Response.json(filterDiffResponse(diff, text))
         } else {
@@ -148,7 +173,7 @@ export function createFilesHandler(options: FilesHandlerOptions) {
     } catch (error) {
       return privateResponse(
         error instanceof FileTooLargeError
-          ? error.response()
+          ? error.response(sizeErrorLabel?.())
           : errorResponse(error, request),
       )
     }

@@ -224,7 +224,11 @@ The provider owns the fixed routes, the headers, and the key of that account, su
 Its `readFile` returns base64 so a binary file keeps its bytes.
 Boat requests base64 from its API. E2B reads raw bytes through envd and encodes them on the server.
 The [sandbox response policy](../sandbox/response-limits.md) defines the reply budgets and the metadata fallback.
-The handler reports the file size with `file_too_large`.
+The handler filters the path label of a `file_too_large` error as it does
+for a successful file or diff read, and it always names the label, also
+when it equals the path. See
+[File and diff reads](../../docs/protocol/file-reports.md#file-and-diff-reads)
+for the fields of the error reply.
 The provider validates the requested absolute path in its file metadata.
 Boat also validates the content reply path. E2B raw replies have no path field.
 The fallback in `boat.ts` converts valid UTF-8 to text and preserves a leading byte order mark.

@@ -91,9 +91,8 @@ decision of the change that reads Markdown with one parser, as
   text selected, leaves the clipboard as it is. The Copy of the header
   stays the exact copy of the file. Reason: the browser left each empty
   line out of such a copy.
-- Reading a file has a size limit of 5 MiB, or 5,242,880 bytes.
-  Reason: Boat's file read stops at 5 MiB, so a file read that falls back
-  to it cannot read more.
+- [File and diff reads](file-reports.md#file-and-diff-reads) gives the
+  5 MiB limit and the size error fields.
 - [Pictures in file tabs](file-pictures.md) states how a file tab shows a
   PNG, JPEG, GIF, or WebP file, with its zoom bar and its expanded view.
 - The Markdown preview fills short table rows only up to 65,536 empty

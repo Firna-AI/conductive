@@ -3,6 +3,7 @@
 import { act } from 'react'
 import { expect, it } from 'vitest'
 import type { DiffResponse } from '../../shared/generated/DiffResponse'
+import type { FileResponse } from '../../shared/generated/FileResponse'
 import { filePaths } from '../../shared/files'
 import { accessibleName } from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
@@ -43,6 +44,36 @@ function textDiff(
   }
 }
 
+/** A binary diff, which has no text: Git keeps no text of either version. */
+function binaryDiff(path: string): DiffResponse {
+  return {
+    path,
+    baseBranch: 'main',
+    oldContent: null,
+    newContent: null,
+    binary: true,
+    patch: '',
+  }
+}
+
+/** The read of a file as the file tab reads it: text, or bytes as base64. */
+function fileRead(
+  path: string,
+  content: string,
+  encoding: FileResponse['encoding'],
+): FileResponse {
+  return {
+    path,
+    mediaType: 'text/markdown',
+    encoding,
+    content,
+    sizeBytes:
+      encoding === 'base64'
+        ? atob(content).length
+        : new TextEncoder().encode(content).byteLength,
+  }
+}
+
 /** The switch, the rows of the diff, and the titles of the states on screen. */
 function seen(container: HTMLElement) {
   const radios = [...container.querySelectorAll('[role="radio"]')]
@@ -56,7 +87,7 @@ function seen(container: HTMLElement) {
   }
 }
 
-it('shows the switch on the diff tab of a Markdown file and of an HTML file with Preview, and Diff with no switch on each other diff tab, also when its address names Preview', async () => {
+it('shows the switch on the diff tab of a Markdown file and of an HTML file with Preview, also for a binary diff, and Diff with no switch on each other diff tab, also when its address names Preview', async () => {
   fakeWorkers()
   const server = new FakeApiServer()
   const tooLarge = {
@@ -66,14 +97,6 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
       sizeBytes: 6_000_000,
       limitBytes: 5_242_880,
     },
-  }
-  const binary: DiffResponse = {
-    path: 'docs/logo.md',
-    baseBranch: 'main',
-    oldContent: null,
-    newContent: null,
-    binary: true,
-    patch: '',
   }
   const tabs: Record<string, { path: string; reply: unknown; status: number }> =
     {
@@ -92,6 +115,16 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
         reply: tooLarge,
         status: 413,
       },
+      'binary Markdown': {
+        path: 'docs/logo.md',
+        reply: binaryDiff('docs/logo.md'),
+        status: 200,
+      },
+      'binary HTML': {
+        path: 'site/banner.html',
+        reply: binaryDiff('site/banner.html'),
+        status: 200,
+      },
       code: {
         path: 'src/cart.ts',
         reply: textDiff('src/cart.ts', 'export const total = 2'),
@@ -102,7 +135,6 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
         reply: textDiff('docs/old.md', null),
         status: 200,
       },
-      'binary Markdown': { path: binary.path, reply: binary, status: 200 },
       'dot-named HTML': {
         path: 'site/.draft.html',
         reply: textDiff('site/.draft.html', '<h1>Draft</h1>'),
@@ -121,15 +153,19 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
   for (const { path, reply, status } of Object.values(tabs)) {
     server.json('GET', filePaths.diff(org, id, path), reply, status)
   }
-  // Preview of a Markdown file reads the file, as its file tab does.
-  const guide = '# Guide\n'
-  server.json('GET', filePaths.content(org, id, 'docs/guide.md'), {
-    path: 'docs/guide.md',
-    mediaType: 'text/markdown',
-    encoding: 'utf-8',
-    content: guide,
-    sizeBytes: new TextEncoder().encode(guide).byteLength,
-  })
+  // Preview of a Markdown file reads the file, as its file tab does. The
+  // bytes FF FE 00 are no UTF-8 text.
+  for (const [path, content, encoding] of [
+    ['docs/guide.md', '# Guide\n', 'utf-8'],
+    ['docs/huge.md', '# Huge\n', 'utf-8'],
+    ['docs/logo.md', btoa('\xff\xfe\x00'), 'base64'],
+  ] as const) {
+    server.json(
+      'GET',
+      filePaths.content(org, id, path),
+      fileRead(path, content, encoding),
+    )
+  }
   const held = heldFetch(server)
   const files = await startedFiles(server, held)
   const shown: Record<string, unknown> = {}
@@ -145,6 +181,11 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
         tab={{ kind: 'diff', path, mode: 'preview' }}
       />,
     )
+    // No list names these paths, so a file read of Preview starts only
+    // after the diff reply, and the second release delivers it.
+    await act(async () => {
+      await held.release()
+    })
     await act(async () => {
       await held.release()
     })
@@ -162,16 +203,18 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
     'Markdown over the read limit': {
       ...preview,
       rows: 0,
-      titles: ['See this diff in the terminal'],
+      titles: [],
       calls: [],
     },
+    'binary Markdown': {
+      ...preview,
+      rows: 0,
+      titles: ['Download this file to open it'],
+      calls: [],
+    },
+    'binary HTML': { ...preview, rows: 0, titles: [], calls: ['show'] },
     code: diff,
     'deleted Markdown': { ...diff, rows: 2 },
-    'binary Markdown': {
-      ...diff,
-      rows: 0,
-      titles: ['This binary file changed'],
-    },
     'dot-named HTML': diff,
     'HTML whose label hides a secret value': diff,
   })

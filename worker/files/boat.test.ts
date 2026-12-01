@@ -97,6 +97,7 @@ it('enforces the fallback byte limit and hides malformed responses and provider 
       message: 'The file is too large to open.',
       sizeBytes: 4,
       limitBytes: 3,
+      displayPath: 'note.txt',
     },
   })
   harness.boat.responseOverride = recordedBoatFile('!!!!', 1)

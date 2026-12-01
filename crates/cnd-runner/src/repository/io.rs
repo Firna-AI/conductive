@@ -157,6 +157,7 @@ impl RepositoryIo for LocalRepositoryIo {
                 return Err(Error::TooLarge {
                     size,
                     limit: max_bytes,
+                    current_exists: None,
                 });
             }
             let mut bytes = Vec::new();
@@ -166,6 +167,7 @@ impl RepositoryIo for LocalRepositoryIo {
                 return Err(Error::TooLarge {
                     size: length,
                     limit: max_bytes,
+                    current_exists: None,
                 });
             }
             if length > size {

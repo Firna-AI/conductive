@@ -10,6 +10,17 @@ use super::io::PathKind;
 use super::paths::EntryState;
 use super::service::GitRepository;
 
+fn with_current_exists<T>(result: Result<T>, current_exists: bool) -> Result<T> {
+    match result {
+        Err(Error::TooLarge { size, limit, .. }) => Err(Error::TooLarge {
+            size,
+            limit,
+            current_exists: Some(current_exists),
+        }),
+        result => result,
+    }
+}
+
 impl GitRepository {
     async fn blob(
         &self,
@@ -35,6 +46,7 @@ impl GitRepository {
             return Err(Error::TooLarge {
                 size,
                 limit: FILE_READ_MAX_BYTES,
+                current_exists: None,
             });
         }
         let mut request = index.request(self, &["cat-file", "blob", &entry.oid]);
@@ -131,7 +143,6 @@ impl GitRepository {
         )
         .into_iter()
         .find(|entry| entry.path == old_path);
-        let previous_bytes = self.blob(&index, previous.as_ref()).await?;
         let physical = match index.states.get(&path) {
             Some(state) => *state,
             None => index.classifier.classify(&path).await?,
@@ -139,13 +150,19 @@ impl GitRepository {
         if physical.entry == EntryState::Unavailable {
             return Err(Error::Unavailable);
         }
+        let previous_bytes = with_current_exists(
+            self.blob(&index, previous.as_ref()).await,
+            physical.entry == EntryState::Present
+                && (physical.kind != PathKind::Directory || physical.submodule),
+        )?;
         let bytes = match physical.kind {
             PathKind::Link => Some(self.io.link(self.root.clone(), path.clone()).await?),
-            PathKind::File => Some(
+            PathKind::File => Some(with_current_exists(
                 self.io
                     .read(self.root.clone(), path.clone(), FILE_READ_MAX_BYTES)
-                    .await?,
-            ),
+                    .await,
+                true,
+            )?),
             _ => None,
         };
         let paths: Vec<_> = index
@@ -190,15 +207,16 @@ impl GitRepository {
             )
             .await?;
         }
-        let mut current_bytes = self.blob(&index, current.as_ref()).await?;
+        let mut current_bytes =
+            with_current_exists(self.blob(&index, current.as_ref()).await, current.is_some())?;
         if previous_bytes.is_none() && current_bytes.is_none() {
             return Err(Error::NotFound);
         }
-        let patch = String::from_utf8_lossy(
-            &self
-                .patch(&index, previous.as_ref(), current.as_ref())
-                .await?,
-        )
+        let patch = String::from_utf8_lossy(&with_current_exists(
+            self.patch(&index, previous.as_ref(), current.as_ref())
+                .await,
+            current.is_some(),
+        )?)
         .into_owned();
         if let Some(entry) = current.as_ref()
             && entry.mode == "160000"

@@ -117,6 +117,10 @@ scan still sends `files.unavailable` before `runner.ready`.
   The runner checks file and blob sizes before it loads their bytes.
   Git stops patch output at the cap. An oversized result returns
   `file_too_large`. Patch size reports the first byte over the limit.
+- A diff size error gives `currentExists`, the state of the current file.
+  A file read leaves it out. See
+  [File and diff reads](../docs/protocol/file-reports.md#file-and-diff-reads)
+  for the browser reply and compatibility rules.
 
 ## Tests
 

@@ -8,6 +8,7 @@ updates of the tree, and the rollout to older runners and readers. The
 terms are those of the [architecture doc](../architecture.md#terms). A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says.
+This page also gives the limits and size errors of file and diff reads.
 
 ## Terms
 
@@ -226,3 +227,26 @@ decision number names a dated record, as
 - An example: a list that the previous Worker saved during a rollback
   carries no omitted totals. After the next upgrade, they are unknown,
   not zero, as [Omitted totals](#omitted-totals) says.
+
+## File and diff reads
+
+- `files/content` and `files/download` have a limit of 5 MiB, or 5,242,880
+  bytes. `changes/diff` applies the same limit to each version and the
+  patch. The limit matches the 5 MiB cap of the Boat fallback.
+- A read over the limit gives HTTP 413. Its `error` gives the code
+  `file_too_large`, `sizeBytes`, and `limitBytes`.
+- The error carries `displayPath`, the label of the request path, also
+  when the label equals the path. The Worker uses the same secret filter
+  as for a successful file or diff reply. Reason: in a size error, a
+  missing label means an older Worker, so the browser keeps the label
+  unknown.
+- A diff size error can also carry `currentExists`. `true` means that
+  the current file exists. `false` means that the file is absent. A new
+  runner gives this state even when the base version exceeds its limit.
+  The Worker gives it when its own limit refuses a successful diff reply.
+- An older runner omits `currentExists`, so the Worker leaves it absent
+  for that error. The browser treats an absent or malformed optional field
+  as unknown. The previous Worker still accepts the runner error.
+  An older Worker omits both fields. An older app ignores them.
+- These fields follow review item 2 F of the diff tab preview change,
+  1 December 2026. The size error gives both facts in the same read.

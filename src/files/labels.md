@@ -8,7 +8,10 @@ a label beside the real path: `name` and `displayPath` of an entry,
 `displayPath` and `previousDisplayPath` of a changed file, and
 `displayPath` of a file or diff reply. A label hides each secret value. The
 Worker leaves `displayPath` out when it equals the real path, so a record
-without one shows its real path.
+without one shows its real path. A size error of a file or diff read can
+give the label in its own `displayPath`. The app reads a size error
+without one as a label that it does not know, because an older Worker
+gives none.
 [Access and security](../../docs/protocol/access-and-security.md) states
 the rule.
 
@@ -26,12 +29,14 @@ the rule.
   tab takes the first label that it finds in this order, as `tabLabel`
   gives it:
   - The lists.
-  - The last file or diff reply of its path in this page session. The
-    store keeps the label of each such reply in `FilesSnapshot.readLabels`.
-    A failed read gives no label, such as the read of a file over the read
-    limit. So the tab and the page of a file that no list names keep its
-    name after its page read it once. An example is an HTML report under
-    an ignored `coverage/` folder.
+  - The last file or diff reply of its path in this page session, or the
+    last size error of a read that gives the label of its path. The store
+    keeps the label of each in `FilesSnapshot.readLabels`, so it names
+    each tab of the path. Each other failed read gives no label, and so
+    does a size error with no label, such as from an older Worker. So the
+    tab and the page of a file that no list names keep its name after its
+    page read it once, also when the file is over the read limit. An
+    example is an HTML report under an ignored `coverage/` folder.
   - When neither gives a label, the tab or the page shows "File", because
     the browser cannot hide a value in a real path.
 - When the tree moves a folder, the real path of each entry inside it

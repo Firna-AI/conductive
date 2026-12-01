@@ -109,6 +109,9 @@ function readError(value: unknown, command: RunnerFileCommand): HttpError {
     return new FileTooLargeError(
       value.sizeBytes,
       command.type === 'file.read' ? command.maxBytes : value.limitBytes,
+      command.type === 'file.diff' && typeof value.currentExists === 'boolean'
+        ? value.currentExists
+        : undefined,
     )
   }
   return invalidFileResponse()

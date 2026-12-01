@@ -57,6 +57,7 @@ it('cancels oversized fallback bodies early and returns the exact file metadata 
       message: 'The file is too large to open.',
       sizeBytes: 123_456,
       limitBytes: 3,
+      displayPath: 'note.txt',
     },
   })
   expect(

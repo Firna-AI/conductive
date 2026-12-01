@@ -17,10 +17,9 @@ import type {
 } from './workspaces'
 type FilterText = (value: string) => string
 
-function pathLabel<T extends { path: string; displayPath?: string }>(
-  value: T,
-  text: FilterText,
-): T {
+export function filterPathLabel<
+  T extends { path: string; displayPath?: string },
+>(value: T, text: FilterText): T & { displayPath?: string } {
   const displayPath = text(value.displayPath || value.path)
   return displayPath === value.path && value.displayPath === undefined
     ? value
@@ -124,11 +123,11 @@ export function filterRepositoryChangeResponse(
 }
 
 function fileEntry(entry: FileEntry, text: FilterText): FileEntry {
-  return { ...pathLabel(entry, text), name: text(entry.name) }
+  return { ...filterPathLabel(entry, text), name: text(entry.name) }
 }
 
 function changedFile<T extends ChangedFile>(file: T, text: FilterText): T {
-  const result = pathLabel(file, text)
+  const result = filterPathLabel(file, text)
   if (file.previousPath === undefined) return result
   const previousDisplayPath = text(
     file.previousDisplayPath || file.previousPath,
@@ -178,14 +177,14 @@ export function filterFileResponse(
   file: FileResponse,
   text: FilterText,
 ): FileResponse {
-  return pathLabel(file, text)
+  return filterPathLabel(file, text)
 }
 
 export function filterDiffResponse(
   diff: DiffResponse,
   text: FilterText,
 ): DiffResponse {
-  return baseLabel(pathLabel(diff, text), text)
+  return baseLabel(filterPathLabel(diff, text), text)
 }
 
 export function filterFileReport(

@@ -92,6 +92,7 @@ fn capture(
             Some(limit) => Err(Error::TooLarge {
                 size: limit + 1,
                 limit,
+                current_exists: None,
             }),
             None => Err(Error::Unavailable),
         };

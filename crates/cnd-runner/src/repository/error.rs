@@ -20,6 +20,8 @@ pub enum Error {
         size: u64,
         /// Effective byte budget.
         limit: u64,
+        /// Whether the current file exists, for a diff read.
+        current_exists: Option<bool>,
     },
     /// A canceled operation must not continue or use a fallback.
     #[error("[cnd-runner/git] the repository command was canceled")]
@@ -45,10 +47,15 @@ impl Error {
             Self::NotFound => RunnerFileError::NotFound {
                 message: "The file does not exist.".into(),
             },
-            Self::TooLarge { size, limit } => RunnerFileError::TooLarge {
+            Self::TooLarge {
+                size,
+                limit,
+                current_exists,
+            } => RunnerFileError::TooLarge {
                 message: "The file exceeds the read limit.".into(),
                 size_bytes: *size,
                 limit_bytes: *limit,
+                current_exists: *current_exists,
             },
             _ => RunnerFileError::Unavailable {
                 message: "The file cannot be read.".into(),

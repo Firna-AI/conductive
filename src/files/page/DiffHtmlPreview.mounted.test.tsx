@@ -148,8 +148,43 @@ describe('the diff tab of an HTML file', () => {
         checked: ['Diff'],
         text: 'See this diff in the terminalFiles up to 5 MB open here. This one has 5.7 MB.',
       },
-      // The page shows while the read runs, until the missing file ends it.
-      calls: { tooLarge: ['show', 'stop'], missing: ['show', 'stop'] },
+      // No list names the report, so its page waits for the diff reply.
+      calls: { tooLarge: ['show', 'stop'], missing: [] },
+    })
+  })
+
+  it('starts no page and shows no switch while the diff read of a path that Changes leaves out runs, and starts the page at the reply', async () => {
+    const { view, render, release } = await mountedReportDiff(
+      serverWithReportDiff(reportDiff),
+    )
+    const { calls, preview } = standInShell()
+    const shown = () => {
+      const { frame, checked } = seen(view.container)
+      return { frame, checked, calls: [...calls] }
+    }
+    render(preview({ kind: 'page', frame: pageFrame, kept: false }), 'preview')
+    const waiting = shown()
+    await release()
+
+    expect({ waiting, replied: shown() }).toEqual({
+      waiting: { frame: false, checked: [], calls: [] },
+      replied: { frame: true, checked: ['Preview'], calls: ['show'] },
+    })
+  })
+
+  it('starts the page of a path that Changes lists before the diff reply, because its row tells that the file is not deleted', async () => {
+    const { view, render } = await mountedReportDiff(
+      serverWithReportDiff(reportDiff, 200, true),
+    )
+    const { calls, preview } = standInShell()
+    render(preview({ kind: 'page', frame: pageFrame, kept: false }), 'preview')
+
+    // The diff read is still held.
+    const { frame, checked } = seen(view.container)
+    expect({ frame, checked, calls }).toEqual({
+      frame: true,
+      checked: ['Preview'],
+      calls: ['show'],
     })
   })
 })

@@ -77,18 +77,30 @@ screen, its props, and the services that the shell passes to it.
   A press in Changes opens the tab in Diff, but the row of the diff tab
   that shows links to that tab in its mode, as the row of the file tab
   that shows in All files does. The switch navigates to the same tab with
-  the other mode, as on `FilePage`. A deleted file and a binary diff have
-  no switch. A diff tab without the switch shows Diff, also when its
-  address names Preview. Preview of a Markdown file reads the file and
-  renders it as `FilePage` does, through `useShownFile` of
-  `page/use-shown-file.ts`, because the `newContent` of the `DiffResponse`
-  is the form that Git stores, which differs from the file for a link or
-  a Git filter. It reads the file only while it shows Preview. The error
-  of the diff read comes first, so a diff over the read limit shows its
-  error in both modes. Diff, the changed lines, and Copy keep the text of
-  the diff. Preview of an HTML file shows its page from the `htmlPreview`
-  prop, as [The page of an HTML file](html-page.md) says. The header keeps
-  the changed lines, Copy, and Download in both modes.
+  the other mode, as on `FilePage`. A deleted file has no switch, and a
+  binary diff keeps it. A diff tab without the switch shows Diff, also
+  when its address names Preview.
+- `useDiffPreview` of `page/use-diff-preview.ts` gives one state for the
+  switch, the file read of Markdown Preview, and the page of an HTML file.
+  While Changes lists the path, its row tells a deletion at once. A path
+  that Changes leaves out waits for its first diff reply, because only the
+  reply tells a deletion. Until then its tab has no switch, reads no
+  file, and starts no page. A size error that says whether the current
+  file exists tells a deletion too. Each other failed diff read tells
+  none, so it ends the wait. A later read keeps what the last reply told
+  while it runs, so the switch does not come and go.
+- Preview of a Markdown file reads the file and renders it as `FilePage`
+  does, through `useShownFile` of `page/use-shown-file.ts`, because the
+  `newContent` of the `DiffResponse` is the form that Git stores, which
+  differs from the file for a link or a Git filter. It reads the file only
+  while it shows Preview, and shows the result after the diff reply: the
+  rendered file, a file that is not text with Download, or the error of
+  the file read. A diff over the read limit shows its error only in Diff,
+  and each other error of the diff read shows in both modes. Diff, the
+  changed lines, and Copy keep the text of the diff. Preview of an HTML
+  file shows its page from the `htmlPreview` prop, as
+  [The page of an HTML file](html-page.md) says. The header keeps the
+  changed lines, Copy, and Download in both modes.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell
   gives it the read of the text, the description from the skills list,

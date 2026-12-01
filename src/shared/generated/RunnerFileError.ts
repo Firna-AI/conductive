@@ -32,4 +32,8 @@ export type RunnerFileError =
        * Requested maximum bytes.
        */
       limitBytes: number
+      /**
+       * Whether the current file exists, for a diff read.
+       */
+      currentExists?: boolean
     }

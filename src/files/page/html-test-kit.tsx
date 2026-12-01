@@ -1,4 +1,5 @@
 import { act, type ReactNode } from 'react'
+import type { ChangesResponse } from '../../shared/generated/ChangesResponse'
 import type { DiffResponse } from '../../shared/generated/DiffResponse'
 import type { FileResponse } from '../../shared/generated/FileResponse'
 import type { FileTreeResponse } from '../../shared/generated/FileTreeResponse'
@@ -71,13 +72,33 @@ export function serverWithReport(read: unknown, status = 200): FakeApiServer {
   return server
 }
 
-/** The fake API with the report, which gives `read` to a read of its diff. */
+/**
+ * The fake API with the report, which gives `read` to a read of its diff.
+ * With `listed`, Changes lists the report as a changed file.
+ */
 export function serverWithReportDiff(
   read: unknown,
   status = 200,
+  listed = false,
 ): FakeApiServer {
   const server = serverWithTree()
   server.json('GET', filePaths.diff(org, id, reportPath), read, status)
+  if (listed) {
+    const changes: ChangesResponse = {
+      baseBranch: 'main',
+      files: [
+        {
+          path: reportPath,
+          change: 'modified',
+          added: 1,
+          removed: 1,
+          uncommitted: true,
+        },
+      ],
+      summary: { files: 1, added: 1, removed: 1 },
+    }
+    server.json('GET', filePaths.changes(org, id), changes)
+  }
   return server
 }
 
@@ -154,23 +175,24 @@ export async function mountedReport(server: FakeApiServer, path = reportPath) {
     act(async () => {
       await held.release()
     })
-  return { view, navigation, render, release }
+  return { view, navigation, files, render, release }
 }
 
 /**
- * The diff page of the report over the fake API, as the shell mounts it:
- * in Preview, or in Diff.
+ * The diff page of the report, or of the HTML file at `path`, over the fake
+ * API, as the shell mounts it: in Preview, or in Diff.
  */
-export async function mountedReportDiff(server: FakeApiServer) {
+export async function mountedReportDiff(
+  server: FakeApiServer,
+  path = reportPath,
+) {
   const view = mountRoot()
   const held = heldFetch(server)
   const files = await startedFiles(server, held)
   const navigation = testNavigation()
   const render = (preview: HtmlPreview, mode: 'preview' | 'diff') => {
     const tab: DiffTab =
-      mode === 'preview'
-        ? { kind: 'diff', path: reportPath, mode }
-        : { kind: 'diff', path: reportPath }
+      mode === 'preview' ? { kind: 'diff', path, mode } : { kind: 'diff', path }
     view.render(
       <DiffPage
         files={files}
@@ -185,5 +207,5 @@ export async function mountedReportDiff(server: FakeApiServer) {
     act(async () => {
       await held.release()
     })
-  return { view, navigation, render, release }
+  return { view, navigation, files, render, release }
 }

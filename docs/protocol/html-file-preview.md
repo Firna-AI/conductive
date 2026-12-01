@@ -127,6 +127,12 @@ the file tab at `app/files/html`, and the diff tab at
   load.
 - The page and the files that it loads have no read limit. The read limit
   of 5 MiB holds for Source.
+- A size error of a file or diff read that gives the label of the path
+  names the file, as a reply does (review item 2 F of the diff tab preview
+  change, 1 December 2026). So the file tab and the diff tab of an HTML
+  file over the read limit that no list names have Preview, unless the
+  label hides a secret value. A size error with no label gives no
+  Preview, as a label that is not known gives none.
 - Source, Copy, and Download give the file as it is on disk. The changes
   that the [file server](file-server.md#local-file-addresses) makes apply
   only to the files preview.

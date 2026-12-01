@@ -43,6 +43,10 @@ it.
 - A label that hides a secret value, or that no record gives yet, shows
   the source with no switch, and never the page: the address of the page
   holds the real path, as `tabHidesSecret` of `model/file-labels.ts` says.
+- A size error of the file or diff read that gives the label of the path
+  records it, as a reply does. So a file over the read limit that no list
+  names shows its page in the file tab and the diff tab. A size error with
+  no label, such as from an older Worker, records none.
 - A dot file, an HTML file whose own name starts with a dot, shows the
   source with no switch, and never the page, because the files preview
   serves no dot file. `showsAsPage` of `code/file-kind.ts` gives the rule.
@@ -63,8 +67,13 @@ with the syntax colours of HTML. Preview shows the page, as
 - The diff tab reads its diff in place of the file, for Copy and Diff.
   The page has no read limit, so a diff over the read limit shows its
   error only in Diff.
-- A deleted file and a binary diff have no switch, so their diff tabs
-  never show the page.
+- A deleted file has no switch, so its diff tab never shows the page. A
+  binary diff keeps the switch and the page, because the page does not
+  use the text of the diff.
+- While the diff read of a path that Changes leaves out runs, its diff tab
+  shows no switch and starts no page, because only the diff reply tells
+  whether the file is deleted. A path that Changes lists starts its page
+  at once.
 
 [The tabs of HTML files](../shell/workspace/html-tabs.md) gives how the
 shell opens and keeps the files preview. `page/HtmlPreview.mounted.test.tsx`

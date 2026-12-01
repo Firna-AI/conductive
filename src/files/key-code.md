@@ -44,6 +44,11 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   diff tab, and a skill tab. `page/SkillPage.tsx` draws a skill
   tab with the same parts, and `page/skill-body.ts` gives the Markdown body
   of a skill text after its front matter.
+- `page/use-shown-file.ts` and `page/use-shown-diff.ts`: `useShownFile`
+  and `useShownDiff`, the followed read of a file and of a diff, kept in
+  place of a placeholder. `page/use-diff-preview.ts`: `useDiffPreview`, the
+  one state of a diff tab for its switch, the file read of Markdown
+  Preview, and the page of an HTML file.
 - `page/file-view.ts`: `fileView`, what a file page shows of one read:
   the picture of an image file that holds bytes, with a `data:` address
   of those bytes, or, for each other file, the text or the binary mark of

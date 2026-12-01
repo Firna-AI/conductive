@@ -1,7 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
-import type { FilesClient } from '../api/files-client'
 import { isMarkdown, showsAsPage } from '../code/file-kind'
-import { changedLines, deletesFile, parsePatch } from '../diff/parse-patch'
+import { changedLines, parsePatch } from '../diff/parse-patch'
 import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
 import type { DiffTab, FilesLayout, FilesNavigation } from '../navigation'
@@ -16,15 +15,13 @@ import type { FileActionTargets } from './file-actions'
 import { ShownFileContent } from './FileBody'
 import type { HtmlPreview } from './html-preview'
 import { PageHeader } from './PageHeader'
+import { useDiffPreview } from './use-diff-preview'
 import { useFileActions } from './use-file-actions'
-import { useFollowed } from './use-followed'
 import { useHtmlPage } from './use-html-page'
+import { useShownDiff } from './use-shown-diff'
 import { useShownFile } from './use-shown-file'
 import { ViewSwitch } from './ViewSwitch'
 import styles from './FilePage.module.css'
-
-const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
-  client.readDiff(path, signal)
 
 /**
  * The diff of one changed file against the base branch, as a page: a tab
@@ -33,13 +30,18 @@ const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
  * the file change.
  *
  * The diff of a Markdown file, and of an HTML file whose file tab has
- * Preview, has a switch between Preview and Diff. Preview shows what the
- * file tab shows in Preview: the file rendered as the file tab reads it,
- * after the diff read and its error, or the page of the HTML file, which
- * has no read limit. Diff, the changed lines, and Copy keep the text of the
- * diff. A deleted file and a binary diff have no file to render, so they
- * have no switch, and their tabs show Diff also when the address names
- * Preview.
+ * Preview, has a switch between Preview and Diff, also when the diff is
+ * binary. Preview shows what the file tab shows in Preview: the file as the
+ * file tab reads it, or the page of the HTML file. Each has no read limit
+ * of the diff, so a diff over the limit shows its error only in Diff. For
+ * a Markdown file, each other error of the diff read shows in both modes,
+ * and the page of an HTML file gives way only to a read that finds no
+ * file. Diff, the changed lines, and Copy keep the text of the diff. A
+ * deleted file has no switch, so its tab shows Diff also when the address
+ * names Preview.
+ * `useDiffPreview` decides the switch, the file read, and the page at once,
+ * apart from a path that Changes leaves out, which waits for its diff
+ * reply to know whether its file is deleted.
  *
  * A diff over the read limit offers no Download. A binary diff links to
  * the file tab in place of Download, and the file tab offers Download
@@ -74,43 +76,36 @@ export function DiffPage(props: {
   const { files, tab, navigation, placeholder } = props
   const snapshot = useFilesSnapshot(files)
   const changed = snapshot.changes?.files.find((file) => file.path === tab.path)
-  const { state: read, retry } = useFollowed(
-    files,
-    readDiff,
-    tab.path,
-    !placeholder,
-  )
-  const kept = props.keepShown === true && read?.status === 'ready'
-  const state = !placeholder || kept ? read : null
+  const { read, state, diff, error, retry } = useShownDiff(files, tab.path, {
+    placeholder: Boolean(placeholder),
+    keepShown: props.keepShown === true,
+  })
   const actions = useFileActions(files.client, tab.path, props.targets)
-  const diff = state?.status === 'ready' ? state.value : null
   const label = pageLabel(snapshot, tab.path, 'diff', diff)
   const rows = useMemo(() => (diff ? parsePatch(diff.patch) : []), [diff])
-  const failed = state?.status === 'failed' ? state.error.kind : null
-  // A binary diff has no new text for a file that exists either, so only
-  // its patch header tells a deletion when Changes does not list the path.
-  const deleted =
-    (diff !== null && !diff.binary && diff.newContent === null) ||
-    (changed
-      ? changed.change === 'deleted'
-      : diff?.binary === true && deletesFile(diff.patch))
-  const lines = changed ?? (diff && !diff.binary ? changedLines(rows) : null)
-  const download =
-    placeholder ||
-    failed === 'not-found' ||
-    failed === 'too-large' ||
-    deleted ||
-    diff?.binary
-      ? undefined
-      : actions.download
-  const newText = diff && !diff.binary ? diff.newContent : null
   const markdown = isMarkdown(tab.path)
   const html =
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
-  const switches = (markdown || html) && !deleted && diff?.binary !== true
-  const preview = switches && tab.mode === 'preview'
+  // One state decides the switch, the file read, and the page.
+  const { preview: offer, deleted } = useDiffPreview(
+    tab.path,
+    markdown || html,
+    changed,
+    read,
+  )
+  const lines = changed ?? (diff && !diff.binary ? changedLines(rows) : null)
+  const download =
+    placeholder ||
+    error?.kind === 'not-found' ||
+    error?.kind === 'too-large' ||
+    deleted ||
+    diff?.binary
+      ? undefined
+      : actions.download
+  const newText = diff && !diff.binary ? diff.newContent : null
+  const preview = offer === 'switch' && tab.mode === 'preview'
   // Preview of a Markdown file reads the file, as its file tab does.
   const markdownPreview = markdown && preview
   const file = useShownFile(files, tab.path, {
@@ -122,27 +117,33 @@ export function DiffPage(props: {
   const shownPage = useHtmlPage(page, {
     placeholder: Boolean(placeholder),
     keepShown: props.keepShown === true,
-    missing: failed === 'not-found',
+    missing: error?.kind === 'not-found',
   })
-  // A placeholder takes the place of a Preview that shows nothing yet.
-  const waits = page !== undefined || (markdownPreview && !file.state)
+  const fileContent = (
+    <ShownFileContent
+      file={file}
+      mode="preview"
+      name={labelName(label)}
+      onDownload={
+        file.reply !== null && !placeholder ? actions.download : undefined
+      }
+      path={tab.path}
+    />
+  )
   let body: ReactNode = <Loading label="Opening the diff" />
   if (shownPage) {
     body = shownPage.body
-  } else if (placeholder && (waits || !state)) {
+  } else if (markdownPreview && placeholder) {
+    // The tab keeps the file that it shows, as the file tab does.
+    body = file.state ? fileContent : placeholder
+  } else if (placeholder && (page !== undefined || !state)) {
+    // A page of an HTML file that shows nothing yet gives way to it too.
     body = placeholder
-  } else if (state?.status === 'failed' && state.error.kind !== 'aborted') {
-    body = <ReadError error={state.error} onRetry={retry} subject="diff" />
-  } else if (markdownPreview && diff) {
-    body = (
-      <ShownFileContent
-        file={file}
-        mode="preview"
-        name={labelName(label)}
-        onDownload={download}
-        path={tab.path}
-      />
-    )
+  } else if (error && !(markdownPreview && error.kind === 'too-large')) {
+    body = <ReadError error={error} onRetry={retry} subject="diff" />
+  } else if (markdownPreview && state && state.status !== 'loading') {
+    // After the diff reply, also a size error, Preview shows the file.
+    body = fileContent
   } else if (diff) {
     body = (
       <DiffContent
@@ -182,7 +183,7 @@ export function DiffPage(props: {
         path={tab.path}
         status={actions.status}
         viewSwitch={
-          switches ? (
+          offer === 'switch' ? (
             <ViewSwitch
               mode={preview ? 'preview' : 'diff'}
               onChange={(mode) =>

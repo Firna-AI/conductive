@@ -1,6 +1,7 @@
 import type { FileTreeResponse } from './generated/FileTreeResponse'
 import type { FileTreeDelta } from './generated/FileTreeDelta'
 import type { ChangesResponse } from './generated/ChangesResponse'
+import type { RunnerFileError } from './generated/RunnerFileError'
 import { workspacePath } from './workspaces'
 
 function fileQuery(orgId: string, id: string, route: string, path: string) {
@@ -47,10 +48,7 @@ export const FILE_CHANGES_REPORT_MAX_FILES = 1_000
 /** Maximum bytes of a file or diff read. */
 export const FILE_READ_MAX_BYTES = 5_242_880
 export interface FileTooLargeResponse {
-  error: {
-    code: 'file_too_large'
-    message: string
-    sizeBytes: number
-    limitBytes: number
+  error: Extract<RunnerFileError, { code: 'file_too_large' }> & {
+    displayPath?: string
   }
 }

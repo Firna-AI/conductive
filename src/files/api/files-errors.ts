@@ -1,12 +1,18 @@
-import { isObject, readCount, readString } from './guards'
+import { isObject, readCount, readLabel, readString } from './guards'
 
 /**
- * Why a read failed. `too-large` carries the size and the limit that the
- * backend sent. `failed` covers HTTP errors, network errors, and replies
- * that do not match the contract.
+ * Why a read failed. `too-large` gives the size and limit, with the label
+ * and current file state when available. `failed` covers HTTP errors,
+ * network errors, and replies that do not match the contract.
  */
 export type FilesError =
-  | { kind: 'too-large'; sizeBytes: number; limitBytes: number }
+  | {
+      kind: 'too-large'
+      sizeBytes: number
+      limitBytes: number
+      displayPath?: string
+      currentExists?: boolean
+    }
   | { kind: 'not-found' }
   | { kind: 'failed'; status: number | null; code: string | null }
   | { kind: 'aborted' }
@@ -26,7 +32,15 @@ export function errorFromBody(status: number, body: unknown): FilesError {
     const sizeBytes = readCount(error, 'sizeBytes')
     const limitBytes = readCount(error, 'limitBytes')
     if (sizeBytes !== null && limitBytes !== null) {
-      return { kind: 'too-large', sizeBytes, limitBytes }
+      return {
+        kind: 'too-large',
+        sizeBytes,
+        limitBytes,
+        ...readLabel(error, 'displayPath'),
+        ...(typeof error.currentExists === 'boolean'
+          ? { currentExists: error.currentExists }
+          : {}),
+      }
     }
   }
   if (code === 'file_not_found') return { kind: 'not-found' }

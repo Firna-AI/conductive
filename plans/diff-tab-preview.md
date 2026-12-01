@@ -103,6 +103,23 @@ Each call below is my call, of 29 November 2026.
    in another browser tab. An older app and the previous Worker drop the
    field, so they show Diff, and nothing breaks.
 
+14. A path that Changes leaves out waits once for its first diff reply
+    before the switch, the file read, or the page starts. A later read
+    after a failure does not bring the wait back, so the switch does not
+    flicker. Call of 1 December 2026 (review item 1 F).
+15. A failed diff read ends the wait and counts as "not deleted", unless
+    a size error says that the current file is gone. Call of 1 December
+    2026.
+16. While a placeholder shows, the deletion fact and a Markdown file read
+    that Preview already shows stay, as the file tab keeps its file. Call
+    of 1 December 2026.
+17. Markdown Preview starts the file read at once for a listed path, but
+    shows it only after the diff reply, so that other diff errors show
+    first. Call of 1 December 2026.
+18. In Preview, the header keeps the Download of the diff tab. The binary
+    notice in the body offers Download from the file read, as the file
+    tab does. Call of 1 December 2026.
+
 Contract owners:
 
 - [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes).
@@ -217,16 +234,16 @@ Depends on: none
 Review item 2 F. Backend and wire only, with the protocol text of the
 size errors.
 
-- [ ] The runner adds whether the current file exists to the size error
+- [x] The runner adds whether the current file exists to the size error
       of a diff read, in `crates/cnd-runner-interface/` and
       `crates/cnd-runner/`, with tests. Regenerate `src/shared/generated/`.
-- [ ] The Worker adds the filtered label of the request path to every
+- [x] The Worker adds the filtered label of the request path to every
       size error of the file route and the diff route, and passes the
       file state of the diff route, with tests. A missing runner field
       stays missing.
-- [ ] The app reads both optional fields into the `too-large` error of
+- [x] The app reads both optional fields into the `too-large` error of
       `src/files/api/files-errors.ts`, with tests.
-- [ ] State the fields in the protocol docs of the file and diff routes.
+- [x] State the fields in the protocol docs of the file and diff routes.
 
 ## Milestone 7: Preview rules of the diff tab after the review
 
@@ -236,21 +253,21 @@ Depends on: 6
 
 Review items 1 F and 3 G, and the use of the facts of Milestone 6.
 
-- [ ] Drop the binary rule: one eligibility state decides the switch, the
+- [x] Drop the binary rule: one eligibility state decides the switch, the
       Markdown file read, and the page. Only the deletion of a path that
       Changes leaves out waits for the reply.
-- [ ] Markdown Preview shows the result of its file read also when the
+- [x] Markdown Preview shows the result of its file read also when the
       diff is over the read limit.
-- [ ] A size error with a label records the label for every tab of the
+- [x] A size error with a label records the label for every tab of the
       path, and a diff size error that says the file is gone counts as a
       deletion. So a large HTML file outside the lists gets Preview in its
       file tab and its diff tab.
-- [ ] Update `docs/protocol/diff-tab-preview.md`,
+- [x] Update `docs/protocol/diff-tab-preview.md`,
       `docs/protocol/html-file-preview.md`, the Files READMEs, and the
       guide, and read the legal pages.
-- [ ] Mounted tests for each rule, each failed once on purpose and run 10
+- [x] Mounted tests for each rule, each failed once on purpose and run 10
       times.
-- [ ] Delete the follow-up items that this milestone and Milestone 6 fix:
+- [x] Delete the follow-up items that this milestone and Milestone 6 fix:
       `diff-preview-before-binary-reply.md`, `size-error-label-wider-fix.md`,
       `diff-markdown-preview-over-limit.md`, and
       `diff-size-error-preview-facts.md`.

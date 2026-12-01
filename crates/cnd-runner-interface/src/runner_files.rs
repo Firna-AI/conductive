@@ -76,6 +76,10 @@ pub enum RunnerFileError {
         /// Requested maximum bytes.
         #[ts(type = "number")]
         limit_bytes: u64,
+        /// Whether the current file exists, for a diff read.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        current_exists: Option<bool>,
     },
 }
 

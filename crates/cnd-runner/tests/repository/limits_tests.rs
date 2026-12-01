@@ -10,8 +10,59 @@ use std::sync::Arc;
 use cnd_runner::repository::error::Error;
 use cnd_runner::repository::git::{Cancellation, ChildGit, GitRequest, GitRunner};
 use cnd_runner_interface::files::FILE_READ_MAX_BYTES;
+use serde_json::{Value, json};
 
 use super::support::Fixture;
+
+async fn oversized_base() -> Fixture {
+    let h = Fixture::new().await;
+    h.write("README.md", &vec![0; 5_242_881]);
+    h.base();
+    h
+}
+
+async fn diff_error(h: &Fixture) -> Value {
+    let error = h
+        .repository
+        .diff("README.md".into(), "main".into())
+        .await
+        .unwrap_err();
+    serde_json::to_value(error.file_error()).unwrap()
+}
+
+#[tokio::test]
+async fn oversized_base_diff_reports_a_deleted_current_file() {
+    let h = oversized_base().await;
+    std::fs::remove_file(h.root.join("README.md")).unwrap();
+
+    assert_eq!(
+        diff_error(&h).await,
+        json!({
+            "code": "file_too_large",
+            "message": "The file exceeds the read limit.",
+            "sizeBytes": 5_242_881,
+            "limitBytes": 5_242_880,
+            "currentExists": false,
+        })
+    );
+}
+
+#[tokio::test]
+async fn oversized_base_diff_reports_a_present_current_file() {
+    let h = oversized_base().await;
+    h.write("README.md", b"small current\n");
+
+    assert_eq!(
+        diff_error(&h).await,
+        json!({
+            "code": "file_too_large",
+            "message": "The file exceeds the read limit.",
+            "sizeBytes": 5_242_881,
+            "limitBytes": 5_242_880,
+            "currentExists": true,
+        })
+    );
+}
 
 #[tokio::test]
 async fn enforces_each_version_and_patch_limit_and_clamps_a_larger_read_request() {
@@ -43,7 +94,8 @@ async fn enforces_each_version_and_patch_limit_and_clamps_a_larger_read_request(
         h.repository.diff("README.md".into(), "main".into()).await,
         Err(Error::TooLarge {
             size: 5_242_881,
-            limit: 5_242_880
+            limit: 5_242_880,
+            current_exists: Some(true),
         })
     ));
     assert!(matches!(
@@ -52,16 +104,8 @@ async fn enforces_each_version_and_patch_limit_and_clamps_a_larger_read_request(
             .await,
         Err(Error::TooLarge {
             size: 5_242_881,
-            limit: 5_242_880
-        })
-    ));
-    h.base();
-    h.write("README.md", b"small current\n");
-    assert!(matches!(
-        h.repository.diff("README.md".into(), "main".into()).await,
-        Err(Error::TooLarge {
-            size: 5_242_881,
-            limit: 5_242_880
+            limit: 5_242_880,
+            current_exists: None,
         })
     ));
     h.write("README.md", &vec![b'a'; 2_700_000]);
@@ -71,7 +115,8 @@ async fn enforces_each_version_and_patch_limit_and_clamps_a_larger_read_request(
         h.repository.diff("README.md".into(), "main".into()).await,
         Err(Error::TooLarge {
             size: 5_242_881,
-            limit: 5_242_880
+            limit: 5_242_880,
+            current_exists: Some(true),
         })
     ));
 }

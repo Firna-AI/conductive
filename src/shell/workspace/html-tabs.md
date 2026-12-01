@@ -116,8 +116,9 @@ request and imports nothing from the Preview tool.
   each one a `KeptPageFrame` as the frame of the page view, and the page
   renders it only while it shows that view. The element puts the page into
   the `PageFrames` when it mounts, and hides it when it unmounts. So no tab
-  in Source or Diff, and no file whose label hides a secret value or is
-  not known yet, can start a frame and run the scripts of its page.
+  in Source or Diff, no file whose label hides a secret value or is not
+  known yet, and no diff tab that waits for its diff reply, can start a
+  frame and run the scripts of its page.
 - A frame mounts at the first show of its page. It stays loaded and hidden
   while another tab, Source, Diff, or another state shows. It goes when the
   last tab of its path closes, or when its files preview ends. The frame
