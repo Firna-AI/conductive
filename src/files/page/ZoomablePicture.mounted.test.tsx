@@ -19,13 +19,16 @@ const picture: ShownPicture = {
 
 beforeEach(() => layOut(`.${imageStyles.stage}`, { width: 432, height: 400 }))
 
-async function mount(layout: 'desktop' | 'phone' = 'desktop') {
+async function mount(
+  layout: 'desktop' | 'phone' = 'desktop',
+  shown: ShownPicture = picture,
+) {
   const view = mountRoot()
   document.body.append(view.container)
   view.render(
     <OverlayHost>
       <LayoutRoot className="" label="wide.png" layout={layout}>
-        <PictureInTab picture={picture} />
+        <PictureInTab picture={shown} />
       </LayoutRoot>
     </OverlayHost>,
   )
@@ -99,6 +102,21 @@ it('zooms with the wheel and the bar, and fits again with Fit or a double press'
   expect(bar(view.container).zoom).toBe('100%')
   press(view.container, 'button', 'Zoom out')
   expect(bar(view.container).zoom).toBe('75%')
+})
+
+it('shows sharp pixels at the largest zoom, but never for a smooth drawing', async () => {
+  const sharpAtLargest = async (shown: ShownPicture) => {
+    const view = await mount('desktop', shown)
+    while (bar(view.container).buttons['Zoom in']) {
+      press(view.container, 'button', 'Zoom in')
+    }
+    const box = view.container.querySelector('img')?.parentElement
+    return box?.classList.contains(imageStyles.sharp)
+  }
+  expect({
+    screenshot: await sharpAtLargest(picture),
+    drawing: await sharpAtLargest({ ...picture, smooth: true }),
+  }).toEqual({ screenshot: true, drawing: false })
 })
 
 function pointer(

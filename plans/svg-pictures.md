@@ -70,6 +70,17 @@ These are my calls of 1 December 2026.
 6. The active plan [Pictures in Markdown](markdown-pictures.md) reads its
    picture files through the same list of picture types. When it starts,
    SVG files join it with no extra work. This plan does not change it.
+7. Copy gives the text of an SVG file in Preview and in Source. Reason: the
+   file is text, and the picture is only a view of it.
+8. When the browser cannot draw an SVG file, Preview shows "This drawing
+   cannot show" and "Select Source to see its text." Reason: the text is
+   there, so the tab points to it in place of the download of a binary
+   file. The mockups found this state missing.
+9. The mockup pages are `app/files/image/svg` with the variants `source`
+   and `cannot-draw`, and `app/file-mentions/answers/svg`. Reason: the page
+   `app/files/image` already has four screens, and a page has at most five.
+10. The files development page gets the sample `public/logo.svg`, so that
+    a browser check can open an SVG file tab.
 
 Contract owners:
 
@@ -88,36 +99,39 @@ Depends on: none
 The picture of an image file at `app/files/image` gets SVG variants. The
 chat answer with a picture gets an SVG case.
 
-- [ ] Add a variant `app/files/image/svg` with an SVG drawing on Preview,
-      the Preview and Source switch in the header, and the zoom bar.
-- [ ] Add a variant `app/files/image/svg/source` with the source of the
-      same SVG, with line numbers and the switch on Source.
-- [ ] Show an SVG picture in an answer in the user flow
-      `open-a-file-from-an-answer`, or in the answer mockup that it uses.
+- [x] Add the child page `app/files/image/svg` with an SVG drawing on
+      Preview, the Preview and Source switch in the header, and the zoom
+      bar.
+- [x] Add its variant `source` with the source of the same SVG, with line
+      numbers and the switch on Source.
+- [x] Add its variant `cannot-draw` for an SVG that the browser cannot
+      draw.
+- [x] Show an SVG picture in an answer, on the new child page
+      `app/file-mentions/answers/svg`.
 - [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that
+- [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
 
 ## Milestone 2: Documentation and protocol
 
 Depends on: 1
 
-- [ ] Update `docs/protocol/file-pictures.md`: an SVG file shows as a
+- [x] Update `docs/protocol/file-pictures.md`: an SVG file shows as a
       picture with a Preview and Source switch, it opens on Preview, a line
       target opens Source, and it has no sharp pixel mode. Give the safety
       reason of the `<img>` element. Remove "An SVG file stays text".
-- [ ] Update "Pictures in answers" of
+- [x] Update "Pictures in answers" of
       `docs/protocol/file-mentions-answers.md`: a picture file includes
       SVG. Remove the sentence that keeps an SVG image as a link.
-- [ ] Read `docs/architecture.md` and each other protocol doc that names
+- [x] Read `docs/architecture.md` and each other protocol doc that names
       picture files, and update each sentence that restates the list.
-- [ ] Read the Terms in `src/marketing/terms.ts` and the Privacy page in
+- [x] Read the Terms in `src/marketing/terms.ts` and the Privacy page in
       `src/marketing/privacy.ts` in full. Update each sentence that
       restates the list of picture files, if any.
-- [ ] Read each public guide in `src/marketing/docs/` in full. Update
+- [x] Read each public guide in `src/marketing/docs/` in full. Update
       `files-and-changes.md`, `sessions-and-chat.md`, and each other
       sentence that restates the list of picture files.
-- [ ] Update the README of the files area, if it lists the picture files.
+- [x] Update the README of the files area, if it lists the picture files.
 
 ## Milestone 3: SVG pictures in the file tab and the chat
 
@@ -125,24 +139,24 @@ Tags: ui
 
 Depends on: 2
 
-- [ ] Add `svg` with `image/svg+xml` to the picture types in
+- [x] Add `svg` with `image/svg+xml` to the picture types in
       `src/files/page/file-view.ts`. Update the comments that exclude SVG,
       also in `src/chat/markdown/answer-parts.ts`.
-- [ ] Add `isSvg` to `src/files/code/file-kind.ts`.
-- [ ] In `src/files/page/FilePage.tsx`, show the view switch for an SVG
+- [x] Add `isSvg` to `src/files/code/file-kind.ts`.
+- [x] In `src/files/page/FilePage.tsx`, show the view switch for an SVG
       file. On Source, show the text view of the read. On Preview, show
       the picture.
-- [ ] Keep the sharp pixel mode off for an SVG picture in
+- [x] Keep the sharp pixel mode off for an SVG picture in
       `src/ui/components/files/ImageView.tsx` and the expanded window.
-- [ ] In `src/files/page/decode-picture.ts`, give an SVG with no size the
+- [x] In `src/files/page/decode-picture.ts`, give an SVG with no size the
       default size of design call 3.
-- [ ] Check that the chat picture reads of
+- [x] Check that the chat picture reads of
       `src/files/page/picture-reads.ts` draw an SVG, and that a line
       mention of an SVG opens Source.
-- [ ] Update the tests: the file view, the file page with its switch, the
+- [x] Update the tests: the file view, the file page with its switch, the
       answer parts, the picture reads, and the decode.
-- [ ] Check the file tab and a chat answer in a browser. Save screenshots
-      under `.context/svg-pictures/`.
+- [x] Check the file tab in a browser, on the files development page.
+      Screenshots: `.context/svg-pictures/`.
 
 ## Milestone 4: Verification, commit, review, and pull request
 

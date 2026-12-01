@@ -5,13 +5,16 @@ import { fileText, type FileText } from '../model/file-text'
  * What a file page shows of a read: a picture, text, or the mark of a
  * file that is not text. A picture holds a `data:` address of the bytes
  * of the read, because the content security policy of the apps lets an
- * image load from `data:`, but not from `blob:`.
+ * image load from `data:`, but not from `blob:`. The page draws it in an
+ * `<img>` element, so the browser runs no script of an SVG file and loads
+ * no other file for it.
  */
 export type FileView = FileText | { kind: 'picture'; address: string }
 
 /**
  * The media type of each picture format, by the extension of a file name
- * in lower case. An SVG file is not here: it shows its source.
+ * in lower case. The browser draws an SVG file in an `<img>` element only
+ * with its own media type.
  */
 const pictureTypes: ReadonlyMap<string, string> = new Map([
   ['png', 'image/png'],
@@ -19,6 +22,7 @@ const pictureTypes: ReadonlyMap<string, string> = new Map([
   ['jpeg', 'image/jpeg'],
   ['gif', 'image/gif'],
   ['webp', 'image/webp'],
+  ['svg', 'image/svg+xml'],
 ])
 
 /**
@@ -41,8 +45,8 @@ function base64Of(bytes: Uint8Array): string {
 }
 
 /**
- * The view of the read of `path`, the real path. A PNG, JPEG, GIF, or
- * WebP file is a picture by the extension of its name, whatever media type
+ * The view of the read of `path`, the real path. A PNG, JPEG, GIF, WebP,
+ * or SVG file is a picture by the extension of its name, whatever media type
  * the read gives, because the reads do not give the right type of each
  * image. Its address holds the bytes of the read, also when the read sent
  * them as text. An empty file stays empty, as it has no bytes to draw.

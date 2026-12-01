@@ -125,7 +125,7 @@ it('maps a thrown read error to a kept failure and releases the queue', async ()
 
 it('fails a non-picture path without reading the file', async () => {
   const { reader, readFile } = controlledPictures()
-  expect(await reader.read('diagram.svg', readSignal())).toEqual({
+  expect(await reader.read('notes.pdf', readSignal())).toEqual({
     status: 'failed',
   })
   expect(readFile).toHaveBeenCalledTimes(0)

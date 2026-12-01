@@ -67,13 +67,15 @@ export function fakeDecoder() {
 }
 
 /**
- * Opens the file tab of the path of `file`, after its read gives `file`.
+ * Opens the file tab of the path of `file` in `mode`, after its read gives
+ * `file`.
  * `server` can hold more routes, such as the tree. The held fetch delivers
  * each later read.
  */
 export async function openFile(
   file: FileResponse,
   server = new FakeApiServer(),
+  mode: 'preview' | 'source' = 'preview',
 ) {
   server.json('GET', filePaths.content(org, id, file.path), file)
   const held = heldFetch(server)
@@ -84,7 +86,7 @@ export async function openFile(
       files={files}
       layout="desktop"
       navigation={testNavigation()}
-      tab={{ kind: 'file', path: file.path, mode: 'preview' }}
+      tab={{ kind: 'file', path: file.path, mode }}
     />,
   )
   await act(async () => {

@@ -6,10 +6,10 @@ the code that reads and draws the pictures of answers.
 states the requirements. These parts read and draw the pictures:
 
 - `answerParts` sets `picture` on the `file-link` part of an image of a
-  PNG, JPEG, GIF, or WebP file, which `pictureType` of
+  PNG, JPEG, GIF, WebP, or SVG file, which `pictureType` of
   `src/files/page/file-view.ts` knows by the name. `picture` holds the
   image as the agent wrote it, from `imageSource` of the parser. A link, a
-  folder, and each other file, such as an SVG file, keep `picture` null.
+  folder, and each other file, such as a PDF file, keep `picture` null.
   The part does not know where it shows, so one reading serves each
   place.
 - `AnswerText` takes `pictures`, an `AnswerPictures` with the ID of the

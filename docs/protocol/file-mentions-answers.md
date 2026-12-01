@@ -79,9 +79,11 @@ that shows the screenshots of agents as pictures in their answers.
 
 ### Pictures in answers
 
-- A picture file is a PNG, JPEG, GIF, or WebP file. The file tab knows
-  such a file by the extension of its name, and shows it as a picture, as
-  [Pictures in file tabs](file-pictures.md) says.
+- A picture file is a PNG, JPEG, GIF, WebP, or SVG file. The file tab
+  knows such a file by the extension of its name, and shows it as a
+  picture, as [Pictures in file tabs](file-pictures.md) says. An SVG file
+  joined the list by SVG decision 1 A, which
+  [Pictures in file tabs](file-pictures.md#svg-files) gives.
 - A Markdown image of an answer whose target is a picture file of the tree
   shows as a small picture (screenshot decision 2 B).
 - Reason: the agent knows which images show its result, and this is the
@@ -92,7 +94,7 @@ that shows the screenshots of agents as pictures in their answers.
 - Only the image form, such as `![Phone view](.context/after.png)`, shows
   a picture. A Markdown link to a picture file stays a link. Reason: the
   agent asks for a picture with the image form.
-- An image of any other file, such as an SVG file, stays a link. Reason:
+- An image of any other file, such as a PDF file, stays a link. Reason:
   the file tab and the answer then share one rule for pictures.
 - The picture stands in the line of text at the place of the image. The
   text of the line keeps to the top edge of the picture. An image alone in
@@ -112,6 +114,8 @@ that shows the screenshots of agents as pictures in their answers.
 - The chat reads a picture with the file read of the file tab, with the
   same access checks and read limit. Pictures add no route, no event
   field, and no storage.
+- The chat draws an SVG file in an image element, as the file tab does. So
+  the browser runs no script of the file and loads no other file.
 - The chat reads a picture only while the cloud computer runs. It never
   starts or resumes the cloud computer for a picture.
 - Reason: a resume that the member did not ask for costs money.

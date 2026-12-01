@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PictureSize } from '../../ui/components/files/ImageView'
-import { decodePicture } from '../../files/page/decode-picture'
+import { isSvg } from '../../files/code/file-kind'
+import { decodePicture, drawingSize } from '../../files/page/decode-picture'
 import type { ChatPictures, PictureRead } from '../../files/page/picture-reads'
 
 /**
@@ -24,7 +25,7 @@ const failed: PictureRead = { status: 'failed' }
  * The outcome of the picture at `path` in the agent message `message`, or
  * null while it is not known. The read starts once `start` is true, with
  * the reader of the chat, and the browser then decodes the bytes to learn
- * their size. The reader keeps the result of each path for each message,
+ * their size. An SVG drawing with no size takes `drawingSize`. The reader keeps the result of each path for each message,
  * so a newer answer reads a reused file name again. An unmount, or a change
  * of the reader, the path, or the message, aborts the read and stops the
  * decode, so no older outcome shows.
@@ -49,12 +50,15 @@ export function usePictureRead(
         return
       }
       const { address } = read
-      stopDecode = decodePicture(address, (decoded) =>
-        keep(
-          decoded.status === 'drawn'
-            ? { kind: 'drawn', address, size: decoded.size }
-            : { kind: 'failed' },
-        ),
+      stopDecode = decodePicture(
+        address,
+        (decoded) =>
+          keep(
+            decoded.status === 'drawn'
+              ? { kind: 'drawn', address, size: decoded.size }
+              : { kind: 'failed' },
+          ),
+        isSvg(path) ? drawingSize : undefined,
       )
     }
     reader
