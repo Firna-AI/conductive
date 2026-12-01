@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), from the agent checks of its Milestone 3 on 2026-11-28.
-- **Location:** `runner/sdk-helper/src/providers/claude.ts:182` (`settingSources: ['project']`), `runner/sdk-helper/src/providers/claude-effort.ts:49-60` (`claudeStart`, which builds the flag settings of each Claude start).
+- **Location:** `runner/sdk-helper/src/providers/claude.ts:190` (`settingSources`, which is `['project']` while no org rules file loads), `runner/sdk-helper/src/providers/claude-effort.ts:49-60` (`claudeStart`, which builds the flag settings of each Claude start).
 - **Reason:** The rules file change does not change which repository rules Claude reads, and the fix adds a rule for which files Claude reads, which needs the user's choice.
 
 - **Source:** Implementation. **Category:** Product bug.
