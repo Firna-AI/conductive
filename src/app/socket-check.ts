@@ -4,7 +4,7 @@ import type { Delay } from './events'
 /** The time between two checks of an open event socket, in ms. */
 const CHECK_EVERY_MS = 25_000
 
-/** How long a check, or the first answer at the open, may take, in ms. */
+/** How long a check, or the first frame after the open, may take, in ms. */
 const ANSWER_WAIT_MS = 10_000
 
 /**
@@ -13,6 +13,18 @@ const ANSWER_WAIT_MS = 10_000
  * counts as lost.
  */
 const MISSED_CHECKS_MS = CHECK_EVERY_MS + ANSWER_WAIT_MS
+
+/** The most times that the wait for a first frame doubles. */
+const MOST_DOUBLINGS = 4
+
+/**
+ * The wait for the first frame of a socket after `silentStarts` sockets in
+ * a row of the same stream got no frame. It doubles each time, so a slow
+ * first page cannot make a stream connect again and again.
+ */
+export function firstFrameWait(silentStarts: number): number {
+  return ANSWER_WAIT_MS * 2 ** Math.min(silentStarts, MOST_DOUBLINGS)
+}
 
 /** What a socket check needs from outside. Tests give their own. */
 export interface SocketCheckServices {
@@ -50,21 +62,25 @@ export function windowWake(target: Window): SocketCheckServices['onWake'] {
  * stay open in the browser after its connection is gone, as after a sleep,
  * and then it gets no event and no close.
  *
- * The Worker answers once at the open. Each later check sends the check
- * frame and waits for its answer. A check runs after each answer and at
- * each wake. `lost` runs once, and the checks end, in these cases: an
- * answer does not come in time, or the page shows and checks went missing.
- * The stream then opens again after its last event, so it reads each
- * event that it missed.
+ * The first frame of the socket picks the mode. The answer frame turns the
+ * checks on. Any other frame comes from a Worker that does not answer
+ * checks, so no check runs and the socket stays as before. No frame within
+ * `firstWaitMs` of the open means a silent connection.
  *
- * A Worker that gives no answer at the open does not answer checks. Then
- * no check runs, and the socket stays as before.
+ * Each check sends the check frame and waits for its answer. A check runs
+ * after each answer and at each wake. `lost` runs once, and the checks
+ * end, in these cases: the first frame does not come in time, an answer
+ * does not come in time, or the page shows and checks went missing. The
+ * stream then opens again after its last event, so it reads each event
+ * that it missed. `lost` says whether the socket was silent from the open.
  */
 export class SocketCheck {
   private readonly send: (frame: string) => void
   private readonly services: SocketCheckServices
-  private readonly lost: () => void
+  private readonly lost: (silent: boolean) => void
+  private readonly firstWaitMs: number
   private readonly stopWake: () => void
+  private mode: 'unknown' | 'checks' | 'none' = 'unknown'
   private answeredAt: number | null = null
   private cancelNext: (() => void) | null = null
   private cancelWait: (() => void) | null = null
@@ -73,27 +89,40 @@ export class SocketCheck {
   constructor(
     send: (frame: string) => void,
     services: SocketCheckServices,
-    lost: () => void,
+    lost: (silent: boolean) => void,
+    firstWaitMs = ANSWER_WAIT_MS,
   ) {
     this.send = send
     this.services = services
     this.lost = lost
+    this.firstWaitMs = firstWaitMs
     this.stopWake = services.onWake(() => this.wake())
   }
 
-  /** The socket opened. The wait for the first answer starts. */
+  /** The socket opened. The wait for its first frame starts. */
   open(): void {
-    if (this.ended || this.answeredAt !== null) return
-    this.cancelWait = this.services.delay(ANSWER_WAIT_MS, () => {
+    if (this.ended || this.mode !== 'unknown') return
+    this.cancelWait = this.services.delay(this.firstWaitMs, () => {
       this.cancelWait = null
-      if (this.answeredAt === null) this.end()
+      if (this.mode === 'unknown') this.fail(true)
     })
   }
 
-  /** Takes the answer frame, and says whether `frame` was one. */
-  answer(frame: string): boolean {
-    if (frame !== EVENT_SOCKET_PONG) return false
-    if (this.ended) return true
+  /**
+   * Takes each text frame of the socket, and says whether it was the
+   * answer frame, which the stream does not read.
+   */
+  frame(frame: string): boolean {
+    const answer = frame === EVENT_SOCKET_PONG
+    if (this.ended) return answer
+    if (!answer) {
+      if (this.mode === 'unknown') {
+        this.mode = 'none'
+        this.end()
+      }
+      return false
+    }
+    this.mode = 'checks'
     this.answeredAt = this.services.now()
     this.cancelWait?.()
     this.cancelWait = null
@@ -113,7 +142,7 @@ export class SocketCheck {
   }
 
   private wake(): void {
-    if (this.ended || this.answeredAt === null) return
+    if (this.ended || this.mode !== 'checks') return
     if (this.missed()) this.fail()
     else this.check()
   }
@@ -152,9 +181,9 @@ export class SocketCheck {
     })
   }
 
-  private fail(): void {
+  private fail(silent = false): void {
     if (this.ended) return
     this.end()
-    this.lost()
+    this.lost(silent)
   }
 }

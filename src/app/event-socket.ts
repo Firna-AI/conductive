@@ -1,6 +1,10 @@
-import { EVENT_SOCKET_CHECKS, workspaceEventsPath } from '../shared/events'
+import { workspaceEventsPath } from '../shared/events'
 import type { WorkspaceEventSource } from './events'
-import { SocketCheck, type SocketCheckServices } from './socket-check'
+import {
+  firstFrameWait,
+  SocketCheck,
+  type SocketCheckServices,
+} from './socket-check'
 
 /** The socket address of a path of the Worker at `origin`. */
 function socketUrl(path: string, origin: string): URL {
@@ -27,13 +31,16 @@ const browserSocket: CreateSocket = (url) => new WebSocket(url)
  *
  * Each event socket checks its connection, as `SocketCheck` says. A lost
  * connection closes the socket and counts as a drop, so the stream opens
- * again after its last event.
+ * again after its last event. The source counts the silent sockets in a row
+ * of each stream, so that each next socket waits longer for its first
+ * frame.
  */
 export function socketEventSource(
   origin: string,
   checks: SocketCheckServices,
   createSocket: CreateSocket = browserSocket,
 ): WorkspaceEventSource {
+  const silentStarts = new Map<string, number>()
   return {
     openSocket: (path, protocol) =>
       new WebSocket(socketUrl(path, origin), protocol),
@@ -42,22 +49,26 @@ export function socketEventSource(
         target.orgId,
         target.workspaceId,
         target.afterEventNumber,
+        { checks: true },
       )
-      const url = socketUrl(path, origin)
-      url.searchParams.set(EVENT_SOCKET_CHECKS, '1')
-      const socket = createSocket(url)
+      const stream = `${target.orgId}/${target.workspaceId}/${target.afterEventNumber}`
+      const silent = silentStarts.get(stream) ?? 0
+      const socket = createSocket(socketUrl(path, origin))
       const check = new SocketCheck(
         (frame) => socket.send(frame),
         checks,
-        () => {
+        (wasSilent) => {
+          if (wasSilent) silentStarts.set(stream, silent + 1)
           end()
           socket.close()
           handlers.closed()
         },
+        firstFrameWait(silent),
       )
       const onMessage = (event: MessageEvent) => {
         if (typeof event.data !== 'string') return
-        if (check.answer(event.data)) return
+        silentStarts.delete(stream)
+        if (check.frame(event.data)) return
         let value: unknown
         try {
           value = JSON.parse(event.data)

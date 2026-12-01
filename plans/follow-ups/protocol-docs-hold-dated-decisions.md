@@ -19,12 +19,13 @@
   - **A.** Keep the dated sentences. Change the `documentation` skill in the shared skills repository `futex-ai/skills`, so that a protocol doc may name who chose and when. Cost: the rule changes for every repository of the user. Effort: Small.
   - **B.** Remove the name and the day from each dated record, and keep each reason and each rejected alternative. Do it one protocol doc at a time, with no change of a requirement. Cost: many small doc edits, and a read of each match. Effort: Large.
   - **C.** Do B, and put a decision number in place of each dated sentence, so that the doc points to its record. Cost: B, plus one more term for the reader and a record in each pull request. Effort: Large.
-  - **D.** Do B, and add a lint that rejects a dated record in a protocol doc. Cost: a new gate, which the user must approve, and a rule that must tell a decision from a dated fact. Effort: Medium.
+  - **D.** Do B, and add a lint that rejects a dated record in a protocol doc. Cost: the cleanup of B, a new gate, which the user must approve, and a rule that must tell a decision from a dated fact. Effort: Large.
+  - **E.** Add the lint of D with an allow list that names each existing dated record, so that it rejects only new records and does not wait for the cleanup. Cost: a new gate, which the user must approve. A list of whole files would exempt up to 67 of 177 docs, so the list must name each record. Effort: Small.
 - **Left out:** A decision log page under `docs/`, because each protocol doc already holds its reason and the plan or the pull request holds the record, so a page adds a third place for one fact.
-- **Wider fix:** D. The rule of the skill alone did not stop a new copy in December 2026.
+- **Wider fix:** E. The rule of the skill alone did not stop a new copy in December 2026, and E stops new copies before the cleanup ends.
 - **Previous examples:** The first commit of branch `calummoore/sandbox-concurrency-x8vk` added a dated sentence to `docs/protocol/workspace-events.md`, and its review removed it. `plans/follow-ups/skills-comment-decision-labels.md` makes the same split between current behaviour and decision history in code comments.
 - **Related:**
   - `plans/follow-ups/decision-numbers-across-plans.md`: the same area, the decision citations of the protocol docs. Its answer decides how option C names a record.
-  - `plans/follow-ups/comment-decision-label-lint.md`: the same class in code comments. Its lint and option D can be one lint.
+  - `plans/follow-ups/comment-decision-label-lint.md`: the same class in code comments. Its lint and options D and E can be one lint, and it already offers an allow list.
 - **Recommendation:** B. It keeps the rule of the skill, and its reason still holds: the plan or the pull request keeps the history when a later decision replaces an earlier one.
 - **Action:** ask the user, because A and B have real trade-offs: A keeps the practice of this repository, B keeps the rule of the shared skill, and only the user can say which one stays.

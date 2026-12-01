@@ -25,5 +25,6 @@
 - **Left out:** A focus listener alone, because a window can keep the focus through a sleep. A bridge from the resume event of the Mac app, because the Mac app has no preload bridge into the page, as `desktop/README.md` says. More frequent check frames, because they break the interval of about 25 seconds. An immediate first retry after each drop, because a Worker that fails after each first history page then gets new connections with no wait.
 - **Wider fix:** B. It finds a sleep from the wall clock, whatever the platform sends.
 - **Previous examples:** Commit `8ae7c26d1` makes a dropped terminal connect again once. The first commit of branch `calummoore/sandbox-concurrency-x8vk` fixed a tab that kept old state after a sleep.
+- **Related:** `plans/follow-ups/reconnect-waits-after-network-returns.md`: the same code. That item covers the wait after the network comes back, so a reproduction for this item does not close it. Option B here also starts a waiting try at the `online` event, which closes that item too.
 - **Recommendation:** A, and B only if the reproduction shows the gap. B adds a timer to each socket of each visible tab for a gain that nobody has seen.
 - **Action:** fix after merge, apply A, because the platform behaviour is not verified.

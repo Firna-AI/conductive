@@ -56,17 +56,24 @@ function openSource() {
   )
   const messages: unknown[] = []
   let closed = 0
-  const close = source.open(
-    { orgId: 'org', workspaceId: 'workspace', afterEventNumber: 4 },
-    { message: (value) => messages.push(value), closed: () => (closed += 1) },
-  )
-  const socket = sockets[0]
-  socket.dispatchEvent(new Event('open'))
+  const target = { orgId: 'org', workspaceId: 'workspace', afterEventNumber: 4 }
+  /** Opens one more socket of the same stream, and returns it open. */
+  const openSocket = () => {
+    const close = source.open(target, {
+      message: (value) => messages.push(value),
+      closed: () => (closed += 1),
+    })
+    const socket = sockets[sockets.length - 1]
+    socket.dispatchEvent(new Event('open'))
+    return { socket, close }
+  }
+  const { socket, close } = openSocket()
   return {
     socket,
     delay,
     messages,
     close,
+    openSocket,
     closed: () => closed,
     wake: () => [...wakes].forEach((listener) => listener()),
     wakeListeners: () => wakes.size,
@@ -83,7 +90,7 @@ function answeredSource() {
 }
 
 describe('socketEventSource', () => {
-  it('asks for checks, and keeps the answers from the stream', async () => {
+  it('asks for checks, keeps the answers from the stream, and checks again after each answer', async () => {
     const tab = openSource()
     expect(tab.socket.url.searchParams.get('checks')).toBe('1')
     expect(tab.socket.url.searchParams.get('after')).toBe('4')
@@ -97,6 +104,11 @@ describe('socketEventSource', () => {
     await tab.delay.run(25_000)
     expect(tab.socket.sent).toEqual([PING])
     expect(tab.delay.waits).toEqual([10_000])
+    tab.socket.receive(PONG)
+    expect(tab.delay.waits).toEqual([25_000])
+    await tab.delay.run(25_000)
+    expect(tab.socket.sent).toEqual([PING, PING])
+    expect(tab.closed()).toBe(0)
   })
 
   it('closes the socket and reports one drop when an answer does not come', async () => {
@@ -112,16 +124,34 @@ describe('socketEventSource', () => {
     expect(tab.wakeListeners()).toBe(0)
   })
 
-  it('sends no check to a Worker that gives no answer at the open', async () => {
+  it('sends no check to a Worker whose first frame is its history', () => {
     const tab = openSource()
     expect(tab.delay.waits).toEqual([10_000])
-    await tab.delay.run(10_000)
+    tab.socket.receive('{"type":"history","history":{}}')
+    expect(tab.messages).toEqual([{ type: 'history', history: {} }])
+    expect(tab.delay.pending).toBe(0)
     tab.advance(60 * 60 * 1000)
     tab.wake()
     expect(tab.socket.sent).toEqual([])
     expect(tab.closed()).toBe(0)
     expect(tab.socket.closes).toBe(0)
-    expect(tab.delay.pending).toBe(0)
+  })
+
+  it('reports a drop when no frame comes within 10 seconds, and each next silent socket waits twice as long', async () => {
+    const tab = openSource()
+    await tab.delay.run(10_000)
+    expect(tab.closed()).toBe(1)
+    expect(tab.socket.closes).toBe(1)
+    tab.openSocket()
+    expect(tab.delay.waits).toEqual([20_000])
+    await tab.delay.run(20_000)
+    expect(tab.closed()).toBe(2)
+    const third = tab.openSocket()
+    expect(tab.delay.waits).toEqual([40_000])
+    third.socket.receive(PONG)
+    third.close()
+    tab.openSocket()
+    expect(tab.delay.waits).toEqual([10_000])
   })
 
   it('reports a drop at once when the page shows more than 35 seconds after the last answer', () => {

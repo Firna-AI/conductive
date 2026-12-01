@@ -59,10 +59,14 @@ the change that gives a new tab the state of a workspace from reads.
 - When a check gets no answer within about 10 seconds, the tab connects
   again after the last event that it got. While the page shows, a last
   answer older than about 35 seconds, as after a sleep of the computer,
-  also makes the tab connect again. The new connection opens within
-  about a second.
-- A workspace that gives no answer when the connection opens does not
-  answer checks. The tab then sends no checks on that connection.
+  also makes the tab connect again.
+- The tab then tries again after about a second. Each failed try makes the
+  next wait longer, up to about 15 seconds.
+- A workspace whose first message on a connection is not the answer does
+  not answer checks. The tab then sends no checks on that connection.
+- When no message comes within about 10 seconds of the open, the tab
+  connects again. Each such connection in a row waits twice as long for
+  its first message, up to about 160 seconds.
 - A check is not activity. It never starts a stopped cloud computer.
 - Reason: after a sleep or a change of network, a connection can look
   open but get nothing. The chat then shows old state, such as Working for
