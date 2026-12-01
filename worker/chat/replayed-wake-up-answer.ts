@@ -28,7 +28,7 @@ export async function removeReplayedWakeUp(
   if (firstId === undefined) {
     await new TurnCompletion(view, session).finish(replacement, {
       state: 'stopped',
-      emptyContinuationOf: previous.id,
+      emptyQueuedTurn: { previousTurnId: previous.id },
     })
   } else {
     if (command.type === 'turn') {

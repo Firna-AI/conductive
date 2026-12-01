@@ -7,10 +7,8 @@ import {
 import { cleanupBusy } from '../members/cleanup-lease'
 
 const root = 'chat:session-wake-up:'
-const recordPrefix = `${root}record:`
-const recordKey = (id: string) => `${recordPrefix}${encodeURIComponent(id)}`
+const recordKey = (id: string) => `${root}record:${encodeURIComponent(id)}`
 const messageKey = (id: string) => `${root}message:${encodeURIComponent(id)}`
-const messageIndexKey = `${root}message-index`
 const repeatKey = (hash: string) => `${root}repeat:${hash}`
 const duePrefix = `${root}due:`
 const resumePrefix = `${root}resume:`
@@ -30,19 +28,18 @@ export type PendingWakeUp = {
   orgId: string
   sessionId: string
   senderUserId: string
-  setterTurnId?: string
+  setterTurnId: string
   repeat: string
   wakeUp: WakeUp
 }
 
-type FiredWakeUp = {
+export type FiredWakeUpDelivery = {
   stage: 'fired'
   sessionId: string
-  delivery?: WakeUpResume
-  answered?: boolean
+  delivery: WakeUpResume
+  answered: boolean
 }
-export type FiredWakeUpDelivery = FiredWakeUp & { delivery: WakeUpResume }
-type SettledWakeUp = FiredWakeUp | { stage: 'ended'; sessionId: string }
+type SettledWakeUp = FiredWakeUpDelivery | { stage: 'ended'; sessionId: string }
 type WakeUpRecord = PendingWakeUp | SettledWakeUp
 
 export interface WakeUpResume {
@@ -51,7 +48,7 @@ export interface WakeUpResume {
   sessionId: string
   senderUserId: string
   messageId: string
-  at?: number
+  at: number
 }
 
 export class SessionWakeUpRecords {
@@ -127,14 +124,11 @@ export class SessionWakeUpRecords {
     messageIds: readonly string[],
   ): Promise<Map<string, FiredWakeUpDelivery>> {
     const deliveries = new Map<string, FiredWakeUpDelivery>()
-    if (!messageIds.length) return deliveries
-    await this.indexFiredMessages()
     for (const messageId of messageIds) {
       const id = await this.data.get<string>(messageKey(messageId))
       if (id === undefined) continue
-      const record = await this.record(id)
-      if (record?.stage === 'fired' && record.delivery?.messageId === messageId)
-        deliveries.set(messageId, { ...record, delivery: record.delivery })
+      const record = await this.firedDelivery(messageId, id)
+      if (record) deliveries.set(messageId, record)
     }
     return deliveries
   }
@@ -144,29 +138,6 @@ export class SessionWakeUpRecords {
     const { id } = record.delivery
     await this.data.put(recordKey(id), { ...record, answered: true })
     await this.finishResume(id)
-  }
-
-  /** Older fired records have a delivery but no lookup by message ID. */
-  private async indexFiredMessages(): Promise<void> {
-    if (await this.data.get<boolean>(messageIndexKey)) return
-    let startAfter: string | undefined
-    for (;;) {
-      const page = await this.data.list<WakeUpRecord>({
-        prefix: recordPrefix,
-        startAfter,
-        limit: 64,
-      })
-      for (const [key, record] of page) {
-        if (record.stage === 'fired' && record.delivery)
-          await this.data.put(
-            messageKey(record.delivery.messageId),
-            record.delivery.id,
-          )
-        startAfter = key
-      }
-      if (page.size < 64) break
-    }
-    await this.data.put(messageIndexKey, true)
   }
 
   async cancelFromTurn(sessionId: string, turnId: string): Promise<string[]> {
@@ -217,30 +188,18 @@ export class SessionWakeUpRecords {
 
   async deliveryForMessage(
     messageId: string,
-    wakeUpId?: string,
+    wakeUpId: string,
   ): Promise<WakeUpResume | undefined> {
-    if (wakeUpId !== undefined) {
-      const record = await this.record(wakeUpId)
-      if (record?.stage !== 'fired') return undefined
-      const delivery =
-        record.delivery ??
-        (await this.data.get<WakeUpResume>(`${resumePrefix}${wakeUpId}`))
-      return delivery?.messageId === messageId ? delivery : undefined
-    }
-    // Older scheduled commands carry only the message ID.
-    let startAfter: string | undefined
-    for (;;) {
-      const page = await this.data.list<WakeUpResume>({
-        prefix: resumePrefix,
-        startAfter,
-        limit: 64,
-      })
-      if (!page.size) return undefined
-      for (const [key, receipt] of page) {
-        if (receipt.messageId === messageId) return receipt
-        startAfter = key
-      }
-    }
+    return (await this.firedDelivery(messageId, wakeUpId))?.delivery
+  }
+
+  private async firedDelivery(
+    messageId: string,
+    wakeUpId: string,
+  ): Promise<FiredWakeUpDelivery | undefined> {
+    const record = await this.record(wakeUpId)
+    if (record?.stage === 'fired' && record.delivery.messageId === messageId)
+      return record
   }
 
   async resumes(): Promise<WakeUpResume[]> {
@@ -281,7 +240,7 @@ export class SessionWakeUpRecords {
 
   async endDeliveryForMessage(
     messageId: string,
-    wakeUpId?: string,
+    wakeUpId: string,
   ): Promise<void> {
     const delivery = await this.deliveryForMessage(messageId, wakeUpId)
     if (delivery) await this.endDelivery(delivery)

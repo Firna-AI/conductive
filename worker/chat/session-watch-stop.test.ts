@@ -4,8 +4,13 @@ import { sessionPaths } from '../../src/shared/sessions'
 import { requireFeatureResult } from '../features/result'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import { WORKSPACE_ID } from './harness.test-support'
+import { sessionRecord } from './retry.test-support'
 import { watchFixture, type WatchFixture } from './session-watch.test-support'
-import { startTurn, terminalEvent } from './turn-lifecycle.test-support'
+import {
+  messageCommands,
+  startTurn,
+  terminalEvent,
+} from './turn-lifecycle.test-support'
 
 let harness: TestHarness
 let f: WatchFixture
@@ -171,3 +176,51 @@ it('ends watched waiting turns when Close cancels the target chain', async () =>
   ).toMatchObject([{ state: 'stopped' }])
   expect(watch.state).toBe('watching')
 })
+
+it.each([
+  { name: 'ends the watch-only turn', addMemberInput: false, state: 'stopped' },
+  {
+    name: 'starts the waiting turn for the member',
+    addMemberInput: true,
+    state: 'running',
+  },
+])(
+  'a Stop of the queued predecessor $name',
+  async ({ addMemberInput, state }) => {
+    await f.finishCaller()
+    await f.finishTarget('finished')
+    await f.disconnect(f.runner)
+    const waiting = await f.send(f.source.id, 'queued-before-watch')
+    const queuedTurnId = waiting.session.activeTurnId
+    if (!queuedTurnId) throw new Error('The preceding turn is missing.')
+    await f.fire()
+    const [notice] = await f.notices()
+    expect(notice.turnId).not.toBe(queuedTurnId)
+    expect(
+      await f.chat.store.read(WORKSPACE_ID, (view) => view.turn(notice.turnId)),
+    ).toMatchObject({ state: 'queued', messageIds: [notice.messageId] })
+    if (addMemberInput)
+      await f.send(f.source.id, 'next-member-input', f.memberCookie)
+
+    await f.stop(f.source.id, queuedTurnId)
+    await f.connect(f.runner)
+    expect(
+      await f.chat.store.read(WORKSPACE_ID, (view) => view.turn(notice.turnId)),
+    ).toMatchObject({
+      state,
+      senderId: addMemberInput ? f.member.id : f.owner.id,
+      messageIds: addMemberInput ? ['next-member-input'] : [],
+    })
+    expect(await sessionRecord(f, f.source.id)).toMatchObject({
+      activeTurnId: addMemberInput ? notice.turnId : null,
+    })
+    expect(messageCommands(f.runner, notice.messageId)).toEqual([])
+    expect(messageCommands(f.runner, 'next-member-input')).toMatchObject(
+      addMemberInput ? [{ type: 'turn', turnId: notice.turnId }] : [],
+    )
+    expect(await f.receipt()).toMatchObject({
+      state: 'accepted',
+      resume: 'cancelled',
+    })
+  },
+)

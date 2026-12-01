@@ -17,7 +17,7 @@ type TurnEnd =
         waitForRunnerEnd?: true
         confirmedComputerStop?: boolean
       }
-      emptyContinuationOf?: string
+      emptyQueuedTurn?: { previousTurnId?: string }
     }
   | {
       state: 'failed'
@@ -81,10 +81,9 @@ export class TurnCompletion {
       ? await unansweredWakeUps(
           this.transaction,
           turn,
-          commands,
           end.state === 'failed' || turn.loginFailure ? 'joined' : 'all',
         )
-      : new Map<string, FiredWakeUpDelivery | undefined>()
+      : new Map<string, FiredWakeUpDelivery>()
     const interruptId =
       (end.state === 'failed' && end.interrupt) ||
       (localStop?.waitForRunnerEnd && scheduled.size)
@@ -196,15 +195,14 @@ export class TurnCompletion {
     } else {
       preceding = await this.unlink(turn.id, following)
     }
-    if (
-      end.state === 'stopped' &&
-      end.emptyContinuationOf &&
-      (await this.transaction.newestTurn(this.session.id)) === turn.id
-    )
-      await this.transaction.saveNewestTurn(
-        this.session.id,
-        preceding ?? end.emptyContinuationOf,
+    if (end.state === 'stopped' && end.emptyQueuedTurn) {
+      const newest = preceding ?? end.emptyQueuedTurn.previousTurnId
+      if (
+        newest &&
+        (await this.transaction.newestTurn(this.session.id)) === turn.id
       )
+        await this.transaction.saveNewestTurn(this.session.id, newest)
+    }
     await this.saveSession()
     this.transaction.endedTurns.push({
       turnId: turn.id,

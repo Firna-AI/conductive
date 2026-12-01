@@ -2,7 +2,6 @@ import type { WakeUpFailure } from '../../src/shared/generated/WakeUpFailure'
 import type { AppEnv } from '../env'
 import type { ChatOperation } from './operation'
 import type { WakeUpResume } from './session-wake-up-records'
-import type { ChatTransaction } from './store'
 import { TurnLifecycle } from './turn-lifecycle'
 import type { StoredTurn } from './types'
 import { admitWake } from './wake-admission'
@@ -75,33 +74,9 @@ export async function endUndeliveredWakeUp(
     await view.emit({
       type: 'session.wake-up-ended',
       sessionId,
-      at:
-        receipt.at ??
-        (await retainedWakeUpTime(view, receipt)) ??
-        (await view.message(messageId))?.createdAt ??
-        view.now,
+      at: receipt.at,
       wakeUpId: receipt.id,
       outcome: { kind: 'could-not-start', reason },
     })
   })
-}
-
-async function retainedWakeUpTime(
-  view: ChatTransaction,
-  receipt: WakeUpResume,
-) {
-  let after = 0
-  for (;;) {
-    const page = await view.history(after, view.eventNumber, {
-      sessionId: receipt.sessionId,
-    })
-    for (const { event } of page.events)
-      if (
-        event.type === 'session.wake-up-scheduled' &&
-        event.wakeUp.id === receipt.id
-      )
-        return event.wakeUp.at
-    if (!page.hasMore) return undefined
-    after = page.nextAfterEventNumber
-  }
 }

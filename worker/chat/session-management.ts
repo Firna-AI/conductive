@@ -32,7 +32,7 @@ export async function stopManagedSession(
   requester: TurnStopRequester,
 ) {
   if (session.activeTurnId === null) {
-    await invalidateSessionWatches(transaction, session.id, commandId)
+    await invalidateSessionWatches(transaction, session, commandId)
     return { turnId: null, state: 'idle' as const }
   }
   return stopTurn(

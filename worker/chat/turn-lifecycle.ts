@@ -2,6 +2,7 @@ import type { Session } from '../../src/shared/generated/Session'
 import type { AgentChatEvent } from '../../src/shared/generated/AgentChatEvent'
 import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 import { recordStopRequest } from './stop-request'
+import { invalidateSessionWatches } from './session-watch-stop'
 
 import { HttpError } from '../http'
 import { TurnCompletion } from './turn-completion'
@@ -147,12 +148,21 @@ export class TurnLifecycle {
   }
 
   async stop(turnId: string, commandId: string, requester?: TurnStopRequester) {
-    const turn = await this.transaction.turn(turnId)
+    let turn = await this.transaction.turn(turnId)
     if (!turn || turn.sessionId !== this.session.id) {
       throw new HttpError(404, 'turn_not_found', 'The turn is not available.')
     }
-    if (requester)
-      await recordStopRequest(this.transaction, turn, requester, commandId)
+    if (requester) {
+      await recordStopRequest(this.transaction, turn, requester)
+      await invalidateSessionWatches(
+        this.transaction,
+        this.session,
+        commandId,
+        turnId,
+      )
+      // Cancelling a waiting watch can change this turn's successor.
+      turn = (await this.transaction.turn(turnId)) ?? turn
+    }
     if (
       turn.state === 'finished' ||
       turn.state === 'failed' ||

@@ -1,7 +1,6 @@
 import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
-import { invalidateSessionWatches } from './session-watch-stop'
 import { watchEnd } from './session-watch-end'
 
 export async function firstStopRequester(
@@ -31,9 +30,7 @@ export async function recordStopRequest(
   transaction: ChatTransaction,
   turn: StoredTurn,
   requester: TurnStopRequester,
-  nonce: string,
 ): Promise<void> {
-  await invalidateSessionWatches(transaction, turn.sessionId, nonce)
   const cancelledWakeUpIds = watchEnd(turn.state)
     ? []
     : await transaction.wakeUps.cancelFromTurn(turn.sessionId, turn.id)

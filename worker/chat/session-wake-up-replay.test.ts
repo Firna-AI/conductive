@@ -74,44 +74,103 @@ it('moves an accepted wake-up on restart and offers Try again if the new turn fa
   expect((await retryRequest(f, f.source.id, fired.messageId)).status).toBe(202)
 })
 
-it('reconciles a saved answer after a stop before starting the remaining input', async () => {
+it.each(['finished', 'stopped'] as const)(
+  'reconciles a saved answer before a %s end releases the remaining input',
+  async (end) => {
+    const wakeUp = await scheduleCallerWakeUp(f)
+    await f.finishCaller()
+    const running = await startTurn(f, f.runner, f.source.id, 'owner-turn')
+    await f.fire()
+    const fired = await firedWakeUp(f, wakeUp.id)
+    const [first] = messageCommands(f.runner, fired.messageId)
+    expect(first).toMatchObject({ type: 'message', turnId: running.turnId })
+
+    await f.disconnect(f.runner)
+    await f.chat.stopWorkspace(WORKSPACE_ID)
+    const replacement = await sessionRecord(f, f.source.id)
+    expect(replacement.activeTurnId).not.toBe(running.turnId)
+    await f.send(f.source.id, 'next-member-input', f.memberCookie)
+    f.runner.emit({ type: 'runner.ready' })
+    const answer = {
+      type: 'assistant.completed' as const,
+      sessionId: f.source.id,
+      turnId: running.turnId,
+      messageId: 'saved-answer',
+      text: 'The check is complete.',
+      userMessageIds: [fired.messageId],
+    }
+    f.runner.emit(answer)
+    f.runner.emit(
+      terminalEvent(running, end, [running.message.id, fired.messageId]),
+    )
+    await f.connect(f.runner)
+
+    expect(messageCommands(f.runner, fired.messageId)).toEqual([first])
+    expect(messageCommands(f.runner, 'next-member-input')).toMatchObject([
+      {
+        type: 'turn',
+        turnId: replacement.activeTurnId,
+        message: { sender: { id: f.member.id } },
+      },
+    ])
+    expect((await f.history(f.source.id)).events).toContainEqual(
+      expect.objectContaining({ event: answer, late: true }),
+    )
+  },
+)
+
+it('starts the member message after a delayed Stop cancels the watch between it and the replayed wake-up', async () => {
   const wakeUp = await scheduleCallerWakeUp(f)
-  await f.finishCaller()
-  const running = await startTurn(f, f.runner, f.source.id, 'owner-turn')
   await f.fire()
   const fired = await firedWakeUp(f, wakeUp.id)
-  const [first] = messageCommands(f.runner, fired.messageId)
-  expect(first).toMatchObject({ type: 'message', turnId: running.turnId })
+  const [initial] = messageCommands(f.runner, fired.messageId)
+  expect(initial).toMatchObject({ type: 'message', turnId: f.calling.turnId })
 
+  await f.finishTarget('finished')
   await f.disconnect(f.runner)
-  await f.chat.stopWorkspace(WORKSPACE_ID)
-  const replacement = await sessionRecord(f, f.source.id)
-  expect(replacement.activeTurnId).not.toBe(running.turnId)
-  await f.send(f.source.id, 'next-member-input', f.memberCookie)
-  f.runner.emit({ type: 'runner.ready' })
-  const answer = {
-    type: 'assistant.completed' as const,
+  await f.fire()
+  const [notice] = await f.notices()
+  expect(notice).toMatchObject({ turnId: f.calling.turnId })
+  await f.send(f.source.id, 'member-after-watch', f.memberCookie)
+  await f.chat.stopTurnsForRestart(WORKSPACE_ID)
+  const replacement = (await sessionRecord(f, f.source.id)).activeTurnId
+  if (!replacement) throw new Error('The continuation is missing.')
+  expect(
+    await f.chat.store.read(WORKSPACE_ID, (view) => view.turn(replacement)),
+  ).toMatchObject({
+    state: 'queued',
+    messageIds: [fired.messageId, notice.messageId, 'member-after-watch'],
+  })
+
+  await f.stop(f.source.id, f.calling.turnId)
+  f.runner.emit({
+    type: 'assistant.completed',
     sessionId: f.source.id,
-    turnId: running.turnId,
-    messageId: 'saved-answer',
+    turnId: f.calling.turnId,
+    messageId: 'answer-before-restart',
     text: 'The check is complete.',
     userMessageIds: [fired.messageId],
-  }
-  f.runner.emit(answer)
+  })
   f.runner.emit(
-    terminalEvent(running, 'finished', [running.message.id, fired.messageId]),
+    terminalEvent(f.calling, 'stopped', [
+      f.calling.message.id,
+      fired.messageId,
+    ]),
   )
   await f.connect(f.runner)
 
-  expect(messageCommands(f.runner, fired.messageId)).toEqual([first])
-  expect(messageCommands(f.runner, 'next-member-input')).toMatchObject([
+  expect(messageCommands(f.runner, 'member-after-watch')).toMatchObject([
     {
       type: 'turn',
-      turnId: replacement.activeTurnId,
+      turnId: replacement,
       message: { sender: { id: f.member.id } },
     },
   ])
-  expect((await f.history(f.source.id)).events).toContainEqual(
-    expect.objectContaining({ event: answer, late: true }),
-  )
+  expect(messageCommands(f.runner, fired.messageId)).toEqual([initial])
+  expect(messageCommands(f.runner, notice.messageId)).toEqual([])
+  expect(await f.receipt()).toMatchObject({
+    state: 'accepted',
+    resume: 'cancelled',
+  })
+  expect(await f.notices()).toEqual([notice])
 })

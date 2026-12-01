@@ -14,7 +14,7 @@ export async function continueUnanswered(
   randomId: () => string,
   keep: {
     messages: 'unanswered' | 'queued' | 'none'
-    scheduledWakeUps: ReadonlyMap<string, FiredWakeUpDelivery | undefined>
+    scheduledWakeUps: ReadonlyMap<string, FiredWakeUpDelivery>
     waitForRunnerEnd?: string
   },
 ): Promise<string[]> {
@@ -23,7 +23,7 @@ export async function continueUnanswered(
   let hasScheduledWake = false
   for (const id of previous.messageIds) {
     const command = commands.get(id)
-    const scheduledWake = keep.scheduledWakeUps.has(id)
+    const scheduledWake = keep.scheduledWakeUps.get(id)
     if (
       !scheduledWake &&
       (!command || isScheduledWakeUp(command) || keep.messages === 'none')
@@ -57,18 +57,18 @@ export async function continueUnanswered(
       turns.push(next)
       hasScheduledWake = false
     }
-    hasScheduledWake ||= scheduledWake
+    hasScheduledWake ||= scheduledWake !== undefined
     const type = next.messageIds.length === 0 ? 'turn' : 'message'
     next.messageIds.push(message.id)
     await transaction.saveMessageTurn(message.id, next.id)
     await transaction.saveCommand({
-      ...(command ?? {
-        sessionId: previous.sessionId,
-        messageId: id,
-        wakeUp: true,
-        scheduledWakeUpId: keep.scheduledWakeUps.get(id)?.delivery.id,
-        attachments: [],
-      }),
+      ...command,
+      ...(scheduledWake
+        ? { wakeUp: true, scheduledWakeUpId: scheduledWake.delivery.id }
+        : {}),
+      sessionId: previous.sessionId,
+      messageId: id,
+      attachments: command?.attachments ?? [],
       commandId: randomId(),
       type,
       turnId: next.id,

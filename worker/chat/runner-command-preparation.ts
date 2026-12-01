@@ -1,16 +1,12 @@
 import { capabilityChangeText } from '../../src/shared/capability-change'
 import type { AgentLogin } from './login-kind'
 import { runnerSupportsLogin } from '../../src/shared/runner'
-import type { AppEnv } from '../env'
 import { RunnerAccessDenied, SenderAccessDenied } from './login-access'
 import { ChatOperation } from './operation'
 import { commandDispatchState, type DispatchResult } from './ordered-dispatch'
 import { compatibilityFailure } from './runner-gateway-command'
 import { failCommandLogin } from './runner-login-failure'
-import {
-  authorizeWakeUpResume,
-  endUndeliveredWakeUp,
-} from './session-wake-up-resume'
+import { endUndeliveredWakeUp } from './session-wake-up-resume'
 import { wakeLoginFailure } from './wake-admission'
 import {
   failRepositoryTurn,
@@ -28,20 +24,17 @@ import type { WorkspaceEventEnvelope } from './workspace-events'
 
 export class RunnerCommandPreparation {
   private readonly store: ChatStore
-  private readonly env: AppEnv
   private readonly dependencies: ChatDependencies
   private readonly publish: (events: readonly WorkspaceEventEnvelope[]) => void
   private readonly moves: RepositoryMoves
 
   constructor(
     store: ChatStore,
-    env: AppEnv,
     dependencies: ChatDependencies,
     publish: (events: readonly WorkspaceEventEnvelope[]) => void,
     moves: RepositoryMoves,
   ) {
     this.store = store
-    this.env = env
     this.dependencies = dependencies
     this.publish = publish
     this.moves = moves
@@ -104,14 +97,6 @@ export class RunnerCommandPreparation {
           ),
         )
       : undefined
-    if (wakeUp && wakeUp.senderUserId !== message.sender.id) {
-      const turn = await operation.read((view) => view.turn(command.turnId))
-      if (
-        turn &&
-        !(await authorizeWakeUpResume(operation, wakeUp, turn, this.env))
-      )
-        return { state: 'skip' }
-    }
     const folder = await this.moves.check(active)
     if (folder.state === 'wait') return { state: 'wait' }
     if (folder.state === 'refused') {
