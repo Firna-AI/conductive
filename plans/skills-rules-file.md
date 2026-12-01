@@ -257,6 +257,13 @@ decision.
   clears the path, unless the same Save sends a path for the new
   repository. The Worker writes that path after the repository, so the
   trigger cannot clear it, as for a trust grant in the same Save.
+- The Skills draft sends only the controls that the admin edited: the
+  path and the trust grant go out only when the admin changed them, or
+  when the repository changed. A draft for another repository sends the
+  path only when the field has text, and the grant only when the switch
+  is on, because the Worker already clears both on a real replacement.
+  Each control that the admin did not touch follows the newest saved
+  value. Agent's call of 2026-12-01, from review findings 5 and 11.
 - The Worker adds no new rejection for the path. It applies only the
   string check of the other settings fields, in
   `worker/app-api/feature-shell-access.ts`. The runner checks the path,
@@ -265,7 +272,10 @@ decision.
   see the saved path as text. A suspended org shows it as text to all.
 - The sandbox gets the path as `CONDUCTIVE_SKILLS_RULES_FILE`, only with
   a valid skills repository. A changed path applies at the next start or
-  resume, as a changed repository does.
+  resume, as a changed repository does. A path over 4,096 UTF-8 bytes or
+  with a NUL character goes out as `/invalid-rules-file-path`, which the
+  runner refuses with a warning. Reason: a very long value stops each
+  start. Agent's call of 2026-12-01, from review finding 4.
 - The runner passes the path to the helper in `OrgSkills`, as a new
   optional field. Older helpers ignore it. An older runner gets no rules,
   as it gets no skills.
@@ -289,8 +299,8 @@ decision.
   - A candidate whose path is relative, and that resolves to a regular
     UTF-8 file inside the copy, is replaced by the text of that file. The
     helper expands that text in the same way, at most five files deep,
-    with the saved file as the first, as Claude does (Milestone 3 run). A file that is already open on the path is not expanded
-    again.
+    with the saved file as the first, as Claude does (Milestone 3 run).
+    A file that is already open on the path is not expanded again.
   - Each other candidate stays as text, with a backslash before its `@`.
     Claude reads `\@` as text, not as an import (Milestone 3). Reason:
     removal would delete words such as a mention of a person. This is the
@@ -307,16 +317,27 @@ decision.
   Claude configuration folder that the runner owns, `~/.conductive/claude`,
   and adds the `user` source to `settingSources`. Claude then reads the
   org rules first, before the home rules files and the repository rules.
-  The helper removes the file when no rules load.
+  The file starts with a marker line. The helper replaces or removes only
+  a marked file. An unmarked `CLAUDE.md` there stays, with a log warning,
+  and Claude gets no org file on that turn. Agent's call of 2026-12-01,
+  from review finding 2. All Claude sessions still share this one file.
+  A private file for each session is a follow-up item, from review
+  finding 3.
 - The runner also sets `cleanupPeriodDays: 36500` in the flag settings of
   `claudeStart`. Reason: Milestone 3 showed that the `user` source turns
   on a 30-day cleanup of the transcripts that the runner resumes. The
   `user` source also loads the user `settings.json`, skills, agents,
   commands, and output styles of `~/.conductive/claude`. The runner
   writes none of them, and the runner README says so.
-- Codex: the helper writes `AGENTS.md` into the shared Codex home and
-  into each session home. It removes these files when no rules load.
-  Codex reads its home file before the repository rules.
+- Codex: each Codex session, for every login kind, gets its own home that
+  the runner owns. The helper writes the generated `AGENTS.md` only there,
+  at the start of each turn, and the file stays the same while the turn
+  runs. The session home links each other top-level entry of the shared
+  Codex home `~/.conductive/codex`, such as `config.toml`, `sessions`, and
+  `skills`, so resumes and relative settings paths keep working. The
+  runner never writes `~/.conductive/codex/AGENTS.md`. Codex reads its
+  home file before the repository rules. Agent's call of 2026-12-01, from
+  review findings 2, 3, and 10.
 - The runner does not change `project_doc_max_bytes` of Codex.
   Milestone 3 showed that Codex never cuts its home file, and that the
   repository rules keep their own 32 KiB. A raise would load more of a
@@ -328,8 +349,11 @@ decision.
     its own search of the parent folders, and it refuses their outside
     imports (Milestone 3). The runner adds nothing for them.
   - Codex: the runner joins `~/.codex/AGENTS.md`, when it exists, after
-    the org file, with a blank line and a comment line that names each
-    source. With a home file and no org file, Codex gets the home file
+    the org file, and then the member's file of the shared Codex home:
+    `~/.conductive/codex/AGENTS.override.md` when it exists, else
+    `~/.conductive/codex/AGENTS.md`. A blank line and a comment line name
+    each source. The member file of the shared home joined on 2026-12-01,
+    as the agent's call under decision 4 A, from review finding 2. With a home file and no org file, Codex gets the home file
     alone. This is new for Codex: it never read that file in a cloud
     computer before.
   - When the two texts are the same, the runner gives the text once.
