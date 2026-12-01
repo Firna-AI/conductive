@@ -2,6 +2,10 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "core/connection_health_tests.rs"]
+mod connection_health_tests;
+#[path = "core/connection_send_tests.rs"]
+mod connection_send_tests;
 #[path = "core/connection_tests.rs"]
 mod connection_tests;
 #[path = "core/disk_tests.rs"]

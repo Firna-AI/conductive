@@ -205,8 +205,17 @@ day questioned the first time limits. The calls below hold its answers.
   welcome. My call. Reason: a send that a dead socket holds also holds the
   send lock of the socket. Without this rule, the close and each later
   event wait for that send until the kernel gives up.
-- **A Ping never blocks the connection loop.** The loop runs the Ping as
-  its own future beside the step. My call.
+- **A Ping never blocks the connection loop.** Each Ping runs on its own
+  task, and the loop aborts it when the connection ends. My call.
+- **The connection loop never waits for a link lock in an arm body.** The
+  checks "is the welcome accepted" and "does a send wait" read atomics.
+  My call, after the orchestrator's check of the first version found a
+  rare deadlock. Reason: a Tokio mutex hands the lock to the oldest
+  waiter, also when its task does not poll it. The loop keeps its step
+  future, and in the first version its Ping future, across `select!`
+  iterations. An arm body that waited for the same lock then waited
+  forever, and the parked future was never polled. This is the
+  "futurelock" pattern of Oxide RFD 609.
 - **A long turn keeps its connection.** The Pongs and the confirmations go
   on during a turn, and a send that waits holds the silence limit. A
   reconnect also stops no turn.
@@ -247,18 +256,18 @@ code. Decision 2 can add the rules to the protocol docs.
 
 Depends on: none
 
-- [ ] Add the default methods `connect_limit` and `welcome_limit` to
+- [x] Add the default methods `connect_limit` and `welcome_limit` to
       `Clock` in `crates/cnd-runner/src/clock.rs`. Each takes the count of
       stalled attempts: 30 and 60 seconds at first, doubled after each
       stall, up to 4 minutes each.
-- [ ] End a connect attempt at the connect limit in `RunnerCore::run`.
+- [x] End a connect attempt at the connect limit in `RunnerCore::run`.
       Log a warning, close what the attempt left, count a stall, and retry
       after the reconnect delay.
-- [ ] Close a connection whose welcome frame does not arrive within the
+- [x] Close a connection whose welcome frame does not arrive within the
       welcome limit, in `crates/cnd-runner/src/runtime/connection.rs`. The
       resend after the welcome does not count. Log a warning, count a
       stall, and connect again. A welcome resets the count.
-- [ ] Test a connect that never completes, then a slower connect that the
+- [x] Test a connect that never completes, then a slower connect that the
       doubled limit keeps, then a later stall after a welcome that gets
       the first limit again. Test a welcome that never arrives, then a
       later welcome that the doubled limit keeps. Each test shows that the
@@ -268,42 +277,46 @@ Depends on: none
 
 Depends on: 2
 
-- [ ] Add `Socket::ping`. Let `Socket::receive` report a Ping or a Pong
+- [x] Add `Socket::ping`. Let `Socket::receive` report a Ping or a Pong
       as a heartbeat frame. The production socket sends a Ping control
       frame.
-- [ ] Add `RunnerLink::ping`. `SavedRunnerLink` turns a heartbeat frame
+- [x] Add `RunnerLink::ping`. `SavedRunnerLink` turns a heartbeat frame
       into `LinkUpdate::Progress`.
-- [ ] End each send, Ping, and receive of a connection when the link ends
+- [x] End each send, Ping, and receive of a connection when the link ends
       that connection. Add the default method `close_limit` (5 seconds)
       to `Clock`, and end the socket close at that limit.
-- [ ] Add the default methods `ping_delay` (30 seconds) and
+- [x] Add the default methods `ping_delay` (30 seconds) and
       `silence_limit` (90 seconds) to `Clock`. Send a Ping at each delay,
       beside the step. Close the connection and connect again when no
       step ends for the silence limit and no socket send or Ping of the
       connection waits. When a send waits, the limit starts again.
-- [ ] Set the socket option `TCP_USER_TIMEOUT` to 90 seconds on the TCP
+- [x] Set the socket option `TCP_USER_TIMEOUT` to 90 seconds on the TCP
       stream of the production socket. Open the stream with the host and
       port rule of `tokio_tungstenite::connect_async`, then run TLS and
       the upgrade on it. Save a one-time proof that the stream gets the
       option under `.context/runner-reconnect-after-a-stall/`.
-- [ ] Let the test doubles answer each Ping as the Cloudflare runtime
+- [x] Let the test doubles answer each Ping as the Cloudflare runtime
       does: the in-memory endpoint of `tests/support/workspace.rs` and
       the link of `src/_tests_/idle_runtime/support.rs`.
-- [ ] Test the production socket over an in-memory stream: a Ping goes
+- [x] Test the production socket over an in-memory stream: a Ping goes
       out, and the Pong comes back as a heartbeat frame.
-- [ ] Test that a connection that answers Pings stays open, and that a
+- [x] Test that a connection that answers Pings stays open, and that a
       silent connection closes and the runner connects again.
-- [ ] Test that a connection stays open while the resend after its
+- [x] Test that a connection stays open while the resend after its
       welcome outlasts the welcome limit and the silence limit.
-- [ ] Test that the waiting sends of a connection end when the connection
+- [x] Test that the waiting sends of a connection end when the connection
       ends, and that their events go again on the next connection.
-- [ ] Update the [runner crate README](../crates/cnd-runner/README.md).
+- [x] Read the welcome state and the pending writes of the link without a
+      lock, and run each Ping on its own task. Test that the welcome limit
+      and the silence limit still close the connection when the step or
+      the Ping waits for the connection lock of the link.
+- [x] Update the [runner crate README](../crates/cnd-runner/README.md).
 
 ## Milestone 4: Verification, commit, review, and pull request
 
 Depends on: 1, 2, 3
 
-- [ ] Run `cargo fmt --all -- --check`,
+- [x] Run `cargo fmt --all -- --check`,
       `cargo clippy --workspace --all-targets -- -D warnings`,
       `cargo test -p cnd-runner`, and `cargo test --workspace`. Run each
       new asynchronous test 10 times.

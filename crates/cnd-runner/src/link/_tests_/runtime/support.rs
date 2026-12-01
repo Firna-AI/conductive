@@ -1,7 +1,7 @@
 //! Controlled socket operations and report completion for runtime regressions.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use cnd_runner_interface::runner_commands::{RunnerCommand, RunnerControlCommand, RunnerInterrupt};
@@ -16,7 +16,7 @@ use crate::config::ConnectionRequest;
 use crate::error::{Error, Result};
 use crate::link::connection::SavedRunnerLink;
 use crate::runtime::{CommandHandlerMock, Runner, RunnerCore};
-use crate::socket::{ConnectorMock, Socket, SocketMock};
+use crate::socket::{ConnectorMock, Inbound, Socket, SocketMock};
 use crate::test_support::{Memory, clock, title};
 use crate::update::NoUpdates;
 
@@ -26,18 +26,25 @@ trait SocketWork: Send + Sync {
     fn send(&self) -> BoxFuture<'static, Result<()>>;
 }
 
-struct ControlledSocket(Unimock);
+struct ControlledSocket {
+    work: Unimock,
+    pings: Arc<AtomicUsize>,
+}
 
 #[async_trait]
 impl Socket for ControlledSocket {
     async fn send(&self, _: &RunnerToWorkspace) -> Result<()> {
-        SocketWork::send(&self.0).await
+        SocketWork::send(&self.work).await
     }
-    async fn receive(&self) -> Result<Option<WorkspaceToRunner>> {
-        SocketWork::receive(&self.0).await
+    async fn ping(&self) -> Result<()> {
+        self.pings.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+    async fn receive(&self) -> Result<Option<Inbound>> {
+        Ok(SocketWork::receive(&self.work).await?.map(Inbound::Message))
     }
     async fn close(&self) -> Result<()> {
-        Socket::close(&self.0).await
+        Socket::close(&self.work).await
     }
 }
 
@@ -51,10 +58,34 @@ pub(super) struct Fixture {
     pub(super) reports_done: Arc<Notify>,
     pub(super) hold_sends: Arc<AtomicBool>,
     pub(super) sending: Arc<Notify>,
+    /// Whether the runner called the socket's close method.
+    pub(super) closed: Arc<AtomicBool>,
+    /// Count Pings sent without an answer from this socket.
+    pub(super) pings: Arc<AtomicUsize>,
+}
+
+enum Scenario {
+    Reports { fail: bool },
+    WelcomeDeadline,
+    SilenceDeadline,
 }
 
 impl Fixture {
     pub(super) async fn new(report_fails: bool) -> Result<Self> {
+        Self::configured(Scenario::Reports { fail: report_fails }).await
+    }
+
+    /// Prepare a connection that receives no welcome and starts no reports.
+    pub(super) async fn without_welcome() -> Result<Self> {
+        Self::configured(Scenario::WelcomeDeadline).await
+    }
+
+    /// Prepare a connection that accepts welcome and receives no commands.
+    pub(super) async fn for_silence_deadline() -> Result<Self> {
+        Self::configured(Scenario::SilenceDeadline).await
+    }
+
+    async fn configured(scenario: Scenario) -> Result<Self> {
         let store = Memory::default().store().await;
         store.append(title("saved"), 100, None).await?;
         let runtime_clock = clock();
@@ -62,13 +93,16 @@ impl Fixture {
         let received = Arc::new(Mutex::new(received));
         let (stop, shutdown) = watch::channel(false);
         let close_stop = stop.clone();
+        let closed = Arc::new(AtomicBool::new(false));
+        let closed_socket = closed.clone();
         let send_lock = Arc::new(Mutex::new(()));
         let close_lock = send_lock.clone();
         let hold_sends = Arc::new(AtomicBool::new(false));
         let held = hold_sends.clone();
         let sending = Arc::new(Notify::new());
         let entered = sending.clone();
-        let socket: Arc<dyn Socket> = Arc::new(ControlledSocket(Unimock::new((
+        let pings = Arc::new(AtomicUsize::new(0));
+        let work = Unimock::new((
             SocketWorkMock::receive
                 .each_call(matching!())
                 .answers_arc(Arc::new(move |_| {
@@ -97,10 +131,15 @@ impl Fixture {
                         close_lock.try_lock().is_ok(),
                         "close must release the parked send"
                     );
+                    closed_socket.store(true, Ordering::SeqCst);
                     let _ = close_stop.send(true);
                     Ok(())
                 })),
-        ))));
+        ));
+        let socket: Arc<dyn Socket> = Arc::new(ControlledSocket {
+            work,
+            pings: pings.clone(),
+        });
         let connector = Unimock::new(
             ConnectorMock::connect
                 .some_call(matching!(_))
@@ -123,10 +162,15 @@ impl Fixture {
         let release = reports_release.clone();
         let done = reports_done.clone();
         let (captured, commands) = mpsc::unbounded_channel();
-        let handler = Unimock::new((
+        let lifecycle = (
             CommandHandlerMock::start
                 .some_call(matching!())
                 .returns(Ok(())),
+            CommandHandlerMock::shutdown
+                .some_call(matching!())
+                .returns(Ok(())),
+        );
+        let connected = |report_fails| {
             CommandHandlerMock::connected
                 .some_call(matching!())
                 .answers_arc(Arc::new(move |_| {
@@ -141,20 +185,25 @@ impl Fixture {
                             Ok(())
                         }
                     })
-                })),
-            CommandHandlerMock::command
-                .each_call(matching!(_))
-                .answers_arc(Arc::new(move |_, command| {
-                    if command == interrupt("second") {
-                        let _ = stop.send(true);
-                    }
-                    let _ = captured.send(command);
-                    Ok(())
-                })),
-            CommandHandlerMock::shutdown
-                .some_call(matching!())
-                .returns(Ok(())),
-        ));
+                }))
+        };
+        let handler = match scenario {
+            Scenario::Reports { fail } => Unimock::new((
+                lifecycle,
+                connected(fail),
+                CommandHandlerMock::command
+                    .each_call(matching!(_))
+                    .answers_arc(Arc::new(move |_, command| {
+                        if command == interrupt("second") {
+                            let _ = stop.send(true);
+                        }
+                        let _ = captured.send(command);
+                        Ok(())
+                    })),
+            )),
+            Scenario::WelcomeDeadline => Unimock::new(lifecycle),
+            Scenario::SilenceDeadline => Unimock::new((lifecycle, connected(false))),
+        };
         let core = Arc::new(RunnerCore::new(
             link.clone(),
             store,
@@ -172,6 +221,8 @@ impl Fixture {
             reports_done,
             hold_sends,
             sending,
+            closed,
+            pings,
         })
     }
 }

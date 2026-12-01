@@ -28,6 +28,7 @@ trait Steps: Send + Sync {
 
 struct Link {
     effects: Unimock,
+    input: mpsc::UnboundedSender<LinkUpdate>,
     output: mpsc::UnboundedSender<RunnerServiceMessage>,
 }
 
@@ -35,6 +36,16 @@ struct Link {
 impl RunnerLink for Link {
     async fn connect(&self) -> Result<()> {
         RunnerLink::connect(&self.effects).await
+    }
+    async fn ping(&self) -> Result<()> {
+        let _ = self.input.send(LinkUpdate::Progress);
+        Ok(())
+    }
+    fn welcomed(&self) -> bool {
+        true
+    }
+    fn sending(&self) -> bool {
+        false
     }
     async fn step(&self) -> Result<LinkUpdate> {
         Steps::next(&self.effects).await
@@ -156,6 +167,7 @@ impl Fixture {
         let mut core = RunnerCore::new(
             Arc::new(Link {
                 effects: effects.clone(),
+                input: input.clone(),
                 output,
             }),
             Arc::new(effects.clone()),
