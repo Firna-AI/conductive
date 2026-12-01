@@ -4,7 +4,7 @@
 - **Kind:** Needs decision.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, finding 1.
 - **Location:** `crates/cnd-runner/src/reports/changes.rs:74`, `crates/cnd-runner/src/reports/updates.rs:156`, `crates/cnd-runner/src/reports/refreshes.rs:54`, `crates/cnd-runner/src/repository/diff.rs:86`, and "When a full list goes" in `docs/protocol/changes-deltas.md`.
-- **Reason:** B adds a case to a protocol rule, which needs the user, and the listed-row case reaches no user while `CHANGES_DELTAS` stays `"off"`.
+- **Reason:** B adds a case to a protocol rule, which needs the user.
 
 - **Terms:**
   - **Changes delta:** The runner event `changes.changed`. It carries only the rows of the branch changes list that change, as `docs/protocol/changes-deltas.md` says.
@@ -21,10 +21,10 @@
   - The diff read and the line counts use the attributes of the work tree (`crates/cnd-runner/src/repository/diff.rs:86` and `crates/cnd-runner/src/repository/changes.rs:88`).
   - The open diff of an omitted row has the same stale heading after an attribute edit, also on `origin/main`. `omitted_diff_paths` (`crates/cnd-runner/src/reports/refreshes.rs:54`) refreshes such a diff only after a change of the base commit or of a row of the complete list.
   - An edit of `.git/info/attributes` or of a Git setting changes no file of the work tree, so it sends no event, also on `origin/main`. This item does not cover it.
-  - `CHANGES_DELTAS` is `"off"` in `wrangler.jsonc`, so no welcome accepts deltas yet. `plans/follow-ups/changes-deltas-activation.md` turns it on.
+  - `wrangler.jsonc` sets `CHANGES_DELTAS` to `"on"`. Cal chose on 1 December 2026 to turn deltas on in the same release as their code, before this fix. So the listed-row case ships with that release.
 - **Problem:** An edit of a Git attribute file can change the hunk headings of a listed file, while its contents and its row stay the same. The changes delta then names no path of that file, and the tree update names only the attribute file. In a scratch check, the heading of one edit of `crates/cnd-runner/src/reports/files.rs` changed from `impl FileReporter {` to `async fn scan(` after `*.rs diff=rust` went into `.gitattributes`.
-- **Screenshot:** None, because no copy of the app runs with `CHANGES_DELTAS` on yet. A picture would box the stale heading of an `@@` line in a Files diff tab that stayed open during the attribute edit.
-- **Impact if no action:** After the activation, an open diff can show a stale hunk heading until a full list or a new read refreshes it. The added and removed lines, their line numbers, and the counts stay correct.
+- **Screenshot:** None, because the case needs an edit of a `.gitattributes` file in a live workspace after the deploy of changes deltas. A picture would box the stale heading of an `@@` line in a Files diff tab that stayed open during the attribute edit.
+- **Impact if no action:** Since the deploy of changes deltas, an open diff can show a stale hunk heading until a full list or a new read refreshes it. The added and removed lines, their line numbers, and the counts stay correct.
 - **Root question:** How does each open diff learn that its patch changed when its row and its contents stay the same?
 - **Options:**
   - **A.** Refresh through the tree update each listed row, with its previous path, in the folder of the changed attribute file and below it. Keep the refresh budgets, and add a regression with a real Git diff. It can read again diffs whose patch stays the same. Effort: Medium.
@@ -44,7 +44,7 @@
 - **Wider fix:** H. The full-list check and the refresh plan then share one comparison value, so a later input of a patch needs one change. Its full list and its tree refreshes reach every reader, also an older Mac app. It changes "When a full list goes" and the refresh rule of `docs/protocol/file-reports.md`, which needs the user. D needs no list of the inputs of a patch. But with D, an older Mac app keeps the defect, and each edit reads each open diff again.
 - **Previous examples:** Commit `d0801ded8` added the refreshes of omitted diffs after a base change, in `crates/cnd-runner/src/reports/refreshes.rs`. `plans/follow-ups/base-rename-omitted-diff-stale.md` records a missed refresh after a rename of the base branch. `plans/follow-ups/reverted-file-tab-stays-stale.md` records an open file whose refresh never comes.
 - **Related:**
-  - `plans/follow-ups/changes-deltas-activation.md`: work that waits for this fix. Release the fix to the sandboxes before the activation pull request sets `CHANGES_DELTAS` to `"on"`, or the activation ships the defect. So the answer to this item blocks the activation too.
+  - `plans/follow-ups/changes-deltas-live-check.md`: the same rollout. The listed-row case of this item ships with the deploy of changes deltas, as Cal chose on 1 December 2026. That task checks deltas live.
   - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same class and the same function, `omitted_diff_paths`. Option H fixes both items.
   - `plans/follow-ups/files-lists-share-recovery.md`: the same browser code for options D and E only, in `src/files/model/files-changes-sync.ts` and `src/files/model/files-sync.ts`. Make the second change on top of the first.
 - **Recommendation:** B. One condition in the runner puts the rare attribute edit under the full-list rule of a base change, which every reader already follows. H best protects the codebase, because it also refreshes the omitted rows and closes `plans/follow-ups/base-rename-omitted-diff-stale.md`.

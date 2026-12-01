@@ -15,7 +15,7 @@
 - **Background:**
   - Cal chose changes deltas on 26 November 2026, with one stream and two forms. A current tab gets each delta. An older tab gets the complete list under the same event number.
   - "Events" in `docs/protocol/workspace-events.md` says: "Both forms give the same changes list at each event number."
-  - `CHANGES_DELTAS` is `"off"` in `wrangler.jsonc`, so no welcome accepts deltas yet. `plans/follow-ups/changes-deltas-activation.md` turns it on.
+  - `wrangler.jsonc` sets `CHANGES_DELTAS` to `"on"`. Cal chose on 1 December 2026 to turn deltas on in the same release as their code, before this fix. So the Changes gap ships with that release.
   - The exact-copy filter has three sources. `runnerOutputSecretValues` in `worker/chat/runner-output.ts` joins them:
     - the secret env vars of the last start
     - each org secret that a run with secrets used
@@ -27,8 +27,8 @@
   - A current tab applies a delta only to the rows that the delta names (`syncEvent` at `src/files/model/files-sync.ts:201`).
   - On `origin/main`, each Changes update was a full list. So the next update after a new value masked every row again.
 - **Problem:** A current tab that stays open keeps the old label of each unchanged Changes row after a new value joins the filter. At the next delta, an older tab gets that row with the new value hidden, so the two forms differ in that label. Each open tab keeps the old labels of unchanged tree entries in the same way, also on `origin/main`.
-- **Screenshot:** None, because no copy of the app gets changes deltas yet, and the All files case needs a live run that uses a secret. A picture would box a Changes row whose label shows a synthetic secret value. The current tab stayed open while a run first used that value.
-- **Impact if no action:** Such a tab can show a secret value that each new read hides: in All files today, and in Changes after the activation. It lasts until the tab reloads or gets a full list, which comes at the latest after the next connect of the cloud computer.
+- **Screenshot:** None, because the case needs a live run that uses a secret value for the first time while a tab stays open. A picture would box a Changes row whose label shows a synthetic secret value. The current tab stayed open while a run first used that value.
+- **Impact if no action:** Such a tab can show a secret value that each new read hides: in All files, and in Changes since the deploy of changes deltas. It lasts until the tab reloads or gets a full list, which comes at the latest after the next connect of the cloud computer.
 - **Root question:** How does a label that an open tab already holds come to hide a secret value that becomes active later?
 - **Options:**
   - **A.** Accept the gap and state it.
@@ -59,10 +59,10 @@
 - **Wider fix:** B. It reuses a request, full reports, and readers that every runner and every tab already have. So each copy of a label gets the new filter. Its mark in the two writers of the value records also covers each later caller of them.
 - **Previous examples:** Commit `b3bba92fe` added masked path and branch labels at the browser boundaries. Commit `10184854a` moved fresh labels into the shared event path. This branch filters each list that the Worker builds from saved rows with the current values.
 - **Related:**
-  - `plans/follow-ups/changes-deltas-activation.md`: the same rollout. The Changes gap of this item starts with that activation. Answer this item before the activation, or accept the gap until its fix ships.
+  - `plans/follow-ups/changes-deltas-live-check.md`: the same rollout. The Changes gap of this item ships with the deploy of changes deltas, as Cal chose on 1 December 2026. That task checks deltas live.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: work that option B needs. After a full list, each open file and diff reads again. Those reads hide a newly used value only after that fix.
   - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
 - **Recommendation:** B. It masks the label in each open tab of both forms and in the stored history. Each runner and each tab already handle its request and its full lists. Choose A if a full tree and a full list for each new value cost too much for this rare case.
 - **Decision:** Cal, 28 November 2026: B. The branch that applies it adds the request cause to `docs/protocol/lost-workspace-updates.md` and the trigger to "The exact-copy filter" in `docs/protocol/secret-requests.md` in the same change, with this decision and its date.
-- **Action:** fix after merge, apply B, because it reaches the secret records outside the changes deltas branch. It must ship before `CHANGES_DELTAS` is turned on, as `plans/follow-ups/changes-deltas-activation.md` says.
+- **Action:** fix after merge, apply B, because it reaches the secret records outside the changes deltas branch. Cal chose on 1 December 2026 to turn deltas on before this fix, so the Changes gap stays until it ships.

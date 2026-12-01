@@ -192,20 +192,21 @@ A failed run does not roll back.
   keeps execution, repair, Stop, and reads active for existing work.
   [Provider switches](../worker/lifecycle/provider-switches.md) describes
   the compatibility paths.
-- Changes deltas ship in two releases. The compatibility release includes
-  all delta handling: the runner offer, the Worker that applies, stores,
-  replays, and sends deltas, and the browser that asks for them. It sets
-  `CHANGES_DELTAS` to `"off"` in `wrangler.jsonc`, so no welcome accepts
-  deltas yet. Activation is a separate pull request that changes it to
-  `"on"`. Merge activation only after the compatibility release has been
-  live for at least one hour. This gives activation a previous Worker that
-  applies, stores, and replays deltas. After activation, do not roll back
-  past that compatibility release. A Worker from before it cannot read a
-  large stored delta, so a replay that reaches one fails. It also keeps
-  each stored delta in the chat history. A rollback of activation to the
-  compatibility release is safe. That Worker still applies each delta
-  that a runner sends again from its saved events, and its next welcome
-  makes the runner send full changes lists again.
+- Changes deltas ship in one release that also turns them on
+  (Cal, 1 December 2026). The release includes all delta handling: the
+  runner offer, the Worker that applies, stores, replays, and sends
+  deltas, and the browser that asks for them. It sets `CHANGES_DELTAS` to
+  `"on"` in `wrangler.jsonc`.
+- After that release deploys, do not roll back the Worker past it. A
+  Worker from before it cannot read a large stored delta, so a replay that
+  reaches one fails. It also keeps each stored delta in the chat history.
+- To stop deltas, set `CHANGES_DELTAS` to `"off"` in `wrangler.jsonc` and
+  deploy forward. Each welcome then accepts no deltas, so each runner
+  sends full changes lists after its next connect. The Worker still
+  applies each delta that a runner sends again from its saved events. A
+  change of the variable in the Cloudflare dashboard lasts only until the
+  next deploy, because the values in `wrangler.jsonc` replace the Worker
+  variables, as [Steps of a run](#steps-of-a-run) says.
   [Changes deltas](protocol/changes-deltas.md) gives the requirements.
 - `migrations/202611092305_org_images.sql` is for the time before the
   launch only, while no real user depends on the app. It copies the six org

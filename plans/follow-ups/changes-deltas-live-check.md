@@ -1,0 +1,32 @@
+# Check changes deltas live after their deploy
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Post-merge task.
+- **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, the post-merge tasks of its plan. Rewritten on 2026-12-01, when Cal chose to turn deltas on in that branch.
+- **Location:** `wrangler.jsonc:37`, the `CHANGES_DELTAS` variable, and the changes deltas bullets of "When a deploy fails" in `docs/automatic-deploys.md`.
+- **Reason:** The checks need the deployed change, a sandbox after its normal runner update, and the production logs.
+
+- **Terms:**
+  - **Changes delta:** the event `changes.changed`, an update of the branch changes list with only the rows that change, as `docs/protocol/changes-deltas.md` says.
+  - **Current tab:** a tab whose event socket address has `forms=changes.changed` (`src/shared/events.ts:20`). It gets each delta. Each tab of the current app is a current tab.
+- **Background:**
+  - Cal chose changes deltas on 26 November 2026. Current tabs get each delta. Older tabs and older Mac apps get the complete list under the same event number.
+  - On 1 December 2026, Cal chose to turn deltas on in the same release as their code. `wrangler.jsonc:37` sets `CHANGES_DELTAS` to `"on"`. A runner sends deltas only after its normal update to the runner release of that deploy.
+  - After that deploy, do not roll back the Worker past that release, because an older Worker cannot replay a large stored delta. To stop deltas, set `CHANGES_DELTAS` to `"off"` in `wrangler.jsonc` and deploy forward, as "When a deploy fails" in `docs/automatic-deploys.md` says.
+  - Two known defects ship with deltas on, as Cal chose. An open tab can keep showing a newly used secret value in an unchanged Changes row (`plans/follow-ups/open-tab-labels-miss-new-secrets.md`). An open diff can keep a stale hunk heading after an edit of a `.gitattributes` file (`plans/follow-ups/git-attribute-edit-stale-diff-heading.md`).
+- **Task:**
+  - Find the release. It went live with the first production deploy from `main` that holds the merge of branch `calummoore/changes-list-deltas-aedi`. The runs of the workflow `Deploy` in `.github/workflows/deploy.yml` give the time of that deploy.
+  - After the deploy and the normal runner update of a sandbox, open a workspace in a current tab. Edit a file that the Changes list does not hold yet. Confirm that the tab's event socket gets `changes.changed` with one row, and that the Changes panel shows the edit.
+  - Some edits of a listed file change no field of its row. Such an edit gives a delta with no rows, as "The delta" in `docs/protocol/changes-deltas.md` says. So that check uses a file that the list does not hold.
+  - Open the same workspace with no `forms` in the address of its event socket. The current app always sends `forms=changes.changed` (`src/shared/events.ts:18-21`). So use an older Mac app, or open a WebSocket from the browser console of a signed-in app tab to `/api/orgs/<org>/workspaces/<workspace>/events?after=<n>`. Confirm that this socket gets `changes.updated` with the complete list and the same event number.
+  - Reconnect the cloud computer. Confirm that the runner sends a full changes list and that both tabs keep the right list.
+  - One day after the deploy, search the Workers Logs of the workspace Durable Object namespace for `exceededMemory` and memory resets. With deltas on, the Worker builds a complete list from the saved rows for each delta while an older tab or Mac app is open. Record each reset with its workspace, its time, and the request kinds in the minute before it.
+  - When a check fails, record it in a new follow-up item. When the failure harms users, set `CHANGES_DELTAS` to `"off"` and deploy forward. Do not roll back the Worker past the release.
+- **Impact if no action:** A defect that only live traffic shows, such as a memory reset or a list that differs between the two forms, can stay unseen until a member meets it.
+- **Needs:** The deployed change, a sandbox after its normal runner update, and read access to the production Cloudflare logs.
+- **Done when:** Each check above passes, or a new follow-up item records a failure.
+- **Related:**
+  - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: a known defect that ships with deltas on. Cal chose its option B on 28 November 2026, for a later branch.
+  - `plans/follow-ups/git-attribute-edit-stale-diff-heading.md`: a known defect that ships with deltas on. It waits for Cal's answer.
+  - `plans/follow-ups/memory-incident-workspaces-check.md`: the same memory check, one day after the deploy of the memory change. That check does not repeat for changes deltas, so the memory check of this task covers them.
+  - `plans/follow-ups/durable-storage-previous-worker-rule.md`: the same case. The rollback limit of changes deltas is one case of the previous Worker rule for Durable Object storage. That item asks for that rule.
