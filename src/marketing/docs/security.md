@@ -38,6 +38,7 @@ A wake that joins a running turn keeps that turn's sender.
 A wake-up lets an agent continue the work of its own session at a later time.
 When a wake-up starts a new turn, that turn acts for the sender of the turn that set the wake-up.
 A wake-up that joins a running turn keeps that turn's sender.
+If that running turn ends before the agent answers the wake-up, the new turn that takes it acts for the sender of the turn that set the wake-up.
 
 | Action | Account or person it uses |
 | --- | --- |
@@ -146,13 +147,16 @@ Previews that agents open need sign-in and workspace access.
 
 A wake or a wake-up follows current membership and session login rules.
 When a wake-up joins a running turn, those checks apply to that turn's sender and the member whose turn set it.
+The checks for the member whose turn set it run again before the agent gets the wake-up.
 
 An automation can start agent work from a pull request.
 Comments and reviews on that pull request can steer these reads and changes across the org, with the automation owner's rights.
 Conductive sets no limit on the number of sessions, messages, or wake-ups that agents create.
 Agents that keep replying to each other can spend logins and keep computers running.
 Use **Stop** in each affected session to end its turn.
+Stop also cancels the pending wake-ups that the stopped turn set.
 Select **Cancel** on a pending wake-up to end it.
+Closing a session does not end its pending wake-ups.
 
 - [Follow work sent by another agent](/docs/sessions-and-chat#delegate-work-to-another-session)
 

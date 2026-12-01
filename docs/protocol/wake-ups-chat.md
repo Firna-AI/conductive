@@ -2,8 +2,9 @@
 
 This page belongs to [Wake-ups](wake-ups.md), which states the wake-up
 calls and the turn that a wake-up starts. It states what the chat shows
-for each wake-up: the pending wake-ups, their times, the wake-up line, and
-the end lines. The terms are those of [Wake-ups](wake-ups.md#terms) and of
+for each wake-up: the pending wake-ups, their times, the wake-up line, the
+end lines, the note of a Stop, and the session that a wake-up opens again.
+The terms are those of [Wake-ups](wake-ups.md#terms) and of
 the [architecture doc](../architecture.md#terms). A decision number names
 a dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A wake-up decision number names a decision of the change that adds
@@ -35,7 +36,8 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says. The
 - A [read-only workspace](session-transcripts.md#terms) shows its pending
   wake-ups with no Cancel.
 - Each open tab of the workspace shows the same pending wake-ups. A new
-  wake-up, a fire, and an end change them in each tab.
+  wake-up, a fire, an end, and a Stop that drops wake-ups change them in
+  each tab.
 - A copy and `read_session` end with the pending wake-ups of the session,
   the soonest first. Each gives its time in UTC and the text that the agent
   set.
@@ -67,7 +69,9 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says. The
   `read_session`. So the texts cannot drift apart.
 - The agent gets the line as a message, with its
   [sender line](message-lines.md#the-sender-line). So an older runner
-  needs no update for a wake-up.
+  needs no update for a wake-up. That sender line names the setter, as
+  [The sender of a wake-up](wake-ups-delivery.md#the-sender-of-a-wake-up)
+  says.
 - A copy gives the line with no heading of a sender.
 - The chat, its loaded history, and a copy show each wake-up line once, at
   its place in the order of the events, as
@@ -81,6 +85,8 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says. The
 - A pending wake-up that ends with no turn leaves one end line at its
   place in the chat. The line names the wake-up by its time, as its card
   did. Reason: a session can have several wake-ups.
+- A wake-up that a Stop drops leaves no end line. The stop line counts it
+  instead, as [The note of a Stop](#the-note-of-a-stop) says.
 - The chat events of an end line carry the time of the wake-up, and the
   member or the cause. So each tab gives the words in the local time of
   its reader.
@@ -122,10 +128,54 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says. The
     again."
   - For the org login: "after an admin connects Acme's Claude login
     again".
-  - For a sender who left the org, and for a starter who no longer shares
-    the login with the sender: "at the next message".
+  - For a setter who left the org, and for a starter who no longer shares
+    the login with the setter: "at the next message".
 - Reason: the agent goes on only after that action and a new message. So
   the line says "can go on".
-- A closed session and an archived workspace name the cause in place of an
-  action, such as "The wake-up for today at 09:00 could not start, because
-  the workspace was archived."
+- An archived workspace names the cause in place of an action: "The
+  wake-up for today at 09:00 could not start, because the workspace was
+  archived."
+
+## The note of a Stop
+
+- A stop line counts the pending wake-ups that its Stop dropped, in its
+  first note (wake-up decision 6 B). An example is "You stopped the agent
+  · 2 wake-ups cancelled". One wake-up gives "1 wake-up cancelled".
+  [Stop](wake-ups-delivery.md#stop) says which wake-ups a Stop drops.
+- The note follows each form of the
+  [stop line](messages-and-attachments.md#messages). The other members
+  read "Priya stopped the agent · 2 wake-ups cancelled". A stop through
+  the workspace tools gives "Stopped from", the session chip, then the
+  note. A Stop of a member who left the org gives "The agent stopped ·
+  2 wake-ups cancelled".
+- A Stop that dropped no wake-up adds no note.
+- The note gives a count and no times. Reason: the work of the stopped
+  turn holds each call that set a wake-up.
+- The note comes before the notes of the speed and of the files. It stays
+  on the stop line also when a late end of the turn moves those notes
+  beside its duration. Reason: the note names what the Stop itself ended.
+- The cards of the dropped wake-ups leave the footer at once. The cards of
+  the wake-ups of earlier turns stay.
+- The chat events of a Stop name the wake-ups that it dropped. So the
+  chat, its loaded history, a copy, and `read_session` give the same note.
+- The [mockup catalogue](../mockups/catalogue-wake-ups.md) draws the note
+  at `app/chat/wake-ups/stop`.
+
+## The reopened session
+
+- A wake-up that opens its closed session again shows the session to each
+  member, as a reopen from the session history does (wake-up decision
+  7 D). [Close](wake-ups-delivery.md#close) says when it does so.
+- The tab of the session comes back at the end of the tab row of each
+  member, as [The tab row](tab-row.md) says for a session that the
+  history reopens.
+- The shown tab of each member stays. Reason: no member opened the
+  session, so the reopen takes no chat away from its reader.
+- The reopen adds no line of its own. The wake-up line starts the turn.
+  Reason: the wake-up line says why the session works again.
+- Until the time of its wake-up, the session history lists the closed
+  session as it lists each other one, with no mark of the wake-up. The
+  card of the wake-up shows when the session opens again. Reason: a mark
+  needs the wake-ups of each closed session in the history.
+- The [mockup catalogue](../mockups/catalogue-wake-ups.md) draws the
+  reopen at `app/chat/wake-ups/reopened`.

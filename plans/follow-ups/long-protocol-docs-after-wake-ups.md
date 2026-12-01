@@ -7,7 +7,7 @@
 - **Reason:** A split moves many sections and links, which does not serve the wake-up change and is easier to review alone.
 
 - **Category:** Docs or spec.
-- **Background:** The `documentation` skill sets a target of about 250 lines for a protocol doc. The wake-up change added lines to these docs. Each was near or past the target before. The public guide `sessions-and-chat.md` has about 550 lines.
+- **Background:** The `documentation` skill sets a target of about 250 lines for a protocol doc. The wake-up change added lines to these docs. Each was near or past the target before. The public guide `sessions-and-chat.md` has about 610 lines.
 - **Problem:** Long docs are slow to read for agents and people, and each new change grows them.
 - **Impact if no action:** Each later change to these areas reads and edits a longer doc.
 - **Root question:** How do these docs return under the length target?

@@ -121,10 +121,12 @@ This page lists each protocol doc and what it covers.
   - [Wake-ups](../protocol/wake-ups.md): the calls that set, list, and
     cancel a wake-up of a session, and the boundary of a wake-up.
     - [Wake-ups: delivery and ends](../protocol/wake-ups-delivery.md): the
-      turn that a wake-up starts at its time, a wake-up that can start no
-      turn, and what a Stop, a close, and an Archive do to it.
+      turn that a wake-up starts at its time, whose rights it uses, a
+      wake-up that can start no turn, and what a Stop, a close, and an
+      Archive do to it.
     - [Wake-ups: the chat](../protocol/wake-ups-chat.md): the pending
-      wake-ups, their times, the wake-up line, and the end lines.
+      wake-ups, their times, the wake-up line, the end lines, the note of
+      a Stop, and the session that a wake-up opens again.
   - [Section and preview calls](../protocol/section-and-preview-calls.md):
     the calls that create and delete sections, and list, open, and close
     port previews.

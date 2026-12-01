@@ -171,7 +171,8 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         its text, its time, and the member whose turn set it. The chat
         history keeps the line of each wake-up at its time. It also keeps
         who cancelled a wake-up, or the sending session of a cancel through
-        agent tools, and the cause when a wake-up could not start.
+        agent tools, which wake-ups each Stop cancelled, and the cause when
+        a wake-up could not start.
         The chat history also records who used Continue, the new branch,
         and the branch it starts from. It also records who changed the
         repository of a workspace, the new repository, and the new branch.

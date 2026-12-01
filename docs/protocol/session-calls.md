@@ -186,6 +186,9 @@ at `app/workspace-links/sent-by`.
   sender does. So it joins a running turn. It opens a new session when the
   sender cannot use the login of the session.
 - A closed session gets HTTP 409 with the error code `session_closed`.
+  This holds also while a wake-up of that session waits. Only a wake-up of
+  the session itself opens a closed session again, as
+  [Close](wake-ups-delivery.md#close) says.
 - The reply gives the message, its turn, and the session that took it,
   with the link of that session.
 - The reply comes at once. A tool message to a workspace that does not run

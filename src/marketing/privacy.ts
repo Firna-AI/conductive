@@ -108,9 +108,10 @@ export const privacyDocument: LegalDocument = {
           until the org is deleted. A direct link or a chat link still opens
           its read-only chat.`,
         paragraph`A pending wake-up stays until it fires, or until it ends
-          earlier, such as by a cancel. It waits while its org is suspended
-          or deleted. It goes with the other data of a deleted org. The chat
-          history keeps each line that a wake-up leaves.`,
+          earlier, such as by a cancel or by a Stop of the turn that set it.
+          It waits while its org is suspended or deleted. It goes with the
+          other data of a deleted org. The chat history keeps each line that
+          a wake-up leaves.`,
         paragraph`${productName} keeps each attached file until the cloud
           computer of its workspace has it and its first start succeeds.
           It then deletes its own copy. The file stays in the cloud computer.

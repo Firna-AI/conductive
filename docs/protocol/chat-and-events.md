@@ -134,6 +134,14 @@ holds how an agent action of the pull request bar sends its fixed prompt.
 - A pending wake-up that ends with no turn shows one line of the app at its
   place. It is the line of a cancel, or the line of a wake-up that could
   not start, as [End lines](wake-ups-chat.md#end-lines) says.
+- A wake-up that a Stop drops shows no line of its own. The stop line
+  counts it in a note, such as "You stopped the agent · 2 wake-ups
+  cancelled", as [The note of a Stop](wake-ups-chat.md#the-note-of-a-stop)
+  says.
+- At its time, a wake-up of a closed session opens the session again. Its
+  tab comes back at the end of the row, and the shown tab of each member
+  stays, as [The reopened session](wake-ups-chat.md#the-reopened-session)
+  says.
 - The chat hides the messages that the SDK adds on its own, such as
   "[Request interrupted by user]".
 - Each result of the agent shows with the messages that it answers. One

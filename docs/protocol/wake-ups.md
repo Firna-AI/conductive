@@ -23,11 +23,13 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake-ups at
 - The calling turn, the sender, a read, and a write are the terms of
   [Agent tool access](agent-tool-access.md#terms).
 - **Calling session:** the session of the calling turn.
+- **Setter:** the sender of the calling turn that set a wake-up.
 - **Pending wake-up:** a wake-up whose time has not come, and that has not
   ended.
 - **End line:** the line of the app that a pending wake-up leaves when it
   ends with no turn. It is the line of a cancel, or the line of a wake-up
-  that could not start.
+  that could not start. A wake-up that a Stop drops leaves no end line, as
+  [Stop](wake-ups-delivery.md#stop) says.
 - **Explicit Stop:** Stop in the chat, `stop_session`, or a close that
   stops a turn, as [Stop](session-watches.md#stop) says for watches.
 
@@ -79,7 +81,8 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake-ups at
 - The app sets no limit on how far ahead a wake-up is, or on how many
   wake-ups wait. Reason: [No limit](session-calls.md#no-limit) sets none
   for tool messages (decision 262), and a pending wake-up holds no cloud
-  computer. A member ends a pending wake-up with Cancel.
+  computer. A member ends a pending wake-up with Cancel, or with a Stop of
+  the turn that set it, as [Stop](wake-ups-delivery.md#stop) says.
 - The reply gives the wake-up ID, the time in Unix milliseconds, and the
   time in UTC as text.
 
@@ -140,10 +143,9 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake-ups at
 ## Delivery and ends
 
 [Wake-ups: delivery and ends](wake-ups-delivery.md) states how a wake-up
-reaches its session at its time, and what happens when it can start no
-turn. It also states what a Stop, a close, and an Archive do to the
-pending wake-ups. The rules for a Stop and for a close are open, as that
-page says.
+reaches its session at its time, whose rights it uses, and what happens
+when it can start no turn. It also states what a Stop, a close, and an
+Archive do to the pending wake-ups.
 
 ## The boundary of a wake-up
 
@@ -163,7 +165,9 @@ page says.
   use again, and its timer runs in the Worker.
 - Risk: while a turn runs, each process in its sandbox can set a wake-up in
   the name of that turn, as it can send a message. The wake-up can then
-  start a turn for the sender of that turn, also days later.
+  start a turn for the sender of that turn, also days later. It opens its
+  session again also after a member closed it, as
+  [Close](wake-ups-delivery.md#close) says.
 - Risk: while a turn runs, each such process can also cancel each pending
   wake-up of the org, with the rights of the sender of that turn.
 

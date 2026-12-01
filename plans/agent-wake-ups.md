@@ -388,10 +388,19 @@ Depends on: 8
 
 Use the `docs implementor` action.
 
-- [ ] `docs/protocol/wake-ups-delivery.md`: replace the plan links of Stop and Close with the rules of decisions 6 B and 7 D. Remove the closed session from the cases where a wake-up can start no turn. State the sender of a joined wake-up (decision 8 E).
-- [ ] `docs/protocol/message-lines.md`, `wake-ups-chat.md`, `session-management.md`, `session-calls.md`, `session-transcripts.md`, and `chat-and-events.md`: the sender line of a joined wake-up, the stop line with dropped wake-ups, and the reopen of a closed session by its own wake-up.
-- [ ] Read both legal pages and every public guide in full. Update each sentence that restates a changed fact. Set the effective dates to the date of the change.
-- [ ] Check each relative link of each changed Markdown file.
+- [x] `docs/protocol/wake-ups-delivery.md`: replace the plan links of Stop and Close with the rules of decisions 6 B and 7 D. Remove the closed session from the cases where a wake-up can start no turn. State the sender of a joined wake-up (decision 8 E).
+- [x] `docs/protocol/message-lines.md`, `wake-ups-chat.md`, `session-management.md`, `session-calls.md`, `session-transcripts.md`, and `chat-and-events.md`: the sender line of a joined wake-up, the stop line with dropped wake-ups, and the reopen of a closed session by its own wake-up.
+- [x] Read both legal pages and every public guide in full. Update each sentence that restates a changed fact. Set the effective dates to the date of the change.
+- [x] Check each relative link of each changed Markdown file.
+
+The report is `.context/agent-wake/reports/m9-docs.md`, and the check logs are in `.context/agent-wake/m9/`. `secret-late-answers.md` and the index `docs/architecture/protocol-docs.md` changed too. Both legal pages already had the effective date of 1 December 2026, from merge `42b1f1bb6`. The docs made these calls on 1 December 2026. Each is a docs call, not a user decision:
+
+- The term "setter" names the sender of the turn that set a wake-up, in `docs/protocol/wake-ups.md`. Reason: since decision 8 E, the sender of a wake-up message and the sender of the turn that it joins can differ.
+- The doc gives reasons for 7 D and against A, B, and C from mockup item 2: a close of an idle session asks nothing, members close tabs to tidy the row, and a line in a closed session reaches nobody. Reason: Cal recorded no reason for D.
+- A `stop_session` of a session with no running turn drops no wake-up, and a restart of the software keeps each pending wake-up. Reason: decision 6 B drops only the wake-ups of the stopped turn, and the Worker of Milestone 10 does so.
+- The note of a Stop lives in `wake-ups-chat.md`, with links from `chat-and-events.md` and `session-transcripts.md`. `messages-and-attachments.md`, `tab-row.md`, and `agents-and-sessions.md` stay as they are. Reason: no sentence there is wrong, their reopen rules cover a reopen by a wake-up, and the first passes the length target on `main`.
+- The legal pages change only where they restate the Stop rule and the records of a Stop. Their wake-up paragraphs stay for 8 E. Reason: "a new turn acts for the member whose turn set the wake-up" now also covers a later turn that takes a moved wake-up.
+- The index `docs/architecture/protocol-docs.md` takes the new contents of the wake-up pages, although it passes the length target. Reason: `plans/follow-ups/long-protocol-docs-after-wake-ups.md` already splits it after the merge.
 
 ## Milestone 10: Worker rules for decisions 6, 7, and 8
 

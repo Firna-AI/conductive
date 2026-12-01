@@ -177,6 +177,9 @@ at `app/tabs` and `app/transcripts`.
   or by a member who left the org, gives "The agent stopped".
 - A close that stops a turn names the member who closed the session, as a
   Stop does.
+- A stop line that dropped pending wake-ups counts them, such as "Priya
+  stopped the agent · 2 wake-ups cancelled", as
+  [The note of a Stop](wake-ups-chat.md#the-note-of-a-stop) says.
 - A stop through the workspace tools gives "Stopped from" and the session
   link of the sending session, where the chat shows its session chip
   (decision 279).

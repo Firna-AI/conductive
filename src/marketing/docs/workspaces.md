@@ -327,8 +327,8 @@ The merge queue can start the computer for an agent turn that resolves a rebase 
 **Stop** in chat interrupts an agent turn.
 Services keep running after this Stop.
 It is separate from the computer's automatic stop.
-It also drops that session's earlier pending watch wakes.
-An automatic idle stop keeps those watches and the pending wake-ups.
+It also drops that session's earlier pending watch wakes, and cancels the pending wake-ups that the stopped turn set.
+An automatic idle stop keeps those watches and every pending wake-up.
 
 ## Restart the software
 

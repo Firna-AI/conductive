@@ -317,6 +317,7 @@ Builds, tests, and waits for checks that must finish stay in the agent's work.
 
 Select **Stop** to interrupt the turn, including a wait for background work.
 Services keep running after this Stop.
+Stop also cancels the pending [wake-ups](#let-an-agent-continue-later) that this turn set.
 The chat records the stop.
 You can send another message to continue the conversation.
 
@@ -346,11 +347,23 @@ The chat shows **Wake-up:** with the agent's text, and the agent continues in a 
 If the agent is already working in that session, the wake-up joins the running turn.
 The turn uses the session's current model, effort, and **Fast** setting.
 
+Closing a session keeps its pending wake-ups.
+At its time, a wake-up reopens its closed session, as **Session history** does, and the agent continues there.
+The session's tab comes back at the end of the tab row for every member.
+The tab that you read stays shown.
+**Session history** shows no sign of a pending wake-up.
+
 A wake-up never repeats.
 The agent can set another wake-up during its turn to continue again.
 An automatic idle stop of the cloud computer keeps the pending wake-ups.
 Archive keeps them too.
 A wake-up still starts if you restore the workspace before its time.
+
+**Stop** cancels the pending wake-ups that the stopped turn set.
+The same applies to a close that stops a turn, and to a stop through an agent's tools.
+Wake-ups from earlier turns stay.
+The stop line counts the cancelled wake-ups, such as **You stopped the agent · 2 wake-ups cancelled**.
+To end a chain of wake-ups between its turns, select **Cancel** on the pending wake-up.
 
 Any member can select **Cancel** on a pending wake-up.
 It asks no question.
@@ -364,6 +377,8 @@ It also does not start when the session's login is gone, or when the workspace i
 The chat then says that the wake-up could not start, and what lets the agent go on.
 For example: **The agent can go on after Cal connects Claude again.**
 The agent continues after that action and a new message.
+The checks for the person whose turn set the wake-up run again before the agent gets it.
+If they fail then, the wake-up ends in the same way, and the rest of the turn goes on.
 
 Agents can list and cancel the pending wake-ups of any session in the org.
 An older cloud computer gets the wake-up tools when an [automatic software update](/docs/cloud-computer#apply-setup-changes) applies.
@@ -477,6 +492,7 @@ Closing a session keeps its conversation in **Session history**.
 If its agent is working, closing asks first because it stops the turn.
 When you close several working sessions at once, one question names them all.
 Open **Session history** to reopen the conversation.
+A pending wake-up of a closed session reopens it at its time, as [Let an agent continue later](#let-an-agent-continue-later) says.
 
 After a merge, **Continue** keeps these sessions and their conversation context on the workspace's new branch.
 Each session shows a note with the member who continued, the new branch, and its starting branch.
@@ -562,6 +578,8 @@ A wake that joins a running turn keeps that turn's GitHub account, commit author
 When a wake-up starts a new turn, its GitHub operations and Mac requests follow the person whose turn set the wake-up.
 Its commits name that person.
 A wake-up that joins a running turn keeps that turn's GitHub account, commit author, and receiving Mac.
+The agent can still identify the person whose turn set the wake-up.
+If that running turn ends before the agent answers the wake-up, a new turn takes it and follows the person whose turn set it.
 
 An agent tool creates a session or sends a message as the sender of its calling turn.
 That sender must still belong to the org.

@@ -68,9 +68,12 @@ number names a decision of the change that added the
 - The [wake-up line](wake-ups-chat.md#the-wake-up-line) of a wake-up is a
   line of the app too, not a message of a member. It reaches the agent as
   a message, with its sender line under the rules above.
-- That sender line names the sender of the turn that set the wake-up. When
-  the wake-up joins a running turn, it names the sender of that turn, as
-  [Delivery](wake-ups-delivery.md#delivery) says.
+- That sender line names the [setter](wake-ups.md#terms) of the wake-up:
+  the sender of the turn that set it (wake-up decision 8 E). This holds
+  also when the wake-up joins a running turn of another member, as a
+  message of another member gives its own sender.
+  [The sender of a wake-up](wake-ups-delivery.md#the-sender-of-a-wake-up)
+  states this rule and its reason.
 - The sender line exists only in the text that reaches the agent. The
   stored message, the chat, and the titles from messages never hold it.
 - The chat never shows the sender line, the app header, or the agent
@@ -97,6 +100,12 @@ number names a decision of the change that added the
 - A turn that a wake-up starts has the sender of the turn that set the
   wake-up. So its Mac commands, its GitHub token, and its commits follow
   that member.
+- A wake-up that joins a running turn changes none of them, as a message
+  of another member does not. When that turn ends before the agent answers
+  the wake-up, the later turn that takes it has the setter as its sender,
+  as
+  [The sender of a wake-up](wake-ups-delivery.md#the-sender-of-a-wake-up)
+  says.
 - Each write of the workspace tools acts for the sender of the turn too,
   also while the agent answers a message of another member, as
   [The sender](agent-tool-access.md#the-sender) says.

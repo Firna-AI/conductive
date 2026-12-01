@@ -216,7 +216,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         Repeated replies can spend agent logins and keep computers running.
         Use Stop in each affected session to end its turn.
         Stop also drops earlier watch wakes that the session has not
-        accepted yet. Cancel ends a pending wake-up.`,
+        accepted yet. It also cancels the pending wake-ups that the stopped
+        turn set. Cancel ends a pending wake-up.`,
       text`Admins manage the members, repositories, scripts, env vars, and
         agent logins of the org.`,
       text`Every member can add secrets, and replace or delete the secrets

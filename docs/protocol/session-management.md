@@ -78,6 +78,11 @@ says.
 - A close also ends each open secret request of the session, as
   [The end of a request](secret-requests.md#the-end-of-a-request) says.
   This holds for a close in the app too.
+- A close keeps each pending wake-up of the session. A close that stops a
+  turn drops the wake-ups that the turn set, as a stop does. At its time,
+  a wake-up opens the closed session again and starts its turn, as
+  [Close](wake-ups-delivery.md#close) says. This holds for a close in the
+  app too.
 - Reason: Conductor's `session archive` closes a session. A close of a
   session whose turn runs asks first in the app, so the call asks for the
   same choice.
@@ -91,6 +96,10 @@ says.
 - A stop also drops each wake that the session has not accepted yet, of a
   watch that the session set before the stop. This holds also when the
   session has no running turn, as [Stop](session-watches.md#stop) says.
+- A stop also drops each pending wake-up that the stopped turn set. A
+  session without a running turn keeps its wake-ups. The line of the
+  stopped turn counts the dropped wake-ups, as
+  [Stop](wake-ups-delivery.md#stop) says.
 - The reply comes at once. A turn that runs ends when its agent stops. So
   a list soon after the reply can still show the session as running.
 - The chat names the sending session in the line of the stopped turn, as

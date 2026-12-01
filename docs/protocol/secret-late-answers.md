@@ -42,8 +42,10 @@ decision number names a decision of the change that adds
   joins that turn, as a message does. That turn keeps its sender.
 - The [wake](session-watches.md#delivery) of a watch follows these rules
   for its turn, its sender, and its login. So does a
-  [wake-up](wake-ups-delivery.md#delivery). A wake-up that can start no
-  turn leaves a line, as
+  [wake-up](wake-ups-delivery.md#delivery), except that its message names
+  its setter, as
+  [The sender of a wake-up](wake-ups-delivery.md#the-sender-of-a-wake-up)
+  says. A wake-up that can start no turn leaves a line, as
   [A wake-up that can start no turn](wake-ups-delivery.md#a-wake-up-that-can-start-no-turn)
   says.
 - When the line can start no turn, the app sends nothing. Examples are a
