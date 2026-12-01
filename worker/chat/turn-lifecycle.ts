@@ -4,7 +4,7 @@ import type { TurnStopRequester } from '../../src/shared/generated/TurnStopReque
 import { recordStopRequest } from './stop-request'
 
 import { HttpError } from '../http'
-import { TurnCompletion, type TurnEnd } from './turn-completion'
+import { TurnCompletion } from './turn-completion'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 import type { PendingCommand } from './pending-command'
@@ -70,18 +70,6 @@ export class TurnLifecycle {
     return turn?.state === 'queued' || turn?.state === 'running'
   }
 
-  private async finish(
-    turn: StoredTurn,
-    end: TurnEnd,
-    occurredAt = this.transaction.now,
-  ): Promise<void> {
-    await new TurnCompletion(this.transaction, this.session).finish(
-      turn,
-      end,
-      occurredAt,
-    )
-  }
-
   async runnerEnded(
     turn: StoredTurn,
     event: Extract<
@@ -91,16 +79,27 @@ export class TurnLifecycle {
     occurredAt: number,
     randomId: () => string,
   ): Promise<void> {
+    const completion = new TurnCompletion(
+      this.transaction,
+      this.session,
+      randomId,
+    )
+    if (turn.refusedWakeUp) {
+      if (event?.type !== 'turn.completed')
+        return completion.stopped(turn, false, occurredAt)
+      event = { ...event, state: 'stopped' }
+      delete event.endReason
+    }
     const failed = !!turn.loginFailure
     if (failed) delete turn.endReason
     else if (event?.type === 'turn.completed' && event.endReason)
       turn.endReason = event.endReason
     if (event && !failed) await this.transaction.emit(event, occurredAt)
-    await this.finish(
+    await completion.finish(
       turn,
       event?.type === 'turn.completed'
         ? event.state === 'finished'
-          ? { state: 'finished', randomId }
+          ? { state: 'finished' }
           : { state: 'stopped' }
         : {
             state: 'failed',
@@ -140,7 +139,10 @@ export class TurnLifecycle {
     await this.transaction.saveTurn(turn)
     if (turn.state === 'queued' || completion === 'immediate') {
       const running = turn.state !== 'queued'
-      await this.finish(turn, { state: 'failed' })
+      await new TurnCompletion(this.transaction, this.session, randomId).finish(
+        turn,
+        { state: 'failed' },
+      )
       if (running)
         await this.transaction.saveCommand({
           type: 'interrupt',

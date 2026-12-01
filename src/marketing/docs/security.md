@@ -38,7 +38,8 @@ A wake that joins a running turn keeps that turn's sender.
 A wake-up lets an agent continue the work of its own session at a later time.
 When a wake-up starts a new turn, that turn acts for the sender of the turn that set the wake-up.
 A wake-up that joins a running turn keeps that turn's sender.
-If that running turn ends before the agent answers the wake-up, the new turn that takes it acts for the sender of the turn that set the wake-up.
+If a turn ends without an explicit **Stop** before the agent answers a wake-up, a later turn takes it.
+That turn acts for the sender of the turn that set the wake-up.
 
 | Action | Account or person it uses |
 | --- | --- |

@@ -6,23 +6,29 @@ import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 import { readySessionWatches } from './session-watch-end'
 
-export type TurnEnd =
-  | { state: 'stopped' }
+type TurnEnd =
+  | { state: 'stopped'; local?: { keepQueued: boolean } }
   | {
       state: 'failed'
       retryMessageId?: string
       error?: { code: string; message: string }
     }
-  | { state: 'finished'; randomId: () => string }
+  | { state: 'finished' }
 
 /** Commit an end and advance the session and its waiting turns together. */
 export class TurnCompletion {
   private readonly transaction: ChatTransaction
   private readonly session: Session
+  private readonly randomId: () => string
 
-  constructor(transaction: ChatTransaction, session: Session) {
+  constructor(
+    transaction: ChatTransaction,
+    session: Session,
+    randomId: () => string = () => crypto.randomUUID(),
+  ) {
     this.transaction = transaction
     this.session = session
+    this.randomId = randomId
   }
 
   async finish(
@@ -35,6 +41,47 @@ export class TurnCompletion {
       () => false,
     )
     turn.started ??= turn.state === 'running' || turn.state === 'stopping'
+    const leaveOpen = !turn.closeAfterStop && this.session.closedAt === null
+    const keepWakeUps = leaveOpen && noStopRequest
+    const localStop = end.state === 'stopped' ? end.local : undefined
+    const keepUnanswered =
+      (end.state === 'finished' && !turn.loginFailure) ||
+      (turn.refusedWakeUp && noStopRequest)
+    const keepOtherInput = keepUnanswered
+      ? 'unanswered'
+      : localStop?.keepQueued
+        ? 'queued'
+        : 'none'
+    const pending = await this.transaction.pending()
+    const moved =
+      leaveOpen && (keepWakeUps || keepOtherInput !== 'none')
+        ? await continueUnanswered(
+            this.transaction,
+            turn,
+            pending,
+            this.randomId,
+            {
+              messages: keepOtherInput,
+              scheduledWakeUps: keepWakeUps,
+            },
+          )
+        : []
+    if (localStop && !turn.loginFailure) {
+      const movedIds = new Set(moved)
+      await this.transaction.emit(
+        {
+          type: 'turn.completed',
+          sessionId: this.session.id,
+          turnId: turn.id,
+          state: 'stopped',
+          durationMs: 0,
+          files: [],
+          omittedFileCount: 0,
+          userMessageIds: turn.messageIds.filter((id) => !movedIds.has(id)),
+        },
+        occurredAt,
+      )
+    }
     if (turn.loginFailure) {
       const retryMessageId = turn.messageIds[0]
       const error = { code: 'agent_login_required', message: turn.loginFailure }
@@ -52,13 +99,15 @@ export class TurnCompletion {
       end = { state: 'failed', retryMessageId, error }
       delete turn.loginFailure
     }
-    if (end.state === 'finished' && !turn.closeAfterStop)
-      await continueUnanswered(this.transaction, turn, end.randomId)
+    delete turn.refusedWakeUp
     const following = turn.nextTurnId ?? null
     turn.state = end.state
     if (end.state === 'failed') turn.error = end.error
     turn.nextTurnId = null
-    await this.removeCommands(turn.id)
+    for (const command of pending) {
+      if ('turnId' in command && command.turnId === turn.id)
+        await this.transaction.removeCommand(command.commandId)
+    }
     await this.transaction.capabilityNotes.release(turn.sessionId, turn.id)
     await this.transaction.saveTurn(turn)
     await this.transaction.queueFixes.end(
@@ -90,29 +139,16 @@ export class TurnCompletion {
     })
   }
 
-  async stopped(turn: StoredTurn, keepQueued?: () => string): Promise<void> {
-    const moved =
-      keepQueued && !turn.closeAfterStop
-        ? await continueUnanswered(
-            this.transaction,
-            turn,
-            keepQueued,
-            turn.state === 'queued' ? 'unanswered' : 'queued',
-          )
-        : []
-    const movedIds = new Set(moved)
-    if (!turn.loginFailure)
-      await this.transaction.emit({
-        type: 'turn.completed',
-        sessionId: this.session.id,
-        turnId: turn.id,
-        state: 'stopped',
-        durationMs: 0,
-        files: [],
-        omittedFileCount: 0,
-        userMessageIds: turn.messageIds.filter((id) => !movedIds.has(id)),
-      })
-    await this.finish(turn, { state: 'stopped' })
+  stopped(
+    turn: StoredTurn,
+    keepQueued = false,
+    occurredAt = this.transaction.now,
+  ): Promise<void> {
+    return this.finish(
+      turn,
+      { state: 'stopped', local: { keepQueued } },
+      occurredAt,
+    )
   }
 
   private async cancelWaiting(turnId: string | null): Promise<void> {
@@ -138,13 +174,6 @@ export class TurnCompletion {
         return
       }
       currentId = current.nextTurnId ?? null
-    }
-  }
-
-  private async removeCommands(turnId: string): Promise<void> {
-    for (const command of await this.transaction.pending()) {
-      if ('turnId' in command && command.turnId === turnId)
-        await this.transaction.removeCommand(command.commandId)
     }
   }
 

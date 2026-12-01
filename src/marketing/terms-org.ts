@@ -52,15 +52,18 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         An automatic idle stop keeps the watch.`,
       text`A wake-up lets an agent continue the work of its session at a
         time that the agent chose. The cloud computer can stop while the
-        wake-up waits, and the wake-up then starts it again. At that time,
-        the wake-up starts one new turn, or it joins the turn that runs. A
-        new turn acts for the member whose turn set the wake-up, with that
+        wake-up waits. At its time, a wake-up that can run starts the
+        cloud computer if it is stopped. It starts a new turn or joins
+        the turn that runs. If the workspace is still archived at that
+        time, the wake-up starts no computer and no turn.
+        A new turn acts for the member whose turn set the wake-up, with that
         member's GitHub token and Mac. A turn that the wake-up joins keeps
         its sender. Before delivery, the app checks the current membership
         and session login access of the member whose turn set the wake-up.
         If the wake-up joins a running turn, the app also checks that
-        turn's sender. Every member sees each pending wake-up in its session
-        and can cancel it. An automatic idle stop keeps each pending
+        turn's sender. Members see each pending wake-up in its session.
+        Members of an active org can cancel a pending wake-up in an
+        unarchived workspace. An automatic idle stop keeps each pending
         wake-up.`,
       text`Only the workspace owner or an org admin can archive it.
         An agent can archive the workspace where it runs, which ends its

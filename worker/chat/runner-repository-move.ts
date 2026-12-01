@@ -2,6 +2,7 @@ import type { RunnerRepository } from '../../src/shared/generated/RunnerReposito
 import { warnWorker } from '../warnings'
 import { WarningId } from '../warning-values'
 import type { IncomingRepositoryMoveRefused } from './runner-input'
+import { isScheduledWakeUp, type PendingCommand } from './pending-command'
 import type { ChatStore } from './store'
 import { TurnCompletion } from './turn-completion'
 import type { ActiveRunner, ChatDependencies } from './types'
@@ -30,17 +31,19 @@ export async function failRepositoryTurn(
   store: ChatStore,
   publish: (events: readonly WorkspaceEventEnvelope[]) => void,
   workspaceId: string,
-  turnId: string,
+  command: Extract<PendingCommand, { messageId: string }>,
 ): Promise<void> {
   await store.change(
     workspaceId,
     async (transaction) => {
-      const turn = await transaction.turn(turnId)
+      const turn = await transaction.turn(command.turnId)
       if (turn?.state !== 'queued') return
       const session = await transaction.session(turn.sessionId)
       if (session?.activeTurnId !== turn.id) return
       const retryMessageId = turn.messageIds[0]
       if (!retryMessageId) return
+      if (isScheduledWakeUp(command))
+        await transaction.removeCommand(command.commandId)
       await transaction.emit({
         type: 'turn.failed',
         sessionId: session.id,

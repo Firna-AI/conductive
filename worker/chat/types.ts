@@ -82,6 +82,8 @@ export interface StoredTurn {
   /** The dispatched own endpoint model, without login metadata or secrets. */
   endpointModel?: string
   loginFailure?: string
+  /** The first wake-up command was refused. Keep remaining input at the end. */
+  refusedWakeUp?: true
   endReason?: TurnEndReason
 }
 

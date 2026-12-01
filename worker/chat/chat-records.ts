@@ -166,6 +166,7 @@ export class ChatRecords {
     ]
   }
   async saveSession(session: Session): Promise<void> {
+    if (session.activeTurnId !== null) session.retryMessageId = null
     const active = session.activeTurnId
       ? await this.turn(session.activeTurnId)
       : undefined

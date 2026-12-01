@@ -2,7 +2,7 @@ import { unavailableLoginMessage } from './session-login'
 import type { ChatStore } from './store'
 import { TurnLifecycle } from './turn-lifecycle'
 import type { ChatDependencies } from './types'
-import type { PendingCommand } from './pending-command'
+import { isScheduledWakeUp, type PendingCommand } from './pending-command'
 import type { WorkspaceEventEnvelope } from './workspace-events'
 
 /**
@@ -28,6 +28,8 @@ export async function failCommandLogin(
         return
       const session = await transaction.session(turn.sessionId)
       if (!session || session.activeTurnId !== turn.id) return
+      if (isScheduledWakeUp(command))
+        await transaction.removeCommand(command.commandId)
       await new TurnLifecycle(transaction, session).fail(
         turn.id,
         reason ??

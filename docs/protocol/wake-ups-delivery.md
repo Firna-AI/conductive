@@ -47,10 +47,11 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says.
   its workspace tools follow the setter.
 - A running turn that a wake-up joins keeps its own sender and the rights
   of that sender, as for a message of another member that joins a turn.
-- When that turn ends before the agent answers the wake-up, a later turn
-  of the session takes the wake-up, as it takes each message that a turn
-  did not answer. This holds also when a restart of the software or of the
-  cloud computer ends that turn.
+- When a turn ends without an explicit Stop, a later turn of the session
+  takes each unanswered wake-up. This includes a failure, a cloud
+  computer stop, and a restart of the software or the cloud computer.
+  A failed turn that passes a wake-up to a later turn offers no Try again.
+  [Messages](messages-and-attachments.md#messages) gives the retry rule.
 - That later turn acts for the setter, also when messages of other members
   move with the wake-up. The messages and the wake-up keep their order.
 - At delivery, the membership and session login checks apply to the
@@ -58,8 +59,10 @@ the wake-up calls, as [Wake-ups](wake-ups.md) says.
   apply also to the sender of that turn.
 - The checks of the setter apply again before the agent gets the wake-up,
   also in a later turn. When the setter fails them then, the wake-up ends
-  with the line of a wake-up that could not start. The agent does not get
-  the wake-up, and the other messages of that turn still reach the agent.
+  with the line of a wake-up that could not start. Other messages of that
+  turn still reach the agent. If the wake-up supplied the first message
+  and the turn could already have started, the app stops that turn before
+  a later turn takes the remaining messages.
 - Reason for wake-up decision 8 E: a later turn then never gives a
   wake-up the rights of a member who did not set it. The joined turn keeps
   its rights, as with a message of another member.

@@ -88,6 +88,10 @@ streams, and the order of the runner commands.
   `turn.failed` of a started turn that failed removes only the pending
   `interrupt` commands of that turn.
 - A refused `turn.completed` or `turn.failed` ends its started active turn as `failed`.
+- When access fails on a scheduled wake-up's first command, the Worker
+  drops that command. If the turn was dispatched, it waits in stopping
+  state for a runner end. A replayed start is stored as late. The end
+  moves the remaining unacknowledged input to a later turn.
 - A message and its command commit together. The Durable Object sends the
   commands in order when the runner is ready.
 - `TurnLifecycle.canDispatch` keeps each command behind its turn. A `turn`
@@ -112,6 +116,9 @@ streams, and the order of the runner commands.
 - After the login checks, delivery commits the turn state before sending.
   If sending a newly dispatched turn throws, delivery restores its queued
   state. `message.sent` follows a successful send.
+- A successful send leaves its command pending until the runner acknowledges
+  the message ID. Turn completion moves scheduled wake-ups with pending
+  commands after a non-explicit end, including a computer stop or restart.
 - Each `turn` and `message` command carries the current workspace branch
   and target branch in `branches`. Delivery reads them from D1 each time
   that it builds the command, also for a retry, a queued send, and a resend

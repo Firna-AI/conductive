@@ -10,6 +10,9 @@ export async function stopDispatchedTurns(
     const turn = await transaction.turn(session.activeTurnId)
     if (!turn || (turn.state !== 'running' && turn.state !== 'stopping'))
       continue
-    await new TurnCompletion(transaction, session).stopped(turn, keepQueued)
+    await new TurnCompletion(transaction, session, keepQueued).stopped(
+      turn,
+      keepQueued !== undefined,
+    )
   }
 }

@@ -19,8 +19,11 @@ These files belong to the [chat backend](README.md#wake-ups).
   session watches. Scheduled wake-ups use the setter as the message sender.
 - [runner-command-preparation.ts](runner-command-preparation.ts) checks
   the setter before dispatch. [session-wake-up-resume.ts](session-wake-up-resume.ts)
-  ends the wake-up if access fails. [continuation.ts](continuation.ts)
-  keeps moved wake-ups in a turn with the setter's rights.
+  ends the wake-up if access fails. If the refused command starts a turn,
+  the Worker stops that turn and waits for the runner's end if it sent the
+  command. [turn-completion.ts](turn-completion.ts) keeps unacknowledged
+  wake-ups at turn ends without an explicit Stop. [continuation.ts](continuation.ts)
+  keeps each moved wake-up in a turn with the setter's rights.
 - [stop-request.ts](stop-request.ts) removes the pending wake-ups of the
   stopped turn. It adds their IDs to the Stop event in the same transaction.
 - [session-wake-up-route.ts](session-wake-up-route.ts) reads the browser

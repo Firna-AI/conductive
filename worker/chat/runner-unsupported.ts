@@ -21,6 +21,7 @@ export async function failUnsupportedRunner(
           ? await transaction.turn(session.activeTurnId)
           : undefined
         while (turn && ['queued', 'running', 'stopping'].includes(turn.state)) {
+          const nextTurnId = turn.nextTurnId
           await lifecycle.runnerEnded(
             turn,
             {
@@ -40,9 +41,7 @@ export async function failUnsupportedRunner(
             transaction.now,
             dependencies.randomId,
           )
-          turn = session.activeTurnId
-            ? await transaction.turn(session.activeTurnId)
-            : undefined
+          turn = nextTurnId ? await transaction.turn(nextTurnId) : undefined
         }
       }
     },

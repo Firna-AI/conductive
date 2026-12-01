@@ -3,7 +3,7 @@ import type { AppEnv } from '../env'
 import type { ChatOperation } from './operation'
 import type { WakeUpResume } from './session-wake-up-records'
 import type { ChatTransaction } from './store'
-import { TurnCompletion } from './turn-completion'
+import { TurnLifecycle } from './turn-lifecycle'
 import type { StoredTurn } from './types'
 import { admitWake } from './wake-admission'
 
@@ -48,20 +48,27 @@ export async function endUndeliveredWakeUp(
     const delivered = await view.commandDelivered(command.commandId)
     await view.removeCommand(command.commandId)
     const receivingTurn = await view.turn(command.turnId)
-    if (receivingTurn && !delivered) {
-      receivingTurn.messageIds = receivingTurn.messageIds.filter(
-        (id) => id !== messageId,
-      )
-      const session = await view.session(sessionId)
-      if (
-        session &&
-        receivingTurn.state === 'queued' &&
-        command.type === 'turn'
-      )
-        await new TurnCompletion(view, session).stopped(receivingTurn, () =>
-          crypto.randomUUID(),
+    if (receivingTurn) {
+      if (command.type === 'turn') {
+        receivingTurn.refusedWakeUp = true
+        // A reconnect can replay the start and end with the original ID.
+        if (receivingTurn.state === 'queued')
+          receivingTurn.messageIds = receivingTurn.messageIds.filter(
+            (id) => id !== messageId,
+          )
+        await view.saveTurn(receivingTurn)
+        const session = await view.session(sessionId)
+        if (session)
+          await new TurnLifecycle(view, session).stop(
+            receivingTurn.id,
+            crypto.randomUUID(),
+          )
+      } else if (!delivered) {
+        receivingTurn.messageIds = receivingTurn.messageIds.filter(
+          (id) => id !== messageId,
         )
-      else await view.saveTurn(receivingTurn)
+        await view.saveTurn(receivingTurn)
+      }
     }
 
     await view.wakeUps.endDelivery(receipt)

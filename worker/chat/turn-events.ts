@@ -163,7 +163,11 @@ export async function prepareAgentEvent(
         randomId,
       )
     } else {
-      await transaction.emit(event, occurredAt)
+      await transaction.emit(
+        event,
+        occurredAt,
+        event.type === 'turn.started' ? turn.refusedWakeUp : undefined,
+      )
       await transaction.saveTurn(turn)
     }
   }

@@ -1,4 +1,4 @@
-import { isScheduledWakeUp } from './pending-command'
+import { isScheduledWakeUp, type PendingCommand } from './pending-command'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 
@@ -6,22 +6,33 @@ import type { StoredTurn } from './types'
 export async function continueUnanswered(
   transaction: ChatTransaction,
   previous: StoredTurn,
+  pending: readonly PendingCommand[],
   randomId: () => string,
-  messages: 'unanswered' | 'queued' = 'unanswered',
+  keep: {
+    messages: 'unanswered' | 'queued' | 'none'
+    scheduledWakeUps: boolean
+  },
 ): Promise<string[]> {
   const turns: StoredTurn[] = []
   let next: StoredTurn | undefined
   let hasScheduledWake = false
-  for (const command of await transaction.pending()) {
+  for (const command of pending) {
     if (
       (command.type !== 'turn' && command.type !== 'message') ||
       command.turnId !== previous.id
     )
       continue
-    const message = await transaction.message(command.messageId)
-    if (!message || (messages === 'queued' && message.state !== 'queued'))
-      continue
     const scheduledWake = isScheduledWakeUp(command)
+    if (scheduledWake ? !keep.scheduledWakeUps : keep.messages === 'none')
+      continue
+    const message = await transaction.message(command.messageId)
+    if (
+      !message ||
+      (!scheduledWake &&
+        keep.messages === 'queued' &&
+        message.state !== 'queued')
+    )
+      continue
     const senderId = message.sender.id
     if (
       !next ||

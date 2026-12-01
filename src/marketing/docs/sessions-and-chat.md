@@ -378,7 +378,8 @@ The chat then says that the wake-up could not start, and what lets the agent go 
 For example: **The agent can go on after Cal connects Claude again.**
 The agent continues after that action and a new message.
 The checks for the person whose turn set the wake-up run again before the agent gets it.
-If they fail then, the wake-up ends in the same way, and the rest of the turn goes on.
+If they fail, the wake-up ends in the same way.
+The other messages still reach the agent, in the same turn or in a later one.
 
 Agents can list and cancel the pending wake-ups of any session in the org.
 An older cloud computer gets the wake-up tools when an [automatic software update](/docs/cloud-computer#apply-setup-changes) applies.
@@ -579,7 +580,10 @@ When a wake-up starts a new turn, its GitHub operations and Mac requests follow 
 Its commits name that person.
 A wake-up that joins a running turn keeps that turn's GitHub account, commit author, and receiving Mac.
 The agent can still identify the person whose turn set the wake-up.
-If that running turn ends before the agent answers the wake-up, a new turn takes it and follows the person whose turn set it.
+If a turn ends without an explicit **Stop** before the agent answers a wake-up, a later turn takes it.
+This includes a failure, a computer stop, and a restart.
+The later turn acts for the person whose turn set the wake-up.
+A failed turn that passes on a wake-up offers no **Try again**.
 
 An agent tool creates a session or sends a message as the sender of its calling turn.
 That sender must still belong to the org.

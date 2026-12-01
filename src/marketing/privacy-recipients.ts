@@ -178,15 +178,18 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         A wake that joins a running turn keeps that turn's sender.
         Current membership and session login rules apply at delivery.`,
       text`A wake-up lets an agent continue the work of its session at a
-        time that the agent chose. At that time, the wake-up starts one new
-        turn, or it joins the turn that runs. A new turn acts for the member
+        time that the agent chose. At its time, a wake-up that can run
+        starts a new turn or joins the turn that runs. If the workspace
+        is still archived at that time, the wake-up starts no computer
+        and no turn. A new turn acts for the member
         whose turn set the wake-up, with that member's GitHub token and Mac.
         A turn that the wake-up joins keeps its sender. Before delivery, the
         app checks the current membership and session login access of the
         member whose turn set the wake-up. If the wake-up joins a running
         turn, the app also checks that turn's sender. The members of the org
-        see each pending wake-up, with its time and its text, and can cancel
-        it.`,
+        see each pending wake-up, with its time and its text. Members of
+        an active org can cancel a pending wake-up in an unarchived
+        workspace.`,
       text`Only a workspace owner or org admin can archive it.
         An agent can archive the workspace where it runs, which ends its
         turn. Previews that agents open need sign-in and workspace access.
