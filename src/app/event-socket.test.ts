@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { EVENT_SOCKET_PING, EVENT_SOCKET_PONG } from '../shared/events'
 import { socketEventSource, type EventSocket } from './event-socket'
-import { SOCKET_ANSWER_WAIT_MS, SOCKET_CHECK_EVERY_MS } from './socket-check'
 import { ManualDelay } from './test-kit'
+
+// The frames are a contract with the Worker, so the tests write them out.
+const PING = '{"type":"browser.ping"}'
+const PONG = '{"type":"browser.pong"}'
 
 /** A socket that records its frames, and gets its events from the test. */
 class FakeSocket extends EventTarget implements EventSocket {
   readonly sent: string[] = []
+  readonly url: URL
   closes = 0
+
+  constructor(url: URL) {
+    super()
+    this.url = url
+  }
 
   send(frame: string): void {
     this.sent.push(frame)
@@ -25,6 +33,7 @@ class FakeSocket extends EventTarget implements EventSocket {
 
 function openSource() {
   let now = 1_000_000
+  let visible = true
   const delay = new ManualDelay()
   const wakes = new Set<() => void>()
   const sockets: FakeSocket[] = []
@@ -33,13 +42,14 @@ function openSource() {
     {
       now: () => now,
       delay: delay.delay,
+      visible: () => visible,
       onWake: (listener) => {
         wakes.add(listener)
         return () => wakes.delete(listener)
       },
     },
-    () => {
-      const socket = new FakeSocket()
+    (url) => {
+      const socket = new FakeSocket(url)
       sockets.push(socket)
       return socket
     },
@@ -61,28 +71,38 @@ function openSource() {
     wake: () => [...wakes].forEach((listener) => listener()),
     wakeListeners: () => wakes.size,
     advance: (ms: number) => (now += ms),
+    hide: () => (visible = false),
   }
 }
 
+/** A tab whose Worker gave its answer at the open. */
+function answeredSource() {
+  const tab = openSource()
+  tab.socket.receive(PONG)
+  return tab
+}
+
 describe('socketEventSource', () => {
-  it('sends a check at the open and keeps the answer from the stream', async () => {
+  it('asks for checks, and keeps the answers from the stream', async () => {
     const tab = openSource()
-    expect(tab.socket.sent).toEqual([EVENT_SOCKET_PING])
-    tab.socket.receive(EVENT_SOCKET_PONG)
+    expect(tab.socket.url.searchParams.get('checks')).toBe('1')
+    expect(tab.socket.url.searchParams.get('after')).toBe('4')
+    expect(tab.socket.sent).toEqual([])
+    tab.socket.receive(PONG)
     tab.socket.receive('{"type":"event","envelope":{"eventNumber":5}}')
     expect(tab.messages).toEqual([
       { type: 'event', envelope: { eventNumber: 5 } },
     ])
-    expect(tab.delay.waits).toEqual([SOCKET_CHECK_EVERY_MS])
-    await tab.delay.run(SOCKET_CHECK_EVERY_MS)
-    expect(tab.socket.sent).toEqual([EVENT_SOCKET_PING, EVENT_SOCKET_PING])
+    expect(tab.delay.waits).toEqual([25_000])
+    await tab.delay.run(25_000)
+    expect(tab.socket.sent).toEqual([PING])
+    expect(tab.delay.waits).toEqual([10_000])
   })
 
   it('closes the socket and reports one drop when an answer does not come', async () => {
-    const tab = openSource()
-    tab.socket.receive(EVENT_SOCKET_PONG)
-    await tab.delay.run(SOCKET_CHECK_EVERY_MS)
-    await tab.delay.run(SOCKET_ANSWER_WAIT_MS)
+    const tab = answeredSource()
+    await tab.delay.run(25_000)
+    await tab.delay.run(10_000)
     expect(tab.closed()).toBe(1)
     expect(tab.socket.closes).toBe(1)
     // The late close of the browser is not a second drop.
@@ -92,35 +112,55 @@ describe('socketEventSource', () => {
     expect(tab.wakeListeners()).toBe(0)
   })
 
-  it('keeps a socket whose Worker never answers a check', async () => {
+  it('sends no check to a Worker that gives no answer at the open', async () => {
     const tab = openSource()
-    await tab.delay.run(SOCKET_ANSWER_WAIT_MS)
+    expect(tab.delay.waits).toEqual([10_000])
+    await tab.delay.run(10_000)
+    tab.advance(60 * 60 * 1000)
+    tab.wake()
+    expect(tab.socket.sent).toEqual([])
     expect(tab.closed()).toBe(0)
     expect(tab.socket.closes).toBe(0)
-    expect(tab.delay.waits).toEqual([SOCKET_CHECK_EVERY_MS])
+    expect(tab.delay.pending).toBe(0)
   })
 
-  it('reports a drop at once when a wake finds that checks went missing', () => {
-    const tab = openSource()
-    tab.socket.receive(EVENT_SOCKET_PONG)
-    tab.advance(8 * 60 * 60 * 1000)
+  it('reports a drop at once when the page shows more than 35 seconds after the last answer', () => {
+    const tab = answeredSource()
+    tab.advance(35_001)
     tab.wake()
     expect(tab.closed()).toBe(1)
     expect(tab.socket.closes).toBe(1)
   })
 
-  it('checks again at a wake after a recent answer, and keeps the socket', () => {
-    const tab = openSource()
-    tab.socket.receive(EVENT_SOCKET_PONG)
-    tab.advance(5_000)
+  it('checks at a wake 35 seconds after the last answer, and keeps the socket', () => {
+    const tab = answeredSource()
+    tab.advance(35_000)
     tab.wake()
     expect(tab.closed()).toBe(0)
-    expect(tab.socket.sent).toEqual([EVENT_SOCKET_PING, EVENT_SOCKET_PING])
-    expect(tab.delay.waits).toEqual([SOCKET_ANSWER_WAIT_MS])
+    expect(tab.socket.sent).toEqual([PING])
+    expect(tab.delay.waits).toEqual([10_000])
+  })
+
+  it('reports a drop at once when a check timer runs late while the page shows', async () => {
+    const tab = answeredSource()
+    tab.advance(35_001)
+    await tab.delay.run(25_000)
+    expect(tab.socket.sent).toEqual([])
+    expect(tab.closed()).toBe(1)
+  })
+
+  it('checks when a timer runs late in a hidden page, which runs its timers late', async () => {
+    const tab = answeredSource()
+    tab.hide()
+    tab.advance(60_000)
+    await tab.delay.run(25_000)
+    tab.wake()
+    expect(tab.socket.sent).toEqual([PING])
+    expect(tab.closed()).toBe(0)
   })
 
   it('ends its checks when the stream closes the socket', () => {
-    const tab = openSource()
+    const tab = answeredSource()
     tab.close()
     expect(tab.socket.closes).toBe(1)
     expect(tab.delay.pending).toBe(0)

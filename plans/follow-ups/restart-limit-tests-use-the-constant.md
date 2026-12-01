@@ -15,5 +15,6 @@
   - **A.** Use literal values on both sides of the 3-minute boundary. Effort: Small.
 - **Left out:** A lint for timer constants in tests, because it is a new gate.
 - **Wider fix:** None. The testing skill already requires literal expected values.
+- **Related:** `plans/follow-ups/boundary-tests-use-product-constants.md`: the same class in other files. One branch can fix both items.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the files are outside the diff.

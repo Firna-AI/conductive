@@ -99,8 +99,10 @@ export type WorkspaceSocketMessage =
 
 /**
  * The check frame that a tab sends on its event socket, and the answer of
- * the workspace object. The platform answers the exact frame without a wake
- * of the object. The tab treats a missing answer as a dead connection.
+ * the workspace. A tab that asks with the query parameter
+ * `EVENT_SOCKET_CHECKS` also gets one answer before its history, so it
+ * knows that the workspace answers checks.
  */
 export const EVENT_SOCKET_PING = '{"type":"browser.ping"}'
 export const EVENT_SOCKET_PONG = '{"type":"browser.pong"}'
+export const EVENT_SOCKET_CHECKS = 'checks'

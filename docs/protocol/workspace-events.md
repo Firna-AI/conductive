@@ -53,20 +53,23 @@ the change that gives a new tab the state of a workspace from reads.
   replay of the whole history on one connection was rejected, because a
   long history then stopped the workspace.
 - An open tab checks that each of its event connections still reaches
-  the workspace. It checks about every 25 seconds, when the page shows
-  again, and when the network comes back.
+  the workspace. The workspace answers once when the connection opens.
+  Then the tab checks about every 25 seconds, when the page shows again,
+  and when the network comes back.
 - When a check gets no answer within about 10 seconds, the tab connects
-  again after the last event that it got. When the page shows again after
-  missed checks, as after a sleep of the computer, it connects again at
-  once.
-- A check is not activity, and it does not wake the workspace.
-- Reason: after a sleep or a change of network, a connection can look open
-  but get nothing. The chat then showed old state, such as Working for a
-  turn that had ended. Cal chose regular checks and the check at a wake on
-  1 December 2026. A check only at a wake was rejected, because a
-  connection can also die while the page shows. Regular checks alone were
-  rejected, because a tab then shows old state for up to 35 seconds after
-  a wake.
+  again after the last event that it got. While the page shows, a last
+  answer older than about 35 seconds, as after a sleep of the computer,
+  also makes the tab connect again. The new connection opens within
+  about a second.
+- A workspace that gives no answer when the connection opens does not
+  answer checks. The tab then sends no checks on that connection.
+- A check is not activity. It never starts a stopped cloud computer.
+- Reason: after a sleep or a change of network, a connection can look
+  open but get nothing. The chat then shows old state, such as Working for
+  a turn that has ended. A check only when the page shows again was
+  rejected, because a connection can also die while the page shows.
+  Regular checks alone were rejected, because a tab then shows old state
+  for up to 35 seconds after a wake.
 - The chat shows each event of a session once and in event order, also
   when earlier history arrives after newer events.
 - While the earlier history loads, the chat says so above the messages

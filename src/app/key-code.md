@@ -237,9 +237,10 @@ Each path is relative to `src/app/`, the folder of this page.
 - `event-socket.ts`: the event socket of the Worker, and `openSocket`, the
   terminal socket on the same origin as the events. A lost connection of an
   event socket counts as a drop, so its stream connects again.
-- `socket-check.ts`: `SocketCheck`, the check frame of an event socket and
-  its wait for the answer, and `windowWake`, the show of the page and the
-  return of the network that start a check at once.
+- `socket-check.ts`: `SocketCheck`, the first answer of the Worker at the
+  open, the check frames and their waits, and the missed checks of a page
+  that shows. `windowWake` gives the show of the page and the return of
+  the network, which start a check at once.
 - `pointer-drag.ts`: `usePointerDrag`, the drag and drop of any pointer
   that the tab row of the chat, the workspace list, the org rail, and the
   org switcher use: the press, the start after a move of a mouse or a long

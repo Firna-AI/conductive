@@ -94,17 +94,6 @@ export class WorkspaceSockets {
     this.sockets.set(socket, parsed)
   }
 
-  /**
-   * Makes the platform answer the exact frame `request` with `response` on
-   * every hibernation socket of this object, without a wake. An object has
-   * one such pair, so a workspace object and a Mac broker set their own.
-   */
-  autoRespond(request: string, response: string): void {
-    this.context.setWebSocketAutoResponse(
-      new WebSocketRequestResponsePair(request, response),
-    )
-  }
-
   async restore(): Promise<void> {
     for (const socket of this.context.getWebSockets()) {
       const stored: unknown = socket.deserializeAttachment()

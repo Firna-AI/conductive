@@ -1,4 +1,4 @@
-import { workspaceEventsPath } from '../shared/events'
+import { EVENT_SOCKET_CHECKS, workspaceEventsPath } from '../shared/events'
 import type { WorkspaceEventSource } from './events'
 import { SocketCheck, type SocketCheckServices } from './socket-check'
 
@@ -43,7 +43,9 @@ export function socketEventSource(
         target.workspaceId,
         target.afterEventNumber,
       )
-      const socket = createSocket(socketUrl(path, origin))
+      const url = socketUrl(path, origin)
+      url.searchParams.set(EVENT_SOCKET_CHECKS, '1')
+      const socket = createSocket(url)
       const check = new SocketCheck(
         (frame) => socket.send(frame),
         checks,

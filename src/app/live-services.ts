@@ -43,6 +43,7 @@ export function createLiveServices(
     events: socketEventSource(appOrigin, {
       now: () => Date.now(),
       delay: browserDelay,
+      visible: windowVisibility(target).get,
       onWake: windowWake(target),
     }),
     now: () => Date.now(),

@@ -2,21 +2,24 @@ import { EVENT_SOCKET_PING, EVENT_SOCKET_PONG } from '../shared/events'
 import type { Delay } from './events'
 
 /** The time between two checks of an open event socket, in ms. */
-export const SOCKET_CHECK_EVERY_MS = 25_000
+const CHECK_EVERY_MS = 25_000
 
-/** How long a check waits for its answer, in ms. */
-export const SOCKET_ANSWER_WAIT_MS = 10_000
+/** How long a check, or the first answer at the open, may take, in ms. */
+const ANSWER_WAIT_MS = 10_000
 
 /**
- * At a wake, a last answer older than this means that checks went missing,
- * as during a sleep of the computer. The connection then counts as lost.
+ * While the page shows, a last answer older than this means that checks
+ * went missing, as during a sleep of the computer. The connection then
+ * counts as lost.
  */
-const MISSED_CHECKS_MS = SOCKET_CHECK_EVERY_MS + SOCKET_ANSWER_WAIT_MS
+const MISSED_CHECKS_MS = CHECK_EVERY_MS + ANSWER_WAIT_MS
 
 /** What a socket check needs from outside. Tests give their own. */
 export interface SocketCheckServices {
   now: () => number
   delay: Delay
+  /** Whether the page shows. A hidden page can run its timers late. */
+  visible: () => boolean
   /**
    * Calls the listener when the page shows again or the network comes
    * back. The result ends the listening.
@@ -47,14 +50,15 @@ export function windowWake(target: Window): SocketCheckServices['onWake'] {
  * stay open in the browser after its connection is gone, as after a sleep,
  * and then it gets no event and no close.
  *
- * Each check sends the check frame and waits for its answer. A check runs
- * at the open, then after each answer, and at each wake. When an answer
- * does not come in time, or a wake finds that checks went missing, `lost`
- * runs once and the checks end. The stream then opens again after its
- * last event, so it reads each event that it missed.
+ * The Worker answers once at the open. Each later check sends the check
+ * frame and waits for its answer. A check runs after each answer and at
+ * each wake. `lost` runs once, and the checks end, in these cases: an
+ * answer does not come in time, or the page shows and checks went missing.
+ * The stream then opens again after its last event, so it reads each
+ * event that it missed.
  *
- * Until the first answer, a missing answer loses nothing, so a Worker that
- * does not answer keeps the socket as before.
+ * A Worker that gives no answer at the open does not answer checks. Then
+ * no check runs, and the socket stays as before.
  */
 export class SocketCheck {
   private readonly send: (frame: string) => void
@@ -64,7 +68,6 @@ export class SocketCheck {
   private answeredAt: number | null = null
   private cancelNext: (() => void) | null = null
   private cancelWait: (() => void) | null = null
-  private opened = false
   private ended = false
 
   constructor(
@@ -78,10 +81,13 @@ export class SocketCheck {
     this.stopWake = services.onWake(() => this.wake())
   }
 
-  /** The socket opened. The first check starts. */
+  /** The socket opened. The wait for the first answer starts. */
   open(): void {
-    this.opened = true
-    this.check()
+    if (this.ended || this.answeredAt !== null) return
+    this.cancelWait = this.services.delay(ANSWER_WAIT_MS, () => {
+      this.cancelWait = null
+      if (this.answeredAt === null) this.end()
+    })
   }
 
   /** Takes the answer frame, and says whether `frame` was one. */
@@ -107,16 +113,19 @@ export class SocketCheck {
   }
 
   private wake(): void {
-    if (this.ended || !this.opened) return
+    if (this.ended || this.answeredAt === null) return
+    if (this.missed()) this.fail()
+    else this.check()
+  }
+
+  /** The page shows, and its last answer is too old for the checks. */
+  private missed(): boolean {
     const answeredAt = this.answeredAt
-    if (
+    return (
       answeredAt !== null &&
+      this.services.visible() &&
       this.services.now() - answeredAt > MISSED_CHECKS_MS
-    ) {
-      this.fail()
-      return
-    }
-    this.check()
+    )
   }
 
   private check(): void {
@@ -125,19 +134,21 @@ export class SocketCheck {
     this.cancelNext?.()
     this.cancelNext = null
     this.send(EVENT_SOCKET_PING)
-    this.cancelWait = this.services.delay(SOCKET_ANSWER_WAIT_MS, () => {
+    this.cancelWait = this.services.delay(ANSWER_WAIT_MS, () => {
       this.cancelWait = null
-      if (this.answeredAt !== null) this.fail()
-      else this.next()
+      this.fail()
     })
   }
 
   private next(): void {
     if (this.ended) return
     this.cancelNext?.()
-    this.cancelNext = this.services.delay(SOCKET_CHECK_EVERY_MS, () => {
+    this.cancelNext = this.services.delay(CHECK_EVERY_MS, () => {
       this.cancelNext = null
-      this.check()
+      // A late timer in a page that shows means that the page could not
+      // run, as during a sleep.
+      if (this.missed()) this.fail()
+      else this.check()
     })
   }
 
