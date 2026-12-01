@@ -1,7 +1,7 @@
 import { createContext, Fragment, useContext } from 'react'
 import type { Viewport } from '../../../../../src/ui/components/common/viewport'
 import { nameLabel } from '../../../../../src/shared/name-label'
-import { closedSessions } from '../../fixtures/sessions'
+import { closedSessions, type ClosedSession } from '../../fixtures/sessions'
 import { paths } from '../../paths'
 import { menu as menuPart } from '../../entries/components/common/Menu.mockup'
 import type { MenuEntryData } from '../../entries/components/common/menuEntries'
@@ -26,18 +26,22 @@ import styles from '../../../../../src/ui/components/workspace/WorkspaceTabs.mod
 export type TabDrag = { tab: string; index: number }
 
 /**
- * The sessions whose tabs the user closed, the last closed first: the mark
- * of the agent, the title, and the time. Each one reopens as a tab.
+ * The entry of a session whose tab the user closed: the mark of the agent,
+ * the title, and the time. It reopens the session as a tab.
  */
-export const historyEntries: readonly MenuEntryData[] = closedSessions.map(
-  (session): MenuEntryData => ({
+export function historyEntry(session: ClosedSession): MenuEntryData {
+  return {
     kind: 'item',
     label: nameLabel(session.title),
     mark: { kind: 'agent', agent: session.agent },
     detail: session.closed,
     trailingIcon: 'rotate-ccw',
-  }),
-)
+  }
+}
+
+/** The sessions whose tabs the user closed, the last closed first. */
+export const historyEntries: readonly MenuEntryData[] =
+  closedSessions.map(historyEntry)
 
 /**
  * The class of the clock when the screen draws the open session history

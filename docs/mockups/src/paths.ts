@@ -212,6 +212,7 @@ export const paths = {
   agentStop: 'app/chat/agent-stops',
   agentStopOther: 'app/chat/agent-stops/other-workspace',
   wakeUpCancelled: 'app/chat/wake-ups/cancelled',
+  wakeUpReopened: 'app/chat/wake-ups/reopened',
   sessions: 'app/sessions',
   sessionHistory: 'app/sessions/history',
   noStarterLogin: 'app/sessions/no-starter-login',

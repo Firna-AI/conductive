@@ -22,7 +22,7 @@ const missSchema = {
       additionalProperties: false,
       required: ['kind'],
       properties: {
-        kind: { enum: ['next-message', 'session-closed', 'archived'] },
+        kind: { enum: ['next-message', 'archived'] },
       },
     },
     {

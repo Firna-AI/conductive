@@ -119,6 +119,8 @@ const stoppedItem = {
     by: { enum: personKeys },
     /** The link of the session whose agent stopped the turn. */
     from: { type: 'string' },
+    /** The pending wake-ups of the turn that the Stop cancelled. */
+    cancelledWakeUps: { type: 'integer', minimum: 1 },
     omittedFiles: { type: 'integer', minimum: 0 },
     filesUnavailable: { const: true },
     standardSpeed: { enum: speedCauses },

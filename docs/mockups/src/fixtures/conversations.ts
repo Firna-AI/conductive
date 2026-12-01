@@ -113,7 +113,8 @@ export type ChatItem =
       /**
        * A stopped turn. All members see the same chat, so the item records
        * `by`, the member who pressed Stop (decision 72). A turn that stopped
-       * with no Stop, such as when the cloud computer stopped, has no `by`.
+       * with no Stop, such as when the cloud computer stopped, has no `by`,
+       * and nor has a Stop of a member who left the org.
        */
       kind: 'stopped'
       id: string
@@ -124,6 +125,11 @@ export type ChatItem =
        * that session in place of a member.
        */
       from?: string
+      /**
+       * The pending wake-ups that the stopped turn set, which the Stop
+       * cancelled. The wake-ups of earlier turns stay pending.
+       */
+      cancelledWakeUps?: number
       /** The changed files of the turn past the 200 that the runner lists. */
       omittedFiles?: number
       /** The cloud computer could not read the changed files. */

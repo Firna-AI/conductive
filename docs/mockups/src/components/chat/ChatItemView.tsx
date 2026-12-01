@@ -40,6 +40,7 @@ import { stopLine } from '../../entries/components/chat/StopLine.mockup'
 import {
   memberStopped,
   stoppedUnnamed,
+  wakeUpsCancelled,
 } from '../../../../../src/ui/components/chat/stopCopy'
 import { WakeLine } from '../../../../../src/ui/components/chat/WakeLine'
 import { WakeUpView } from './wakeUpViews'
@@ -117,12 +118,15 @@ function stopSource(item: StoppedItem, viewer: PersonKey): StopSource {
 }
 
 /**
- * The notes after who stopped a turn: the speed of a fast turn that ran at
- * standard speed, as a finished turn shows it before its files, then the
- * files that the line does not list.
+ * The notes after who stopped a turn: the wake-ups that the Stop cancelled,
+ * then the speed of a fast turn that ran at standard speed, as a finished
+ * turn shows it before its files, then the files that the line does not
+ * list.
  */
 function stopNotes(item: StoppedItem): string[] {
+  const wakeUps = item.cancelledWakeUps
   return [
+    ...(wakeUps ? [wakeUpsCancelled(wakeUps)] : []),
     ...(item.standardSpeed ? [standardSpeedText(item.standardSpeed)] : []),
     ...(item.omittedFiles ? [unlistedFiles(item.omittedFiles)] : []),
     ...(item.filesUnavailable ? [turnFilesUnavailable] : []),

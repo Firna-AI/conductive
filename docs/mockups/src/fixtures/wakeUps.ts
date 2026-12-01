@@ -12,18 +12,19 @@ import type { AgentKey } from './agents'
 import type { ChatItem } from './conversations'
 import type { PersonKey } from './members'
 import type { KeptLogin } from './secretRequests'
+import { watchChecksSession } from './sessions'
 
 /**
  * Why a wake-up that reached its time could start no turn. `next-message`:
  * the member whom the turn acts for left the org, or the starter no longer
  * shares the login with that member, so the agent can go on at the next
- * message. `reconnect`: the login of the session is gone. The other two
- * name the cause: the session was closed, or the workspace was archived.
+ * message. `reconnect`: the login of the session is gone. `archived` names
+ * the cause: the workspace was archived. A closed session is no such case,
+ * because its wake-up opens it again.
  */
 export type WakeUpMissCause =
   | { kind: 'next-message' }
   | { kind: 'reconnect'; login: KeptLogin; agent: AgentKey }
-  | { kind: 'session-closed' }
   | { kind: 'archived' }
 
 type WakeUpBase = {
@@ -107,9 +108,24 @@ export const wakeUpTexts = {
     'Run the end-to-end suite of checkout against the staging address provider with `npm run e2e -- checkout --provider=staging`. If it passes, add the table of its results to the description of pull request #482, and mark the pull request ready for review.\nIf a test fails, compare its requests with `tests/fixtures/provider-recording.json`, fix the cause in `src/app/checkout/AddressForm.tsx`, and push the fix. Keep the debounce of the lookups at 250 ms, and leave the rate limit settings of the provider as they are.',
 } as const
 
-function scheduled(id: string): ChatItem {
+/** The tool call of the agent that sets one wake-up. */
+export function scheduled(id: string): ChatItem {
   const target = 'conductive wake-ups schedule'
   return { kind: 'tool', id, tool: 'run', target, status: 'done' }
+}
+
+/** The turn that the wake-up of the checks starts, while it reads them. */
+export function readingChecks(elapsed: string): ChatItem[] {
+  return [
+    {
+      kind: 'tool',
+      id: 'checks-read',
+      tool: 'run',
+      target: 'gh pr checks 482',
+      status: 'running',
+    },
+    { kind: 'working', id: 'working', elapsed },
+  ]
 }
 
 /**
@@ -126,11 +142,25 @@ function settingTurn(ask: string, calls: number, answer: string): ChatItem[] {
   ]
 }
 
+/** The answer of the agent after it set the wake-up of the checks. */
+const checksAnswer =
+  'I set a wake-up for tomorrow at 09:00 London time. Then I read the checks of #482 and fix any failure.'
+
 /** The turn that sets one wake-up, to read the checks tomorrow morning. */
 export const checksTurn = settingTurn(
   'The checks of #482 take a while. Check them tomorrow at 9 London time, and fix any failure.',
   1,
-  'I set a wake-up for tomorrow at 09:00 London time. Then I read the checks of #482 and fix any failure.',
+  checksAnswer,
+)
+
+/**
+ * The first turn of the later session of Cal that watches the checks: its
+ * first message, which gives its title, sets the same wake-up.
+ */
+export const watchChecksTurn = settingTurn(
+  watchChecksSession.firstMessage,
+  1,
+  checksAnswer,
 )
 
 /** The turn that sets three wake-ups, for this evening, tomorrow, and Monday. */

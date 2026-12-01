@@ -28,12 +28,15 @@ import type { WorkspaceState } from './workspaceState'
  * The chats of a session whose turn ended while another session of the
  * workspace works: the second session after it sent a message to the first,
  * and the first session after the agent of the second stopped its turn or
- * cancelled its wake-up.
+ * cancelled its wake-up. The first session also shows while a closed
+ * session that its wake-up opened again works.
  */
 const otherSessionWorks: ReadonlySet<ConversationKey> = new Set([
   'session-links',
   'stopped-from',
   'wake-up-cancelled-from',
+  'wake-up-stop-from',
+  'wake-up-reopened-other-tab',
 ])
 
 /**

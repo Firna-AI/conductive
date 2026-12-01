@@ -5,8 +5,9 @@ whose changed files the cloud computer could not read, the line of a
 stopped turn, the end of a turn at the time limit of background work, and
 the end of a fast turn that ran at standard speed. It also gives the line
 that wakes a session when a turn that it watched ends, and the wake-ups of
-an agent: a pending wake-up, the line of a wake-up at its time, and the
-line of a wake-up that ended with no turn.
+an agent: a pending wake-up, the line of a wake-up at its time, the line
+of a wake-up that ended with no turn, and what a Stop and a close do to
+them.
 
 - Files that the cloud computer could not read never show as an empty list.
   A finished turn still ends with its duration, then "Changed files
@@ -29,6 +30,9 @@ line of a wake-up that ended with no turn.
     `app/chat/agent-stops` shows. A press on the chip opens the session,
     as in a message. The copy of a transcript gives the session link in
     place of the chip.
+  - A Stop that cancelled the pending wake-ups of its turn names them in
+    its first note, such as "You stopped the agent · 2 wake-ups
+    cancelled", as [Wake-ups](#wake-ups) says.
   - The line is centred and muted, as `LostLine` is. A narrow chat wraps
     it into balanced lines, and the chip moves to the next line whole. The
     app uses `StopLine` too.
@@ -98,8 +102,7 @@ line of a wake-up that ended with no turn.
 An agent can ask to go on with its work at a later time with a workspace
 tool, and end its reply. The Worker keeps each such wake-up, so the session
 waits with no turn, and its cloud computer can stop.
-[The chat and automations](catalogue-chat-and-automations.md) page gives
-the pages of `app/chat/wake-ups`.
+[Wake-ups](catalogue-wake-ups.md) gives the pages of `app/chat/wake-ups`.
 
 - `PendingWakeUps` and `PendingWakeUp` in [the shared UI](../../src/ui/components/chat/PendingWakeUps.tsx)
   draw the pending wake-ups of a session, from wake-up decision 3 B, as
@@ -130,6 +133,9 @@ the pages of `app/chat/wake-ups`.
   - The line starts a turn of the session, or joins the turn that runs as
     a new part, as a message during a turn does. It is not a message of a
     member, so it has no bubble, and it never folds.
+  - The line shows no sender, also when it joins the turn of another
+    member. So wake-up decision 8 E, which gives the agent the sender line
+    of the member who set the wake-up, changes no screen.
   - The agent, a copy, and `read_session` get the same text, from
     `wakeUpText`.
 - `WakeUpEndLine` beside them draws the line of a pending wake-up that
@@ -141,8 +147,9 @@ the pages of `app/chat/wake-ups`.
     request: "The agent can go on after Cal connects Claude again", "after
     an admin connects Acme's Claude login again", or "at the next
     message". The agent goes on only after that action, so the line says
-    "can go on". A closed session and an archived workspace name the cause
-    in place of the action.
+    "can go on". An archived workspace names the cause in place of the
+    action. A closed session is no such case, because its wake-up opens it
+    again, as `app/chat/wake-ups/reopened` shows.
   - A Cancel shows the alarm that is off and names the member who pressed
     it, from wake-up decision 5 B, as `app/chat/wake-ups/cancelled` shows:
     "Priya Raman cancelled the wake-up for tomorrow at 09:00", and "You
@@ -159,11 +166,46 @@ the pages of `app/chat/wake-ups`.
     with the chip of that session.
   - Each of these lines names the wake-up by its time, as its card did,
     because a session can have several wake-ups.
-- `wakeUpCopy.ts` beside them holds all these words and the words of a
-  time. A copy and `read_session` give a time in UTC, from
-  `wakeUpTimeUtc`, such as "24 November 2026, 09:00 UTC", because the
-  Worker does not know the time zone of the reader. Each safe integer
-  time has words, also past the year 275760, where the dates of
+- An explicit Stop cancels the pending wake-ups that the stopped turn set,
+  from wake-up decision 6 B, as `app/chat/wake-ups/stop` shows. An
+  explicit Stop is Stop in the chat, a stop through the workspace tools,
+  or a close of a running session. The idle stop of the cloud computer
+  cancels none.
+  - Their cards leave the footer. The cards of the wake-ups of earlier
+    turns stay, each with its Cancel.
+  - `StopLine` names them in its first note, a count after a dot: "You
+    stopped the agent · 2 wake-ups cancelled", or "1 wake-up cancelled".
+    A stop through the tools gives "Stopped from", the chip, then the
+    note. A Stop of a member who left the org gives "The agent stopped ·
+    2 wake-ups cancelled".
+  - The note gives a count and no times, because the work of the stopped
+    turn holds each call that set a wake-up. It comes before the notes of
+    the speed and of the files, because it names what the Stop itself
+    ended. It stays on the stop line also when a late end of the turn
+    moves those other notes beside its duration.
+  - Stop still asks no question first. The question before the Close of a
+    running session stays as it is. The stop line names the cancelled
+    wake-ups when the session opens again.
+  - `wakeUpsCancelled` in `stopCopy.ts` gives the words. A copy and
+    `read_session` give the same note.
+- A closed session opens again when one of its wake-ups comes, from
+  wake-up decision 7 D, as `app/chat/wake-ups/reopened` shows. The
+  wake-up line starts its turn.
+  - The tab comes back as the last tab of the row, for each member, as a
+    session that the history reopens does. Its mark shows that its agent
+    works.
+  - The shown tab of each member stays, because no member opened the
+    session. So the reopen takes no chat away from its reader.
+  - The reopen adds no line of its own, because the wake-up line says why
+    the session works again.
+  - Until the wake-up comes, the session history lists the closed session
+    as it lists each other one, with no mark of the wake-up. The card of
+    the wake-up shows when the session opens again.
+- `wakeUpCopy.ts` beside them holds the words of the cards and of the
+  lines, and the words of a time. A copy and `read_session` give a time
+  in UTC, from `wakeUpTimeUtc`, such as "24 November 2026, 09:00 UTC",
+  because the Worker does not know the time zone of the reader. Each safe
+  integer time has words, also past the year 275760, where the dates of
   JavaScript end. The module draws nothing and reads no fixtures, so the
   Worker can import it. The parts take no fixtures either, so the app can
   use them.

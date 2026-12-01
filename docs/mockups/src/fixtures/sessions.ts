@@ -150,3 +150,20 @@ export const closedSessions: readonly ClosedSession[] = [
     closed: '3d ago',
   },
 ]
+
+/**
+ * A later session of Cal, whose agent set a wake-up to read the checks of
+ * pull request #482 the next morning. Cal then closed its tab, so it waits
+ * in the session history, closed the evening before. At its time, the
+ * wake-up opens it again as the last tab of the row.
+ */
+export const watchChecksSession: StartedSession &
+  ClosedSession & { firstMessage: string } = {
+  key: 'watch-checks',
+  ...firstMessage(
+    'Watch the checks of #482.\nThey take a while. Read them tomorrow at 9 London time, and fix any failure.',
+  ),
+  starter: 'cal',
+  agent: 'claude',
+  closed: '15h ago',
+}

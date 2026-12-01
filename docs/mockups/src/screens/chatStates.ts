@@ -1,7 +1,8 @@
 /**
  * The tab of the centre column: the first session, a new session, the
  * linked session that a member's message opened from the first session,
- * the second session, an empty session that another member started, or a
+ * the second session, an empty session that another member started, the
+ * closed session that its wake-up opened again as the last tab, or a
  * file, a Markdown preview, a diff, or a file
  * whose name the app does not know, such as a file that moved.
  * `code-lines` is the code file at the lines that a chip of an answer
@@ -39,6 +40,7 @@ export const tabStates = [
   'linked-session',
   'later-session',
   'started-session',
+  'reopened-session',
   'code',
   'code-lines',
   'markdown',

@@ -17,6 +17,7 @@ import { maskedDiffPath } from '../fixtures/maskedFiles'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
+import { reopenedTab, wakeUpHistory } from './reopenedSession'
 import { htmlTab } from './workspaceFileTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
@@ -65,11 +66,15 @@ export function noMessages(state: WorkspaceState): boolean {
   return state.tab === 'new-session' || state.tab === 'started-session'
 }
 
-/** The history of the workspace, with a note while a new workspace has none. */
+/**
+ * The history of the workspace, with a note while a new workspace has none.
+ * The closed session that waits for its wake-up comes first, as
+ * `wakeUpHistory` says.
+ */
 export function historyFor(state: WorkspaceState): readonly MenuEntryData[] {
   return isNew(state)
     ? [{ kind: 'note', text: 'Sessions that you close show here.' }]
-    : historyEntries
+    : [...wakeUpHistory(state), ...historyEntries]
 }
 
 /**
@@ -154,8 +159,9 @@ function previewTabs(state: WorkspaceState): WorkspaceTab[] {
  * can be the temporary tab, as `withTemporaryTab` draws it. The tab of
  * README.md after the kept skill tab of `plans` leads to the screen of
  * that row, as `readmeBesideKeptSkill` says. The Preview tabs show after
- * the code file. The tabs of the open explanations come last, as
- * `explainTabs` says.
+ * the code file. A closed session that its wake-up opened again comes back
+ * at the end of the row, as `reopenedTab` says. The tabs of the open
+ * explanations come last, as `explainTabs` says.
  */
 export function tabsFor(
   state: WorkspaceState,
@@ -270,6 +276,8 @@ export function tabsFor(
       selected: true,
     })
   }
+  const reopened = reopenedTab(state)
+  if (reopened) tabs.push(reopened)
   const background = state.conversation === 'session-links'
   const active =
     (background ? tabs[0] : undefined) ??
@@ -278,9 +286,12 @@ export function tabsFor(
         tab.kind === 'session' && tab.selected && tab.key !== newSession.key,
     ) ??
     tabs[0]
+  // A tab that works beside the shown tab, such as a reopened session,
+  // keeps its mark.
   const states = tabs.map((tab) => ({
     ...tab,
-    running: tab === active && (running || background),
+    running:
+      tab.running === true || (tab === active && (running || background)),
   }))
   const row = state.tabRow === 'moved' ? withCodeMoved(states) : states
   return withTemporaryTab(state, [...row, ...explainTabs(state)])

@@ -4,6 +4,7 @@ import { orgWithLogin } from '../fixtures/orgLogins'
 import {
   linkedSession,
   startedSession,
+  watchChecksSession,
   workspaceSessions,
 } from '../fixtures/sessions'
 import { explanations } from '../fixtures/explanations'
@@ -19,8 +20,9 @@ export function viewerOf(state: WorkspaceState): PersonKey {
 /**
  * The starter of the open session. The viewer starts a new session with +,
  * and the creator of a new workspace started its one session. Cal started
- * both sessions of Checkout address autocomplete, and the empty session
- * that the viewer opens from his tab.
+ * both sessions of Checkout address autocomplete, the session that its
+ * wake-up opened again, and the empty session that the viewer opens from
+ * his tab.
  */
 function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
   switch (state.tab) {
@@ -32,6 +34,8 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
       return workspaceSessions[1].starter
     case 'started-session':
       return startedSession.starter
+    case 'reopened-session':
+      return watchChecksSession.starter
     case 'explanation':
       return explanations.count.starter
     case 'session':

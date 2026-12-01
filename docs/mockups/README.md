@@ -80,7 +80,8 @@ operator section. Its linked page
 [the pull request bar](catalogue-bar.md) gives `app/banner` and its child
 pages. Its linked page [New workspace](catalogue-new-workspace.md) gives
 `app/new-workspace/start-branch` and its child pages. The [chat and automations](catalogue-chat-and-automations.md) page gives
-the child pages and flows of `app/chat` and `app/automations`. The
+the child pages and flows of `app/chat` and `app/automations`. Its linked
+page [wake-ups](catalogue-wake-ups.md) gives `app/chat/wake-ups`. The
 [workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)
 page gives the child pages and flows of `app/workspace-links`,
 `app/file-mentions`, `app/skill-mentions`, and `app/tools`.

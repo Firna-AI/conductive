@@ -2,15 +2,24 @@ import { p } from './agentText'
 import type { ChatItem } from './conversations'
 import { autocompleteSessions, sessionLink } from './sessionLinks'
 import {
+  wakeUpReopenConversationKeys,
+  wakeUpReopenConversations,
+} from './wakeUpReopenConversations'
+import {
   checksTurn,
   checksWakeUp,
   missedWakeUp,
+  readingChecks,
   stagingTurn,
   threeTurn,
   wakeUpTexts,
   wakeUpTimes,
   type WakeUpItem,
 } from './wakeUps'
+import {
+  wakeUpStopConversationKeys,
+  wakeUpStopConversations,
+} from './wakeUpStopConversations'
 
 /** The keys of the chats of wake-ups, for the workspace state. */
 export const wakeUpConversationKeys = [
@@ -25,12 +34,13 @@ export const wakeUpConversationKeys = [
   'wake-up-reconnect',
   'wake-up-reconnect-org',
   'wake-up-next-message',
-  'wake-up-closed',
   'wake-up-archived',
   'wake-up-cancelled',
   'wake-up-cancelled-one',
   'wake-up-cancelled-left',
   'wake-up-cancelled-from',
+  ...wakeUpStopConversationKeys,
+  ...wakeUpReopenConversationKeys,
 ] as const
 
 type WakeUpConversationKey = (typeof wakeUpConversationKeys)[number]
@@ -39,6 +49,7 @@ type WakeUpConversationKey = (typeof wakeUpConversationKeys)[number]
 export const wakeUpRunningConversations: readonly WakeUpConversationKey[] = [
   'wake-up-fired',
   'wake-up-during-turn',
+  'wake-up-reopened',
 ]
 
 function done(id: string, target: string, detail?: string): ChatItem {
@@ -77,20 +88,6 @@ const stagingWakeUp = pending(
  * on, so the workspace still works.
  */
 const canceller = sessionLink(autocompleteSessions.debounce)
-
-/** The turn that the wake-up of the checks starts, while it reads them. */
-function readingChecks(elapsed: string): ChatItem[] {
-  return [
-    {
-      kind: 'tool',
-      id: 'checks-read',
-      tool: 'run',
-      target: 'gh pr checks 482',
-      status: 'running',
-    },
-    { kind: 'working', id: 'working', elapsed },
-  ]
-}
 
 /**
  * The end of the turn of the wake-up: a check failed, so the agent read
@@ -203,7 +200,6 @@ export function wakeUpConversations(history: readonly ChatItem[]) {
       }),
     ],
     'wake-up-next-message': [...checks, missedWakeUp({ kind: 'next-message' })],
-    'wake-up-closed': [...checks, missedWakeUp({ kind: 'session-closed' })],
     'wake-up-archived': [
       ...checks,
       missedWakeUp({ kind: 'archived' }, wakeUpTimes.dayAfterArchive),
@@ -223,5 +219,7 @@ export function wakeUpConversations(history: readonly ChatItem[]) {
       ...checks,
       checksWakeUp({ state: 'cancelled', from: canceller }),
     ],
+    ...wakeUpStopConversations(history),
+    ...wakeUpReopenConversations(history),
   } as const satisfies Record<WakeUpConversationKey, readonly ChatItem[]>
 }
