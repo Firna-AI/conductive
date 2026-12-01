@@ -182,6 +182,14 @@ day questioned the first time limits. The calls below hold its answers.
     no Pong can arrive while a large event goes out. The options check
     found that a first version closed such a connection on each try, so a
     large event below about 11 KB per second never got through.
+  - **The silence limit waits for local work.** When the limit ends while
+    the link works on a frame that it received, or while the loop checks a
+    repository move, the limit starts again. The Pings go on. My call, from
+    review finding 4 of round 2, 1 December 2026. Reason: the runner reads
+    no frame during such work, so a Pong waits unread, and a slow save
+    must not close a working connection. A separate reader for each
+    connection was the wider fix. It rebuilds the receive path, so it goes
+    to the follow-up item `plans/follow-ups/runner-socket-reads-during-local-work.md`.
   - **The kernel ends a dead send: 90 seconds.** The runner sets the Linux
     socket option `TCP_USER_TIMEOUT` to 90 seconds. The kernel then ends
     the connection when sent data stays unacknowledged for 90 seconds, and
@@ -331,7 +339,7 @@ Depends on: 1, 2, 3
       `cargo test -p cnd-runner`, and `cargo test --workspace`. Run each
       new asynchronous test 10 times.
 - [x] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
@@ -342,6 +350,11 @@ Depends on: 1, 2, 3
     rules, applied D. Finding 3, Low: the timeout exits stop the
     connection tasks twice, applied A. The record is
     `.context/reviews/calummoore/runner-reconnect-after-a-stalled-morv/findings.md`.
+  - Round 2, commit `105a86ebb`: two findings, each `fix now`. Finding 4,
+    High: slow local work makes the silence limit close a working
+    connection, applied C, with the wider fix B split off to a follow-up
+    item. Finding 5, Medium: no test fails when a receive ignores the end
+    of its connection, applied B. No review runs after this fix round.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the

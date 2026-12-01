@@ -16,7 +16,7 @@ use tokio::sync::Mutex;
 use crate::clock::Clock;
 use crate::config::ConnectionRequest;
 use crate::error::{Error, Result};
-use crate::socket::{Connector, Socket};
+use crate::socket::Connector;
 use crate::state::store::EventStore;
 
 use super::active_socket::ActiveSocket;
@@ -118,11 +118,11 @@ impl SavedRunnerLink {
             active.socket.take().inspect(|socket| socket.cancel())
         };
         if let Some(active) = current {
-            self.close_socket(active.socket.as_ref()).await;
+            self.close_socket(&active).await;
         }
     }
 
-    async fn close_socket(&self, socket: &dyn Socket) {
+    async fn close_socket(&self, socket: &ActiveSocket) {
         tokio::select! {
             biased;
             _ = socket.close() => {},
@@ -144,21 +144,21 @@ impl SavedRunnerLink {
             active.socket.clone()
         };
         if let Some(active) = current {
-            let _ = self.write(&active, active.socket.send(&message)).await;
+            let _ = self.write(active.generation, active.send(&message)).await;
         }
     }
 
     /// Disconnect after a failed write. A canceled write belongs to an ended connection.
     pub(super) async fn write(
         &self,
-        active: &ActiveSocket,
-        operation: impl Future<Output = Result<()>>,
+        generation: u64,
+        operation: impl Future<Output = Option<Result<()>>>,
     ) -> Result<()> {
-        let Some(result) = active.until_closed(operation).await else {
+        let Some(result) = operation.await else {
             return Err(Error::Disconnected);
         };
         if result.is_err() {
-            self.disconnect(active.generation).await;
+            self.disconnect(generation).await;
         }
         result
     }
@@ -185,7 +185,7 @@ impl RunnerLink for SavedRunnerLink {
             }
         };
         if !installed {
-            self.close_socket(current.socket.as_ref()).await;
+            self.close_socket(&current).await;
             return Err(Error::Disconnected);
         }
         let hello = RunnerHello::Hello {
@@ -215,8 +215,8 @@ impl RunnerLink for SavedRunnerLink {
             services: self.services_offered.then_some(true),
         };
         self.write(
-            &current,
-            current.socket.send(&RunnerToWorkspace::RunnerHello(hello)),
+            generation,
+            current.send(&RunnerToWorkspace::RunnerHello(hello)),
         )
         .await
     }
@@ -226,7 +226,7 @@ impl RunnerLink for SavedRunnerLink {
         let Some(active) = self.connection.lock().await.socket.clone() else {
             return Err(Error::Disconnected);
         };
-        self.write(&active, active.socket.ping()).await
+        self.write(active.generation, active.ping()).await
     }
 
     fn welcome_received(&self) -> bool {
@@ -235,6 +235,10 @@ impl RunnerLink for SavedRunnerLink {
 
     fn sending(&self) -> bool {
         self.status.sending()
+    }
+
+    fn processing(&self) -> bool {
+        self.status.processing()
     }
 
     async fn step(&self) -> Result<LinkUpdate> {

@@ -3,16 +3,17 @@
 use std::future::Future;
 use std::sync::Arc;
 
+use cnd_runner_interface::runner_handshake::RunnerToWorkspace;
 use tokio_util::sync::CancellationToken;
 
-use crate::socket::Socket;
+use crate::error::Result;
+use crate::socket::{Inbound, Socket};
 
 /// One socket and the signal that ends its pending work.
 pub(super) struct ActiveSocket {
     /// Generation that owns this socket.
     pub(super) generation: u64,
-    /// Transport for this generation.
-    pub(super) socket: Arc<dyn Socket>,
+    socket: Arc<dyn Socket>,
     ended: CancellationToken,
 }
 
@@ -31,8 +32,27 @@ impl ActiveSocket {
         self.ended.cancel();
     }
 
-    /// Stop pending socket IO when this generation ends.
-    pub(super) async fn until_closed<T>(&self, operation: impl Future<Output = T>) -> Option<T> {
+    /// Send a message. None means this generation ended.
+    pub(super) async fn send(&self, message: &RunnerToWorkspace) -> Option<Result<()>> {
+        self.until_closed(self.socket.send(message)).await
+    }
+
+    /// Send a Ping. None means this generation ended.
+    pub(super) async fn ping(&self) -> Option<Result<()>> {
+        self.until_closed(self.socket.ping()).await
+    }
+
+    /// Receive a frame. `None` means this generation ended. `Some(Ok(None))` means peer closure.
+    pub(super) async fn receive(&self) -> Option<Result<Option<Inbound>>> {
+        self.until_closed(self.socket.receive()).await
+    }
+
+    /// Send the close frame even after this generation ends.
+    pub(super) async fn close(&self) -> Result<()> {
+        self.socket.close().await
+    }
+
+    async fn until_closed<T>(&self, operation: impl Future<Output = T>) -> Option<T> {
         tokio::select! {
             biased;
             _ = self.ended.cancelled() => None,

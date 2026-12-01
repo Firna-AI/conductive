@@ -47,6 +47,9 @@ impl RunnerLink for Link {
     fn sending(&self) -> bool {
         false
     }
+    fn processing(&self) -> bool {
+        false
+    }
     async fn step(&self) -> Result<LinkUpdate> {
         Steps::next(&self.effects).await
     }

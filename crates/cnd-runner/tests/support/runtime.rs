@@ -7,6 +7,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use cnd_runner::clock::Clock;
 use cnd_runner::error::{Error, Result};
+use cnd_runner::relocation::RepositoryFolders;
 use cnd_runner::runtime::{CommandHandler, RunExit, Runner, RunnerCore};
 use cnd_runner::update::NoUpdates;
 use cnd_runner_interface::runner_commands::RunnerCommand;
@@ -57,15 +58,31 @@ impl Running {
 
     /// Start the runner with the given clock for connection timers and retries.
     pub(crate) async fn start_with_clock(h: &Fixture, clock: Arc<dyn Clock>) -> Self {
+        Self::configured(h, clock, None).await
+    }
+
+    /// Start the runner with the given repository move checks.
+    pub(crate) async fn start_with_folders(h: &Fixture, folders: RepositoryFolders) -> Self {
+        Self::configured(h, Arc::new(FixedClock), Some(folders)).await
+    }
+
+    async fn configured(
+        h: &Fixture,
+        clock: Arc<dyn Clock>,
+        folders: Option<RepositoryFolders>,
+    ) -> Self {
         let (stop, shutdown) = watch::channel(false);
         let handler = Arc::new(Handler(AtomicUsize::new(0)));
-        let core = RunnerCore::new(
+        let mut core = RunnerCore::new(
             h.link.clone(),
             h.store.clone(),
             clock,
             handler.clone(),
             Arc::new(NoUpdates),
         );
+        if let Some(folders) = folders {
+            core = core.with_folders(folders);
+        }
         let mut running = Self {
             core: Box::pin(async move { core.run(shutdown).await }),
             handler,

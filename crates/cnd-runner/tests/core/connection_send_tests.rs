@@ -4,6 +4,7 @@ use std::task::Poll;
 use std::time::Duration;
 
 use cnd_runner::error::Error;
+use cnd_runner::link::ports::LinkUpdate;
 use cnd_runner_interface::api::Timestamp;
 use cnd_runner_interface::runner::RunnerEvent;
 use cnd_runner_interface::runner_commands::{RunnerBranches, RunnerCommand, RunnerControlCommand};
@@ -145,6 +146,26 @@ async fn ends_waiting_writes_after_a_failed_send_and_replays_the_event() {
         "a pending close must have a time limit"
     );
     running.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn disconnects_a_pending_receive_before_the_socket_close_finishes() {
+    let h = Fixture::new().await;
+    h.connected().await;
+    h.endpoint.state.lock().await.stall_next_close = true;
+    let mut step = h.link.step();
+    assert!(poll!(&mut step).is_pending());
+
+    let mut closing = h.link.close();
+    assert!(poll!(&mut closing).is_pending());
+    assert_eq!(h.endpoint.state.lock().await.close_attempts, 1);
+
+    let result = poll!(&mut step);
+    assert!(
+        matches!(result, Poll::Ready(Ok(LinkUpdate::Disconnected))),
+        "the pending receive must end while the socket close is held: {result:?}"
+    );
+    assert_eq!(h.endpoint.state.lock().await.closed_sockets, 0);
 }
 
 fn expected_event(event: RunnerEvent) -> RunnerEventEnvelope {

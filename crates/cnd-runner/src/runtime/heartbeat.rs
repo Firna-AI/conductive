@@ -34,13 +34,14 @@ impl<'a> Heartbeat<'a> {
         self.silence = self.clock.silence_limit();
     }
 
-    /// Run Pings until silence with no pending write. Canceling the wait keeps the timers and Ping.
-    pub(super) async fn wait_for_silence(&mut self) {
+    /// Run Pings until silence with no pending work. Local work can defer the silence limit.
+    /// Canceling the wait keeps the timers and Ping.
+    pub(super) async fn wait_for_silence(&mut self, local_work: bool) {
         loop {
             tokio::select! {
                 biased;
                 _ = &mut self.silence => {
-                    if !self.link.sending() {
+                    if !(local_work || self.link.sending() || self.link.processing()) {
                         tracing::warn!("The runner connection was silent for too long.");
                         return;
                     }

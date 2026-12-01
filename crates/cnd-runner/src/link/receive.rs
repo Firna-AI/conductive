@@ -18,9 +18,10 @@ impl SavedRunnerLink {
         let Some(active) = self.connection.lock().await.socket.clone() else {
             return Ok(LinkUpdate::Disconnected);
         };
-        let Some(inbound) = active.until_closed(active.socket.receive()).await else {
+        let Some(inbound) = active.receive().await else {
             return Ok(LinkUpdate::Disconnected);
         };
+        let _processing = matches!(&inbound, Ok(Some(_))).then(|| self.status.begin_processing());
         let result = match inbound {
             Ok(Some(Inbound::Message(message))) => self.receive(message, active.generation).await,
             Ok(Some(Inbound::Heartbeat)) => Ok(LinkUpdate::Progress),

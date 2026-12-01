@@ -4,6 +4,8 @@
 
 #[path = "core/connection_health_tests.rs"]
 mod connection_health_tests;
+#[path = "core/connection_local_work_tests.rs"]
+mod connection_local_work_tests;
 #[path = "core/connection_send_tests.rs"]
 mod connection_send_tests;
 #[path = "core/connection_tests.rs"]

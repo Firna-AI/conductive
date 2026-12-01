@@ -49,6 +49,9 @@ pub trait RunnerLink: Send + Sync {
     /// Check for pending sends or Pings without waiting for a lock.
     /// Pending writes include waits for the connection or socket sender.
     fn sending(&self) -> bool;
+    /// Check whether a step is processing a received frame.
+    /// This method never waits for a lock.
+    fn processing(&self) -> bool;
     /// Process one message. A single runtime owner drives this method.
     /// Keep this future until it finishes or the connection ends: receipt precedes processing.
     async fn step(&self) -> Result<LinkUpdate>;

@@ -31,7 +31,7 @@ pub trait Clock: Send + Sync {
     async fn ping_delay(&self) {
         tokio::time::sleep(Duration::from_secs(30)).await;
     }
-    /// Allow 90 seconds for the next link step to finish.
+    /// Wait 90 seconds without an incoming frame to check for silence.
     async fn silence_limit(&self) {
         tokio::time::sleep(Duration::from_secs(90)).await;
     }

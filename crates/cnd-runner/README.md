@@ -77,9 +77,10 @@ Each connect or welcome timeout doubles both limits for the next attempt.
 Each limit is capped at four minutes. A welcome resets both limits.
 The runtime schedules a WebSocket Ping every 30 seconds from the start of the connection.
 Each Ping runs on its own task. The runtime aborts a pending Ping when the connection ends.
-An incoming Ping or Pong counts as a completed link step.
-After 90 seconds without a completed step, the runtime closes the connection.
-If a send or Ping is pending at that limit, the runtime starts a new silence interval.
+Incoming Ping and Pong frames reset the silence timer.
+The runtime closes the connection after 90 seconds without an incoming frame.
+If a send, Ping, received frame, or repository move check is still in progress
+at the limit, the runtime starts a new silence interval. Pings continue during that work.
 On Linux and Android, the socket sets `TCP_USER_TIMEOUT` to 90 seconds.
 The kernel can then end a connection whose data stays unacknowledged.
 Closing a connection cancels its pending socket work.

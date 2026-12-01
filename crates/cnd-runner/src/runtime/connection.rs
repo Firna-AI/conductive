@@ -109,7 +109,7 @@ impl RunnerCore {
                                     biased;
                                     _ = async { let _ = shutdown.wait_for(|stopped| *stopped).await; } => return ConnectionEnd::Shutdown,
                                     target = check_move(self.folders.as_ref(), self.link.as_ref(), request) => target,
-                                    _ = heartbeat.wait_for_silence() => break,
+                                    _ = heartbeat.wait_for_silence(true) => break,
                                 };
                                 relocation = target.or(relocation);
                             } else if self.handler.command(*command).is_err() { tracing::warn!("The runner command could not finish."); }
@@ -120,7 +120,7 @@ impl RunnerCore {
                     }
                     step = self.link.step();
                 },
-                _ = heartbeat.wait_for_silence() => break,
+                _ = heartbeat.wait_for_silence(false) => break,
                 _ = &mut welcome, if waiting_for_welcome => {
                     if !self.link.welcome_received() {
                         *stalls = stalls.saturating_add(1);

@@ -36,10 +36,8 @@ impl SavedRunnerLink {
         };
         Ok(self
             .write(
-                &active,
-                active
-                    .socket
-                    .send(&RunnerToWorkspace::RunnerServiceMessage(message)),
+                active.generation,
+                active.send(&RunnerToWorkspace::RunnerServiceMessage(message)),
             )
             .await
             .is_ok())
