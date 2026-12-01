@@ -80,7 +80,7 @@ describe('the Skills section of an admin', () => {
       loaded: {
         value: 'acme/agent-skills',
         saveOff: true,
-        text: "Skills Agents in every workspace use the skills of a GitHub repository, and get its updates within minutes. The repository must be public. Repository Changes here apply at the next start of each workspace. Trust this skills repository Claude runs no automatic commands from any skill or custom slash command, including the workspace's own. Agents can still choose to run commands that a skill suggests. Running cloud computers keep their current trust until their next start or resume. How trust works 2 skills databases testing Save repository",
+        text: "Skills Agents in every workspace use the skills of a GitHub repository, and get its updates within minutes. The repository must be public. Repository Changes here apply at the next start or resume of each cloud computer. Rules file Agents in every workspace follow this file. Changes here apply at the next start or resume of each cloud computer. Trust this skills repository Claude runs no automatic commands from any skill or custom slash command, including the workspace's own. Agents can still choose to run commands that a skill suggests. Running cloud computers keep their current trust until their next start or resume. How trust works 2 skills databases testing Save repository",
         skills: ['databases', 'testing'],
       },
       typed: { saveOff: false, skills: ['databases', 'testing'] },
@@ -92,6 +92,7 @@ describe('the Skills section of an admin', () => {
       writes: [
         {
           skillsRepository: 'https://github.com/acme/team-skills',
+          skillsRulesFile: '',
           trustedSkillsRepository: '',
         },
       ],
@@ -125,7 +126,13 @@ describe('the Skills section of an admin', () => {
       trust: null,
       skills: null,
       notices: [],
-      writes: [{ skillsRepository: '', trustedSkillsRepository: '' }],
+      writes: [
+        {
+          skillsRepository: '',
+          skillsRulesFile: '',
+          trustedSkillsRepository: '',
+        },
+      ],
     })
   })
 

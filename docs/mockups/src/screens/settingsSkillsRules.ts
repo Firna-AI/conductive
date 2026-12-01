@@ -1,4 +1,4 @@
-import type { SkillsRules } from '../components/settings/SkillsRulesFile'
+import type { SkillsRules } from '../components/settings/skillsRules'
 import { misspelledRulesFile, skillsRulesFile } from '../fixtures/computer'
 import type { OrgSettingsState } from './orgSettingsState'
 import { namesRepository, skillsDraft } from './settingsSkills'

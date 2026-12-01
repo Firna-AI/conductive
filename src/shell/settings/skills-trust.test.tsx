@@ -107,6 +107,7 @@ describe('the trust choice of an admin', () => {
       writes: [
         {
           skillsRepository: 'https://github.com/Acme/Team-Skills',
+          skillsRulesFile: '',
           trustedSkillsRepository: 'https://github.com/Acme/Team-Skills',
         },
       ],
@@ -208,7 +209,11 @@ describe('the trust choice of an admin', () => {
           skillsRepository: 'acme/agent-skills',
           trustedSkillsRepository: 'acme/agent-skills',
         },
-        { skillsRepository: 'acme/team-skills', trustedSkillsRepository: '' },
+        {
+          skillsRepository: 'acme/team-skills',
+          skillsRulesFile: '',
+          trustedSkillsRepository: '',
+        },
       ],
     })
   })

@@ -1,6 +1,8 @@
 import type { SkillsLookup } from '../../../../../../src/ui/components/settings/skillsCopy'
-import type { SkillsRules } from '../../../components/settings/SkillsRulesFile'
-import type { RulesFileLookup } from '../../../components/settings/skillsRulesFileCopy'
+import type {
+  RulesFileLookup,
+  SkillsRules,
+} from '../../../components/settings/skillsRules'
 import { agentSkills, skillsRulesFile } from '../../../fixtures/computer'
 
 /** Why a saved repository gives no list, as the other results of `SkillsLookup`. */

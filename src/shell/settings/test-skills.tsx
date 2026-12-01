@@ -1,12 +1,15 @@
+import rulesStyles from '../../ui/components/settings/SkillsRulesFile.module.css'
 import trustStyles from '../../ui/components/settings/SkillsTrust.module.css'
 import { requestLines } from '../../app/test-kit'
 import {
   orgSettingsPaths,
+  type OrgSettingsResponse,
   type SkillsRepositoryLookupResponse,
+  type SkillsRulesFileLookup,
 } from '../../shared/org-settings'
 import { byRole, queryByRole } from '../../test-support/dom-queries'
 import type { FakeApiServer } from '../../test-support/fake-api'
-import { FAKE_IDS } from '../../test-support/fixtures/core'
+import { coreFixtures, FAKE_IDS } from '../../test-support/fixtures/core'
 import { mountScreen, settle } from '../test-mount'
 import { startedApp } from '../test-render'
 import { ComputerTab } from './ComputerTab'
@@ -28,6 +31,26 @@ export function lookup(
     clashes: [],
     ...fields,
   }
+}
+
+/**
+ * The settings of Acme, which saved acme/agent-skills untrusted, with this
+ * saved rules file and these other fields.
+ */
+export function settingsWith(
+  skillsRulesFile: string,
+  fields: Partial<OrgSettingsResponse['settings']> = {},
+): OrgSettingsResponse {
+  const { settings } = coreFixtures().settings
+  return { settings: { ...settings, skillsRulesFile, ...fields } }
+}
+
+/** What the lookup found at a saved path: a file of this size. */
+export function fileAt(
+  path: string,
+  sizeBytes: number | null,
+): SkillsRulesFileLookup {
+  return { path, kind: 'file', sizeBytes }
 }
 
 /**
@@ -95,6 +118,43 @@ export function trustOf(
   return {
     on: control.getAttribute('aria-checked') === 'true',
     hint: row?.querySelector(`.${trustStyles.hint}`)?.textContent ?? null,
+  }
+}
+
+/** The Rules file field of an admin, or `null` while it is hidden. */
+export function rulesField(view: HTMLElement): HTMLInputElement | null {
+  const input = queryByRole('textbox', 'Rules file', view)
+  if (input === null) return null
+  if (!(input instanceof HTMLInputElement)) throw new Error('No field.')
+  return input
+}
+
+/** The lines under a field, as a screen reader reads them. */
+function linesOf(input: HTMLElement): string {
+  return (input.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ')
+}
+
+/**
+ * The Rules file field that the section of an admin shows: its text, its
+ * hint, and the line of its suggestion without the button, or `null`
+ * while the field is hidden.
+ */
+export function rulesOf(
+  view: HTMLElement,
+): { value: string; hint: string; suggestion: string | null } | null {
+  const input = rulesField(view)
+  if (!input) return null
+  const line = input
+    .closest(`.${rulesStyles.field}`)
+    ?.querySelector(`.${rulesStyles.found}`)
+  return {
+    value: input.value,
+    hint: linesOf(input),
+    suggestion: line?.textContent ?? null,
   }
 }
 

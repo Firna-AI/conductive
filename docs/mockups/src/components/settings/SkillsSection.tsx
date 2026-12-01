@@ -12,13 +12,14 @@ import {
   type SkillsLookup,
   skillsCopy as copy,
 } from '../../../../../src/ui/components/settings/skillsCopy'
+import { skillsRulesFileCopy as rulesCopy } from '../../../../../src/ui/components/settings/skillsRulesFileCopy'
 import { rulesFileField } from '../../entries/components/settings/SkillsRulesFile.mockup'
 import {
   savedTrustHint,
   trustSwitch,
 } from '../../entries/components/settings/SkillsTrust.mockup'
 import { LookupResult, RulesFileResult } from './SkillsLookupResult'
-import { rulesFileDetail, type SkillsRules } from './SkillsRulesFile'
+import { rulesFileDetail, type SkillsRules } from './skillsRules'
 import { type SkillsTrust, trustDetail } from './SkillsTrust'
 import { defined } from '../../defined'
 
@@ -40,6 +41,38 @@ function RepositoryField(props: { value: string }) {
       size={field}
       spellCheck={false}
       value={props.value}
+    />
+  )
+}
+
+/**
+ * The Rules file field of an admin. While it is empty, it suggests the
+ * file that the lookup of the saved repository found, with Use this file,
+ * which only fills the field.
+ */
+function RulesFile(props: {
+  path: string
+  cleared: boolean
+  suggestion?: string
+}) {
+  const { suggestion } = props
+  return (
+    <rulesFileField.Component
+      cleared={props.cleared}
+      moklyInstance="rules-file"
+      value={props.path}
+      {...defined({
+        suggestion,
+        use:
+          suggestion === undefined ? undefined : (
+            <actionButton.Component
+              accessibilityLabel={rulesCopy.use.spoken(suggestion)}
+              moklyInstance="use-rules-file"
+            >
+              {rulesCopy.use.label}
+            </actionButton.Component>
+          ),
+      })}
     />
   )
 }
@@ -107,6 +140,7 @@ export function SkillsSection(props: {
 }) {
   const saved = props.repository ?? ''
   const { rules, trust } = props
+  const savesRulesFile = (rules?.saved ?? '') !== ''
   if (props.readOnly) {
     return (
       <section.Component
@@ -125,6 +159,7 @@ export function SkillsSection(props: {
         <LookupResult
           lookup={props.lookup}
           repository={saved}
+          rulesFile={savesRulesFile}
           viewer={props.readOnly}
         />
       </section.Component>
@@ -154,13 +189,10 @@ export function SkillsSection(props: {
     >
       <RepositoryField value={value} />
       {rules ? (
-        <rulesFileField.Component
+        <RulesFile
           cleared={replaced && rules.saved !== ''}
-          moklyInstance="rules-file"
-          value={path}
-          {...defined({
-            suggestion: replaced ? undefined : rules.lookup?.suggestion,
-          })}
+          path={path}
+          suggestion={replaced ? undefined : rules.lookup?.suggestion}
         />
       ) : null}
       {trust ? (
@@ -171,7 +203,12 @@ export function SkillsSection(props: {
         />
       ) : null}
       <RulesFileResult rules={rules} viewer="admin" />
-      <LookupResult lookup={props.lookup} repository={saved} viewer="admin" />
+      <LookupResult
+        lookup={props.lookup}
+        repository={saved}
+        rulesFile={savesRulesFile}
+        viewer="admin"
+      />
     </section.Component>
   )
 }

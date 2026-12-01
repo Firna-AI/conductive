@@ -11,8 +11,7 @@ import {
   skillsNoticeText,
   type SkillsViewer,
 } from '../../../../../src/ui/components/settings/skillsCopy'
-import type { SkillsRules } from './SkillsRulesFile'
-import { rulesFileCause } from './skillsRulesFileCopy'
+import { rulesFileCause, type SkillsRules } from './skillsRules'
 import { defined } from '../../defined'
 
 /** The icon of each notice of a repository that gives no skills. */
@@ -25,12 +24,14 @@ const noSkillsIcons: Readonly<Record<NoSkillsCause, IconKey>> = {
 /**
  * The notice in place of the list, for a saved repository that gives no
  * skills. The lookup worked, and only the value needs a change, so the
- * notice is neutral.
+ * notice is neutral. `rulesFile` marks a saved path of a rules file, which
+ * a private repository does not give either.
  */
 function NoSkillsNotice(props: {
   cause: NoSkillsCause
   repository: string
   viewer: SkillsViewer
+  rulesFile: boolean
 }) {
   const text = skillsNoticeText(props)
   return (
@@ -50,14 +51,15 @@ function NoSkillsNotice(props: {
  * or a notice in place of the list. A lookup that did not end gives the
  * notice of data that did not load, with Try again. The list and the
  * notices belong to the saved repository, so unsaved text in the field
- * changes neither of them.
+ * changes neither of them. `rulesFile` marks a saved path of a rules file.
  */
 export function LookupResult(props: {
   lookup?: SkillsLookup
   repository: string
   viewer: SkillsViewer
+  rulesFile: boolean
 }) {
-  const { lookup, repository, viewer } = props
+  const { lookup, repository, viewer, rulesFile } = props
   if (lookup === undefined || repository === '') return null
   switch (lookup.result) {
     case 'failed':
@@ -74,6 +76,7 @@ export function LookupResult(props: {
         <NoSkillsNotice
           cause={lookup.result}
           repository={repository}
+          rulesFile={rulesFile}
           viewer={viewer}
         />
       )
@@ -83,6 +86,7 @@ export function LookupResult(props: {
           <NoSkillsNotice
             cause="without-skills"
             repository={repository}
+            rulesFile={rulesFile}
             viewer={viewer}
           />
         )

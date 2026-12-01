@@ -58,6 +58,7 @@ test('a reopened tab follows the repository saved by its closed tab', async () =
   held.hold('PATCH', settingsPath)
   const saving = computer.saveSkillsRepository({
     repository: 'acme/new-skills',
+    rulesFile: '',
     trusted: false,
   })
   computer.stop()
@@ -101,6 +102,38 @@ test('a script save refreshes a repository changed by another admin and hides th
   }).toEqual({
     waiting: { state: 'loading' },
     skills: { state: 'ready', value: newSkills },
+    lookups: 2,
+  })
+})
+
+test('a script save that brings a rules file saved by another admin hides the old list and looks the skills up again', async () => {
+  const { server, held, computer } = await openTab()
+  const rulesFile = {
+    ...oldSkills,
+    hasDefaultRulesFile: true,
+    rulesFile: { path: 'global/AGENT.md', kind: 'missing' as const },
+  }
+  server.json('PATCH', settingsPath, {
+    settings: {
+      ...saved,
+      skillsRulesFile: 'global/AGENT.md',
+      startupScript: 'npm run dev',
+    },
+  })
+  server.json('GET', skillsPath, rulesFile)
+  held.holdAnswer('GET', skillsPath)
+  await computer.saveScript('startupScript', 'npm run dev')
+  await flushMicrotasks()
+  const waiting = computer.skills.get()
+  held.release('GET', skillsPath)
+  await flushMicrotasks()
+  expect({
+    waiting,
+    skills: computer.skills.get(),
+    lookups: reads(server, skillsPath),
+  }).toEqual({
+    waiting: { state: 'loading' },
+    skills: { state: 'ready', value: rulesFile },
     lookups: 2,
   })
 })
@@ -173,6 +206,7 @@ test('an older lookup cannot replace the lookup after a repository save', async 
   server.json('GET', skillsPath, newSkills)
   await computer.saveSkillsRepository({
     repository: 'acme/new-skills',
+    rulesFile: '',
     trusted: false,
   })
   await flushMicrotasks()

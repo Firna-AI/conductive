@@ -508,16 +508,18 @@ Tags: ui
 
 Depends on: 1, 4
 
-- [ ] Add the Rules file field, its suggestion, and its notices to
+- [x] Add the Rules file field, its suggestion, and its notices to
       `src/shell/settings/SkillsSection.tsx`, and the read-only row to
+      `src/members/SkillsSection.tsx`, which this milestone split from
       `src/members/ComputerSections.tsx`, as the mockups show.
-- [ ] Move `docs/mockups/src/components/settings/skillsRulesFileCopy.ts`
+- [x] Move `docs/mockups/src/components/settings/skillsRulesFileCopy.ts`
       and the rules file part to `src/ui/components/settings/`.
-- [ ] Use the timing words of the design in the repository hint, and the
+- [x] Use the timing words of the design in the repository hint, and the
       private notice words for a saved path.
-- [ ] Add tests for the field and the notices.
-- [ ] Check the section in a browser. Save a screenshot under
-      `.context/skills-rules-file/`.
+- [x] Add tests for the field and the notices.
+- [x] Check the section in a browser. Save a screenshot under
+      `.context/skills-rules-file/`. The screenshots and the comparison
+      with the mockups are in `.context/skills-rules-file/ui/`.
 
 ## Milestone 7: Verification, commit, review, and pull request
 

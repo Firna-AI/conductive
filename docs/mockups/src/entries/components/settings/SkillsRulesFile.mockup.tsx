@@ -3,24 +3,29 @@ import type { SkillsViewer } from '../../../../../../src/ui/components/settings/
 import {
   RulesFileField,
   RulesFileNotice,
-} from '../../../components/settings/SkillsRulesFile'
-import type { RulesFileCause } from '../../../components/settings/skillsRulesFileCopy'
+} from '../../../../../../src/ui/components/settings/SkillsRulesFile'
+import {
+  type RulesFileCause,
+  skillsRulesFileCopy,
+} from '../../../../../../src/ui/components/settings/skillsRulesFileCopy'
 import {
   misspelledRulesFile,
   skillsRulesFile,
 } from '../../../fixtures/computer'
+import { actionButton } from '../common/actions.mockup'
 
 /**
  * The Rules file field of an admin under the Repository field of the
- * Skills section, registered with Mokly. Its suggestion uses the
- * registered text and button.
+ * Skills section, registered with Mokly. The app draws the same part, so
+ * its file stays plain, and the section supplies Use this file in the
+ * `use` slot.
  */
 export const rulesFileField = defineComponent({
   slug: 'rules-file-field',
   title: 'Rules file field',
   description:
     'The Rules file field of an admin, under the Repository field of the Skills section. It takes a path in the skills repository. Its hint says that agents in every workspace follow the file, and that changes apply at the next start or resume of each cloud computer. While it is empty, a line under it names a global/AGENTS.md that the lookup found, with Use this file, which fills the field. Its own page shows the saved global/AGENTS.md.',
-  relatedDocs: ['docs/protocol/org-skills.md'],
+  relatedDocs: ['docs/protocol/org-skills-rules-file.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -34,11 +39,13 @@ export const rulesFileField = defineComponent({
       suggestion: { type: 'string' },
     },
   } as const,
+  slots: ['use'],
   props: { value: skillsRulesFile, cleared: false },
   render: (props) => (
     <RulesFileField
       cleared={props.cleared}
       suggestion={props.suggestion}
+      use={props.use}
       value={props.value}
     />
   ),
@@ -49,6 +56,15 @@ export const rulesFileField = defineComponent({
       description:
         'An empty field while the lookup found global/AGENTS.md in the saved repository: the line under the hint names the file, and Use this file fills the field.',
       props: { value: '', suggestion: skillsRulesFile },
+      slots: {
+        use: (
+          <actionButton.Component
+            accessibilityLabel={skillsRulesFileCopy.use.spoken(skillsRulesFile)}
+          >
+            {skillsRulesFileCopy.use.label}
+          </actionButton.Component>
+        ),
+      },
     },
     {
       slug: 'cleared',
