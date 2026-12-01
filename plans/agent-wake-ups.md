@@ -1,6 +1,6 @@
 # Agent wake-ups that survive a stop
 
-Status: Active. On branch `calummoore/agent-scheduling-wake-future-nlp0`, no pull request yet. Cal chose 1 D, 4 B, and 5 B on 23 November 2026, and asked for the implementation. Milestones 1 to 6 are complete, and two review rounds ran. Review finding 7 waits for Cal too. The findings file is `.context/reviews/calummoore/agent-scheduling-wake-future-nlp0/findings.md`. Wake-up decisions 6 and 7, from the mockups, wait for Cal. They block only the Stop and Close rules. [PR #627](https://github.com/Firna-AI/conductive/pull/627) merged into `main` on 22 November 2026, and the branch took `main` at `c5616c6bf`. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/agent-scheduling-wake-future-nlp0`, no pull request yet. Cal chose 1 D, 4 B, and 5 B on 23 November 2026, and asked for the implementation. Milestones 1 to 6 are complete, and two review rounds ran. The findings file is `.context/reviews/calummoore/agent-scheduling-wake-future-nlp0/findings.md`. On 1 December 2026, Cal answered "1 = E" for review finding 7 (now wake-up decision 8), "2 = B" for wake-up decision 6, and "3 = D" for wake-up decision 7. No decision is open. The branch took `main` at `9d94cdcca` in merge `42b1f1bb6`. Milestones 8 to 12 build these three answers. [PR #627](https://github.com/Firna-AI/conductive/pull/627) merged into `main` on 22 November 2026, and the branch took `main` at `c5616c6bf`. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 An agent can ask to continue its work later only with the built-in cron
 tools of the Claude agent program. Those wake-ups live in the agent
@@ -111,7 +111,7 @@ Raised by the options check on 22 November 2026. Cal chose B on 23 November 2026
 
 ### Wake-up decision 6: What a Stop does to pending wake-ups
 
-Open. Raised by the mockups on 23 November 2026. The full item is in `.context/agent-wake/reports/m1-mockups.md`, item 1.
+Raised by the mockups on 23 November 2026. Cal chose B on 1 December 2026. The full item is in `.context/agent-wake/reports/m1-mockups.md`, item 1.
 
 - **Root question:** What happens to the pending wake-ups of a session when a member stops a turn of that session?
 - **Background:** The first design call said that an explicit Stop drops each wake-up that the session set before that Stop, as watch decision 5 D does for watches. The mockups show each pending wake-up as a card with Cancel. A Stop of one later turn would then also drop a wake-up for next week, with no line.
@@ -123,7 +123,7 @@ Open. Raised by the mockups on 23 November 2026. The full item is in `.context/a
 
 ### Wake-up decision 7: What a Close does to pending wake-ups
 
-Open. Raised by the mockups on 23 November 2026. The full item is in `.context/agent-wake/reports/m1-mockups.md`, item 2.
+Raised by the mockups on 23 November 2026. Cal chose D on 1 December 2026. The full item is in `.context/agent-wake/reports/m1-mockups.md`, item 2.
 
 - **Root question:** What happens to a pending wake-up when a member closes its session before its time?
 - **Background:** A Close of an idle session asks nothing. Decision 4 B lists a closed session among the cases where a wake-up can start no turn, so its line waits in a closed session, where nobody looks.
@@ -132,6 +132,16 @@ Open. Raised by the mockups on 23 November 2026. The full item is in `.context/a
 - **C.** A Close asks first when wake-ups wait, as the Close of a running session asks. After the Close, each one ends with the Cancel line of that member. Effort: Medium.
 - **D.** At its time, the wake-up opens its session again and starts its turn. Today a closed session refuses each tool message. Effort: Medium.
 - **Recommendation:** C. The member learns of the loss before it happens, and the question follows the Close of a running session.
+- **Chosen: D, on 1 December 2026.** So a closed session is no longer a case where a wake-up can start no turn, and decision 4 B keeps its other cases. A closed session still refuses each tool message of another session. The wake-up is set by a turn of the session itself, so it reopens the session as a reopen from the session history does.
+
+### Wake-up decision 8: Whose rights a moved wake-up uses
+
+Raised as review finding 7 by the checks of findings 1 and 5 on 23 November 2026. Cal chose E on 1 December 2026.
+
+- **Root question:** Whose rights does a wake-up use after it moves to a later turn?
+- **Background:** A wake-up that joins another member's running turn stored that turn's sender as its message sender. When the agent did not answer it before the turn ended, or a restart moved it, a continuation ran it as that member.
+- **D.** Before a continuation or a restart moves a wake-up, run the wake-up checks on it again. Effort: Large.
+- **Chosen: E.** A wake-up stores its setter as the sender of its message, also when it joins another member's running turn. The joined turn keeps its own sender and rights, as with a member message that joins a turn. A continuation then acts for the setter, and the existing dispatch check tests the setter on every path. This is also the wider fix D of review finding 9. Effort: Medium.
 
 ## Design
 
@@ -275,8 +285,8 @@ Use the `non-ui implementor` action. Merge `main` into the branch first.
 - [x] Add the three tool routes, with the calling-turn checks and the merge of repeats.
 - [x] Fire each wake-up through the delivery path of watches. Cover each case where no turn can start, as decision 4 says.
 - [x] Keep pending wake-ups at the idle stop. Add a test.
-- [ ] Apply the Stop rule of decision 6. Blocked until Cal answers.
-- [ ] Apply the Close rule of decision 7. Blocked until Cal answers.
+- [x] Apply the Stop rule of decision 6. Moved to Milestone 10 on 1 December 2026, when Cal answered.
+- [x] Apply the Close rule of decision 7. Moved to Milestone 10 on 1 December 2026, when Cal answered.
 - [x] Add the member Cancel route and the chat events for pending wake-ups, with the Cancel line of decision 5.
 - [x] Add the additive wake-up field to the runner command in `crates/cnd-runner-interface/`. Set it for a watch wake too, because background work lets only a member message restart the 30-day count, and the watch change of PR #627 left that gap.
 - [x] Check that the previous Worker keeps working with the new keys, as `migrations/README.md` says. A rollback must not lose a wake-up for good.
@@ -339,13 +349,67 @@ The report is `.context/agent-wake/reports/m6-runner.md`. The SDK probe evidence
 
 ## Milestone 7: Verification, commit, review, and pull request
 
-Depends on: every other milestone
+Depends on: every other milestone. Its last two TODOs run after Milestone 12.
 
 - [x] Run the targeted tests, the complete gate, and the Rust checks named in `AGENTS.md`. The gate passed on `331e33b70`. The doctests could not run here, because the sandbox has no `rustdoc`. CI runs them.
 - [x] Commit with Conventional Commits and push the branch.
 - [x] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
 - [ ] Open the pull request. Its description gives the decisions and the design calls of this plan with their dates, a permalink to this plan, the follow-up items that the change adds, and two breaking changes: the removal of the cron tools and bundled `/loop` for agents, and the durable jobs that older runs left in `.claude/scheduled_tasks.json`, which never fire.
+
+## Milestone 8: Mockups for Stop and the reopened session
+
+Tags: mockup
+
+Depends on: none
+
+Use the `ui implementor` action. Mockup screens live in `docs/mockups/`, and shared parts in `src/ui/`, as the repository guide says since #661.
+
+- [ ] Draw the stop line that names the wake-ups that the Stop dropped, such as "You stopped the agent · 2 wake-ups cancelled", with one and with several, and with earlier wake-ups that stay as cards (decision 6 B). Put the words in `src/ui/components/chat/wakeUpCopy.ts` or beside the stop words.
+- [ ] Draw a closed session that a wake-up opens again: the tab comes back, and the wake-up line starts the turn (decision 7 D). Remove the `not-started/closed` variant, and its words, because that case no longer exists.
+- [ ] Run `npm run mockups:check`. Smoke-test the changed pages at desktop and phone sizes.
+
+## Milestone 9: Documentation and protocol for decisions 6, 7, and 8
+
+Depends on: 8
+
+Use the `docs implementor` action.
+
+- [ ] `docs/protocol/wake-ups-delivery.md`: replace the plan links of Stop and Close with the rules of decisions 6 B and 7 D. Remove the closed session from the cases where a wake-up can start no turn. State the sender of a joined wake-up (decision 8 E).
+- [ ] `docs/protocol/message-lines.md`, `wake-ups-chat.md`, `session-management.md`, `session-calls.md`, `session-transcripts.md`, and `chat-and-events.md`: the sender line of a joined wake-up, the stop line with dropped wake-ups, and the reopen of a closed session by its own wake-up.
+- [ ] Read both legal pages and every public guide in full. Update each sentence that restates a changed fact. Set the effective dates to the date of the change.
+- [ ] Check each relative link of each changed Markdown file.
+
+## Milestone 10: Worker rules for decisions 6, 7, and 8
+
+Depends on: 9
+
+Use the `non-ui implementor` action.
+
+- [ ] Decision 8 E: store the setter as the sender of a wake-up message, also when it joins another member's running turn. The joined turn keeps its own sender. Tests: a continuation and a restart that move a joined wake-up act for the setter. A setter without access at dispatch ends the wake-up with its line, and the joined turn's other input runs.
+- [ ] Decision 6 B: an explicit Stop drops the pending wake-ups that the stopped turn set, and the stop event carries what it dropped. Earlier wake-ups stay. The idle stop keeps all. Tests: a Stop with wake-ups of the stopped turn and of an earlier turn, a `stop_session`, and a close that stops a turn.
+- [ ] Decision 7 D: delivery reopens a closed session and starts the turn. An archived workspace still ends the wake-up with its line. Tests: a closed idle session, a session closed with a stop, and a reopen while a tab is open.
+- [ ] Update the READMEs and key-code pages of the changed areas.
+
+## Milestone 11: Chat for decisions 6 and 7
+
+Tags: ui
+
+Depends on: 8, 10
+
+Use the `ui implementor` action.
+
+- [ ] Render the stop line with the dropped wake-ups, in the chat, the loaded history, and a copy.
+- [ ] Bring a reopened session back to the tabs from the live events. Remove the closed-session words of the could-not-start line.
+- [ ] Check the screens in a browser at desktop and phone sizes. Save the screenshots in `.context/agent-wake/`.
+
+## Milestone 12: Verification and review of decisions 6, 7, and 8
+
+Depends on: 8, 9, 10, 11
+
+- [ ] Run the complete gate and the Rust checks named in `AGENTS.md`.
+- [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill. Apply the fix rule, re-review once, and report.
+- [ ] Then do the last two TODOs of Milestone 7: delete this plan and open the pull request.
 
 ## Post-merge follow-up (non-blocking)
 
