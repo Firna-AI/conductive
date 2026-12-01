@@ -94,7 +94,7 @@ const SKILLS = [
   'expired',
 ] as const
 
-export type DevSkills = (typeof SKILLS)[number]
+type DevSkills = (typeof SKILLS)[number]
 
 /** The saved rules file of Acme, as the pages of the mockups name them. */
 const SKILLS_RULES = ['saved', 'not-found', 'large'] as const
