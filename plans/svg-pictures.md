@@ -81,6 +81,21 @@ These are my calls of 1 December 2026.
    `app/files/image` already has four screens, and a page has at most five.
 10. The files development page gets the sample `public/logo.svg`, so that
     a browser check can open an SVG file tab.
+11. Each picture format has one rule in `src/files/page/file-view.ts`: its
+    media type, and whether it is a drawing, a picture whose file is text.
+    The chat keeps the line target of a drawing, and the file tab gives a
+    drawing its switch. Reason: the review found that a line link to an
+    SVG file lost its line, because the chat dropped lines for each
+    picture.
+12. The text views of an SVG file need UTF-8 text, as for each other file.
+    When the source cannot show, a drawing that does not draw offers
+    Download in place of "Select Source to see its text." Reason: the tab
+    must not point to a view that has no text. Reading other encodings is
+    the follow-up item `plans/follow-ups/non-utf8-text-files-show-as-binary.md`.
+13. The mockup drawing is 340 by 120 px, so that it fits the phone and the
+    desktop frames at 100%, as its zoom bar says. A measured fit for each
+    picture mockup is the follow-up item
+    `plans/follow-ups/mockup-picture-zoom-label-is-fixed.md`.
 
 Contract owners:
 

@@ -87,6 +87,10 @@ picture at `app/files/image` and its variants, and an SVG file at
 - When the browser cannot draw the SVG, Preview shows "This drawing cannot
   show" and "Select Source to see its text." Source still shows the text.
   Copy gives the text in both views, because an SVG file is text.
+- These text views need UTF-8 text, as each other text file does. For an
+  SVG file in another encoding, such as UTF-16, Source and Copy act as for
+  a binary file, and a picture that the browser cannot draw shows "Download
+  this file to open it".
 - These options of SVG decision 1 were not chosen:
   - Only the picture, with no Source. A member then loses the source.
   - The SVG markup put straight into the app. A script of the file could

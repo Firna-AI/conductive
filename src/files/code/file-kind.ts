@@ -13,15 +13,6 @@ export function isMarkdown(path: string): boolean {
 }
 
 /**
- * An SVG file: a name that ends with `.svg`, in any case. Its tab shows the
- * drawing as a picture until the user asks for its source. It keeps the
- * kind and the icon of code, because the code view colours it.
- */
-export function isSvg(path: string): boolean {
-  return /\.svg$/i.test(path)
-}
-
-/**
  * An HTML file: a name that ends with `.html` or `.htm`, in any case. Its
  * tab shows the page in a frame until the user asks for its source. It
  * keeps the kind and the icon of code, because the code view colours it.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PictureSize } from '../../ui/components/files/ImageView'
-import { isSvg } from '../../files/code/file-kind'
 import { decodePicture, drawingSize } from '../../files/page/decode-picture'
+import { isDrawing } from '../../files/page/file-view'
 import type { ChatPictures, PictureRead } from '../../files/page/picture-reads'
 
 /**
@@ -58,7 +58,7 @@ export function usePictureRead(
               ? { kind: 'drawn', address, size: decoded.size }
               : { kind: 'failed' },
           ),
-        isSvg(path) ? drawingSize : undefined,
+        isDrawing(path) ? drawingSize : undefined,
       )
     }
     reader

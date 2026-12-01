@@ -87,11 +87,12 @@ Preferences.
   `app/new-workspace/dialog/files` show. In the dialog, the notice of a
   file over 1 GB sits with its other notices, under the message.
 - `ImageView` in [`src/ui/components/files/`](../../src/ui/components/files/)
-  draws the picture of a PNG, JPEG, GIF, or WebP file in its tab, from
-  decision 265 B. The picture keeps its
+  draws the picture of a picture file in its tab, from decision 265 B and
+  SVG decision 1 A. The picture keeps its
   proportions, in the middle of the tab, at its own size or smaller, so
   that it fits the width and the height of the tab. The header keeps
-  Download, and Copy is off. An image that the browser cannot draw shows
+  Download. Copy is off, except for an SVG drawing, which is text, as
+  `app/files/image/svg` shows. An image that the browser cannot draw shows
   "Download this file to open it", as `app/files/image/cannot-draw` shows.
 - [The Markdown of replies](design-markdown.md) gives `MarkdownTable`,
   `MarkdownHeadings.module.css`, and `MarkdownProse.module.css`. They give

@@ -104,19 +104,26 @@ it('zooms with the wheel and the bar, and fits again with Fit or a double press'
   expect(bar(view.container).zoom).toBe('75%')
 })
 
-it('shows sharp pixels at the largest zoom, but never for a smooth drawing', async () => {
-  const sharpAtLargest = async (shown: ShownPicture) => {
+it('shows sharp pixels from two times the own size, but never for a smooth drawing', async () => {
+  const sharpAt200 = async (shown: ShownPicture) => {
     const view = await mount('desktop', shown)
-    while (bar(view.container).buttons['Zoom in']) {
+    // From the fit at 25%, Zoom in steps to 50, 75, 100, 150, then 200%.
+    for (let step = 0; step < 5; step += 1) {
       press(view.container, 'button', 'Zoom in')
     }
     const box = view.container.querySelector('img')?.parentElement
-    return box?.classList.contains(imageStyles.sharp)
+    return {
+      zoom: bar(view.container).zoom,
+      sharp: box?.classList.contains(imageStyles.sharp),
+    }
   }
   expect({
-    screenshot: await sharpAtLargest(picture),
-    drawing: await sharpAtLargest({ ...picture, smooth: true }),
-  }).toEqual({ screenshot: true, drawing: false })
+    screenshot: await sharpAt200(picture),
+    drawing: await sharpAt200({ ...picture, smooth: true }),
+  }).toEqual({
+    screenshot: { zoom: '200%', sharp: true },
+    drawing: { zoom: '200%', sharp: false },
+  })
 })
 
 function pointer(

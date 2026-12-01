@@ -47,7 +47,7 @@ that shows the screenshots of agents as pictures in their answers.
   because plain words can become chips by mistake.
 - A Markdown link of an answer whose target is the path of an entry of the
   tree shows as a normal link with its label, not as a chip (answer chip
-  decision 4). A Markdown image, such as `![Login flow](docs/flow.svg)`,
+  decision 4). A Markdown image, such as `![Login flow](docs/flow.pdf)`,
   shows the same way. An image with no label takes the name of the file
   as its label.
 - A Markdown image of a picture file shows as a picture instead, except
@@ -186,8 +186,10 @@ that shows the screenshots of agents as pictures in their answers.
 - A press on such a chip opens the file tab as text, also for a Markdown
   file, with the lines in view and marked, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
-- A folder with a line target names nothing. A picture shows no line
-  numbers, so its chip drops the line target.
+- A folder with a line target names nothing. A PNG, JPEG, GIF, or WebP
+  picture shows no line numbers, so its chip drops the line target. An SVG
+  file keeps it, because its tab shows its text under Source, as
+  [SVG files](file-pictures.md#svg-files) says.
 - Reason: agents give paths with line numbers, and a member then sees the
   line at once. A chip that opens the top of the file was rejected,
   because its label promises a line that the tab does not show.

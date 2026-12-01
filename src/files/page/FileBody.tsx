@@ -4,7 +4,7 @@ import { CodeView, type MarkedLines } from '../code/CodeView'
 import type { MarkdownParser } from '../markdown/markdown-document'
 import { MarkdownView } from '../markdown/MarkdownView'
 import { splitPath, type FileMode } from '../navigation'
-import { isMarkdown, isSvg } from '../code/file-kind'
+import { isMarkdown } from '../code/file-kind'
 import { ActionButton } from '../ui/actions'
 import { EmptyState } from '../ui/EmptyState'
 import { LoadingFile } from '../ui/FileStates'
@@ -13,7 +13,7 @@ import {
   drawingSize,
   type DecodedPicture,
 } from './decode-picture'
-import type { FileView } from './file-view'
+import { isDrawing, type FileView } from './file-view'
 import { PictureInTab } from './ZoomablePicture'
 
 /** A file that the page does not show, with its download. */
@@ -58,14 +58,16 @@ interface Outcome {
  * that it fits the page, over its zoom bar. The page shows the picture once
  * the browser knows its size, and a new address keeps the last picture on
  * screen until then. Bytes that the browser cannot draw show the download
- * of the file. A `drawing`, an SVG file, stays smooth at each zoom, takes
- * `drawingSize` when the browser gives it no size, and points to its source
- * when the browser cannot draw it.
+ * of the file. A `drawing`, an SVG file, stays smooth at each zoom and
+ * takes `drawingSize` when the browser gives it no size. When the browser
+ * cannot draw it, it points to its source if `sourceShows`, and else offers
+ * the download.
  */
 function Picture(props: {
   address: string
   name: string
   drawing: boolean
+  sourceShows: boolean
   onDownload?: () => void
 }) {
   const { address, drawing } = props
@@ -92,7 +94,7 @@ function Picture(props: {
     )
   }
   if (outcome?.address !== address) return <LoadingFile />
-  if (drawing) return <DrawingNotShown />
+  if (drawing && props.sourceShows) return <DrawingNotShown />
   return <DownloadToOpen onDownload={props.onDownload} />
 }
 
@@ -109,6 +111,8 @@ export function FileContent(props: {
   mode: FileMode
   /** The lines that the text view shows in view and marked. */
   lines?: MarkedLines | null
+  /** Source shows the text of the file, such as the text of an SVG file. */
+  sourceShows?: boolean
   onDownload?: () => void
   /**
    * Parses Markdown on the calling thread, for a static render. Without
@@ -121,8 +125,9 @@ export function FileContent(props: {
     return (
       <Picture
         address={view.address}
-        drawing={isSvg(props.path)}
+        drawing={isDrawing(props.path)}
         name={props.name}
+        sourceShows={props.sourceShows === true}
         onDownload={props.onDownload}
       />
     )

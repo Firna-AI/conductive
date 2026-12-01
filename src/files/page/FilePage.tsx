@@ -5,14 +5,14 @@ import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
 import { fileText, splitLines } from '../model/file-text'
 import type { FileTab, FilesLayout, FilesNavigation } from '../navigation'
-import { isMarkdown, isSvg, showsAsPage } from '../code/file-kind'
+import { isMarkdown, showsAsPage } from '../code/file-kind'
 import { useFilesSnapshot } from '../panel/FilesPanel'
 import { classes } from '../ui/classes'
 import { LoadingFile, ReadError } from '../ui/FileStates'
 import { LayoutRoot } from '../ui/layout'
 import type { FileActionTargets } from './file-actions'
 import { FileContent } from './FileBody'
-import { fileView } from './file-view'
+import { fileView, isDrawing } from './file-view'
 import type { HtmlPreview } from './html-preview'
 import { HtmlPageActions, HtmlPageBody } from './HtmlPagePreview'
 import { PageHeader } from './PageHeader'
@@ -93,7 +93,7 @@ export function FilePage(props: {
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
-  const svg = isSvg(tab.path)
+  const svg = isDrawing(tab.path)
   const rendered = (markdown || html || svg) && tab.mode === 'preview'
   const source = useMemo(
     () => (svg && reply ? fileText(reply) : null),
@@ -136,6 +136,7 @@ export function FilePage(props: {
         name={labelName(label)}
         onDownload={download}
         path={tab.path}
+        sourceShows={source?.kind === 'text'}
         view={view}
       />
     )
