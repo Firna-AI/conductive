@@ -1,10 +1,11 @@
 import { FileCode } from 'lucide-react'
 import { branchPictures, splitPath } from '../../fixtures/files'
+import { FlowDiagram } from '../../fixtures/flowDiagram'
 import {
-  FlowDiagram,
+  flowDiagramLines,
   flowDiagramSize,
   flowDiagramSource,
-} from '../../fixtures/flowDiagram'
+} from '../../fixtures/flowDiagramSource'
 import { imageView } from '../../entries/components/files/ImageView.mockup'
 import { pictureZoomBar } from '../../entries/components/files/PictureZoomBar.mockup'
 import { emptyState } from '../../entries/components/common/EmptyState.mockup'
@@ -34,7 +35,7 @@ export function svgSpec(view: SvgView, expandTo: string | undefined): FileSpec {
     return {
       ...file,
       mode: 'source',
-      meta: `${flowDiagramSource.split('\n').length} lines`,
+      meta: `${flowDiagramLines} lines`,
       content: (
         <CodeView code={flowDiagramSource} path={branchPictures.diagram} />
       ),

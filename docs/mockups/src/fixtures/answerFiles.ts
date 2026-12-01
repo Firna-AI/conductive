@@ -1,6 +1,7 @@
 import type { TextBlock } from '../../../../src/chat/markdown/agent-blocks'
 import { code, codeBlock, image, p, strong } from './agentText'
 import { branchPictures } from './files'
+import { flowDiagramLines } from './flowDiagramSource'
 import type { ChatItem } from './conversations'
 import { repositoryFolder } from './fileMentions'
 
@@ -206,7 +207,12 @@ export function answerFileConversations(history: readonly ChatItem[]) {
     'svg-answer': [
       ...history,
       { kind: 'user', id: 'svg-answer-ask', text: svgAsk },
-      done('svg-answer-write', 'edit', branchPictures.diagram, '+18'),
+      done(
+        'svg-answer-write',
+        'edit',
+        branchPictures.diagram,
+        `+${flowDiagramLines}`,
+      ),
       { kind: 'agent', id: 'svg-answer', blocks: svgAnswer },
       {
         kind: 'turn-end',
@@ -216,7 +222,7 @@ export function answerFileConversations(history: readonly ChatItem[]) {
           {
             path: branchPictures.diagram,
             change: 'added',
-            added: 18,
+            added: flowDiagramLines,
             removed: 0,
           },
         ],

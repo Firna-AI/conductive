@@ -78,7 +78,10 @@ These are my calls of 1 December 2026.
    file. The mockups found this state missing.
 9. The mockup pages are `app/files/image/svg` with the variants `source`
    and `cannot-draw`, and `app/file-mentions/answers/svg`. Reason: the page
-   `app/files/image` already has four screens, and a page has at most five.
+   `app/files/image` already had four screens, and a page has at most five.
+   The review then found that a page with child pages shows only its
+   canonical screen, so the states `cannot-draw`, `from-answer`, and
+   `expanded` of `app/files/image` became child pages at the same paths.
 10. The files development page gets the sample `public/logo.svg`, so that
     a browser check can open an SVG file tab.
 11. Each picture format has one rule in `src/files/page/file-view.ts`: its
@@ -123,7 +126,9 @@ chat answer with a picture gets an SVG case.
       draw.
 - [x] Show an SVG picture in an answer, on the new child page
       `app/file-mentions/answers/svg`.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages. The
+      typecheck passed, and the smoke test of the four changed pages ran
+      on `mokly serve`. Screenshots: `.context/svg-pictures/`.
 - [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
 
@@ -178,12 +183,14 @@ Depends on: 2
 Depends on: every other milestone
 
 - [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+      Two rounds found ten findings, and both fix rounds fixed all ten.
+      Findings file: `.context/reviews/calummoore/svg-preview-in-chat-b8nb/findings.md`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the

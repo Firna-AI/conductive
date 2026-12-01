@@ -123,6 +123,28 @@ it('maps a thrown read error to a kept failure and releases the queue', async ()
   expect(readFile).toHaveBeenCalledTimes(3)
 })
 
+it('reads an SVG drawing that the read gives as text, as an SVG address', async () => {
+  const { reader, requests, paths } = controlledPictures()
+  const read = reader.read('docs/flow.svg', readSignal())
+  requests[0]?.reply.resolve({
+    ok: true,
+    value: {
+      path: 'docs/flow.svg',
+      encoding: 'utf-8',
+      mediaType: 'image/svg+xml',
+      sizeBytes: 6,
+      content: '<svg/>',
+    },
+  })
+  expect({ paths: paths(), result: await read }).toEqual({
+    paths: ['docs/flow.svg'],
+    result: {
+      status: 'picture',
+      address: 'data:image/svg+xml;base64,PHN2Zy8+',
+    },
+  })
+})
+
 it('fails a non-picture path without reading the file', async () => {
   const { reader, readFile } = controlledPictures()
   expect(await reader.read('notes.pdf', readSignal())).toEqual({
