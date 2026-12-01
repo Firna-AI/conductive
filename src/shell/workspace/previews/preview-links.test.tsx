@@ -2,14 +2,14 @@
 
 import { describe, expect, test, vi } from 'vitest'
 import { routes } from '../../../app/router'
-import { requestLines } from '../../../app/test-kit'
+import { HeldRequests, requestLines } from '../../../app/test-kit'
 import type { Preview } from '../../../shared/generated/Preview'
 import {
   previewPath,
   previewsPath,
   previewStatePath,
 } from '../../../shared/previews'
-import { byLabel } from '../../../test-support/dom-queries'
+import { byLabel, byRole } from '../../../test-support/dom-queries'
 import { FakeApiServer } from '../../../test-support/fake-api'
 import {
   FAKE_IDS,
@@ -26,7 +26,11 @@ import { click, settle } from '../../test-mount'
 import type { Viewport } from '../../ui/viewport'
 import { appPageOf } from '../app-page'
 import { bodiesOf, emit } from '../kept-test-kit'
-import { previewPortHref, toolHref } from '../tools/tool-address'
+import {
+  previewLinkHref,
+  previewPortHref,
+  toolHref,
+} from '../tools/tool-address'
 import { currents, openTab } from '../wiring-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -42,7 +46,10 @@ const agentOpened = {
   url: new URL(previewPath(org, id, 'preview-8080'), FAKE_ORIGIN).href,
 }
 
-/** The Preview tool page of `agentOpened`, which its link opens. */
+/** The link page of `agentOpened`, which its launch address opens. */
+const agentLink = previewLinkHref(org, id, agentOpened.id)
+
+/** The Preview tool page of `agentOpened`, which the link page resolves to. */
 const agentPage = toolHref(org, id, 'preview', agentOpened.id)
 
 /** The read of the state of `agentOpened`, as a request line. */
@@ -115,7 +122,7 @@ async function followLink(
   answer(server, `Open [the new preview](${agentOpened.url}).`)
   await settle()
   // A missing link fails the assertion of `link`, not this lookup.
-  const press = view.querySelector<HTMLAnchorElement>(`a[href="${agentPage}"]`)
+  const press = view.querySelector<HTMLAnchorElement>(`a[href="${agentLink}"]`)
   const link = press && {
     text: press.textContent,
     target: press.getAttribute('target'),
@@ -141,11 +148,13 @@ describe('the launch address of a preview in the app', () => {
       frame: frameTitles(view),
       at: navigation.href(),
       tab: currents(byLabel('Sessions and files', view), tab),
+      states: requestLines(server).filter((line) => line.endsWith('/state')),
       opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
     }).toEqual({
       frame: ['Preview of port 3000'],
       at: tab,
       tab: ['page'],
+      states: [],
       opens: [],
     })
   })
@@ -171,17 +180,19 @@ describe('the launch address of a preview in the app', () => {
   })
 
   test('on a phone, a press on the link of a preview that opened after the list loaded reads its state and shows that preview', async () => {
-    const { server, view, link } = await followLink('phone', {
+    const { server, view, navigation, link } = await followLink('phone', {
       body: { state: 'open', preview: agentOpened },
     })
 
     expect({
       link,
+      at: navigation.href(),
       tab: currents(view, agentPage),
       reads: readsOf(server),
       opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
     }).toEqual({
       link: sameWindow,
+      at: agentPage,
       tab: ['page'],
       reads: { lists: 1, states: 1 },
       opens: [],
@@ -205,12 +216,66 @@ describe('the launch address of a preview in the app', () => {
     })
   })
 
-  test('on desktop, a press on the link of a preview that the workspace never had shows the Preview tool', async () => {
-    const { navigation } = await followLink('desktop', {
-      body: { error: { code: 'preview_not_found', message: 'Gone.' } },
-      status: 404,
-    })
+  test('on desktop, a press on the link of a preview that the workspace never had, or whose read failed, shows the Preview tool', async () => {
+    const pages: string[] = []
+    for (const [status, code] of [
+      [404, 'preview_not_found'],
+      [503, 'internal'],
+    ] as const) {
+      const { navigation } = await followLink('desktop', {
+        body: { error: { code, message: 'No answer.' } },
+        status,
+      })
+      pages.push(navigation.href())
+    }
 
-    expect(navigation.href()).toBe(toolHref(org, id, 'preview'))
+    const tool = toolHref(org, id, 'preview')
+    expect(pages).toEqual([tool, tool])
+  })
+
+  // The list of the fake API holds the preview of port 3000 only.
+  test('on a phone, Close of the shown preview reads no state and opens no new preview', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer()
+    const shown = toolHref(org, id, 'preview', listed.id)
+    server.empty('DELETE', previewPath(org, id, listed.id))
+    const { view, navigation } = await openTab(server, shown, {
+      viewport: 'phone',
+    })
+    await settle()
+    click(byRole('button', 'Close Port 3000', view))
+    await settle()
+    const states = requestLines(server).filter((line) =>
+      line.endsWith('/state'),
+    )
+
+    expect({
+      states,
+      opens: await bodiesOf(server, 'POST', previewsPath(org, id), 0),
+      at: navigation.href(),
+    }).toEqual({ states: [], opens: [], at: shown })
+  })
+
+  test('on a phone, the link page waits for the read and mounts no frame of another preview first', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer()
+    const statePath = previewStatePath(org, id, agentOpened.id)
+    server.json('GET', statePath, { state: 'open', preview: agentOpened })
+    const held = new HeldRequests(server)
+    held.holdAnswer('GET', statePath)
+    const { view, navigation } = await openTab(server, agentLink, {
+      viewport: 'phone',
+      fetch: held.fetch,
+    })
+    await settle()
+    const waiting = frameTitles(view)
+    held.release('GET', statePath)
+    await settle()
+
+    expect({
+      waiting,
+      at: navigation.href(),
+      tab: currents(view, agentPage),
+    }).toEqual({ waiting: [], at: agentPage, tab: ['page'] })
   })
 })

@@ -23,35 +23,25 @@ function reduce(...actions: (PreviewsAction | WorkspaceEvent)[]) {
   return actions.reduce(previewsReducer, initialPreviews)
 }
 
-describe('the lookup of a preview that an address names', () => {
-  it('adds an open preview to the list and ends the lookup', () => {
-    const state = reduce(
-      { type: 'loaded', previews: [first] },
-      { type: 'lookup', previewId: opened.id },
-      { type: 'looked-up', previewId: opened.id, preview: opened },
-    )
-    expect({ previews: state.previews, lookup: state.lookup }).toEqual({
-      previews: [first, opened],
-      lookup: null,
-    })
-  })
+const idsOf = (actions: (PreviewsAction | WorkspaceEvent)[]) =>
+  reduce(...actions).previews.map((preview) => preview.id)
 
-  it('adds no preview that a revoke ended during the read, and keeps the current lookup at a stale answer', () => {
-    const revoked = reduce(
-      { type: 'loaded', previews: [first] },
-      { type: 'lookup', previewId: opened.id },
-      { type: 'preview.revoked', previewId: opened.id },
-      { type: 'looked-up', previewId: opened.id, preview: opened },
-    )
-    const stale = reduce(
-      { type: 'loaded', previews: [first] },
-      { type: 'lookup', previewId: 'preview-old' },
-      { type: 'lookup', previewId: opened.id },
-      { type: 'looked-up', previewId: 'preview-old', preview: null },
-    )
+describe('a linked preview that the read found open', () => {
+  it('joins the list once, and not after a revoke ended it during the read', () => {
+    const loaded: PreviewsAction = { type: 'loaded', previews: [first] }
+    const found: PreviewsAction = { type: 'found', preview: opened }
     expect({
-      revoked: revoked.previews.map((preview) => preview.id),
-      stale: stale.lookup,
-    }).toEqual({ revoked: [first.id], stale: opened.id })
+      added: idsOf([loaded, found]),
+      twice: idsOf([loaded, found, found]),
+      revoked: idsOf([
+        loaded,
+        { type: 'preview.revoked', previewId: opened.id },
+        found,
+      ]),
+    }).toEqual({
+      added: [first.id, opened.id],
+      twice: [first.id, opened.id],
+      revoked: [first.id],
+    })
   })
 })

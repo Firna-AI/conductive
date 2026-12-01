@@ -3,7 +3,7 @@ import type { ListeningPort } from '../shared/generated/ListeningPort'
 import type { WorkspaceEvent } from '../shared/events'
 
 import type { ToolError } from '../terminal/tool-parts/request'
-import { lookedUp } from './preview-lookup'
+import { withFound } from './preview-lookup'
 
 export interface PreviewsState {
   /**
@@ -19,11 +19,6 @@ export interface PreviewsState {
   load: { state: 'loading' } | { state: 'failed'; error: ToolError } | null
   /** The list read that counts. Try again starts a new read. */
   read: number
-  /**
-   * The preview whose state the app reads, because an address names it and
-   * the list lacks it. While it reads, the page of that address waits.
-   */
-  lookup: string | null
   previews: readonly Preview[]
   /** Revoked previews stay hidden, also when a later list still has them. */
   revoked: ReadonlySet<string>
@@ -37,10 +32,8 @@ export interface PreviewsState {
 
 export type PreviewsAction =
   | { type: 'load' }
-  /** The app reads the state of a preview that an address names. */
-  | { type: 'lookup'; previewId: string }
-  /** The read ended. An open preview joins the list. */
-  | { type: 'looked-up'; previewId: string; preview: Preview | null }
+  /** The read of a linked preview found it open: it joins the list. */
+  | { type: 'found'; preview: Preview }
   | { type: 'workspace-seeded' }
   | { type: 'loaded'; previews: readonly Preview[] }
   | { type: 'load-failed'; error: ToolError }
@@ -59,7 +52,6 @@ export const initialPreviews: PreviewsState = {
   portsFailedAt: null,
   load: { state: 'loading' },
   read: 1,
-  lookup: null,
   previews: [],
   revoked: new Set(),
   opening: false,
@@ -193,10 +185,8 @@ export function previewsReducer(
       }
     case 'load':
       return { ...state, load: { state: 'loading' }, read: state.read + 1 }
-    case 'lookup':
-      return { ...state, lookup: action.previewId }
-    case 'looked-up':
-      return lookedUp(state, action.previewId, action.preview)
+    case 'found':
+      return withFound(state, action.preview)
     case 'loaded':
       return { ...state, load: null, previews: action.previews }
     case 'load-failed':

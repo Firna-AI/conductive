@@ -11,7 +11,7 @@ import { FakeApiServer } from '../../../test-support/fake-api'
 import { FAKE_ORIGIN } from '../../../test-support/fixtures/core'
 import type { TerminalLinks } from '../../../terminal/terminalLinks'
 import { useTerminalLinks } from './terminal-links'
-import { previewPortHref, toolHref } from './tool-address'
+import { previewLinkHref, previewPortHref } from './tool-address'
 
 /** The links of the terminal of workspace `w1` of org `acme`. */
 function mountLinks() {
@@ -71,7 +71,7 @@ describe('useTerminalLinks', () => {
       origin: FAKE_ORIGIN,
       home: '/',
       broken: null,
-      launch: toolHref('acme', 'w1', 'preview', 'p1'),
+      launch: previewLinkHref('acme', 'w1', 'p1'),
     })
   })
 })

@@ -171,19 +171,28 @@ launch address of a preview in the Preview tool.
   newer link. To keep the two in step, the agent tools ask agents to give
   the open preview of a port, as
   [Previews](section-and-preview-calls.md#previews) says.
+- A press goes first to the link page of that preview, an address of the
+  app that only a preview link gives (preview link decision 11 C). The
+  link page then puts the address of the result in its place, with no new
+  history entry. Only the link page reads the state of a preview. Reason:
+  a page whose preview ended, such as after Close, after a stop, or at a
+  remembered address, must open no new preview by itself. A mark on a
+  preview that showed once was rejected, because a later return to its
+  address would still open a new preview.
+- On a phone, the link page waits from its first render, so the frame of
+  another preview never shows first.
 - When the list of previews that the app holds lacks the preview, the app
   asks for the state of that one preview (preview link decision 5 D).
   Reason: no event announces a new preview, and a list of open previews
-  says nothing of an ended one. The page waits for the answer.
+  says nothing of an ended one. The link page waits for the answer.
   - An open preview, such as one that the agent just opened, shows as
     above.
   - For an ended preview, the address of its port takes the place of the
     address of the link. So the Preview tool opens a new preview of that
     port with no notice, as for a [local address](#local-addresses).
-  - For a preview that the workspace never had, the Preview tool shows
-    its list.
+  - For a preview that the workspace never had, and after a failed
+    answer, the Preview tool shows its list.
   - On desktop, the right column then shows, as for a local address.
-  - A failed answer changes no address.
 - Reason: one press then shows the linked server, also from an older
   answer, because every preview ends when the cloud computer stops and
   after 24 hours. A notice that the preview ended was rejected, because
