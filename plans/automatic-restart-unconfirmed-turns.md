@@ -14,10 +14,10 @@ lost turn as stopped. The Worker logged that end without a stop request,
 and the first message got no reply.
 
 The change makes the automatic restart also cover a turn that the runner
-has not started. The restart keeps such a turn open with its first
-message, and the Worker sends it to the runner again when the runner is
-ready. Each later message of that turn that still waits moves to a turn
-of its own after it. The change does not cover a runner that stays
+has not started. The restart keeps such a turn open, and the Worker sends
+it, and then its later messages, to the runner again when the runner is
+ready. When the kept turn ends with no finished reply, each of its later
+messages that still waits moves to a turn of its own after it. The change does not cover a runner that stays
 connected but never starts a turn. A sibling workspace changes the runner
 connection in `crates/cnd-runner/`, so this change makes no Rust change.
 
@@ -155,6 +155,22 @@ settle these points. The runner facts come from
      turn. Rejected: a rule that keeps new messages out of the kept turn
      until a release, because each release signal can come from the old
      runner process.
+   - Review fix of 1 December 2026, my call after review findings 7, 8, and
+     9 of round 2 and their checks: D changes to G. The restart no longer
+     moves the later messages. The kept turn keeps them, so they go to the
+     runner after the kept turn when it is sent again. Each end of the kept
+     turn that is not finished moves them to a following turn, also an end
+     that the Worker writes. Reason: a Stop that cancels a watch wake at
+     the front of messages that the restart moved left their turn with no
+     start, and the move at the end already keeps the later messages.
+     The move helper now removes each source command itself, so that a
+     second move cannot copy a message twice. A resend of an unconfirmed
+     running turn that the login check or the repository check refuses now
+     fails the turn at once with its cause, as the protocol requires for
+     each turn. Rejected: a repair of the waiting turn at the wake
+     cancellation, because it reaches code outside this change; it is a
+     follow-up item, `plans/follow-ups/wake-cancel-leaves-turn-without-start.md`,
+     because the same stuck turn has a rarer path on `origin/main`.
 4. **The other conditions.** Each other condition of the automatic restart
    stays. The provider shows the sandbox as running. The runner has been
    away for at least 3 minutes. No Restart, start, Continue, or repository
@@ -214,7 +230,7 @@ Depends on: 1, 2
 - [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
       Evidence: `.context/automatic-restart-unconfirmed-turns/gate-1.log`.
 - [x] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
@@ -224,6 +240,9 @@ Depends on: 1, 2
         into `plans/follow-ups/restart-hold-delivery-after-submission.md`
         and `plans/follow-ups/failed-restart-keeps-running-sessions.md`.
         Reports: `.context/reviews/calummoore/restart-recover-a-sent-turn-the-runner-3puk/`.
+      - Round 2 of 1 December 2026: four findings, each confirmed by its
+        check. Fix now: 7, 8 (with its wider fix after the merge), 9, and
+        10. This is the second and last fix round.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the

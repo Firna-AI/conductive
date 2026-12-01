@@ -144,16 +144,15 @@ tabs to the Terminal tool, as [Terminal](terminal.md) says.
 - Reason for the download: a newer release can hold the fix of a broken
   release.
 - At the automatic restart, a running turn that the runner has not started
-  stays open with its first message only. When the runner is ready again,
-  the Worker sends that turn to it again, with the same turn ID.
-- The later messages of that turn that still wait move to a new turn after
-  the kept turn.
-- A message sent during the restart joins the kept turn when no new turn
-  follows it. When the kept turn ends with no finished reply, each such
-  message that still waits also moves to a new turn after it.
-- So each waiting message keeps its place in line, and it gets its reply
-  also when the runner ends the kept turn. These are design calls of
-  1 December 2026.
+  stays open. When the runner is ready again, the Worker sends that turn to
+  it again, with the same turn ID, and then each later message of that
+  turn that still waits, also one sent during the restart.
+- When the kept turn ends with no finished reply, each later message of
+  that turn that still waits moves to a new turn after it. This holds for
+  an end that the runner sends, for a resend that fails, and for a failed
+  automatic restart.
+- So each waiting message keeps its place in line and gets its reply.
+  These are design calls of 1 December 2026.
 - When the runner accepted the kept turn before the restart, the runner
   sends the one end of that turn and does not run it again, as
   [The agent runner](agent-runner.md#the-agent-runner) says. So the kept
@@ -162,6 +161,12 @@ tabs to the Terminal tool, as [Terminal](terminal.md) says.
   message gets its reply with no new send by a member.
 - Reason for the move: an end of the kept turn with no finished reply
   would also end each message that the turn still holds, with no reply.
+- A move of the later messages at the restart was rejected. Reason: a
+  Stop that cancels a watch wake at the front of the moved messages then
+  leaves their turn with no start.
+- When the Worker sends the kept turn again and its login or its
+  repository cannot be used, the turn fails at once and names the cause,
+  as [Messages](messages-and-attachments.md#messages) says for each turn.
 - A stopped end of a turn that the runner has not started was rejected.
   Reason: the member must then notice the end and send the message again.
 - An end with a move of all its messages to a new turn was rejected too.

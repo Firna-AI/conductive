@@ -114,6 +114,7 @@ export async function automaticRestartFixture(
   return {
     actor,
     fixture,
+    workspaceId,
     lifecycle: () => actor.endpoint().readLifecycle(),
     commands: () =>
       fixture.boat.commands.filter(

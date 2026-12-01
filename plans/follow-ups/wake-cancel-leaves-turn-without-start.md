@@ -1,0 +1,36 @@
+# A cancelled wake can leave a turn with no start
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/restart-recover-a-sent-turn-the-runner-3puk`: the wider fix of review finding 8, split off its direct fix, and the paths on `origin/main` that the checks of that finding and of this item found.
+- **Location:** `worker/chat/session-watch-stop.ts:4-25` (`invalidateSessionWatches` removes each pending command with a `sessionWatchId`, also a `turn` command that starts a turn), `worker/chat/turn-lifecycle.ts:23-46` (`select` makes a message that arrives while the active turn is stopping the start of a new waiting turn), `worker/chat/turn-lifecycle.ts:48-65` (`canDispatch`: a `message` command waits for a running turn), `worker/chat/turn-lifecycle.ts:150-151` (a Stop request runs the cancellation also for a turn that already ended), `worker/chat/continuation.ts:40-45` (a moved message keeps its `sessionWatchId` in its new command), `worker/chat/turn-completion.ts:74-84` and `:85-105` (`finish` moves messages, then makes the following turn active), `worker/chat/messages.ts:114` (a message joins the last turn of the chain as a `message` command when that turn already has messages).
+- **Reason:** The fix changes the wake cancellation, outside the purpose of the branch that found it, and the remaining path is on `origin/main`.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Watch wake:** a message that the Worker adds to a session when a turn that the session watches ends. Its pending command carries a `sessionWatchId`.
+  - **Waiting turn:** a queued turn after the active turn of a session, in the chain of `nextTurnId`. Its first message has a `turn` command, which starts it. Each later message has a `message` command, which the Worker sends only while the turn runs.
+  - **Stop:** the request of a member, of the workspace tools, or of `stop_session` that interrupts a turn. It also cancels each pending wake of the session, as `docs/protocol/session-watches.md:177-183` says (Cal's watch decision 5 D of 20 November 2026). After a Stop, the Worker refuses each wake of a watch from before it (`worker/chat/session-watch-admission.ts:28-31`), and a stopping turn cannot set a new watch (`worker/devices/access.ts:88-92`).
+- **Background:**
+  - Stop runs `invalidateSessionWatches`. It removes each pending command of the session that carries a `sessionWatchId`, whatever its type, and keeps the wake in the history.
+  - A wake becomes the `turn` command that starts a turn in two ways:
+    - A turn stops with no Stop request, for example when the model gateway fails it for a changed login (`worker/model-gateway/workspace.ts:218-224`, then `TurnLifecycle.fail` stops it with no requester). A wake is still accepted, and `select` makes it the start of a new waiting turn after the stopping turn.
+    - A move of unanswered messages keeps the `sessionWatchId` of a wake. When the wake is first, it becomes the start of the new turn. This happens at a finished end, and, since the branch that found this, at each end of a turn that the automatic restart kept that is not finished.
+  - A Stop request then removes that start: the first explicit Stop in the first case, and in the second case a Stop request that names the turn that just ended, from another tab, another member, or `stop_session`, because `stop` records the request also for an ended turn.
+  - When the turn before it ends, or at once in the second case, the session makes the turn with no start active. Its other messages have `message` commands, which wait for a running turn, so they never go out. Each later message of the session joins that turn and waits too.
+  - The branch that found this had a third trigger: its automatic restart moved the later messages of a kept turn, with a wake at the front, to a waiting turn before a Stop. That branch removed the move at the restart.
+- **Problem:** A Stop that cancels the wake at the front of a queued turn leaves that turn with no start. The turn and every later message of its session then wait forever. Found by a read of the code. Nobody reproduced these paths in a test.
+- **Impact if no action:** The session shows its messages as waiting, with no reply and no notice. A member must close the session or start a new one.
+- **Root question:** How does a waiting turn keep a valid start, or leave the chain, when a Stop cancels the wake that would start it?
+- **Options:**
+  - **A.** Make the wake cancellation update the waiting turn in the same transaction. Give the start to the first remaining pending message and its sender, or skip the turn when no pending message remains, and keep its history. Effort: Medium.
+  - **B.** Before `TurnCompletion.finish` makes a waiting turn active, check that it has a pending `turn` command. Give the start to its first pending message, or end it as stopped when it has none. It misses the second way, because there the Stop removes the start after the turn is already active. Effort: Medium.
+  - **C.** Do A, and also take each cancelled wake out of the message list of its turn and add it to the turn that the Stop ends. Three readers take `turn.messageIds[0]` as the retry message (`worker/chat/turn-completion.ts`, `worker/chat/runner-unsupported.ts:34`, `worker/chat/runner-repository-move.ts`), so a later failure would otherwise offer Try again for the cancelled wake. `docs/protocol/session-watches.md:182` also says that the Stop ends the turn of that wake. Regression cases at the chat boundary, with each of the two ways above: a wake first in a queued turn with an ordinary message behind it, and a wake alone in its queued turn. Effort: Medium.
+- **Left out:** Keeping the start command of the wake, because it runs work that the Stop cancelled. A start command that holds no message, because it changes the stored command shape and the rule that a pending `turn` command marks a turn whose start the runner never confirmed.
+- **Wider fix:** C. It fixes the only place that removes a start without ending or starting its turn.
+- **Previous examples:** Commit `1c48caabb` made Stop cancel a wake while ordinary messages continue. Its test, near `worker/chat/session-watch-resume.test.ts:132`, creates the waiting turn after the cancellation, so it does not reach these paths.
+- **Related:**
+  - `plans/follow-ups/wake-line-continuation-placement.md`: the same code, the move of a wake into a new turn by `continueUnanswered`. It also covers a retry ID that names a hidden wake, which option C guards against.
+  - `plans/follow-ups/manual-restart-drops-waiting-message.md`: the same place of the fix. Its options B and D add moves in `TurnCompletion.finish`, and each moved wake is a start that a Stop can remove.
+- **Recommendation:** C. It keeps a valid start in every waiting turn at the place that breaks it, and it keeps the cancelled wake with the turn that the Stop ends.
+- **Action:** fix after merge, apply C, because the branch that found it removed its own trigger, the remaining paths need a rare order of events, and the fix reaches the wake cancellation outside that branch.

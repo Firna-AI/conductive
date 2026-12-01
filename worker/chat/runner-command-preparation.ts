@@ -89,6 +89,7 @@ export class RunnerCommandPreparation {
         this.publish,
         active.state.workspace.id,
         command.turnId,
+        this.dependencies.randomId,
       )
       return this.unavailable(active.state.workspace.id, command)
     }

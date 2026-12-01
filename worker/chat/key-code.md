@@ -48,9 +48,9 @@ first.
   stopped or error. `WorkspaceOperations.stopTurnsForRestart` runs it in
   the chat queue after the final access checks and the submission record.
   The automatic restart keeps each running turn with a pending `turn`
-  command. It saves `restartKept` on that turn and moves its queued later
-  messages to a following turn. The Worker then sends the restart command
-  outside the queue. With the `keepQueued` ID source, `stopDispatchedTurns`
+  command. It saves `restartKept` and keeps the pending messages with that
+  turn. The Worker then sends the restart command outside the queue.
+  With the `keepQueued` ID source, `stopDispatchedTurns`
   moves queued messages of ended turns to new turns. An automatic restart
   and its failure path both pass this source.
 - `browser-authorization.ts`: `authorizeChatBrowser`, the browser gate of
@@ -215,8 +215,10 @@ first.
   turn token reaches the runner.
   [The agent runner](integration/runner/README.md#the-agent-runner) gives
   the rules of the connection.
-- `runner-login-failure.ts`: `failCommandLogin`, the turn failure of a
-  command whose login cannot run, after the runner or at once.
+- `runner-login-failure.ts` defines `failCommandLogin`. It shares
+  `canFailTurnBeforeStart` with `failRepositoryTurn`. A permanent refusal
+  fails a queued turn with its cause. It also fails a running turn with a
+  pending start command and queues an interrupt for that turn.
 - `attachment-paths.ts`: the captured repository folder lookup and the
   absolute attachment paths of each runner send.
 - [`src/shared/attachment-paths.ts`](../../src/shared/attachment-paths.ts):
@@ -255,9 +257,7 @@ first.
   command, the retry message of a turn end, safe turn context, late data,
   terminal events, and unanswered messages.
   `TurnLifecycle.runnerEnded` handles the end that the runner sends.
-  Before a stopped, failed, or refused end, it moves the still-queued
-  later messages of a `restartKept` turn to a following turn if the
-  session stays open. `fail` handles an end after a failure in the Worker.
+  `fail` handles an end after a failure in the Worker.
   `stopDispatchedTurns` handles the end at a workspace stop, a lifecycle
   error, or an automatic restart. `TurnLifecycle.stop` ends a queued turn
   at once with `workspaceStopped`.
@@ -268,8 +268,13 @@ first.
   keeps an interrupt for the prior process after the turn ends.
   A failed token or gateway check calls it for a running turn.
   Then `fail` keeps its Stop and cause until a runner end or workspace stop.
-  `TurnCompletion.finish` in `turn-completion.ts` commits each end, updates the session, and advances waiting work.
-  It also records the turn ID of the end in `ChatTransaction.endedTurns`.
+  `TurnCompletion.finish` in `turn-completion.ts` commits each end,
+  updates the session, and advances waiting work. It records the turn ID
+  of the end in `ChatTransaction.endedTurns`.
+  A stopped, failed, or refused end of a `restartKept` turn moves its
+  still-queued later messages to a following turn if the session stays open.
+  `continueUnanswered` removes each source command when it saves the new
+  command, in the same transaction as the end.
 - `turn-end-reports.ts`: `TurnEndReports` keeps the recorded ends of each
   committed transaction. `ChatStore.reportTurnEnds` gives each end to the
   `turnEnded` hook. It runs after the runner confirm, before each dispatch,

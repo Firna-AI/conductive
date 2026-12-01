@@ -353,7 +353,10 @@ The automatic restart stops each open turn that the agent has started, without a
 A turn that the agent has not started stays open, and the agent gets it when it is back.
 If the agent received that turn before the restart, the chat shows the result that the agent saved for it, or shows the turn as stopped.
 A turn never runs twice.
+A turn that someone stopped before the restart ends as stopped.
 Messages that still wait, also ones sent during the restart, reach the agent after it is back.
+If the automatic restart fails, the workspace shows an error with **Try again**, and a turn that the agent has not started ends as stopped.
+Your waiting messages stay, and they reach the agent after **Try again**.
 The shells and commands in your terminals keep running.
 An open terminal tab disconnects until the agents are back, as with **Restart**.
 

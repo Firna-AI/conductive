@@ -165,20 +165,22 @@ and keeps the running turns active.
 Back in the queue, the alarm checks that the attempt is current and its
 deadline is still open. It saves `automaticRestartSubmitted`.
 Chat keeps each running turn with a pending `turn` command and saves
-`restartKept` on it. It moves queued later messages of each kept turn to
-a following turn. It ends the other running or stopping turns and moves
-their queued messages to new turns. The alarm then submits the command
-outside the queue.
+`restartKept` on it. The queued later messages stay with the kept turn.
+Chat ends the other running or stopping turns and moves their queued
+messages to new turns. The alarm then submits the command outside the
+queue.
 
 After the submission record, a hello on the saved stream resumes replay
 and keeps Starting. The replacement can report a stopped end for a kept
-turn before readiness. On a stopped, failed, or refused runner end, chat
-moves any later messages still queued on the kept turn to a following
-turn if the session stays open. It then clears the old commands for the ended
-turn and advances the session.
-A new `runner.ready` before the deadline ends Starting and releases the
-waiting messages. Chat sends each kept turn with its original ID if its
-`turn` command is still pending.
+turn before readiness. A new `runner.ready` before the deadline ends
+Starting. Chat sends each pending kept turn with its original ID, then
+sends its queued later messages in that turn.
+
+A stopped, failed, or refused end of a kept turn moves its still-queued
+later messages to a following turn if the session stays open. The move
+deletes the original commands in the same transaction. A permanent login
+or repository refusal of an unconfirmed resend ends the turn with its
+cause and queues an interrupt.
 
 ## Creates and resumes
 

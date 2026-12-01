@@ -1,5 +1,4 @@
 import { turnHasUnconfirmedStart } from './capability-start-evidence'
-import { continueUnanswered } from './continuation'
 import type { ChatTransaction } from './store'
 import { TurnCompletion } from './turn-completion'
 import type { StoredTurn } from './types'
@@ -23,7 +22,7 @@ export async function stopDispatchedTurns(
       turn.state === 'running' &&
       pending.some((command) => turnHasUnconfirmedStart(turn, command))
     ) {
-      await keepUnconfirmedTurn(transaction, turn, options.keepQueued)
+      await keepUnconfirmedTurn(transaction, turn)
       continue
     }
     await new TurnCompletion(transaction, session).stopped(
@@ -34,33 +33,13 @@ export async function stopDispatchedTurns(
 }
 
 /**
- * Keeps a running turn whose start the runner never confirmed, so that the
- * Worker sends it again to the next ready runner. Its queued later
- * messages move to a following turn, so that a stopped end of the kept
- * turn from the restarted runner drops none of them.
+ * Keep a running turn with its pending messages for the next ready runner.
+ * Turn completion uses this mark to preserve queued later messages.
  */
 async function keepUnconfirmedTurn(
   transaction: ChatTransaction,
   turn: StoredTurn,
-  randomId: () => string,
 ): Promise<void> {
-  const following = await continueUnanswered(
-    transaction,
-    turn,
-    randomId,
-    'queued-later',
-  )
-  if (following) {
-    const moved = new Set(following.messageIds)
-    for (const command of await transaction.pending())
-      if (
-        command.type === 'message' &&
-        command.turnId === turn.id &&
-        moved.has(command.messageId)
-      )
-        await transaction.removeCommand(command.commandId)
-    turn.messageIds = turn.messageIds.filter((id) => !moved.has(id))
-  }
   turn.restartKept = true
   await transaction.saveTurn(turn)
 }

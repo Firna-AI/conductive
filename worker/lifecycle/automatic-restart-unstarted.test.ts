@@ -152,3 +152,116 @@ it('ends a kept turn once when the automatic restart fails', async () => {
     { event: stoppedEnd(f.firstTurn), late: undefined },
   ])
 })
+
+it('sends a queued follow-up once with the resent turn', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+  await f.send()
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+
+  const replacement = await f.connect('replacement')
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'welcome', confirmedThrough: 1 }),
+  ])
+  await expect(replacement.ready()).resolves.toBeUndefined()
+  const { commandId, sessionId, turnId, message } = f.firstTurn
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 2 }),
+    expect.objectContaining({
+      type: 'turn',
+      commandId,
+      sessionId,
+      turnId,
+      message: expect.objectContaining({ id: message.id, state: 'sent' }),
+    }),
+    expect.objectContaining({
+      type: 'message',
+      sessionId,
+      turnId,
+      message: expect.objectContaining({
+        id: 'waiting-message',
+        state: 'sent',
+      }),
+    }),
+  ])
+
+  await replacement.emit({
+    type: 'turn.started',
+    sessionId,
+    turnId,
+    senderId: message.sender.id,
+    choice: message.choice,
+    startedAt: f.fixture.runtime.dependencies.now(),
+    messageIds: [message.id],
+  })
+  const finished = {
+    type: 'turn.completed',
+    sessionId,
+    turnId,
+    state: 'finished',
+    durationMs: 0,
+    files: [],
+    omittedFileCount: 0,
+    userMessageIds: [message.id, 'waiting-message'],
+  } satisfies RunnerEvent
+  await replacement.emit(finished)
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 3 }),
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 4 }),
+  ])
+  expect(await f.originalTurnEnds()).toEqual([
+    { event: finished, late: undefined },
+  ])
+})
+
+it('fails a refused resend and advances its queued follow-up', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+  await f.send()
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  await f.fixture.runtime.env.DB.prepare(
+    'DELETE FROM agent_logins WHERE user_id = ?',
+  )
+    .bind(f.fixture.user.id)
+    .run()
+
+  const replacement = await f.connect('replacement')
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'welcome', confirmedThrough: 1 }),
+  ])
+  await expect(replacement.ready()).resolves.toBeUndefined()
+  const { sessionId, turnId, message } = f.firstTurn
+  expect(await f.originalTurnEnds()).toEqual([
+    {
+      event: expect.objectContaining({
+        type: 'turn.failed',
+        turnId,
+        retryMessageId: message.id,
+        error: expect.objectContaining({ code: 'agent_login_required' }),
+      }),
+      late: undefined,
+    },
+  ])
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 2 }),
+    expect.objectContaining({ type: 'interrupt', sessionId, turnId }),
+  ])
+  const { events } = await f.actor.native.api.controls.history(f.workspaceId)
+  expect(
+    events.filter(({ event }) => event.type === 'turn.failed'),
+  ).toMatchObject([
+    { event: { sessionId, turnId, retryMessageId: message.id } },
+    {
+      event: {
+        sessionId,
+        turnId: expect.not.stringMatching(turnId),
+        retryMessageId: 'waiting-message',
+        error: { code: 'agent_login_required' },
+      },
+    },
+  ])
+  expect(await f.lifecycle()).toMatchObject({
+    state: 'ready',
+    runnerConnected: true,
+  })
+})

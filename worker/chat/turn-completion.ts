@@ -1,19 +1,38 @@
 import type { Session } from '../../src/shared/generated/Session'
 
+import { turnHasUnconfirmedStart } from './capability-start-evidence'
 import { continueUnanswered } from './continuation'
 import { firstStopRequester } from './stop-request'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 import { readySessionWatches } from './session-watch-end'
 
+type FailedTurnEnd = {
+  state: 'failed'
+  retryMessageId?: string
+  error?: { code: string; message: string }
+  randomId?: () => string
+}
+
 export type TurnEnd =
-  | { state: 'stopped' }
-  | {
-      state: 'failed'
-      retryMessageId?: string
-      error?: { code: string; message: string }
-    }
+  | { state: 'stopped'; randomId?: () => string }
+  | FailedTurnEnd
   | { state: 'finished'; randomId: () => string }
+
+/** A permanent dispatch refusal can end a turn before its start is confirmed. */
+export async function canFailTurnBeforeStart(
+  transaction: ChatTransaction,
+  turn: StoredTurn,
+  commandId?: string,
+): Promise<boolean> {
+  if (turn.state === 'queued') return true
+  if (turn.state !== 'running') return false
+  return (await transaction.pending()).some(
+    (command) =>
+      (commandId === undefined || command.commandId === commandId) &&
+      turnHasUnconfirmedStart(turn, command),
+  )
+}
 
 /** Commit an end and advance the session and its waiting turns together. */
 export class TurnCompletion {
@@ -49,11 +68,20 @@ export class TurnCompletion {
           this.transaction.now - (turn.startedAt ?? this.transaction.now),
         ),
       })
-      end = { state: 'failed', retryMessageId, error }
+      end = { state: 'failed', retryMessageId, error, randomId: end.randomId }
       delete turn.loginFailure
     }
-    if (end.state === 'finished' && !turn.closeAfterStop)
-      await continueUnanswered(this.transaction, turn, end.randomId)
+    if (!turn.closeAfterStop && end.randomId) {
+      if (end.state === 'finished')
+        await continueUnanswered(this.transaction, turn, end.randomId)
+      else if (turn.restartKept)
+        await continueUnanswered(
+          this.transaction,
+          turn,
+          end.randomId,
+          'queued-later',
+        )
+    }
     const following = turn.nextTurnId ?? null
     turn.state = end.state
     if (end.state === 'failed') turn.error = end.error
@@ -90,10 +118,31 @@ export class TurnCompletion {
     })
   }
 
+  async failImmediately(
+    turn: StoredTurn,
+    randomId: () => string,
+    failure: Omit<FailedTurnEnd, 'state' | 'randomId'> = {},
+  ): Promise<void> {
+    const running = turn.state !== 'queued'
+    await this.finish(turn, { ...failure, state: 'failed', randomId })
+    if (running)
+      await this.transaction.saveCommand({
+        type: 'interrupt',
+        commandId: randomId(),
+        sessionId: this.session.id,
+        turnId: turn.id,
+      })
+  }
+
   async stopped(turn: StoredTurn, keepQueued?: () => string): Promise<void> {
     const continuation =
       keepQueued && !turn.closeAfterStop
-        ? await continueUnanswered(this.transaction, turn, keepQueued, 'queued')
+        ? await continueUnanswered(
+            this.transaction,
+            turn,
+            keepQueued,
+            turn.restartKept ? 'queued-later' : 'queued',
+          )
         : undefined
     if (!turn.loginFailure)
       await this.transaction.emit({

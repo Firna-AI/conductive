@@ -160,3 +160,37 @@ it('keeps a pending wake out of continuation after Stop while ordinary messages 
   })
   expect(await f.notices()).toHaveLength(1)
 })
+
+it('continues ordinary work when Stop cancels a wake queued on a kept turn', async () => {
+  await f.finishCaller()
+  await f.send(f.source.id, 'restart-kept-message')
+  const [kept] = messageCommands(f.runner, 'restart-kept-message')
+  if (kept?.type !== 'turn') throw new Error('The kept turn is missing.')
+  await f.finishTarget('finished')
+  const ready = await f.ready()
+  await f.disconnect(f.runner)
+  expect(await f.actor.rpc.acceptSessionWatch(ready)).toBe('accepted')
+  await f.actor.api.controls.drainBackground()
+  const [notice] = await f.notices()
+  await f.send(f.source.id, 'ordinary-pending-message')
+
+  await f.chat.stopTurnsForRestart(WORKSPACE_ID)
+  await f.stop(f.source.id, kept.turnId)
+  await f.connect(f.runner)
+  f.runner.emit(terminalEvent(kept, 'stopped'))
+  await f.drain()
+
+  expect(messageCommands(f.runner, notice.messageId)).toEqual([])
+  expect(await f.receipt()).toMatchObject({
+    state: 'accepted',
+    resume: 'cancelled',
+  })
+  const ordinary = messageCommands(f.runner, 'ordinary-pending-message')
+  expect(ordinary).toMatchObject([
+    {
+      type: 'turn',
+      turnId: expect.not.stringMatching(kept.turnId),
+      message: { id: 'ordinary-pending-message' },
+    },
+  ])
+})

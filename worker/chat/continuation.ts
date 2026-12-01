@@ -2,10 +2,9 @@ import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 
 /**
- * Move unanswered messages to a new turn before ending the previous one.
- * `queued` moves only the messages that the runner has not received.
- * `queued-later` also keeps the first message with the previous turn,
- * which then stays open.
+ * Move unanswered messages to a following turn and remove their source commands.
+ * `queued` moves messages that still wait for the runner.
+ * `queued-later` leaves the first message with the previous turn.
  */
 export async function continueUnanswered(
   transaction: ChatTransaction,
@@ -44,6 +43,7 @@ export async function continueUnanswered(
       type,
       turnId: next.id,
     })
+    await transaction.removeCommand(command.commandId)
   }
   if (!next) return
   next.nextTurnId = previous.nextTurnId ?? null
