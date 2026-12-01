@@ -88,6 +88,10 @@ message that carries the wake to the agent. The chat finds the turn of
 the line through that message, as
 [Transcript rules](../chat/transcript.md) says.
 
+`turn.stop-requested` uses the generated `TurnStopRequested` type.
+The Worker includes `cancelledWakeUpIds` when Stop cancels pending
+wake-ups. A stored event from an older Worker can omit the field.
+
 `session.wake-up-scheduled`, `session.wake-up-fired`, and
 `session.wake-up-ended` are the wake-up events of one session, of the
 generated type `SessionWakeUpEvent`. They belong to `ChatEvent` in the same

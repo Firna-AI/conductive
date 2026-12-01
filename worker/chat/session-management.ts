@@ -1,9 +1,18 @@
 import type { Session } from '../../src/shared/generated/Session'
 
-import type { TurnStopRequester } from '../../src/shared/session-stop'
+import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 import type { ChatTransaction } from './store'
 import { stopTurn } from './sessions'
 import { invalidateSessionWatches } from './session-watch-stop'
+
+export async function reopenSession(
+  transaction: ChatTransaction,
+  session: Session,
+): Promise<void> {
+  session.closedAt = null
+  await transaction.saveSession(session)
+  await transaction.emit({ type: 'session.updated', session })
+}
 
 export async function renameSession(
   transaction: ChatTransaction,

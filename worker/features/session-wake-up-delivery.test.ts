@@ -1,6 +1,5 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
-import { sessionPaths } from '../../src/shared/sessions'
 import {
   agentWakeUpPaths,
   sessionWakeUpPaths,
@@ -87,7 +86,6 @@ it('fires once at its deadline, joins the turn, and permits the same intent to s
 })
 
 it.each([
-  ['closed', 'session-closed', 'because the session was closed'],
   ['archived', 'archived', 'because the workspace was archived'],
   ['member left', 'sender-unavailable', 'at the next message'],
   ['login removed', 'login-unavailable', 'member connects Claude again'],
@@ -100,26 +98,18 @@ it.each([
       text: 'Check the result',
     })
     await endCallingTurn(active)
-    if (cause === 'closed') {
-      const response = await active.request(
-        sessionPaths.close(OUTER_ORG, OUTER_WORKSPACE, active.sourceSessionId),
-        { method: 'POST', body: JSON.stringify({ stopRunningTurn: false }) },
-      )
-      expect(response.status).toBe(200)
-    } else {
-      const statement = {
-        archived: active.env.DB.prepare(
-          'UPDATE workspaces SET archived_at = 1 WHERE id = ?',
-        ).bind(OUTER_WORKSPACE),
-        'member left': active.env.DB.prepare(
-          "DELETE FROM org_members WHERE org_id = ? AND user_id = 'member'",
-        ).bind(OUTER_ORG),
-        'login removed': active.env.DB.prepare(
-          "DELETE FROM agent_logins WHERE user_id = 'member' AND agent = 'claude'",
-        ),
-      }
-      await statement[cause].run()
+    const statement = {
+      archived: active.env.DB.prepare(
+        'UPDATE workspaces SET archived_at = 1 WHERE id = ?',
+      ).bind(OUTER_WORKSPACE),
+      'member left': active.env.DB.prepare(
+        "DELETE FROM org_members WHERE org_id = ? AND user_id = 'member'",
+      ).bind(OUTER_ORG),
+      'login removed': active.env.DB.prepare(
+        "DELETE FROM agent_logins WHERE user_id = 'member' AND agent = 'claude'",
+      ),
     }
+    await statement[cause].run()
     await (await active.actor()).advanceStartAlarm(at)
     expect(await wakeUpEvents(active)).toMatchObject([
       { type: 'session.wake-up-scheduled' },
@@ -172,7 +162,7 @@ it('keeps the due work paused when the org is suspended', async () => {
   ])
 })
 
-it('keeps the sender of the turn that receives a wake-up set by an earlier sender', async () => {
+it('sends the setter’s wake-up to another member’s running turn', async () => {
   const active = (fixture = await agentWriteFixture(bundle))
   await scheduleWakeUp(active, { at, text: 'Check the result' })
   await endCallingTurn(active)
@@ -187,7 +177,7 @@ it('keeps the sender of the turn that receives a wake-up set by an earlier sende
   expect(await active.sourceRunner.inbox.next()).toMatchObject({
     type: 'message',
     turnId,
-    message: { sender: { id: 'owner' }, text: 'Wake-up:\n\nCheck the result' },
+    message: { sender: { id: 'member' }, text: 'Wake-up:\n\nCheck the result' },
   })
 })
 

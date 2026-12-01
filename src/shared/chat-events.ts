@@ -4,7 +4,7 @@ import type { MessageSender } from './generated/MessageSender'
 import type { UserMessage } from './generated/UserMessage'
 import type { RunnerEvent } from './generated/RunnerEvent'
 import type { AgentChatEvent } from './generated/AgentChatEvent'
-import type { TurnStopRequester } from './session-stop'
+import type { TurnStopRequested } from './generated/TurnStopRequested'
 import type { CapabilityChangeNote } from './capability-change'
 import type { SessionWatchNotice } from './generated/SessionWatchNotice'
 import type { SessionWakeUpEvent } from './generated/SessionWakeUpEvent'
@@ -68,6 +68,7 @@ export type ChatEvent =
   | CapabilityChangeNote
   | SessionWatchNotice
   | SessionWakeUpEvent
+  | TurnStopRequested
   | {
       type: 'workspace.continued'
       sessionId: string
@@ -97,9 +98,3 @@ export type ChatEvent =
       turnId: string
     }
   | { type: 'session.updated'; session: Session }
-  | ({
-      /** Only the workspace records a Stop request. */
-      type: 'turn.stop-requested'
-      sessionId: string
-      turnId: string
-    } & TurnStopRequester)

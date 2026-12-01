@@ -5,15 +5,24 @@ These files belong to the [chat backend](README.md#wake-ups).
 - [session-wake-ups.ts](session-wake-ups.ts) owns the queue work for
   schedule, tool cancel, delivery, and the alarm.
 - [session-wake-up-records.ts](session-wake-up-records.ts) keeps the
-  pending, repeat, and resume indexes. It retains the final state and the
-  session ID so Cancel can answer a request for a known ID.
+  pending, repeat, and resume indexes. It saves the setter's turn with the
+  pending record. The fired record keeps the message identity and setter
+  for dispatch after the resume receipt goes.
 - [session-wake-up-delivery.ts](session-wake-up-delivery.ts) checks the
   org and records the fired message or the cause that ended the wake-up.
-  Message acceptance and the resume receipt commit together.
+  A wake-up reopens a closed session through
+  [session-management.ts](session-management.ts). The reopen, message,
+  and resume receipt commit together.
 - [wake-admission.ts](wake-admission.ts),
   [wake-message.ts](wake-message.ts), and [wake-resume.ts](wake-resume.ts)
   share the access check, hidden message write, and computer resume with
-  session watches.
+  session watches. Scheduled wake-ups use the setter as the message sender.
+- [runner-command-preparation.ts](runner-command-preparation.ts) checks
+  the setter before dispatch. [session-wake-up-resume.ts](session-wake-up-resume.ts)
+  ends the wake-up if access fails. [continuation.ts](continuation.ts)
+  keeps moved wake-ups in a turn with the setter's rights.
+- [stop-request.ts](stop-request.ts) removes the pending wake-ups of the
+  stopped turn. It adds their IDs to the Stop event in the same transaction.
 - [session-wake-up-route.ts](session-wake-up-route.ts) reads the browser
   snapshot and authorizes a member cancel through the chat gate.
   [session-wake-up-cancel.ts](session-wake-up-cancel.ts) commits the end

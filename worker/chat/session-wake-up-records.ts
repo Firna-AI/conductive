@@ -25,11 +25,14 @@ export type PendingWakeUp = {
   orgId: string
   sessionId: string
   senderUserId: string
+  setterTurnId?: string
   repeat: string
   wakeUp: WakeUp
 }
 
-type SettledWakeUp = { stage: 'fired' | 'ended'; sessionId: string }
+type SettledWakeUp =
+  | { stage: 'fired'; sessionId: string; delivery?: WakeUpResume }
+  | { stage: 'ended'; sessionId: string }
 type WakeUpRecord = PendingWakeUp | SettledWakeUp
 
 export interface WakeUpResume {
@@ -76,21 +79,54 @@ export class SessionWakeUpRecords {
     await this.data.put(`${sessionPrefix(record.sessionId)}${suffix}`, id)
   }
 
-  async settle(record: PendingWakeUp, stage: SettledWakeUp['stage']) {
+  private async settle(record: PendingWakeUp, settled: SettledWakeUp) {
     const { id, at } = record.wakeUp
     const { sessionId } = record
     const suffix = `${timeKey(at)}:${id}`
-    await this.data.put(recordKey(id), {
-      stage,
-      sessionId,
-    } satisfies SettledWakeUp)
+    await this.data.put(recordKey(id), settled)
     await this.data.delete(repeatKey(record.repeat))
     await this.data.delete(`${duePrefix}${suffix}`)
     await this.data.delete(`${sessionPrefix(sessionId)}${suffix}`)
   }
 
+  end(record: PendingWakeUp): Promise<void> {
+    return this.settle(record, { stage: 'ended', sessionId: record.sessionId })
+  }
+
+  async fire(record: PendingWakeUp, messageId: string): Promise<void> {
+    const { wakeUp, orgId, sessionId, senderUserId } = record
+    const delivery = {
+      id: wakeUp.id,
+      orgId,
+      sessionId,
+      senderUserId,
+      messageId,
+      at: wakeUp.at,
+    }
+    await this.settle(record, { stage: 'fired', sessionId, delivery })
+    await this.data.put(`${resumePrefix}${delivery.id}`, delivery)
+  }
+
+  async cancelFromTurn(sessionId: string, turnId: string): Promise<string[]> {
+    const cancelled: string[] = []
+    for await (const record of this.pendingRecords(sessionId)) {
+      if (record.setterTurnId !== turnId) continue
+      await this.end(record)
+      cancelled.push(record.wakeUp.id)
+    }
+    return cancelled
+  }
+
   async pending(sessionId: string): Promise<WakeUp[]> {
     const wakeUps: WakeUp[] = []
+    for await (const record of this.pendingRecords(sessionId))
+      wakeUps.push(record.wakeUp)
+    return wakeUps
+  }
+
+  private async *pendingRecords(
+    sessionId: string,
+  ): AsyncGenerator<PendingWakeUp> {
     let startAfter: string | undefined
     for (;;) {
       const page = await this.data.list<string>({
@@ -98,10 +134,10 @@ export class SessionWakeUpRecords {
         startAfter,
         limit: 64,
       })
-      if (!page.size) return wakeUps
+      if (!page.size) return
       for (const [key, id] of page) {
         const record = await this.record(id)
-        if (record?.stage === 'pending') wakeUps.push(record.wakeUp)
+        if (record?.stage === 'pending') yield record
         startAfter = key
       }
     }
@@ -117,16 +153,18 @@ export class SessionWakeUpRecords {
     return [...page.values()][0]?.at ?? null
   }
 
-  saveResume(receipt: WakeUpResume): Promise<void> {
-    return this.data.put(`${resumePrefix}${receipt.id}`, receipt)
-  }
-
-  async resumeForMessage(
+  async deliveryForMessage(
     messageId: string,
     wakeUpId?: string,
   ): Promise<WakeUpResume | undefined> {
-    if (wakeUpId !== undefined)
-      return this.data.get<WakeUpResume>(`${resumePrefix}${wakeUpId}`)
+    if (wakeUpId !== undefined) {
+      const record = await this.record(wakeUpId)
+      if (record?.stage !== 'fired') return undefined
+      const delivery =
+        record.delivery ??
+        (await this.data.get<WakeUpResume>(`${resumePrefix}${wakeUpId}`))
+      return delivery?.messageId === messageId ? delivery : undefined
+    }
     // Older scheduled commands carry only the message ID.
     let startAfter: string | undefined
     for (;;) {
@@ -159,7 +197,7 @@ export class SessionWakeUpRecords {
     await this.data.delete(`${resumePrefix}${id}`)
   }
 
-  async endResume(receipt: WakeUpResume): Promise<void> {
+  async endDelivery(receipt: WakeUpResume): Promise<void> {
     await this.data.put(recordKey(receipt.id), {
       stage: 'ended',
       sessionId: receipt.sessionId,

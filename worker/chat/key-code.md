@@ -75,9 +75,11 @@ first.
   The Stop and close routes pass the authenticated member as the stopper.
 - `session-management.ts`: `renameSession`, which the browser route and the
   tools share, and `stopManagedSession`, a tool stop with its idle reply.
+  `reopenSession` serves a browser reopen and a due scheduled wake-up.
 - `stop-request.ts`: `recordStopRequest`, which keeps the first requester in
   `StoredTurn.stopRequest`, reads it from history only for an older record
-  without that field, and emits `turn.stop-requested`.
+  without that field, and emits `turn.stop-requested` with any wake-up IDs
+  cancelled in its transaction.
 - `tool-session-management.ts`: `manageToolSession`, the tool rename, close,
   and stop in one transaction, with the calling session as the stop source.
   `WorkspaceChat.manageToolSession` runs it in the queue.

@@ -7,7 +7,11 @@ import { ChatOperation } from './operation'
 import { commandDispatchState, type DispatchResult } from './ordered-dispatch'
 import { compatibilityFailure } from './runner-gateway-command'
 import { failCommandLogin } from './runner-login-failure'
-import { authorizeWakeUpResume } from './session-wake-up-resume'
+import {
+  authorizeWakeUpResume,
+  endUndeliveredWakeUp,
+} from './session-wake-up-resume'
+import { wakeLoginFailure } from './wake-admission'
 import {
   failRepositoryTurn,
   type RepositoryMoves,
@@ -19,7 +23,7 @@ import type {
   PreparedCommand,
   ResolvedCommand,
 } from './types'
-import type { PendingCommand } from './pending-command'
+import { isScheduledWakeUp, type PendingCommand } from './pending-command'
 import type { WorkspaceEventEnvelope } from './workspace-events'
 
 export class RunnerCommandPreparation {
@@ -92,27 +96,19 @@ export class RunnerCommandPreparation {
       this.dependencies,
       this.publish,
     )
-    if (
-      command.wakeUp &&
-      command.sessionWatchId === undefined &&
-      message.state === 'queued'
-    ) {
-      const pending = await operation.read(async (view) => {
-        const receipt = await view.wakeUps.resumeForMessage(
-          command.messageId,
-          command.scheduledWakeUpId,
+    const wakeUp = isScheduledWakeUp(command)
+      ? await operation.read((view) =>
+          view.wakeUps.deliveryForMessage(
+            command.messageId,
+            command.scheduledWakeUpId,
+          ),
         )
-        const turn = receipt && (await view.turn(command.turnId))
-        return receipt && turn ? { receipt, turn } : null
-      })
+      : undefined
+    if (wakeUp && wakeUp.senderUserId !== message.sender.id) {
+      const turn = await operation.read((view) => view.turn(command.turnId))
       if (
-        pending &&
-        !(await authorizeWakeUpResume(
-          operation,
-          pending.receipt,
-          pending.turn,
-          this.env,
-        ))
+        turn &&
+        !(await authorizeWakeUpResume(operation, wakeUp, turn, this.env))
       )
         return { state: 'skip' }
     }
@@ -135,6 +131,14 @@ export class RunnerCommandPreparation {
         message.sender.id,
       )
       login = observed.login
+      if (!login && wakeUp) {
+        await endUndeliveredWakeUp(
+          operation,
+          wakeUp,
+          wakeLoginFailure(observed),
+        )
+        return { state: 'skip' }
+      }
       if (!login && observed.reason) {
         await this.failLogin(
           active.state.workspace.id,
@@ -145,6 +149,12 @@ export class RunnerCommandPreparation {
       }
     } catch (error) {
       if (!(error instanceof SenderAccessDenied)) throw error
+      if (wakeUp) {
+        await endUndeliveredWakeUp(operation, wakeUp, {
+          kind: 'sender-unavailable',
+        })
+        return { state: 'skip' }
+      }
       await this.failLogin(active.state.workspace.id, command, error.message)
       return this.unavailable(active.state.workspace.id, command)
     }

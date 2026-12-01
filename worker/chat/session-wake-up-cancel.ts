@@ -27,7 +27,7 @@ export function cancelWakeUp(
         wakeUpId,
         state: record.stage === 'fired' ? 'already-fired' : 'already-ended',
       }
-    await view.wakeUps.settle(record, 'ended')
+    await view.wakeUps.end(record)
     await view.emit({
       type: 'session.wake-up-ended',
       sessionId,

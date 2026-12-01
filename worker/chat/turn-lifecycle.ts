@@ -1,6 +1,6 @@
 import type { Session } from '../../src/shared/generated/Session'
 import type { AgentChatEvent } from '../../src/shared/generated/AgentChatEvent'
-import type { TurnStopRequester } from '../../src/shared/session-stop'
+import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 import { recordStopRequest } from './stop-request'
 
 import { HttpError } from '../http'

@@ -1,3 +1,4 @@
+import type { WakeUpFailure } from '../../src/shared/generated/WakeUpFailure'
 import type { AppEnv } from '../env'
 import type { ChatOperation } from './operation'
 import type { WakeUpResume } from './session-wake-up-records'
@@ -5,6 +6,8 @@ import type { ChatTransaction } from './store'
 import { TurnCompletion } from './turn-completion'
 import type { StoredTurn } from './types'
 import { admitWake } from './wake-admission'
+
+type WakeFailure = Exclude<WakeUpFailure, { kind: 'session-closed' }>
 
 export async function authorizeWakeUpResume(
   operation: ChatOperation,
@@ -15,21 +18,39 @@ export async function authorizeWakeUpResume(
 ): Promise<boolean> {
   const admission = await admitWake(operation, receipt, env, {
     retryTurn: turn,
-    requireSetter: true,
+    scheduled: true,
   })
   if (admission.kind === 'admitted') return true
+  if (
+    admission.kind !== 'session-unavailable' &&
+    admission.kind !== 'session-closing'
+  ) {
+    const message = await operation.read((view) =>
+      view.message(receipt.messageId),
+    )
+    if (message?.state === 'queued' || turn.state === 'queued')
+      await endUndeliveredWakeUp(operation, receipt, admission, generation)
+  }
+  return false
+}
+
+export async function endUndeliveredWakeUp(
+  operation: ChatOperation,
+  receipt: WakeUpResume,
+  reason: WakeFailure,
+  generation?: number,
+): Promise<void> {
   const { messageId, sessionId } = receipt
   await operation.change(async (view) => {
     await view.wakeUps.assertActive(generation)
-    const message = await view.message(messageId)
-    if (message?.state !== 'queued') return
     const command = (await view.pending()).find(
       (item) => 'messageId' in item && item.messageId === messageId,
     )
     if (!command || !('turnId' in command)) return
+    const delivered = await view.commandDelivered(command.commandId)
     await view.removeCommand(command.commandId)
     const receivingTurn = await view.turn(command.turnId)
-    if (receivingTurn) {
+    if (receivingTurn && !delivered) {
       receivingTurn.messageIds = receivingTurn.messageIds.filter(
         (id) => id !== messageId,
       )
@@ -45,19 +66,19 @@ export async function authorizeWakeUpResume(
       else await view.saveTurn(receivingTurn)
     }
 
-    await view.wakeUps.endResume(receipt)
+    await view.wakeUps.endDelivery(receipt)
     await view.emit({
       type: 'session.wake-up-ended',
       sessionId,
       at:
         receipt.at ??
         (await retainedWakeUpTime(view, receipt)) ??
-        message.createdAt,
+        (await view.message(messageId))?.createdAt ??
+        view.now,
       wakeUpId: receipt.id,
-      outcome: { kind: 'could-not-start', reason: admission },
+      outcome: { kind: 'could-not-start', reason },
     })
   })
-  return false
 }
 
 async function retainedWakeUpTime(

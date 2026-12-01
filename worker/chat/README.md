@@ -152,15 +152,16 @@ in `src/shared/name-label.ts` gives their display label, "Untitled".
 
 Stop, a close that stops a turn, and a tool stop or close of an active turn
 all call `TurnLifecycle.stop` with a `TurnStopRequester` from
-`src/shared/session-stop.ts`.
+[the Stop event contract](../../crates/cnd-runner-interface/src/session_stop.rs).
 
 - A browser request names the authenticated member in `requestedById`.
   A tool request names the calling workspace and session in
   `requestedBySession`, from the stored calling turn. No request body
   names the requester. The references hold IDs only, and no origin.
 - `recordStopRequest` in `stop-request.ts` emits `turn.stop-requested`
-  before the stop saves its interrupt. So the event commits before the
-  runner gets the interrupt.
+  before the stop saves its interrupt. The same transaction drops the
+  pending wake-ups that this turn set. If it drops any, the event carries
+  their IDs in `cancelledWakeUpIds`.
 - `StoredTurn.stopRequest` keeps the first requester. A new turn record
   starts with `null`, which marks that no request has arrived. A later
   request emits its own event and leaves that field. The transcript fold
@@ -221,11 +222,16 @@ stored state and the recovery that the workspace GET uses.
 rules. [Wake-up key code](key-code-wake-ups.md) gives the store, alarm,
 and delivery entry points. `SessionWakeUps` keeps pending work in the
 workspace object and uses the watch path to deliver an ordinary runner
-message with a separate chat line. The `wakeUp` command field also marks
-watch wakes. The pending list reads the session records directly and
-returns their workspace event number. A new tab reads the list beside the
-session history. The chat starts its stream after the history cutoff and
-uses the list's event number to apply later wake-up events.
+message with a separate chat line. The wake-up message names its setter.
+A running turn that receives it keeps the turn's sender. The dispatch
+check can drop a refused wake-up while other input keeps running.
+A wake-up can reopen its own session. It publishes the same
+`session.updated` event as a reopen from session history.
+The `wakeUp` command field also marks watch wakes. The pending list reads
+the session records directly and returns their workspace event number.
+A new tab reads the list beside the session history. The chat starts its
+stream after the history cutoff and uses the list's event number to apply
+later wake-up events.
 
 ## Retries
 

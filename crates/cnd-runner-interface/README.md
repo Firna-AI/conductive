@@ -148,6 +148,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [App services](src/services/app.rs) defines filtered catalogue and log API replies.
 - [Credentials](src/runner_credentials.rs) defines supported logins and temporary credentials.
 - [Chat events](src/chat_events.rs) defines agent events and tool output.
+- [Stop requests](src/session_stop.rs) defines the Worker chat event for an explicit Stop, including optional cancelled wake-up IDs.
 - [Tool details](src/runner_tool_detail.rs) defines the private parts of a complete tool-detail source.
 - [File reports](src/file_tree.rs) defines report parts, deltas, and their identities.
 - Defines changed rows and the separate totals for listed and omitted files. [file_changes.rs](src/file_changes.rs)
@@ -161,6 +162,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [Session actions](src/tools/session_actions.rs) defines the session get, rename, close, and stop contracts, and the message lookup.
 - [Session reads](src/tools/session_reads.rs) defines the session list and transcript read contracts, with the session states.
 - [Session watches](src/tools/session_watches.rs) defines watch requests, replies, terminal states, and Worker wake notices with their hidden message identity.
+- [Wake-ups](src/tools/wake_ups.rs) defines schedule, list, and cancel replies and Worker wake-up events.
 - [Workspace calls](src/tools/workspaces.rs) defines parent-aware requests, list entries, details, and notices.
 - [Secret contracts](src/tools/secrets.rs) defines the legacy Worker list, run input, grants, and non-printable values.
 - [Secret results](src/tools/secret_results.rs) defines printable command output and tool outcomes.

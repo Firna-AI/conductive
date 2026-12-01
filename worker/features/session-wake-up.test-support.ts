@@ -85,8 +85,9 @@ export function invokeTool(
 export async function scheduleWakeUp(
   active: AgentWriteFixture,
   input: { text: string } & ({ at: number } | { delaySeconds: number }),
+  turnId = active.sourceTurnId,
 ) {
-  const reply = await active.post(agentWakeUpPaths.schedule, input)
+  const reply = await active.post(agentWakeUpPaths.schedule, input, turnId)
   expect(reply.status).toBe(200)
   const result = record(await reply.json())
   return {

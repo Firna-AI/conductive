@@ -9,6 +9,7 @@ export type NoticeDestination =
 
 export interface AdmittedNotice {
   session: Session
+  /** The message sender. The destination owns the turn sender. */
   user: User
   destination: NoticeDestination
 }

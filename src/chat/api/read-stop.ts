@@ -1,4 +1,4 @@
-import type { TurnStopRequester } from '../../shared/session-stop'
+import type { TurnStopRequester } from '../../shared/generated/TurnStopRequester'
 import { record, text } from './json'
 
 export function readStopRequester(

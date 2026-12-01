@@ -1,10 +1,15 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { requireFeatureResult } from '../features/result'
+import { FakeRunner } from '../test-support/fake-runner'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import { WORKSPACE_ID } from './harness.test-support'
 import { watchFixture, type WatchFixture } from './session-watch.test-support'
-import { messageCommands, startTurn } from './turn-lifecycle.test-support'
+import {
+  messageCommands,
+  startTurn,
+  terminalEvent,
+} from './turn-lifecycle.test-support'
 
 let harness: TestHarness
 let f: WatchFixture
@@ -136,3 +141,97 @@ it.each(['alarm', 'runner reconnect'])(
     ).toMatchObject({ state: 'running', messageIds: ['owner-receiving'] })
   },
 )
+
+it.each(['completion', 'computer restart'] as const)(
+  'runs a wake-up moved by %s as its setter even with other unanswered input',
+  async (mode) => {
+    const { running } = await scheduleForAnotherMembersTurn()
+    if (mode === 'computer restart') await f.disconnect(f.runner)
+    await f.send(f.source.id, 'before-wake')
+    await f.fire()
+    const [fired] = await outcomes()
+    if (fired?.type !== 'session.wake-up-fired')
+      throw new Error('The fired notice is missing.')
+    expect(fired.turnId).toBe(running.turnId)
+    await f.send(f.source.id, 'after-wake')
+    if (mode === 'completion') {
+      f.runner.emit(terminalEvent(running, 'finished'))
+    } else {
+      await f.chat.stopWorkspace(WORKSPACE_ID, true)
+      await f.connect(f.runner)
+      f.runner.emit({ type: 'runner.ready' })
+    }
+    await f.drain()
+
+    const first = messageCommands(f.runner, 'before-wake').at(-1)
+    if (first?.type !== 'turn') throw new Error('The first input did not move.')
+    expect(first.message.sender.id).toBe(f.owner.id)
+    expect(
+      messageCommands(f.runner, fired.messageId).filter(
+        (command) => command.turnId === first.turnId,
+      ),
+    ).toEqual([])
+    f.runner.emit(terminalEvent(first, 'finished'))
+    await f.drain()
+    const moved = messageCommands(f.runner, fired.messageId).at(-1)
+    expect(moved).toMatchObject({
+      type: 'turn',
+      wakeUp: true,
+      message: { sender: { id: f.member.id } },
+    })
+    if (moved?.type !== 'turn') throw new Error('The wake-up did not move.')
+    expect(
+      await f.chat.store.read(WORKSPACE_ID, (view) => view.turn(moved.turnId)),
+    ).toMatchObject({ senderId: f.member.id, messageIds: [fired.messageId] })
+    f.runner.emit(terminalEvent(moved, 'finished'))
+    await f.drain()
+    expect(messageCommands(f.runner, 'after-wake').at(-1)).toMatchObject({
+      type: 'turn',
+      message: { sender: { id: f.owner.id } },
+    })
+  },
+)
+
+it('ends a revoked wake-up at dispatch after handoff and sends the receiving turn’s other input', async () => {
+  const { wakeUp, running } = await scheduleForAnotherMembersTurn()
+  await f.disconnect(f.runner)
+  const reconnecting = new FakeRunner({
+    workspaceId: WORKSPACE_ID,
+    streamId: 'wake-dispatch',
+  })
+  await f.connect(reconnecting)
+  await f.fire()
+  const [fired] = await outcomes()
+  if (fired?.type !== 'session.wake-up-fired')
+    throw new Error('The fired notice is missing.')
+  expect(
+    await f.chat.store.read(WORKSPACE_ID, (view) => view.wakeUps.resumes()),
+  ).toEqual([])
+  expect(messageCommands(reconnecting, fired.messageId)).toEqual([])
+
+  await revokeMembership()
+  await f.send(f.source.id, 'remaining-input')
+  reconnecting.emit({ type: 'runner.ready' })
+  await f.drain()
+  expect(await outcomes()).toEqual([
+    fired,
+    {
+      type: 'session.wake-up-ended',
+      sessionId: f.source.id,
+      wakeUpId: wakeUp.id,
+      at: wakeUp.at,
+      outcome: {
+        kind: 'could-not-start',
+        reason: { kind: 'sender-unavailable' },
+      },
+    },
+  ])
+  expect(messageCommands(reconnecting, fired.messageId)).toEqual([])
+  expect(messageCommands(reconnecting, 'remaining-input')).toMatchObject([
+    {
+      type: 'message',
+      turnId: running.turnId,
+      message: { sender: { id: f.owner.id } },
+    },
+  ])
+})

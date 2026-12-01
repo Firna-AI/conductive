@@ -5,7 +5,7 @@ import {
   stoppedUnnamed,
   stoppedFrom,
 } from '../../ui/components/chat/stopCopy'
-import type { StopSessionReference } from '../session-stop'
+import type { StopSessionReference } from '../generated/StopSessionReference'
 import type { User } from '../api'
 import {
   turnFilesUnavailable,

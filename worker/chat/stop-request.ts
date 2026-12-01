@@ -1,7 +1,8 @@
-import type { TurnStopRequester } from '../../src/shared/session-stop'
+import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 import { invalidateSessionWatches } from './session-watch-stop'
+import { watchEnd } from './session-watch-end'
 
 export async function firstStopRequester(
   transaction: ChatTransaction,
@@ -16,7 +17,7 @@ export async function firstStopRequester(
     })
     for (const { event } of page.events) {
       if (event.type === 'turn.stop-requested' && event.turnId === turn.id) {
-        return event.requestedBySession !== undefined
+        return 'requestedBySession' in event
           ? { requestedBySession: event.requestedBySession }
           : { requestedById: event.requestedById }
       }
@@ -33,6 +34,9 @@ export async function recordStopRequest(
   nonce: string,
 ): Promise<void> {
   await invalidateSessionWatches(transaction, turn.sessionId, nonce)
+  const cancelledWakeUpIds = watchEnd(turn.state)
+    ? []
+    : await transaction.wakeUps.cancelFromTurn(turn.sessionId, turn.id)
   turn.stopRequest ??=
     (await firstStopRequester(transaction, turn)) ?? requester
   await transaction.saveTurn(turn)
@@ -41,5 +45,6 @@ export async function recordStopRequest(
     sessionId: turn.sessionId,
     turnId: turn.id,
     ...requester,
+    ...(cancelledWakeUpIds.length ? { cancelledWakeUpIds } : {}),
   })
 }

@@ -262,6 +262,10 @@ the current calling turn. It records the calling session and uses the
 target rights of Stop. The target workspace checks the calling org for
 both list and cancel.
 
+A Stop through `stop_session` or a close that stops a turn cancels the
+pending wake-ups that turn set. The [chat Stop event](../chat/README.md#stop-requests)
+carries their IDs.
+
 ## Key code
 
 - [handler.ts](handler.ts) owns the public machine handler and token gate.

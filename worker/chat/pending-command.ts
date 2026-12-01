@@ -20,3 +20,9 @@ export type PendingCommand =
   | RunnerChangeModel
   /** A notice keeps only note IDs. Dispatch reads the words from history. */
   | (Omit<RunnerNotice, 'notices'> & { noticeIds: readonly string[] })
+
+export function isScheduledWakeUp(
+  command: Extract<PendingCommand, { messageId: string }>,
+): boolean {
+  return command.wakeUp === true && command.sessionWatchId === undefined
+}

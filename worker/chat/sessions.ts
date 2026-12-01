@@ -3,7 +3,7 @@ import type { Session } from '../../src/shared/generated/Session'
 import type { SessionAnchor } from '../../src/shared/generated/SessionAnchor'
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import type { MessageSender } from '../../src/shared/generated/MessageSender'
-import type { TurnStopRequester } from '../../src/shared/session-stop'
+import type { TurnStopRequester } from '../../src/shared/generated/TurnStopRequester'
 
 import { HttpError } from '../http'
 import { SessionLogins } from './session-login'

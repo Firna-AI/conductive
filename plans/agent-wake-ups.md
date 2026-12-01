@@ -158,8 +158,10 @@ Raised as review finding 7 by the checks of findings 1 and 5 on 23 November 2026
 
 - The Durable Object of the calling workspace keeps each wake-up under additive keys, with a new alarm source. No D1 migration is needed. Older Worker code ignores the keys.
 - At the time, the Worker sends the wake-up through the delivery path of watches: the late-answer admission, a stable message ID, retries, and the resume of a stopped computer.
-- The woken turn acts for the sender, under the login rules of that sender. A running turn at the time takes the wake-up as a message does, and keeps its own sender.
-- When no turn can start, the wake-up ends. Examples: a closed session, an archived workspace, a sender who left the org, or a login that is gone. The pending wake-up then becomes a line that says that it could not start, and names the action that gets the agent going again, as a late secret request does (decision 4 B).
+- The wake-up message names its setter. A running turn receives the message and keeps its own sender. A later turn that receives the moved wake-up acts for the setter. The Worker separates moved inputs when they would give a wake-up another member's rights.
+- An explicit Stop settles pending wake-ups from that turn and records their IDs in `turn.stop-requested`. Earlier wake-ups stay.
+- A due wake-up reopens its closed session through the browser's session reopen path. If a Close still waits for its turn to stop, the alarm retries after the session closes.
+- When no turn can start, the wake-up ends. Causes include an archived workspace, a setter who left the org, or a login that is gone. The wake-up becomes a line that says it could not start and names the action that lets the agent go on (decision 4 B).
 - An org suspension pauses delivery, as for watches.
 - A wake-up that joins a waiting Claude turn keeps the deadline of that turn. Only a member message restarts the 30-day count, as background work requires. The runner command marks the wake-up with an additive field. An older runner ignores the field and restarts the count, until its update.
 
@@ -176,7 +178,7 @@ The mockups made these calls on 23 November 2026. Each is a mockup call, not a u
 - The card shows the alarm icon, "Wake-up tomorrow at 09:00", Cancel, and two lines of the text. A press shows the whole text. A pending wake-up waits for no member, so it sets no Needs input. Reason: the text can be long, and the card must stay small above the composer.
 - Cancel asks no question first. Each member sees it, and a read-only workspace shows none. Reason: Stop asks no question, and a Cancel has the rights of a Stop.
 - The lead is "Wake-up:". The chat draws the text after it as the text of a message, with its code and its chips. Reason: one short lead reads well in the chat, for the agent, and in a copy, also when the line joins a running turn.
-- The line of a wake-up that could not start says so, then names the action in the words of a late secret request: "The wake-up for today at 09:00 could not start. The agent can go on after Cal connects Claude again." The org login gives "after an admin connects Acme's Claude login again". A sender who left the org, and a starter who no longer shares the login with the sender, give "at the next message". A closed session and an archived workspace name the cause in place of an action. Reason: the wake-up ended, so the agent goes on only after that action and a new message.
+- The line of a wake-up that could not start says so, then names the action in the words of a late secret request: "The wake-up for today at 09:00 could not start. The agent can go on after Cal connects Claude again." The org login gives "after an admin connects Acme's Claude login again". A sender who left the org, and a starter who no longer shares the login with the sender, give "at the next message". A closed session and an archived workspace name the cause in place of an action. Reason: the wake-up ended, so the agent goes on only after that action and a new message. Since decision 7 D, a closed session is no such case, because its wake-up opens it again, so only an archived workspace names the cause. Milestone 8 drew this on 1 December 2026.
 - The line of a Cancel is "Priya Raman cancelled the wake-up for tomorrow at 09:00", with "You" for that member. A member who left the org gives "The wake-up for tomorrow at 09:00 was cancelled". Reason: the line names the wake-up by its time, as its card did, because a session can have several, and the chat names no member who left, as for a stop line.
 - Times: the chat gives the local time of the reader on the 24-hour clock: "today at 16:30", "tomorrow at 09:00", "yesterday at 09:00", or "Mon 30 Nov at 09:00", with the year for another year. A copy and `read_session` give UTC, such as "24 November 2026, 09:00 UTC". Reason: the Worker does not know the time zone of the reader, as for the time of a copy.
 - The events of the Cancel line and of the line of a wake-up that could not start carry the time of the wake-up, and the member or the cause. The Worker records the cause as the late-answer notice records its failure: a sender who left or a login that is not shared, a login that is gone with its owner and agent, a closed session, or an archived workspace. Reason: the watch admission gives only "no turn", and the words need the cause.
@@ -365,9 +367,20 @@ Depends on: none
 
 Use the `ui implementor` action. Mockup screens live in `docs/mockups/`, and shared parts in `src/ui/`, as the repository guide says since #661.
 
-- [ ] Draw the stop line that names the wake-ups that the Stop dropped, such as "You stopped the agent · 2 wake-ups cancelled", with one and with several, and with earlier wake-ups that stay as cards (decision 6 B). Put the words in `src/ui/components/chat/wakeUpCopy.ts` or beside the stop words.
-- [ ] Draw a closed session that a wake-up opens again: the tab comes back, and the wake-up line starts the turn (decision 7 D). Remove the `not-started/closed` variant, and its words, because that case no longer exists.
+- [x] Draw the stop line that names the wake-ups that the Stop dropped, such as "You stopped the agent · 2 wake-ups cancelled", with one and with several, and with earlier wake-ups that stay as cards (decision 6 B). Put the words in `src/ui/components/chat/wakeUpCopy.ts` or beside the stop words.
+- [x] Draw a closed session that a wake-up opens again: the tab comes back, and the wake-up line starts the turn (decision 7 D). Remove the `not-started/closed` variant, and its words, because that case no longer exists.
 - [ ] Run `npm run mockups:check`. Smoke-test the changed pages at desktop and phone sizes.
+
+The catalogue draws the Stop at `app/chat/wake-ups/stop` and the reopen at `app/chat/wake-ups/reopened`. The report is `.context/agent-wake/reports/m8-mockups.md`, and the screenshots are in `.context/agent-wake/m8-screenshots/`. The mockups, their fixtures, and their docs no longer hold a closed session as a case where a wake-up could not start. The shared words of that line in `wakeUpCopy.ts` keep the case until Milestone 11 removes it, as its TODO says. Reason: `src/chat/wake-ups/wake-up-words.ts`, `src/shared/transcript/wake-up-markdown.ts`, and two tests still read it, and this milestone may not change them. The mockups made these calls on 1 December 2026. Each is a mockup call, not a user decision:
+
+- The note of a Stop is "2 wake-ups cancelled", or "1 wake-up cancelled". It is the first note after who stopped. `wakeUpsCancelled` in `src/ui/components/chat/stopCopy.ts` gives it. Reason: decision 6 gives this example, the note names what the Stop itself ended, and `wakeUpCopy.ts` is close to the limit of 300 lines.
+- The note gives a count and no times. Reason: the work of the stopped turn holds each call that set a wake-up.
+- The note stays on the stop line also when a late end of the turn moves the notes of the speed and of the files beside its duration. Reason: it records what the Stop did, not a fact of the files of the turn.
+- Stop still asks no question first, and the question before the close of a running session stays as it is. Reason: Stop asks none, and the stop line names the cancelled wake-ups when the session opens again.
+- A reopened session comes back as the last tab of the row for each member, and the shown tab of each member stays. Reason: each new tab opens at the end of the row, also a reopen from the history, and no member opened the session.
+- The reopen adds no line of its own. Reason: the wake-up line says why the session works again.
+- The session history shows no mark for the pending wake-up of a closed session. Reason: its card shows when the session opens again, and a mark needs the wake-ups of each closed session in the history.
+- Wake-up decision 8 E changes no screen, because the chat shows no sender for a wake-up line, also when it joins the turn of another member. `docs/mockups/design-turn-ends.md` says so.
 
 ## Milestone 9: Documentation and protocol for decisions 6, 7, and 8
 
@@ -386,10 +399,12 @@ Depends on: 9
 
 Use the `non-ui implementor` action.
 
-- [ ] Decision 8 E: store the setter as the sender of a wake-up message, also when it joins another member's running turn. The joined turn keeps its own sender. Tests: a continuation and a restart that move a joined wake-up act for the setter. A setter without access at dispatch ends the wake-up with its line, and the joined turn's other input runs.
-- [ ] Decision 6 B: an explicit Stop drops the pending wake-ups that the stopped turn set, and the stop event carries what it dropped. Earlier wake-ups stay. The idle stop keeps all. Tests: a Stop with wake-ups of the stopped turn and of an earlier turn, a `stop_session`, and a close that stops a turn.
-- [ ] Decision 7 D: delivery reopens a closed session and starts the turn. An archived workspace still ends the wake-up with its line. Tests: a closed idle session, a session closed with a stop, and a reopen while a tab is open.
-- [ ] Update the READMEs and key-code pages of the changed areas.
+- [x] Decision 8 E: store the setter as the sender of a wake-up message, also when it joins another member's running turn. The joined turn keeps its own sender. Tests: a continuation and a restart that move a joined wake-up act for the setter. A setter without access at dispatch ends the wake-up with its line, and the joined turn's other input runs.
+- [x] Decision 6 B: an explicit Stop drops the pending wake-ups that the stopped turn set, and the stop event carries what it dropped. Earlier wake-ups stay. The idle stop keeps all. Tests: a Stop with wake-ups of the stopped turn and of an earlier turn, a `stop_session`, and a close that stops a turn.
+- [x] Decision 7 D: delivery reopens a closed session and starts the turn. An archived workspace still ends the wake-up with its line. Tests: a closed idle session, a session closed with a stop, and a reopen while a tab is open.
+- [x] Update the READMEs and key-code pages of the changed areas.
+
+The Worker report is `.context/agent-wake/reports/m10-worker.md`.
 
 ## Milestone 11: Chat for decisions 6 and 7
 

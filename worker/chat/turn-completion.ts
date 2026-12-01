@@ -91,10 +91,16 @@ export class TurnCompletion {
   }
 
   async stopped(turn: StoredTurn, keepQueued?: () => string): Promise<void> {
-    const continuation =
+    const moved =
       keepQueued && !turn.closeAfterStop
-        ? await continueUnanswered(this.transaction, turn, keepQueued, 'queued')
-        : undefined
+        ? await continueUnanswered(
+            this.transaction,
+            turn,
+            keepQueued,
+            turn.state === 'queued' ? 'unanswered' : 'queued',
+          )
+        : []
+    const movedIds = new Set(moved)
     if (!turn.loginFailure)
       await this.transaction.emit({
         type: 'turn.completed',
@@ -104,11 +110,7 @@ export class TurnCompletion {
         durationMs: 0,
         files: [],
         omittedFileCount: 0,
-        userMessageIds: continuation
-          ? turn.messageIds.filter(
-              (id) => !continuation.messageIds.includes(id),
-            )
-          : turn.messageIds,
+        userMessageIds: turn.messageIds.filter((id) => !movedIds.has(id)),
       })
     await this.finish(turn, { state: 'stopped' })
   }

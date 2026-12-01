@@ -195,7 +195,11 @@ it.each(['scheduled wake-up', 'watch wake', 'late secret answer'] as const)(
       {
         type: 'message',
         turnId: running.turnId,
-        message: { sender: { id: f.owner.id } },
+        message: {
+          sender: {
+            id: kind === 'scheduled wake-up' ? f.member.id : f.owner.id,
+          },
+        },
       },
     ])
     expect(
@@ -206,6 +210,7 @@ it.each(['scheduled wake-up', 'watch wake', 'late secret answer'] as const)(
           ({ commandId }) => commandId === queuedCommand.commandId,
         ),
         next: (await view.turn(running.turnId))?.nextTurnId,
+        receivingSender: (await view.turn(running.turnId))?.senderId,
         destination: await view.messageTurn(delivery.messageId),
       })),
     ).toEqual({
@@ -213,6 +218,7 @@ it.each(['scheduled wake-up', 'watch wake', 'late secret answer'] as const)(
       newest: queuedId,
       pending: [queuedCommand],
       next: queuedId,
+      receivingSender: f.owner.id,
       destination: running.turnId,
     })
   },

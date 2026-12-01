@@ -46,14 +46,14 @@ export class ChatRecords {
   }
   async commandDelivered(
     commandId: string,
-    connectionId: string,
+    connectionId?: string,
   ): Promise<boolean> {
+    const record = await this.data.get<{ deliveredTo?: string }>(
+      chatKey('command', commandId),
+    )
     return (
-      (
-        await this.data.get<{ deliveredTo?: string }>(
-          chatKey('command', commandId),
-        )
-      )?.deliveredTo === connectionId
+      record?.deliveredTo !== undefined &&
+      (connectionId === undefined || record.deliveredTo === connectionId)
     )
   }
   async saveCommandDelivery(

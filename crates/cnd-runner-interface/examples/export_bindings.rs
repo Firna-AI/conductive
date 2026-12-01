@@ -8,7 +8,7 @@ use cnd_runner_interface::{
     agents, api, chat_events, commit_author, file_changes, file_tree, files, messages, ports,
     preview_ingress, provider_events, runner, runner_commands, runner_credentials, runner_files,
     runner_handshake, runner_repository, runner_skills, sdk_helper, sdk_helper_options, services,
-    skills, tools, workspaces,
+    session_stop, skills, tools, workspaces,
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -30,6 +30,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     chat_events::TurnEndReason::export_all(&cfg)?;
     chat_events::TurnSpeed::export_all(&cfg)?;
     chat_events::TurnEventContext::export_all(&cfg)?;
+    session_stop::TurnStopRequester::export_all(&cfg)?;
+    session_stop::TurnStopRequested::export_all(&cfg)?;
     commit_author::CommitAuthor::export_all(&cfg)?;
     file_changes::BranchChangedFile::export_all(&cfg)?;
     file_changes::ChangeKind::export_all(&cfg)?;

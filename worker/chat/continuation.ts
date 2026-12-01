@@ -1,14 +1,17 @@
+import { isScheduledWakeUp } from './pending-command'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 
-/** Move unanswered messages to a new turn before ending the previous one. */
+/** Move unanswered inputs in order, keeping scheduled wake-ups on the setter's turn. */
 export async function continueUnanswered(
   transaction: ChatTransaction,
   previous: StoredTurn,
   randomId: () => string,
   messages: 'unanswered' | 'queued' = 'unanswered',
-): Promise<StoredTurn | undefined> {
+): Promise<string[]> {
+  const turns: StoredTurn[] = []
   let next: StoredTurn | undefined
+  let hasScheduledWake = false
   for (const command of await transaction.pending()) {
     if (
       (command.type !== 'turn' && command.type !== 'message') ||
@@ -18,17 +21,25 @@ export async function continueUnanswered(
     const message = await transaction.message(command.messageId)
     if (!message || (messages === 'queued' && message.state !== 'queued'))
       continue
-    if (!next) {
+    const scheduledWake = isScheduledWakeUp(command)
+    const senderId = message.sender.id
+    if (
+      !next ||
+      ((scheduledWake || hasScheduledWake) && next.senderId !== senderId)
+    ) {
       next = {
         id: randomId(),
         sessionId: previous.sessionId,
-        senderId: message.sender.id,
+        senderId,
         messageIds: [],
         state: 'queued',
         closeAfterStop: false,
         stopRequest: null,
       }
+      turns.push(next)
+      hasScheduledWake = false
     }
+    hasScheduledWake ||= scheduledWake
     const type = next.messageIds.length === 0 ? 'turn' : 'message'
     next.messageIds.push(message.id)
     await transaction.saveMessageTurn(message.id, next.id)
@@ -39,11 +50,14 @@ export async function continueUnanswered(
       turnId: next.id,
     })
   }
-  if (!next) return
-  next.nextTurnId = previous.nextTurnId ?? null
-  await transaction.saveTurn(next)
+  if (!next) return []
+  const following = previous.nextTurnId ?? null
+  for (const [index, turn] of turns.entries()) {
+    turn.nextTurnId = turns[index + 1]?.id ?? following
+    await transaction.saveTurn(turn)
+  }
   if ((await transaction.newestTurn(previous.sessionId)) === previous.id)
     await transaction.saveNewestTurn(previous.sessionId, next.id)
-  previous.nextTurnId = next.id
-  return next
+  previous.nextTurnId = turns[0].id
+  return turns.flatMap((turn) => turn.messageIds)
 }

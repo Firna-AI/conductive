@@ -2,7 +2,7 @@ import type { ToolCall } from '../shared/generated/ToolCall'
 import type { ChatEvent } from '../shared/chat-events'
 import type { WorkspaceEventEnvelope } from '../shared/events'
 import { sessionLink } from '../shared/session-link'
-import type { TurnStopRequester } from '../shared/session-stop'
+import type { TurnStopRequester } from '../shared/generated/TurnStopRequester'
 import { FAKE_IDS, FAKE_ORIGIN, FAKE_TIME } from './fixtures/core'
 import { workspaceFixtures } from './fixtures/workspaces'
 import {

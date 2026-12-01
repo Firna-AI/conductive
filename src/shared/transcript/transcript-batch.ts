@@ -160,7 +160,10 @@ export class TranscriptBatch {
         if (!Object.hasOwn(this.stopRequests, event.turnId)) {
           this.changed = true
           Object.defineProperty(this.stopRequests, event.turnId, {
-            value: event.requestedBySession ?? event.requestedById,
+            value:
+              'requestedBySession' in event
+                ? event.requestedBySession
+                : event.requestedById,
             enumerable: true,
             writable: true,
             configurable: true,

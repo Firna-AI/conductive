@@ -102,6 +102,7 @@ export class SessionWakeUps {
         orgId,
         sessionId: session.id,
         senderUserId: turn.senderId,
+        setterTurnId: turn.id,
         repeat,
         at,
         text: input.text,

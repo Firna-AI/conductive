@@ -13,7 +13,7 @@ import { send, retryMessage } from './send-message'
 import { changeModel } from './model-changes'
 import type { ChatOperation } from './operation'
 import { sessionFor } from './session-record'
-import { renameSession } from './session-management'
+import { renameSession, reopenSession } from './session-management'
 import { closeSession, createSession, stopTurn } from './sessions'
 import type { ChatDependencies } from './types'
 import type { WorkspaceLinkContext } from '../data/workspace-link'
@@ -186,9 +186,7 @@ export async function chatRoute(
       })
     }
     if (action === 'reopen' && request.method === 'POST') {
-      session.closedAt = null
-      await transaction.saveSession(session)
-      await transaction.emit({ type: 'session.updated', session })
+      await reopenSession(transaction, session)
       return Response.json({ session, eventNumber: transaction.eventNumber })
     }
     if (action === 'model' && request.method === 'PUT') {
