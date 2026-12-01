@@ -1,0 +1,31 @@
+# Mockup page structure check
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-01, from branch `calummoore/svg-preview-in-chat-b8nb`, the blocked wider fix of review finding 9.
+- **Location:** `docs/mockups/src/entries/`, `package.json:21` (the `mockups:check` script, which `check:static` at line 17 runs), `docs/mockups/catalogue.md:56`
+- **Reason:** The fix adds a new check to the gate, and the always-on rules reserve each new gate for the user. Harder later is Yes, because each new page that breaks the rule must be fixed before the check can land.
+
+- **Terms:**
+  - **Mockup catalogue:** the visual spec of the app in `docs/mockups/`, built with Mokly from the `*.mockup.tsx` entries.
+  - **Saved state:** a variant in the `variants` list of an entry, shown as one more screen on its page.
+  - **Child page:** an entry in a subfolder of the folder of another entry.
+  - **Canonical screen:** the main screen of an entry, without a saved state.
+  - **`mockups:check`:** the npm script that typechecks the mockups and runs the strict Mokly build. The gate `npm run check:static` runs it.
+- **Background:** `docs/mockups/catalogue.md` and the `mockups` skill say that a page shows at most five screens, saved states included, and that a page with child pages shows only its canonical screen. Nothing checks this rule today: neither Mokly nor a script in `docs/mockups/` does. Reviews find each break by hand.
+- **Problem:** The rule breaks often. `docs/mockups/catalogue.md:69-77` lists about 18 pages whose states moved into their own folders after a break, commit `aa1f344ee` moved `app/capabilities`, and the SVG change moved the states of `app/files/image` after a review found them. Seven pages on `main` still break the rules, as `plans/follow-ups/mockup-pages-break-page-rules.md` lists.
+- **Impact if no action:** Each new page or child page can break the rule again, and only a careful review finds it.
+- **Root question:** How does the repository keep each mockup page within the page rules of the catalogue without a review by hand?
+- **Options:**
+  - **A.** Keep the rule by review only, as today. Effort: Small. Each break waits for a reviewer to see it.
+  - **B.** Add a script to `npm run mockups:check` that fails when an entry folder with child entries defines `variants`, or when a page has more than five screens. Read the pages from the records of the strict build in `mokly-static/`, as `plans/follow-ups/mockup-link-state-check.md` proposes for its check, not by parsing the source. Exempt what the `mockups` skill and the catalogue exempt: user-flow sequence pages, pure gallery or index pages such as `marketing/pictures`, and the registered parts under `entries/components/`, which have their own limit in `docs/mockups/registered-parts.md`. Fix the seven pages first. Effort: Medium. It is a new gate, so it needs the user's approval. A Vitest file is left out, because the `testing` skill treats a test that reads `docs/` as a red flag.
+  - **C.** Ask the Mokly maintainers to enforce the rule in the strict build, with a setting in `mokly.config.json`. Effort: Large. It depends on another project.
+- **Left out:** A lint of the Markdown catalogue text, because the rule is about the entries, not the text.
+- **Wider fix:** B. It catches every break when the mockups change.
+- **Previous examples:** The page `app/files/image` in the SVG change. The seven pages that `plans/follow-ups/mockup-pages-break-page-rules.md` lists. Commit `aa1f344ee`, which moved the states of `app/capabilities`.
+- **Related:**
+  - `plans/follow-ups/mockup-pages-break-page-rules.md` holds the seven pages that the check would fail on.
+  - `plans/follow-ups/registered-parts-over-page-limit.md` has a type-level check of the limit of registered parts as its option C, which overlaps with this check.
+  - `plans/follow-ups/mockup-link-state-check.md` also adds a check to `mockups:check` and waits for the same kind of approval, so one decision or one script can serve both.
+- **Recommendation:** B. The many earlier breaks show that review alone misses the rule.
+- **Action:** ask the user, because the option adds a new check to the gate, which the always-on rules reserve for the user.

@@ -54,6 +54,7 @@ export const treePreviews = [
   'markdown',
   'image',
   'image-not-drawn',
+  'svg',
   'html',
 ] as const satisfies readonly NonNullable<TreeEntry['preview']>[]
 
@@ -85,6 +86,9 @@ export const fileTabViews = [
   'unnamed',
   'image',
   'image-not-drawn',
+  'svg',
+  'svg-source',
+  'svg-not-drawn',
   'attachment',
   'screenshot',
   'html',
