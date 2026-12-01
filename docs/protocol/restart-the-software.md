@@ -147,17 +147,21 @@ tabs to the Terminal tool, as [Terminal](terminal.md) says.
   stays open with its first message only. When the runner is ready again,
   the Worker sends that turn to it again, with the same turn ID.
 - The later messages of that turn that still wait move to a new turn after
-  the kept turn. So each such message keeps its place in line, and it gets
-  its reply also when the runner ends the kept turn. These are design calls
-  of 1 December 2026.
+  the kept turn.
+- A message sent during the restart joins the kept turn when no new turn
+  follows it. When the kept turn ends with no finished reply, each such
+  message that still waits also moves to a new turn after it.
+- So each waiting message keeps its place in line, and it gets its reply
+  also when the runner ends the kept turn. These are design calls of
+  1 December 2026.
 - When the runner accepted the kept turn before the restart, the runner
-  itself ends it as stopped, as
+  sends the one end of that turn and does not run it again, as
   [The agent runner](agent-runner.md#the-agent-runner) says. So the kept
   turn runs at most once.
 - Reason: a kept turn that the runner never received then runs, and its
   message gets its reply with no new send by a member.
-- Reason for the move: a stopped end of the kept turn would also end each
-  message that the turn still holds, with no reply.
+- Reason for the move: an end of the kept turn with no finished reply
+  would also end each message that the turn still holds, with no reply.
 - A stopped end of a turn that the runner has not started was rejected.
   Reason: the member must then notice the end and send the message again.
 - An end with a move of all its messages to a new turn was rejected too.

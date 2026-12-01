@@ -144,6 +144,17 @@ settle these points. The runner facts come from
    - A turn that a member asked to stop ends as stopped, as before. When
      the automatic restart fails, the error state ends the kept turn as
      stopped, as it ends each running turn now.
+   - Review fix of 1 December 2026, my call after review finding 1 and its
+     check: a message sent during the restart joins the kept turn when no
+     following turn exists, and a runner end of the kept turn would drop
+     it. So the kept turn carries a stored mark, and a runner end of it
+     that is not finished first moves its queued messages to a following
+     turn. The mark is an optional field of the stored turn, which the
+     previous Worker ignores. A move only of queued messages runs no
+     message twice, because the runner saves only the first message of a
+     turn. Rejected: a rule that keeps new messages out of the kept turn
+     until a release, because each release signal can come from the old
+     runner process.
 4. **The other conditions.** Each other condition of the automatic restart
    stays. The provider shows the sandbox as running. The runner has been
    away for at least 3 minutes. No Restart, start, Continue, or repository
@@ -202,12 +213,17 @@ Depends on: 1, 2
 
 - [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
       Evidence: `.context/automatic-restart-unconfirmed-turns/gate-1.log`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+      - Round 1 of 1 December 2026: six findings, each confirmed by its
+        check. Fix now: 1, 4, 5, and 6. Fix after merge: 2 and 3, merged
+        into `plans/follow-ups/restart-hold-delivery-after-submission.md`
+        and `plans/follow-ups/failed-restart-keeps-running-sessions.md`.
+        Reports: `.context/reviews/calummoore/restart-recover-a-sent-turn-the-runner-3puk/`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the

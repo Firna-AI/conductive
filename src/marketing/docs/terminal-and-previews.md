@@ -61,7 +61,7 @@ Select **Reconnect** to return to the same shell and running commands.
 **Restart** in the workspace header drops terminal connections until the agents are back.
 It keeps the shells and their commands running.
 An [automatic restart of the software](/docs/workspaces#restart-the-software) does the same.
-It also stops each open turn that the agent received before the restart, without asking first.
+It can also stop agent turns, as that section says.
 If you end its shell with `exit`, **Reconnect** opens a new shell in the same tab.
 Stopping the cloud computer ends every terminal's shell and running commands.
 The terminal tabs stay after a resume.

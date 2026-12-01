@@ -48,11 +48,11 @@ first.
   stopped or error. `WorkspaceOperations.stopTurnsForRestart` runs it in
   the chat queue after the final access checks and the submission record.
   The automatic restart keeps each running turn with a pending `turn`
-  command. It moves queued later messages of each kept turn to a
-  following turn. The Worker then sends the restart command outside the
-  queue. With the `keepQueued` ID source, `stopDispatchedTurns` moves
-  queued messages of ended turns to new turns. An automatic restart and
-  its failure path both pass this source.
+  command. It saves `restartKept` on that turn and moves its queued later
+  messages to a following turn. The Worker then sends the restart command
+  outside the queue. With the `keepQueued` ID source, `stopDispatchedTurns`
+  moves queued messages of ended turns to new turns. An automatic restart
+  and its failure path both pass this source.
 - `browser-authorization.ts`: `authorizeChatBrowser`, the browser gate of
   the object. With the body that the gate already read, it runs
   `gateAccess` in place of `gate`, and finds the workspace again.
@@ -254,11 +254,13 @@ first.
   `continuation.ts`: active and waiting turns, the dispatch rule of each
   command, the retry message of a turn end, safe turn context, late data,
   terminal events, and unanswered messages.
-  `TurnLifecycle.runnerEnded` handles the end that the runner sends, and
-  `fail` handles an end after a failure in the Worker. `stopDispatchedTurns`
-  handles the end at a workspace stop, a lifecycle error, or an automatic
-  restart. `TurnLifecycle.stop` ends a queued turn at once with
-  `workspaceStopped`.
+  `TurnLifecycle.runnerEnded` handles the end that the runner sends.
+  Before a stopped, failed, or refused end, it moves the still-queued
+  later messages of a `restartKept` turn to a following turn if the
+  session stays open. `fail` handles an end after a failure in the Worker.
+  `stopDispatchedTurns` handles the end at a workspace stop, a lifecycle
+  error, or an automatic restart. `TurnLifecycle.stop` ends a queued turn
+  at once with `workspaceStopped`.
   `TurnLifecycle.stop` takes an optional requester and records it before it
   changes the turn state. `close` passes its requester to `stop`.
   `fail` ends a queued turn at once. Runner compatibility failures use its

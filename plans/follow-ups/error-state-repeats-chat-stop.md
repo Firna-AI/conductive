@@ -1,0 +1,35 @@
+# The error state repeats the chat stop
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-01, from branch `calummoore/restart-recover-a-sent-turn-the-runner-3puk`, a problem outside the scope that the check of its review finding 3 found.
+- **Location:** `worker/lifecycle/create-workspace-lifecycle.ts:53-60` (the `changed` hook runs the stop hook for each write of a stopped or error state), `worker/lifecycle/durable-scheduling.ts:12-49` (`writeLifecycleState` publishes each write), `worker/lifecycle/durable.ts:244-282` (the alarm writes the state at each run), `worker/lifecycle/durable-scheduling.ts:79-104` (a 5-second alarm for each error state that is not a failed restart or a failed first start, and while the runner is away), `worker/chat/workspace-operations.ts:128-147` (`WorkspaceOperations.stop` appends a `ports.updated` event at each call).
+- **Reason:** The path is on `origin/main`, outside the purpose of the branch that found it.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Lifecycle alarm:** the timer of the workspace object that checks the state of the cloud computer and the runner (`advanceLifecycleAlarm` in `worker/lifecycle/durable-alarm.ts`).
+  - **Stop hook:** the step that runs when the lifecycle state is stopped or error: it closes the runner connection, appends a `ports.updated` event with no ports to the chat history, and ends the running turns (`ctx.stopped`, then `WorkspaceOperations.stop`).
+  - **Failed restart:** the error state with the code `restart_failed` and the text "The software didn't restart. Try again.", which keeps the cloud computer running for Try again.
+- **Background:**
+  - Each lifecycle write publishes the state through `publishLifecycleState`, which calls the `changed` hook. For a stopped or error state, that hook runs the stop hook again, at each write, not only when the state enters stopped or error.
+  - The lifecycle alarm writes the state at the end of each run. It runs every 5 seconds in each error state that is not a failed restart or a failed first start (`worker/lifecycle/durable-scheduling.ts:79-89`), also when the runner is connected. It also runs every 5 seconds while the runner is away and the computer is not confirmed stopped (`:100-104`). Such error states get no idle stop (`worker/lifecycle/durable-alarm.ts:64`).
+  - So an error such as `sandbox_failed` (`worker/lifecycle/durable-reconciliation.ts:25-39`), or a failed resume, repeats the stop hook every 5 seconds. A failed restart keeps the computer running, and its runner is usually away, so it repeats the stop hook every 5 seconds until the idle stop, Try again, or a stop.
+  - Each run of the stop hook also closes a runner that connected again during the error state (`worker/chat/workspace-operations.ts:135-136`), because `readyLifecycle` ignores an error state (`worker/lifecycle/durable-start.ts:78-82`).
+  - `plans/follow-ups/failed-restart-keeps-running-sessions.md` records that a failed restart can also block the idle stop. Then this repeat has no end until a member acts.
+- **Problem:** Each run of the stop hook appends a `ports.updated` event with no ports to the chat history. So an error state that keeps the 5-second alarm adds one chat event every 5 seconds, about 17,000 events a day, and each open tab receives them. Found by a read of the code. Nobody reproduced it in a test.
+- **Impact if no action:** The chat history of such a workspace grows with no end, which slows its history reads and its open tabs.
+- **Root question:** How does the stop of chat at a stopped or error state run once for each entry into that state?
+- **Options:**
+  - **A.** Append the `ports.updated` event in `WorkspaceOperations.stop` only when the chat still shows ports. The other steps of the stop hook still repeat. Effort: Small.
+  - **B.** Run the stop hook only when the state enters stopped or error, or when its last run failed. The `changed` hook then needs the previous state, or a stored mark of the last run. Keep a retry for a stop hook that failed. B also ends the repeated close of a runner that connects again during the error state. So B must keep that close at each new connection, or a later decision must allow a connected runner in an error state. Effort: Medium.
+  - **C.** Let the lifecycle alarm write and publish the state only when it changed. It cuts the repeat of every hook, but each reader of a repeated publication, such as the retry of a failed publication, needs a check. Effort: Medium.
+- **Left out:** A longer alarm in the error state. The alarm also checks the restart time limit and the provider state, and the repeat would still happen, only less often.
+- **Wider fix:** B. One entry rule then covers each step of the stop hook, also a step that a later change adds.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same state. While that item is open, a failed restart never reaches the idle stop, so this repeat never ends.
+  - `plans/follow-ups/sandbox-may-run-idle-stop.md`: the same files and the same cause, the 5-second alarm of an error state. Its option B changes that schedule, so apply the two together or keep one schedule rule.
+  - `plans/follow-ups/failed-restart-error-hidden-by-turn-end.md`: the same stop hook. A change of when the stop hook runs changes when its turn ends reach the lifecycle.
+- **Recommendation:** B. It stops each repeat at its cause and keeps the retry of a failed stop.
+- **Action:** fix after merge, apply B, because the path is on `origin/main`, outside the purpose of the branch that found it.

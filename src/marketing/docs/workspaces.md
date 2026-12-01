@@ -350,9 +350,10 @@ The oldest waiting message must have waited for at least 1 minute.
 A message still counts as waiting after it reaches the cloud computer if the agent has yet to start the message's turn.
 The header shows **Starting** until the agent is ready to receive the message.
 The automatic restart stops each open turn that the agent has started, without asking first.
-It also stops a waiting turn if the agent received it before the restart, so the turn cannot run twice.
-Turns still waiting to reach the agent stay open.
-The agent receives them when it is back.
+A turn that the agent has not started stays open, and the agent gets it when it is back.
+If the agent received that turn before the restart, the chat shows the result that the agent saved for it, or shows the turn as stopped.
+A turn never runs twice.
+Messages that still wait, also ones sent during the restart, reach the agent after it is back.
 The shells and commands in your terminals keep running.
 An open terminal tab disconnects until the agents are back, as with **Restart**.
 

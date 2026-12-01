@@ -19,8 +19,8 @@ with Copy link.
   a draft, the cells are lit grey. Without a GitHub state, every cell is
   dim grey. An archived workspace keeps faint grey cells, whatever its
   GitHub state. A light runs around the ring while the agent works, the
-  workspace starts with a message in its queue, or the checks run, and
-  the centre cell stays dim. The whole square turns the `primary` blue
+  workspace starts while a message waits for the agent, or the checks
+  run, and the centre cell stays dim. The whole square turns the `primary` blue
   and pulses while the agent waits for the user, such as for the approval
   of a command, whatever the GitHub state. Every other mark is still, so
   only bold text marks unread output. A start that no message waits on is

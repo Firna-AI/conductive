@@ -50,15 +50,17 @@ async function keepUnconfirmedTurn(
     randomId,
     'queued-later',
   )
-  if (!following) return
-  const moved = new Set(following.messageIds)
-  for (const command of await transaction.pending())
-    if (
-      command.type === 'message' &&
-      command.turnId === turn.id &&
-      moved.has(command.messageId)
-    )
-      await transaction.removeCommand(command.commandId)
-  turn.messageIds = turn.messageIds.filter((id) => !moved.has(id))
+  if (following) {
+    const moved = new Set(following.messageIds)
+    for (const command of await transaction.pending())
+      if (
+        command.type === 'message' &&
+        command.turnId === turn.id &&
+        moved.has(command.messageId)
+      )
+        await transaction.removeCommand(command.commandId)
+    turn.messageIds = turn.messageIds.filter((id) => !moved.has(id))
+  }
+  turn.restartKept = true
   await transaction.saveTurn(turn)
 }

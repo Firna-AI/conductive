@@ -9,6 +9,7 @@ import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
 import type { PendingCommand } from './pending-command'
 import { turnHasRunnerStart } from './capability-start-evidence'
+import { continueUnanswered } from './continuation'
 
 /** Owns the active turn and its stored chain of waiting turns. */
 export class TurnLifecycle {
@@ -91,6 +92,12 @@ export class TurnLifecycle {
     else if (event?.type === 'turn.completed' && event.endReason)
       turn.endReason = event.endReason
     if (event && !failed) await this.transaction.emit(event, occurredAt)
+    if (
+      turn.restartKept &&
+      !turn.closeAfterStop &&
+      (event?.type !== 'turn.completed' || event.state !== 'finished')
+    )
+      await continueUnanswered(this.transaction, turn, randomId, 'queued-later')
     await this.finish(
       turn,
       event?.type === 'turn.completed'

@@ -100,3 +100,55 @@ it('sends a queued later message in a new turn after the restarted runner ends t
     }),
   ])
 })
+
+it('sends a message accepted during the restart in a new turn after the runner ends the kept turn', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  await f.send('during-restart')
+
+  const replacement = await f.connect('replacement')
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'welcome', confirmedThrough: 1 }),
+  ])
+  await replacement.emit(stoppedEnd(f.firstTurn))
+  await replacement.ready()
+  expect(await replacement.take()).toEqual([
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 2 }),
+    expect.objectContaining({ type: 'confirm', throughEventNumber: 3 }),
+    expect.objectContaining({
+      type: 'turn',
+      turnId: expect.not.stringMatching(f.firstTurn.turnId),
+      message: expect.objectContaining({
+        id: 'during-restart',
+        state: 'sent',
+      }),
+    }),
+  ])
+})
+
+it('ends an unconfirmed turn once when a member asks for Stop before the automatic restart', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+  await f.stopOriginalTurn()
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  expect(await f.originalTurnEnds()).toEqual([
+    { event: stoppedEnd(f.firstTurn), late: undefined },
+  ])
+})
+
+it('ends a kept turn once when the automatic restart fails', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+  f.fixture.boat.beforeCommand = async (command) => {
+    if (command === RESTART_COMMAND) f.fixture.boat.synchronousExitCode = 1
+  }
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  expect(await f.lifecycle()).toMatchObject({
+    state: 'error',
+    error: { code: 'restart_failed' },
+  })
+  expect(await f.originalTurnEnds()).toEqual([
+    { event: stoppedEnd(f.firstTurn), late: undefined },
+  ])
+})
