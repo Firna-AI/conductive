@@ -103,17 +103,26 @@ roots. Existing turns keep their folders. The next turn gets updates.
 
 Before each turn, the helper reads and expands the rules file from the
 same copy. It writes the expanded text to `~/.conductive/claude/CLAUDE.md`
-for Claude. It enables the `user` setting source for that file and sets
-`cleanupPeriodDays: 36500` to keep transcripts for resumed sessions. Keep
-user settings, skills, agents, commands, output styles, and `rules/` out
-of `~/.conductive/claude`. Claude reads those entries when the `user`
-source is enabled.
+for Claude, with a comment on the first line to mark it as generated.
+The helper replaces or removes only a file with that marker. If an
+unmarked file exists, the helper keeps it and logs that the turn skips
+the org rules. For a generated file, the helper enables the `user`
+setting source. It sets `cleanupPeriodDays: 36500` to keep transcripts
+for resumed sessions. Keep user settings, skills, agents, commands,
+output styles, and `rules/` out of `~/.conductive/claude`. Claude reads
+those entries when the `user` source is enabled.
 
-For Codex, the helper writes `AGENTS.md` in the shared Codex home and in
-the active session home when it uses one. That file starts with the org
-rules and can also hold the member's home rules. The helper reports rule
-warnings through the private runner log. [Org rules file](../docs/protocol/org-skills-rules-file.md)
-gives the read, import, and home rules requirements.
+API-key and ChatGPT turns use the same Codex home for a given session
+across resumes. The helper links `sessions` and `archived_sessions` to
+the shared Codex storage. Codex uses the shared SQLite database by
+default. A session home can also link the shared `config.toml`, `rules`,
+and `skills` when those entries exist.
+
+The helper writes the combined `AGENTS.md` only in the session home
+before it starts Codex. It reads member rules from the shared home as
+input. It reports rule warnings through the private runner log.
+[Org rules file](../docs/protocol/org-skills-rules-file.md) gives the
+read, import, and home rules requirements.
 
 The runner removes escaping and dangling links before publication.
 It reclaims retired copies after their last helper closes. Its startup

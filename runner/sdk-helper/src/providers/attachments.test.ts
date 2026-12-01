@@ -1,24 +1,18 @@
-import { beforeEach, expect, it, onTestFinished, vi } from 'vitest'
+import { beforeEach, expect, it, onTestFinished } from 'vitest'
 import type { Agent } from '../generated/Agent'
 import { FakeAppServers } from '../../test-support/app-server'
 import { FakeClaudeQuery } from '../../test-support/claude-query'
 import { mockComputerServer } from '../../test-support/computer-mcp'
+import { providerFixture } from '../../test-support/fixture'
 import { turn } from '../../test-support/input'
 import { fakeToolContext } from '../../test-support/input'
 import { createClaudeFactory } from './claude'
 import { createCodexFactory } from './codex'
-import * as environment from './environment'
 import type { ProviderOptions } from './types'
 
-beforeEach(() => {
-  mockComputerServer()
-  const prepare = vi
-    .spyOn(environment, 'prepareProviderHome')
-    .mockResolvedValue()
-  onTestFinished(() => prepare.mockRestore())
-})
+beforeEach(mockComputerServer)
 
-function attachedTurn(agent: Agent, imageSizeBytes = 12) {
+function attachedTurn(agent: Agent, home: string, imageSizeBytes = 12) {
   const command = turn('attachments', 'alice', agent)
   command.message.attachments = [
     {
@@ -50,7 +44,7 @@ function attachedTurn(agent: Agent, imageSizeBytes = 12) {
   ]
   const options: ProviderOptions = {
     cwd: '/test/repository',
-    home: '/test/home',
+    home,
     sessionId: command.sessionId,
     endpoint: `${fakeToolContext.machineOrigin}/v1/model/${agent}`,
     credential: { type: 'gateway', ...command.credential },
@@ -66,7 +60,8 @@ function attachedTurn(agent: Agent, imageSizeBytes = 12) {
 }
 
 it('gives Claude original attachment metadata and copied paths', async () => {
-  const { command, options } = attachedTurn('claude')
+  const { home } = await providerFixture('claude')
+  const { command, options } = attachedTurn('claude', home)
   const sdk = new FakeClaudeQuery()
   const provider = await createClaudeFactory(
     sdk.open,
@@ -89,7 +84,8 @@ it('gives Claude original attachment metadata and copied paths', async () => {
 })
 
 it('gives Codex original metadata and image input at exactly 25 MB', async () => {
-  const { command, options } = attachedTurn('codex', 25_000_000)
+  const { home } = await providerFixture('codex')
+  const { command, options } = attachedTurn('codex', home, 25_000_000)
   const servers = new FakeAppServers()
   const provider = await createCodexFactory(servers.start)(options)
   onTestFinished(() => provider.close())
@@ -166,7 +162,7 @@ it('gives Codex original metadata and image input at exactly 25 MB', async () =>
       ],
     },
   })
-  const branchCommand = attachedTurn('codex').command
+  const branchCommand = attachedTurn('codex', home).command
   await provider.send({
     ...branchCommand,
     message: {
@@ -217,7 +213,8 @@ it('gives Codex original metadata and image input at exactly 25 MB', async () =>
 it.each([false, true])(
   'gives Codex a file line above 25 MB, with small image input: %s',
   async (withSmallImage) => {
-    const { command, options } = attachedTurn('codex', 25_000_001)
+    const { home } = await providerFixture('codex')
+    const { command, options } = attachedTurn('codex', home, 25_000_001)
     if (withSmallImage) {
       command.message.attachments = [
         ...command.message.attachments,

@@ -1,3 +1,6 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
 import { beforeEach, expect, it, onTestFinished } from 'vitest'
 
 import { codexTokenFixture } from '../../test-support/codex-token'
@@ -5,6 +8,7 @@ import { mockComputerServer } from '../../test-support/computer-mcp'
 import { turn } from '../../test-support/input'
 import { object } from '../parse'
 import { createCodexFactory } from './codex'
+import { codexStorageHome } from './codex-credentials'
 import type { StartProcess } from './process'
 import type { ProviderEvent } from '../generated/ProviderEvent'
 
@@ -71,6 +75,50 @@ async function fixture(
   }
   return { ...h, events, start }
 }
+
+it('resumes an API-key thread with the shared Codex settings and saved data', async () => {
+  const h = await fixture()
+  const storage = codexStorageHome(h.options.home)
+  await mkdir(join(storage, 'sessions'), { recursive: true })
+  await mkdir(join(storage, 'archived_sessions'))
+  await mkdir(join(storage, 'skills'))
+  await writeFile(join(storage, 'config.toml'), 'model = "saved-model"')
+  await writeFile(join(storage, 'sessions', 'saved.jsonl'), 'saved turn')
+  await writeFile(join(storage, 'archived_sessions', 'old.jsonl'), 'old turn')
+  await writeFile(join(storage, 'skills', 'SKILL.md'), 'saved skill')
+  await writeFile(join(storage, 'auth.json'), 'shared login')
+
+  const provider = await createCodexFactory(h.start)({
+    ...h.options,
+    credential: {
+      type: 'gateway',
+      ...turn('resume', 'alice', 'codex').credential,
+    },
+  })
+  onTestFinished(() => provider.close())
+  const { env } = h.servers.requests[0]
+  const home = env.CODEX_HOME ?? ''
+  expect(env.CODEX_SQLITE_HOME).toBe(storage)
+  expect(await readFile(join(home, 'config.toml'), 'utf8')).toBe(
+    'model = "saved-model"',
+  )
+  expect(await readFile(join(home, 'sessions', 'saved.jsonl'), 'utf8')).toBe(
+    'saved turn',
+  )
+  expect(
+    await readFile(join(home, 'archived_sessions', 'old.jsonl'), 'utf8'),
+  ).toBe('old turn')
+  expect(await readFile(join(home, 'skills', 'SKILL.md'), 'utf8')).toBe(
+    'saved skill',
+  )
+  await expect(readFile(join(home, 'auth.json'), 'utf8')).rejects.toMatchObject(
+    { code: 'ENOENT' },
+  )
+  expect(h.servers.latest.writes.at(-1)).toMatchObject({
+    method: 'thread/resume',
+    params: { threadId: 'saved-thread' },
+  })
+})
 
 it.each([
   { type: 'modelProviderNotConfigured', kind: 'token', provider: 'openai' },

@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto'
+import { constants } from 'node:fs'
 import {
-  chmod,
   mkdir,
   open,
   readdir,
   readlink,
   rm,
+  stat,
   symlink,
 } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -24,20 +25,19 @@ function sessionHomes(home: string): string {
   return join(codexStorageHome(home), 'session-homes')
 }
 
-export async function writeCodexCredentials(
+export async function prepareCodexSessionHome(
   home: string,
   sessionId: string,
-  token: string,
-  account: RunnerCodexAccount,
-): Promise<CodexCredentials> {
+): Promise<string> {
+  const storage = codexStorageHome(home)
   const name = `session-${createHash('sha256').update(sessionId).digest('hex')}`
   const directory = join(sessionHomes(home), name)
   await privateDirectory(sessionHomes(home))
   await privateDirectory(directory)
   for (const name of ['sessions', 'archived_sessions']) {
-    const target = join(codexStorageHome(home), name)
+    const target = join(storage, name)
     const link = join(directory, name)
-    await privateDirectory(target)
+    await mkdir(target, { recursive: true, mode: 0o700 })
     try {
       await symlink(target, link, 'dir')
     } catch (error) {
@@ -45,6 +45,25 @@ export async function writeCodexCredentials(
         throw error
     }
   }
+  for (const name of ['config.toml', 'rules', 'skills']) {
+    const target = join(storage, name)
+    try {
+      await stat(target)
+      await symlink(target, join(directory, name))
+    } catch (error) {
+      if (!hasCode(error, 'ENOENT') && !hasCode(error, 'EEXIST')) throw error
+    }
+  }
+  return directory
+}
+
+export async function writeCodexCredentials(
+  home: string,
+  sessionId: string,
+  token: string,
+  account: RunnerCodexAccount,
+): Promise<CodexCredentials> {
+  const directory = await prepareCodexSessionHome(home, sessionId)
   const credential = join(directory, 'auth.json')
   const remove = () => rm(credential, { force: true })
   try {
@@ -89,7 +108,15 @@ function identityToken(account: RunnerCodexAccount): string {
 
 async function privateDirectory(path: string): Promise<void> {
   await mkdir(path, { recursive: true, mode: 0o700 })
-  await chmod(path, 0o700)
+  const directory = await open(
+    path,
+    constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW,
+  )
+  try {
+    await directory.chmod(0o700)
+  } finally {
+    await directory.close()
+  }
 }
 
 function hasCode(error: unknown, code: string): boolean {

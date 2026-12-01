@@ -127,6 +127,11 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
   start and no turn fails.
 - Reason: the agents can work without the rules, as without the skills.
   So the runner warns and continues, as for a failed copy.
+- A saved path over 4,096 UTF-8 bytes, or with a NUL character, never
+  loads. The runner warns and continues without the org rules file, as
+  for any other path that it refuses. Save still keeps the path as typed.
+- Reason: no file has such a path, and a very long value would stop the
+  start of each cloud computer.
 - Sandbox software released before the rules file loads no rules file.
   Updated software reaches each cloud computer by the rules of
   [Updates](sandbox-software.md#updates).
@@ -199,6 +204,9 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
 - Each agent gets the expanded text through its own rules-file feature
   (rules file decision 1 B). Claude gets it as a rules file of its user.
   Codex gets it as the rules file of its home.
+- Each Codex session uses one runner-owned home across turns and login
+  kinds. The runner prepares the session's `AGENTS.md` before it starts
+  Codex. The runner keeps the file unchanged until that process exits.
 - Each agent reads it before the home rules files and the repository
   rules. Reason: the repository rules then come last, as on a computer
   with a global rules file and a project rules file.
@@ -225,19 +233,24 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
 - Each agent follows the org rules file and the home rules files of the
   cloud computer (rules file decision 4 A). The org rules file comes
   first, then the home rules files, then the repository rules.
-- Reason: no rules file that someone put in the cloud computer stops
-  loading, and the org rules still reach both agents.
+- Reason: the agents can use the org rules alongside the rules that
+  members already have in their cloud computer.
 - Claude reads its home rules files, such as `~/.claude/CLAUDE.md`, as it
   does without an org rules file.
-- Codex gets `~/.codex/AGENTS.md` of the cloud computer, when it exists,
-  after the org rules file. Codex reads one rules file of its home, so
-  the runner joins the two texts in it. This holds also without an org
-  rules file.
-- When `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` holds the same text
-  as the org rules file, each agent gets that text once. Reason: an old
-  manual install of a skills repository can link the same file, and a
-  second copy costs context in each turn.
-- A new or changed home rules file reaches each session at its next turn.
+- If `~/.conductive/claude/CLAUDE.md` lacks the runner's marker, the
+  runner keeps that file, logs a warning, and skips the org rules for
+  that Claude turn.
+- Codex gets the org rules, then `~/.codex/AGENTS.md`, then the rules from
+  `~/.conductive/codex` in one file. In `~/.conductive/codex`,
+  `AGENTS.override.md` takes the place of `AGENTS.md` when it exists.
+  The home rules also load without an org rules file.
+- Codex joins each distinct text once after org imports expand. Claude
+  gets one copy when `~/.claude/CLAUDE.md` has the same text as the
+  expanded org rules. An old manual install can link the same file, and
+  a second copy costs context in each turn.
+- A new or changed home rules file reaches each session at its next
+  turn. Claude also reads its rules files again after compaction, so a
+  change can reach a running Claude session then.
 - While an org rules file loads, the runner writes a warning to its log
   when a home rules file exists. Reason: such a file can hold an old copy
   of shared rules, as the risk below says.

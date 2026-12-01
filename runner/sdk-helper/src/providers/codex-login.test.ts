@@ -2,25 +2,23 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 
 import { FakeAppServers } from '../../test-support/app-server'
 import { mockComputerServer } from '../../test-support/computer-mcp'
+import { providerFixture } from '../../test-support/fixture'
 import { turn } from '../../test-support/input'
 import { fakeToolContext } from '../../test-support/input'
 import { deferred } from '../../test-support/runtime'
 import { object } from '../parse'
 import { createCodexFactory } from './codex'
-import * as environment from './environment'
 import type { ProcessPort, StartProcess } from './process'
 
-beforeEach(() => {
-  mockComputerServer()
-  vi.spyOn(environment, 'prepareProviderHome').mockResolvedValue()
-})
+beforeEach(mockComputerServer)
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
 })
 
-function fixture() {
+async function fixture() {
+  const { home } = await providerFixture('codex')
   const servers = new FakeAppServers()
   const entered = deferred<void>()
   let login = ''
@@ -46,7 +44,7 @@ function fixture() {
   const command = turn('login', 'alice', 'codex')
   const options = {
     cwd: '/repo',
-    home: '/private-agent-home',
+    home,
     endpoint: 'https://machines.conductive.test/v1/model/codex',
     credential: { type: 'gateway' as const, ...command.credential },
     sessionId: 'session-1',
@@ -84,7 +82,7 @@ it('gives Codex its login through private RPC before starting or resuming a thre
   vi.stubEnv('OPENAI_API_KEY', 'inherited-api-key')
   vi.stubEnv('CODEX_API_KEY', 'inherited-codex-key')
   for (const conversationId of [null, 'existing-thread']) {
-    const h = fixture()
+    const h = await fixture()
     const opening = createCodexFactory(h.start)({
       ...h.options,
       conversationId,
@@ -129,7 +127,7 @@ it('gives Codex its login through private RPC before starting or resuming a thre
 })
 
 it('closes Codex after a private login failure without opening a thread', async () => {
-  const h = fixture()
+  const h = await fixture()
   const opening = createCodexFactory(h.start)(h.options)
   await h.entered.promise
   expect(h.servers.latest.writes.map((write) => write.method)).toEqual([
@@ -147,7 +145,7 @@ it('closes Codex after a private login failure without opening a thread', async 
 
 it('uses the native measurement endpoint and credential for Codex', async () => {
   vi.stubEnv('CONDUCTIVE_MEASURE_LOGIN', 'native-measure-key')
-  const h = fixture()
+  const h = await fixture()
   const opening = createCodexFactory(h.start)({
     ...h.options,
     endpoint: 'https://api.openai.com/v1',

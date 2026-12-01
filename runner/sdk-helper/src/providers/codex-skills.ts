@@ -65,28 +65,33 @@ export async function prepareCodexSkills(
 
 export async function prepareCodexRules(
   options: ProviderOptions,
-  sessionHome: string | undefined,
+  sessionHome: string,
 ): Promise<void> {
-  const org = await readOrgRules(options)
-  const home = await readHomeRules(
-    join(options.home, '.codex', 'AGENTS.md'),
-    'Codex',
-    options.warn,
-  )
-  if (org !== null && home.exists)
-    options.warn('Codex home rules exist alongside the org rules file.')
+  const { home, warn } = options
+  const storage = codexStorageHome(home)
+  const [org, personal, override] = await Promise.all([
+    readOrgRules(options),
+    readHomeRules(join(home, '.codex', 'AGENTS.md'), 'Codex', warn),
+    readHomeRules(join(storage, 'AGENTS.override.md'), 'Codex', warn),
+  ])
+  const shared = override.exists
+    ? override
+    : await readHomeRules(join(storage, 'AGENTS.md'), 'Codex', warn)
+  if (org !== null && (personal.exists || shared.exists))
+    warn('Codex home rules exist alongside the org rules file.')
+  const texts = [
+    ...new Set(
+      [org, personal.text, shared.text].filter((text) => text !== null),
+    ),
+  ]
   const rules =
-    org !== null && home.text !== null && org !== home.text
-      ? `<!-- Org rules file -->\n${org}\n\n<!-- Home rules file -->\n${home.text}`
-      : (org ?? home.text)
-  const homes = new Set(
-    [codexStorageHome(options.home), sessionHome].filter(
-      (home) => home !== undefined,
-    ),
-  )
-  await Promise.all(
-    [...homes].map((home) =>
-      writeRulesFile(join(home, 'AGENTS.md'), rules, 'Codex', options.warn),
-    ),
-  )
+    texts.length > 1
+      ? texts
+          .map(
+            (text) =>
+              `<!-- ${text === org ? 'Org' : 'Home'} rules file -->\n${text}`,
+          )
+          .join('\n\n')
+      : (texts[0] ?? null)
+  await writeRulesFile(join(sessionHome, 'AGENTS.md'), rules, 'Codex', warn)
 }
