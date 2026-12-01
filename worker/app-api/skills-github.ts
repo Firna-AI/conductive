@@ -1,5 +1,9 @@
-import type { SkillsRepositoryLookupResponse } from '../../src/shared/org-settings'
+import type {
+  SkillsRepositoryLookupResponse,
+  SkillsRulesFileLookup,
+} from '../../src/shared/org-settings'
 import { findSkillFolders } from '../../src/shared/skill-folders'
+import { DEFAULT_SKILLS_RULES_FILE } from '../../src/shared/skills-repository-settings'
 import type { AppDependencies } from '../env'
 import { flag, githubFailure, nodes, object, text } from '../github/parsers'
 import {
@@ -48,9 +52,27 @@ async function readGitHub(
   )
 }
 
+function describeRulesFile(
+  path: string,
+  blob: Record<string, unknown> | undefined,
+): SkillsRulesFileLookup {
+  if (!blob) return { path, kind: 'missing' }
+  if (blob.mode === '120000') return { path, kind: 'link' }
+  const size = blob.size
+  return {
+    path,
+    kind: 'file',
+    sizeBytes:
+      typeof size === 'number' && Number.isSafeInteger(size) && size >= 0
+        ? size
+        : null,
+  }
+}
+
 /** The caller checks the repository name before it reaches these two routes. */
 export async function lookupGitHubSkills(
   repository: string,
+  skillsRulesFile: string,
   token: string,
   dependencies: AppDependencies,
 ): Promise<SkillsRepositoryLookupResponse> {
@@ -77,25 +99,35 @@ export async function lookupGitHubSkills(
     'tree',
   )
   if (!tree) return { ...result, notice: 'not-found' }
+  const incomplete = flag(tree.truncated)
   const paths: string[] = []
+  let hasDefaultRulesFile = false
+  let rulesBlob: Record<string, unknown> | undefined
   for (const value of nodes(tree.tree)) {
     const entry = object(value)
     const path = text(entry.path)
-    if (entry.type === 'blob') paths.push(path)
-    else if (entry.type === 'tree') paths.push(`${path}/`)
+    if (entry.type === 'tree') paths.push(`${path}/`)
+    if (entry.type !== 'blob') continue
+    paths.push(path)
+    if (path === DEFAULT_SKILLS_RULES_FILE) hasDefaultRulesFile = true
+    if (path === skillsRulesFile) rulesBlob = entry
   }
   const { skills, clashes } = findSkillFolders(
     paths,
     repository.slice(repository.indexOf('/') + 1),
   )
-  return {
+  const lookup: SkillsRepositoryLookupResponse = {
     repository,
     skills: skills.map((skill) => skill.name),
-    notice: flag(tree.truncated)
-      ? 'incomplete'
-      : skills.length
-        ? null
-        : 'no-skills',
+    notice: incomplete ? 'incomplete' : skills.length ? null : 'no-skills',
     clashes,
+  }
+  if (incomplete) return lookup
+  return {
+    ...lookup,
+    hasDefaultRulesFile,
+    ...(skillsRulesFile && {
+      rulesFile: describeRulesFile(skillsRulesFile, rulesBlob),
+    }),
   }
 }

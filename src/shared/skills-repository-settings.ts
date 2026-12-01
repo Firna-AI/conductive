@@ -1,6 +1,12 @@
 import type { OrgSettings, UpdateOrgSettingsRequest } from './org-settings'
 import { isSkillsRepository, normalizeSkillsRepository } from './skill-folders'
 
+export const DEFAULT_SKILLS_RULES_FILE = 'global/AGENTS.md'
+
+export function normalizeSkillsRulesFile(path: string): string {
+  return path.trim().replace(/^\.\//, '')
+}
+
 type SkillsSettings = Pick<
   OrgSettings,
   'skillsRepository' | 'trustedSkillsRepository'

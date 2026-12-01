@@ -11,19 +11,26 @@ const fixtureForTest = setupBackendTests()
 it('sets skills at create and refreshes them at each resume, overriding org env vars also when invalid or removed', async () => {
   const fixture = fixtureForTest()
   const { runtime, org, user, boat } = fixture
-  const save = async (repository: string, trust = '') => {
-    await runtime.env.DB.prepare(
-      `UPDATE settings SET skills_repository = ?, trusted_skills_repository = ?
-       WHERE org_id = ?`,
-    )
-      .bind(repository, trust, org.id)
-      .run()
+  const save = async (repository: string, trust: string, rulesFile: string) => {
+    const db = runtime.env.DB
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE settings SET skills_repository = ?, trusted_skills_repository = ?
+           WHERE org_id = ?`,
+        )
+        .bind(repository, trust, org.id),
+      db
+        .prepare('UPDATE settings SET skills_rules_file = ? WHERE org_id = ?')
+        .bind(rulesFile, org.id),
+    ])
   }
   await saveEnvironment(fixture, 'test-secret', false, {
     CONDUCTIVE_SKILLS_REPOSITORY: 'env/override',
     CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: 'env/override',
+    CONDUCTIVE_SKILLS_RULES_FILE: 'env/rules.md',
   })
-  await save('Owner/Skills', 'owner/skills')
+  await save('Owner/Skills', 'owner/skills', 'global/AGENTS.md')
   const resumes: unknown[] = []
   const fetch = runtime.dependencies.fetch
   runtime.dependencies.fetch = async (request) => {
@@ -41,16 +48,17 @@ it('sets skills at create and refreshes them at each resume, overriding org env 
     env: {
       CONDUCTIVE_SKILLS_REPOSITORY: 'Owner/Skills',
       CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: 'owner/skills',
+      CONDUCTIVE_SKILLS_RULES_FILE: 'global/AGENTS.md',
     },
   })
   const actor = fixture.actors.get(created.workspace.id)?.endpoint()
   if (!actor) throw new Error('Missing workspace controller')
-  for (const [repository, trust, expected, expectedTrust] of [
-    ['other/new-skills', '', 'other/new-skills', ''],
-    ['owner/../bad', 'owner/../bad', '', ''],
-    ['', 'owner/skills', '', ''],
+  for (const [repository, trust, rulesFile, expected, expectedRulesFile] of [
+    ['other/new-skills', '', 'new.md', 'other/new-skills', 'new.md'],
+    ['owner/../bad', 'owner/../bad', 'invalid.md', '', ''],
+    ['', 'owner/skills', 'removed.md', '', ''],
   ]) {
-    await save(repository, trust)
+    await save(repository, trust, rulesFile)
     await actor.lifecycleStopped()
     boat.states.set('bx_1', 'archived')
     await fixture.run(() =>
@@ -59,12 +67,13 @@ it('sets skills at create and refreshes them at each resume, overriding org env 
     expect(resumes.at(-1)).toMatchObject({
       env: {
         CONDUCTIVE_SKILLS_REPOSITORY: expected,
-        CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: expectedTrust,
+        CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: '',
+        CONDUCTIVE_SKILLS_RULES_FILE: expectedRulesFile,
       },
     })
   }
   expect(resumes).toHaveLength(3)
-  await save('retention/skills', 'RETENTION/SKILLS')
+  await save('retention/skills', 'RETENTION/SKILLS', '')
   await actor.lifecycleStopped()
   boat.states.set('bx_1', 'archived')
   await fixture.setTime(runtime.dependencies.now() + 1_123_200_000)
@@ -74,6 +83,7 @@ it('sets skills at create and refreshes them at each resume, overriding org env 
     env: {
       CONDUCTIVE_SKILLS_REPOSITORY: 'retention/skills',
       CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: 'retention/skills',
+      CONDUCTIVE_SKILLS_RULES_FILE: '',
       CONDUCTIVE_DISK_KEEPALIVE: '1',
     },
   })

@@ -270,22 +270,41 @@ View writes cannot change this branch.
   warning through `warnWorker`. The account and Get started still load. The
   installation list of the account shows its own error.
 - A repository without a GitHub installation is not in the list.
-- Settings reads and saves return `skillsRepository` and
-  `trustedSkillsRepository`. Admins save them through
+- Settings reads and saves return `skillsRepository`, `skillsRulesFile`,
+  and `trustedSkillsRepository`. Admins save them through
   `PATCH /api/orgs/:orgId/settings`. A GitHub link becomes `owner/name`.
   Empty text removes it. Other text stays as typed.
   `savedSkillsRepositorySettings` resolves the pair on every retry.
   A grant must match the resulting valid source without letter case.
   A replacement without a matching grant clears trust. Unrelated saves
-  keep the pair. The SQL compare-and-swap checks both names and the current
-  active-admin guard. A trust change starts no image build.
+  keep the pair. The SQL compare-and-swap checks both names, the saved
+  rules path, and the current active-admin guard. A trust change starts
+  no image build.
   [Repository trust](../../docs/protocol/org-skills-trust.md#save) states
   the save contract.
+- `skillsRulesFile` is a string. Save trims surrounding white space and
+  one leading `./`. Empty text clears the path. A request that omits the
+  field keeps the path for the same repository, including a link or a
+  change of letter case. A replacement clears the old path. A path sent
+  with the replacement saves after the repository in the same D1 batch.
+  The sandbox gets the path in `CONDUCTIVE_SKILLS_RULES_FILE` at its next
+  start or resume when the saved repository name is valid.
+  [Rules file saves](../../docs/protocol/org-skills-rules-file.md#save)
+  gives the contract.
 - `GET /api/orgs/:orgId/settings/skills` reads the saved repository for any
   org member. Call it when the Skills section loads and after Save.
   It returns `SkillsRepositoryLookupResponse` from the shared settings types.
   It stores no list. GitHub failures leave settings reads and saves available.
   An expired GitHub sign-in keeps the existing sign-in error.
+- A complete GitHub tree gives `hasDefaultRulesFile`, which is true when
+  the tree holds `global/AGENTS.md` as a file or link. With a saved path,
+  `rulesFile` gives its `path` and `kind`. The kind is `file`, `link`, or
+  `missing`. A folder counts as `missing`. Only `file` gives `sizeBytes`,
+  with `null` when GitHub supplies no usable size. A cut tree omits both
+  rules file values. The rules lookup uses the same tree request as the
+  skills list.
+  [The rules file in the lookup](../../docs/protocol/org-skills-list.md#the-rules-file-in-the-lookup)
+  gives the notice rules.
 - Each member has a view of their own. A read mark only moves forward, and
   it stops at the last event number of the workspace.
 - The list and the lifecycle replies give each reader one state.
