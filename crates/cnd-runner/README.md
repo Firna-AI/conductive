@@ -15,9 +15,10 @@ The `conductive runner` command composes this crate. The installed service runs 
 - Keep conversation references, instructions, file revisions, turn records, and report receipts.
 - Read and write the existing Node state file format without a migration.
 - Read safe repository files and compare Git changes through private indexes and objects.
-- Stream repository files over private loopback HTTP for HTML file previews.
+- Stream repository files and system fonts over private loopback HTTP for HTML file previews.
 - Send bounded file reports, stable listening-port reports, and agent skill reports.
 - Keep private skill paths in memory and supply explicit Codex skills on each send.
+- Read skill text by agent and name through the private SDK helper.
 - Watch recursive repository changes and repair watches after a restore.
 - Prepare ignored context storage, including linked Git worktrees.
 - Run independent sessions through private Node SDK helper processes.
@@ -33,6 +34,12 @@ A store has pending state and committed state. A failed save rejects its
 call and keeps its pending changes. Later saves write the complete pending
 state. Sends and resends read only committed events. A confirmation removes
 an accepted turn record only when it covers the turn's end.
+
+If a state save fails with ENOSPC, the runner calls `conductive disk
+free-reserve` through `sudo -n` and retries the save once. The runner logs
+the first failure to free the reserve for that state store. The root disk
+hold command maintains the reserve when the disk line applies and there
+is space for it. See [Workspace disk hold](../cnd-cli/README.md#workspace-disk-hold).
 
 Recovery appends one stopped end for each unfinished saved turn. A recovered
 started turn marks its files as unavailable. A saved end keeps its original
@@ -133,8 +140,22 @@ The [file server protocol](../../docs/protocol/file-server.md) defines its
 private request headers, file access, indexes, types, cache dates, and byte ranges.
 The server shares descriptor checks with file reads. It streams files
 without the file-tab size limit and refuses dot files and links to dot files.
-It reads the current repository folder of the runner at each request, so a
+It reads the runner's current repository folder once for each request, so a
 repository move points it at the new folder with no new bind.
+HTML, CSS, and SVG replies rewrite local `file:` addresses whose paths start
+with the request's repository folder or a system font folder. They add the
+preview origin that the Worker sends before the absolute file path.
+Without an accepted preview origin, the replies keep all `file:` addresses.
+These replies carry no length and serve no byte ranges.
+A path that the repository refuses or lacks can still serve a repository file
+by its absolute path, or a font under `/usr/share/fonts` or `/usr/local/share/fonts`.
+HTML replies link the generated `/__conductive/system-fonts.css` stylesheet
+of those fonts, except the pages that
+[the font stylesheet link](../../docs/protocol/file-server-fonts.md#the-font-stylesheet-link)
+names. The protocol sections on
+[local file addresses](../../docs/protocol/file-server.md#local-file-addresses),
+[system fonts](../../docs/protocol/file-server-fonts.md#system-fonts), and
+[changed replies](../../docs/protocol/file-server.md#changed-replies) give the rules.
 
 The skills schedule runs its first copy without blocking startup and checks
 every five minutes. It retains the last complete copy across failed fetches
@@ -157,18 +178,25 @@ A valid configured name
 sends the value also before the first copy completes, so its trust policy
 applies at once. Without a valid configured name, the start has no value.
 
-File reports keep separate tree and changes histories. Filtering runs on each
-complete report before splitting. Multipart reports keep whole entries and
-independent revisions. Report repair saves the answer and request receipt
-together. Retained reports select the newest pending state under the store lock.
+File reports keep separate tree and changes histories. The reporter selects
+bounded lists from complete scans and keeps the last emitted tree for delta
+comparisons. Filtering runs after selection and before splitting. Multipart
+reports keep whole entries and independent revisions. Report repair saves
+the answer and request receipt together. Retained reports select the newest
+pending state under the store lock.
 
 Port scans inspect Linux socket tables and process metadata. They never read
 process environments. Reports require two successful scans for additions and
 removals. Complete labels stay cached for each socket identity.
 A separate SDK helper reads Claude skill folders and the Codex app-server
-list, with folder fallback. Rust filters whole skill sources, applies name,
+list, with folder fallback. It also lists the org skills of the current
+copy, which the scanner leases for each scan. The engine and the scanner
+share one `SkillsCopy`, and each new copy signals one more skills scan. Rust filters whole skill sources, applies name,
 count, and byte limits, and saves the report and refresh receipt together.
 The store retains the latest skill metadata without private paths.
+Skill reads use the requested agent's latest scan. For an org skill, the
+scanner leases the current copy until the helper finishes the read. The
+runner filters the text and sends the result outside the numbered outbox.
 
 Native watches debounce file and skill events by 100 ms. One file scan can
 run while one watch refresh waits. Later watch refreshes share that waiting
@@ -238,6 +266,8 @@ The instructions direct agents to `get_workspace` for the current parent and dep
 At the depth limit, the instructions give the parent ID for a sibling and a short name prefix.
 Missing or malformed tree settings produce one warning and omit all tree guidance.
 Saved sessions keep their exact instructions across runner updates.
+When `CONDUCTIVE_DISK_LINE_BYTES` is set, new instructions explain the
+disk limit and tell agents to remove build output they can rebuild.
 
 Helper handoffs retain the first turn's token, author, tool context, conversation,
 and background deadline. Result lists resolve only their named inputs.
@@ -267,8 +297,10 @@ cargo build --release --target x86_64-unknown-linux-musl -p cnd-cli
 ```
 
 Unit tests use unimock at the disk, Git, process, watch, scan, and link boundaries.
-File policy unit tests mock file access. HTTP integration tests bind isolated
-loopback listeners and stream real repository files from temporary folders.
+File policy unit tests mock file access. The font server tests run the file
+policy over real temporary repository and font folders. HTTP integration tests
+bind isolated loopback listeners and stream real repository files from
+temporary folders.
 Connection-loop tests hold message processing after receipt and control report completion.
 Timer tests use paused Tokio time. Integration tests use temporary real Git
 repositories, native watches, a controlled disk, and an in-memory endpoint.
@@ -285,7 +317,8 @@ and connection drops. It does not run the Worker.
 - [instructions.rs](src/engine/instructions.rs): `build` adds validated workspace tree facts, nesting guidance, and a Services section to new session instructions.
 - [store.rs](src/state/store.rs): `EventStore` defines serialized state operations, and `append_batch` saves all parts of one update in one write.
 - [records.rs](src/state/records.rs): `RunnerState` reads the existing JSON format.
-- [disk.rs](src/disk.rs): `AtomicDisk` replaces the private state file atomically.
+- [disk.rs](src/disk.rs): `AtomicDisk` retries saves that run out of space.
+- [disk_files.rs](src/disk_files.rs): The filesystem boundary replaces state atomically and allocates the reserve.
 - [connection.rs](src/link/connection.rs): `SavedRunnerLink` sends hello and saved events.
 - [socket.rs](src/socket.rs): `WebSocketConnector` supplies the production TLS socket.
 - [emitter.rs](src/emitter.rs): `SavingEmitter` applies the failed-save retry policy.
@@ -319,14 +352,20 @@ and connection drops. It does not run the Worker.
 - [policy.rs](src/file_server/policy.rs): `FileRequests` enforces private HTTP requests, paths, and file replies.
 - [range.rs](src/file_server/range.rs): selects byte ranges only when `If-Range` is absent or matches the file's modification date to the second.
 - [files.rs](src/file_server/files.rs): `Files` provides safe repository files and rejects dot files.
+- [font_files.rs](src/file_server/font_files.rs): `PreviewFiles` adds the system fonts of `/usr/share/fonts` and `/usr/local/share/fonts` to the repository files.
+- [rewrite.rs](src/file_server/rewrite.rs): changes local `file:` addresses to paths in HTML, CSS, and SVG replies, across chunks.
+- [html.rs](src/file_server/html.rs): finds the place of the font stylesheet link at the start of an HTML page.
+- [stylesheet.rs](src/file_server/stylesheet.rs), [font_face.rs](src/file_server/font_face.rs), and [font_tables.rs](src/file_server/font_tables.rs): build and cache the font stylesheet from bounded reads of each font's tables.
 - [setup.rs](src/repository/setup.rs): context setup adds the exclude rule once and creates attachment storage.
 - [files.rs](src/reports/files.rs): `FileReporter` serializes captured report parts and file requests.
+- [selection.rs](src/reports/selection.rs) selects the entries and changes to send and computes omission totals.
+- [updates.rs](src/reports/updates.rs) compares emitted trees and sends path refreshes from the complete scans.
 - [handler.rs](src/reports/handler.rs): `ReportCommandHandler` connects reports to commands and durable state.
 - [prepare.rs](src/reports/prepare.rs): `ReportFilter` receives complete sources before byte limits.
 - [reporter.rs](src/ports/reporter.rs): `PortReporter` keeps stable bounded port lists.
 - [proc.rs](src/ports/proc.rs): `ProcPortScanner` captures Linux listeners and complete cached labels.
 - [reporter.rs](src/skills/reporter.rs): `SkillReporter` orders discovery and saves complete bounded skill reports.
-- [helper.rs](src/skills/helper.rs): `NodeSkillScanner` reads private metadata and `SkillHelpers` supplies current Codex paths.
+- [helper.rs](src/skills/helper.rs): `NodeSkillScanner` reads private metadata, with the leased org skills copy, and `SkillHelpers` supplies current Codex paths.
 - [service.rs](src/watcher/service.rs): `ReportWatchService` owns watch debounce, restore repair, and port timing.
 
 ### Related Docs
@@ -348,4 +387,5 @@ and connection drops. It does not run the Worker.
 - [File reports](../../runner/file-reports.md)
 - [Report requests](../../runner/reports.md)
 - [Workspace files and changes](../../docs/protocol/workspace-tools.md#files-and-changes)
+- [Workspace file reports](../../docs/protocol/file-reports.md)
 - [Runner configuration](../../runner/configuration.md)

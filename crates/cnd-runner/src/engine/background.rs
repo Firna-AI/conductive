@@ -2,6 +2,14 @@
 
 use std::time::Duration;
 
+/// Only a member can restart the limit of an existing wait.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum InputKind {
+    Member,
+    Notice,
+    Wake,
+}
+
 #[derive(Default)]
 pub(super) struct Background {
     live: bool,
@@ -34,8 +42,8 @@ impl Background {
         }
         self.replied && idle && !self.live
     }
-    pub(super) fn input(&mut self, received_at: i64, limit: Duration, member_message: bool) {
-        if member_message && self.waiting && self.deadline.is_some() {
+    pub(super) fn input(&mut self, kind: InputKind, received_at: i64, limit: Duration) {
+        if kind == InputKind::Member && self.waiting && self.deadline.is_some() {
             self.deadline = Some(received_at.saturating_add(limit.as_millis() as i64));
         }
         self.waiting = false;

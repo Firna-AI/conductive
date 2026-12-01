@@ -16,6 +16,7 @@ const turnOf = (item: TranscriptItem): string | null =>
   item.kind === 'wake-up' ||
   item.kind === 'lost' ||
   item.kind === 'continued' ||
+  item.kind === 'capabilities-changed' ||
   item.kind === 'repository-changed'
     ? null
     : item.turnId

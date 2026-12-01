@@ -16,13 +16,17 @@ Its export command writes their TypeScript into `src/generated/`.
 Import each generated type directly. Never edit generated files.
 
 Requests start an agent, send input, change model, interrupt, close, warm the
-Claude binary, or scan skills. A scanner helper stays separate from agent
+Claude binary, scan skills, or read a skill. A scanner helper stays separate from agent
 helpers. It returns metadata and private skill paths. Rust filters and
 bounds that data before it saves a workspace report. Each agent send can
 carry the latest private Codex skill paths.
 Request IDs match response or error messages.
 Agent events stream while a request waits. Result message lists retain their exact IDs and order.
 Background note updates carry the work IDs that the active turn already named.
+
+A `skill.read` request takes a private scanned path or a leased org copy.
+The helper selects the named org skill in that copy and gives the safe
+view for the selected agent. The byte limit is at most 1 MiB.
 
 Close cancels pending setup. It sends SIGTERM to each agent process.
 After five seconds, a process that still runs gets SIGKILL.
@@ -110,6 +114,15 @@ requirements, and
 [Repository trust](../../docs/protocol/org-skills-trust.md#what-claude-and-codex-get)
 gives the requirements of each trust policy.
 
+The skills scanner lists the same org skills. Each `skills` request can
+carry the `orgSkills` value with the leased current copy. The scanner makes
+the choice of an agent start, reads each chosen `SKILL.md` of the copy, and
+takes the name and the description from its safe view. It adds these skills
+after the skills of each agent's own folders. A failed read also fails an
+agent start, so the lists then hold no org skills, and the scanner warns. Each listed path is the `SKILL.md` of the copy. A
+Codex start gives an org skill of a message the path of the skill in its
+own view, by name, and leaves out an org skill that its view lacks.
+
 ## Development
 
 Run from the repository root with Node 24:
@@ -156,7 +169,8 @@ The Rust runner drives the helper directly. The release contains no separate run
 - [claude.ts](src/providers/claude.ts) starts Claude with scheduling disabled and registers the Stop hook. [Background work](../background-work.md#scheduling)
 - [codex.ts](src/providers/codex.ts) starts the Codex App Server and registers the Conductive tools.
 - [skills.ts](src/skills.ts) caches skill discovery from Claude folders and the Codex app server or fallback folders.
-- [skill-input.ts](src/providers/skill-input.ts) selects explicit Codex skill input from each message.
+- [skill-org.ts](src/skill-org.ts) lists the org skills of the copy for each agent.
+- [skill-input.ts](src/providers/skill-input.ts) selects explicit Codex skill input from each message and maps org skills to the view of the start.
 - [lifetime.ts](src/providers/lifetime.ts) waits for agent exit and removes credentials.
 - [skill-view.ts](src/providers/skill-view.ts) exports and removes the safe org skills view.
 - [skill-metadata.ts](src/providers/skill-metadata.ts) reads names and limits exported metadata.

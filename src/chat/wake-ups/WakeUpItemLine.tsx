@@ -1,12 +1,9 @@
 import { memo, useContext } from 'react'
-import {
-  WakeUpEndLine,
-  WakeUpLine,
-} from '../../../docs/mockups/src/components/chat/WakeUpLines'
+import { WakeUpEndLine, WakeUpLine } from '../../ui/components/chat/WakeUpLines'
 import {
   wakeUpTime,
   type ReaderClock,
-} from '../../../docs/mockups/src/components/chat/wakeUpCopy'
+} from '../../ui/components/chat/wakeUpCopy'
 import type { TranscriptItem } from '../../shared/transcript/transcript'
 import type { ChatReaders } from '../../shared/transcript/turn-words'
 import { ChatText, SessionLinkText, useChatParts } from '../links/LinkedText'

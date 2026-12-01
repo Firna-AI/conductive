@@ -53,6 +53,7 @@ export class ClaudeEvents {
   private readonly messages: ClaudeMessages
   private readonly background: ClaudeBackground
   private readonly continueInput?: (userMessageIds: readonly string[]) => string
+  private readonly read?: (inputIds: readonly string[]) => void
   readonly speed: ClaudeSpeed
   stopped = false
 
@@ -63,12 +64,14 @@ export class ClaudeEvents {
     background = new ClaudeBackground(emit),
     fast = false,
     continueInput?: (userMessageIds: readonly string[]) => string,
+    read?: (inputIds: readonly string[]) => void,
   ) {
     this.ids = ids
     this.hasOutstanding = hasOutstanding
     this.emit = emit
     this.background = background
     this.continueInput = continueInput
+    this.read = read
     this.messages = new ClaudeMessages(emit)
     this.speed = new ClaudeSpeed(emit, fast)
   }
@@ -91,12 +94,19 @@ export class ClaudeEvents {
       reply = this.reply.uuids.includes(continuation.uuid)
         ? this.reply
         : this.association(completed)
+    // The reply to a note of the runner is a wake-up reply in the same turn.
+    const note =
+      input.type === 'result' &&
+      uuids.length > 0 &&
+      uuids.every((uuid) => this.background.isNote(uuid))
     const wake =
       input.type === 'result' &&
       (continuation
         ? continuation.wake && !reply.userMessageIds.length
-        : !this.answersOutstandingInput(input))
-    if (wake && !this.background.waited && !continuation) return
+        : note || !this.answersOutstandingInput(input))
+    if (input.type === 'result') this.background.answered(uuids)
+    // The runner sent the note, so its result stays current after member input.
+    if (wake && !this.background.waited && !continuation && !note) return
     if (
       this.background.waited &&
       input.type === 'system' &&
@@ -155,6 +165,7 @@ export class ClaudeEvents {
     }
     if (input.type === 'result') {
       this.messages.finish()
+      this.read?.(reply.userMessageIds)
       const outcome = claudeOutcome(
         input,
         this.errorKind,

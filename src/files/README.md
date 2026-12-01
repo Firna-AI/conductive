@@ -1,19 +1,38 @@
 # Files screens
 
 The Files screens show the files of a workspace branch. All files is a
-tree of every file. Changes lists the files that the branch changes
-against the base branch, under the totals of the change. A file opens as a
+tree of the files, up to the limit of its report. Changes lists the files
+that the branch changes against the base branch, up to its limit, under
+the totals of the whole change. A file opens as a
 page with rendered Markdown or text with line numbers and syntax colours.
 An image file, which is a PNG, JPEG, GIF, or WebP file, opens as a
 picture, which zooms and expands. An HTML file opens its page in a frame
 from the files preview of the workspace. A changed file opens its unified
-diff, with the same syntax colours. The requirements are in
-[Files and changes](../../docs/protocol/workspace-tools.md#files-and-changes)
-and [HTML file preview](../../docs/protocol/html-file-preview.md).
+diff, with the same syntax colours. A code block of rendered Markdown
+takes the same colours from its fence label. A skill tab shows the text
+of one skill with the parts of a file page, as [The screens](screens.md)
+says. The requirements are in
+[Files and changes](../../docs/protocol/workspace-tools.md#files-and-changes),
+[HTML file preview](../../docs/protocol/html-file-preview.md), and
+[Chat code blocks](../../docs/protocol/chat-code-blocks.md#colours).
 The visual spec is the `app/files` page of the
 [mockup catalogue](../../docs/mockups/README.md), `app/files/html` for the
-tab of an HTML file, and `app/chat/unavailable-files` for a tree that the
-cloud computer could not read.
+tab of an HTML file, `app/chat/unavailable-files` for a tree that the
+cloud computer could not read, and `app/files/limited` and
+`app/files/changes/limited` for lists whose reports leave out entries.
+
+`code/CodeField.tsx` shares the line numbers and the syntax colours of a
+file tab with other screens. `CodeField` is a field for code, and
+`CodeBlock` shows code to read. The Cloud computer tab uses them for the
+install script and the startup script.
+
+`code/` also gives the syntax colours of a file tab to the code blocks of
+chat answers and of the Markdown preview. `languageOfLabel` of
+`code/fence-languages.ts` gives the language of a fence label, by the name
+of the language or by the extension of its files. `CodeText` of `code/`
+draws the coloured lines of a block, with a line feed between two lines.
+So the same code looks the same in an answer, in the preview, and in a
+file tab.
 
 The screens render data from the Worker only. The workspace screen of the
 app shell mounts them, as
@@ -26,7 +45,8 @@ The files store keeps `ChangesResponse.unpushedCommits` and
 including updates that change only a count. `parseChanges` refuses a reply
 whose count is present but is not a whole number. An older runner can omit
 either count. The store keeps it absent, so callers can distinguish an
-unknown count from zero.
+unknown count from zero. The store keeps the omitted totals of a limited
+report the same way, as [Omitted totals](store.md#omitted-totals) says.
 
 ## Integration
 
@@ -69,14 +89,18 @@ const { store: files } = useWorkspaceStore(
 )
 ```
 
-The kept store reads the file routes with the `fetch` of the org's
-`ApiClient`, so the Mac app reads them from its own Worker, and a refusal
-of a suspended org marks the org. Its stream is
-the event source of the app, after the last event number of the store.
-When the connection drops, the stream opens again as
-[Data lifecycle](../app/README.md#data-lifecycle) says. So a return shows
-the lists at once, and the socket asks only for the events after the last
-complete point. Give `files` to the screens.
+The store reads the file routes with the `fetch` of the org's `ApiClient`.
+The Mac app reads from its own Worker. A refusal of a suspended org marks
+the org. A new store starts both list reads. When both give cutoffs, the
+stream starts after the smaller cutoff. A cutoff is the last workspace
+event that a read includes. As soon as either read gives no cutoff, the
+stream starts after event 0. See
+[The state of a new tab](../../docs/protocol/workspace-events.md#the-state-of-a-new-tab).
+
+A return to a kept store shows its lists at once. The socket starts after
+the last complete point of that store's stream. A dropped connection also
+resumes from its own progress. See
+[Data lifecycle](../app/README.md#data-lifecycle).
 
 [Store rules](store.md) gives the rules of the stream of the store, the
 open pages, the failed repairs of the lists, and a tree that the cloud
@@ -118,8 +142,8 @@ the links of the Markdown preview.
 
 ### Kept scroll offsets
 
-Each file and diff tab of the centre keeps its scroll offset, down and
-sideways, while another tab or workspace shows, as
+Each file, diff, and skill tab of the centre keeps its scroll offset, down
+and sideways, while another tab or workspace shows, as
 [The tab row](../../docs/protocol/agents-and-sessions.md#the-tab-row) says.
 `WorkspaceFiles.scrollPlaces` holds the offsets, by tab and view, for as
 long as the app keeps the store. The desktop tab page gives the shown tab
@@ -136,11 +160,35 @@ only a new key of the aim scrolls again, so a change of the file keeps the
 place of the reader. The hook is the one owner of the scroll of its box.
 The offsets live in a `TabPlaces` store of the web app, in
 `src/app/tab-places.ts`, and the chat files of the workspace screen give it
-each list of the file and diff tabs through `useFollowTabs`.
+each list of the file, diff, and skill tabs through `useFollowTabs`.
 `ui/kept-scroll.dom.test.tsx`
 tests the hook, and `TabScroll.test.tsx` of the
 [workspace files](../shell/workspace/files/) tests the tabs of the
 workspace screen.
+
+### Select all in a file
+
+`CodeView` and `DiffView` draw their rows in `CodeBox` of
+`code/CodeBox.tsx`, a focusable region, so a press in the text gives it
+the focus. Its key handler turns Cmd+A or Ctrl+A into a selection of the
+box only. The browser would otherwise select the whole app. The line
+numbers cannot be selected, so a copy leaves them out.
+
+`CodeView` gives `CodeBox` the `copySource` of its text, from
+`code/code-selection.ts`: its lines, joined with line feeds, and the
+offset of the start of each line. Each row carries `data-copy-line`, the
+index of its line, and its text cell carries `data-copy-text`. A copy
+maps the two ends of each range of the selection to offsets in that
+text, and gives `copiedText`, the text between them. Only the rows of
+the two ends are read, so a copy costs the same in a long file. A browser
+can split one drag into several ranges, as Firefox does at each line
+number, so the copy joins every range. It keeps the empty lines, which
+the browser leaves out, and select all gives the whole text that the view
+shows. A caret, or a range that reaches out of the box, leaves the copy
+to the browser. The diff gives no source, so its copy stays the copy of
+the browser. `code/CodeBox.dom.test.tsx` tests select all, and
+`code/CodeCopy.dom.test.tsx` tests the copy, with the helpers of
+`code/code-box-test-kit.tsx`.
 
 ## Labels of paths
 
@@ -163,10 +211,11 @@ Markdown image shows its alt text, and no picture loads. Only absolute
 `http`, `https`, and `mailto` addresses become links. An image at an
 `http` or `https` address shows its alt text as a link. A bare address in
 the text stays text. Quotes and lists nest at most 16 levels deep, and
-deeper content shows as text. The parse runs in the worker, off the thread
-of the page, so a long or crafted file cannot stop the page.
+deeper content shows as text. The parse, with the colours of its code
+blocks, runs in the worker, off the thread of the page, so a long or
+crafted file cannot stop the page.
 
-Each link of the preview has the look of the mockups' `TextLink`, and its
+Each link of the preview has the look of the shared `TextLink`, and its
 title gives its whole address. The link opener of the app shell opens
 it, as
 [Files and changes](../../docs/protocol/workspace-tools.md#files-and-changes)
@@ -200,7 +249,7 @@ A file or a diff over the read limit shows the size and the limit that
 the backend sends, and the terminal as the way to open it. The download
 route reads a file with the same limit, so a file page offers Download
 only after a read that fits. A binary diff links to its file tab in place
-of Download.
+of Download, unless the diff deletes the file.
 
 ## Development
 

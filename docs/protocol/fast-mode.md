@@ -33,7 +33,7 @@ says. The [mockup catalogue](../mockups/catalogue.md) draws the switch at
 ## The Fast switch
 
 - Each choice holds fast mode, on or off (fast mode decision 255).
-- The model menu shows a Fast row after the effort rows, under a line.
+- The model menu shows a Fast row after the Effort row.
   [The model menu](model-favourites.md#the-model-menu) gives the order of
   all its rows.
 - The row holds only the word "Fast" and a switch.
@@ -208,7 +208,7 @@ says. The [mockup catalogue](../mockups/catalogue.md) draws the switch at
     its own rules of order and delivery.
   - The cause in the model picker. The session then needs a field for its
     last fast state.
-  - The last fast state of each login, on the Account page. It needs a
+  - The last fast state of each login, in Account settings. It needs a
     migration, and the stored state can go out of date.
   - A read of the speed of each Codex answer in the model gateway. The
     gateway passes each answer unread.

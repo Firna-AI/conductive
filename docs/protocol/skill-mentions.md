@@ -3,15 +3,20 @@
 This doc holds the requirements and the decisions in force for the list
 of `/` in the composer of a workspace chat, the skill chips that it puts
 into a message, the text of a skill chip, and the skills report of the
-runner that fills the list.
+runner that fills the list. Its linked page [Skill tabs](skill-tabs.md)
+holds the skill tab that a press on a skill chip opens.
 [Skills of a message](agent-instructions.md#skills-of-a-message) states
 what each agent gets for a skill chip. The terms are those of the
 [architecture doc](../architecture.md#terms). A skill list decision
 number, such as skill list decision 1, names a decision of the change that
 adds the list of skills, as
-[Decision numbers](../architecture.md#decision-numbers) says. The
+[Decision numbers](../architecture.md#decision-numbers) says. A skill tab
+decision number, such as skill tab decision 1, names a decision of the
+change that adds the skill tabs. The
 [mockup catalogue](../mockups/catalogue.md) draws these screens at
-`app/skill-mentions` and in the flow `user-flows/use-a-skill`.
+`app/skill-mentions`, the chips that open a skill at
+`app/skill-mentions/chips`, the skill tab at `app/skill-mentions/tab`, and
+the flow `user-flows/use-a-skill`.
 
 ## Terms
 
@@ -98,57 +103,9 @@ adds the list of skills, as
 
 ## The sources of the skills
 
-- The runner reads the skills that each agent loads, and it reports them
-  to the workspace (skill list decision 1). The list then has
-  descriptions, works for both agents, and can take more skill folders
-  later.
-- These ways were rejected (skill list decision 1):
-  - Skill folders from the file tree of the app. They give names only, and
-    no skill outside the repository.
-  - The skills that the SDK of Claude gives for each session. The list is
-    then empty before the first message, and Codex has none.
-  - A read of `SKILL.md` files from GitHub by the Worker. It misses new
-    skills and the skills of the Codex home.
-- The Claude list holds each skill of
-  `<repository>/.claude/skills/<folder>/SKILL.md`, in the folder of the
-  workspace's own repository. Reason: the runner starts Claude with the
-  settings of the project only.
-- The Claude list leaves out a skill whose front matter sets
-  `user-invocable` to a value that Claude does not read as true, such as
-  `false`. Reason: Claude hides such a skill from the menu of its user.
-- The skills that come with the Claude agent program, such as `dataviz`,
-  stay out of the list. Reason: a read of the skill folders cannot find
-  them. A member can still name them in the text.
-- Claude's bundled `loop` skill is off, as
-  [Wake-ups of the agent program](background-work.md#wake-ups-of-the-agent-program)
-  says. A repository skill named `loop` follows the usual rules for
-  repository skills.
-- The Codex list holds the skills that the app server of Codex lists for
-  the repository folder, with the shared Codex home of the cloud computer.
-  Reason: the list then follows the rules of Codex, and it gives the path
-  of each `SKILL.md` that the input of Codex needs.
-- When the app server gives no answer, the Codex list holds each skill of
-  `<repository>/.agents/skills` and `<repository>/.codex/skills`, and the
-  runner warns.
-- For a skill from a folder, the name and the description come from the
-  front matter of its `SKILL.md`. Without a name, the name is the name of
-  the folder, as the agent takes it.
-- Without a description, a Claude skill takes the first line of its text
-  that is not empty, without a heading mark, as Claude does. A Codex skill
-  needs a description, as Codex does, so the Codex list leaves out a skill
-  without one.
-- The list holds every skill that the agent loads, except a skill whose
-  name holds white space and a Claude skill that Claude hides from its
-  menu, as said above. The runner warns for a name with white space.
-  Reason: no skill text can hold such a name. A stricter rule for names
-  was rejected, because the list would then hide skills that the agent
-  runs.
-- A `SKILL.md` that the runner cannot read leaves out only its skill, and
-  the runner warns.
-- Each list holds each name once. Of two skills with one name, the list
-  keeps the one that the agent gives first.
-- The list holds skills only. It holds no built-in command of an agent,
-  such as `/compact`, and no command of `.claude/commands/`.
+[Skill sources](skill-sources.md#the-sources-of-the-skills) states the
+skills that each agent loads, the skills that the runner reports, and the
+order of the list.
 
 ## The skills report
 
@@ -157,6 +114,8 @@ adds the list of skills, as
 - Each skill of the report has its name and its description. The report
   holds no path. Reason: the app needs no path, and the paths of the cloud
   computer stay in it.
+- A skill tab asks for its skill by the agent and the name, as
+  [The read](skill-tabs.md#the-read) says.
 - The runner sends each description whole. It never cuts a description.
   It sends a description of more than 4096 characters as empty text, and
   it warns. Reason: a cut before the filter of secret values can split a
@@ -180,7 +139,8 @@ adds the list of skills, as
   `runner.ready`, also when both lists are empty. Reason: the workspace
   can then tell a runner that sends no skills reports.
 - The runner reads the lists again after each change of the repository
-  that it sees. It sends a report when a list changes.
+  that it sees, and after each new copy of the skills repository. It sends
+  a report when a list changes.
 - Cost: a skill that only the Codex home gains shows after the next
   change of the repository or the next connect.
 - The runner answers a `report.refresh` of the kind `skills.updated` with
@@ -198,6 +158,9 @@ adds the list of skills, as
 - The workspace keeps the latest report and sends it to each tab of its
   chat. A new report replaces it. Reason: the list then works while the
   cloud computer sleeps, as the list of files does.
+- A new tab gets the latest report in its read of the workspace, as
+  [The state of a new tab](workspace-events.md#the-state-of-a-new-tab)
+  says.
 - When a runner sends `runner.ready` with no skills report since its
   connect, the list is unavailable until a report comes. An older runner
   does this.
@@ -223,9 +186,28 @@ adds the list of skills, as
   chip is. Its removal is the removal of each chip of the composer, as
   [Remove a chip of the composer](file-mentions.md#remove-a-chip-of-the-composer)
   says.
-- A press on a skill chip opens nothing, in the message field and in a
-  sent message. Reason: a skill of the Codex home has no file of the
-  branch to open, and the title gives the description.
+- A press on a skill chip opens its skill in a skill tab (skill tab
+  decision 1 B), as [The open](skill-tabs.md#the-open) says. This holds in
+  the message field and in a sent message.
+- In the message field, a press on the name of the chip opens the skill,
+  as a press on the name of a file chip opens its file. While a pointer is
+  over the name, the name is underlined. The press takes no focus.
+- Reason: while a pointer is over the icon of a chip in the message field,
+  the icon removes the chip (decision 215).
+- In a sent message, a press on any part of the chip opens the skill.
+  While a pointer is over the chip, it takes the fill of a hover, as each
+  chip that opens a page does.
+- A chip names the skill of one agent. In a sent message, it is the agent
+  that the message went to. In the message field, it is the agent of the
+  model chosen now.
+- When only the other agent has a skill of that name, the chip names the
+  skill of the other agent.
+- The title of the chip and the skill tab that it opens follow that
+  choice. Reason: the chip then names the skill that the agent of the
+  message has now, in its current text. It does not show what a turn ran:
+  a turn gets a skill only from the list of its own agent, as
+  [Skills of a message](skill-input.md) says, and the tab shows no text
+  of an earlier turn, as [The open](skill-tabs.md#the-open) says.
 - A copy of a skill chip gives its skill text. A paste of a skill text
   gives a chip when the text names a skill of the list.
 - A draft keeps the skill text of each chip. When a draft comes back, its
@@ -252,3 +234,10 @@ adds the list of skills, as
   text.
 - The answers of the agents keep their text. Reason: only the composer
   writes skill chips.
+
+## Skill tabs
+
+[Skill tabs](skill-tabs.md) states the skill tab that a press on a skill
+chip opens. It covers the identity of the tab, the read of its text, its
+view, its notices, a stopped cloud computer, the fresh text, its address,
+and a phone.

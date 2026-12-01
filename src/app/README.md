@@ -18,7 +18,8 @@ pull request bar, and the owner picker. A host can give its own parts, as
 - [The development fake](dev-fake.md) gives the query options of the dev
   wiring in `dev/`, such as `?operator=1`. It also covers its fake routes:
   the uploads and their copies, Create org, feedback, the operator
-  section, the waitlist, the automations, and the workspace numbers.
+  section, the waitlist, the automations, the skill reads, and the
+  workspace numbers.
 - The workspace screen shows the real chat over the dev fake. The fake
   sends no chat event, so a sent message stays pending, and a new session
   adds no tab. It answers each chat write with a recorded reply and
@@ -26,13 +27,10 @@ pull request bar, and the owner picker. A host can give its own parts, as
   message its own text and files. In a workspace that runs, the sent chips
   of those files open copies of their bytes in the file tab, as
   [The development fake](dev-fake.md) says.
-- One counter numbers the events of all workspaces of the dev fake, and its
-  event source ignores the workspace. So an event of another workspace
-  leaves a gap in the event numbers of the chat. At the next event of the
-  open workspace, the chat opens its stream again, and the history fills
-  the gap. Each such event costs one more connection, and the chat still
-  applies the later events. Use `npm run dev` for the chat load and the
-  kept chat. The
+- The dev fake numbers the events of each workspace separately. The
+  workspace read gives the seed and cutoff for that workspace. Each socket
+  takes its history from the same log and starts after the caller's cursor.
+  Use `npm run dev` for the chat load and the kept chat. The
   [chat development page](../chat/dev/README.md) has a fake with state for
   live events and writes.
 - The production build uses `createLiveServices` of `live-services.ts`.
@@ -154,10 +152,10 @@ the Help row of the palette opens.
 
 - A screen reads data only through a model and `useStore`. A model sends the
   request, parses the answer with the readers in `api/`, and keeps the
-  result. An answer of an unknown shape is an `ApiError`, not a guess.
-  One field is the exception. A missing or unknown `github` summary of a
-  workspace reads as null, so an older reply still reads. The
-  [shared contracts](../shared/README.md) give that reader.
+  result. An answer of an unknown shape is an `ApiError`. A missing or
+  unknown `github` summary reads as null, as the
+  [shared contracts](../shared/README.md) say. An absent or unreadable seed
+  keeps the workspace detail and uses the stream's replay.
 - A screen never sets a value of an org. The stores of `OrgModel` are
   read-only for screens, and writes go through the actions and models.
 - A secret goes out once, through `SecretForm`, and the field is empty after
@@ -165,10 +163,13 @@ the Help row of the palette opens.
   Secrets tab: an admin gets the value of one secret of the org, which the
   Worker records. Only the row of that secret shows it, until Hide, another
   reveal, a Replace of its value, or its Delete.
-- The browser keeps only the panel sizes (`panels.ts` and
-  `column-split.ts`) and the last workspaces (`last-workspaces.ts`). The
-  panel sizes are the widths of the sidebar and the right column, and the
-  split of the right column. The last workspaces hold the address of the
+- The browser keeps only the panel sizes (`panels.ts`,
+  `column-split.ts`, and `explain-size.ts`, each through `StoredSize` of
+  `stored-size.ts`) and the last workspaces (`last-workspaces.ts`). The
+  panel sizes are the widths of the sidebar and the right column, the
+  split of the right column, and the size of the Explain popover. A step
+  or a drag of a panel size that ends where it started stores nothing.
+  The last workspaces hold the address of the
   last workspace page that the person opened in each org, under a key of
   the person. A browser that refuses its storage keeps them until the page
   closes.
@@ -251,9 +252,12 @@ the Help row of the palette opens.
   chat text and the file preview to a page of the app at this origin are
   [links of the app](../../docs/protocol/chat-links.md#links).
   Each opens its page in the same window.
-- The shell reuses the design tokens, the pure parts, and the CSS modules of
-  the [mockups](../../docs/mockups/README.md). It never imports a mockup
-  screen, a fixture, `paths.ts`, `ScreenLink`, or Mokly.
+- The shell reuses the design tokens, the parts, and the CSS Modules of
+  the [shared UI](../ui/README.md) in `src/ui/`. The
+  [mockups](../../docs/mockups/README.md) draw the same parts. The shell
+  imports nothing from `docs/mockups/`: no mockup screen, no fixture, no
+  `paths.ts`, and no `ScreenLink`. A lint rule rejects such an import
+  outside development code and tests. The shell never imports Mokly.
 - Components give refs and callbacks to their owners. Product code does
   not find an element that another component owns by a selector. The focus
   helpers of a menu, a sheet, and a dialog look only inside their own layer.
@@ -273,6 +277,8 @@ the drag, and the operator section.
 [Key code: the workspace list and the workspace models](key-code-workspaces.md)
 covers the workspace list with its menus, Archive and Restore, and the
 models of an open workspace and of New workspace.
+The list's merge queue controls use the saved GitHub facts and filtered
+branch labels from the workspace list response.
 [Key code: drafts and attached files](key-code-drafts.md) covers the draft
 text, the attached files, and their uploads, which the chat and New
 workspace share.

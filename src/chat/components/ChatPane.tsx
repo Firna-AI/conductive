@@ -1,9 +1,11 @@
 import { useRef, type ReactNode, type Ref } from 'react'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import styles from '../../../docs/mockups/src/components/chat/ChatPane.module.css'
+import { classes } from '../../ui/components/common/classes'
+import styles from '../../ui/components/chat/ChatPane.module.css'
+import { ToBottomButton } from '../../ui/components/chat/ToBottomButton'
 import { NearViewRoot } from '../ui/near-view'
 import type { PlaceMemory } from './chat-place'
 import { ChatKeeper, useReadingPlace } from './reading-place'
+import { useScrolledUp } from './scrolled-up'
 
 /**
  * The chat column: the transcript, which keeps the newest message in view,
@@ -15,7 +17,10 @@ import { ChatKeeper, useReadingPlace } from './reading-place'
  * Each new ID in `sent`, a message that the user sent from this chat, shows
  * the bottom of the chat. A message of another member does not move it.
  * `place` keeps the reader's place in the shown session while another tab
- * shows, and gives it back when the session shows again.
+ * shows, and gives it back when the session shows again. While the reader
+ * reads higher up, a round button above the footer shows the bottom.
+ * Each new `answer`, such as the answer of an explanation in its popover,
+ * shows the top of its message while the chat is at the bottom.
  */
 export function ChatPane({
   ref,
@@ -27,6 +32,11 @@ export function ChatPane({
   sent: readonly string[]
   /** The kept place of the shown session. */
   place?: PlaceMemory | null
+  /**
+   * The ID of the first message of the newest answer whose top the chat
+   * shows when it comes, or null. A tab leaves it out and keeps the bottom.
+   */
+  answer?: string | null
   children?: ReactNode
   footer: ReactNode
   /** The name of the chat for screen readers, "Chat" by default. */
@@ -47,7 +57,9 @@ export function ChatPane({
     !props.empty,
     props.sent,
     props.place,
+    props.answer,
   )
+  const scrolledUp = useScrolledUp(scroller, !props.empty)
   return (
     <section
       aria-label={props.label ?? 'Chat'}
@@ -71,7 +83,10 @@ export function ChatPane({
           </ChatKeeper.Provider>
         </div>
       )}
-      <div className={styles.footer}>{props.footer}</div>
+      <div className={styles.footer}>
+        {scrolledUp ? <ToBottomButton onPress={keeper.bottom} /> : null}
+        {props.footer}
+      </div>
     </section>
   )
 }

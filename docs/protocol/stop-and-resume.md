@@ -2,12 +2,16 @@
 
 This doc holds the requirements and the decisions in force for the stop
 and the resume of the sandbox of a workspace. It also covers the restart
-near day 14 of a stop. It belongs to
+near day 14 of a stop. [Disk line](disk-line.md) states the disk line
+that keeps each saved disk small enough to resume. It belongs to
 [Life of a workspace](workspace-life.md). The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A services decision number names a decision of the change that adds
-[services](services.md).
+[services](services.md). A skill tab decision number names a decision of
+the change that adds [skill tabs](skill-tabs.md). A disk hold decision
+number names a decision of the change that adds the
+[disk line](disk-line.md).
 
 ## The stop
 
@@ -61,10 +65,10 @@ says. A services decision number names a decision of the change that adds
   bar shows if that Resume fails.
 - The header of the workspace shows Starting from the open, before the
   reply of that Resume.
-- Meanwhile the tools, and a file or diff tab without content, show that
-  they wait for the sandbox, with no Resume, also on a phone. The file
-  lists keep their saved copy, as during the start that follows, which
-  [Start steps](workspace-life.md#start-steps) describes.
+- Meanwhile the tools, and a file, diff, or skill tab without content,
+  show that they wait for the sandbox, with no Resume, also on a phone.
+  The file lists keep their saved copy, as during the start that follows,
+  which [Start steps](workspace-life.md#start-steps) describes.
 - Reason: the open already resumes the sandbox, so a bar that offers
   Resume for a moment is noise, and so is a Stopped state. Cal asked for
   these on 12 November 2026. Cal chose to keep the saved lists. A wait in
@@ -74,14 +78,35 @@ says. A services decision number names a decision of the change that adds
   stopped state with Resume (decision 11).
 - A resume at once when the tab shows again was rejected. Resume avoids a
   start that the user did not ask for.
-- Opening a file tab or a diff tab also resumes the sandbox, in the same
-  cases as opening the workspace (decision 247). A click on a file, on its
-  tab, or on a link to it opens the tab. A move back or forward to its
-  address opens it too.
-- Reason: the tab can show its file only from a running sandbox, so the
-  open asks for the start. A tab that showed the stopped state, or an error
-  with Try again, until a member pressed Resume was rejected, because the
-  open of the tab already asks for the file.
+- Opening a file tab, a diff tab, or a [skill tab](skill-tabs.md) also
+  resumes the sandbox, in the same cases as opening the workspace
+  (decision 247). A click on a file or on a skill chip, on its tab, or on
+  a link to it opens the tab. A move back or forward to its address opens
+  it too.
+- Reason: the tab can show its file or its skill only from a running
+  sandbox, so the open asks for the start. A tab that showed the stopped
+  state, or an error with Try again, until a member pressed Resume was
+  rejected, because the open of the tab already asks for the file.
+- For a stopped sandbox, and for one whose later start failed, each Resume
+  that the open of a tab or a press on Resume or Try again asks for shows
+  Starting at once in the workspace header (skill tab decision 5 B). This
+  lasts until the reply of that Resume or a newer state of the sandbox.
+  A failed first start is not such a case: its Try again starts a new
+  sandbox, and it shows that it is busy until the reply, as the open of
+  the workspace does.
+- Meanwhile the tools, each Preview tab, and each file, diff, or skill tab
+  without content show that they wait for the sandbox, with no Resume,
+  also on a phone. The file lists keep their saved copy. The chat keeps
+  its bar, whose Resume or Try again shows that it is busy.
+- When that Resume fails, the header and these parts show the state of the
+  sandbox again, such as the stopped state with Resume.
+- Reason: the Resume already asks for the start, so a Stopped state with
+  Resume until its reply asks for a start that already runs. The stopped
+  state until the reply was rejected for that reason. A wait only in the
+  file, diff, and skill tabs was rejected, because the header, the
+  Preview tabs, and the tools would still show Stopped.
+- Cost: after a press on Resume, a part shows the wait in place of a busy
+  Resume button, also on a phone.
 - A message from `send_message` or `create_session` of the agent tools
   also starts the sandbox (decision 260). It does so in the same cases as
   an open, and with the same checks. These cases are a stopped workspace
@@ -98,6 +123,9 @@ says. A services decision number names a decision of the change that adds
 - An accepted wake-up also starts the sandbox of its session in the same
   cases, with the same checks. The wake-up starts or joins a turn there,
   as [Delivery](wake-ups-delivery.md#delivery) says.
+- A restack turn of the merge queue also starts the sandbox in the same
+  cases, with the same checks, as
+  [Restack turns](merge-queue-stack.md#restack-turns) says.
 - A failed first start keeps waiting for Try again, as
   [A failed first start](create-a-workspace.md#a-failed-first-start)
   says. An empty session from the agent tools starts nothing.
@@ -139,6 +167,9 @@ says. A services decision number names a decision of the change that adds
   sandbox and stops it again.
 - Reason: Archive revokes the workspace token, and an archived workspace
   has no tools.
+- The restart of an archived sandbox, and the restart of a workspace whose
+  org is [deleted](delete-org.md), get no disk line, as
+  [When the line applies](disk-line.md#when-the-line-applies) says.
 - After a [Restore](workspace-life.md#restore), a workspace on Boat gets
   this restart again, near day 14 of its last stop. When that time has
   passed, the restart runs at once.
@@ -146,3 +177,12 @@ says. A services decision number names a decision of the change that adds
   after an Archive loses unpushed work. A copy of the disk in the app's own
   storage was rejected, because the app would then hold a copy of each
   user's code.
+
+## The disk line
+
+- The sandbox of each workspace holds its disk under the disk line of its
+  provider, when that provider has one, so that its saved disk stays small
+  enough to resume (disk hold decision 1). [Disk line](disk-line.md)
+  states the line of each provider, the hold that keeps it, a disk above
+  the line, when the line applies, and the saves of the agent runner at
+  the line.

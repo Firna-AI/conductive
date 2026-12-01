@@ -1,12 +1,22 @@
 import { isSkillsRepository } from '../../../src/shared/skill-folders'
 import type { HelperOptions } from './generated/HelperOptions'
 import type { HelperRequest } from './generated/HelperRequest'
+import type { HelperSkillSource } from './generated/HelperSkillSource'
 import type { HelperCredential } from './generated/HelperCredential'
 import type { OrgSkills } from './generated/OrgSkills'
 import type { ProviderInput } from './generated/ProviderInput'
 import type { RunnerBranches } from './generated/RunnerBranches'
 import type { RunnerRepository } from './generated/RunnerRepository'
-import { array, boolean, nullable, object, oneOf, string } from './parse'
+import type { RunnerNoticeLine } from './generated/RunnerNoticeLine'
+import {
+  array,
+  boolean,
+  integer,
+  nullable,
+  object,
+  oneOf,
+  string,
+} from './parse'
 import {
   parseChoice,
   parseCredential,
@@ -61,6 +71,23 @@ function orgSkills(value: unknown): OrgSkills | null {
   }
 }
 
+function skillSource(value: unknown): HelperSkillSource {
+  const input = object(value)
+  if (input.type === 'file') return { type: 'file', path: string(input.path) }
+  if (input.type === 'org') {
+    const skills = orgSkills(input.orgSkills)
+    if (skills?.directory)
+      return {
+        type: 'org',
+        repository: string(input.repository),
+        orgSkills: skills,
+        agent: oneOf(input.agent, ['claude', 'codex']),
+        name: string(input.name),
+      }
+  }
+  throw new Error('The helper skill source is invalid.')
+}
+
 function options(value: unknown): HelperOptions {
   const input = object(value)
   const tools = object(input.tools)
@@ -97,12 +124,24 @@ function options(value: unknown): HelperOptions {
   }
 }
 
+function notices(value: unknown): RunnerNoticeLine[] {
+  return array(value, (value) => {
+    const notice = object(value)
+    return { id: string(notice.id), text: string(notice.text) }
+  })
+}
+
 function providerInput(value: unknown): ProviderInput {
   const input = object(value)
-  const command = {
+  const identity = {
     commandId: string(input.commandId),
     sessionId: string(input.sessionId),
     turnId: string(input.turnId),
+  }
+  if (input.type === 'notice')
+    return { ...identity, type: 'notice', notices: notices(input.notices) }
+  const command = {
+    ...identity,
     message: parseUserMessage(input.message),
     attachments: array(input.attachments, (value) => {
       const file = object(value)
@@ -123,6 +162,9 @@ function providerInput(value: unknown): ProviderInput {
     return {
       ...command,
       type: 'turn',
+      ...(input.notices === undefined
+        ? {}
+        : { notices: notices(input.notices) }),
       credential: parseCredential(input.credential),
       commitAuthor: parseCommitAuthor(input.commitAuthor, () => {}),
     }
@@ -156,6 +198,16 @@ export function readRequest(value: unknown): HelperRequest {
         repository: string(input.repository),
         home: string(input.home),
         reload: boolean(input.reload),
+        ...(input.orgSkills === undefined
+          ? {}
+          : { orgSkills: orgSkills(input.orgSkills) }),
+      }
+    case 'skill.read':
+      return {
+        type: 'skill.read',
+        requestId,
+        maxBytes: integer(input.maxBytes),
+        source: skillSource(input.source),
       }
     case 'model':
       return { type: 'model', requestId, choice: parseChoice(input.choice) }

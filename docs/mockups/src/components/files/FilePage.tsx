@@ -2,19 +2,22 @@ import type { ReactNode } from 'react'
 import { SegmentedControl } from '@firna/ui/segmented'
 import { ChevronLeft, Code, Eye } from 'lucide-react'
 import { splitPath } from '../../fixtures/files'
-import { noop } from '../../noop'
+import { noop } from '../../../../../src/ui/noop'
 import { ScreenLink } from '../common/ScreenLink'
 import { iconButton } from '../../entries/components/common/actions.mockup'
-import { classes } from '../common/classes'
-import { useControlSizes } from '../common/touch'
+import { classes } from '../../../../../src/ui/components/common/classes'
+import { useControlSizes } from '../../../../../src/ui/components/common/touch'
 import type { BackLink } from '../layout/Page'
 import { PreviewActions } from '../tools/PortPreview'
 import { specFor } from './fileSpecs'
 import type { FileTabView } from './FilesPanel'
 import styles from './FilePage.module.css'
 
-/** The switch between the rendered file and its source. */
-function ViewSwitch(props: { value: 'preview' | 'source' }) {
+/**
+ * The switch between the rendered file and its source. The tab of a skill
+ * has it too.
+ */
+export function ViewSwitch(props: { value: 'preview' | 'source' }) {
   const { field } = useControlSizes()
   return (
     <SegmentedControl

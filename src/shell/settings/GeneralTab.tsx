@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { DetailList } from '../../../docs/mockups/src/components/settings/DetailList'
+import { DetailList } from '../../ui/components/settings/DetailList'
 import {
   OrgColorField,
   OrgColorValue,
-} from '../../../docs/mockups/src/components/settings/OrgColorField'
-import { Section } from '../../../docs/mockups/src/components/settings/Section'
+} from '../../ui/components/settings/OrgColorField'
+import { Section } from '../../ui/components/settings/Section'
 import { mayChangeSettings } from '../../app/permissions'
 import { routes } from '../../app/router'
 import { useServices } from '../../app/services'
@@ -117,7 +117,7 @@ function ColorSection(props: { org: OrgSummary }) {
  * cloud computer stops and the org hides at once, and everything is
  * deleted after 7 days unless an admin restores it. The answer takes the
  * org out of the rail, and the app opens the next org that is not deleted,
- * from `AppModel.activeOrgs`, else Get started. The Account page lists the
+ * from `AppModel.activeOrgs`, else Get started. Account settings list the
  * org, with Restore.
  */
 function DeleteSection(props: { org: OrgSummary }) {

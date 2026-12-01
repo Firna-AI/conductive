@@ -175,7 +175,7 @@ workspace can ask, as
 - A saved end of the 15 minutes includes an end that Extend set.
 - Reason: the Mac then decides what runs on it, and no record on the
   server can allow a command.
-- The account page of the Mac app has a This Mac tab, after Stats. It
+- Account settings of the Mac app have a This Mac tab, after Stats. It
   shows the name of the Mac, whether the Mac is available, and each
   always-allowed command by its exact text, with Remove. It also shows
   each workspace with a grant, with the time left or Until you stop, and
@@ -214,6 +214,12 @@ workspace can ask, as
 - This Mac shows the result of each control. The bar shows the result of
   Stop even when the grant no longer runs. It shows the result of a Keep
   that failed while the grant runs.
+- The bar shows a Stop that the Mac made and saved for 5 seconds. Then
+  that result goes, and the bar goes when no grant runs. A new Stop shows
+  its result again.
+- Reason: the user asked on 23 November 2026 that this notice go away
+  after some time. A done Stop needs no action, and the grant is gone. A
+  failure stays, as the next rules say, because it needs the user.
 - Stop and Extend are separate controls of the bar. While a change of one
   waits, the user can still press the other.
 - Reason: a waiting Extend must not keep the user from Stop.

@@ -1,11 +1,11 @@
 import { Fragment, useCallback, type ReactNode, type Ref } from 'react'
 import { Gauge, Plus } from 'lucide-react'
-import { LogoTile } from '../../../docs/mockups/src/components/brand/Logo'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import { KeyChips } from '../../../docs/mockups/src/components/common/KeyChips'
+import { LogoTile } from '../../ui/components/brand/Logo'
+import { classes } from '../../ui/components/common/classes'
+import { KeyChips } from '../../ui/components/common/KeyChips'
 import { orgCommand } from '../../app/palette/commands'
-import styles from '../../../docs/mockups/src/components/layout/OrgRail.module.css'
-import orgDrag from '../../../docs/mockups/src/components/orgs/OrgDrag.module.css'
+import styles from '../../ui/components/layout/OrgRail.module.css'
+import orgDrag from '../../ui/components/orgs/OrgDrag.module.css'
 import { isSuspended } from '../../app/permissions'
 import { routes } from '../../app/router'
 import { useStore } from '../../app/store'
@@ -35,8 +35,7 @@ import { useRailOrder } from './useRailOrder'
  * What the rail marks as current: an org, Create org, the account, or the
  * operator section.
  */
-export type RailCurrent =
-  { org: string } | 'create' | 'account' | 'operator' | null
+export type RailCurrent = { org: string } | 'create' | 'operator' | null
 
 /**
  * A link of the rail. A link that runs a command of the keys names the key
@@ -266,7 +265,7 @@ export function OrgRail(props: {
         />
       ) : null}
       <RailLink
-        current={props.current === 'account'}
+        current={false}
         hint={accountHint}
         tip
         label="Account"

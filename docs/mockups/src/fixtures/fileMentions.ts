@@ -1,17 +1,7 @@
+import type { MentionEntry } from '../../../../src/ui/components/chat/mentionEntry'
 import type { TextBlock } from '../../../../src/chat/markdown/agent-blocks'
 import { code, p } from './agentText'
 import type { ChatItem } from './conversations'
-
-/**
- * A file or a folder of the branch, as the kept file tree has it: its path
- * inside the repository. The list of `@` and the chips read these entries.
- */
-export type MentionEntry = {
-  path: string
-  folder: boolean
-  /** The tab that a press on the chip of this file shows, when drawn. */
-  preview?: 'code' | 'markdown' | 'screenshot'
-}
 
 /**
  * The folder of the repository of Checkout address autocomplete in its
@@ -64,12 +54,14 @@ export const mentionEntries: readonly MentionEntry[] = [
 
 /**
  * The drafts of the list of `@`. The text after the last `@` is the query.
- * `none` names no file, and `start` has no query yet.
+ * `none` names no file, and `start` has no query yet. `omitted` names
+ * tsconfig.json, which a limited tree leaves out.
  */
 export const mentionDrafts = {
   query: 'Reuse the postcode check from @addr',
   start: 'Compare the lookup with @',
   none: 'Reuse the postcode check from @zipcode',
+  omitted: 'Turn on strict mode in @tsconfig',
 } as const
 
 /**

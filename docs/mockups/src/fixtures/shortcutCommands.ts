@@ -1,11 +1,11 @@
-import type { Shortcut } from '../components/common/KeyChips'
-import { sendFeedbackLabel } from '../components/feedback/feedbackCopy'
+import type { Shortcut } from '../../../../src/ui/components/common/KeyChips'
+import { sendFeedbackLabel } from '../../../../src/ui/components/feedback/feedbackCopy'
 import {
   agentActionLabels,
   type CommandAgentAction,
-} from '../components/workspace/barCopy'
-import { mergeLatestCommandLabel } from '../components/workspace/mergeLatestCopy'
-import { transcriptItems } from '../components/workspace/transcriptCopy'
+} from '../../../../src/ui/components/workspace/barCopy'
+import { mergeLatestCommandLabel } from '../../../../src/ui/components/workspace/mergeLatestCopy'
+import { transcriptItems } from '../../../../src/ui/components/workspace/transcriptCopy'
 import {
   fixed,
   fixedGroups,
@@ -162,7 +162,7 @@ export const shortcutSpecs: readonly GroupSpec[] = [
     rows: [
       command('command-palette', 'Command palette', [['⌘', 'K']]),
       command('keyboard-shortcuts', 'Keyboard shortcuts', [['⌥', '⌘', '/']]),
-      command('account-page', 'Account page', [['⌘', ',']]),
+      command('account-page', 'Settings', [['⌘', ',']]),
       command('create-org', 'Create org'),
       command('send-feedback', sendFeedbackLabel, [['⌥', '⌘', 'F']]),
       fixed('Close a dialog or a menu', [['Esc']]),

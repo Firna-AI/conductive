@@ -15,7 +15,7 @@ Opening a file or a change starts the computer again.
 On a computer, the file lists sit beside the chat.
 On a phone, open the workspace's **Files** view.
 
-- **All files** shows the repository as a tree. With current cloud computer software, it also lists the files in `.context/`.
+- **All files** shows the repository as a tree. With current cloud computer software, the tree can include files in `.context/`.
 - **Changes** lists changes against the workspace's base branch.
 - **Checks** shows the pull request's GitHub checks.
 
@@ -34,6 +34,20 @@ File tools stay unavailable after removal.
 
 - [Restore an archived workspace](/docs/workspaces#restore-an-archived-workspace)
 
+## Find files outside the lists
+
+With current cloud computer software, **All files** lists up to 50,000 files and folders in total.
+**Changes** lists up to 1,000 changed files.
+A notice about a limited list gives the number of files or folders left out.
+
+The **Changes** tab and the summary above the list show the number of changed files.
+The summary also shows totals for lines added and removed.
+These numbers cover all changed files when **Changes** has a notice about files left out.
+When that notice is absent, the numbers cover only the files in the list.
+
+To find files or review changes outside the lists, use **Terminal** or ask the agent.
+Older cloud computer software keeps full lists until its [automatic software update](/docs/cloud-computer#apply-setup-changes).
+
 ## Read a file
 
 1. Open **All files**.
@@ -44,7 +58,8 @@ On a computer, a click opens a file in one temporary tab.
 Its title shows in italics.
 The next click on another file replaces it in the same place.
 This applies to **All files**, **Changes**, and file chips in chat.
-If a file already has a tab, a click shows that tab.
+A skill that you select in a message also opens in that tab, with the text that the agent reads.
+If a file or a skill already has a tab, a click shows that tab.
 Press **Escape** to close the temporary tab while it shows.
 Escape first closes an open menu or dialog, and it does nothing in the message field.
 
@@ -99,9 +114,20 @@ A chip with a line, such as `report.html:12`, opens **Source** with that line in
 A file whose path label hides a secret value shows only **Source**.
 
 The page loads other files of the repository by their addresses, such as `style.css`.
-An address that starts with `/` names a file from the top of the repository.
+An address that starts with `/` can name a file from the top of the repository.
+With current cloud computer software, the page can also load a file by its full path in the repository folder.
+The preview changes local `file:` addresses of files in the repository folder or the system font folders to addresses on the preview when it serves HTML, CSS, or SVG.
+If a script builds a local file address while the page runs, use a plain path.
 The page cannot load files whose names start with a dot, such as `.env`, or files in `.git`.
-Its scripts can read the other files of the repository and send them to another site.
+
+Outside the repository folder, the preview serves only font files under `/usr/share/fonts` and `/usr/local/share/fonts` on the cloud computer.
+It serves `.ttf`, `.otf`, `.woff`, and `.woff2` files there by their full paths.
+The preview adds a stylesheet for `.ttf` and `.otf` system fonts to HTML pages only.
+An HTML page can use these fonts by family name, such as `Nimbus Sans Narrow` when it is installed on the cloud computer.
+Generic families such as `sans-serif` use the browser's usual fonts.
+
+The page's scripts can read the files and the list of system fonts that the preview serves.
+They can send them to another site.
 
 The preview has no 5 MiB limit, but **Source** keeps it.
 It does not appear in **Preview** or in the previews that agents list.
@@ -196,12 +222,13 @@ After **Continue**, the base is the branch that the pull request merged into, if
 Otherwise, the base is the repository's default branch.
 After a repository change, the base is the latest default branch of the new repository.
 A base that follows the default also follows a later rename of that default branch.
-If GitHub deletes the base branch, Conductive fetches the default branch into the cloud computer.
+While a workspace is queued, its base follows its pull request's target on GitHub.
+Outside the queue, if GitHub deletes the base branch, Conductive fetches the default branch into the cloud computer.
 The cloud computer uses the new base only after that fetch succeeds.
 The comparison starts at the common commit of the workspace branch and its base branch.
 Newer commits on the base branch therefore stay out of **Changes**.
 
-The list includes the branch's committed changes, uncommitted changes, and untracked files.
+The comparison includes the branch's committed changes, uncommitted changes, and untracked files.
 It covers the workspace branch's work, including work from other sessions.
 It is broader than the changed-file summary of one agent turn.
 
@@ -219,6 +246,8 @@ Use `git status` in **Terminal** to inspect it.
 Use the copy action in a file header to copy its text.
 Use **Download** to save its original bytes on your computer.
 The header confirms a copy with **Copied**.
+To select only the text of a file or a diff, click in it and press **Cmd+A**, or **Ctrl+A** on Windows and Linux.
+A copy of selected file text keeps its blank lines.
 
 If copying or downloading fails, the header asks you to try again.
 Read the file successfully before you try its download action.
@@ -231,6 +260,7 @@ Use **Terminal** or ask the agent to inspect a file that is too large.
 
 The file lists update as the workspace reports changes.
 If a fresh list is unavailable, a notice can appear beside older saved data.
+A notice about files or folders left out stays visible with the saved list.
 Before the first successful list, the view can show an unavailable state.
 
 An unavailable list does not prove that the repository is empty.

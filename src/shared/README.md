@@ -18,6 +18,11 @@ Dates use Unix milliseconds. IDs and model names are opaque strings.
 `Workspace.link` is its absolute web link, with org and workspace IDs.
 `AgentWorkspaceSummary` gives the same number and link.
 `Workspace.github` is the GitHub summary of its pull request, or null.
+The list can also give `Workspace.mergeQueue`, `githubCanWrite`, and
+`githubPullBase`. A queue entry can include the planned removal base and
+the entries that leave with it. `mergeQueueLabels` holds filtered branch
+labels for the list's queue controls.
+The [merge queue paths](merge-queue.ts) build the member routes.
 `GitHubSummary` comes from `generated/`. `githubSummary` in `github.ts` gives
 it from a banner: the state of the bar, or null without a pull request and
 for a closed pull request.
@@ -105,6 +110,15 @@ The browser reader then keeps them absent, and New workspace takes the
 waiting repositories from the builds. An older copy of the app ignores the
 fields.
 
+`OrderedWorkspaceResponse` in [workspaces.ts](workspaces.ts) gives the
+workspace, start, error, and event number for GET and Resume. GET also
+gives `seed` from the same cutoff. The optional member supports older
+Workers. [The read types](workspace-state-read.ts) define its port and
+skills events and the first failure of each open notice. A null event
+means there is no stored report. A stored event can carry a null port or
+skills list. The file also defines `FilesStateRead`, with an event number,
+repository ID, and failed repair for a Files list.
+
 [Runner contracts](runner-contracts.md) gives the handshake, commands, events,
 confirmations, reports, and credentials.
 
@@ -145,7 +159,7 @@ Each form has plain, percent-encoded, and JSON-escaped variants, including escap
 Shorter parts match only inside a whole address form.
 `endpoint-host.ts` owns its public host check.
 It accepts only public host names and refuses every IPv4 and IPv6 address.
-It reads the product domain from `productDomain` in `docs/mockups/src/brand.ts`.
+It reads the product domain from `productDomain` in `src/shared/brand.ts`.
 Worker callers also pass `env.PREVIEW_DOMAIN` as an extra refused domain.
 The form and fake API use the same builder without preview configuration.
 The builder preserves queries, removes fragments and trailing slashes, and removes a final `/v1` for Claude.
@@ -303,6 +317,10 @@ per-target outer alias and no credential.
   cutoff time. It drops a missing, malformed, or future value, and it
   rejects no record for it. The record then keeps the older notice.
   `ARCHIVED_COMPUTER_STATES` lists the known states.
+- [The merge queue readers](merge-queue-read.ts) read the optional list
+  facts, repository metadata, bar state, and leave notice. Each reader
+  keeps the known fields when an optional field is missing or malformed.
+  [Merge queue paths](merge-queue.ts) give the member routes.
 - [Workspace views](workspace-view.ts) define the saved view and its
   `temporaryTab` field. The field names one file or diff by kind and path,
   without a display mode, or is null. The Worker and browser readers use

@@ -6,7 +6,7 @@ import {
   wakeUpText,
   wakeUpTimeUtc,
   type WakeUpMiss,
-} from '../../../docs/mockups/src/components/chat/wakeUpCopy'
+} from '../../ui/components/chat/wakeUpCopy'
 import type { SessionWakeUpEvent } from '../generated/SessionWakeUpEvent'
 import type { WakeUpFailure } from '../generated/WakeUpFailure'
 import { sessionLink } from '../session-link'

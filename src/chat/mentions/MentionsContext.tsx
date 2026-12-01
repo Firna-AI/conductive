@@ -7,16 +7,24 @@ import {
 } from 'react'
 import type { FileEntry } from '../../shared/generated/FileEntry'
 import type { LineRange } from '../../shared/line-target'
+import type { SkillIdentity } from '../../shared/skills'
 import type { ChatPictures } from '../../files/page/picture-reads'
 import { mentionable } from './mention-rows'
-import type { SkillsStore } from './mention-skills'
+import type { MentionSkills, SkillsStore } from './mention-skills'
 
 /**
  * What the chat reads of the kept files of the workspace: the store of the
  * Files screens fits it. `tree` is null until a tree loads.
  */
 export interface MentionFilesSnapshot {
-  tree: { entries: ReadonlyMap<string, FileEntry> } | null
+  tree: {
+    entries: ReadonlyMap<string, FileEntry>
+    /**
+     * The entries that the report of the tree leaves out, or absent while
+     * the count is unknown, as the tree of the Files screens gives it.
+     */
+    omittedEntryCount?: number
+  } | null
   /** Why the tree did not load, while no tree shows. */
   treeError: unknown
   /** The cloud computer could not read the files. */
@@ -29,6 +37,17 @@ interface MentionFiles {
   getSnapshot: () => MentionFilesSnapshot
 }
 
+/** The skill tabs that a press on a skill chip opens. */
+export interface SkillTabs {
+  /**
+   * Opens the skill tab of a skill, as a press on a skill chip does: in the
+   * temporary tab when the skill has no tab, as `Temporary tabs` says.
+   */
+  open: (skill: SkillIdentity) => void
+  /** The address of the skill tab of a skill, for a link. */
+  href: (skill: SkillIdentity) => string
+}
+
 /**
  * The files and folders that the composer of a workspace chat can mention,
  * the skills that it can name after `/`, and what a press on a chip does.
@@ -39,6 +58,11 @@ export interface ChatMentions {
   files: MentionFiles
   /** The latest skill lists of the workspace, as `MentionSkills` says. */
   skills: SkillsStore
+  /**
+   * The skill tabs that a press on a skill chip opens. Without them, a
+   * skill chip opens nothing.
+   */
+  skillTabs?: SkillTabs
   /** Reads pictures only while the sandbox runs. Never starts or resumes it. */
   pictures?: ChatPictures
   /**
@@ -63,12 +87,17 @@ export interface MentionTarget {
 
 /**
  * The tree as the list of `@` and the chips find it: still loading, not
- * available, or ready with its entries.
+ * available, or ready with its entries. A `limited` tree leaves out entries
+ * that its report omits, so a file of the branch can have no entry.
  */
 export type MentionTree =
   | { state: 'loading' }
   | { state: 'unavailable' }
-  | { state: 'ready'; entries: ReadonlyMap<string, FileEntry> }
+  | {
+      state: 'ready'
+      entries: ReadonlyMap<string, FileEntry>
+      limited: boolean
+    }
 
 const loading: MentionTree = { state: 'loading' }
 const unavailable: MentionTree = { state: 'unavailable' }
@@ -80,14 +109,19 @@ const readyTrees = new WeakMap<object, MentionTree>()
  * The tree of a snapshot. A saved tree that is marked unavailable still
  * shows. The value stays the same while the tree stays the same, so a
  * change of another part of the files, such as an open folder, draws no
- * message again.
+ * message again. A tree is limited only while its count of omitted entries
+ * is above zero. An unknown count, as from an older runner, is no limit.
  */
 function treeOf(snapshot: MentionFilesSnapshot): MentionTree {
   const { tree } = snapshot
   if (tree && (tree.entries.size > 0 || !snapshot.treeUnavailable)) {
     const known = readyTrees.get(tree)
     if (known) return known
-    const ready: MentionTree = { state: 'ready', entries: tree.entries }
+    const ready: MentionTree = {
+      state: 'ready',
+      entries: tree.entries,
+      limited: (tree.omittedEntryCount ?? 0) > 0,
+    }
     readyTrees.set(tree, ready)
     return ready
   }
@@ -158,6 +192,18 @@ export function useFilesMentionTree(
 export function useMentionTree(follows = true): MentionTree | null {
   const mentions = useChatMentions()
   return useFilesMentionTree(follows ? (mentions?.files ?? null) : null)
+}
+
+/**
+ * The skill lists that the chat follows now, or null without mentions. A
+ * reader that `follows` nothing, such as an answer, gets null and follows
+ * no change.
+ */
+export function useMentionSkills(follows = true): MentionSkills | null {
+  const mentions = useChatMentions()
+  const skills = follows ? (mentions?.skills ?? null) : null
+  const read = useCallback(() => skills?.getSnapshot() ?? null, [skills])
+  return useSyncExternalStore(skills?.subscribe ?? followNothing, read, read)
 }
 
 /**

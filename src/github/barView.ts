@@ -1,21 +1,24 @@
 import type { ChangesResponse } from '../shared/generated/ChangesResponse'
-import type { ButtonTint } from '../../docs/mockups/src/components/common/tint'
-import {
-  barLabels,
-  type MergeMethod,
-} from '../../docs/mockups/src/components/workspace/barCopy'
+import type { ButtonTint } from '../ui/components/common/tint'
+import { barLabels, type MergeMethod } from '../ui/components/workspace/barCopy'
 import {
   barModel,
   type BarAction,
   type BarFacts,
   type BarModel,
   type LocalWorkKind,
-} from '../../docs/mockups/src/components/workspace/barModel'
+} from '../ui/components/workspace/barModel'
 import type { GitHubBanner, GitHubCapabilities } from '../shared/github'
 import { bannerStatus, baseBranchLabel, branchLabel } from './bannerStatus'
 import { messageOf } from './barMessage'
 import { failingChecks } from './barPrompts'
 import type { GitHubSnapshot } from './githubClient'
+import {
+  queueFactsOf,
+  queueViewOf,
+  type QueueInput,
+  type QueueView,
+} from './queueView'
 
 /** The member's own GitHub access: still read, read, or a read that failed. */
 export type CapabilityState =
@@ -31,6 +34,7 @@ type ReadyRefusal = 'ready-no-right' | 'ready-pull-changed' | 'ready-refused'
 
 /** An action of the app that the bar shows: a run, or how it ended. */
 export type BarOutcome =
+  | { kind: 'prompt-read-failed' }
   | { kind: 'merging' }
   | { kind: 'merge-refused'; reason: MergeRefusal }
   /** A merge that ended without a refusal of GitHub, with the app's words. */
@@ -57,6 +61,8 @@ export interface BarInput {
   archivable: boolean
   /** The Archive of the workspace runs. */
   archiving: boolean
+  /** What the list of the org knows of the merge queue, when it shows. */
+  queue?: QueueInput
 }
 
 export interface BarMessage {
@@ -100,6 +106,12 @@ export interface BarView {
    * matches the bar. Null on a bar without a tint.
    */
   tint: ButtonTint | null
+  /**
+   * The merge queue: Add to merge queue on a pull request that can join,
+   * or the line of a queued workspace. Without it, or with null, the bar
+   * shows no part of the queue.
+   */
+  queue?: QueueView | null
 }
 
 /**
@@ -110,6 +122,11 @@ export interface BarView {
 export interface BarControls {
   view: BarView
   onAction: (action: BarAction) => void
+  /**
+   * Add to merge queue, or Remove from queue, which asks first. A view
+   * without a part of the queue needs none.
+   */
+  onQueue?: (action: 'add' | 'remove') => void
 }
 
 /** The report sends this count, and the count is above zero. */
@@ -178,6 +195,7 @@ function appActionOf(outcome: BarOutcome | null): BarFacts['appAction'] {
     case 'merge-failed':
     case 'ready-failed':
     case 'continue-waits':
+    case 'prompt-read-failed':
     case undefined:
       return 'none'
   }
@@ -200,17 +218,23 @@ export function barViewOf(input: BarInput): BarView {
   const { snapshot, outcome } = input
   const { banner } = snapshot
   const { access, method } = accessOf(input.capabilities)
+  const stack = snapshot.queue ? undefined : snapshot.mergeStack
   const model = barModel({
     banner: banner.state,
     localWork: input.localWork === 'unknown' ? 'none' : input.localWork,
     access,
-    method: input.localWork === 'unknown' ? null : method,
+    method:
+      !snapshot.queue && (input.localWork === 'unknown' || input.queue?.listed)
+        ? null
+        : method,
     appAction: appActionOf(outcome),
     turnRuns: input.turnRuns,
     readOnly: input.readOnly,
     archivable: input.archivable,
     archiving: input.archiving,
     baseMoved: banner.baseMoved !== undefined,
+    queue: queueFactsOf(snapshot.queue, input.queue),
+    stack: stack && { count: stack.count, held: stack.queue === 'other-org' },
   })
   const named = failingChecks(snapshot).length > 0
   const actions = model.actions.filter(
@@ -218,7 +242,8 @@ export function barViewOf(input: BarInput): BarView {
       named || action.kind !== 'agent' || action.action !== 'fix-checks',
   )
   const link = linkOf(model, banner)
-  const empty = actions.length === 0 && link === null
+  const queue = queueViewOf(model.queue, snapshot, input.queue)
+  const empty = actions.length === 0 && link === null && !queue?.add
   const tone =
     banner.pullRequest === null
       ? 'neutral'
@@ -241,5 +266,6 @@ export function barViewOf(input: BarInput): BarView {
       banner.pullRequest === null
         ? { branch: branchLabel(banner), base: baseBranchLabel(banner) }
         : null,
+    queue,
   }
 }

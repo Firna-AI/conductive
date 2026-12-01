@@ -4,7 +4,7 @@ import { appFrame } from '../entries/components/layout/AppFrame.mockup'
 import { paletteViews } from '../components/palette/paletteViews'
 import { acmeRail, type RailState } from '../components/layout/OrgRail'
 import { defined, plainData } from '../defined'
-import responsive from '../components/layout/responsive.module.css'
+import responsive from '../../../../src/ui/components/layout/responsive.module.css'
 import {
   newOrgSections,
   suspendedSections,
@@ -27,6 +27,7 @@ import {
   newOrgs,
 } from './listStates'
 import { orderRail, orgOrderStates } from './orgOrderStates'
+import { mergeQueueStates } from './queueStates'
 import { subWorkspaceStates } from './subWorkspaceStates'
 import { workspaceMenuStates } from './workspaceMenuStates'
 import { MobileList } from './workspaceListMobile'
@@ -36,7 +37,7 @@ import {
   sectionsOf,
   stateView,
 } from './listViews'
-import styles from './WorkspaceListScreen.module.css'
+import styles from '../../../../src/ui/screens/WorkspaceListScreen.module.css'
 
 export const workspaceListSchema = {
   type: 'object',
@@ -93,6 +94,11 @@ export const workspaceListSchema = {
      * `subWorkspaceStates` says. Without it, every row is top-level.
      */
     subWorkspaces: { enum: subWorkspaceStates },
+    /**
+     * The merge queues of Acme in the Merge queue group, as
+     * `mergeQueueStates` says. Without it, the list has no group.
+     */
+    mergeQueue: { enum: mergeQueueStates },
   },
 } as const
 
@@ -188,6 +194,9 @@ export function WorkspaceListScreen(props: {
     menu: listMenu(menu),
     focus: view?.focus ?? group?.focus,
     org: orgs.acme,
+    queue: view?.queue,
+    queueDrag: view?.queueDrag,
+    queueable: view?.queueable,
     sections: view?.sections ?? sectionsOf(list),
     viewer: view?.viewer ?? listViewer,
   })

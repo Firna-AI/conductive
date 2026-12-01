@@ -18,8 +18,8 @@ the folder of this page.
   between the list mark and the name. `commands.ts` holds the labels, the search words, and
   `actionCommands`, the command of the keys of each action. Each command
   row names its command in `CommandRow.command`. The Account group of the
-  Settings tab lists `accountSettingIds` in the order of the Account page
-  of `../shell/account/AccountScreen.tsx`, tab by tab, so This Mac follows
+  Settings tab lists `accountSettingIds` in the order of Account settings
+  in `../shell/account/AccountTabContent.tsx`, tab by tab, so This Mac follows
   Sign-in in the Mac app. A section that the page adds or moves takes the
   same place in that list. The group ends with Keyboard shortcuts, which
   opens that tab. `feedbackRow` in `palette-rows.ts` is the row of Send
@@ -88,7 +88,7 @@ the folder of this page.
   whether the focus fell to the page. `PointMenu.tsx`, `useLayerFocus` of
   `Overlay.tsx`, and `useFocusInside` of `../chat/ui/dismiss.ts` call it.
   So the menus, sheets, and dialogs of the shell and the chat share it.
-- [ModalCard.module.css](../../docs/mockups/src/components/common/ModalCard.module.css):
+- [ModalCard.module.css](../ui/components/common/ModalCard.module.css):
   the parts of the modal card, the card of a desktop dialog. They keep the
   card inside its layer. Its `.head` and its `.foot` keep their size, and
   only its `.body` scrolls when the content is taller.
@@ -176,9 +176,16 @@ the folder of this page.
   send limit.
 - `../shell/ui/Dialog.tsx` and `Sheet.tsx`: their optional `initial` names
   the part that takes the focus as they open. The Feedback dialog passes
-  its message box. `Sheet` puts its content in the scrolling `.body` of
-  the mockup sheet.
-- [feedbackCopy.ts](../../docs/mockups/src/components/feedback/feedbackCopy.ts):
+  its message box. Their optional `returnFocus` places the focus as they
+  close, such as on the next row after Remove of a repository took away
+  the row of the trigger. Their optional `wrapTitle` shows the whole
+  title. A sheet then gives the title more lines in place of one line with
+  an ellipsis, and a word longer than a line breaks, also on desktop. The
+  question before Remove of a repository passes it, because only its title
+  names the repository. The `.wrapTitle` rules live in the shared
+  `Sheet.module.css` and `ConfirmDialog.module.css`. `Sheet` puts its
+  content in the scrolling `.body` of `Sheet.module.css`.
+- [feedbackCopy.ts](../ui/components/feedback/feedbackCopy.ts):
   the words of the row, the dialog, and the toast that the app and the
   mockups share. Its `sendLimitBody` gives the words of a send over the
   limit.

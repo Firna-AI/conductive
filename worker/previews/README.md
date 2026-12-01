@@ -150,7 +150,7 @@ The launch page and the authorizer page share one look from
 `app/tools/preview-opening` of the mockups draws it. The page is one small
 file. Its style and its drawings are inline, and it loads no font, image,
 or script file. So each CSP adds only a `style-src` with the page nonce.
-The words come from `previewOpeningCopy` in the mockups, so the mockup and
+The words come from the shared `previewOpeningCopy`, so the mockup and
 the page read the same.
 
 The `authorize` hostname never serves sandbox content. So no service worker of
@@ -236,10 +236,12 @@ The path and query stay, except for reserved port credentials.
 The Worker sets `X-Conductive-Preview-Port` to the previewed port.
 The header allowlist drops any value that the browser sends for this header.
 For a files preview, the target port is `PREVIEW_FILE_SERVER_PORT`, 7683.
-The proxy adds `X-Conductive-Files: 1` after the browser header allowlist.
-That allowlist never includes the files mark, even for a port preview of
-7683. Origin and redirect rewrites use 7683 too. A files WebSocket upgrade
-gets the unknown-preview 404 before any relay or sandbox call.
+The proxy adds `X-Conductive-Files: 1` and sets `X-Conductive-Files-Origin`
+to the validated request URL's origin after it applies the request header
+allowlist. The allowlist drops browser values for both headers, including
+on a port preview of 7683. Origin and redirect rewrites use 7683 too.
+A files WebSocket upgrade gets the unknown-preview 404 before any relay or
+sandbox call.
 The relay sends the previewed server `Host: localhost:<port>`.
 A server with a local Host check needs no change to its repository.
 

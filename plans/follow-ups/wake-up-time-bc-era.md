@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-23, from `calummoore/agent-scheduling-wake-future-nlp0`, review finding 12.
-- **Location:** `docs/mockups/src/components/chat/wakeUpCopy.ts:153`, `:170`, `:180`, `:230`, and `:249`.
+- **Location:** `src/ui/components/chat/wakeUpCopy.ts:153`, `:170`, `:180`, `:230`, and `:249`.
 - **Reason:** This affects unusual past dates, and the saved timestamp stays correct.
 
 - **Source:** Review. **Category:** Product bug.

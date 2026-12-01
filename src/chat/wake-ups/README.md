@@ -27,7 +27,7 @@ for the screens.
   events, and the full history brings the rest.
 - The cards stand at the top of the footer of the chat of the session,
   above the notices, the requests that wait, and the composer or the bar,
-  as `PendingWakeUps` of the mockups draws them. The tab of a session and
+  as [`PendingWakeUps`](../../ui/components/chat/PendingWakeUps.tsx) draws them. The tab of a session and
   the popover of an explanation both show them. A pending wake-up waits
   for no member, so it marks nothing as waiting, and the workspace state
   comes from the Worker alone.
@@ -45,7 +45,7 @@ for the screens.
   `WakeUpLine` of the mockups for a fire, with the text of the agent as
   the text of a message, and `WakeUpEndLine` for an end, with the chip of
   the sending session after a cancel through the workspace tools.
-- The words come from `wakeUpCopy.ts` of the mockups, which the Worker
+- The words come from [`wakeUpCopy.ts`](../../ui/components/chat/wakeUpCopy.ts), which the Worker
   and a copy share. `wake-up-words.ts` names the members of the contract
   for the reader: "You" to the member who cancelled, and "you" to the owner
   of a login that is gone. A member whom the chat does not know, such as

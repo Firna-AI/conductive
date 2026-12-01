@@ -1,15 +1,13 @@
 import { CircleAlert } from 'lucide-react'
 import type { UserMessage } from '../../shared/generated/UserMessage'
-import { ContinuedLine } from '../../../docs/mockups/src/components/chat/ContinuedLine'
-import { RepositoryChangedLine } from '../../../docs/mockups/src/components/chat/RepositoryChangedLine'
-import {
-  StopLine,
-  type StopSource,
-} from '../../../docs/mockups/src/components/chat/StopLine'
-import { WakeLine } from '../../../docs/mockups/src/components/chat/WakeLine'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import styles from '../../../docs/mockups/src/components/chat/ChatItemView.module.css'
+import { CapabilityChangeLine } from '../../ui/components/chat/CapabilityChangeLine'
+import { ContinuedLine } from '../../ui/components/chat/ContinuedLine'
+import { RepositoryChangedLine } from '../../ui/components/chat/RepositoryChangedLine'
+import { StopLine, type StopSource } from '../../ui/components/chat/StopLine'
+import { WakeLine } from '../../ui/components/chat/WakeLine'
+import { classes } from '../../ui/components/common/classes'
+import { Notice } from '../../ui/components/common/Notice'
+import styles from '../../ui/components/chat/ChatItemView.module.css'
 import { filesWithoutChip } from '../links/chat-parts'
 import { ChatText, SessionLinkText, useChatParts } from '../links/LinkedText'
 import { agentMessageId } from '../../shared/transcript/item-keys'
@@ -34,18 +32,21 @@ import type { StopFacts } from './turn-facts'
  * file chip, each skill text of a listed skill is a skill chip, and each
  * mention of a file of the message is the chip of that
  * file, at its place. That chip opens the copy of the file only after the
- * message went out to the agent. The files that no chip shows stay under
- * the message.
+ * message went out to the agent. A skill chip names the skill of the agent
+ * of the choice of the message, and opens its skill tab. The files that no
+ * chip shows stay under the message.
  */
 export function UserBubble(props: {
-  message: Pick<UserMessage, 'id' | 'text' | 'attachments' | 'state'>
+  message: Pick<UserMessage, 'id' | 'text' | 'attachments' | 'state' | 'choice'>
   /** The message is in the transcript, so Explain can mark its text. */
   accepted?: boolean
 }) {
   const { message } = props
+  const { agent } = message.choice
   const parts = useChatParts(message.text, {
     mentions: true,
     skills: true,
+    agent,
     attachments: message.attachments,
   })
   const listed = filesWithoutChip(parts, message.attachments)
@@ -148,6 +149,13 @@ export function ItemView(props: {
       )
     case 'lost':
       return <LostEventLine marker={item.marker} />
+    case 'capabilities-changed':
+      return (
+        <CapabilityChangeLine
+          changes={item.changes}
+          who={continuedBy(item.member, props.readers)}
+        />
+      )
     case 'continued':
       // Each branch shows by its label, or by its real name without one.
       return (

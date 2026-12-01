@@ -10,6 +10,11 @@ first. Each path is relative to `src/files/`, the folder of this guide.
 - `model/files-snapshot.ts`: `FilesSnapshot`, what the screens read from
   the store, with the label of each read in `readLabels`.
 - `model/files-sync.ts`: the merge rules of the routes and the stream.
+- `model/tree-model.ts`: `FileTree`, the tree with its omitted count, and
+  `applyTreeDelta`, which applies one tree update.
+- `../ui/components/files/changeTotals.ts`: `wholeChange`, the totals that
+  the summary and the tab of Changes show, and `noChanges`, the rule of its
+  empty state. The mockups share both.
 - `model/failed-repairs.ts`: `repairsAfter`, the failed repairs of the
   lists after one event of the stream.
 - `model/files-invalidation.ts`: `FilesInvalidation`, the changed paths and
@@ -17,6 +22,8 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   once.
 - `model/resource-loader.ts` and `model/follow-path.ts`: the read of one
   file or diff, which drops stale replies and reads again after an event.
+  The skill tab reads its text with `ResourceLoader` too, and gives it the
+  errors after which a failed refresh keeps the text that shows.
 - `api/files-client.ts`: `createFilesClient`, the file routes, with their
   errors as `FilesError`, and the download address of a path.
 - `page/file-actions.ts`: Copy and Download, with `browserTargets`.
@@ -32,7 +39,9 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   label that a screen shows for a real path, and `hidesSecret` and
   `tabHidesSecret`, the shared check of a label that hides a secret value.
 - `panel/FilesPanel.tsx`, `page/FilePage.tsx`, `page/DiffPage.tsx`, and
-  `tabs/FileTabItem.tsx`: the screens.
+  `tabs/FileTabItem.tsx`: the screens. `page/SkillPage.tsx` draws a skill
+  tab with the same parts, and `page/skill-body.ts` gives the Markdown body
+  of a skill text after its front matter.
 - `page/file-view.ts`: `fileView`, what a file page shows of one read:
   the picture of an image file that holds bytes, with a `data:` address
   of those bytes, or, for each other file, the text or the binary mark of
@@ -42,7 +51,7 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   file reads, limits them to two at once, and keeps each path's result.
   Its unit tests cover queue order, cached results, failures, and aborts.
 - `page/FileBody.tsx`: `FileContent`, the body of a file page. It draws
-  a picture through the mockups' `ImageView`, named by the file name of
+  a picture through the shared `ImageView`, named by the file name of
   the label of its path. `page/decode-picture.ts` gives `decodePicture`,
   which loads a picture apart from the page to learn its size, or finds
   that the browser cannot draw it.
@@ -50,7 +59,7 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   drawing at a point or in a sheet. `panel/row-menu.ts` gives the types of
   the `rowMenu` prop and the groups of its entries.
 - `panel/UnavailableLists.tsx`: the notices of the failed repairs under
-  the lists, with the mockups' `LostUpdateRow` and their ages, and the
+  the lists, with the shared `LostUpdateRow` and their ages, and the
   notice of a saved tree that the cloud computer could not read.
 - `markdown/markdown-document.ts`: `MarkdownDocument`, a parsed Markdown
   file: its blocks, their inline content, and the task box of each list
@@ -76,28 +85,36 @@ first. Each path is relative to `src/files/`, the folder of this guide.
 - `markdown/markdown-worker.ts` and `markdown/worker-parse.ts`: the module
   worker that runs the parse, and its start from the view, which ends it.
 - `markdown/MarkdownView.tsx`: the safe renderer of a parsed document.
-  `parser` replaces the worker for a static render. It draws each table
-  through the shared `MarkdownTable` of the mockups, with the margin of
+  `parser` replaces the worker for a static render. `states` gives the
+  wait for the worker and its failure the words of a page that shows no
+  file, such as a skill tab. It draws each table
+  through the shared `MarkdownTable`, with the margin of
   its `.table` class. Its headings take their look from the shared
-  `MarkdownHeadings.module.css` of the mockups, and its quotes, rules,
+  `MarkdownHeadings.module.css`, and its quotes, rules,
   bold text, emphasis, strikethrough, and task boxes from the shared
   `MarkdownProse.module.css`. Chat answers use both modules too. Its own
   CSS sets only their margins. It draws each list item with `MarkdownItem`
   of `../markdown/MarkdownItem.tsx`, which chat answers share.
 - `markdown/inline-render.tsx`: `inlineNodes`, the inline content of a
-  block as React elements. It draws each link with the mockups' `TextLink`
+  block as React elements. It draws each link with the shared `TextLink`
   through the link opener of the app shell.
 - `code/`: the syntax colours and the code view. `code/file-kind.ts` gives
   `fileKind`, the kind of a file by its name: Markdown, code, or another
   file. A file is code when the code view gives it syntax colours. It also
   gives `isMarkdown` and `isHtml`, the files whose tab has a Preview. An
   HTML file keeps the kind and the icon of code.
-  `panel/file-icons.tsx` draws the icon of each kind through `EntryIcon` of
-  the mockups, the one icon map of All files, the tabs, the list of `@`,
+  `panel/file-icons.tsx` draws the icon of each kind through the shared
+  `EntryIcon`, the one icon map of All files, the tabs, the list of `@`,
   and the file chips.
 - `page/html-preview.ts` and `page/HtmlPagePreview.tsx`: the
   `htmlPreview` prop of `FilePage`, and the drawing of its views and of
   Reload and Open.
+- `code/fence-languages.ts` gives the language of a fence label, and
+  `code/fence-lines.ts` colours the lines of a code block from it, up to
+  `maxColouredLength`.
+  `code/CodeText.tsx` draws them: `CodeText` draws lines that the
+  Markdown worker coloured, and `FenceText` colours and draws the code
+  blocks of the chat.
 - `diff/`: the unified diff parser and view. `diff/highlight-diff.ts`
   colours each diff line from the whole old or new file of the diff
   reply, so a line inside a comment that opens above its hunk keeps its

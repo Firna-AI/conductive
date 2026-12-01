@@ -8,7 +8,8 @@ repository, the listening ports, and the skills of each agent.
 The runner opens one outbound WebSocket to the workspace Durable Object.
 It speaks runner protocol version 2. It sends numbered events. It gets
 turns, messages, interrupts, model changes, file requests, and report
-requests. [Agent runner](../docs/protocol/agent-runner.md) and
+requests. It also gets skill reads by agent and name.
+[Agent runner](../docs/protocol/agent-runner.md) and
 [Model gateway](../docs/protocol/model-gateway.md) state its requirements,
 and the [shared contracts](../src/shared/README.md) define its messages.
 
@@ -19,6 +20,11 @@ says.
 The `hello` advertises every login kind that this runner can run.
 The Worker checks that list before dispatching a turn or message.
 A login kind that a runner does not advertise gets no command, and the turn fails with recovery steps.
+
+The `hello` advertises `skillReads: true` so the Worker can send
+`skill.read`. The runner sends the result outside the chat history.
+[Skill reads](../docs/protocol/skill-tabs.md#skill-reads) gives the command
+and its result.
 
 The `hello` also names the repository folder of the runner, as
 `repositoryFolder`. Only such a runner gets `repository.move`, because an
@@ -60,11 +66,14 @@ recovery, agent settings, filtering, and shutdown.
 
 ## Background work
 
-A Claude turn can wait for live background tasks. Claude and Codex use
+[Background work](background-work.md) gives how a Claude turn waits for the
+background work of its agent, the note at the end of a reply, the grace
+time and the note after the work of a parked subagent ends, the time
+limit of 30 days, the end reason, and their key code. A workspace gets
+this behavior when its software update applies. Claude and Codex use
 Conductive wake-ups to continue later. A wake-up or watch wake that joins a
-waiting turn keeps its 30-day deadline. The guide gives the wait, the end
-reason, the Claude scheduler settings, and their key code.
-[Background work](background-work.md)
+waiting turn keeps its 30-day deadline. The guide gives the Claude
+scheduler settings.
 
 ## Org skills
 
@@ -206,6 +215,7 @@ guides that give the entry points of each part.
 - [Agent instructions](../docs/protocol/agent-instructions.md)
 - [Access and security: agent logins in a sandbox](../docs/protocol/isolation.md#agent-logins-in-a-sandbox)
 - [Workspaces and sandboxes: files and changes](../docs/protocol/workspace-tools.md#files-and-changes)
+- [Files and changes: file reports](../docs/protocol/file-reports.md)
 - [Agent tools: computer tools](../docs/protocol/agent-tools.md#computer-tools)
 - [Agent tools: workspace tools](../docs/protocol/agent-tools.md#workspace-tools)
 - [Shared contracts](../src/shared/README.md)

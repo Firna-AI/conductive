@@ -2,16 +2,17 @@ import { ChevronDown } from 'lucide-react'
 import { ScreenLink } from '../components/common/ScreenLink'
 import { actionButton } from '../entries/components/common/actions.mockup'
 import { defined } from '../defined'
-import a11y from '../components/common/a11y.module.css'
+import a11y from '../../../../src/ui/components/common/a11y.module.css'
 import { emptyState } from '../entries/components/common/EmptyState.mockup'
 import { loadFailure } from '../entries/components/common/LoadFailure.mockup'
-import responsive from '../components/layout/responsive.module.css'
+import responsive from '../../../../src/ui/components/layout/responsive.module.css'
 import { orgTile } from '../entries/components/orgs/OrgTile.mockup'
 import {
   suspendedOrgAbove,
   suspendedOrgNotice,
   suspendedOrgPanel,
 } from '../entries/components/orgs/SuspendedOrgNotice.mockup'
+import type { ListQueue } from '../components/workspaces/queueList'
 import type { RowFocus } from '../components/workspaces/rowControls'
 import type { MenuStyle } from '../components/workspaces/SectionList'
 import { sectionList } from '../entries/components/workspaces/SectionList.mockup'
@@ -31,7 +32,7 @@ import { deletedOrg, orgs, suspendedOrg, type Org } from '../fixtures/orgs'
 import type { Membership } from '../fixtures/members'
 import { paletteShortcut } from '../fixtures/shortcutChanges'
 import { paths } from '../paths'
-import styles from './WorkspaceListScreen.module.css'
+import styles from '../../../../src/ui/screens/WorkspaceListScreen.module.css'
 
 /**
  * The action that starts a new workspace, in an empty main area. `to` is
@@ -86,27 +87,29 @@ export function ListHeader(props: {
  * the sections.
  * `newWorkspaceTo` is the New workspace page of the org, such as that
  * of a new org. `focus` names the row whose menu, field, or hover the view
- * draws.
+ * draws. The props of `ListQueue` add the Merge queue group.
  */
-export function HomeList(props: {
-  org: Org
-  sections: readonly SidebarSection[]
-  viewer: Membership
-  menu?: ListMenu
-  menuStyle: MenuStyle
-  drag?: ListDrag
-  suspended?: boolean
-  newWorkspaceTo?: string
-  /** Show ⌘K, the key of the palette, beside Search. */
-  keys?: boolean
-  /** The workspace list of the org did not load. */
-  failed?: boolean
-  focus?: RowFocus
-  /** The archived workspaces, in the Archived group at the end. */
-  archived?: readonly WorkspaceRow[]
-  /** The Archived group shows collapsed, with its count. */
-  archivedCollapsed?: boolean
-}) {
+export function HomeList(
+  props: {
+    org: Org
+    sections: readonly SidebarSection[]
+    viewer: Membership
+    menu?: ListMenu
+    menuStyle: MenuStyle
+    drag?: ListDrag
+    suspended?: boolean
+    newWorkspaceTo?: string
+    /** Show ⌘K, the key of the palette, beside Search. */
+    keys?: boolean
+    /** The workspace list of the org did not load. */
+    failed?: boolean
+    focus?: RowFocus
+    /** The archived workspaces, in the Archived group at the end. */
+    archived?: readonly WorkspaceRow[]
+    /** The Archived group shows collapsed, with its count. */
+    archivedCollapsed?: boolean
+  } & ListQueue,
+) {
   const suspended = props.suspended ?? false
   return (
     <>
@@ -153,6 +156,9 @@ export function HomeList(props: {
               drag: props.drag,
               focus: props.focus,
               menu: props.menu,
+              queue: props.queue,
+              queueDrag: props.queueDrag,
+              queueable: props.queueable,
             })}
           />
         )}

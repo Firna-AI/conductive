@@ -1,27 +1,9 @@
+import type { ActivityStatus } from '../../../../src/ui/components/workspaces/activityStatus'
 import type { GitHubSummary } from '../../../../src/shared/generated/GitHubSummary'
 import type { AgentChoice } from './agents'
 import type { PersonKey } from './members'
 import type { RepositoryKey } from './repositories'
 import type { SectionKey } from './sections'
-
-/**
- * What a workspace is doing. `working` means an agent turn runs, and
- * `unread` means a turn ended with output that the user has not seen.
- * `input` means that the turn waits for the user, such as for the
- * approval of a command on a Mac. All three run on a ready sandbox.
- * `archived` means that Archive stopped its cloud computer, which the app
- * deletes 14 days later, and that its chat is read-only. The other values
- * are the sandbox states.
- */
-export type ActivityStatus =
-  | 'working'
-  | 'input'
-  | 'unread'
-  | 'ready'
-  | 'starting'
-  | 'stopped'
-  | 'error'
-  | 'archived'
 
 export type Workspace = {
   key: string
@@ -56,6 +38,12 @@ export type Workspace = {
   choice: AgentChoice
   /** The status in the workspace list when the app opens. */
   status: ActivityStatus
+  /**
+   * Whether a message waits for the cloud computer to start, such as the
+   * first message of a new workspace. The list mark moves only then while
+   * the workspace starts.
+   */
+  messageWaiting?: boolean
   /**
    * The GitHub state of its pull request when the app opens, which the
    * list mark shows in colour. `null` is a branch without a pull request,

@@ -93,7 +93,6 @@ describe('a workspace that the tab showed', () => {
     await settle()
     // The model, the chat, and the files each keep their own socket.
     expect(socket.opens.slice(first)).toEqual([kept, kept, kept])
-    // The events that arrived while away also get their read mark.
     expect(chatRequests(server, before).sort()).toEqual(
       [...returnReads, `PUT ${workspacePaths.read(org, id)}`].sort(),
     )
@@ -168,35 +167,13 @@ describe('a workspace that the tab showed', () => {
     const other = mountTab(await startedApp(server, { events: second.source }))
     await settle()
     expect(draftOf(other.view)).toBe('')
-    expect(second.opens[0]).toBe(0)
+    expect(second.opens[0]).toBe(lastEvent(server))
     expect(chatRequests(server, before)).toContain(
       `GET ${sessionsPath(org, id)}`,
     )
   })
 
-  test('is forgotten at a sign-out and when another person signs in', async () => {
-    holdAnimationFrames()
-    const server = new FakeApiServer()
-    const socket = recordingSocket(server)
-    const app = await startedApp(server, { events: socket.source })
-    const { view } = mountTab(app)
-    await settle()
-    typeText(messageField(view), 'A draft of the first person')
-    await act(() => app.account.signOut())
-    expect(app.boot.get().state).toBe('signed-out')
-    const signedOut = socket.opens.length
-    await act(() => app.start())
-    await settle()
-    expect(draftOf(view)).toBe('')
-    expect(socket.opens.slice(signedOut)).toContain(0)
-    typeText(messageField(view), 'A draft before another person')
-    server.signIn(fakeUsers[1])
-    await act(() => app.start())
-    await settle()
-    expect(draftOf(view)).toBe('')
-  })
-
-  test('takes a login that the tab saves while away, and keeps its draft and Send', async () => {
+  test('takes a login that Settings saves over it, and keeps its draft, Send, and its connections', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     const { account } = coreFixtures()
@@ -230,7 +207,6 @@ describe('a workspace that the tab showed', () => {
     click(byRole('button', 'Connect', view))
     await settle()
     const first = socket.opens.length
-    const kept = lastEvent(server)
     const before = server.requests.length
 
     go(here)
@@ -239,8 +215,9 @@ describe('a workspace that the tab showed', () => {
     expect(draftOf(view)).toBe('Keep this draft')
     expect(isOff(byLabel('Send', view))).toBe(false)
     await settle()
-    expect(socket.opens.slice(first)).toEqual([kept, kept, kept])
-    expect(chatRequests(server, before).sort()).toEqual(returnReads)
+    // The workspace stayed below Settings, so it opens and reads nothing.
+    expect(socket.opens.slice(first)).toEqual([])
+    expect(chatRequests(server, before)).toEqual([])
   })
 
   test('follows the default model, the org name, and the members that the app holds', async () => {

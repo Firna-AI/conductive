@@ -1,4 +1,5 @@
 import { barConversationKeys } from './barConversations'
+import { capabilityConversationKeys } from './capabilityConversations'
 import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
 import { explanationConversationKeys } from './explanationChats'
@@ -59,6 +60,7 @@ export const conversationKeys = [
   'mac-in-work',
   'mention-answer',
   'skill-answer',
+  'skill-answer-pointer',
   'file-answer',
   'file-answer-in-work',
   'table-resources',
@@ -78,6 +80,7 @@ export const conversationKeys = [
   'formatting-in-work',
   'marks-as-typed',
   'web-images',
+  'code-blocks',
   'postcode-history',
   'chat-links',
   'chat-link-labels',
@@ -87,6 +90,7 @@ export const conversationKeys = [
   ...barConversationKeys,
   ...secretConversationKeys,
   ...secretValueConversationKeys,
+  ...capabilityConversationKeys,
   ...explanationConversationKeys,
   ...wakeConversationKeys,
   ...wakeUpConversationKeys,

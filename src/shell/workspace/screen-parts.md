@@ -30,7 +30,8 @@ says.
   over the composer of a new workspace whose grant of this Mac did not
   start after the create, with Try again. A read-only workspace shows no
   such notice.
-- An open reads the workspace, shows it, and starts the stream. Only then
+- An open reads and shows the workspace. A new model applies the seed
+  before it starts the stream after the read's cutoff. Only then
   does a stopped or failed workspace resume. A Resume answers when the
   server queued the start, with the state `starting`. The stored chat
   shows during the start, and the stream brings the start steps and the
@@ -44,9 +45,10 @@ says.
   `composerFocus`, so the message field takes the focus when it shows, as
   [Chat integration](../../chat/integration.md) says. A phone gets no
   request, so no keyboard opens on its own.
-- On desktop, the chat shows the file, diff, and Preview tabs of the
-  saved view among the session tabs, in the one order of the tab row.
-  [Preview tabs](tools-part.md#preview-tabs) gives the Preview tabs. A
+- On desktop, the chat shows the file, diff, Preview, and skill tabs of
+  the saved view among the session tabs, in the one order of the tab row.
+  [Preview tabs](tools-part.md#preview-tabs) gives the Preview tabs, and
+  [The skill tabs](skill-tabs.md) gives the skill tabs. A
   file or diff tab moves by drag and with its tab menu, as a session tab
   does, as [the chat](../../chat/README.md#rules-for-this-code) says. The
   file or diff tab of the address shows in place of the chat of the
@@ -84,7 +86,8 @@ says.
   them from the one connection of the screen, also on a phone before a
   visit to Files. A file chip opens the file tab, as a
   press in All files does. A folder chip opens the folder in All files and
-  shows the right column on desktop, or the Files tab on a phone.
+  shows the right column on desktop, or the Files tab on a phone. A skill
+  chip opens the skill tab, as [The skill tabs](skill-tabs.md) says.
 - An archived workspace shows no file tabs and no file page, and its chat
   gets no files.
 - A record of the workspace with another repository closes each file and
@@ -210,9 +213,13 @@ Each folder of a path is a part of the address. Another address under
 - A stopped sandbox, and one whose later start failed, keep the file that
   a page already shows, as they keep the lists. Otherwise the sandbox panel
   takes the place of the content. The page hides the bar of the chat, so
-  its panel has Resume or Try again, and the words of a refusal. While
-  the open of the workspace resumes the sandbox, the panel shows the wait
-  of a start instead, with no Resume. The
+  its panel has Resume or Try again, and the words of a refusal. While a
+  Resume of the visit runs, the panel shows the wait of a start instead,
+  with no Resume, and the header of the workspace shows Starting. That
+  Resume can be the one of the open of the workspace, of the open of the
+  tab, or of a press on Resume or Try again. The wait ends with its
+  reply, or with a newer state of the sandbox. After a failed Resume, the
+  panel shows the state of the sandbox again. The
   header keeps the name of the file, and a diff keeps its changed lines.
 - Each visit that opens a file or diff tab resumes a stopped sandbox, as
   [Stop and resume](../../../docs/protocol/workspace-life.md#stop-and-resume)
@@ -255,7 +262,9 @@ row and the Checks tab of the Files part. It reads with the `fetch` of
 the org, waits with the timer of the app, and takes the GitHub events of
 the ordered stream of the workspace. Of the old GitHub states that a replay
 of the stream holds, it takes only the newest, so the bar does not flicker
-through them while the workspace loads.
+through them while the workspace loads. On a seeded stream, a new GitHub
+subscription gets one empty history at the stream's current number. Its
+own reads give the current state.
 
 - The screen keeps one action state for the bar on desktop and the top of
   the Checks tab on a phone, as
@@ -292,7 +301,7 @@ through them while the workspace loads.
   branch changed, keeps the view and selects no session, as
   [Agent actions](../../github/actions.md#agent-actions) says.
 - `ContinueDialog` asks the question of Continue, after its check found
-  local work. `LocalWorkList` of the mockups lists that work, as in the
+  local work. The shared `LocalWorkList` lists that work, as in the
   mockup of the question.
 - On a phone, the row sits under the header on every tab. It is one link to
   the Checks tab, whose top holds the actions, the line under the bar, and

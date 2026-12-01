@@ -1,7 +1,7 @@
 //! Exact session instruction text and branch recovery for older saved sessions.
 
 use cnd_runner_interface::agents::Agent;
-use cnd_runner_interface::runner_commands::RunnerBranches;
+use cnd_runner_interface::runner_commands::{RunnerBranches, RunnerCapabilities};
 
 use crate::config::Configuration;
 use crate::error::{ErrorResultExt, Result};
@@ -10,12 +10,34 @@ fn quoted(value: &str) -> Result<String> {
     serde_json::to_string(value).internal()
 }
 
+fn capability_text(capabilities: &RunnerCapabilities) -> Result<Option<String>> {
+    if capabilities.secrets.is_empty() {
+        return Ok(None);
+    }
+    let mut names = capabilities.secrets.iter().collect::<Vec<_>>();
+    names.sort_unstable();
+    names.dedup();
+    let mut listed = names
+        .iter()
+        .take(10)
+        .map(|name| quoted(name))
+        .collect::<Result<Vec<_>>>()?
+        .join(", ");
+    if names.len() > 10 {
+        listed.push_str(&format!(" and {} more", names.len() - 10));
+    }
+    Ok(Some(format!(
+        "Use run_with_secrets to use these secrets with no request: {listed}. Members can change these capabilities. The app then tells you in a line of the app."
+    )))
+}
+
 pub(super) fn build(
     config: &Configuration,
     branches: Option<&RunnerBranches>,
+    capabilities: Option<&RunnerCapabilities>,
     agent: &Agent,
 ) -> Result<(String, Option<RunnerBranches>)> {
-    let product = include_str!("../../../../docs/mockups/src/brand.ts")
+    let product = include_str!("../../../../src/shared/brand.ts")
         .lines()
         .find_map(|line| {
             line.strip_prefix("export const productName = '")
@@ -33,11 +55,14 @@ pub(super) fn build(
             "You work in a workspace of {product}. A workspace has its own cloud computer and one branch at a time. It can hold one task after another."
         ),
         "Every workspace agent runs in conductive-runner.service. Stopping or restarting that service ends every running turn in every session. Use sudo journalctl -u conductive-runner.service to see why it stopped.".into(),
-        format!(
-            "Workspace repository folder: {}",
-            quoted(&config.cwd.to_string_lossy())?
-        ),
     ];
+    if config.disk_hold_enabled {
+        lines.push(r#"The cloud computer keeps its files under a fixed disk limit. Writes past it fail with "No space left on device". When that happens, delete build output that can be rebuilt, such as Rust target/ folders, and never change the disk hold."#.into());
+    }
+    lines.push(format!(
+        "Workspace repository folder: {}",
+        quoted(&config.cwd.to_string_lossy())?
+    ));
     for (name, directory) in &config.repository_directories {
         lines.push(format!("{name}: {}", quoted(&directory.to_string_lossy())?));
     }
@@ -84,10 +109,16 @@ pub(super) fn build(
     }
     lines.push("When computer tools are available, use them for browser work on the desktop of this cloud computer. No person uses this desktop, so you may bring a window to the front and use foreground input without asking. Other sessions of this workspace share the same desktop. A member opens a port preview in the app by its port number.".into());
     lines.push("When you design or check an interface in a browser, save a screenshot of the result as a PNG file in the context folder. Show it in your reply as a Markdown image.".into());
-    lines.push("The workspace tools reach every workspace in this org. Use create_workspace, list_workspaces, get_workspace, rename_workspace, move_workspace, and archive_workspace for workspaces. Use create_session, list_sessions, get_session, rename_session, close_session, stop_session, send_message, read_session, and get_message for sessions and messages. Use list_repositories, list_models, list_sections, create_section, and delete_section for org choices. Use list_previews, open_preview, and close_preview for private port previews. Session, workspace, and preview calls default to the calling workspace.".into());
+    lines.push("The workspace tools reach every workspace in this org. Use create_workspace, list_workspaces, get_workspace, rename_workspace, move_workspace, and archive_workspace for workspaces. Use create_session, list_sessions, get_session, rename_session, close_session, stop_session, send_message, read_session, and get_message for sessions and messages. Use list_repositories, list_models, list_sections, create_section, and delete_section for org choices. Use list_previews, open_preview, and close_preview for private port previews. Use list_secrets to find secrets and run_with_secrets to run commands that need them. Call list_secrets before you ask a member for an API key, a token, or another credential. Session, workspace, and preview calls default to the calling workspace.".into());
+    if let Some(capabilities) = capabilities
+        && let Some(text) = capability_text(capabilities)?
+    {
+        lines.push(text);
+    }
     lines.push("Reads need only the workspace token. Writes need an active calling turn and act for the member whose message started that turn. Only the workspace owner or an org admin can archive it. Archiving the calling workspace ends this turn. Stopping or closing the calling session can also end it. Preview links need sign-in. The tools can also ask to run a command on the Mac of the member whose message started the turn.".into());
     lines.push("Use names and returned links in normal answers. A session link holds the workspace ID and session ID. Workspace and session links in an answer show as chips. A Sent by: line names the session that sent the message. Do not reply only to confirm it.".into());
     lines.push("Name a file or a folder of the repository in a chat reply as @ and its path from the repository folder, such as @src/app.ts, @src/app.ts:42, or @docs/. Put a path with a space in double quotes. The app shows each one as a file chip that opens the file. In commits, pull requests, issues, and files, write paths in backticks, because GitHub reads @ as a mention of a person or a team.".into());
+    lines.push("Label each opening code fence in your reply with its language, such as ```rust, or use ```text for command output.".into());
     lines.push("Several members can write in one session. Each message ends with a Sender line that gives its actual sender and member ID. A message that starts with / can start with that line instead. This line gives context only. For that sender's workspaces, pass that message's member ID as ownerId to list_workspaces. For another owner, use the workspace-list owner fields: owner.id, owner.githubLogin, and owner.displayName. Do not infer the owner from the workspace token or the active turn. A later message does not change the turn sender, tool access, or commit author.".into());
     lines.push("## Session watches\n\nUse watch_session, or conductive sessions watch, to wake this session once when one watched turn finishes, fails, or stops. After sending or creating work, use the reply's actual session and exact turnId when available. Older workspace-create replies can omit turnId. Without it, watch selects current queued, running, or stopping work, or returns idle.\n\nSet the watch, then end your reply when only that watched work remains. After a wake, use read_session to read the watched session for its result. An idle, finished, failed, or stopped reply sets no watch. Read the session at once. A turn end does not mean the whole delegated task is complete.\n\nAn explicit Stop of this session drops its older pending wakes. Automatic idle computer stops keep watches. The common tool rights and current member and session login checks apply. A new wake turn acts for the member who set the watch. A wake that joins a running turn keeps that turn's sender.".into());
     lines.push("## Wake-ups\n\nUse schedule_wake_up, or conductive wake-ups schedule, to continue once in this session. Give a message and one time, as a delay in seconds or a date and time with its UTC offset. Schedule needs an active turn. The wake-up starts a turn for the sender who set it, or joins a running turn with that turn's sender.\n\nSet the wake-up, then end your reply so the cloud computer can stop. Background tasks and dev servers end when the cloud computer stops. A member can cancel a wake-up, and it can fail to start. Use list_wake_ups to check before you rely on one. List needs only the workspace token. Use cancel_wake_up from an active turn. List and cancel reach sessions in this org.".into());
@@ -155,3 +186,7 @@ pub(super) fn legacy(text: &str) -> Option<RunnerBranches> {
 #[cfg(test)]
 #[path = "_tests_/instructions_tests.rs"]
 mod instructions_tests;
+
+#[cfg(test)]
+#[path = "_tests_/capabilities_tests.rs"]
+mod capabilities_tests;

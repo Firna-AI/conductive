@@ -89,13 +89,17 @@ this guide.
 - `files/TabOpenResume.test.tsx`: mounts the whole app over the fake API. It
   checks the resume when a diff of a stopped workspace opens, also at a
   second click on the diff that shows, and no second resume at the first
-  address. It checks the file that a tab keeps when the sandbox stops, no
-  start at a switch of its view, and no start in a ready or a refused
-  workspace.
+  address. With the reply of that resume held, it checks the wait of the
+  tab with no Resume, Starting in the header, and no read, then the
+  stopped state after the resume fails. It checks the file that a tab
+  keeps when the sandbox stops, no start at a switch of its view, and no
+  start in a ready or a refused workspace.
 - `files/TabScroll.test.tsx`: mounts the whole app over the fake API. It
   scrolls a file tab and a diff tab, shows the chat, and checks that each
   tab gives its offset back. A tab that the user closes opens at the top
   again.
+- `skills/`: the skill tabs, their page, and their read, as
+  [The skill tabs](skill-tabs.md) says.
 - `app-features.tsx`: the shell's own files, pull request, and owner
   parts, which `useFeatures` puts under the parts of the host. The screen
   draws its own tools panel when the host gives no `tools` part.
@@ -128,7 +132,8 @@ this guide.
   column, Archive, or Restore. `useNewTerminalOffer` offers New terminal
   for the Terminal tool, where the Go to rows show, while the + of the
   terminal tabs takes a press. Merge latest has no control: it runs
-  `github/merge-latest.ts`.
+  `github/merge-latest.ts`. Add to merge queue and Remove from queue run
+  the merge queue of the screen.
 - `tools/tool-events.ts`: `ToolEvents`, the events of the tools from the
   ordered stream. It keeps the revokes of previews, the latest report of the
   listening ports, and the first failed repair of that report since it. A
@@ -150,7 +155,12 @@ this guide.
   palette. It sends its prompt through the store of the bar actions, and
   `useShowChat` of `bar-controls.ts` shows the chat when the prompt did
   not go out, as [Agent actions](../../github/actions.md#agent-actions)
-  says.
+  says. `github/workspace-queue.tsx`: `useWorkspaceQueue`, the merge queue
+  of the open workspace from the list of the org, which the bar and the
+  palette share, with the question of Remove from queue in
+  `QueueQuestion`. `useQueueKnown` gives the menu of the header the number
+  and the trunk that the bar knows. `github/BarQueue.test.tsx` checks the
+  line, Remove from queue with its question, Add, and the palette row.
 - `kept-connections.tsx`: `KeptConnections`, the one connection of the
   kept files, of the kept previews, of the kept services, and of the kept
   files preview for the whole screen.
@@ -177,7 +187,7 @@ this guide.
   page there. [The tabs of HTML files](html-tabs.md) gives the rules, and
   the `previews/HtmlTab*.test.tsx` files check them over the fake API.
 - `ContinueDialog.tsx`: the question of Continue with the local work, which
-  `LocalWorkList` of the mockups lists.
+  the shared `LocalWorkList` lists.
 - `repository/RepositoryControl.tsx`: the repository of the header, its
   menu, its progress, and its failure toast. `repository/use-repository-change.ts`
   gives `repositoryChoices`, the rows of the menu, and the store of the
@@ -188,16 +198,18 @@ this guide.
   `repository/RepositoryQuestion.tsx`: the question.
   `repository/RepositoryMenu.test.tsx` and
   `repository/RepositoryQuestion.test.tsx` mount the whole app over the
-  fake API: the menu, the progress, the note, the close of a file tab, a
-  phone sheet, the text in read-only states, the question with the labels
-  of its files, and the failure toasts. `repository/repository-api.test.ts`
+  fake API: the menu, the progress, the note, the close of a file tab
+  beside a temporary skill tab that stays, a phone sheet, the text in
+  read-only states, the question with the labels of its files, and the
+  failure toasts. `repository/repository-api.test.ts`
   checks the reader of those labels. `repository/repository-test-kit.tsx`
   holds their helpers, `../../test-support/fake-repository-change.ts` the
   replies, and `../../test-support/fake-repository-names.ts` their names.
 - `screen-addons.tsx`: `ScreenAddons`, the parts of the screen with no
   place of their own, in each layout: the question of Continue, the
   palette actions, `RestoreShownTab`, `ResumeOnTabOpen`, `LeaveMovedFiles`
-  of `files/moved-files.tsx`, and `OpenSessionAddress`.
+  of `files/moved-files.tsx`, `OpenSessionAddress`, and
+  `ForgetClosedSkillViews` of `skills/skill-views.ts`.
 - `github/BarMerge.test.tsx`, `github/BarAgent.test.tsx`,
   `github/BarContinue.test.tsx`, and `files/KeptFiles.test.tsx`: mount the
   whole app over the fake API. They check Merge and its refusals, the
@@ -288,8 +300,8 @@ this guide.
   of an archived workspace offers Restore until its last day, and gives
   the day when the workspace leaves the list, also without Restore. After
   that day it has the title "Removed on" and the day, and its panels have
-  the title Removed. `notice-copy.ts` takes each stage from `archiveStage`
-  of the mockups, which reads the `computer`, `restore`, and `removed` marks
+  the title Removed. `notice-copy.ts` takes each stage from the shared
+  `archiveStage`, which reads the `computer`, `restore`, and `removed` marks
   of the notice. A missing or `unknown` `computer` keeps the reading from
   Restore alone. `notice-copy.test.ts` checks the words of each stage, also
   for each computer state. `useArchiveActions.ts` runs Archive and Restore for
@@ -303,10 +315,14 @@ this guide.
   for the end of Restore. Until the open of the visit ends, as
   `WorkspaceModel.opened` says, it shows the composer in place of the bar
   of a sandbox that the open resumes, so that no Resume flashes at an open.
-  Meanwhile `WorkspaceHeader.tsx` shows Starting in place of Stopped, and
-  `contentState` gives the tools and the file pages the wait of a start,
-  with no Resume. The lists keep their saved copy. A tab that opens then
-  sends no second Resume. `WorkspaceScreen.tsx` gives the bar
+  A tab that opens then sends no second Resume. The `resuming` flag of the
+  view holds while a Resume of the visit runs for such a sandbox: the
+  Resume of the open, or the pending Resume action of the screen, which
+  the open of a tab or a press sent. Meanwhile `WorkspaceHeader.tsx` shows
+  Starting in place of Stopped, and `contentState` gives the tools, the
+  Preview tabs, and the file and skill pages the wait of a start, with no
+  Resume. The lists keep their saved copy. After the open, the bar keeps
+  its notice, with the busy Resume. `WorkspaceScreen.tsx` gives the bar
   `workspace.archivedComputer?.state` as its `computer` mark. It sets the
   `removed` mark at the end of the 14 days, also without a kept cloud
   computer. `archiveEnd` in `archive-ends.ts` gives that end: the cutoff

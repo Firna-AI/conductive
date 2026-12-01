@@ -8,8 +8,8 @@ import { buildOf } from './BuildHistory'
 import { scriptSection } from '../../entries/components/settings/EnvironmentSections.mockup'
 import { envVarsSection } from '../../entries/components/settings/EnvVarsSection.mockup'
 import type { EnvVarForm } from './EnvVarsSection'
-import type { ReadOnlyCause } from './OrgSections'
-import type { SkillsLookup } from './skillsCopy'
+import type { ReadOnlyCause } from '../../../../../src/ui/components/settings/readOnlyCause'
+import type { SkillsLookup } from '../../../../../src/ui/components/settings/skillsCopy'
 import { skillsSection } from '../../entries/components/settings/SkillsSection.mockup'
 import type { SkillsTrust } from './SkillsTrust'
 import { tabIntro } from '../../entries/components/settings/TabIntro.mockup'
@@ -83,7 +83,7 @@ function changedNotice(props: {
 /**
  * The cloud computer as the data of a Mokly part: each build without the
  * saved message of a failed build, because the data of a build holds only
- * its time, its result, and its length.
+ * its time, its result, its length, and the free storage of a good build.
  */
 export function computerData(computer: OrgComputer): OrgComputer {
   const { lastGood, ...rest } = computer

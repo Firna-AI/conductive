@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  wakeUpTime,
-  wakeUpTimeUtc,
-} from '../../docs/mockups/src/components/chat/wakeUpCopy'
+import { wakeUpTime, wakeUpTimeUtc } from '../ui/components/chat/wakeUpCopy'
 
 // Vitest runs no test under `docs/mockups/`, so the time words that the
 // chat, a copy, and the Worker share are tested here. A wire time is any

@@ -1,4 +1,4 @@
-import { wakeUpText } from '../../docs/mockups/src/components/chat/wakeUpCopy'
+import { wakeUpText } from '../../src/ui/components/chat/wakeUpCopy'
 import type { AppEnv } from '../env'
 import type { ChatOperation } from './operation'
 import type { PendingWakeUp } from './session-wake-up-records'

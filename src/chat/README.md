@@ -101,6 +101,8 @@ code that draws them.
 - [Chat Markdown](../../docs/protocol/chat-markdown.md) states the
   formatting of agent messages, with their headings and lists.
   [Chat tables](../../docs/protocol/chat-tables.md) states their tables.
+  [Chat code blocks](../../docs/protocol/chat-code-blocks.md) states the
+  colours and the Copy code button of their code blocks.
   [Chat message lines](../../docs/protocol/chat-message-lines.md) states
   their lines in the work of a turn.
   [Chat links](../../docs/protocol/chat-links.md) states the links of sent
@@ -112,9 +114,10 @@ code that draws them.
   them: the chat adapter on the shared Markdown parser, and the heading,
   list, and table parts that the chat shares with the file preview and the
   mockups. Its linked guides [Message lines](message-lines.md),
-  [Text links](text-links.md), and
+  [Code blocks](code-blocks.md), [Text links](text-links.md), and
   [Pictures in answers](answer-pictures.md) give the message lines of the
-  work of a turn, the links and the chips, and the pictures.
+  work of a turn, the code blocks, the links and the chips, and the
+  pictures.
 - The links of chat text open through the link opener of the app shell, in
   `../shell/ui/text-links.tsx`. The workspace screen gives it the pages of
   the app and the port previews of the workspace, as
@@ -147,14 +150,15 @@ code that draws them.
   follow-up field.
 - Reusable code imports no fixture data and no fake. Fixtures, replays, and
   stateful fakes live in `dev/` and in test files only.
-- The parts reuse the mockup CSS modules and the mockup parts that are pure,
-  so the app and the mockups look the same. The shared CSS also limits a
+- The parts reuse the shared parts and CSS Modules of the
+  [shared UI](../ui/README.md) in `src/ui/`, which the mockups draw too. So
+  the app and the mockups look the same. The shared CSS also limits a
   long menu or sheet, which then scrolls. A mockup part that imports
   fixture data or has no handlers has an interactive version here.
-- Sizes, such as "12 KB" or "1.2 MB", come from `formatSize` in the mockups'
-  `src/components/chat/sizes.ts`. The attached files, the left-out output,
-  the mockups, and the composer of a new workspace share it. The chat keeps
-  no size formatter of its own.
+- Sizes, such as "12 KB" or "1.2 MB", come from `formatSize` in the shared
+  `src/ui/components/chat/sizes.ts`. The attached files, the left-out
+  output, the mockups, and the composer of a new workspace share it. The
+  chat keeps no size formatter of its own.
 - User-facing text follows the
   [names in the product](../../docs/protocol/agents-and-sessions.md#names-in-the-product):
   no "Claude Code", and no provider name.
@@ -188,8 +192,8 @@ The wake-ups have their own [tests](wake-ups/README.md#tests).
 The placement of the model menu needs a real browser. The Electron check
 [`chat-menu-clipping.spec.ts`](../../desktop/tests/chat-menu-clipping.spec.ts)
 builds the development page and opens the real Model and effort menu in a
-box that clips. It checks the choices outside the box, a pointer choice,
-the arrow keys, the submenu of All models beside the menu and level with
+box that clips. It checks the choices outside the box, a pointer choice
+of an effort in the submenu of Effort, the arrow keys, the submenu of All models beside the menu and level with
 its row, and the focus return after Escape. Run
 `npm --prefix desktop run test:electron -- tests/chat-menu-clipping.spec.ts`.
 
@@ -213,6 +217,8 @@ the mentions, the pictures, and the Markdown of chat text.
   agent messages, with their headings and lists.
 - [Chat tables](../../docs/protocol/chat-tables.md): the tables of agent
   messages.
+- [Chat code blocks](../../docs/protocol/chat-code-blocks.md): the colours
+  and the Copy code button of the code blocks of agent messages.
 - [Chat message lines](../../docs/protocol/chat-message-lines.md): the
   lines of agent messages in the work of a turn.
 - [Chat links](../../docs/protocol/chat-links.md): the links of sent

@@ -1,4 +1,4 @@
-import type { SessionLogin } from '../components/chat/SessionLogin'
+import type { SessionLogin } from '../../../../src/ui/components/chat/SessionLogin'
 import { memberViewer, people, you, type PersonKey } from '../fixtures/members'
 import { orgWithLogin } from '../fixtures/orgLogins'
 import {
@@ -51,6 +51,13 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
     case 'html-failed':
     case 'preview':
     case 'preview-behind':
+    case 'skill':
+    case 'skill-source':
+    case 'skill-loading':
+    case 'skill-gone':
+    case 'skill-too-large':
+    case 'skill-older-software':
+    case 'skill-failed':
       return isNew(state) ? workspace.owner : workspaceSessions[0].starter
   }
 }

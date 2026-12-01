@@ -6,7 +6,13 @@ export type TurnItem = Exclude<
   TranscriptItem,
   {
     kind:
-      'user' | 'lost' | 'continued' | 'repository-changed' | 'wake' | 'wake-up'
+      | 'user'
+      | 'lost'
+      | 'continued'
+      | 'repository-changed'
+      | 'capabilities-changed'
+      | 'wake'
+      | 'wake-up'
   }
 >
 

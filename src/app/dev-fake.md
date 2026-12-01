@@ -18,6 +18,10 @@ one pending wake-up. The fake reads the pending wake-ups of a session from
 its events, and Cancel adds the end of the wake-up for the signed-in
 member, as `src/test-support/fake-wake-ups.ts` says.
 
+`dev/workspace-routes.ts` gives the detail and seed of a workspace with
+the cutoff of its own event log. Resume gives its event number. Each
+socket takes the events of its workspace after its own cursor.
+
 - The dev wiring in `dev/` keeps an in-memory state, so that an edit in the
   browser shows on the next read. Query options choose a preview state, for
   example `?role=member`, `?workspace=starting`, `?firstRun=org`,
@@ -112,6 +116,17 @@ member, as `src/test-support/fake-wake-ups.ts` says.
   as the Worker lists new workspaces, and each opens with the recorded
   chat, as the other rows do. Without the option, no workspace has a
   parent.
+- `?mergeQueue=one` gives Acme the queue of acme/storefront that the
+  mockup page `app/merge-queue` draws, with `checkout-autocomplete` at
+  place 4, whose bar names its place. `?mergeQueue=two` also queues a
+  member stack of acme/billing-service, so the blocks name their
+  repositories. `?mergeQueue=open` queues nothing, so the bar of
+  `checkout-autocomplete` offers Add to merge queue. With each value,
+  each open pull request has write access and targets main, except
+  Invoice PDF fonts, which targets a release branch, so its drag names
+  the reason that it cannot join. `dev/queue-routes.ts` answers Add,
+  Remove, and a move, and adds the queue state to the bar of a queued
+  workspace. Without the option, no record has a field of the queue.
 - The writes of the fake place the trees as the Worker does, with or
   without the option. A move of a top-level row, by a drag, by keys, or by
   Move to section, takes its whole tree, and writes the section of each
@@ -195,14 +210,14 @@ member, as `src/test-support/fake-wake-ups.ts` says.
   join link, such as `/join/V7MKC-2QDXH?waiting=1`, uses its code at once.
   `?paused=1` pauses
   sign-ups: each use of a code, and the Accept of a person who waits, get
-  `signups_paused`. The Account page shows the pause, and the operator
+  `signups_paused`. Account settings show the pause, and the operator
   section shows its notice.
   `?waitlist=off` starts with the waitlist off, by the operator of the
   samples. Unless sign-ups are paused, a person who waits gets app access
   at the next request, with a new referral code and no use of a code, so
   Get started opens. The fake does this before each request, as the gate
   of the Worker does. The operator section shows the switch off, and Zed
-  K, who came back and got in by open sign-up. The Account page names
+  K, who came back and got in by open sign-up. Account settings name
   open sign-up.
   `?inviteCode=used-up` or `?inviteCode=disabled` sets the state of the
   invite code of a user with app access, also on the page of that user in
@@ -216,7 +231,7 @@ member, as `src/test-support/fake-wake-ups.ts` says.
   not found. A code that works counts its use, and gives app access and a
   new invite code, so Get started opens. With `?operator=1`, a pause, a
   turn-off of the waitlist, or a Disable in the operator section shows on
-  the Account page of the operator.
+  Account settings of the operator.
 - The fake keeps its state in the page. A reload starts again from the
   options, so Sam waits again, and the codes, the pause, and the switch
   are those of the options. An operator never waits, so a pause, a change
@@ -292,6 +307,33 @@ member, as `src/test-support/fake-wake-ups.ts` says.
   waits or is late gives the workspace the state `input`, so the header
   says Needs input. The last answer gives back the state from before
   (`followOpenRequests` of `dev/secret-store.ts`).
+- `?skillChips=1` puts a skills report and two sent messages of Cal with
+  skill chips into the history of `checkout-autocomplete`, after its
+  recorded chat, from `dev/skill-tab-routes.ts`. The report lists the
+  Claude skills `findings`, as an org skill, `plans`, as a skill of the
+  repository, and `review`, and the Codex skill `review`, with the texts
+  of `dev/skill-texts.ts`. The first message went to Claude and the second
+  to Codex, so the chip `review` of each opens the skill of its own agent.
+  The skill read route answers as the Worker does: the text, a refusal of
+  a skill that the fake does not hold, and the refusal of a cloud computer
+  that is stopped or starts. `?skillRead=<state>` also puts them in, and
+  gives each read its answer: `gone`, `too-large`, `older-software`,
+  `failed`, or `wait`, which never answers. With `gone`, the report also
+  leaves out `plans`, so its tab shows the name without a description.
+  With `failed`, Try again reads again and fails again, because the tab
+  also reads again after each skills report. Open a tab at its address,
+  such as
+  `http://127.0.0.1:5173/orgs/acme/workspaces/checkout-autocomplete/skills/claude/plans?skillRead=gone`.
+- `?capabilities=<state>` puts the notes of changes of the capabilities
+  into the session of `checkout-autocomplete`, from
+  `dev/capability-note-seed.ts`, as the pages of `app/capabilities/changed`
+  of the mockups draw them. `changed` has the pre-approval of VERCEL_TOKEN
+  by Priya, `removed` has two notes of two members, and `several` has one
+  note with the changes of one edit. The notes follow
+  the recorded chat: in its running turn with `conversation=running`, and
+  after its end otherwise. With `role=member`, the reader is Priya, so her
+  notes say "You". The notes change no capability of the workspace, so the
+  Capabilities control keeps its seeded state.
 
 The development fake keeps each org's workspace number counter.
 A create gets the next number and a web link on the fake API origin.
@@ -426,7 +468,7 @@ so its default applies.
   Unless sign-ups are paused, a person who waits gets app access at the
   next request, with no use of a code, so Get started opens. The operator
   section shows the switch off, and Zed K as a person who came back and
-  got in by open sign-up. The Account page names open sign-up.
+  got in by open sign-up. Account settings name open sign-up.
 - `inviteCode=used-up|disabled`: every invite of the code of the user is
   used, or an operator turned the code off. The operator section shows
   the same code.
@@ -440,3 +482,7 @@ so its default applies.
   switch of the provider account, as `switch-seed.ts` lists them.
 - `switchSave=fail`: each Switch account and Stop switch fails, so the
   question shows its error.
+- `skillChips=1`: `checkout-autocomplete` has a skills report and two sent
+  messages with skill chips, whose skill tabs read the texts of the fake.
+- `skillRead=gone|too-large|older-software|failed|wait`: as `skillChips=1`,
+  and each read of a skill gets that answer in place of its text.

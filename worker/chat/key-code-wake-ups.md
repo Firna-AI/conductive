@@ -23,4 +23,5 @@ These files belong to the [chat backend](README.md#wake-ups).
   The workspace object keeps the wake-ups and their due times.
 - [read-wake-up.ts](../../src/chat/api/read-wake-up.ts) reads the browser
   replies and events. [wake-up-markdown.ts](../../src/shared/transcript/wake-up-markdown.ts)
-  uses the shared mockup words for the copy and the tool transcript.
+  uses the shared [wake-up text](../../src/ui/components/chat/wakeUpCopy.ts)
+  for the copy and the tool transcript.

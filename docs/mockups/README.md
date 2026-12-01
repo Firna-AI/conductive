@@ -37,16 +37,21 @@ Git ignores the build output, `mokly-static/` and
 `.mokly-export-reservations/`. Each built view is at
 `mokly-static/static/mokly-generated/<path>/index.{mobile,desktop}[.dark].html`.
 
-The catalogue shows the desktop view beside the phone, in a frame narrower
-than a laptop screen. The desktop layout narrows with its app frame, which
-fills the window: below 1280 px the sidebar and the right column get
-narrower, and below 900 px the sidebar hides. The org rail stays. The tile
+The catalogue shows the desktop view beside the phone. The desktop frame
+has the fixed size that the
+[Mokly Browse guide](https://github.com/mokly-ai/mokly/blob/v0.22.0/docs/guides/catalogue/browse.md#look-at-a-screen)
+gives, 1280 × 800 px, and it shows the full desktop layout. The desktop
+layout narrows with its app frame, which fills the window: below 1280 px
+the sidebar and the right column get narrower, and below 900 px the
+sidebar hides. To see a narrower layout, open a built desktop view from
+`mokly-static/` in a browser, and make the window narrower. The tab row of
+a mockup cannot scroll, so a narrower view can cut off the shown tab or
+its menu. The desktop frame shows them. The org rail stays. The tile
 of the current org opens the workspace list as a popover on each page that
 has a sidebar and shows no list, as `app/panels/list-popover` shows. The
 list page of an org shows the list in its main area. The number of a pull request in the bar opens it on GitHub, with
 an arrow. A narrow right column hides the detail of the pull request bar.
 When the bar shows an action, a column narrower than 520 px does the same.
-Use the expand control of the frame to see the full desktop layout.
 
 ## The design
 
@@ -95,8 +100,9 @@ of the org settings, the Capabilities pages, the child pages of
 `app/secret-requests`, and the flow `user-flows/secret-request`.
 The [account](catalogue-account.md) page gives the child pages of
 `app/account`. The
-[workspace menu and sub-workspaces](catalogue-workspace-list.md) page gives
-the child pages of `app/workspace-menu` and `app/sub-workspaces`. The
+[workspace menu, sub-workspaces, and the merge queue](catalogue-workspace-list.md)
+page gives the child pages of `app/workspace-menu`, `app/sub-workspaces`,
+and `app/merge-queue`. The
 [first build and waiting repositories](catalogue-org-builds.md) page gives
 the first build of a new org and the repositories that wait for a build.
 
@@ -121,33 +127,40 @@ the work of a turn.
 new workspace, before the workspace exists. `app/new-workspace/dialog/files`
 shows them in the New workspace dialog.
 
-`DraftFileChip` in `src/components/chat/` draws the chip of an attached
-file in the text of a message box, in each state of its upload.
+`DraftFileChip` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
+draws the chip of an attached file in the text of a message box, in each
+state of its upload.
 `SentFileChip` beside it draws the chip of an attached file at its place in
 a sent message. `AnswerPicture` beside them draws a Markdown image of an
 answer to a picture file: its picture, the box of its label while it
-loads, or its link. `ImageView` in `src/components/files/` draws the
-picture of an image file in its tab. These four parts take no fixtures, so
-the app can draw them too. [attachmentCopy.ts](src/components/chat/attachmentCopy.ts)
+loads, or its link. `ImageView` in
+[`src/ui/components/files/`](../../src/ui/components/files/) draws the
+picture of an image file in its tab. The app draws these four parts too,
+so they live in the shared UI. [attachmentCopy.ts](../../src/ui/components/chat/attachmentCopy.ts)
 holds the words of the chips, and of the notices for a file over 1 GB and
 a dropped folder that the browser cannot read. The app shares these words.
 [The chat](design-chat.md) gives the design of each part.
 
 ## Folder layout
 
+The app owns the UI that it shares with the mockups, in
+[`src/ui/`](../../src/ui/README.md) at the repository root. The mockups
+import it from there. The paths in this table start at `docs/mockups/`.
+The other docs of this folder write mockup paths in the same way, such as
+`src/components/chat/`. They name each file of the app with a link, such
+as [`src/ui/components/chat/`](../../src/ui/components/chat/).
+
 | Folder or file            | Contents                                                            |
 | ------------------------- | ------------------------------------------------------------------- |
 | `src/entries/`            | The Mokly root: entry modules, folder records, the flows, and Markdown documents, which Mokly shows as pages of notes. `src/entries/components/` holds the registrations of shared parts |
 | `src/screens/`            | One React component for each app screen, for both viewports         |
-| `src/components/`         | Layout and parts that the screens share, where `@firna/ui` has none |
+| `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
-| `src/design/`             | The design tokens: colours, type, density, sizes, radii, and fonts  |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/theme.ts`            | The Firna theme of each scheme, and the tokens as CSS variables     |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, and `src/servicePaths.ts` for the services of the Preview tool |
-| `src/brand.ts`            | The name "Conductive", its domains, its repository, and DMG names   |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
-| `src/fonts/`              | Inter, which the Firna theme names first, with its licence          |
+| `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
+| `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
 | `../../mokly.config.json` | The Mokly configuration: the root, the renderer, and the schemes    |
 
 ## How a screen is built
@@ -164,7 +177,9 @@ a dropped folder that the browser cannot read. The app shares these words.
   of New workspace from the states of those two screens. The tab and
   composer states of the workspace screen live in
   `src/screens/chatStates.ts`. `tabStates` covers the session, file,
-  image, HTML, and Preview tabs of the centre column. `temporaryTabStates` covers the
+  image, HTML, Preview, and skill tabs of the centre column.
+  `src/screens/workspaceSkillTab.ts` draws the skill tab in the row and
+  chooses its view. `temporaryTabStates` covers the
   temporary tab, which `src/screens/workspaceTemporaryTab.ts` draws in the
   row. `composerStates` covers the composer, with its links, mentions,
   skills, attached files, drops, the chip of Add to chat, and the
@@ -174,15 +189,27 @@ a dropped folder that the browser cannot read. The app shares these words.
   the favourites and All models of an open model menu.
   `src/screens/rowMenuState.ts` holds the open menu of a row of All files
   or Changes, which `src/screens/workspaceRowMenu.ts` draws, and the toast
-  after Copy path. `src/screens/explainState.ts` holds the marks of
+  after Copy path. `src/screens/listsState.ts` holds the lists of All files
+  and Changes, complete or limited. Each page of the large branch spreads
+  `largeBranchState` of `src/screens/workspaceState.ts`, the one place that
+  sets limited lists, so its pages also show the same checks.
+  `src/fixtures/limitedFiles.ts` fills the lists of a large branch, and All
+  files draws its rows from one list of kept entries there. The list of `@`
+  searches the same list while the lists are limited, as
+  `src/screens/mentionComposer.ts` chooses.
+  `src/screens/explainState.ts` holds the marks of
   explanations, the state of the explanation of Cal, and what lies open
   by the text or over the chat, which `src/screens/explainModel.ts`
   reads. `src/screens/layoutState.ts` holds the layout of the
   desktop columns: a drag of a handle, the right column, and the sidebar.
+  It also gives the sizes of the columns during a drag.
   `src/screens/serviceState.ts` holds the services of the Preview tool and
   what lies open over them, which `src/screens/workspaceServices.tsx`
   draws. The pages of the services start from `servicesWorkspace` in
-  `src/screens/servicesWorkspace.ts`.
+  `src/screens/servicesWorkspace.ts`. `src/screens/queueBarStates.ts`
+  holds the merge queue of the open workspace, and
+  `src/screens/queueStates.tsx` the merge queues of the list, from the
+  queues of `src/screens/queueSpecs.ts`.
 - A flow (`defineUseCase`) lists the paths of existing screens. Each screen
   that a flow uses names the flow in `useCasePaths`.
 - Screens link to each other with `ScreenLink` from
@@ -190,22 +217,41 @@ a dropped folder that the browser cannot read. The app shares these words.
   becomes a link through `ScreenLink asChild`. Tabs are links, so each view
   has its own path. A link to a page outside the app reads its address from
   `useOutsideHref`.
+- While the lists of a workspace are limited, `WorkspaceScreen` gives
+  `ScreenLink` the table of `src/limitedListPaths.ts` through `LinkPages`,
+  from `src/screens/workspaceLinks.tsx`. The table maps All files, Changes,
+  and the pages of the diff, the code file, and the Markdown file to their
+  limited pages. So each file link of a limited screen keeps the lists of
+  the large branch: the rows and the tabs of the lists, the back links and
+  the Files tab of a phone, the file tabs, and the file chips of the chat.
+  Each other link keeps its page, such as the Checks tab and the tools.
+  The page of the registered files panel gives the same table while its
+  `lists` prop is limited. Inside an enclosing table, such as the table of
+  a workspace screen, `LinkPages` keeps the enclosing table.
+- A screen takes a part that the app uses too from
+  [`src/ui/`](../../src/ui/README.md). A part that only the mockups use
+  lives in `src/components/`. When the app starts to use such a part, the
+  part moves to `src/ui/`, into the folder of the same name.
 - Layout styles are CSS Modules beside their component. They read the design
   tokens through the `--ui-*` variables that the renderer writes.
 - `ConfirmDialog` and `NewWorkspaceDialog` lay out their cards with the
-  parts of [ModalCard.module.css](src/components/common/ModalCard.module.css).
+  parts of [ModalCard.module.css](../../src/ui/components/common/ModalCard.module.css).
   A card taller than the window keeps its head and its foot, and only its
   body scrolls. The dialogs of the app import the same parts.
 - Controls come from `@firna/ui`. A control without a handler renders as
-  disabled, so the screens pass `noop` from `src/noop.ts`.
-- A shared part can have a Mokly registration under
+  disabled, so the screens pass `noop` from
+  [`src/ui/noop.ts`](../../src/ui/noop.ts).
+- A shared part, in
+  [`src/ui/components/`](../../src/ui/components/) or in
+  `src/components/`, can have a Mokly registration under
   `src/entries/components/`, so that the Changes view lists an edit to the
   part under the part, not under each screen. The `components` folder of the catalogue lists each
   registered part. A screen renders its wrapper, and a file that the app
   reaches renders the plain part.
   [Registered parts](registered-parts.md) gives the rules.
 - A switch at the end of a menu row, such as Fast in the model menu, is a
-  picture, not a control. `SwitchPicture` in `src/components/common/` draws
+  picture, not a control. `SwitchPicture` in
+  [`src/ui/components/common/`](../../src/ui/components/common/) draws
   it with the switch styles of `@firna/ui`, and the row owns the
   `menuitemcheckbox` role.
 
@@ -214,45 +260,9 @@ a dropped folder that the browser cannot read. The app shares these words.
 [Orgs and members](orgs-and-logins.md#orgs-and-members) gives what the
 screens show of orgs and members: the roles, the logins of the sessions,
 the owners of the workspaces, the menu of a workspace row, Archive and
-Restore, and Delete org.
-
-No screen shows the value of an env var. Each env var of an org has a
-Secret mark: an admin switches it in the row, and a new variable starts
-secret. A member sees the mark as a word, without a control.
-`src/components/settings/EnvVarParts.tsx` gives the switch and the mark,
-and `envVarCopy.ts` beside it gives the note under the list. The app shares
-both.
-`app/org-settings/cloud-computer`, its `add-variable` and `change-value`
-pages, and its `member` page show them.
-
-The Skills section of the Cloud computer tab names the public GitHub
-repository whose skills the agents of every workspace use. An admin edits
-it in a field, and a member sees it as text. Under it, the section lists
-the skills that a lookup on GitHub finds, or it shows a notice in place of
-the list. `src/components/settings/SkillsSection.tsx` draws the section,
-and `SkillList.tsx` beside it draws the list. `skillsCopy.ts` beside them
-holds the words and the result of the lookup, so that the app can share
-them. Under the field, an admin sets the switch "Trust this skills
-repository", which starts off for each repository, and a member sees the
-saved choice as text. The choice exists only while the field names a
-repository as owner/name. `SkillsTrust.tsx` draws the switch and the
-read-only choice, and `skillsTrustCopy.ts` holds their words and the
-address of the guide. [The catalogue](catalogue.md) gives its pages.
-
-A secret of an org differs from an env var. An env var reaches every cloud
-computer at each start. A secret reaches only one command that an agent
-runs after a member allows it. The agent gets its name and its variable
-name, never its value. Every
-member adds secrets on the Secrets tab, and only an admin reveals a value,
-one at a time, as `app/org-settings/secrets` shows.
-[Secrets and Capabilities](design-secrets.md) gives the tab, the
-Capabilities control, and the requests in the chat.
-
-A file path can hold a secret value. The lists, the tabs, the page
-headers, and the files of a finished turn then show "[redacted]" in place
-of the value, and each file still opens by its real path. A tab whose file
-name the app does not know shows "File". The `paths` state of the
-workspace screen draws them, as `app/chat/masked-paths` shows.
+Restore, and Delete org. It also gives the env vars and the Skills section
+of the Cloud computer tab, the secrets of an org, and the file paths that
+hold a secret value.
 
 ## Logins
 
@@ -264,7 +274,7 @@ started, and the notice for an agent that is not connected.
 
 [The waitlist](orgs-and-logins.md#the-waitlist) gives the screen of a
 person without app access, the invite codes and invite links, the invite
-code on the Account page, and open sign-up.
+code in Account › General, and open sign-up.
 
 ## The Mac app
 
@@ -278,7 +288,8 @@ pictures, the header and the footer, [the docs pages](marketing-site.md#the-docs
 and [the pricing page](marketing-site.md#the-pricing-page).
 It also gives the Terms, Privacy, and not-found pages, and the page before
 GitHub. The pricing page reads its plans, its prices, and its words from
-`src/marketing/pricing.ts`, the module that the site also reads. The
+[`src/marketing/pricing.ts`](../../src/marketing/pricing.ts), the module
+that the site also reads. The
 pictures are captures of
 real screens, such as the workspace
 screen with its chat and composer. A change to a screen or a shared part

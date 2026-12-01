@@ -9,6 +9,7 @@ import {
   speedCauses,
   turnEndReasons,
 } from './chatKeys'
+import { capabilityChangedItemSchema } from './capabilityItemSchemas'
 import { lateAnswerItemSchema, secretRunItemSchema } from './secretItemSchemas'
 import { wakeItemSchema } from './wakeItemSchemas'
 import { wakeUpItemSchema } from './wakeUpItemSchemas'
@@ -59,6 +60,8 @@ const userItem = {
     queued: { type: 'boolean' },
     /** Sent while a turn runs: it joins that turn as a new part. */
     during: { const: true },
+    /** The pointer is over its first skill chip, as a view cannot hover. */
+    pointer: { const: true },
   },
 } as const
 
@@ -233,6 +236,7 @@ export const chatItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,
     wakeItemSchema,
@@ -254,6 +258,7 @@ export const singleItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,
     wakeItemSchema,

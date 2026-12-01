@@ -5,7 +5,7 @@ import type { TranscriptDetail } from '../generated/TranscriptDetail'
 import type { Workspace } from '../generated/Workspace'
 import type { AgentChoice } from '../generated/AgentChoice'
 import type { WakeUp } from '../generated/WakeUp'
-import { pendingWakeUpsCopy } from '../../../docs/mockups/src/components/chat/wakeUpCopy'
+import { pendingWakeUpsCopy } from '../../ui/components/chat/wakeUpCopy'
 import { effortLabels, modelLabel } from '../agents'
 
 import { nameLabel } from '../name-label'
@@ -179,6 +179,7 @@ export class SessionMarkdown {
           !joinedWatch &&
           kind !== 'continued' &&
           kind !== 'repository-changed' &&
+          kind !== 'capabilities-changed' &&
           kind !== 'wake-up'
         ) {
           heading(turnOf(transcript, item))

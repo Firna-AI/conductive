@@ -160,6 +160,7 @@ impl RunnerLink for SavedRunnerLink {
             stream_id: self.store.snapshot().await.stream_id,
             process_start_id: Some(self.process_start_id.clone()),
             file_server: self.file_server.then_some(true),
+            skill_reads: Some(true),
             login_kinds: Some(vec![
                 RunnerLoginKind::Claude {
                     kind: LoginKind::Token,
@@ -176,6 +177,7 @@ impl RunnerLink for SavedRunnerLink {
             ]),
             repository_folder: self.repository_folder.clone(),
             complete_tool_details: Some(true),
+            capability_notices: Some(true),
             services: self.services_offered.then_some(true),
         };
         if let Err(error) = socket.send(&RunnerToWorkspace::RunnerHello(hello)).await {

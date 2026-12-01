@@ -9,8 +9,8 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import frame from '../../../docs/mockups/src/components/layout/AppFrame.module.css'
+import { classes } from '../../ui/components/common/classes'
+import frame from '../../ui/components/layout/AppFrame.module.css'
 import { useHref, useNavigation } from '../../app/navigation'
 import { useStore } from '../../app/store'
 import { useMacApp, useNarrowWindow } from '../mac/mac-app'
@@ -96,7 +96,7 @@ function ListPopoverSurface(props: {
   const { tile, close } = props
   const surface = useRef<HTMLElement | null>(null)
   const navigation = useNavigation()
-  const width = useStore(usePanelLayout().widths).sidebar
+  const width = useStore(usePanelLayout().chosenWidth.sidebar)
   const mac = useMacApp()
   const [parts] = useState(() => [surface, tile])
   const [current] = useState(() => ({

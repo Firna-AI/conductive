@@ -158,7 +158,7 @@ Open. Raised by the mockups on 23 November 2026. The full item is in `.context/a
 - The session shows each pending wake-up, with its time in the local time of the reader, its text, and Cancel. The mockups set its place, as the mockup calls below say.
 - A fired wake-up adds one wake-up line, not a member bubble. One shared text gives the words to the chat, the agent, a copy, and `read_session`.
 - The agent gets a fixed lead and its own text, as a normal message with its sender line. So older runners need no update.
-- `docs/mockups/src/components/chat/wakeUpCopy.ts` holds all the words below and the words of a time. It draws nothing and reads no fixtures, so the Worker can import it. `PendingWakeUps.tsx` and `WakeUpLines.tsx` beside it draw the card and the lines, and take no fixtures, so the app can use them. The catalogue draws them at `app/chat/wake-ups`.
+- `src/ui/components/chat/wakeUpCopy.ts` holds all the words below and the words of a time. It draws nothing and reads no fixtures, so the Worker can import it. `PendingWakeUps.tsx` and `WakeUpLines.tsx` beside it draw the card and the lines, and take no fixtures, so the app can use them. The catalogue draws them at `app/chat/wake-ups`.
 
 The mockups made these calls on 23 November 2026. Each is a mockup call, not a user decision.
 

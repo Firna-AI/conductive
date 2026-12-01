@@ -89,7 +89,7 @@ Three pages belong to this doc:
 - Only an admin changes the skills repository (skills decision 2 A).
 - Reason: the reason of decision 57 applies. A skills repository changes
   the work of every agent of the org, as a script or an env var does.
-- A skills repository that each member chooses on the Account page was
+- A skills repository that each member chooses in Account settings was
   rejected for that reason. A choice of the org together with a choice of
   each member was rejected too.
 - A member who is not an admin sees the saved repository as text, with no
@@ -189,6 +189,10 @@ does.
 - Claude and Codex both get the skills. Reason: the app offers both
   agents (decision 19).
 - New skills and changed skills reach each session at its next turn.
+- The list of `/` in the composer of a workspace chat shows the org
+  skills of each agent, as
+  [The sources of the skills](skill-mentions.md#the-sources-of-the-skills)
+  says. A new copy updates the list without a turn.
 - A cloud computer needs [sandbox software](../architecture.md#terms)
   that supports org skills. Sandbox software released before org skills
   gets no skills from the setting, and it applies no trust choice.

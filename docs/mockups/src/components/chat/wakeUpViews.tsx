@@ -14,11 +14,17 @@ import {
 } from '../../fixtures/wakeUps'
 import { instanceKey } from '../../instanceKey'
 import { paths } from '../../paths'
-import { ActionButton } from '../common/actions'
+import { ActionButton } from '../../../../../src/ui/components/common/actions'
 import { ScreenLink } from '../common/ScreenLink'
-import { PendingWakeUp, PendingWakeUps } from './PendingWakeUps'
+import {
+  PendingWakeUp,
+  PendingWakeUps,
+} from '../../../../../src/ui/components/chat/PendingWakeUps'
 import { whoOf } from './SecretRun'
-import { WakeUpEndLine, WakeUpLine } from './WakeUpLines'
+import {
+  WakeUpEndLine,
+  WakeUpLine,
+} from '../../../../../src/ui/components/chat/WakeUpLines'
 import {
   cancelledFromLead,
   cancelledUnnamed,
@@ -29,7 +35,7 @@ import {
   wakeUpWords,
   type ReaderClock,
   type WakeUpMiss,
-} from './wakeUpCopy'
+} from '../../../../../src/ui/components/chat/wakeUpCopy'
 
 type PendingItem = Extract<WakeUpItem, { state: 'pending' }>
 

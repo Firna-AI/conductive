@@ -23,10 +23,9 @@ import { authorizeChatRunner } from './runner-authorization'
 import { WorkspaceTitles } from './workspace-titles'
 import { WorkspaceOperations } from './workspace-operations'
 import { ChatWorkspaceBinding } from './workspace-binding'
-import type { ChatWorkspaceSummary } from './workspace-summary'
 import { ChatOperation } from './operation'
 import { RunnerChannel } from './runner-channel'
-import type { ChatStore, ChatTransaction } from './store'
+import type { ChatStore, ChatTransaction, QueuedWorkspaceRead } from './store'
 import type { QueueTurn } from './queue-turn'
 import { createWorkspaceChatStore } from './workspace-store'
 import { workspaceOperationRunner } from './workspace-operation'
@@ -56,8 +55,8 @@ export class WorkspaceChat {
   private readonly titles: WorkspaceTitles
   private readonly binding: ChatWorkspaceBinding
 
-  async workspaceSummary(workspaceId?: string): Promise<ChatWorkspaceSummary> {
-    return this.operations.summary(workspaceId)
+  workspaceSummary(...input: Parameters<WorkspaceOperations['summary']>) {
+    return this.operations.summary(...input)
   }
 
   runLifecycle<T>(operation: (turn: QueueTurn) => Promise<T>): Promise<T> {
@@ -127,7 +126,8 @@ export class WorkspaceChat {
     this.binding = new ChatWorkspaceBinding(
       overrides.matchesObject ?? (() => true),
     )
-    this.dependencies = chatDependencies(env, () => this.binding.id, overrides)
+    const workspaceId = () => this.binding.id
+    this.dependencies = chatDependencies(env, workspaceId, storage, overrides)
     this.store = createWorkspaceChatStore(
       storage,
       env,
@@ -240,10 +240,10 @@ export class WorkspaceChat {
 
   readWorkspace<T>(
     workspaceId: string,
-    work: (view: ChatTransaction) => Promise<T>,
+    work: QueuedWorkspaceRead<T>,
   ): Promise<T> {
     this.binding.bind(workspaceId)
-    return this.store.run(() => this.store.read(workspaceId, work))
+    return this.store.readQueued(workspaceId, work)
   }
 
   /** Keep feature records, events, and publication in one serial task. */

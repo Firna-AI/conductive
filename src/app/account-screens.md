@@ -3,16 +3,20 @@
 This page belongs to [Screens](screens.md). It describes the account,
 agent login forms, and model lists in the web app.
 
+- Settings holds the account and the settings of the current org, as
+  [Settings](../../docs/protocol/settings.md) says. `useSettingsView` in
+  `../shell/settings/settings-view.tsx` shows a settings address: a desktop
+  keeps the last page of the tab mounted, with `SettingsDialog` over it,
+  and a phone shows the list at `/settings` and each tab as a screen.
 - The account has five tabs, General, Agents, Preferences, Keyboard
-  shortcuts, and Stats, as the org settings have. Each tab is a link with its own
-  address. General holds the sign-in, GitHub, and the invite
+  shortcuts, and Stats, as `AccountTabContent` draws them. Each tab is a
+  link with its own address. General holds the sign-in, GitHub, and the invite
   code. Agents, at `/account/agents`, holds the logins of Claude and
   Codex. The `?connect=` address of an agent opens its Connect form on
   Agents. An older `/account?connect=` link opens Agents too. Preferences holds the
   [Favourites section](../../docs/protocol/model-favourites.md#the-favourites-section),
   then the New workspaces section: Model and effort, and
   [the choice of how New workspace opens](../../docs/protocol/create-a-workspace.md#the-preference).
-  On a phone, a tab that does not fit moves to a second line.
 - `FavouritesSection` in `../shell/account/` lists the favourites of the
   account in the order of the model menu. Each row has a handle, the shell
   `ModelPicker`, and ×.
@@ -146,7 +150,7 @@ agent login forms, and model lists in the web app.
 - Under each agent, the account and Get started name each org whose org
   login the new sessions of the person take, such as "Your new sessions in
   Acme use Acme's login.", also under an own login. The words come from
-  `OrgLoginLines.tsx` of the mockups. With only an org login, the agent
+  the shared `OrgLoginLines.tsx`. With only an org login, the agent
   step of Get started says Ready, with the words of `getStartedCopy.ts`
   that name the org login.
 - After each change of a login of an agent, an own login or an org login,
@@ -162,7 +166,7 @@ agent login forms, and model lists in the web app.
   [The Agents tab](../../docs/protocol/org-logins.md#the-agents-tab)
   says. It reads the logins while it shows, again at each return to the
   page, and once a minute while an org endpoint is connected. Its words
-  come from `orgAgentsCopy.ts` of the mockups.
+  come from the shared `orgAgentsCopy.ts`.
 - An admin uses the parts of the account. `AgentConnectForm` with `org`
   offers only API key and Own endpoint, and its words ask for a key of
   the account of the org. Replace opens that form under the login, on the

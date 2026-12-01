@@ -54,7 +54,7 @@ states the line of the chat at the limit. An automatic update gives existing wor
   that program. Check again at each update of the SDK that the bundled
   `/loop` is absent and a repository skill named `loop` runs.
 - The root Stop hook passes the current `session_crons` directly to the
-  note. Only tasks count as live work.
+  note. Live tasks and the hold for a parked subagent can keep the turn open.
 - Both agents use `schedule_wake_up` to continue later.
   [Wake-ups](../docs/protocol/wake-ups.md) gives the call and delivery rules.
 
@@ -79,6 +79,45 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - `sdk-helper/src/providers/claude-background-note.ts` holds the text of the note. The
   text follows the naming rules of the
   [agent instructions](../docs/protocol/agent-instructions.md#what-the-instructions-hold).
+
+## Work of a parked subagent
+
+[Work of a parked subagent](../docs/protocol/background-work.md#work-of-a-parked-subagent)
+states the requirement.
+
+- The adapter keeps the description, the run ID, and the owner of each
+  listed task until its agent process ends. The owner is the
+  `parent_task_id` of the entry. The pinned program can drop that field
+  once the owner stops, so the adapter keeps the first value it saw.
+- It reads `task_started` for the tool use ID of each subagent, and
+  `task_notification` for the end status and the output file of each task
+  run.
+- A listed task leaves the list while its owner is not listed. The adapter
+  then starts the grace time for that task run, unless the run ended as
+  `stopped`, or an earlier note of the turn named the run. A task of the
+  type `local_agent` gets no grace time.
+- The pinned program stops each command of a foreground subagent when that
+  subagent ends its reply, and reports the command as `stopped`. So only a
+  subagent in the background can be parked.
+- While a grace time runs, `ClaudeBackground.live` is true. So the engine
+  keeps the turn open with its current rules, and the Rust engine needs no
+  change.
+- The grace time ends early when the owner is listed again, or when an
+  `assistant` message of the owner arrives. A delivered notice alone does
+  not end it.
+- At the end of the grace time, the adapter sends one user message with the
+  note on the input path, with the priority `next`. Its key
+  `orphan:<task>:<run>` joins the set of named work of the turn.
+- The note takes one slot of the input window of 64 messages until a
+  result answers it, because one result lists at most 64 inputs. It does
+  not count as held member input.
+- `live` stays true until a result names the note message. A result that
+  answers only note messages is a wake-up reply, also after a member
+  message arrived during that reply. It answers no member message.
+- A probe with the pinned program, 0.3.318, showed this order: the shell
+  of a parked subagent leaves the list, and the subagent joins the list
+  again 10 ms later with a new run ID. Check it again after each SDK
+  update.
 
 ## The time limit
 
@@ -108,7 +147,7 @@ states the line of the chat at the limit. An automatic update gives existing wor
 ## Key code
 
 - [background.rs](../crates/cnd-runner/src/engine/background.rs) keeps the wait deadline and restarts it for member input.
-- [input.rs](../crates/cnd-runner/src/engine/input.rs) uses the `wakeUp` flag to keep the deadline when a wake joins the turn.
+- [notices.rs](../crates/cnd-runner/src/engine/notices.rs) uses the `wakeUp` flag to keep the deadline when a wake joins the turn.
 - [actor.rs](../crates/cnd-runner/src/engine/actor.rs) waits for input, provider events, cancellation, and deadlines.
 - [results.rs](../crates/cnd-runner/src/engine/results.rs) resolves exact input lists and idle wake-ups.
 - [finish.rs](../crates/cnd-runner/src/engine/finish.rs) closes helpers before the terminal event.
@@ -116,13 +155,16 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - [claude-background.ts](sdk-helper/src/providers/claude-background.ts) tracks live tasks, ambient tasks, and idle state.
 - [claude-background-note.ts](sdk-helper/src/providers/claude-background-note.ts) reports each new live task or unexpected in-process wake-up.
 - [claude-events.ts](sdk-helper/src/providers/claude-events.ts) maps SDK background signals.
+- [claude-orphans.ts](sdk-helper/src/providers/claude-orphans.ts) holds the grace time of the work of a parked subagent and sends its note.
+- [claude-orphan-note.ts](sdk-helper/src/providers/claude-orphan-note.ts) formats that note.
 
 ## Tests
 
 - [background_tests.rs](../crates/cnd-runner/tests/engine/background_tests.rs) checks waits, deadlines, member and wake input, and helper handoffs with a paused clock.
 - [recovery_tests.rs](../crates/cnd-runner/tests/core/recovery_tests.rs) checks saved terminal reasons and replay.
 - [claude-background-note.test.ts](sdk-helper/src/providers/claude-background-note.test.ts) and
-  [claude-background-note-handoff.test.ts](sdk-helper/src/providers/claude-background-note-handoff.test.ts) check the note, warnings, and the wait signals.
+  [claude-background-note-handoff.test.ts](sdk-helper/src/providers/claude-background-note-handoff.test.ts) check the task and wake-up note, warnings, and the wait signals.
 - [claude-background-wait.test.ts](sdk-helper/src/providers/claude-background-wait.test.ts) checks a reply to a task notification that comes before the idle signal.
+- [claude-orphan-task.test.ts](sdk-helper/src/providers/claude-orphan-task.test.ts) checks the grace time, the note, and its wake-up reply.
 
 The helper uses fake SDK events. Check their real order again after each SDK update.

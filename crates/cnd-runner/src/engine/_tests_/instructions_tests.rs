@@ -1,4 +1,4 @@
-//! Workspace tree facts in the exact instruction text of new sessions.
+//! The exact instruction text of new sessions.
 
 #![allow(clippy::unwrap_used)]
 
@@ -11,12 +11,12 @@ use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Level, Metadata, Subscriber};
 
-use crate::config::Configuration;
+use crate::config::{Configuration, DISK_LINE_ENV};
 use crate::error::Result;
 
 use super::build;
 
-fn settings() -> BTreeMap<String, String> {
+pub(super) fn settings() -> BTreeMap<String, String> {
     BTreeMap::from([
         ("CONDUCTIVE_WORKSPACE_ID".into(), "workspace".into()),
         ("CONDUCTIVE_WORKSPACE_TOKEN".into(), "token".into()),
@@ -54,7 +54,7 @@ fn configured(depth: &str) -> BTreeMap<String, String> {
 
 fn instructions(env: &BTreeMap<String, String>, agent: &Agent) -> Result<Vec<String>> {
     let config = Configuration::parse(env, Path::new("/repo"), Path::new("/home/user"))?;
-    let (text, _) = build(&config, None, agent)?;
+    let (text, _) = build(&config, None, None, agent)?;
     Ok(text
         .split("\n\n")
         .skip_while(|line| !line.starts_with("Keep the workspace branch name"))
@@ -72,13 +72,60 @@ fn gives_screenshot_guidance_after_computer_tools() -> Result<()> {
         Path::new("/home/user"),
     )?;
     for agent in [Agent::Claude, Agent::Codex] {
-        let (text, _) = build(&config, None, &agent)?;
+        let (text, _) = build(&config, None, None, &agent)?;
         assert_eq!(
             text.split("\n\n")
                 .skip_while(|line| !line.starts_with("When computer tools are available"))
                 .nth(1),
             Some(
                 "When you design or check an interface in a browser, save a screenshot of the result as a PNG file in the context folder. Show it in your reply as a Markdown image."
+            ),
+            "{agent:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn gives_the_disk_limit_line_only_when_the_environment_sets_it() -> Result<()> {
+    let expected = r#"The cloud computer keeps its files under a fixed disk limit. Writes past it fail with "No space left on device". When that happens, delete build output that can be rebuilt, such as Rust target/ folders, and never change the disk hold."#;
+    for agent in [Agent::Claude, Agent::Codex] {
+        let mut env = settings();
+        let cwd = Path::new("/repo");
+        let home = Path::new("/home/user");
+        let config = Configuration::parse(&env, cwd, home)?;
+        let (text, _) = build(&config, None, None, &agent)?;
+        assert_eq!(
+            text.split("\n\n").filter(|line| *line == expected).count(),
+            0
+        );
+
+        env.insert(DISK_LINE_ENV.into(), "72000000000".into());
+        let config = Configuration::parse(&env, cwd, home)?;
+        let (text, _) = build(&config, None, None, &agent)?;
+        assert_eq!(
+            text.split("\n\n").filter(|line| *line == expected).count(),
+            1
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn asks_both_agents_to_label_code_fences_in_replies() -> Result<()> {
+    let config = Configuration::parse(
+        &configured("0"),
+        Path::new("/repo"),
+        Path::new("/home/user"),
+    )?;
+    for agent in [Agent::Claude, Agent::Codex] {
+        let (text, _) = build(&config, None, None, &agent)?;
+        assert_eq!(
+            text.split("\n\n")
+                .skip_while(|line| !line.starts_with("Name a file or a folder of the repository"))
+                .nth(1),
+            Some(
+                "Label each opening code fence in your reply with its language, such as ```rust, or use ```text for command output."
             ),
             "{agent:?}"
         );

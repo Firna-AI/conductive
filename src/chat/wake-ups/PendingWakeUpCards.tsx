@@ -1,12 +1,12 @@
 import {
   PendingWakeUp,
   PendingWakeUps,
-} from '../../../docs/mockups/src/components/chat/PendingWakeUps'
+} from '../../ui/components/chat/PendingWakeUps'
 import {
   cancelWakeUpLabel,
   wakeUpTime,
   wakeUpWords,
-} from '../../../docs/mockups/src/components/chat/wakeUpCopy'
+} from '../../ui/components/chat/wakeUpCopy'
 import type { WakeUp } from '../../shared/generated/WakeUp'
 import { ActionButton } from '../ui/actions'
 import { useReaderClock, WakeUpText } from './WakeUpItemLine'

@@ -6,7 +6,7 @@ import {
   memberCancelled,
   notStarted,
   type WakeUpMiss,
-} from '../../../docs/mockups/src/components/chat/wakeUpCopy'
+} from '../../ui/components/chat/wakeUpCopy'
 import { personName } from '../../app/people'
 import type { ChatReaders } from '../../shared/transcript/turn-words'
 import { agentNames } from '../components/AgentMark'

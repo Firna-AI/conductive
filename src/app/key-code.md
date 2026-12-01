@@ -89,8 +89,8 @@ Each path is relative to `src/app/`, the folder of this page.
   `../shell/auth/SignInFrame.tsx`: the frame that the sign-in, the sign-in
   of a join link, and the waitlist share. `../shell/layout/Alone.tsx`: a
   page without the rail, and the wait of the first load.
-- [waitlistCopy.ts](../../docs/mockups/src/screens/waitlistCopy.ts) and
-  [inviteCodeCopy.ts](../../docs/mockups/src/components/settings/inviteCodeCopy.ts):
+- [waitlistCopy.ts](../ui/screens/waitlistCopy.ts) and
+  [inviteCodeCopy.ts](../ui/components/settings/inviteCodeCopy.ts):
   the words of the waitlist and of the invite code that the app and the
   mockups share.
 - `invitations-model.ts`: `InvitationsModel`, the pending invitations,
@@ -100,7 +100,7 @@ Each path is relative to `src/app/`, the folder of this page.
   `setup-steps.ts`: `setupSteps`, the steps that the screens show, and
   `setupOrg`, the org of Get started and of the address `/`. The agent
   step is complete with an own login or an org login that serves.
-- [getStartedCopy.ts](../../docs/mockups/src/screens/getStartedCopy.ts): the
+- [getStartedCopy.ts](../ui/screens/getStartedCopy.ts): the
   setup text that the app and mockups share.
 - `org-model.ts`: the sections, workspaces, repositories, builds, members,
   automations, computer settings, and org logins of one org, with `watch`.
@@ -180,8 +180,16 @@ Each path is relative to `src/app/`, the folder of this page.
   `default-logins.ts`: `newSessionLogin`, the login of a new session of
   the person in an org, from the default logins that the server names,
   and the readers of those default logins for the screens.
-- `panels.ts`: `PanelLayout`, the widths of the panels, whether the right
-  column shows, and `next`, the one rule of their steps.
+- `panels.ts`: `PanelLayout`, the widths of the panels, the split of the
+  right column (`column-split.ts`), the size of the Explain popovers
+  (`explain-size.ts`), and whether the sidebar and the right column show.
+  `stored-size.ts`: `StoredSize`, one size that the user chooses with a
+  handle and that the browser keeps, which each of them uses.
+  `panel-drag.ts`: `moveInRange`, the one rule of the steps of the
+  columns and of the popover, and `panelDrag`, the rule of one drag. Each
+  caller of `moveInRange` gives where Home and End go when its panel
+  shows outside its range: the columns keep the width that shows, and
+  the popover goes to the ends of its range, up to the room by its mark.
 - `resource.ts`: `Resource`, a server value with its confirmed changes and
   its waiting writes, and the errors that prove that the value no longer
   exists. `refresh.ts`: `Refresher`, the shared reads of a part while
@@ -215,8 +223,7 @@ Each path is relative to `src/app/`, the folder of this page.
   share it.
 - `../shell/settings/SkillsSection.tsx`: the Skills section of an admin,
   with the field, the trust switch of `SkillsTrust.tsx`, Save repository,
-  and the list or its notices, from the pure parts and the words of the
-  mockups.
+  and the list or its notices, from the shared parts and words.
 - `../shell/settings/EnvVarsSection.tsx`, `EnvVarForms.tsx`, and
   `EnvVarMark.tsx`: the env var editor of an admin. The Secret switch of a
   row saves its mark at once, and Add variable starts secret. A new value

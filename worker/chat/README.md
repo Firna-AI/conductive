@@ -75,13 +75,25 @@ gives their rules.
   a create. A repeat returns the same message and adds no history.
   Admission cleans an optional `firstSessionTitle` once and saves it before
   the message, in the same transaction.
-- `readChatWorkspaceSummary()` returns the last event number, the last
-  event number with visible output, and whether a dispatched turn runs.
-- `readChatWorkspaceResponse(orgId, workspaceId, appOrigin)` returns the reply of a
-  workspace read or Resume and that summary, as
-  [Browser routes](../lifecycle/README.md#browser-routes) says.
+- `readChatWorkspaceSummary(options?)` returns the last event number, the
+  last event number with visible output, and whether a dispatched turn
+  runs. With `{ messageWaiting: true }`, it also says whether a message
+  waits: a queued message that the runner has not received, or the first
+  message of a create that the chat has not accepted yet. The list read
+  asks this for each starting workspace. An object that runs older code
+  ignores the option and leaves the answer out, which reads as no waiting
+  message.
+- `readChatWorkspaceResponse(orgId, workspaceId, appOrigin, includeSeed)`
+  returns the ordered workspace reply and its chat summary. GET sets
+  `includeSeed`. [Browser routes](../lifecycle/routes.md#browser-routes)
+  gives both reply shapes.
 - `writeAgentSession(input)` accepts trusted tool requests after exact-object, org, archive, and current-sender checks inside the queue.
   The [tools README](../tools/README.md#session-writes) gives its machine routes and resume behavior.
+- `writeMergeQueueFix(fix)` accepts a restack request from the merge queue.
+  [Queue fix admission](queue-fix.ts) checks that each session is idle and
+  uses the newest open session and its login. It stores an ordinary message
+  from the queuer. The turn's terminal transaction saves its report for
+  the workspace alarm.
 - `manageAgentSession(input, origin)` renames, closes, or stops a session for the stored sender of a tool call.
   It runs the same checks inside the queue, and it uses no admission or resume.
   [Queued management](../tools/sessions.md#queued-management) gives its routes and replies.
@@ -179,7 +191,8 @@ Try again replaces the failed first computer without accepting the stored messag
 Its optional acceptance callback saves a tool request in the message transaction.
 `tool-session-write.ts` owns tool request replay and atomic creation with an optional first message.
 `explain-session.ts` checks the selected message and saves the anchored session with its first message in one transaction.
-It reads member messages from their stored records and finished agent answers from paged session history.
+It reads member messages from their stored records and finished agent answers from paged session history, with `agent-message.ts`.
+`get_message` uses the same lookup of finished agent answers.
 `explain-prompt.ts` builds the prompt with the canonical parent session link.
 `ChatRecords` stores each `ToolSessionRequest` beside its accepted session and message.
 The workspace title request removes only the canonical final tool footer from its stored first-message input.
@@ -199,6 +212,9 @@ of the tab and runner sockets across a wake.
 publisher, the event numbers, the runner streams, and the order of the
 runner commands.
 
+[The workspace read state](history.md#the-workspace-read-state) gives the
+stored state and the recovery that the workspace GET uses.
+
 ## Wake-ups
 
 [Wake-ups](../../docs/protocol/wake-ups.md) gives the call and delivery
@@ -206,8 +222,10 @@ rules. [Wake-up key code](key-code-wake-ups.md) gives the store, alarm,
 and delivery entry points. `SessionWakeUps` keeps pending work in the
 workspace object and uses the watch path to deliver an ordinary runner
 message with a separate chat line. The `wakeUp` command field also marks
-watch wakes. The pending reply carries a workspace event number that the
-chat can use with subsequent wake-up events.
+watch wakes. The pending list reads the session records directly and
+returns their workspace event number. A new tab reads the list beside the
+session history. The chat starts its stream after the history cutoff and
+uses the list's event number to apply later wake-up events.
 
 ## Retries
 
@@ -253,10 +271,11 @@ No origin is saved in the chat records or the history.
 
 The chat backend keeps the latest skill lists of the workspace, as
 [The list in the workspace](../../docs/protocol/skill-mentions.md#the-list-in-the-workspace)
-says. The lists are the latest `skills.updated` event of the history, so
-each tab gets them, also while the cloud computer sleeps. A runner report
-passes the output filter first. That filter leaves out each skill whose
-name held a secret value. Then `skill-reports.ts` cuts each description.
+says. The workspace seed carries the latest `skills.updated` event at its
+cutoff, also while the cloud computer sleeps. The history also keeps that
+event for socket replay. A runner report passes the output filter first.
+That filter leaves out each skill whose name held a secret value.
+Then `skill-reports.ts` cuts each description.
 `skill-state.ts` stores the result, and it publishes `skills: null` when the
 list is unavailable. [Chat backend key code](key-code.md) gives both files.
 
@@ -329,7 +348,7 @@ The shared builder refuses every IPv4 and IPv6 address, the product domain, and 
 Dispatch still decrypts and checks the full saved address before it sends a turn.
 `session-login.ts` treats a refused endpoint as an unusable login for linked-session admission and dispatch.
 Its failed-turn cause requires a public HTTPS endpoint with a host name and names the owner and agent.
-A personal endpoint cause points to the account page.
+A personal endpoint cause points to Account settings.
 An org endpoint cause points to the Agents tab of the org settings.
 Runner delivery maps a valid endpoint to an API-key turn-token credential.
 `runner-gateway-command.ts` adds `promptCacheTtl: '1h'` only for a Claude own endpoint turn.

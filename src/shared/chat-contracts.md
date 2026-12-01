@@ -97,7 +97,7 @@ ended event carries the time of the wake-up and its outcome, so each tab
 gives the words of its end line in the local time of its reader.
 `wake-up-paths.ts` builds the routes of the pending wake-ups of a session
 and of Cancel. The words of a time, also past the dates of JavaScript, are
-`wakeUpTime` and `wakeUpTimeUtc` of the mockups' `wakeUpCopy.ts`. The
+`wakeUpTime` and `wakeUpTimeUtc` of [`wakeUpCopy.ts`](../ui/components/chat/wakeUpCopy.ts). The
 Worker imports the UTC words from there too.
 
 ## The browser stream
@@ -105,6 +105,10 @@ Worker imports the UTC words from there too.
 `events.ts` defines the browser stream. Its event numbers span all sessions
 and runner connections of one workspace. A reconnect uses the last stored number.
 The history response gives the point after which live events continue.
+`WorkspaceSeed` in [workspace-state-read.ts](workspace-state-read.ts)
+gives the current reports and failed repairs for a workspace GET. Its
+cutoff is `OrderedWorkspaceResponse.eventNumber` in
+[workspaces.ts](workspaces.ts).
 The optional `error` of `workspace.updated` carries only the saved public
 code and message. A null error clears the previous error. An older event
 without this field keeps the previous error.
