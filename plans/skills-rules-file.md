@@ -1,6 +1,6 @@
 # Rules file of the skills repository
 
-Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered decisions 1 to 4 on 2026-11-28. Decision 5 is open. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered decisions 1 to 4 on 2026-11-28, and decision 5 on 2026-12-01. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 An org admin names one public GitHub skills repository in the Skills
 section of the org settings. The runner copies it into each cloud computer
@@ -202,7 +202,9 @@ question, and added options D, E, and F. Its report is in
 
 ### Decision 5: the org rules file can pull in local files
 
-Open. Asked on 2026-11-28, after the runs of Milestone 3. The options
+Answered on 2026-12-01: Cal chose **D** with "5 = D". The recommendation
+was F. The record below is the item as Cal saw it. Asked on 2026-11-28,
+after the runs of Milestone 3. The options
 check of 2026-11-28 added options F, G, and H, and changed the
 recommendation from D to F. Its evidence is in
 `.context/skills-rules-file/decision-5-check/`.
@@ -271,19 +273,40 @@ decision.
   copy. For any other path, a missing file, or a failed read, it warns in
   the runner log and loads no rules. No turn fails.
 - Before the first copy ends, no rules load, as no skills load.
-- Claude: the place of the file waits for decision 5. With option F, the
-  helper writes `CLAUDE.md` in one fixed runner folder, adds it to
-  `additionalDirectories`, and sets
-  `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`. `settingSources` stays
-  `['project']`. Claude then reads the org file after the repository
-  rules, so its text starts with one line that says the repository rules
-  win on a conflict. Codex gets the same line.
-- If decision 5 keeps the `user` source, the runner also sets
-  `cleanupPeriodDays: 36500` in the flag settings of `claudeStart`.
-  Reason: Milestone 3 showed that the `user` source turns on a 30-day
-  cleanup of the transcripts that the runner resumes. It also loads the
-  user `settings.json`, skills, agents, commands, and output styles of
-  `~/.conductive/claude`, which the runner keeps empty.
+- Imports, from decision 5 D. The helper builds one rules text from the
+  saved file before it gives the text to either agent:
+  - An import candidate is an `@` at the start of a line or after white
+    space, followed by a path that ends at white space. This is Claude's
+    rule. The helper applies it everywhere in the text, also in code
+    blocks and code spans. Reason: a helper that skips code must copy
+    each odd case of Claude's parser, and a missed case leaves a live
+    import.
+  - A candidate whose path is relative, and that resolves to a regular
+    UTF-8 file inside the copy, is replaced by the text of that file. The
+    helper expands that text in the same way, up to five levels, as
+    Claude does. A file that is already open on the path is not expanded
+    again.
+  - Each other candidate stays as text, with a backslash before its `@`.
+    Claude reads `\@` as text, not as an import (Milestone 3). Reason:
+    removal would delete words such as a mention of a person. This is the
+    agent's call within option D, made on 2026-12-01.
+  - A candidate that leaves the copy, such as an absolute path, a `~/`
+    path, or a path that resolves outside the copy, gives a log warning.
+    A candidate that points nowhere gives no warning, because most are
+    mentions.
+  - The expanded text holds no live import. Both agents get the same
+    expanded text.
+- Claude: the helper writes the expanded text to `CLAUDE.md` in the
+  Claude configuration folder that the runner owns, `~/.conductive/claude`,
+  and adds the `user` source to `settingSources`. Claude then reads the
+  org rules first, before the home rules files and the repository rules.
+  The helper removes the file when no rules load.
+- The runner also sets `cleanupPeriodDays: 36500` in the flag settings of
+  `claudeStart`. Reason: Milestone 3 showed that the `user` source turns
+  on a 30-day cleanup of the transcripts that the runner resumes. The
+  `user` source also loads the user `settings.json`, skills, agents,
+  commands, and output styles of `~/.conductive/claude`. The runner
+  writes none of them, and the runner README says so.
 - Codex: the helper writes `AGENTS.md` into the shared Codex home and
   into each session home. It removes these files when no rules load.
   Codex reads its home file before the repository rules.
@@ -293,7 +316,7 @@ decision.
   large repository `AGENTS.md` than `main` does.
 - Home rules files, from decision 4 A with the join. For Codex the order
   is the org rules file, then the home rules file, then the repository
-  rules. Claude's order depends on decision 5.
+  rules. Claude has the same order.
   - Claude reads `~/.claude/CLAUDE.md` and the other home rules files by
     its own search of the parent folders, and it refuses their outside
     imports (Milestone 3). The runner adds nothing for them.
@@ -315,8 +338,8 @@ decision.
 - An org file that is added or changed during a session reaches the
   session at its next turn. For Claude, the new text then comes after the
   repository rules for the rest of that session.
-- The file loads without trust. It holds plain text. Decision 5 decides
-  which `@` imports Claude may follow from it.
+- The file loads without trust. It holds plain text, and decision 5 D
+  stops its imports from reaching files outside the copy.
 - Size, from decision 3: over 32 KiB, the file still loads. The runner
   writes a warning to its log. The lookup sees the size in the file tree,
   and the Skills section shows a notice. Reason for 32 KiB: Codex warns
@@ -379,7 +402,7 @@ Depends on: 1
 - [ ] Add `app/org-settings/cloud-computer/skills/rules-file` where
       `docs/protocol/org-skills.md` and `org-skills-list.md` list the
       mockup pages.
-- [ ] State decision 5.
+- [ ] State decision 5 D: which imports expand, and which stay as text.
 - [ ] State when the rules file updates in
       `docs/protocol/org-skills-copy.md`.
 - [ ] State in `docs/protocol/agent-instructions-delivery.md` that the
@@ -449,7 +472,12 @@ Depends on: 2, 3
 - [ ] Read and check the file at each turn in the helper. Warn for a
       refused path, a failed read, and a file over 32 KiB.
 - [ ] Give the file to Codex, as the design says.
-- [ ] Give the file to Claude, as decision 5 says.
+- [ ] Expand the imports, as the design says for decision 5 D. Add tests
+      for an import inside the copy, a nested import, the depth limit, a
+      loop, an absolute and a `~/` path, a `..` path that leaves the copy,
+      a mention, and a candidate in a code block.
+- [ ] Give the file to Claude with the `user` source and
+      `cleanupPeriodDays`, as the design says.
 - [ ] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
       says for decision 4. Add tests for the join, its order, and a home
       file without an org file.
