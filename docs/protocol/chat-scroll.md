@@ -47,13 +47,17 @@ The terms are those of the [architecture doc](../architecture.md#terms).
   bottom.
 - When the part that the user read no longer shows, such as text in a fold
   that starts closed again, the nearest part that holds it and shows takes
-  its place, such as the line of that fold. When that part would end above
-  the chat at its place, its top shows at the top of the chat.
+  its place, such as the line of that fold. When none of the text, chips,
+  or pictures of that part would show in the chat at its place, its top
+  shows at the top of the chat. So the label of a fold line that the top
+  of the chat cut shows.
 - Reason: the user sees at once where the read text went, and opens the
   fold to read on. A fold that opens again by itself was rejected, because
   each fold starts closed, as
-  [The work of a turn](chat-and-events.md#the-work-of-a-turn) says. The
-  user chose this on 1 December 2026.
+  [The work of a turn](chat-and-events.md#the-work-of-a-turn) says. A move
+  to the top only when that part would end above the chat was rejected,
+  because a fold line that the top of the chat cut under its label then
+  came back with no label in view. The user chose this on 1 December 2026.
 - The places stay while the browser tab keeps the workspace. A reload
   forgets them, and each chat then opens at the bottom.
 - Reason: the user who looks at another tab comes back to read on. A saved

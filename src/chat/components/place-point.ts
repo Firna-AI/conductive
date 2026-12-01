@@ -167,6 +167,25 @@ export function readPoint(
 }
 
 /**
+ * Whether a text, chip, or picture of `element` shows in `view`: a line of
+ * text, or the box of a chip or a picture, that reaches into it. A part that
+ * the page hides does not count. The parts stand line after line, so the
+ * first part that the page shows and that ends under the top edge decides.
+ */
+export function readsIn(element: Element, view: View): boolean {
+  for (const part of partsUnder(element, view.top)) {
+    if (part instanceof Text) {
+      const mark = shown(part) ? characterUnder(part, view.top) : null
+      if (mark) return mark.top < view.bottom
+      continue
+    }
+    const box = boxOf(part)
+    if (shows(part, box) && box.bottom > view.top) return box.top < view.bottom
+  }
+  return false
+}
+
+/**
  * The top of `point` now, or null when it left the page, no longer reaches
  * its character, or the page hides it.
  */

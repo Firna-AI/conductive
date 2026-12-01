@@ -13,15 +13,15 @@ import { MOUNTED_TEST_TIMEOUT, press, waitFor } from '../../test-support/mount'
 import { sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
-import { paragraphHeights, rowFoldBlocks } from './block-layout-test-kit'
+import { foldLineLabels, paragraphHeights } from './block-layout-test-kit'
 import { layOutChat } from './chat-layout-test-kit'
 import { said } from './event-kit'
 import {
   ended,
   fold,
-  message,
   mountLongTurn,
   older,
+  openFoldOfEndedTurn,
 } from './reading-place-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -114,22 +114,28 @@ describe('the place of each session tab', () => {
   })
 
   it('shows the line of a fold that starts closed again at the top of the chat, when the reader read in the open fold before another tab showed', async () => {
-    const { emit, resize } = await mountLongTurn()
-    await act(async () => emit(ended('finished', 'turn-3')))
-    for (const id of ['ask-4', 'ask-5', 'ask-6', 'ask-7']) {
-      const asked = { ...message, id, text: `Message ${id}.` }
-      await act(async () => emit({ type: 'message.accepted', message: asked }))
-    }
-    await waitFor(() => queryByText('Message ask-7.'), 'the newer messages')
-    const chat = layOutChat({ blockHeight: rowFoldBlocks, width: () => 600 })
-    await resize()
-    await press(byText(fold))
-    await resize()
+    const mounted = await mountLongTurn()
+    const chat = await openFoldOfEndedTurn(mounted)
     chat.read(byText('Step 12.'), 100)
     expect(chat.scrollTop()).toBeLessThan(0)
 
     await visitOtherTab()
-    await resize()
+    await mounted.resize()
+    expect(chat.topOf(chat.rowOf(fold))).toBe(100)
+  })
+
+  it('shows the line of a fold that starts closed again at the top of the chat, when the top of the chat cut that line under its label before another tab showed', async () => {
+    const mounted = await mountLongTurn()
+    // The label of each line takes the top 20 px of its 40 px.
+    const chat = await openFoldOfEndedTurn(mounted, {
+      charactersPerLine: () => 40,
+      innerBox: foldLineLabels,
+    })
+    chat.read(chat.rowOf(fold), 70)
+    expect(chat.scrollTop()).toBeLessThan(0)
+
+    await visitOtherTab()
+    await mounted.resize()
     expect(chat.topOf(chat.rowOf(fold))).toBe(100)
   })
 

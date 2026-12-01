@@ -152,7 +152,8 @@ the read row after output came in the meantime. It also checks the read
 text of a long answer when a picture above it draws its box again, then
 its picture, and the place of the answer when the read paragraph no longer
 shows. When the reader read in an open fold, the line of the fold, which
-starts closed again, shows at the top of the chat. It also checks the
+starts closed again, shows at the top of the chat, also when the top of
+the chat cut that line under its label. It also checks the
 bottom
 for a reader at the bottom, for a read row that folded away, and for a
 session that kept no place, the read row of a session whose sent message
@@ -179,7 +180,10 @@ block of a row, such as each paragraph of an answer or each step of a
 fold that is a row, which `components/block-layout-test-kit.ts` lays out
 one under the other, the box of a part of a block, and a box for the text
 of a block, which can wrap on lines of a number of characters, and the
-width of the transcript and its blocks. As a browser, its
+width of the transcript and its blocks. `foldLineLabels` puts the parts of
+a fold line in the top 20 px of the line, as its label stands.
+`openFoldOfEndedTurn` of `components/reading-place-test-kit.tsx` ends the
+long turn under newer messages and opens its fold. As a browser, its
 `checkVisibility()` says that the content of a closed fold does not show,
 and `scrollBy` scrolls by a distance, as a turn of the wheel does.
 `components/TabDrag.dom.test.tsx` mounts the chat with the real

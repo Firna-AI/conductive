@@ -40,7 +40,6 @@
   - `plans/follow-ups/chat-keeper-per-session.md`, the same test: its option B mounts the chat again at each switch of tabs, which runs the restore that D changes, in `TabPlace.dom.test.tsx`.
   - `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same function: it names `showPlace`.
   - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same file: option E changes the markup of `FilePicture` that the picture guide describes.
-  - `plans/follow-ups/chat-place-fold-line-label-above.md`, the same code: its option B changes the condition with which `showPlace` places the fallback.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can stop the reads of the pictures while the reader reads.
 - **Recommendation:** D. It gives the tab return and the live correction one fallback at about the cost of B, and B leaves the live jump.
 - **Action:** fix after merge, apply D, because the case is rare and the two fix rounds of the branch that found it are used.

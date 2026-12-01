@@ -45,7 +45,6 @@
   - `plans/follow-ups/composer-bar-layout-test.md`, a shared harness, for a browser test of the composer bar.
   - `plans/follow-ups/chat-place-search-starts-inside-part.md`, a shared check: happy-dom applies no picture CSS, so B can add words beside a cut picture that came.
   - `plans/follow-ups/chat-place-fallback-off-point-path.md`, a shared check: B can turn the pictures into links while the reader reads, with "Stop the sandbox" of the development page.
-  - `plans/follow-ups/chat-place-fold-line-label-above.md`, a shared check: B checks a tab return after a read in an open fold.
   - `plans/follow-ups/chat-place-script-scroll-snap-back.md`, a shared check: B can scroll with real input and with a script.
   - `plans/follow-ups/chat-place-move-without-size-change.md`, a shared check: B can add a resize of the box, such as a composer that grows, while the reader reads higher up.
 - **Recommendation:** B. It uses the desktop harness that already runs in CI, and it checks the real layout that the keeper depends on, with no new gate step.

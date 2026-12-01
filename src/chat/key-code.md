@@ -252,8 +252,10 @@ is relative to `src/chat/`, the folder of this guide.
   follows these steps. `showPlace` shows a kept place exactly, with that
   point at its place, also when a picture above it draws its box again.
   When the point no longer shows, such as in a fold that starts closed
-  again, the deepest element of the steps that shows takes its place, and
-  its top shows at the top of the box when it would end above the box.
+  again, the deepest element of the steps that shows takes its place. Its
+  top shows at the top of the box when `readsIn` of
+  `components/place-point.ts` finds no text, chip, or picture of it that
+  would show in the box at its place.
   `revealRowTop` shows the top of a row only when it is above the box, as
   the answer of the popover needs. `ChatController.places` keeps the place
   of each session tab, and `PlaceMemory`, which only `placeMemory` builds,

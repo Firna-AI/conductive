@@ -34,6 +34,6 @@
   - `plans/follow-ups/chat-place-script-scroll-snap-back.md` and `plans/follow-ups/explain-answer-top-after-resize.md`, the same file: they change the observers and the `answer` effect of `useReadingPlace`, which B moves.
   - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same test: it changes the restore that runs at each switch, in `TabPlace.dom.test.tsx`.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can check the scroll at a switch of session tabs.
-  - `plans/follow-ups/chat-place-fallback-off-point-path.md` and `plans/follow-ups/chat-place-fold-line-label-above.md`, the same test: they change the restore that runs at each switch, in `TabPlace.dom.test.tsx`.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same test: it changes the restore that runs at each switch, in `TabPlace.dom.test.tsx`.
 - **Recommendation:** B. A key is the React way to give each session its own state.
 - **Action:** fix after merge, apply B, because it changes the mount of the chat box and needs a browser check.

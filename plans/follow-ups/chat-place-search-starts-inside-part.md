@@ -37,7 +37,6 @@
   - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same code: the point that this item fixes also sets the fallback of that item.
   - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same code: B makes the sentence of `src/chat/answer-pictures.md` on the label of a box true again.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: happy-dom applies no picture CSS, so its desktop spec can add words beside a cut picture that came.
-  - `plans/follow-ups/chat-place-fold-line-label-above.md`, the same code: both change the search of the point in `place-point.ts`.
   - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same code: its option A builds a saved quote from the read point that this item fixes.
   - `plans/follow-ups/css-module-tests-accept-missing-classes.md`, the same file: its option A loads more CSS modules in the tests, such as `AnswerPicture.module.css`, which would give the regression of this item the real display of the `img`.
 - **Recommendation:** B. It uses the boundary that the walker already uses, and it also fixes the chip and the label of a box.

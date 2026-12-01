@@ -2,13 +2,20 @@ import { act, useState, type ReactNode } from 'react'
 import { vi } from 'vitest'
 import { createApiClient } from '../../app/api/client'
 import type { WorkspaceEvent } from '../../shared/events'
-import { queryByText } from '../../test-support/dom-queries'
+import { byText, queryByText } from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
-import { holdAnimationFrames, mount, waitFor } from '../../test-support/mount'
+import {
+  holdAnimationFrames,
+  mount,
+  press,
+  waitFor,
+} from '../../test-support/mount'
 import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import { WorkspaceChat } from '../WorkspaceChat'
+import { rowFoldBlocks } from './block-layout-test-kit'
+import { layOutChat } from './chat-layout-test-kit'
 import { ended, said, turn, update } from './event-kit'
 
 // The long turn of the chat, for the tests of the reader's place. happy-dom
@@ -123,4 +130,32 @@ export async function mountLongTurn() {
   await waitFor(() => queryByText('Each field has its tests.'), 'the long turn')
   const showPage = (page: ReactNode) => act(async () => setPage(page))
   return { emit, resize, showPage, server }
+}
+
+/**
+ * Ends the long turn of `mounted` under four newer messages, lays the chat out
+ * with the line and the steps of its fold, and opens the fold, as a click
+ * on its line does. `layout` adds options of `layOutChat`.
+ */
+export async function openFoldOfEndedTurn(
+  mounted: Awaited<ReturnType<typeof mountLongTurn>>,
+  layout: Parameters<typeof layOutChat>[0] = {},
+) {
+  await act(async () => mounted.emit(ended('finished', 'turn-3')))
+  for (const id of ['ask-4', 'ask-5', 'ask-6', 'ask-7']) {
+    const asked = { ...message, id, text: `Message ${id}.` }
+    await act(async () =>
+      mounted.emit({ type: 'message.accepted', message: asked }),
+    )
+  }
+  await waitFor(() => queryByText('Message ask-7.'), 'the newer messages')
+  const chat = layOutChat({
+    blockHeight: rowFoldBlocks,
+    width: () => 600,
+    ...layout,
+  })
+  await mounted.resize()
+  await press(byText(fold))
+  await mounted.resize()
+  return chat
 }

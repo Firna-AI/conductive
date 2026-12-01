@@ -1,5 +1,6 @@
 import type { TabPlaces } from '../../app/tab-places'
 import type { Reading } from './place-marks'
+import { readsIn } from './place-point'
 import {
   pointAt,
   pointStepOf,
@@ -121,13 +122,13 @@ function rowOf(transcript: Element, key: string): Element | null {
  * Shows `place` in `scroller`, with the point that the reader read at the
  * top of the box at its place again. When that point no longer shows, the
  * deepest element of its steps that shows takes its place, such as the
- * line of a fold that starts closed again. When that element would end
- * above the box at its place, its top shows at the top of the box, so the
- * reader sees where the point went. The box keeps its bottom in place, so
- * a scroll position of 0 is the bottom. A row that the transcript no longer
- * shows, such as a run of tool calls that a work fold took, gives the
- * bottom, because a guess at another row can show a place that the reader
- * never read.
+ * line of a fold that starts closed again. When no text, chip, or picture
+ * of that element would show in the box at its place, such as the label of
+ * that line, its top shows at the top of the box, so the reader sees where
+ * the point went. The box keeps its bottom in place, so a scroll position
+ * of 0 is the bottom. A row that the transcript no longer shows, such as a
+ * run of tool calls that a work fold took, gives the bottom, because a
+ * guess at another row can show a place that the reader never read.
  */
 export function showPlace(
   scroller: HTMLElement,
@@ -139,15 +140,19 @@ export function showPlace(
     scroller.scrollTop = 0
     return
   }
-  const edge = scroller.getBoundingClientRect().top
+  const box = scroller.getBoundingClientRect()
   const point = pointAt(row, place.point)
   if (point) {
-    scroller.scrollTop += point.top - (edge + point.offset)
+    scroller.scrollTop += point.top - (box.top + point.offset)
     return
   }
-  const { top, bottom, offset } = stepDown(row, place.offset, place.steps)
-  const distance = bottom - top + offset > 0 ? offset : 0
-  scroller.scrollTop += top - (edge + distance)
+  const { element, top, offset } = stepDown(row, place.offset, place.steps)
+  // How far the element moves to its place: the box shows at its place
+  // what shows now in the box moved the other way.
+  const move = box.top + offset - top
+  const view = { top: box.top - move, bottom: box.bottom - move }
+  const distance = readsIn(element, view) ? offset : 0
+  scroller.scrollTop += top - (box.top + distance)
 }
 
 /**

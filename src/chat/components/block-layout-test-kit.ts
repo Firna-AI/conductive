@@ -43,6 +43,16 @@ export const rowFoldBlocks: BlockHeight = (element) => {
 }
 
 /**
+ * The label of each fold line, its `<summary>`: the elements in the line,
+ * such as its icons, stand in the top 20 px of the block that holds them,
+ * as the label of a line 40 px high does, beside the text of the line.
+ */
+export const foldLineLabels: InnerBox = (element, block) =>
+  element.closest('summary')
+    ? DOMRect.fromRect({ y: block.top, width: block.width, height: 20 })
+    : undefined
+
+/**
  * The blocks of `row`: the elements in it that `blockHeight` gives a height,
  * none inside another, in their order.
  */
