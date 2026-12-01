@@ -14,11 +14,15 @@ import { RulesFileNotice } from '../../ui/components/settings/SkillsRulesFile'
 import type { ComputerModel } from '../../app/computer-model'
 import { rulesFileNotice, shownSkills } from '../../app/skills-lookup'
 import {
+  followSkillsDraft,
   namesSkillsRepository,
   replacesSkillsRepository,
   sameSkillsChoice,
+  settleSkillsDraft,
+  skillsDraft,
   withSkillsRepository,
   type SkillsChoice,
+  type SkillsDraft,
 } from '../../app/skills-trust'
 import { useStore, valueOf } from '../../app/store'
 import type { SkillsRepositoryLookupResponse } from '../../shared/org-settings'
@@ -26,7 +30,7 @@ import { DEFAULT_SKILLS_RULES_FILE } from '../../shared/skills-repository-settin
 import { ActionButton } from '../ui/actions'
 import { LoadFailure } from '../ui/LoadFailure'
 import { useAction } from '../ui/useAction'
-import { useSavedDraft } from '../ui/useSavedDraft'
+import { useSavedDraft, type DraftMode } from '../ui/useSavedDraft'
 import { Loaded } from './LoadState'
 import { RulesFile } from './SkillsRulesFile'
 import { TrustSwitch } from './SkillsTrust'
@@ -36,6 +40,26 @@ const noSkillsIcons: Readonly<Record<NoSkillsCause, LucideIcon>> = {
   private: Lock,
   'not-found': SearchX,
   'without-skills': FolderSearch,
+}
+
+/**
+ * How the draft of the section follows the saved choice, as
+ * `followSkillsDraft` and `settleSkillsDraft` say. No newer saved choice
+ * counts as the answer of a save, so a changed value keeps what went out
+ * while its save waits, and the success of the save settles it.
+ */
+const skillsDraftMode: DraftMode<SkillsDraft> = {
+  same: sameSkillsChoice,
+  follow: (state, saved) => ({
+    ...state,
+    saved,
+    draft: followSkillsDraft(state.draft, state.saved, saved),
+  }),
+  settle: ({ draft, saved, sent }) => ({
+    saved,
+    draft: sent ? settleSkillsDraft(draft, saved, sent.value) : draft,
+    sent: null,
+  }),
 }
 
 /**
@@ -121,9 +145,13 @@ function LookupResults(props: {
  * with an empty Rules file field. While that field is empty, it suggests
  * the `global/AGENTS.md` that the lookup found in the saved repository.
  * Save repository waits for a change of any of them, and saves them in
- * one write. A failed save keeps the draft. The draft settles to the
- * choice that the answer saved, such as an untrusted repository when the
- * Worker saved no grant.
+ * one write. The write sends the path and the trust choice only when the
+ * draft changed them, so a save never brings back a value that another
+ * admin saved later. While the field names the saved repository, each
+ * value that the admin did not change shows the newest saved value. A
+ * failed save keeps the draft. The draft settles to the choice that the
+ * answer saved, such as an untrusted repository when the Worker saved no
+ * grant.
  */
 export function SkillsSection(props: {
   computer: ComputerModel
@@ -132,13 +160,14 @@ export function SkillsSection(props: {
 }) {
   const { computer, saved } = props
   const { field } = useControlSizes()
-  const draft = useSavedDraft(saved, sameSkillsChoice)
+  const draft = useSavedDraft(skillsDraft(saved, saved), skillsDraftMode)
   const lookup = useStore(computer.skills)
   const save = useAction(
-    () => draft.save((choice) => computer.saveSkillsRepository(choice)),
+    () => draft.save((sent) => computer.saveSkillsRepository(sent)),
     'The skills repository was not saved',
   )
   const choice = draft.draft
+  const edit = (next: SkillsChoice) => draft.change(skillsDraft(next, saved))
   const changed = !sameSkillsChoice(choice, saved)
   const replaced = replacesSkillsRepository(choice.repository, saved.repository)
   const suggests = !replaced && valueOf(lookup)?.hasDefaultRulesFile === true
@@ -167,9 +196,7 @@ export function SkillsSection(props: {
         autoCorrect={false}
         hint={copy.hint}
         label={copy.label}
-        onChangeText={(text) =>
-          draft.change(withSkillsRepository(choice, text, saved))
-        }
+        onChangeText={(text) => edit(withSkillsRepository(choice, text, saved))}
         onSubmitEditing={submit}
         placeholder={copy.placeholder}
         size={field}
@@ -180,13 +207,13 @@ export function SkillsSection(props: {
         <>
           <RulesFile
             cleared={replaced && saved.rulesFile !== ''}
-            onChange={(rulesFile) => draft.change({ ...choice, rulesFile })}
+            onChange={(rulesFile) => edit({ ...choice, rulesFile })}
             onSubmit={submit}
             suggestion={suggests ? DEFAULT_SKILLS_RULES_FILE : undefined}
             value={choice.rulesFile}
           />
           <TrustSwitch
-            onChange={(trusted) => draft.change({ ...choice, trusted })}
+            onChange={(trusted) => edit({ ...choice, trusted })}
             replaced={replaced}
             trusted={choice.trusted}
           />

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
+import { HeldRequests } from '../../app/test-kit'
 import { accessibleName, byRole } from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
 import {
@@ -21,6 +22,7 @@ import {
   settingsWrites,
   skillsOf,
   skillsPath,
+  trustOf,
 } from './test-skills'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -39,7 +41,7 @@ function controlsOf(section: HTMLElement): string[] {
 }
 
 describe('the rules file of an admin', () => {
-  test('the empty field suggests global/AGENTS.md of the saved repository, Use this file only fills the field and moves the focus to it, Save sends the path, and a later trust change sends no path', async () => {
+  test('the empty field suggests global/AGENTS.md of the saved repository, Use this file only fills the field and moves the focus to it, Save sends the path without the trust choice, and a later trust change sends no path', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     server.json('GET', settingsPath, settingsWith(''))
@@ -109,7 +111,6 @@ describe('the rules file of an admin', () => {
         {
           skillsRepository: 'acme/agent-skills',
           skillsRulesFile: 'global/AGENTS.md',
-          trustedSkillsRepository: '',
         },
         {
           skillsRepository: 'acme/agent-skills',
@@ -205,6 +206,40 @@ describe('the rules file of an admin', () => {
         rules: { value: 'global/AGENTS.md', hint, suggestion: null },
         saveOff: true,
       },
+    })
+  })
+
+  test('a trust change made while a path save waits stays, and the path settles to the spelling that the Worker saved', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer()
+    const held = new HeldRequests(server)
+    server.json('GET', settingsPath, settingsWith(''))
+    server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
+    const view = await mountedTab(server, { fetch: held.fetch })
+    const input = rulesField(view)
+    if (!input) throw new Error('The Rules file field is missing.')
+    typeText(input, './global/AGENTS.md')
+    server.json('PATCH', settingsPath, settingsWith('global/AGENTS.md'))
+    held.holdAnswer('PATCH', settingsPath)
+    click(byRole('button', 'Save repository', view))
+    click(byRole('switch', 'Trust this skills repository', view))
+    held.release('PATCH', settingsPath)
+    await settle()
+    expect({
+      rules: rulesOf(view)?.value,
+      trust: trustOf(view)?.on,
+      saveOff: saveOff(view),
+      writes: await settingsWrites(server),
+    }).toEqual({
+      rules: 'global/AGENTS.md',
+      trust: true,
+      saveOff: false,
+      writes: [
+        {
+          skillsRepository: 'acme/agent-skills',
+          skillsRulesFile: './global/AGENTS.md',
+        },
+      ],
     })
   })
 })

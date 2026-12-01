@@ -11,12 +11,8 @@ import { BuildLogFollower, type BuildLog } from './build-log-follower'
 import type { Delay } from './events'
 import { latestBuild, type OrgModel } from './org-model'
 import { SkillsLookup } from './skills-lookup'
-import {
-  savedSkillsChoice,
-  skillsChoiceWrite,
-  type SkillsChoice,
-} from './skills-trust'
-import { Store, valueOf, type Loadable, type Readable } from './store'
+import { skillsChoiceWrite, type SkillsDraft } from './skills-trust'
+import { Store, type Loadable, type Readable } from './store'
 
 export type ScriptKind = 'installScript' | 'startupScript'
 
@@ -183,23 +179,21 @@ export class ComputerModel {
   }
 
   /**
-   * Saves the skills repository as the admin typed it, with its rules file
-   * and its trust choice, in one write. A grant names the repository of the
-   * same write, so it never trusts another repository, and a choice that is
-   * off sends an empty name. The path goes out only when it or the
-   * repository differs from the saved settings, as `skillsChoiceWrite`
-   * says. The Worker stores a link from GitHub as owner/name, empty text
-   * removes the repository, and the answer gives the choice that took
+   * Saves the skills repository as the admin typed it, in one write with
+   * the rules file and the trust choice that the draft records as edited,
+   * as `skillsChoiceWrite` says. The Worker keeps each other value as it
+   * stores it, also a value that another admin saved after this tab read
+   * the settings. A grant names the repository of the same write, so it
+   * never trusts another repository, and a choice that is off sends an
+   * empty name. The Worker stores a link from GitHub as owner/name, empty
+   * text removes the repository, and the answer gives the choice that took
    * effect. The list belongs to the saved repository, so after the save the
    * list of the old repository goes, and the lookup runs again while the
    * tab shows.
    */
-  async saveSkillsRepository(choice: SkillsChoice): Promise<void> {
+  async saveSkillsRepository(draft: SkillsDraft): Promise<void> {
     const run = this.generation
-    const settings = valueOf(this.saved.store.get())
-    await this.write(
-      skillsChoiceWrite(choice, settings && savedSkillsChoice(settings)),
-    )
+    await this.write(skillsChoiceWrite(draft))
     if (run !== this.generation) return
     this.lookup.afterSave(() => run === this.generation)
   }

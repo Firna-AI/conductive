@@ -4,6 +4,7 @@ import { FakeApiServer } from '../test-support/fake-api'
 import { coreFixtures, FAKE_IDS } from '../test-support/fixtures/core'
 import { ComputerModel } from './computer-model'
 import { OrgModel } from './org-model'
+import { savedSkillsChoice, skillsDraft } from './skills-trust'
 import { valueOf } from './store'
 import {
   flushMicrotasks,
@@ -17,6 +18,11 @@ const settingsPath = orgSettingsPaths.settings(FAKE_IDS.org)
 const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
 const saved = coreFixtures().settings.settings
 const changed = { ...saved, skillsRepository: 'acme/new-skills' }
+/** The draft of an admin who typed acme/new-skills in place of the saved repository. */
+const newRepository = skillsDraft(
+  { repository: 'acme/new-skills', rulesFile: '', trusted: false },
+  savedSkillsChoice(saved),
+)
 const oldSkills = {
   repository: 'acme/agent-skills',
   skills: ['old-skill'],
@@ -56,11 +62,7 @@ async function openTab(holdSettings = false) {
 test('a reopened tab follows the repository saved by its closed tab', async () => {
   const { server, held, computer, open } = await openTab()
   held.hold('PATCH', settingsPath)
-  const saving = computer.saveSkillsRepository({
-    repository: 'acme/new-skills',
-    rulesFile: '',
-    trusted: false,
-  })
+  const saving = computer.saveSkillsRepository(newRepository)
   computer.stop()
   const reopened = open()
   await flushMicrotasks()
@@ -204,11 +206,7 @@ test('an older lookup cannot replace the lookup after a repository save', async 
   await flushMicrotasks()
   server.json('PATCH', settingsPath, { settings: changed })
   server.json('GET', skillsPath, newSkills)
-  await computer.saveSkillsRepository({
-    repository: 'acme/new-skills',
-    rulesFile: '',
-    trusted: false,
-  })
+  await computer.saveSkillsRepository(newRepository)
   await flushMicrotasks()
   held.release('GET', skillsPath)
   await reading
