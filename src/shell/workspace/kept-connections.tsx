@@ -12,10 +12,10 @@ import { useWorkspaceFiles } from './files/workspace-files'
  * whole screen: on desktop and on each tab of a phone. So the pull request
  * bar knows the local work also while a phone shows the chat, the Preview
  * tool and the Preview tabs read one list, and each tab of an HTML file
- * reads one files preview. The address of a preview that the list lacks
- * reads the state of that preview. The parts that show files, previews, or services only read the
- * same stores. An archived workspace has no file lists and no
- * previews, so its stores stay stopped. The services connect while the
+ * reads one files preview. The link page of a preview link resolves as
+ * `usePreviewLookup` says. The parts that show files, previews, or
+ * services only read the same stores. An archived workspace has no file
+ * lists and no previews, so its stores stay stopped. The services connect while the
  * computer runs. The files preview opens only in a running period that the
  * open of the visit confirmed, as `useFilesPreviewConnection` says.
  */
