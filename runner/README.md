@@ -113,10 +113,13 @@ output styles, and `rules/` out of `~/.conductive/claude`. Claude reads
 those entries when the `user` source is enabled.
 
 API-key and ChatGPT turns use the same Codex home for a given session
-across resumes. The helper links `sessions` and `archived_sessions` to
-the shared Codex storage. Codex uses the shared SQLite database by
-default. A session home can also link the shared `config.toml`, `rules`,
-and `skills` when those entries exist.
+across resumes. Before each start, the helper links the top-level
+entries of the shared Codex home, including `sessions` and
+`archived_sessions`. A shared `config.toml` can use relative paths through
+those entries. The helper skips `AGENTS.md`, `AGENTS.override.md`,
+`auth.json`, `.auth-*`, and `session-homes`. It removes stale links it made
+and keeps existing session files. Codex uses the shared SQLite database
+by default.
 
 The helper writes the combined `AGENTS.md` only in the session home
 before it starts Codex. It reads member rules from the shared home as

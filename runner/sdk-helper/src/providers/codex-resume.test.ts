@@ -76,13 +76,17 @@ async function fixture(
   return { ...h, events, start }
 }
 
-it('resumes an API-key thread with the shared Codex settings and saved data', async () => {
+it('resumes an API-key thread with a relative instructions path and shared data', async () => {
   const h = await fixture()
   const storage = codexStorageHome(h.options.home)
+  const instructions = 'instructions/model.md'
+  const config = `model_instructions_file = "${instructions}"`
   await mkdir(join(storage, 'sessions'), { recursive: true })
   await mkdir(join(storage, 'archived_sessions'))
+  await mkdir(join(storage, 'instructions'))
   await mkdir(join(storage, 'skills'))
-  await writeFile(join(storage, 'config.toml'), 'model = "saved-model"')
+  await writeFile(join(storage, 'config.toml'), config)
+  await writeFile(join(storage, instructions), 'Saved model instructions')
   await writeFile(join(storage, 'sessions', 'saved.jsonl'), 'saved turn')
   await writeFile(join(storage, 'archived_sessions', 'old.jsonl'), 'old turn')
   await writeFile(join(storage, 'skills', 'SKILL.md'), 'saved skill')
@@ -99,8 +103,9 @@ it('resumes an API-key thread with the shared Codex settings and saved data', as
   const { env } = h.servers.requests[0]
   const home = env.CODEX_HOME ?? ''
   expect(env.CODEX_SQLITE_HOME).toBe(storage)
-  expect(await readFile(join(home, 'config.toml'), 'utf8')).toBe(
-    'model = "saved-model"',
+  expect(await readFile(join(home, 'config.toml'), 'utf8')).toBe(config)
+  await expect(readFile(join(home, instructions), 'utf8')).resolves.toBe(
+    'Saved model instructions',
   )
   expect(await readFile(join(home, 'sessions', 'saved.jsonl'), 'utf8')).toBe(
     'saved turn',
