@@ -83,10 +83,11 @@ A failed copy warns and stops no start or turn.
 Each helper start gets the optional `HelperOptions.orgSkills` value. It is
 absent when `CONDUCTIVE_SKILLS_REPOSITORY` holds no valid name. Otherwise
 its `OrgSkills` value carries the configured `repository`, `trustedRepository` from
-`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, and the leased current complete
-folder as `directory` when one exists. A present value keeps its trust
-policy also without a folder. [Runner configuration](configuration.md) gives both
-variables.
+`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, the optional `rulesFile` from
+`CONDUCTIVE_SKILLS_RULES_FILE`, and the leased current complete folder as
+`directory` when one exists. A present value keeps its trust policy also
+without a folder. [Runner configuration](configuration.md) gives the
+repository and trust variables.
 
 The helper uses the shared folder rule and compares names as each agent
 shows them. Workspace skills win. Duplicate org names keep the first path.
@@ -99,6 +100,20 @@ The Codex view does not depend on trust. The helper
 and the trust policy.
 Claude gets skill links in an additional directory. Codex gets extra skill
 roots. Existing turns keep their folders. The next turn gets updates.
+
+Before each turn, the helper reads and expands the rules file from the
+same copy. It writes the expanded text to `~/.conductive/claude/CLAUDE.md`
+for Claude. It enables the `user` setting source for that file and sets
+`cleanupPeriodDays: 36500` to keep transcripts for resumed sessions. Keep
+user settings, skills, agents, commands, output styles, and `rules/` out
+of `~/.conductive/claude`. Claude reads those entries when the `user`
+source is enabled.
+
+For Codex, the helper writes `AGENTS.md` in the shared Codex home and in
+the active session home when it uses one. That file starts with the org
+rules and can also hold the member's home rules. The helper reports rule
+warnings through the private runner log. [Org rules file](../docs/protocol/org-skills-rules-file.md)
+gives the read, import, and home rules requirements.
 
 The runner removes escaping and dangling links before publication.
 It reclaims retired copies after their last helper closes. Its startup
@@ -199,6 +214,8 @@ tools that time the first agent start after a resume.
 
 [Key code](key-code.md) lists the entry points of the runner, and the
 guides that give the entry points of each part.
+[Rules file](sdk-helper/src/providers/rules-file.ts) reads and expands
+the org rules and writes the files that the providers load.
 
 ## Related docs
 

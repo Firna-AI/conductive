@@ -1,7 +1,9 @@
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { codexStorageHome } from './codex-credentials'
 import type { ProviderLifetime } from './lifetime'
+import { readHomeRules, readOrgRules, writeRulesFile } from './rules-file'
 import { prepareSkillView } from './skill-view'
 import type { ProviderOptions } from './types'
 
@@ -59,4 +61,32 @@ export async function prepareCodexSkills(
     )
     return { extraRoots: [], args: [], inputs: new Map() }
   }
+}
+
+export async function prepareCodexRules(
+  options: ProviderOptions,
+  sessionHome: string | undefined,
+): Promise<void> {
+  const org = await readOrgRules(options)
+  const home = await readHomeRules(
+    join(options.home, '.codex', 'AGENTS.md'),
+    'Codex',
+    options.warn,
+  )
+  if (org !== null && home.exists)
+    options.warn('Codex home rules exist alongside the org rules file.')
+  const rules =
+    org !== null && home.text !== null && org !== home.text
+      ? `<!-- Org rules file -->\n${org}\n\n<!-- Home rules file -->\n${home.text}`
+      : (org ?? home.text)
+  const homes = new Set(
+    [codexStorageHome(options.home), sessionHome].filter(
+      (home) => home !== undefined,
+    ),
+  )
+  await Promise.all(
+    [...homes].map((home) =>
+      writeRulesFile(join(home, 'AGENTS.md'), rules, 'Codex', options.warn),
+    ),
+  )
 }

@@ -10,7 +10,7 @@ import { writeCodexCredentials } from './codex-credentials'
 import { codexNotification } from './codex-events'
 import { codexStdioServer } from './codex-mcp'
 import { checkCodexGateway, codexSettings } from './codex-settings'
-import { prepareCodexSkills } from './codex-skills'
+import { prepareCodexRules, prepareCodexSkills } from './codex-skills'
 import { openCodexThread } from './codex-thread'
 import { readComputerServer } from './computer-mcp'
 import { prepareProviderHome } from './environment'
@@ -89,6 +89,7 @@ export function createCodexFactory(
     let closed = false
     let rpc: JsonRpc
     try {
+      await prepareCodexRules(options, settings.env.CODEX_HOME)
       options.signal?.throwIfAborted()
       const args = [
         codexBinary(),

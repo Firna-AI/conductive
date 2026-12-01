@@ -68,6 +68,9 @@ function orgSkills(value: unknown): OrgSkills | null {
     ...(input.directory === undefined
       ? {}
       : { directory: nullable(input.directory) }),
+    ...(typeof input.rulesFile === 'string'
+      ? { rulesFile: input.rulesFile }
+      : {}),
   }
 }
 

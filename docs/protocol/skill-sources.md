@@ -25,8 +25,8 @@ decision number names a decision of the change that adds the
     skills and the skills of the Codex home.
 - The Claude list holds each skill of
   `<repository>/.claude/skills/<folder>/SKILL.md`, in the folder of the
-  workspace's own repository. Reason: the runner starts Claude with the
-  settings of the project only.
+  workspace's own repository. Reason: the runner keeps the Claude user
+  folder free of skills.
 - The Claude list leaves out a skill whose front matter sets
   `user-invocable` to a value that Claude does not read as true, such as
   `false`. Reason: Claude hides such a skill from the menu of its user.

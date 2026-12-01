@@ -16,4 +16,8 @@ export type OrgSkills = {
    * Immutable available copy, absent before a successful copy or restore.
    */
   directory?: string | null
+  /**
+   * Saved path of the optional rules file, relative to the copy.
+   */
+  rulesFile?: string | null
 }

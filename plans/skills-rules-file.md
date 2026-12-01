@@ -453,54 +453,54 @@ evidence under `.context/skills-rules-file/`.
 
 Depends on: 2, 3
 
-- [ ] Add the migration with the column and the trigger. Follow
+- [x] Add the migration with the column and the trigger. Follow
       [Keep the previous Worker working](../migrations/README.md#keep-the-previous-worker-working).
-- [ ] Read and save the path in `worker/app-api/feature-settings.ts` and
+- [x] Read and save the path in `worker/app-api/feature-settings.ts` and
       `worker/app-api/feature-settings-data.ts`, and in
       `src/shared/org-settings.ts`.
-- [ ] Add two values to the lookup in `worker/app-api/feature-skills.ts`:
+- [x] Add two values to the lookup in `worker/app-api/feature-skills.ts`:
       whether the tree holds `global/AGENTS.md`, and the kind and the size
       of the saved path. Add Worker tests for both, and for a cut tree.
-- [ ] Add a Worker test for a Save that sends a new repository and a
+- [x] Add a Worker test for a Save that sends a new repository and a
       path together.
-- [ ] Pass `CONDUCTIVE_SKILLS_RULES_FILE` in
+- [x] Pass `CONDUCTIVE_SKILLS_RULES_FILE` in
       `worker/lifecycle/sandbox-environment.ts`.
-- [ ] Add Worker tests for Save, the clear on a changed repository, the
+- [x] Add Worker tests for Save, the clear on a changed repository, the
       lookup, and the sandbox environment.
 
 ## Milestone 5: Runner and helper
 
 Depends on: 2, 3
 
-- [ ] Read `CONDUCTIVE_SKILLS_RULES_FILE` in
+- [x] Read `CONDUCTIVE_SKILLS_RULES_FILE` in
       `crates/cnd-runner/src/config.rs`.
-- [ ] Add the optional rules path to `OrgSkills` in
+- [x] Add the optional rules path to `OrgSkills` in
       `crates/cnd-runner-interface/`. Run the type generator.
-- [ ] Read and check the file at each turn in the helper. Warn for a
+- [x] Read and check the file at each turn in the helper. Warn for a
       refused path, a failed read, and a file over 32 KiB.
-- [ ] Give the file to Codex, as the design says.
-- [ ] Expand the imports, as the design says for decision 5 D. Add tests
+- [x] Give the file to Codex, as the design says.
+- [x] Expand the imports, as the design says for decision 5 D. Add tests
       for an import inside the copy, a nested import, the depth limit, a
       loop, an absolute and a `~/` path, a `..` path that leaves the copy,
       a mention, and a candidate in a code block.
-- [ ] Test the import rule with the cases of the saved scan in
+- [x] Test the import rule with the cases of the saved scan in
       `.context/skills-rules-file/decision-5-check/scan.mjs`: an import
       after bold text, after a code span, after an escape, and inside link
       brackets. Check the written text with Claude's own parser, as that
       scan does, and confirm that no import stays live.
-- [ ] Warn in the runner log when a home rules file exists while an org
+- [x] Warn in the runner log when a home rules file exists while an org
       rules file loads.
-- [ ] Rewrite the reason in `docs/protocol/skill-sources.md` that says the
+- [x] Rewrite the reason in `docs/protocol/skill-sources.md` that says the
       runner starts Claude with the project settings only. The runner
       keeps the user folder of Claude without skills.
-- [ ] Give the file to Claude with the `user` source and
+- [x] Give the file to Claude with the `user` source and
       `cleanupPeriodDays`, as the design says.
-- [ ] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
+- [x] Join `~/.codex/AGENTS.md` to the org file for Codex, as the design
       says for decision 4. Add tests for the join, its order, and a home
       file without an org file.
-- [ ] Add tests for the path checks, the size warning, the Claude folder,
+- [x] Add tests for the path checks, the size warning, the Claude folder,
       and the Codex homes.
-- [ ] Update the runner, cnd-runner, and interface READMEs.
+- [x] Update the runner, cnd-runner, and interface READMEs.
 
 ## Milestone 6: Skills section
 

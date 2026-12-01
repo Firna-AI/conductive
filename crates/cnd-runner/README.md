@@ -169,14 +169,13 @@ and abandoned helper views, and prunes unreachable Git objects.
 The helper owns skill folder selection and the safe agent view.
 Failures warn and stop no start or turn. An unborn repository gives no
 skills and warns only when its state changes.
-Configuration reads the configured and trusted repository names once at
-service start. A missing, invalid, or different trusted name means
-untrusted. Each helper start gets the optional `HelperOptions.org_skills`
-value with both names and the leased folder, when one exists. Its `OrgSkills`
-fields are `repository`, `trusted_repository`, and `directory`.
-A valid configured name
-sends the value also before the first copy completes, so its trust policy
-applies at once. Without a valid configured name, the start has no value.
+Configuration reads the configured and trusted repository names and
+`CONDUCTIVE_SKILLS_RULES_FILE` once at service start. A missing, invalid,
+or different trusted name means untrusted. A valid configured name sends
+`HelperOptions.org_skills` to each agent start. It carries the repository
+names, the optional rules path, and the leased folder when one exists.
+The trust policy applies before the first copy completes. The helper reads
+the rules file when both the path and the copy are available.
 
 File reports keep separate tree and changes histories. The reporter selects
 bounded lists from complete scans and keeps the last emitted tree for delta
@@ -370,6 +369,7 @@ and connection drops. It does not run the Worker.
 - [Agent runner protocol](../../docs/protocol/agent-runner.md)
 - [Org skills](../../docs/protocol/org-skills.md)
 - [Org skills: repository trust](../../docs/protocol/org-skills-trust.md)
+- [Org skills: the rules file](../../docs/protocol/org-skills-rules-file.md)
 - [File server protocol](../../docs/protocol/file-server.md)
 - [Runner warnings](../../docs/protocol/runner-warnings.md)
 - [Services](../../docs/protocol/services.md)
