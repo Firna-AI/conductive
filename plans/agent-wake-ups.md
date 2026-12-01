@@ -438,8 +438,8 @@ The report is `.context/agent-wake/reports/m11-chat.md`, the check logs are in `
 
 Depends on: 8, 9, 10, 11
 
-- [ ] Run the complete gate and the Rust checks named in `AGENTS.md`.
-- [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill. Apply the fix rule, re-review once, and report.
+- [x] Run the complete gate and the Rust checks named in `AGENTS.md`. The gate passed on `0815412f3`, with 6,245 tests. The Rust doctests could not run, because the sandbox has no `rustdoc`.
+- [x] Review the complete local diff against `origin/main` with the `implementation-review` skill. Apply the fix rule, re-review once, and report. Rounds 3 to 5 ran; their findings file is `.context/reviews/calummoore/agent-scheduling-wake-future-nlp0/findings.md`.
 - [ ] Then do the last two TODOs of Milestone 7: delete this plan and open the pull request.
 
 ## Post-merge follow-up (non-blocking)
