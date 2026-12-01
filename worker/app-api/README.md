@@ -289,6 +289,8 @@ View writes cannot change this branch.
   with the replacement saves after the repository in the same D1 batch.
   The sandbox gets the path in `CONDUCTIVE_SKILLS_RULES_FILE` at its next
   start or resume when the saved repository name is valid.
+  For a path over 4,096 UTF-8 bytes or with a NUL character, the Worker
+  sends `/invalid-rules-file-path` so the runner warns and skips the file.
   [Rules file saves](../../docs/protocol/org-skills-rules-file.md#save)
   gives the contract.
 - `GET /api/orgs/:orgId/settings/skills` reads the saved repository for any
