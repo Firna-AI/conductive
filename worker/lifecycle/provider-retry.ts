@@ -31,7 +31,15 @@ export function transientProviderError(error: unknown): error is ProviderError {
     error instanceof ProviderError &&
     ['unavailable', 'invalid_response', 'conflict', 'rate_limited'].includes(
       error.kind,
-    )
+    ) &&
+    !providerRefusedResume(error)
+  )
+}
+
+/** Boat refuses a resume for good, such as for a saved disk above its limit. */
+export function providerRefusedResume(error: unknown): boolean {
+  return (
+    error instanceof ProviderError && error.providerCode === 'resume_failed'
   )
 }
 
