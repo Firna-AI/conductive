@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-20, from branch `calummoore/no-response-issue-l1pn`. Updated 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`.
-- **Location:** `crates/cnd-runner/src/watcher/linux.rs` (`add_tree` line 43, `skip_reason` line 105, `LinuxWatch::changed` line 138, `LinuxWatchDriver::open` line 176), `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop line 112, its restore reopen line 134, its watch arm line 145, `ReportWatchService::start` line 181), `image/release/conductive-runner.service`.
+- **Location:** `crates/cnd-runner/src/watcher/linux.rs` (`add_tree` line 43, `skip_reason` line 108, `LinuxWatch::changed` line 141, `LinuxWatchDriver::open` line 179), `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop line 112, its restore reopen line 134, its watch arm line 145, `ReportWatchService::start` line 181), `image/release/conductive-runner.service`.
 - **Reason:** The 2 December 2026 fix skips only the folders that the runner's user cannot read, as Cal chose for that incident. Each option for the other errors adds behaviour that needs his decision.
 
 - **Source:** Implementation. **Category:** Product bug.
