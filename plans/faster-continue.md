@@ -258,17 +258,22 @@ Depends on: 2
 Depends on: every other milestone
 
 - [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
-- [ ] Time a Continue fetch on this cloud computer again, and save the
+- [x] Time a Continue fetch on this cloud computer again, and save the
       result in `.context/faster-continue/`.
 - [x] Add follow-up items: the gaps of the repository change job, the
       reuse for the other three fetch flows, and the fetch ID that any
       process of the cloud computer can read during a fetch.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+  Review summary, 2 December 2026: round 1 found six findings. Its checks
+  removed one as outside the scope, and five were fixed in `4679898b5`.
+  Round 2 found three more. One was removed as speculative, one was fixed
+  in `58d075acb`, and one was deferred to a follow-up item. The findings
+  file is in `.context/reviews/calummoore/branch-continue-time-xna3/`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the
