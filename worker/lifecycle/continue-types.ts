@@ -65,13 +65,20 @@ export function readLocalFetchCommits(
   return undefined
 }
 
-export interface ContinueJob {
+export interface ContinueSavedReply {
   id: string
   binding: GitHubWorkspace
+  member: MessageSender
+  outcome?: FeatureResult<StoredReply>
+  publication?: { after: number; through: number }
+  stopCause?: ContinueStopCause
+  failure?: { status: number; code: string; message: string }
+}
+
+export interface ContinueJob extends ContinueSavedReply {
   repositoryId: string
   sandboxId: string
   providerAccount: string
-  member: MessageSender
   request: ContinueWorkspaceRequest
   branch: string
   baseBranch: string
@@ -90,11 +97,7 @@ export interface ContinueJob {
   fetchId: string
   stdoutOffset: number
   stderrOffset: number
-  publication?: { after: number; through: number }
-  failure?: { status: number; code: string; message: string }
-  stopCause?: ContinueStopCause
   cancelled?: true
-  outcome?: FeatureResult<StoredReply>
 }
 
 export interface ContinueOptions {
@@ -113,9 +116,27 @@ export interface ContinueOptions {
   activity(): Promise<void>
 }
 
+export function saveContinueReply(
+  storage: Pick<ChatData, 'put'>,
+  reply: ContinueSavedReply,
+): Promise<void> {
+  return storage.put<ContinueSavedReply>(continueJobKey(reply.id), {
+    id: reply.id,
+    binding: reply.binding,
+    member: reply.member,
+    outcome: reply.outcome,
+    publication: reply.publication,
+    stopCause: reply.stopCause,
+    failure: reply.failure,
+  })
+}
+
+export function readContinueReply(storage: Pick<ChatData, 'get'>, id: string) {
+  return storage.get<ContinueSavedReply>(continueJobKey(id))
+}
+
 export async function readContinueJob(
   storage: ContinueOptions['storage'],
-  key = CONTINUE_JOB_KEY,
 ): Promise<ContinueJob | null | undefined> {
   const job = await storage.get<
     | (Omit<
@@ -128,7 +149,7 @@ export async function readContinueJob(
         localCommits?: unknown
       })
     | null
-  >(key)
+  >(CONTINUE_JOB_KEY)
   return job
     ? {
         ...job,

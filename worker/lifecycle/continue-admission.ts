@@ -13,8 +13,8 @@ import {
 import { workspaceBranch } from './workspace-branch'
 import {
   CONTINUE_JOB_KEY,
-  continueJobKey,
   readContinueJob,
+  saveContinueReply,
   type ContinueJob,
   type ContinueOptions,
 } from './continue-types'
@@ -109,7 +109,7 @@ export async function reserveContinue(
     stdoutOffset: 0,
     stderrOffset: 0,
   }
-  await options.storage.put(continueJobKey(job.id), job)
+  await saveContinueReply(options.storage, job)
   await options.storage.put(CONTINUE_JOB_KEY, job)
   return job
 }

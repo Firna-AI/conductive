@@ -9,7 +9,7 @@ import { continueFixture } from '../lifecycle/continue.test-support'
 import {
   CONTINUE_JOB_KEY,
   continueJobKey,
-  type ContinueJob,
+  type ContinueSavedReply,
 } from '../lifecycle/continue-types'
 import { encrypt } from '../security/crypto'
 import { createHarness, type TestHarness } from '../test-support/harness'
@@ -109,7 +109,7 @@ it('labels new and replayed Continue notes while jobs and Git commands keep real
   const tab = await f.tab()
   const pending = await f.start()
   if (pending.state !== 'pending') throw new Error('Expected pending Continue.')
-  await f.advanceTo('publish')
+  const job = await f.advanceTo('publish')
   await captureSecret(f)
   const publish = async () => {
     await f.storage.put('alarm:continue', f.clock.now())
@@ -117,10 +117,10 @@ it('labels new and replayed Continue notes while jobs and Git commands keep real
     await f.drain()
   }
   await publish()
-  const job = await f.storage.get<ContinueJob>(
+  const reply = await f.storage.get<ContinueSavedReply>(
     continueJobKey(pending.continueId),
   )
-  if (!job) throw new Error('Expected saved Continue job.')
+  if (!reply) throw new Error('Expected saved Continue reply.')
   const saved = (await f.actor.api.controls.history(WORKSPACE_ID)).events.find(
     ({ event }) => event.type === 'workspace.continued',
   )
@@ -158,7 +158,11 @@ it('labels new and replayed Continue notes while jobs and Git commands keep real
   expect.soft(notes()).toEqual([expected])
   tab.messages.length = 0
   await captureSecret(f, { DUMMY: 'fixture-secret', REPLAY: 'replay-secret' })
-  await f.storage.put(CONTINUE_JOB_KEY, job)
+  await f.storage.put(CONTINUE_JOB_KEY, {
+    ...job,
+    outcome: reply.outcome,
+    publication: reply.publication,
+  })
   await publish()
   expect.soft(notes()).toEqual([
     {

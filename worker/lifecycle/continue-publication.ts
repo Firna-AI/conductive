@@ -5,8 +5,9 @@ import { storeContinuedBranch } from './continue-data'
 import { endContinueSteps, sendContinueRecords } from './continue-records'
 import {
   CONTINUE_JOB_KEY,
-  continueJobKey,
   continuedBranchKey,
+  readContinueReply,
+  saveContinueReply,
   type ContinueJob,
   type ContinueOptions,
 } from './continue-types'
@@ -27,17 +28,17 @@ export async function publishContinue(
     defaultBranch: job.defaultBranch,
     baseBranch: job.baseBranch === job.defaultBranch ? null : job.baseBranch,
   }
-  await options.chat.authorizedWorkspaceOperation(
+  const completed = await options.chat.authorizedWorkspaceOperation(
     job.binding.id,
     async () => {
       await options.assertActive()
       await requireActiveOrg(options.env.DB, job.binding.orgId)
     },
     async (operation) => {
-      const replay = await operation.change(async (view) => {
-        const saved = await view.github.get<ContinueJob>(continueJobKey(job.id))
+      const result = await operation.change(async (view) => {
+        const saved = await readContinueReply(view.github, job.id)
         if (saved?.outcome?.ok && saved.outcome.value.state === 'continued')
-          return saved.publication
+          return { completed: job, replay: saved.publication }
         const after = view.eventNumber
         const workspace = workspaceRecord(row)
         await view.emit({ type: 'workspace.updated', workspace })
@@ -65,11 +66,12 @@ export async function publishContinue(
             },
           },
         } satisfies ContinueJob
-        await view.github.put(continueJobKey(job.id), completed)
+        await saveContinueReply(view.github, completed)
         await view.github.put(continuedBranchKey(job.binding.branch), job.id)
         await view.github.put(CONTINUE_JOB_KEY, completed)
-        return undefined
+        return { completed }
       })
+      const { replay } = result
       if (replay) {
         let after = replay.after
         while (true) {
@@ -81,16 +83,16 @@ export async function publishContinue(
           after = page.nextAfterEventNumber
         }
       }
+      return result.completed
     },
   )
+  void sendContinueRecords(options.env.DB, completed)
   await options.scheduleRefresh(binding)
-  const completed = await options.run(async () => {
+  await options.run(async () => {
     const current = await options.storage.get<ContinueJob | null>(
       CONTINUE_JOB_KEY,
     )
-    if (current?.id !== job.id) return null
-    await options.storage.put(CONTINUE_JOB_KEY, null)
-    return current
+    if (current?.id === job.id)
+      await options.storage.put(CONTINUE_JOB_KEY, null)
   })
-  if (completed) void sendContinueRecords(options.env.DB, completed)
 }

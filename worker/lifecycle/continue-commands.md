@@ -22,11 +22,14 @@ fetches the selected base branch into a bare staging repository under
 
 - It runs through the isolated source command: an empty environment,
   absolute programs, no global or system Git config, and hooks off.
-- Only the app's credential helper gets a credential. It sends the job's
-  fetch ID as the turn ID, so the credential route gives the token of the
-  member who pressed Continue, as
-  [The git credential sender](git-credentials.md#continue) says. Only the
-  environment of the Git fetch holds that ID.
+- Git gets the fetch ID in its environment. The app's credential helper
+  sends it as the turn ID to get the GitHub token of the member who
+  pressed Continue. See
+  [The git credential sender](git-credentials.md#continue).
+- While the fetch runs, code and members with terminal access in the
+  cloud computer can read the ID and use it to get the member's GitHub
+  token. See
+  [Protect agent and GitHub logins](../../src/marketing/docs/security.md#protect-agent-and-github-logins).
 - The fetch uses the `get` mode of that helper. So it also works on an
   older image, without the GitHub CLI.
 - The scope of that ID opens before the fetch command starts. It closes
@@ -55,15 +58,16 @@ sends only the new objects.
   stores each commit under `refs/conductive/have/` of the stage. So the
   fetch tells GitHub which commits the stage has.
 - The fetch sets `core.alternateRefsCommand=/bin/true`,
-  `core.commitGraph=false`, and `core.multiPackIndex=false`. So Git starts
-  no process in the working repository, and reads no Git setting, commit
-  graph, or multi-pack index of it. No Git setting of the working
-  repository runs with the member token, as
+  `core.commitGraph=false`, and `core.multiPackIndex=false`. These settings
+  keep the network fetch from starting a process in the working repository
+  or reading its Git settings, commit graph, or multi-pack index. Git uses
+  the member token with the staging repository's settings, as
   [GitHub tokens in the Worker](../../docs/protocol/github-tokens-worker.md#continue)
   requires.
-- A time limit of 120 seconds holds this fetch. When it fails or times
-  out, the command removes the alternates file and the stored commits, and
-  runs the full fetch.
+- The reuse attempt has one time limit of 120 seconds. It covers stage
+  creation, the alternates file, the saved refs, and the Git fetch. If the
+  attempt fails or reaches the limit, the command removes the stage and
+  creates a fresh one. The full fetch runs outside that limit.
 - The stage depends on the working repository, never the other way. So
   the removal of the stage after the [move](#the-move) loses nothing. A
   broken object of the working repository harms only that repository,

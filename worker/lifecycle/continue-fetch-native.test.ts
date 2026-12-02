@@ -1,5 +1,3 @@
-import { join } from 'node:path'
-
 import { expect, it } from 'vitest'
 
 import { continueNativeFixture } from './continue-native.test-support'
@@ -69,20 +67,34 @@ it.each([
 it('fetches with reuse while the working Git config includes an unopened pipe', async () => {
   const f = await continueNativeFixture()
   const { localCommits } = await f.check()
-  const pipe = join(f.root, 'working-config')
-  const created = await f.execute(`/usr/bin/mkfifo ${f.quote(pipe)}`)
-  expect(created.exitCode, created.stderr).toBe(0)
-  await f.git('config', '--local', 'include.path', pipe)
-  const command = f
-    .command(localCommits)
-    .replace('/usr/bin/timeout 120 ', '/usr/bin/timeout 5 ')
-  const fetched = await f.execute(command, 10)
+  const stopCounting = await f.watchConfigReads()
+  const fetched = await f.fetch(localCommits)
+  expect(await stopCounting()).toBe(0)
   expect(fetched.exitCode, fetched.stderr).toBe(0)
   expect(f.server.fetchPackObjectCounts).toEqual([4])
   expect(await f.readStage('objects/info/alternates')).toBe(
     `${f.directory}/.git/objects\n`,
   )
   expect(f.credentialIds).toEqual(['trusted-continue-fetch'])
+})
+
+it('fetches the full history when reuse setup blocks on the working objects', async () => {
+  const f = await continueNativeFixture()
+  const { localCommits } = await f.check()
+  if (!localCommits) throw new Error('Expected local commits for reuse.')
+  await f.workingPipe('.git/objects/info/alternates')
+
+  const fetched = await f.fetch(localCommits, 1)
+
+  expect(fetched.exitCode, fetched.stderr).toBe(0)
+  expect(f.server.fetchPackObjectCounts).toEqual([8])
+  expect(f.credentialIds).toEqual(['trusted-continue-fetch'])
+  await expect(f.readStage('objects/info/alternates')).rejects.toMatchObject({
+    code: 'ENOENT',
+  })
+  expect(await f.stageGit('rev-parse', 'refs/heads/continue-base')).toBe(
+    `${f.latest}\n`,
+  )
 })
 
 it('rebuilds the stage and fetches the full history after the reuse fetch fails', async () => {

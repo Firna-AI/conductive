@@ -52,11 +52,12 @@ admits a request in the chat queue:
 
 ## The reservation
 
-The running job is the reservation of the workspace, under
-`lifecycle:continue`. Each job also keeps its own record under
-`continue:job:<id>`, which the poll reads. `continue:branch:<old branch>`
-names the job that moved that branch, for the replay of a repeat. While the
-reservation exists:
+The active job is the reservation of the workspace, under
+`lifecycle:continue`. A poll reads the saved reply under
+`continue:job:<id>`. It contains `id`, `binding`, `member`, `outcome`,
+`publication`, `stopCause`, and `failure`. `continue:branch:<old branch>`
+names the job whose reply serves a repeated request. While the reservation
+exists:
 
 - `turnDispatching` in
   [`workspace-integration.ts`](../chat/workspace-integration.ts) holds each
@@ -159,13 +160,15 @@ runs after a good move. It never runs Git again.
 - One chat transaction then commits `workspace.updated`, one
   `workspace.continued` note for each stored session, open or closed, the
   saved `continued` reply with the range of its event numbers, and the
-  marker of the old branch.
+  marker of the old branch. It also saves the outcome in the active job.
 - A repeat of the publication finds the saved reply. It publishes the saved
   events again with their original numbers, and adds no event.
-- Then it schedules a fresh GitHub read of the new binding, through the
-  retry alarm of [the GitHub backend](../github/README.md#refresh-behavior),
-  and only then ends the reservation. So no turn starts before the new
-  branch is stored and published.
+- After the first transaction returns, publication starts the D1 send
+  from the committed job. A repeat starts the send from the active job
+  that it read. The send runs in the background in both cases.
+- Publication then schedules a fresh GitHub read of the new binding through
+  the retry alarm of [the GitHub backend](../github/README.md#refresh-behavior).
+  It clears the reservation if the same job still holds it.
 
 ## Labels
 
@@ -208,9 +211,9 @@ statements.
 - Each phase change ends the old step and begins the new step. The end of
   the job ends the open step: `done` when the job continued or asked about
   local work, and `failed` otherwise.
-- The job keeps the times of its steps in its stored record, which each
-  phase change saves already. The end of the job sends all its steps to D1
-  in one batch. So the records add no D1 call while the job runs.
+- Each phase change saves the step times in the active job. The active
+  job also holds the start time of the current command. After the job
+  saves its outcome, it sends all its step records to D1 in one batch.
 - A stored job without step times, such as a job that an older Worker
   admitted, gets no records.
 - A failed send logs a warning and drops the records. It never fails the
@@ -264,16 +267,16 @@ refusal.
 - [`continue-data.ts`](continue-data.ts): `authorizeContinue`, the access
   check of each phase, and `storeContinuedBranch`, the guarded D1 branch
   write with its read-back check.
-- [`continue-publication.ts`](continue-publication.ts): `publishContinue`,
-  which writes and replays each note with its real names. The chat backend
-  adds the [labels](#labels).
+- [`continue-publication.ts`](continue-publication.ts) writes and replays
+  each note with its real names. The chat backend adds the [labels](#labels).
+  Publication starts the step-record send before it schedules the refresh.
 - [`continue-output.ts`](continue-output.ts): `labelContinueResult`, which
   labels the question and the stop error of the routes.
-- [`continue-types.ts`](continue-types.ts): the stored job, its keys, and
-  `readContinueJob`, which reads an older job without a provider account
-  as the `boat` account. For a job without a separate default branch, its
-  saved base supplies the default, as that job fetched the default branch.
-  It reads a missing or unrecognized stop cause as `unknown`.
+- [`continue-types.ts`](continue-types.ts) defines the active job and the
+  saved reply. `saveContinueReply` copies the fields that the reply needs.
+  `readContinueJob` reads an older job without a provider account as the
+  `boat` account. Its saved base supplies a missing default branch.
+  A missing or unrecognized stop cause gives `unknown`.
 - [`local-work.ts`](local-work.ts): the local-work command and its reader
   of NUL-separated records.
 - [`workspace-branch.ts`](workspace-branch.ts): the branch name of a

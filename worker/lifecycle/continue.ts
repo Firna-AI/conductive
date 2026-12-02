@@ -28,11 +28,13 @@ import {
 import { readContinueStopCause } from './continue-stop-causes'
 import {
   CONTINUE_JOB_KEY,
-  continueJobKey,
   continuedBranchKey,
   readContinueJob,
+  readContinueReply,
+  saveContinueReply,
   type ContinueJob,
   type ContinueOptions,
+  type ContinueSavedReply,
 } from './continue-types'
 
 /** The durable reservation excludes dispatch. Provider waits never hold the chat queue. */
@@ -85,37 +87,34 @@ export class WorkspaceContinue implements ContinueProgress {
         'The workspace is not available.',
       )
     await readMergeWorkspace(this.options.env.DB, orgId, id, userId)
-    const job = await readContinueJob(
-      this.options.storage,
-      continueJobKey(continueId),
-    )
+    const reply = await readContinueReply(this.options.storage, continueId)
     if (
-      !job ||
-      job.binding.orgId !== orgId ||
-      job.binding.id !== id ||
-      job.member.id !== userId
+      !reply ||
+      reply.binding.orgId !== orgId ||
+      reply.binding.id !== id ||
+      reply.member.id !== userId
     )
       throw new HttpError(
         404,
         'workspace_continue_unavailable',
         'This Continue request is not available. Open the workspace and try again.',
       )
-    return this.response(job, origin)
+    return this.response(reply, origin)
   }
 
   private response(
-    job: ContinueJob,
+    reply: ContinueSavedReply,
     origin: string,
   ): ContinueWorkspaceResponse {
-    if (!job.outcome) return { state: 'pending', continueId: job.id }
-    const result = requireFeatureResult(job.outcome)
+    if (!reply.outcome) return { state: 'pending', continueId: reply.id }
+    const result = requireFeatureResult(reply.outcome)
     return result.state === 'continued'
       ? {
           ...result,
           workspace: presentWorkspace(result.workspace, {
             origin,
-            orgId: job.binding.orgId,
-            workspaceId: job.binding.id,
+            orgId: reply.binding.orgId,
+            workspaceId: reply.binding.id,
             number: result.workspace.number,
           }),
         }
@@ -138,7 +137,7 @@ export class WorkspaceContinue implements ContinueProgress {
           this.options.dependencies.now,
         ),
       }
-      await this.options.storage.put(continueJobKey(job.id), saved)
+      await saveContinueReply(this.options.storage, saved)
       await this.options.storage.put(CONTINUE_JOB_KEY, saved)
     })
   }
@@ -159,7 +158,7 @@ export class WorkspaceContinue implements ContinueProgress {
           this.options.dependencies.now,
         ),
       }
-      await this.options.storage.put(continueJobKey(job.id), completed)
+      await saveContinueReply(this.options.storage, completed)
       await this.options.storage.put(CONTINUE_JOB_KEY, null)
       return completed
     })

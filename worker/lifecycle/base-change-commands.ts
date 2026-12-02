@@ -15,12 +15,13 @@ interface BaseChangeSource {
   baseBranch: string
 }
 
-/** Only the isolated stage can request the credential of this trusted job. */
+/** Fetches into the isolated stage with the job credential. The working repository imports staged objects. */
 export function baseChangeFetchCommand(
   input: BaseChangeSource & {
     fetchId: string
     fullName: string
     localObjects?: { directory: string; commits: LocalFetchCommits }
+    reuseTimeoutSeconds?: number
   },
 ): string {
   requireGitBranchName(input.baseBranch)
@@ -41,20 +42,23 @@ export function baseChangeFetchCommand(
     local.commits[0].length === 64 ? ' --object-format=sha256' : ''
   const objects = shellQuote(`${local.directory}/.git/objects`)
   const alternates = shellQuote(`${input.stage}/objects/info/alternates`)
+  const reuse = [
+    'set -eu',
+    mkdir,
+    `${init}${objectFormat} ${stage}`,
+    `printf '%s\\n' ${objects} > ${alternates}`,
+    ...local.commits.map(
+      (commit, index) =>
+        `${git} update-ref refs/conductive/have/${index + 1} ${shellQuote(commit)}`,
+    ),
+    `${turn} ${git} -c core.alternateRefsCommand=/bin/true -c core.commitGraph=false -c core.multiPackIndex=false ${fetch}`,
+  ].join('\n')
+  const reuseTimeout = shellQuote(String(input.reuseTimeoutSeconds ?? 120))
   return isolatedSourceCommand(
     [
       'cd /tmp',
-      'if ! (',
-      `  ${mkdir} &&`,
-      `  ${init}${objectFormat} ${stage} &&`,
-      `  printf '%s\\n' ${objects} > ${alternates} &&`,
-      ...local.commits.map(
-        (commit, index) =>
-          `  ${git} update-ref refs/conductive/have/${index + 1} ${shellQuote(commit)} &&`,
-      ),
-      `  /usr/bin/timeout 120 /usr/bin/env ${turn} ${git} -c core.alternateRefsCommand=/bin/true -c core.commitGraph=false -c core.multiPackIndex=false ${fetch}`,
-      '); then',
-      // A failed fetch can leave refs or packs that depend on the alternates.
+      `if ! /usr/bin/timeout ${reuseTimeout} /bin/sh -c ${shellQuote(reuse)}; then`,
+      // A failed attempt can leave refs or packs that depend on the alternates.
       `  rm -rf -- ${stage}`,
       `  ${mkdir}`,
       `  ${init} ${stage}`,

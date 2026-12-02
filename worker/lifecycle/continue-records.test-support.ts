@@ -1,6 +1,7 @@
 import { WORKSPACE_ID } from '../chat/harness.test-support'
 import { TEST_TIME, type TestHarness } from '../test-support/harness'
 import { continueFixture } from './continue.test-support'
+import { continueJobKey } from './continue-types'
 
 export async function continueRecordsFixture(
   harness: TestHarness,
@@ -85,6 +86,10 @@ export async function continueRecordsFixture(
     start,
     rows,
     expected,
+    savedFields: async (id: string) =>
+      Object.keys(
+        (await f.storage.get<object>(continueJobKey(id))) ?? {},
+      ).sort(),
     setTime: (elapsed: number) => {
       now = TEST_TIME + elapsed
     },

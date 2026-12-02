@@ -6,11 +6,7 @@ import {
   type TestHarness,
 } from '../test-support/harness'
 import { continueFixture } from './continue.test-support'
-import {
-  CONTINUE_JOB_KEY,
-  continueJobKey,
-  type ContinueJob,
-} from './continue-types'
+import { CONTINUE_JOB_KEY } from './continue-types'
 
 let harness: TestHarness
 beforeAll(async () => {
@@ -97,7 +93,19 @@ it('polls a running fetch at 250 milliseconds and at one second from age five se
   }
   await f.clock.advance(1_000)
   await f.coordinator.advance()
-  expect(await f.active()).toMatchObject({ phase: 'move', processId: 2 })
+  expect(await f.active()).toMatchObject({
+    phase: 'move',
+    processId: 2,
+    commandStartedAt: TEST_TIME + 6_000,
+    stepTiming: {
+      starts: [
+        { step: 'verify', startedAt: TEST_TIME },
+        { step: 'check', startedAt: TEST_TIME },
+        { step: 'fetch', startedAt: TEST_TIME },
+        { step: 'move', startedAt: TEST_TIME + 6_000 },
+      ],
+    },
+  })
   expect(f.scheduled.at(-1)).toBe(TEST_TIME + 6_250)
 
   f.boat.commandRunning = false
@@ -107,19 +115,6 @@ it('polls a running fetch at 250 milliseconds and at one second from age five se
     state: 'continued',
   })
   expect(f.scheduled.at(-1)).toBeNull()
-  const saved = await f.storage.get<ContinueJob>(
-    continueJobKey(pending.continueId),
-  )
-  expect(saved?.stepTiming).toEqual({
-    starts: [
-      { step: 'verify', startedAt: TEST_TIME },
-      { step: 'check', startedAt: TEST_TIME },
-      { step: 'fetch', startedAt: TEST_TIME },
-      { step: 'move', startedAt: TEST_TIME + 6_000 },
-      { step: 'publish', startedAt: TEST_TIME + 6_250 },
-    ],
-    endedAt: TEST_TIME + 6_250,
-  })
 })
 
 it('polls a running command from an older job after one second', async () => {
