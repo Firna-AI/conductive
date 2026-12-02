@@ -257,7 +257,7 @@ Depends on: 2
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
+- [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
 - [x] Time a Continue fetch on this cloud computer again, and save the
       result in `.context/faster-continue/`.
 - [x] Add follow-up items: the gaps of the repository change job, the
