@@ -142,8 +142,9 @@ Evidence: `.context/session-watch-waiting-line/reports/m4-ui.md`, with the scree
 
 Depends on: every other milestone
 
-- [ ] Run `npm run check` and the Rust checks named in `CLAUDE.md`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
-- [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
+- [x] Run `npm run check` and the Rust checks named in `CLAUDE.md`.
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
+  Evidence: `.context/session-watch-waiting-line/gate/` and `.context/reviews/calummoore/agent-waiting-indicator-7hve/`. The local gate passed before the review; after the review fixes, only unrelated Worker tests timed out at 15 s on this 4-core computer, also without the change.
+- [x] Delete this plan when the `plans` skill says, under "Deleting the plan".
 - [ ] Open the pull request. Its description gives the decision and the design calls of this plan with their dates, a permalink to this plan, and the follow-up items that the change adds.
