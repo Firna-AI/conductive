@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use std::io;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Arc;
@@ -9,7 +10,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use cnd_runner::emitter::EventEmitter;
-use cnd_runner::error::Result;
+use cnd_runner::error::{Error, Result};
 use cnd_runner::reports::files::{FileReporter, FileReports};
 use cnd_runner::reports::prepare::UnfilteredReports;
 use cnd_runner::state::records::FileRevisions;
@@ -19,6 +20,7 @@ use cnd_runner::watcher::service::{ReportWatchService, ReportWatches};
 use cnd_runner_interface::file_changes::ChangeKind;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
+use rustix::io::Errno;
 use tokio::sync::mpsc;
 use tracing::subscriber::set_default;
 
@@ -182,4 +184,24 @@ async fn reports_later_changes_after_a_new_unreadable_folder() {
     std::fs::write(sibling.join("file.txt"), b"change").unwrap();
     let result = watch_change(watch.as_ref()).await;
     assert!(matches!(result, Ok(())), "{result:?}");
+}
+
+/// Watch setup preserves the kernel error when the path is too long.
+#[tokio::test]
+async fn opening_a_watch_on_an_overlong_path_returns_an_internal_error() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("dir/".repeat(1025));
+    let result = LinuxWatchDriver.open(path).await.map(|_| ());
+    let raw_os_error = match &result {
+        Err(Error::Internal(error)) => error
+            .source_ref()
+            .downcast_ref::<io::Error>()
+            .and_then(io::Error::raw_os_error),
+        _ => None,
+    };
+    assert_eq!(
+        raw_os_error,
+        Some(Errno::NAMETOOLONG.raw_os_error()),
+        "{result:?}"
+    );
 }

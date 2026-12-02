@@ -52,6 +52,9 @@ fn add_tree(fd: &OwnedFd, root: &Path, paths: &mut BTreeMap<i32, PathBuf>) -> Re
 }
 
 /// Watch a folder before listing it so that inotify catches concurrent changes.
+/// The walk can skip a folder when it cannot watch or list it.
+/// It adds no further watches for a skipped folder or any folder below it.
+/// Any watch already in place stays, even if the folder loses access later.
 fn add_folder(
     fd: &OwnedFd,
     folder: &Path,

@@ -4,11 +4,12 @@
 
 use std::fmt::Debug;
 use std::fs::{DirBuilder, Permissions};
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use rustix::io::Errno;
 use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Level, Metadata, Subscriber};
@@ -42,19 +43,23 @@ impl Drop for UnreadableFolder {
     }
 }
 
-/// Record the folder field of every warning while the test installs this subscriber.
+/// Record the folder and error fields of each warning while this subscriber is active.
 #[derive(Clone, Default)]
-pub(super) struct WarningLog(Arc<Mutex<Vec<Option<String>>>>);
+pub(super) struct WarningLog(Arc<Mutex<Vec<WarningFields>>>);
 
 impl WarningLog {
-    /// Check that the only warning names the expected folder.
+    /// Check that the only warning gives the expected folder and permission error.
     #[track_caller]
     pub(super) fn assert_one_for(&self, folder: &Path) {
-        let folders = self.0.lock().unwrap().clone();
+        let warnings = self.0.lock().unwrap().clone();
+        let error = io::Error::from_raw_os_error(Errno::ACCESS.raw_os_error());
         assert_eq!(
-            folders,
-            [Some(folder.display().to_string())],
-            "the watcher logs one warning for the unreadable folder"
+            warnings,
+            [WarningFields {
+                folder: Some(folder.display().to_string()),
+                error: Some(error.to_string()),
+            }],
+            "the watcher logs one warning with the unreadable folder and its permission error"
         );
     }
 }
@@ -74,25 +79,34 @@ impl Subscriber for WarningLog {
     fn exit(&self, _: &Id) {}
 
     fn event(&self, event: &Event<'_>) {
-        let mut folder = FolderField::default();
-        event.record(&mut folder);
-        self.0.lock().unwrap().push(folder.0);
+        let mut fields = WarningFields::default();
+        event.record(&mut fields);
+        self.0.lock().unwrap().push(fields);
     }
 }
 
-#[derive(Default)]
-struct FolderField(Option<String>);
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct WarningFields {
+    folder: Option<String>,
+    error: Option<String>,
+}
 
-impl Visit for FolderField {
-    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
-        if field.name() == "folder" {
-            self.0 = Some(format!("{value:?}"));
+impl WarningFields {
+    fn record_field(&mut self, field: &Field, value: String) {
+        match field.name() {
+            "folder" => self.folder = Some(value),
+            "error" => self.error = Some(value),
+            _ => {}
         }
+    }
+}
+
+impl Visit for WarningFields {
+    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
+        self.record_field(field, format!("{value:?}"));
     }
 
     fn record_str(&mut self, field: &Field, value: &str) {
-        if field.name() == "folder" {
-            self.0 = Some(value.to_owned());
-        }
+        self.record_field(field, value.to_owned());
     }
 }
