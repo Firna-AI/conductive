@@ -26,7 +26,6 @@ import type { TurnEndReport } from './turn-end-reports'
 import type { ChatMetadata } from './store-metadata'
 import { SecretRequestRecords } from '../secrets/request-records'
 import { CapabilityNoteRecords } from './capability-note-records'
-import { SessionWatchRecords } from './session-watch-records'
 import type { WorkspaceEventLabelPreparation } from './workspace-event-labels'
 import { readWorkspaceReadMark } from './workspace-read-mark'
 import { WorkspaceReadProjection } from './workspace-read-state'
@@ -54,7 +53,6 @@ export class ChatTransaction extends ChatRecords {
   readonly output: RunnerOutputState
   readonly secrets: SecretRequestRecords
   readonly capabilityNotes: CapabilityNoteRecords
-  readonly watches: SessionWatchRecords
   private readonly summary: WorkspaceSummaryProjection
   private readonly readState: WorkspaceReadProjection
   private readonly readStateMark: ReturnType<typeof readWorkspaceReadMark>
@@ -78,7 +76,6 @@ export class ChatTransaction extends ChatRecords {
     this.pages = new HistoryPages(data, prepareSession)
     this.secrets = new SecretRequestRecords(data)
     this.capabilityNotes = new CapabilityNoteRecords(data)
-    this.watches = new SessionWatchRecords(data)
     this.output = new RunnerOutputState(data)
     this.files = chatFilesStorage(data)
     this.github = {

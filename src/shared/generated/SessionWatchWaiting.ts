@@ -23,7 +23,7 @@ export type SessionWatchWaiting = {
    */
   watchedTurnId: string
   /**
-   * Time the calling workspace read the calling turn, in Unix milliseconds.
+   * Time the Worker route began handling the watch, in Unix milliseconds.
    */
   createdAt: Timestamp
 }

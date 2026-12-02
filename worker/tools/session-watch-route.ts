@@ -14,23 +14,24 @@ export async function watchSessionFromTool(
   services: AgentToolServices,
   workspaceId: string,
   sessionId: string,
+  now: () => number,
 ) {
+  const createdAt = now()
   const turnId = request.headers.get(TOOL_TURN_HEADER)
-  const call = turnId
+  const turn = turnId
     ? await services.callingWatchTurn(caller.workspaceId, turnId)
     : null
   if (
-    !call ||
-    call.turn.workspaceId !== caller.workspaceId ||
-    call.turn.turnId !== turnId ||
-    !call.turn.sessionId
+    !turn ||
+    turn.workspaceId !== caller.workspaceId ||
+    turn.turnId !== turnId ||
+    !turn.sessionId
   )
     throw new HttpError(
       403,
       'calling_turn_required',
       'Start this request from an active agent turn.',
     )
-  const { turn, calledAt } = call
   if (!(await memberSender(db, caller.orgId, turn.senderUserId)))
     throw new HttpError(
       403,
@@ -53,7 +54,7 @@ export async function watchSessionFromTool(
         watchedWorkspaceId: result.workspace.id,
         watchedSession: result.session,
         watchedTurnId: result.turnId,
-        createdAt: calledAt,
+        createdAt,
       })
     } catch {
       warnWorker({ kind: 'session_watch_waiting_write_failed' })

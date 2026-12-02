@@ -9,9 +9,8 @@ export async function invalidateSessionWatches(
 ): Promise<void> {
   const sessionId = session.id
   await transaction.watches.invalidate(sessionId, nonce)
-  if (session.waitingWatches?.length) {
+  if (await transaction.watches.clearWaiting(sessionId)) {
     delete session.waitingWatches
-    await transaction.saveSession(session)
     await transaction.emit({ type: 'session.updated', session })
   }
   for (const command of await transaction.pending()) {

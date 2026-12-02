@@ -35,9 +35,10 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 - The waiting watches travel as an optional field `waitingWatches` on the session record, not as a new chat event. Reason: the first load of a workspace and each `session.updated` event carry the session record. An event can sit in a history page that the app has not loaded yet. Older copies of the app ignore an unknown field of the session record.
 - The calling workspace holds the waiting records. The tool route writes the record there after the watched workspace sets the watch. Reason: Stop, the wake, and a wake that is not sent all run in the calling workspace, so each can remove the record in the same transaction.
 - A failed write of the waiting record does not fail the watch call. The Worker logs a warning, and the watch still wakes the session. Reason: the line only helps the member, and the wake is the requirement.
-- The write of the waiting record does nothing when the calling workspace already holds a receipt for the watch, or when the stop nonce of the calling session changed since the watch was set, or when the session is closed. Reason: a fast wake or a Stop can arrive before the write.
+- The write needs an existing session with the same Stop nonce and no receipt for the watch. A fast wake or a Stop can arrive before the write. A wait can be saved during an idle close. The session can reopen before delivery checks whether it is open.
 - The tool session summary and the other tool replies do not include `waitingWatches`. Reason: the protocol says that no call lists a watch.
-- On 2 December 2026, the review fix set the waiting order at the queued read of the calling turn. Replies from watched workspaces can arrive out of order. Writes with equal read times keep their arrival order.
+- On 2 December 2026, the review fix took the waiting order time from the tool route clock before registration. Replies from watched workspaces can arrive out of order. This keeps the calling turn reply compatible during a deploy. Equal times follow the event number of the first write. A repeat keeps the earlier time for its watch ID.
+- On 2 December 2026, the review fix separated waiting records from saved sessions. Session reads check wake receipts and Stop nonces. This ends waits even when the previous Worker processed the wake or Stop.
 - On 2 December 2026, the review fix used `AgentSessionFields` in both `Session` and `AgentLinkedSession`. Flattening preserves the session fields and their wire format. The Worker's explicit field pick lets the compiler check that it accounts for each stored field.
 - On 2 December 2026, the review fix moved the waiting list of the app into the transcript fold, as `Transcript.waitingWatches` beside `retryMessageId`. Each session record sets it at its place in the event order, and a wake removes its watch. Reason: the wake line and its waiting line then never show together, also when the record comes later or a replay page splits them. The list is still not a transcript item, so work folds and copies never show it.
 - On 2 December 2026, the review fix made one content check, `showsContent` beside `TranscriptView`, for the tab and the explanation popover. It counts the waiting list. Reason: a known wait stays in view while the first history page loads or after it fails.
@@ -51,16 +52,17 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 
 ### Data
 
-- New Rust type `SessionWatchWaiting` in `crates/cnd-runner-interface/src/tools/session_watches.rs`: the watch ID, the watched workspace ID, the watched session as `AgentSessionLink`, the watched turn ID, and the time of the calling turn read.
-- New optional field `waiting_watches: Vec<SessionWatchWaiting>` on `Session` in `crates/cnd-runner-interface/src/tools/session_types.rs`, with `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. Older records have no field and read as no waiting watches.
-- The previous Worker keeps working on the new records. It reads the session record and ignores the field. A save by the previous Worker can drop the field, and then the line goes away early, but the wake still arrives.
+- The Rust type `SessionWatchWaiting` holds the watch ID, watched workspace ID, watched session as `AgentSessionLink`, watched turn ID, and tool route time.
+- The browser session has the optional field `waiting_watches: Vec<SessionWatchWaiting>` with `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. The Worker stores each wait by calling session ID and watch ID, with its Stop nonce and first write order.
+- The stored session holds only its base fields. A rollback to the previous Worker shows no waiting lines. That Worker still sends eligible wakes. After redeploy, session reads omit waits with a wake receipt or an old Stop nonce.
+- The workspace object uses the tool session fields for both its acceptance and the saved tool request receipt. The tool route uses the same field pick.
 
 ### Worker flow
 
-1. The tool route reads the calling turn and its Stop nonce in the queue of the calling workspace. The read also gives its time.
+1. The tool route captures its clock time. It reads the calling turn and its Stop nonce in the queue of the calling workspace.
 2. The tool route calls `watchSession` on the watched workspace.
-3. When the result is `watching`, the route passes the read time, watch ID, caller turn, and watched session to the calling workspace.
-4. The calling workspace checks the receipt, the Stop nonce, and the session. It inserts the entry into `waitingWatches` in read-time order, saves the session, and emits `session.updated`. A repeat with the same watch ID changes nothing.
+3. When the result is `watching`, the route passes the time, watch ID, calling turn, and watched session to the calling workspace.
+4. The calling workspace checks the receipt, the Stop nonce, and that the session exists. It writes a separate entry for the watch and keeps the earliest time on a repeat. It emits `session.updated` with the checked list in route time order.
 5. `acceptSessionWatchNotice` removes the entry in the same transaction that saves the wake, also when the receipt is `suppressed`.
 6. `invalidateSessionWatches` removes every entry of the session at an explicit Stop. A close that stops a turn uses the same path.
 
@@ -113,7 +115,7 @@ Depends on: 2
 Record each waiting watch in the calling session, and remove it at each end of the wait.
 
 - [x] Add `SessionWatchWaiting` and the optional `waiting_watches` field of `Session`. Run `cargo run -p cnd-runner-interface --example export_bindings`.
-- [x] Add the calling-workspace method that adds an entry, with the receipt, stop nonce, and closed-session checks.
+- [x] Add the calling-workspace method that saves an entry after it checks the receipt, the Stop nonce, and that the session exists.
 - [x] Call it from `worker/tools/session-watch-route.ts` after a `watching` result. Log a warning and keep the reply when it fails.
 - [x] Remove the entry in `acceptSessionWatchNotice` for an accepted and for a suppressed wake.
 - [x] Remove all entries of the session in `invalidateSessionWatches`.

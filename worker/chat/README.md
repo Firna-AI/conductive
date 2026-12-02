@@ -182,20 +182,25 @@ call and its delivery. [Session watch lines](../../docs/protocol/session-watch-l
 states what the calling session shows.
 [Session watch key code](key-code-session-watches.md) names the files.
 
-The object of the calling workspace owns the waiting entries. The session
-record of the calling session keeps one entry in `waitingWatches` for each
-watch that waits. Each change of the list saves the session and emits
-`session.updated`, so every open tab shows the same waiting lines. No tool
-reply gives the field, and `read_session` gives no text for it.
+The object of the calling workspace stores each waiting entry by session
+ID and watch ID. Each entry holds the Stop nonce of its calling turn.
+`ChatRecords.session` adds `waitingWatches` to the browser session. It
+omits entries with a wake receipt or an old Stop nonce. A session with no
+waiting records needs one prefix list and no other watch reads.
+`ChatRecords.saveSession` saves the base session fields.
+Each change of the waiting list emits `session.updated` for the open tabs.
+Only the browser receives the waiting list.
 
 - The calling workspace reads the calling turn in its queue before the
-  route registers the watch. After a `watching` result, the route passes
-  that read time to `recordSessionWatchWaiting`. The list follows the
-  read times, with equal times in write arrival order.
+  route registers the watch. The route takes the time from its clock
+  before it calls the watched workspace. After a `watching` result, the
+  route passes that time to `recordSessionWatchWaiting`. Entries with
+  equal times follow the order of their first writes.
   [Watch route](../tools/session-watch-route.ts)
 - The waiting-entry transaction checks the receipt, the Stop nonce, and
-  the session. A repeat, an earlier wake or Stop, and a missing or
-  closed session each leave the list as it was.
+  that the session exists. A repeat keeps the earliest time for its watch
+  ID. An idle close keeps the watch eligible if the session reopens
+  before delivery. Delivery checks whether the session is open.
 - A failed add logs a warning. The route still gives the `watching`
   reply, and the wake still comes.
 - `acceptSessionWatchNotice` removes the entry in the transaction that
@@ -219,7 +224,8 @@ Its optional acceptance callback saves a tool request in the message transaction
 It reads member messages from their stored records and finished agent answers from paged session history, with `agent-message.ts`.
 `get_message` uses the same lookup of finished agent answers.
 `explain-prompt.ts` builds the prompt with the canonical parent session link.
-`ChatRecords` stores each `ToolSessionRequest` beside its accepted session and message.
+`ChatRecords` stores each `ToolSessionRequest` with the accepted message
+and the tool session fields. The field pick also builds the tool reply.
 The workspace title request removes only the canonical final tool footer from its stored first-message input.
 
 ## Access

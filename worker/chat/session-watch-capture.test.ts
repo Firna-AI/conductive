@@ -39,7 +39,6 @@ it('captures the calling turn and Stop nonce in one queue turn while Stop waits'
       }
     },
   })
-  const calledAt = f.clock.now()
   const capture = f.actor.rpc.callingWatchTurn(WORKSPACE_ID, f.calling.turnId)
   try {
     await entered
@@ -48,10 +47,7 @@ it('captures the calling turn and Stop nonce in one queue turn while Stop waits'
     await queued.queued
     release()
     const caller = await capture
-    expect(caller).toMatchObject({
-      turn: { turnId: f.calling.turnId, stopNonce: null },
-      calledAt,
-    })
+    expect(caller).toMatchObject({ turnId: f.calling.turnId, stopNonce: null })
     await stopping
     await queued.restore()
     await f.clearFaults()

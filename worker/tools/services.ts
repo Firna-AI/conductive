@@ -124,7 +124,7 @@ export interface AgentToolServices {
   callingWatchTurn(
     workspaceId: string,
     turnId: string,
-  ): Promise<{ turn: CallingWatchTurn; calledAt: number } | null>
+  ): Promise<CallingWatchTurn | null>
   watchSession(input: ToolSessionWatch): Promise<AgentWatchSessionResponse>
   recordSessionWatchWaiting(input: SessionWatchWaitingInput): Promise<void>
   writeSection(

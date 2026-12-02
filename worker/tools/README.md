@@ -128,8 +128,9 @@ The title request excludes only an exact canonical final footer. Other task text
 
 `AgentSessionWriteResponse` gives the accepted session with its link, message, turn, and event number.
 Its workspace summary and `resume` describe the current request.
-The Worker builds the tool session from an explicit pick of stored fields.
-TypeScript checks that the pick accounts for each field of the stored `Session`.
+The Worker uses one explicit field pick for tool acceptance, its stored
+request receipt, and the tool reply. TypeScript checks that the pick
+accounts for each tool session field.
 `resume.state` is `not_needed`, `queued`, `waiting`, or `failed`.
 `waiting` means no new start was queued, including a failed first start that still needs Try again.
 A failed resume check keeps the acceptance and returns its existing code and message in `resume.error`.
@@ -263,13 +264,14 @@ The real-object route tests live in [worker/features](../features/).
 - [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the workspace path builders.
 - [services.ts](services.ts) defines the lifecycle and active-turn integration boundary.
 - [session-routes.ts](session-routes.ts) parses the machine session routes and read query options, and sends management to `manageSession`.
-- [session-watch-route.ts](session-watch-route.ts) reads the calling turn, its Stop nonce, and the time of the read. It sends the time to `recordSessionWatchWaiting` after a `watching` result.
+- [session-watch-route.ts](session-watch-route.ts) reads the calling turn and its Stop nonce. It takes the time from the tool handler clock before registration and sends it to `recordSessionWatchWaiting` after a `watching` result.
 - [session-page.ts](session-page.ts) reads the session list `limit` and `offset`.
 - [session-summary.ts](session-summary.ts) builds one session entry and its state.
 - [session-read-workspace.ts](session-read-workspace.ts) holds the trusted session list, get, message, and transcript read RPCs.
 - [agent-sessions.ts](../../src/shared/agent-sessions.ts) holds the transcript byte budget.
 - [session-input.ts](session-input.ts) narrows session create and send inputs while preserving message text.
 - [session-write-composition.ts](session-write-composition.ts) preserves admission while applying the normal open/resume policy.
+- [session-write-fields.ts](session-write-fields.ts) picks the session fields for tool replies and stored request receipts.
 - [message-text.ts](message-text.ts) builds the canonical sending-session footer and selects title input.
 - [workspace.ts](workspace.ts) exposes trusted calling-turn, session write, management, and watch RPCs with queued access checks.
 - [session-access.ts](session-access.ts) reads a target workspace inside the calling org, including archives.

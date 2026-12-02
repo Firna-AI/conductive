@@ -21,22 +21,17 @@ afterAll(async () => {
   await harness.dispose()
 })
 
-function recordWaiting(watch = f.watch, createdAt = f.calledAt) {
-  return f.actor.rpc.recordSessionWatchWaiting({
-    caller: f.caller,
-    watchId: watch.watchId,
-    watchedWorkspaceId: watch.workspace.id,
-    watchedSession: watch.session,
-    watchedTurnId: watch.turnId,
-    createdAt,
-  })
-}
-
 async function waitingWatches() {
   const session = await f.chat.store.read(WORKSPACE_ID, (view) =>
     sessionFor(view, f.source.id),
   )
   return session.waitingWatches
+}
+
+function storedWait(watchId = f.watch.watchId) {
+  return f.chat.store.read(WORKSPACE_ID, (view) =>
+    view.watches.waitingRecord(f.source.id, watchId),
+  )
 }
 
 async function secondWatch() {
@@ -72,8 +67,8 @@ it('keeps waits in call order when writes arrive in reverse order', async () => 
   const secondCallAt = f.clock.now()
   const second = await secondWatch()
   await f.clock.advance(1)
-  await recordWaiting(second, secondCallAt)
-  await recordWaiting(f.watch, firstCallAt)
+  await f.recordWaiting(second, secondCallAt)
+  await f.recordWaiting(f.watch, firstCallAt)
 
   expect(await waitingWatches()).toMatchObject([
     { watchId: f.watch.watchId, createdAt: firstCallAt },
@@ -81,13 +76,25 @@ it('keeps waits in call order when writes arrive in reverse order', async () => 
   ])
 })
 
+it('moves a wait to its earlier call time when the repeat writes first', async () => {
+  const second = await secondWatch()
+  await f.recordWaiting(f.watch, 3000)
+  await f.recordWaiting(second, 2000)
+  await f.recordWaiting(f.watch, 1000)
+
+  expect(await waitingWatches()).toEqual([
+    f.waitingEntry(f.watch, 1000),
+    f.waitingEntry(second, 2000),
+  ])
+})
+
 it('removes only the accepted watch and sends the remaining waits after the wake', async () => {
   const second = await secondWatch()
-  await recordWaiting()
-  await recordWaiting(second)
+  await f.recordWaiting(second)
+  await f.recordWaiting()
   expect(await waitingWatches()).toMatchObject([
-    { watchId: f.watch.watchId, createdAt: f.clock.now() },
     { watchId: second.watchId, createdAt: f.clock.now() },
+    { watchId: f.watch.watchId, createdAt: f.clock.now() },
   ])
   await f.finishCaller()
   const cursor = (await f.history(f.source.id)).throughEventNumber
@@ -96,6 +103,7 @@ it('removes only the accepted watch and sends the remaining waits after the wake
 
   expect(await f.receipt()).toMatchObject({ state: 'accepted' })
   expect(await waitingWatches()).toMatchObject([{ watchId: second.watchId }])
+  expect(await storedWait()).toBeUndefined()
   const events = (await f.history(f.source.id)).events
     .filter(({ eventNumber }) => eventNumber > cursor)
     .map(({ event }) => event)
@@ -112,27 +120,51 @@ it('removes only the accepted watch and sends the remaining waits after the wake
   })
 })
 
-it('rejects a write to a closed caller and clears its existing wait at suppressed delivery', async () => {
-  const second = await secondWatch()
-  await recordWaiting()
+it('shows a late wait on reopen and replaces it with the wake', async () => {
   await f.finishCaller()
   const close = await f.fetch(
     sessionPaths.close(f.org.id, WORKSPACE_ID, f.source.id),
-    {
-      stopRunningTurn: false,
+    { stopRunningTurn: false },
+  )
+  expect(close.status).toBe(200)
+  await f.recordWaiting()
+  const reopened = await f.fetch(
+    sessionPaths.reopen(f.org.id, WORKSPACE_ID, f.source.id),
+    {},
+  )
+  expect(reopened.status).toBe(200)
+  expect(await reopened.json()).toMatchObject({
+    session: {
+      id: f.source.id,
+      closedAt: null,
+      waitingWatches: [f.waitingEntry()],
     },
+  })
+
+  await f.finishTarget('finished')
+  await f.fire()
+  expect(await f.receipt()).toMatchObject({ state: 'accepted' })
+  expect(await f.notices()).toMatchObject([{ watchId: f.watch.watchId }])
+  expect(await waitingWatches()).toBeUndefined()
+})
+
+it('clears a wait at suppressed delivery when the caller stays closed', async () => {
+  await f.recordWaiting()
+  await f.finishCaller()
+  const close = await f.fetch(
+    sessionPaths.close(f.org.id, WORKSPACE_ID, f.source.id),
+    { stopRunningTurn: false },
   )
   expect(close.status).toBe(200)
   const cursor = (await f.history(f.source.id)).throughEventNumber
-  await recordWaiting(second)
   expect(await waitingWatches()).toMatchObject([{ watchId: f.watch.watchId }])
-  expect(await sourceUpdatesAfter(cursor)).toEqual([])
 
   await f.finishTarget('finished')
   await f.fire()
   expect(await f.receipt()).toMatchObject({ state: 'suppressed' })
   expect(await f.notices()).toEqual([])
   expect(await waitingWatches()).toBeUndefined()
+  expect(await storedWait()).toBeUndefined()
   const updates = await sourceUpdatesAfter(cursor)
   expect(updates).toHaveLength(1)
   expect(updates[0]).not.toHaveProperty('session.waitingWatches')
@@ -144,15 +176,15 @@ it('keeps a late write out of the session when the wake already has a receipt', 
   expect(await f.receipt()).toMatchObject({ state: 'accepted' })
   const cursor = (await f.history(f.source.id)).throughEventNumber
 
-  await recordWaiting()
+  await f.recordWaiting()
   expect(await waitingWatches()).toBeUndefined()
   expect(await sourceUpdatesAfter(cursor)).toEqual([])
 })
 
 it('clears all waits on idle tool Stop and ignores late writes from before Stop', async () => {
   const second = await secondWatch()
-  await recordWaiting()
-  await recordWaiting(second)
+  await f.recordWaiting()
+  await f.recordWaiting(second)
   expect(await waitingWatches()).toMatchObject([
     { watchId: f.watch.watchId },
     { watchId: second.watchId },
@@ -175,9 +207,11 @@ it('clears all waits on idle tool Stop and ignores late writes from before Stop'
   )
   expect(reply).toMatchObject({ state: 'idle', turnId: null })
   expect(await waitingWatches()).toBeUndefined()
+  expect(await storedWait()).toBeUndefined()
+  expect(await storedWait(second.watchId)).toBeUndefined()
 
   expect(await f.receipt()).toBeUndefined()
-  await recordWaiting()
+  await f.recordWaiting()
   expect(await waitingWatches()).toBeUndefined()
   await f.finishTarget('finished')
   await f.fire()
@@ -190,7 +224,7 @@ it('clears all waits on idle tool Stop and ignores late writes from before Stop'
 })
 
 it('keeps the waits cleared when an explicit queued Stop saves the session again', async () => {
-  await recordWaiting()
+  await f.recordWaiting()
   expect(await waitingWatches()).toMatchObject([{ watchId: f.watch.watchId }])
   await f.finishCaller()
   await f.disconnect(f.runner)

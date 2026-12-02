@@ -1,6 +1,5 @@
 import type { AgentSessionResume } from '../../src/shared/generated/AgentSessionResume'
 import type { AgentSessionWriteResponse } from '../../src/shared/generated/AgentSessionWriteResponse'
-import type { Session } from '../../src/shared/generated/Session'
 
 import { sessionLink } from '../../src/shared/session-link'
 import { HttpError } from '../http'
@@ -11,6 +10,7 @@ import { startAcceptedMessage } from '../lifecycle/accepted-message-start'
 import { workspaceRuntime } from '../lifecycle/runtime'
 import type { ToolSessionWrite } from './services'
 import { toolSessionWorkspace } from './session-access'
+import { toolSessionFields } from './session-write-fields'
 
 export async function writeSessionFromTool(
   env: AppEnv,
@@ -51,28 +51,13 @@ export async function writeSessionFromTool(
     }
   }
   const session = {
-    id: storedSession.id,
-    workspaceId: storedSession.workspaceId,
-    title: storedSession.title,
-    choice: storedSession.choice,
-    createdAt: storedSession.createdAt,
-    closedAt: storedSession.closedAt,
-    activeTurnId: storedSession.activeTurnId,
-    activeTurnStartedAt: storedSession.activeTurnStartedAt,
-    retryMessageId: storedSession.retryMessageId,
-    startedBy: storedSession.startedBy,
-    login: storedSession.login,
-    defaultLogin: storedSession.defaultLogin,
-    anchor: storedSession.anchor,
-    sourceSessionId: storedSession.sourceSessionId,
-    loginAvailable: storedSession.loginAvailable,
-    loginShared: storedSession.loginShared,
+    ...toolSessionFields(storedSession),
     link: sessionLink(
       env.APP_ORIGIN,
       input.orgId,
       input.workspaceId,
       storedSession.id,
     ),
-  } satisfies Record<Exclude<keyof Session, 'waitingWatches'> | 'link', unknown>
+  }
   return { ...accepted, workspace, session, resume }
 }

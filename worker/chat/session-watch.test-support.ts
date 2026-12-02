@@ -104,12 +104,11 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
       }
     },
   )
-  const capture = await f.actor.rpc.callingWatchTurn(
+  const caller = await f.actor.rpc.callingWatchTurn(
     WORKSPACE_ID,
     calling.turnId,
   )
-  if (!capture) throw new Error('The calling turn is missing.')
-  const { turn: caller, calledAt } = capture
+  if (!caller) throw new Error('The calling turn is missing.')
   const register = async (turnId: string | undefined = watched.turnId) =>
     requireFeatureResult(
       await f.actor.rpc.watchAgentSession({
@@ -122,6 +121,18 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
     )
   const watch = await register()
   if (watch.state !== 'watching') throw new Error('The watch was not recorded.')
+  const waitingEntry = (registered = watch, createdAt = f.clock.now()) => ({
+    watchId: registered.watchId,
+    watchedWorkspaceId: registered.workspace.id,
+    watchedSession: registered.session,
+    watchedTurnId: registered.turnId,
+    createdAt,
+  })
+  const recordWaiting = (registered = watch, createdAt = f.clock.now()) =>
+    f.actor.rpc.recordSessionWatchWaiting({
+      caller,
+      ...waitingEntry(registered, createdAt),
+    })
   const notices = async (): Promise<SessionWatchNotice[]> => {
     const result: SessionWatchNotice[] = []
     let after = 0
@@ -177,8 +188,9 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
     calling,
     watched,
     caller,
-    calledAt,
     watch,
+    waitingEntry,
+    recordWaiting,
     register,
     notices,
     fire,

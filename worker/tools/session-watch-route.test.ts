@@ -40,16 +40,17 @@ it('logs a failed waiting write and returns the registered watch', async () => {
     stopNonce: 'captured-stop',
   }
   const calledAt = 1000
-  fixture.services.callingWatchTurn.mockResolvedValue({
-    turn: caller,
-    calledAt,
-  })
-  fixture.services.watchSession.mockResolvedValue({
-    workspace,
-    session,
-    state: 'watching',
-    watchId: 'registered-watch',
-    turnId: 'watched-turn',
+  fixture.setTime(calledAt)
+  fixture.services.callingWatchTurn.mockResolvedValue(caller)
+  fixture.services.watchSession.mockImplementation(async () => {
+    fixture.setTime(calledAt + 1)
+    return {
+      workspace,
+      session,
+      state: 'watching',
+      watchId: 'registered-watch',
+      turnId: 'watched-turn',
+    }
   })
   fixture.services.recordSessionWatchWaiting.mockRejectedValue(
     new Error('Write failed.'),
