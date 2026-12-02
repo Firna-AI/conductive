@@ -26,6 +26,6 @@
 - **Left out:** Skipping every wake without a due `continue` alarm, because a job whose alarm write was interrupted then never runs again.
 - **Wider fix:** B, because each timed job source gets the same rule.
 - **Previous examples:** Commit `87805e31d` made Archive honor its saved retry time after early wakes (`worker/lifecycle/archive-state.ts`).
-- **Related:** `plans/follow-ups/background-boat-retry-wait.md`: same class, early wakes of timed jobs. It considered a scheduler check (its option B) and recommends a time check in each job, which conflicts with option B here. `plans/follow-ups/repository-change-step-gaps.md`: the repository change uses the same caller path.
+- **Related:** `plans/follow-ups/background-boat-retry-wait.md`: same class, early wakes of timed jobs. It considered a scheduler check (its option B) and recommends a time check in each job, which conflicts with option B here. `plans/follow-ups/repository-change-step-gaps.md`: the repository change uses the same caller path. `plans/follow-ups/workspace-job-progress-writes.md`: each early poll of a repository change writes two unchanged records.
 - **Recommendation:** B. The scheduler owns the due time, so one check there serves each job, and its doc already states that rule.
 - **Action:** fix after merge, apply B, because the code is on `main` outside the faster Continue change.

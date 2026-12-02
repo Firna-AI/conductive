@@ -27,6 +27,6 @@
 - **Left out:** Ending the reservation in the outcome commit, because a repeat of publication after a lost reply then finds no job, and the tested repair at `worker/lifecycle/continue.test.ts` line 193 needs it.
 - **Wider fix:** C, because one job owns one reservation rule for both moves.
 - **Previous examples:** The repository change admission has the same rule, as the background says.
-- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code, and its option A is the wider fix.
+- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code, and its option A is the wider fix. `plans/follow-ups/continue-step-records-lost-on-reset.md` and `plans/follow-ups/workspace-job-progress-writes.md`: same publication end and admissions.
 - **Recommendation:** B. It makes the code meet the guide for both jobs, and the new refusal meets only a direct API request.
 - **Action:** ask the user, because B adds a new refusal.
