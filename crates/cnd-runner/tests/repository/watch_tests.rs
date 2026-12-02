@@ -1,4 +1,4 @@
-//! Native watches cover new directories, index writes, and a live folder after restore.
+//! Native watches cover repository changes, restore, and unreadable folders.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -20,8 +20,10 @@ use cnd_runner_interface::file_changes::ChangeKind;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
 use tokio::sync::mpsc;
+use tracing::subscriber::set_default;
 
 use super::support::Fixture;
+use super::watch_support::{UnreadableFolder, WarningLog};
 
 struct Events(mpsc::UnboundedSender<RunnerEvent>);
 #[async_trait]
@@ -121,4 +123,59 @@ async fn watches_new_directory_and_index_and_reopens_the_live_repository_after_r
     changed(&mut events, "after-restore.txt", ChangeKind::Untracked).await;
     watches.close().await;
     assert!(roots.try_recv().is_err());
+}
+
+/// Wait for one native event with a hang guard.
+async fn watch_change(watch: &dyn RepositoryWatch) -> Result<()> {
+    tokio::time::timeout(Duration::from_secs(30), watch.changed())
+        .await
+        .expect("repository watch hang guard")
+}
+
+/// Both startup and restore open a watch on the existing tree.
+#[tokio::test(flavor = "current_thread")]
+async fn opens_watch_and_reports_changes_beside_an_unreadable_folder() {
+    let root = tempfile::tempdir().unwrap();
+    let readable = root.path().join("open");
+    std::fs::create_dir(&readable).unwrap();
+    let Some(unreadable) = UnreadableFolder::create(root.path().join("unreadable")) else {
+        return;
+    };
+
+    let warnings = WarningLog::default();
+    let watch = {
+        let _subscriber = set_default(warnings.clone());
+        LinuxWatchDriver.open(root.path().to_owned()).await
+    };
+    let opened = watch.as_ref().map(|_| ());
+    assert!(matches!(opened, Ok(())), "{opened:?}");
+    assert_eq!(
+        warnings.folders(),
+        [Some(unreadable.path().display().to_string())],
+        "opening the watch logs one warning for the unreadable folder"
+    );
+    let watch = watch.unwrap();
+
+    std::fs::write(readable.join("file.txt"), b"change").unwrap();
+    let result = watch_change(watch.as_ref()).await;
+    assert!(matches!(result, Ok(())), "{result:?}");
+}
+
+/// A new unreadable folder does not stop the watch from reporting later changes.
+#[tokio::test]
+async fn reports_later_changes_after_a_new_unreadable_folder() {
+    let root = tempfile::tempdir().unwrap();
+    let readable = root.path().join("open");
+    std::fs::create_dir(&readable).unwrap();
+    let watch = LinuxWatchDriver.open(root.path().to_owned()).await.unwrap();
+
+    let Some(_unreadable) = UnreadableFolder::create(readable.join("unreadable")) else {
+        return;
+    };
+    let result = watch_change(watch.as_ref()).await;
+    assert!(matches!(result, Ok(())), "{result:?}");
+
+    std::fs::write(readable.join("file.txt"), b"change").unwrap();
+    let result = watch_change(watch.as_ref()).await;
+    assert!(matches!(result, Ok(())), "{result:?}");
 }
