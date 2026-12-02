@@ -201,15 +201,15 @@ Depends on: none
 
 The docs state the requirements and the design for the work below.
 
-- [ ] Update `docs/protocol/step-timing.md`: Continue gets step records,
+- [x] Update `docs/protocol/step-timing.md`: Continue gets step records,
       and its steps are its phases. Remove the sentence that Continue gets
       no records.
-- [ ] Read `src/marketing/terms.ts`, `src/marketing/privacy.ts`, and each
+- [x] Read `src/marketing/terms.ts`, `src/marketing/privacy.ts`, and each
       guide in `src/marketing/docs/` in full. Update each sentence that
       restates a changed fact.
-- [ ] Update the Continue guide `worker/lifecycle/continue.md`: the fetch
+- [x] Update the Continue guide `worker/lifecycle/continue.md`: the fetch
       that reuses local objects, the waits between steps, and the records.
-- [ ] Update `worker/lifecycle/README.md` and the doc of the moved-base
+- [x] Update `worker/lifecycle/README.md` and the doc of the moved-base
       fetch for the shared fetch change.
 
 ## Milestone 2: Continue step records
