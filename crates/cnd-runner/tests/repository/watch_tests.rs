@@ -149,11 +149,7 @@ async fn opens_watch_and_reports_changes_beside_an_unreadable_folder() {
     };
     let opened = watch.as_ref().map(|_| ());
     assert!(matches!(opened, Ok(())), "{opened:?}");
-    assert_eq!(
-        warnings.folders(),
-        [Some(unreadable.path().display().to_string())],
-        "opening the watch logs one warning for the unreadable folder"
-    );
+    warnings.assert_one_for(unreadable.path());
     let watch = watch.unwrap();
 
     std::fs::write(readable.join("file.txt"), b"change").unwrap();
@@ -161,21 +157,29 @@ async fn opens_watch_and_reports_changes_beside_an_unreadable_folder() {
     assert!(matches!(result, Ok(())), "{result:?}");
 }
 
-/// A new unreadable folder does not stop the watch from reporting later changes.
-#[tokio::test]
+/// A denied folder leaves later folder events in the same batch available to process.
+#[tokio::test(flavor = "current_thread")]
 async fn reports_later_changes_after_a_new_unreadable_folder() {
     let root = tempfile::tempdir().unwrap();
-    let readable = root.path().join("open");
-    std::fs::create_dir(&readable).unwrap();
+    let parent = root.path().join("open");
+    std::fs::create_dir(&parent).unwrap();
     let watch = LinuxWatchDriver.open(root.path().to_owned()).await.unwrap();
 
-    let Some(_unreadable) = UnreadableFolder::create(readable.join("unreadable")) else {
+    let Some(unreadable) = UnreadableFolder::create(parent.join("unreadable")) else {
         return;
     };
-    let result = watch_change(watch.as_ref()).await;
-    assert!(matches!(result, Ok(())), "{result:?}");
+    let sibling = parent.join("sibling");
+    std::fs::create_dir(&sibling).unwrap();
 
-    std::fs::write(readable.join("file.txt"), b"change").unwrap();
+    let warnings = WarningLog::default();
+    let result = {
+        let _subscriber = set_default(warnings.clone());
+        watch_change(watch.as_ref()).await
+    };
+    assert!(matches!(result, Ok(())), "{result:?}");
+    warnings.assert_one_for(unreadable.path());
+
+    std::fs::write(sibling.join("file.txt"), b"change").unwrap();
     let result = watch_change(watch.as_ref()).await;
     assert!(matches!(result, Ok(())), "{result:?}");
 }

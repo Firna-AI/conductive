@@ -47,9 +47,15 @@ impl Drop for UnreadableFolder {
 pub(super) struct WarningLog(Arc<Mutex<Vec<Option<String>>>>);
 
 impl WarningLog {
-    /// Return one entry per warning. A warning with no folder has a `None` entry.
-    pub(super) fn folders(&self) -> Vec<Option<String>> {
-        self.0.lock().unwrap().clone()
+    /// Check that the only warning names the expected folder.
+    #[track_caller]
+    pub(super) fn assert_one_for(&self, folder: &Path) {
+        let folders = self.0.lock().unwrap().clone();
+        assert_eq!(
+            folders,
+            [Some(folder.display().to_string())],
+            "the watcher logs one warning for the unreadable folder"
+        );
     }
 }
 
