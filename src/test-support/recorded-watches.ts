@@ -74,7 +74,7 @@ export function wakeNotice(
  * It names the watched session of the notice of `wakeNotice` with the same
  * watch ID.
  */
-export function waitingWatch(
+function waitingWatch(
   watchId: string,
   watched: WatchedSession = debounce,
 ): SessionWatchWaiting {
