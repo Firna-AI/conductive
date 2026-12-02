@@ -1,0 +1,35 @@
+# No requirement covers skipped unreadable folders
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`.
+- **Location:** `docs/protocol/file-reports.md` (section "Updates and refreshes", line 162), `docs/protocol/workspace-tools.md` (section "Files and changes", the line "The agent runner watches the repository and reports both lists.", line 119), `crates/cnd-runner/README.md` (the paragraph that starts "Native watches debounce file and skill events by 100 ms.", line 201).
+- **Reason:** Cal allowed the fix branch only the doc changes that correct a stale statement, so a new requirement waits for his answer.
+
+- **Source:** Implementation. **Category:** Docs or spec.
+- **Terms:**
+  - **Repository watcher:** the inotify watch of the agent runner on the repository folder. It starts a file scan after each burst of changes, so the All files and Changes lists update live.
+  - **Boundary:** a place where someone outside the code sees behaviour, such as a log line, a list in the app, or a wire message. A protocol doc states the requirements at each boundary.
+  - **Decision in force:** a choice that a protocol doc states next to its requirement, with the rejected alternative and the reason.
+- **Background:**
+  - On 2 December 2026, folders under `.context/` that were owned by root with mode `700` made the repository watcher fail with `Permission denied` at each runner start. Two workspaces stayed in `starting`.
+  - Cal chose the fix on that day: the watcher skips a folder that it cannot read and logs one warning for it. The runner keeps running, but it sees no change inside that folder. He rejected the larger option, a report of skipped folders to the app, with a new runner message and new app text.
+  - The fix is in `crates/cnd-runner/src/watcher/linux.rs`. Two tests in `crates/cnd-runner/tests/repository/watch_tests.rs` hold the skip, the warning, and the later changes. They stop early when the test user can read a folder with mode `000`, as root can. CI runs them as a normal user.
+  - "Files and changes" in `docs/protocol/workspace-tools.md` says that the runner watches the repository, and that it watches the live folder again after a restore, with that decision in force. No protocol doc and no README says what the watcher does with a folder that it cannot read.
+  - The file scans of the runner use Git. Git only warns about a folder that it cannot read, and it lists nothing inside it. So the runner sends no `files.unavailable` for such a folder, and a new requirement does not conflict with the `files.unavailable` rule of "Files and changes".
+- **Problem:** The fix adds behaviour at a boundary that no requirement covers, and the rejected alternative has no recorded reason. A reader of the protocol docs cannot tell that the skip is intended.
+- **Impact if no action:** A later change can propose the rejected report to the app again, or remove the skip, with no requirement to check it against. The tests still catch a removal of the skip.
+- **Root question:** Where do the team and later agents find what the runner does with a repository folder that it cannot read?
+- **Options:**
+  - **A.** Change no doc. The code, its tests, and the pull request of the fix keep the behaviour. A later change can then bring back the rejected report to the app, as the impact says. Effort: Small.
+  - **B.** Add one sentence to the native watches paragraph of `crates/cnd-runner/README.md`: the watcher skips a folder that it cannot read and logs one warning for it. This is developer documentation and adds no requirement. Effort: Small.
+  - **C.** Add the requirement and its decision in force to "Files and changes" in `docs/protocol/workspace-tools.md`, after line 119, and the sentence of B to the README. That doc has 249 lines, so it then passes the target of about 250 lines, and the `documentation` skill asks for a split into linked pages in the same change. `plans/follow-ups/file-reads-after-access-ends.md` also proposes a sentence for that section. Effort: Medium.
+  - **D.** Add the requirement and its decision in force to "Updates and refreshes" in `docs/protocol/file-reports.md`, a page of "Files and changes" with 228 lines, and the sentence of B to the README. Effort: Small.
+  - The text for C or D: "The runner does not watch a folder of the repository that it cannot read. It logs a warning for that folder, and it keeps running and watching the other folders. Reason: one folder that the runner cannot read must not stop the runner. A report of the skipped folders to the app was rejected, because it is a larger change, with a new runner message and new app text." Cal gave no reason in words beyond "the larger option", so he confirms the reason sentence.
+  - For C or D, `AGENTS.md` asks for one more step when a fact of a protocol doc changes: read both legal pages, `src/marketing/terms.ts` and `src/marketing/privacy.ts`, and each public guide in `src/marketing/docs/` in full. Update each sentence that restates the fact.
+- **Left out:** A new protocol page for the repository watcher, because one requirement fits an existing page.
+- **Wider fix:** None, because the `documentation` skill already asks for the missing requirement after a production bug.
+- **Previous examples:** Commit `84bdcb29e` (11 November 2026) put the restore rule of the watcher and its decision in force in "Files and changes". `docs/protocol/skill-sources.md`, lines 84 and 85, has a rule of the same shape: "A `SKILL.md` that the runner cannot read leaves out only its skill, and the runner warns."
+- **Related:** `plans/follow-ups/repository-watcher-stops-after-one-error.md` covers the watch errors that still stop the watcher, such as a full inotify watch limit. A requirement for that item can extend the text of C or D.
+- **Recommendation:** D. The bug reached production, the decision in force keeps a later agent from proposing the rejected report again, and the page has room without a split.
+- **Action:** Ask the user, because D adds a requirement for new behaviour at a boundary, and Cal allowed this branch only the doc changes that correct a stale statement.

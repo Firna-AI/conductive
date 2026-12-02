@@ -1,29 +1,38 @@
 # Repository watcher stops after one error
 
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
-- **Added:** 2026-11-20, from branch `calummoore/no-response-issue-l1pn`.
-- **Location:** `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop), `crates/cnd-runner/src/watcher/linux.rs` (`add_tree` and `LinuxWatch::changed`).
-- **Reason:** The fix of the stuck idle update does not need it, and the cause of the watcher error on the live sandbox is not yet known.
+- **Added:** 2026-11-20, from branch `calummoore/no-response-issue-l1pn`. Updated 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`.
+- **Location:** `crates/cnd-runner/src/watcher/linux.rs` (`add_tree` line 43, `skip_reason` line 105, `LinuxWatch::changed` line 138, `LinuxWatchDriver::open` line 176), `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop line 112, its restore reopen line 134, its watch arm line 145, `ReportWatchService::start` line 181), `image/release/conductive-runner.service`.
+- **Reason:** The 2 December 2026 fix skips only the folders that the runner's user cannot read, as Cal chose for that incident. Each option for the other errors adds behaviour that needs his decision.
 
 - **Source:** Implementation. **Category:** Product bug.
 - **Terms:**
   - **Repository watcher:** the inotify watch of the runner on the repository folder. It starts a file scan after each burst of changes, so the All files and Changes lists update live.
+  - **Hash reuse:** a file scan reuses the stored hash of a file whose device, inode, size, and times did not change, as the snapshot scan paragraph of `crates/cnd-runner/README.md` says. It keeps a repeated scan cheap.
 - **Background:**
-  - The runner watches every folder of the repository with inotify. That includes ignored folders such as `.context/`, `target/`, and `node_modules/`.
-  - `add_tree` adds a watch for each new folder. Any error other than a vanished path ends `LinuxWatch::changed` with an error.
-  - The `monitor` loop then logs "The repository watcher is unavailable." and leaves its loop. No code opens the watch again until the next runner start.
-  - On 20 November 2026 the runner of workspace W-153 logged this warning at 17:29:04 UTC. Its repository folder held 6.3 GB in 87,856 files under `.context/`.
-  - The cloud computers allow 65,536 inotify watches for each user, and every program of the user shares that limit. A full limit makes `inotify_add_watch` fail with `ENOSPC`. This is the likely cause, but no log confirms it.
-- **Problem:** After one watcher error, the file lists of the workspace stop updating live until the runner starts again. The member gets no notice.
-- **Impact if no action:** Members see old file lists and old changes in large workspaces until a restart, and they cannot see why.
-- **Root question:** How do the file lists stay current when the repository watch fails?
+  - The runner watches every folder of the repository with inotify, with one watch for each folder. That includes ignored folders such as `.context/`, `target/`, and `node_modules/`.
+  - `add_tree` adds a watch for each new folder. It skips a folder that vanished, with no log. It skips a folder that the runner's user cannot read, with one warning. Any other error ends `LinuxWatch::changed` with an error.
+  - The `monitor` loop then logs "The repository watcher is unavailable." and leaves its loop. The restore reopen of the loop ends the same way when the new watch fails. No code opens the watch again until the next runner start, or a repository move, which starts a new round with a new watch.
+  - At runner start, `ReportWatchService::start` returns the same error, and the runner process exits with code 1. The unit file sets `Restart=on-failure` and `RestartSec=2`, so systemd starts the runner again two seconds later. The error repeats, and the workspace stays in `starting`.
+  - On 2 December 2026, folders under `.context/` that agents had made with `sudo`, owned by root with mode `700`, caused this loop with `Permission denied`. Each runner stopped about one second after its start, and two workspaces restarted their runner more than 350 times. Since that fix, the watcher skips such folders, so only the other errors still stop it.
+  - On 20 November 2026 the runner of workspace W-153 logged the warning of the `monitor` loop at 17:29:04 UTC. Its repository folder held 6.3 GB in 87,856 files under `.context/`.
+  - The cloud computers allow 65,536 inotify watches for each user, and every program of the user shares that limit. A full limit makes `inotify_add_watch` fail with `ENOSPC`. On the same day, in another workspace, the dev server failed with `ENOSPC` while the runner held about 17,300 watches, with about 30,700 files under `.context/`.
+  - A full limit is the likely cause of the W-153 error, but no runner log confirms it. A folder that the runner's user could not read is a second possible cause. No runner log has shown `ENOSPC` yet, so the likelihood is Rare.
+- **Problem:** After one watcher error, the file lists of the workspace stop updating live until the runner starts again. The member gets no notice. When the error comes at runner start, the runner stops and starts again in a loop, so the workspace does not start.
+- **Impact if no action:** Members see old file lists and old changes in large workspaces until a restart, and they cannot see why. A workspace whose repository needs more watches than the limit cannot start at all.
+- **Root question:** How does the runner keep running, and keep the file lists current, when it cannot watch the whole repository?
 - **Options:**
-  - **A.** Open the watch again after a delay, with a limit on the tries. A full watch limit then fails again. Effort: Small.
-  - **B.** When the watch fails, fall back to a timed scan, such as once each 30 seconds, and try the watch again later. The scans cost more on a large repository. Effort: Medium.
-  - **C.** Watch only the folders that Git does not ignore, plus `.context/`, so that large build folders use no watches. A change in an ignored folder then shows only at the next scan. Effort: Medium.
+  - **A.** Open the watch again after a delay, with a limit on the tries. At runner start, the runner keeps running without a watch while it waits. A full watch limit then fails again. Effort: Small.
+  - **B.** When the watch fails, also at runner start, fall back to a timed scan, such as once each 30 seconds, and try the watch again later. The scans cost more on a large repository. Effort: Medium.
+  - **C.** Watch only the folders that Git does not ignore, plus `.git/` for the Changes list, and `.context/`, whose files All files lists. Large build folders then use no watches. A change in an ignored folder then shows only at the next scan. C alone does not stop the start loop for the errors that remain, so it needs A, B, or D too. Effort: Medium.
+  - **D.** Treat each other watch error as the watcher treats an unreadable folder, also at runner start: log one warning, keep the watches that it has, and keep running. A change in a folder with no watch then shows only when another change starts a scan. Effort: Small.
 - **Left out:** A higher inotify limit in the software image, because it only moves the limit and other programs share it.
-- **Wider fix:** C, because it removes the main use of the watch limit.
-- **Previous examples:** None found.
-- **Recommendation:** B. It keeps the lists current in each case, and the hash reuse of the stuck idle update fix keeps each scan cheap.
-- **Action:** Ask the user, because B adds a new timed scan, and C changes which file changes show live.
+- **Wider fix:** B. It keeps the runner running and the lists current for every watch error. C only lowers the use of the limit, and it still watches `.context/`, where W-153 held its files.
+- **Previous examples:** The 2 December 2026 start loop above. Its fix covers only the folders that the runner's user cannot read. The dev server hit the same shared limit on 18 and 20 November 2026, as the two dev server items in **Related** say.
+- **Related:**
+  - `plans/follow-ups/unreadable-folder-watch-requirement.md` asks for a requirement for the skip of unreadable folders. The answer to this item can extend that requirement to the other watch errors.
+  - `plans/follow-ups/dev-server-watches-context-folder.md` and `plans/follow-ups/dev-server-file-watch-limit.md` have the same cause, the shared limit of 65,536 watches. A fix there leaves more watches for the runner, but it does not stop the runner from failing at a full limit.
+  - `plans/follow-ups/hash-reuse-misses-mapped-writes.md` shares a fix. B relies on the hash reuse to keep each scan cheap, and option A of that item gives back most of that cost.
+- **Recommendation:** B. It keeps the runner running and the lists current in each case, and the hash reuse keeps each scan cheap.
+- **Action:** Ask the user, because B adds behaviour at a boundary that no requirement covers: a timed scan of the repository.
