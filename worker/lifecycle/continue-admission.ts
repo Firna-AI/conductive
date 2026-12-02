@@ -99,6 +99,9 @@ export async function reserveContinue(
       row.repositoryId,
     ),
     phase: 'verify',
+    stepTiming: {
+      starts: [{ step: 'verify', startedAt: options.dependencies.now() }],
+    },
     processId: null,
     commandStarted: false,
     resumeQueued: false,

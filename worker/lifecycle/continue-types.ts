@@ -43,6 +43,8 @@ export const CONTINUE_PHASES = [
   'publish',
 ] as const
 
+type ContinuePhase = (typeof CONTINUE_PHASES)[number]
+
 export interface ContinueJob {
   id: string
   binding: GitHubWorkspace
@@ -55,7 +57,11 @@ export interface ContinueJob {
   baseBranch: string
   defaultBranch: string
   directory: string
-  phase: (typeof CONTINUE_PHASES)[number]
+  phase: ContinuePhase
+  stepTiming?: {
+    starts: readonly { step: ContinuePhase; startedAt: number }[]
+    endedAt?: number
+  }
   processId: number | null
   commandStarted: boolean
   resumeQueued: boolean

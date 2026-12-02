@@ -102,6 +102,7 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Sub-workspaces | `202611161700`–`202611161759` |
 | Merge queue | `202611231200`–`202611231259` |
 | Build free storage | `202611261200`–`202611261259` |
+| Faster Continue | `202612021200`–`202612021259` |
 
 ## Key code
 
@@ -665,3 +666,7 @@ ends. Existing rows and previous Worker inserts get null. The previous
 Worker ignores the column, so it keeps working. A request on a refresh that
 the previous Worker ends starts no build.
 [Image builds](../worker/lifecycle/image-builds.md#build-jobs) owns it.
+
+`202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
+`continue` job kind. It keeps every row, column, key, and index. The
+previous Worker can still write its job steps.

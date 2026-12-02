@@ -216,14 +216,14 @@ The docs state the requirements and the design for the work below.
 
 Depends on: 1
 
-- [ ] Add the migration that rebuilds `job_steps` with the job kind
+- [x] Add the migration that rebuilds `job_steps` with the job kind
       `continue`, and its line and reserved range in `migrations/README.md`.
-- [ ] Add `continue` to the job kinds of `worker/lifecycle/job-steps.ts`.
-- [ ] Keep the step times in the stored job, and send them in one D1 batch
+- [x] Add `continue` to the job kinds of `worker/lifecycle/job-steps.ts`.
+- [x] Keep the step times in the stored job, and send them in one D1 batch
       at the end of the job.
-- [ ] Test: a Continue job writes one step row for each phase, with the
+- [x] Test: a Continue job writes one step row for each phase, with the
       right outcome on success, on a local-work question, and on a failure.
-- [ ] Test: a failed record write does not stop the job.
+- [x] Test: a failed record write does not stop the job.
 
 ## Milestone 3: The fetch reuses local objects
 

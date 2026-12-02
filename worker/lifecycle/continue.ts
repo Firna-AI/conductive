@@ -15,6 +15,11 @@ import { reserveContinue } from './continue-admission'
 import { authorizeContinue } from './continue-data'
 import { continueFailed } from './continue-failure'
 import { advanceContinue, type ContinueProgress } from './continue-progress'
+import {
+  endContinueSteps,
+  enterContinueStep,
+  sendContinueRecords,
+} from './continue-records'
 import { readContinueStopCause } from './continue-stop-causes'
 import {
   CONTINUE_JOB_KEY,
@@ -120,8 +125,16 @@ export class WorkspaceContinue implements ContinueProgress {
         job.cancelled = true
         job.stopCause = 'cancelled'
       }
-      await this.options.storage.put(continueJobKey(job.id), job)
-      await this.options.storage.put(CONTINUE_JOB_KEY, job)
+      const saved = {
+        ...job,
+        stepTiming: enterContinueStep(
+          current.stepTiming,
+          job.phase,
+          this.options.dependencies.now,
+        ),
+      }
+      await this.options.storage.put(continueJobKey(job.id), saved)
+      await this.options.storage.put(CONTINUE_JOB_KEY, saved)
     })
   }
 
@@ -132,15 +145,22 @@ export class WorkspaceContinue implements ContinueProgress {
     this.scope = null
     const ended = await this.options.run(async () => {
       const current = await readContinueJob(this.options.storage)
-      if (!current || current.id !== job.id) return false
-      await this.options.storage.put(continueJobKey(job.id), {
+      if (!current || current.id !== job.id) return null
+      const completed = {
         ...job,
         outcome,
-      })
+        stepTiming: endContinueSteps(
+          current.stepTiming,
+          this.options.dependencies.now,
+        ),
+      }
+      await this.options.storage.put(continueJobKey(job.id), completed)
       await this.options.storage.put(CONTINUE_JOB_KEY, null)
-      return true
+      return completed
     })
-    if (ended && !outcome.ok)
+    if (!ended) return
+    void sendContinueRecords(this.options.env.DB, ended)
+    if (!outcome.ok)
       warnWorker({
         kind: 'workspace_continue_ended',
         workspaceId: WarningId.checked(job.binding.id),

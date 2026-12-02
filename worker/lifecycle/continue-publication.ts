@@ -2,6 +2,7 @@ import { requireActiveOrg } from '../data/user-access'
 import { leaveWorkspaceQueue } from '../merge-queue/wake'
 import { workspaceRecord } from './workspace-data'
 import { storeContinuedBranch } from './continue-data'
+import { endContinueSteps, sendContinueRecords } from './continue-records'
 import {
   CONTINUE_JOB_KEY,
   continueJobKey,
@@ -50,6 +51,10 @@ export async function publishContinue(
           })
         const completed = {
           ...job,
+          stepTiming: endContinueSteps(
+            job.stepTiming,
+            options.dependencies.now,
+          ),
           publication: { after, through: view.eventNumber },
           outcome: {
             ok: true,
@@ -79,11 +84,13 @@ export async function publishContinue(
     },
   )
   await options.scheduleRefresh(binding)
-  await options.run(async () => {
+  const completed = await options.run(async () => {
     const current = await options.storage.get<ContinueJob | null>(
       CONTINUE_JOB_KEY,
     )
-    if (current?.id === job.id)
-      await options.storage.put(CONTINUE_JOB_KEY, null)
+    if (current?.id !== job.id) return null
+    await options.storage.put(CONTINUE_JOB_KEY, null)
+    return current
   })
+  if (completed) void sendContinueRecords(options.env.DB, completed)
 }
