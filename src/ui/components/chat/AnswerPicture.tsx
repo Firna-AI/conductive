@@ -60,8 +60,8 @@ function targetOf(label: string, title: string, state: PictureState) {
 }
 
 /**
- * A Markdown image of an answer to a PNG, JPEG, GIF, or WebP file of the
- * workspace, such as `![Phone view](.context/shots/after.png)`, from
+ * A Markdown image of an answer to a picture file of the workspace, which
+ * `pictureType` of `src/files/page/file-view.ts` knows, such as `![Phone view](.context/shots/after.png)`, from
  * screenshot decision 2. It stands in the line of text at the place of the
  * image, as an image of a Markdown preview does.
  *

@@ -7,6 +7,7 @@ import { accessibleName } from '../../test-support/dom-queries'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { testNavigation } from '../files-test-kit'
 import { heldFetch, mountRoot, startedFiles } from '../mount-test-kit'
+import type { FileActionTargets } from './file-actions'
 import { FilePage } from './FilePage'
 
 /**
@@ -67,30 +68,36 @@ export function fakeDecoder() {
 }
 
 /**
- * Opens the file tab of the path of `file`, after its read gives `file`.
+ * Opens the file tab of the path of `file` in `mode`, after its read gives
+ * `file`.
  * `server` can hold more routes, such as the tree. The held fetch delivers
- * each later read.
+ * each later read. `targets` take Copy and Download, and the returned
+ * navigation keeps each target that the page visits.
  */
 export async function openFile(
   file: FileResponse,
   server = new FakeApiServer(),
+  mode: 'preview' | 'source' = 'preview',
+  targets?: FileActionTargets,
 ) {
   server.json('GET', filePaths.content(org, id, file.path), file)
   const held = heldFetch(server)
   const files = await startedFiles(server, held)
+  const navigation = testNavigation()
   const view = mountRoot()
   view.render(
     <FilePage
       files={files}
       layout="desktop"
-      navigation={testNavigation()}
-      tab={{ kind: 'file', path: file.path, mode: 'preview' }}
+      navigation={navigation}
+      tab={{ kind: 'file', path: file.path, mode }}
+      targets={targets}
     />,
   )
   await act(async () => {
     await held.release()
   })
-  return { view, held }
+  return { view, held, navigation }
 }
 
 /** The picture on the page, with the size that its box gives the styles. */

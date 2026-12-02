@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { File, FileBox } from 'lucide-react'
+import { File, FileBox, ImageOff } from 'lucide-react'
 import { CodeView, type MarkedLines } from '../code/CodeView'
 import type { MarkdownParser } from '../markdown/markdown-document'
 import { MarkdownView } from '../markdown/MarkdownView'
@@ -8,8 +8,12 @@ import { isMarkdown } from '../code/file-kind'
 import { ActionButton } from '../ui/actions'
 import { EmptyState } from '../ui/EmptyState'
 import { LoadingFile } from '../ui/FileStates'
-import { decodePicture, type DecodedPicture } from './decode-picture'
-import type { FileView } from './file-view'
+import {
+  decodePicture,
+  drawingSize,
+  type DecodedPicture,
+} from './decode-picture'
+import { isDrawing, type FileView } from './file-view'
 import { PictureInTab } from './ZoomablePicture'
 
 /** A file that the page does not show, with its download. */
@@ -28,6 +32,20 @@ function DownloadToOpen(props: { onDownload?: () => void }) {
   )
 }
 
+/**
+ * An SVG drawing that the browser cannot draw. Its text still shows under
+ * Source, so the page points there in place of a download.
+ */
+function DrawingNotShown() {
+  return (
+    <EmptyState
+      body="Select Source to see its text."
+      icon={ImageOff}
+      title="This drawing cannot show"
+    />
+  )
+}
+
 /** The last decode, with the address that it decoded. */
 interface Outcome {
   address: string
@@ -40,18 +58,28 @@ interface Outcome {
  * that it fits the page, over its zoom bar. The page shows the picture once
  * the browser knows its size, and a new address keeps the last picture on
  * screen until then. Bytes that the browser cannot draw show the download
- * of the file.
+ * of the file. A `drawing`, an SVG file, stays smooth at each zoom and
+ * takes `drawingSize` when the browser gives it no size. When the browser
+ * cannot draw it, it points to its source if `sourceShows`, and else offers
+ * the download.
  */
 function Picture(props: {
   address: string
   name: string
+  drawing: boolean
+  sourceShows: boolean
   onDownload?: () => void
 }) {
-  const { address } = props
+  const { address, drawing } = props
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   useEffect(
-    () => decodePicture(address, (decoded) => setOutcome({ address, decoded })),
-    [address],
+    () =>
+      decodePicture(
+        address,
+        (decoded) => setOutcome({ address, decoded }),
+        drawing ? drawingSize : undefined,
+      ),
+    [address, drawing],
   )
   if (outcome?.decoded.status === 'drawn') {
     return (
@@ -60,11 +88,13 @@ function Picture(props: {
           address: outcome.address,
           name: props.name,
           size: outcome.decoded.size,
+          smooth: drawing,
         }}
       />
     )
   }
   if (outcome?.address !== address) return <LoadingFile />
+  if (drawing && props.sourceShows) return <DrawingNotShown />
   return <DownloadToOpen onDownload={props.onDownload} />
 }
 
@@ -81,6 +111,8 @@ export function FileContent(props: {
   mode: FileMode
   /** The lines that the text view shows in view and marked. */
   lines?: MarkedLines | null
+  /** Source shows the text of the file, such as the text of an SVG file. */
+  sourceShows?: boolean
   onDownload?: () => void
   /**
    * Parses Markdown on the calling thread, for a static render. Without
@@ -93,7 +125,9 @@ export function FileContent(props: {
     return (
       <Picture
         address={view.address}
+        drawing={isDrawing(props.path)}
         name={props.name}
+        sourceShows={props.sourceShows === true}
         onDownload={props.onDownload}
       />
     )
