@@ -1,6 +1,6 @@
 # Rules file of the skills repository
 
-Status: Active. On branch `calummoore/using-optional-path-to-global-agents-md-h5oz`, no pull request yet. Cal chose the approach and answered decisions 1 to 4 on 2026-11-28, and decision 5 on 2026-12-01. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. [PR #718](https://github.com/Firna-AI/conductive/pull/718) is open. Cal chose the approach and answered decisions 1 to 4 on 2026-11-28, and decision 5 on 2026-12-01. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 An org admin names one public GitHub skills repository in the Skills
 section of the org settings. The runner copies it into each cloud computer
