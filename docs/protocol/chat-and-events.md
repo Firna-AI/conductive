@@ -122,8 +122,17 @@ holds how an agent action of the pull request bar sends its fixed prompt.
   facts it changes, as [In the chat](capabilities-agents.md#in-the-chat) says.
 - A wake of a watch shows as one line of the app at its place. It gives
   the end of the watched turn and the session chip of the watched session,
-  as [The wake line](session-watches.md#the-wake-line) says. It shows no
+  as [The wake line](session-watch-lines.md#the-wake-line) says. It shows no
   message of a member.
+- While a watch waits, the chat of the session that set it shows a waiting
+  line below its last item. The line gives "Waiting for a turn in" and the
+  session chip of the watched session, as
+  [The waiting line](session-watch-lines.md#the-waiting-line) says. At the
+  wake, the wake line takes its place.
+- The waiting line is live state, not history. So it never folds, and a
+  copy and `read_session` give no text for it.
+- Only a watch gets a waiting line. A turn that waits for its background
+  work still shows no line for that wait (background work decision 3).
 - The chat hides the messages that the SDK adds on its own, such as
   "[Request interrupted by user]".
 - Each result of the agent shows with the messages that it answers. One

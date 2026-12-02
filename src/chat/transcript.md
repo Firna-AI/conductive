@@ -107,7 +107,7 @@ the parts of the chat that draw the transcript.
   The item takes its ID from the note, so a repeat of the note replaces it. It shows at its place also inside a running turn, and it never folds into work.
   The reader makes a note with a change of an unknown kind unreadable, so the chat skips the whole note and its cursor still moves.
 - Each `session.watch-notice` event of a session becomes one `wake` item at its place among the events.
-  It is the line that wakes the session when a turn that it watched ends, as [The wake line](../../docs/protocol/session-watches.md#the-wake-line) says.
+  It is the line that wakes the session when a turn that it watched ends, as [The wake line](../../docs/protocol/session-watch-lines.md#the-wake-line) says.
   The shared `WakeLine` draws it with the words of `wakeCopy.ts` and the chip that `SessionLinkText` gives the watched session.
   The item takes its ID from the watch, so a repeat of the notice replaces it.
   The notice reader keeps only a known end reason, and an unknown one reads as none, so the line still shows. A notice with an unknown end is unreadable.

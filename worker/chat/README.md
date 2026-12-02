@@ -175,6 +175,31 @@ all call `TurnLifecycle.stop` with a `TurnStopRequester` from
   [Sends and Stop](../../src/chat/loads-and-sends.md#sends-and-stop) says.
   The copy gives its link instead.
 
+## Session watches
+
+[Session watches](../../docs/protocol/session-watches.md) states the watch
+call, its wake, and its waiting line.
+[Session watch key code](key-code-session-watches.md) names the files.
+
+The object of the calling workspace owns the waiting entries. The session
+record of the calling session keeps one entry in `waitingWatches` for each
+watch that waits. Each change of the list saves the session and emits
+`session.updated`, so every open tab shows the same waiting lines. No tool
+reply gives the field, and `read_session` gives no text for it.
+
+- After a `watching` result, the
+  [watch route](../tools/session-watch-route.ts) asks the calling
+  workspace to add the entry. The add does nothing when the entry exists,
+  when the watch has a receipt, when the Stop nonce of the session
+  changed, or when the session is missing or closed. So a fast wake or a
+  Stop before the add leaves no entry.
+- A failed add logs a warning. The route still gives the `watching`
+  reply, and the wake still comes.
+- `acceptSessionWatchNotice` removes the entry in the transaction that
+  saves the receipt, for an accepted and for a suppressed wake.
+- `invalidateSessionWatches` removes each entry of the session in the
+  transaction of the explicit session Stop.
+
 ## Message admission
 
 Send and Retry use the normal login and session checks during a first start.

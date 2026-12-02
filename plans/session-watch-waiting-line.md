@@ -57,7 +57,7 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 
 Contract owners:
 
-- [Session watches](../docs/protocol/session-watches.md).
+- [Session watches](../docs/protocol/session-watches.md) and its linked page [Session watch lines](../docs/protocol/session-watch-lines.md).
 - [Chat and events](../docs/protocol/chat-and-events.md).
 - The [mockup catalogue](../docs/mockups/catalogue-chat-and-automations.md) and the [turn ends design](../docs/mockups/design-turn-ends.md).
 - The [chat README](../worker/chat/README.md) and the [UI README](../src/ui/README.md).
@@ -89,11 +89,13 @@ Depends on: 1
 
 State the waiting line as a requirement, with waiting-line decision 1.
 
-- [ ] Add a section "The waiting line" to `docs/protocol/session-watches.md`. It gives the words, the place, the removal at the wake, at a Stop, and for a wake that is not sent, and that copies and agents get no text for it.
-- [ ] Add the waiting line to "What the chat shows" in `docs/protocol/chat-and-events.md`. Keep the rule that background work shows no wait line.
-- [ ] Update `docs/mockups/design-turn-ends.md` and `docs/mockups/catalogue-chat-and-automations.md` for the new screens and the waiting form of `WakeLine`: the child page `app/chat/wakes/waiting` with `WaitingLine`, and the four saved states of `app/chat/wakes` that moved into their own folders and kept their paths. Add `app/chat/wakes` to the folders in `docs/mockups/catalogue.md` that show only their canonical screen.
-- [ ] Update `worker/chat/README.md` with the waiting record and its owner.
-- [ ] Read both legal pages and each public guide in `src/marketing/docs/` in full. Update each sentence that restates a changed fact.
+- [x] Add a section "The waiting line" to `docs/protocol/session-watches.md`. It gives the words, the place, the removal at the wake, at a Stop, and for a wake that is not sent, and that copies and agents get no text for it.
+- [x] Add the waiting line to "What the chat shows" in `docs/protocol/chat-and-events.md`. Keep the rule that background work shows no wait line.
+- [x] Update `docs/mockups/design-turn-ends.md` and `docs/mockups/catalogue-chat-and-automations.md` for the new screens and the waiting form of `WakeLine`: the child page `app/chat/wakes/waiting` with `WaitingLine`, and the four saved states of `app/chat/wakes` that moved into their own folders and kept their paths. Add `app/chat/wakes` to the folders in `docs/mockups/catalogue.md` that show only their canonical screen.
+- [x] Update `worker/chat/README.md` with the waiting record and its owner.
+- [x] Read both legal pages and each public guide in `src/marketing/docs/` in full. Update each sentence that restates a changed fact. No sentence restated a changed fact, so they did not change.
+
+Evidence: `.context/session-watch-waiting-line/reports/m2-docs.md`.
 
 ## Milestone 3: Waiting records in the Worker
 

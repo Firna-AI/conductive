@@ -116,6 +116,8 @@ This page lists each protocol doc and what it covers.
     - [Session watches](../protocol/session-watches.md): the call that
       watches one turn of a session, and the wake that tells the calling
       session of its end.
+      - [Session watch lines](../protocol/session-watch-lines.md): the
+        wake line and the waiting line in the chat of the calling session.
     - [The `Sent by:` line](../protocol/sent-by-line.md): the line that ends
       the text of each tool message.
   - [Section and preview calls](../protocol/section-and-preview-calls.md):
