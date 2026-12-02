@@ -5,6 +5,7 @@ import {
   sourceRepositoryUrl,
 } from './image-sources/native-command'
 import { CONTINUE_EXIT_CODES } from './continue-stop-causes'
+import type { LocalFetchCommits } from './continue-types'
 
 export const BASE_CHANGE_GIT =
   '/usr/bin/git -c core.hooksPath=/dev/null -c core.askPass= -c credential.helper= -c http.followRedirects=false -c protocol.ext.allow=never -c submodule.recurse=false'
@@ -16,17 +17,49 @@ interface BaseChangeSource {
 
 /** Only the isolated stage can request the credential of this trusted job. */
 export function baseChangeFetchCommand(
-  input: BaseChangeSource & { fetchId: string; fullName: string },
+  input: BaseChangeSource & {
+    fetchId: string
+    fullName: string
+    localObjects?: { directory: string; commits: LocalFetchCommits }
+  },
 ): string {
   requireGitBranchName(input.baseBranch)
   const stage = shellQuote(input.stage)
+  const git = `${BASE_CHANGE_GIT} --git-dir=${stage}`
+  const turn = `CONDUCTIVE_TURN_ID=${shellQuote(input.fetchId)}`
+  const fetch = `-c credential.helper=/usr/local/bin/conductive-git-credential fetch --quiet --no-tags --no-recurse-submodules -- ${shellQuote(sourceRepositoryUrl(input.fullName))} ${shellQuote(`+refs/heads/${input.baseBranch}:refs/heads/continue-base`)}`
+  const fullFetch = `${turn} ${git} ${fetch}`
+  const mkdir = `mkdir -p ${stage}`
+  const init = `${BASE_CHANGE_GIT} init --bare --quiet --template=`
+  const local = input.localObjects
+  if (!local)
+    return isolatedSourceCommand(
+      ['cd /tmp', mkdir, `${init} ${stage}`, fullFetch].join('\n'),
+    )
+
+  const objectFormat =
+    local.commits[0].length === 64 ? ' --object-format=sha256' : ''
+  const objects = shellQuote(`${local.directory}/.git/objects`)
+  const alternates = shellQuote(`${input.stage}/objects/info/alternates`)
   return isolatedSourceCommand(
     [
       'cd /tmp',
-      `export CONDUCTIVE_TURN_ID=${shellQuote(input.fetchId)}`,
-      `mkdir -p ${stage}`,
-      `${BASE_CHANGE_GIT} init --bare --quiet --template= ${stage}`,
-      `${BASE_CHANGE_GIT} --git-dir=${stage} -c credential.helper=/usr/local/bin/conductive-git-credential fetch --quiet --no-tags --no-recurse-submodules -- ${shellQuote(sourceRepositoryUrl(input.fullName))} ${shellQuote(`+refs/heads/${input.baseBranch}:refs/heads/continue-base`)}`,
+      'if ! (',
+      `  ${mkdir} &&`,
+      `  ${init}${objectFormat} ${stage} &&`,
+      `  printf '%s\\n' ${objects} > ${alternates} &&`,
+      ...local.commits.map(
+        (commit, index) =>
+          `  ${git} update-ref refs/conductive/have/${index + 1} ${shellQuote(commit)} &&`,
+      ),
+      `  /usr/bin/timeout 120 /usr/bin/env ${turn} ${git} -c core.alternateRefsCommand=/bin/true -c core.commitGraph=false -c core.multiPackIndex=false ${fetch}`,
+      '); then',
+      // A failed fetch can leave refs or packs that depend on the alternates.
+      `  rm -rf -- ${stage}`,
+      `  ${mkdir}`,
+      `  ${init} ${stage}`,
+      `  ${fullFetch}`,
+      'fi',
     ].join('\n'),
   )
 }

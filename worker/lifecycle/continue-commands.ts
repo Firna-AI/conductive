@@ -14,13 +14,19 @@ export function continueStagingDirectory(id: string): string {
 
 /** Only this isolated repository reads the member credential. Nothing logs its output. */
 export function continueFetchCommand(
-  job: Pick<ContinueJob, 'id' | 'fetchId' | 'baseBranch' | 'binding'>,
+  job: Pick<
+    ContinueJob,
+    'id' | 'fetchId' | 'baseBranch' | 'binding' | 'directory' | 'localCommits'
+  >,
 ): string {
   return baseChangeFetchCommand({
     stage: continueStagingDirectory(job.id),
     fetchId: job.fetchId,
     baseBranch: job.baseBranch,
     fullName: job.binding.fullName,
+    localObjects: job.localCommits
+      ? { directory: job.directory, commits: job.localCommits }
+      : undefined,
   })
 }
 

@@ -1,5 +1,6 @@
 import type { Workspace } from '../../src/shared/generated/Workspace'
 import type { MessageSender } from '../../src/shared/generated/MessageSender'
+import { isGitCommitOid } from '../../src/shared/git-commit-oid'
 import type {
   ContinueWorkspaceRequest,
   ContinueWorkspaceResponse,
@@ -45,6 +46,25 @@ export const CONTINUE_PHASES = [
 
 type ContinuePhase = (typeof CONTINUE_PHASES)[number]
 
+export type LocalFetchCommits = readonly [head: string, base: string]
+
+function isLocalCommit(value: unknown): value is string {
+  return (
+    isGitCommitOid(value) ||
+    (typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value))
+  )
+}
+
+export function readLocalFetchCommits(
+  value: unknown,
+): LocalFetchCommits | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined
+  const [head, base]: unknown[] = value
+  if (isLocalCommit(head) && isLocalCommit(base) && head.length === base.length)
+    return [head, base]
+  return undefined
+}
+
 export interface ContinueJob {
   id: string
   binding: GitHubWorkspace
@@ -57,6 +77,7 @@ export interface ContinueJob {
   baseBranch: string
   defaultBranch: string
   directory: string
+  localCommits?: LocalFetchCommits
   phase: ContinuePhase
   stepTiming?: {
     starts: readonly { step: ContinuePhase; startedAt: number }[]
@@ -96,10 +117,14 @@ export async function readContinueJob(
   key = CONTINUE_JOB_KEY,
 ): Promise<ContinueJob | null | undefined> {
   const job = await storage.get<
-    | (Omit<ContinueJob, 'providerAccount' | 'defaultBranch' | 'stopCause'> & {
+    | (Omit<
+        ContinueJob,
+        'providerAccount' | 'defaultBranch' | 'stopCause' | 'localCommits'
+      > & {
         providerAccount?: string
         defaultBranch?: string
         stopCause?: unknown
+        localCommits?: unknown
       })
     | null
   >(key)
@@ -109,6 +134,7 @@ export async function readContinueJob(
         providerAccount: job.providerAccount ?? DEFAULT_PROVIDER_ACCOUNT,
         defaultBranch: job.defaultBranch ?? job.baseBranch,
         stopCause: readContinueStopCause(job.stopCause),
+        localCommits: readLocalFetchCommits(job.localCommits),
       }
     : job
 }

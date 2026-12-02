@@ -229,18 +229,18 @@ Depends on: 1
 
 Depends on: 1
 
-- [ ] Read the local commits in the `check` phase with a token-free
+- [x] Read the local commits in the `check` phase with a token-free
       command, and store them in the job.
-- [ ] Change `baseChangeFetchCommand` as the design says. Only Continue
+- [x] Change `baseChangeFetchCommand` as the design says. Only Continue
       passes local commits.
-- [ ] Native test: a Continue fetch with a local base commit downloads only
+- [x] Native test: a Continue fetch with a local base commit downloads only
       the new objects, and the move gives the right branch.
-- [ ] Native test: a shallow working repository and a missing base commit
+- [x] Native test: a shallow working repository and a missing base commit
       fall back to the full fetch.
-- [ ] Native test: while the fetch runs, Git reads nothing of the working
+- [x] Native test: while the fetch runs, Git reads nothing of the working
       settings. A config include of a FIFO in the working repository must
       not stall the fetch.
-- [ ] Native test: a fetch with reuse that fails falls back to the full
+- [x] Native test: a fetch with reuse that fails falls back to the full
       fetch.
 
 ## Milestone 4: No gaps between steps

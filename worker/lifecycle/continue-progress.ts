@@ -1,4 +1,4 @@
-import { readContinueWork } from './continue-work'
+import { readContinueCheck } from './continue-work'
 import { HttpError } from '../http'
 import { providerForAccount } from '../sandbox/client'
 import type { SandboxProvider } from '../sandbox/provider'
@@ -91,13 +91,7 @@ export async function advanceContinue(
     return
   }
   if (job.phase === 'check') {
-    const localWork = await readContinueWork(
-      options.env,
-      options.dependencies,
-      job.binding.orgId,
-      job.binding.id,
-      job.member.id,
-    )
+    const { localWork, localCommits } = await readContinueCheck(options, job)
     await options.run(() => authorizeContinue(options, job))
     if (
       !job.request.allowLocalWork &&
@@ -114,6 +108,7 @@ export async function advanceContinue(
       })
       return
     }
+    job.localCommits = localCommits
     job.phase = 'fetch'
     await progress.save(job)
     return
