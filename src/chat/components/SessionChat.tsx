@@ -32,9 +32,8 @@ import {
   emptyView,
   historyStatus,
   HistoryFailure,
-  showsContent,
 } from './SessionStatus'
-import { TranscriptView } from './TranscriptView'
+import { showsContent, TranscriptView } from './TranscriptView'
 
 export interface SessionChatProps {
   snapshot: ChatSnapshot
@@ -108,7 +107,11 @@ export function SessionChat(props: SessionChatProps) {
     [controller, id],
   )
   const status = historyStatus(state)
-  const content = showsContent(state, starting !== null)
+  const content = showsContent({
+    transcript: state.transcript,
+    pending: state.pending,
+    children: starting,
+  })
   const parts = useSessionParts({
     snapshot,
     controller,
@@ -213,7 +216,7 @@ export function SessionChat(props: SessionChatProps) {
         empty={emptyView({
           snapshot,
           controller,
-          starting: starting !== null,
+          content,
           readOnly,
           github: props.host?.github,
         })}
@@ -234,7 +237,6 @@ export function SessionChat(props: SessionChatProps) {
             readOnly={readOnly}
             retrying={state.retrying}
             transcript={state.transcript}
-            waitingWatches={session?.waitingWatches}
           >
             {starting}
           </TranscriptView>

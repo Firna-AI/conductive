@@ -86,10 +86,10 @@ pub struct SessionAnchor {
     pub after: String,
 }
 
-/// Session wire fields.
+/// Session fields included in workspace tool replies.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-pub struct Session {
+pub struct AgentSessionFields {
     /// id.
     pub id: String,
     /// workspace id.
@@ -119,10 +119,6 @@ pub struct Session {
     /// The selection that started an explanation. Absent in older records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchor: Option<Box<SessionAnchor>>,
-    /// Watches that wait for the end of a turn.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(as = "Option<ReadonlyVec<SessionWatchWaiting>>", optional)]
-    pub waiting_watches: Vec<SessionWatchWaiting>,
     /// source session id.
     pub source_session_id: Option<String>,
     /// login available.
@@ -131,13 +127,26 @@ pub struct Session {
     pub login_shared: bool,
 }
 
+/// Session wire fields.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct Session {
+    /// Session fields shared with workspace tool replies.
+    #[serde(flatten)]
+    pub fields: AgentSessionFields,
+    /// Watches that wait for the end of a turn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<ReadonlyVec<SessionWatchWaiting>>", optional)]
+    pub waiting_watches: Vec<SessionWatchWaiting>,
+}
+
 /// An accepted session with its canonical web link.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentLinkedSession {
     /// session.
     #[serde(flatten)]
-    pub session: Session,
+    pub session: AgentSessionFields,
     /// link.
     pub link: String,
 }

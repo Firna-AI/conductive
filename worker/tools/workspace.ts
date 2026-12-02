@@ -28,11 +28,14 @@ export class AgentSessionWorkspace extends AgentSessionReadWorkspace {
       const turn = await activeStoredTurn(this.chat, workspaceId, turnId)
       return turn
         ? {
-            workspaceId,
-            turnId,
-            sessionId: turn.sessionId,
-            senderUserId: turn.senderId,
-            stopNonce: await view.watches.stopNonce(turn.sessionId),
+            turn: {
+              workspaceId,
+              turnId,
+              sessionId: turn.sessionId,
+              senderUserId: turn.senderId,
+              stopNonce: await view.watches.stopNonce(turn.sessionId),
+            },
+            calledAt: view.now,
           }
         : null
     })

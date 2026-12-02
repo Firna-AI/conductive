@@ -1,5 +1,6 @@
 import type { AgentSessionResume } from '../../src/shared/generated/AgentSessionResume'
 import type { AgentSessionWriteResponse } from '../../src/shared/generated/AgentSessionWriteResponse'
+import type { Session } from '../../src/shared/generated/Session'
 
 import { sessionLink } from '../../src/shared/session-link'
 import { HttpError } from '../http'
@@ -50,14 +51,28 @@ export async function writeSessionFromTool(
     }
   }
   const session = {
-    ...storedSession,
+    id: storedSession.id,
+    workspaceId: storedSession.workspaceId,
+    title: storedSession.title,
+    choice: storedSession.choice,
+    createdAt: storedSession.createdAt,
+    closedAt: storedSession.closedAt,
+    activeTurnId: storedSession.activeTurnId,
+    activeTurnStartedAt: storedSession.activeTurnStartedAt,
+    retryMessageId: storedSession.retryMessageId,
+    startedBy: storedSession.startedBy,
+    login: storedSession.login,
+    defaultLogin: storedSession.defaultLogin,
+    anchor: storedSession.anchor,
+    sourceSessionId: storedSession.sourceSessionId,
+    loginAvailable: storedSession.loginAvailable,
+    loginShared: storedSession.loginShared,
     link: sessionLink(
       env.APP_ORIGIN,
       input.orgId,
       input.workspaceId,
       storedSession.id,
     ),
-  }
-  delete session.waitingWatches
+  } satisfies Record<Exclude<keyof Session, 'waitingWatches'> | 'link', unknown>
   return { ...accepted, workspace, session, resume }
 }

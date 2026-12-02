@@ -37,6 +37,11 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 - A failed write of the waiting record does not fail the watch call. The Worker logs a warning, and the watch still wakes the session. Reason: the line only helps the member, and the wake is the requirement.
 - The write of the waiting record does nothing when the calling workspace already holds a receipt for the watch, or when the stop nonce of the calling session changed since the watch was set, or when the session is closed. Reason: a fast wake or a Stop can arrive before the write.
 - The tool session summary and the other tool replies do not include `waitingWatches`. Reason: the protocol says that no call lists a watch.
+- On 2 December 2026, the review fix set the waiting order at the queued read of the calling turn. Replies from watched workspaces can arrive out of order. Writes with equal read times keep their arrival order.
+- On 2 December 2026, the review fix used `AgentSessionFields` in both `Session` and `AgentLinkedSession`. Flattening preserves the session fields and their wire format. The Worker's explicit field pick lets the compiler check that it accounts for each stored field.
+- On 2 December 2026, the review fix moved the waiting list of the app into the transcript fold, as `Transcript.waitingWatches` beside `retryMessageId`. Each session record sets it at its place in the event order, and a wake removes its watch. Reason: the wake line and its waiting line then never show together, also when the record comes later or a replay page splits them. The list is still not a transcript item, so work folds and copies never show it.
+- On 2 December 2026, the review fix made one content check, `showsContent` beside `TranscriptView`, for the tab and the explanation popover. It counts the waiting list. Reason: a known wait stays in view while the first history page loads or after it fails.
+- On 2 December 2026, the review fix gave each waiting chat of the dev fake one owner, the calling session. Reason: in the Worker, only the calling session lists its waits.
 - A call of the mockup milestone, 2 December 2026: the waiting form of `WakeLine` is its own part, `WaitingLine`, beside `WakeLine` in `src/ui/components/chat/`. It has the style of `WakeLine`, and it takes its words from `waitingWords` in `wakeCopy.ts`. Reason: the waiting line takes only the chip, with no end and no end reason. So its own part keeps the props of each line exact, and the props of `WakeLine`, which the app uses, stay the same.
 - A call of the mockup milestone, 2 December 2026: while a turn of the calling session runs, the waiting lines sit above its working line, the line with "Working" and the time. Reason: a wake during a turn joins that turn there, as `app/chat/wakes/during-turn` shows. So the wake line takes the place of its waiting line.
 - A call of the mockup milestone, 2 December 2026: on a phone, the waiting line wraps as the wake line does. "Waiting for a turn" stays on the first line, and "in" moves to the next line with the whole chip. Reason: at the wake, only the first line changes. The phone view of each screen shows this, so the phone width needs no screen of its own.
@@ -46,17 +51,18 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 
 ### Data
 
-- New Rust type `SessionWatchWaiting` in `crates/cnd-runner-interface/src/tools/session_watches.rs`: the watch ID, the watched workspace ID, the watched session as `AgentSessionLink`, the watched turn ID, and the time the watch was set.
+- New Rust type `SessionWatchWaiting` in `crates/cnd-runner-interface/src/tools/session_watches.rs`: the watch ID, the watched workspace ID, the watched session as `AgentSessionLink`, the watched turn ID, and the time of the calling turn read.
 - New optional field `waiting_watches: Vec<SessionWatchWaiting>` on `Session` in `crates/cnd-runner-interface/src/tools/session_types.rs`, with `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. Older records have no field and read as no waiting watches.
 - The previous Worker keeps working on the new records. It reads the session record and ignores the field. A save by the previous Worker can drop the field, and then the line goes away early, but the wake still arrives.
 
 ### Worker flow
 
-1. The tool route calls `watchSession` on the watched workspace, as it does now.
-2. When the result is `watching`, the route calls a new method of the calling workspace with the watch ID, the caller turn, and the watched session.
-3. The calling workspace checks the receipt, the stop nonce, and the session. Then it adds the entry to `waitingWatches`, saves the session, and emits `session.updated`. A repeat with the same watch ID changes nothing.
-4. `acceptSessionWatchNotice` removes the entry in the same transaction that saves the wake, also when the receipt is `suppressed`.
-5. `invalidateSessionWatches` removes every entry of the session at an explicit Stop. A close that stops a turn uses the same path.
+1. The tool route reads the calling turn and its Stop nonce in the queue of the calling workspace. The read also gives its time.
+2. The tool route calls `watchSession` on the watched workspace.
+3. When the result is `watching`, the route passes the read time, watch ID, caller turn, and watched session to the calling workspace.
+4. The calling workspace checks the receipt, the Stop nonce, and the session. It inserts the entry into `waitingWatches` in read-time order, saves the session, and emits `session.updated`. A repeat with the same watch ID changes nothing.
+5. `acceptSessionWatchNotice` removes the entry in the same transaction that saves the wake, also when the receipt is `suppressed`.
+6. `invalidateSessionWatches` removes every entry of the session at an explicit Stop. A close that stops a turn uses the same path.
 
 Contract owners:
 

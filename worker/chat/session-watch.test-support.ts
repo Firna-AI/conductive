@@ -104,11 +104,12 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
       }
     },
   )
-  const caller = await f.actor.rpc.callingWatchTurn(
+  const capture = await f.actor.rpc.callingWatchTurn(
     WORKSPACE_ID,
     calling.turnId,
   )
-  if (!caller) throw new Error('The calling turn is missing.')
+  if (!capture) throw new Error('The calling turn is missing.')
+  const { turn: caller, calledAt } = capture
   const register = async (turnId: string | undefined = watched.turnId) =>
     requireFeatureResult(
       await f.actor.rpc.watchAgentSession({
@@ -176,6 +177,7 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
     calling,
     watched,
     caller,
+    calledAt,
     watch,
     register,
     notices,

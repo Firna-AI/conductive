@@ -1,7 +1,7 @@
 /**
  * The watches of the recorded chats of `recorded-wakes.ts`: the sessions
  * that they watch, the notice of each wake, and the record of each watch
- * while it waits.
+ * while it waits, with the session that set it.
  */
 
 import type { SessionWatchEndState } from '../shared/generated/SessionWatchEndState'
@@ -74,7 +74,7 @@ export function wakeNotice(
  * It names the watched session of the notice of `wakeNotice` with the same
  * watch ID.
  */
-function waitingWatch(
+export function waitingWatch(
   watchId: string,
   watched: WatchedSession = debounce,
 ): SessionWatchWaiting {
@@ -87,18 +87,47 @@ function waitingWatch(
   }
 }
 
+/** The watches that wait at the end of a recorded chat of a wait. */
+export interface RecordedWait {
+  /**
+   * The ID of the session that set the watches, in each workspace of the
+   * fake. Only that session gets the chat, and only its record lists the
+   * watches.
+   */
+  owner: string
+  /** The watches, in the order in which the agent set them. */
+  watches: readonly SessionWatchWaiting[]
+}
+
 /**
- * The watches that wait at the end of each recorded chat of a wait, in the
- * order in which the agent set them, as the record of the session lists
- * them.
+ * The wait of each recorded chat of a wait. The session Address
+ * autocomplete set each watch, as the mockups draw it.
  */
-export const recordedWaitingWatches: Readonly<
-  Record<RecordedWaitScenario, readonly SessionWatchWaiting[]>
+export const recordedWaits: Readonly<
+  Record<RecordedWaitScenario, RecordedWait>
 > = {
-  'wake-waiting': [waitingWatch('debounce-watch')],
-  'wake-waiting-two': [
-    waitingWatch('debounce-watch'),
-    waitingWatch('cart-watch', otherSession),
-  ],
-  'wake-waiting-during-turn': [waitingWatch('debounce-watch')],
+  'wake-waiting': {
+    owner: FAKE_IDS.session,
+    watches: [waitingWatch('debounce-watch')],
+  },
+  'wake-waiting-two': {
+    owner: FAKE_IDS.session,
+    watches: [
+      waitingWatch('debounce-watch'),
+      waitingWatch('cart-watch', otherSession),
+    ],
+  },
+  'wake-waiting-during-turn': {
+    owner: FAKE_IDS.session,
+    watches: [waitingWatch('debounce-watch')],
+  },
+}
+
+const waits: ReadonlyMap<string, RecordedWait> = new Map(
+  Object.entries(recordedWaits),
+)
+
+/** The wait of a recorded chat, or null for a chat with no watch that waits. */
+export function recordedWait(scenario: string): RecordedWait | null {
+  return waits.get(scenario) ?? null
 }

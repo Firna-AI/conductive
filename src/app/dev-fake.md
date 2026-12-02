@@ -12,8 +12,10 @@ option overrides this default, including queued chats that show no spinner.
 watch, as the mockups draw them at `app/chat/wakes`. The `wake-waiting`
 values give the same chats before the wake, with the waiting line of each
 watch that waits: one watch, two watches, and one watch while a turn runs,
-as the mockups draw them at `app/chat/wakes/waiting`. Each open session
-record of these chats lists those watches.
+as the mockups draw them at `app/chat/wakes/waiting`. Only the session
+Address autocomplete, which set the watches, gets these chats, and only its
+record lists those watches. Each other session gets the chat of its
+workspace without the option.
 
 `dev/workspace-routes.ts` gives the detail and seed of a workspace with
 the cutoff of its own event log. Resume gives its event number. Each

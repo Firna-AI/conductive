@@ -39,7 +39,11 @@ it('logs a failed waiting write and returns the registered watch', async () => {
     senderUserId: 'teammate',
     stopNonce: 'captured-stop',
   }
-  fixture.services.callingWatchTurn.mockResolvedValue(caller)
+  const calledAt = 1000
+  fixture.services.callingWatchTurn.mockResolvedValue({
+    turn: caller,
+    calledAt,
+  })
   fixture.services.watchSession.mockResolvedValue({
     workspace,
     session,
@@ -64,6 +68,12 @@ it('logs a failed waiting write and returns the registered watch', async () => {
       watchId: 'registered-watch',
       turnId: 'watched-turn',
     })
+    expect(fixture.services.watchSession).toHaveBeenCalledExactlyOnceWith({
+      orgId: 'org-a',
+      workspaceId: workspace.id,
+      sessionId: session.id,
+      caller,
+    })
     expect(
       fixture.services.recordSessionWatchWaiting,
     ).toHaveBeenCalledExactlyOnceWith({
@@ -72,6 +82,7 @@ it('logs a failed waiting write and returns the registered watch', async () => {
       watchedWorkspaceId: workspace.id,
       watchedSession: session,
       watchedTurnId: 'watched-turn',
+      createdAt: calledAt,
     })
     expect(warning).toHaveBeenCalledWith(
       expect.objectContaining({

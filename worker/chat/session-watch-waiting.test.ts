@@ -21,13 +21,14 @@ afterAll(async () => {
   await harness.dispose()
 })
 
-function recordWaiting(watch = f.watch) {
+function recordWaiting(watch = f.watch, createdAt = f.calledAt) {
   return f.actor.rpc.recordSessionWatchWaiting({
     caller: f.caller,
     watchId: watch.watchId,
     watchedWorkspaceId: watch.workspace.id,
     watchedSession: watch.session,
     watchedTurnId: watch.turnId,
+    createdAt,
   })
 }
 
@@ -64,6 +65,21 @@ async function sourceUpdatesAfter(eventNumber: number) {
         event.type === 'session.updated' && event.session.id === f.source.id,
     )
 }
+
+it('keeps waits in call order when writes arrive in reverse order', async () => {
+  const firstCallAt = f.clock.now()
+  await f.clock.advance(1)
+  const secondCallAt = f.clock.now()
+  const second = await secondWatch()
+  await f.clock.advance(1)
+  await recordWaiting(second, secondCallAt)
+  await recordWaiting(f.watch, firstCallAt)
+
+  expect(await waitingWatches()).toMatchObject([
+    { watchId: f.watch.watchId, createdAt: firstCallAt },
+    { watchId: second.watchId, createdAt: secondCallAt },
+  ])
+})
 
 it('removes only the accepted watch and sends the remaining waits after the wake', async () => {
   const second = await secondWatch()

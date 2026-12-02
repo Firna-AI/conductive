@@ -40,7 +40,7 @@ it('coalesces later calling turns until explicit Stop and admits only fresh post
     workspaceId: WORKSPACE_ID,
     sessionId: f.target.id,
     turnId: f.watched.turnId,
-    caller: beforeStop,
+    caller: beforeStop.turn,
   }
   expect(
     requireFeatureResult(await f.actor.rpc.watchAgentSession(input)),
@@ -63,7 +63,7 @@ it('coalesces later calling turns until explicit Stop and admits only fresh post
   )
   if (!afterStop) throw new Error('The fresh calling turn is missing.')
   const newWatch = requireFeatureResult(
-    await f.actor.rpc.watchAgentSession({ ...input, caller: afterStop }),
+    await f.actor.rpc.watchAgentSession({ ...input, caller: afterStop.turn }),
   )
   expect(newWatch.state).toBe('watching')
   if (newWatch.state !== 'watching')

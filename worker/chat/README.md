@@ -188,12 +188,14 @@ watch that waits. Each change of the list saves the session and emits
 `session.updated`, so every open tab shows the same waiting lines. No tool
 reply gives the field, and `read_session` gives no text for it.
 
-- After a `watching` result, the
-  [watch route](../tools/session-watch-route.ts) calls
-  `recordSessionWatchWaiting` in the calling workspace. The method
-  checks the receipt, the Stop nonce, and the session in the transaction
-  that adds the entry. A repeat, an earlier wake or Stop, and a missing
-  or closed session each leave the list as it was.
+- The calling workspace reads the calling turn in its queue before the
+  route registers the watch. After a `watching` result, the route passes
+  that read time to `recordSessionWatchWaiting`. The list follows the
+  read times, with equal times in write arrival order.
+  [Watch route](../tools/session-watch-route.ts)
+- The waiting-entry transaction checks the receipt, the Stop nonce, and
+  the session. A repeat, an earlier wake or Stop, and a missing or
+  closed session each leave the list as it was.
 - A failed add logs a warning. The route still gives the `watching`
   reply, and the wake still comes.
 - `acceptSessionWatchNotice` removes the entry in the transaction that

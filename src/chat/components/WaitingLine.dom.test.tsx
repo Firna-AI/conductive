@@ -170,13 +170,23 @@ describe('the waiting line of a watch', () => {
     })
   })
 
-  it('goes away at the wake, and the wake line shows in its place', async () => {
+  it('goes away at the wake, and the wake line shows in its place before the record that leaves the watch out arrives', async () => {
     const { chat, container } = await mountChat('wake-waiting')
     const waiting = rows(container).slice(-2)
     const notice = wakeNotice('debounce-watch', turn3.turnId, 'finished')
-    act(() => {
-      chat.emit(notice)
-      chat.emit(recordWithoutWatches(chat.controller))
+    const wakeLine = {
+      text: `A turn finished in ${ownChip}`,
+      opens: [routes.session(org, own, 'debounce')],
+    }
+    // The Worker sends the wake and the new record in two messages, and a
+    // dropped connection can hold the record back.
+    act(() => chat.emit(notice))
+    const woken = {
+      lines: watchLines(container),
+      end: rows(container).slice(-2),
+    }
+    act(() => chat.emit(recordWithoutWatches(chat.controller)))
+    act(() =>
       chat.emit({
         ...turn3,
         type: 'turn.started',
@@ -184,22 +194,19 @@ describe('the waiting line of a watch', () => {
         choice: message.choice,
         startedAt: FAKE_TIME,
         messageIds: [notice.messageId],
-      })
-    })
+      }),
+    )
 
     expect({
       waiting,
+      woken,
       lines: watchLines(container),
       end: rows(container).slice(-3),
     }).toEqual({
       waiting: ['18s', waitingForOwn],
-      lines: [
-        {
-          text: `A turn finished in ${ownChip}`,
-          opens: [routes.session(org, own, 'debounce')],
-        },
-      ],
-      end: ['18s', `A turn finished in ${ownChip}`, working],
+      woken: { lines: [wakeLine], end: ['18s', wakeLine.text] },
+      lines: [wakeLine],
+      end: ['18s', wakeLine.text, working],
     })
   })
 

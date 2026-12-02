@@ -12,6 +12,10 @@ import type { Timestamp } from './Timestamp.js'
  */
 export type Session = {
   /**
+   * Watches that wait for the end of a turn.
+   */
+  waitingWatches?: ReadonlyVec<SessionWatchWaiting>
+  /**
    * id.
    */
   id: string
@@ -63,10 +67,6 @@ export type Session = {
    * The selection that started an explanation. Absent in older records.
    */
   anchor?: SessionAnchor | null
-  /**
-   * Watches that wait for the end of a turn.
-   */
-  waitingWatches?: ReadonlyVec<SessionWatchWaiting>
   /**
    * source session id.
    */

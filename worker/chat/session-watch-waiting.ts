@@ -3,10 +3,7 @@ import type { SessionWatchWaiting } from '../../src/shared/generated/SessionWatc
 import type { CallingWatchTurn } from './session-watch-records'
 import type { ChatTransaction } from './store'
 
-export type SessionWatchWaitingInput = Omit<
-  SessionWatchWaiting,
-  'createdAt'
-> & {
+export type SessionWatchWaitingInput = SessionWatchWaiting & {
   caller: CallingWatchTurn
 }
 
@@ -22,7 +19,9 @@ export async function addSessionWatchWaiting(
   const watches = session.waitingWatches ?? []
   if (watches.some(({ watchId }) => watchId === waiting.watchId)) return
   await view.watches.assertActive()
-  session.waitingWatches = [...watches, { ...waiting, createdAt: view.now }]
+  session.waitingWatches = [...watches, waiting].sort(
+    (first, second) => first.createdAt - second.createdAt,
+  )
   await view.saveSession(session)
   await view.emit({ type: 'session.updated', session })
 }

@@ -6,7 +6,8 @@ These entries belong to the [chat backend](README.md) and implement
 - [session-watches.ts](session-watches.ts): `SessionWatches`, durable target delivery and caller resume through separate queue phases.
 - [session-watch-records.ts](session-watch-records.ts): `SessionWatchRecords`, paginated target watches, durable caller receipts, and session Stop nonces.
 - [session-watch-registration.ts](session-watch-registration.ts) records exact-turn intent in the target queue.
-- `recordSessionWatchWaiting` in [the workspace tools](../tools/workspace.ts) adds the waiting entry in the calling workspace through [session-watch-waiting.ts](session-watch-waiting.ts).
+- `callingWatchTurn` captures the caller and the time of the queued read. [Workspace tools](../tools/workspace.ts)
+- `addSessionWatchWaiting` orders the waiting list by the captured time. [session-watch-waiting.ts](session-watch-waiting.ts)
 - [session-watch-end.ts](session-watch-end.ts) records normalized ends and reconciles retained terminal facts.
 - [workspace-store.ts](workspace-store.ts) requests an earlier watch alarm from the committed turn-end hook. The pre-armed alarm retains recovery ownership.
 - [session-watch-notice.ts](session-watch-notice.ts) clears the waiting entry with the receipt. For an accepted wake, it also saves the hidden message, command, mapping, and app notice in that transaction.

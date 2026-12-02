@@ -1,3 +1,4 @@
+import type { Session } from '../shared/generated/Session'
 import type { SessionWatchEndState } from '../shared/generated/SessionWatchEndState'
 import type { SessionWatchNotice } from '../shared/generated/SessionWatchNotice'
 import type { ToolCall } from '../shared/generated/ToolCall'
@@ -8,6 +9,7 @@ import {
   debounce,
   linkOf,
   otherSession,
+  recordedWaits,
   wakeMessageId,
   wakeNotice,
   type RecordedWaitScenario,
@@ -77,12 +79,13 @@ function finished(
  * whose hidden message starts a new turn or joins the turn that runs. Each
  * chat follows the finished turn of `history`, as the mockups draw them at
  * `app/chat/wakes`. The chats of a wait end before the wake, and the record
- * of the session lists their watches, as `recordedWaitingWatches` gives
- * them. `message` is the first message of the session.
+ * of the session lists their watches, as `recordedWaits` gives them.
+ * `message` is the first message of the session, and `session` its record.
  */
 export function recordedWakes(
   history: readonly ChatEvent[],
   message: UserMessage,
+  session: Session,
 ): Readonly<Record<RecordedWakeScenario, readonly ChatEvent[]>> {
   const asked = (id: string, text: string): ChatEvent => ({
     type: 'message.accepted',
@@ -136,6 +139,21 @@ export function recordedWakes(
     call('turn-3', 'edit', 'edit-test', 'tests/checkout/address.test.ts'),
     call('turn-3', 'run', 'postcode-test', 'npm test -- checkout'),
   ]
+  /**
+   * The record that the Worker sends when the turn of Cal starts while the
+   * watch waits: it names that turn and the watch. The record of a session
+   * list holds event number 0, before the turns of the chat, so only a
+   * record at its place in the chat can name a turn after the first.
+   */
+  const runningRecord: ChatEvent = {
+    type: 'session.updated',
+    session: {
+      ...session,
+      activeTurnId: 'turn-3',
+      activeTurnStartedAt: FAKE_TIME,
+      waitingWatches: recordedWaits['wake-waiting-during-turn'].watches,
+    },
+  }
   const read = (state: ToolCall['state']) =>
     call('turn-3', 'run', 'read-session', 'conductive sessions read', state)
   /** A wake whose hidden message starts a new turn, which reads the session. */
@@ -203,6 +221,11 @@ export function recordedWakes(
     ],
     'wake-waiting': [...history, ...toDebounce],
     'wake-waiting-two': [...history, ...toBoth],
-    'wake-waiting-during-turn': [...history, ...toDebounce, ...postcode],
+    'wake-waiting-during-turn': [
+      ...history,
+      ...toDebounce,
+      ...postcode,
+      runningRecord,
+    ],
   }
 }

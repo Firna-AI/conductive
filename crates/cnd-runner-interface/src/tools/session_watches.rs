@@ -90,7 +90,7 @@ pub struct SessionWatchWaiting {
     pub watched_session: AgentSessionLink,
     /// The exact watched turn.
     pub watched_turn_id: String,
-    /// Time the watch was set, in Unix milliseconds.
+    /// Time the calling workspace read the calling turn, in Unix milliseconds.
     pub created_at: Timestamp,
 }
 

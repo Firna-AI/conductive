@@ -128,6 +128,8 @@ The title request excludes only an exact canonical final footer. Other task text
 
 `AgentSessionWriteResponse` gives the accepted session with its link, message, turn, and event number.
 Its workspace summary and `resume` describe the current request.
+The Worker builds the tool session from an explicit pick of stored fields.
+TypeScript checks that the pick accounts for each field of the stored `Session`.
 `resume.state` is `not_needed`, `queued`, `waiting`, or `failed`.
 `waiting` means no new start was queued, including a failed first start that still needs Try again.
 A failed resume check keeps the acceptance and returns its existing code and message in `resume.error`.
@@ -261,7 +263,7 @@ The real-object route tests live in [worker/features](../features/).
 - [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the workspace path builders.
 - [services.ts](services.ts) defines the lifecycle and active-turn integration boundary.
 - [session-routes.ts](session-routes.ts) parses the machine session routes and read query options, and sends management to `manageSession`.
-- [session-watch-route.ts](session-watch-route.ts) captures the calling turn and its Stop nonce before it registers the watch. A `watching` result makes it call `recordSessionWatchWaiting` in the calling workspace.
+- [session-watch-route.ts](session-watch-route.ts) reads the calling turn, its Stop nonce, and the time of the read. It sends the time to `recordSessionWatchWaiting` after a `watching` result.
 - [session-page.ts](session-page.ts) reads the session list `limit` and `offset`.
 - [session-summary.ts](session-summary.ts) builds one session entry and its state.
 - [session-read-workspace.ts](session-read-workspace.ts) holds the trusted session list, get, message, and transcript read RPCs.
