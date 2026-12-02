@@ -7,6 +7,7 @@ import type { ChatDependencies } from './types'
 import { TurnLifecycle } from './turn-lifecycle'
 import { watchAdmission } from './session-watch-admission'
 import type { ReadySessionWatch, WatchReceipt } from './session-watch-records'
+import { removeSessionWatchWaiting } from './session-watch-waiting'
 
 /** Persist the ordinary message and its visible notice with one durable receipt. */
 export async function acceptSessionWatchNotice(
@@ -29,6 +30,11 @@ export async function acceptSessionWatchNotice(
       await view.watches.assertActive(generation)
       const receipt: WatchReceipt = { watch, state: 'suppressed' }
       await view.watches.saveReceipt(receipt)
+      const session = await view.session(watch.caller.sessionId)
+      if (session && removeSessionWatchWaiting(session, watch.id)) {
+        await view.saveSession(session)
+        await view.emit({ type: 'session.updated', session })
+      }
       return receipt
     })
   await dependencies.sessionWatchAlarm?.(dependencies.now() + 30_000, true)
@@ -41,6 +47,7 @@ export async function acceptSessionWatchNotice(
   return operation.change(async (view) => {
     await view.watches.assertActive(generation)
     const { session, user } = admitted
+    removeSessionWatchWaiting(session, watch.id)
     const turn = await new TurnLifecycle(view, session).select(
       user.id,
       dependencies.randomId,

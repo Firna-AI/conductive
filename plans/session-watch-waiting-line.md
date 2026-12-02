@@ -103,14 +103,14 @@ Depends on: 2
 
 Record each waiting watch in the calling session, and remove it at each end of the wait.
 
-- [ ] Add `SessionWatchWaiting` and the optional `waiting_watches` field of `Session`. Run `cargo run -p cnd-runner-interface --example export_bindings`.
-- [ ] Add the calling-workspace method that adds an entry, with the receipt, stop nonce, and closed-session checks.
-- [ ] Call it from `worker/tools/session-watch-route.ts` after a `watching` result. Log a warning and keep the reply when it fails.
-- [ ] Remove the entry in `acceptSessionWatchNotice` for an accepted and for a suppressed wake.
-- [ ] Remove all entries of the session in `invalidateSessionWatches`.
-- [ ] Check that tool replies do not include `waitingWatches`.
-- [ ] Add Worker tests: a watch adds one entry, a repeat adds none, a wake removes it, a suppressed wake removes it, a Stop removes it, a fast wake before the write adds none, and a watch in the same workspace works.
-- [ ] Run the Rust checks and the targeted Worker tests.
+- [x] Add `SessionWatchWaiting` and the optional `waiting_watches` field of `Session`. Run `cargo run -p cnd-runner-interface --example export_bindings`.
+- [x] Add the calling-workspace method that adds an entry, with the receipt, stop nonce, and closed-session checks.
+- [x] Call it from `worker/tools/session-watch-route.ts` after a `watching` result. Log a warning and keep the reply when it fails.
+- [x] Remove the entry in `acceptSessionWatchNotice` for an accepted and for a suppressed wake.
+- [x] Remove all entries of the session in `invalidateSessionWatches`.
+- [x] Check that tool replies do not include `waitingWatches`.
+- [x] Add Worker tests: a watch adds one entry, a repeat adds none, a wake removes it, a suppressed wake removes it, a Stop removes it, a fast wake before the write adds none, and a watch in the same workspace works.
+- [x] Run the Rust checks and the targeted Worker tests.
 
 ## Milestone 4: Waiting lines in the chat
 

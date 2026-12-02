@@ -1,12 +1,19 @@
+import type { Session } from '../../src/shared/generated/Session'
 import type { ChatTransaction } from './store'
 
-/** Stop cancels pending wake dispatch while its recorded notice stays in history. */
+/** Stop clears the waiting list and cancels pending wake dispatch. */
 export async function invalidateSessionWatches(
   transaction: ChatTransaction,
-  sessionId: string,
+  session: Session,
   nonce: string,
 ): Promise<void> {
+  const sessionId = session.id
   await transaction.watches.invalidate(sessionId, nonce)
+  if (session.waitingWatches?.length) {
+    delete session.waitingWatches
+    await transaction.saveSession(session)
+    await transaction.emit({ type: 'session.updated', session })
+  }
   for (const command of await transaction.pending()) {
     if (
       command.sessionId === sessionId &&

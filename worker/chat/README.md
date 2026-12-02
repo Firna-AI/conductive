@@ -178,7 +178,8 @@ all call `TurnLifecycle.stop` with a `TurnStopRequester` from
 ## Session watches
 
 [Session watches](../../docs/protocol/session-watches.md) states the watch
-call, its wake, and its waiting line.
+call and its delivery. [Session watch lines](../../docs/protocol/session-watch-lines.md)
+states what the calling session shows.
 [Session watch key code](key-code-session-watches.md) names the files.
 
 The object of the calling workspace owns the waiting entries. The session
@@ -188,11 +189,11 @@ watch that waits. Each change of the list saves the session and emits
 reply gives the field, and `read_session` gives no text for it.
 
 - After a `watching` result, the
-  [watch route](../tools/session-watch-route.ts) asks the calling
-  workspace to add the entry. The add does nothing when the entry exists,
-  when the watch has a receipt, when the Stop nonce of the session
-  changed, or when the session is missing or closed. So a fast wake or a
-  Stop before the add leaves no entry.
+  [watch route](../tools/session-watch-route.ts) calls
+  `recordSessionWatchWaiting` in the calling workspace. The method
+  checks the receipt, the Stop nonce, and the session in the transaction
+  that adds the entry. A repeat, an earlier wake or Stop, and a missing
+  or closed session each leave the list as it was.
 - A failed add logs a warning. The route still gives the `watching`
   reply, and the wake still comes.
 - `acceptSessionWatchNotice` removes the entry in the transaction that

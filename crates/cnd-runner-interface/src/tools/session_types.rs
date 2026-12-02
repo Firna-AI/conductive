@@ -8,6 +8,8 @@ use crate::api::Timestamp;
 use crate::messages::MessageSender;
 use crate::wire::ReadonlyVec;
 
+use super::session_watches::SessionWatchWaiting;
+
 /// TranscriptDetail wire values.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub enum TranscriptDetail {
@@ -117,6 +119,10 @@ pub struct Session {
     /// The selection that started an explanation. Absent in older records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchor: Option<Box<SessionAnchor>>,
+    /// Watches that wait for the end of a turn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<ReadonlyVec<SessionWatchWaiting>>", optional)]
+    pub waiting_watches: Vec<SessionWatchWaiting>,
     /// source session id.
     pub source_session_id: Option<String>,
     /// login available.

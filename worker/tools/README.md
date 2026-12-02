@@ -261,7 +261,7 @@ The real-object route tests live in [worker/features](../features/).
 - [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the workspace path builders.
 - [services.ts](services.ts) defines the lifecycle and active-turn integration boundary.
 - [session-routes.ts](session-routes.ts) parses the machine session routes and read query options, and sends management to `manageSession`.
-- [session-watch-route.ts](session-watch-route.ts) captures the stored calling turn and its Stop nonce before it calls the target watch RPC.
+- [session-watch-route.ts](session-watch-route.ts) captures the calling turn and its Stop nonce before it registers the watch. A `watching` result makes it call `recordSessionWatchWaiting` in the calling workspace.
 - [session-page.ts](session-page.ts) reads the session list `limit` and `offset`.
 - [session-summary.ts](session-summary.ts) builds one session entry and its state.
 - [session-read-workspace.ts](session-read-workspace.ts) holds the trusted session list, get, message, and transcript read RPCs.
