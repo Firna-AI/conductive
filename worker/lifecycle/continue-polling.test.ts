@@ -6,7 +6,7 @@ import {
   type TestHarness,
 } from '../test-support/harness'
 import { continueFixture } from './continue.test-support'
-import { CONTINUE_JOB_KEY } from './continue-types'
+import { CONTINUE_JOB_KEY, continueJobKey } from './continue-types'
 
 let harness: TestHarness
 beforeAll(async () => {
@@ -17,6 +17,52 @@ beforeEach(async () => {
 })
 afterAll(async () => {
   await harness.dispose()
+})
+
+async function continueWrites(
+  f: Awaited<ReturnType<typeof continueFixture>>,
+  continueId: string,
+) {
+  const { writes } = await f.snapshot()
+  const replyKey = continueJobKey(continueId)
+  return writes.filter((key) => key === CONTINUE_JOB_KEY || key === replyKey)
+}
+
+it('writes the active job once and leaves the pending reply when the phase changes', async () => {
+  const f = await continueFixture(harness)
+  const pending = await f.start()
+  if (pending.state !== 'pending') throw new Error('Expected pending Continue.')
+  const before = (await continueWrites(f, pending.continueId)).length
+
+  await f.advanceTo('check')
+
+  expect((await continueWrites(f, pending.continueId)).slice(before)).toEqual([
+    CONTINUE_JOB_KEY,
+  ])
+  expect(await f.result(pending.continueId)).toEqual(pending)
+})
+
+it('skips both writes when a running fetch poll leaves the offsets unchanged', async () => {
+  const f = await continueFixture(harness)
+  f.boat.commandRunning = true
+  const pending = await f.start()
+  if (pending.state !== 'pending') throw new Error('Expected pending Continue.')
+  await f.coordinator.advance()
+  expect(await f.active()).toMatchObject({
+    phase: 'fetch',
+    processId: 1,
+    stdoutOffset: 0,
+    stderrOffset: 0,
+  })
+  const before = (await continueWrites(f, pending.continueId)).length
+
+  await f.clock.advance(250)
+  await f.coordinator.advance()
+
+  expect(f.boat.statusRequests).toHaveLength(2)
+  expect((await continueWrites(f, pending.continueId)).slice(before)).toEqual(
+    [],
+  )
 })
 
 it('reaches publish in six advances of one alarm and schedules publication at once', async () => {

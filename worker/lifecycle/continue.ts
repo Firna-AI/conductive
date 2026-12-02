@@ -137,8 +137,8 @@ export class WorkspaceContinue implements ContinueProgress {
           this.options.dependencies.now,
         ),
       }
-      await saveContinueReply(this.options.storage, saved)
-      await this.options.storage.put(CONTINUE_JOB_KEY, saved)
+      if (JSON.stringify(saved) !== JSON.stringify(current))
+        await this.options.storage.put(CONTINUE_JOB_KEY, saved)
     })
   }
 

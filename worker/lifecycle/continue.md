@@ -54,10 +54,10 @@ admits a request in the chat queue:
 
 The active job is the reservation of the workspace, under
 `lifecycle:continue`. A poll reads the saved reply under
-`continue:job:<id>`. It contains `id`, `binding`, `member`, `outcome`,
-`publication`, `stopCause`, and `failure`. `continue:branch:<old branch>`
-names the job whose reply serves a repeated request. While the reservation
-exists:
+`continue:job:<id>`. Continue writes this reply at admission and completion.
+It contains `id`, `binding`, `member`, `outcome`, `publication`,
+`stopCause`, and `failure`. `continue:branch:<old branch>` names the job
+whose reply serves a repeated request. While the reservation exists:
 
 - `turnDispatching` in
   [`workspace-integration.ts`](../chat/workspace-integration.ts) holds each
