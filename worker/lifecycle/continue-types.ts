@@ -85,6 +85,7 @@ export interface ContinueJob {
   }
   processId: number | null
   commandStarted: boolean
+  commandStartedAt?: number
   resumeQueued: boolean
   fetchId: string
   stdoutOffset: number

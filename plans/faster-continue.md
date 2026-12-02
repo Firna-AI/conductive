@@ -247,11 +247,11 @@ Depends on: 1
 
 Depends on: 2
 
-- [ ] Return the wait from `advanceContinue`, and run the steps without a
+- [x] Return the wait from `advanceContinue`, and run the steps without a
       wait in one alarm run, as the design says.
-- [ ] Test: a Continue on a running computer reaches `publish` with no
+- [x] Test: a Continue on a running computer reaches `publish` with no
       alarm between steps that wait for nothing.
-- [ ] Test: a running command is polled again after 250 milliseconds.
+- [x] Test: a running command is polled again after 250 milliseconds.
 
 ## Milestone 5: Verification, commit, review, and pull request
 

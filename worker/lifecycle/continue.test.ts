@@ -253,7 +253,9 @@ it('publishes an already switched branch after the command loses its exit result
   const pending = await f.start()
   if (pending.state !== 'pending') throw new Error('Expected pending Continue.')
   const job = await f.advanceTo('move')
+  f.boat.commandRunning = true
   await f.coordinator.advance()
+  f.boat.commandRunning = false
   f.boat.commandExitCode = 125
   f.inspectBranch('another/branch')
   await f.coordinator.advance()

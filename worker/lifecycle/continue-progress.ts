@@ -19,6 +19,9 @@ import {
   continueCommandStopCause,
 } from './continue-stop-causes'
 
+export const CONTINUE_WAIT_MS = 1_000
+export type ContinueWait = 0 | 250 | typeof CONTINUE_WAIT_MS
+
 export interface ContinueProgress {
   scope: string | null
   save(job: ContinueJob): Promise<void>
@@ -32,16 +35,14 @@ export async function advanceContinue(
   options: ContinueOptions,
   progress: ContinueProgress,
   job: ContinueJob,
-): Promise<void> {
+): Promise<ContinueWait> {
   if (job.phase === 'publish') {
     progress.scope = null
     await publishContinue(options, job)
-    return
+    return 0
   }
-  if (job.commandStarted && (job.phase === 'fetch' || job.phase === 'move')) {
-    await settleContinueCommand(options, progress, job)
-    return
-  }
+  if (job.commandStarted && (job.phase === 'fetch' || job.phase === 'move'))
+    return settleContinueCommand(options, progress, job)
   if (job.cancelled) {
     job.stopCause = 'cancelled'
     throw continueFailed(job)
@@ -67,7 +68,7 @@ export async function advanceContinue(
         ? 'resume'
         : 'check'
     await progress.save(job)
-    return
+    return 0
   }
   if (job.phase === 'resume') {
     if (!job.resumeQueued || row.state === 'stopped') {
@@ -79,16 +80,16 @@ export async function advanceContinue(
         job.stopCause = 'sandbox-start-failed'
         throw error
       }
-      return
+      return CONTINUE_WAIT_MS
     }
-    if (row.state === 'starting') return
+    if (row.state === 'starting') return CONTINUE_WAIT_MS
     if (row.state === 'error') {
       job.stopCause = 'sandbox-start-failed'
       throw continueFailed(job)
     }
     job.phase = 'check'
     await progress.save(job)
-    return
+    return 0
   }
   if (job.phase === 'check') {
     const { localWork, localCommits } = await readContinueCheck(options, job)
@@ -106,16 +107,15 @@ export async function advanceContinue(
           localWork,
         },
       })
-      return
+      return 0
     }
     job.localCommits = localCommits
     job.phase = 'fetch'
     await progress.save(job)
-    return
+    return 0
   }
   const provider = continueProvider(options, job)
-  if (!(await advanceContinueCommand(provider, options, progress, job))) return
-  await completeCommand(progress, job)
+  return advanceContinueCommand(provider, options, progress, job)
 }
 
 async function completeCommand(progress: ContinueProgress, job: ContinueJob) {
@@ -132,6 +132,7 @@ async function completeCommand(progress: ContinueProgress, job: ContinueJob) {
   job.phase = job.phase === 'fetch' ? 'move' : 'publish'
   job.processId = null
   job.commandStarted = false
+  job.commandStartedAt = undefined
   job.stdoutOffset = 0
   job.stderrOffset = 0
   await progress.save(job)
@@ -156,8 +157,7 @@ async function settleContinueCommand(
   }
   if (job.cancelled) progress.scope = null
   const provider = continueProvider(options, job)
-  if (await advanceContinueCommand(provider, options, progress, job))
-    await completeCommand(progress, job)
+  return advanceContinueCommand(provider, options, progress, job)
 }
 
 function continueProvider(
@@ -181,8 +181,8 @@ async function advanceContinueCommand(
   options: ContinueOptions,
   progress: ContinueProgress,
   job: ContinueJob,
-): Promise<boolean> {
-  if (job.phase !== 'fetch' && job.phase !== 'move') return false
+): Promise<ContinueWait> {
+  if (job.phase !== 'fetch' && job.phase !== 'move') return CONTINUE_WAIT_MS
   if (job.processId === null) {
     const recoverOnly = job.commandStarted
     if (!recoverOnly) {
@@ -198,6 +198,7 @@ async function advanceContinueCommand(
       }
       await options.run(() => authorizeContinue(options, job))
       job.commandStarted = true
+      job.commandStartedAt = options.dependencies.now()
       await progress.save(job)
     }
     const command =
@@ -222,12 +223,13 @@ async function advanceContinueCommand(
       job.processId = started.processId
       if (!job.cancelled) job.stopCause = 'unknown'
       await progress.save(job)
+      return 0
     } catch {
       progress.scope = null
       if (!job.cancelled) job.stopCause = 'command-start-uncertain'
       await progress.save(job)
+      return CONTINUE_WAIT_MS
     }
-    return false
   }
   const status = await provider.getCommandStatus(job.sandboxId, job.processId, {
     stdoutOffset: job.stdoutOffset,
@@ -239,25 +241,32 @@ async function advanceContinueCommand(
   if (!status.more && !status.running && !job.cancelled && !job.failure)
     job.stopCause = continueCommandStopCause(job.phase, status)
   await progress.save(job)
-  if (status.more || status.running) return false
+  if (status.running)
+    return job.commandStartedAt !== undefined &&
+      options.dependencies.now() - job.commandStartedAt < 5_000
+      ? 250
+      : CONTINUE_WAIT_MS
+  if (status.more) return 0
+  const succeeded =
+    status.state === 'exited' && status.exitCode === 0 && !status.timedOut
+  if (
+    succeeded ||
+    (job.phase === 'move' && (await switchedBranch(provider, progress, job)))
+  ) {
+    await completeCommand(progress, job)
+    return 0
+  }
   if (status.state === 'lost') {
-    if (job.phase === 'move' && (await switchedBranch(provider, progress, job)))
-      return true
     job.processId = null
     await progress.save(job)
-    return false
+    return CONTINUE_WAIT_MS
   }
-  if (status.state !== 'exited' || status.exitCode !== 0 || status.timedOut) {
-    if (job.phase === 'move' && (await switchedBranch(provider, progress, job)))
-      return true
-    const error = job.failure ?? continueFailed(job)
-    await progress.finish(job, {
-      ok: false,
-      error: { status: error.status, code: error.code, message: error.message },
-    })
-    return false
-  }
-  return true
+  const error = job.failure ?? continueFailed(job)
+  await progress.finish(job, {
+    ok: false,
+    error: { status: error.status, code: error.code, message: error.message },
+  })
+  return 0
 }
 
 async function switchedBranch(

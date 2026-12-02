@@ -14,7 +14,12 @@ import { warnWorker } from '../warnings'
 import { reserveContinue } from './continue-admission'
 import { authorizeContinue } from './continue-data'
 import { continueFailed } from './continue-failure'
-import { advanceContinue, type ContinueProgress } from './continue-progress'
+import {
+  advanceContinue,
+  CONTINUE_WAIT_MS,
+  type ContinueProgress,
+  type ContinueWait,
+} from './continue-progress'
 import {
   endContinueSteps,
   enterContinueStep,
@@ -176,13 +181,35 @@ export class WorkspaceContinue implements ContinueProgress {
   }
 
   private async advanceOwned(): Promise<void> {
-    const job = await readContinueJob(this.options.storage)
+    const { storage, dependencies, schedule } = this.options
+    let job = await readContinueJob(storage)
     if (!job || (job.outcome && job.phase !== 'publish')) {
-      await this.options.schedule(null)
+      await schedule(null)
       return
     }
+    const jobId = job.id
+    const beganAt = dependencies.now()
+    let wait: ContinueWait = 0
+    for (let advances = 0; advances < 6; advances++) {
+      wait = await this.advanceStep(job)
+      job = await readContinueJob(storage)
+      if (
+        wait !== 0 ||
+        job?.id !== jobId ||
+        (job.outcome && job.phase !== 'publish') ||
+        dependencies.now() - beganAt >= 5_000
+      )
+        break
+    }
+    await schedule(
+      job ? dependencies.now() + (job.id === jobId ? wait : 0) : null,
+    )
+    if (!job) await this.options.run(() => this.options.chat.flushRunner())
+  }
+
+  private async advanceStep(job: ContinueJob): Promise<ContinueWait> {
     try {
-      await advanceContinue(this.options, this, job)
+      return await advanceContinue(this.options, this, job)
     } catch (error) {
       this.scope = null
       if (
@@ -196,10 +223,8 @@ export class WorkspaceContinue implements ContinueProgress {
       if (
         job.phase === 'publish' ||
         (job.commandStarted && (job.phase === 'move' || job.phase === 'fetch'))
-      ) {
-        await this.options.schedule(this.options.dependencies.now() + 1_000)
-        return
-      }
+      )
+        return CONTINUE_WAIT_MS
       const failure = error instanceof HttpError ? error : continueFailed(job)
       await this.finish(job, {
         ok: false,
@@ -209,12 +234,8 @@ export class WorkspaceContinue implements ContinueProgress {
           message: failure.message,
         },
       })
+      return 0
     }
-    const pending = await readContinueJob(this.options.storage)
-    await this.options.schedule(
-      pending ? this.options.dependencies.now() + 1_000 : null,
-    )
-    if (!pending) await this.options.run(() => this.options.chat.flushRunner())
   }
 
   async credentialSender(turnId: string): Promise<string | null | undefined> {

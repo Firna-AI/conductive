@@ -31,7 +31,7 @@ it('stores local commit IDs with the fetch scope closed and uses them after reco
   f.boat.beforeCommand = async () => {
     senders.push(await f.coordinator.credentialSender(job.fetchId))
   }
-  await f.coordinator.advance()
+  await f.advanceTo('fetch')
   expect(senders).toEqual([null])
   expect(
     f.boat.commands.map((command) => command.includes(job.fetchId)),

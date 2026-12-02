@@ -110,22 +110,25 @@ same.
 One alarm run can advance the job more than once. An advance is one call
 of `advanceContinue` in [`continue-progress.ts`](continue-progress.ts),
 such as one poll of a running command. It returns the wait before the next
-advance:
+advance.
 
-- No wait after an advance that changed the phase, started a command, or
-  saw a command end.
-- 250 milliseconds while a fetch or move command runs, for the first 5
-  seconds of that command. Then 1 second.
-- 1 second while the cloud computer starts.
+- The next advance is due at once when a phase changes, a command starts,
+  or a command ends.
+- A running fetch or move gives a wait of 250 milliseconds during its
+  first 5 seconds. The job saves the command start time before it sends
+  the start request. After 5 seconds, or if that time is missing, it
+  waits 1 second.
+- While the cloud computer starts, the next advance is due in 1 second.
+- [A step that retries](continue-failures.md#failures-and-recovery) gives
+  a wait of 1 second.
 
-While the wait is none, `WorkspaceContinue.advanceOwned` in
-[`continue.ts`](continue.ts) advances the job again in the same alarm run.
-As in [The start loop](start-loop.md), it makes at most 6 advances, and it
-starts no further advance once 5 seconds have passed since its first
-advance began. Then it schedules the next alarm at the end of the last
-wait. So an advance that waits for nothing costs no alarm, the end of a
-short command shows sooner, and a long fetch does not poll 4 times a
-second.
+`WorkspaceContinue.advanceOwned` in [`continue.ts`](continue.ts) reads
+the saved job after each advance. If the same job can advance at once,
+the run advances it again. As in [The start loop](start-loop.md), one run
+makes at most 6 advances. It starts no further advance once 5 seconds
+have passed since its first advance began. The next alarm is due after
+the last wait. If a limit stops the loop and the job can advance at once,
+the next alarm is due at once.
 
 ## Local work
 
@@ -230,22 +233,30 @@ refusal.
 
 ## Key code
 
-- [`continue.ts`](continue.ts): `WorkspaceContinue`, the start, the poll,
-  the serialized phase steps, the fetch grant, and the cancel. The cancel
-  and each later save keep the `cancelled` stop cause. The end of a
-  stopped job logs the safe warning.
+- [`continue.ts`](continue.ts) starts and polls Continue. It runs the
+  advance loop and schedules the next alarm. It manages the fetch grant
+  and handles cancellation. It saves phase timing and logs the safe
+  warning when a job fails.
 - [`continue-admission.ts`](continue-admission.ts): `reserveContinue`, the
   stored admission checks, and the name of the new branch.
-- [`continue-progress.ts`](continue-progress.ts): `advanceContinue`, the
-  phases and the commands, and the stop cause of each stop.
+- [`continue-progress.ts`](continue-progress.ts) advances the job by one
+  step and returns the wait. It starts and polls commands and saves stop
+  causes.
+- [`continue-check.ts`](continue-check.ts) builds the local-work check
+  and the isolated read of local commits. It reads both results from one
+  command reply.
+- [`continue-records.ts`](continue-records.ts) tracks the phase times and
+  sends the D1 batch after the job saves its outcome.
 - [`continue-failure.ts`](continue-failure.ts): `continueFailed`, the safe
   error `workspace_continue_failed`, with text from the stop cause and phase.
 - [`continue-commands.ts`](continue-commands.ts): the fetch and move
   commands, and `continueBranchCommand`, the read of the actual branch,
   which also repairs `origin/HEAD` and the `gh-merge-base` setting on the
   new branch. The move and the read end with the reserved exit statuses,
-  and write no Git text. The fetch and the move use the shared builders of
-  [`base-change-commands.ts`](base-change-commands.ts), as a base move does.
+  and write no Git text.
+- [`base-change-commands.ts`](base-change-commands.ts) builds the shared
+  commands for the staged fetch and the branch move. Continue can reuse
+  local objects and falls back to a full fetch if reuse fails.
 - [`continue-stop-causes.ts`](continue-stop-causes.ts): `ContinueStopCause`,
   the closed list of stop causes, and `CONTINUE_EXIT_CODES`, the reserved
   exit statuses. `readContinueStopCause` reads a stored cause.
