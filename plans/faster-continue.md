@@ -260,7 +260,7 @@ Depends on: every other milestone
 - [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
 - [ ] Time a Continue fetch on this cloud computer again, and save the
       result in `.context/faster-continue/`.
-- [ ] Add follow-up items: the gaps of the repository change job, the
+- [x] Add follow-up items: the gaps of the repository change job, the
       reuse for the other three fetch flows, and the fetch ID that any
       process of the cloud computer can read during a fetch.
 - [ ] Commit with Conventional Commits and push the branch.

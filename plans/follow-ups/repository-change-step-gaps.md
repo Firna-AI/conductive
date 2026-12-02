@@ -1,0 +1,32 @@
+# Repository change waits 1 second between steps
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-02, from branch `calummoore/branch-continue-time-xna3`, the faster Continue change.
+- **Location:** `worker/lifecycle/repository-change.ts` line 192, `advanceRepositoryChange` in `worker/lifecycle/repository-change-progress.ts` line 30, `step` in `worker/lifecycle/repository-change-command.ts` line 79, `RepositoryChangeJob` in `worker/lifecycle/repository-change-types.ts` line 65, and `worker/lifecycle/repository-change.md` line 101.
+- **Reason:** the faster Continue change made only the Continue job go on at once, and the repository change is a separate job with its own phases and tests.
+
+- **Source:** Design. **Category:** Performance.
+- **Terms:**
+  - **Repository change:** the action that moves a workspace to a new branch of another repository of the org, in the same cloud computer. A durable job in the workspace Durable Object runs it, in `worker/lifecycle/repository-change.ts`.
+  - **Alarm run:** one call of the alarm of the workspace Durable Object. `worker/workspace-alarms.ts` runs each job source in it.
+- **Background:**
+  - The repository change job runs one step for each alarm run. After each step, line 192 of `worker/lifecycle/repository-change.ts` schedules the next alarm at the current time plus 1 second. Line 186 is the 1-second retry after a failed step. Continue keeps such a retry too.
+  - `advanceRepositoryChange` returns `Promise<void>`, and `step` returns a boolean. Neither says how long the next step must wait.
+  - The faster Continue change (commit `8c9ba4ba7`) replaced the same gaps in Continue. `advanceContinue` in `worker/lifecycle/continue-progress.ts` returns the wait before the next step: none after a phase change, a command start, or a command end, 250 ms while a command runs for its first 5 seconds, then 1 second. `WorkspaceContinue.advanceOwned` in `worker/lifecycle/continue.ts` goes on at once in one alarm run, up to 6 steps and 5 seconds. The "The advance loop" section of `worker/lifecycle/continue.md` gives these rules. `worker/lifecycle/start-loop.md` gives the start loop that Continue copies.
+  - The 250 ms poll needs the start time of the command. Continue saves it in the optional field `commandStartedAt`. `RepositoryChangeJob` has only `commandStarted`. A job that an older Worker saved must still poll every 1 second.
+  - Two phases have no match in Continue. The `runner` phase waits up to 3 minutes for the runner to connect (`worker/lifecycle/repository-change-progress.ts` lines 80 to 92). The end rule after the move retries every second for 10 minutes (`worker/lifecycle/repository-change-end.ts`). Both keep their 1-second wait.
+  - The test fixture replaces `schedule` with a function that does nothing (`worker/lifecycle/repository-change.test-support.ts` line 170). `worker/lifecycle/continue-polling.test.ts` holds the model tests of the Continue loop.
+- **Problem:** On a running cloud computer, seven steps of a repository change pay 1 second although they wait for nothing: verify, runner, check, fetch start, fetch end, move start, and move end. A running command is also polled only every second.
+- **Impact if no action:** A repository change takes about 7 seconds longer than its work needs.
+- **Root question:** How does a repository change go on at once when a step waits for nothing?
+- **Options:**
+  - **A.** Copy the Continue loop into the repository change job: `advanceRepositoryChange` returns its wait, the job saves `commandStartedAt`, and one alarm run goes on up to 6 steps and 5 seconds. Update `worker/lifecycle/repository-change.md` line 101, which says "one phase at a time". Effort: Small.
+  - **B.** Move the loop of `WorkspaceContinue.advanceOwned` into a shared helper that both jobs use, then do A on that helper. Effort: Medium.
+  - **C.** Do option A of `plans/follow-ups/shared-branch-move-job.md`: one shared job for Continue and the repository change, which also runs their steps. Effort: Large.
+- **Left out:** A next alarm at the current time with no loop in the run, because each step then still costs one more alarm run. Continue chose the loop for that reason.
+- **Wider fix:** C, because one job removes the copy of every part of the two jobs, not only of the loop.
+- **Previous examples:** The Continue job had the same gaps until commit `8c9ba4ba7`.
+- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code. Its option A covers this gap. That item also calls `advanceOwned` a line-for-line copy, which commit `8c9ba4ba7` made false.
+- **Recommendation:** A. It removes the 7 seconds soon with a known design, and C stays open as the larger change.
+- **Action:** fix after merge, apply A, because the repository change has its own job and tests outside the Continue change.
