@@ -1,0 +1,32 @@
+# Continue admission replaces a job that still publishes
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-02, from the check of review finding 3 on branch `calummoore/branch-continue-time-xna3`, a problem outside its scope.
+- **Location:** `reserveContinue` in `worker/lifecycle/continue-admission.ts` lines 42 to 50, `reserveRepositoryChange` in `worker/lifecycle/repository-change-admission.ts` lines 53 to 61, and `worker/lifecycle/continue.md` line 43 ("Only one Continue runs at a time").
+- **Reason:** the admission rule is on `main` since commit `d7a8a0c97`, and a fix adds a new refusal, which the user decides.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Active slot:** the `lifecycle:continue` key of workspace storage that holds the running Continue job.
+  - **Publication:** the last phase of Continue. `publishContinue` in `worker/lifecycle/continue-publication.ts` stores the new branch in D1 (line 21), saves the outcome (line 71), sends the step records (line 89), schedules a GitHub refresh (line 90), and then clears the slot when the same job still holds it (lines 91 to 97).
+- **Background:**
+  - `reserveContinue` treats a job in the active slot as running only while it has no outcome (`if (existing && !existing.outcome)`). So a new Continue can take the slot between the outcome commit and the clear.
+  - Every other admission already treats a Continue in publication as busy: `pendingContinue` is true for any stored job (`worker/lifecycle/continue-types.ts` lines 164 to 169), and Archive, Restart, software restart, a repository change, and the turn hold use it. Only a second Continue gets through.
+  - Only a request for the new branch can reach admission. `WorkspaceContinue.start` answers a request for the old branch from the `continue:branch:<old branch>` marker (`worker/lifecycle/continue.ts` lines 57 to 60), which the outcome commit writes (`continue-publication.ts` line 70).
+  - The app sends Continue only from the pull request bar, and only for a branch with a merged pull request. A fresh branch has none, so verify refuses it. For Continue, the gap lasts only storage writes, so only a direct API request in a window of a few milliseconds can meet it.
+  - The repository change has the same rule. Its publication saves the outcome in the slot (`worker/lifecycle/repository-change-publication.ts` line 74), then runs `settle`, a provider command of up to 600 seconds (line 90), before it clears the slot (lines 92 to 98). That gap can last minutes.
+  - Since the faster Continue change, the step records go from the result of the outcome commit, so they no longer depend on the slot.
+- **Problem:** The code lets a new Continue, or a new repository change, take the active slot while the previous job still publishes. The guide says that only one Continue runs at a time.
+- **Impact if no action:** A direct API request can start a second job while the first one still publishes. For Continue, verify then refuses it. For a repository change, the second job can start during the minutes of `settle`.
+- **Root question:** Does the reservation of a branch move end at its outcome or at the end of its publication?
+- **Options:**
+  - **A.** Change the guides: the reservation ends for admission when the outcome is saved, and publication then only finishes its own writes. No code changes, and the repository change gap stays. Effort: Small.
+  - **B.** Change both admissions: a job in its publication phase with an outcome counts as running, so other requests get 409 `workspace_continuing` or the repository change busy code until publication clears the slot. A job from an older Worker with an outcome in another phase must not block, as the check in `advanceOwned` (`continue.ts` line 185) already does. Update the test in `worker/lifecycle/continue-records.test.ts` lines 150 to 191, which expects a second Continue to start during refresh scheduling. It adds a new refusal. Effort: Small.
+  - **C.** Do option A of `plans/follow-ups/shared-branch-move-job.md`: one shared job for Continue and the repository change that owns the reservation. Effort: Large.
+- **Left out:** Ending the reservation in the outcome commit, because a repeat of publication after a lost reply then finds no job, and the tested repair at `worker/lifecycle/continue.test.ts` line 193 needs it.
+- **Wider fix:** C, because one job owns one reservation rule for both moves.
+- **Previous examples:** The repository change admission has the same rule, as the background says.
+- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code, and its option A is the wider fix.
+- **Recommendation:** B. It makes the code meet the guide for both jobs, and the new refusal meets only a direct API request.
+- **Action:** ask the user, because B adds a new refusal.

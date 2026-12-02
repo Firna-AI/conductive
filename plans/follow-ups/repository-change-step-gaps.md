@@ -27,6 +27,6 @@
 - **Left out:** A next alarm at the current time with no loop in the run, because each step then still costs one more alarm run. Continue chose the loop for that reason.
 - **Wider fix:** C, because one job removes the copy of every part of the two jobs, not only of the loop.
 - **Previous examples:** The Continue job had the same gaps until commit `8c9ba4ba7`.
-- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code. Its option A covers this gap. That item also calls `advanceOwned` a line-for-line copy, which commit `8c9ba4ba7` made false.
+- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same code. Its option A covers this gap. That item also calls `advanceOwned` a line-for-line copy, which commit `8c9ba4ba7` made false. `plans/follow-ups/continue-polled-by-other-alarms.md`: the repository change uses the same alarm caller path.
 - **Recommendation:** A. It removes the 7 seconds soon with a known design, and C stays open as the larger change.
 - **Action:** fix after merge, apply A, because the repository change has its own job and tests outside the Continue change.
