@@ -13,7 +13,7 @@
 - **Background:**
   - The runner watches every folder of the repository with inotify, with one watch for each folder. That includes ignored folders such as `.context/`, `target/`, and `node_modules/`.
   - `add_tree` adds a watch for each new folder. It skips a folder that vanished, with no log. It skips a folder that the runner's user cannot read, with one warning. Any other error ends `LinuxWatch::changed` with an error.
-  - The `monitor` loop then logs "The repository watcher is unavailable." and leaves its loop. The restore reopen of the loop ends the same way when the new watch fails. No code opens the watch again until the next runner start, or a repository move, which starts a new round with a new watch.
+  - The `monitor` loop then logs "The repository watcher is unavailable." and leaves its loop. The restore reopen of the loop ends the same way when the new watch fails. No code opens the watch again until the next runner start, or a new runner round with a new watch. A repository move starts such a round, and so does an idle update that installs no newer release.
   - At runner start, `ReportWatchService::start` returns the same error, and the runner process exits with code 1. The unit file sets `Restart=on-failure` and `RestartSec=2`, so systemd starts the runner again two seconds later. The error repeats, and the workspace stays in `starting`.
   - On 2 December 2026, folders under `.context/` that agents had made with `sudo`, owned by root with mode `700`, caused this loop with `Permission denied`. Each runner stopped about one second after its start, and two workspaces restarted their runner more than 350 times. Since that fix, the watcher skips such folders, so only the other errors still stop it.
   - On 20 November 2026 the runner of workspace W-153 logged the warning of the `monitor` loop at 17:29:04 UTC. Its repository folder held 6.3 GB in 87,856 files under `.context/`.
@@ -32,7 +32,10 @@
 - **Previous examples:** The 2 December 2026 start loop above. Its fix covers only the folders that the runner's user cannot read. The dev server hit the same shared limit on 18 and 20 November 2026, as the two dev server items in **Related** say.
 - **Related:**
   - `plans/follow-ups/unreadable-folder-watch-requirement.md` asks for a requirement for the skip of unreadable folders. The answer to this item can extend that requirement to the other watch errors.
+  - `plans/follow-ups/skipped-folder-watch-recovery.md` shares a wider fix. Its retry options for a skipped folder match option A here, and its timed scans match option B here.
   - `plans/follow-ups/dev-server-watches-context-folder.md` and `plans/follow-ups/dev-server-file-watch-limit.md` have the same cause, the shared limit of 65,536 watches. A fix there leaves more watches for the runner, but it does not stop the runner from failing at a full limit.
   - `plans/follow-ups/hash-reuse-misses-mapped-writes.md` shares a fix. B relies on the hash reuse to keep each scan cheap, and option A of that item gives back most of that cost.
+  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: while a listed path sits below an unreadable folder, each timed scan of B fails.
+  - `plans/follow-ups/idle-update-large-context-smoke-test.md` records a workspace of the same day with the same 6.3 GB in 87,856 files under `.context/`, where one scan took 25 to 30 seconds at about 2.4 cores. That is the cost that the timed scans of B must weigh. Its step 6 checks the hash reuse live. As a post-merge task, it has no link back.
 - **Recommendation:** B. It keeps the runner running and the lists current in each case, and the hash reuse keeps each scan cheap.
 - **Action:** Ask the user, because B adds behaviour at a boundary that no requirement covers: a timed scan of the repository.
