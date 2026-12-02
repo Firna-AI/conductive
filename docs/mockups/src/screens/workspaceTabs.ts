@@ -14,6 +14,7 @@ import { detectedServers, openPort, openPorts } from '../fixtures/previews'
 import { previewTabLabel } from '../../../../src/ui/components/tools/previewCopy'
 import { branchPictures, splitPath } from '../fixtures/files'
 import { maskedDiffPath } from '../fixtures/maskedFiles'
+import { watchedSessionKeys } from '../fixtures/waitingConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
@@ -280,9 +281,12 @@ export function tabsFor(
         tab.kind === 'session' && tab.selected && tab.key !== newSession.key,
     ) ??
     tabs[0]
+  // A session whose turn the open chat waits for works too.
+  const watched = watchedSessionKeys(state.conversation)
   const states = tabs.map((tab) => ({
     ...tab,
-    running: tab === active && (running || background),
+    running:
+      (tab === active && (running || background)) || watched.has(tab.key),
   }))
   const row = state.tabRow === 'moved' ? withCodeMoved(states) : states
   return withTemporaryTab(state, [...row, ...explainTabs(state)])

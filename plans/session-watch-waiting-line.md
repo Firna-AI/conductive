@@ -37,6 +37,9 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 - A failed write of the waiting record does not fail the watch call. The Worker logs a warning, and the watch still wakes the session. Reason: the line only helps the member, and the wake is the requirement.
 - The write of the waiting record does nothing when the calling workspace already holds a receipt for the watch, or when the stop nonce of the calling session changed since the watch was set, or when the session is closed. Reason: a fast wake or a Stop can arrive before the write.
 - The tool session summary and the other tool replies do not include `waitingWatches`. Reason: the protocol says that no call lists a watch.
+- A call of the mockup milestone, 2 December 2026: the waiting form of `WakeLine` is its own part, `WaitingLine`, beside `WakeLine` in `src/ui/components/chat/`. It has the style of `WakeLine`, and it takes its words from `waitingWords` in `wakeCopy.ts`. Reason: the waiting line takes only the chip, with no end and no end reason. So its own part keeps the props of each line exact, and the props of `WakeLine`, which the app uses, stay the same.
+- A call of the mockup milestone, 2 December 2026: while a turn of the calling session runs, the waiting lines sit above its working line, the line with "Working" and the time. Reason: a wake during a turn joins that turn there, as `app/chat/wakes/during-turn` shows. So the wake line takes the place of its waiting line.
+- A call of the mockup milestone, 2 December 2026: on a phone, the waiting line wraps as the wake line does. "Waiting for a turn" stays on the first line, and "in" moves to the next line with the whole chip. Reason: at the wake, only the first line changes. The phone view of each screen shows this, so the phone width needs no screen of its own.
 
 ### Data
 
@@ -67,16 +70,18 @@ Depends on: none
 
 Add the waiting line to the shared UI and to the `app/chat/wakes` entry, so that the screens show the wait before the wake.
 
-- [ ] Add the words "Waiting for a turn in" to `src/ui/components/chat/wakeCopy.ts`.
-- [ ] Add a waiting form of `WakeLine` in `src/ui/components/chat/`, with the `Bell` icon. Keep `BellRing` for the wake.
-- [ ] Add screens to `docs/mockups/src/entries/app/chat/wakes/index.mockup.tsx`:
-  - [ ] One waiting line after the agent's reply.
-  - [ ] The same chat after the wake, with the wake line in the same place.
-  - [ ] Two waiting lines, one for a session in another workspace.
-  - [ ] A waiting line below a turn that runs.
-  - [ ] A phone width, with the chip on its own line.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed screens with `npm run mockups:serve` and save screenshots under `.context/session-watch-waiting-line/`.
-- [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
+- [x] Add the words "Waiting for a turn in" to `src/ui/components/chat/wakeCopy.ts`, as `waitingWords`.
+- [x] Add a waiting form of `WakeLine` in `src/ui/components/chat/`, with the `Bell` icon. Keep `BellRing` for the wake. The part is `WaitingLine`.
+- [x] Add the screens in the new child page `app/chat/wakes/waiting`, in `docs/mockups/src/entries/app/chat/wakes/waiting/index.mockup.tsx`. `app/chat/wakes` showed five screens, the most that a page shows. So its four saved states moved into their own folders and kept their paths, as `app/chat/tables` did. The fixtures give the waiting watches in the shape of the planned `SessionWatchWaiting`, in `docs/mockups/src/fixtures/waitingConversations.ts`.
+  - [x] One waiting line after the agent's reply.
+  - [x] The same chat after the wake, with the wake line in the same place.
+  - [x] Two waiting lines, one for a session in another workspace.
+  - [x] A waiting line below a turn that runs.
+  - [x] A phone width, with the chip on the next line, whole: the phone view of each screen.
+- [x] Run `npm run mockups:check`. Smoke-test the changed screens with `npm run mockups:serve` and save screenshots under `.context/session-watch-waiting-line/`.
+- [x] Update the design and the TODOs of this plan for each problem that the mockups show.
+
+Evidence: `.context/session-watch-waiting-line/reports/m1-mockups.md`, with the screenshots in `.context/session-watch-waiting-line/shots/`.
 
 ## Milestone 2: Documentation and protocol
 
@@ -86,7 +91,7 @@ State the waiting line as a requirement, with waiting-line decision 1.
 
 - [ ] Add a section "The waiting line" to `docs/protocol/session-watches.md`. It gives the words, the place, the removal at the wake, at a Stop, and for a wake that is not sent, and that copies and agents get no text for it.
 - [ ] Add the waiting line to "What the chat shows" in `docs/protocol/chat-and-events.md`. Keep the rule that background work shows no wait line.
-- [ ] Update `docs/mockups/design-turn-ends.md` and `docs/mockups/catalogue-chat-and-automations.md` for the new screens and the waiting form of `WakeLine`.
+- [ ] Update `docs/mockups/design-turn-ends.md` and `docs/mockups/catalogue-chat-and-automations.md` for the new screens and the waiting form of `WakeLine`: the child page `app/chat/wakes/waiting` with `WaitingLine`, and the four saved states of `app/chat/wakes` that moved into their own folders and kept their paths. Add `app/chat/wakes` to the folders in `docs/mockups/catalogue.md` that show only their canonical screen.
 - [ ] Update `worker/chat/README.md` with the waiting record and its owner.
 - [ ] Read both legal pages and each public guide in `src/marketing/docs/` in full. Update each sentence that restates a changed fact.
 
@@ -114,7 +119,7 @@ Depends on: 3
 Show the waiting lines from the session record.
 
 - [ ] Read `waitingWatches` in `readSession` in `src/chat/api/read-chat.ts`. A record without the field reads as no waiting watches.
-- [ ] Show one waiting line for each entry below the last item of the chat, with the session chip of the watched session.
+- [ ] Show one `WaitingLine` for each entry below the last item of the chat, above the working line of a turn that runs, with the session chip of the watched session.
 - [ ] Add DOM tests: the line shows, it moves below a new message, it goes away at the wake and the wake line shows, and it goes away at a Stop.
 - [ ] Check the chat in a browser with `npm run dev`. Save screenshots under `.context/session-watch-waiting-line/`.
 
