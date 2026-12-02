@@ -196,6 +196,7 @@ export function PopoverChat(props: PopoverChatProps) {
         readOnly={readOnly}
         retrying={state.retrying}
         transcript={state.transcript}
+        waitingWatches={session?.waitingWatches}
       >
         {starting}
       </TranscriptView>

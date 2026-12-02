@@ -234,6 +234,7 @@ export function SessionChat(props: SessionChatProps) {
             readOnly={readOnly}
             retrying={state.retrying}
             transcript={state.transcript}
+            waitingWatches={session?.waitingWatches}
           >
             {starting}
           </TranscriptView>

@@ -40,6 +40,9 @@ These are my calls, made on 1 December 2026, unless a line says otherwise.
 - A call of the mockup milestone, 2 December 2026: the waiting form of `WakeLine` is its own part, `WaitingLine`, beside `WakeLine` in `src/ui/components/chat/`. It has the style of `WakeLine`, and it takes its words from `waitingWords` in `wakeCopy.ts`. Reason: the waiting line takes only the chip, with no end and no end reason. So its own part keeps the props of each line exact, and the props of `WakeLine`, which the app uses, stay the same.
 - A call of the mockup milestone, 2 December 2026: while a turn of the calling session runs, the waiting lines sit above its working line, the line with "Working" and the time. Reason: a wake during a turn joins that turn there, as `app/chat/wakes/during-turn` shows. So the wake line takes the place of its waiting line.
 - A call of the mockup milestone, 2 December 2026: on a phone, the waiting line wraps as the wake line does. "Waiting for a turn" stays on the first line, and "in" moves to the next line with the whole chip. Reason: at the wake, only the first line changes. The phone view of each screen shows this, so the phone width needs no screen of its own.
+- A call of the UI milestone, 2 December 2026: the waiting lines sit below the messages of the member that wait for their send, and above the working line and the start steps of the cloud computer. Reason: a message that the member sends then shows above the lines at once, and it does not move when the stream shows it.
+- A call of the UI milestone, 2 December 2026: the app reads `waitingWatches` with tolerance. A list that it cannot read reads as none, and an entry that it cannot read is left out, so the other lines still show. The session record stays readable. Reason: the lines only help the member, and older Workers and odd data must keep working.
+- A call of the UI milestone, 2 December 2026: the popover of an explanation shows the waiting lines of its session too. Reason: the popover shows the chat of the explanation as its tab shows it.
 
 ### Data
 
@@ -120,10 +123,12 @@ Depends on: 3
 
 Show the waiting lines from the session record.
 
-- [ ] Read `waitingWatches` in `readSession` in `src/chat/api/read-chat.ts`. A record without the field reads as no waiting watches.
-- [ ] Show one `WaitingLine` for each entry below the last item of the chat, above the working line of a turn that runs, with the session chip of the watched session.
-- [ ] Add DOM tests: the line shows, it moves below a new message, it goes away at the wake and the wake line shows, and it goes away at a Stop.
-- [ ] Check the chat in a browser with `npm run dev`. Save screenshots under `.context/session-watch-waiting-line/`.
+- [x] Read `waitingWatches` in `readSession` in `src/chat/api/read-chat.ts`. A record without the field reads as no waiting watches.
+- [x] Show one `WaitingLine` for each entry below the last item of the chat, above the working line of a turn that runs, with the session chip of the watched session.
+- [x] Add DOM tests: the line shows, it moves below a new message, it goes away at the wake and the wake line shows, and it goes away at a Stop.
+- [x] Check the chat in a browser with `npm run dev`. Save screenshots under `.context/session-watch-waiting-line/`.
+
+Evidence: `.context/session-watch-waiting-line/reports/m4-ui.md`, with the screenshots in `.context/session-watch-waiting-line/app/`.
 
 ## Milestone 5: Verification, commit, review, and pull request
 

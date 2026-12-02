@@ -47,6 +47,8 @@ All other session records hold null.
 Each session record names its starter in `startedBy`, as `senderSnapshot` copies a person.
 An open session takes the starter that the mockups name, and a closed one the workspace owner.
 Each record has `sourceSessionId: null`, `loginAvailable: true`, and `loginShared: true`.
+In the `wake-waiting`, `wake-waiting-two`, and `wake-waiting-during-turn` conversations, the record of each open session of a listed workspace lists the watches that wait in `waitingWatches`, as `recordedWaitingWatches` gives them.
+Other records have no list, as the Worker leaves it out when no watch waits.
 The replies of Send and Try again name the session that took the message, with its record.
 Browser file recordings contain complete reports.
 `recordedRunnerFileEvents` keeps four complete runner reports for current file readers.
@@ -304,7 +306,8 @@ Replies, timers, and `waitFor` go on.
 - `fake-terminal-list.ts` keeps each workspace's terminal list, support state, shells, and list events.
 - `fake-terminal-socket.ts` adapts a decoded fake shell to the app's browser socket interface and ttyd framing.
 - `recorded-chat.ts` supplies partial text, tools, queued messages, steer, stop, failure, omission counts, and refusal markers.
-- `recorded-wakes.ts` supplies the recorded chats of the wakes of a watch, as the mockups draw them at `app/chat/wakes`, and `wakeNotice`, which tests use for a wake at a chosen turn.
+- `recorded-wakes.ts` supplies the recorded chats of the wakes of a watch, as the mockups draw them at `app/chat/wakes`, and the same chats before the wake, while the watches wait, as the mockups draw them at `app/chat/wakes/waiting`.
+- `recorded-watches.ts` supplies the watches of those chats: `wakeNotice`, which tests use for a wake at a chosen turn, `waitingWatch`, the record of a watch that waits, and `recordedWaitingWatches`, the watches that wait at the end of each chat of a wait.
 - `recorded-files.ts` supplies complete browser reports, runner parts, consecutive tree deltas, reads, diffs, and a size error.
 - `recorded-repairs.ts` supplies the first losses, failed repairs, complete reports, and tree deltas of the data without a session, and stores failed repairs in the fake history.
 - `fake-services.ts` serves the services of the development page: a list in one of its states, Stop and Restart that answer as the Worker does, and the logs.

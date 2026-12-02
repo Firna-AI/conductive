@@ -1,4 +1,5 @@
 import { memo, type ReactNode } from 'react'
+import type { SessionWatchWaiting } from '../../shared/generated/SessionWatchWaiting'
 import type { PendingMessage } from '../state/chat-snapshot'
 import { retryItemId } from '../../shared/transcript/known-turns'
 import type { Transcript } from '../../shared/transcript/transcript'
@@ -16,6 +17,7 @@ import {
   StopRow,
   ToolsRow,
   TurnEndRow,
+  WaitingRow,
   WorkingRow,
   WorkRow,
 } from './transcript-rows'
@@ -159,17 +161,26 @@ const TranscriptRows = memo(function TranscriptRows(props: RowsProps) {
  * The parts of a session's chat in order: messages, answers, folded tool
  * calls, the folded work of each ended turn, the end of each turn, and the
  * line of each lost event. Messages that the stream has not shown yet
- * follow, also while their send waits, then the running turn, then `children`, such as the steps of a
- * sandbox start. The agent message that the agent writes now closes its
- * open marks, as "While the agent writes" of `chat-markdown.md` says. Give
- * stable `inserts`, `readers`, `onRetry`, and `onOpenDiff`: a new value
- * draws each row that uses it again.
+ * follow, also while their send waits, then the line of each watch that
+ * waits, then the running turn, then `children`, such as the steps of a
+ * sandbox start. So a new message shows above the waiting lines, and the
+ * wake line of a watch shows in the place of its waiting line. The agent
+ * message that the agent writes now closes its open marks, as "While the
+ * agent writes" of `chat-markdown.md` says. Give stable `inserts`,
+ * `readers`, `onRetry`, and `onOpenDiff`: a new value draws each row that
+ * uses it again.
  */
 export function TranscriptView(props: {
   transcript: Transcript
   inserts?: readonly TranscriptInsert<ReactNode>[]
   readers: ChatReaders
   pending: readonly PendingMessage[]
+  /**
+   * The watches of the session that wait, as its newest record lists them,
+   * in the order in which the agent set them. They are not items of the
+   * transcript, so the folds and a copy never hold them.
+   */
+  waitingWatches?: readonly SessionWatchWaiting[]
   readOnly: boolean
   retrying: boolean
   onRetry: (messageId: string) => void
@@ -201,6 +212,9 @@ export function TranscriptView(props: {
         .map((message) => (
           <PendingRow key={`pending:${message.id}`} message={message} />
         ))}
+      {props.waitingWatches?.map((watch) => (
+        <WaitingRow key={`waiting:${watch.watchId}`} watch={watch} />
+      ))}
       {turn ? (
         <WorkingRow startedAt={turn.startedAt} thinking={turn.thinking} />
       ) : null}

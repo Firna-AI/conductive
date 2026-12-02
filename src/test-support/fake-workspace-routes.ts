@@ -1,4 +1,5 @@
 import type { GitHubSummary } from '../shared/generated/GitHubSummary'
+import type { SessionWatchWaiting } from '../shared/generated/SessionWatchWaiting'
 import type { WorkspaceState } from '../shared/generated/WorkspaceState'
 import type { PathState } from '../../docs/mockups/src/fixtures/maskedFiles'
 import { workspaceAfterEvent } from '../app/workspace-detail'
@@ -38,6 +39,7 @@ import {
   withMaskedTurnFiles,
 } from './fixtures/masked-paths'
 import { recordedChatEvents, type RecordedChatScenario } from './recorded-chat'
+import { recordedWaitingWatches } from './recorded-watches'
 
 /**
  * The recorded chats whose turn still runs at their end. Each session record
@@ -48,6 +50,14 @@ const runningAtEnd: ReadonlySet<RecordedChatScenario> = new Set([
   'first-turn',
   'refused-events',
 ])
+
+/**
+ * The watches that wait at the end of each recorded chat. Each open session
+ * record lists them, as the Worker does, and other chats have none.
+ */
+const waitingAtEnd: Partial<
+  Record<RecordedChatScenario, readonly SessionWatchWaiting[]>
+> = recordedWaitingWatches
 
 /**
  * The event number of each recorded session reply. The recorded session
@@ -104,6 +114,11 @@ export function fakeWorkspaceRoutes(
     const scenario =
       conversation ?? (workspaceState === 'working' ? 'running' : 'history')
     const running = runningAtEnd.has(scenario)
+    // The first session of a new workspace has no watch that waits.
+    const waiting =
+      workspace.id === data.created.workspace.id
+        ? undefined
+        : waitingAtEnd[scenario]
     const sessions = {
       eventNumber,
       sessions: data.sessions.sessions.map((session) => ({
@@ -112,6 +127,7 @@ export function fakeWorkspaceRoutes(
         activeTurnId: running ? 'turn-1' : null,
         activeTurnStartedAt: running ? FAKE_TIME : null,
         retryMessageId: scenario === 'failed' ? data.message.id : null,
+        ...(waiting ? { waitingWatches: waiting } : {}),
       })),
       history: data.sessions.history.map((session) => ({
         ...session,

@@ -39,6 +39,9 @@ const CONVERSATIONS = [
   'wake-stopped',
   'wake-other-workspace',
   'wake-during-turn',
+  'wake-waiting',
+  'wake-waiting-two',
+  'wake-waiting-during-turn',
 ] as const satisfies readonly RecordedChatScenario[]
 
 /** The run lists of Review pull requests that the mockups also draw. */
