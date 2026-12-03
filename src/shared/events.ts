@@ -10,12 +10,28 @@ import type { SecretWorkspaceEvent } from './secret-requests'
 import type { TerminalEntry } from './terminal'
 import { workspacePath, type WorkspaceResponse } from './workspaces'
 
+/**
+ * The check frame that a tab sends on its event socket, and the answer of
+ * the workspace. A tab that asks with the query parameter
+ * `EVENT_SOCKET_CHECKS` also gets one answer before its history, so it
+ * knows that the workspace answers checks.
+ */
+export const EVENT_SOCKET_PING = '{"type":"browser.ping"}'
+export const EVENT_SOCKET_PONG = '{"type":"browser.pong"}'
+export const EVENT_SOCKET_CHECKS = 'checks'
+
+/**
+ * The event socket path of a workspace after an event number. `checks`
+ * asks the workspace to answer the connection checks of the tab.
+ */
 export function workspaceEventsPath(
   orgId: string,
   workspaceId: string,
   afterEventNumber = 0,
+  options: { checks?: boolean } = {},
 ): string {
-  return `${workspacePath(orgId, workspaceId)}/events?after=${afterEventNumber}`
+  const path = `${workspacePath(orgId, workspaceId)}/events?after=${afterEventNumber}`
+  return options.checks ? `${path}&${EVENT_SOCKET_CHECKS}=1` : path
 }
 export function chatHistoryPath(
   orgId: string,

@@ -240,6 +240,8 @@ export async function automaticRestartFixture(
         workspaceId,
         fixture.user.id,
       )
+      const processId = 42
+      fixture.boat.commandRunning = true
       await actor.storage.put(CONTINUE_JOB_KEY, {
         id: 'continue-one',
         binding,
@@ -252,14 +254,16 @@ export async function automaticRestartFixture(
         baseBranch: 'main',
         defaultBranch: 'main',
         directory: '/home/user/code/repository',
-        phase: 'resume',
+        phase: 'fetch',
         resumeQueued: true,
-        commandStarted: false,
-        processId: null,
+        commandStarted: true,
+        commandStartedAt: now(),
+        processId,
         fetchId: 'continue-fetch',
         stdoutOffset: 0,
         stderrOffset: 0,
       } satisfies ContinueJob)
+      return processId
     },
   }
 }

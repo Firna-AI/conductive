@@ -137,6 +137,11 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   app would then open previews by itself. An agent tool that gives the
   preview address was rejected, because answers still copy local
   addresses from the output of servers.
+- The app can read the state of one port preview of a workspace: open,
+  with the preview, or ended, with its port. A preview that the workspace
+  never had gets HTTP 404 with the error code `preview_not_found`. The
+  read needs the same access as the list of previews, and gives no launch
+  grant. A [preview link](chat-links.md#preview-links) uses it.
 - Nothing opens by itself, and no notice of a server shows outside the
   Preview tool. A Preview tab that the user shows opens the preview of its
   port, as [Preview tabs and the end of a preview](#preview-tabs-and-the-end-of-a-preview)
@@ -190,7 +195,9 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   and its storage after an end.
 - A show of a Preview tab resumes a stopped cloud computer, as the show of
   a file tab does. While the computer does not run, the tab shows its
-  state in place of the bar and the page.
+  state in place of the bar and the page. While a Resume runs, it shows
+  the wait of a start, as [The resume](stop-and-resume.md#the-resume)
+  says.
 - A page stays loaded while another tab shows, so a return does not load
   it again while its preview lives.
 - Close of a tab of the tool, Close preview in the centre bar, and an end

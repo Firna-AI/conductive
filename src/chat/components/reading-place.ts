@@ -5,18 +5,8 @@ import {
   useRef,
   type RefObject,
 } from 'react'
-import { placeAt, showPlace, type PlaceMemory } from './chat-place'
-
-/** What a part of the chat asks of the keeper of the reader's place. */
-export interface RowKeeper {
-  /**
-   * Keeps this row in place through the next `settle`, also at the bottom
-   * of the chat, such as the line of a fold that the user toggles.
-   */
-  keep(row: Element): void
-  /** Moves the chat by the distance that the kept row moved since then. */
-  settle(): void
-}
+import type { PlaceMemory } from './chat-place'
+import { ReadingPlace, type RowKeeper } from './place-keeper'
 
 /** The keeper of the chat, as `ChatPane` holds it. */
 export interface PlaceKeeper extends RowKeeper {
@@ -30,127 +20,12 @@ export const ChatKeeper = createContext<RowKeeper>({
   settle: () => {},
 })
 
-/** A row to keep in place, its top then, and the rows above it then. */
-interface Kept {
-  row: Element
-  top: number
-  above: readonly Element[]
-}
-
-const topOf = (element: Element) => element.getBoundingClientRect().top
-const heightOf = (element: Element) => element.getBoundingClientRect().height
-
 /**
- * The reversed box counts its scroll position up to 0 at the bottom. A
- * pixel of rounding still counts as the bottom.
- */
-const atBottom = (scroller: HTMLElement) => scroller.scrollTop >= -1
-
-/**
- * Keeps the row that the reader reads in place for every change of size of
- * the transcript. The chat scrolls in a box that keeps its bottom in place,
- * and a browser keeps the read row only while the old distance from the
- * bottom fits the new range. So at each scroll, while the reader is scrolled
- * up, the keeper notes the top row in view. After each change of size, it
- * moves the chat by the distance that this row moved, which is zero where
- * the browser kept the row. At the bottom it notes no row, so the newest
- * message stays in view.
- */
-class ReadingPlace implements RowKeeper {
-  private readonly scroller: HTMLElement
-  private readonly transcript: HTMLElement
-  private kept: Kept | null = null
-  /** The height of the transcript at the last `settle`. */
-  private height: number
-  private readonly memory: PlaceMemory | null
-
-  /**
-   * Shows the place that `memory` kept for the shown session, or the bottom
-   * when it kept none, then keeps the place there at each note.
-   */
-  constructor(
-    scroller: HTMLElement,
-    transcript: HTMLElement,
-    memory: PlaceMemory | null,
-  ) {
-    this.scroller = scroller
-    this.transcript = transcript
-    this.memory = memory
-    this.height = heightOf(transcript)
-    if (memory) showPlace(scroller, transcript, memory.read())
-    this.note()
-  }
-
-  /**
-   * Notes the top row in view, or no row at the bottom, and keeps it as the
-   * place of the session. While a change of size waits for `settle`, the row
-   * noted before it stays.
-   */
-  note(): void {
-    if (heightOf(this.transcript) !== this.height) return
-    this.kept = atBottom(this.scroller) ? null : this.topRow()
-    this.memory?.write(placeAt(this.scroller, this.kept?.row ?? null))
-  }
-
-  keep(row: Element): void {
-    this.kept = { row, top: topOf(row), above: [] }
-  }
-
-  settle(): void {
-    const kept = this.kept
-    const row = kept?.row.isConnected ? kept.row : this.successor(kept)
-    if (kept && row) this.scroller.scrollTop += topOf(row) - kept.top
-    this.height = heightOf(this.transcript)
-    this.note()
-  }
-
-  /**
-   * Shows the bottom of the chat, such as after the user sends a message.
-   * No row stays kept, so the change of size that follows keeps the bottom.
-   */
-  bottom(): void {
-    this.kept = null
-    this.scroller.scrollTop = 0
-    this.memory?.write(placeAt(this.scroller, null))
-  }
-
-  /** A size changed: the transcript's, which settles, or the box's. */
-  resized(): void {
-    if (heightOf(this.transcript) !== this.height) this.settle()
-    else this.note()
-  }
-
-  /** The first row of the transcript whose bottom shows in the box. */
-  private topRow(): Kept | null {
-    const rows = Array.from(this.transcript.children)
-    const edge = topOf(this.scroller)
-    let [low, high] = [0, rows.length]
-    while (low < high) {
-      const middle = Math.floor((low + high) / 2)
-      if (rows[middle].getBoundingClientRect().bottom > edge) high = middle
-      else low = middle + 1
-    }
-    const row = rows.at(low)
-    return row ? { row, top: topOf(row), above: rows.slice(0, low) } : null
-  }
-
-  /**
-   * The row that took the place of a kept row that left the transcript,
-   * such as the fold that took the work of an ended turn: the row after the
-   * nearest row above it that stays.
-   */
-  private successor(kept: Kept | null): Element | null {
-    const stays = kept?.above.findLast(
-      (row) => row.parentElement === this.transcript,
-    )
-    return stays?.nextElementSibling ?? null
-  }
-}
-
-/**
- * The keeper of the reader's place in a chat. It notes the read row at each
- * scroll of `scroller`, and settles after each change of size that a
- * `ResizeObserver` sees in `transcript` or in `scroller`. `shown` says
+ * The keeper of the reader's place in a chat. It notes the read place at
+ * each scroll of `scroller`. It settles in the task of each change of the
+ * page in `transcript` that a `MutationObserver` sees, so a scroll of the
+ * reader in the same frame stays. It also settles after each change of size
+ * that a `ResizeObserver` sees in `transcript` or in `scroller`. `shown` says
  * whether the chat shows its transcript. `sent` holds the IDs of the
  * messages that the user sent from this chat and that wait for their reply.
  * Each new ID shows the bottom of the chat, also while the reader is
@@ -160,6 +35,10 @@ class ReadingPlace implements RowKeeper {
  * `memory` keeps the place of the shown session while another tab shows. A
  * new `memory`, for another session, shows the place that it kept. The IDs
  * in `sent` that the session already had then move nothing.
+ *
+ * `answer` is the ID of the newest answer whose top the chat shows, or null.
+ * Each new ID shows the top of its message while the chat is at the bottom,
+ * also the first one after the transcript shows.
  */
 export function useReadingPlace(
   scroller: RefObject<HTMLElement | null>,
@@ -167,6 +46,7 @@ export function useReadingPlace(
   shown: boolean,
   sent: readonly string[],
   memory: PlaceMemory | null = null,
+  answer: string | null = null,
 ): PlaceKeeper {
   const place = useRef<ReadingPlace | null>(null)
   const seen = useRef<ReadonlySet<string>>(new Set(sent))
@@ -177,13 +57,21 @@ export function useReadingPlace(
     if (!shown || !box || !rows) return
     const current = new ReadingPlace(box, rows, memory)
     const note = () => current.note()
+    const changes = new MutationObserver(() => current.changed())
     const observer = new ResizeObserver(() => current.resized())
     box.addEventListener('scroll', note, { passive: true })
+    changes.observe(rows, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
     observer.observe(rows)
     observer.observe(box)
     place.current = current
     return () => {
       place.current = null
+      changes.disconnect()
       observer.disconnect()
       box.removeEventListener('scroll', note)
     }
@@ -195,6 +83,14 @@ export function useReadingPlace(
     seenMemory.current = memory
     if (fresh && sameSession) place.current?.bottom()
   }, [sent, memory])
+  const shownAnswer = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    const current = place.current
+    if (!current) return
+    const fresh = answer !== null && answer !== shownAnswer.current
+    shownAnswer.current = answer
+    if (fresh) current.answerTop(answer)
+  }, [answer, shown])
   return useMemo(
     () => ({
       keep: (row: Element) => place.current?.keep(row),

@@ -42,11 +42,15 @@ A wake that joins a running turn keeps that turn's sender.
 | GitHub commands in any workspace terminal | The workspace owner's GitHub account |
 | GitHub CLI outside a turn | The workspace owner's GitHub account |
 | Merge from the pull request bar | The GitHub account of the member who selects Merge |
+| Automatic merge from the queue | The GitHub account of the member who added the last pull request that the queue asks GitHub to merge |
+| Cleanup of the queue's GitHub stack | The creator's GitHub account, then the member whose action caused the entry to leave, then the workspace owner |
+| Agent message sent by the merge queue | The member who added the pull request, under the session's login rules |
 | Ready for review from the pull request bar | The GitHub account of the member who selects Ready for review |
+| Mark a draft ready when adding it to the queue | The GitHub account of the member who adds it |
 | GitHub reads and pull request updates when an agent changes a workspace's base branch | The turn sender's GitHub account |
 | Continue's repository fetch | The GitHub account of the member who selects Continue |
 | A repository change's fetch | The GitHub account of the member who changes the repository |
-| Base branch fetch after an agent changes the target or the workspace follows a change on GitHub | The workspace owner's GitHub account |
+| Base branch fetch when an agent, GitHub, or the merge queue moves the target | The workspace owner's GitHub account |
 | Commit in an agent turn | The turn sender, as author and committer |
 | Commit outside a turn, including Terminal and scripts | The workspace owner by default, as author and committer |
 | A request to run a Mac command | The turn sender's connected Mac |
@@ -78,12 +82,15 @@ Every member using a workspace terminal uses the same owner identity for GitHub 
 GitHub access can include repositories outside the Conductive org.
 It reaches repositories that both the GitHub account and the GitHub App can reach.
 
-GitHub checks the clicking member's access and branch rules for a merge.
+GitHub checks the account that requests a merge and enforces the branch rules.
+Stack cleanup checks current org membership and GitHub write access before each attempt.
 GitHub also checks the clicking member's access for Ready for review.
 Every org member can Continue after a merge, but their GitHub account needs repository read access for its fetch.
 Every org member can also change a workspace's repository, and their GitHub account needs read access to the new repository for its fetch.
 Every org member can ask an agent to change a workspace's base branch.
 If the workspace has an open pull request, GitHub checks the turn sender's write access for that change.
+
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 ## Understand what agents can reach
 
@@ -210,9 +217,8 @@ Removing a login from Account does not revoke a copy held elsewhere.
 Code on the computer can also obtain the GitHub credential available to that workspace.
 This includes the workspace owner's GitHub credential outside a running agent turn.
 Continue and a repository change also bring the member's GitHub token into the cloud computer during their branch fetch.
-When an agent changes the base, the fetch brings the workspace owner's GitHub token into the cloud computer.
-The same token serves a fetch when the workspace follows an open pull request's base or a change to the default branch it targets.
-If GitHub deletes the base while no pull request is open, the default branch fetch also uses the owner's token.
+When an agent, a GitHub change, or the merge queue moves the base, the fetch brings the workspace owner's GitHub token into the cloud computer.
+Outside the queue, this includes a change to an open pull request's base, a change to a default branch that the workspace follows, or a deleted base when no pull request is open.
 Automatic retries and resumes use the same token.
 Code or members with terminal access can read these GitHub tokens while their fetches run.
 
@@ -261,7 +267,7 @@ The author of a commit does not prove who made it.
 
 The **Secret** mark hides exact copies of a value in displayed agent output and start logs.
 It also hides them in server and service details and service logs in **Preview**.
-The same rule covers skill names and descriptions in the message box.
+The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
 It starts on for a new variable.
 Conductive hides these values before shortening program names, folders, and service details for display.
 Values and marks changed in settings apply at the computer's next start.
@@ -270,6 +276,8 @@ Earlier chat and logs keep their text.
 Changed or encoded values can still appear.
 File content, pictures in agent replies, diff content, downloaded files, and Terminal do not hide secret values.
 Some displayed path labels hide values, but the browser still receives real file paths.
+Merge queue controls and prompts hide these values in branch labels.
+Queue prompts use pull request numbers and commits in Git commands.
 
 - [Set environment variables](/docs/cloud-computer#set-environment-variables)
 

@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.38.0](https://github.com/Firna-AI/conductive/compare/v0.37.0...v0.38.0) (2026-11-28)
+
+
+### Features
+
+* **sandbox:** hold disk space so a workspace can always resume ([#704](https://github.com/Firna-AI/conductive/issues/704)) ([27d9595](https://github.com/Firna-AI/conductive/commit/27d9595fe1e2d3749e30f421d6087a8fcc3a29b3))
+
+
+### Bug Fixes
+
+* **list:** show the merge queue drop target only when a queue has entries ([#706](https://github.com/Firna-AI/conductive/issues/706)) ([1a9fde3](https://github.com/Firna-AI/conductive/commit/1a9fde3ab2e0ee919d79e38ade72bfc0d516e263))
+* **runner:** keep the turn open while a parked subagent can wake ([#701](https://github.com/Firna-AI/conductive/issues/701)) ([3371d05](https://github.com/Firna-AI/conductive/commit/3371d05f22c984896056919ac7ab4b71034511a6))
+
+## [0.37.0](https://github.com/Firna-AI/conductive/compare/v0.36.0...v0.37.0) (2026-11-27)
+
+
+### Features
+
+* **builds:** show the free storage after a build ([#692](https://github.com/Firna-AI/conductive/issues/692)) ([032953e](https://github.com/Firna-AI/conductive/commit/032953efaf3947fb146fef2c28c2417c9bae0dba))
+* **chat:** colour code blocks by their language ([#699](https://github.com/Firna-AI/conductive/issues/699)) ([3592536](https://github.com/Firna-AI/conductive/commit/35925365ae15bca0f5e5bc1f9489a30f340ea693))
+* **explain:** resize the Explain popover from its free edges ([#688](https://github.com/Firna-AI/conductive/issues/688)) ([e61b336](https://github.com/Firna-AI/conductive/commit/e61b33679c1e6a0286308b7e6076e060f146fbc6))
+* **explain:** show the top of the answer in the popover ([#682](https://github.com/Firna-AI/conductive/issues/682)) ([0d2dc3d](https://github.com/Firna-AI/conductive/commit/0d2dc3db3c08765e4d18f97ba372282bf3ed483b))
+* **list:** run the light of a starting mark only while a message waits ([#696](https://github.com/Firna-AI/conductive/issues/696)) ([2c723fa](https://github.com/Firna-AI/conductive/commit/2c723fa5d640888b23a12e795710c9a6cf64c512))
+* open a skill chip as a skill tab ([#690](https://github.com/Firna-AI/conductive/issues/690)) ([f5933c3](https://github.com/Firna-AI/conductive/commit/f5933c3c41063a62e05849387914cfb863ee8715))
+* **settings:** one Settings dialog for the account and the org ([#569](https://github.com/Firna-AI/conductive/issues/569)) ([0b04e4d](https://github.com/Firna-AI/conductive/commit/0b04e4d547583a7c237523ed7b6e899968794205))
+* **worker:** warn when a session names a turn that does not run ([#691](https://github.com/Firna-AI/conductive/issues/691)) ([d39eadc](https://github.com/Firna-AI/conductive/commit/d39eadc9081c275defea833b0dd3e470435d1189))
+
+
+### Bug Fixes
+
+* **images:** start the build that Build computer asks for during a refresh ([#698](https://github.com/Firna-AI/conductive/issues/698)) ([56e8a86](https://github.com/Firna-AI/conductive/commit/56e8a86509e5d85e86491d92484e58d82fabc07a))
+* **start:** create the workspace branch with no upstream ([#694](https://github.com/Firna-AI/conductive/issues/694)) ([54755dd](https://github.com/Firna-AI/conductive/commit/54755dd22b534d2ff00c0ddf521bc17cbc20b14d))
+
+## [0.36.0](https://github.com/Firna-AI/conductive/compare/v0.35.0...v0.36.0) (2026-11-26)
+
+
+### Features
+
+* bound the workspace object memory of history and file reports ([#675](https://github.com/Firna-AI/conductive/issues/675)) ([45d1ce5](https://github.com/Firna-AI/conductive/commit/45d1ce51ee1c3b3bc0e0406bbdfaba0c004251ae))
+* **chat:** close the Explain popover at a press outside it ([#664](https://github.com/Firna-AI/conductive/issues/664)) ([3d66bbb](https://github.com/Firna-AI/conductive/commit/3d66bbbf681f6f1532b589619e1caf8c45416ddd))
+* **files:** read the bucketed projection layout ([#674](https://github.com/Firna-AI/conductive/issues/674)) ([aeaf623](https://github.com/Firna-AI/conductive/commit/aeaf6234d8fc27ee7c8ac9ddcc94c42dd4e04650))
+* limit runner file reports to 50,000 entries and 1,000 changes ([d0801de](https://github.com/Firna-AI/conductive/commit/d0801ded86ee04e85fb811b08a5bd0e66965a98b))
+* **list:** run the light of the list mark while a workspace starts ([#667](https://github.com/Firna-AI/conductive/issues/667)) ([459af2a](https://github.com/Firna-AI/conductive/commit/459af2a78d055277d3eab04c8e7f3c6dbfdfc9b8))
+* **list:** show the open workspace under its collapsed section ([#684](https://github.com/Firna-AI/conductive/issues/684)) ([04b251e](https://github.com/Firna-AI/conductive/commit/04b251e8a3d9e030b1c15624dd112c6232736c4b))
+* **merge-queue:** add a merge queue that lands pull requests as one stack ([#681](https://github.com/Firna-AI/conductive/issues/681)) ([a89df57](https://github.com/Firna-AI/conductive/commit/a89df57e5dbb90acb0d1afb61499b5036883e70d))
+* read workspace state for new tabs instead of replaying history ([4fdb5bc](https://github.com/Firna-AI/conductive/commit/4fdb5bc7dfefdc0cf966486af91be1dd283dca4b))
+* **runner:** show agent pages with their sandbox files and fonts ([#670](https://github.com/Firna-AI/conductive/issues/670)) ([84d105f](https://github.com/Firna-AI/conductive/commit/84d105f0a95181a68330a9cc8a6cd6b3556c3dc6))
+* **settings:** remove a repository from its row menu ([#689](https://github.com/Firna-AI/conductive/issues/689)) ([d4af787](https://github.com/Firna-AI/conductive/commit/d4af7873d282a35fdeb4074902bb1bb5f6686011))
+* **settings:** show the cloud computer scripts as code ([#663](https://github.com/Firna-AI/conductive/issues/663)) ([48b8a3a](https://github.com/Firna-AI/conductive/commit/48b8a3a98ef7fe45f493060cec764cfbe7beda4d))
+* tell agents the capabilities of their workspace ([#660](https://github.com/Firna-AI/conductive/issues/660)) ([aa1f344](https://github.com/Firna-AI/conductive/commit/aa1f344eed91b2b110a178e2400284a4b17bf4b1))
+* **tools:** get_message also gives finished agent messages ([#665](https://github.com/Firna-AI/conductive/issues/665)) ([25ef1bb](https://github.com/Firna-AI/conductive/commit/25ef1bb7f257bf7524f7602d048332162c108786))
+
+
+### Bug Fixes
+
+* **files:** keep select all and copy inside the code of a file tab ([#668](https://github.com/Firna-AI/conductive/issues/668)) ([b2ff01c](https://github.com/Firna-AI/conductive/commit/b2ff01c55b556d22f1e31568909ce0ed4f0a9252))
+* **images:** refresh renamed repositories and log why a repository load failed ([#687](https://github.com/Firna-AI/conductive/issues/687)) ([0e4153c](https://github.com/Firna-AI/conductive/commit/0e4153cddfe3b538c3a053c931e8f6c2fa2b3f77))
+* **lifecycle:** start a resume that comes during a pending stop ([#680](https://github.com/Firna-AI/conductive/issues/680)) ([f73711a](https://github.com/Firna-AI/conductive/commit/f73711ae04fe931f48f138544b6a233e88e4a350))
+* **runner:** name the tool and the skill on "Used" tool lines ([#662](https://github.com/Firna-AI/conductive/issues/662)) ([eb7bb9a](https://github.com/Firna-AI/conductive/commit/eb7bb9a24771570ce932737de7b58750b75bc920))
+
 ## [0.35.0](https://github.com/Firna-AI/conductive/compare/v0.34.0...v0.35.0) (2026-11-23)
 
 

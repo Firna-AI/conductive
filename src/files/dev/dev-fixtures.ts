@@ -19,6 +19,13 @@ import reportHtml from './pages/report.html?raw'
 const org = FAKE_IDS.org
 const id = FAKE_IDS.workspace
 
+/** The sample SVG drawing: a mark of two shapes, with only a `viewBox`. */
+const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">
+  <rect width="120" height="60" rx="12" fill="#2563eb"/>
+  <circle cx="30" cy="30" r="16" fill="#ffffff"/>
+</svg>
+`
+
 /** The text of each development file, by path. Development only. */
 export const devTextFiles: ReadonlyMap<string, string> = new Map([
   ['README.md', samples.readme],
@@ -36,6 +43,8 @@ export const devTextFiles: ReadonlyMap<string, string> = new Map([
   // serves from `pages/` in place of the files preview.
   ['.context/report.html', reportHtml],
   ['.context/report.css', reportCss],
+  // An SVG drawing, which its tab shows as a picture and as its text.
+  ['public/logo.svg', logoSvg],
 ])
 
 /** The read limit of the development routes. A sample, not product policy. */
@@ -129,9 +138,18 @@ function diffOf(
   }
 }
 
-const readmePatch = `@@ -23 +23,11 @@ ## Checkout
+const readmePatch = `@@ -23 +23,20 @@ ## Checkout
 -Checkout suggests addresses as you type.
 +Checkout suggests addresses as you type. Suggestions come from \`/api/places\`, which needs \`PLACES_API_KEY\`. Without the key, the form falls back to *manual entry*.
++
++A form reads the suggestions with the hook:
++
++\`\`\`ts
++import { useAddressAutocomplete } from '@/app/checkout/useAddressAutocomplete'
++
++// Lookups start at the third character.
++const { suggestions, loading } = useAddressAutocomplete(line1)
++\`\`\`
 +
 +![Suggestions under the address field](https://design.acme.example/forms/address/suggestions.png)
 +
@@ -157,6 +175,7 @@ const extraEntries: readonly FileEntry[] = [
     change: null,
   },
   { path: 'public/hero.png', name: 'hero.png', kind: 'file', change: null },
+  { path: 'public/logo.svg', name: 'logo.svg', kind: 'file', change: null },
   {
     path: 'public/catalog.json',
     name: 'catalog.json',

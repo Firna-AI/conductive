@@ -100,6 +100,9 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Agent workspace calls | `202611111200`–`202611111259` |
 | Parallel image sources | `202611161200`–`202611161259` |
 | Sub-workspaces | `202611161700`–`202611161759` |
+| Merge queue | `202611231200`–`202611231259` |
+| Build free storage | `202611261200`–`202611261259` |
+| Faster Continue | `202612021200`–`202612021259` |
 
 ## Key code
 
@@ -621,3 +624,49 @@ one account. Existing rows keep null. The migration changes no existing
 column, default, or constraint, so the previous Worker keeps working.
 [Model favourites](../docs/protocol/model-favourites-account.md#the-starting-favourites)
 gives the rules for an account without a saved list.
+
+`202611231200_merge_queue.sql` adds the queue, entry, leave notice, and
+list facts tables. The queue stores the trunk and the last pull request
+seen on it. Entries keep the order, queuers, step times, and commits for
+restacks, syncs, and merges. A leave notice records the branch that a pull
+request still targets after a failed reset. List facts hold expiring
+repository facts and per-viewer write access. The previous Worker can
+keep writing the existing tables. The
+[merge queue backend](../worker/merge-queue/README.md) owns the new tables.
+
+`202611241623_image_source_failures.sql` adds the nullable columns
+`image_source_runs.failure_step` and `image_source_runs.failure_github_status`.
+They keep the step and the GitHub status of the first failure of a
+repository load. A failure that ends on a later alarm then still names
+them in the `image_build_failed` warning. They hold no token, no
+repository name, and no response text. Existing rows and previous Worker
+inserts get null. The migration changes no existing column, default, or
+constraint, so the previous Worker keeps working. The
+[source loader](../worker/lifecycle/repository-layout.md#the-source-loader)
+owns these records.
+
+`202611261200_image_build_storage.sql` adds the nullable integer columns
+`image_builds.storage_total_bytes` and `image_builds.storage_free_bytes`.
+They hold the size and the free space of the disk of a build, which the
+build measures before it saves the image. Existing rows keep null. The
+previous Worker does not read or write them, so it keeps working.
+[Image builds](../worker/lifecycle/image-builds.md#free-storage) says how
+the Worker fills them.
+
+`202611271200_image_build_root_used.sql` adds the nullable integer column
+`image_builds.storage_root_used_bytes`. It holds the used bytes of `/`
+when the build measures its disk. Existing rows and inserts from the
+previous Worker leave it null. The previous Worker can still read and
+write `storage_total_bytes` and `storage_free_bytes`.
+
+`202611261500_build_requests.sql` adds the nullable column
+`image_build_jobs.requested_build_user_id`. It holds the admin who selected
+Build computer during a refresh, until the build starts when the refresh
+ends. Existing rows and previous Worker inserts get null. The previous
+Worker ignores the column, so it keeps working. A request on a refresh that
+the previous Worker ends starts no build.
+[Image builds](../worker/lifecycle/image-builds.md#build-jobs) owns it.
+
+`202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
+`continue` job kind. It keeps every row, column, key, and index. The
+previous Worker can still write its job steps.

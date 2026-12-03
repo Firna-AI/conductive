@@ -11,14 +11,17 @@ import { useScrolledUp } from './scrolled-up'
  * The chat column: the transcript, which keeps the newest message in view,
  * with the notices and the composer or the sandbox bar under it. `empty`
  * takes the place of the transcript, such as for a new session. While the
- * reader is scrolled up, the row that they read keeps its place for every
- * change of size of the transcript, and the folds use the same keeper. The
- * scroll box is the view that the pictures of the answers come near.
+ * reader is scrolled up, the part that they read at the top keeps its place
+ * for every change of size of the transcript, and the folds use the same
+ * keeper. The scroll box is the view that the pictures of the answers come
+ * near.
  * Each new ID in `sent`, a message that the user sent from this chat, shows
  * the bottom of the chat. A message of another member does not move it.
  * `place` keeps the reader's place in the shown session while another tab
  * shows, and gives it back when the session shows again. While the reader
  * reads higher up, a round button above the footer shows the bottom.
+ * Each new `answer`, such as the answer of an explanation in its popover,
+ * shows the top of its message while the chat is at the bottom.
  */
 export function ChatPane({
   ref,
@@ -30,6 +33,11 @@ export function ChatPane({
   sent: readonly string[]
   /** The kept place of the shown session. */
   place?: PlaceMemory | null
+  /**
+   * The ID of the first message of the newest answer whose top the chat
+   * shows when it comes, or null. A tab leaves it out and keeps the bottom.
+   */
+  answer?: string | null
   children?: ReactNode
   footer: ReactNode
   /** The name of the chat for screen readers, "Chat" by default. */
@@ -50,6 +58,7 @@ export function ChatPane({
     !props.empty,
     props.sent,
     props.place,
+    props.answer,
   )
   const scrolledUp = useScrolledUp(scroller, !props.empty)
   return (

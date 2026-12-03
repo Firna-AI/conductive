@@ -155,6 +155,43 @@ sessions as tabs above the chat, and four tabs at the bottom.
   selected. `RowMenu.module.css` beside `workspaceMenu.ts` styles the
   field, and `PointMenu.module.css` in `src/components/common/` styles the
   menu at the pointer.
+- The Merge queue group stands at the top of the list, above the
+  sections, while a queue has entries, as `app/merge-queue` shows. It is
+  the app's own group, as Archived is: it has no menu, and it collapses
+  with the count of its entries. It holds one block for each queue, in the
+  order of the repositories of the org. A block names its repository only
+  while two or more queues have entries. Each row is the normal workspace
+  row of a section, from `WorkspaceRow.tsx`: its list mark, its name, and
+  its time, with its hover, its Archive, and its menu, as Cal asked on 22
+  November 2026. A block lists the layers of its stack from place 1, which
+  merges first, and a vertical line joins their list marks. The line is a
+  1 px hairline in the `border2` colour, as the guide lines of a tree,
+  under the middle of the marks. It runs from the bottom of the cells of
+  one mark to the top of the cells of the next, so it does not cross a
+  mark. It lies over the fill of a hover or a selection, and in forced
+  colours it takes the system colour of quiet text. A block of one layer
+  has no line. An entry that cannot merge keeps its place on the line,
+  with the red or amber mark of its GitHub state and no label, because
+  the user handles a failure, as Cal chose on 22 November 2026. A member
+  stack has no outline, because the line already joins every entry. A
+  drag of an entry lifts its unit, the rows of the unit stay faint in
+  their place with their part of the line, and the drop line falls only
+  between two units of its block, where the line opens. A row of a
+  section over the group gives the block of its repository the outline
+  and the soft fill of a drop target. A row that cannot join gives the
+  block a dashed outline in the `border2` colour, with no fill and no drop
+  line, and the reason after its rows,
+  from `joinRefusalText` in `queueCopy.ts`. While no queue has entries,
+  a drag shows no group, so the sections do not move down.
+  `MergeQueueGroup.tsx` and `QueueBlock.tsx` in `src/components/workspaces/`
+  draw it, with the shared
+  [`MergeQueue.module.css`](../../src/ui/components/workspaces/MergeQueue.module.css).
+  A queued workspace leaves its
+  section, and `withTrees` places its sub-workspaces with the rule of an
+  archived parent (decision 318 D). The menu of a row whose pull request
+  can join adds Add to merge queue after the line of the menu, before
+  Archive, and the menu of a queued row has Remove from queue and no Move
+  to section.
 - `OrgRail` in `src/components/layout/` draws the order of the orgs that
   each person keeps, from decisions 515 to 517, as `app/orgs/reorder`
   shows. A drag of a tile looks like the drag of a tab and of a workspace
@@ -261,10 +298,20 @@ sessions as tabs above the chat, and four tabs at the bottom.
 - [New workspace](design-new-workspace.md) gives the branch control of the
   page and of the dialog, its dropdown with the parts Start from and
   Target, and the refusals of the branch check.
-- The account has five tabs, General, Agents, Preferences, Keyboard
-  shortcuts, and Stats, as links, as the org settings have. The Mac app
-  adds This Mac as its sixth tab. On a phone, a tab that
-  does not fit moves to a second line. Preferences holds the New
+- Settings holds the account and the settings of the current org, in one
+  place. `SettingsDialog` in `src/components/settings/` draws it on a
+  desktop: a large dialog over the whole window, with the rail and the
+  sidebar under its scrim. Its left column, in the colour of the sidebar,
+  lists the tabs in two groups, from `SettingsNav`: Account, with General,
+  Agents, Preferences, Keyboard shortcuts, and Stats, then the org, with
+  General, Repositories, Cloud computer, Agents, Secrets, and Members. The Mac app
+  adds This Mac as the last tab of Account. The open tab fills the rest,
+  under a bar with its name, its group, and Close. Each tab is a link with
+  its own address. The dialog lies below the dialogs that a tab opens,
+  such as Delete org.
+- On a phone, Settings is a list screen, `app/settings`, whose rows open
+  each tab as a screen of its own with Settings as the way back.
+  Preferences holds the New
   workspaces section, whose rows put each label beside its control in two
   columns. A segmented control chooses how New workspace opens, with a
   helper line under it, and a narrow section puts it under its label. A
@@ -371,7 +418,7 @@ sessions as tabs above the chat, and four tabs at the bottom.
   tab of an automation page, as the `runs` variant of
   `app/orgs/suspended/automations/automation` shows. `SuspendedOrgPanel` shows the same words in the main area of
   a wide desktop list. `SuspendedOrgAbove` puts the box above the page of
-  a deleted org, at the width of a settings page. A suspended org shows no
+  a deleted org, at the width of a tab of Settings. A suspended org shows no
   action that it refuses.
 - Copy says cloud computer or sandbox. No screen names Boat, also not the
   marketing site or Get started.
@@ -447,8 +494,8 @@ sessions as tabs above the chat, and four tabs at the bottom.
   The attachment fixtures hold byte counts.
   The formatter shows sizes such as "12 KB" and "1.2 MB".
 - [The workspace](design-workspace.md) gives the messages that wait for
-  the sandbox, the tab row with its temporary tab, and the number with Copy
-  link. It also gives the bars of the cloud computer.
+  the sandbox, the tab row with its temporary tab, the skill tab, and the
+  number with Copy link. It also gives the bars of the cloud computer.
 - [The chat](design-chat.md) gives the chips of attached files and the
   fold of the work of a turn. It also gives the data that the chat does
   not have, and the files that the cloud computer could not read. Its
@@ -472,8 +519,7 @@ sessions as tabs above the chat, and four tabs at the bottom.
   the Waitlist tab, the codes, and the approval email. It also gives
   Suspend, Lift, and Approve, the daily chart, the notice of a pause, and
   the waitlist switch.
-- On a phone the org settings put their six tabs in three columns, on two
-  lines, so every tab shows. The session tabs all shrink, and the current one keeps the start
+- On a phone the session tabs all shrink, and the current one keeps the start
   of its title beside its close button. When the session tabs still do not
   fit, their row scrolls sideways. A phone tab stays 40 px high to touch,
   but its fill is 32 px high, with 4 px of the row above and below it.

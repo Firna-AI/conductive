@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 25 November 2026.`,
+  it uses it, and who gets it. Effective date: 3 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -124,7 +124,7 @@ export const privacyDocument: LegalDocument = {
           while a cloud computer is stopped or a workspace is removed. When
           ${productName} passes on model requests and their answers, it keeps
           no copy of them. ${productName} deletes each record of the steps of
-          a build or a start after 90 days.`,
+          a build, a start, or a Continue after 90 days.`,
         paragraph`A secret in the Secrets settings of an org stays until a
           member who may delete it deletes it. A value that a member gives
           an agent for 15 minutes stays for 15 minutes. A value for a
@@ -140,6 +140,10 @@ export const privacyDocument: LegalDocument = {
           your browser until you clear its saved data. The providers above
           can keep their own records under their
           terms and privacy notices.`,
+        paragraph`For a pending merge queue stack cleanup, ${productName}
+          keeps the workspace and the member whose action caused the entry
+          to leave. It uses this record to choose an account for cleanup
+          retries. It clears the record when the stack is gone.`,
         paragraph`The team keeps each feedback email in its inbox while it
           helps to improve ${productName}. It deletes the email when it no
           longer helps, or when the sender asks. ${productName} keeps no copy
@@ -187,7 +191,8 @@ export const privacyDocument: LegalDocument = {
             or on a screen, it hides each exact copy of a secret value in it.
             It also hides such a copy in each start log that it shows, in
             the server and service details that it lists, in service logs,
-            and in the names and descriptions of the skills that it lists. It does not
+            in the names and descriptions of the skills that it lists, and
+            in the text of a skill that you open. It does not
             hide a changed or encoded value, or a value in a picture that an
             agent answer shows. A change of the mark applies at the next start
             of a cloud computer.`,
@@ -200,7 +205,8 @@ export const privacyDocument: LegalDocument = {
             browser gets and sends (decision 145).`,
           text`Agent output, start logs, and service logs can show the value
             of an env var that is not secret. The lists of servers, services,
-            and skills can show it too. Each member who reads them then sees
+            and skills, and the text of a skill that you open, can show it
+            too. Each member who reads them then sees
             that value. The agents and each member with a terminal can read every
             env var value in the cloud computers. Secret values can also stay
             on the disk of a cloud computer, for example in its agent sessions

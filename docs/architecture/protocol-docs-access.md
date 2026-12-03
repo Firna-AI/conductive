@@ -63,4 +63,4 @@ covers. [Protocol docs](protocol-docs.md) lists the other protocol docs.
   its routes.
 - [Step timing](../protocol/step-timing.md): the `Server-Timing` header of
   the preview replies and of the create reply, and what it may hold, and
-  the job step records of builds and starts.
+  the job step records of builds, starts, and Continue.

@@ -13,6 +13,11 @@ export interface ToolPlace {
   previewId: string | null
   /** A port of the sandbox, which the Preview tool opens. */
   port: number | null
+  /**
+   * The preview of a pressed preview link, which the shell resolves, then
+   * replaces with the address of that preview, of its port, or of the tool.
+   */
+  linkId: string | null
   /** A terminal, which the Terminal tool shows. */
   terminalId: string | null
 }
@@ -56,6 +61,13 @@ export const offeredToolTabs = toolTabs.filter((tab) => toolOffered(tab.tool))
 const portSegment = 'port'
 
 /**
+ * The segment before the preview ID in the address of a preview link, the
+ * page of the launch address of a preview. Only this address reads the
+ * state of the preview, so a page whose preview ended opens nothing.
+ */
+const linkSegment = 'link'
+
+/**
  * The port of an address: a whole number from 1 to 65535, with no sign and
  * no leading zero, as the builder writes it. Another value is null.
  */
@@ -68,19 +80,23 @@ function addressPort(segment: string): number | null {
 /**
  * The tool of the address after the workspace, or null for the chat, the
  * files, or another address: `terminal`, `terminal/<terminalId>`,
- * `preview`, `preview/<previewId>`, `preview/port/<port>`, or `desktop`.
+ * `preview`, `preview/<previewId>`, `preview/port/<port>`,
+ * `preview/link/<previewId>`, or `desktop`.
  * Another address under `terminal` or `preview` shows its tool with no
  * terminal, no preview, and no port.
  */
 export function toolPlace(view: readonly string[]): ToolPlace | null {
   const [area, second, third, ...rest] = view
   const only = second !== undefined && third === undefined ? second : null
-  const none = { previewId: null, port: null, terminalId: null }
+  const none = { previewId: null, port: null, terminalId: null, linkId: null }
   if (area === 'terminal') return { ...none, tool: area, terminalId: only }
   if (area === 'desktop') return { ...none, tool: area }
   if (area !== 'preview') return null
   if (second === portSegment && third !== undefined && rest.length === 0) {
     return { ...none, tool: 'preview', port: addressPort(third) }
+  }
+  if (second === linkSegment && third && rest.length === 0) {
+    return { ...none, tool: 'preview', linkId: third }
   }
   return { ...none, tool: 'preview', previewId: only }
 }
@@ -100,7 +116,7 @@ export function panelToolPlace(
   const centre =
     desktop &&
     place?.tool === 'preview' &&
-    (place.port !== null || place.previewId !== null)
+    (place.port !== null || place.previewId !== null || place.linkId !== null)
   return centre ? null : place
 }
 
@@ -123,6 +139,15 @@ export function terminalHref(
   terminalId: string,
 ): string {
   return routes.workspace(orgId, workspaceId, 'terminal', terminalId)
+}
+
+/** The address of the link of one preview, which the shell resolves. */
+export function previewLinkHref(
+  orgId: string,
+  workspaceId: string,
+  previewId: string,
+): string {
+  return routes.workspace(orgId, workspaceId, 'preview', linkSegment, previewId)
 }
 
 /**

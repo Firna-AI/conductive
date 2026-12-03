@@ -12,8 +12,8 @@ protocol docs.
     to another provider account by an operator, its switch build, what
     members see of it, and its box on the page of the org.
 - [Sandbox software](../protocol/sandbox-software.md): the releases of the
-  app's own software, the updates of each sandbox, and the install in a
-  build.
+  app's own software, the updates of each sandbox, the install in a
+  build, and the disk hold.
   - [Software image](../protocol/software-image.md): the software image
     that a first build starts from, its build at each deploy, and the
     images that the app keeps.
@@ -33,9 +33,9 @@ protocol docs.
     notice before the first good build, and the notice of a waiting
     repository.
 - [Base branches](../protocol/base-branches.md): the base branch of each
-  workspace, its change by an agent, the base of an open pull request, a
-  base branch that GitHub deleted, the move in the cloud computer, and the
-  branch of a pull request run.
+  workspace, changes by an agent, the base of an open pull request, a
+  deleted base branch, the base of a queued workspace, the move in the
+  cloud computer, and the branch of a pull request run.
 - [Repository folders](../protocol/repository-folders.md): the folder and the
   shell variable of each repository in a sandbox, and the context folder
   of each workspace.
@@ -52,6 +52,10 @@ protocol docs.
   - [Stop and resume](../protocol/stop-and-resume.md): the stop of an
     idle sandbox, the resume, the starts from the agent tools, and the
     restart near day 14 of a stop.
+    - [Disk line](../protocol/disk-line.md): the disk line that keeps each
+      saved disk small enough to resume, the line of each provider, the
+      hold that keeps it, a disk above the line, when the line applies,
+      and the saves of the agent runner at the line.
   - [Restart the software](../protocol/restart-the-software.md): Restart
     in the workspace header, what it restarts, the download of the newest
     release before it, and the automatic restart of an agent runner that
@@ -62,10 +66,14 @@ protocol docs.
   workspace to another repository of its org, on a new branch with the
   same sandbox and sessions.
 - [Workspace menu](../protocol/workspace-menu.md): the menu of a workspace
-  row, which moves, reassigns, renames, and archives the workspace.
+  row, which moves, reassigns, renames, and archives the workspace, and
+  adds it to the merge queue or removes it.
 - [Sub-workspaces](../protocol/sub-workspaces.md): the parent link, when
-  to nest, the depth limit, the nested rows of the list, an archived parent, the moves
-  of a tree, and the agent context.
+  to nest, the depth limit, the section of a new sub-workspace, and the
+  agent context.
+  - [Sub-workspaces in the list](../protocol/sub-workspace-list.md): the
+    nested rows of the list, an archived or a queued parent, and the moves
+    of a tree.
   - [Parent changes](../protocol/parent-changes.md): the moves that nest
     a workspace under another parent or take it out of its tree, the
     place of the moved tree, and the refusals.
@@ -80,9 +88,9 @@ protocol docs.
       keys.
     - [Terminal links](../protocol/terminal-links.md): the links in the
       output of a terminal.
-  - [Temporary tabs](../protocol/temporary-tabs.md): the one file or diff
-    tab that the next press replaces, what opens and keeps it, and its
-    mark in the saved view.
+  - [Temporary tabs](../protocol/temporary-tabs.md): the one file, diff,
+    or skill tab that the next press replaces, what opens and keeps it,
+    its mark in the saved view, and the skill tabs in the saved view.
   - [File row menu](../protocol/file-row-menu.md): the menu of a row of
     All files and Changes, with Add to chat and Copy path, Copy path in
     the tab menu of a file or diff tab, and the paths whose label hides a

@@ -4,6 +4,8 @@ import {
   saveBaseChangeJob,
   saveWorkspaceTargetChange,
 } from '../lifecycle/base-change-job'
+import { scopeForQueueWorkspace } from '../merge-queue/data'
+import { readStackBelow, readStackPrefix } from '../merge-queue/stack-read'
 import {
   moveWorkspaceBase,
   writeWorkspaceTarget,
@@ -96,7 +98,8 @@ export function refreshWorkspace(
   dependencies: GitHubReadDependencies,
 ): Promise<GitHubSnapshot | null> {
   const key = tabReadKey(workspace, signal)
-  const read = () => readAndCommit(db, workspace, signal, state, dependencies)
+  const read = () =>
+    readAndCommit(db, workspace, signal, state, dependencies, key !== null)
   return key === null ? read() : state.share(key, read)
 }
 
@@ -106,8 +109,10 @@ async function readAndCommit(
   signal: GitHubRefresh,
   state: WorkspaceGitHubState,
   dependencies: GitHubReadDependencies,
+  readStack: boolean,
 ): Promise<GitHubSnapshot | null> {
   let binding = workspace
+  let queued = false
   let targetChange: WorkspaceTargetChange | null = null
   const authorize = async () => {
     const current =
@@ -198,21 +203,20 @@ async function readAndCommit(
       }
       const token = await dependencies.token(binding)
       await authorize()
+      const fetch = async (request: Request) => {
+        await authorize()
+        return dependencies.fetch(request)
+      }
       const reader = new GitHubReader(
-        {
-          ...dependencies,
-          fetch: async (request) => {
-            await authorize()
-            return dependencies.fetch(request)
-          },
-        },
+        { ...dependencies, fetch },
         binding,
         token,
       )
       try {
         const branches = await reader.dependenciesForBranch()
+        queued = (await scopeForQueueWorkspace(db, binding)) !== null
         // An open pull request takes precedence over an older deleted-base repair.
-        if (!branches.openPullRequest && previous?.baseChange)
+        if (!queued && !branches.openPullRequest && previous?.baseChange)
           await copy(previous)
         const storedTarget = binding.baseBranch ?? branches.defaultBranch
         const baseBranch = branches.openPullRequest
@@ -225,7 +229,20 @@ async function readAndCommit(
           signal.pushBranch !== storedTarget
         )
           return null
-        const snapshot = await reader.read(branches, binding.baseBranch ?? null)
+        const snapshot = await reader.read(branches, {
+          storedBase: binding.baseBranch ?? null,
+          queued,
+        })
+        const pull = snapshot.banner.pullRequest
+        const below = await readStackBelow(
+          snapshot,
+          previous,
+          pull && readStack
+            ? () =>
+                readStackPrefix(fetch, token, branches.fullName, pull.number)
+            : undefined,
+        )
+        if (below !== undefined) snapshot.stackBelow = below
         if (
           !snapshot.banner.pullRequest &&
           !snapshot.banner.baseMoved &&
@@ -236,6 +253,7 @@ async function readAndCommit(
           snapshot.banner.baseMoved = previous.banner.baseMoved
         if (signal.pushBranch === baseBranch) await schedule()
         if (
+          !queued &&
           hasOpenPullRequest(snapshot.banner) &&
           snapshot.banner.baseBranch !==
             (binding.baseBranch ?? branches.defaultBranch)
@@ -262,13 +280,13 @@ async function readAndCommit(
     // A receipt can replay committed state from before Continue.
     copy,
     async (transaction, snapshot) => {
-      if (targetChange)
+      if (targetChange && (binding.baseBranch ?? null) === targetChange.target)
         await saveWorkspaceTargetChange(
           transaction,
           targetChange,
           dependencies.now(),
         )
-      else if (!hasOpenPullRequest(snapshot.banner))
+      else if (!queued && !hasOpenPullRequest(snapshot.banner))
         await saveBaseChangeJob(
           transaction,
           snapshot,

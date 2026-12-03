@@ -16,6 +16,7 @@ export interface BaseChangeJob {
   /** The stored workspace base after a guarded target write. */
   target?: string | null
   revision?: string
+  queueBase?: { repositoryId: string; from: string | null; to: string | null }
   repositoryDeliveries?: string[]
   repositoryBeforeSave?: {
     fullName: string
@@ -61,7 +62,7 @@ export async function saveBaseChangeJob(
     pending?.binding.branch === snapshot.banner.branch &&
     pending.target === undefined
   ) {
-    snapshot.baseChange ??= pending.change
+    if (!pending.queueBase) snapshot.baseChange ??= pending.change
     return
   }
   if (!snapshot.baseChange) return

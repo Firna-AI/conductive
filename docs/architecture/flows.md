@@ -119,16 +119,20 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
   refresh of the org image, in the account of the org.
 - A pull request event can also start the runs of automations, as
   [Automation runs](#automation-runs) says.
-- While its branch has an open pull request, a workspace takes the base of
-  that pull request as its base branch at each GitHub read.
+- Outside the merge queue, a workspace with an open pull request takes
+  the base of that pull request as its base branch at each GitHub read.
   [The base of an open pull request](../protocol/base-branches.md#the-base-of-an-open-pull-request)
   states this rule. A pull request webhook of the branch, such as an edit
   of its base, starts such a read.
-- When GitHub deletes the base branch of a workspace without an open pull
-  request, the Worker moves it to the default branch, as
+- When GitHub deletes the base branch of a workspace outside the queue
+  with no open pull request, the Worker moves it to the default branch, as
   [A base branch that GitHub deleted](../protocol/base-branches.md#a-base-branch-that-github-deleted)
   says.
-- In both cases, the Worker stores the new base branch in D1. The Durable
+- The merge queue tracks the expected bases of its entries and handles
+  each move and leave, as
+  [The base of a queued workspace](../protocol/base-branches.md#the-base-of-a-queued-workspace)
+  says.
+- The Worker stores each new base branch in D1. The Durable
   Object keeps one saved retry for the rest of the move.
 - That retry and each resume run a trusted fetch of the new base branch in
   the sandbox. The fetch gets the GitHub token of the workspace owner
@@ -141,7 +145,9 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
 
 1. A member presses Merge in the pull request bar. The Worker starts the
    merge on GitHub with the GitHub token of that member, and with the head
-   commit that the bar showed.
+   commit that the bar showed. On a workspace in the merge queue, the
+   click goes to the queue, which merges as its next step, as
+   [The merge](../protocol/merge-queue.md#the-merge) says.
 2. The bar asks the Worker for the result until GitHub reports it.
 3. GitHub sends the event of the merge. The Worker routes it to the
    workspace, and the Durable Object pushes the merged state to every open

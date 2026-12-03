@@ -12,8 +12,8 @@ This page lists each protocol doc and what it covers.
   that belong to it.
 - [Chat and events](../protocol/chat-and-events.md): sessions, messages, what
   the chat shows, and the events.
-  [Chat protocol docs](protocol-docs-chat.md) lists the docs that belong to
-  it.
+  [Chat protocol docs](protocol-docs-chat.md) lists the docs that belong
+  to it.
 - [Access and security](../protocol/access-and-security.md): sign-in, the
   gates, the secrets, and the isolation of sandboxes and previews.
   [Access protocol docs](protocol-docs-access.md) lists the docs that
@@ -36,6 +36,17 @@ This page lists each protocol doc and what it covers.
   - [Repository changes on GitHub](../protocol/repository-changes-on-github.md):
     a new name or default branch of a repository, the saved values, and the
     build that the change starts.
+  - [GitHub banner: merge and after](../protocol/github-banner-merge.md):
+    Merge, Ready for review, Continue and Archive after the merge, and the
+    merge record.
+- [Merge queue](../protocol/merge-queue.md): the queue of each repository,
+  who may join, member stacks, the leave, the merge, and the failures.
+  - [Merge queue: the GitHub stack](../protocol/merge-queue-stack.md): the
+    stack of a queue, its restacks, the restack turns, and the re-order.
+  - [Merge queue in the app](../protocol/merge-queue-in-the-app.md): the
+    Merge queue group of the list, Add to merge queue, the bar of a queued
+    workspace, Remove from queue, Merge on a queued workspace, its prompts,
+    and the commands.
 - [Agent tools](../protocol/agent-tools.md): the tools that agents use in a
   sandbox, and Mac commands.
   - [Agent tool access](../protocol/agent-tool-access.md): what each call
@@ -81,8 +92,8 @@ This page lists each protocol doc and what it covers.
   - [Delete org](../protocol/delete-org.md): the end of an org, its restore
     within 7 days, and the delete of its data.
   - [Sections](../protocol/sections.md): the sections of an org, the moves
-    of workspaces between them, the Archived group, and the rows of the
-    workspace list.
+    of workspaces between them, the Archived group, the place of the Merge
+    queue group, and the rows of the workspace list.
 - [Pricing](../protocol/pricing.md): the plans and their cloud hours, the
   extra hours, the seller and the tax, the pricing page, and the planned
   billing changes. Use is free until billing starts.
@@ -120,14 +131,21 @@ This page lists each protocol doc and what it covers.
 - [Keyboard shortcuts](../protocol/keyboard-shortcuts.md): the commands that
   keys run, where a key goes, and where the changes of a person live.
   - [Keyboard shortcuts: the keys](../protocol/keyboard-shortcuts-keys.md)
+    - [Keyboard shortcuts: the keys of the browsers](../protocol/keyboard-shortcuts-browser-keys.md)
   - [Keyboard shortcuts: fixed keys and text keys](../protocol/keyboard-shortcuts-fixed-keys.md)
   - [Keyboard shortcuts: the hosts](../protocol/keyboard-shortcuts-hosts.md)
   - [Keyboard shortcuts: matching a press](../protocol/keyboard-shortcuts-matching.md)
   - [Keyboard shortcuts: the settings tab](../protocol/keyboard-shortcuts-tab.md)
-- [Account stats](../protocol/account-stats.md): the Stats tab of the
-  Account page, its counts of the person signed in, and its reads.
+- [Settings](../protocol/settings.md): the one place for Account settings
+  and the org settings, as a dialog on a desktop and as screens on a
+  phone, with its addresses and its ways in.
+- [Account stats](../protocol/account-stats.md): the Stats tab of
+  Account settings, its counts of the person signed in, and its reads.
 - [Org image](../protocol/org-image.md): the org image, its builds and its
   refreshes, and the first build of a new org.
+  - [Repository changes of the org image](../protocol/org-image-repositories.md):
+    the waiting and the removed repositories, the adds and the removals of
+    an admin, their builds, and the repository notice.
 - [Agents and sessions](../protocol/agents-and-sessions.md): the agents and
   their logins, the sessions, and the names of workspaces and sessions.
   - [The tab row](../protocol/tab-row.md): the order of the tabs of the
@@ -140,6 +158,9 @@ This page lists each protocol doc and what it covers.
     text, its key, the written prompt, the explanation and its anchor, the
     marks in the parent chat, the popover, a closed explanation, and
     read-only workspaces.
+    - [The Explain popover](../protocol/explain-popover.md): the place of
+      the popover, its follow-up field, Expand and Close, its keys and
+      focus, and its size on a computer.
 - [Model favourites](../protocol/model-favourites.md): the favourites of
   each member, the rows and the marks of the model menu, All models, the
   hidden favourites, and the Favourites section of Preferences.
@@ -156,9 +177,12 @@ This page lists each protocol doc and what it covers.
   - [Chat links](../protocol/chat-links.md): the links of agent messages
     and of sent messages, the labels of Markdown links, the images of
     agent messages, local addresses, and links in code.
+  - [Chat code blocks](../protocol/chat-code-blocks.md): the colours of
+    the code blocks of agent messages and of the file preview, from their
+    fence labels, and the Copy code button.
   - [Chat message lines](../protocol/chat-message-lines.md): how each agent
     message shows as one line in the work of a turn, closed and open, with
-    its tables, headings, quotes, rules, and line breaks.
+    its tables, headings, quotes, rules, code blocks, and line breaks.
 - [GitHub tokens](../protocol/github-tokens.md): the git and CLI account
   scope of a cloud computer, the copy and lookup of the skills repository,
   and the GitHub actions of the Worker as a member.
@@ -166,6 +190,9 @@ This page lists each protocol doc and what it covers.
     the author and the committer of each commit in a sandbox.
   - [GitHub tokens: image builds](../protocol/github-tokens-image-builds.md):
     the GitHub tokens that an image job uses to copy the repositories.
+  - [GitHub tokens: the Worker as a member](../protocol/github-tokens-worker.md):
+    the merges, Ready for review, the branch reads, the fetches of Continue
+    and of a moved base, and the steps of the merge queue.
 - [Agent instructions](../protocol/agent-instructions.md): the text that each
   agent session gets, and the skills of a message.
   - [Session instructions](../protocol/session-instructions.md): the same

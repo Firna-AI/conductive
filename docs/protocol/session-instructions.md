@@ -35,7 +35,8 @@ says.
   changes when GitHub deletes it, as
   [A base branch that GitHub deleted](base-branches.md#a-base-branch-that-github-deleted)
   says. It changes too when an agent changes it with the workspace tools,
-  and when the open pull request gets a new base on GitHub.
+  when the open pull request gets a new base on GitHub outside the merge
+  queue, or when the queue moves the base of a queued workspace.
   [A change by an agent](base-branches.md#a-change-by-an-agent) and
   [The base of an open pull request](base-branches.md#the-base-of-an-open-pull-request)
   state these rules. The instructions keep the branches of the start of

@@ -15,17 +15,14 @@ import {
 } from './base-change-job'
 import { currentRepositoryDefaultJob } from './repository-default-job'
 import { closeRepositoryDefaultWrites } from './repository-default-data'
-import {
-  baseChangeFetchCommand,
-  baseChangeInstallCommand,
-} from './base-change-commands'
+import { baseChangeInstallCommand } from './base-change-commands'
+import { WorkspaceBaseFetches } from './base-change-fetch'
 import { pendingWorkspaceChange } from './repository-change-types'
 import { repositoryLocation } from './repository-locations'
 import { workspaceRepositoryLocations } from './repository-location-data'
+import { moveQueueBase } from './queue-base-change'
 
 interface FetchScope {
-  id: string
-  revision: string | undefined
   ownerUserId: string
   sandboxId: string
   providerAccount: string
@@ -34,7 +31,7 @@ interface FetchScope {
 /** One saved job owns the D1 repair, isolated fetch, settings, and retry. */
 export class WorkspaceBaseChanges {
   private advancing: Promise<void> = Promise.resolve()
-  private scope: FetchScope | null = null
+  readonly fetches = new WorkspaceBaseFetches()
   private readonly env: AppEnv
   private readonly dependencies: AppDependencies
   private readonly storage: ReceiverStorage
@@ -76,12 +73,16 @@ export class WorkspaceBaseChanges {
       )
       if (!resolved) return await this.finish(job)
       job = resolved
+      const currentJob = job
+      if (job.queueBase && !(await moveQueueBase(this.env.DB, job)))
+        return await this.finish(job)
       const current = await baseChangeWorkspace(this.env.DB, job)
       if (!current)
         return job.repositoryBeforeSave
           ? await this.retry(job)
           : await this.finish(job)
       if (
+        !job.queueBase &&
         job.target === undefined &&
         !(await moveWorkspaceBase(this.env.DB, current.binding, job.change))
       )
@@ -89,13 +90,14 @@ export class WorkspaceBaseChanges {
       if (await pendingWorkspaceChange(this.storage))
         return await this.retry(job)
       const row =
-        job.target === undefined
+        !job.queueBase && job.target === undefined
           ? (await baseChangeWorkspace(this.env.DB, job))?.row
           : current.row
       if (!row)
         return job.repositoryBeforeSave
           ? await this.retry(job)
           : await this.finish(job)
+      if (job.queueBase && row.sandboxId === null) return await this.finish(job)
       if (!baseChangeComputerReady(row) || !row.sandboxId)
         return await this.retry(job)
       const source = {
@@ -113,30 +115,26 @@ export class WorkspaceBaseChanges {
         row.providerAccount,
       )
       const scope: FetchScope = {
-        id: job.id,
-        revision: job.revision,
         ownerUserId: row.ownerUserId,
         sandboxId: row.sandboxId,
         providerAccount: row.providerAccount,
       }
+      const fetched = await this.fetches.fetch(
+        provider,
+        row.sandboxId,
+        {
+          ...source,
+          fetchId: job.id,
+          fullName: job.binding.fullName,
+        },
+        {
+          ownerUserId: scope.ownerUserId,
+          authorize: async () =>
+            (await this.fetchAccess(currentJob, scope)) === 'allowed',
+        },
+      )
       if (!(await this.canAdvance(job, scope))) return
-      this.scope = scope
-      let fetched = false
-      try {
-        const result = await provider.runCommand(
-          row.sandboxId,
-          baseChangeFetchCommand({
-            ...source,
-            fetchId: job.id,
-            fullName: job.binding.fullName,
-          }),
-        )
-        fetched = result.exitCode === 0 && !result.timedOut
-      } finally {
-        this.scope = null
-      }
       if (!fetched) return await this.retry(job)
-      if (!(await this.canAdvance(job, scope))) return
       const result = await provider.runCommand(
         row.sandboxId,
         baseChangeInstallCommand(source),
@@ -155,8 +153,6 @@ export class WorkspaceBaseChanges {
     } catch {
       // Provider output and credentials never enter the saved job or its logs.
       await this.retry(job)
-    } finally {
-      this.scope = null
     }
   }
 
@@ -177,12 +173,7 @@ export class WorkspaceBaseChanges {
     const pending = await this.storage.get<BaseChangeJob | null>(
       BASE_CHANGE_JOB_KEY,
     )
-    if (
-      !sameBaseChangeJob(pending, job) ||
-      scope.id !== job.id ||
-      scope.revision !== job.revision
-    )
-      return 'superseded'
+    if (!sameBaseChangeJob(pending, job)) return 'superseded'
     const current = await baseChangeWorkspace(this.env.DB, pending)
     if (!current && pending.target !== undefined) return 'superseded'
     return current &&
@@ -195,15 +186,8 @@ export class WorkspaceBaseChanges {
       : 'blocked'
   }
 
-  async credentialSender(fetchId: string): Promise<string | null | undefined> {
-    if (!fetchId.startsWith('baseChange-')) return undefined
-    const scope = this.scope
-    if (!scope || scope.id !== fetchId) return null
-    const job = await this.storage.get<BaseChangeJob | null>(
-      BASE_CHANGE_JOB_KEY,
-    )
-    if (!job || (await this.fetchAccess(job, scope)) !== 'allowed') return null
-    return this.scope === scope ? scope.ownerUserId : null
+  credentialSender(fetchId: string): Promise<string | null | undefined> {
+    return this.fetches.credentialSender(fetchId)
   }
 
   private async retry(job: BaseChangeJob): Promise<void> {
@@ -231,7 +215,7 @@ export class WorkspaceBaseChanges {
       )
       if (!sameBaseChangeJob(pending, job)) return
       const snapshot =
-        job.target === undefined
+        !job.queueBase && job.target === undefined
           ? await transaction.get<GitHubSnapshot>('github:state')
           : undefined
       if (

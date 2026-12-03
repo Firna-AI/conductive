@@ -18,6 +18,7 @@ The `conductive runner` command composes this crate. The installed service runs 
 - Stream repository files and system fonts over private loopback HTTP for HTML file previews.
 - Send bounded file reports, stable listening-port reports, and agent skill reports.
 - Keep private skill paths in memory and supply explicit Codex skills on each send.
+- Read skill text by agent and name through the private SDK helper.
 - Watch recursive repository changes and repair watches after a restore.
 - Prepare ignored context storage, including linked Git worktrees.
 - Run independent sessions through private Node SDK helper processes.
@@ -33,6 +34,12 @@ A store has pending state and committed state. A failed save rejects its
 call and keeps its pending changes. Later saves write the complete pending
 state. Sends and resends read only committed events. A confirmation removes
 an accepted turn record only when it covers the turn's end.
+
+If a state save fails with ENOSPC, the runner calls `conductive disk
+free-reserve` through `sudo -n` and retries the save once. The runner logs
+the first failure to free the reserve for that state store. The root disk
+hold command maintains the reserve when the disk line applies and there
+is space for it. See [Workspace disk hold](../cnd-cli/README.md#workspace-disk-hold).
 
 Recovery appends one stopped end for each unfinished saved turn. A recovered
 started turn marks its files as unavailable. A saved end keeps its original
@@ -187,6 +194,9 @@ copy, which the scanner leases for each scan. The engine and the scanner
 share one `SkillsCopy`, and each new copy signals one more skills scan. Rust filters whole skill sources, applies name,
 count, and byte limits, and saves the report and refresh receipt together.
 The store retains the latest skill metadata without private paths.
+Skill reads use the requested agent's latest scan. For an org skill, the
+scanner leases the current copy until the helper finishes the read. The
+runner filters the text and sends the result outside the numbered outbox.
 
 Native watches debounce file and skill events by 100 ms. One file scan can
 run while one watch refresh waits. Later watch refreshes share that waiting
@@ -256,6 +266,8 @@ The instructions direct agents to `get_workspace` for the current parent and dep
 At the depth limit, the instructions give the parent ID for a sibling and a short name prefix.
 Missing or malformed tree settings produce one warning and omit all tree guidance.
 Saved sessions keep their exact instructions across runner updates.
+When `CONDUCTIVE_DISK_LINE_BYTES` is set, new instructions explain the
+disk limit and tell agents to remove build output they can rebuild.
 
 Helper handoffs retain the first turn's token, author, tool context, conversation,
 and background deadline. Result lists resolve only their named inputs.
@@ -302,7 +314,8 @@ and connection drops. It does not run the Worker.
 - [instructions.rs](src/engine/instructions.rs): `build` adds validated workspace tree facts, nesting guidance, and a Services section to new session instructions.
 - [store.rs](src/state/store.rs): `EventStore` defines serialized state operations, and `append_batch` saves all parts of one update in one write.
 - [records.rs](src/state/records.rs): `RunnerState` reads the existing JSON format.
-- [disk.rs](src/disk.rs): `AtomicDisk` replaces the private state file atomically.
+- [disk.rs](src/disk.rs): `AtomicDisk` retries saves that run out of space.
+- [disk_files.rs](src/disk_files.rs): The filesystem boundary replaces state atomically and allocates the reserve.
 - [connection.rs](src/link/connection.rs): `SavedRunnerLink` sends hello and saved events.
 - [socket.rs](src/socket.rs): `WebSocketConnector` supplies the production TLS socket.
 - [emitter.rs](src/emitter.rs): `SavingEmitter` applies the failed-save retry policy.

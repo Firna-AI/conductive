@@ -67,6 +67,9 @@ decision of the change that reads Markdown with one parser, as
 - A link that names neither a page of the app nor a
   [local address](chat-links.md#local-addresses) opens a new tab with
   `noopener noreferrer`, as in chat text.
+- The launch address of a preview opens that preview in the Preview tool,
+  as in chat text. [Preview links](chat-links.md#preview-links) gives the
+  rules.
 - Unlike chat text, the Markdown preview also links a `mailto` address,
   an address with a user name or a password, and an address of the app
   that names no page.
@@ -95,7 +98,8 @@ decision of the change that reads Markdown with one parser, as
   Reason: Boat's file read stops at 5 MiB, so a file read that falls back
   to it cannot read more.
 - [Pictures in file tabs](file-pictures.md) states how a file tab shows a
-  PNG, JPEG, GIF, or WebP file, with its zoom bar and its expanded view.
+  PNG, JPEG, GIF, WebP, or SVG file, with its zoom bar and its expanded
+  view.
 - The Markdown preview fills short table rows only up to 65,536 empty
   cells in one file. Then it shows the rest of the file as text
   (decision 88).
@@ -161,8 +165,9 @@ decision of the change that reads Markdown with one parser, as
   the sandbox is stopped or starts, or after its later start failed, a tab
   keeps the file that it already shows, as the lists keep their copy.
 - Otherwise the tab shows the state of the sandbox in place of the file,
-  with the Resume or Try again of that state. While the sandbox starts, the
-  tab shows that it waits for the sandbox.
+  with the Resume or Try again of that state. While the sandbox starts, or
+  a Resume runs, the tab shows that it waits for the sandbox, as
+  [The resume](stop-and-resume.md#the-resume) says.
 - Opening a file or diff tab resumes a stopped sandbox, as
   [Stop and resume](workspace-life.md#stop-and-resume) says.
 - When the runner cannot read the repository, it sends `files.unavailable`

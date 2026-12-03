@@ -8,6 +8,9 @@ import {
 import { shotViews } from '../../fixtures/answerFiles'
 import type { MentionEntry } from '../../../../../src/ui/components/chat/mentionEntry'
 import { CheckoutPicture, screenshotSize } from '../../fixtures/pictures'
+import { branchPictures } from '../../fixtures/files'
+import { FlowDiagram } from '../../fixtures/flowDiagram'
+import { flowDiagramSize } from '../../fixtures/flowDiagramSource'
 import { paths } from '../../paths'
 import inline from '../../../../../src/ui/components/common/InlineText.module.css'
 import { ScreenLink } from '../common/ScreenLink'
@@ -108,20 +111,33 @@ export function FileLinkText(props: {
 }
 
 /**
+ * The drawing of the picture file `path`, which the mockups draw: a
+ * screenshot of the agent or the SVG drawing of the branch.
+ */
+function drawingOf(path: string, label: string) {
+  if (path === branchPictures.diagram) {
+    return { size: flowDiagramSize, picture: <FlowDiagram label={label} /> }
+  }
+  const view = shotViews[path]
+  if (view === undefined) return undefined
+  const picture = <CheckoutPicture label={label} view={view} />
+  return { size: screenshotSize, picture }
+}
+
+/**
  * What the picture of `path` shows for the reads of the chat. The picture
- * files of the tree are the screenshots of the agent, which the mockups
- * draw. A picture file without a drawing shows its link.
+ * files of the tree are the screenshots of the agent and the SVG drawing,
+ * which the mockups draw. A picture file without a drawing shows its link.
  */
 function pictureState(
   read: PictureRead | undefined,
   label: string,
   path: string,
 ): PictureState {
-  const view = shotViews[path]
-  if (read === undefined || view === undefined) return { kind: 'link' }
+  const drawing = drawingOf(path, label)
+  if (read === undefined || drawing === undefined) return { kind: 'link' }
   if (read === 'loading') return { kind: 'loading' }
-  const picture = <CheckoutPicture label={label} view={view} />
-  return { kind: 'picture', size: screenshotSize, picture }
+  return { kind: 'picture', ...drawing }
 }
 
 /**

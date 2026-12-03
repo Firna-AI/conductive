@@ -44,9 +44,13 @@ export function browserControls(
       await asleep?.()
       return request('inspect')
     },
-    open: async (origin = TEST_ORIGIN) => {
+    /**
+     * `search` follows the address, such as `&checks=1`. `history` is the
+     * first message, which is a check answer when the tab asks for checks.
+     */
+    open: async (origin = TEST_ORIGIN, search = '') => {
       const response = await runtime.dispatchFetch(
-        `${origin}${workspaceEventsPath('org', WORKSPACE_ID)}`,
+        `${origin}${workspaceEventsPath('org', WORKSPACE_ID)}${search}`,
         {
           headers: { ...headers, Origin: origin, Upgrade: 'websocket' },
         },

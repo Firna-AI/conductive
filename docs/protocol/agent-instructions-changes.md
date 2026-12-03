@@ -30,7 +30,9 @@ agent the capabilities of its session, as
   It also routes the GitHub events of the workspace by that name, as
   [State of a branch](github-banner.md#state-of-a-branch) says. After a
   rename, the pull request bar no longer follows the work. This is the
-  reason for the rule that keeps the branch name.
+  reason for the rule of the
+  [agent instructions](agent-instructions.md#what-the-instructions-hold)
+  that keeps the branch name.
 - A Git guard that refuses a rename of the branch was rejected. It covers
   one fact only, and it adds a refusal that no user asked for.
 - After a merge, [Continue](continue.md) moves the workspace to a new

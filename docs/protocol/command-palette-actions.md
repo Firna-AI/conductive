@@ -49,7 +49,8 @@ actions at `app/command-palette/actions`, and the settings at
 - On the All tab and on the Actions tab, the actions come in this order:
   1. While a workspace is open, its actions: New session, Session history,
      a Go to row for each tab of the right column, New terminal, Merge
-     latest, and Archive workspace. The Go to rows lead to All files,
+     latest, Add to merge queue or Remove from queue, and Archive
+     workspace. The Go to rows lead to All files,
      Changes, Checks, Terminal, and Preview. Desktop has no Go to row while
      the app hides it, as [Desktop](workspace-tools.md#desktop) says. An
      archived workspace offers only Session history and Restore workspace.
@@ -78,24 +79,31 @@ actions at `app/command-palette/actions`, and the settings at
   pull request actions. They stay where they are:
   - Resume shows on the stopped workspace itself.
   - The owner picker acts on a person.
-  - Sign out sits on the Account page, which the Sign-in row opens.
+  - Sign out sits in Account settings, which the Sign-in row opens.
   - A pull request action runs from the pull request bar, or from its key,
     as [Keyboard shortcuts](keyboard-shortcuts.md#commands) says.
 - Merge latest is not an action of the pull request bar, so this rule
   does not cover it.
+- Add to merge queue and Remove from queue are the exceptions among the
+  pull request actions. The menus of a workspace offer them too, so the
+  palette offers them, as
+  [Commands](merge-queue-in-the-app.md#commands) says (decision 317).
 
 ## Merge latest
 
-- Merge latest asks the agent to merge the latest target branch into the
-  branch of the open workspace. Its row names the target branch, such as
-  "Merge latest main". The target branch is the base branch that the
-  [pull request bar](github-banner.md) shows.
-- The row sends a fixed prompt at once, as an
+- The Merge latest row names its target branch, such as "Merge latest
+  main". A click reads the stored workspace state to choose its prompt.
+- The row sends a fixed prompt as an
   [agent action](github-banner.md#agent-actions) of the bar does (merge
-  latest decision 1 A, 17 November 2026). The prompt asks the agent to
-  fetch the target branch from GitHub and merge it. When the branch
+  latest decision 1 A, 17 November 2026). Outside the queue, the prompt
+  asks the agent to fetch the base branch from GitHub and merge it. When the branch
   already has each commit, the agent says so and stops. Otherwise it
   resolves each conflict, runs the tests, then commits and pushes.
+- While the workspace is in the merge queue, the row names the branch
+  selected by queue order. The prompt rebases this layer onto that branch,
+  as
+  [The prompts of a queued workspace](merge-queue-in-the-app.md#the-prompts-of-a-queued-workspace)
+  says.
 - It follows the rules of
   [Messages from the bar](messages-and-attachments.md#messages-from-the-bar).
 - Reason: the agent does each step that changes code, on a fixed prompt
@@ -161,9 +169,9 @@ actions at `app/command-palette/actions`, and the settings at
   of the org settings: General, Repositories, Cloud computer, Agents,
   Secrets, and Members. Its label is the name of the org and "settings",
   such as "Acme settings".
-- The second group, Account, holds five sections of the Account page:
+- The second group, Account, holds five sections of [Account settings](settings.md):
   Sign-in, GitHub, Agents, Favourites, and New workspaces. It also holds
-  Keyboard shortcuts, the fourth tab of the Account page.
+  Keyboard shortcuts, the fourth tab of Account settings.
 - Favourites opens the Preferences tab, which holds the
   [Favourites section](model-favourites.md#the-favourites-section) above
   New workspaces. Its search words hold "favorites", the American
@@ -173,18 +181,18 @@ actions at `app/command-palette/actions`, and the settings at
   [The model menu](model-favourites.md#the-model-menu) says.
 - In the Mac app, the Account group also holds
   [This Mac](desktop-commands.md#saved-choices), the sixth tab, which only
-  the Account page of the Mac app has.
-- The Stats tab of the Account page has no row, as
+  Account settings of the Mac app have.
+- The Stats tab of Account settings has no row, as
   [Account stats](account-stats.md#where-the-tab-shows) says.
-- The Deleted orgs section of the Account page has no row. Reason: it
+- The Deleted orgs section of Account settings has no row. Reason: it
   shows only while the person has a deleted org, and the palette treats a
   deleted org as absent.
-- The Account group lists its rows in the order of the Account page
+- The Account group lists its rows in the order of Account settings
   (decision 198). It goes tab by tab, and in each tab in the order of its
   sections. So Favourites comes before New workspaces, Keyboard shortcuts
   follows New workspaces, and in the Mac app This Mac ends the group.
-- Reason: the person already knows the order of the page, and a later row
+- Reason: the person already knows the order of the tabs, and a later row
   then has one clear place. A row in another place was rejected, because
-  the group then leaves the order of the page.
-- A row of the org settings opens its tab. A row of the Account group
-  opens the tab of the Account page that holds its section.
+  the group then leaves the order of the tabs.
+- A row of the org settings opens its tab of Settings. A row of the
+  Account group opens the tab of Account settings that holds its section.

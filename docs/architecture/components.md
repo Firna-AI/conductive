@@ -31,8 +31,8 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   [Operator section](../protocol/operator-section.md) states its rules.
 - Tabs are links, so each tool and each file view has its own address.
 - The browser stores only the panel sizes and the last workspaces. The
-  panel sizes are the widths of the sidebar and the right column, and the
-  split of the right column. The last workspaces are the address of the
+  panel sizes are the widths of the sidebar and the right column, the
+  split of the right column, and the size of the Explain popover. The last workspaces are the address of the
   last workspace page of each org, as
   [Opening an org](../protocol/org-rail-order.md#opening-an-org) says. All
   other state comes from the Worker. A tab keeps the chats that it showed in memory, as
@@ -75,8 +75,9 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 - It writes to GitHub only as a member. A merge and Ready for review use
   the GitHub token of the member who clicks. A target change of the agent
   tools uses the token of the sender of its turn, as
-  [Merge as the member](../protocol/github-tokens.md#merge-as-the-member)
-  says.
+  [The Worker as a member](../protocol/github-tokens-worker.md) says.
+  The [merge queue](../protocol/merge-queue.md) uses the GitHub access of
+  the member who acts for each step.
 - It keeps the secrets of each org and their grants. It returns the value
   of a secret only to a run of the agent tools that a grant allows, and to
   an admin who reveals it, as [Secrets](../protocol/secrets.md) says.

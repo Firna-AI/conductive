@@ -77,14 +77,14 @@ This includes a workspace in `input` while its agent waits for the user.
 
 ## The base of an open pull request
 
-An open pull request, including a draft, supplies the target for the workspace and its banner.
+Outside the queue, an open pull request, including a draft, supplies the target for the workspace and its banner.
 A merged or closed pull request leaves the stored target in use.
 The private `pullBaseBranch` snapshot field still gives Continue the GitHub base of that pull request.
 [Base branches](../../docs/protocol/base-branches.md#the-base-of-an-open-pull-request) states the follow rule.
 
 The refresh compares the pull request base with the stored target.
 It resolves a null target against the default branch from the same GitHub read.
-When the target changes, [writeWorkspaceTarget](base-data.ts) checks the earlier base before it writes to D1.
+When the target changes, [writeWorkspaceTarget](base-data.ts) checks the earlier base and queue membership before it writes to D1.
 It stores a target on the live default branch as null.
 [saveWorkspaceTargetChange](../lifecycle/base-change-job.ts) then saves the move and its alarm in the snapshot transaction.
 It replaces the earlier saved move and clears its repair marker.
@@ -94,9 +94,17 @@ If GitHub renames its default branch and the open pull request follows that rena
 The repository webhook saves the cloud move in that case.
 [Moved bases](../lifecycle/moved-bases.md) describes the fetch and retry.
 
+The [merge queue](../merge-queue/README.md) owns the stored target and base move of each queued workspace.
+A regular refresh uses the saved comparison base for those workspaces.
+The banner replies use the live pull request base in the queue display.
+A tab read of an open pull request lists its stacks once.
+The refresh saves the pull request numbers below it through [readStackBelow](../merge-queue/stack-read.ts).
+The bar gets the count including the target and whether a lower layer is queued in this org or another org.
+A direct merge reads the stack again with the member's token before sending the request.
+
 ## A deleted base
 
-When the workspace branch has no open pull request, the reader checks its explicit base through [checkRepositoryBranch](branch-check.ts).
+Outside the queue, when the workspace branch has no open pull request, the reader checks its explicit base through [deletedBaseChange](branch-check.ts).
 Only `branch_not_found` moves the base to GitHub's live default branch.
 A failed read or missing repository access keeps the base.
 [Base branches](../../docs/protocol/base-branches.md#a-base-branch-that-github-deleted) states the requirement.
@@ -104,7 +112,7 @@ A failed read or missing repository access keeps the base.
 The snapshot records its private `baseChange` repair marker with one saved `baseChange:job` and its alarm source in the same transaction.
 The native alarm registers before that transaction commits.
 [moveWorkspaceBase](base-data.ts) then writes a null workspace base and records the live repository default in one D1 batch.
-Its guards bind the write to the repository, installation, workspace branch, and earlier base.
+Its guards bind the write to the repository, installation, workspace branch, and earlier base, and check that the workspace stays outside the queue.
 Replaying an applied move does not overwrite a newer repository default.
 Each refresh reads the current stored base, so a saved refresh binding cannot restore the deleted base.
 The refresh repairs an earlier deleted-base snapshot when it sees no open pull request or skips an unrelated event.

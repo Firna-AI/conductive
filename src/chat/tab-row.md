@@ -1,30 +1,40 @@
 # The tab row
 
 This guide belongs to [the chat](README.md). It gives the rules of the one
-order of the session, file, and diff tabs, the mark of the temporary tab
+order of the session, file, diff, Preview, and skill tabs, the mark of the
+temporary tab
 and the moves that keep it, the drag, the tab menu with Keep open, Copy
 path, Close other tabs, and Close tabs to the right, and the scroll of the
 row, and the reader's place that each tab keeps.
 [The tab row](../../docs/protocol/agents-and-sessions.md#the-tab-row) states
 the requirements.
 
-- The state keeps one saved order for session, file, and diff tabs. The row
-  order includes each tab once. A host with no file or diff tabs leaves
-  their saved places in the view. In a read-only workspace, the row uses
-  the session tabs that the browser keeps.
+- The state keeps one saved order for session, file, diff, Preview, and
+  skill tabs. The row order includes each tab once. A host with no file or
+  diff tabs leaves their saved places in the view. In a read-only
+  workspace, the row uses the session tabs that the browser keeps.
+- The view route keeps the Preview tabs and the skill tabs in fields of
+  their own, as [Temporary tabs](../../docs/protocol/temporary-tabs.md#the-saved-view)
+  says. `readView` of `api/read-view.ts` puts each of them at its place in
+  the row, and `saveView` of `api/client.ts` takes the skill tabs out of
+  the row with `withSkillTabsApart` of `api/view-skills.ts`. Each save
+  sends `skillTabs`, also an empty list, because the Worker keeps the
+  stored skill tabs for a save without it.
 - The saved view also marks the temporary tab, which the host opens,
   keeps, and closes, as
   [Temporary tabs](../../docs/protocol/temporary-tabs.md) says. A move
   that changes its place keeps it too, as `moveTab` says below. Each change
   of the session tabs keeps the mark as it is.
 - A record of the workspace with another repository, from the stream or a
-  read, closes each file and diff tab and the mark, because their paths
-  belong to the old folder. A file or diff that showed gives its place to
-  the session of the chat. `withRecord` of `state/workspace-records.ts`
-  makes the change, and `afterRepositoryMove` saves the view. At the
-  change, the Worker also closes these tabs in the saved view of every
-  member, so a member whose tab did not follow the stream sees them closed
-  too.
+  read, closes each file, diff, and Preview tab and the mark of a file or a
+  diff, because their paths belong to the old folder. A tab that closes and
+  showed gives its place to the session of the chat. A skill tab stays,
+  with its mark, as the Worker keeps the skill tabs of the saved view, and
+  it reads the skill of the new skills report. `withRecord` of
+  `state/workspace-records.ts` makes the change, and `afterRepositoryMove`
+  saves the view. At the change, the Worker also closes these tabs in the
+  saved view of every member, so a member whose tab did not follow the
+  stream sees them closed too.
 - The load gives each open session a place and removes the places of
   sessions that are not open. When an open session first arrives, the
   state adds its missing place at the end. It drops no other place.
@@ -162,17 +172,31 @@ the requirements.
   shows, as
   [The scroll of the chat](../../docs/protocol/chat-and-events.md#the-scroll-of-the-chat)
   says. `ChatController.places` keeps the place of each session tab: the
-  bottom, or the key of the top row in view with the distance of its top
-  below the top of the box. `TranscriptView` puts each entry, pending
-  message, and the running turn in one row with a `data-row` key, which
-  lays out its parts as the transcript does. The keeper of the reader's
-  place in `components/reading-place.ts` writes the place at each note, and
-  a new keeper, for another session or a new mount, shows the kept place.
-  A row that left the transcript gives the bottom. Each send of this tab,
-  also a fixed prompt while a file tab shows, puts the place of its session
-  at the bottom. The places live in a `TabPlaces` store of
+  bottom, or the key of the row that holds the read point, mostly the top
+  row in view, with the distance of its top below the top of the box. The
+  place also keeps the steps from that row down to the element at the top of
+  the box: the index and the tag of each element, with the distance of its
+  top. Its point step leads to the point that the reader read there, a
+  character of text or a chip or a picture, with the distance of that point.
+  A new mount draws each picture as its box again until its read ends, so
+  the row can have another height above that point. The chat shows the point
+  step, else the steps, which stop at an element of another kind, such as
+  the box of a picture where the picture showed, or at an element that the
+  page does not show. When no text, chip, or picture of the element where
+  they stop would show in the box at its distance, such as the line of a
+  fold that starts closed again, its top shows at the top of the box.
+  `PlaceMemory`, which only `placeMemory` builds from that store and a
+  session ID, reads and writes the place of one session, so a test also
+  keeps it in that store. `TranscriptView` puts each entry, pending message,
+  and the running turn in one row with a `data-row` key, which lays out its
+  parts as the transcript does. The keeper of the reader's place in
+  `components/place-keeper.ts` writes the place at each note, and a new
+  keeper, for another session or a new mount, shows the kept place. A row
+  that left the transcript gives the bottom. Each send of this tab, also a
+  fixed prompt while a file tab shows, puts the place of its session at the
+  bottom. The places live in a `TabPlaces` store of
   [the web app](../app/tab-places.ts). The chat gives it each list of the
   session tabs through `useFollowTabs`, and a session that leaves the tabs,
-  such as at a close, forgets its place, so it opens at the bottom again. The kept files of the
-  workspace keep the offset of each file and diff tab, as the
-  [Files README](../files/README.md#kept-scroll-offsets) says.
+  such as at a close, forgets its place, so it opens at the bottom again.
+  The kept files of the workspace keep the offset of each file and diff tab,
+  as the [Files README](../files/README.md#kept-scroll-offsets) says.

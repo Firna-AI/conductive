@@ -51,6 +51,7 @@ On a Mac, hold Cmd and click a link to open it.
 On Windows and Linux, hold Ctrl and click it.
 On a touch screen, tap the link.
 A local address, such as `http://localhost:3000`, opens **Preview** at its port.
+A preview link that an agent gives opens its server in **Preview**.
 Other links open in a new browser tab.
 When a program shows a link with a label, its hint names the website that it opens.
 
@@ -177,9 +178,10 @@ A repository change fetches with the GitHub account of the member who changes th
 All workspace terminals still use the workspace owner's account.
 
 An agent's change to the base of an open pull request uses the GitHub account of the member whose message started the turn.
-If GitHub deletes the base while no pull request is open, the default branch becomes the base.
+A base move from an agent, a GitHub change, or the merge queue fetches with the workspace owner's GitHub account.
+Outside the queue, an open pull request supplies the target.
+If GitHub deletes the base while no pull request is open, the default branch becomes the target.
 A workspace that targets the default branch also follows changes to that default.
-When an agent changes the base or the workspace follows a change on GitHub, the fetch uses the workspace owner's GitHub account.
 Automatic retries and resumes use the same account.
 
 - [Use pull request actions](/docs/pull-requests)
@@ -342,8 +344,11 @@ A copied preview address grants no access by itself.
 
 Ask an agent to list, open, or close previews.
 To open a preview, give the agent your server's port.
+When the port already has an open preview, the agent gives its link.
 It can do this in any workspace of the same org.
 Previews that agents open need sign-in and workspace access.
+When the agent gives the preview link in its reply, click the link to show its server in **Preview**.
+If that preview has ended, the link opens a new preview of the same port.
 
 ## Recover from a connection error
 

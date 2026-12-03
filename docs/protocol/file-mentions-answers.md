@@ -47,7 +47,7 @@ that shows the screenshots of agents as pictures in their answers.
   because plain words can become chips by mistake.
 - A Markdown link of an answer whose target is the path of an entry of the
   tree shows as a normal link with its label, not as a chip (answer chip
-  decision 4). A Markdown image, such as `![Login flow](docs/flow.svg)`,
+  decision 4). A Markdown image, such as `![Login flow](docs/flow.pdf)`,
   shows the same way. An image with no label takes the name of the file
   as its label.
 - A Markdown image of a picture file shows as a picture instead, except
@@ -79,9 +79,11 @@ that shows the screenshots of agents as pictures in their answers.
 
 ### Pictures in answers
 
-- A picture file is a PNG, JPEG, GIF, or WebP file. The file tab knows
-  such a file by the extension of its name, and shows it as a picture, as
-  [Pictures in file tabs](file-pictures.md) says.
+- A picture file is a PNG, JPEG, GIF, WebP, or SVG file. The file tab
+  knows such a file by the extension of its name, and shows it as a
+  picture, as [Pictures in file tabs](file-pictures.md) says. An SVG file
+  joined the list by SVG decision 1 A, which
+  [Pictures in file tabs](file-pictures.md#svg-files) gives.
 - A Markdown image of an answer whose target is a picture file of the tree
   shows as a small picture (screenshot decision 2 B).
 - Reason: the agent knows which images show its result, and this is the
@@ -92,7 +94,7 @@ that shows the screenshots of agents as pictures in their answers.
 - Only the image form, such as `![Phone view](.context/after.png)`, shows
   a picture. A Markdown link to a picture file stays a link. Reason: the
   agent asks for a picture with the image form.
-- An image of any other file, such as an SVG file, stays a link. Reason:
+- An image of any other file, such as a PDF file, stays a link. Reason:
   the file tab and the answer then share one rule for pictures.
 - The picture stands in the line of text at the place of the image. The
   text of the line keeps to the top edge of the picture. An image alone in
@@ -112,6 +114,8 @@ that shows the screenshots of agents as pictures in their answers.
 - The chat reads a picture with the file read of the file tab, with the
   same access checks and read limit. Pictures add no route, no event
   field, and no storage.
+- The chat draws an SVG file in an image element, as the file tab does. So
+  the browser runs no script of the file and loads no other file.
 - The chat reads a picture only while the cloud computer runs. It never
   starts or resumes the cloud computer for a picture.
 - Reason: a resume that the member did not ask for costs money.
@@ -182,8 +186,10 @@ that shows the screenshots of agents as pictures in their answers.
 - A press on such a chip opens the file tab as text, also for a Markdown
   file, with the lines in view and marked, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
-- A folder with a line target names nothing. A picture shows no line
-  numbers, so its chip drops the line target.
+- A folder with a line target names nothing. A PNG, JPEG, GIF, or WebP
+  picture shows no line numbers, so its chip drops the line target. An SVG
+  file keeps it, because its tab shows its text under Source, as
+  [SVG files](file-pictures.md#svg-files) says.
 - Reason: agents give paths with line numbers, and a member then sees the
   line at once. A chip that opens the top of the file was rejected,
   because its label promises a line that the tab does not show.

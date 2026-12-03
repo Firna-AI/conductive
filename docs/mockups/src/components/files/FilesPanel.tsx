@@ -40,7 +40,9 @@ export type TreeState = (typeof treeStates)[number]
  * the code file at a range of lines that an answer named, a Markdown file,
  * a diff, the diff of a file whose label hides a secret value, and a file
  * whose name the app does not know. Then a picture of
- * the branch, an image whose bytes the browser cannot draw, the copy of an
+ * the branch, an image whose bytes the browser cannot draw, the SVG
+ * drawing of the branch as its picture, as its source, and as a drawing
+ * that the browser cannot draw, the copy of an
  * attached screenshot, which All files does not list, and the screenshot
  * of the agent in the closed context folder. Then the HTML report of the
  * context folder: its page, its source, the wait until its page loads, the
@@ -56,6 +58,9 @@ export type FileTabView =
   | 'unnamed'
   | 'image'
   | 'image-not-drawn'
+  | 'svg'
+  | 'svg-source'
+  | 'svg-not-drawn'
   | 'attachment'
   | 'screenshot'
   | 'html'
@@ -73,8 +78,12 @@ function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
     case 'markdown':
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
     case 'html':
       return open
+    case 'svg-source':
+    case 'svg-not-drawn':
+      return 'svg'
     case 'html-source':
     case 'html-opening':
     case 'html-older-software':
@@ -96,6 +105,7 @@ function withOpenFolder(
   switch (open) {
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
       return withPublicOpen(tree)
     case 'html':
       return withContextOpen(tree)
@@ -121,6 +131,8 @@ function withOpenFolder(
  * counts the whole change. While `only` filters the changes, the rows are
  * no longer the list of the large branch, so its totals and its notice of
  * Changes stay out, and the tab counts the rows.
+ * `markdownTo` is the page that the row of README.md in All files leads to,
+ * when it differs from its plain preview, such as with a kept skill tab.
  */
 export function FilesPanel(props: {
   view: FileList
@@ -134,6 +146,7 @@ export function FilesPanel(props: {
   checksTop?: ReactNode
   only?: readonly string[]
   menu?: FileRowMenu
+  markdownTo?: string
 }) {
   const { view, open, only } = props
   const limited = props.lists === 'limited' ? limitedLists : undefined
@@ -191,7 +204,11 @@ export function FilesPanel(props: {
           <fileTree.Component
             entries={tree}
             moklyInstance="file-tree"
-            {...defined({ menu: props.menu, open: treeOpen })}
+            {...defined({
+              markdownTo: props.markdownTo,
+              menu: props.menu,
+              open: treeOpen,
+            })}
           />
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import { pictureType } from '../../files/page/file-view'
+import { showsLines } from '../../files/page/file-view'
 import type { FileEntry } from '../../shared/generated/FileEntry'
 import { splitLineTarget, type LineRange } from '../../shared/line-target'
 import type { Mention } from '../../shared/mention-text'
@@ -21,8 +21,8 @@ const END_MARKS = new Set(['.', ',', ';', ':', '!', '?', ')'])
 
 /**
  * The target of an entry with the lines of the text. A folder has no
- * lines, so a folder with lines names nothing. A picture shows no line
- * numbers, so its chip drops the lines.
+ * lines, so a folder with lines names nothing. A picture that is not text,
+ * such as a PNG file, shows no line numbers, so its chip drops the lines.
  */
 function targetOf(
   entry: FileEntry,
@@ -30,7 +30,7 @@ function targetOf(
 ): FileTarget | null {
   if (!lines) return { entry, lines }
   if (entry.kind === 'directory') return null
-  return { entry, lines: pictureType(entry.path) ? null : lines }
+  return { entry, lines: showsLines(entry.path) ? lines : null }
 }
 
 /** The entry at a path inside the repository, which can end with `/`. */

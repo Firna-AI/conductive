@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { writeWorkspaceTarget } from '../github/base-data'
 import { activeWorkspace } from '../github/data'
 import { saveWorkspaceTargetChange } from '../lifecycle/base-change-job'
-import { baseChangeChatStorage } from '../lifecycle/base-change-storage'
+import { workspaceJobChatStorage } from '../lifecycle/base-change-storage'
 import { repositoryDefaultRaceFixture } from '../lifecycle/repository-default-race.test-support'
 import { WorkspaceBaseChanges } from '../lifecycle/workspace-base'
 import {
@@ -34,7 +34,7 @@ it('resumes and installs a saved target after its fetch failed before hibernatio
   )
   expect(move).toMatchObject({ target: 'feature/review' })
   if (!move) throw new Error('Expected a written target.')
-  await baseChangeChatStorage(f.storage).transaction((transaction) =>
+  await workspaceJobChatStorage(f.storage).transaction((transaction) =>
     saveWorkspaceTargetChange(transaction, move, TEST_TIME),
   )
   const pending = await f.pending()

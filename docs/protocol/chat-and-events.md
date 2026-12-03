@@ -131,7 +131,7 @@ holds how an agent action of the pull request bar sends its fixed prompt.
 
 ### The scroll of the chat
 
-[The scroll of the chat](chat-scroll.md) states the row that stays in
+[The scroll of the chat](chat-scroll.md) states the part that stays in
 view, the scroll after a send, and the place that each tab keeps.
 
 ### The work of a turn

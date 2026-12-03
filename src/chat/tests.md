@@ -135,14 +135,57 @@ out its reversed scroll box. It ends a long turn while the reader reads
 higher up, and checks the read row and the newest message at the bottom.
 While the reader reads higher up, a message of another member keeps the
 read row in place, and a message that the user sends goes to the bottom.
+In a long answer, a picture above or below the read text that changes its
+size keeps that text in place, and so does a narrower chat whose text
+wraps again at the same height. A scroll of the reader in the same frame
+as new output stays, also before the observer of sizes hears of the
+output.
+`components/place-marks.test.ts` gives a row its boxes and lines of text,
+and checks the place that `readPlace` reads: the line in view before a
+picture in the same paragraph, the second picture of a paragraph through
+the span around it, a picture beside a shorter picture on its line, the
+next picture under a picture that the top cuts before the text under them,
+and no text under the view when a picture fills it.
 `components/TabPlace.dom.test.tsx` uses the same layout. It shows another
 session tab, or a page in place of the chat as a file tab does, and checks
-the read row after output came in the meantime. It also checks the bottom
+the read row after output came in the meantime. It also checks the read
+text of a long answer when a picture above it draws its box again, then
+its picture, and the place of the answer when the read paragraph no longer
+shows. When the reader read in an open fold, the line of the fold, which
+starts closed again, shows at the top of the chat, also when the top of
+the chat cut that line under its label. It also checks the
+bottom
 for a reader at the bottom, for a read row that folded away, and for a
 session that kept no place, the read row of a session whose sent message
 still waits, a send after a switch of session tabs, and the bottom of a
-session that the user closed and opened again. `components/reading-place-test-kit.tsx` holds
-the long turn and the layout of both files.
+session that the user closed and opened again.
+`components/PicturePlace.dom.test.tsx` mounts the chat pane with an answer
+whose pictures come through the picture reader, with the kept place of a
+session in a `TabPlaces` store. While
+the top of the chat cuts the box of a picture, the text under the picture
+keeps its place when the picture comes, also after a switch of tabs that
+draws the box again. When two pictures come at once at the end of an
+answer, the picture that the top cuts keeps its place while its box fills
+the view, then the message that shows under it, also after a switch of
+tabs. When the top cuts the last box of an answer deeper than its picture
+comes, the next message keeps its place, also after a switch of tabs.
+`components/picture-place-test-kit.tsx` mounts that
+answer and gives the heights of its paragraphs and the box of the icon of
+a picture box. `components/reading-place-test-kit.tsx` holds the long turn
+and the stand-in for `ResizeObserver`. `layOutChat` of
+`components/chat-layout-test-kit.ts` lays out the chat of these files. It
+also takes the label of another chat and the height of each row, as the
+popover tests of a long answer use it. It also takes the height of each
+block of a row, such as each paragraph of an answer or each step of a
+fold that is a row, which `components/block-layout-test-kit.ts` lays out
+one under the other, the box of a part of a block, and a box for the text
+of a block, which can wrap on lines of a number of characters, and the
+width of the transcript and its blocks. `foldLineLabels` puts the parts of
+a fold line in the top 20 px of the line, as its label stands.
+`openFoldOfEndedTurn` of `components/reading-place-test-kit.tsx` ends the
+long turn under newer messages and opens its fold. As a browser, its
+`checkVisibility()` says that the content of a closed fold does not show,
+and `scrollBy` scrolls by a distance, as a turn of the wheel does.
 `components/TabDrag.dom.test.tsx` mounts the chat with the real
 `FileTabItem` of the Files screens and drags tabs with pointer events over
 boxes that `components/tab-drag-test-kit.tsx` gives them. The file tab of
@@ -306,9 +349,10 @@ for `/` alone, shows the skills of the agent of a newly chosen model, and
 offers a manual-only Claude skill only when `/` starts the text.
 `components/chip-field/SkillChips.dom.test.tsx` restores skill chips of
 either agent from a draft, keeps a skill text with more after it as text,
-removes a chip with its × and with Backspace, copies and pastes a chip,
-follows skill lists that load later, and keeps a chip after a change of
-the model.
+opens the skill tab of the agent of the composer, else of the other agent,
+with a press on the name that takes no focus, removes a chip with its ×
+and with Backspace, copies and pastes a chip, follows skill lists that
+load later, and keeps a chip after a change of the model.
 `components/chip-field/FileChips.dom.test.tsx` restores file chips from a
 draft, opens a file and a folder, removes a chip with its ×, also as the
 first change, pastes a mention, and follows the tree.
@@ -361,9 +405,10 @@ read the draft that the owner keeps.
 `mentions/mention-rows.test.ts` orders the rows of the list.
 `mentions/skill-rows.test.ts` orders and limits the rows of the list of
 `/`. `links/SkillLink.dom.test.tsx` shows a skill chip in a sent message
-for a skill of either agent, keeps other skill texts and code as text,
-copies the skill text of a chip, and keeps each skill text as text
-without a list.
+for a skill of either agent, as a link to its skill tab, keeps other skill
+texts and code as text, opens the skill of the agent of the message, else
+of the other agent, with the title of the same skill, copies the skill
+text of a chip, and keeps each skill text as text without a list.
 `../shared/attachment-mentions.test.ts` finds the attached file of a file
 mention, and leaves a folder mention and other mentions alone. It puts the
 original names in place of those mentions, and checks for words outside

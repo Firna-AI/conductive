@@ -1,6 +1,6 @@
 ---
 title: Pull requests
-description: Create and merge pull requests, ask agents to fix checks and conflicts, and continue on a new branch after a merge.
+description: Create and merge pull requests, use the merge queue, ask agents to fix checks and conflicts, and continue after a merge.
 group: Work
 order: 50
 ---
@@ -46,10 +46,13 @@ If the workspace branch has an open pull request, Conductive changes its base on
 The change uses the GitHub account of the member whose message started the agent's turn.
 GitHub checks that member's write access to the repository.
 
-While a pull request is open, the workspace follows its base on GitHub.
+Outside the merge queue, a workspace with an open pull request follows its base on GitHub.
 This includes draft pull requests and base changes that a member or GitHub makes there.
 
-If GitHub deletes the workspace's base branch while no pull request is open, Conductive moves the base to the default branch.
+The merge queue manages the base of a queued workspace as its pull request's target changes on GitHub.
+If you change that target on GitHub, the pull request leaves the queue.
+
+Outside the queue, if GitHub deletes the workspace's base branch while no pull request is open, Conductive moves the base to the default branch.
 The bar explains that move until a pull request opens.
 A workspace that targets the default branch also follows a later rename of that branch.
 
@@ -99,7 +102,7 @@ The actions and GitHub links sit at the top of that view.
 | No pull request, with local work or commits on GitHub that its base branch does not have | **Create PR** asks the agent to prepare it. |
 | Checks running | Wait for the checks to finish. |
 | Checks failed | **Fix checks** asks the agent to investigate, fix, commit, and push. |
-| Merge conflict | **Resolve conflicts** asks the agent to merge the latest target branch, fix conflicts, test, commit, and push. |
+| Merge conflict | **Resolve conflicts** asks the agent to bring in the latest target branch, fix conflicts, test, and push. |
 | Changes requested | **Address review** asks the agent to read the comments, change code, commit, and push. |
 | Draft | **Ready for review** marks it ready for review on GitHub. |
 | Blocked | Open GitHub for the reason it blocks the merge. |
@@ -112,16 +115,19 @@ Local work means files not committed or commits that have not been pushed.
 When any file is not committed, **Commit and push** asks the agent to commit and push that work.
 When only commits are left, **Push** asks the agent to push the branch.
 
-Each agent action sends a fixed message to the chat session you viewed last.
+Each agent action you select sends a fixed message to the chat session you viewed last.
 It uses that session's model, effort, **Fast** setting, and normal send rules.
 It preserves your draft and uploads.
 
-To bring the latest target branch into your branch at any time, open the command palette and choose **Merge latest**.
+Outside the queue, open the command palette and choose **Merge latest** to bring in the latest target branch.
 The row names the target branch, as in **Merge latest main**.
 It asks the agent to merge that branch, fix conflicts, test, commit, and push.
 It sends its message in the same way as the agent actions of the bar.
 You see it when the agent actions are available to you.
 It is not offered after the pull request merges.
+
+**Resolve conflicts** and **Merge latest** check the queue when you select them.
+While the workspace is queued, they ask the agent to move only this pull request's commits onto the branch that the queue selected.
 
 **Address review** asks the agent to change code without replying on GitHub.
 Select the pull request number to read, reply to, or resolve review comment threads on GitHub.
@@ -133,7 +139,7 @@ GitHub also has the other pull request controls.
 ## Merge the pull request
 
 Review the changes before selecting the merge action.
-Its label names the method: **Merge**, **Squash and merge**, or **Rebase and merge**.
+For a pull request that lands alone, the button shows **Merge**, **Squash and merge**, or **Rebase and merge**, according to the merge method.
 One selection starts the merge without a confirmation question.
 
 The merge uses your GitHub account.
@@ -149,6 +155,90 @@ The merge alone does not archive the workspace.
 If the branch has new commits, review them before merging again.
 If the error says your GitHub access does not allow the merge, ask a GitHub repository admin for access.
 For another refusal, use **Open on GitHub** to inspect the cause.
+
+### Merge a GitHub stack
+
+On a workspace outside the queue, **Merge stack (N)** counts your pull request and the open pull requests below it that will land together.
+When those lower pull requests are outside the queue, the merge uses your GitHub account and merge method directly.
+If a lower pull request is in this org's queue, the click goes through that queue.
+The queued layers must be ready at the front.
+If a lower pull request is queued in another org, the bar explains why you cannot merge the stack.
+
+## Merge queue
+
+The merge queue merges pull requests in order into the repository's default branch, such as `main`.
+The first pull request in a stack builds on the default branch.
+Each other pull request in that stack builds on the one directly ahead of it.
+The queue can merge several ready pull requests in the same GitHub stack together.
+
+### Add a pull request
+
+You need GitHub write access to add, remove, or re-order pull requests.
+The workspace needs an open pull request.
+Pull requests from forks cannot join.
+
+A pull request that targets another branch, such as `develop`, cannot join on its own.
+If you already made a stack of pull requests, its first pull request must target the default branch.
+Adding a pull request from that stack also adds the earlier ones that are still outside the queue.
+You can queue the bottom part of your stack by adding a pull request in the middle.
+An automatic merge lands the queued pull requests from your stack.
+The ones you left out stay open. Use **Merge stack** on an upper pull request to include it in a merge through this org's queue.
+Later queue entries wait for those pull requests to merge, then rebase onto the default branch.
+The queue cannot accept pull requests if the default branch requires GitHub's own merge queue.
+It also cannot accept them while another org has entries or is creating its GitHub stack for the same repository.
+
+Add the pull request in one of these places.
+
+- Select **Add to merge queue** in the pull request bar.
+- Open the workspace row's menu and select **Add to merge queue**.
+- Select the workspace name in the header and choose **Add to merge queue**.
+- Open the command palette and select **Add to merge queue**.
+- Drag the workspace row into **Merge queue** in the sidebar.
+
+You can drag a row into the queue only while **Merge queue** shows, so another workspace must already be in a queue.
+If a workspace cannot join, the drop target shows the reason.
+A pull request that joins on its own goes at the end of its repository's queue.
+Adding a draft marks it ready for review on GitHub with your account.
+
+### Follow or change the queue
+
+The **Merge queue** group appears at the top of the sidebar when it has entries.
+Each repository has its own queue, with place 1 first.
+A vertical line joins the workspace marks of each stack.
+A line under the pull request bar shows the place and what the pull request builds on or waits for.
+On a phone, open **Checks** to see that line.
+
+Drag a row within its repository's queue to change its place.
+On a phone, press and hold the row to start the drag.
+A stack you made moves together.
+Wait for a merge to finish before moving a row ahead of it.
+
+A pull request with failed checks or requested changes keeps its place.
+Ready pull requests ahead of it can still merge, including while an entry rebases after a re-order.
+The ones after it wait.
+Use **Fix checks** or **Address review** to ask the agent to help.
+The queue waits while the workspace has work that has not been pushed.
+It checks again after a local change is discarded, and when it could not check local work earlier.
+
+If the queue's rebase hits a conflict, it starts one agent turn as the member who added the pull request.
+If the conflict remains, select **Resolve conflicts** or remove the pull request from the queue.
+
+Before the merge starts, use **Remove from queue** under the bar or in the row or header menu.
+Select **Remove** to confirm.
+The question names the branch that the pull request will target after it loses its place.
+A pull request that joined on its own targets the default branch again.
+An upper pull request in a stack you made can keep the branch below it.
+If you remove a pull request from a stack you made, the later ones in that stack leave with it.
+
+### Merge from the queue
+
+An automatic merge uses the GitHub account of the member who added the last pull request that the queue asks GitHub to merge.
+GitHub checks that account's access and the branch rules.
+
+The merge action appears when this pull request and the ones ahead of it are ready to merge in the same GitHub stack.
+For example, **Merge with 2 ahead** asks the queue to merge this pull request and the two ahead of it as its next step.
+The first pull request's button names the merge method, such as **Squash and merge**.
+Selecting the action uses your GitHub account and merge method.
 
 ## Mark a draft ready for review
 

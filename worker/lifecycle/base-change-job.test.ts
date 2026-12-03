@@ -15,7 +15,7 @@ import {
   saveBaseChangeJob,
   saveWorkspaceTargetChange,
 } from './base-change-job'
-import { baseChangeChatStorage } from './base-change-storage'
+import { workspaceJobChatStorage } from './base-change-storage'
 import { repositoryDefaultRaceFixture } from './repository-default-race.test-support'
 
 let harness: TestHarness
@@ -38,7 +38,7 @@ async function saveTarget(
 ) {
   const move = await writeWorkspaceTarget(db, workspace, branch, defaultBranch)
   if (move)
-    await baseChangeChatStorage(storage).transaction((transaction) =>
+    await workspaceJobChatStorage(storage).transaction((transaction) =>
       saveWorkspaceTargetChange(transaction, move, TEST_TIME),
     )
   return move
@@ -137,7 +137,7 @@ it('replaces a failed deleted-base move and removes its D1 repair marker', async
     headSha: null,
     baseChange: change,
   }
-  await baseChangeChatStorage(f.storage).transaction(async (transaction) => {
+  await workspaceJobChatStorage(f.storage).transaction(async (transaction) => {
     await saveBaseChangeJob(transaction, snapshot, previous, TEST_TIME)
     await transaction.put('github:state', snapshot)
   })
@@ -155,7 +155,7 @@ it('replaces a failed deleted-base move and removes its D1 repair marker', async
 
   const fresh = { ...snapshot }
   delete fresh.baseChange
-  await baseChangeChatStorage(f.storage).transaction((transaction) =>
+  await workspaceJobChatStorage(f.storage).transaction((transaction) =>
     saveBaseChangeJob(transaction, fresh, previous, TEST_TIME),
   )
   expect(fresh).not.toHaveProperty('baseChange')

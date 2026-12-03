@@ -12,7 +12,7 @@ import {
   BASE_CHANGE_JOB_KEY,
   saveWorkspaceTargetChange,
 } from './base-change-job'
-import { baseChangeChatStorage } from './base-change-storage'
+import { workspaceJobChatStorage } from './base-change-storage'
 import { repositoryDefaultRaceFixture } from './repository-default-race.test-support'
 
 let harness: TestHarness
@@ -221,7 +221,7 @@ it('replaces a default rename during its fetch and leaves its delivery receipt w
       const move = await writeWorkspaceTarget(db, f.binding, 'release', 'main')
       expect(move).toMatchObject({ target: 'release' })
       if (!move) throw new Error('Expected a written target.')
-      await baseChangeChatStorage(f.storage).transaction((transaction) =>
+      await workspaceJobChatStorage(f.storage).transaction((transaction) =>
         saveWorkspaceTargetChange(transaction, move, TEST_TIME),
       )
       const next = await f.pending()
@@ -270,7 +270,7 @@ it('keeps an explicit target when a default rename prepared from an older record
     const move = await writeWorkspaceTarget(db, f.binding, 'release', 'main')
     expect(move).toMatchObject({ target: 'release' })
     if (!move) throw new Error('Expected a written target.')
-    await baseChangeChatStorage(f.storage).transaction((transaction) =>
+    await workspaceJobChatStorage(f.storage).transaction((transaction) =>
       saveWorkspaceTargetChange(transaction, move, TEST_TIME),
     )
   } finally {

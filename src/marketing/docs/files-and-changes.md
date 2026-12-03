@@ -58,7 +58,8 @@ On a computer, a click opens a file in one temporary tab.
 Its title shows in italics.
 The next click on another file replaces it in the same place.
 This applies to **All files**, **Changes**, and file chips in chat.
-If a file already has a tab, a click shows that tab.
+A skill that you select in a message also opens in that tab, with the text that the agent reads.
+If a file or a skill already has a tab, a click shows that tab.
 Press **Escape** to close the temporary tab while it shows.
 Escape first closes an open menu or dialog, and it does nothing in the message field.
 
@@ -68,13 +69,16 @@ Use its back action to return to **All files**.
 Text shows line numbers and syntax colours.
 Markdown offers **Preview** for its rendered content and **Source** for its text.
 An HTML file opens as a page, as [Preview an HTML file](#preview-an-html-file) says.
-PNG, JPEG, GIF, and WebP files show as pictures up to the 5 MiB read limit.
+PNG, JPEG, GIF, WebP, and SVG files show as pictures up to the 5 MiB read limit.
 A picture keeps its proportions and fits the view.
 To zoom, use the wheel, pinch, or use the zoom bar under the picture.
 Drag a zoomed picture to move it.
 Double-click the picture to zoom in, and double-click it again to fit it.
 On desktop, select **Expand** to show the picture in a large window.
-SVG files show their source as text.
+An SVG file opens on **Preview**, which shows its picture.
+Select **Source** to see its text.
+A link to a line of an SVG file opens its text at that line.
+The picture shows no outside images or fonts, and runs no script of the file.
 
 Other binary files offer **Download** so you can open them with another application.
 The file view also offers **Download** if the browser cannot draw an image within the read limit.
@@ -221,10 +225,11 @@ After **Continue**, the base is the branch that the pull request merged into, if
 Otherwise, the base is the repository's default branch.
 After a repository change, the initial base is the new repository's latest default branch.
 Ask an agent to change the base branch of a workspace.
-While the workspace branch has an open pull request, the workspace follows its base on GitHub.
+Outside the merge queue, a workspace with an open pull request follows its base on GitHub.
 A base that follows the default also follows a later rename of that default branch.
-If GitHub deletes the base branch while no pull request is open, Conductive moves the base to the default branch.
-The cloud computer uses the previous base for comparisons until it fetches the new base.
+While a workspace is queued, the queue manages its base as the pull request's target changes on GitHub.
+Outside the queue, if GitHub deletes the base while no pull request is open, Conductive moves the base to the default branch.
+The cloud computer compares with its previous base until it fetches the new base.
 The comparison starts at the common commit of the workspace branch and its base branch.
 Newer commits on the base branch therefore stay out of **Changes**.
 
