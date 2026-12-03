@@ -42,8 +42,9 @@ The app catalogue distinguishes unsupported software, a stopped computer,
 and a supported empty report. Feature APIs carry it without new browser
 socket kinds. An optional `serviceId` extends existing listening ports.
 The workspace tools provide workspace, session, message, repository, section,
-model, preview, Mac command, and secret requests and replies. Their replies preserve
-accepted message and turn pairs, resume errors, and transcript positions.
+model, preview, Mac command, secret, and merge queue requests and replies.
+Their replies preserve accepted message and turn pairs, resume errors,
+and transcript positions.
 Workspace creation carries optional `startBranch` and `baseBranch` strings.
 The Worker resolves their defaults and validates them after creation replay.
 Workspace records and list entries give a required nullable parent ID.
@@ -166,6 +167,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [Secret results](src/tools/secret_results.rs) defines printable command output and tool outcomes.
 - [Workspace records](src/tools/workspace_types.rs) defines the app's workspace record with its nullable parent ID and its optional archived computer.
 - [Merge queue records](src/tools/merge_queue.rs) defines the list entry, the bar state, the merge and re-order requests, and the leave notice.
+- Defines the read and change payloads for the workspace merge queue tools. [Merge queue calls](src/tools/merge_queue_calls.rs)
 - [Wire helpers](src/wire.rs) preserves literal booleans and read-only array views.
 - [JSON decoder](src/json/decoder.rs) reads JavaScript JSON strings for the runner and workspace tools.
 - [Export example](examples/export_bindings.rs) registers and formats every shared type.
@@ -178,6 +180,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [File report protocol](../../docs/protocol/file-reports.md)
 - [Runner warnings](../../docs/protocol/runner-warnings.md)
 - [Agent tools](../../docs/protocol/agent-tools.md)
+- [Merge queue calls](../../docs/protocol/merge-queue-calls.md)
 - [Services](../../docs/protocol/services.md) and
   [Service reports](../../docs/protocol/service-reports.md)
 - [Secret requests](../../docs/protocol/secret-requests.md)

@@ -3,6 +3,7 @@
 pub mod device;
 pub mod github_merge;
 pub mod merge_queue;
+pub mod merge_queue_calls;
 pub mod previews;
 pub mod resources;
 pub mod secret_results;

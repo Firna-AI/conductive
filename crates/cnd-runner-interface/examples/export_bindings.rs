@@ -150,6 +150,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     tools::merge_queue::RequestQueueMerge::export_all(&cfg)?;
     tools::merge_queue::ReorderMergeQueue::export_all(&cfg)?;
     tools::merge_queue::WorkspaceListRepository::export_all(&cfg)?;
+    tools::merge_queue_calls::AgentListMergeQueuesRequest::export_all(&cfg)?;
+    tools::merge_queue_calls::AgentListMergeQueuesResponse::export_all(&cfg)?;
+    tools::merge_queue_calls::AgentAddQueueEntryRequest::export_all(&cfg)?;
+    tools::merge_queue_calls::AgentRemoveQueueEntryRequest::export_all(&cfg)?;
     tools::workspaces::AgentCreateWorkspaceResponse::export_all(&cfg)?;
     tools::workspaces::AgentListWorkspacesRequest::export_all(&cfg)?;
     tools::workspaces::AgentListWorkspacesResponse::export_all(&cfg)?;

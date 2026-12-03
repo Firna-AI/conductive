@@ -264,12 +264,12 @@ Depends on: 1
 
 Rust owns the types of the tool calls in `crates/cnd-runner-interface/`.
 
-- [ ] Add the request and reply types of the five calls to
+- [x] Add the request and reply types of the five calls to
       `crates/cnd-runner-interface/src/tools/`, beside `merge_queue.rs`.
       Keep each file under 300 lines.
-- [ ] Run `cargo run -p cnd-runner-interface --example export_bindings`
+- [x] Run `cargo run -p cnd-runner-interface --example export_bindings`
       and commit `src/shared/generated/`.
-- [ ] Add the routes to `MACHINE_PATHS` in `src/shared/agent-tools.ts`.
+- [x] Add the routes to `MACHINE_PATHS` in `src/shared/agent-tools.ts`.
 
 ## Milestone 3: Worker routes
 

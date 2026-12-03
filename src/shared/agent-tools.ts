@@ -17,6 +17,7 @@ export const MACHINE_PATHS = {
   claudeGateway: '/v1/model/claude',
   codexGateway: '/v1/model/codex',
   repositories: '/v1/tools/repositories',
+  mergeQueues: '/v1/tools/merge-queues',
   sections: '/v1/tools/sections',
   models: '/v1/tools/models',
 } as const
