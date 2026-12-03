@@ -1,1 +1,1 @@
-{ "order": ["loading", "stopped", "work"] }
+{ "order": ["loading", "stopped", "work", "svg"] }
