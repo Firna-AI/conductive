@@ -13,9 +13,8 @@ decision 218.
 
 The change adds no control in the app, and the call does not merge or
 rebase the branch. Cal got the questions below on 24 November 2026, and
-answered decisions 1 to 4 on 25 November 2026. Decisions 5 and 6 are
-open. Decision 5 blocks only Milestones 1, 7, and 8. Decision 6 blocks only
-the outage rule in Milestones 2 and 5.
+answered decisions 1 to 4 on 25 November 2026, and decisions 5 and 6 on
+3 December 2026.
 
 Contract owners:
 
@@ -88,51 +87,31 @@ Chosen by Cal on 25 November 2026: A, copy the existing refusals.
 
 ### Retarget decision 5: what members see when the target changes
 
-- **Severity:** Medium. **Effort:** Medium.
-- **Source:** Design.
-- **Category:** Docs or spec.
-- **Location:** `worker/lifecycle/continue-publication.ts` and `src/ui/components/chat/ContinuedLine.tsx`, the note of Continue.
-- **Background:** After Continue and after a repository change, each session shows one note at its place. The note names the member and the new branch, and it reaches no agent. After the move of a deleted target, a message under the bar says that the base moved, until a pull request opens. Decisions 1 and 2 add two sources of a new target: the call, and the base of the open pull request on GitHub.
-- **Problem:** No rule says what members see when the call or the follow rule changes the target.
-- **Impact if no action:** Only the name in the bar changes. A member in another session does not learn why Changes and Create PR use another branch.
-- **Root question:** How do members learn that the target of a workspace changed, and what changed it?
-- **Options:**
-  - **A.** Nothing new. The bar names the new target, and the branch line tells each agent. Cost: members get no word on the change or its source. Effort: Small.
-  - **B.** A note in each session for each change, as after Continue. A note of a call names the sender and the session of the agent, as a wake line does. A note of a change on GitHub names the pull request. Both name the new target. The note comes when the record changes. Cost: a chat event, a note, a mockup, and the Terms text on notes. At the deploy, each workspace that follows its pull request gets one note. Effort: Medium.
-  - **C.** As B for a call. A change on GitHub shows a message under the bar, as a moved base does. Cost: that message shows only while no pull request is open, so it needs a new rule for when it hides. Effort: Medium.
-  - **D.** As B for a call only. A change on GitHub shows nothing new. Cost: GitHub's own retarget of a stack changes Changes with no word in the app. An agent's own `gh pr edit --base` also shows nothing. Effort: Medium.
-  - **E.** A message under the bar for each new target from a call or from GitHub, as for a moved base. It names the new target and its source. The stored GitHub state keeps the source, so a repeated read cannot show it twice. Cost: the chat keeps no record of the change, the message needs a rule for when it hides, and `github-banner.md` needs a split. Effort: Medium.
-  - **F.** As B, and the move of a deleted base also adds the note, beside its message under the bar. Each new target except a renamed default then gets the same note. Cost: two messages for one move, and a change to what decision 304 shows. Effort: Medium.
-- **Left out:** A toast, because a reload loses it and an automation run has no open tab. A note only in the session of the call, because the members of other sessions then miss the change. A line at the top of Changes, because a member can press Create PR without opening Changes. A macOS notification, because a member in a browser gets none.
-- **Wider fix:** B. One note with a source field covers each new source of a target, so a later source adds no new surface. F applies it also to the move of a deleted base.
-- **Previous examples:** The notes of Continue and of a repository change in [What the chat shows](../docs/protocol/chat-and-events.md#what-the-chat-shows). The message of a moved base in [Banner states](../docs/protocol/github-banner.md#banner-states).
-- **Recommendation:** B. Members in every session learn of each new target and its source where Continue already reports a new branch. It needs no rule for when it hides. The record of 24 November 2026 also left open a message under the bar for a change on GitHub, and option C holds that question. The options check of 25 November 2026 added E and F and kept B.
-- **Action:** ask the user, because the options change what members see, and no rule picks the session note or the bar message.
+Chosen by Cal on 3 December 2026: B. Each session of the workspace shows a
+note for each new target, as after Continue. A note of a call names the
+sender and the session of the agent. A note of a change on GitHub names the
+pull request. Both name the new target. The note comes when the record
+changes, and it reaches no agent.
 
-This decision blocks Milestones 1, 7, and 8. The other milestones do not wait for it.
+- Rejected: A, nothing new, because members get no word on the change or its source.
+- Rejected: C, a message under the bar for a change on GitHub, because it needs a rule for when it hides.
+- Rejected: D, a note for a call only, because GitHub's own retarget of a stack and an agent's `gh pr edit --base` then show nothing.
+- Rejected: E, a message under the bar for each change, because the chat keeps no record and it needs a rule for when it hides.
+- Rejected: F, B plus a note for the move of a deleted base, because that move already has its message under the bar.
+- Left out: a toast, a note only in the session of the call, a line in Changes, and a macOS notification.
+- Reason: members in every session learn of each new target and its source where Continue already reports a new branch.
 
 ### Retarget decision 6: a call when GitHub cannot answer
 
-- **Severity:** Low. **Effort:** Small.
-- **Source:** Design.
-- **Category:** Docs or spec.
-- **Location:** `worker/github/transport.ts`, which maps each failed GitHub request to HTTP 502 `github_unavailable`, and the branch check in `create-branches.ts`.
-- **Background:** The call reads GitHub three times: the branch check, the read of an open pull request, and the write of decision 2. A create goes on when its branch check cannot reach GitHub. Continue, Merge, and Ready for review fail with `github_unavailable` and change nothing. A scheduled GitHub read tries again 30 seconds after that failure, in `worker/features/github.ts:256-267`.
-- **Problem:** Decision 4 lists no refusal for a GitHub outage, and the rules ask the user before each new refusal.
-- **Impact if no action:** The call has no rule for an outage of GitHub.
-- **Root question:** What does a target change do, and what does its reply say, when GitHub does not answer a read or the write that the change needs?
-- **Options:**
-  - **A.** Refuse with HTTP 502 `github_unavailable` and change nothing, as Continue, Merge, and Ready for review do. The agent can try again. Effort: Small.
-  - **B.** Store the target and save the move without a write on GitHub. Cost: when a pull request is open, the follow rule later leads the target back. This breaks decision 2. Effort: Small.
-  - **C.** Use the GitHub state of the last read. When it shows no open pull request, go on as a create does, with a `notice` that GitHub did not answer. Otherwise fail as in A. Cost: a pull request that opened after the last read leads the target back. A branch that GitHub does not have then moves to the default branch. Effort: Small.
-  - **D.** Save the call and finish it when GitHub answers, with the sender's token. Cost: a write on GitHub as the sender after the turn ends, and a reply that cannot say what changed. Effort: Large.
-- **Left out:** None.
-- **Wider fix:** None. The shared transport already maps each failed GitHub request to one failure.
-- **Previous examples:** Continue in `worker/lifecycle/continue.ts:183` and `continue-base.ts:16`. Merge in `worker/github/merges.md`.
-- **Recommendation:** A. The other actions that write on GitHub already fail in this way, and B and C can report a change that a pull request undoes. The brainstorm notes of 24 November 2026 said that the call goes on, so A reverses a sentence that Cal read.
-- **Action:** ask the user, because A adds a new refusal, and the rules keep that choice for the user.
+Chosen by Cal on 3 December 2026: A. When GitHub does not answer the branch
+check, the read of an open pull request, or the write, the call refuses with
+HTTP 502 `github_unavailable` and changes nothing, as Continue, Merge, and
+Ready for review do. The agent can try again.
 
-This decision blocks only the outage TODO of Milestone 5 and its sentence in Milestone 2.
+- Rejected: B, store the target anyway, because a pull request then leads it back, which breaks decision 2.
+- Rejected: C, use the GitHub state of the last read, because a pull request that opened after that read leads the target back.
+- Rejected: D, save the call and finish it when GitHub answers, because it writes on GitHub after the turn ends and its reply cannot say what changed.
+- Reason: the other actions that write on GitHub fail in this way. It reverses the brainstorm note of 24 November 2026, which said that the call goes on.
 
 ## Design calls
 
@@ -177,6 +156,7 @@ My calls, made on 25 November 2026:
 - A merged or closed pull request does not count. The stored target stays until a call, Continue, or a move of decision 304.
 - A base that a member changes on GitHub, and GitHub's own retarget of a stack: the next GitHub read follows. A `pull_request` webhook of the branch, such as `edited`, starts that read.
 - At the deploy, each live workspace whose open pull request targets another branch follows at its next GitHub read.
+- The merge queue (decision 313, merged from `main` on 3 December 2026): the queue owns the target of a queued workspace, so the follow rule skips it. A call on a queued workspace changes the base on GitHub, and a base change that the queue did not make is a leave. The reply notice says that the workspace left the queue. My call, 3 December 2026, because the leave rule of the queue already covers it.
 
 ## Milestone 1: Mockups
 
@@ -184,12 +164,10 @@ Tags: mockup
 
 Depends on: none
 
-Waits for decision 5. Under option A, this milestone has no work. The
-TODOs are for option B, the recommendation. Change them to the chosen
-option when Cal answers. Only Milestones 7 and 8 depend on this milestone.
+Decision 5 B chose the note. Only Milestones 7 and 8 depend on this milestone.
 
 - [ ] Add a child page under `app/banner`, beside `app/banner/continued`, for the note of a new target. Draw a note of a call and a note of a change on GitHub. Draw desktop and phone.
-- [ ] Under option C, draw the message under the bar beside the `base-moved` variant of `app/new-workspace/start-branch/stacked`.
+- [x] Under option C, draw the message under the bar. Not needed: decision 5 chose B.
 - [ ] Update `docs/mockups/catalogue.md`.
 - [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
@@ -206,7 +184,7 @@ not wait for the mockups, because they show only decision 5.
 - [x] In the same doc, remove the sentence that left the follow rule out. Limit decision 304 to a branch with no open pull request.
 - [x] In the same doc, state that each saved move fetches its new target first, and that a new target replaces an unfinished move.
 - [x] In `docs/protocol/workspace-management.md`, add "Change the target branch". Give the call, the write of decision 2, the refusals of decision 4, the reply, and the rights of decision 3.
-- [ ] In the same section, state the rule of decision 6 when GitHub cannot answer. Waits for decision 6.
+- [ ] In the same section, state the rule of decision 6 when GitHub cannot answer.
 - [x] Add the call to the table of `docs/protocol/workspace-calls.md`, with a section that links to it.
 - [x] In `docs/protocol/agent-tools.md`, count 28 Worker calls and 10 workspace calls. Say that the call can change a pull request on GitHub.
 - [x] State the rights of decision 3 in `agent-tool-access.md`. Add the call to the writes in `tokens-and-secrets.md`, and its risk to `isolation.md`.
@@ -283,7 +261,7 @@ Depends on: 4
   - the default branch stored as null
   - a refused write on GitHub, which changes nothing
   - a write whose reply is lost, which the follow rule then follows
-- [ ] Apply the rule of decision 6 when GitHub cannot answer, and test it. Waits for decision 6.
+- [ ] Apply the rule of decision 6 when GitHub cannot answer, and test it.
 - [ ] Update `worker/tools/README.md` and `worker/tools/workspaces.md`.
 
 ## Milestone 6: The call in the tools and the agent instructions
@@ -301,15 +279,14 @@ Depends on: 5
 
 Depends on: 1, 5
 
-Waits for decision 5. Under option A, this milestone has no work. The
-TODOs are for option B.
+Decision 5 B chose the note.
 
 - [ ] Add a chat event for the note, as `workspace.continued` in `src/shared/chat-events.ts`. Emit it in each session for each change that the option covers.
 - [ ] Commit the note of a change on GitHub in the same write as the GitHub state. Reason: the repeated copy to D1 in `worker/github/refresh.ts` must not lose or repeat a note.
 - [ ] Mask secret values in the branch names of the note, as `worker/chat/workspace-event-labels.ts` does. Add the note to the session copy in `src/shared/transcript/session-events.ts`.
 - [ ] Check that a tab of the previous app ignores the new event.
 - [ ] State the note and the decision in [What the chat shows](../docs/protocol/chat-and-events.md#what-the-chat-shows).
-- [ ] Under option C, state the message in `github-banner.md`, and split that doc, which passes 300 lines.
+- [x] Under option C, state the message in `github-banner.md`. Not needed: decision 5 chose B.
 - [ ] Update the Terms sentence on the notes in the chat history, the Privacy page, and the guides. Set the effective dates.
 - [ ] Test the event after a call and after a change on GitHub.
 
