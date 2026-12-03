@@ -275,6 +275,9 @@ Agents can also create and delete sections.
 Deleting a section moves its workspaces to **General**.
 The default section stays available.
 
+An agent can read the org's merge queues.
+It can add, remove, move, and merge queue entries for any workspace in the org.
+
 Each change uses the rights of the member whose message started the agent's turn.
 Only a workspace owner or org admin can archive it through an agent.
 An agent can archive the workspace where it runs, which ends its turn.
@@ -282,6 +285,7 @@ The same Archive and Restore rules below apply.
 
 Older cloud computers get sub-workspace tools when an automatic software update applies at a later start.
 
+- [Use the merge queue with an agent](/docs/pull-requests#ask-an-agent-to-use-the-queue)
 - [Understand what agents can reach](/docs/security#understand-what-agents-can-reach)
 - [Get the current workspace tools](/docs/cloud-computer#apply-setup-changes)
 

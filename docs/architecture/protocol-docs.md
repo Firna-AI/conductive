@@ -121,6 +121,9 @@ This page lists each protocol doc and what it covers.
   - [Section and preview calls](../protocol/section-and-preview-calls.md):
     the calls that create and delete sections, and list, open, and close
     port previews.
+  - [Merge queue calls](../protocol/merge-queue-calls.md): the calls that
+    list the merge queues of the org, and add, remove, move, and merge one
+    entry.
   - [Secret requests](../protocol/secret-requests.md): the calls that list
     the secrets of the org and run a command with secrets.
   - [Names from the workspace tools](../protocol/tool-names.md): the rule

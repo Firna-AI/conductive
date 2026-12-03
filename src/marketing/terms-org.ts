@@ -21,9 +21,9 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         the next task in that workspace. Every member can also move a
         workspace to another repository of the org.`,
       text`The workspace tools let agents read workspace, session, and
-        message details, list sessions and previews, and read chats across
-        the org. They also list each org secret's name, description, and
-        environment variable name.
+        message details, list sessions, previews, and merge queues, and read
+        chats across the org. They also list each org secret's name,
+        description, and environment variable name.
         Agents can read removed workspaces and their sessions by ID.
         Workspace lists leave out removed workspaces unless the agent asks
         for them.
@@ -37,10 +37,15 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can add, remove, move, and merge queue entries for any workspace
+        in the org.
         These actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
-        in the app. The tools can also run a command with each secret that
-        the session of that turn may use, and ask members for the others.`,
+        in the app. A queue change needs the sender's GitHub write access to
+        the repository and uses that member's GitHub token. When a
+        removal also removes other entries, the agent must confirm it in
+        the tool request. The tools can also run a command with each secret
+        that the session of that turn may use, and ask members for the others.`,
       text`A watch tells the session that set it once when the watched turn
         finishes, fails, or stops. Its wake can start a new turn after the
         turn that set the watch ended. That new turn acts for the member
@@ -83,13 +88,19 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         repositories of the org.`,
       text`Adding a pull request to the merge queue lets ${productName}
         change its target, rebase its branch, and merge it when ready.
+        When an agent adds a pull request, the queue records the turn
+        sender as the member who added it.
         An automatic merge uses the stored GitHub token of the member who
         added the last pull request that the queue asks GitHub to merge.
+        When an agent requests a merge, the queue can merge several ready
+        pull requests from one stack into the default branch together.
         If the creator of the queue's GitHub stack cannot remove it,
         ${productName} can use the token of the member whose action caused
         a queue entry to leave, or the workspace owner's token. The member
         must still belong to the org and have GitHub write access to the
         repository.
+        A queue change through the tools can start an agent turn in another
+        workspace to rebase its branch.
         The queue sends agent turns as the member who added the pull
         request. The turn uses the session's agent login.`,
       text`Each personal login has a setting that lets other members use
@@ -190,7 +201,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         automation. The automation page warns every member about this risk
         when the automation has a pull request trigger and a chosen secret.
         Such text can also steer the agent to read and change work across
-        the org, with that member's workspace tool rights.
+        the org, including its merge queues. These actions follow that
+        member's workspace tool rights.
         Messages follow the same session login rules.`,
       text`A tool message, an accepted late answer to a secret request,
         or an accepted watch wake can start a stopped workspace's cloud

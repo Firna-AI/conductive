@@ -42,6 +42,7 @@ A wake that joins a running turn keeps that turn's sender.
 | GitHub commands in any workspace terminal | The workspace owner's GitHub account |
 | GitHub CLI outside a turn | The workspace owner's GitHub account |
 | Merge from the pull request bar | The GitHub account of the member who selects Merge |
+| Change a merge queue through workspace tools | The turn sender's GitHub account |
 | Automatic merge from the queue | The GitHub account of the member who added the last pull request that the queue asks GitHub to merge |
 | Cleanup of the queue's GitHub stack | The creator's GitHub account, then the member whose action caused the entry to leave, then the workspace owner |
 | Agent message sent by the merge queue | The member who added the pull request, under the session's login rules |
@@ -105,7 +106,7 @@ Review the work and resulting workspaces as part of the task you give it.
 
 The workspace tools can list workspaces and usable repositories, sections, and models.
 They list repositories in the org's order.
-They can also list sessions and previews.
+They can also list sessions, previews, and the org's merge queues.
 They can read details of a workspace, session, or message, and read transcripts across the org.
 This includes workspaces that members created themselves.
 They can also list each org secret's name, description, and environment variable name, without its value.
@@ -132,7 +133,11 @@ The tools can:
 - Watch one turn of a session and wake the session that set the watch when it ends.
 - Create and delete sections.
 - Open and close private previews.
+- Add, remove, move, and merge queue entries for any workspace in the org.
 - Run a command with a secret that the session may use, or ask members to allow it.
+
+Queue changes need the sender's GitHub write access to the repository.
+A queue change can start a rebase turn in another workspace in the queue.
 
 An agent can archive the workspace where it runs, which ends its turn.
 Tool messages follow the receiving session's login rules.
@@ -142,7 +147,8 @@ Previews that agents open need sign-in and workspace access.
 A wake follows current membership and session login rules.
 
 An automation can start agent work from a pull request.
-Comments and reviews on that pull request can steer these reads and changes across the org, with the automation owner's rights.
+Comments and reviews on that pull request can steer the agent to read and change work across the org, including its merge queues.
+These actions use the automation owner's rights.
 Conductive sets no limit on the number of sessions or messages that agents create.
 Agents that keep replying to each other can spend logins and keep computers running.
 Use **Stop** in each affected session to end its turn.
@@ -276,6 +282,7 @@ File content, pictures in agent replies, diff content, downloaded files, and Ter
 Some displayed path labels hide values, but the browser still receives real file paths.
 Merge queue controls and prompts hide these values in branch labels.
 Queue prompts use pull request numbers and commits in Git commands.
+The workspace tools return the original branch names when they list the merge queues.
 
 - [Set environment variables](/docs/cloud-computer#set-environment-variables)
 

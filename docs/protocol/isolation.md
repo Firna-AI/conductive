@@ -137,8 +137,8 @@ requirements.
 - Risk: every process in a sandbox can read its workspace token, and so can
   every member with a terminal there. With the token, such a process can
   read every chat of the org at any time, also between turns. It can also
-  read each workspace, session, and message of the org, and list the
-  previews of each workspace.
+  read each workspace, session, and message of the org, list the previews
+  of each workspace, and list the merge queues of the org.
 - Risk: a copy of the token keeps these reads after the member who copied
   it leaves the org or is suspended. The copy works until the token stops
   working, as
@@ -154,12 +154,22 @@ requirements.
   the orgs of its provider account share.
 - Risk: while a turn of its workspace runs, such a process can also
   rename, move, and archive workspaces, close and stop sessions, change the
-  sections, and open and close previews in the whole org. It acts with the
-  rights of the sender of the turn.
+  sections, open and close previews, and change the merge queues in the
+  whole org. It acts with the rights of the sender of the turn.
 - So with a turn of an admin, such a process can archive each workspace of
   the org. Archive deletes the cloud computer of a workspace 14 days later.
   Until then, a member can restore the workspace, as
   [Restore](workspace-life.md#restore) says.
+- With a turn of a sender who has GitHub write access to a repository,
+  such a process can remove or re-order the queue entries of other
+  members. It can also merge the ready entries of the queue at once, as
+  [Merge queue calls](merge-queue-calls.md) says.
+- Risk: such a change of a queue can also start restack turns in other
+  workspaces of the org, and so start their cloud computers. Each restack
+  turn goes as a message of the queuer of its entry, as
+  [Restack turns](merge-queue-stack.md#restack-turns) says. So Git and
+  `gh` in that turn use the GitHub token of that queuer. The turn runs on
+  the login of its session.
 - Risk: a read gives each Mac command of a session with its output, as a
   copy does. So sandbox code in each workspace of the org can read output
   from the Mac of a member.

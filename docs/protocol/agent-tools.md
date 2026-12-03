@@ -16,6 +16,8 @@ the calls of the workspace tools:
   [Session watches](session-watches.md): the calls of sessions and messages.
 - [Section and preview calls](section-and-preview-calls.md): the calls of
   the sections and of the port previews.
+- [Merge queue calls](merge-queue-calls.md): the calls that list the merge
+  queues of the org, and add, remove, move, and merge one entry.
 - [Secret requests](secret-requests.md): the calls that list the secrets
   of the org and run a command with secrets.
 - [Names from the workspace tools](tool-names.md): the rule for each name
@@ -29,13 +31,15 @@ decision number names a decision of the change that adds
 decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
 says. A Mac access decision names a decision of the change that makes
-[Mac access](mac-access.md) allow all commands, as that doc says.
+[Mac access](mac-access.md) allow all commands, as that doc says. A queue
+tools decision number names a decision of the change that adds the
+[merge queue calls](merge-queue-calls.md), as that doc says.
 
 ## Workspace tools
 
 - Every sandbox has two workspace tools: an MCP server and a CLI.
 - Both tools give each call. Reason: the two tools stay equal.
-- The tools have 27 calls of the Worker:
+- The tools have 32 calls of the Worker:
   - 9 workspace calls: create, list, get, rename, move, and archive a
     workspace, and list the repositories, the sections, and the models
     that a create call takes
@@ -43,6 +47,10 @@ says. A Mac access decision names a decision of the change that makes
     watch a session, send a message, and get a message
   - 5 section and preview calls: create and delete a section, and list,
     open, and close the previews of a workspace
+  - 5 merge queue calls: list the merge queues of the org, and add,
+    remove, move, and merge one entry, as
+    [Merge queue calls](merge-queue-calls.md) says (queue tools
+    decision 1 B)
   - 2 secret calls: list the secrets of the org, and run a command with
     secrets, as [Secret requests](secret-requests.md) says
   - 1 call that asks to run a command on a Mac, as
@@ -85,6 +93,10 @@ says. A Mac access decision names a decision of the change that makes
   with each update, as [Updates](sandbox-software.md#updates) says.
 - Older tools keep working with the Worker until their update applies.
   They offer only their own calls.
+- A newer tool can meet an older Worker, such as after a rollback. An
+  older Worker replies HTTP 501 with no error code to a call that it does
+  not have. The tools then say that the Worker does not have the call yet,
+  such as "The Worker does not have this call yet. Try again later."
 - The app sets no limit of its own on the workspaces that agents create
   (decision 8). The plan limits of the provider account of the org apply,
   as [The provider](workspaces-and-sandboxes.md#the-provider) says.
@@ -115,8 +127,12 @@ says. A Mac access decision names a decision of the change that makes
     a Mac command, and when the Mac app asks first, as
     [The facts of a session](capabilities-agents.md#the-facts-of-a-session)
     says
+  - when to change a merge queue, and never to merge a queued pull request
+    with `gh pr merge` (queue tools decision 2)
 - [Tool descriptions](session-calls.md#tool-descriptions) states the
   other text of the session calls.
+  [Tool descriptions](merge-queue-calls.md#tool-descriptions) states the
+  text of the merge queue calls.
   [Run a command with secrets](secret-requests.md#run-a-command-with-secrets)
   states the text of the secret calls.
   [Agent guidance](services.md#agent-guidance) states the text of the

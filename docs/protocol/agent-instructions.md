@@ -27,7 +27,8 @@ tells each agent the capabilities of its session, as
 [Capabilities: what agents learn](capabilities-agents.md) says. A code
 colours decision number names a decision of the change that colours code
 blocks by their fence labels, as [Chat code blocks](chat-code-blocks.md)
-says.
+says. A queue tools decision number names a decision of the change that
+adds the [merge queue calls](merge-queue-calls.md), as that doc says.
 
 ## Terms
 
@@ -121,6 +122,11 @@ says.
     (capability prompts decision 2 A).
   - Before the agent asks a member for a key, a token, or another
     credential, it calls `list_secrets` (capability prompts decision 2 A).
+  - The workspace tools also list the merge queues of the org, and add,
+    remove, move, and merge their entries, as
+    [Merge queue calls](merge-queue-calls.md) says. An add schedules a
+    merge into the default branch as the sender. The agent never merges a
+    queued pull request with `gh pr merge` (queue tools decision 2).
   - The agent nests a new workspace under this workspace when the work
     belongs to the task of this workspace. It makes a top-level workspace
     for other work. [When to nest](sub-workspaces.md#when-to-nest) gives
@@ -191,6 +197,10 @@ says.
   tool, for the reason of the desktop guidance.
 - Reason for the secrets guidance: the session can often use the secret
   already, with no request. The agent then does not ask a member for it.
+- Reason for the queue guidance: the queue lands only ready entries, on
+  its checked path. A merge with `gh pr merge` goes around that path. The
+  Worker cannot block it, because the GitHub token goes to GitHub
+  directly.
 - An existing session keeps its saved instructions, and gets no later
   change of the instructions, as
   [The same text for the life of a session](session-instructions.md#the-same-text-for-the-life-of-a-session)

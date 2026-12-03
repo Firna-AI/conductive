@@ -36,15 +36,25 @@ decision number names a decision of the change that adds
 - Risk: the agent of a run can also use the workspace tools on each
   workspace of the org, as [Reach](agent-tool-access.md#reach) says
   (decisions 257 and 277). So text that steers a pull request run can read
-  every chat, workspace, session, and message of the org.
+  every chat, workspace, session, message, and merge queue of the org.
 - While a turn of the run runs, such text can also start sessions and
   turns in each workspace of the org that is not archived. Their messages
   come from the owner. Their turns run on the logins of their sessions.
 - While that turn runs, such text can also rename, move, and archive
-  workspaces, close and stop sessions, change the sections, and open and
-  close previews in the whole org. These writes use the rights of the
-  owner. When the owner is an admin, such text can archive each workspace
-  of the org. A member can restore each one for 14 days.
+  workspaces, close and stop sessions, change the sections, open and close
+  previews, and change the merge queues in the whole org. These writes use
+  the rights of the owner. When the owner is an admin, such text can
+  archive each workspace of the org. A member can restore each one for 14
+  days.
+- When the owner has GitHub write access to a repository, such text can
+  remove or re-order the queue entries of other members. A removed entry
+  loses its place. Such text can also merge the ready entries of the queue
+  at once. A merge into the default branch can deploy at once, as
+  [Merge an entry](merge-queue-calls.md#merge-an-entry) says.
+- Such a change of a queue can also start restack turns in other
+  workspaces of the org. Each one goes as a message of the queuer of its
+  entry, with the GitHub token of that queuer, as
+  [Restack turns](merge-queue-stack.md#restack-turns) says.
 - Risk: such text can also make the agent run a command with secrets. A
   secret request in a run waits for a member, as in each workspace
   (secrets decision 5 C). But a secret that a grant covers needs no

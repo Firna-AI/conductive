@@ -52,7 +52,8 @@ Use a separate workspace when a task needs its own files and branch.
 
 Agents can create and manage workspaces and sessions across the org.
 They can read results, manage sections, and open private previews.
-Messages and stops from agent tools link to the sending session.
+They can read the org's merge queues and change their entries.
+When an agent sends a message or stops a turn through a tool, the chat links to the sending session.
 
 - [Use personal and org agent logins](/docs/agent-logins)
 - [Use sessions and chat](/docs/sessions-and-chat)

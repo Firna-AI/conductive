@@ -152,6 +152,7 @@ If the merge queue needs an agent to rebase a branch, it waits for all running t
 When no turn runs, it sends one message to the newest open session.
 The member who added the pull request is the sender.
 The session's login rules apply.
+A queue change from an agent can start this work in another workspace in the queue.
 
 - [Choose a pull request action](/docs/pull-requests#read-the-pull-request-state)
 - [Use the merge queue](/docs/pull-requests#merge-queue)
@@ -182,7 +183,8 @@ The delegated task can still have work left.
 Wakes already in the chat history stay there.
 An automatic idle stop of the cloud computer keeps the watches.
 
-Messages from agent tools end with a `---` line and **Sent by:** with a link to the sending session.
+A message that an agent sends through a tool ends with a `---` line and a **Sent by:** line.
+The **Sent by:** line links to the sending session.
 This also applies to the first message when an agent creates a workspace or session.
 The link shows the workspace's state, number, a session icon, and the session title in a small box.
 A session without a title shows **Untitled**.

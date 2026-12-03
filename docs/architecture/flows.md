@@ -136,7 +136,10 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
    merge on GitHub with the GitHub token of that member, and with the head
    commit that the bar showed. On a workspace in the merge queue, the
    click goes to the queue, which merges as its next step, as
-   [The merge](../protocol/merge-queue.md#the-merge) says.
+   [The merge](../protocol/merge-queue.md#the-merge) says. An agent can
+   ask the queue for the same merge through the agent tools, with the
+   GitHub token of the sender of its turn, as
+   [Merge an entry](../protocol/merge-queue-calls.md#merge-an-entry) says.
 2. The bar asks the Worker for the result until GitHub reports it.
 3. GitHub sends the event of the merge. The Worker routes it to the
    workspace, and the Durable Object pushes the merged state to every open

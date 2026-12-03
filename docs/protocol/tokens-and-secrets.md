@@ -38,6 +38,9 @@ that doc says.
     workspace runs: create, rename, move, and archive workspaces, start,
     rename, close, stop, and watch sessions, send messages, create and
     delete sections, and open and close previews (decision 277)
+  - list the merge queues of its org at any time, and add, remove, move,
+    and merge their entries while a turn of its workspace runs, as
+    [Merge queue calls](merge-queue-calls.md) says
   - ask for a command on the Mac of the sender of a turn that runs now,
     through the agent tools
   - list the secrets of its org at any time, and run a command with the

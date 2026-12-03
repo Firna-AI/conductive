@@ -452,6 +452,7 @@ It also adds services to software that does not yet support them.
 The workspace tools update with Conductive's own software.
 They manage workspaces, sessions, sections, and private previews across the org.
 The tools also read chats and messages there, and run commands with secrets.
+They can read the org's merge queues and change their entries.
 
 Installing updated agent software in an older computer does not change its protection for saved agent logins.
 Ask an admin to run **Build computer**.

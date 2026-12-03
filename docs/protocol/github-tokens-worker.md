@@ -4,7 +4,9 @@ This page belongs to [GitHub tokens](github-tokens.md). It states how the
 Worker acts on GitHub as a member: a merge, Ready for review, the branch
 reads, the fetches of Continue and of a moved base, and the steps of the
 merge queue. A decision number names a dated record, as
-[Decision numbers](../architecture.md#decision-numbers) says.
+[Decision numbers](../architecture.md#decision-numbers) says. A queue
+tools decision number names a decision of the change that adds the
+[merge queue calls](merge-queue-calls.md), as that doc says.
 
 ## Merge as the member
 
@@ -19,8 +21,10 @@ merge queue. A decision number names a dated record, as
   (decision 220). GitHub then shows that member as the merger, and checks
   the rights of that member.
 - The merge queue merges with the stored GitHub token of a queuer, or with
-  the token of the member who clicks Merge on a queued workspace, as
-  [The merge queue](#the-merge-queue) says (decisions 314 and 316).
+  the token of the member who clicks Merge on a queued workspace. A merge
+  call of the workspace tools merges with the token of the sender of the
+  calling turn. [The merge queue](#the-merge-queue) gives these rules
+  (decisions 314 and 316, and queue tools decision 2 B).
 - A merge with a token of the app was rejected. GitHub would then show the
   app as the merger, and skip the rights of the member.
 - The Worker refuses a merge for a person who is not a member of the org,
@@ -128,9 +132,19 @@ merge queue. A decision number names a dated record, as
   merge.
 - A click on Merge on a queued workspace merges with the GitHub token and
   the merge method of the member who clicks (decision 316).
+- A change through the [merge queue calls](merge-queue-calls.md) of the
+  workspace tools acts as the sender of the calling turn (queue tools
+  decision 1 B). So the sender is the queuer of an add. A merge call
+  merges with the GitHub token and the merge method of the sender (queue
+  tools decision 2 B). In the other rules of this section, the sender
+  counts as the member who acts, such as the member who adds or the member
+  whose action causes a leave.
 - The queue sends each restack turn as a message of the queuer. So Git and
   `gh` in that turn use the token of the queuer, as in each turn of a
   sender (decision 50).
+- This holds also for a restack that a change through the workspace tools
+  starts. Its restack turns go as messages of each queuer, not of the
+  sender.
 - Add to merge queue on a draft marks it ready for review with the GitHub
   token of the member who adds, as Ready for review does.
 - The workspace list reads saved queue facts. Its background refresh uses

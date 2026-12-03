@@ -43,12 +43,15 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         of that list. It checks named branches other than the default before
         creating a workspace. This check uses the GitHub token of the member
         who requests the workspace. Selecting a merge action or Ready for
-        review uses your GitHub token. Add to merge queue uses it to mark a
-        draft ready. An automatic merge uses the stored GitHub token of the
-        member who added the last pull request that the queue asks GitHub
-        to merge. The queue sends agent turns as the member who added the
-        pull request. Continue fetches the branch that the pull request
-        merged into with the token of the member who clicks Continue.
+        review uses your GitHub token. The workspace tools use your GitHub
+        token for each merge queue change an agent makes for you.
+        When a member adds a draft to the queue, the queue uses that member's
+        GitHub token to mark it ready.
+        An automatic merge uses the stored GitHub token of the member who
+        added the last pull request that the queue asks GitHub to merge.
+        The queue sends agent turns as the member who added the pull request.
+        Continue fetches the branch that the pull request merged into with
+        the token of the member who clicks Continue.
         If that branch no longer exists, it fetches the default branch.
         A repository change fetches the latest default branch of the new
         repository with the token of the member who changes the repository.
@@ -159,8 +162,9 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         sent by pull request bar actions and by Explain, and the answers of
         the agents as the chat history of each workspace.
         It also keeps messages from the merge queue.
-        Messages from agent tools end with Sent by: and a link to the
-        sending session. The chat history keeps that link.
+        When an agent uses a tool to send a message, the message ends with
+        Sent by: and a link to the sending session. The chat history keeps
+        that link.
         Explain sends a message for you that quotes the text that you
         select, with the text around it and a link to its session. The new
         session keeps that quote and its place, so that the chat marks it.
@@ -220,6 +224,8 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
       text`For each merge queue, ${productName} keeps its repository and
         default branch. Each entry records its workspace, pull request,
         place, member who added it, state, and the time of each step.
+        When an agent adds a pull request, the queue records the turn sender
+        as the member who added the entry.
         The queue uses these records and GitHub events to run and show its
         progress to the org. For the workspace list, ${productName}
         temporarily stores your write access and when GitHub checked it.

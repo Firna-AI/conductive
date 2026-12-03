@@ -178,6 +178,10 @@ My calls, on 2026-11-27, under the decision test of the
   gives the wait, the pull request that blocks it, and the entries that
   leave with a removal. Reason: an agent needs these facts to choose a
   call.
+- **Empty reads (2026-12-03):** the read gives only the queues with
+  entries, as the Merge queue group does. A repository ID that matches no
+  such queue gives an empty list. Reason: the other list calls give an
+  empty list for a filter that matches nothing.
 - **No queuer and no write access in the read.** Reason: write access is
   a fact of the viewer, and a read has no sender (decisions 257 and 282).
   The app names no queuer, so the read does not either. Every member
@@ -230,28 +234,28 @@ The protocol docs state the new calls, their access, and the two
 decisions. The public guides and the legal pages restate what agents can
 do, so they change in the same milestone.
 
-- [ ] Add `docs/protocol/merge-queue-calls.md` with the five calls, their
+- [x] Add `docs/protocol/merge-queue-calls.md` with the five calls, their
       inputs, their replies, their refusals, and queue tools decisions 1
       and 2. Link it from `docs/architecture/protocol-docs.md`.
-- [ ] Replace the line "The agent tools do not add to, remove from, or
+- [x] Replace the line "The agent tools do not add to, remove from, or
       re-order a queue" in `docs/protocol/merge-queue.md` with the rule of
       queue tools decision 1, and link the new page.
-- [ ] Update `docs/protocol/agent-tools.md`: the call count, a queue line
+- [x] Update `docs/protocol/agent-tools.md`: the call count, a queue line
       in the list of calls, and the tool descriptions.
-- [ ] Update `docs/protocol/agent-tool-access.md`, `isolation.md`,
+- [x] Update `docs/protocol/agent-tool-access.md`, `isolation.md`,
       `automation-risks.md`, `tokens-and-secrets.md`,
       `github-tokens-worker.md`, and `agent-instructions.md`, where they
       list what the tools can change or whose token a queue step uses.
       `isolation.md` and `automation-risks.md` also say that a queue
       change from the tools can start restack turns in other workspaces,
       as messages of each queuer.
-- [ ] Read each public guide in `src/marketing/docs/` in full. Update each
+- [x] Read each public guide in `src/marketing/docs/` in full. Update each
       sentence that restates what agents can do or how the queue merges.
-- [ ] Read the Terms and the Privacy page in full, with their parts such
+- [x] Read the Terms and the Privacy page in full, with their parts such
       as `terms-org.ts` and `privacy-*.ts`. Update each sentence that
       restates these facts. When the Terms text changes, set the effective
       date in `src/marketing/terms.ts`.
-- [ ] Delete `plans/follow-ups/merge-queue-agent-tools.md`, because this
+- [x] Delete `plans/follow-ups/merge-queue-agent-tools.md`, because this
       change replaces it.
 
 ## Milestone 2: Shared types

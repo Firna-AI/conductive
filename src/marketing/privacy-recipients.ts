@@ -30,7 +30,9 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         message. A push sends the branch name to GitHub, and each reader of
         the repository sees it. The merge queue asks GitHub to change pull
         request targets, update stacks, rebase branches, and merge pull
-        requests. For cleanup of its GitHub stack, the queue can use the
+        requests. When the queue merges at an agent's request, it uses
+        the GitHub token of the member whose message started the turn.
+        For cleanup of its GitHub stack, the queue can use the
         GitHub token of the member whose action caused an entry to leave.
         It can also use the workspace owner's token. The Mac app checks
         GitHub for updates and downloads new versions. These requests send
@@ -149,13 +151,14 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         this risk when the automation has a pull request trigger and a
         chosen secret.
         Such text can also steer the agent to read and change work across
-        the org, with your workspace
-        tool rights. Messages follow the same session login rules.`,
+        the org, including its merge queues. These actions follow your
+        workspace tool rights. Messages follow the same session login rules.`,
       text`A workspace token is a credential for the workspace tools.
         Any program with that token can read workspace, session, and
-        message details, list sessions and previews, and read chats across
-        its org. It can also list each secret's name, description, and
-        environment variable name. These reads need no running turn.
+        message details, list sessions, previews, and merge queues, and read
+        chats across its org. It can also list each secret's name,
+        description, and environment variable name. These reads need no
+        running turn.
         A copied token keeps this access after the person who copied it
         leaves the org. This access lasts while the token remains valid
         and the org remains active.`,
@@ -164,10 +167,13 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can add, remove, move, and merge queue entries for any workspace
+        in the org.
         The actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
-        in the app. The tools can also run a command with each secret that
-        the session of that turn may use, with no question.`,
+        in the app. Queue changes need the sender's GitHub write access to
+        the repository. The tools can also run a command with each secret
+        that the session of that turn may use, with no question.`,
       text`A watch tells the session that set it once when the watched turn
         finishes, fails, or stops. Its wake can start a new turn after the
         turn that set the watch ended. That new turn acts for the member
@@ -178,8 +184,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         An agent can archive the workspace where it runs, which ends its
         turn. Previews that agents open need sign-in and workspace access.
         The session's login rules apply to messages.
-        An agent can send chat text that it reads to Anthropic, OpenAI,
-        or the chosen endpoint as part of its work.`,
+        An agent can send chat text and merge queue details, including
+        branch names, to Anthropic, OpenAI, or the chosen endpoint.`,
       text`The members of your orgs also see who started each session,
         whose login it uses, and whether it can use that login. For a
         personal login, they also see whether its starter shares it.

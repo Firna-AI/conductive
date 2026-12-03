@@ -180,7 +180,7 @@ Later queue entries wait for those pull requests to merge, then rebase onto the 
 The queue cannot accept pull requests if the default branch requires GitHub's own merge queue.
 It also cannot accept them while another org has entries or is creating its GitHub stack for the same repository.
 
-Add the pull request in one of these places.
+In the app, add the pull request in one of these places.
 
 - Select **Add to merge queue** in the pull request bar.
 - Open the workspace row's menu and select **Add to merge queue**.
@@ -232,6 +232,23 @@ The merge action appears when this pull request and the ones ahead of it are rea
 For example, **Merge with 2 ahead** asks the queue to merge this pull request and the two ahead of it as its next step.
 The first pull request's button names the merge method, such as **Squash and merge**.
 Selecting the action uses your GitHub account and merge method.
+
+### Ask an agent to use the queue
+
+Ask an agent to list the org's merge queues.
+It can add a pull request for any workspace in the org.
+It can also remove, move, or merge that workspace's queue entry.
+Each change uses the GitHub account of the member whose message started the turn.
+That member needs GitHub write access to the repository.
+The queue also uses that member's merge method when the agent asks it to merge.
+An automation run follows the same rules.
+
+When an agent adds a pull request for you, the queue records you as the member who added it.
+The agent must confirm a removal in its tool request if the removal also takes other entries out of the stack.
+
+An agent can ask the queue to merge a pull request as its next step.
+The selected pull request and every entry ahead of it must be ready and in the same GitHub stack.
+The queue asks GitHub to merge them together into the default branch.
 
 ## Mark a draft ready for review
 

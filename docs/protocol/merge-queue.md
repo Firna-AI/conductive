@@ -9,6 +9,8 @@ restacks, the restack turns, and the re-order.
 [Merge queue in the app](merge-queue-in-the-app.md) holds the Merge queue
 group of the workspace list, the controls, and the bar of a queued
 workspace.
+[Merge queue calls](merge-queue-calls.md) holds the calls of the workspace
+tools that read and change a queue.
 [The base of a queued workspace](base-branches.md#the-base-of-a-queued-workspace)
 holds its base branch.
 [The merge queue](github-tokens-worker.md#the-merge-queue) in GitHub
@@ -16,7 +18,9 @@ tokens holds whose GitHub access each step uses.
 
 The terms are those of the [architecture doc](../architecture.md#terms)
 and the terms below. A decision number names a dated record, as
-[Decision numbers](../architecture.md#decision-numbers) says. The
+[Decision numbers](../architecture.md#decision-numbers) says. A queue
+tools decision number names a decision of the change that adds the
+[merge queue calls](merge-queue-calls.md), as that doc says. The
 [mockup catalogue](../mockups/catalogue.md) draws the queue at
 `app/merge-queue` and `app/banner/merge-queue`.
 
@@ -26,7 +30,9 @@ and the terms below. A decision number names a dated record, as
   of an org. They merge into the default branch of the repository.
 - **Entry:** one queued workspace, with its open pull request, its place,
   and its queuer.
-- **Queuer:** the member who added an entry to the queue.
+- **Queuer:** the member who added an entry to the queue. For an add
+  through the workspace tools, the queuer is the
+  [sender](agent-tool-access.md#terms) of the calling turn.
 - **Place:** the position of an entry in its queue. Place 1 merges first.
 - **GitHub stack:** GitHub's own stacked pull requests. The bottom pull
   request targets the trunk. Each pull request above it targets the branch
@@ -77,7 +83,11 @@ and the terms below. A decision number names a dated record, as
   unit leaves.
 - The steps of one queue never run at the same time. Reason: the steps
   read and change the same queue and pull requests.
-- The agent tools do not add to, remove from, or re-order a queue.
+- Agents read every queue of the org through the workspace tools. They
+  also add, remove, move, and merge the entry of each workspace of the org
+  (queue tools decision 1 B). Each change acts for the sender of the
+  calling turn, and needs the GitHub write access of that member, as
+  [Merge queue calls](merge-queue-calls.md) says.
 
 ## Who may join
 
@@ -132,6 +142,9 @@ and the terms below. A decision number names a dated record, as
   above it in its unit leaves with it, in the same leave step. Reason: those
   entries build on its branch. So Remove from queue on a lower entry also
   removes the entries above it in its unit, and its question says so.
+- A removal through the workspace tools that also removes such entries
+  needs a choice, as [Remove an entry](merge-queue-calls.md#remove-an-entry)
+  says (queue tools decision 3 B).
 - These ways were rejected (decision 315):
   - The upper pull request takes any place, and waits until the lower one
     merges. The queue can then hold a layer that cannot merge.
@@ -143,7 +156,7 @@ and the terms below. A decision number names a dated record, as
 - One leave step serves every cause. The causes are:
   - a merge, a close, or a change to draft of the pull request
   - an archive, a repository or branch change, or Continue of the workspace
-  - Remove from queue
+  - Remove from queue, or a removal through the workspace tools
   - a base change on GitHub that the queue did not make
   - a queuer who left the org or lost write access, as
     [The merge queue](github-tokens-worker.md#the-merge-queue) says
@@ -182,6 +195,10 @@ and the terms below. A decision number names a dated record, as
   layer as its next step, without that wait, as
   [Merge on a queued workspace](merge-queue-in-the-app.md#merge-on-a-queued-workspace)
   says (decision 316).
+- A merge call of the workspace tools asks for the same merge, with the
+  GitHub token and the merge method of the sender, as
+  [Merge an entry](merge-queue-calls.md#merge-an-entry) says (queue tools
+  decision 2 B).
 - A click of [Merge stack](merge-queue-in-the-app.md#merge-stack) above a
   queued member unit asks this org's queue to merge through the clicked
   pull request (decision 324). The queue checks the ready prefix, the

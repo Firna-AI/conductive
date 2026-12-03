@@ -133,7 +133,9 @@ says.
 ## Re-order
 
 - A member with write access re-orders a queue with a drag in the group, as
-  [Drags](merge-queue-in-the-app.md#drags) says.
+  [Drags](merge-queue-in-the-app.md#drags) says. An agent re-orders it with
+  the move call of the workspace tools, as
+  [Move an entry](merge-queue-calls.md#move-an-entry) says.
 - A re-order rebuilds the queue's own GitHub stack, because GitHub cannot
   unstack from a place inside a stack. A merge waits for the queue to
   prepare the units that are first in the new order.

@@ -8,7 +8,9 @@ of the [architecture doc](../architecture.md#terms). A decision number
 names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A secrets
 decision number names a decision of the change that adds
-[secrets](secrets.md), as that doc says.
+[secrets](secrets.md), as that doc says. A queue tools decision number
+names a decision of the change that adds the
+[merge queue calls](merge-queue-calls.md), as that doc says.
 
 ## Terms
 
@@ -28,7 +30,8 @@ decision number names a decision of the change that adds
 
 - Each call reaches each workspace of the org of the calling workspace,
   and no workspace of another org (decisions 257 and 277). This holds also
-  for an archive and for a section delete.
+  for an archive, for a section delete, and for a change of a merge queue
+  entry (queue tools decision 1 B).
 - A call that takes a workspace names the calling workspace when it names
   no workspace.
 - The Worker takes the target workspace from its own records, and only
@@ -44,6 +47,8 @@ decision number names a decision of the change that adds
 - A smaller reach for `archive_workspace`, the calling workspace and the
   workspaces that it created, was rejected (decision 277). Tools without
   `delete_section` were rejected too. Reason: all calls keep one reach.
+- Merge queue writes only on the entry of the calling workspace were
+  rejected for the same reason (queue tools decision 1 B).
 - A smaller reach for the turns of automation runs was rejected. Its limit
   must pass to each workspace, session, and message that such a turn
   makes. An automation could then not follow up on its own work.
@@ -54,6 +59,10 @@ decision number names a decision of the change that adds
   `run_with_secrets` names no workspace and no session. It uses only the
   grants of the session of the calling turn, as
   [Secret requests](secret-requests.md) says.
+- `list_merge_queues` reaches the queues of the org of the calling
+  workspace, and only the entries of that org, as
+  [List the merge queues](merge-queue-calls.md#list-the-merge-queues)
+  says.
 - [What the workspace tools reach](isolation.md#what-the-workspace-tools-reach)
   states the risks of this reach.
 
@@ -107,6 +116,10 @@ decision number names a decision of the change that adds
 - So every member can rename and move a workspace, rename, close, and stop
   a session, create and delete sections, and open and close previews, as
   in the app.
+- Only a sender with GitHub write access or more to a repository can add,
+  remove, move, and merge the entries of its merge queue, as in the app
+  (decision 221). Otherwise the write gets HTTP 403 with the error code
+  `merge_queue_write_required`.
 - Every member uses each secret of the org (secrets decision 3 B). So each
   sender can make a run call. Its values still need a grant, as
   [Grants](secrets.md#grants) says.

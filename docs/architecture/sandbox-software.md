@@ -38,8 +38,9 @@ was left out, because the stream protocol of the `claude` program is not a
 published stable API.
 
 The agent tools are an MCP server and a CLI. They manage the workspaces,
-the sessions, the sections, and the port previews of the org, and they ask
-for Mac commands and run commands with the secrets of the org.
+the sessions, the sections, the port previews, and the merge queues of the
+org, and they ask for Mac commands and run commands with the secrets of
+the org.
 [Agent tools](../protocol/agent-tools.md) states their calls. They also
 control the services of their own sandbox through the service manager,
 with no Worker call, as [Service calls](../protocol/service-calls.md)

@@ -216,6 +216,8 @@ Continue uses the GitHub account of the member who selects it for its branch fet
 That account needs read access to the repository.
 A repository change uses the GitHub account of the member who changes it in the same way, for the new repository.
 Selecting a merge action uses your GitHub account, including for a queued pull request.
+An agent changes the merge queue with the GitHub account of the member whose message started its turn.
+That member needs GitHub write access to the repository.
 An automatic merge uses the GitHub account of the member who added the last pull request that the queue asks GitHub to merge.
 GitHub checks that the account has access and that the merge meets the branch rules.
 **Ready for review** also uses the clicking member's GitHub account.
