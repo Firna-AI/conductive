@@ -8,7 +8,7 @@
 
 - **Terms:**
   - **Changes delta:** the event `changes.changed`, an update of the branch changes list with only the rows that change, as `docs/protocol/changes-deltas.md` says.
-  - **Current tab:** a tab whose event socket address has `forms=changes.changed` (`src/shared/events.ts:20`). It gets each changes delta.
+  - **Current tab:** a tab whose event socket address has `forms=changes.changed` (`src/shared/events.ts:36`). It gets each changes delta.
 - **Background:**
   - `FILE_CHANGES_REPORT_MAX_FILES` limits the changes list to 1,000 listed rows (`crates/cnd-runner-interface/src/file_changes.rs:195`, `src/shared/files.ts:50`).
   - On 26 November 2026, Cal chose to raise that limit to about 5,000 files in its own change, and changes deltas as a separate change. Branch `calummoore/truncation-question-lbd6` holds the raise, which has not merged yet.

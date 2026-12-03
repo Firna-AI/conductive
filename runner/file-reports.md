@@ -116,10 +116,12 @@ connection. The reporter compares the display labels after credential
 filtering. The delta carries the complete new header and the positions of
 the new and changed rows. A content edit can produce an empty delta.
 
-Each connection starts its new reports with full lists. A base change or
-a request to repair the changes list also sends a full list. A resend
-uses the saved event payload. For a scan that sends both reports, the
-changes delta or all full changes parts precede the tree update.
+Each connection starts its new reports with full lists. The runner also
+sends a full changes list after a base change, a Git attribute file change,
+or a request to repair the changes list. A Git attribute file change is an
+addition, edit, or removal of a file named `.gitattributes` at any depth.
+A resend uses the saved event payload. For a scan that sends both reports,
+the changes delta or all full changes parts precede the tree update.
 [Changes deltas](../docs/protocol/changes-deltas.md) gives the agreement
 and the fallback rules.
 

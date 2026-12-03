@@ -1,4 +1,4 @@
-//! Changes report edits, selection, base changes, and display labels.
+//! Changes report edits, selection, full reports, and display labels.
 
 use std::sync::Arc;
 
@@ -186,7 +186,7 @@ async fn changes_delta_updates_omitted_totals_and_swaps_rows_at_the_limit() {
 }
 
 #[tokio::test]
-async fn changes_delta_resumes_after_full_reports_for_a_base_change_or_repair() {
+async fn changes_delta_resumes_after_full_reports_for_base_changes_attribute_edits_and_repairs() {
     let mut current = named_snapshot(&[]);
     current.changes.files = vec![changed_file("file", 1, 1, true)];
     let h = Fixture::with_changes_deltas(
@@ -223,7 +223,7 @@ async fn changes_delta_resumes_after_full_reports_for_a_base_change_or_repair() 
     );
 
     current.changes.unpushed_commits = Some(1);
-    *h.current.lock().unwrap() = Some(current);
+    *h.current.lock().unwrap() = Some(current.clone());
     h.files.refresh(false, None, None).await.unwrap();
     let reports = h.take_reports();
     let latest = delta(&reports);
@@ -231,6 +231,35 @@ async fn changes_delta_resumes_after_full_reports_for_a_base_change_or_repair() 
     assert_eq!(latest.base_branch, "next");
     assert_eq!(latest.unpushed_commits, Some(1));
     assert!(latest.upserts.is_empty());
+
+    current
+        .identities
+        .insert("sub/.gitattributes".into(), "attributes".into());
+    *h.current.lock().unwrap() = Some(current.clone());
+    h.files.refresh(false, None, None).await.unwrap();
+    let mut reports = h.take_reports();
+    reports.retain(|report| {
+        matches!(
+            report,
+            RunnerFileEvent::ChangesUpdated { .. } | RunnerFileEvent::ChangesChanged { .. }
+        )
+    });
+    assert!(
+        matches!(reports.as_slice(), [RunnerFileEvent::ChangesUpdated { changes }]
+        if changes.runner_file_revision_part.revision == 6),
+        "expected one full changes report at revision 6 for sub/.gitattributes, got {reports:?}"
+    );
+
+    current
+        .identities
+        .insert("x.gitattributes".into(), "ordinary file".into());
+    *h.current.lock().unwrap() = Some(current);
+    h.files.refresh(false, None, None).await.unwrap();
+    let reports = h.take_reports();
+    assert!(
+        matches!(reports.first(), Some(RunnerFileEvent::ChangesChanged { delta }) if delta.revision == 7),
+        "expected a changes delta at revision 7 for x.gitattributes, got {reports:?}"
+    );
 }
 
 #[tokio::test]

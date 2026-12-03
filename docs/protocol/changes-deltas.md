@@ -70,13 +70,27 @@ says.
   - after each connect, as
     [Parts and revisions](file-reports.md#parts-and-revisions) says
   - after a change of the base commit or of the base branch
+  - after an edit of a Git attribute file, a file named `.gitattributes`
+    that a scan adds, changes, or removes at any depth of the work tree
+    (Cal, 3 December 2026)
   - when the update does not fit one delta
   - while the connection does not agree on deltas
 - A large update never goes as several deltas. Reason: the header of each
   event must match the list after that event.
-- After a change of the base, each listed diff can change with no change
-  of its row. A full list makes each reader read each listed diff again,
-  as [In the browser](#in-the-browser) says. Such changes are rare.
+- Reason: after a change of the base or an edit of a Git attribute file,
+  each listed diff can change with no change of its row. A full list
+  makes each reader read each listed diff again, as
+  [In the browser](#in-the-browser) says. Such changes are rare.
+- For an edit of a Git attribute file, a refresh of each listed row in the
+  folder of that file was rejected. The runner then repeats how Git
+  applies that file, and readers can read unchanged diffs again. A tab
+  that reads each open diff again after each delta was rejected too. An
+  older Mac app then keeps the old diff, and every open diff reads again
+  after each edit.
+- Other sources of Git attributes, such as `.git/info/attributes`, change
+  no file of the work tree. Git settings that change how Git makes a
+  patch, such as `diff.<driver>.xfuncname`, also change no such file. So a
+  change of them sends no full list.
 
 ## The agreement
 
@@ -157,9 +171,9 @@ says.
 - Each open file and diff of a path that a delta removes or upserts reads
   again. This includes the previous path of each renamed row.
 - After a full changes list, each open file and diff of each path of the
-  old and the new list reads again. A change of the base sends a full list
-  because it can change each listed diff without changing its row. A Git
-  attribute edit can also change a listed diff without changing its row.
+  old and the new list reads again. A change of the base and an edit of a
+  Git attribute file send a full list for this reason. Each can change a
+  listed diff without changing its row.
 - [Chat history](chat-history.md) states which deltas the stored history
   keeps.
   [Older runners and readers](file-reports.md#older-runners-and-readers)

@@ -14,6 +14,7 @@ use crate::repository::service::RepositorySnapshot;
 
 use super::parts::split;
 use super::prepare::ReportFilter;
+use super::refreshes::content_paths;
 
 /// The scan for tree comparisons and the separate list for changes deltas.
 #[derive(Default)]
@@ -76,6 +77,9 @@ impl ChangesHistory {
                 && previous.is_some_and(|previous| {
                     previous.base_commit == current.base_commit
                         && previous.changes.base_branch == current.changes.base_branch
+                        && !content_paths(previous, current)
+                            .into_iter()
+                            .any(|path| path.rsplit('/').next() == Some(".gitattributes"))
                 })
         });
         let event = filter.file_report(RunnerFileEvent::ChangesUpdated {
