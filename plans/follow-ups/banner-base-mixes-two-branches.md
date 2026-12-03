@@ -1,0 +1,56 @@
+# The banner base field mixes two branches
+
+- **Severity:** High. **Effort:** Large. **Confidence:** Medium. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, the wider fix of finding 3.
+- **Location:** `src/shared/github.ts:25`, `PullRequest`, and `src/shared/github.ts:58`, `GitHubBanner`. `worker/github/client.ts:129`, the base that the banner gets. `worker/github/app-handler.ts:47`, `bannerForQueue`. `src/shared/output-fields.ts:50`, `filterGitHubBanner`. `src/github/githubParse.ts:82`, `readPullRequest`. `src/github/bannerStatus.ts:110` and `src/github/bannerStatus.ts:144`.
+- **Reason:** The direct fix already corrects the merged label, and the new field changes bar and queue readers outside that change.
+
+- **Terms:**
+  - **Banner state:** the GitHub state of a workspace branch that the pull request bar shows, `GitHubBanner` in `src/shared/github.ts`, which the Worker sends to the app.
+  - **Target branch:** the branch that the work of a workspace targets, stored in `workspaces.base_branch` of D1, or null there for the default branch.
+  - **Pull request base:** the branch on GitHub that the pull request of the workspace branch merges into, or merged into.
+  - **Display label:** a copy of a branch name with each secret value masked, such as `displayBaseBranch`, which `filterGitHubBanner` in `src/shared/output-fields.ts` makes.
+- **Background:**
+  - The app parses the banner state in `src/github/githubParse.ts`. Changes and Create PR use the target branch.
+  - The banner state has one base field, `baseBranch`, with its label `displayBaseBranch`. After the branch `calummoore/change-base-branch-e2ho`, its value depends on the state:
+    - with no pull request: the target branch, or the default branch after GitHub deleted the stored target
+    - with an open pull request outside the merge queue: the pull request base
+    - with an open pull request of a queued workspace: the pull request base, because `bannerForQueue` swaps it in when it sends the state
+    - with a merged pull request: the pull request base
+    - with a closed pull request: the target branch
+  - The snapshot that the Worker stores keeps the target branch in `banner.baseBranch` for a queued workspace. It keeps the pull request base apart, in `pullBaseBranch` of `GitHubSnapshot` in `worker/github/contracts.ts`. The banner state does not send `pullBaseBranch`.
+  - Readers in the app:
+    - `src/github/bannerStatus.ts:110`, the label "Merged into", and `src/github/bannerStatus.ts:144`, the detail of a merge conflict. Both name the pull request base.
+    - `Branches` in `src/github/bannerParts.tsx`, which shows while no pull request exists, and the Create PR prompt in `src/github/barPrompts.ts`. Both name the target branch.
+    - These readers also read `baseBranch`, and the fix must choose the fact of each:
+      - the other prompts in `src/github/barPrompts.ts`
+      - `sameBase` in `src/github/githubClient.ts:143`
+      - the trunk check in `src/github/queueView.ts:139`
+      - Merge latest in `src/shell/workspace/github/merge-latest.ts:62`
+      - the Continue question in `src/shell/workspace/ContinueDialog.tsx:28`
+  - Readers in the Worker read the banner of a snapshot, without the swap of `bannerForQueue`: `readBranchWork` in `worker/github/branch-work.ts` and `needsRead` in `worker/github/refresh-signals.ts`.
+  - Each copy of the Mac app bundles the web app of its own version, as `desktop/README.md:3` says. An older copy reads only `baseBranch`. Its parser drops each field that it does not know.
+  - The Status section of `AGENTS.md` says that older copies of the Mac app must keep working.
+  - The previous Worker and each older stored snapshot send no new field.
+  - The case that started this item: for a merged pull request, the Worker gave the bar the target branch. The bar used it in "Merged into". A local fixture showed "Merged into main" for a pull request that GitHub says merged into `release/next`.
+  - The direct fix sends the pull request base in `baseBranch` for a merged pull request. `docs/protocol/github-banner.md` now says that "Merged into" names the branch that GitHub merged the pull request into.
+- **Problem:** `baseBranch` holds the target branch in some states and the pull request base in others, and a reader cannot tell which one it gets. The "Merged into" label read the target branch where it needed the pull request base.
+- **Impact if no action:** A new reader, or a new state, can show or send the wrong branch, as "Merged into" did. A prompt that names the wrong base can make the agent merge or rebase onto the wrong branch.
+- **Root question:** How does each reader of the banner state get the branch that it needs, the target branch or the pull request base?
+- **Options:**
+  - **A.** Keep one field. Write the meaning of `baseBranch` in each state in the doc comment of `GitHubBanner`. Risk: each new reader must read the comment and choose right. Effort: Small.
+  - **B.** Give every pull request its own base field. Effort: Large. The steps:
+    - Add an optional `baseBranch` and `displayBaseBranch` to `PullRequest` in `src/shared/github.ts`. Fill them from the pull request base in each state, also for a queued workspace and a closed pull request.
+    - Make the label in `filterGitHubBanner`, and parse both fields in `readPullRequest`.
+    - Move each reader in the background to the fact that it needs. Where the new field is absent, fall back to the banner `baseBranch`.
+    - Keep the value of the banner `baseBranch` in each state as it is, for older copies of the Mac app.
+    - Add a test for each moved reader. Keep the test of the merged case in `worker/github/base-moved.test.ts`.
+- **Left out:**
+  - Let the Worker send the finished words, such as "Merged into release", so that the app reads no base. The prompts still need the facts, so this fails the goal.
+  - Replace `baseBranch` with two new fields. Older copies of the Mac app read only `baseBranch`, so they would lose the base. This breaks the rule that older copies keep working.
+- **Wider fix:** B. A separate pull request base stops each view from taking the target branch as the base of the pull request, or the reverse.
+- **Previous examples:** None found of an earlier wrong label. Commit `a89df57e5` added `bannerForQueue`, which swaps the pull request base into `baseBranch` for a queued workspace. So the field already had a second meaning before the branch above.
+- **Related:** `plans/follow-ups/docs-say-bar-always-names-base.md`, the same bar. If the user chooses to show the base in the bar of an open pull request, that bar needs the field of option B.
+- **Recommendation:** B. Each reader then names the fact that it needs, and older Mac app copies keep their field.
+- **Action:** fix after merge, apply B, because the direct fix already corrects the merged label, and B changes bar and queue readers outside this change.

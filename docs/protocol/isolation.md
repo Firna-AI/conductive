@@ -162,9 +162,12 @@ requirements.
   its base on GitHub, as the sender of the turn.
   [Change the target branch](workspace-management.md#change-the-target-branch)
   states the call.
-- GitHub checks the rights of that sender. A later merge of such a pull
-  request goes into the new base, which the pull request bar names. The
-  change deletes no work, and a later call can undo it.
+- GitHub checks the rights of that sender. The pull request on GitHub
+  shows its base. [What the chat shows](chat-and-events.md#what-the-chat-shows)
+  explains when a session shows the target change note.
+- The change deletes no work. A later call can set the previous target
+  again. A base change on a queued workspace also removes it from the
+  merge queue. Returning it to the queue requires a member action.
 - Risk: a read gives each Mac command of a session with its output, as a
   copy does. So sandbox code in each workspace of the org can read output
   from the Mac of a member.

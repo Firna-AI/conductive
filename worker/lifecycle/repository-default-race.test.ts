@@ -1,18 +1,9 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { writeWorkspaceTarget } from '../github/base-data'
 import { activeWorkspace, isProcessed } from '../github/data'
-import {
-  createHarness,
-  TEST_TIME,
-  type TestHarness,
-} from '../test-support/harness'
+import { createHarness, type TestHarness } from '../test-support/harness'
 import { heldOperation } from '../test-support/held-operation'
-import {
-  BASE_CHANGE_JOB_KEY,
-  saveWorkspaceTargetChange,
-} from './base-change-job'
-import { workspaceJobChatStorage } from './base-change-storage'
+import { BASE_CHANGE_JOB_KEY } from './base-change-job'
 import { repositoryDefaultRaceFixture } from './repository-default-race.test-support'
 
 let harness: TestHarness
@@ -218,12 +209,8 @@ it('replaces a default rename during its fetch and leaves its delivery receipt w
     try {
       await fetched.entered
       expect(await f.credentialSender(pending.id)).toBe(f.owner.id)
-      const move = await writeWorkspaceTarget(db, f.binding, 'release', 'main')
+      const move = await f.saveTarget('release')
       expect(move).toMatchObject({ target: 'release' })
-      if (!move) throw new Error('Expected a written target.')
-      await workspaceJobChatStorage(f.storage).transaction((transaction) =>
-        saveWorkspaceTargetChange(transaction, move, TEST_TIME),
-      )
       const next = await f.pending()
       expect(next).toMatchObject({ target: 'release', failures: 0 })
       expect(next?.id).not.toBe(pending.id)
@@ -257,7 +244,6 @@ it('replaces a default rename during its fetch and leaves its delivery receipt w
 
 it('keeps an explicit target when a default rename prepared from an older record arrives later', async () => {
   const f = await repositoryDefaultRaceFixture(harness)
-  const { DB: db } = f.env
   const older = f.older()
   const delivery = f.runDelivery(
     'late-preparation',
@@ -267,12 +253,8 @@ it('keeps an explicit target when a default rename prepared from an older record
   )
   try {
     await older.gate.entered
-    const move = await writeWorkspaceTarget(db, f.binding, 'release', 'main')
+    const move = await f.saveTarget('release')
     expect(move).toMatchObject({ target: 'release' })
-    if (!move) throw new Error('Expected a written target.')
-    await workspaceJobChatStorage(f.storage).transaction((transaction) =>
-      saveWorkspaceTargetChange(transaction, move, TEST_TIME),
-    )
   } finally {
     older.gate.release()
     await delivery

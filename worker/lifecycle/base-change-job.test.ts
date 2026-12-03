@@ -1,20 +1,16 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { moveWorkspaceBase, writeWorkspaceTarget } from '../github/base-data'
-import type { GitHubSnapshot, GitHubWorkspace } from '../github/contracts'
+import { moveWorkspaceBase } from '../github/base-data'
+import type { GitHubSnapshot } from '../github/contracts'
 import { activeWorkspace } from '../github/data'
-import type { ReceiverStorage } from '../members/receiver-storage'
+import { TARGET_PUBLICATION_KEY } from '../github/target-publication'
 import {
   createHarness,
   TEST_TIME,
   type TestHarness,
 } from '../test-support/harness'
 import { heldOperation } from '../test-support/held-operation'
-import {
-  BASE_CHANGE_JOB_KEY,
-  saveBaseChangeJob,
-  saveWorkspaceTargetChange,
-} from './base-change-job'
+import { BASE_CHANGE_JOB_KEY, saveBaseChangeJob } from './base-change-job'
 import { workspaceJobChatStorage } from './base-change-storage'
 import { repositoryDefaultRaceFixture } from './repository-default-race.test-support'
 
@@ -29,25 +25,10 @@ afterAll(async () => {
   await harness.dispose()
 })
 
-async function saveTarget(
-  db: D1Database,
-  storage: ReceiverStorage,
-  workspace: GitHubWorkspace,
-  branch: string,
-  defaultBranch = workspace.defaultBranch,
-) {
-  const move = await writeWorkspaceTarget(db, workspace, branch, defaultBranch)
-  if (move)
-    await workspaceJobChatStorage(storage).transaction((transaction) =>
-      saveWorkspaceTargetChange(transaction, move, TEST_TIME),
-    )
-  return move
-}
-
 it('keeps the new target and its alarm when another write uses an earlier stored base', async () => {
   const f = await repositoryDefaultRaceFixture(harness)
   const { DB: db } = f.env
-  expect(await saveTarget(db, f.storage, f.binding, 'release')).toMatchObject({
+  expect(await f.saveTarget('release')).toMatchObject({
     change: { from: 'main', to: 'release' },
     target: 'release',
   })
@@ -55,8 +36,9 @@ it('keeps the new target and its alarm when another write uses an earlier stored
   expect(pending).toMatchObject({ target: 'release', at: TEST_TIME })
   expect(await f.storage.get('alarm:baseChange')).toBe(TEST_TIME)
   expect(await f.actor.api.storage.getAlarm()).toBe(TEST_TIME)
-  expect(await saveTarget(db, f.storage, f.binding, 'stable')).toBeNull()
+  expect(await f.saveTarget('stable')).toBeNull()
   expect(await f.pending()).toEqual(pending)
+  expect(await f.storage.get(TARGET_PUBLICATION_KEY)).toBeUndefined()
   expect(
     await activeWorkspace(db, f.binding.id, f.binding.orgId),
   ).toMatchObject({
@@ -68,7 +50,7 @@ it('keeps the new target and its alarm when another write uses an earlier stored
 it('drops a saved target when the record changes before the fetch', async () => {
   const f = await repositoryDefaultRaceFixture(harness)
   const { DB: db } = f.env
-  expect(await saveTarget(db, f.storage, f.binding, 'release')).not.toBeNull()
+  expect(await f.saveTarget('release')).not.toBeNull()
   await db
     .prepare('UPDATE workspaces SET base_branch = ? WHERE id = ?')
     .bind('stable', f.binding.id)
@@ -87,8 +69,7 @@ it('drops a saved target when the record changes before the fetch', async () => 
 
 it('revokes the earlier fetch when another explicit target replaces its move', async () => {
   const f = await repositoryDefaultRaceFixture(harness)
-  const { DB: db } = f.env
-  expect(await saveTarget(db, f.storage, f.binding, 'release')).not.toBeNull()
+  expect(await f.saveTarget('release')).not.toBeNull()
   const first = await f.pending()
   if (!first) throw new Error('Expected an explicit move.')
   const fetched = heldOperation()
@@ -101,7 +82,7 @@ it('revokes the earlier fetch when another explicit target replaces its move', a
     await fetched.entered
     expect(await f.credentialSender(first.id)).toBe(f.owner.id)
     const target = { ...f.binding, baseBranch: 'release' }
-    expect(await saveTarget(db, f.storage, target, 'stable')).not.toBeNull()
+    expect(await f.saveTarget('stable', target)).not.toBeNull()
     expect(await f.credentialSender(first.id)).toBeNull()
   } finally {
     fetched.release()
@@ -145,9 +126,7 @@ it('replaces a failed deleted-base move and removes its D1 repair marker', async
   await f.advance()
   const deleted = await f.pending()
   expect(deleted).toMatchObject({ failures: 1, change: snapshot.baseChange })
-  expect(
-    await saveTarget(db, f.storage, f.binding, 'gone-stack'),
-  ).not.toBeNull()
+  expect(await f.saveTarget('gone-stack')).not.toBeNull()
   expect(await f.pending()).toMatchObject({ failures: 0, target: 'gone-stack' })
   expect((await f.pending())?.id).not.toBe(deleted?.id)
   expect(await f.storage.get('github:state')).not.toHaveProperty('baseChange')
@@ -181,9 +160,7 @@ it('installs the live default with a null base even when the repository row stil
     .bind('release', f.binding.id)
     .run()
   const previous = { ...f.binding, baseBranch: 'release' }
-  expect(
-    await saveTarget(db, f.storage, previous, 'trunk', 'trunk'),
-  ).toMatchObject({
+  expect(await f.saveTarget('trunk', previous, 'trunk')).toMatchObject({
     target: null,
     change: { from: 'release', to: 'trunk' },
   })
@@ -234,9 +211,9 @@ it.each([
       .bind(earlier, f.binding.id)
       .run()
     const previous = { ...f.binding, baseBranch: earlier }
-    expect(
-      await saveTarget(db, f.storage, previous, branch, defaultBranch),
-    ).toMatchObject({ target })
+    expect(await f.saveTarget(branch, previous, defaultBranch)).toMatchObject({
+      target,
+    })
     const pending = await f.pending()
     if (!pending) throw new Error('Expected a saved target.')
     // The previous Worker reads only the original job fields.

@@ -9,8 +9,6 @@ import type {
   GitHubWorkspace,
 } from '../github/contracts'
 import { readMergeWorkspace } from '../github/merge-access'
-import { repositoryMemberGitHub } from '../github/member-github'
-import { readMemberOpenPull } from '../github/queue-pulls'
 import { prepareRetarget } from '../github/retarget'
 import {
   commitTargetPublication,
@@ -53,6 +51,13 @@ interface RetargetPorts {
   scheduleFresh(workspace: GitHubWorkspace): Promise<void>
 }
 
+const membershipRequired = () =>
+  new HttpError(
+    403,
+    'membership_required',
+    'The workspace needs a current org member.',
+  )
+
 async function checkRetargetIdle(storage: ReceiverStorage) {
   if (await pendingContinue(storage)) throw continueBusy()
   if (await pendingRepositoryChange(storage)) throw repositoryChangeBusy()
@@ -80,7 +85,7 @@ export async function retargetWorkspace(
   const { storage, state } = ports
   const access = () =>
     readMergeWorkspace(env.DB, orgId, workspaceId, senderUserId)
-  const outcome = await state.run(async () => {
+  const retarget = state.run(async () => {
     await state.recoverTargetPublication(access, dependencies.now)
     return ports.runLifecycle(async (turn) => {
       const binding = await access()
@@ -92,19 +97,31 @@ export async function retargetWorkspace(
       await github.authorize()
       await checkRetargetIdle(storage)
       const before = await scopeForQueueWorkspace(env.DB, binding)
-      const pullNumber = await github.write()
+      const edit = await github.write(turn.outside)
       const workspace = await access()
-      const queue = await scopeForQueueWorkspace(env.DB, workspace)
-      const moveSaved =
-        queue === null &&
-        (await saveRetargetTarget(
+      let queue = await scopeForQueueWorkspace(env.DB, workspace)
+      let moveSaved = false
+      if (queue === null) {
+        const saved = await saveRetargetTarget(
           env,
           ports,
           input,
           workspace,
           github.defaultBranch,
           dependencies.now,
-        ))
+        )
+        if (saved === null) {
+          await access()
+          queue = await scopeForQueueWorkspace(env.DB, workspace)
+          if (!queue)
+            throw new HttpError(
+              404,
+              'workspace_not_found',
+              'The workspace is not available.',
+            )
+        }
+        moveSaved = saved ?? false
+      }
       const liveDefaultTarget =
         queue === null &&
         baseBranch === github.defaultBranch &&
@@ -114,32 +131,32 @@ export async function retargetWorkspace(
       return {
         workspace,
         queue: queue ?? before,
-        queuedWithoutWrite: queue !== null && pullNumber === null,
-        pullNumber,
+        queuedWithoutOpenPull: queue !== null && edit.kind === 'no-open-pull',
+        edit,
         moveSaved,
         liveDefaultTarget,
       }
     })
   })
+  const outcome = await retarget.catch(async (error: unknown) => {
+    if (
+      error instanceof HttpError &&
+      error.code === 'workspace_not_found' &&
+      !(await memberSender(env.DB, orgId, senderUserId))
+    )
+      throw membershipRequired()
+    throw error
+  })
 
-  const { workspace, queue, pullNumber, moveSaved } = outcome
-  if (outcome.queuedWithoutWrite) {
-    // The edit also returns null when an open pull request already matches.
-    const openPull = await hasOpenPull(
-      env,
-      dependencies,
-      workspace,
-      senderUserId,
-    ).catch(() => false)
-    return openPull
-      ? {}
-      : {
-          notice:
-            'The target branch did not change because the merge queue still holds this workspace. Try again after the workspace leaves the queue.',
-        }
-  }
+  const { workspace, queue, edit, moveSaved } = outcome
+  if (outcome.queuedWithoutOpenPull)
+    return {
+      notice:
+        'The target branch did not change because the merge queue still holds this workspace. Try again after the workspace leaves the queue.',
+    }
   let notice: string | undefined
-  if (pullNumber !== null) {
+  if (edit.kind === 'edited') {
+    const { pullNumber } = edit
     notice = `Pull request #${pullNumber} now targets ${baseBranch}.`
     if (queue) {
       // The queue can wait for a GitHub refresh of this workspace during a merge.
@@ -160,7 +177,7 @@ export async function retargetWorkspace(
         : ' The workspace left the merge queue.'
     }
   }
-  if (moveSaved || pullNumber !== null) {
+  if (moveSaved || edit.kind === 'edited') {
     try {
       await ports.refresh(workspace, {
         userId: senderUserId,
@@ -187,22 +204,6 @@ export async function retargetWorkspace(
   }
 }
 
-async function hasOpenPull(
-  env: AppEnv,
-  dependencies: AppDependencies,
-  workspace: GitHubWorkspace,
-  senderUserId: string,
-) {
-  const { checked, fetch, token } = await repositoryMemberGitHub(
-    env,
-    dependencies,
-    workspace,
-    senderUserId,
-  )
-  const live = await checked(() => readMemberOpenPull(fetch, token, workspace))
-  return live.kind === 'open'
-}
-
 async function saveRetargetTarget(
   env: AppEnv,
   ports: RetargetPorts,
@@ -223,12 +224,7 @@ async function saveRetargetTarget(
   const move = workspaceTargetChange(workspace, branch, defaultBranch)
   if (move) {
     const member = await memberSender(env.DB, orgId, senderUserId)
-    if (!member)
-      throw new HttpError(
-        404,
-        'workspace_not_found',
-        'The workspace is not available.',
-      )
+    if (!member) throw membershipRequired()
     const publication = await writeTargetWithNote(env.DB, state, change, move, {
       kind: 'call',
       member,
@@ -243,8 +239,7 @@ async function saveRetargetTarget(
         ),
       },
     })
-    if (!publication)
-      throw new Error('The guarded target write did not match the workspace.')
+    if (!publication) return null
     await change((view) => commitTargetPublication(view, publication))
   }
 

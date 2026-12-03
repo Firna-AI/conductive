@@ -111,11 +111,6 @@ it('refuses invalid branches, missing branches, lost repository access and an ex
   const f = (fixture = await retargetFixture(bundle))
   await expectError(await f.retarget('bad..ref'), 400, 'invalid_input')
   await expectError(await f.retarget('missing'), 404, 'branch_not_found')
-  const defaultHead = f.api.branches.get('refs/heads/main')
-  if (defaultHead === undefined) throw new Error('The default ref is missing.')
-  f.api.branches.delete('refs/heads/main')
-  await expectError(await f.retarget('main'), 404, 'branch_not_found')
-  f.api.branches.set('refs/heads/main', defaultHead)
   f.api.deniedTokens.add(RETARGET_TOKEN)
   await expectError(await f.retarget(), 403, 'github_access_required')
   await expectError(await f.retarget('main'), 403, 'github_access_required')
@@ -155,6 +150,10 @@ it('stores the live default as null and returns its name before the repository r
   f.api.pulls[2].state = 'CLOSED'
   f.api.defaultBranch = 'trunk'
   f.api.branches.set('refs/heads/trunk', 'trunk-tip')
+  const operations: string[] = []
+  f.api.onRequest = async (operation) => {
+    operations.push(operation)
+  }
   const back = await f.retarget('trunk')
   expect(back.status).toBe(200)
   expect(await back.json()).toMatchObject({
@@ -165,6 +164,8 @@ it('stores the live default as null and returns its name before the repository r
     target: null,
     change: { from: 'release/next', to: 'trunk' },
   })
+  expect(operations).toContain('QueuePull')
+  expect(operations).not.toContain('RepositoryBranch')
   expect(f.patches()).toEqual([])
 })
 

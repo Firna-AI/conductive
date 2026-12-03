@@ -10,6 +10,7 @@ import type {
 } from './contracts'
 import {
   githubFailure,
+  githubUrl,
   integer,
   nextPage,
   nodes,
@@ -24,7 +25,7 @@ import { HttpError } from '../http'
 
 interface BranchLookup extends GitHubBranchDependencies {
   defaultBranch: string
-  openPullRequest: boolean
+  openPullRequest: { number: number; url: string } | null
 }
 
 export class GitHubReader {
@@ -125,7 +126,9 @@ export class GitHubReader {
     return this.snapshot(
       firstPage,
       pull,
-      !queued && pull.state === 'OPEN' ? pull.baseBranch : baseBranch,
+      pull.state === 'MERGED' || (!queued && pull.state === 'OPEN')
+        ? pull.baseBranch
+        : baseBranch,
       baseChange,
     )
   }
@@ -235,17 +238,20 @@ export class GitHubReader {
               this.workspace.repositoryId &&
             text(pull.headRefName) === this.workspace.branch
           ) {
-            const openPullRequest = pull.state === 'OPEN'
+            const open = pull.state === 'OPEN'
+            const url = open ? githubUrl(pull.url) : null
+            if (open && url === null) throw githubFailure()
+            const number = integer(pull.number)
             const dependencies = {
-              pullNumber: integer(pull.number),
+              pullNumber: number,
               headBranch: this.workspace.branch,
               headSha,
               fullName,
-              baseBranch: openPullRequest
+              baseBranch: open
                 ? text(pull.baseRefName)
                 : (this.workspace.baseBranch ?? defaultBranch),
               defaultBranch,
-              openPullRequest,
+              openPullRequest: url === null ? null : { number, url },
             }
             this.branchPull = { dependencies, pull }
             return dependencies
@@ -261,7 +267,7 @@ export class GitHubReader {
       fullName,
       baseBranch: this.workspace.baseBranch ?? defaultBranch,
       defaultBranch,
-      openPullRequest: false,
+      openPullRequest: null,
     }
   }
 

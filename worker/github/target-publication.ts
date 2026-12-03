@@ -24,7 +24,6 @@ export async function writeTargetWithNote(
   change: Change,
   move: WorkspaceTargetChange,
   source: TargetChangeNote['source'],
-  github?: TargetPublication['github'],
 ): Promise<TargetPublication | null> {
   const note: TargetChangeNote = {
     type: 'workspace.target-changed',
@@ -32,14 +31,15 @@ export async function writeTargetWithNote(
     baseBranch: move.change.to,
     source,
   }
-  const publication = { move, note, ...(github && { github }) }
+  const publication = { move, note }
   await state.scheduleRefresh(
     { workspace: move.binding, signal: {} },
     30_000,
     retryId(note.noteId),
   )
   await change((view) => view.put(TARGET_PUBLICATION_KEY, publication))
-  if (await applyWorkspaceTarget(db, move)) return publication
+  const memberId = source.kind === 'call' ? source.member.id : null
+  if (await applyWorkspaceTarget(db, move, memberId)) return publication
   await change((view) => discardTargetPublication(view, publication))
   return null
 }

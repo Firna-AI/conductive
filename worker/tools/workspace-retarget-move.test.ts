@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
+import { TARGET_PUBLICATION_KEY } from '../github/target-publication'
 import {
   createGitHubHarness,
   type GitHubTestHarness,
@@ -13,8 +14,63 @@ let f: GitHubTestHarness
 beforeAll(async () => {
   f = await createGitHubHarness()
 })
+beforeEach(async () => {
+  await f.reset()
+})
 afterAll(async () => {
   await f.base.dispose()
+})
+
+it('refuses to change a target without an open pull request when the sender is suspended during the pending note write', async () => {
+  const { orgId, workspace, userId } = await f.seed()
+  const { DB: db } = f.env
+  const actor = f.actor(workspace.id)
+  await saveGitHubTokens(
+    f.env,
+    userId,
+    {
+      accessToken: 'retarget-member',
+      expiresAt: null,
+      refreshToken: null,
+      refreshExpiresAt: null,
+    },
+    TEST_TIME,
+  )
+  f.api.branches.set('refs/heads/release/next', 'release-tip')
+  f.api.pulls[2].state = 'CLOSED'
+  await actor.configure({
+    hooks: {
+      beforeCommit: async (commit) => {
+        if (commit.writes.includes(TARGET_PUBLICATION_KEY))
+          await db
+            .prepare('UPDATE users SET suspended_at = ? WHERE id = ?')
+            .bind(TEST_TIME, userId)
+            .run()
+      },
+    },
+  })
+
+  const result = await actor.rpc.retargetWorkspace({
+    kind: 'retarget',
+    orgId,
+    workspaceId: workspace.id,
+    senderUserId: userId,
+    callerWorkspaceId: workspace.id,
+    callerSessionId: 'origin-session',
+    baseBranch: 'release/next',
+  })
+  expect(result).toMatchObject({
+    ok: false,
+    error: { status: 403, code: 'membership_required' },
+  })
+  expect(
+    await db
+      .prepare('SELECT base_branch FROM workspaces WHERE id = ?')
+      .bind(workspace.id)
+      .first('base_branch'),
+  ).toBeNull()
+  expect(await actor.api.storage.get(BASE_CHANGE_JOB_KEY)).toBeUndefined()
+  expect(await actor.api.storage.get(TARGET_PUBLICATION_KEY)).toBeUndefined()
 })
 
 it('saves a missing move on the next call with the current target after its first save failed', async () => {

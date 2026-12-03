@@ -1,3 +1,4 @@
+import type { QueueTurn } from '../chat/queue-turn'
 import type { AppDependencies, AppEnv } from '../env'
 import { HttpError } from '../http'
 import { checkRepositoryBranch } from './branch-check'
@@ -6,6 +7,11 @@ import { repositoryMemberGitHub } from './member-github'
 import { githubFailure } from './parsers'
 import { changePullRequestBase } from './pull-client'
 import { readMemberOpenPull } from './queue-pulls'
+
+type RetargetEdit =
+  | { kind: 'no-open-pull' }
+  | { kind: 'matching-base' }
+  | { kind: 'edited'; pullNumber: number }
 
 const retargetForbidden = () =>
   new HttpError(
@@ -36,41 +42,45 @@ export async function prepareRetarget(
     senderUserId,
   )
   const { fetch, token, checked, authorize } = member
-  await checked(async () => {
-    try {
-      await checkRepositoryBranch(
-        fetch,
-        token,
-        {
-          githubId: workspace.repositoryId,
-          fullName: workspace.fullName,
-          defaultBranch: workspace.defaultBranch,
-        },
-        branch,
-      )
-    } catch (error) {
-      if (error instanceof HttpError) throw error
-      throw githubFailure()
-    }
-  })
   const live = await checked(() => readMemberOpenPull(fetch, token, workspace))
-  const pull =
-    live.kind === 'open' && live.pull.base !== branch ? live.pull : null
-  if (pull && !(await member.capabilities()).canWrite) throw retargetForbidden()
+  if (branch !== live.defaultBranch)
+    await checked(async () => {
+      try {
+        await checkRepositoryBranch(
+          fetch,
+          token,
+          {
+            githubId: workspace.repositoryId,
+            fullName: live.fullName,
+            defaultBranch: live.defaultBranch,
+          },
+          branch,
+        )
+      } catch (error) {
+        if (error instanceof HttpError) throw error
+        throw githubFailure()
+      }
+    })
+  const pull = live.kind === 'open' ? live.pull : null
+  if (pull && pull.base !== branch && !(await member.capabilities()).canWrite)
+    throw retargetForbidden()
 
   return {
     authorize,
     defaultBranch: live.defaultBranch,
-    write: async () => {
-      if (!pull) return null
+    write: async (outside: QueueTurn['outside']): Promise<RetargetEdit> => {
+      if (!pull) return { kind: 'no-open-pull' }
+      if (pull.base === branch) return { kind: 'matching-base' }
       try {
-        await checked(() =>
-          changePullRequestBase(
-            fetch,
-            token,
-            live.fullName,
-            pull.number,
-            branch,
+        await outside(() =>
+          checked(() =>
+            changePullRequestBase(
+              fetch,
+              token,
+              live.fullName,
+              pull.number,
+              branch,
+            ),
           ),
         )
       } catch (error) {
@@ -87,7 +97,7 @@ export async function prepareRetarget(
         }
         throw error
       }
-      return pull.number
+      return { kind: 'edited', pullNumber: pull.number }
     },
   }
 }

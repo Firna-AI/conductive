@@ -1,10 +1,22 @@
 import { createChatFixture, WORKSPACE_ID } from '../chat/harness.test-support'
+import { workspaceTargetChange } from '../github/base-data'
+import { createGitHubStatePort } from '../github/chat-store'
+import type { GitHubWorkspace } from '../github/contracts'
 import { activeWorkspace } from '../github/data'
 import { handleRepositoryChange } from '../github/repository-change'
+import {
+  commitTargetPublication,
+  writeTargetWithNote,
+} from '../github/target-publication'
+import { WorkspaceGitHubState } from '../github/workspace-state'
 import type { ReceiverStorage } from '../members/receiver-storage'
 import { heldOperation } from '../test-support/held-operation'
 import { TEST_TIME, type TestHarness } from '../test-support/harness'
-import { BASE_CHANGE_JOB_KEY, type BaseChangeJob } from './base-change-job'
+import {
+  BASE_CHANGE_JOB_KEY,
+  saveWorkspaceTargetChange,
+  type BaseChangeJob,
+} from './base-change-job'
 import { LifecycleBoat } from './lifecycle-boat-test-support'
 import { saveRepositoryDefaultChange } from './repository-default-change'
 import { WorkspaceBaseChanges } from './workspace-base'
@@ -31,6 +43,9 @@ export async function repositoryDefaultRaceFixture(harness: TestHarness) {
   ])
   const binding = await activeWorkspace(db, WORKSPACE_ID, f.org.id)
   if (!binding) throw new Error('Missing default-base workspace.')
+  const state = new WorkspaceGitHubState(
+    createGitHubStatePort(f.chat, WORKSPACE_ID, async () => {}),
+  )
   const storage: ReceiverStorage = f.storage
   const boat = new LifecycleBoat()
   boat.states.set('bx_change', 'ready')
@@ -105,6 +120,36 @@ export async function repositoryDefaultRaceFixture(harness: TestHarness) {
     boat,
     binding,
     storage,
+    saveTarget: async (
+      branch: string,
+      workspace: GitHubWorkspace = binding,
+      defaultBranch = workspace.defaultBranch,
+    ) => {
+      const move = workspaceTargetChange(workspace, branch, defaultBranch)
+      if (!move) return null
+      const publication = await writeTargetWithNote(
+        db,
+        state,
+        (work) => state.change(async () => {}, work),
+        move,
+        {
+          kind: 'github',
+          pullRequest: {
+            number: 1,
+            url: `https://github.com/${workspace.fullName}/pull/1`,
+          },
+        },
+      )
+      if (!publication) return null
+      await state.change(
+        async () => {},
+        async (view) => {
+          await saveWorkspaceTargetChange(view, move, TEST_TIME)
+          await commitTargetPublication(view, publication)
+        },
+      )
+      return move
+    },
     older,
     runDelivery,
     lateSave: () => {

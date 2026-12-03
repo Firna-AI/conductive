@@ -241,18 +241,18 @@ it('keeps a null base at a default rename and leaves the cloud move to the repos
 })
 
 it.each([
-  { state: 'MERGED', bannerState: 'merged' },
-  { state: 'CLOSED', bannerState: 'closed' },
+  { state: 'MERGED', bannerState: 'merged', baseBranch: 'release' },
+  { state: 'CLOSED', bannerState: 'closed', baseBranch: 'main' },
 ])(
   'keeps the stored default when the pull request is $bannerState',
-  async ({ state, bannerState }) => {
+  async ({ state, bannerState, baseBranch }) => {
     const f = await h.seed()
     h.api.pulls[2].state = state
     h.api.pulls[2].baseRefName = 'release'
     expect(await readBanner(f)).toMatchObject({
       banner: {
         state: bannerState,
-        baseBranch: 'main',
+        baseBranch,
         pullRequest: { number: 2 },
       },
     })

@@ -1,9 +1,6 @@
 import { githubSummary } from '../../src/shared/github'
 import { HttpError } from '../http'
-import {
-  saveBaseChangeJob,
-  saveWorkspaceTargetChange,
-} from '../lifecycle/base-change-job'
+import { saveBaseChangeJob } from '../lifecycle/base-change-job'
 import { scopeForQueueWorkspace } from '../merge-queue/data'
 import { readStackBelow, readStackPrefix } from '../merge-queue/stack-read'
 import { moveWorkspaceBase, workspaceTargetChange } from './base-data'
@@ -19,11 +16,7 @@ import { recordPullRequestMerge } from './merge-record-data'
 import { hasOpenPullRequest, needsRead, tabReadKey } from './refresh-signals'
 import { saveWorkspaceGitHubSummary } from './summary-data'
 import { readMergeWorkspace } from './merge-access'
-import {
-  commitTargetPublication,
-  writeTargetWithNote,
-  type TargetPublication,
-} from './target-publication'
+import { writeTargetWithNote } from './target-publication'
 import type { WorkspaceGitHubState } from './workspace-state'
 
 // Three fresh reads, one second apart, bound GitHub's merge-state retry work.
@@ -59,7 +52,6 @@ async function readAndCommit(
 ): Promise<GitHubSnapshot | null> {
   let binding = workspace
   let queued = false
-  let targetChange: TargetPublication | null = null
   const authorize = async () => {
     const current =
       signal.requireWritable && signal.userId !== undefined
@@ -140,6 +132,11 @@ async function readAndCommit(
       MERGE_STATE_RETRY_DELAY_MS,
     )
   }
+  const recoverTarget = () =>
+    state.recoverTargetPublication(async () => {
+      await authorize()
+      return binding
+    }, dependencies.now)
   return state.refresh(
     async () => {
       const previous = await state.stored()
@@ -175,6 +172,26 @@ async function readAndCommit(
           signal.pushBranch !== storedTarget
         )
           return null
+        const openPull = branches.openPullRequest
+        if (!queued && openPull && baseBranch !== storedTarget) {
+          await authorize()
+          const move = workspaceTargetChange(
+            binding,
+            baseBranch,
+            branches.defaultBranch,
+          )
+          if (
+            move &&
+            (await writeTargetWithNote(
+              db,
+              state,
+              (work) => state.change(authorize, work),
+              move,
+              { kind: 'github', pullRequest: openPull },
+            ))
+          )
+            await recoverTarget()
+        }
         const snapshot = await reader.read(branches, {
           storedBase: binding.baseBranch ?? null,
           queued,
@@ -198,32 +215,6 @@ async function readAndCommit(
         )
           snapshot.banner.baseMoved = previous.banner.baseMoved
         if (signal.pushBranch === baseBranch) await schedule()
-        if (
-          !queued &&
-          pull &&
-          hasOpenPullRequest(snapshot.banner) &&
-          snapshot.banner.baseBranch !==
-            (binding.baseBranch ?? branches.defaultBranch)
-        ) {
-          await authorize()
-          const move = workspaceTargetChange(
-            binding,
-            snapshot.banner.baseBranch,
-            branches.defaultBranch,
-          )
-          if (move)
-            targetChange = await writeTargetWithNote(
-              db,
-              state,
-              (work) => state.change(authorize, work),
-              move,
-              {
-                kind: 'github',
-                pullRequest: { number: pull.number, url: pull.url },
-              },
-              { snapshot, deliveryId: signal.deliveryId },
-            )
-        }
         return snapshot
       } catch (error) {
         await authorize()
@@ -238,15 +229,6 @@ async function readAndCommit(
     copy,
     {
       prepare: async (transaction, snapshot) => {
-        if (targetChange) {
-          if ((binding.baseBranch ?? null) === targetChange.move.target)
-            await saveWorkspaceTargetChange(
-              transaction,
-              targetChange.move,
-              dependencies.now(),
-            )
-          return commitTargetPublication(transaction, targetChange)
-        }
         if (!queued && !hasOpenPullRequest(snapshot.banner))
           await saveBaseChangeJob(
             transaction,
@@ -255,11 +237,7 @@ async function readAndCommit(
             dependencies.now(),
           )
       },
-      recover: () =>
-        state.recoverTargetPublication(async () => {
-          await authorize()
-          return binding
-        }, dependencies.now),
+      recover: recoverTarget,
     },
   )
 }

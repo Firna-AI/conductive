@@ -21,19 +21,10 @@ export function workspaceTargetChange(
   return { binding: workspace, change: { from, to: branch }, target }
 }
 
-export async function writeWorkspaceTarget(
-  db: D1Database,
-  workspace: GitHubWorkspace,
-  branch: string,
-  defaultBranch: string,
-): Promise<WorkspaceTargetChange | null> {
-  const change = workspaceTargetChange(workspace, branch, defaultBranch)
-  return change && (await applyWorkspaceTarget(db, change)) ? change : null
-}
-
 export async function applyWorkspaceTarget(
   db: D1Database,
   { binding: workspace, target }: WorkspaceTargetChange,
+  memberId: string | null,
 ): Promise<boolean> {
   const result = await db
     .prepare(
@@ -44,6 +35,9 @@ export async function applyWorkspaceTarget(
          WHERE e.workspace_id = workspaces.id AND e.branch = workspaces.branch)
        AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = workspaces.org_id
          AND o.deleted_at IS NULL AND o.suspended_at IS NULL)
+       AND (? IS NULL OR EXISTS (SELECT 1 FROM org_members m
+         JOIN users u ON u.id = m.user_id AND u.suspended_at IS NULL
+         WHERE m.org_id = workspaces.org_id AND m.user_id = ?))
        AND EXISTS (SELECT 1 FROM repositories r
          JOIN github_installations i ON i.id = r.installation_id
          WHERE r.id = workspaces.repository_id AND r.org_id = workspaces.org_id
@@ -56,6 +50,8 @@ export async function applyWorkspaceTarget(
       workspace.orgId,
       workspace.branch,
       workspace.baseBranch ?? null,
+      memberId,
+      memberId,
       workspace.repositoryId,
       workspace.installationId,
       workspace.fullName,

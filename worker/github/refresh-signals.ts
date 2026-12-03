@@ -15,8 +15,8 @@ export function hasOpenPullRequest(banner: GitHubBanner): boolean {
 
 /**
  * Decide from the stored state whether a webhook can change this workspace.
- * A push to another branch matters only to an open pull request into it. A
- * check event that names no branch matters only to an open pull request.
+ * A push to the current target can matter while the banner shows an earlier base.
+ * A check event that names no branch matters only to an open pull request.
  * Without stored state of the current branch, the workspace reads GitHub.
  */
 export function needsRead(
@@ -31,13 +31,13 @@ export function needsRead(
   const { banner } = stored
   const open = hasOpenPullRequest(banner)
   if (!otherPush) return open
-  if (
-    workspace.baseBranch != null &&
-    signal.pushBranch === workspace.baseBranch
-  )
-    return true
+  if (workspace.baseBranch != null)
+    return signal.pushBranch === workspace.baseBranch
+  const { defaultBranch } = workspace
   return (
-    open && signal.pushBranch === (workspace.baseBranch ?? banner.baseBranch)
+    (open && signal.pushBranch === banner.baseBranch) ||
+    (signal.pushBranch === defaultBranch &&
+      (open || banner.baseBranch !== defaultBranch))
   )
 }
 

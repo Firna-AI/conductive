@@ -1,0 +1,40 @@
+# The gate passes exports that only tests use
+
+- **Severity:** Low. **Effort:** Large. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, the wider fix of finding 8.
+- **Location:** `package.json:15`, the `exports:check` script. `package.json:17`, the `check:static` script. `knip.jsonc`, its `entry` and `project` lists.
+- **Reason:** The fix adds a step to the gate, and the always-on rules reserve each new gate check for the user.
+
+- **Terms:**
+  - **Knip:** the tool that `npm run exports:check` runs, with its settings in `knip.jsonc`, to report files, exports, and types that no other file imports.
+  - **Production mode:** the `--production` flag of Knip, which leaves out the tests, so that an export that only tests import counts as unused.
+  - **Static gate:** `npm run check:static`, the first part of the complete gate `npm run check`, which the CI job `Static checks` runs on each pull request.
+- **Background:**
+  - `npm run check:static` runs `npm run exports:check`, which runs `knip` in its default mode.
+  - The default mode reads the tests too. So an export that only a test imports counts as used, and the gate passes.
+  - The branch `calummoore/change-base-branch-e2ho` exported `writeWorkspaceTarget` from `worker/github/base-data.ts`. It wrote a new target branch to D1 without the pending chat note and its recovery.
+  - Only three test files called that function, at four places. Two guides, `worker/github/refresh.md` and `worker/lifecycle/moved-bases.md`, named it as the production entry point.
+  - The static gate passed with it. A code review found it, and the same branch removed it before the merge.
+  - A rough run on 3 December 2026 used a scratch config outside the repository. It marked the app and Worker patterns of `knip.jsonc` with `!`.
+  - That config left out files named `*.test.*` and `*.test-support.*`, and the folders `test-support/` and `dev/`.
+  - In production mode, it reported 184 unused files, 108 unused exports, and 42 unused exported types.
+  - Many of these are test helpers with other names, such as `src/app/test-kit.ts` and the files named `*-test-kit.ts`. Others can be parts that the Mac app, the mockups, or the runner use, because that config left those out.
+  - So the real number of production exports that only tests use is smaller, and nobody has counted it.
+  - Production mode reads only the `entry` and `project` patterns that end with `!`, and the production entries of its plugins.
+- **Problem:** No step of the gate reports production code that only tests use. On 3 December 2026, `npx knip --production` with the current `knip.jsonc` reported nothing. No pattern in `knip.jsonc` ends with the production mark `!`.
+- **Impact if no action:** Tests can set up state through a path that production never runs, so a test can pass while production fails. Guides can send maintainers to such a path, as they did for `writeWorkspaceTarget`.
+- **Root question:** How does the gate catch production code that only tests use?
+- **Options:**
+  - **A.** Add a report command, for example `npm run exports:production`, that runs `knip --production`. Mark the production entries and project patterns in `knip.jsonc` with `!`. Do not add the command to the gate. Reviews and agents run it by hand. Risk: nothing makes anyone run it. Effort: Medium.
+  - **B.** Do A, and add the command to `check:static`, so that a production export that only tests use fails the gate. First clear the current reports. Delete each dead export, and give each test helper a test file name. Keep each remaining export under an ignore entry with its reason. Measure the time that the step adds to the gate. Name the step in the Commands section of `AGENTS.md` and in the command table of `README.md`. This is a new gate check. Effort: Large.
+- **Left out:**
+  - Change nothing and rely on reviews. A review found `writeWorkspaceTarget` only after the gate passed, so this fails the goal.
+  - Another tool, such as `ts-prune`. Knip already runs in the gate and does the same work, so B is better on every point.
+- **Wider fix:** B. It catches each later case in the gate. No structural fix stops a production file from exporting a function that only tests call.
+- **Previous examples:**
+  - `writeWorkspaceTarget` in `worker/github/base-data.ts`, as the background says.
+  - `plans/follow-ups/chat-readme-names-test-file-send.md`: the `sendFileCommand` methods, which only tests call. They are class members, so B reports them only when the `include` list of `knip.jsonc` also has `classMembers`.
+  - `plans/follow-ups/standalone-files-transaction-tests.md`: `durableFilesStorage.transaction`, which only tests call. It is a member, not an export, so B does not report it.
+- **Recommendation:** B. Only a gate step catches each case before the merge, and A depends on someone who runs it.
+- **Action:** ask the user, because B adds a new gate check, and the always-on rules reserve each new gate check for the user.

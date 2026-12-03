@@ -14,6 +14,29 @@ beforeAll(async () => {
   bundle = await outerWorkerBundle('worker/features/entry.test-support.ts')
 })
 
+it('reads the open pull request once when a queued workspace already targets the requested base', async () => {
+  const f = await retargetFixture(bundle)
+  try {
+    expect((await f.queue()).status).toBe(204)
+    const operations: string[] = []
+    f.api.onRequest = async (operation) => {
+      operations.push(operation)
+    }
+
+    const repeat = await f.retarget('main')
+    expect(repeat.status).toBe(200)
+    const reply = await repeat.json()
+    expect(reply).toMatchObject({ workspace: { baseBranch: 'main' } })
+    expect(reply).not.toHaveProperty('notice')
+    expect(operations.filter((operation) => operation === 'QueuePull')).toEqual(
+      ['QueuePull'],
+    )
+    expect(f.patches()).toEqual([])
+  } finally {
+    await f.dispose()
+  }
+})
+
 it('keeps the current target and gives a notice when the queue still holds a closed pull request', async () => {
   const f = await retargetFixture(bundle)
   try {

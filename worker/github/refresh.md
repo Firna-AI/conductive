@@ -13,6 +13,7 @@ Push routing sends the active repository workspaces to their coordinators as can
 A coordinator with a stored state of its current branch decides without GitHub.
 It reads when the pushed branch is its head or the base of its open pull request.
 A push to an explicit workspace base reads it even without an open pull request, so a deleted base can move.
+A push to the default branch can read a workspace with a null target while its banner still shows an earlier base.
 Other pushes to a base of a merged or closed pull request, or to a branch without a pull request, are skipped.
 Without that stored state, the coordinator reads the current head branch, head commit, pull request, and base branch.
 It refreshes when the pushed branch is the head, the live base of an open pull request, or the stored target.
@@ -78,16 +79,19 @@ This includes a workspace in `input` while its agent waits for the user.
 ## The base of an open pull request
 
 Outside the queue, an open pull request, including a draft, supplies the target for the workspace and its banner.
-A merged or closed pull request leaves the stored target in use.
+A merged or closed pull request keeps the stored target.
+The merged banner names the branch where GitHub merged the pull request.
 The private `pullBaseBranch` snapshot field still gives Continue the GitHub base of that pull request.
 [Base branches](../../docs/protocol/base-branches.md#the-base-of-an-open-pull-request) states the follow rule.
 
-The refresh compares the pull request base with the stored target.
+The refresh reads the open pull request's number, URL, and base before it reads checks and reviews for the bar.
+It compares the pull request base with the stored target.
 It resolves a null target against the default branch from the same GitHub read.
-When the target changes, [writeWorkspaceTarget](base-data.ts) checks the earlier base and queue membership before it writes to D1.
+When the target changes, [writeTargetWithNote](target-publication.ts) saves a pending publication and checks the earlier base and queue membership in the D1 write.
 It stores a target on the live default branch as null.
-[saveWorkspaceTargetChange](../lifecycle/base-change-job.ts) then saves the move and its alarm in the snapshot transaction.
-It replaces the earlier saved move and clears its repair marker.
+The pending publication commits the note, the move, and its alarm in one transaction before the rest of the bar read.
+The new move replaces the earlier saved move and clears its repair marker.
+The target and note stay current while the bar waits for merge status or a later page.
 The workspace refresh queue runs this sequence one read at a time.
 
 If GitHub renames its default branch and the open pull request follows that rename, a null target still matches.

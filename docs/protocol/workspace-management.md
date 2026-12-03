@@ -163,9 +163,11 @@ branch, as [Base branches](base-branches.md) says.
 - Reason: Continue, Merge, and Ready for review also refuse the action
   when GitHub cannot answer. Storing the target anyway was rejected.
   The next GitHub read could move it back to the pull request's base.
-- An access, lifecycle, branch, or GitHub refusal keeps the pull request,
-  the workspace record, and the cloud computer in their current state.
-  Reason: no partial change.
+- A refusal before the edit keeps the pull request, the workspace record,
+  and the cloud computer in their current state.
+- If the sender loses access or the workspace is archived during a
+  successful edit, the call returns a refusal. GitHub already has the new
+  base. The next GitHub read follows that base.
 
 ### The reply and the help
 

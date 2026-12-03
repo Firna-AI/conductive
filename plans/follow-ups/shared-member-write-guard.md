@@ -1,0 +1,49 @@
+# Member writers copy the active-member rule
+
+- **Severity:** High. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, the wider fix of finding 1.
+- **Location:** `worker/app-api/shell-guard.ts:16`, `guardedStatement`. `worker/github/base-data.ts`, `applyWorkspaceTarget`. `worker/github/target-publication.ts`, `writeTargetWithNote`. `worker/secrets/access.ts:6` and `worker/secrets/access.ts:13`. `eslint.config.js:62`.
+- **Reason:** The direct fix already guards the target write, and the shared guard changes writers in other areas of `worker/`.
+
+- **Terms:**
+  - **Active-member rule:** the SQL condition that a user is a member of the org, the user is not suspended, and the org is neither deleted nor suspended.
+  - **Shell guard:** `guardedStatement` in `worker/app-api/shell-guard.ts`, which puts the active-member rule into a D1 statement at each `shellGuard` token.
+  - **Target writer:** `applyWorkspaceTarget` in `worker/github/base-data.ts`, which writes the target branch of a workspace to D1.
+  - **Sender:** the member whose message started the turn of the agent, and for whom each write of an agent tool acts.
+- **Background:**
+  - `docs/protocol/agent-tool-access.md` says that at each write, the Worker checks that the sender is still a member of the org and is not suspended. Otherwise the write gets HTTP 403 with the error code `membership_required`.
+  - The agent tool `retarget_workspace` changes the target branch of a workspace. Its call checked the sender before it saved its pending chat note.
+  - The target writer then checked the workspace and the org, but not the sender. In a local Worker fixture, a sender suspended between those steps still stored `release/next` and saved a move. The reply was `404 workspace_not_found`.
+  - The branch `calummoore/change-base-branch-e2ho` fixed that case. `writeTargetWithNote` in `worker/github/target-publication.ts` passes the member of a call note to the target writer. A note of a change on GitHub passes no member, because the GitHub follow rule has no sender.
+  - The target writer checks that member with its own SQL copy of the active-member rule.
+  - The shell guard holds the same rule once. It appends the org and user values after the values of the caller. It needs numbered placeholders, such as `?1`.
+  - It returns a branded `GuardedStatement`. `guardedBatch` and `guardedRun` accept only such a statement.
+  - Five writer files use the shell guard: `worker/app-api/feature-workspaces-data.ts`, `worker/app-api/feature-sections-data.ts`, `worker/app-api/workspace-parent-change-data.ts`, `worker/automations/automation-write-data.ts`, and `worker/automations/automation-capability-statements.ts`.
+  - The lint block at `eslint.config.js:62` rejects raw `prepare`, `batch`, and `run` calls in four of these files. Its message points to the helpers of `worker/app-api/shell-guard.ts`.
+  - The shell guard lives under `worker/app-api/`, the area of the app API. The automation writers import it from there. Most writers in other areas wrote their own copy of the rule.
+  - `secretMemberPredicate` and `secretEditorPredicate` in `worker/secrets/access.ts` are such copies, with plain `?` placeholders. `worker/secrets/writes.ts`, `worker/secrets/capabilities-writes.ts`, and `worker/secrets/grant-data.ts` use them. The editor rule adds the condition that the member is an admin or created the secret.
+  - A search for SQL that joins `org_members` and checks `suspended_at IS NULL` finds about 25 other production files in `worker/`. Some are reads, and some guard writes.
+- **Problem:** Member writers that do not use the shell guard keep their own copies of the active-member rule. A copy can leave out a condition, and the target writer left out the sender until the direct fix.
+- **Impact if no action:** A new member writer can again let a removed or suspended member write, which breaks the rule of `docs/protocol/agent-tool-access.md`. Each new copy adds one more place to fix when the rule changes.
+- **Root question:** How does every member write of the Worker check the active-member rule from one source?
+- **Options:**
+  - **A.** Export one SQL text of the rule from `worker/data/`, as `activeOrgPredicate` in `worker/data/org-access.ts` does for the org. Use it in the target writer and in `worker/secrets/access.ts`. Callers still bind the values by hand, and no type marks a guarded statement. Effort: Small.
+  - **B.** Make one shared member-write guard under `worker/data/`, for example `worker/data/member-guard.ts`, built from the shell guard builder. Effort: Medium. The steps:
+    - Move the builder and its branded statement from `worker/app-api/shell-guard.ts` to the new file. Keep the five writer files on it, and update the import rule and the messages of the lint block.
+    - Give the guard an explicit form for a write that no member starts, such as the GitHub follow rule. The caller then states that the write has no member.
+    - Move the target writer to the guard. Keep the regression test in `worker/tools/workspace-retarget-move.test.ts` that suspends the sender before the update.
+    - Later, move `secretMemberPredicate` and `secretEditorPredicate` of `worker/secrets/access.ts:6` and their three writer files to it. Their SQL then needs numbered placeholders. Keep the editor condition beside the guard.
+    - Update the entry of `shell-guard.ts` in `worker/app-api/README.md` and the link in `worker/automations/README.md`.
+  - **C.** Do B, and add the target writer file and the secret writer files to the lint block at `eslint.config.js:62`. The lint then rejects a raw statement in each of these files. This is a new lint, so it needs the user. Effort: Medium.
+- **Left out:**
+  - A read of the membership before the write. A member can lose access between the read and the write, so it fails the goal.
+  - A D1 trigger. A trigger cannot know which member makes the write.
+- **Wider fix:** B. One builder holds the rule, and the type of its statement shows that the guard is present.
+- **Previous examples:**
+  - Commit `420395094` moved the workspace, parent, section, and automation writers onto one shell guard, and added the lint on four writer files.
+  - The target writer of the background, which left out the sender.
+  - `worker/app-api/archive-data.ts:38` checks the active member and the owner-or-admin right in the same D1 statement as Archive, with its own copy of the rule.
+- **Related:** `plans/follow-ups/move-refusal-code-after-access-race.md`, the refusal side of the same guard. When a guarded write changes nothing, the caller reads again to choose the error, and that item corrects the error of a tool move. The retarget call now reads the sender again to reply `membership_required`. A refusal reader beside the shared guard can serve both.
+- **Recommendation:** B. It keeps one source of the rule for every member writer and keeps GitHub following without a sender. C also stops a raw statement in the guarded files, but only the user can add a lint.
+- **Action:** fix after merge, apply B, because the direct fix already guards the target write, and B changes writers outside this change.

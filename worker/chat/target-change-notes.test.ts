@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { workspaceEventsPath } from '../../src/shared/events'
 import { recordedPullRequest } from '../github/recorded-webhooks'
+import { TARGET_PUBLICATION_KEY } from '../github/target-publication'
 import {
   createGitHubHarness,
   type GitHubTestHarness,
 } from '../github/test-harness'
+import { BASE_CHANGE_JOB_KEY } from '../lifecycle/base-change-job'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { queueId } from '../merge-queue/contracts'
 import { encrypt } from '../security/crypto'
@@ -110,7 +112,7 @@ it('keeps one call note per session through a repeat and a fresh pull request re
   expect(JSON.stringify(agent)).not.toContain('changed the target branch')
 })
 
-it('recovers a GitHub note after a failed state commit and copies D1 without adding it again', async () => {
+it('recovers a GitHub note after a failed move commit and copies D1 without adding it again', async () => {
   const f = await seedTargetSessions(harness)
   const db = harness.env.DB
   const ciphertext = await encrypt(
@@ -133,8 +135,8 @@ it('recovers a GitHub note after a failed state commit and copies D1 without add
     environment: f.environment,
     hooks: {
       beforeCommit: async (commit) => {
-        if (commit.writes.includes('github:state'))
-          throw new Error('Injected GitHub state commit failure.')
+        if (commit.writes.includes(BASE_CHANGE_JOB_KEY))
+          throw new Error('Injected target move commit failure.')
       },
     },
   })
@@ -144,6 +146,9 @@ it('recovers a GitHub note after a failed state commit and copies D1 without add
   expect(await f.target()).toBe(branch)
   expect(await f.notes()).toEqual([])
   expect(await f.actor.api.github.stored()).toBeUndefined()
+  expect(await f.actor.api.storage.get(TARGET_PUBLICATION_KEY)).toMatchObject({
+    move: { target: branch },
+  })
   await f.actor.configure({ environment: f.environment })
   await f.actor.restart()
   await db

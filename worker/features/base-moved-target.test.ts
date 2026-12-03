@@ -1,9 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { writeWorkspaceTarget } from '../github/base-data'
 import { activeWorkspace } from '../github/data'
-import { saveWorkspaceTargetChange } from '../lifecycle/base-change-job'
-import { workspaceJobChatStorage } from '../lifecycle/base-change-storage'
 import { repositoryDefaultRaceFixture } from '../lifecycle/repository-default-race.test-support'
 import { WorkspaceBaseChanges } from '../lifecycle/workspace-base'
 import {
@@ -26,17 +23,8 @@ afterAll(async () => {
 it('resumes and installs a saved target after its fetch failed before hibernation', async () => {
   const f = await repositoryDefaultRaceFixture(harness)
   const { DB: db } = f.env
-  const move = await writeWorkspaceTarget(
-    db,
-    f.binding,
-    'feature/review',
-    'main',
-  )
+  const move = await f.saveTarget('feature/review')
   expect(move).toMatchObject({ target: 'feature/review' })
-  if (!move) throw new Error('Expected a written target.')
-  await workspaceJobChatStorage(f.storage).transaction((transaction) =>
-    saveWorkspaceTargetChange(transaction, move, TEST_TIME),
-  )
   const pending = await f.pending()
   if (!pending) throw new Error('Expected an explicit move.')
   const jobOwner = () =>

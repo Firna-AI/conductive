@@ -1,7 +1,12 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
+import { agentWorkspacePaths } from '../../src/shared/agent-workspaces'
+import { lastShellWorkspaceEvent } from '../app-api/feature-shell.test-support'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
-import { OTHER_WORKSPACE } from '../chat/integration/outer-seed.test-support'
+import {
+  OTHER_WORKSPACE,
+  OUTER_ORG,
+} from '../chat/integration/outer-seed.test-support'
 import { heldOperation } from '../test-support/held-operation'
 import {
   retargetFixture,
@@ -82,7 +87,7 @@ it('returns a record-write failure after the GitHub edit and repairs the record 
   expect(await f.pending()).toMatchObject({ target: 'release/next' })
 })
 
-it('keeps a GitHub refresh behind the retarget write while the write reply is pending', async () => {
+it('commits a chat event during the GitHub edit and keeps GitHub refresh behind it', async () => {
   const f = (fixture = await retargetFixture(bundle))
   const write = heldOperation()
   const operations: string[] = []
@@ -95,6 +100,17 @@ it('keeps a GitHub refresh behind the retarget write while the write reply is pe
   try {
     expect(await f.target(OTHER_WORKSPACE)).toBeNull()
     const refresh = f.refresh()
+    const rename = await f.post(agentWorkspacePaths.rename(OTHER_WORKSPACE), {
+      name: 'Renamed during the edit',
+    })
+    expect(rename.status).toBe(200)
+    expect(
+      await lastShellWorkspaceEvent(f, OUTER_ORG, OTHER_WORKSPACE),
+    ).toMatchObject({
+      type: 'workspace.updated',
+      workspace: { id: OTHER_WORKSPACE, name: 'Renamed during the edit' },
+    })
+    expect(f.api.pulls[2].baseRefName).toBe('main')
     write.release()
     expect((await request).status).toBe(200)
     expect(await refresh).toMatchObject({
