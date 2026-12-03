@@ -37,7 +37,7 @@ File tools stay unavailable after removal.
 ## Find files outside the lists
 
 With current cloud computer software, **All files** lists up to 50,000 files and folders in total.
-**Changes** lists up to 1,000 changed files.
+**Changes** lists up to 2,000 changed files.
 A notice about a limited list gives the number of files or folders left out.
 
 The **Changes** tab and the summary above the list show the number of changed files.

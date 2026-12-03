@@ -11,7 +11,7 @@
 - **Category:** Product bug.
 - **Location:** See the header.
 - **Terms:**
-  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 1,000 changed files.
+  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 2,000 changed files.
   - **Base branch:** The branch that Changes compares with. The runner reads it from the Git setting `branch.<name>.gh-merge-base`, and the Worker asks for the branch of its stored Changes report.
 - **Background:** The runner refreshes the open diff of an omitted path after the base commit changes (`docs/protocol/file-reports.md:178`). The Worker refuses a diff reply that names another branch than the stored Changes report, with HTTP 502 `file_unavailable` (`worker/files/content.ts:78`). The app reads again only the paths of the old and the new Changes list (`src/files/model/files-sync.ts:207`).
 - **Problem:** Two product moves change the base branch name at the same merge base: a rename of the default branch, and the move to the default branch after GitHub deletes a merged base. An open diff of an omitted path that reads between the Git change and the new Changes report gets HTTP 502. The base commit did not change, so the runner sends no refresh, and the new Changes report does not name the path.

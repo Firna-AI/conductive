@@ -49,7 +49,7 @@ function fixtureChange(
 /**
  * The first changed files of the branch in path order, as Changes lists
  * them: the edits of the agent, then the recorded answers. The list holds
- * 1,000 files, and the screens draw the first of them.
+ * 2,000 files, and the screens draw the first of them.
  */
 const listedChanges: readonly ChangedFile[] = [
   ...[...changedFiles].sort((a, b) => a.path.localeCompare(b.path, 'en')),
@@ -168,8 +168,8 @@ function treeRows(parent: string, depth: number): TreeEntry[] {
 /**
  * The limited lists of Checkout address autocomplete after its branch
  * recorded the address answers of its tests again. The branch has 68,412
- * files and folders and changes 2,243 files. All files keeps 50,000 entries
- * and leaves out 18,412. Changes keeps 1,000 files and leaves out 1,243,
+ * files and folders and changes 3,243 files. All files keeps 50,000 entries
+ * and leaves out 18,412. Changes keeps 2,000 files and leaves out 1,243,
  * which add 31,004 lines and remove 9,877. The counts come from the lists,
  * not from the limits.
  */
@@ -179,7 +179,7 @@ export const limitedLists = {
   /** The files and folders that All files leaves out. */
   omittedEntries: 18_412,
   totals: {
-    listed: { files: 1_000, added: 24_862, removed: 7_966 },
+    listed: { files: 2_000, added: 49_724, removed: 15_932 },
     omitted: { files: 1_243, added: 31_004, removed: 9_877 },
   },
 } as const satisfies {

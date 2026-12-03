@@ -26,7 +26,7 @@ async fn production_reporter_enforces_tree_changes_and_context_limits() {
         .iter()
         .map(|entry| entry.path.clone())
         .collect();
-    current.changes.files = current.entries[5_001..6_002]
+    current.changes.files = current.entries[5_001..7_002]
         .iter()
         .map(|entry| changed_file(&entry.path, 1, 0, true))
         .collect();
@@ -54,7 +54,7 @@ async fn production_reporter_enforces_tree_changes_and_context_limits() {
     }
     assert_eq!(
         (tree_entries, changed_files, context_entries),
-        (50_000, 1_000, 5_000)
+        (50_000, 2_000, 5_000)
     );
 }
 
