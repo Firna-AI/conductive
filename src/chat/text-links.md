@@ -37,8 +37,11 @@ which shows its Markdown as typed.
   others.
 - `webLink` checks an address and gives its kind: an app page, a local
   server with its port, or another web page. The caller supplies the app
-  origin and a page check built on `parseRoute`. `appAddress` joins the
-  raw path segments with one slash, then adds the query and hash.
+  origin and `appPage`, which gives the page of the app that an address
+  at the app origin opens. The workspace screen gives `appPageOf` of
+  `src/shell/workspace/app-page.ts`: a page of `parseRoute`, or the
+  Preview tool page of the launch address of a preview. `appAddress` joins
+  the raw path segments with one slash, then adds the query and hash.
 - A bare address shows as the text has it, also in its case, as
   [Bare addresses and Markdown links](../../docs/protocol/chat-links.md#bare-addresses-and-markdown-links)
   says. `bareAddressAt` gives the address as typed, and its link shows
@@ -142,7 +145,7 @@ text. These parts read and draw them:
   holds no link.
 - `AnswerText` and `useChatParts` take the `linkOf` of `useTextLinks`, from
   `src/shell/ui/text-links.tsx`, as the `web` reader. The workspace screen
-  gives that module the app origin, the page check, and the port previews
+  gives that module the app origin, the app page reader, and the port previews
   of the workspace, as
   [The chat of the workspace](../shell/workspace/screen-parts.md#the-chat-of-the-workspace)
   says. Without them, as on the development page, each link opens a new

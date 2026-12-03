@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { parseRoute, routes } from '../../src/app/router'
+import { routes } from '../../src/app/router'
 import { webLink } from '../../src/markdown/web-links'
 import { API_PATHS } from '../../src/shared/api'
 import { workspaceEventsPath } from '../../src/shared/events'
 import { attachmentUploadPartPath } from '../../src/shared/messages'
 import { terminalPaths } from '../../src/shared/terminal'
 import { joinPath } from '../../src/shared/waitlist'
+import { appPageOf } from '../../src/shell/workspace/app-page'
 import { createDesktopServices } from './services'
 
 const pageAddress = window.location.href
@@ -47,8 +48,7 @@ it('classifies a configured Worker app page as an app link from the desktop page
   expect(
     webLink(href, {
       appOrigin: services.appOrigin,
-      isAppPage: (url) =>
-        parseRoute(url.pathname, url.search).screen !== 'not-found',
+      appPage: appPageOf,
     }),
   ).toEqual({ kind: 'app', url: new URL(href), to: path })
 })

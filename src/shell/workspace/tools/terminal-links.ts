@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
 import { useNavigation } from '../../../app/navigation'
-import { parseRoute } from '../../../app/router'
 import { useServices } from '../../../app/services'
 import type { TerminalLinks } from '../../../terminal/terminalLinks'
+import { appPageOf } from '../app-page'
 import { previewPortHref } from './tool-address'
 
 /**
  * What the links of the terminal of a workspace open. A local address
  * opens the Preview tool of the workspace at its port, with the same checks
  * as a typed port. An app page opens in the app, in the same window, as a
- * chip does. Every other link opens in a new tab, or in the default
+ * chip does, and the launch address of a preview opens its page in the
+ * Preview tool. Every other link opens in a new tab, or in the default
  * browser from the Mac app.
  */
 export function useTerminalLinks(
@@ -20,11 +21,7 @@ export function useTerminalLinks(
   const { appOrigin, openInNewTab } = useServices()
   return useMemo<TerminalLinks>(
     () => ({
-      context: {
-        appOrigin,
-        isAppPage: (url) =>
-          parseRoute(url.pathname, url.search).screen !== 'not-found',
-      },
+      context: { appOrigin, appPage: appPageOf },
       open: (link) => {
         if (link.kind === 'local') {
           navigation.push(previewPortHref(orgId, workspaceId, link.port))

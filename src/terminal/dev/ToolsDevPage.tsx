@@ -4,6 +4,7 @@ import { SharedUiThemeProvider } from '@firna/ui/theme'
 import { ToastProvider } from '@firna/ui/toast'
 import { themeFor, tokensCss } from '../../ui/theme'
 import { DesktopTool } from '../../desktop/DesktopTool'
+import { appAddress } from '../../markdown/web-links'
 import { PreviewTool, type PreviewRoute } from '../../previews/PreviewTool'
 import { FIRST_TERMINAL_ID, terminalPaths } from '../../shared/terminal'
 import { OverlayHost } from '../../shell/ui/Overlay'
@@ -105,7 +106,7 @@ export function ToolsDevPage() {
   // The page lists each link that opens, in place of opening it.
   const links = useMemo<TerminalLinks>(
     () => ({
-      context: { appOrigin: window.location.origin, isAppPage: () => true },
+      context: { appOrigin: window.location.origin, appPage: appAddress },
       open: (link) =>
         setTerminalLog((list) => lastOf(list, `open ${JSON.stringify(link)}`)),
     }),
