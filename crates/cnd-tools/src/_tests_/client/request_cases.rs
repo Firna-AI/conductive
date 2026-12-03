@@ -90,6 +90,12 @@ pub(super) fn cases() -> Result<Vec<Case>> {
             json!({"sectionId":"section"}),
         )?,
         write(
+            Name::RetargetWorkspace,
+            json!({"workspaceId":"team / one","baseBranch":"release/next"}),
+            &["workspaces", "team%20%2F%20one", "retarget"],
+            json!({"baseBranch":"release/next"}),
+        )?,
+        write(
             Name::ArchiveWorkspace,
             json!({"workspaceId":"team / one"}),
             &["workspaces", "team%20%2F%20one", "archive"],

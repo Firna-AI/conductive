@@ -1,4 +1,4 @@
-//! Parent-aware workspace replies used through both real tool adapters.
+//! Workspace replies used through both real tool adapters.
 
 #![allow(clippy::unwrap_used)]
 
@@ -58,6 +58,8 @@ pub(super) fn cases() -> Vec<Case> {
     detached["parentId"] = Value::Null;
     detached["parent"] = Value::Null;
     detached["depth"] = json!(0);
+    let mut retargeted = detail();
+    retargeted["baseBranch"] = json!("release/next");
     vec![
         Case {
             name: "create_workspace",
@@ -132,6 +134,28 @@ pub(super) fn cases() -> Vec<Case> {
             reply: json!({"workspace":detached}),
             path: "/v1/tools/workspaces/workspace/move",
             body: Some(json!({"topLevel":true})),
+        },
+        Case {
+            name: "retarget_workspace",
+            cli: vec!["workspaces", "retarget", "--base-branch", "release/next"],
+            fields: json!({"baseBranch":"release/next"}),
+            reply: json!({"workspace":retargeted}),
+            path: "/v1/tools/workspaces/current/retarget",
+            body: Some(json!({"baseBranch":"release/next"})),
+        },
+        Case {
+            name: "retarget_workspace",
+            cli: vec![
+                "workspaces",
+                "retarget",
+                "--workspace",
+                "workspace",
+                "--base-branch=release/next",
+            ],
+            fields: json!({"workspaceId":"workspace", "baseBranch":"release/next"}),
+            reply: json!({"workspace":retargeted, "notice":"Pull request #12 now targets release/next. The workspace left the merge queue."}),
+            path: "/v1/tools/workspaces/workspace/retarget",
+            body: Some(json!({"baseBranch":"release/next"})),
         },
     ]
 }

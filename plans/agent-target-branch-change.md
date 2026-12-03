@@ -285,12 +285,12 @@ Verification logs are in `.context/agent-target-branch-change/m5-checks/`.
 
 Depends on: 5
 
-- [ ] Add the call to `crates/cnd-tools`: `call.rs`, `request.rs`, `cli_parse.rs`, `input/parse.rs`, `reply.rs`, `src/mcp-tools.json`, and `src/help.txt`.
-- [ ] Write its description and help as the design calls say: the target, the write on GitHub, the active turn, the reach, and `--base`.
-- [ ] Name `retarget_workspace` in the tool list of `crates/cnd-runner/src/engine/instructions.rs`.
-- [ ] Test the CLI and MCP adapters as `move_workspace_tests.rs` and `mcp_tests.rs` do, with 33 tools. Test the instructions in `instructions_tests.rs`.
-- [ ] Run the Rust checks of `CLAUDE.md`. Run the generator, and check that `src/shared/generated/` has no diff.
-- [ ] Update the call counts and lists in `crates/cnd-tools/README.md`, `tools/calls.md`, `tools/README.md`, and `runner/agent-tools.md`. Split `tools/calls.md`, which passes 300 lines.
+- [x] Add the call to `crates/cnd-tools`: `call.rs`, `request.rs`, `cli_parse.rs`, `input/parse.rs`, `reply.rs`, `src/mcp-tools.json`, and `src/help.txt`.
+- [x] Write its description and help as the design calls say: the target, the write on GitHub, the active turn, the reach, and `--base`.
+- [x] Name `retarget_workspace` in the tool list of `crates/cnd-runner/src/engine/instructions.rs`.
+- [x] Test the CLI and MCP adapters as `move_workspace_tests.rs` and `mcp_tests.rs` do, with 33 tools. Test the instructions in `instructions_tests.rs`.
+- [x] Run the Rust checks of `CLAUDE.md`. Run the generator, and check that `src/shared/generated/` has no diff.
+- [x] Update the call counts and lists in `crates/cnd-tools/README.md`, `tools/calls.md`, `tools/README.md`, and `runner/agent-tools.md`. Split `tools/calls.md`, which passes 300 lines.
 
 ## Milestone 7: The note of a new target
 

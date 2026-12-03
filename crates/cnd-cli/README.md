@@ -25,7 +25,7 @@ sorts below every release.
 The commands are `runner`, `relay`, `mcp`, `git-credential`, `update`, `disk`,
 `workspaces`, `sessions`, `messages`, `sections`, `repositories`, `models`,
 `previews`, `mac`, `secrets`, and `services`. The workspace commands and
-`mcp` run 27 Worker calls and five local service calls in
+`mcp` run 28 Worker calls and five local service calls in
 [cnd-tools](../cnd-tools/README.md). They preserve the Worker replies and
 refusal codes. `relay` serves previews through [cnd-relay](../cnd-relay/README.md).
 `secrets list` returns metadata only. `secrets run --secret NAME -- <command>`
@@ -191,7 +191,7 @@ cargo run -p cnd-cli -- workspaces create --repository repo-id --message 'Build 
   --start-branch feature/review --base-branch main
 ```
 
-[Workspace tool calls](../../tools/calls.md#workspaces) gives the branch defaults and replay rules.
+[Create a workspace](../../tools/workspaces.md#create-a-workspace) gives the branch defaults and replay rules.
 
 ## Development
 

@@ -11,6 +11,9 @@ use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::mcp::{Mcp, Server};
 use crate::ports::{HttpMock, HttpResponse, RuntimeMock, StreamsMock};
 
+#[path = "mcp_wire_tests.rs"]
+mod mcp_wire_tests;
+
 fn initialize() -> String {
     json!({"jsonrpc":"2.0","id":"init","method":"initialize","params":{"protocolVersion":"unknown-version","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}).to_string()
 }
@@ -131,6 +134,7 @@ async fn separates_protocol_errors_from_tool_errors_and_ignores_notifications() 
             call("unknown", "unknown-tool", json!({})),
             call("array", "create_workspace", json!([])),
             call("missing", "create_workspace", json!({})),
+            call("missing-base", "retarget_workspace", json!({})),
             request(json!(7.0), "tools/list", json!("bad")),
             json!({"jsonrpc":"2.0","method":"tools/call","params":{"name":"list_workspaces"}})
                 .to_string(),
@@ -143,7 +147,7 @@ async fn separates_protocol_errors_from_tool_errors_and_ignores_notifications() 
     .await?;
     assert_eq!(status, 0);
     assert_eq!(errors, Vec::<String>::new());
-    assert_eq!(replies.len(), 11);
+    assert_eq!(replies.len(), 12);
     let by_id = |id: Value| {
         replies
             .iter()
@@ -163,7 +167,7 @@ async fn separates_protocol_errors_from_tool_errors_and_ignores_notifications() 
     let tools = by_id(json!("discovery"))?["result"]["tools"]
         .as_array()
         .ok_or(Error::Input(InputError::Object))?;
-    assert_eq!(tools.len(), 32);
+    assert_eq!(tools.len(), 33);
     for name in ["create_workspace", "create_session", "send_message"] {
         let tool = tools
             .iter()
@@ -186,6 +190,17 @@ async fn separates_protocol_errors_from_tool_errors_and_ignores_notifications() 
         create["inputSchema"]["required"],
         json!(["repositoryId", "firstMessage"])
     );
+    let retarget = tools
+        .iter()
+        .find(|tool| tool["name"] == "retarget_workspace")
+        .ok_or(Error::Reply { mac: false })?;
+    assert_eq!(retarget["inputSchema"]["required"], json!(["baseBranch"]));
+    for field in ["workspaceId", "baseBranch"] {
+        let property = &retarget["inputSchema"]["properties"][field];
+        assert_eq!(property["type"], "string", "{field}");
+        assert_eq!(property["minLength"], 1, "{field}");
+    }
+    assert_eq!(retarget["annotations"]["readOnlyHint"], false);
     let list = tools
         .iter()
         .find(|tool| tool["name"] == "list_workspaces")
@@ -210,10 +225,13 @@ async fn separates_protocol_errors_from_tool_errors_and_ignores_notifications() 
         by_id(json!("init"))?["result"]["protocolVersion"],
         "2025-11-25"
     );
-    assert_eq!(
-        by_id(json!("missing"))?["result"],
-        json!({"isError":true,"content":[{"type":"text","text":"Complete the required workspace fields."}]})
-    );
+    for id in ["missing", "missing-base"] {
+        assert_eq!(
+            by_id(json!(id))?["result"],
+            json!({"isError":true,"content":[{"type":"text","text":"Complete the required workspace fields."}]}),
+            "{id}"
+        );
+    }
     assert_eq!(
         by_id(json!("list"))?["result"],
         json!({"isError":false,"structuredContent":{"workspaces":[]},"content":[{"type":"text","text":"{\"workspaces\":[]}"}]})
@@ -270,44 +288,5 @@ async fn output_failure_sets_exit_one_and_keeps_other_replies() -> Result<()> {
             .collect::<Vec<_>>(),
         vec![json!("init"), json!("ping")]
     );
-    Ok(())
-}
-
-#[tokio::test]
-async fn accepts_lone_surrogates_in_mcp_arguments_and_preserves_the_request_id() -> Result<()> {
-    let (status, replies, errors) = serve_raw(
-        vec![
-            initialize(),
-            initialized(),
-            call("control", "list_workspaces", json!({})),
-            r#"{"jsonrpc":"2.0","id":"surrogate","method":"tools/call","params":{"name":"list_workspaces","arguments":{"query":"before\ud800after"}}}"#.into(),
-            r#"{"jsonrpc":"2.0","\ud800":null,"id":"discarded","i\u0064":"req-\ud800","method":"tools/call","params":{"name":"list_workspaces","arguments":{"query":"before\ud800after"}}}"#.into(),
-            r#"{"jsonrpc":"2.0","id":"req-\ud801","method":"tools/call","params":{"name":"list_workspaces","arguments":{"query":"before\ud801after"}}}"#.into(),
-            r#"{"jsonrpc":"1.0","id":"req-\ud800","method":"ping"}"#.into(),
-            r#"{"jsonrpc":"2.0","id":"req-\ud801","method":"unknown-method"}"#.into(),
-        ],
-        false,
-    )
-    .await?;
-    assert_eq!(status, 0);
-    assert_eq!(errors, Vec::<String>::new());
-    assert_eq!(replies.len(), 7);
-    let result = r#"{"content":[{"type":"text","text":"{\"workspaces\":[]}"}],"structuredContent":{"workspaces":[]},"isError":false}"#;
-    let mut expected = [
-        r#""control""#,
-        r#""surrogate""#,
-        r#""req-\ud800""#,
-        r#""req-\ud801""#,
-    ]
-    .map(|id| format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"result\":{result}}}\n"))
-    .to_vec();
-    expected.extend([
-        r#"{"jsonrpc":"2.0","id":"req-\ud800","error":{"code":-32600,"message":"Invalid JSON-RPC request."}}"#,
-        r#"{"jsonrpc":"2.0","id":"req-\ud801","error":{"code":-32601,"message":"Method not found."}}"#,
-    ].map(|line| format!("{line}\n")));
-    let mut replies: Vec<_> = replies.into_iter().skip(1).collect();
-    replies.sort();
-    expected.sort();
-    assert_eq!(replies, expected);
     Ok(())
 }
