@@ -3,7 +3,7 @@
 This doc holds the requirements and the decisions in force for keyboard
 shortcuts. A shortcut is a key that runs a command of the app, such as ⌘K,
 which opens the command palette. Each person can change the keys of the
-commands on the Keyboard shortcuts tab of the Account page. The terms are
+commands on the Keyboard shortcuts tab of Account settings. The terms are
 those of the [architecture doc](../architecture.md#terms) and the terms
 below. A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A fast mode
@@ -68,7 +68,10 @@ app.
 - The default keys copy the keys of Conductor, except where
   [The keys](keyboard-shortcuts-keys.md) gives another key and its reason.
 - A command without a key in Conductor starts with no key. The person can
-  give it one.
+  give it one. Explain the selection is an exception, as
+  [The default keys](keyboard-shortcuts-keys.md#the-default-keys) says.
+- New terminal is a command too. It starts with no key, although Conductor
+  has one, as [The default keys](keyboard-shortcuts-keys.md#the-default-keys) says.
 - Go to Desktop has no command while the app hides Desktop, as
   [Desktop](workspace-tools.md#desktop) says.
 - The commands come in five groups, as in Conductor: General, View,
@@ -80,9 +83,14 @@ app.
 - The labels use the words of the app and of macOS, such as Stop the agent,
   Switch to org 1, Open workspace 1, and Reopen closed session.
 - The actions of the pull request bar use the labels of its buttons. Merge
-  PR, Continue after merge, and Open PR on GitHub add words. Reason: the
-  Merge button names the merge method, and the bar links the number of the
+  PR, Mark PR ready for review, Continue after merge, and Open PR on GitHub
+  add words. Reason: the Merge button names the merge method, the words
+  Ready for review alone name no step, and the bar links the number of the
   pull request.
+- The user chose the name Mark PR ready for review on 17 November 2026.
+  The names Ready for review and Mark ready for review were rejected.
+  Reason: a palette entry needs a verb and the pull request, as Merge PR
+  has.
 - A command holds at most four keys, in an order.
 - A person can change the keys of each command, also the keys of the
   command palette (decision 190).
@@ -111,7 +119,8 @@ app.
     [Opening an org](org-rail-order.md#opening-an-org) says.
   - Open workspace 1 to 9 opens the workspace at that place among the rows
     that the workspace list shows, counted from the top. A collapsed
-    section and a closed Archived group add no row.
+    section adds only the row of the open workspace, and a closed
+    Archived group adds no row.
   - Previous workspace and Next workspace open the workspace above or
     below the open workspace, among the rows that the list shows.
   - Next workspace that needs input opens the next workspace of the list

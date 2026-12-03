@@ -8,6 +8,9 @@ use crate::runner::RunnerEvent;
 use crate::runner_commands::RunnerCommand;
 use crate::runner_credentials::RunnerLoginKind;
 use crate::runner_files::RunnerFileResponse;
+use crate::runner_repository::RunnerRepositoryMoveRefused;
+use crate::runner_skills::RunnerSkillResult;
+use crate::services::transport::{RunnerServiceCommand, RunnerServiceMessage};
 use crate::wire::ReadonlyVec;
 
 /// RunnerToWorkspace wire alternatives.
@@ -20,6 +23,12 @@ pub enum RunnerToWorkspace {
     RunnerEventEnvelope(RunnerEventEnvelope),
     /// RunnerFileResponse.
     RunnerFileResponse(RunnerFileResponse),
+    /// Skill read result outside the numbered outbox.
+    RunnerSkillResult(RunnerSkillResult),
+    /// RunnerRepositoryMoveRefused.
+    RunnerRepositoryMoveRefused(RunnerRepositoryMoveRefused),
+    /// Optional private services traffic. Never retained in the numbered outbox.
+    RunnerServiceMessage(RunnerServiceMessage),
 }
 
 /// The bearer token authenticates the outbound socket on the machine hostname.
@@ -38,11 +47,40 @@ pub enum RunnerHello {
         workspace_id: String,
         /// streamId.
         stream_id: String,
+        /// One runner program start, retained across reconnections and fresh links.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        process_start_id: Option<String>,
         /// loginKinds.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         #[ts(as = "Option<ReadonlyVec<RunnerLoginKind>>")]
         login_kinds: Option<Vec<RunnerLoginKind>>,
+        /// The runner's repository folder. Its presence means that the runner
+        /// accepts repository.move. Older runners omit it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        repository_folder: Option<String>,
+        /// Offer complete tool sources in private numbered parts.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        complete_tool_details: Option<bool>,
+        /// True while this runner's repository file server listens.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        file_server: Option<bool>,
+        /// This runner answers skill reads.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        skill_reads: Option<bool>,
+        /// This runner can deliver app notes and acknowledge the lines read.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        capability_notices: Option<bool>,
+        /// Offer independent service traffic. Absent means no service support.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        services: Option<bool>,
     },
 }
 
@@ -77,6 +115,8 @@ pub enum WorkspaceToRunner {
     RunnerResend(RunnerResend),
     /// RunnerCommand.
     RunnerCommand(Box<RunnerCommand>),
+    /// Optional services controls, outside the stored chat command union.
+    RunnerServiceCommand(RunnerServiceCommand),
 }
 
 /// On welcome, discard confirmed outbox entries and resend every later entry.
@@ -101,6 +141,14 @@ pub enum RunnerWelcome {
         /// confirmedThrough.
         #[ts(type = "number")]
         confirmed_through: u64,
+        /// Accept the optional complete tool source offer.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        complete_tool_details: Option<bool>,
+        /// Accept independent services only when hello also offered them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        services: Option<bool>,
     },
 }
 

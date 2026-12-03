@@ -1,6 +1,6 @@
 import type { Session } from '../../shared/generated/Session'
 import type { ReactNode } from 'react'
-import { LinkedLine } from '../../../docs/mockups/src/components/chat/LinkedLine'
+import { LinkedLine } from '../../ui/components/chat/LinkedLine'
 import { nameLabel } from '../../shared/name-label'
 
 import type { ChatSnapshot } from '../state/chat-snapshot'
@@ -14,7 +14,7 @@ import type { TranscriptInsert } from '../../shared/transcript/transcript-entrie
  * line shows.
  */
 export function sourceInsert(
-  snapshot: ChatSnapshot,
+  snapshot: Pick<ChatSnapshot, 'sessions' | 'history'>,
   session: Session | null,
   onOpen: (sessionId: string) => void,
 ): TranscriptInsert<ReactNode> | null {

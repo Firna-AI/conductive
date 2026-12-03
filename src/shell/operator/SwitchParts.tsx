@@ -1,9 +1,9 @@
 import { CircleAlert, DoorClosed, DoorOpen } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
+import { Notice } from '../../ui/components/common/Notice'
 import {
   waitlistOffTitle,
   waitlistWords,
-} from '../../../docs/mockups/src/components/operator/codeCopy'
+} from '../../ui/components/operator/codeCopy'
 import { useServices } from '../../app/services'
 import { useStore } from '../../app/store'
 import { ActionButton } from '../ui/actions'
@@ -73,22 +73,18 @@ export function TurnOffDialog(props: {
   const turnOff = useQuestion(props.turnOff, props.close)
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={turnOff.pending} onPress={turnOff.dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={turnOff.pending}
-            icon={DoorOpen}
-            onPress={() => turnOff.run()}
-            tone="primary"
-          >
-            {waitlistWords.confirmOff}
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={turnOff.pending}
+          icon={DoorOpen}
+          onPress={() => turnOff.run()}
+          tone="primary"
+        >
+          {waitlistWords.confirmOff}
+        </ActionButton>
       }
-      close={turnOff.dismiss}
+      busy={turnOff.pending}
+      close={props.close}
       title={waitlistWords.question}
     >
       {waitlistWords.questionText(props.waiting).map((text) => (

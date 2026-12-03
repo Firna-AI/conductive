@@ -5,26 +5,38 @@ import {
   FileCode,
   FileDiff,
   FileText,
+  Globe,
   MessageSquare,
+  SquareSlash,
   SquareTerminal,
-  X,
 } from 'lucide-react'
-import { Menu, type MenuEntry } from '../common/Menu'
+import { menu as menuPart } from '../../entries/components/common/Menu.mockup'
+import type { MenuEntryData } from '../../entries/components/common/menuEntries'
 import { ScreenLink } from '../common/ScreenLink'
-import { IconButton } from '../common/actions'
-import a11y from '../common/a11y.module.css'
-import { classes } from '../common/classes'
-import { RenameField } from './RenameField'
-import tabDrag from './TabDrag.module.css'
-import styles from './WorkspaceTabs.module.css'
+import { iconButton } from '../../entries/components/common/actions.mockup'
+import a11y from '../../../../../src/ui/components/common/a11y.module.css'
+import { classes } from '../../../../../src/ui/components/common/classes'
+import { renameField } from '../../entries/components/workspace/RenameField.mockup'
+import { sessionTabIcon } from '../../entries/components/workspace/SessionTabIcon.mockup'
+import tabDrag from '../../../../../src/ui/components/workspace/TabDrag.module.css'
+import styles from '../../../../../src/ui/components/workspace/WorkspaceTabs.module.css'
 
 /**
  * The kind of a tab, which sets its icon: a session, or the icon that All
  * files gives a code file, a Markdown file, or another file, or a diff, or
- * a terminal of the Terminal tool.
+ * a terminal of the Terminal tool, or the one Preview tab of the centre
+ * row (decision 288), or a skill, with the skill icon of its chip (skill
+ * tab decision 1 B).
  */
 export type TabKind =
-  'session' | 'code' | 'markdown' | 'file' | 'diff' | 'terminal'
+  | 'session'
+  | 'code'
+  | 'markdown'
+  | 'file'
+  | 'diff'
+  | 'terminal'
+  | 'preview'
+  | 'skill'
 
 export type WorkspaceTab = {
   key: string
@@ -33,15 +45,26 @@ export type WorkspaceTab = {
   /** The screen that the tab shows, when the mockups draw it. */
   to?: string
   selected: boolean
+  running?: boolean
   /**
-   * The temporary tab, from decision 284: the next press on a file or a
-   * diff replaces its file. Only its title changes, in italics.
+   * The temporary tab, from decision 284: the next press on a file, a diff,
+   * or a skill replaces it (skill tab decision 2 A). Only its title
+   * changes, in italics.
    */
   temporary?: boolean
+  /**
+   * The label of the file can hide a secret value: it holds "[redacted]",
+   * or the app does not know the name of the file yet. Its menu then
+   * leaves out Copy path.
+   */
+  hidesPath?: boolean
 }
 
 /** The open menu of a tab: beside it, or in a sheet that the screen draws. */
-export type OpenTabMenu = { entries: readonly MenuEntry[]; anchored: boolean }
+export type OpenTabMenu = {
+  entries: readonly MenuEntryData[]
+  anchored: boolean
+}
 
 const icons: Readonly<Record<TabKind, LucideIcon>> = {
   session: MessageSquare,
@@ -50,6 +73,8 @@ const icons: Readonly<Record<TabKind, LucideIcon>> = {
   file: File,
   diff: FileDiff,
   terminal: SquareTerminal,
+  preview: Globe,
+  skill: SquareSlash,
 }
 
 /**
@@ -63,7 +88,14 @@ function TabContent(props: { tab: WorkspaceTab }) {
   const Icon = icons[tab.kind]
   return (
     <>
-      <Icon aria-hidden className={styles.icon} size={13} />
+      {tab.kind === 'session' ? (
+        <sessionTabIcon.Component
+          moklyInstance="session-icon"
+          running={tab.running ?? false}
+        />
+      ) : (
+        <Icon aria-hidden className={styles.icon} size={13} />
+      )}
       <span
         className={classes(styles.title, tab.temporary && styles.temporary)}
       >
@@ -110,7 +142,14 @@ export function TabItem(props: {
 }) {
   const { tab, menu } = props
   const closable = props.closable ?? true
-  const close = <IconButton icon={X} label={`Close ${tab.title}`} quiet />
+  const close = (
+    <iconButton.Component
+      icon="x"
+      label={`Close ${tab.title}`}
+      moklyInstance="close"
+      quiet
+    />
+  )
   if (props.renaming) {
     return (
       <li
@@ -120,7 +159,7 @@ export function TabItem(props: {
           styles.renaming,
         )}
       >
-        <RenameField title={tab.title} />
+        <renameField.Component title={tab.title} />
       </li>
     )
   }
@@ -152,9 +191,10 @@ export function TabItem(props: {
         </span>
       ) : null}
       {menu?.anchored ? (
-        <Menu
+        <menuPart.Component
           entries={menu.entries}
           label={tab.title}
+          moklyInstance="menu"
           placement="below-start"
         />
       ) : null}

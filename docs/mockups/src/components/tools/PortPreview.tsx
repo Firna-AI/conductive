@@ -1,4 +1,5 @@
-import { Plus, RotateCw } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { ListeningPort } from '../../../../../src/shared/generated/ListeningPort'
 import {
   detectedServers,
   openPort,
@@ -7,19 +8,30 @@ import {
   serversUnavailable,
 } from '../../fixtures/previews'
 import { paths } from '../../paths'
-import { LostUpdateRow } from '../chat/LostUpdate'
-import { IconButton } from '../common/actions'
-import { ExternalLink } from '../common/ExternalLink'
+import { defined, plainData } from '../../defined'
+import { lostUpdateRow } from '../../entries/components/chat/LostUpdate.mockup'
+import { iconButton } from '../../entries/components/common/actions.mockup'
+import { externalLink } from '../../entries/components/common/ExternalLink.mockup'
 import { ScreenLink } from '../common/ScreenLink'
-import { PortMessage, ServerList } from './PortForm'
-import { PreviewTabs } from './PreviewTabs'
-import { portFormCopy, previewTabLabel, serverDescription } from './previewCopy'
-import { StorefrontPage } from './StorefrontPage'
+import {
+  portMessage,
+  serverList,
+} from '../../entries/components/tools/PortForm.mockup'
+import { previewTabs as previewTabsPart } from '../../entries/components/tools/PreviewTabs.mockup'
+import {
+  expandedPreviewCopy,
+  portFormCopy,
+  previewTabLabel,
+  serverDescription,
+} from '../../../../../src/ui/components/tools/previewCopy'
+import { storefrontPage } from '../../entries/components/tools/StorefrontPage.mockup'
 import styles from './PortPreview.module.css'
 
 /**
- * The states of the Preview tool: a preview in its frame, or "+" beside
- * the tabs of the open previews. With no preview open, the port form lists
+ * The states of the Preview tool: open previews, or on a phone "+" beside
+ * their tabs. A phone shows the open preview in a frame of the tool, and
+ * the desktop in the Preview tab of the centre row. With no preview open,
+ * the port form lists
  * the servers that the runner detects, says that it reports none, or reads
  * as before when the app has no report, as for an older image. After a
  * failed repair of the list, the form keeps its last list under a notice.
@@ -36,87 +48,215 @@ export const previewStates = [
 export type PreviewState = (typeof previewStates)[number]
 
 /**
+ * The services of the report, above the servers, and the servers that the
+ * list shows beside them: each server that no service holds, in place of
+ * every detected server. Without `servers`, the list shows the servers that
+ * it shows with no services. The section is React content, so a registered
+ * part takes it in a slot, and the servers as data.
+ */
+export type PreviewServices = {
+  section: ReactNode
+  servers?: readonly ListeningPort[]
+}
+
+/**
  * A tab for each open preview: the port and the cut name of its server.
  * The tooltip and the spoken name give the full name and the folder.
+ * `current` is the port of the preview that shows, or null for none.
  */
-function previewTabs(adding: boolean) {
+function previewTabs(current: number | null) {
   return openPorts.map((port) => {
     const server = detectedServers.find((each) => each.port === port)
     return {
       label: previewTabLabel(port, server),
       title: server ? serverDescription(server) : undefined,
       to: paths.preview,
-      selected: !adding && port === openPort,
+      selected: port === current,
     }
   })
 }
 
 /**
- * The open previews of the sandbox. A preview shows in a frame, with a link
- * to a new tab. Each tab closes its preview with the Close button beside
- * its label. After "+", no tab is current, and the port form lists the
- * servers that have no preview yet.
+ * Reload, Expand, and Open of the page that shows. Open opens `href` in a
+ * new tab: by default the launch address of the open port preview. Expand
+ * shows only on desktop, with `expandTo`, the screen of the page in its
+ * large window over the whole app.
  */
-function PortPreview(props: { adding: boolean }) {
-  const { adding } = props
-  const unopened = detectedServers.filter(
-    (server) => !openPorts.includes(server.port),
+export function PreviewActions(props: { href?: string; expandTo?: string }) {
+  return (
+    <>
+      <iconButton.Component
+        icon="rotate-cw"
+        label="Reload"
+        moklyInstance="reload-preview"
+      />
+      {props.expandTo ? (
+        <ScreenLink asChild to={props.expandTo}>
+          <iconButton.Component
+            icon="maximize-2"
+            label={expandedPreviewCopy.expand}
+            moklyInstance="expand-preview"
+          />
+        </ScreenLink>
+      ) : null}
+      <span className={styles.link}>
+        <externalLink.Component
+          href={props.href ?? previewUrl}
+          label="Open in new tab"
+          moklyInstance="open-preview"
+        >
+          Open
+        </externalLink.Component>
+      </span>
+    </>
   )
+}
+
+/**
+ * The open previews on a phone. A preview shows in a frame, with a link to
+ * a new tab. Each tab closes its preview with the Close button beside its
+ * label. After "+", no tab is current, and the port form lists the servers
+ * that have no preview yet.
+ */
+function PhonePreview(props: { adding: boolean; services?: PreviewServices }) {
+  const { adding, services } = props
   return (
     <div className={styles.preview}>
       <div className={styles.toolbar}>
         {/* Beside the actions of the frame, two named tabs do not fit. */}
-        <PreviewTabs fadeEnd={!adding} tabs={previewTabs(adding)} />
+        <previewTabsPart.Component
+          fadeEnd={!adding}
+          moklyInstance="preview-tabs"
+          tabs={plainData(previewTabs(adding ? null : openPort))}
+        />
         {adding ? (
-          <IconButton icon={Plus} label="Preview another port" pressed />
+          <iconButton.Component
+            icon="plus"
+            label="Preview another port"
+            moklyInstance="preview-another-port"
+            pressed
+          />
         ) : (
           <ScreenLink asChild to={paths.previewAnotherPort}>
-            <IconButton icon={Plus} label="Preview another port" />
+            <iconButton.Component
+              icon="plus"
+              label="Preview another port"
+              moklyInstance="preview-another-port"
+            />
           </ScreenLink>
         )}
         <span className={styles.spacer} />
-        {adding ? null : (
-          <>
-            <IconButton icon={RotateCw} label="Reload" />
-            <span className={styles.link}>
-              <ExternalLink href={previewUrl} label="Open in new tab">
-                Open
-              </ExternalLink>
-            </span>
-          </>
-        )}
+        {adding ? null : <PreviewActions />}
       </div>
       {adding ? (
-        <ServerList servers={unopened} />
+        <serverList.Component
+          moklyInstance="server-list"
+          servers={services?.servers ?? unopened()}
+          {...defined({ services: services?.section })}
+        />
       ) : (
         <div className={styles.frame}>
-          <StorefrontPage />
+          <storefrontPage.Component moklyInstance="storefront-page" />
         </div>
       )}
     </div>
   )
 }
 
-/** The Preview tool in one of its states. */
-export function PreviewTool(props: { state: PreviewState }) {
+/**
+ * The tool in the tools panel of the desktop (decisions 290 and 291). It
+ * has no bar: each port has its own Preview tab in the centre row, with
+ * Reload and Open in the bar of that tab. The tool lists each port, also
+ * the ports that have a tab. A click on a port shows its tab, or opens one.
+ * The row of the shown tab is the current one. The user does not end a
+ * preview: it ends by itself when the cloud computer stops (decisions 292
+ * and 294).
+ */
+function PanelPreview(props: {
+  shown: number | null
+  services?: PreviewServices
+}) {
+  return (
+    <div className={styles.preview}>
+      <serverList.Component
+        current={props.shown}
+        moklyInstance="server-list"
+        servers={props.services?.servers ?? detectedServers}
+        {...defined({ services: props.services?.section })}
+      />
+    </div>
+  )
+}
+
+/** The servers that have no preview yet, in the order of their ports. */
+function unopened() {
+  return detectedServers.filter((server) => !openPorts.includes(server.port))
+}
+
+/**
+ * The Preview tool in one of its states. `frame` draws the page in the
+ * tool, as a phone does. Without it, the page shows in the Preview tab of
+ * its port in the centre row. On desktop, "+" and its `adding` state do not exist, so
+ * `adding` draws the open previews. Each list shows `services` above its
+ * servers, also when the runner reports no server, because a service can
+ * listen on no port.
+ */
+export function PreviewTool(props: {
+  state: PreviewState
+  frame: boolean
+  /** The port of the Preview tab that shows on desktop, or null. */
+  shownPort: number | null
+  services?: PreviewServices
+}) {
+  const { services } = props
+  const open = props.frame ? (
+    <PhonePreview adding={props.state === 'adding'} services={services} />
+  ) : (
+    <PanelPreview services={services} shown={props.shownPort} />
+  )
+  const list = (
+    <serverList.Component
+      moklyInstance="server-list"
+      servers={services?.servers ?? detectedServers}
+      {...defined({ services: services?.section })}
+    />
+  )
   switch (props.state) {
     case 'open':
-      return <PortPreview adding={false} />
     case 'adding':
-      return <PortPreview adding />
+      return open
     case 'detected':
-      return <ServerList servers={detectedServers} />
+      return list
     case 'no-servers':
-      return <PortMessage body={portFormCopy.noServers} />
+      return services ? (
+        <serverList.Component
+          moklyInstance="server-list"
+          servers={[]}
+          {...defined({ services: services.section })}
+        />
+      ) : (
+        <portMessage.Component
+          body={portFormCopy.noServers}
+          moklyInstance="port-message"
+        />
+      )
     case 'no-report':
-      return <PortMessage body={portFormCopy.body} />
+      return (
+        <portMessage.Component
+          body={portFormCopy.body}
+          moklyInstance="port-message"
+        />
+      )
     case 'repair-failed':
       // The notice joins the list, as the notice of a file list joins the
       // file lists. The last list and the field stay usable.
       return (
         <>
-          <ServerList servers={detectedServers} />
-          <LostUpdateRow repair={serversUnavailable} />
+          {list}
+          <lostUpdateRow.Component
+            moklyInstance="lost-servers"
+            repair={serversUnavailable}
+          />
         </>
       )
   }

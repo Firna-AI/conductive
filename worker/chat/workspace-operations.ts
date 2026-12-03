@@ -8,6 +8,10 @@ import {
 } from './first-message'
 import type { ChatStore } from './store'
 import type { ChatDependencies } from './types'
+import type {
+  ChatWorkspaceSummary,
+  ChatWorkspaceSummaryOptions,
+} from './workspace-summary'
 import { stopDispatchedTurns } from './workspace-stop'
 import { manageToolSession } from './tool-session-management'
 import type { ToolSessionManagement } from '../tools/services'
@@ -22,7 +26,8 @@ interface WorkspaceOperationOptions {
   workspaceId(): string | null
   bind(id: string): void
   publish(events: readonly WorkspaceEventEnvelope[]): void
-  closeRunner(): void
+  closeRunner(workspaceId: string): Promise<void>
+  closeRunnerAfterRestartFailure(): void
   flushRunner(): Promise<void>
 }
 
@@ -73,7 +78,7 @@ export class WorkspaceOperations {
     })
   }
 
-  summary(workspaceId?: string) {
+  summary(workspaceId?: string, options?: ChatWorkspaceSummaryOptions) {
     const { store, bind, publish } = this.options
     return store.run(async () => {
       const id =
@@ -85,7 +90,16 @@ export class WorkspaceOperations {
           working: false,
         }
       bind(id)
-      return store.change(id, (view) => view.workspaceSummary(), publish)
+      return store.change(
+        id,
+        async (view): Promise<ChatWorkspaceSummary> => {
+          const summary = await view.workspaceSummary()
+          if (!options?.messageWaiting) return summary
+          const waitingAt = await view.oldestWaitingMessageAt()
+          return { ...summary, messageWaiting: waitingAt !== undefined }
+        },
+        publish,
+      )
     })
   }
 
@@ -111,16 +125,33 @@ export class WorkspaceOperations {
     )
   }
 
-  async stop(workspaceId: string): Promise<void> {
-    const { store, bind, publish, closeRunner } = this.options
+  async stop(
+    workspaceId: string,
+    keepQueued?: boolean,
+    restartFailed?: boolean,
+  ): Promise<void> {
+    const { store, bind, publish, closeRunner, dependencies } = this.options
     bind(workspaceId)
-    closeRunner()
+    if (restartFailed) this.options.closeRunnerAfterRestartFailure()
+    else await closeRunner(workspaceId)
     await store.change(
       workspaceId,
       async (transaction) => {
         await transaction.emit({ type: 'ports.updated', ports: null })
-        await stopDispatchedTurns(transaction)
+        await stopDispatchedTurns(
+          transaction,
+          keepQueued ? dependencies.randomId : undefined,
+        )
       },
+      publish,
+    )
+  }
+
+  stopTurnsForRestart(workspaceId: string): Promise<void> {
+    const { store, publish, dependencies } = this.options
+    return store.change(
+      workspaceId,
+      (transaction) => stopDispatchedTurns(transaction, dependencies.randomId),
       publish,
     )
   }

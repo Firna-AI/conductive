@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CircleAlert, RefreshCw, RotateCw } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import { DailyChart } from '../../../docs/mockups/src/components/operator/DailyChart'
-import { WorkspaceStates } from '../../../docs/mockups/src/components/operator/WorkspaceStates'
+import { Notice } from '../../ui/components/common/Notice'
+import { DailyChart } from '../../ui/components/operator/DailyChart'
+import { WorkspaceStates } from '../../ui/components/operator/WorkspaceStates'
 import { readOperatorOverview } from '../../app/api/read-operator'
 import { OperatorRead } from '../../app/operator-read'
 import { useServices } from '../../app/services'
@@ -15,6 +15,7 @@ import { useApp } from '../context'
 import { ActionButton } from '../ui/actions'
 import { useViewport } from '../ui/viewport'
 import { formatClock } from './format'
+import { LongRuns } from './LongRuns'
 import { OperatorPage } from './OperatorPage'
 import { OverviewLoading } from './OverviewLoading'
 import { LargestOrgs, OverviewTiles } from './OverviewParts'
@@ -29,10 +30,10 @@ function OverviewNumbers(props: {
     <>
       <OverviewTiles overview={overview} />
       <WorkspaceStates
-        builds={overview.running.builds}
+        builds={{ count: overview.running.builds, page: 'overview' }}
         counts={overview.workspaceStates}
-        page="overview"
       />
+      <LongRuns readAt={overview.readAt} runs={overview.longRuns} />
       <DailyChart
         days={overview.newWorkspacesByDay}
         narrow={narrow}

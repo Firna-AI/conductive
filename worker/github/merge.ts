@@ -1,23 +1,24 @@
 import type {
   GitHubCapabilities,
-  GitHubMergeRequest,
   GitHubMergeResponse,
 } from '../../src/shared/github'
+import type { GitHubMergeRequest } from '../../src/shared/generated/GitHubMergeRequest'
 import type { AppEnv } from '../env'
-import { freshGitHubUserToken } from '../security/github-tokens'
-import { GitHubReader } from './client'
 import type { GitHubWorkspace } from './contracts'
-import { authorizeMerge } from './merge-access'
-import { readMergeCapabilities } from './merge-capabilities'
-import { requestMerge, type AsyncMergeResult } from './merge-client'
+import { memberGitHub } from './member-github'
+import { matchesDirectMerge, requestMerge } from './merge-client'
 import {
   mergeForbidden,
   mergeHeadChanged,
   mergeRefused,
+  mergeStackChanged,
   mergeUnavailable,
 } from './merge-errors'
 import type { GitHubMergeDependencies } from './merge-handler'
 import { readMergeJob, saveMergeJob } from './merge-jobs'
+import { queueOfPulls, scopeForQueueWorkspace } from '../merge-queue/data'
+import { queueMergeRequired } from '../merge-queue/errors'
+import { readStackPrefix } from '../merge-queue/stack-read'
 
 export class GitHubMerge {
   private readonly env: AppEnv
@@ -28,32 +29,13 @@ export class GitHubMerge {
   }
 
   private async context(workspace: GitHubWorkspace, userId: string) {
-    const authorize = () => authorizeMerge(this.env.DB, workspace, userId)
-    await authorize()
-    const token = await freshGitHubUserToken(
+    const member = await memberGitHub(
       this.env,
-      userId,
       this.dependencies,
-    )
-    const fetch = async (request: Request) => {
-      await authorize()
-      return this.dependencies.fetch(request)
-    }
-    const checked = async <T>(operation: () => Promise<T>): Promise<T> => {
-      try {
-        return await operation()
-      } finally {
-        await authorize()
-      }
-    }
-    const reader = new GitHubReader(
-      { ...this.dependencies, fetch, token: async () => token },
       workspace,
-      token,
+      userId,
     )
-    const capabilities = () =>
-      checked(() => readMergeCapabilities(fetch, token, workspace))
-    const branches = () => checked(() => reader.dependenciesForBranch())
+    const { fetch, token, checked, capabilities, branches } = member
     const request = (
       fullName: string,
       pullNumber: number,
@@ -66,7 +48,7 @@ export class GitHubMerge {
       if (current.headSha !== headSha) throw mergeHeadChanged()
       throw mergeRefused()
     }
-    return { authorize, branches, request, capabilities, diagnose }
+    return { ...member, request, diagnose }
   }
 
   async capabilities(
@@ -84,6 +66,8 @@ export class GitHubMerge {
     userId: string,
     input: GitHubMergeRequest,
   ): Promise<GitHubMergeResponse> {
+    if (await scopeForQueueWorkspace(this.env.DB, workspace))
+      throw queueMergeRequired()
     const context = await this.context(workspace, userId)
     const access = await context.capabilities()
     if (!access.canWrite) throw mergeForbidden()
@@ -91,6 +75,23 @@ export class GitHubMerge {
     const current = await context.branches()
     if (current.pullNumber === null) throw mergeRefused()
     if (current.headSha !== input.headSha) throw mergeHeadChanged()
+    const stack = await readStackPrefix(
+      context.fetch,
+      context.token,
+      current.fullName,
+      current.pullNumber,
+    )
+    const landed = stack?.layers.map(({ number }) => number) ?? [
+      current.pullNumber,
+    ]
+    const scope = {
+      orgId: workspace.orgId,
+      githubRepositoryId: workspace.repositoryId,
+    }
+    if (await queueOfPulls(this.env.DB, scope, landed))
+      throw queueMergeRequired()
+    if (input.stackCount !== undefined && input.stackCount !== landed.length)
+      throw mergeStackChanged()
     const reply = await context.request(
       current.fullName,
       current.pullNumber,
@@ -98,9 +99,9 @@ export class GitHubMerge {
     )
     await context.authorize()
     const result = reply.result
-    if (result?.state === 'merged') return this.completed(workspace, userId)
+    if (result?.state === 'merged') return this.completed(context)
     if (result?.state !== 'pending') return context.diagnose(input.headSha)
-    if (!this.matches(result, input)) throw mergeRefused()
+    if (!matchesDirectMerge(result, input)) throw mergeRefused()
     const mergeId = this.dependencies.randomToken()
     await saveMergeJob(this.dependencies.storage, mergeId, {
       userId,
@@ -133,38 +134,20 @@ export class GitHubMerge {
     await context.authorize()
     if (reply.status === 404) throw mergeUnavailable()
     const result = reply.result
-    if (result?.state === 'merged') return this.completed(workspace, userId)
+    if (result?.state === 'merged') return this.completed(context)
     if (
       result?.state === 'pending' &&
-      this.matches(result, job) &&
+      matchesDirectMerge(result, job) &&
       result.uuid === job.uuid
     )
       return { state: 'pending', mergeId }
     return context.diagnose(job.headSha)
   }
 
-  private matches(
-    result: Extract<AsyncMergeResult, { state: 'pending' }>,
-    input: GitHubMergeRequest,
-  ): boolean {
-    return (
-      result.method === input.method &&
-      result.action === 'direct_merge' &&
-      result.headSha === input.headSha &&
-      !result.bypass
-    )
-  }
-
-  private async completed(
-    workspace: GitHubWorkspace,
-    userId: string,
-  ): Promise<GitHubMergeResponse> {
-    await authorizeMerge(this.env.DB, workspace, userId)
-    await this.dependencies.refresh(workspace, {
-      userId,
-      requireWritable: true,
-    })
-    await authorizeMerge(this.env.DB, workspace, userId)
+  private async completed(context: {
+    refresh: () => Promise<void>
+  }): Promise<GitHubMergeResponse> {
+    await context.refresh()
     return { state: 'merged' }
   }
 }

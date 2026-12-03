@@ -1,9 +1,10 @@
-import { readChatWorkspaceResponse } from './chat/workspace-response'
-import type {
-  WorkspaceCompositionEnv,
-  WorkspaceChatResolvers,
-} from './chat/workspace-integration'
-import { AgentSessionWorkspace } from './tools/workspace'
+import {
+  readChatWorkspaceResponse,
+  type WorkspaceReadRequest,
+} from './chat/workspace-response'
+import type { WorkspaceCompositionEnv } from './chat/workspace-integration'
+import type { WorkspaceChatResolvers } from './chat/workspace-resolvers'
+import { MergeQueueWorkspace } from './merge-queue/workspace'
 import { lifecycleDependencies } from './lifecycle/runtime'
 import type { ToolPreviewCall } from './tools/services'
 import { WorkspaceFeatures } from './features/workspace'
@@ -15,26 +16,24 @@ import {
 import type { WorkspaceDisk } from './members/maintenance-contract'
 import type { ImageCoordinatorState } from './lifecycle/image-timers'
 import type { GitHubRefresh, GitHubWorkspace } from './github/contracts'
-import { handleGitHubRead } from './github/app-handler'
 import { hostSurface } from './hosts'
 import { workspaceUpdate } from './chat/workspace-update'
 import { featureResult } from './features/result'
 import { archiveWorkspace } from './lifecycle/archive-workspace'
-import { continueBusy } from './lifecycle/continue-admission'
 import type { WorkspaceContinue } from './lifecycle/continue'
-import { createWorkspaceContinue } from './lifecycle/continue-composition'
-import { pendingContinue } from './lifecycle/continue-types'
-import type { User } from '../src/shared/api'
-import type { ContinueWorkspaceRequest } from '../src/shared/workspaces'
+import type { WorkspaceRepositoryChange } from './lifecycle/repository-change'
+import { WorkspaceJobs } from './lifecycle/workspace-jobs'
+import { changeRestart, type RestartStep } from './lifecycle/software-restart'
+import { createAutomaticRestart } from './lifecycle/automatic-restart'
 import { resumeCreationCheckpoint } from './members/creation-checkpoint'
 import type { ConnectionScheduler } from './security/connection-access'
 import { WorkspaceAlarmRunner } from './features/workspace-alarm'
 
-export class Workspace extends AgentSessionWorkspace {
+export class Workspace extends MergeQueueWorkspace {
   private readonly features: WorkspaceFeatures
   private readonly github: WorkspaceGitHub
   private readonly members: WorkspaceMembersReceiver
-  private readonly continuation: WorkspaceContinue
+  private readonly jobs: WorkspaceJobs
   private readonly now: () => number
   private readonly alarmRunner: WorkspaceAlarmRunner
 
@@ -63,15 +62,16 @@ export class Workspace extends AgentSessionWorkspace {
         await this.integration.storage.put('previews:workspace-id', workspaceId)
         await this.integration.alarms.set('previews', at)
       },
-      (id, at) => this.activity.record(id, at),
       (id, ids, queueOwned) =>
         queueOwned
           ? this.chat.commitPreviewRevocations(id, ids)
           : this.chat.runLifecycle(() =>
               this.chat.commitPreviewRevocations(id, ids),
             ),
+      this.chat,
     )
     this.integration.onStopped((id) => this.features.revokeWorkspace(id, true))
+    this.integration.onStopped(this.chat.runner.services.stoppedHook)
     this.github = new WorkspaceGitHub(
       this.integration.storage,
       env,
@@ -79,6 +79,7 @@ export class Workspace extends AgentSessionWorkspace {
       this.chat,
       matches,
       this.integration.alarms,
+      this.integration.baseChanges,
     )
     this.members = new WorkspaceMembersReceiver(
       context.storage,
@@ -86,13 +87,20 @@ export class Workspace extends AgentSessionWorkspace {
       this.features,
       now,
     )
-    this.continuation = createWorkspaceContinue({
+    this.jobs = new WorkspaceJobs({
       matches,
       env,
       dependencies,
       integration: this.integration,
       github: this.github,
       run: (operation) => this.run(operation),
+    })
+    const restart = createAutomaticRestart({
+      ...this.integration,
+      env,
+      dependencies,
+      run: (work) => this.run(work),
+      refreshTerminal: (target) => this.features.refreshTerminal(target),
     })
     this.alarmRunner = new WorkspaceAlarmRunner({
       context,
@@ -103,11 +111,15 @@ export class Workspace extends AgentSessionWorkspace {
       browsers: this.chat.browsers,
       runner: this.chat.runner.connections,
       devices: this.devices,
+      secrets: this.integration.secrets,
       members: this.members,
       github: this.github,
-      continuation: this.continuation,
+      jobs: this.jobs,
       features: this.features,
-      lifecycle: () => this.alarmLifecycle(),
+      lifecycle: (dispatch) =>
+        this.alarmLifecycle(dispatch && (() => restart(dispatch))),
+      chatStore: this.chat.store,
+      sessionWatches: () => this.sessionWatches.alarm(),
     })
   }
 
@@ -124,8 +136,9 @@ export class Workspace extends AgentSessionWorkspace {
     workspaceId: string | null,
   ) {
     return featureResult(async () => {
-      await this.continuation.cancel()
+      await this.jobs.cancel()
       await this.members.suspend(ownership, workspaceId)
+      await this.integration.secrets.reconcile()
       this.controller.cancelLifecycleWaiters()
       await this.integration.reconcileStopped()
     })
@@ -157,18 +170,13 @@ export class Workspace extends AgentSessionWorkspace {
     )
   }
 
-  readChatWorkspaceResponse(
-    orgId: string,
-    workspaceId: string,
-    origin: string,
-  ) {
-    return this.chat.runLifecycle(() =>
+  readChatWorkspaceResponse(...request: WorkspaceReadRequest) {
+    return this.chat.runLifecycle((turn) =>
       readChatWorkspaceResponse(
         this.env,
         this.chat.store,
-        orgId,
-        workspaceId,
-        origin,
+        turn,
+        request,
         () => this.controller.readLifecycle(),
         () => this.controller.readLifecycleStartLog(),
       ),
@@ -189,7 +197,7 @@ export class Workspace extends AgentSessionWorkspace {
   }
 
   alarm(): Promise<void> {
-    return this.alarmRunner.alarm()
+    return this.alarmWithQueue(() => this.alarmRunner.alarm())
   }
 
   protected settledAlarms(): Promise<void> {
@@ -201,14 +209,8 @@ export class Workspace extends AgentSessionWorkspace {
       return this.features.previews.proxy(request)
     const feature = await this.features.fetch(request)
     if (feature) return feature
-    if (/\/github(?:\/checks|\/stored)?$/.test(new URL(request.url).pathname))
-      return handleGitHubRead(request, this.env, {
-        now: this.now,
-        refresh: (workspace, signal) => this.github.refresh(workspace, signal),
-        stored: (workspace) => this.github.stored(workspace),
-      })
-    if (/\/github\/.*$/.test(new URL(request.url).pathname))
-      return this.github.fetch(request)
+    const github = await this.github.route(request)
+    if (github) return github
     return this.fetchChat(request)
   }
 
@@ -219,9 +221,8 @@ export class Workspace extends AgentSessionWorkspace {
     origin: string,
   ) {
     return featureResult(() =>
-      this.run(async () => {
-        if (await pendingContinue(this.integration.storage))
-          throw continueBusy()
+      this.run(async (turn) => {
+        await this.jobs.assertIdle()
         return archiveWorkspace(
           this.env,
           { ...lifecycleDependencies(), now: this.now },
@@ -233,6 +234,7 @@ export class Workspace extends AgentSessionWorkspace {
             archiveLifecycle: () =>
               this.controller.archiveLifecycle(workspaceId),
             reserveArchive: () => this.controller.reserveArchive(workspaceId),
+            outside: turn.outside,
           },
         )
       }),
@@ -252,37 +254,43 @@ export class Workspace extends AgentSessionWorkspace {
     )
   }
 
-  continueWorkspace(
-    orgId: string,
-    id: string,
-    user: User,
-    request: ContinueWorkspaceRequest,
-    origin: string,
-  ) {
+  softwareRestart(workspaceId: string, step: RestartStep) {
     return featureResult(() =>
-      this.continuation.start(orgId, id, user, request, origin),
+      typeof step === 'string'
+        ? this.run(() =>
+            changeRestart(this.integration, workspaceId, step, this.now()),
+          )
+        : this.features.refreshTerminal(step.terminal),
     )
   }
 
-  readWorkspaceContinue(
-    orgId: string,
-    id: string,
-    userId: string,
-    continueId: string,
-    origin: string,
+  continueWorkspace(...input: Parameters<WorkspaceContinue['start']>) {
+    return featureResult(() => this.jobs.continuation.start(...input))
+  }
+
+  readWorkspaceContinue(...input: Parameters<WorkspaceContinue['result']>) {
+    return featureResult(() => this.jobs.continuation.result(...input))
+  }
+
+  changeWorkspaceRepository(
+    ...input: Parameters<WorkspaceRepositoryChange['start']>
   ) {
-    return featureResult(() =>
-      this.continuation.result(orgId, id, userId, continueId, origin),
-    )
+    return featureResult(() => this.jobs.repositoryChange.start(...input))
+  }
+
+  readWorkspaceRepositoryChange(
+    ...input: Parameters<WorkspaceRepositoryChange['result']>
+  ) {
+    return featureResult(() => this.jobs.repositoryChange.result(...input))
   }
 
   async credentialSender(turnId: string): Promise<string | null> {
-    const continued = await this.continuation.credentialSender(turnId)
-    return continued === undefined ? super.credentialSender(turnId) : continued
+    const sender = await this.jobs.credentialSender(turnId)
+    return sender === undefined ? super.credentialSender(turnId) : sender
   }
 
   async lifecycleStopped(): Promise<void> {
-    await this.continuation.cancel()
+    await this.jobs.cancel()
     return super.lifecycleStopped()
   }
 }

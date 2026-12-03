@@ -1,51 +1,58 @@
+import { buildBootedStatement } from '../build-step-data'
 import type { AppDependencies, AppEnv } from '../../env'
 import { HttpError } from '../../http'
-import { encrypt, hash, randomToken } from '../../security/crypto'
 import type { PrepareImageSources } from '../image-builds'
 import { writeBuildLog } from '../build-data'
 import { transientProviderError } from '../provider-retry'
+import { authorizeImageBuilder } from './data'
+import { cleanupBuildImageSources } from './cleanup'
 import {
-  legacyRepositoryLocations,
-  repositoryLocation,
-} from '../repository-locations'
-import { authorizeImageBuilder, readSourceRepository } from './data'
-import { installationToken, revokeInstallationToken } from './github-app'
-import { sourceLayoutCommand } from './layout-command'
+  ImageSourceStepError,
+  sourceCommandFailure,
+  type ImageSourceFailureDetails,
+} from './failure'
+import { advanceSourceLayout } from './layout'
+import { advanceLegacySources } from './legacy'
+import { prepareSourceMetadata } from './metadata'
 import {
-  fetchSourceCommand,
-  finalizeSourceCommand,
-  isolatedSourceCommand,
-} from './native-command'
-import { cleanupBuildImageSources, revokeSourceToken } from './cleanup'
-import {
-  insertSourceJob,
-  completeSourcePhase,
-  nextSource,
-  readSourceJob,
-  saveSourceStatus,
-  setSourcePhase,
-  sourceTokenContext,
-  storeSourceGrant,
-} from './source-data'
-import { invalidateSourceGrant } from './cleanup-data'
+  insertSourceRun,
+  readSourceRun,
+  saveSourceRunFailure,
+  sourceRunFailure,
+} from './run-data'
+import { scheduleSources } from './schedule'
+import { buildSourceJobs } from './source-data'
 
-export function imageSourceFailure(missingKey = false): HttpError {
-  return new HttpError(
-    missingKey ? 503 : 502,
-    'image_sources_unavailable',
-    missingKey
-      ? 'The repositories could not load. Ask the app operator to set the GitHub App private key.'
-      : 'The repositories could not load. Check the GitHub App access and try again.',
-  )
+export class ImageSourceFailure extends HttpError {
+  readonly sourceStep: ImageSourceFailureDetails['sourceStep']
+  readonly githubStatus: number | null
+
+  constructor(missingKey: boolean, details?: ImageSourceFailureDetails) {
+    super(
+      missingKey ? 503 : 502,
+      'image_sources_unavailable',
+      missingKey
+        ? 'The repositories could not load. Ask the app operator to set the GitHub App private key.'
+        : 'The repositories could not load. Check the GitHub App access and try again.',
+    )
+    this.sourceStep = details?.sourceStep ?? 'unknown'
+    this.githubStatus = details?.githubStatus ?? null
+  }
 }
 
-/** Each call starts or polls one native command. Token ownership survives actor restarts. */
+export function imageSourceFailure(
+  missingKey = false,
+  details?: ImageSourceFailureDetails,
+): ImageSourceFailure {
+  return new ImageSourceFailure(missingKey, details)
+}
+
+/** Each call polls active copies and fills the saved memory budget. */
 export function createGitHubImageSourceMaterializer(
   env: AppEnv & { GITHUB_APP_PRIVATE_KEY?: string },
   dependencies: Pick<AppDependencies, 'fetch' | 'now'>,
 ): PrepareImageSources {
   return async (input) => {
-    let missingKey = false
     let ownsBuild = false
     try {
       const repositories = await authorizeImageBuilder(
@@ -54,180 +61,103 @@ export function createGitHubImageSourceMaterializer(
         input.buildId,
         input.sandboxId,
         input.providerAccount,
-      )
+      ).catch(() => {
+        throw new ImageSourceStepError('builder')
+      })
       if (JSON.stringify(repositories) !== JSON.stringify(input.repositories))
-        throw new Error('Captured repositories changed')
-      const locations =
-        input.repositoryLocations ?? legacyRepositoryLocations(repositories)
-      let job = await readSourceJob(env.DB, input.buildId)
-      if (
-        job &&
-        (job.orgId !== input.orgId ||
-          job.sandboxId !== input.sandboxId ||
-          job.providerAccount !== input.providerAccount)
-      )
-        throw new Error('Source ownership changed')
-      ownsBuild = true
-      if (!job) {
-        if (repositories.length && !env.GITHUB_APP_PRIVATE_KEY) {
-          missingKey = true
-          throw new Error('Missing App private key')
-        }
-        if (repositories[0])
-          await readSourceRepository(env.DB, input.orgId, repositories[0])
-        job = await insertSourceJob(
-          env.DB,
-          input.orgId,
-          input.buildId,
-          input.sandboxId,
-          input.providerAccount,
+        throw new ImageSourceStepError('builder')
+      let run = await readSourceRun(env.DB, input.buildId)
+      const jobs = await buildSourceJobs(env.DB, input.buildId)
+      for (const owner of [...jobs, ...(run ? [run] : [])]) {
+        if (
+          owner.orgId !== input.orgId ||
+          owner.sandboxId !== input.sandboxId ||
+          owner.providerAccount !== input.providerAccount
         )
+          throw new ImageSourceStepError('builder')
+      }
+      ownsBuild = true
+      if (
+        repositories.length &&
+        !env.GITHUB_APP_PRIVATE_KEY &&
+        (!run ||
+          run.phase === 'metadata-ready' ||
+          (run.phase === 'copy' && jobs.some((job) => job.phase === 'ready')))
+      )
+        throw new ImageSourceStepError('app_key')
+      if (!run) {
+        run = await insertSourceRun(
+          env.DB,
+          input,
+          repositories,
+          jobs.length > 0,
+        )
+        const now = dependencies.now()
         await writeBuildLog(
           env.DB,
           input.buildId,
           'Updating the repositories.\n',
-          Date.now(),
+          now,
+          [buildBootedStatement(env.DB, input.buildId, now)],
         )
-        const started = await input.commands.start(
-          isolatedSourceCommand(
-            sourceLayoutCommand(
-              input.buildId,
-              locations,
-              input.previousRepositoryLocations ?? locations,
-            ),
-          ),
-        )
-        await setSourcePhase(env.DB, input.buildId, 'layout', started.processId)
-        return false
       }
-      if (job.phase === 'done') {
-        if (job.tokenCiphertext || job.grantHash)
+      if (run.failed || run.phase === 'abort')
+        throw imageSourceFailure(false, sourceRunFailure(run))
+      if (run.phase === 'layout-starting')
+        throw new ImageSourceStepError('interrupted')
+      if (run.phase === 'legacy') {
+        const phase = jobs[0]?.phase
+        return await advanceLegacySources(env, dependencies, input, run).catch(
+          (error: unknown) => {
+            if (phase?.endsWith('-starting'))
+              throw new ImageSourceStepError('interrupted')
+            if (phase === 'layout') throw sourceCommandFailure(error, 'layout')
+            if (phase === 'fetch' || phase === 'finalize')
+              throw sourceCommandFailure(error, 'copy')
+            throw error
+          },
+        )
+      }
+      if (run.phase === 'done') {
+        if (jobs.some((job) => job.tokenCiphertext || job.grantHash))
           throw new Error('Source access remains active')
         return true
       }
-      if (job.phase === 'abort' || job.phase.endsWith('-starting'))
-        throw new Error('A source command start was interrupted')
-      if (job.phase === 'ready') {
-        const repository = repositories[job.sourceIndex]
-        if (!repository) {
-          await completeSourcePhase(env.DB, input.buildId, 'done')
-          return true
-        }
-        if (!env.GITHUB_APP_PRIVATE_KEY) {
-          missingKey = true
-          throw new Error('Missing App private key')
-        }
-        const origin = new URL(env.MACHINE_ORIGIN ?? '')
+      if (run.phase === 'layout-ready' || run.phase === 'layout') {
+        await advanceSourceLayout(env, input, run)
+        return false
+      }
+      if (
+        run.phase === 'metadata-ready' ||
+        run.phase === 'metadata-reading' ||
+        run.phase === 'metadata-revoke'
+      ) {
         if (
-          origin.protocol !== 'https:' ||
-          origin.origin !== env.MACHINE_ORIGIN
+          !(await prepareSourceMetadata(env, dependencies, run, repositories))
         )
-          throw new Error('Missing machine origin')
-        const source = await readSourceRepository(
-          env.DB,
-          input.orgId,
-          repository,
-        )
-        const token = await installationToken(
-          dependencies.fetch,
-          env.GITHUB_CLIENT_ID,
-          env.GITHUB_APP_PRIVATE_KEY,
-          source,
-          dependencies.now,
-        )
-        const grant = randomToken()
-        try {
-          const ciphertext = await encrypt(
-            token,
-            sourceTokenContext({ ...job, repositoryId: repository.id }),
-            env.BOAT_KEY_ENCRYPTION_KEY,
-          )
-          await storeSourceGrant(
-            env.DB,
-            job,
-            repository.id,
-            await hash(grant),
-            ciphertext,
-          )
-        } catch (error) {
-          await revokeInstallationToken(dependencies.fetch, token)
-          throw error
-        }
-        const started = await input.commands.start(
-          fetchSourceCommand({
-            origin: origin.origin,
-            grant,
-            buildId: job.buildId,
-            index: job.sourceIndex,
-            repository,
-          }),
-        )
-        await setSourcePhase(env.DB, job.buildId, 'fetch', started.processId)
-        return false
-      }
-      if (job.phase === 'revoke') {
-        if (!(await revokeSourceToken(env, dependencies.fetch, job)))
           return false
-        if (job.failed) throw new Error('The source command failed')
-        await completeSourcePhase(env.DB, job.buildId, 'finalize-ready')
-        return false
+        run = (await readSourceRun(env.DB, run.buildId)) ?? run
       }
-      if (job.phase === 'finalize-ready') {
-        if (job.tokenCiphertext || job.grantHash)
-          throw new Error('Source access remains active')
-        const repository = repositories[job.sourceIndex]
-        if (!repository) throw new Error('Missing captured repository')
-        await setSourcePhase(env.DB, job.buildId, 'finalize-starting')
-        const started = await input.commands.start(
-          finalizeSourceCommand({
-            buildId: job.buildId,
-            index: job.sourceIndex,
-            repository,
-            directory: repositoryLocation(locations, repository.id),
-          }),
-        )
-        await setSourcePhase(env.DB, job.buildId, 'finalize', started.processId)
-        return false
-      }
-      if (job.processId === null) throw new Error('Missing source process')
-      const status = await input.commands.status(job.processId, job)
-      await saveSourceStatus(env.DB, job.buildId, status)
-      if (status.running) return false
-      const succeeded =
-        status.state === 'exited' &&
-        status.exitCode === 0 &&
-        status.timedOut !== true
-      if (job.phase === 'fetch') {
-        job = (await readSourceJob(env.DB, job.buildId)) ?? job
-        if (!succeeded || job.grantHash)
-          await invalidateSourceGrant(env.DB, job.buildId)
-        if (succeeded && !job.grantHash)
-          await completeSourcePhase(env.DB, job.buildId, 'revoke')
-        else await setSourcePhase(env.DB, job.buildId, 'revoke')
-        if (!(await revokeSourceToken(env, dependencies.fetch, job)))
-          return false
-        if (!succeeded || job.grantHash)
-          throw new Error('The source command failed')
-        await completeSourcePhase(env.DB, job.buildId, 'finalize-ready')
-      } else {
-        if (!succeeded) throw new Error('The source command failed')
-        if (job.phase === 'layout')
-          await completeSourcePhase(env.DB, job.buildId, 'ready')
-        else await nextSource(env.DB, job.buildId)
-      }
-      return false
+      return await scheduleSources(env, dependencies, input, run)
     } catch (error) {
       if (transientProviderError(error)) throw error
-      if (
-        ownsBuild &&
-        !(await cleanupBuildImageSources(
-          env,
-          dependencies.fetch,
-          input.buildId,
-        ))
-      )
-        return false
-      throw imageSourceFailure(missingKey)
+      const details = error instanceof ImageSourceStepError ? error : undefined
+      const failure =
+        error instanceof ImageSourceFailure
+          ? error
+          : imageSourceFailure(details?.sourceStep === 'app_key', details)
+      if (ownsBuild) {
+        await saveSourceRunFailure(env.DB, input.buildId, failure)
+        if (
+          !(await cleanupBuildImageSources(
+            env,
+            dependencies.fetch,
+            input.buildId,
+          ))
+        )
+          return false
+      }
+      throw failure
     }
   }
 }

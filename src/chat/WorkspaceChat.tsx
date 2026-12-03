@@ -8,15 +8,16 @@ import {
 import type { Agent } from '../shared/generated/Agent'
 import type { WorkspaceView } from '../shared/workspace-view'
 
-import { TouchScreen } from '../../docs/mockups/src/components/common/touch'
+import { TouchScreen } from '../ui/components/common/touch'
 import { useFollowTabs } from '../app/tab-places'
 import {
   ChatDropAreaProvider,
   useChatDropArea,
 } from './components/chat-drop-area'
-import { ChatOverlays, historyEntries } from './components/ChatOverlays'
-import type { ComposerFocus } from './components/Composer'
-import { SessionChat, type ChatHost } from './components/SessionChat'
+import { ChatOverlays, chatHistory } from './components/ChatOverlays'
+import type { ComposerFocus } from './components/composer-requests'
+import { SessionChat } from './components/SessionChat'
+import type { ChatHost } from './components/session-parts'
 import { CodeCopyProvider, useCodeCopyAction } from './components/code-copy'
 import { useSessionLinkCopy } from './components/session-link-copy'
 import { SessionTabs } from './components/SessionTabs'
@@ -27,16 +28,16 @@ import { useChatLinksOf } from './links/chat-links'
 import { LinksProvider } from './links/LinksContext'
 import { useMentionCopy } from './links/mention-copy'
 import { MentionsProvider, type ChatMentions } from './mentions/MentionsContext'
-import { endedAt, historySessions, tabSessions } from './state/archive-view'
+import { tabSessions } from './state/archive-view'
 import {
-  sessionState,
+  isRunning,
   type ChatSnapshot,
   type Overlay,
 } from './state/chat-snapshot'
 import type { ChatController } from './state/controller'
 import { withoutTabs } from './state/tab-order'
 import { browserCopy, type CopyServices } from './transcript-copy'
-import { systemClock, useNow, type Clock } from './ui/clock'
+import { ChatClock, systemClock, useNow, type Clock } from './ui/clock'
 import { useChatController, type ChatConnection } from './useChatController'
 import styles from './WorkspaceChat.module.css'
 
@@ -54,8 +55,8 @@ export interface ChatViewProps {
    */
   copy?: CopyServices
   /**
-   * Names and draws a file or diff tab of the saved view at its place in the
-   * tab row, as `RenderTab` says. Without it, the row shows only the session
+   * Names and draws a file, diff, or Preview tab of the saved view at its
+   * place in the tab row, as `RenderTab` says. Without it, the row shows only the session
    * tabs, as on a phone.
    */
   renderTab?: RenderTab
@@ -65,6 +66,12 @@ export interface ChatViewProps {
    * tab shows as the current one.
    */
   content?: ReactNode
+  /**
+   * Parts that the app keeps mounted under the chat or the `content`, such
+   * as the pages of the Preview tabs, which stay loaded while another tab
+   * shows. The app hides each part that does not show.
+   */
+  kept?: ReactNode
   /** The workspace record, its state, and the title from its first message. */
   onWorkspaceChange?: (workspace: Workspace) => void
   /** The open tabs, as the chat saves them through the view route. */
@@ -122,7 +129,8 @@ function permittedOverlay(overlay: Overlay, readOnly: boolean): Overlay {
 /**
  * The session tabs, the chat of the open session, and the overlays. The
  * whole column is the drop area of the message box, so a drop of files
- * anywhere on the chat attaches them, as `useChatDropArea` says.
+ * anywhere on the chat attaches them, as `useChatDropArea` says. Its parts
+ * read the time from its clock, through `ChatClock`.
  */
 function ChatBody(
   props: ChatViewProps & { controller: ChatController; snapshot: ChatSnapshot },
@@ -134,12 +142,11 @@ function ChatBody(
   const mobile = props.viewport === 'mobile'
   const content = props.content ?? null
   const active = snapshot.activeSessionId
-  const running = active ? sessionState(snapshot, active).transcript.turn : null
-  const ticking =
-    running !== null ||
-    snapshot.workspace?.state === 'starting' ||
-    overlay.kind === 'history'
-  const now = useNow(props.clock ?? systemClock, ticking)
+  const clock = props.clock ?? systemClock
+  // Only the session history ticks here, for the time since each session
+  // closed. Each live time in the chat, such as that of a running turn,
+  // keeps its own tick from `ChatClock` while it shows.
+  const now = useNow(clock, overlay.kind === 'history')
   const links = useChatLinksOf(controller, snapshot, props.onOpenPage)
   const copyServices = props.copy ?? browserCopy
   const copy = useTranscriptCopy(controller, copyServices)
@@ -162,16 +169,12 @@ function ChatBody(
     (sessionId: string) => void controller.reopen(sessionId),
     [controller],
   )
-  const history = historyEntries(
-    historySessions(snapshot, readOnly),
-    now,
-    reopen,
-    (item) => endedAt(snapshot, item),
-  )
+  const history = chatHistory(snapshot, readOnly, now, reopen)
   const tabs = rowOf(
     snapshot.view,
     tabSessions(snapshot),
     shownTab(snapshot.view, active, content !== null),
+    (sessionId) => isRunning(snapshot, sessionId),
     props.renderTab,
   )
   useTabKeys({ tabs, controller, history, copy })
@@ -206,7 +209,6 @@ function ChatBody(
             controller={controller}
             host={props.host}
             mobile={mobile}
-            now={now}
             onConnectAgent={props.onConnectAgent}
             onOpenDiff={props.onOpenDiff}
             readOnly={readOnly}
@@ -214,6 +216,7 @@ function ChatBody(
           />
         </CodeCopyProvider>
       )}
+      {props.kept}
       <ChatOverlays
         history={history}
         mobile={mobile}
@@ -224,28 +227,28 @@ function ChatBody(
       />
     </ChatDropAreaProvider>
   )
-  const mentions = props.mentions ?? null
-  if (!mobile) {
-    return (
+  const column = mobile ? (
+    <TouchScreen>
+      <div className={styles.phone} {...drops.handlers}>
+        {body}
+      </div>
+    </TouchScreen>
+  ) : (
+    <div className={styles.column} {...drops.handlers}>
+      {body}
+    </div>
+  )
+  return (
+    <ChatClock.Provider value={clock}>
       <LinksProvider value={links}>
-        <MentionsProvider value={mentions}>
-          <div className={styles.column} {...drops.handlers}>
-            {body}
-          </div>
+        <MentionsProvider
+          root={snapshot.repositoryFolder}
+          value={props.mentions ?? null}
+        >
+          {column}
         </MentionsProvider>
       </LinksProvider>
-    )
-  }
-  return (
-    <LinksProvider value={links}>
-      <MentionsProvider value={mentions}>
-        <TouchScreen>
-          <div className={styles.phone} {...drops.handlers}>
-            {body}
-          </div>
-        </TouchScreen>
-      </MentionsProvider>
-    </LinksProvider>
+    </ChatClock.Provider>
   )
 }
 

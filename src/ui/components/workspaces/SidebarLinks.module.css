@@ -1,0 +1,88 @@
+/*
+ * The cog that opens the settings of the org. It is square, and it grows to
+ * the touch size on a touch screen.
+ */
+.settings {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ui-control-height) - 4px);
+  min-width: var(--ui-touch-min);
+  height: calc(var(--ui-control-height) - 4px);
+  min-height: var(--ui-touch-min);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-muted);
+  text-decoration: none;
+}
+
+.settings:hover {
+  background: var(--ui-soft);
+  color: var(--ui-ink);
+}
+
+.current,
+.current:hover {
+  background: var(--ui-selected);
+  color: var(--ui-ink);
+}
+
+/* The dot sits on the top right corner of the cog. */
+.alert {
+  position: absolute;
+  top: calc(50% - 9px);
+  right: calc(50% - 9px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-rose);
+}
+
+/* The rows at the top of the list: New workspace, Automations, and Search. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--ui-row-height);
+  min-height: var(--ui-touch-min);
+  padding: 0 10px;
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-md);
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--ui-soft);
+  color: var(--ui-ink);
+}
+
+.selected,
+.selected:hover {
+  background: var(--ui-selected);
+  color: var(--ui-ink);
+}
+
+/* The key that opens the palette, at the end of the Search row. */
+.keys {
+  margin-left: auto;
+  color: var(--ui-muted);
+  font-family: var(--ui-font-label);
+  font-size: var(--ui-text-xs);
+  letter-spacing: var(--ui-tracking-label);
+}
+
+/* The icon fills the 12 px column of the status marks below it. */
+.icon {
+  flex-shrink: 0;
+  width: 12px;
+  color: var(--ui-muted);
+}
+
+.page {
+  gap: 11px;
+  height: calc(var(--ui-row-height) + 14px);
+  padding: 0 12px;
+  font-size: var(--ui-text-lg);
+}

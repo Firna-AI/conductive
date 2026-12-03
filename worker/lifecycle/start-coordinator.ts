@@ -8,6 +8,7 @@ import type {
 import type { AppDependencies, AppEnv } from '../env'
 import { HttpError } from '../http'
 import { advanceStartRecords } from './start-records'
+import { waitCreationAdmission } from './creation-admission-wait'
 import { publishCreationResult } from './creation-publication'
 import { warnWorker } from '../warnings'
 import { errorSummary, WarningId } from '../warning-values'
@@ -33,10 +34,15 @@ import {
 } from './start-provider-retry'
 import { JobTimeLimit } from './job-time-limit'
 import { applyStartRunnerReady } from './start-runner'
-import { prepareStartSuccess, runnerStartConnected } from './start-completion'
+import {
+  pollStartRestore,
+  prepareStartSuccess,
+  prepareStartRunner,
+} from './start-completion'
 import { finishArchivedStart, recoverArchivedStart } from './archive-start'
 import { publishStartCompletion } from './start-result'
 import { enqueueWorkspaceStart } from './start-admission'
+import { queueStartAfterStop } from './start-after-stop'
 import { advanceStartPhases } from './start-advance'
 import type { QueueTurn } from '../chat/queue-turn'
 import {
@@ -88,6 +94,19 @@ export class WorkspaceStartCoordinator {
     )
   }
 
+  /** Queues the start that a pending stop held, once that stop ends. */
+  async startAfterStop(): Promise<void> {
+    await queueStartAfterStop(
+      {
+        db: this.env.DB,
+        storage: this.storage,
+        state: await this.endpoint.readLifecycle(),
+        now: this.dependencies.now(),
+      },
+      (job, intent) => this.enqueue(job, intent),
+    )
+  }
+
   wait(): Promise<WorkspaceStartResult> {
     return this.waiters.wait(() => this.storage.result())
   }
@@ -97,8 +116,8 @@ export class WorkspaceStartCoordinator {
   creationResult() {
     return this.storage.creationResult()
   }
-  waitAdmission(): Promise<WorkspaceCreationAdmission> {
-    return this.admissionWaiters.wait(() => this.storage.admission())
+  waitAdmission(timeoutMs?: number): Promise<WorkspaceCreationAdmission> {
+    return waitCreationAdmission(this.storage, this.admissionWaiters, timeoutMs)
   }
   async pending(): Promise<boolean> {
     return Boolean(await this.storage.job())
@@ -128,11 +147,7 @@ export class WorkspaceStartCoordinator {
     await this.storage.schedule(now)
   }
 
-  advance(turn?: QueueTurn): Promise<boolean> {
-    return this.advanceOwned(turn)
-  }
-
-  private async advanceOwned(turn?: QueueTurn): Promise<boolean> {
+  async advance(turn?: QueueTurn): Promise<boolean> {
     const job = await readStartForAdvance(
       this.storage,
       this.endpoint,
@@ -151,13 +166,18 @@ export class WorkspaceStartCoordinator {
     )
       return true
     const expired = startTimeLimitReached(job, this.dependencies.now())
+    const progress = {
+      env: this.env,
+      dependencies: this.dependencies,
+      endpoint: this.endpoint,
+      storage: this.storage,
+      job,
+      call,
+    }
     let provider: SandboxProvider | undefined
     try {
-      if (job.phase === 'runner' && !job.cancelled && !job.failure) {
-        await call(() => requireActiveStartUsers(this.env.DB, job))
-        const connected = await runnerStartConnected(this.endpoint)
-        if (!expired && !connected) return false
-      }
+      const current = await prepareStartRunner(progress)
+      if (!current) return false
       if (job.phase === 'records' && !job.cancelled && !job.failure) {
         await call(() => requireActiveStartUsers(this.env.DB, job))
         if (expired) throw new JobTimeLimit('start')
@@ -206,13 +226,10 @@ export class WorkspaceStartCoordinator {
       if (providerRetryExpired(job.providerRetry, this.dependencies.now()))
         throw new ProviderRetryExhausted()
       return await advanceStartPhases({
-        env: this.env,
-        dependencies: this.dependencies,
-        endpoint: this.endpoint,
-        storage: this.storage,
+        ...progress,
         provider,
-        job,
-        call,
+        job:
+          job.phase === 'runner' ? current : await pollStartRestore(progress),
         finish: () => this.finish({ ok: true }, call),
       })
     } catch (error) {

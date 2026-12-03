@@ -1,7 +1,8 @@
 import type { WorkspaceEventEnvelope } from './workspace-events'
 import { markSent } from './messages'
 import type { ChatStore } from './store'
-import type { ResolvedCommand, ChatDependencies, PendingCommand } from './types'
+import type { ResolvedCommand, ChatDependencies } from './types'
+import type { PendingCommand } from './pending-command'
 
 /** A login check precedes this commit. The transport send follows it. */
 export class DeliveryState {
@@ -88,9 +89,12 @@ export class DeliveryState {
           if (turn) await markSent(transaction, turn, command.messageId)
           if (command.type === 'turn' && turn?.endpointModel) {
             const session = await transaction.session(turn.sessionId)
-            if (session?.startedBy)
+            if (session?.login)
               return {
-                userId: session.startedBy.id,
+                owner:
+                  session.login.type === 'personal'
+                    ? session.login.userId
+                    : { orgId: session.login.orgId },
                 agent: session.choice.agent,
               }
           }
@@ -100,7 +104,7 @@ export class DeliveryState {
     )
     if (refresh)
       this.dependencies.waitUntil(
-        this.dependencies.refreshEndpointModels(refresh.userId, refresh.agent),
+        this.dependencies.refreshEndpointModels(refresh.owner, refresh.agent),
       )
   }
 }

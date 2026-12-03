@@ -1,9 +1,9 @@
 import { useRef, useState, type Ref } from 'react'
 import { CircleAlert, FolderPlus } from 'lucide-react'
 import { Input, type InputFrameProps } from '@firna/ui/input'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import { useControlSizes } from '../../../docs/mockups/src/components/common/touch'
-import { newSectionWords } from '../../../docs/mockups/src/components/workspaces/sectionCopy'
+import { Notice } from '../../ui/components/common/Notice'
+import { useControlSizes } from '../../ui/components/common/touch'
+import { newSectionWords } from '../../ui/components/workspaces/sectionCopy'
 import { ActionButton } from '../ui/actions'
 import { Dialog } from '../ui/Dialog'
 import { useAction } from '../ui/useAction'
@@ -31,31 +31,24 @@ export function NewSectionDialog(props: {
     await props.create(value)
     props.close()
   })
-  const dismiss = () => {
-    if (!create.pending) props.close()
-  }
   const submit = () => {
     if (trimmed !== '') create.run(trimmed)
   }
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={create.pending} onPress={dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={create.pending}
-            disabled={trimmed === ''}
-            icon={FolderPlus}
-            onPress={submit}
-            tone="primary"
-          >
-            {newSectionWords.create}
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={create.pending}
+          disabled={trimmed === ''}
+          icon={FolderPlus}
+          onPress={submit}
+          tone="primary"
+        >
+          {newSectionWords.create}
+        </ActionButton>
       }
-      close={dismiss}
+      busy={create.pending}
+      close={props.close}
       initial={input}
       title={newSectionWords.title}
     >

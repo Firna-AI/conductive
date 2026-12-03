@@ -6,8 +6,10 @@ use cnd_runner_interface::tools::{
     device::DeviceCommandInput,
     previews::OpenPreviewRequest,
     resources::AgentCreateSectionRequest,
+    secrets::RunWithSecretsRequest,
     session_actions::{AgentCloseSessionRequest, AgentRenameSessionRequest},
     session_reads::{AgentListSessionsRequest, AgentReadSessionRequest},
+    session_watches::AgentWatchSessionRequest,
     sessions::{AgentCreateSessionRequest, AgentSendMessageRequest},
     workspaces::{
         AgentCreateWorkspaceRequest, AgentListWorkspacesRequest, AgentMoveWorkspaceRequest,
@@ -15,10 +17,14 @@ use cnd_runner_interface::tools::{
     },
 };
 
-/// The 24 public tool identities.
+use crate::process::CommandInput;
+
+/// The 27 public tool identities.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Name {
+    ListSecrets,
+    RunWithSecrets,
     RunMacCommand,
     CreateWorkspace,
     ListWorkspaces,
@@ -37,6 +43,7 @@ pub(crate) enum Name {
     RenameSession,
     CloseSession,
     StopSession,
+    WatchSession,
     GetMessage,
     CreateSection,
     DeleteSection,
@@ -48,6 +55,8 @@ pub(crate) enum Name {
 /// Fully parsed domain input for one tool operation.
 #[derive(Debug, Clone)]
 pub(crate) enum Call {
+    ListSecrets,
+    RunWithSecrets(RunWithSecretsRequest, CommandInput),
     RunMacCommand(DeviceCommandInput),
     CreateWorkspace(AgentCreateWorkspaceRequest),
     ListWorkspaces(AgentListWorkspacesRequest),
@@ -66,6 +75,7 @@ pub(crate) enum Call {
     RenameSession(String, String, AgentRenameSessionRequest),
     CloseSession(String, String, AgentCloseSessionRequest),
     StopSession(String, String),
+    WatchSession(String, String, AgentWatchSessionRequest),
     GetMessage(String, String, String),
     CreateSection(AgentCreateSectionRequest),
     DeleteSection(String),
@@ -77,6 +87,8 @@ pub(crate) enum Call {
 impl Call {
     pub(crate) fn name(&self) -> Name {
         match self {
+            Self::ListSecrets => Name::ListSecrets,
+            Self::RunWithSecrets(..) => Name::RunWithSecrets,
             Self::RunMacCommand(..) => Name::RunMacCommand,
             Self::CreateWorkspace(..) => Name::CreateWorkspace,
             Self::ListWorkspaces(..) => Name::ListWorkspaces,
@@ -95,6 +107,7 @@ impl Call {
             Self::RenameSession(..) => Name::RenameSession,
             Self::CloseSession(..) => Name::CloseSession,
             Self::StopSession(..) => Name::StopSession,
+            Self::WatchSession(..) => Name::WatchSession,
             Self::GetMessage(..) => Name::GetMessage,
             Self::CreateSection(..) => Name::CreateSection,
             Self::DeleteSection(..) => Name::DeleteSection,

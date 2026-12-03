@@ -1,11 +1,16 @@
 /**
- * Chat transcripts. Text in backticks renders as inline code.
+ * Chat transcripts. In the text of a member's message, text in backticks
+ * renders as inline code. An agent message holds the blocks of the app, as
+ * the builders of `agentText.ts` write them.
  */
 
+import type { TextBlock } from '../../../../src/chat/markdown/agent-blocks'
 import type { TurnEndReason } from '../../../../src/shared/generated/TurnEndReason'
-import type { TableCells } from '../../../../src/markdown/table-rows'
-import type { LostReason, LostWhat } from '../components/chat/lostCopy'
-import type { StandardSpeedCause } from '../components/chat/speedCopy'
+import type {
+  LostReason,
+  LostWhat,
+} from '../../../../src/ui/components/chat/lostCopy'
+import type { StandardSpeedCause } from '../../../../src/ui/components/chat/speedCopy'
 import { agentStopConversations } from './agentStopConversations'
 import { attachmentConversations } from './attachmentConversations'
 import type { Attachment } from './attachments'
@@ -18,42 +23,49 @@ import {
   history,
 } from './autocompleteTurn'
 import { backgroundConversations } from './backgroundConversations'
-import { barConversations, type ContinuedItem } from './barConversations'
-import { chatLinkConversations } from './chatLinkConversations'
-import type { ChangedFile } from './files'
 import {
-  headingConversations,
-  type MessageHeading,
-} from './headingConversations'
+  barConversations,
+  type ContinuedItem,
+  type RepositoryChangedItem,
+} from './barConversations'
+import {
+  capabilityConversations,
+  type CapabilitiesChangedItem,
+} from './capabilityConversations'
+import { chatLinkConversations } from './chatLinkConversations'
+import { codeBlockConversations } from './codeBlockConversations'
+import type { ChangedFile } from './files'
+import { formattingConversations } from './formattingConversations'
+import { headingConversations } from './headingConversations'
 import { linkedConversations } from './linkedConversations'
-import { listConversations, type MessageList } from './listConversations'
+import { listConversations } from './listConversations'
 import { lostConversations } from './lostConversations'
 import type { MacCommandRequest, MacCommandState } from './mac'
 import { macConversations } from './macConversations'
 import type { PersonKey } from './members'
 import { linkedSession } from './sessions'
 import { newWorkspaceConversations } from './newWorkspaceConversations'
+import { postcodeHistory } from './postcodeConversation'
+import { secretConversations } from './secretConversations'
+import type { LateAnswerItem, SecretRunItem } from './secretRequests'
+import { secretValueConversations } from './secretValueConversations'
+import { explanationConversations } from './explanationChats'
 import { speedConversations } from './speedConversations'
 import { tableConversations } from './tableConversations'
+import { taskListConversations } from './taskListConversations'
 import { unavailableConversations } from './unavailableConversations'
+import { wakeConversations, type WakeItem } from './wakeConversations'
 import { workConversations } from './workConversations'
 import { conversationKeys } from './conversationKeys'
+import { answerFileConversations } from './answerFiles'
 import { fileMentionConversations } from './fileMentions'
 import { sessionLinkConversations } from './sessionLinkConversations'
+import { skillConversations } from './skills'
 import { workspaceLinkConversations } from './workspaceLinkConversations'
 
 export type ToolKind = 'read' | 'search' | 'create' | 'edit' | 'run'
 
 type ToolCallStatus = 'done' | 'running' | 'stopped'
-
-/** A table in a message of the agent. A short row keeps only its own cells. */
-export type MessageTable = { kind: 'table' } & TableCells<string>
-
-/**
- * A block of a message of the agent: a paragraph, a heading, a table, or a
- * list.
- */
-export type AgentBlock = string | MessageHeading | MessageTable | MessageList
 
 export type ChatItem =
   | {
@@ -66,12 +78,17 @@ export type ChatItem =
       queued?: boolean
       /** Sent while a turn runs: it joins that turn as a new part. */
       during?: true
+      /** The pointer is over its first skill chip, as a view cannot hover. */
+      pointer?: true
     }
   | {
       kind: 'agent'
       id: string
-      /** The blocks of the message, in order. */
-      blocks: readonly AgentBlock[]
+      /**
+       * The blocks of the message, in order, as the app reads them from the
+       * Markdown of the agent. `agentText.ts` gives their builders.
+       */
+      blocks: readonly TextBlock[]
     }
   | {
       kind: 'tool'
@@ -112,7 +129,18 @@ export type ChatItem =
       /** Why a fast turn ran at standard speed (fast mode decision 257). */
       standardSpeed?: StandardSpeedCause
     }
-  | { kind: 'error'; id: string; text: string }
+  | {
+      /** A failed turn: the cause, and Try again. */
+      kind: 'error'
+      id: string
+      text: string
+      /**
+       * A failed turn before the newest turn of the session. Try again shows
+       * only on the failed turn whose message the session record names for
+       * a retry, so this one has none.
+       */
+      older?: true
+    }
   | { kind: 'working'; id: string; elapsed: string }
   | {
       kind: 'turn-end'
@@ -150,6 +178,11 @@ export type ChatItem =
       from: string
     }
   | ContinuedItem
+  | RepositoryChangedItem
+  | CapabilitiesChangedItem
+  | SecretRunItem
+  | LateAnswerItem
+  | WakeItem
 
 /** One tool call of an agent turn. */
 export type ToolCallItem = Extract<ChatItem, { kind: 'tool' }>
@@ -197,16 +230,22 @@ export const conversations: Readonly<
   ...endpointConversations({ history, followUp: followUpDraft }),
   ...newWorkspaceConversations,
   ...macConversations(history),
+  ...secretConversations(history),
+  ...secretValueConversations(history),
+  ...capabilityConversations(history),
   ...lostConversations(history),
   ...unavailableConversations({ history, cutOff: cutOffTurn }),
   ...speedConversations({ history, cutOff: cutOffTurn }),
   ...agentStopConversations(cutOffTurn),
+  ...wakeConversations(history),
   ...backgroundConversations,
   ...linkedConversations,
   ...attachmentConversations(history),
   ...workspaceLinkConversations(history),
   ...sessionLinkConversations(history),
   ...fileMentionConversations(history),
+  ...skillConversations(history),
+  ...answerFileConversations(history),
   ...workConversations({
     start: autocompleteStart,
     tests: autocompleteTests,
@@ -215,6 +254,12 @@ export const conversations: Readonly<
   ...tableConversations,
   ...barConversations({ history, cutOff: cutOffTurn }),
   ...listConversations,
+  ...taskListConversations,
   ...headingConversations,
+  ...formattingConversations,
+  ...codeBlockConversations,
+  /** The chat of the removed workspace that a chip opens. */
+  'postcode-history': postcodeHistory,
   ...chatLinkConversations(history),
+  ...explanationConversations,
 }

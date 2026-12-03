@@ -3,9 +3,9 @@
 - `docs/mockups/src/entries/`: the Mokly entries of the screens, and the
   user flows.
 - `docs/mockups/src/screens/`: one React component for each screen.
-- `docs/mockups/src/components/`: the parts that the screens share.
+- `docs/mockups/src/components/`: the parts that only the mockups use.
 - `docs/mockups/src/fixtures/`: the sample data of the screens.
-- `docs/mockups/src/brand.ts`: the product name, which every screen reads, and the GitHub repository of the releases.
+- `src/shared/brand.ts`: the product name, which every screen reads, and the GitHub repository of the releases.
 - `mokly.config.json`: the Mokly configuration.
 
 - `worker/app.ts`: the Worker's HTTP entry point.
@@ -23,8 +23,9 @@
   app.
 - `worker/data/`: D1 queries for users, orgs, and sessions.
 - `worker/sandbox/`: the provider accounts, the lookup of the client of each
-  account, and the typed Boat adapter. Production has one account, which
-  uses the app's one Boat key.
+  account, and the typed client of each provider kind. The `boat` account
+  uses the app's Boat key. Each other account, such as `e2b`, comes from
+  `SANDBOX_PROVIDER_ACCOUNTS`.
 - `src/app/`: the data of the web app, such as the typed API client, the
   models that the screens read, the router, and the event stream. Its
   [README](../src/app/README.md) gives the rules and the key code of the
@@ -33,9 +34,12 @@
   the workspace screen, Get started, and the settings. The
   [web app README](../src/app/README.md) also gives their rules and their
   key code.
+- `src/ui/`: the UI that the app shares with the mockups: the parts, their
+  CSS Modules, the design tokens, the theme, the global stylesheet, and the
+  fonts. Its [README](../src/ui/README.md) gives the rules.
 - `src/shared/`: the browser API contracts, route paths, and runner message types.
 - `src/test-support/`: the fake API, recorded chat and file events, and terminal fake.
-- `worker/test-support/`: local D1, fake GitHub and Boat servers, and runner fakes.
+- `worker/test-support/`: local D1, fake GitHub, Boat, and E2B servers, and runner fakes.
 - `migrations/`: the D1 schema migrations.
 - `desktop/`: the Mac app, an Electron package of its own. Its
   [README](../desktop/README.md) gives its key code.

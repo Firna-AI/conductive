@@ -8,6 +8,7 @@ import type { AgentSessionWriteResponse } from '../../src/shared/generated/Agent
 import type { AgentSessionResponse } from '../../src/shared/generated/AgentSessionResponse'
 import type { AgentStopSessionResponse } from '../../src/shared/generated/AgentStopSessionResponse'
 import type { AgentGetMessageResponse } from '../../src/shared/generated/AgentGetMessageResponse'
+import type { AgentGetMessageRequest } from '../../src/shared/generated/AgentGetMessageRequest'
 import type { AgentListSessionsRequest } from '../../src/shared/generated/AgentListSessionsRequest'
 import type { AgentRenameSessionRequest } from '../../src/shared/generated/AgentRenameSessionRequest'
 import type { AgentCloseSessionRequest } from '../../src/shared/generated/AgentCloseSessionRequest'
@@ -23,8 +24,14 @@ import type { AgentOpenPreviewResponse } from '../../src/shared/generated/AgentO
 import type { AgentClosePreviewResponse } from '../../src/shared/generated/AgentClosePreviewResponse'
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import type { MessageSender } from '../../src/shared/generated/MessageSender'
+import type { AgentWatchSessionResponse } from '../../src/shared/generated/AgentWatchSessionResponse'
+import type {
+  CallingWatchTurn,
+  ToolSessionWatch,
+} from '../chat/session-watch-records'
 
 import type { User } from '../../src/shared/api'
+import type { WorkspaceParentTarget } from '../app-api/workspace-parent-change-data'
 
 export type ToolSectionWrite = { orgId: string; senderUserId: string } & (
   | ({ kind: 'create' } & AgentCreateSectionRequest)
@@ -41,7 +48,10 @@ export interface ToolWorkspaceCreation {
   orgId: string
   owner: MessageSender
   repositoryId: string
-  sectionId: string
+  startBranch?: string
+  baseBranch?: string
+  sectionId?: string
+  parentId?: string
   choice: AgentChoice
   firstMessage: string
   firstMessageId: string
@@ -96,7 +106,10 @@ export type ToolWorkspaceWrite = {
   senderUserId: string
 } & (
   | ({ kind: 'rename' } & AgentRenameWorkspaceRequest)
-  | ({ kind: 'move' } & AgentMoveWorkspaceRequest)
+  | ({
+      kind: 'move'
+      target?: WorkspaceParentTarget
+    } & AgentMoveWorkspaceRequest)
   | { kind: 'archive' }
 )
 
@@ -107,6 +120,11 @@ export interface ToolSessionAccess {
 
 /** The composition root supplies the lifecycle and the workspace's turn store. */
 export interface AgentToolServices {
+  callingWatchTurn(
+    workspaceId: string,
+    turnId: string,
+  ): Promise<CallingWatchTurn | null>
+  watchSession(input: ToolSessionWatch): Promise<AgentWatchSessionResponse>
   writeSection(
     input: ToolSectionWrite,
   ): Promise<AgentCreateSectionResponse | AgentDeleteSectionResponse>
@@ -135,6 +153,7 @@ export interface AgentToolServices {
     workspaceId: string,
     sessionId: string,
     messageId: string,
+    input: AgentGetMessageRequest,
   ): Promise<AgentGetMessageResponse>
   writeSession(input: ToolSessionWrite): Promise<AgentSessionWriteResponse>
   listSessions(

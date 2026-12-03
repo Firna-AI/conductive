@@ -8,6 +8,8 @@ import { scheduleWorkspaceAlarm } from './alarms'
 import type { ImageCoordinatorState } from '../lifecycle/image-timers'
 import { number, record, sendMessage, string } from '../chat/inputs'
 import { readJsonObject } from '../http/json-body'
+import type { ReadySessionWatch } from '../chat/session-watch-records'
+import { heldOperation } from '../test-support/held-operation'
 
 const app = createApp({ now: () => DEVICE_TEST_NOW })
 
@@ -15,6 +17,80 @@ export class Workspace extends NativeAlarmWorkspace {
   private readonly instance = crypto.randomUUID()
   private suspensions = 0
   private readonly observers = new Map<number, () => void>()
+  private runnerAccess?: ReturnType<typeof heldOperation>
+  private watchReply:
+    | {
+        id: string
+        entered: Promise<void>
+        enter(): void
+        released: Promise<void>
+        release(): void
+      }
+    | undefined
+
+  holdSessionWatchReply(id: string): void {
+    let enter!: () => void
+    let release!: () => void
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve
+    })
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    this.watchReply = {
+      id,
+      entered,
+      enter,
+      released,
+      release,
+    }
+  }
+
+  waitForSessionWatchReply(): Promise<void> {
+    if (!this.watchReply) throw new Error('No watch reply is held.')
+    return this.watchReply.entered
+  }
+
+  releaseSessionWatchReply(): void {
+    this.watchReply?.release()
+  }
+
+  holdRunnerAccess(): Promise<void> {
+    return this.chat.store.run(async () => {
+      const peer = this.chat.runner.connections.current?.peer
+      if (!peer) throw new Error('The runner is not connected.')
+      const held = heldOperation()
+      this.runnerAccess = held
+      const authorize = peer.authorize.bind(peer)
+      peer.authorize = async () => {
+        peer.authorize = authorize
+        const allowed = await authorize()
+        await held.wait()
+        return allowed
+      }
+    })
+  }
+
+  waitForRunnerAccess(): Promise<void> {
+    if (!this.runnerAccess) throw new Error('No runner access read is held.')
+    return this.runnerAccess.entered
+  }
+
+  releaseRunnerAccess(): void {
+    this.runnerAccess?.release()
+    this.runnerAccess = undefined
+  }
+
+  async acceptSessionWatch(watch: ReadySessionWatch) {
+    const outcome = await super.acceptSessionWatch(watch)
+    const held = this.watchReply
+    if (held?.id === watch.id) {
+      held.enter()
+      await held.released
+      this.watchReply = undefined
+    }
+    return outcome
+  }
 
   async suspendMemberLifecycle(
     ownership: ReceiverOwnership,
@@ -43,6 +119,18 @@ export class Workspace extends NativeAlarmWorkspace {
     if (new URL(request.url).pathname === '/__test/features') {
       const input = await readJsonObject(request)
       const action = string(input.action)
+      if (action === 'terminal-request') {
+        const headers = new Headers(request.headers)
+        if (input.origin === null) headers.delete('Origin')
+        else headers.set('Origin', string(input.origin))
+        return super.fetch(
+          new Request(new URL(string(input.path), request.url), {
+            method: string(input.method),
+            headers,
+            body: '{}',
+          }),
+        )
+      }
       if (action === 'connections')
         return Response.json(await this.inspectFeatureConnections())
       if (action === 'state')
@@ -65,6 +153,10 @@ export class Workspace extends NativeAlarmWorkspace {
       } else if (action === 'stopped') await this.lifecycleStopped()
       else if (action === 'seed')
         await this.seedFeatureState(record(input.values))
+      else if (action === 'use-org-secret')
+        await this.chat.changeWorkspace(string(input.workspaceId), (view) =>
+          view.secrets.use([string(input.secretId)]),
+        )
       else if (action === 'advance')
         await this.advanceStartAlarm(
           input.at === undefined ? undefined : number(input.at),
@@ -96,6 +188,13 @@ export class Workspace extends NativeAlarmWorkspace {
 
   async inspectFeatureState() {
     return [...(await this.ctx.storage.list()).entries()]
+  }
+
+  async sessionWatchReceipt(watchId: string) {
+    const id = await this.chat.store.workspaceId()
+    return id
+      ? this.chat.readWorkspace(id, (view) => view.watches.receipt(watchId))
+      : undefined
   }
 
   waitForActivity(): Promise<void> {

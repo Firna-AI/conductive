@@ -1,6 +1,6 @@
 import type { ListeningPort } from '../../../../src/shared/generated/ListeningPort'
 import { previewPath } from '../../../../src/shared/previews'
-import { appDomain } from '../brand'
+import { appDomain } from '../../../../src/shared/brand'
 import { orgs } from './orgs'
 import { checkoutAutocomplete } from './workspaces'
 
@@ -41,6 +41,14 @@ export const detectedServers: readonly ListeningPort[] = [
  * lost, and the fresh full report was lost too, 3 minutes ago.
  */
 export const serversUnavailable = { data: 'servers', ago: '3m ago' } as const
+
+/**
+ * The message of the server when the cloud computer does not answer a
+ * request of a preview: the 502 `sandbox_unavailable` reply of
+ * `toolFailure` in `worker/previews/access.ts`.
+ */
+export const sandboxNotAnswering =
+  'The cloud computer did not answer. Try again.'
 
 /** The launch address of the open preview, which a new tab opens. */
 export const previewUrl = new URL(

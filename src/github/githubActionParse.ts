@@ -1,8 +1,9 @@
 import type {
   GitHubCapabilities,
-  GitHubMergeMethod,
   GitHubMergeResponse,
+  GitHubReadyResponse,
 } from '../shared/github'
+import type { GitHubMergeMethod } from '../shared/generated/GitHubMergeMethod'
 
 function isActionRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -37,4 +38,8 @@ export function readMergeResponse(value: unknown): GitHubMergeResponse | null {
   )
     return { state: 'pending', mergeId: input.mergeId }
   return null
+}
+
+export function readReadyResponse(value: unknown): GitHubReadyResponse | null {
+  return actionRecord(value)?.state === 'ready' ? { state: 'ready' } : null
 }

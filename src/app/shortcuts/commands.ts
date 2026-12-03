@@ -1,5 +1,5 @@
-import { agentActionLabels } from '../../../docs/mockups/src/components/workspace/barCopy'
-import { transcriptItems } from '../../../docs/mockups/src/components/workspace/transcriptCopy'
+import { agentActionLabels } from '../../ui/components/workspace/barCopy'
+import { transcriptItems } from '../../ui/components/workspace/transcriptCopy'
 import {
   shortcutDigits,
   type ShortcutCommandId,
@@ -13,7 +13,7 @@ import {
 
 type ShortcutGroup = 'General' | 'View' | 'Navigation' | 'Workspace' | 'Chat'
 type ShortcutScope =
-  'every-page' | 'palette' | 'workspace' | 'org-page' | 'mac-app'
+  'every-page' | 'palette' | 'workspace' | 'org-page' | 'mac-app' | 'selection'
 
 export interface ShortcutCommand extends CommandText {
   readonly id: ShortcutCommandId
@@ -53,8 +53,8 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
     accountSettings['keyboard-shortcuts'].label,
     accountSettings['keyboard-shortcuts'].words,
   ),
-  command('account-page', 'General', 'every-page', 'Account page', [
-    'settings',
+  command('account-page', 'General', 'every-page', 'Settings', [
+    'account',
     'preferences',
   ]),
   palette('create-org', 'General'),
@@ -65,7 +65,6 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
     'palette',
     'Hide or show the sidebar',
     actionTexts['hide-sidebar'].words,
-    'mac-app',
   ),
   command(
     'toggle-right-column',
@@ -150,6 +149,7 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
     agentActionLabels['resolve-conflicts'],
     ['merge', 'rebase', 'pull request'],
   ),
+  palette('merge-latest', 'Workspace'),
   command(
     'address-review',
     'Workspace',
@@ -164,12 +164,21 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
     agentActionLabels['commit-and-push'],
     ['git', 'save', 'publish'],
   ),
+  command(
+    'mark-ready-for-review',
+    'Workspace',
+    'workspace',
+    'Mark PR ready for review',
+    ['draft', 'pull request', 'github'],
+  ),
   command('merge-pull-request', 'Workspace', 'workspace', 'Merge PR', [
     'pull request',
     'github',
     'squash',
     'rebase',
   ]),
+  palette('add-to-merge-queue', 'Workspace'),
+  palette('remove-from-merge-queue', 'Workspace'),
   command(
     'continue-after-merge',
     'Workspace',
@@ -187,6 +196,7 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
   palette('go-to-checks', 'Workspace'),
   palette('go-to-terminal', 'Workspace'),
   palette('go-to-preview', 'Workspace'),
+  palette('new-terminal', 'Workspace'),
   palette('new-session', 'Chat'),
   palette('session-history', 'Chat'),
   command('focus-message', 'Chat', 'workspace', 'Focus the message field'),
@@ -207,5 +217,10 @@ export const shortcutCommands: readonly ShortcutCommand[] = [
     'clipboard',
     'chat',
     'expanded',
+  ]),
+  command('explain-selection', 'Chat', 'selection', 'Explain the selection', [
+    'ask',
+    'quote',
+    'question',
   ]),
 ]

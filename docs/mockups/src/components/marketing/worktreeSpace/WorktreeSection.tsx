@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Viewport } from '@mokly/mokly'
-import { classes } from '../../common/classes'
+import { classes } from '../../../../../../src/ui/components/common/classes'
 import featureStyles from '../FeatureSection.module.css'
 import { SectionIntro } from '../SectionIntro'
 import { worktreeSpaceCopy } from './worktreeSpace'

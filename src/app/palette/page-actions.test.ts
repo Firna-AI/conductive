@@ -28,6 +28,7 @@ describe('the actions of an open workspace', () => {
         chat: true,
         desktopTool: false,
         offersRestore: false,
+        mergeLatest: false,
         ...overrides,
       })
     expect({
@@ -52,6 +53,15 @@ describe('the actions of an open workspace', () => {
         offersRestore: true,
       }),
       desktopTool: ids({ desktopTool: true }),
+      mergeLatest: ids({ mergeLatest: true }),
+      mergeLatestSuspended: ids({
+        access: { role: 'admin', suspended: true },
+        mergeLatest: true,
+      }),
+      mergeLatestArchived: ids({
+        workspace: { ...workspace, state: 'archived' },
+        mergeLatest: true,
+      }),
     }).toEqual({
       owner: ['new-session', 'session-history', ...goTo, 'archive-workspace'],
       otherMember: ['new-session', 'session-history', ...goTo],
@@ -69,6 +79,44 @@ describe('the actions of an open workspace', () => {
         'go-to-desktop',
         'archive-workspace',
       ],
+      mergeLatest: [
+        'new-session',
+        'session-history',
+        ...goTo,
+        'merge-latest',
+        'archive-workspace',
+      ],
+      mergeLatestSuspended: ['session-history', ...goTo],
+      mergeLatestArchived: ['session-history'],
+    })
+  })
+
+  test('offer the action of the merge queue that the menu of the workspace offers, after Merge latest and before Archive', () => {
+    const ids = (overrides: Partial<WorkspacePage>) =>
+      workspaceActionIds({
+        access: { role: 'member', suspended: false },
+        workspace,
+        viewer: cal,
+        rightColumn: false,
+        chat: false,
+        desktopTool: false,
+        offersRestore: false,
+        mergeLatest: true,
+        ...overrides,
+      })
+    expect({
+      add: ids({ queue: 'add' }),
+      remove: ids({ queue: 'remove' }),
+      none: ids({ queue: null }),
+      suspended: ids({
+        access: { role: 'member', suspended: true },
+        queue: 'remove',
+      }),
+    }).toEqual({
+      add: ['merge-latest', 'add-to-merge-queue', 'archive-workspace'],
+      remove: ['merge-latest', 'remove-from-merge-queue', 'archive-workspace'],
+      none: ['merge-latest', 'archive-workspace'],
+      suspended: [],
     })
   })
 })

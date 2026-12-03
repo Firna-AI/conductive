@@ -1,17 +1,18 @@
 /**
- * The workspaces of routine runs that the workspace screen can show. The
+ * The workspaces of automation runs that the workspace screen can show. The
  * base branch of a pull request run is the head branch of its pull
  * request, so its Changes list and its pull request bar show only its own
  * work (decision 507 G).
  */
 
 import { defaultChoice } from './agents'
+import { p } from './agentText'
 import { startFailedRun, turnFailedRun } from './failedRunWorkspaces'
 import { changedFiles } from './files'
 import { people } from './members'
 import { pullRequest } from './pullRequests'
 import { repositories } from './repositories'
-import { routines } from './routines'
+import { automations } from './automations'
 import {
   cloudStart,
   pullRequestFacts,
@@ -47,8 +48,8 @@ const pullRequestStat = `+${changedLines('added')} −${changedLines('removed')}
 /** The head commit of pull request #482 when it opened. */
 const headCommit = '9c41d7a2f0e85b13c6d4a7e9f2b0c5d8e1a3f604'
 
-const review = routines['review-prs']
-const summary = routines['morning-summary']
+const review = automations['review-prs']
+const summary = automations['morning-summary']
 const storefront = repositories.storefront
 
 const reviewMessage = runMessage(
@@ -74,6 +75,9 @@ const reviewRun: Workspace = {
   section: review.section,
   choice: review.choice,
   status: 'working',
+  // The first message of the run waits while its cloud computer starts.
+  // The mark reads this only during a start.
+  messageWaiting: true,
   github: null,
   updated: 'now',
   owner: 'cal',
@@ -99,7 +103,7 @@ export const runWorkspaces: Readonly<Record<RunWorkspaceKey, RunWorkspace>> = {
   'pull-request': {
     workspace: reviewRun,
     origin: {
-      routine: review.name,
+      automation: review.name,
       pullRequest: { number: pullRequest.number, url: pullRequest.url },
     },
     queued: [{ kind: 'user', id: 'run', text: reviewMessage, queued: true }],
@@ -109,7 +113,9 @@ export const runWorkspaces: Readonly<Record<RunWorkspaceKey, RunWorkspace>> = {
         kind: 'agent',
         id: 'plan',
         blocks: [
-          `I'll read the changes of pull request #${pullRequest.number} first.`,
+          p(
+            `I'll read the changes of pull request #${pullRequest.number} first.`,
+          ),
         ],
       },
       {
@@ -136,14 +142,16 @@ export const runWorkspaces: Readonly<Record<RunWorkspaceKey, RunWorkspace>> = {
   },
   'run-now': {
     workspace: summaryRun,
-    origin: { routine: summary.name },
+    origin: { automation: summary.name },
     queued: [{ kind: 'user', id: 'run', text: summaryMessage, queued: true }],
     firstTurn: [
       { kind: 'user', id: 'run', text: summaryMessage },
       {
         kind: 'agent',
         id: 'plan',
-        blocks: ["I'll list the pull requests merged into main since Friday."],
+        blocks: [
+          p("I'll list the pull requests merged into main since Friday."),
+        ],
       },
       {
         kind: 'tool',

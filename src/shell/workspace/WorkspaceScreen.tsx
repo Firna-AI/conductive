@@ -1,12 +1,11 @@
-import { useCallback, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Spinner } from '@firna/ui/spinner'
 import { useSharedUiTheme } from '@firna/ui/theme'
 import { CircleAlert } from 'lucide-react'
-import { EmptyState } from '../../../docs/mockups/src/components/common/EmptyState'
-import { SuspendedOrgNotice } from '../../../docs/mockups/src/components/orgs/SuspendedOrgNotice'
-import body from '../../../docs/mockups/src/components/workspace/WorkspaceBody.module.css'
-import page from '../../../docs/mockups/src/screens/WorkspaceScreen.module.css'
-import { usePassedDeadlines } from '../../app/deadlines'
+import { EmptyState } from '../../ui/components/common/EmptyState'
+import { SuspendedOrgNotice } from '../../ui/components/orgs/SuspendedOrgNotice'
+import body from '../../ui/components/workspace/WorkspaceBody.module.css'
+import page from '../../ui/screens/WorkspaceScreen.module.css'
 import { mayArchive, mayRestore } from '../../app/permissions'
 import { useStore } from '../../app/store'
 import {
@@ -20,32 +19,27 @@ import { useApp, useOrgAccess } from '../context'
 import { ActionButton } from '../ui/actions'
 import { useAction } from '../ui/useAction'
 import { useViewport } from '../ui/viewport'
+import { useArchiveEnds } from './archive-ends'
 import { ChatArea } from './ChatArea'
-import { ContinueDialog } from './ContinueDialog'
 import { sandboxState, useFeatures, type WorkspaceContext } from './features'
-import { KeptFilesConnection } from './files/kept-files'
-import { ResumeOnTabOpen } from './files/tab-open-resume'
+import { KeptConnections } from './kept-connections'
 import { WorkspaceGitHub } from './github/WorkspaceGitHub'
 import { HeaderNoticeBars } from './HeaderNoticeBars'
 import { WorkspaceLinks } from './link-opening'
 import { archivedRestore, contentState, sandboxView } from './sandbox-view'
 import { SandboxPanel } from './SandboxNotice'
 import { MissingWorkspace, useRememberWorkspace } from './remember-workspace'
-import { OpenSessionAddress } from './session-address'
+import { useTabRestore } from './restore-tab'
+import { ScreenAddons } from './screen-addons'
 import { shownWorkspaces } from './tab-memory'
+import { TerminalFocus } from './tools/terminal-focus'
 import { ToolsPart } from './tools/ToolsPart'
 import { useArchiveActions } from './useArchiveActions'
 import { PhoneTabBar, phoneView, RightColumn } from './WorkspaceColumns'
 import { WorkspaceHeader } from './WorkspaceHeader'
 import { WorkspaceMacBar } from './WorkspaceMacBar'
-import { WorkspacePaletteActions } from './WorkspacePaletteActions'
-import type { WorkspaceView } from './workspace-view'
+import { connectView } from './workspace-view'
 import workspaceStyles from './workspace.module.css'
-
-/** Shows the kept parts of the workspace while the screen shows it. */
-function connectView(view: WorkspaceView): () => void {
-  return view.connect()
-}
 
 /**
  * An open workspace. On desktop the chat column sits beside the right column.
@@ -84,7 +78,9 @@ export function WorkspaceScreen(props: {
     { orgId: props.org.id, workspaceId: props.workspaceId },
     { create, connect: connectView },
   )
-  const { model, notices, chat, toolEvents } = shown
+  const { model, notices, chat, toolEvents, skills } = shown
+  const [terminalFocus] = useState(() => new TerminalFocus())
+  const restore = useTabRestore()
   const startError = useStore(model.startError)
   const opened = useStore(model.opened)
   const features = useFeatures()
@@ -101,10 +97,9 @@ export function WorkspaceScreen(props: {
     },
     detail,
   )
-  // Restore ends at its last day while the page shows, with no other event.
-  const passed = usePassedDeadlines([
-    detail.state === 'ready' ? detail.value.workspace.restoreUntil : null,
-  ])
+  const { restoreEnded, removed } = useArchiveEnds(
+    detail.state === 'ready' ? detail.value.workspace : null,
+  )
   if (detail.state === 'loading') {
     return (
       <div className={workspaceStyles.center}>
@@ -141,7 +136,6 @@ export function WorkspaceScreen(props: {
   const { workspace, start, error } = detail.value
   const sandbox = sandboxState(workspace)
   const { suspended } = access
-  const restoreEnded = passed(workspace.restoreUntil)
   // A failed first start keeps the workspace, its chat, and its queue for
   // every member, with its saved cause and Try again. The open resumes a
   // stopped sandbox, so its bar waits until the open ends.
@@ -152,7 +146,10 @@ export function WorkspaceScreen(props: {
     savedError: error?.message ?? null,
     firstStart: failedFirstStart(workspace, start),
     restore: archivedRestore(workspace, suspended, restoreEnded),
+    computer: workspace.archivedComputer?.state,
+    removed,
     opened,
+    resumePending: resume.pending,
   })
   const context: WorkspaceContext = {
     org: props.org,
@@ -162,6 +159,7 @@ export function WorkspaceScreen(props: {
     readOnly: suspended || sandbox === 'archived',
     panel: sandboxParts.panel,
     resumingAtOpen: sandboxParts.resumingAtOpen,
+    resuming: sandboxParts.resuming,
     resume,
     viewport,
     view: props.view,
@@ -169,6 +167,8 @@ export function WorkspaceScreen(props: {
     savedView: chat,
     chat,
     toolEvents: toolEvents.subscribe,
+    skills,
+    terminalFocus,
     archive: mayArchive(access, workspace, props.viewer)
       ? () => lifecycle.archive(workspace)
       : null,
@@ -181,11 +181,8 @@ export function WorkspaceScreen(props: {
   const phone = viewport === 'phone'
   // The state of a sandbox that does not run, in place of a part: the
   // notice of the bar, with the words of a refusal, or the wait of a start,
-  // also while the open resumes the sandbox.
-  const shownState = contentState(
-    sandboxParts.panel,
-    sandboxParts.resumingAtOpen,
-  )
+  // also while a Resume of this visit runs, as of the open or a press.
+  const shownState = contentState(context)
   const down =
     shownState === null ? null : (
       <SandboxPanel
@@ -226,18 +223,13 @@ export function WorkspaceScreen(props: {
       ownerControl={features.owner?.(context)}
     />
   )
-  // Continue, palette actions, file tab resume, and the session address.
   const dialog = (
-    <>
-      <ContinueDialog />
-      <WorkspacePaletteActions chat={chat} context={context} />
-      <ResumeOnTabOpen context={context} />
-      <OpenSessionAddress
-        chat={chat}
-        context={context}
-        session={props.session}
-      />
-    </>
+    <ScreenAddons
+      chat={chat}
+      context={context}
+      restore={restore}
+      session={props.session}
+    />
   )
   if (phone) {
     const view = phoneView(props.view)
@@ -269,14 +261,14 @@ export function WorkspaceScreen(props: {
     // row and no Checks, so it reads no GitHub state and no files.
     if (archived) return screen
     return (
-      <KeptFilesConnection context={context}>
+      <KeptConnections context={context} opened={opened}>
         <WorkspaceGitHub context={context}>{screen}</WorkspaceGitHub>
-      </KeptFilesConnection>
+      </KeptConnections>
     )
   }
   // The bar of the Mac app tops the main area, above the whole workspace.
   return (
-    <KeptFilesConnection context={context}>
+    <KeptConnections context={context} opened={opened}>
       <WorkspaceGitHub context={context}>
         <WorkspaceLinks context={context}>
           <WorkspaceMacBar context={context} />
@@ -295,6 +287,6 @@ export function WorkspaceScreen(props: {
           </div>
         </WorkspaceLinks>
       </WorkspaceGitHub>
-    </KeptFilesConnection>
+    </KeptConnections>
   )
 }

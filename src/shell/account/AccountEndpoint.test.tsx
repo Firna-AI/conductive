@@ -2,7 +2,7 @@ import type { AgentModel } from '../../shared/generated/AgentModel'
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { productName } from '../../../docs/mockups/src/brand'
+import { productName } from '../../shared/brand'
 import { HeldRequests, requestLines } from '../../app/test-kit'
 import {
   ACCOUNT_PATHS,
@@ -24,11 +24,11 @@ import {
   holdAnimationFrames,
   MOUNTED_TEST_TIMEOUT,
 } from '../../test-support/mount'
-import { bodiesOf } from '../routines/routine-test-kit'
+import { bodiesOf } from '../automations/automation-test-kit'
 import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
 import { fieldNamed } from '../workspace/kept-test-kit'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 import { listItems } from './test-markup'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -81,7 +81,7 @@ async function mountGeneral(server: FakeApiServer, connect: 'claude' | null) {
   const app = await startedApp(server, { fetch: held.fetch })
   const view = mountScreen(
     app,
-    <AccountScreen connect={connect} tab="agents" user={fakeUser} />,
+    <AccountTabContent connect={connect} tab="agents" user={fakeUser} />,
   )
   await settle()
   return { view, held, claude: () => listItems(view.innerHTML, 'Agents')[0] }

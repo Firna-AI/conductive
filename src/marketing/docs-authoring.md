@@ -102,7 +102,7 @@ order: 20
   HTML of its own. A link inside a sentence keeps the height of the text.
 - Link to another guide by its address, such as `/docs/get-started`.
 - Write the product name as text. Markdown cannot read
-  `docs/mockups/src/brand.ts`, so a rename of the product changes the
+  `src/shared/brand.ts`, so a rename of the product changes the
   guides too.
 
 A guide action can link to the overview:
@@ -208,17 +208,17 @@ pages.
 | Page | Public path | Internal source |
 | --- | --- | --- |
 | Overview | `/docs` | [Architecture](../../docs/architecture.md) |
-| Get started | `/docs/get-started` | [Orgs and members](../../docs/protocol/orgs-and-members.md#get-started) |
-| Agent logins | `/docs/agent-logins` | [Agents and sessions](../../docs/protocol/agents-and-sessions.md#agents), [Security](../../docs/protocol/access-and-security.md), [Tokens and secrets](../../docs/protocol/tokens-and-secrets.md#agent-logins), [Isolation of orgs and sandboxes](../../docs/protocol/isolation.md#agent-logins-in-a-sandbox) |
-| Workspaces | `/docs/workspaces` | [Create a workspace](../../docs/protocol/create-a-workspace.md), [Workspaces](../../docs/protocol/workspaces-and-sandboxes.md), [Life of a workspace](../../docs/protocol/workspace-life.md) |
+| Get started | `/docs/get-started` | [Get started](../../docs/protocol/get-started.md) |
+| Agent logins | `/docs/agent-logins` | [Agents and sessions](../../docs/protocol/agents-and-sessions.md#agents), [Security](../../docs/protocol/access-and-security.md), [Tokens and secrets](../../docs/protocol/tokens-and-secrets.md#agent-logins), [Isolation of orgs and sandboxes](../../docs/protocol/isolation.md#agent-logins-in-a-sandbox), [The share setting](../../docs/protocol/share-setting.md), [Org logins](../../docs/protocol/org-logins.md) |
+| Workspaces | `/docs/workspaces` | [Create a workspace](../../docs/protocol/create-a-workspace.md), [Workspaces](../../docs/protocol/workspaces-and-sandboxes.md), [Life of a workspace](../../docs/protocol/workspace-life.md), [Stop and resume](../../docs/protocol/stop-and-resume.md), [Repository change](../../docs/protocol/repository-change.md) |
 | Sessions and chat | `/docs/sessions-and-chat` | [Chat and events](../../docs/protocol/chat-and-events.md), [Messages and attachments](../../docs/protocol/messages-and-attachments.md), [Repository folders](../../docs/protocol/repository-folders.md#the-context-folder) |
-| Files and changes | `/docs/files-and-changes` | [Workspace tools](../../docs/protocol/workspace-tools.md#files-and-changes) |
-| Terminal and previews | `/docs/terminal-and-previews` | [Workspace tools](../../docs/protocol/workspace-tools.md), [Terminal, previews, and desktop](../../docs/protocol/terminal-previews-and-desktop.md) |
+| Files and changes | `/docs/files-and-changes` | [Workspace tools](../../docs/protocol/workspace-tools.md#files-and-changes), [HTML file preview](../../docs/protocol/html-file-preview.md) |
+| Terminal and previews | `/docs/terminal-and-previews` | [Terminal](../../docs/protocol/terminal.md), [Port previews](../../docs/protocol/port-previews.md), [Terminal, previews, and desktop](../../docs/protocol/terminal-previews-and-desktop.md) |
 | Pull requests | `/docs/pull-requests` | [GitHub banner](../../docs/protocol/github-banner.md) |
 | Cloud computer | `/docs/cloud-computer` | [Org image](../../docs/protocol/org-image.md#the-org-image) |
-| Orgs and members | `/docs/orgs-and-members` | [Orgs and members](../../docs/protocol/orgs-and-members.md) |
+| Orgs and members | `/docs/orgs-and-members` | [Orgs and members](../../docs/protocol/orgs-and-members.md), [Delete org](../../docs/protocol/delete-org.md) |
 | Mac app | `/docs/mac-app` | [Mac app](../../docs/protocol/desktop-app.md), [Mac packages and updates](../../docs/protocol/desktop-packages-and-updates.md), [Mac app sign-in](../../docs/protocol/desktop-sign-in.md), [Permissions and Mac commands](../../docs/protocol/desktop-commands.md), [Releases](../../desktop/RELEASES.md) |
-| Security | `/docs/security` | [Access and security](../../docs/protocol/access-and-security.md), [Isolation of orgs and sandboxes](../../docs/protocol/isolation.md), [Tokens and secrets](../../docs/protocol/tokens-and-secrets.md), [Terminal, previews, and desktop](../../docs/protocol/terminal-previews-and-desktop.md), [Agent tools](../../docs/protocol/agent-tools.md) |
+| Security | `/docs/security` | [Access and security](../../docs/protocol/access-and-security.md), [Isolation of orgs and sandboxes](../../docs/protocol/isolation.md), [Tokens and secrets](../../docs/protocol/tokens-and-secrets.md), [Terminal, previews, and desktop](../../docs/protocol/terminal-previews-and-desktop.md), [HTML file preview](../../docs/protocol/html-page-files.md), [Agent tools](../../docs/protocol/agent-tools.md) |
 
 - The Mac app guide must use the release state at writing time.
 - The live sandbox desktop is currently hidden. Do not describe it as an

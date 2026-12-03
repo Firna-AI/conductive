@@ -3,8 +3,9 @@ import {
   replacesList,
   replacesShownFile,
   type SandboxPanelState,
-} from '../../../../docs/mockups/src/components/workspace/sandboxNoticeState'
+} from '../../../ui/components/workspace/sandboxNoticeState'
 import { useServices } from '../../../app/services'
+import { tabKey } from '../../../chat/state/tab-order'
 import type { WorkspaceFiles } from '../../../files/model/files-store'
 import type {
   FileListKind,
@@ -23,42 +24,32 @@ import { shortcutLabels, useShortcutHint } from '../../shortcuts/shortcut-hints'
 import type { WorkspaceContext, WorkspaceFeatures } from '../features'
 import { BarKeys } from '../github/bar-keys'
 import { useGitHubFeed, useScreenBar } from '../github/WorkspaceGitHub'
+import { useHtmlPreview } from '../previews/use-html-preview'
 import { SandboxPanel } from '../SandboxNotice'
 import { contentState } from '../sandbox-view'
 import { useSavedView } from '../saved-view'
+import { skillPlace } from '../skills/skill-address'
+import { skillTab } from '../skills/skill-navigation'
+import { SkillTabPage } from '../skills/SkillTabPage'
+import { useAddressLines } from './address-lines'
+import { useRowMenuItems } from './copy-path'
 import { filesPlace, tabOf } from './files-address'
 import {
   useAddressList,
   useFilesNavigation,
   useOpenTab,
 } from './files-navigation'
+import { pagePlaceholder } from './page-placeholder'
 import { useFileTargets, useKeptFiles } from './workspace-files'
-
-/**
- * The state of a sandbox that does not run, in place of the content of a
- * file or diff page. The page hides the bar of the chat, so the state shows
- * the action of the bar, Resume or Try again, and the words of a refusal.
- * While the open resumes the sandbox, it shows the wait of a start.
- */
-function pagePlaceholder(context: WorkspaceContext): ReactNode {
-  const state = contentState(context.panel, context.resumingAtOpen)
-  if (!state) return undefined
-  return (
-    <SandboxPanel
-      phone
-      resume={context.resume}
-      state={state}
-      workspace={context.workspace}
-    />
-  )
-}
 
 /**
  * A file tab or a diff tab as a page, which keeps its tab in the saved view.
  * While the sandbox does not run, the page reads nothing. A sandbox that is
  * stopped or starts, and one whose later start failed, keep the file that
- * the page shows, as they keep the lists. Otherwise the state of the sandbox
- * takes the place of the content, which is the wait while it starts.
+ * the page shows, as they keep the lists, and the page of an HTML file that
+ * shows in its frame. Otherwise the state of the sandbox takes the place of
+ * the content, which is the wait while it starts. The tab of an HTML file
+ * gets its page from the files preview of the workspace.
  */
 function TabPage(props: {
   context: WorkspaceContext
@@ -69,7 +60,9 @@ function TabPage(props: {
 }) {
   const { tab, context } = props
   useOpenTab(context.savedView, tab)
+  const lines = useAddressLines()
   const targets = useFileTargets(context.org.id)
+  const htmlPreview = useHtmlPreview(context, tab, props.files)
   const common = {
     files: props.files,
     layout: props.layout,
@@ -79,7 +72,13 @@ function TabPage(props: {
     targets,
   }
   return tab.kind === 'file' ? (
-    <FilePage {...common} key={tab.path} tab={tab} />
+    <FilePage
+      {...common}
+      htmlPreview={htmlPreview}
+      key={tab.path}
+      lines={lines}
+      tab={tab}
+    />
   ) : (
     <DiffPage {...common} key={tab.path} tab={tab} />
   )
@@ -115,12 +114,12 @@ function sandboxPlaceholder(context: WorkspaceContext): ReactNode {
 
 /**
  * The state of the sandbox in place of a list that the workspace has not
- * saved. While the sandbox starts, also while the open resumes it, this is
- * the wait, as at the first start of a new workspace. A refused start and a
- * failed first start already take the place of each list.
+ * saved. While the sandbox starts, also while a Resume of the visit runs,
+ * this is the wait, as at the first start of a new workspace. A refused
+ * start and a failed first start already take the place of each list.
  */
 function listWait(context: WorkspaceContext): ReactNode {
-  const state = contentState(context.panel, context.resumingAtOpen)
+  const state = contentState(context)
   if (!state || !replacesList(state, false)) return undefined
   return sandboxPanel(context, state)
 }
@@ -143,12 +142,16 @@ function useListKeys(): Partial<Record<FileListKind, CommandKey>> {
  * reads the kept files that the workspace screen connects. Checks shows the
  * GitHub state of the workspace screen, also while the sandbox shows in
  * place of the lists. On a phone, the actions of the bar top the Checks tab,
- * and their keys run while it shows them.
+ * and their keys run while it shows them. The menu of each row of the
+ * lists holds Add to chat and Copy path, as `useRowMenuItems` says. The
+ * lists that a stopped sandbox keeps offer Copy path only, because its bar
+ * takes the place of the composer.
  */
 function FilesPart(props: { context: WorkspaceContext }) {
   const { context } = props
   const files = useKeptFiles(context)
   const navigation = useFilesNavigation(context)
+  const rowMenu = useRowMenuItems(context)
   const github = useGitHubFeed()
   const bar = useScreenBar()
   const { now } = useServices()
@@ -156,6 +159,7 @@ function FilesPart(props: { context: WorkspaceContext }) {
   const place = filesPlace(context.view)
   useAddressList(context.savedView, place?.kind === 'list' ? place.list : null)
   const tab = tabOf(place)
+  const skill = skillPlace(context.view)
   const listKeys = useListKeys()
   const layout = context.viewport === 'phone' ? 'phone' : 'desktop'
   if (layout === 'phone' && tab) {
@@ -166,6 +170,16 @@ function FilesPart(props: { context: WorkspaceContext }) {
         layout={layout}
         navigation={navigation}
         tab={tab}
+      />
+    )
+  }
+  if (layout === 'phone' && skill) {
+    return (
+      <SkillTabPage
+        context={context}
+        key={tabKey(skillTab(skill))}
+        layout={layout}
+        skill={skill}
       />
     )
   }
@@ -192,6 +206,7 @@ function FilesPart(props: { context: WorkspaceContext }) {
       navigation={navigation}
       now={now}
       placeholder={sandboxPlaceholder(context)}
+      rowMenu={rowMenu}
       waiting={listWait(context)}
     />
   )

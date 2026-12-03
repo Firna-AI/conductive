@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import tabDrag from '../../../docs/mockups/src/components/workspace/TabDrag.module.css'
+import { classes } from '../../ui/components/common/classes'
+import tabDrag from '../../ui/components/workspace/TabDrag.module.css'
 import { LiftedSessionTab } from './SessionTab'
 import type { RowTab } from './tab-row'
 import local from './tabs.module.css'
@@ -53,7 +53,7 @@ export function LiftedTab(props: {
       style={{ top: props.top }}
     >
       {tab.kind === 'session' ? (
-        <LiftedSessionTab title={tab.title} />
+        <LiftedSessionTab running={tab.running} title={tab.title} />
       ) : (
         tab.draw({ kind: 'lifted' })
       )}

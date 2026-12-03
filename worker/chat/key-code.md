@@ -11,7 +11,8 @@ first.
   queued browser requests.
 - `workspace-binding.ts`: `ChatWorkspaceBinding`, which binds chat to one workspace and checks the object identity.
 - [../model-gateway/workspace.ts](../model-gateway/workspace.ts): `WorkspaceTurnTokens`, available through `WorkspaceChat.turnTokens`.
-  It derives a running turn's token and checks the starter's current login in the chat queue.
+  It derives a running turn's token and checks its session's fixed login.
+  A check with no Codex claim reads outside the chat queue first. Every refusal and every write comes from a check in the queue.
   Runner delivery gets the token of each `turn` command from `forRunningTurn`.
 - `dependencies.ts`: the default seams of `WorkspaceChat`, which a feature
   owner can replace. The login resolver always wraps an override.
@@ -20,6 +21,8 @@ first.
 - `workspace-integration.ts`: `createWorkspaceIntegration`, which joins
   chat, the lifecycle, and the Mac devices in the workspace object. It
   sets the hooks, and gives the Mac devices the shared state writer.
+  `fenced-dependencies.ts` gives its fetch, which needs an active receiver
+  before and after each request.
 - `workspace-operations.ts`: `WorkspaceOperations`, the queue-owned work of
   the lifecycle: the first message, the stop, the summary, and the
   lifecycle events. Its stop transaction clears the port report with
@@ -39,17 +42,26 @@ first.
   stores either a Worker title or a runner title.
 - `workspace-summary.ts`: `WorkspaceSummaryProjection`, the summary that
   `readChatWorkspaceSummary` returns.
-- `workspace-stop.ts`: `stopDispatchedTurns`, which ends the dispatched
-  turns as stopped when the lifecycle state becomes stopped or error.
+- `workspace-stop.ts`: `stopDispatchedTurns`, which ends each running or
+  stopping turn as stopped with `TurnCompletion.stopped`.
+  `WorkspaceOperations.stop` runs it when the lifecycle state becomes
+  stopped or error. `WorkspaceOperations.stopTurnsForRestart` runs it
+  in the chat queue after the final access checks and the submission
+  record of an automatic restart. The Worker then sends the restart
+  command outside the queue. With the `keepQueued` ID source, it first
+  moves each message that the runner has not received to a new turn, so
+  that the message waits for the next runner. The restart always passes
+  that source. The stop passes it only after a failed automatic restart.
 - `browser-authorization.ts`: `authorizeChatBrowser`, the browser gate of
   the object. With the body that the gate already read, it runs
   `gateAccess` in place of `gate`, and finds the workspace again.
   `browserRequest` uses this form in the queue for each browser write.
 - `runner-authorization.ts`: `authorizeChatRunner`, the machine origin and
   token checks before the runner connection opens.
-- `browser-subscription.ts`: `subscribeBrowser`, the queue-owned start of
-  a browser tab: the login refresh, the tab registration, the close after
-  a failed start, and the grant check before the history.
+- `browser-subscription.ts`: `subscribeBrowser`, the start of a browser
+  tab in the queue task that `BrowserConnections.subscribe` holds: the
+  login refresh, the tab registration, the close after a failed start, and
+  the grant check before the history.
 - `browser-request.ts`: the queued browser writes and the transcript read
   that yields between history pages.
 - `session-transcript.ts`: the transcript snapshot, metadata reads, and
@@ -64,8 +76,8 @@ first.
 - `session-management.ts`: `renameSession`, which the browser route and the
   tools share, and `stopManagedSession`, a tool stop with its idle reply.
 - `stop-request.ts`: `recordStopRequest`, which keeps the first requester in
-  `StoredTurn.stopRequest`, reads it from history for an older turn, and
-  emits `turn.stop-requested`.
+  `StoredTurn.stopRequest`, reads it from history only for an older record
+  without that field, and emits `turn.stop-requested`.
 - `tool-session-management.ts`: `manageToolSession`, the tool rename, close,
   and stop in one transaction, with the calling session as the stop source.
   `WorkspaceChat.manageToolSession` runs it in the queue.
@@ -76,58 +88,117 @@ first.
   chunks of large file reports and tree deltas. `ChatTransaction.newestHistory`
   serves the browser's session history. `history` keeps the forward read
   for the events socket, workspace summary, Continue, and transcript copy.
+- `workspace-event-labels.ts`, `workspace-labels.ts`, and
+  `workspace-labels-data.ts`: the masked labels of events, as
+  [Branch and path labels](integration/README.md#branch-and-path-labels)
+  says. `eventLabeler` gives the labels of `github.updated`,
+  `workspace.continued`, and `workspace.repository-changed` events.
+  `WorkspaceEventLabels` labels with the values of one read.
+  `WorkspaceEventLabelPreparation` makes that read at most once. Its
+  `event` and `history` make it only for such an event.
+  `ChatStore.eventLabels` gives one preparation, through
+  `storedWorkspaceEventLabels`, which finds the org of the workspace in D1.
+  `prepareWorkspaceEventLabels` gives one for a route that knows the org.
 - `queue-turn.ts`: `ChatQueue`, the serial queue of `ChatStore.run`, and
   `QueueTurn`, the handle whose `outside(call)` runs one call outside the
   queue. `hasOutsideTurns` tells Archive that a queue task is outside.
 - `queue-generation.ts`: `QueueGenerations`, which keeps the member
-  receiver generation of each queue task for the guarded storage, the Boat
-  fetch check, and the start guard.
+  receiver generation of each queue task for the guarded storage, the
+  provider fetch check, and the start guard.
 - `lifecycle-queue.ts`: `runWorkspaceLifecycle`, which runs one lifecycle
   change in a queue task with its receiver generation, then calls
   `flushRunner`.
 - `history-pages.ts`: `HistoryPages`, the pages of the stored history and
-  the index of replaced answers and tool states. `read` reads one forward
-  storage list of 32 events. `readNewest` uses `BROWSER_PAGE_LIMITS` for the
-  browser: up to 2,048 stored events or 4 MiB of session events.
-- `history-newest-pages.ts`: the reverse storage loop, its byte and scan
-  limits, and the exclusive cursor of the next earlier page.
-- `routine-run.ts`: reports a routine's stored first-turn result after a chat transaction commits.
-- `workspace-store.ts`: creates the chat store with lifecycle turn-end reports and routine outcome recovery after each change.
+  the index of replaced answers and tool states. `read` reads forward
+  through storage lists of four events or session keys, until the cutoff,
+  4 MiB of shown events, the connection budget, or 2,048 stored steps.
+  `readNewest` uses `HISTORY_PAGE_LIMITS` for the browser: up to 2,048
+  session events or 4 MiB of them.
+- `history-forward-pages.ts`: `readForwardHistory`, the one forward page
+  reader of the workspace history and the session index, and
+  `HISTORY_PAGE_LIMITS`. `history-page-event.ts` counts the bytes of a
+  shown event, from its stored text when it was stored as chunks.
+- `history-newest-pages.ts` and `history-session-records.ts`: the reverse
+  and forward reads of the session keys, the byte and scan limits, and the
+  exclusive cursor of the next earlier page.
+- `history-session-index.ts`: `SessionHistoryIndex`, the key of each event
+  of a session, and its frontier. `prepareSessionHistory` in
+  `history-session-preparation.ts` builds it, and yields between batches.
+- `automation-run.ts`: reports an automation's stored first-turn result after a chat transaction commits.
+- `workspace-store.ts`: creates the chat store with lifecycle turn-end reports and [prompt watch delivery](key-code-session-watches.md) at each committed end. It also recovers automation outcomes after each change.
 - `runner-channel.ts`, `runner-receipt.ts`, and `runner-refusal.ts`: the
   runner connection, the stream cursors, the file commands, and the receipt
   or refusal marker of each runner event. An accepted connection has the
   protocol version `RUNNER_PROTOCOL_VERSION`, and its `welcome` repeats
   that version. It also keeps `hello.loginKinds` for the connection's
-  dispatch checks.
+  dispatch checks, `hello.processStartId` for its warnings, and
+  `hello.repositoryFolder` for the folder check. Its `welcome` accepts
+  `hello.completeToolDetails` when the `hello` offers it.
+- [runner-hello.ts](runner-hello.ts): `acceptRunnerHello` keeps the saved-ready check, optional service negotiation, welcome, and ready callbacks in their hello order.
+- [../services/runtime.ts](../services/runtime.ts): `WorkspaceServices` receives private service parts before numbered receipt work, and owns the service-aware disconnect and stop hooks.
+- `runner-repository-move.ts`: `RepositoryMoves` compares the runner folder
+  with the record folder from `branch-data.ts`. It sends one
+  `repository.move` to each capable connection in the stored folder of
+  another repository, and holds turns until the folders match. A
+  refused move fails the held turns. `RunnerChannel.checkRepository` runs
+  the same check for the connected runner with no turn, after a
+  [repository change](../lifecycle/repository-change.md#publication).
 - `runner-connections.ts` and `runner-connection-store.ts`:
   `RunnerConnections`, the native acceptance, restore, close, and idle
   alarm of the current runner, and the chunked durable record of a
-  physical runner socket. That record keeps the protocol version and the
-  login kinds declared in `hello`. A record without login kinds keeps
-  that list absent, as its `hello` did. So after a wake, the runner keeps
-  its login support with no second `hello` or `welcome`. A restore retires
-  a record of an unsupported version, or with a stream and no version.
+  physical runner socket. `persist` saves the whole `ActiveRunner.state`,
+  and `activate` restores the whole value at a wake, as
+  [The runner](access.md#the-runner) says. The one reader of the store
+  accepts older records. A record without login kinds keeps that list
+  absent, as its `hello` did. A restore retires a record of an
+  unsupported version, or with a stream and no version.
+- `runner-connection-state.ts`: `RunnerConnectionState`, the whole value
+  of a runner connection that native storage saves and a wake restores.
+  `ActiveRunner` in `types.ts` holds it as `state`, beside the
+  memory-only `peer`. Optional `services` and `serviceBinding` fields retain
+  service negotiation and its exact sandbox identity. Older saved records
+  omit them.
 - `runner-output.ts` and `runner-output-state.ts`: the filter from the
   actual start capture, and its encrypted state. Each runner stream keeps
-  its held answer text. One workspace record keeps each shown answer end
-  that can still start a secret, so a new stream cannot complete such a
+  its held answer text. Each answer record keeps the shown ends of its
+  answer that can still start a secret, so a new stream cannot complete such a
   secret. That state, the filtered events, and the raw cursor of the
   stream commit in one transaction. The shared field policy keeps
   operational paths and masks display labels. It masks each complete port
   name and folder before the workspace display excerpt and the second parse.
-- `runner-output.ts` also moves the answer ends of older stream records
-  into the workspace record, at the first accepted receipt without that
-  record. Held text stays with its own stream, because the held text of
-  two streams has no order. A workspace record with no answer ends still
-  marks the move as done, so later receipts do not scan older stream
-  records again.
+- `output-answer-records.ts` and `output-answer-key.ts`: the answer records,
+  as [Key code: answer records](key-code-answer-records.md) says.
+- `output-filter-records.ts`, `output-filter-state.ts`, and
+  `output-filter-snapshot.ts`: the saved answer state. `readOutputSnapshot`
+  reads both formats. A symbolic record keeps the value list field, always
+  empty. A rollback still needs a Worker that reads both formats, as the
+  [rollout](../../docs/protocol/answer-text-secrets.md#rollout) says. Each
+  receipt that reaches the answer filter and each cleanup runs
+  `prepareOutputState` first. It reads `CONDUCTIVE_SYMBOLIC_ANSWER_STATE`,
+  which `wrangler.jsonc` sets to
+  `"true"`. Only `"true"` turns it on. While it is off, no new or saved
+  answer becomes symbolic, and a symbolic answer stays symbolic. While it
+  is on, each answer becomes symbolic at its next write, and loses its lists.
+- `output-filter-identity.ts`: `outputCandidates` gives each value an
+  HMAC-SHA-256 identity under the app key, with the purpose, the workspace,
+  and the salt of the answer in its input. The salt and the identities stay
+  encrypted, and each write keeps only those of active values. The rollout
+  also gives the limit of records in the earlier format.
+- `tool-detail-*.ts` and `RunnerOutputState.saveTool`: the private tool
+  details, as [Key code: tool details](key-code-tool-details.md) says.
 - `authenticated-runner.ts`: `AuthenticatedRunner`, the token check of the
   runner connection before each message. `RunnerConnections.alarm` runs it
   while the connection is idle.
 - [`runner-version-data.ts`](runner-version-data.ts): `readRunnerProtocolVersion`, the workspace pin read before a runner's welcome or commands.
-  [`runner-handshake.ts`](runner-handshake.ts): `prepareRunnerHello` checks the `hello`, closes an unsupported version or a runner below that pin, and starts the stream before the `welcome`.
+  [`runner-handshake.ts`](runner-handshake.ts): `prepareRunnerHello` checks the `hello`, closes an unsupported version or a runner below that pin, and starts the stream before the `welcome`. That start drops the tool-detail assembly of every other stream.
+  It also returns the saved ready flag of the stream. `RunnerChannel` counts
+  that flag only when the optional `ChatDependencies.requiresFreshRunnerReady`
+  does not return true. So after an automatic restart submits its command,
+  the connection waits for its own `runner.ready`.
 - `runner-event-identity.ts`: `readRunnerEventIdentity` returns the readable
   fields in `RunnerEventIdentity` for refusal, repair, and turn-context checks.
+  A private tool-detail part reads as `tool.updated`. Only its first part
+  carries a turn context.
 - `runner-delivery.ts`: the sends of pending commands, with the login
   and runner support checks and the current branches that `branch-data.ts`
   reads. Each `turn` command gets a turn token, after the running state
@@ -161,6 +232,17 @@ first.
   displayed-label checks. Private labels stay complete for the output filter.
   Runner reports require a sorted unique array. Only a workspace stop
   publishes a null list.
+  A string `serviceId` survives parsing and filtering as an optional port field.
+- `skill-reports.ts`: the skills-report parser, the description cut to 300
+  characters after the final filter, the check of the cut, and the browser
+  form `SkillsUpdated`. The parser leaves out a name that no skill text can
+  hold and a repeated name. `runner-event-limits.ts` refuses a list of more
+  than 200 skills, or a description of more than 4096 characters, as too
+  large.
+- `skill-state.ts`: `WorkspaceSkills` on `ChatTransaction.skills`. It
+  stores each filtered report as a `skills.updated` event. It publishes
+  `skills: null` once when a runner sends `runner.ready` with no skills
+  report since its connect, or when the repair of a refused report fails.
 - `runner-input.ts`, `runner-event-limits.ts`, `agent-events.ts`, and
   `other-events.ts`: the checks and the caps of runner messages.
   `parseRunnerEnvelope` applies the byte limits to the raw message.
@@ -171,7 +253,11 @@ first.
   `continuation.ts`: active and waiting turns, the dispatch rule of each
   command, the retry message of a turn end, safe turn context, late data,
   terminal events, and unanswered messages.
-  `TurnLifecycle.runnerEnded`, `workspaceStopped`, and `fail` handle each source of a turn end.
+  `TurnLifecycle.runnerEnded` handles the end that the runner sends, and
+  `fail` handles an end after a failure in the Worker. `stopDispatchedTurns`
+  handles the end at a workspace stop, a lifecycle error, or an automatic
+  restart. `TurnLifecycle.stop` ends a queued turn at once with
+  `workspaceStopped`.
   `TurnLifecycle.stop` takes an optional requester and records it before it
   changes the turn state. `close` passes its requester to `stop`.
   `fail` ends a queued turn at once. Runner compatibility failures use its
@@ -190,7 +276,10 @@ first.
 - `sockets.ts`: the WebSocket upgrades of tabs and the runner.
 - `browser-connections.ts` and `browser-registration.ts`:
   `BrowserConnections`, the native acceptance, restore, and close of tab
-  sockets, and the read of a saved registration.
+  sockets, and the read of a saved registration. It labels each message
+  that it sends a tab, as
+  [Branch and path labels](integration/README.md#branch-and-path-labels)
+  says.
 - `browser-tabs.ts`: open tabs, their grants, the batch refresh, the
   `browser` alarm deadlines of physical tab sockets, and the grant check
   before each send. By default,
@@ -204,9 +293,17 @@ first.
 - `login-access.ts`, `login-availability.ts`, and `login-kind.ts`:
   `readLogin` and the access checks, the metadata query
   `readLoginMetadata`, and the valid login kinds.
+- `login-access-data.ts`: `readLoginAccess`, the common access query for
+  personal and org owners, senders, and optional runner tokens.
+- `default-login.ts`: `defaultLogin`, the sole ordering rule, and
+  `resolveDefaultLogin`, its member lookup for a workspace or org.
+- `login-owner.ts`: `publicLoginOwner`, the shared owner projection for
+  empty-session metadata and automation replies, with no credential or endpoint.
 - `session-login.ts` and `session-storage.ts`: the two login paths of
-  `SessionLogins`, and the defaults of older session records.
+  `SessionLogins`, credential-aware default resolution, and older session defaults.
 - `session-record.ts`: `sessionFor`, the read of one session record.
+- [`pending-command.ts`](pending-command.ts): `PendingCommand`, the internal stored runner command union.
 - `types.ts`: `ChatDependencies`, `ChatCallbackPublisher`, `ChatStorage`,
   `PreparedCommand`, `ResolvedCommand`, and the peer types.
-  `StoredTurn.stopRequest` is optional, because older records lack it.
+  `StoredTurn.stopRequest` is optional, because older records lack it. A
+  new record holds `null` until the first Stop request.

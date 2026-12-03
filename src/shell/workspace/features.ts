@@ -1,8 +1,9 @@
 import type { Workspace } from '../../shared/generated/Workspace'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { SandboxPanelState } from '../../../docs/mockups/src/components/workspace/sandboxNoticeState'
+import type { SandboxPanelState } from '../../ui/components/workspace/sandboxNoticeState'
 import type { ArchiveAction } from '../../app/archive-model'
 import type { WorkspaceStream } from '../../app/events'
+import type { SkillsStore } from '../../chat/mentions/mention-skills'
 import type { ChatController } from '../../chat/state/controller'
 import type { User } from '../../shared/api'
 import type { OrgSummary } from '../../shared/orgs'
@@ -10,6 +11,7 @@ import type { OrgSummary } from '../../shared/orgs'
 import type { SubscribeWorkspaceEvents } from '../../terminal/tool-parts/workspace'
 import type { Action } from '../ui/useAction'
 import type { Viewport } from '../ui/viewport'
+import type { TerminalFocus } from './tools/terminal-focus'
 import { appFeatures } from './app-features'
 
 /** The cloud computer of the open workspace, as the panels show it. */
@@ -27,12 +29,13 @@ export type SavedView = Pick<
 >
 
 /**
- * The kept chat as the pull request bar uses it: its snapshot, the select of
- * a session, and the send of a fixed prompt to the session of the chat.
+ * The kept chat as the pull request bar and the row menu of the Files panel
+ * use it: its snapshot, the select of a session, the send of a fixed prompt
+ * to the session of the chat, and Add to chat.
  */
 type ChatActions = Pick<
   ChatController,
-  'subscribe' | 'getSnapshot' | 'select' | 'sendPrompt'
+  'subscribe' | 'getSnapshot' | 'select' | 'sendPrompt' | 'addToChat'
 >
 
 /** What a feature of the workspace gets from the shell. */
@@ -56,11 +59,21 @@ export interface WorkspaceContext {
   panel: SandboxPanelState | null
   /**
    * The open of the workspace resumes its sandbox and has not ended. The
-   * header then shows Starting, and a part that shows the state of the
-   * sandbox in place of its content shows the wait of a start, with no
-   * Resume. The lists keep their saved copy.
+   * chat then shows the composer in place of the bar, and the open of a tab
+   * sends no second Resume. `resuming` holds then too.
    */
   resumingAtOpen: boolean
+  /**
+   * A Resume of this visit runs for a stopped sandbox, or for one whose
+   * later start failed: the Resume of the open, or one that the open of a
+   * tab, or a press on Resume or Try again, sent. It ends with the reply,
+   * and with a state that the Resume does not start, such as the start that
+   * the stream shows. Meanwhile the header shows Starting, and a part that
+   * shows the state of the sandbox in place of its content shows the wait
+   * of a start, with no Resume, as `contentState` says. The lists keep their
+   * saved copy, and the bar of the chat keeps its notice.
+   */
+  resuming: boolean
   /**
    * Resume, or Try again after a failed start. A phone shows it on a part
    * that shows the state of the sandbox in place of its content.
@@ -73,13 +86,23 @@ export interface WorkspaceContext {
   stream: WorkspaceStream
   /** The saved view of the workspace, which a feature reads and changes. */
   savedView: SavedView
-  /** The kept chat, through which the bar sends its fixed prompts. */
+  /**
+   * The kept chat, through which the bar sends its fixed prompts and the row
+   * menu adds a chip to a message.
+   */
   chat: ChatActions
   /**
    * The events that the tools read: the updates of the workspace and the
    * revokes of its previews, the stored revokes first.
    */
   toolEvents: SubscribeWorkspaceEvents
+  /** The latest skill lists of the workspace, for the list of `/`. */
+  skills: SkillsStore
+  /**
+   * The request to move the keyboard focus to the terminal, after a choice
+   * of Terminal on desktop.
+   */
+  terminalFocus: TerminalFocus
   /** Archives at once, or `null` when the viewer may not archive. */
   archive: (() => void) | null
   /**

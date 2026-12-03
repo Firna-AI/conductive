@@ -6,9 +6,12 @@ import type {
 import { HttpError } from '../http'
 import { suspensionNote, type SuspensionRow } from './suspension-note'
 import { workspaceStateCounts } from './workspace-counts'
+import { readOrgSwitchContext } from './switch-context-data'
+import { readOrgSwitches } from './switch-data'
 
 interface OrgHeader extends SuspensionRow {
   id: string
+  providerAccount: string
   name: string
   initials: string | null
   createdAt: number
@@ -24,16 +27,17 @@ interface MemberRow extends Omit<OperatorOrgMember, 'suspended'> {
 export async function readOperatorOrg(
   db: D1Database,
   orgId: string,
+  now: number,
 ): Promise<OperatorOrgDetail> {
   const [header, counts, members] = await db.batch<
     OrgHeader | OperatorWorkspaceStates | MemberRow
   >([
     db
       .prepare(
-        `SELECT o.id, o.name, o.initials, o.created_at AS createdAt,
+        `SELECT o.id, o.provider_account AS providerAccount, o.name, o.initials, o.created_at AS createdAt,
            (SELECT COUNT(*) FROM repositories r WHERE r.org_id = o.id AND r.selected = 1) AS repositories,
            (SELECT COUNT(*) FROM image_builds b JOIN image_build_jobs j ON j.build_id = b.id
-             WHERE b.org_id = o.id AND j.phase != 'done') AS builds,
+             WHERE b.org_id = o.id AND j.phase != 'done' AND b.waiting_for_switch_id IS NULL) AS builds,
            o.suspended_at AS suspendedAt, actor.github_id AS operatorGithubId,
            actor.github_login AS operatorLogin, o.deleted_at AS deletedAt,
            o.purge_after AS purgeAt
@@ -43,9 +47,9 @@ export async function readOperatorOrg(
       .bind(orgId),
     db
       .prepare(
-        `SELECT ${workspaceStateCounts} FROM workspaces w WHERE w.org_id = ?`,
+        `SELECT ${workspaceStateCounts('?2')} FROM workspaces w WHERE w.org_id = ?1`,
       )
-      .bind(orgId),
+      .bind(orgId, now),
     db
       .prepare(
         `SELECT u.github_id AS githubId, u.github_login AS login,
@@ -61,8 +65,24 @@ export async function readOperatorOrg(
   const workspaceStates = counts.results[0]
   if (!workspaceStates || !('archived' in workspaceStates))
     throw new Error('Invalid operator workspace counts')
+  const [switches, switchContext, accounts] = await Promise.all([
+    readOrgSwitches(db, orgId),
+    readOrgSwitchContext(db, orgId),
+    db
+      .prepare(
+        `SELECT provider_account AS id, COUNT(*) AS workspaces FROM workspaces
+       WHERE org_id = ? GROUP BY provider_account ORDER BY provider_account`,
+      )
+      .bind(orgId)
+      .all<{ id: string; workspaces: number }>(),
+  ])
   return {
     id: org.id,
+    providerAccount: org.providerAccount,
+    ...switches,
+    runningJob: switchContext.runningJob,
+    switchWaitReason: switchContext.waitReason,
+    workspacesByAccount: accounts.results,
     name: org.name,
     initials: org.initials,
     createdAt: org.createdAt,

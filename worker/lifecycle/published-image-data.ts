@@ -1,6 +1,5 @@
 import { activeOrgIdPredicate } from '../data/org-access'
 import { HttpError } from '../http'
-import { DEFAULT_PROVIDER_ACCOUNT } from '../sandbox/account-identity'
 import { runningBuild } from './build-data'
 import { readSavedScript, type SavedScript } from './saved-script'
 import { readRepositories, type SelectedRepository } from './settings-data'
@@ -23,6 +22,31 @@ export const publishedRepositorySource = `${publishedImageSource}
     AND json_extract(repository.value, '$.id') = ?
     AND json_extract(repository.value, '$.orgId') = s.org_id
     AND ${activeOrgIdPredicate('s.org_id')}`
+
+export async function currentImageRepositoryReadiness(
+  db: D1Database,
+  orgId: string,
+): Promise<{ imageReady: boolean; repositoryIds: Set<string> }> {
+  const image = await db
+    .prepare(
+      `SELECT j.repositories_json AS repositoriesJson ${publishedImageSource}
+       JOIN orgs o ON o.id = s.org_id AND o.provider_account = i.provider_account
+       WHERE s.org_id = ?`,
+    )
+    .bind(orgId)
+    .first<{ repositoriesJson: string }>()
+  const repositories = image
+    ? readRepositories(JSON.parse(image.repositoriesJson))
+    : []
+  return {
+    imageReady: image !== null,
+    repositoryIds: new Set(
+      repositories
+        .filter((repository) => repository.orgId === orgId)
+        .map((repository) => repository.id),
+    ),
+  }
+}
 
 export type ImageAdmissionFailure = 'image_required' | 'repository_not_found'
 
@@ -58,7 +82,7 @@ export async function imageAdmissionError(
 export async function readImageRepositories(
   db: D1Database,
   orgId: string,
-  providerAccount = DEFAULT_PROVIDER_ACCOUNT,
+  providerAccount: string,
 ): Promise<SelectedRepository[]> {
   const image = await db
     .prepare(
@@ -77,7 +101,7 @@ export async function readCreationImage(
   db: D1Database,
   orgId: string,
   repositoryId: string,
-  providerAccount = DEFAULT_PROVIDER_ACCOUNT,
+  providerAccount: string,
 ): Promise<{
   imageName: string
   providerAccount: string

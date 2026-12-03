@@ -1,23 +1,17 @@
 import type { ReactNode } from 'react'
 import type { Viewport } from '@mokly/mokly'
-import { FilePage } from '../components/files/FilePage'
-import { FilesPanel, type FileTabView } from '../components/files/FilesPanel'
-import type { BackLink } from '../components/layout/Page'
-import { DesktopView } from '../components/tools/DesktopView'
-import { PreviewTool } from '../components/tools/PortPreview'
-import { TerminalTool } from '../components/tools/TerminalTool'
-import { SandboxPanel } from '../components/workspace/SandboxNotice'
+import { filePage } from '../entries/components/files/FilePage.mockup'
+import { skillPage } from '../entries/components/files/SkillPage.mockup'
+import { filesPanel } from '../entries/components/files/FilesPanel.mockup'
+import { desktopView } from '../entries/components/tools/DesktopView.mockup'
+import { previewTool } from '../entries/components/tools/PortPreview.mockup'
+import { terminalTool } from '../entries/components/tools/TerminalTool.mockup'
+import { sandboxPanel } from '../entries/components/workspace/SandboxNotice.mockup'
 import {
   replacesList,
   replacesShownFile,
-} from '../components/workspace/sandboxNoticeState'
-import {
-  archivedSections,
-  suspendedSections,
-  workspaceSections,
-  type ChangedWorkspace,
-} from '../components/workspaces/sections'
-import { Sidebar } from '../components/workspaces/Sidebar'
+} from '../../../../src/ui/components/workspace/sandboxNoticeState'
+import { defined, plainData } from '../defined'
 import { unpushedWork } from '../fixtures/barActions'
 import {
   creatingLog,
@@ -25,59 +19,19 @@ import {
   resumingLog,
   type StartingLog,
 } from '../fixtures/starting'
-import { orgs } from '../fixtures/orgs'
-import type { Membership } from '../fixtures/members'
-import type { ShortcutChanges } from '../fixtures/shortcutChanges'
 import { terminalSets } from '../fixtures/terminals'
-import type { ActivityStatus, Workspace } from '../fixtures/workspaces'
+import { openPort } from '../fixtures/previews'
+import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
+import { rowMenuOf } from './workspaceRowMenu'
 import { freshPromptFor, runStartingLog } from './workspaceRun'
 import { panelState } from './workspaceSandbox'
+import { previewServicesOf } from './workspaceServices'
+import { backFrom, openFile } from './workspaceFileTab'
+import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { isNew } from './workspaceTabs'
+import { readmeBesideKeptSkill } from './workspaceTemporaryTab'
 import type { WorkspaceState } from './workspaceState'
-
-/**
- * The file that the centre tab shows, when the tab is a file. With masked
- * paths, a diff opens the masked seed script.
- */
-export function openFile(state: WorkspaceState): FileTabView | undefined {
-  switch (state.tab) {
-    case 'code':
-    case 'markdown':
-      return state.tab
-    case 'diff':
-      return state.paths === 'masked' ? 'masked-diff' : 'diff'
-    case 'unnamed-file':
-      return 'unnamed'
-    case 'image':
-    case 'image-not-drawn':
-    case 'attachment':
-      return state.tab
-    case 'session':
-    case 'new-session':
-    case 'linked-session':
-    case 'later-session':
-      return undefined
-  }
-}
-
-/** The way back from a file page on a phone: to its list. */
-function backFrom(open: FileTabView): BackLink {
-  switch (open) {
-    case 'diff':
-      return { label: 'Changes', to: paths.filesChanges }
-    case 'masked-diff':
-      return { label: 'Changes', to: paths.maskedPathsChanges }
-    case 'unnamed':
-      return { label: 'All files', to: paths.maskedPathsAllFiles }
-    case 'code':
-    case 'markdown':
-    case 'image':
-    case 'image-not-drawn':
-    case 'attachment':
-      return { label: 'All files', to: paths.filesAll }
-  }
-}
 
 /**
  * The steps of a sandbox start, while the sandbox starts. A new workspace
@@ -93,9 +47,12 @@ export function startingLogFor(state: WorkspaceState): StartingLog | undefined {
 
 /**
  * The changed paths of the branch after Continue: the changed files that
- * moved to the new branch, or none. Any other branch shows every change.
+ * moved to the new branch, or none. After a repository change: none, as
+ * the new branch starts clean in the mockups. Any other branch shows every
+ * change.
  */
 function changedPaths(state: WorkspaceState): readonly string[] | undefined {
+  if (state.repositoryMove === 'changed') return []
   if (state.branch !== 'continued') return undefined
   return state.localWork === 'changes' ? unpushedWork.files : []
 }
@@ -104,18 +61,29 @@ function changedPaths(state: WorkspaceState): readonly string[] | undefined {
  * The sandbox state in place of the content of an open file: while the
  * sandbox starts, because the tab opened then and shows no content yet,
  * while its start is refused, and after a failed first start. A stopped
- * sandbox, and one whose later start failed, keep the file. `withAction`
- * adds the action and the words of a refusal, as a phone shows them, and as
- * a file page shows them on desktop, where the page hides the bar of the
- * chat.
+ * sandbox, one whose later start failed, and an archived one keep the
+ * content that the tab shows. A tab without content, `hasContent` false,
+ * such as a skill tab whose text still loads, shows their state too, with
+ * Resume or Try again, as the app does. `withAction` adds the action and
+ * the words of a refusal, as a phone shows them, and as a file page shows
+ * them on desktop, where the page hides the bar of the chat.
  */
 export function filePlaceholder(
   state: WorkspaceState,
   withAction: boolean,
+  hasContent = true,
 ): ReactNode {
   const panel = panelState(state)
-  return panel && (panel.problem === 'starting' || replacesShownFile(panel)) ? (
-    <SandboxPanel phone={withAction} state={panel} />
+  const replaces =
+    panel !== undefined &&
+    (panel.problem === 'starting' || replacesShownFile(panel) || !hasContent)
+  return replaces ? (
+    <sandboxPanel.Component
+      moklyInstance="sandbox-file"
+      phone={withAction}
+      place="file"
+      state={plainData(panel)}
+    />
   ) : undefined
 }
 
@@ -128,7 +96,12 @@ export function filePlaceholder(
 function listsPlaceholder(state: WorkspaceState, phone: boolean): ReactNode {
   const panel = panelState(state)
   return panel && replacesList(panel, !isNew(state)) ? (
-    <SandboxPanel phone={phone} state={panel} />
+    <sandboxPanel.Component
+      moklyInstance="sandbox-files"
+      phone={phone}
+      place="files"
+      state={plainData(panel)}
+    />
   ) : undefined
 }
 
@@ -138,9 +111,13 @@ function listsPlaceholder(state: WorkspaceState, phone: boolean): ReactNode {
  * saved. A new workspace has none, so the wait of its first start takes
  * their place, and so does the sandbox state of a refused start or a failed
  * first start. On a phone, an open file shows as a page of the Files tab,
- * with the sandbox state in place of its content, as on desktop. An
- * archived workspace has no file lists: its files went with the cloud
- * computer.
+ * with the sandbox state in place of its content, as on desktop. An open
+ * skill shows there in the same way, and leads back to All files, as a
+ * file does. An archived workspace has no file lists: its files went with
+ * the cloud computer. A row of the lists can show its open menu. While the
+ * tab row keeps the skill tab of `plans` before README.md, the row of
+ * README.md in All files leads to that tab row, as `readmeBesideKeptSkill`
+ * says.
  */
 export function FilesContent(props: {
   state: WorkspaceState
@@ -152,29 +129,58 @@ export function FilesContent(props: {
   const phone = props.viewport === 'mobile'
   const panel = panelState(state)
   if (panel?.problem === 'archived') {
-    return <SandboxPanel phone={phone} state={panel} />
+    return (
+      <sandboxPanel.Component
+        moklyInstance="sandbox-files"
+        phone={phone}
+        place="files"
+        state={plainData(panel)}
+      />
+    )
+  }
+  const skill = openSkill(state)
+  if (phone && skill) {
+    return (
+      <skillPage.Component
+        agent={plansAgent}
+        back={{ label: 'All files', to: paths.filesAll }}
+        moklyInstance="skill-page"
+        view={skill}
+        {...defined({
+          placeholder: filePlaceholder(state, true, showsSkillText(skill)),
+        })}
+      />
+    )
   }
   const open = openFile(state)
   if (phone && open) {
     return (
-      <FilePage
+      <filePage.Component
         back={backFrom(open)}
-        placeholder={filePlaceholder(state, true)}
+        moklyInstance="file-page"
         view={open}
+        {...defined({ placeholder: filePlaceholder(state, true) })}
       />
     )
   }
   return (
-    <FilesPanel
+    <filesPanel.Component
       banner={state.banner}
-      checksTop={props.checksTop}
       edited={!isNew(state)}
-      only={changedPaths(state)}
-      open={open}
+      moklyInstance="files-panel"
       paths={state.paths}
-      placeholder={listsPlaceholder(state, phone)}
       tree={state.tree}
       view={state.files}
+      {...defined({
+        checksTop: props.checksTop,
+        // Complete lists pass nothing, so the panel keeps its earlier props.
+        lists: state.lists === 'limited' ? state.lists : undefined,
+        markdownTo: readmeBesideKeptSkill(state),
+        menu: rowMenuOf(state, props.viewport),
+        only: changedPaths(state),
+        open,
+        placeholder: listsPlaceholder(state, phone),
+      })}
     />
   )
 }
@@ -190,11 +196,10 @@ function TerminalContent(props: { state: WorkspaceState; viewport: Viewport }) {
   const set = terminalSets[state.terminals]
   const fresh = isNew(state)
   return (
-    <TerminalTool
+    <terminalTool.Component
       disconnected={state.terminals === 'disconnected'}
       lines={fresh ? [] : set.lines}
-      prompt={fresh ? freshPromptFor(state) : set.prompt}
-      shared={set.shared}
+      moklyInstance="terminal-tool"
       tabs={
         state.terminals === 'older'
           ? null
@@ -206,6 +211,10 @@ function TerminalContent(props: { state: WorkspaceState; viewport: Viewport }) {
             }
       }
       viewport={props.viewport}
+      {...defined({
+        prompt: fresh ? freshPromptFor(state) : set.prompt,
+        shared: set.shared,
+      })}
     />
   )
 }
@@ -218,58 +227,37 @@ export function ToolContent(props: {
   const { state } = props
   const mobile = props.viewport === 'mobile'
   const panel = panelState(state)
-  if (panel) return <SandboxPanel phone={mobile} state={panel} />
-  switch (state.tool) {
-    case 'terminal':
-      return <TerminalContent state={state} viewport={props.viewport} />
-    case 'preview':
-      return <PreviewTool state={state.ports} />
-    case 'desktop':
-      return <DesktopView />
-  }
-}
-
-/**
- * The sidebar beside an open workspace, which shows its current status. An
- * archived workspace sits in the open Archived group. In a suspended org
- * every row shows stopped, and nothing in the sidebar changes the org.
- */
-export function workspaceSidebar(props: {
-  workspace: Workspace
-  status: ActivityStatus
-  suspended: boolean
-  viewer: Membership
-  /** The rows that differ from the list of when the app opens, by then. */
-  changed: readonly ChangedWorkspace[]
-  /** The last day of Restore of the archived workspace has not passed. */
-  restoreOpen: boolean
-  /** The person's changes to the shortcuts, for the key of the Search row. */
-  shortcuts?: ShortcutChanges
-}): ReactNode {
-  const { workspace, status, suspended, viewer, changed, shortcuts } = props
-  if (status !== 'archived') {
-    const sections = suspended
-      ? suspendedSections(workspace)
-      : workspaceSections({ workspace, status }, undefined, changed)
+  if (panel) {
     return (
-      <Sidebar
-        org={orgs.acme}
-        sections={sections}
-        shortcuts={shortcuts}
-        suspended={suspended}
-        viewer={viewer}
+      <sandboxPanel.Component
+        moklyInstance="sandbox-tools"
+        phone={mobile}
+        place="tools"
+        state={plainData(panel)}
       />
     )
   }
-  const list = archivedSections(workspace, suspended, props.restoreOpen)
-  return (
-    <Sidebar
-      archived={list.archived}
-      org={orgs.acme}
-      sections={list.sections}
-      shortcuts={shortcuts}
-      suspended={suspended}
-      viewer={viewer}
-    />
-  )
+  switch (state.tool) {
+    case 'terminal':
+      return <TerminalContent state={state} viewport={props.viewport} />
+    case 'preview': {
+      // The services section is React content, so it goes in a slot, and
+      // the servers beside it go as data.
+      const services = previewServicesOf(state, props.viewport)
+      return (
+        <previewTool.Component
+          frame={mobile}
+          moklyInstance="preview-tool"
+          shownPort={state.tab === 'preview' ? openPort : null}
+          state={state.ports}
+          {...defined({
+            services: services?.section,
+            servers: services?.servers && plainData(services.servers),
+          })}
+        />
+      )
+    }
+    case 'desktop':
+      return <desktopView.Component moklyInstance="desktop-view" />
+  }
 }

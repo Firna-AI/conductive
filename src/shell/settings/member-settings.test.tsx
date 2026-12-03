@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { productName } from '../../../docs/mockups/src/brand'
+import { productName } from '../../shared/brand'
 import type { SettingsTab } from '../../app/router'
 import { valueOf } from '../../app/store'
 import { ManualDelay, requestLines } from '../../app/test-kit'
@@ -37,7 +37,8 @@ import {
 import { serveSuspendedAcme } from '../../test-support/suspended-org'
 import { mountScreen } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
-import { OrgSettingsScreen } from './OrgSettingsScreen'
+import { gatewayLogin, noLogin, serveOrgLogins, words } from './agents-test-kit'
+import { OrgTabContent } from './OrgTabContent'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
@@ -50,19 +51,8 @@ async function signedIn(server: FakeApiServer, delay = new ManualDelay()) {
   const acme = app.orgs.get().find((item) => item.id === org)
   if (boot.state !== 'ready' || !acme) throw new Error('The app did not start.')
   const settings = (tab: SettingsTab) =>
-    mountScreen(
-      app,
-      <OrgSettingsScreen org={acme} tab={tab} user={boot.user} />,
-    )
+    mountScreen(app, <OrgTabContent org={acme} tab={tab} user={boot.user} />)
   return { app, settings }
-}
-
-/** The labels of the settings tabs, in their order. */
-function tabLabels(html: string): string[] {
-  const nav = /<nav aria-label="Org settings"[^>]*>(.*?)<\/nav>/s.exec(html)
-  return Array.from((nav?.[1] ?? '').matchAll(/<a [^>]*>(.*?)<\/a>/g), (tab) =>
-    textOf(tab[1]),
-  )
 }
 
 function line(eventNumber: number, text: string): BuildLogEvent {
@@ -70,15 +60,27 @@ function line(eventNumber: number, text: string): BuildLogEvent {
 }
 
 describe('the org settings of a member who is not an admin', () => {
-  test('a member sees General, Repositories, and Cloud computer without edit controls, and each Secret mark as a word', async () => {
+  test('a member sees General, Repositories, Cloud computer, and Agents without edit controls, each Secret mark as a word, and the value of the switch of an org login as its hint', async () => {
     holdAnimationFrames()
-    const { settings } = await signedIn(new FakeApiServer({ role: 'member' }))
+    const server = new FakeApiServer({ role: 'member' })
+    // The read holds a model list, which the Worker gives only to an admin,
+    // so the test shows that the tab keeps it from a member.
+    serveOrgLogins(server, [
+      gatewayLogin('claude', ['Fable 5.1'], true),
+      noLogin('codex'),
+    ])
+    const { settings } = await signedIn(server)
     const general = settings('general')
     const repositories = settings('repositories')
     const computer = settings('cloud-computer')
+    const agents = settings('agents')
     await waitFor(
       () => queryByRole('list', 'Repositories', repositories),
       'the repositories of Acme',
+    )
+    await waitFor(
+      () => queryByRole('list', 'Agents', agents),
+      'the org logins of Acme',
     )
     await waitFor(
       () => textOf(computer.innerHTML).includes('Startup script'),
@@ -88,23 +90,21 @@ describe('the org settings of a member who is not an admin', () => {
       general: general.innerHTML,
       repositories: repositories.innerHTML,
       'cloud computer': computer.innerHTML,
+      agents: agents.innerHTML,
     }
     for (const [page, html] of Object.entries(pages)) {
       expect(html, page).not.toMatch(/<button|<input|<textarea|role="switch"/)
       expect(textOf(html), page).not.toMatch(/Save|Build computer|Delete org/)
     }
-    expect(tabLabels(pages.general)).toEqual([
-      'General',
-      'Repositories',
-      'Cloud computer',
-      'Members',
-    ])
     expect(textOf(pages.general)).toContain(
       'Org Only an admin can change it. Name Acme Initials AC',
     )
+    expect(textOf(pages.agents)).toContain(
+      `Agents ${words.description} ${words.memberNote} Claude Connected Own endpoint at llm.acme.example.com Every new session uses it, also for members with a login of their own. Codex Not connected`,
+    )
     const listed = textOf(pages.repositories)
     expect(listed).toContain(
-      'acme/storefront The online shop acme/billing-service Invoices, payments, and webhooks acme/marketing-site The public website',
+      'acme/storefront The online shop Default acme/billing-service Invoices, payments, and webhooks acme/marketing-site The public website',
     )
     expect(listed).not.toContain('acme/admin-dashboard')
     expect(textOf(pages['cloud computer'])).toContain(
@@ -166,6 +166,8 @@ describe('the org settings of a member who is not an admin', () => {
       state: 'succeeded',
       completedAt: FAKE_TIME,
       durationMs: 134_000,
+      storageTotalBytes: 50_100_000_000,
+      storageFreeBytes: 31_200_000_000,
     }
     server.json('GET', buildPath(org, running.id), { build: ended, log: more })
     server.json('GET', orgSettingsPaths.builds(org), history(ended))
@@ -182,7 +184,7 @@ describe('the org settings of a member who is not an admin', () => {
       head: expect.stringContaining('Building · 2m 14s') as unknown,
       followed: 'Cloning 3 repositories\nadded 1184 packages\n',
       ended: expect.stringContaining(
-        'Last build Just now Succeeded in 2m 14s',
+        'Last build Just now Succeeded in 2m 14s 31.2 GB free of 50.1 GB',
       ) as unknown,
     })
   })

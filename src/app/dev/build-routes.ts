@@ -82,6 +82,9 @@ function endBuild(
       completedAt: at,
       durationMs: at - build.build.startedAt,
       error: plan.fails ? FAILURE : null,
+      // Each good build of the fake leaves the free storage of the fixture.
+      storageTotalBytes: plan.fails ? null : 50_100_000_000,
+      storageFreeBytes: plan.fails ? null : 31_200_000_000,
     },
   })
   if (plan.fails) return
@@ -125,16 +128,24 @@ export function startBuild(backend: DevBackend, org: OrgState): BuildResponse {
   const busy = org.builds.find((item) => item.build.state === 'running')
   if (busy) return busy
   const script = org.settings.installScript
+  const fails = script.includes('exit 1')
   const plan: BuildPlan = {
     id: uniqueId(
       `build-${org.builds.length + 1}`,
       org.builds.map((item) => item.build.id),
     ),
     revision: org.settingsRevision,
-    fails: script.includes('exit 1'),
+    fails,
     lines: [
       'Running the install script',
       ...commands(script).map((command) => `$ ${command}`),
+      // The Worker saves the snapshot only after a good install script.
+      ...(fails
+        ? []
+        : [
+            'Saving the cloud computer image',
+            'Saved the cloud computer image',
+          ]),
     ],
   }
   const chosen = org.repositories.filter((item) => item.selected).length
@@ -149,6 +160,8 @@ export function startBuild(backend: DevBackend, org: OrgState): BuildResponse {
     completedAt: null,
     durationMs: null,
     error: null,
+    storageTotalBytes: null,
+    storageFreeBytes: null,
   }
   const build = withLines(
     { build: image, log: [] },

@@ -2,12 +2,15 @@
 
 The operator section is the part of the web app where an operator sees
 the whole app, acts on one org or one user, and runs the waitlist. It
-lives at `/operator`. It has the tabs Overview, Orgs, Users, Waitlist, and
-Invite codes, a page for each org and each user, Suspend and Lift on those
-pages, Approve for a person who waits, the codes, the pause of sign-ups,
-and the waitlist switch. The Mac app shows the same pages, because it
-shows the web app.
+lives at `/operator`. It has the tabs Overview, Orgs, Users, Waitlist,
+Invite codes, Providers, and Settings, a page for each org and each user,
+Suspend and Lift on those pages, Switch account on the page of an org,
+Approve for a person who waits, the codes, the pause of sign-ups, the
+waitlist switch, and the weights that give each new org its provider
+account. The Mac app shows the same pages, because it shows the web app.
 [Operator section](../../../docs/protocol/operator-section.md),
+[Switch account](../../../docs/protocol/switch-account.md),
+[Operator section: the Overview](../../../docs/protocol/operator-overview.md),
 [Operator actions](../../../docs/protocol/operator-actions.md),
 [Waitlist](../../../docs/protocol/waitlist.md), and
 [Sign-ups](../../../docs/protocol/sign-ups.md) give the requirements. The
@@ -38,6 +41,8 @@ visual spec is the `app/operator` page of the
 | User | `/operator/users/<githubId>` | `routes.operatorUser(githubId)` |
 | Waitlist | `/operator/waitlist?q=<search>` | `routes.operatorWaitlist(search)` |
 | Invite codes | `/operator/codes?q=<search>` | `routes.operatorCodes(search)` |
+| Providers | `/operator/providers` | `routes.operatorProviders()` |
+| Settings | `/operator/settings` | `routes.operatorSettings()` |
 
 The search lives in `q`, so Back and a link bring it back. A pause of
 300 ms in the typing, or Enter, puts the text in the address in place of
@@ -74,6 +79,10 @@ with the search of its invite code.
 - Suspend sends `POST` and Lift sends `DELETE` to the suspension path of
   the target, each with the body `{}`, as the gate of the app asks. After
   either, the page reads the target again.
+- Switch account sends `POST` to the switch path of the org, from
+  `operatorOrgSwitchPath`, with `providerAccount` and `endRunningJob`.
+  Stop switch sends `DELETE` to the same path with `{}`. After either, the
+  page reads the org again.
 - Approve sends `POST` with `{}` to the approval path of the person. On the
   Waitlist tab, the row then shows Approved and the state of the email of
   the reply until the list loads again, and the count leaves the row out.
@@ -108,6 +117,8 @@ with the search of its invite code.
   first, because the suspension ends the session.
 - Copy and Copy join link put a code, or its join link on the app host
   from `AppServices.appOrigin`, on the clipboard, and a toast says so.
+  Copy beside a cloud computer ID of Long runs does the same with the ID.
+  A copy that fails names the value in its toast.
 - The question stays open while the write runs. Cancel is off, and
   Escape and a press outside do nothing, on desktop and in the sheet of a
   phone. A failed write shows its error in the question, and the question
@@ -129,14 +140,66 @@ with the search of its invite code.
   [Orgs and Users](../../../docs/protocol/operator-section.md#orgs-and-users)
   says which actions count.
 
+## Long runs
+
+- Long runs on the Overview lists the `longRuns` of the reply in their
+  order: the workspaces whose cloud computers have run the longest since
+  their last start, up to 10.
+  [Long runs](../../../docs/protocol/operator-overview.md#long-runs)
+  gives the rules.
+- Each run length is `readAt - runningSince`, and each last activity is
+  the words of `formatWhen` at `readAt`. So the rows agree with "Updated
+  at" in the header, and a render does not move with the clock. Refresh
+  reads them again.
+- A run without a cloud computer ID shows a dash and no Copy. A run without
+  a saved last activity says Unknown, as an unknown account age does on
+  the Waitlist tab.
+- The org opens the org page, also for a deleted org, and the login opens
+  the user page. On a phone, a row keeps the org and the run length with
+  the state mark. For a suspended owner, it adds the login and the mark
+  under the org.
+- While the numbers load, the box keeps its place with 10 placeholder
+  rows.
+
+## Stop time
+
+- The Settings tab reads `GET /api/operator/idle-stop` when it opens. The
+  reply gives the stop time of idle cloud computers and its last change
+  with its operator. A failed read shows Try again and no choice, because a
+  time that did not load is not the default.
+- The Stop time box offers 15 min, 30 min, 1 hour, 1.5 hours, and 2 hours
+  as one segmented control, `StopTimeChoice`.
+- Save stop time sends `PUT` with `{minutes}`. It is on only while the
+  choice differs from the saved time, and not while the save runs. The
+  reply shows at once, with "Changed on" and its operator. A failed save
+  keeps the chosen time and shows that it was not saved.
+
+## Provider accounts and Switch account
+
+[Provider accounts and Switch account](provider-accounts.md) gives the
+Providers tab, the account choice of Create org, and the Provider account
+box of the page of an org with Switch account and Stop switch.
+The page offers Switch account only when its org detail gives
+`switchAvailable: true`. A false or absent value keeps the account details
+and Stop switch, with no new-switch action or question.
+
 ## Parts shared with the mockups
 
-The section reuses the parts of the mockups that import no fixture:
-`WorkspaceStates`, `DailyChart`, `InlineText`, the words of
-`operatorCopy.ts`, `accessCopy.ts`, and `codeCopy.ts`, and the CSS modules
-of `docs/mockups/src/components/operator/` and of `CheckOption`. So the
-app and the mockups keep the same words, dates, and look. On a phone, the
-five tabs use the `flow` mode of `LinkTabs`, as the mockups do.
+The section and the mockups both import the shared parts in `src/ui/`:
+`WorkspaceStates`, `DailyChart`, `InlineText`, `StatusGlyph`,
+`WeightSlider`, `WeightFields`, `AccountCounts`, `AccountChoice`, the words
+of `operatorCopy.ts`, `accessCopy.ts`, `codeCopy.ts`, `longRunsCopy.ts`
+with its run length format, `providerCopy.ts`, `switchCopy.ts`, and `stopTimeCopy.ts`, the state words of
+`status.ts`, the workspace label of `label.ts`, and the CSS modules of
+`src/ui/components/operator/`, of `CheckOption`, and of the
+Providers screen. So the app and the mockups keep the same words, dates,
+and look. `StopTimeChoice` comes from there too. On a phone, the seven tabs use the `flow` mode of `LinkTabs`, as
+the mockups do.
+
+`AccountSection` and `SwitchDialogs` of the mockups import the fixtures of
+`AccessSections.tsx` and the links of the catalogue. So the app draws the
+Provider account box and its questions in `AccountBox.tsx` and
+`AccountSwitchDialogs.tsx`, with the same words, CSS modules, and states.
 
 Each text of an org in `operatorCopy.ts` takes its deletion, with the day
 when everything of it is deleted. So the questions and the notices of a
@@ -161,13 +224,27 @@ year than the last day has its year there.
   serves the sample orgs, users, people who wait, and codes of the
   mockups. Suspend, Lift, Approve, New code, Disable, the pause, and the
   waitlist switch change them until the page loads again. The waitlist and
-  the Account page of the dev fake read the same codes, pause, and switch.
+  Account settings of the dev fake read the same codes, pause, and switch.
   The approval email of Sam Okafor does not go at once, and Kenji
   Watanabe has no verified email.
 - Add `&waitlist=off` to start with the waitlist off, by the operator of
   the samples. Each page then shows the notice of the switch. Zed K, who
   waited, has app access by open sign-up, so the page of that user names
   the source.
+- The dev fake configures `boat` and `e2b`, with every new org on `boat`.
+  `?providers=one`, `three`, or `fail` gives `boat` only, a third account
+  `e2b-us`, or a failed read, and `?providerSave=fail` fails each save. An
+  org that Create org makes in the page joins the Orgs tab, its page, the
+  Overview, and the counts of the Providers tab, with the account that the
+  operator chose or a draw from the weights. Long runs list only the runs
+  of the samples.
+- Switch account and Stop switch change the switch of an org until the
+  page loads again. A switch waits for the build of Northwind, for Lift of
+  Hexwave, for an admin of Dana's Lab, or for Restore of Pinecrest, and else
+  its build runs until Stop switch. Lift starts a switch build that waits
+  for Lift. `?switches=1` gives sample orgs each state: Blue Harbor builds,
+  Orbit Studio failed, Kestrel Labs switched, and Northwind, Hexwave, Dana's
+  Lab, and Pinecrest wait. `?switchSave=fail` fails each switch and stop.
 - `npm run test -- src/shell/operator` runs the tests of the section.
   They mount the shell in happy-dom over the fake API, with the samples of
   `src/test-support/operator.ts`. `operator-test-kit.tsx` mounts the
@@ -175,67 +252,35 @@ year than the last day has its year there.
   out the reads of the pause and of the waitlist switch unless a test asks
   for them with `pause: true` or `waitlistSwitch: true`.
   `waitlist-test-kit.ts` and `codes-test-kit.ts` give the replies and the
-  rows of the samples that the tests of those two tabs share.
+  rows of the samples that the tests of those two tabs share, and
+  `providers-test-kit.ts` gives the replies and the controls of the tests
+  of the Providers tab, and `switch-test-kit.ts` the page of an org with a
+  switch. `OrgSwitchStates.test.tsx` checks each state of the Provider
+  account box, `OrgSwitch.test.tsx` checks Switch account, the account
+  choice, the offer to end a job, and the line of Lift, and
+  `OrgSwitchStop.test.tsx` checks Stop switch and a failed write.
   `WaitlistSwitch.test.tsx` checks the question and the turn-off,
   the notice and Turn on the waitlist, the order of the two notices, and a
   switch that did not load. `UserAccess.test.tsx` checks the source of an
-  open sign-up with its operator.
+  open sign-up with its operator. `LongRuns.test.tsx` checks the rows of
+  Long runs on desktop and on a phone, their links, Copy, the empty box,
+  and the run length format. `OverviewTab.test.tsx` checks its
+  placeholder rows.
 
 ### Key Code
 
-- `OperatorRoutes.tsx`: the access check, the frames, the page of each
-  address, and the pause and the switch that each page reads when it
-  opens.
-- `OperatorPage.tsx`: the header, the tabs, and the notices of the pause
-  and of the switch of each page.
-- `OverviewTab.tsx`, `OverviewParts.tsx`, and `OverviewLoading.tsx`: the
-  Overview, its tiles with the count of the people who wait, largest orgs,
-  and placeholders. Its charts are `DailyChart` of
-  `docs/mockups/src/components/operator/`.
-- `OrgsTab.tsx`, `UsersTab.tsx`, `DirectoryList.tsx`, and
-  `SearchField.tsx`: the searches and their rows.
-- `WaitlistTab.tsx` and `ApproveDialog.tsx`: the Waitlist tab, Approve,
-  and its question.
-- `CodesTab.tsx`, `CodeParts.tsx`, and `CodeDialogs.tsx`: the Invite codes
-  tab, a code with Copy and Copy join link, New code, and Disable.
-- `SignUpsBox.tsx`: the Sign-ups box with Pause sign-ups and Turn off the
-  waitlist, its placeholders and failures, and their questions.
-- `PauseParts.tsx` and `pause-context.ts`: the notice of the pause with
-  Resume sign-ups, and the question of Pause sign-ups.
-- `SwitchParts.tsx` and `switch-context.ts`: the notice of the switch with
-  Turn on the waitlist, and the question of Turn off the waitlist.
-- `OrgPage.tsx`, `UserPage.tsx`, `UserDetails.tsx`, `AccessSections.tsx`,
-  `TargetPage.tsx`, and `TargetDialogs.tsx`: the pages, the app access of
-  a user with each way in, also an open sign-up with its operator, the
-  referral code of a user, Suspend with its offer, Lift, and their
-  questions. `useQuestion.ts`: a question that holds while its write runs.
-  `CheckOption.tsx`: the checkbox of the offer.
-- `TargetParts.tsx` and `format.ts`: the rows of users and orgs, the links
-  to a GitHub profile, and the formats of counts, days, and the age of a
-  GitHub account.
-- `../../app/operator-read.ts`: `OperatorRead`, the read of the Overview
-  and of a page, and the refusal of a person who is not an operator.
-- `../../app/operator-directory.ts`: `OperatorDirectory`, a search, its
-  pages, Show more, a new read after a write, and `write`, a write that
-  changes one row, such as Approve or Disable. It also gives the count
-  that leaves out the approved rows. `DirectoryList` takes the key of a
-  row from it. `../../app/operator-row-changes.ts`: `RowChanges`, the
-  changes that the writes confirmed, by the key of the row.
-- `../../app/operator-target.ts`: `OperatorTarget`, a page with Suspend
-  and Lift.
-- `../../app/operator-pause.ts`: `OperatorPause`, the pause with Pause and
-  Resume sign-ups. `../../app/operator-switch.ts`: `OperatorSwitch`, the
-  waitlist switch with Turn off and Turn on the waitlist.
-  `../../app/operator-access.ts`: Approve, New code, and Disable.
-- `../../app/api/read-operator.ts`, `read-operator-pages.ts`, and
-  `read-operator-waitlist.ts`: the readers of the replies.
+[Operator key code](key-code.md) names the files, the types, and the
+functions of the operator section that a reader opens first.
 
 ### Related Docs
 
 - [Operator section](../../../docs/protocol/operator-section.md)
+- [Switch account](../../../docs/protocol/switch-account.md)
+- [Operator section: the Overview](../../../docs/protocol/operator-overview.md)
 - [Operator actions](../../../docs/protocol/operator-actions.md)
 - [Waitlist](../../../docs/protocol/waitlist.md)
 - [Invite and referral codes](../../../docs/protocol/waitlist-codes.md)
 - [Sign-ups](../../../docs/protocol/sign-ups.md)
 - [Web app: data and composition](../../app/README.md)
 - [Operator actions in the Worker](../../../worker/operator/README.md)
+- [Provider weights in the Worker](../../../worker/operator/providers.md)

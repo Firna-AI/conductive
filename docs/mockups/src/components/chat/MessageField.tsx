@@ -1,10 +1,12 @@
 import { InputFrame } from '@firna/ui/input'
 import type { Attachment } from '../../fixtures/attachments'
-import { noop } from '../../noop'
-import { useControlSizes } from '../common/touch'
+import { noop } from '../../../../../src/ui/noop'
+import { useControlSizes } from '../../../../../src/ui/components/common/touch'
 import { useChatWorkspaces } from './chatWorkspaces'
-import { ChipTextField } from './ChipTextField'
-import { DraftText, holdsChips } from './DraftText'
+import { chipTextField } from '../../entries/components/chat/ChipTextField.mockup'
+import { holdsChips } from './DraftText'
+import { draftText } from '../../entries/components/chat/DraftText.mockup'
+import { defined } from '../../defined'
 
 /**
  * The text field of a message box, named "Message". A draft with an
@@ -14,7 +16,8 @@ import { DraftText, holdsChips } from './DraftText'
  * Any other draft shows in the plain text field. Both fields show at least
  * `lines` lines, and they grow up to `maxLines`. `pointer` draws the
  * pointer over the icon of the first chip, as a view cannot hover, and
- * `caret` draws the caret at that index of the text.
+ * `namePointer` over the name of the first chip, a skill chip. `caret`
+ * draws the caret at that index of the text.
  */
 export function MessageField(props: {
   text: string
@@ -23,24 +26,30 @@ export function MessageField(props: {
   maxLines: number
   files?: readonly Attachment[]
   pointer?: boolean
+  namePointer?: boolean
   caret?: number
 }) {
   const { field } = useControlSizes()
-  const workspaces = useChatWorkspaces()
-  if (holdsChips(props.text, workspaces) || props.caret !== undefined) {
+  const links = useChatWorkspaces()
+  if (holdsChips(props.text, links) || props.caret !== undefined) {
     return (
-      <ChipTextField
+      <chipTextField.Component
         label="Message"
         lines={props.lines}
         maxLines={props.maxLines}
+        moklyInstance="chip-field"
       >
-        <DraftText
-          caret={props.caret}
-          files={props.files}
-          pointer={props.pointer}
+        <draftText.Component
+          moklyInstance="draft"
           text={props.text}
+          {...defined({
+            caret: props.caret,
+            files: props.files,
+            pointer: props.pointer,
+            namePointer: props.namePointer,
+          })}
         />
-      </ChipTextField>
+      </chipTextField.Component>
     )
   }
   return (

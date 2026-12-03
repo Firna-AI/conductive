@@ -11,11 +11,16 @@ import { installationTokenProvider } from '../github/credentials'
 import { refreshWorkspace } from '../github/refresh'
 import { WorkspaceGitHubState } from '../github/workspace-state'
 import { HttpError } from '../http'
+import { handleGitHubRead } from '../github/app-handler'
 import { handleGitHubMerge } from '../github/merge-handler'
 import { authorizeMerge } from '../github/merge-access'
 import { GitHubReader } from '../github/client'
+import { readBranchWork, type BranchWork } from '../github/branch-work'
 import type { WorkspaceAlarms } from './alarms'
 import type { ReceiverStorage } from '../members/receiver-storage'
+import { freshGitHubUserToken } from '../security/github-tokens'
+import type { WorkspaceBaseChanges } from '../lifecycle/workspace-base'
+import { saveRepositoryDefaultChange } from '../lifecycle/repository-default-change'
 
 interface ScheduledRead {
   at: number
@@ -30,6 +35,7 @@ export class WorkspaceGitHub {
   private readonly chat: WorkspaceChat
   private readonly matches: (id: string) => boolean
   private readonly alarms: WorkspaceAlarms
+  private readonly baseChanges: WorkspaceBaseChanges
 
   constructor(
     storage: ReceiverStorage,
@@ -38,6 +44,7 @@ export class WorkspaceGitHub {
     chat: WorkspaceChat,
     matches: (id: string) => boolean,
     alarms: WorkspaceAlarms,
+    baseChanges: WorkspaceBaseChanges,
   ) {
     this.storage = storage
     this.env = env
@@ -45,9 +52,22 @@ export class WorkspaceGitHub {
     this.chat = chat
     this.matches = matches
     this.alarms = alarms
+    this.baseChanges = baseChanges
   }
 
   async refresh(workspace: GitHubWorkspace, signal: GitHubRefresh) {
+    if (signal.repositoryDefault) {
+      this.stateOf(workspace)
+      await saveRepositoryDefaultChange(
+        this.env.DB,
+        this.storage,
+        workspace,
+        signal.repositoryDefault,
+        this.dependencies.now(),
+      )
+      return null
+    }
+    const userId = signal.userId
     return refreshWorkspace(
       this.env.DB,
       workspace,
@@ -55,14 +75,17 @@ export class WorkspaceGitHub {
       this.stateOf(workspace),
       {
         ...this.dependencies,
-        token: installationTokenProvider(
-          {
-            ...this.env,
-            GITHUB_APP_PRIVATE_KEY: this.env.GITHUB_APP_PRIVATE_KEY ?? '',
-          },
-          this.dependencies.fetch,
-          this.dependencies.now,
-        ),
+        token:
+          signal.requireWritable && userId !== undefined
+            ? () => freshGitHubUserToken(this.env, userId, this.dependencies)
+            : installationTokenProvider(
+                {
+                  ...this.env,
+                  GITHUB_APP_PRIVATE_KEY: this.env.GITHUB_APP_PRIVATE_KEY ?? '',
+                },
+                this.dependencies.fetch,
+                this.dependencies.now,
+              ),
       },
     )
   }
@@ -108,34 +131,105 @@ export class WorkspaceGitHub {
     })
   }
 
+  /**
+   * The GitHub routes of the workspace object, or null for another route:
+   * the reads of the app, which gate themselves, then the other GitHub
+   * routes of `fetch`.
+   */
+  async route(request: Request): Promise<Response | null> {
+    const path = new URL(request.url).pathname
+    if (/\/github(?:\/checks|\/stored)?$/.test(path))
+      return handleGitHubRead(request, this.env, {
+        now: this.dependencies.now,
+        refresh: (workspace, signal) => this.refresh(workspace, signal),
+        stored: (workspace) => this.stored(workspace),
+      })
+    return /\/github\/.*$/.test(path) ? this.fetch(request) : null
+  }
+
+  /**
+   * The default branch of the target repository, by default the repository
+   * of the workspace. A repository change reads the new repository while
+   * the record still names the old one, so access follows the record.
+   */
   async defaultBranch(
     workspace: GitHubWorkspace,
     userId: string,
+    target: GitHubWorkspace = workspace,
   ): Promise<string> {
+    return this.read(workspace, userId, target, (reader) =>
+      reader.defaultBranch(),
+    )
+  }
+
+  /**
+   * The default branch of the repository of the workspace for Continue,
+   * read with the GitHub token of the member who pressed Continue, as
+   * Continue reads its merged pull request and asks for its base.
+   */
+  async memberDefaultBranch(
+    workspace: GitHubWorkspace,
+    userId: string,
+  ): Promise<string> {
+    return this.read(
+      workspace,
+      userId,
+      workspace,
+      (reader) => reader.defaultBranch(),
+      'member',
+    )
+  }
+
+  /** The work of the branch that a repository change stops following. */
+  async branchWork(
+    workspace: GitHubWorkspace,
+    userId: string,
+  ): Promise<BranchWork> {
+    return readBranchWork(
+      await this.refresh(workspace, { userId }),
+      (baseBranch, headSha) =>
+        this.read(workspace, userId, workspace, (reader) =>
+          reader.aheadBy(baseBranch, headSha),
+        ),
+    )
+  }
+
+  private async read<T>(
+    workspace: GitHubWorkspace,
+    userId: string,
+    target: GitHubWorkspace,
+    operation: (reader: GitHubReader) => Promise<T>,
+    access: 'member' | 'app' = 'app',
+  ): Promise<T> {
     const authorize = () => authorizeMerge(this.env.DB, workspace, userId)
     await authorize()
-    const token = await installationTokenProvider(
-      {
-        ...this.env,
-        GITHUB_APP_PRIVATE_KEY: this.env.GITHUB_APP_PRIVATE_KEY ?? '',
-      },
-      this.dependencies.fetch,
-      this.dependencies.now,
-    )(workspace)
-    const branch = await new GitHubReader(
-      {
-        ...this.dependencies,
-        token: async () => token,
-        fetch: async (request) => {
-          await authorize()
-          return this.dependencies.fetch(request)
+    const token =
+      access === 'member'
+        ? await freshGitHubUserToken(this.env, userId, this.dependencies)
+        : await installationTokenProvider(
+            {
+              ...this.env,
+              GITHUB_APP_PRIVATE_KEY: this.env.GITHUB_APP_PRIVATE_KEY ?? '',
+            },
+            this.dependencies.fetch,
+            this.dependencies.now,
+          )(target)
+    const result = await operation(
+      new GitHubReader(
+        {
+          ...this.dependencies,
+          token: async () => token,
+          fetch: async (request) => {
+            await authorize()
+            return this.dependencies.fetch(request)
+          },
         },
-      },
-      workspace,
-      token,
-    ).defaultBranch()
+        target,
+        token,
+      ),
+    )
     await authorize()
-    return branch
+    return result
   }
 
   async scheduleFresh(workspace: GitHubWorkspace): Promise<void> {
@@ -150,6 +244,7 @@ export class WorkspaceGitHub {
   }
 
   async alarm(): Promise<void> {
+    await this.baseChanges.advance()
     const reads = await this.storage.list<ScheduledRead>({
       prefix: 'github-refresh:',
     })

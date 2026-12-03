@@ -2,7 +2,7 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { chatGptSignInCopy as copy } from '../../../docs/mockups/src/components/settings/chatGptSignInCopy'
+import { chatGptSignInCopy as copy } from '../../ui/components/settings/chatGptSignInCopy'
 import { HeldRequests, ManualDelay, requestLines } from '../../app/test-kit'
 import { agentLoginPath, codexDevicePath } from '../../shared/account'
 import { byRole, byText, queryByRole } from '../../test-support/dom-queries'
@@ -18,7 +18,7 @@ import {
 } from '../../test-support/mount'
 import { AppProviders, startedApp } from '../test-render'
 import { fieldNamed } from '../workspace/kept-test-kit'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 import {
   agentItem,
   answerPolls,
@@ -190,7 +190,7 @@ describe('the Connect form of Codex', () => {
     const app = await startedApp(server, { delay: delay.delay })
     const page = await mount(
       <AppProviders app={app}>
-        <AccountScreen connect="codex" tab="agents" user={fakeUser} />
+        <AccountTabContent connect="codex" tab="agents" user={fakeUser} />
       </AppProviders>,
     )
     await press(byRole('radio', 'ChatGPT plan', page.container))

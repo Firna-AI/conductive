@@ -11,6 +11,9 @@ import { operatorDirectoryRoute } from './directory-route'
 import { liftOrgSuspension, liftUserSuspension } from './lift'
 import { numericGitHubId } from './directory'
 import { operatorWaitlistRoute } from './waitlist-route'
+import { operatorProvidersRoute } from './providers-route'
+import { operatorSwitchRoute } from './switch-route'
+import { operatorIdleStopRoute } from './idle-stop'
 
 export async function handleOperatorRequest(
   request: Request,
@@ -18,6 +21,27 @@ export async function handleOperatorRequest(
   context: RequestContext,
   dependencies: AppDependencies,
 ): Promise<Response | null> {
+  const providerSwitch = await operatorSwitchRoute(
+    request,
+    env,
+    context,
+    dependencies,
+  )
+  if (providerSwitch) return providerSwitch
+  const providers = await operatorProvidersRoute(
+    request,
+    env,
+    context,
+    dependencies,
+  )
+  if (providers) return providers
+  const idleStop = await operatorIdleStopRoute(
+    request,
+    env,
+    context,
+    dependencies,
+  )
+  if (idleStop) return idleStop
   const waitlist = await operatorWaitlistRoute(
     request,
     env,
@@ -58,6 +82,8 @@ export async function handleOperatorRequest(
       url,
       directory[1] === 'orgs' ? 'orgs' : 'users',
       directory[2],
+      dependencies.now(),
+      env.PROVIDER_SWITCH === 'on',
     )
   if (!match) return null
   const runtime = workspaceRuntime(env, dependencies)

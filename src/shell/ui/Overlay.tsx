@@ -11,6 +11,9 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useModalLayer as useOpenModalLayer, type LayerOwner } from './layers'
+import { useLostFocus } from './lost-focus'
+import { usePressOutside } from './press-outside'
+import { useEscapeLayer } from './escape-layer'
 import { requestScreenFocus } from './screen-focus'
 import styles from './ui.module.css'
 
@@ -71,76 +74,54 @@ export function Overlay(props: { children: ReactNode }) {
   return host ? createPortal(props.children, host) : null
 }
 
-/** The open layers that Escape can close, the newest last. */
-const escapeLayers: object[] = []
-
-/** Closes an open layer on a press outside `inside`. */
-export function usePressOutside(
+/**
+ * Closes an open layer when an element outside `inside` takes the focus,
+ * such as at Tab from the last control of the layer. A focus that goes to
+ * no element, such as to another window, fires no `focusin`, so the layer
+ * stays open then. The focus counts in the capture phase, so a part that
+ * stops the event still closes the layer.
+ */
+function useFocusOutside(
   open: boolean,
   inside: RefObject<HTMLElement | null>,
   close: () => void,
-  options: { modal?: boolean } = {},
 ): void {
-  const modal = options.modal ?? false
   const closeRef = useRef(close)
   useEffect(() => {
     closeRef.current = close
   })
   useEffect(() => {
     if (!open) return
-    const onPointer = (event: PointerEvent) => {
+    const onFocus = (event: FocusEvent) => {
       const target = event.target
       if (target instanceof Node && inside.current?.contains(target)) return
-      if (modal) event.preventDefault()
       closeRef.current()
     }
-    document.addEventListener('pointerdown', onPointer)
-    return () => document.removeEventListener('pointerdown', onPointer)
-  }, [open, inside, modal])
-}
-
-/**
- * Closes an open layer on Escape. Escape counts in the capture phase,
- * because a text field stops its key events. Escape closes only the newest
- * open layer, such as a menu in a dialog, or the choices of a menu before
- * the menu.
- */
-export function useEscapeLayer(open: boolean, close: () => void): void {
-  const closeRef = useRef(close)
-  useEffect(() => {
-    closeRef.current = close
-  })
-  useEffect(() => {
-    if (!open) return
-    const layer = {}
-    escapeLayers.push(layer)
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || escapeLayers.at(-1) !== layer) return
-      event.stopPropagation()
-      closeRef.current()
-    }
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      escapeLayers.splice(escapeLayers.indexOf(layer), 1)
-      document.removeEventListener('keydown', onKey, true)
-    }
-  }, [open])
+    document.addEventListener('focusin', onFocus, true)
+    return () => document.removeEventListener('focusin', onFocus, true)
+  }, [open, inside])
 }
 
 /**
  * Closes an open layer on Escape and on a press outside `inside`, as
  * `useEscapeLayer` and `usePressOutside` do. With `modal`, a press outside
  * does not move the focus, which a browser does at each press, so the focus
- * goes back to the trigger of the layer.
+ * goes back to the trigger of the layer. With `focusOutside`, the focus on
+ * an element outside `inside` closes the layer too, as `useFocusOutside`
+ * says. So Tab moves through each control of the layer, and the layer
+ * closes as Tab leaves it. A menu closes at Tab, and a modal layer keeps
+ * Tab inside, so they do not use it.
  */
 export function useDismiss(
   open: boolean,
   inside: RefObject<HTMLElement | null>,
   close: () => void,
-  options: { modal?: boolean } = {},
+  options: { modal?: boolean; focusOutside?: boolean } = {},
 ): void {
   const modal = options.modal ?? false
+  const focusOutside = options.focusOutside ?? false
   usePressOutside(open, inside, close, { modal })
+  useFocusOutside(open && focusOutside, inside, close)
   useEscapeLayer(open, close)
 }
 
@@ -150,9 +131,28 @@ export interface Focusable {
 }
 
 /**
+ * The part that takes the focus as a layer opens: `initial`, else the
+ * element of the layer with `data-autofocus`, else its first element that
+ * can take the focus, else the layer itself.
+ */
+function openingFocus(
+  layer: HTMLElement | null,
+  initial: RefObject<Focusable | null> | undefined,
+): Focusable | null {
+  return (
+    initial?.current ??
+    layer?.querySelector<HTMLElement>('[data-autofocus]') ??
+    layer?.querySelector<HTMLElement>(focusableSelector) ??
+    layer
+  )
+}
+
+/**
  * Moves the focus into a layer as it opens: to `initial`, else to its
  * element with `data-autofocus`, else to the first one that can take the
- * focus. When the layer closes, the focus goes back to the element that
+ * focus. An `initial` that takes no focus counts as none. While the layer shows, a render that takes away the part with the
+ * focus gives the focus back to that same part, as `useLostFocus` says.
+ * When the layer closes, the focus goes back to the element that
  * had it, unless the user moved it elsewhere. `returnFocus` gives it to the
  * trigger that the owner of the layer names instead, such as the new link
  * of a row that a render replaced. When `moved` says that the address
@@ -202,11 +202,13 @@ export function useLayerFocus(
         ? document.activeElement
         : null
     const release = modal ? holdModal() : null
-    const first =
-      initial?.current ??
-      node?.querySelector<HTMLElement>('[data-autofocus]') ??
-      node?.querySelector<HTMLElement>(focusableSelector)
-    ;(first ?? node)?.focus()
+    openingFocus(node, initial)?.focus()
+    // A first target that took no focus leaves it to the marked element,
+    // then to the first control, then to the layer.
+    const inLayer =
+      document.activeElement instanceof Node &&
+      node?.contains(document.activeElement) === true
+    if (!inLayer) openingFocus(node, undefined)?.focus()
     return () => {
       release?.()
       const active = document.activeElement
@@ -223,6 +225,10 @@ export function useLayerFocus(
       if (!placed && before?.isConnected) before.focus()
     }
   }, [layer, enabled, modal, initial, holdModal])
+  // A render that takes away the part with the focus gives the focus back to
+  // the part that took it as the layer opened. With `enabled: false`, the
+  // outer layer does this, as it does the opening focus.
+  useLostFocus(layer, (node) => openingFocus(node, initial), enabled)
 }
 
 /**

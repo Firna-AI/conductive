@@ -2,17 +2,22 @@
   "order": [
     "turns",
     "agent-stops",
+    "wakes",
     "work",
     "tables",
     "lists",
     "headings",
+    "formatting",
+    "code-blocks",
     "links",
+    "explain",
     "lost-data",
     "lost-updates",
     "unavailable-files",
     "background-limit",
     "standard-speed",
     "masked-paths",
-    "endpoint-models"
+    "endpoint-models",
+    "menu-placement"
   ]
 }

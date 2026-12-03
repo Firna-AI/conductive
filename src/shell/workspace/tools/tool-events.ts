@@ -1,21 +1,16 @@
-import { choice, count, ParseError, text } from '../../../app/api/parse'
+import { ParseError } from '../../../app/api/parse'
+import type { StreamEnvelope } from '../../../app/api/read-events'
 import {
+  readFailedRepair,
   readPortsUpdated,
-  type StreamEnvelope,
-} from '../../../app/api/read-events'
+} from '../../../app/api/read-workspace-reports'
 import type { WorkspaceStream } from '../../../app/events'
-import type { RunnerEventRefused } from '../../../shared/chat-events'
 import type {
   WorkspaceEvent,
   WorkspaceEventEnvelope,
 } from '../../../shared/events'
+import { parseTerminalList } from '../../../terminal/terminalApi'
 import type { SubscribeWorkspaceEvents } from '../../../terminal/tool-parts/workspace'
-
-const reasons: readonly RunnerEventRefused['reason'][] = [
-  'too_large',
-  'invalid',
-  'turn_not_active',
-]
 
 /**
  * True for the marker of a failed repair of the list of listening ports.
@@ -32,26 +27,13 @@ function isFailedPortsRepair(envelope: StreamEnvelope): boolean {
   )
 }
 
-function readFailedPortsRepair(envelope: StreamEnvelope): RunnerEventRefused {
-  const { event } = envelope
-  return {
-    type: 'runner.event-refused',
-    streamId: text(event, 'streamId'),
-    runnerEventNumber: count(event, 'runnerEventNumber'),
-    runnerEventType: 'ports.updated',
-    reason: choice(event, 'reason', reasons),
-    sessionId: null,
-    turnId: null,
-    repairFailed: true,
-  }
-}
-
 /** The report of the listening ports, or its failed repair, or null. */
 function portsEvent(envelope: StreamEnvelope): WorkspaceEvent | null {
   try {
     if (envelope.type === 'ports.updated')
       return readPortsUpdated(envelope.event)
-    if (isFailedPortsRepair(envelope)) return readFailedPortsRepair(envelope)
+    if (isFailedPortsRepair(envelope))
+      return readFailedRepair(envelope.event, 'ports.updated')
     return null
   } catch (error) {
     // A report that the app can't read leaves the last one in place.
@@ -61,13 +43,28 @@ function portsEvent(envelope: StreamEnvelope): WorkspaceEvent | null {
 }
 
 /**
+ * The terminals of the workspace after a change of the list, and whether
+ * the terminal service opens several shells, when a Restart changed it. A
+ * list that the app can't read leaves the last one in place.
+ */
+function terminalsEvent(envelope: StreamEnvelope): WorkspaceEvent | null {
+  const terminals = parseTerminalList(envelope.event.terminals)
+  const { several } = envelope.event
+  if (terminals === null) return null
+  if (several === undefined) return { type: 'terminals.updated', terminals }
+  if (typeof several !== 'boolean') return null
+  return { type: 'terminals.updated', terminals, several }
+}
+
+/**
  * The event of an envelope that a tool reads: an update of the workspace,
- * which the stream already read, the revoke of a preview, or a report of the
- * listening ports and the failed repair of that report. Null for the other
- * events, and for an event without its data.
+ * which the stream already read, the revoke of a preview, the list of the
+ * terminals, or a report of the listening ports and the failed repair of
+ * that report. Null for the other events, and for an event without its data.
  */
 function toolEvent(envelope: StreamEnvelope): WorkspaceEvent | null {
   if (envelope.shell?.type === 'workspace.updated') return envelope.shell
+  if (envelope.type === 'terminals.updated') return terminalsEvent(envelope)
   if (envelope.type !== 'preview.revoked') return portsEvent(envelope)
   const { previewId } = envelope.event
   return typeof previewId === 'string'
@@ -85,11 +82,12 @@ function byNumber(
 /**
  * The events that the tools of one workspace read, from the ordered stream
  * of its model, once and in order. It follows the stream from before the
- * first open, so it reads the stored history too. A tool that shows later
+ * first open, so it takes the seed or the stored history. A tool that shows later
  * gets the kept events first, in the order of their numbers, as its stored
  * history, then the live events. The kept events are each revoke, the
  * latest report of the listening ports, and the first failed repair of the
- * list since that report.
+ * list since that report. It keeps no list of terminals, because the
+ * Terminal tool reads the list with its state when it shows.
  */
 export class ToolEvents {
   private readonly revokes: WorkspaceEventEnvelope[] = []
@@ -101,18 +99,29 @@ export class ToolEvents {
 
   /** Reads the stream. The result ends the reading. */
   follow(stream: WorkspaceStream): () => void {
-    return stream.subscribe((envelope) => {
-      const event = toolEvent(envelope)
-      if (!event) return
-      const typed: WorkspaceEventEnvelope = {
-        workspaceId: envelope.workspaceId,
-        eventNumber: envelope.eventNumber,
-        occurredAt: envelope.occurredAt,
-        event,
-      }
-      this.keep(typed)
-      for (const listener of [...this.listeners]) listener(typed)
-    })
+    return stream.subscribe(
+      (envelope) => {
+        const event = toolEvent(envelope)
+        if (!event) return
+        this.take({
+          workspaceId: envelope.workspaceId,
+          eventNumber: envelope.eventNumber,
+          occurredAt: envelope.occurredAt,
+          event,
+        })
+      },
+      undefined,
+      ({ ports, failures }, workspaceId) => {
+        if (ports) this.take({ workspaceId, ...ports })
+        const failure = failures['ports.updated']
+        if (failure) this.take({ workspaceId, ...failure })
+      },
+    )
+  }
+
+  private take(envelope: WorkspaceEventEnvelope): void {
+    this.keep(envelope)
+    for (const listener of [...this.listeners]) listener(envelope)
   }
 
   /** Keeps an event that a tool that shows later needs. */

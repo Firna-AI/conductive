@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication } from '@playwright/test'
@@ -14,20 +15,35 @@ import {
   rightColumnLayout,
 } from './window-layout.js'
 import {
-  evidence,
   launchWindow,
   openWindowWorkspace,
   workspacePath,
   workspaceTitle,
 } from './window-shell.js'
+import {
+  installWindowTerminal,
+  terminalMetrics,
+  terminalRows,
+} from './window-terminal.js'
+
+const evidence = resolve(
+  import.meta.dirname,
+  '../../.context/hidden-terminal-line-spacing',
+)
 
 test('the bundled workspace aligns its draggable bars and keeps sidebar, right column, resize, and history controls working', async () => {
   await mkdir(evidence, { recursive: true })
-  const profile = await mkdtemp(resolve(evidence, 'window-controls-profile-'))
+  const profile = await mkdtemp(resolve(tmpdir(), 'window-controls-profile-'))
   let electron: ElectronApplication | undefined
   try {
     electron = await launchWindow(profile)
+    const terminal = await installWindowTerminal(await electron.firstWindow())
     const page = await openWindowWorkspace(electron)
+    await expect(terminalRows(page)).toContainText('Ready')
+    await expect(page.getByText('Disconnected', { exact: true })).toHaveCount(0)
+    const visibleTerminal = await terminalMetrics(page)
+    expect(visibleTerminal.rowPitch).toBeGreaterThan(0)
+    const visibleConnections = terminal.connections
     await expectWindowLayout(page)
     const controls = page.getByRole('navigation', { name: 'Window controls' })
     const sidebar = page.getByRole('complementary', { name: 'Workspaces' })
@@ -71,15 +87,22 @@ test('the bundled workspace aligns its draggable bars and keeps sidebar, right c
       .poll(() => rightColumnLayout(page, workspaceHeading))
       .toEqual({ shown: true, gap: 0 })
 
+    await hideColumn.click()
+    await expect
+      .poll(() => rightColumnLayout(page, workspaceHeading))
+      .toEqual({ shown: false, gap: 0 })
     await sidebar.getByRole('link', { name: 'Settings', exact: true }).click()
     await expect(page).toHaveURL(DESKTOP_ORIGIN + routes.settings(FAKE_IDS.org))
-    const settingsTitle = page.getByRole('heading', {
-      name: 'Acme',
-      level: 1,
-      exact: true,
-    })
-    await expect(settingsTitle).toBeVisible()
-    await expectDraggableHeader(settingsTitle)
+    // Settings opens as a dialog over the workspace. The page below keeps
+    // its bar, so the window still drags by it. The page below is inert, so
+    // a CSS locator finds its heading.
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
+    await expect(
+      settings.getByRole('heading', { name: 'General', level: 1, exact: true }),
+    ).toBeVisible()
+    await expectDraggableHeader(
+      page.locator('header h1', { hasText: workspaceTitle }).first(),
+    )
     const deleteOrg = page.getByRole('button', {
       name: 'Delete org',
       exact: true,
@@ -102,6 +125,27 @@ test('the bundled workspace aligns its draggable bars and keeps sidebar, right c
     await page.keyboard.press('Escape')
     await expect(question).toBeHidden()
     await expect(deleteOrg).toBeFocused()
+    // Settings dims the whole window, the window buttons too, so Escape
+    // closes it. The workspace stayed mounted below, so its terminal kept
+    // its connection and took the output that came while the column hid.
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(DESKTOP_ORIGIN + workspacePath)
+    await expect(
+      page.getByRole('heading', { name: workspaceTitle, exact: true }),
+    ).toBeVisible()
+    await expect
+      .poll(() => rightColumnLayout(page, workspaceHeading))
+      .toEqual({ shown: false, gap: 0 })
+    await expect.poll(() => terminal.connections).toBe(visibleConnections)
+    terminal.emit('Buffered while hidden\r\n')
+    await page
+      .getByRole('button', { name: 'Show the right column', exact: true })
+      .click()
+    await expect(terminalRows(page)).toContainText('Ready')
+    await expect(terminalRows(page)).toContainText('Buffered while hidden')
+    await expect(page.getByText('Disconnected', { exact: true })).toHaveCount(0)
+    await expect.poll(() => terminalMetrics(page)).toEqual(visibleTerminal)
+    // Back reopens Settings, and Escape closes it again.
     const back = controls.getByRole('button', { name: 'Back', exact: true })
     const forward = controls.getByRole('button', {
       name: 'Forward',
@@ -110,15 +154,9 @@ test('the bundled workspace aligns its draggable bars and keeps sidebar, right c
     await expect(back).toBeEnabled()
     await expect(forward).toBeDisabled()
     await back.click()
-    await expect(page).toHaveURL(DESKTOP_ORIGIN + workspacePath)
-    await expect(
-      page.getByRole('heading', { name: workspaceTitle, exact: true }),
-    ).toBeVisible()
-    await expect(forward).toBeEnabled()
-    await forward.click()
     await expect(page).toHaveURL(DESKTOP_ORIGIN + routes.settings(FAKE_IDS.org))
-    await expect(forward).toBeDisabled()
-    await back.click()
+    await expect(settings).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(page).toHaveURL(DESKTOP_ORIGIN + workspacePath)
 
     await electron.evaluate(({ BrowserWindow }) => {

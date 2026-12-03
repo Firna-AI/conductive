@@ -1,8 +1,8 @@
-import type { Viewport } from '@mokly/mokly'
+import type { Viewport } from '../../../../../src/ui/components/common/viewport'
 import { Table, TableCell, type TableColumn } from '@firna/ui/table'
-import { largestOrgs, type OrgCounts } from '../../fixtures/operator'
+import type { OrgCounts } from '../../fixtures/operator'
 import { paths } from '../../paths'
-import { Section } from '../settings/Section'
+import { section } from '../../entries/components/settings/Section.mockup'
 import { NameLink } from './targets'
 
 const allColumns: TableColumn[] = [
@@ -41,17 +41,23 @@ function cell(org: OrgCounts, key: string) {
  * The five orgs with the most workspaces: their names and their counts
  * only. Each name opens the page of its org.
  */
-export function LargestOrgs(props: { viewport: Viewport }) {
+export function LargestOrgs(props: {
+  orgs: readonly OrgCounts[]
+  viewport: Viewport
+}) {
   return (
-    <Section title="Largest orgs">
+    <section.Component
+      moklyInstance="largest-orgs-section"
+      title="Largest orgs"
+    >
       <Table
         accessibilityLabel="Largest orgs"
         cell={cell}
         columns={orgColumns[props.viewport]}
         rowKey={(org) => org.name}
-        rows={[...largestOrgs]}
+        rows={[...props.orgs]}
         size={orgTableSize[props.viewport]}
       />
-    </Section>
+    </section.Component>
   )
 }

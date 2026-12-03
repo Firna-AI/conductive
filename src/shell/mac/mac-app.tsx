@@ -5,11 +5,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import type { WindowMode } from '../../../docs/mockups/src/components/mac/MacApp'
-import { keptOrg } from '../../app/kept-org'
-import { Store, useStore, type Readable } from '../../app/store'
-import type { OrgSummary } from '../../shared/orgs'
-import { useApp } from '../context'
+import type { WindowMode } from '../../ui/components/mac/MacApp'
+import { useStore, type Readable } from '../../app/store'
 import mac from './mac.module.css'
 
 /** What the page of the Mac app knows about its window. */
@@ -35,20 +32,14 @@ export interface MacWindow {
 
 /**
  * The window controls of one run of the Mac app. They sit above every frame
- * of the shell, so the sidebar toggle stays through a new address, a
- * sign-in, and a load.
+ * of the shell. The panel layout of the app keeps whether the sidebar
+ * shows, so the toggle stays through a new address, a sign-in, and a load.
  */
 export class MacChrome {
   readonly window: MacWindow
-  /** The user hid the sidebar with its toggle. */
-  readonly sidebarHidden = new Store(false)
 
   constructor(window: MacWindow) {
     this.window = window
-  }
-
-  toggleSidebar = (): void => {
-    this.sidebarHidden.change((hidden) => !hidden)
   }
 }
 
@@ -88,33 +79,6 @@ export function useMacWindow(): MacWindowState | null {
  */
 export function useMacBar(): string | undefined {
   return useMacApp() ? mac.bar : undefined
-}
-
-/**
- * The org whose sidebar the account of the Mac app keeps, as `keptOrg`
- * says. A browser shows the account without a sidebar.
- */
-export function useKeptOrg(
-  orgs: readonly OrgSummary[],
-): OrgSummary | undefined {
-  const chrome = useMacApp()
-  const last = useStore(useApp().lastOrg)
-  if (!chrome) return undefined
-  return keptOrg(orgs, last)
-}
-
-const neverHidden: Readable<boolean> = {
-  get: () => false,
-  subscribe: () => () => undefined,
-}
-
-/**
- * The sidebar of the frame shows: the window is wide, and the toggle of
- * the Mac app does not hide it.
- */
-export function useSidebarShown(): boolean {
-  const hidden = useStore(useMacApp()?.sidebarHidden ?? neverHidden)
-  return !useNarrowWindow() && !hidden
 }
 
 /** Below this width the sidebar hides, as the container query of `AppFrame.module.css` says. */

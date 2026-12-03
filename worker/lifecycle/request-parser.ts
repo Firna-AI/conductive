@@ -1,5 +1,6 @@
 import type { CreateWorkspaceRequest } from '../../src/shared/workspaces'
 import { HttpError, isRecord } from '../http'
+import { readCreationCapabilities } from '../secrets/capabilities-input'
 
 export function createWorkspaceInput(value: unknown): CreateWorkspaceRequest {
   if (
@@ -39,9 +40,19 @@ export function createWorkspaceInput(value: unknown): CreateWorkspaceRequest {
     throw invalid()
   if (value.sectionId !== undefined && typeof value.sectionId !== 'string')
     throw invalid()
+  for (const key of ['startBranch', 'baseBranch'])
+    if (value[key] !== undefined && typeof value[key] !== 'string')
+      throw invalid()
   return {
     repositoryId: value.repositoryId,
     sectionId: value.sectionId,
+    ...(typeof value.startBranch === 'string' && {
+      startBranch: value.startBranch,
+    }),
+    ...(typeof value.baseBranch === 'string' && {
+      baseBranch: value.baseBranch,
+    }),
+    capabilities: readCreationCapabilities(value.capabilities),
     firstMessage: {
       id: message.id,
       text: message.text,

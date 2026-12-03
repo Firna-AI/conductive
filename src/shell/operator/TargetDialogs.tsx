@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Ban, CircleAlert, LockOpen, TriangleAlert } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import { disableCodeOffer } from '../../../docs/mockups/src/components/operator/accessCopy'
+import { Notice } from '../../ui/components/common/Notice'
+import { disableCodeOffer } from '../../ui/components/operator/accessCopy'
 import {
   liftQuestion,
   selfSuspendWarning,
   suspendQuestion,
   type QuestionTarget,
-} from '../../../docs/mockups/src/components/operator/operatorCopy'
+} from '../../ui/components/operator/operatorCopy'
 import { ActionButton } from '../ui/actions'
 import { Dialog, DialogText } from '../ui/Dialog'
 import { CheckOption } from './CheckOption'
@@ -38,22 +38,18 @@ export function SuspendDialog(props: {
   const suspend = useQuestion(props.suspend, props.close)
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={suspend.pending} onPress={suspend.dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={suspend.pending}
-            icon={Ban}
-            onPress={() => suspend.run(referralCode !== undefined && disable)}
-            tone="danger"
-          >
-            {target.kind === 'user' ? 'Suspend user' : 'Suspend org'}
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={suspend.pending}
+          icon={Ban}
+          onPress={() => suspend.run(referralCode !== undefined && disable)}
+          tone="danger"
+        >
+          {target.kind === 'user' ? 'Suspend user' : 'Suspend org'}
+        </ActionButton>
       }
-      close={suspend.dismiss}
+      busy={suspend.pending}
+      close={props.close}
       title={`Suspend ${name}?`}
     >
       {props.self ? (
@@ -85,12 +81,14 @@ export function SuspendDialog(props: {
 
 /**
  * The operator confirms a lift. The question says what comes back, and that a
- * workspace that stopped 14 days ago or more may have lost its files. A
- * deleted org stays deleted, so its question promises no access. A failed
- * lift shows its error, and the question stays open.
+ * workspace on the `boat` account that stopped 14 days ago or more may have
+ * lost its files. A deleted org stays deleted, so its question promises no
+ * access. `extra` adds a paragraph, such as the switch build that the lift
+ * starts. A failed lift shows its error, and the question stays open.
  */
 export function LiftDialog(props: {
   target: QuestionTarget
+  extra?: string
   lift: () => Promise<void>
   close: () => void
 }) {
@@ -99,27 +97,24 @@ export function LiftDialog(props: {
   const lift = useQuestion(props.lift, props.close)
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={lift.pending} onPress={lift.dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={lift.pending}
-            icon={LockOpen}
-            onPress={() => lift.run()}
-            tone="primary"
-          >
-            Lift suspension
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={lift.pending}
+          icon={LockOpen}
+          onPress={() => lift.run()}
+          tone="primary"
+        >
+          Lift suspension
+        </ActionButton>
       }
-      close={lift.dismiss}
+      busy={lift.pending}
+      close={props.close}
       title={`Lift the suspension of ${name}?`}
     >
       {liftQuestion(target).map((text) => (
         <DialogText key={text}>{text}</DialogText>
       ))}
+      {props.extra ? <DialogText>{props.extra}</DialogText> : null}
       {lift.error ? (
         <Notice
           body={lift.error.message}

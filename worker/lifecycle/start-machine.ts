@@ -1,6 +1,7 @@
 import { requireActiveStartUsers } from './start-access'
 import { providerState } from './provider-state'
 import type { AppDependencies, AppEnv } from '../env'
+import { configuredProviderAccount } from '../sandbox/accounts'
 import type { SandboxProvider } from '../sandbox/provider'
 import type { WorkspaceRow } from './workspace-row'
 import { allocateWorkspace } from './start-allocation'
@@ -21,6 +22,8 @@ import type {
   StartJobStorage,
 } from './start-types'
 import type { StartCall } from './start-guard'
+import { workspaceAutoStopSeconds } from './idle-stop'
+import { RESTORE_POLL_MS } from './durable-types'
 
 export async function advanceStartMachine(
   env: AppEnv,
@@ -34,6 +37,8 @@ export async function advanceStartMachine(
 ): Promise<{
   phase: WorkspaceMachinePhase
   environmentCiphertext: string | null
+  markRestoreEnded?: boolean
+  restorePollAt?: number
 } | null> {
   const sandboxId = row.sandboxId
   if (job.phase === 'machine') {
@@ -87,7 +92,7 @@ export async function advanceStartMachine(
           snapshotName: job.imageName ?? undefined,
           name: row.id,
           env: runtimeEnv,
-          ttlSeconds: 1_800,
+          ttlSeconds: await workspaceAutoStopSeconds(env.DB),
           idempotencyKey: job.attempt,
           labels: {
             user: row.ownerUserId,
@@ -115,7 +120,11 @@ export async function advanceStartMachine(
             job.environmentCiphertext,
           )
           await requireActiveStartUsers(env.DB, job)
-          await provider.resume(sandboxId, runtimeEnv, 1_800)
+          await provider.resume(
+            sandboxId,
+            runtimeEnv,
+            await workspaceAutoStopSeconds(env.DB),
+          )
         })
       }
     }
@@ -129,6 +138,7 @@ export async function advanceStartMachine(
   if (!sandboxId) throw new WorkspaceStartError(null)
   if (job.phase === 'ready') {
     const machine = await call(() => provider.get(sandboxId))
+    const checkedAt = dependencies.now()
     const status = providerState(machine.state)
     if (status === 'stopped')
       return {
@@ -137,11 +147,21 @@ export async function advanceStartMachine(
       }
     if (status === 'error') throw new WorkspaceStartError(null)
     if (status !== 'ready') return null
-    await call(async () => {
-      await provider.setAutoStop(sandboxId, 1_800)
-      if (job.kind === 'create')
-        await releaseImageLease(env.DB, job.orgId, job.workspaceId)
-    })
+    if (
+      job.autoStopSetAt === undefined ||
+      dependencies.now() - job.autoStopSetAt >= 60_000
+    ) {
+      await call(async () => {
+        await provider.setAutoStop(
+          sandboxId,
+          await workspaceAutoStopSeconds(env.DB),
+        )
+      })
+      job.autoStopSetAt = dependencies.now()
+      await storage.update(job)
+    }
+    if (job.kind === 'create')
+      await call(() => releaseImageLease(env.DB, job.orgId, job.workspaceId))
     await endpoint.lifecycleStep(
       job.kind === 'create' ? 'image' : 'disk',
       job.kind === 'create'
@@ -149,10 +169,19 @@ export async function advanceStartMachine(
         : 'Resuming with your files as you left them',
       'completed',
     )
+    const diskLine = configuredProviderAccount(
+      env,
+      row.providerAccount,
+    ).diskLine
     return {
       phase:
         job.afterReadyPhase ?? (job.kind === 'create' ? 'fetch' : 'startup'),
       environmentCiphertext: job.environmentCiphertext,
+      markRestoreEnded: Boolean(diskLine) && machine.hydrated !== false,
+      restorePollAt:
+        diskLine && machine.hydrated === false
+          ? checkedAt + RESTORE_POLL_MS
+          : undefined,
     }
   }
   return null

@@ -7,6 +7,7 @@ import type {
 } from './workspace-runtime'
 import type { ImageCoordinatorState } from './image-timers'
 import type {
+  DurableLifecycleState,
   LifecyclePublisher,
   LifecycleReconciliation,
 } from './durable-types'
@@ -16,6 +17,7 @@ import type { ComputerIdentity } from './computer-ledger'
 import type { QueueTurn } from '../chat/queue-turn'
 
 export interface WorkspaceController extends WorkspaceLifecycleEndpoint {
+  prepareWorkspaceBase(): Promise<boolean>
   archiveLifecycle(workspaceId: string): Promise<void>
   reserveArchive(workspaceId: string): Promise<void>
   restoreWorkspace(
@@ -29,6 +31,10 @@ export interface WorkspaceController extends WorkspaceLifecycleEndpoint {
     computers: readonly ComputerIdentity[],
   ): Promise<ComputerIdentity[]>
   lifecycleActivity(checkOnly?: true): Promise<LifecycleActivityResult>
+  /** One serial change of the lifecycle state, such as a Restart. */
+  changeLifecycle(
+    change: (state: DurableLifecycleState) => DurableLifecycleState,
+  ): Promise<void>
   extendLifecycleInput(
     operation: () => Promise<LifecycleReconciliation>,
   ): Promise<LifecycleReconciliation | void>
@@ -63,8 +69,11 @@ export interface WorkspaceController extends WorkspaceLifecycleEndpoint {
     event: RunnerLifecycleEvent,
     publish?: LifecyclePublisher,
   ): Promise<void>
-  runnerLifecycleDisconnected(publish?: LifecyclePublisher): Promise<void>
+  runnerLifecycleDisconnected(
+    publish?: LifecyclePublisher,
+    at?: number,
+  ): Promise<void>
   runnerProtocolUnsupported(reason: string): Promise<void>
   scheduleImage(state: ImageCoordinatorState): Promise<void>
-  alarm(turn?: QueueTurn): Promise<void>
+  alarm(turn?: QueueTurn, restart?: () => Promise<void>): Promise<void>
 }

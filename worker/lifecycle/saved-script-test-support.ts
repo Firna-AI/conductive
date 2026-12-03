@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 import type { CommandResult } from '../sandbox/provider'
 import { isolatedProcessEnvironment } from '../test-support/process-environment'
+import { testDirectory } from '../test-support/test-directory'
 import { isRecord } from '../http'
 import { shellQuote } from './commands'
 import { legacyRepositoryDirectory } from './repository-locations'
@@ -27,12 +28,8 @@ export async function localSavedScriptFixture(
   repositoryId: string,
   mode: 'build' | 'workspace' | 'retention' = 'workspace',
 ) {
-  const root = resolve(
-    import.meta.dirname,
-    '../../.context/boat-native-remote-workspaces/milestone-5/orchestrator-round-2/saved-bash/local-scripts',
-  )
-  await mkdir(root, { recursive: true })
-  const directory = await mkdtemp(join(root, 'case-'))
+  const files = await testDirectory('saved-script-')
+  const directory = files.path
   const repository = join(directory, 'repository')
   const runtime = join(directory, 'runtime')
   const environment = join(directory, 'env.sh')
@@ -42,12 +39,17 @@ export async function localSavedScriptFixture(
   const software = join(directory, 'software')
   const mappedPaths = new Map([
     [legacyRepositoryDirectory(repositoryId), repository],
+    ['/run/conductive-disk-hold.lock', join(directory, 'disk-hold.lock')],
+    ['/run/conductive-disk', join(directory, 'disk')],
+    ['/run/conductive-lifecycle', join(directory, 'workspace-journal')],
+    ['/run/conductive-terminal', join(directory, 'terminal-runtime')],
     ['/run/conductive', runtime],
     ['/opt/conductive', software],
     ['/run/ascii-secrets/env.sh', environment],
     [scriptPaths.install, install],
     ['/home/user/code', join(directory, 'code')],
     ['/tmp/conductive-lifecycle', join(directory, 'command-journal')],
+    ['/sys/fs/ext4', join(directory, 'ext4')],
   ])
   await mkdir(repository)
   await mkdir(join(software, 'current'), { recursive: true })
@@ -124,15 +126,27 @@ export async function localSavedScriptFixture(
           `printf "%s\\n" runner-restarted >> "${runnerCalls}"`,
         )
         .replaceAll('sudo -n -- /bin/sh -c ', '/bin/sh -c ')
+        .replaceAll('install -d -m 700 -o user -g user ', 'install -d -m 700 ')
         .replaceAll(
           'sudo -n git config --system ',
           `git config --file ${shellQuote(systemGitConfig)} `,
         )
+        // The base step before the startup script runs as an isolated
+        // source command, whose home and Git ceiling are the user's home.
+        .replaceAll('HOME=/home/user ', `HOME=${shellQuote(directory)} `)
+        .replaceAll(
+          'GIT_CEILING_DIRECTORIES=/home/user ',
+          `GIT_CEILING_DIRECTORIES=${shellQuote(directory)} `,
+        )
       mapped = mapCommandPaths(mapped)
       const unmapped = mapped.replaceAll(directory, '<isolated-sandbox>')
-      if (/\/(?:run|opt|home\/user|tmp|\.git)(?:\/|\b)/.test(unmapped))
+      if (/\/(?:run|opt|home\/user|sys|tmp|\.git)(?:\/|\b)/.test(unmapped))
         throw new Error('A script command keeps a production path')
-      if (mapped.includes(scriptPaths.install) || mapped.includes('sudo '))
+      if (
+        mapped.includes(scriptPaths.install) ||
+        mapped.includes('sudo ') ||
+        /\bsystemctl\b/.test(mapped)
+      )
         throw new Error('A script command keeps an unmapped operation')
       return new Promise((resolve, reject) => {
         const child = execFile(
@@ -221,6 +235,6 @@ export async function localSavedScriptFixture(
               (error, stdout) => (error ? reject(error) : resolve(stdout)),
             )
           }),
-    dispose: () => rm(directory, { recursive: true, force: true }),
+    dispose: files.remove,
   }
 }

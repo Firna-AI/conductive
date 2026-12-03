@@ -7,7 +7,8 @@ import { WorkspaceFiles } from '../../../files/model/files-store'
 /**
  * The files of one workspace over the transport of the app: its fetch for
  * the file routes, and its event source, after an event number, for the
- * stream. It starts nothing.
+ * stream. The store takes its first cursor from the list reads and keeps
+ * its own replay cursor across visits. Creating the store starts no request.
  */
 export function createWorkspaceFiles(
   services: AppServices,
@@ -24,7 +25,7 @@ const connections = new WeakMap<WorkspaceFiles, number>()
 
 /**
  * Starts the files: the first reads and the stream. The result stops them.
- * `KeptFilesConnection` of the screen is the one part that connects a store.
+ * `KeptConnections` of the screen is the one part that connects a store.
  * A second connect of the same store, such as the second run of an effect,
  * shares its one connection, which stops when the last connect stops.
  */

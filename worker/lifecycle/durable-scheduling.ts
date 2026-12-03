@@ -1,5 +1,4 @@
 import {
-  IDLE_MS,
   LIFECYCLE_STATE_KEY,
   TURN_HEARTBEAT_MS,
   type DurableLifecycleState,
@@ -8,6 +7,7 @@ import {
   type LifecyclePublisher,
 } from './durable-types'
 import { isConfirmedStopped } from './confirmed-stop'
+import { isFailedRestart, restartDeadline } from './durable-restart'
 
 export async function writeLifecycleState(
   storage: LifecycleStorage,
@@ -19,7 +19,7 @@ export async function writeLifecycleState(
   if (
     state.restoreWatchAt !== undefined &&
     (state.state === 'stopped' ||
-      state.state === 'error' ||
+      (state.state === 'error' && !isFailedRestart(state)) ||
       state.state === 'archived' ||
       state.startStop !== undefined)
   )
@@ -70,7 +70,9 @@ export async function scheduleLifecycleState(
     return
   }
   if (state.startStop === 'pending') {
-    await storage.setAlarm(now() + 30_000)
+    // A held start waits for this stop, so the check comes sooner.
+    const held = (await hooks.startHeld?.()) ?? false
+    await storage.setAlarm(now() + (held ? 5_000 : 30_000))
     return
   }
   const startPending = (await hooks.startPending?.()) ?? false
@@ -83,16 +85,17 @@ export async function scheduleLifecycleState(
       ? null
       : isConfirmedStopped(state)
         ? state.nextDiskKeepaliveAt
-        : state.state === 'error'
+        : state.state === 'error' && !isFailedRestart(state)
           ? now() + 5_000
           : state.runningSessions.length
             ? now() + TURN_HEARTBEAT_MS
-            : state.lastActivityAt + IDLE_MS
+            : state.lastActivityAt + (await hooks.idleMs())
   if (alarm === null || state.state === 'archived') await storage.deleteAlarm()
   else {
     const next = Math.min(
       alarm,
       hooks.checkRestore ? (state.restoreWatchAt ?? Infinity) : Infinity,
+      restartDeadline(state) ?? Infinity,
     )
     await storage.setAlarm(
       !state.runnerConnected && !isConfirmedStopped(state) && hooks.reconcile

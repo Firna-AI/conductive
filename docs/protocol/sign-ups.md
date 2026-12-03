@@ -72,7 +72,7 @@ screen of this doc, on desktop and on a phone.
 - The switch has no end time and no cap on the number of open sign-ups
   (decision 230). An end time or a cap can come later with no rework.
 - Risk: during open sign-up, anyone with a GitHub account gets app access,
-  and the app's Boat account pays for their cloud computers. The pause
+  and the app's provider accounts pay for their cloud computers. The pause
   stops open sign-up at once.
 
 ## Open sign-up
@@ -106,7 +106,7 @@ screen of this doc, on desktop and on a phone.
 - An email to each person who waits when the waitlist turns off was
   rejected. Reason: the app sends an email only at an approval
   (decision 162). A burst of email at the end of a pause was rejected too.
-- During open sign-up, the Account page shows a notice about the invites
+- During open sign-up, Account settings show a notice about the invites
   of the user, as [Referral codes](waitlist-codes.md#referral-codes) says.
 
 ## The Sign-ups box

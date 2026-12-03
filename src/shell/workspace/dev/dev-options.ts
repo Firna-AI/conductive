@@ -1,11 +1,16 @@
 import type { RunnerReportKind } from '../../../shared/generated/RunnerReportKind'
-import { bannerStates } from '../../../../docs/mockups/src/fixtures/pullRequests'
+import { bannerStates } from '../../../ui/components/workspace/barModel'
 import type { FileListKind } from '../../../files/navigation'
 import type { BannerState } from '../../../shared/github'
 import {
   readScenario,
   type BarScenario,
 } from '../../../test-support/fake-bar-dev'
+import type { FakeRepositoryEnd } from '../../../test-support/fake-repository-change'
+import {
+  fakeServiceStates,
+  type FakeServiceState,
+} from '../../../test-support/fake-services'
 import type { ColorScheme } from '../../ui/ThemeRoot'
 import type { Viewport } from '../../ui/viewport'
 import type { PhoneView } from '../WorkspaceColumns'
@@ -28,6 +33,13 @@ import { firstStartStates, type FirstStartState } from './dev-first-start'
  * - `bar=<state>`: the GitHub state of the bar, with the app's own Files
  *   part. `turn=running`, `access`, `method`, `merge`, `work`, and
  *   `continue` choose how the actions of the bar end.
+ * - `repository=changed|question|clash|outdated|fetch-failed`: the cloud
+ *   computer holds each chosen repository, and a repository change ends in
+ *   that way. With `bar`, the change takes the names of `branches`.
+ * - `services=running|ended|empty|load-failed`: the Preview tool lists
+ *   these services above the servers of the stored report of the ports.
+ * - `lists=limited`: the file lists of a large branch, whose reports leave
+ *   out entries, as `app/files/limited` draws them.
  */
 export interface DevOptions {
   repair: readonly RunnerReportKind[]
@@ -39,6 +51,10 @@ export interface DevOptions {
   start: FirstStartState | null
   member: boolean
   bar: DevBar | null
+  repository: FakeRepositoryEnd | null
+  services: FakeServiceState | null
+  /** The stored history ends with the limited lists of a large branch. */
+  limited: boolean
 }
 
 /** The GitHub state of the bar, a turn that runs, and the answers of its actions. */
@@ -87,6 +103,16 @@ export function readDevOptions(search: string): DevOptions {
     start: pick<FirstStartState>(query, 'start', firstStartStates) ?? null,
     member: query.get('viewer') === 'member',
     bar: readBar(query),
+    repository:
+      pick<FakeRepositoryEnd>(query, 'repository', [
+        'changed',
+        'question',
+        'clash',
+        'outdated',
+        'fetch-failed',
+      ]) ?? null,
+    services: pick(query, 'services', fakeServiceStates) ?? null,
+    limited: query.get('lists') === 'limited',
   }
 }
 

@@ -1,9 +1,9 @@
 import type { TranscriptDetail } from '../../shared/generated/TranscriptDetail'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { History, Plus } from 'lucide-react'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import tabScroll from '../../../docs/mockups/src/components/workspace/TabScroll.module.css'
-import styles from '../../../docs/mockups/src/components/workspace/WorkspaceTabs.module.css'
+import { classes } from '../../ui/components/common/classes'
+import tabScroll from '../../ui/components/workspace/TabScroll.module.css'
+import styles from '../../ui/components/workspace/WorkspaceTabs.module.css'
 import { ownPress } from '../../app/pointer-drag'
 import { useSidewaysWheel } from '../../app/sideways-wheel'
 
@@ -13,11 +13,11 @@ import { IconButton } from '../ui/actions'
 import controls from '../ui/controls.module.css'
 import { useDismiss } from '../ui/dismiss'
 import { Menu, type MenuEntry } from '../ui/Menu'
+import { PointMenu } from '../ui/PointMenu'
 import { useEdgeScroll, useRowScroll } from './row-scroll'
 import { SessionTabItem } from './SessionTab'
 import { DropLine, LiftedTab } from './TabDragParts'
-import { closeTabsRight } from './close-right'
-import { TabMenu } from './TabMenu'
+import { closeOtherTabs, closeTabsRight } from './close-tabs'
 import { TabNodes } from './tab-nodes'
 import { rowKey, type RowTab } from './tab-row'
 import { useTabDrag } from './useTabDrag'
@@ -41,9 +41,9 @@ function keptTab(tabs: readonly RowTab[], renaming: string | null) {
  * the session history. Every tab closes. A tab moves by drag and drop, or
  * by a long press on a phone, as `useTabDrag` says, and its tab menu renames
  * a session, copies its link or its transcript, keeps the temporary tab,
- * moves a tab one place, and closes the tabs to its right, as `useTabMenu`
- * says. A row whose tabs do not fit scrolls sideways, as `useRowScroll`
- * says. On desktop the history and the tab menu open beside their trigger;
+ * moves a tab one place, and closes the other tabs or the tabs to its
+ * right, as `useTabMenu` says. A row whose tabs do not fit scrolls
+ * sideways, as `useRowScroll` says. On desktop the history and the tab menu open beside their trigger;
  * a phone shows them as sheets.
  */
 export function SessionTabs(props: {
@@ -60,7 +60,7 @@ export function SessionTabs(props: {
   onSelect: (id: string) => void
   /** Closes session tabs, with one question for the running sessions. */
   onClose: (...ids: string[]) => void
-  /** Closes file and diff tabs of the host, for Close tabs to the right. */
+  /** Closes file and diff tabs of the host, for the closes of the tab menu. */
   onCloseTabs: (tabs: readonly WorkspaceTab[]) => void
   onStartRename: (id: string) => void
   onRename: (id: string, title: string) => void
@@ -89,6 +89,7 @@ export function SessionTabs(props: {
     renaming,
     onRename: props.onStartRename,
     onStep: moves.step,
+    onCloseOthers: (tab) => closeOtherTabs(tabs, tab, props),
     onCloseRight: (tab) => closeTabsRight(tabs, tab, props),
     onKeep: moves.keep,
     onCopy: props.onCopy,
@@ -182,6 +183,7 @@ export function SessionTabs(props: {
         ) : null}
         {historyMenu ? (
           <Menu
+            anchor={anchor}
             entries={props.historyEntries}
             label="Session history"
             onClose={closeHistory}
@@ -191,7 +193,11 @@ export function SessionTabs(props: {
         ) : null}
       </span>
       {menu.menu ? (
-        <TabMenu menu={menu.menu} mobile={props.mobile} onClose={menu.close} />
+        <PointMenu
+          menu={menu.menu}
+          mobile={props.mobile}
+          onClose={menu.close}
+        />
       ) : null}
       {drag.lifted ? (
         <LiftedTab

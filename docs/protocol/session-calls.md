@@ -5,6 +5,8 @@ session calls of the workspace tools. With these calls, an agent starts a
 session, lists the sessions of a workspace, sends a message to a session,
 and reads a session. [Session management](session-management.md) states
 the calls that get, rename, close, and stop a session, and get a message.
+[Session watches](session-watches.md) states the call that watches one
+turn of a session.
 This doc belongs to [Agent tools](agent-tools.md), which covers the
 workspace tools, their other calls, and Mac commands. The terms are those
 of the [architecture doc](../architecture.md#terms). A decision number
@@ -34,8 +36,9 @@ at `app/workspace-links/sent-by`.
 | Rename a session | `rename_session` | `conductive sessions rename` | `POST /v1/tools/workspaces/{workspaceId}/sessions/{sessionId}/rename` | An active turn |
 | Close a session | `close_session` | `conductive sessions close` | `POST /v1/tools/workspaces/{workspaceId}/sessions/{sessionId}/close` | An active turn |
 | Stop a session | `stop_session` | `conductive sessions stop` | `POST /v1/tools/workspaces/{workspaceId}/sessions/{sessionId}/stop` | An active turn |
+| Watch a session | `watch_session` | `conductive sessions watch` | `POST /v1/tools/workspaces/{workspaceId}/sessions/{sessionId}/watch` | An active turn |
 
-- Both workspace tools give the nine calls. Their routes are on
+- Both workspace tools give the ten calls. Their routes are on
   `api.conductive.build`, as the routes of the other calls are.
 - Each call takes a workspace ID. A call without one names the calling
   workspace.
@@ -49,10 +52,11 @@ at `app/workspace-links/sent-by`.
 - Each reply gives the session link of each session that it names, as the
   workspace replies give workspace links. Reason: an agent can then point
   to a session that it started.
-- The reads also reach an archived workspace and a closed session, as a
-  copy of a transcript does. Each write refuses an archived workspace with
-  HTTP 409 and the error code `workspace_archived`. Reason: the chat of an
-  archived workspace is read-only.
+- The reads also reach an archived workspace, also a
+  [removed one](workspace-life.md#removed-workspaces), and a closed
+  session, as a copy of a transcript does. Each write refuses an archived
+  workspace with HTTP 409 and the error code `workspace_archived`.
+  Reason: the chat of an archived workspace is read-only.
 - `create_session` and `send_message` take an optional request ID. A
   repeat of such a write with the same request ID gives the result of the
   first write, as a repeated message of the app does.
@@ -87,7 +91,7 @@ at `app/workspace-links/sent-by`.
   requests of that turn belong to that member.
 - A tool message that joins a running turn keeps the stored sender of that
   turn. So it changes neither the GitHub token nor the Mac of that turn, as
-  [Access](agent-instructions.md#access) says for each message that joins
+  [Access](message-lines.md#access) says for each message that joins
   a turn.
 - An approval of each tool message by a member was rejected, because the
   delegated work would then stop while no member answers.
@@ -148,12 +152,14 @@ at `app/workspace-links/sent-by`.
 - The model chooses the agent of the session, as in a create call.
 - Without a model or an effort, the call uses the saved default of the
   sender. Without a saved default, it uses the default choice of the app.
-- Reason: the new session runs on the agent login of the sender, and "+"
-  also uses the own choice of the member.
+- Reason: the sender is the starter of the new session, and "+" also uses
+  the own choice of the member.
 - Fast mode is off unless the call turns it on, also with the saved
   default. Reason: an agent then spends a login at the higher price of fast
   mode only when its call asks for it.
-- The sender is the starter of the new session (decision 105).
+- The sender is the starter of the new session (decision 105). So the new
+  session takes the default login of the sender, as
+  [The default login](org-logins.md#the-default-login) says.
 - The title follows the name rule of a create call, as
   [Names from the workspace tools](tool-names.md) says. A title that is
   blank after the rule counts as no title.
@@ -178,7 +184,7 @@ at `app/workspace-links/sent-by`.
 - A tool message follows the rules of
   [Messages](messages-and-attachments.md#messages), as a message of its
   sender does. So it joins a running turn. It opens a new session when the
-  sender cannot use the login of the starter.
+  sender cannot use the login of the session.
 - A closed session gets HTTP 409 with the error code `session_closed`.
 - The reply gives the message, its turn, and the session that took it,
   with the link of that session.
@@ -194,32 +200,15 @@ at `app/workspace-links/sent-by`.
   and message of that check. A repeat keeps that acceptance and can try
   the start again under the same rules as an open.
 
+## Watch a session
+
+[Session watches](session-watches.md) states the call that watches one
+turn of a session, and the wake that tells the calling session of its end.
+
 ## The `Sent by:` line
 
-- The Worker adds a blank line, a `---` line, and a `Sent by:` line at the
-  end of the text of each tool message (decision 259).
-- The `Sent by:` line holds `Sent by:`, a space, and the session link of
-  the calling turn (decision 261).
-- The text before these lines stays exactly the text of the call.
-- The stored message holds these lines. So the agent, the chat, a copy,
-  and a read all show them.
-- The chat shows the lines as text, as it shows the text of each message.
-  Only the session link shows as a session chip, as
-  [Session chips](workspace-links.md#session-chips) says.
-- The title request of a new workspace reads only the text before these
-  lines, as [Messages](messages-and-attachments.md#messages) says.
-- Reason: members and agents see which session sent the message. The run
-  text of a routine also puts its facts after a `---` line, as
-  [The run text](routine-runs.md#the-run-text) says.
-- Risk: a member or an agent can type the same lines. So the lines inform
-  the reader only, and no access depends on them.
-- No mark, and a mark in the sender line only, were rejected. A member
-  would then take the text as the words of the member who sent it.
-- A mark that each reader builds from a field of the message was rejected.
-  It needs a new field, and changes in the history, the copy, and the
-  chat.
-- A line at the start of the text was rejected, because the first line of
-  a first message becomes the title of its session.
+[The `Sent by:` line](sent-by-line.md) states the line that ends the
+text of each tool message, with the session link of the calling turn.
 
 ## No limit
 
@@ -231,9 +220,9 @@ at `app/workspace-links/sent-by`.
 - A limit on the length of a chain of tool messages was rejected. A limit
   on the tool messages of a workspace in an hour was rejected too. Each
   adds a stored count and a refusal.
-- Risk: two agents that answer each other spend the agent logins of their
-  starters until a member stops one. They also spend the starts that all
-  orgs share.
+- Risk: two agents that answer each other spend the logins of their
+  sessions until a member stops one. They also spend the starts that the
+  orgs of their provider account share.
 
 ## Tool descriptions
 
@@ -246,3 +235,5 @@ at `app/workspace-links/sent-by`.
   - A `Sent by:` line names the session that sent its message.
   - An agent does not answer a tool message only to confirm it (decision
     262).
+- [Tool descriptions and guidance](session-watches.md#tool-descriptions-and-guidance)
+  states the text of the watch call.

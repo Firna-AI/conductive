@@ -1,9 +1,14 @@
 import type { Workspace } from '../../shared/generated/Workspace'
 
-import { coreFixtures, FAKE_ORIGIN } from '../../test-support/fixtures/core'
+import {
+  coreFixtures,
+  FAKE_ORIGIN,
+  FAKE_TIME,
+} from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
+import { activeOrgSource } from '../active-orgs'
 import { routes } from '../router'
-import { ready } from '../store'
+import { ready, Store } from '../store'
 import type { PaletteResults } from './palette-results'
 import type { PaletteRow } from './palette-rows'
 import type { PaletteQuery, PaletteSource } from './palette-source'
@@ -18,11 +23,12 @@ export const sections = core.sectionList.sections
 const repositories = core.repositories.repositories
 export const workspaces = workspaceFixtures().workspaces.workspaces
 
-/** The sections of the Account page outside the Mac app, then Keyboard shortcuts. */
+/** The sections of Account settings outside the Mac app, then Keyboard shortcuts. */
 export const accountRows = [
   'Sign-in',
   'GitHub',
   'Agents',
+  'Favourites',
   'New workspaces',
   'Keyboard shortcuts',
 ]
@@ -30,10 +36,10 @@ export const accountRows = [
 /** What the palette reads on the list of Acme, with the overrides. */
 export function source(overrides: Partial<PaletteSource> = {}): PaletteSource {
   return {
-    orgs,
     org: acme,
     suspended: false,
     list: ready({ sections, workspaces }),
+    listTime: FAKE_TIME,
     repositories: ready(repositories),
     openWorkspaceId: null,
     createOrgHref: routes.createOrg(),
@@ -41,6 +47,7 @@ export function source(overrides: Partial<PaletteSource> = {}): PaletteSource {
     offers: [],
     mac: false,
     ...overrides,
+    orgs: activeOrgSource(new Store(overrides.orgs ?? orgs)).get(),
   }
 }
 

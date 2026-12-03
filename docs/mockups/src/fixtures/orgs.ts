@@ -1,3 +1,5 @@
+import type { OrgColor } from '../../../../src/ui/design/orgColors'
+
 /**
  * The orgs of the user, and the account that every org shares: the GitHub
  * sign-in, the GitHub App, and the agent connections.
@@ -12,6 +14,8 @@ export type Org = {
   name: string
   /** Up to two letters, which the rail shows. */
   initials: string
+  /** The colour of the tile of the open org. Absent means Blue. */
+  color?: OrgColor
 }
 
 export const orgs: Readonly<Record<OrgKey, Org>> = {
@@ -92,7 +96,7 @@ export const deletedOrg = {
 } as const satisfies { org: OrgKey; deletes: string }
 
 /**
- * The deleted org that the Account page lists for its admin: Acme Labs,
+ * The deleted org that Account settings list for its admin: Acme Labs,
  * which the rail no longer shows.
  */
 export const accountDeletedOrg = {

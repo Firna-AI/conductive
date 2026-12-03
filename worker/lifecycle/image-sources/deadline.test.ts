@@ -9,6 +9,7 @@ import { readOrgImage } from '../org-image-data'
 import { nativeImageRuntime } from './image-runtime-test-support'
 import { localSourceFixture } from './local-source-test-support'
 import { readSourceJob } from './source-data'
+import { STORAGE_COMMAND } from '../image-storage'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 })
   .privateKey.export({ type: 'pkcs1', format: 'pem' })
@@ -60,6 +61,9 @@ it('returns each alarm while native Git runs and renews the builder before allow
     expect(fixture.provider.statusIds).toEqual([1, 2, 2])
     expect(fixture.access.requests.map((request) => request.method)).toEqual([
       'POST',
+      'GET',
+      'DELETE',
+      'POST',
     ])
     expect(boat.commands).toEqual([])
     release.resolve()
@@ -79,11 +83,13 @@ it('returns each alarm while native Git runs and renews the builder before allow
           ?.tokenCiphertext,
       ).toBeNull()
       order.push(
-        !detached
-          ? 'cleanup'
-          : command.includes('/tmp/conductive-install.sh')
-            ? 'install'
-            : 'software',
+        command === STORAGE_COMMAND
+          ? 'storage'
+          : !detached
+            ? 'cleanup'
+            : command.includes('/tmp/conductive-install.sh')
+              ? 'install'
+              : 'software',
       )
     }
     let complete = false
@@ -92,7 +98,7 @@ it('returns each alarm while native Git runs and renews the builder before allow
       complete = await advance()
     }
     expect(complete).toBe(true)
-    expect(order).toEqual(['software', 'install', 'cleanup'])
+    expect(order).toEqual(['software', 'install', 'cleanup', 'storage'])
     expect(
       (await readBuild(fixture.env.DB, fixture.org.id, fixture.input.buildId))
         .build.state,
@@ -101,7 +107,7 @@ it('returns each alarm while native Git runs and renews the builder before allow
       fixture.access.events.filter((event) =>
         ['claim', 'revoke', 'finalize'].includes(event),
       ),
-    ).toEqual(['claim', 'revoke', 'finalize'])
+    ).toEqual(['revoke', 'claim', 'revoke', 'finalize'])
   } finally {
     release.resolve()
     await fixture.dispose()
@@ -132,7 +138,7 @@ it('keeps the last good image and deletes the builder after native source failur
     expect(boat.commands).toEqual([])
     expect(boat.deletedIds).toEqual(['builder-one'])
     expect(
-      (await readOrgImage(fixture.env.DB, fixture.org.id))?.imageName,
+      (await readOrgImage(fixture.env.DB, fixture.org.id, 'boat'))?.imageName,
     ).toBe('last-good-image')
     expect(
       (await readBuild(fixture.env.DB, fixture.org.id, fixture.input.buildId))

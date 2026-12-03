@@ -20,6 +20,7 @@ import {
   type BuildsResponse,
   type OrgSettings,
   type RepositoriesResponse,
+  type SkillsRepositoryLookupResponse,
 } from '../../shared/org-settings'
 import {
   deleteOrgPath,
@@ -31,13 +32,14 @@ import {
   workspacesPath,
   type WorkspacesResponse,
 } from '../../shared/workspaces'
+import { ParseError } from '../../app/api/parse'
+import { readOrg } from '../../app/api/read-core'
 import { isObject, ResponseShapeError } from './json'
 import {
   field,
   parseInvite,
   parseMember,
   parseMembers,
-  parseOrg,
   parseWorkspace,
   parseWorkspaces,
 } from './parseCore'
@@ -46,6 +48,7 @@ import {
   parseBuilds,
   parseRepositories,
   parseSettings,
+  parseSkillsLookup,
 } from './parseSettings'
 
 /** The browser's `fetch`, or a fake with the same shape. */
@@ -94,6 +97,8 @@ export interface MembersApi {
   restoreOrg(orgId: string): Promise<OrgSummary>
   repositories(orgId: string): Promise<RepositoriesResponse>
   settings(orgId: string): Promise<OrgSettings>
+  /** What the lookup of the saved skills repository finds on GitHub now. */
+  skills(orgId: string): Promise<SkillsRepositoryLookupResponse>
   builds(orgId: string): Promise<BuildsResponse>
   build(orgId: string, buildId: string): Promise<BuildResponse>
 }
@@ -120,7 +125,13 @@ async function read<T>(
     const value: unknown = await response.json()
     return parse(value)
   } catch (error) {
-    if (error instanceof ResponseShapeError || error instanceof SyntaxError) {
+    // The org reader of the app throws `ParseError`. It is shared, so
+    // Delete and Restore keep every field of the app's org record.
+    if (
+      error instanceof ResponseShapeError ||
+      error instanceof ParseError ||
+      error instanceof SyntaxError
+    ) {
       throw new ApiRequestError(
         response.status,
         'invalid_response',
@@ -190,12 +201,13 @@ export function createMembersApi(fetch: FetchLike): MembersApi {
         field('workspace', parseWorkspace),
       ),
     deleteOrg: (orgId, request) =>
-      write('POST', deleteOrgPath(orgId), request, field('org', parseOrg)),
+      write('POST', deleteOrgPath(orgId), request, field('org', readOrg)),
     restoreOrg: (orgId) =>
-      write('POST', restoreOrgPath(orgId), empty, field('org', parseOrg)),
+      write('POST', restoreOrgPath(orgId), empty, field('org', readOrg)),
     repositories: (orgId) =>
       get(orgSettingsPaths.repositories(orgId), parseRepositories),
     settings: (orgId) => get(orgSettingsPaths.settings(orgId), parseSettings),
+    skills: (orgId) => get(orgSettingsPaths.skills(orgId), parseSkillsLookup),
     builds: (orgId) => get(orgSettingsPaths.builds(orgId), parseBuilds),
     build: (orgId, buildId) => get(buildPath(orgId, buildId), parseBuild),
   }

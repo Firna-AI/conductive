@@ -1,4 +1,4 @@
-import noticeStyles from '../../../docs/mockups/src/components/common/Notice.module.css'
+import noticeStyles from '../../ui/components/common/Notice.module.css'
 import type { BuildsResponse, ImageBuild } from '../../shared/org-settings'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { textOf } from '../test-render'
@@ -26,6 +26,8 @@ export function buildOf(
     completedAt: ended ? FAKE_TIME - ago + 60_000 : null,
     durationMs: ended ? 60_000 : null,
     error: state === 'failed' ? 'The install script failed.' : null,
+    storageTotalBytes: null,
+    storageFreeBytes: null,
   }
 }
 

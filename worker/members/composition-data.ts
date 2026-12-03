@@ -25,8 +25,17 @@ export async function stopOrgLifecycleRecords(
   await db.batch([
     db
       .prepare(
-        `UPDATE workspaces SET state = 'stopped', updated_at = MAX(updated_at, ?) WHERE org_id = ?
+        `UPDATE workspaces SET state = 'stopped', running_since = NULL,
+      updated_at = MAX(updated_at, ?) WHERE org_id = ?
       AND sandbox_id IS NULL AND archived_at IS NULL AND state != 'archived' AND ${owned}`,
+      )
+      .bind(now, orgId, orgId, generation),
+    db
+      .prepare(
+        `UPDATE org_provider_switches SET state = 'waiting', wait_reason = 'deleted',
+      wait_job_id = NULL, failure_cause = NULL,
+      build_completed_at = CASE WHEN state = 'building' THEN ? ELSE build_completed_at END
+      WHERE org_id = ? AND state IN ('waiting', 'building') AND ${owned}`,
       )
       .bind(now, orgId, orgId, generation),
     db

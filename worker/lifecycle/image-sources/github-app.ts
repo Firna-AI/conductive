@@ -4,6 +4,8 @@ import {
   revokeInstallationAccessToken,
 } from '../../github/app-credentials'
 import type { SourceRepository } from './data'
+import { ImageSourceStepError } from './failure'
+import type { MetadataBatch } from './metadata-plan'
 
 export function installationToken(
   fetch: HttpFetch,
@@ -22,7 +24,41 @@ export function installationToken(
     {
       fetch,
       now,
-      failure: () => new Error('Installation access is not available'),
+      failure: (githubStatus) =>
+        new ImageSourceStepError(
+          'source_token',
+          githubStatus,
+          'Installation access is not available',
+        ),
+    },
+  )
+}
+
+export function metadataInstallationToken(
+  fetch: HttpFetch,
+  clientId: string,
+  privateKey: string,
+  batch: MetadataBatch,
+  now: () => number,
+): Promise<string> {
+  return installationAccessToken(
+    { clientId, privateKey },
+    {
+      installationId: batch.installationId,
+      repositoryIds: batch.repositories.map(
+        (repository) => repository.githubRepositoryId,
+      ),
+      permissions: { metadata: 'read' },
+    },
+    {
+      fetch,
+      now,
+      failure: (githubStatus) =>
+        new ImageSourceStepError(
+          'metadata_token',
+          githubStatus,
+          'Repository metadata is not available',
+        ),
     },
   )
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { classes } from '../../common/classes'
+import { classes } from '../../../../../../src/ui/components/common/classes'
 import { PartsLegend } from './PartsLegend'
 import {
   agentNames,

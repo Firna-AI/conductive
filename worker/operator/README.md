@@ -6,107 +6,94 @@ It reads app-wide numbers.
 It can suspend a user or an org after an abuse report. A user
 suspension signs the user out, stops every cloud computer that the user
 owns, and blocks each new start.
-It also lists and approves people who wait, manages invite codes, pauses
+It also sets the stop time of idle cloud computers, lists and approves
+people who wait, manages invite codes, pauses
 sign-ups, and turns the waitlist off and on.
 [Waitlist routes](#waitlist-codes-and-sign-ups) describes these entry
 points.
 
 ## Overview
 
-The [overview guide](overview.md) gives the route, access check, counts, and response.
+The [overview guide](overview.md) gives the route, access check, counts, long runs, and response.
 
 ## Orgs and users
 
-These four reads use the same app gate and operator check as the overview.
-Another signed-in user gets 403 `operator_required` on each route.
-The path helpers and reply types live in
-[`src/shared/operator.ts`](../../src/shared/operator.ts).
+The [directory guide](directory.md) gives the four org and user reads,
+their search, their pages, and the fields of each reply.
 
-| Route | Path helper | Reply |
-| --- | --- | --- |
-| `GET /api/operator/orgs` | `operatorOrgsPath` | `OperatorOrgsResponse` |
-| `GET /api/operator/users` | `operatorUsersPath` | `OperatorUsersResponse` |
-| `GET /api/operator/orgs/<orgId>` | `operatorOrgPath` | `OperatorOrgDetail` |
-| `GET /api/operator/users/<githubId>` | `operatorUserPath` | `OperatorUserDetail` |
+## Provider weights
 
-Each list accepts optional `q` and `cursor` query parameters.
-It returns at most 20 entries, newest first.
-An org creation tie uses the org ID in ascending order.
-A user join tie uses the numeric GitHub ID in ascending order.
+The [provider weights guide](providers.md) gives the GET and PUT routes,
+configured accounts, org counts, and atomic change records.
 
-`total` counts all matches before the cursor.
-`nextCursor` is null when no further page exists.
-Use the same `q` with the returned cursor to read the next page.
-Without `q`, the list includes every record, also suspended users and deleted orgs.
+## Provider account switches
 
-Org search matches part of a name without case sensitivity.
-It also matches an exact org ID or a stored computer ID.
-Computer IDs include workspaces, builds, cleanup records, preview listeners, and terminal credentials.
-The computer ledger supplies those IDs, including deleted computers.
-Computer search keeps working after the original resource records are removed.
-A preview search accepts a full URL or a bare hostname.
-The URL path does not affect the search.
-Open and closed previews both count while their records exist.
-
-User search matches part of a GitHub login or name without case sensitivity.
-It also matches an exact numeric GitHub ID.
-Both searches treat `%`, `_`, and backslash as literal name text.
-Each D1 query binds its input values.
-
-Org entries give `id`, `name`, `initials`, `createdAt`, `members`, `workspaces`, `running`, `status`, and `match`.
-The workspace count includes archived workspaces.
-Running counts only workspaces, not builds.
-Status is `deleted`, `suspended`, or `active`, in that priority.
-Match is `org-id`, `cloud-computer-id`, or `preview-address` for a resource match.
-Match is null for a name match or no search.
-
-User entries give `githubId`, `login`, `name`, `joinedAt`, `lastActiveAt`, `orgs`, `workspaces`, and `status`.
-`lastActiveAt` is `users.last_active_at`, or null when the user has no recorded action.
-[`data/user-activity.ts`](../data/user-activity.ts) writes it, as [the Worker README](../README.md#last-active-time) says.
-User status is `active` or `suspended`.
-Both user entries and user pages also include `OperatorUserAccess` from
-[`operator-waitlist.ts`](../../src/shared/operator-waitlist.ts).
-`appAccess` is a waiting record with `waitingSince`, or a granted record
-with `grantedAt` and its source. The source identifies the approving
-operator, invite label, referral owner, or org and inviting admin.
-An `open_signup` source identifies the operator who last turned the
-waitlist off before the grant.
-It also represents operator and existing-account grants.
-`githubCreatedAt` gives the GitHub account creation time, or null.
-`hasVerifiedEmail` is a boolean. It reveals no address.
-`approvalEmail` gives `state` and `updatedAt`. Its states are `none`,
-`pending`, `sent`, and `failed`. An absent email record has no time.
-`referralCode` is null without a code. Otherwise it gives the code,
-counts, disabled state and actor, and recipients with their GitHub IDs,
-logins, names, and use times. A recipient without a GitHub name has the
-name null. The code count retains uses by deleted accounts.
-The recipient list includes only accounts that still exist.
-
-The org page gives its identity, creation time, and selected repository count.
-It gives `workspaceStates`, `running`, and members with their identities, names, roles, and suspension flags.
-It also gives `suspension` and `deletion`, each null when absent.
-The deletion gives `deletedAt` and `purgeAt`.
-The purge time is null when no time is stored.
-
-The state buckets match the overview.
-Running separates workspaces from unfinished builds and refreshes.
-
-The user page gives their identity, name, join time, last active time, and owned workspace counts.
-Its `email` gives the primary verified email, or null without one.
-Its `workspaces` gives `total` and `running`.
-Its `orgs` gives each org's identity, initials, and the user's role.
-It also gives the suspension, or null.
-
-Each suspension gives `suspendedAt` and its operator's `githubId` and `login`.
-The operator is null when its account record is absent.
-
-Names and custom initials are null when absent.
-All times use Unix milliseconds.
-
+`operatorOrgSwitchPath` in
+[`operator-switch.ts`](../../src/shared/operator-switch.ts) builds
+`/api/operator/orgs/<orgId>/provider-switch` with the org ID encoded.
+The route uses the app gate and the same operator check as suspension.
+POST exists only when the Worker variable `PROVIDER_SWITCH` is `"on"`.
+Otherwise it returns the ordinary unknown-route 404 and creates nothing.
+DELETE and all switch reads and execution stay active with the variable off.
+Other signed-in users get 403 `operator_required` on available routes.
 An unknown org gets 404 `org_not_found`.
-An unknown or non-numeric GitHub ID gets 404 `user_not_found`.
-These reads return no chat, file, env value, or agent login.
-Only the `email` of the user page holds an email address.
+
+POST accepts `OperatorOrgSwitchRequest`: `providerAccount` names another
+configured account. The optional `endRunningJob` boolean defaults to false.
+It records the operator's choice and the ID of the job that it concerns.
+An invalid account or choice gets 400 `invalid_input`.
+The reply is HTTP 200 with `OperatorOrgSwitchResponse`.
+Its `switch` field holds the saved record, including its operator and time.
+An org has at most one waiting or building switch. A repeated or concurrent
+request returns that record and keeps its original choice.
+
+DELETE accepts `{}`. It changes the open switch to `stopped` and saves
+the stop operator and time. The reply is HTTP 200 with the stopped record
+in `switch`, or null when no switch was open. A repeat keeps the first stop.
+POST also wakes the image coordinator. It ends the selected job when the
+operator asked for that, or waits for it. It starts the hidden switch build
+on the target account when the org can run it. The account changes only
+with successful image publication. With no good image and no running job,
+it changes at once. DELETE ends a running switch build and releases its
+waiting member build. [Provider switches](../lifecycle/provider-switches.md)
+gives input capture, cleanup, failure causes, and atomic publication.
+
+The org detail always adds `OperatorOrgSwitchDetail` fields. The shared
+type makes them optional so existing app readers and older replies still
+work. `switchAvailable` is true only when `PROVIDER_SWITCH` is `"on"`.
+The page hides Switch account and its question when it is false or absent.
+The account details and Stop switch stay available.
+`providerSwitch` gives the newest waiting, building, or failed switch.
+A newer stopped or completed switch clears it. `lastProviderSwitch` gives
+the last completed switch, with its separate account-change time.
+`runningJob` gives the current build or refresh and its starter.
+`switchWaitReason` gives its current build eligibility wait, or null when
+none applies. The switch record also keeps its recorded wait and waiting job.
+`workspacesByAccount` counts every workspace, including removed workspaces
+and accounts that are no longer configured. Its rows sort by account ID.
+The reply includes no build log, script, repository content, or credential.
+
+The [Switch account protocol](../../docs/protocol/switch-account.md) holds
+the build and account-change requirements.
+
+### Activation and rollback
+
+Production ships switch execution with `PROVIDER_SWITCH` set to `"off"`
+in `wrangler.jsonc`. Activation is a separate pull request that changes it
+to `"on"`. Merge that pull request only after this compatibility release
+has been live for at least one hour. Its previous Worker then understands
+switch builds, waiting member builds, and repair.
+
+After activation, do not roll back past this compatibility release while
+a switch is open or a member build waits for one. Stop each open switch
+first. Confirm that no member build still waits before crossing that
+release. [When a deploy fails](../../docs/automatic-deploys.md#when-a-deploy-fails)
+gives the deployment recovery rules.
+
+## Stop time
+
+The [stop time guide](idle-stop.md) gives the GET and PUT routes of the
+stop time of idle cloud computers, its choices, and its change records.
 
 ## Waitlist, codes, and sign-ups
 
@@ -132,6 +119,7 @@ Send `POST /api/operator/orgs/<orgId>/suspension` with `{}` through the same gat
 `orgSuspensionPath` builds the encoded path.
 The reply is `OrgSuspensionResponse`, with `orgId` and the other fields of a user suspension.
 The action covers every owner and starter in the org.
+It also empties the org's [merge queues](../merge-queue/README.md).
 [Org suspension](suspension-actions.md#suspend-an-org) gives the checks and cleanup.
 
 ## Lift a suspension
@@ -160,7 +148,11 @@ A failed workspace call does not fail the lift.
 `pendingWorkspaceIds` lists the checks that did not finish.
 A repeat changes nothing, writes no event, and runs no workspace check.
 Its `liftedAt` is null and its pending list is empty.
-A lift brings back no session, workspace token, preview, or build.
+An actual org Lift wakes its waiting provider switch. User Lift wakes
+waiting switches in that user's orgs. A user suspension can restart a
+switch for another active admin.
+A lift brings back no session, workspace token, preview, or previous build.
+A waiting switch starts a new build attempt.
 A deleted org keeps its deletion and its restore window.
 The org and user pages show only the current suspension, never its event history.
 
@@ -246,14 +238,19 @@ The [operator test guide](tests.md) gives the commands and native provider setup
 - [`waitlist-route.ts`](waitlist-route.ts): the waitlist, approval, code, pause, and switch dispatch.
 - [`waitlist-directory.ts`](waitlist-directory.ts): waiting account search and cursor pages, and `waitingUserPredicate`, which the switch count shares.
 - [`approval-data.ts`](approval-data.ts): the atomic approval batch and email state queries.
-- [`approval-email.ts`](approval-email.ts): the approval message, immediate send, and scheduled retries.
+- [`approval-email.ts`](approval-email.ts): the immediate send and scheduled retries of the saved approval message.
+  `createEmailMessages` in [`email-messages.ts`](../email-messages.ts) builds that message.
 - [`code-data.ts`](code-data.ts): code search, creation, disable, and public mapping.
 - [`signup-pause.ts`](signup-pause.ts): the pause read and conditional changes.
 - [`waitlist-switch.ts`](waitlist-switch.ts): the switch read with its waiting count, and conditional changes.
 - [`user-access-data.ts`](user-access-data.ts): user grant sources, email state, and referral recipients.
 - [`org-directory.ts`](org-directory.ts) and [`user-directory.ts`](user-directory.ts): list queries and cursors.
 - [`org-detail.ts`](org-detail.ts) and [`user-detail.ts`](user-detail.ts): page queries and reply mapping.
-- [`workspace-counts.ts`](workspace-counts.ts): the state buckets shared by the overview and org page.
+- [`switch-route.ts`](switch-route.ts): the switch and stop routes, access check, and request reader.
+- [`switch-write-data.ts`](switch-write-data.ts): atomic switch admission and stop records.
+- [`switch-data.ts`](switch-data.ts): switch records and the current and last completed switch of an org.
+- [`switch-context-data.ts`](switch-context-data.ts): the running job, its starter, and the build eligibility wait.
+- [`workspace-counts.ts`](workspace-counts.ts): the five state counts shared by the overview, the org page, and the account stats, with removal computed at the read time. `archived` counts every archived workspace, removed ones included, and `removed` counts the removed ones again. Each of the three replies sends both, and the app takes `removed` out of Archived. It also holds the 7-day and 30-day windows and daily counts of the overview and the account stats.
 - [`lift.ts`](lift.ts): the lifts and the checks of affected workspaces.
 - [`repair.ts`](../lifecycle/repair.ts): bounded Cron repair of overdue disk and image alarms.
 - [`events-data.ts`](events-data.ts): the shared atomic writer for suspension state, events, and access revocations.
@@ -291,7 +288,8 @@ The [operator test guide](tests.md) gives the commands and native provider setup
 
 ### Related Docs
 
-- [Operator section](../../docs/protocol/operator-section.md): access, overview numbers, and directory pages.
+- [Operator section](../../docs/protocol/operator-section.md): access and directory pages.
+- [Operator Overview](../../docs/protocol/operator-overview.md): overview numbers and long runs.
 - [Waitlist](../../docs/protocol/waitlist.md) and [codes](../../docs/protocol/waitlist-codes.md): app access and email rules.
 - [Sign-ups](../../docs/protocol/sign-ups.md): the pause of sign-ups and the waitlist switch.
 - [Operator actions](../../docs/protocol/operator-actions.md): the

@@ -1,12 +1,16 @@
 import { requireActiveOrg } from '../data/user-access'
 import { HttpError } from '../http'
-import { DEFAULT_PROVIDER_ACCOUNT } from '../sandbox/account-identity'
+import { readOrgProviderAccount } from '../data/org-provider-account'
 import { runningBuild } from './build-data'
 import type { ImageRuntime } from './image-builds'
 import { pendingImageCleanup } from './image-maintenance-data'
 import type { ImageSoftwareArtifact } from './image-software'
 import { readOrgImage } from './org-image-data'
+import { imageHoldsOldValues } from './org-image-refresh-data'
 import { imageRetryAt } from './image-retry-data'
+import { progressProviderSwitch } from './provider-switch-builds'
+import { promoteWaitingImageBuild } from './waiting-image-data'
+import { readOpenProviderSwitch } from './provider-switch-data'
 
 export const IMAGE_DAY_MS = 86_400_000
 export const IMAGE_POLL_MS = 1_000
@@ -28,7 +32,7 @@ export async function readImageSchedule(
   orgId: string,
   now: number,
   requested: { buildId: string | null; nextAt: number },
-  providerAccount = DEFAULT_PROVIDER_ACCOUNT,
+  providerAccount: string,
 ): Promise<ImageSchedule> {
   const active =
     (await runningBuild(db, orgId)) ?? (await pendingImageCleanup(db, orgId))
@@ -52,9 +56,18 @@ export async function readImageSchedule(
           image.pendingPushRefreshAt,
           (image.lastPushRefreshAt ?? -Infinity) + IMAGE_PUSH_MS,
         )
+  // Old values make a job due at once, and admission makes it a build.
+  const oldValues = await imageHoldsOldValues(db, orgId, providerAccount)
+  const providerSwitch = await readOpenProviderSwitch(db, orgId)
   return {
     buildId: null,
-    nextAt: Math.min(dailyAt, pendingAt),
+    nextAt: oldValues
+      ? now
+      : Math.min(
+          dailyAt,
+          pendingAt,
+          providerSwitch ? now + IMAGE_POLL_MS : Infinity,
+        ),
     dailyAt,
     pendingAt,
     imageName: image?.imageName ?? null,
@@ -66,8 +79,14 @@ export async function scheduleIdleImage(
   runtime: ImageRuntime,
   orgId: string,
   software: ImageSoftwareArtifact,
-  providerAccount = DEFAULT_PROVIDER_ACCOUNT,
 ): Promise<void> {
+  await promoteWaitingImageBuild(
+    runtime.env.DB,
+    orgId,
+    runtime.dependencies.now(),
+  )
+  await progressProviderSwitch(runtime, orgId)
+  const providerAccount = await readOrgProviderAccount(runtime.env.DB, orgId)
   const now = runtime.dependencies.now()
   const next = await readImageSchedule(
     runtime.env.DB,

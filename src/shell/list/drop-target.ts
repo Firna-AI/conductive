@@ -1,8 +1,26 @@
-/** Where a dragged workspace lands: a section, and an index in it. */
+/** Where a dragged tree lands: a section, and an index in it. */
 export interface DropTarget {
   sectionId: string
-  /** The place in the section, counted without the moved workspace. */
+  /**
+   * The place in the section among its top-level rows, counted without the
+   * moved one.
+   */
   index: number
+}
+
+/** A row of a section over the Merge queue group, which a drop adds. */
+export interface QueuePlace {
+  readonly queue: true
+}
+
+/** The one place of the Merge queue group, so that a move keeps it. */
+export const intoQueue: QueuePlace = { queue: true }
+
+/** Where a dragged row of a section lands: a section, or the merge queue. */
+export type RowPlace = DropTarget | QueuePlace
+
+export function isQueuePlace(place: RowPlace): place is QueuePlace {
+  return 'queue' in place
 }
 
 type ElementRef = (node: HTMLElement | null) => void
@@ -13,11 +31,22 @@ type ElementRef = (node: HTMLElement | null) => void
  * callback ref, so the drag reads only the elements of its own list.
  */
 export class DropLayout {
+  private queueGroup: HTMLElement | null = null
   private readonly sections = new Map<string, HTMLElement>()
   private readonly rows = new Map<
     string,
-    { sectionId: string; element: HTMLElement }
+    { sectionId: string; treeId: string; element: HTMLElement }
   >()
+
+  /** The ref of the Merge queue group, while it shows. */
+  readonly group: ElementRef = (node) => {
+    this.queueGroup = node
+  }
+
+  /** Whether the pointer is over the Merge queue group. */
+  inGroup(hit: Element | null): boolean {
+    return this.queueGroup?.contains(hit) ?? false
+  }
 
   section(sectionId: string): ElementRef {
     return (node) => {
@@ -26,9 +55,13 @@ export class DropLayout {
     }
   }
 
-  row(workspaceId: string, sectionId: string): ElementRef {
+  /**
+   * The ref of the row of a workspace. `treeId` is the workspace of the
+   * top-level row of its tree: its own for a top-level row.
+   */
+  row(workspaceId: string, sectionId: string, treeId: string): ElementRef {
     return (node) => {
-      if (node) this.rows.set(workspaceId, { sectionId, element: node })
+      if (node) this.rows.set(workspaceId, { sectionId, treeId, element: node })
       else if (this.rows.get(workspaceId)?.sectionId === sectionId) {
         this.rows.delete(workspaceId)
       }
@@ -53,22 +86,33 @@ export class DropLayout {
   }
 
   /**
-   * The drop place under the pointer: the section whose box holds it, and
-   * the index before the first row whose middle is below it.
+   * The drop place of a dragged tree under the pointer: the section whose
+   * box holds it, and the index before the first other tree whose middle
+   * is below it. A tree spans its top-level row and each row nested under
+   * it, so a drop never falls between two rows of one tree.
    */
-  targetAt(workspaceId: string, y: number): DropTarget | null {
-    const hit = [...this.sections].find(([, element]) => {
-      const box = element.getBoundingClientRect()
-      return box.height > 0 && y >= box.top && y <= box.bottom
-    })
-    if (!hit) return null
-    const [sectionId] = hit
-    const middles = [...this.rows]
-      .filter(([id, row]) => id !== workspaceId && row.sectionId === sectionId)
-      .map(([, row]) => {
-        const box = row.element.getBoundingClientRect()
-        return box.top + box.height / 2
+  targetAt(
+    workspaceId: string,
+    hit: Element | null,
+    y: number,
+  ): DropTarget | null {
+    const section = [...this.sections].find(([, element]) =>
+      element.contains(hit),
+    )
+    if (!section) return null
+    const [sectionId] = section
+    const trees = new Map<string, { top: number; bottom: number }>()
+    for (const row of this.rows.values()) {
+      if (row.sectionId !== sectionId || row.treeId === workspaceId) continue
+      const box = row.element.getBoundingClientRect()
+      const tree = trees.get(row.treeId)
+      trees.set(row.treeId, {
+        top: Math.min(tree?.top ?? box.top, box.top),
+        bottom: Math.max(tree?.bottom ?? box.bottom, box.bottom),
       })
+    }
+    const middles = [...trees.values()]
+      .map(({ top, bottom }) => (top + bottom) / 2)
       .sort((a, b) => a - b)
     const index = middles.findIndex((middle) => y < middle)
     return { sectionId, index: index === -1 ? middles.length : index }

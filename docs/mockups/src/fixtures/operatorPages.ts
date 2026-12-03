@@ -1,13 +1,20 @@
 /**
  * The page of one org, as the operator opens it, in each state of the
- * page. The pages of a user are in `operatorUserPages.ts`.
+ * page. The pages of a user are in `operatorUserPages.ts`, and the states
+ * of a switch of the provider account in `operatorSwitch.ts`.
  */
-import type { StateCounts } from './operator'
+import type { AccountWorkspaces } from '../components/operator/AccountSection'
+import type {
+  LastSwitch,
+  OrgSwitch,
+} from '../../../../src/ui/components/operator/switchCopy'
+import type { StateCounts } from '../../../../src/ui/components/settings/statCounts'
 import type {
   OrgMember,
   SuspensionNote,
   TargetStatus,
 } from './operatorDirectory'
+import type { AccountId } from './operatorProviders'
 import { account } from './orgs'
 
 /** The page of an org: its details, workspaces, and members. */
@@ -15,6 +22,8 @@ export type OrgPage = {
   id: string
   name: string
   initials: string
+  /** The provider account of the org, where its new workspaces start. */
+  account: AccountId
   created: string
   repositories: number
   states: StateCounts
@@ -24,6 +33,14 @@ export type OrgPage = {
   suspension?: SuspensionNote
   /** The day of the delete, and the day when everything is deleted. */
   deleted?: { on: string; purge: string }
+  /** A build of the org that an admin started, which runs now. */
+  runningBuild?: { by: string; since: string }
+  /** The newest switch of the account that did not change it. */
+  switch?: OrgSwitch
+  /** The last switch that changed the account. */
+  lastSwitch?: LastSwitch
+  /** The workspaces on each account, which show on more than one. */
+  byAccount?: readonly AccountWorkspaces[]
 }
 
 const hexwaveMembers: readonly OrgMember[] = [
@@ -42,6 +59,7 @@ const hexwave = {
   id: 'org_h3xw4v8q',
   name: 'Hexwave',
   initials: 'HW',
+  account: 'boat',
   created: '28 Oct 2026',
   repositories: 2,
   builds: 0,
@@ -52,21 +70,22 @@ const hexwave = {
 export const orgPages: Readonly<Record<TargetStatus, OrgPage>> = {
   active: {
     ...hexwave,
-    states: { running: 3, stopped: 6, failed: 1, archived: 0 },
+    states: { running: 3, stopped: 6, failed: 1, archived: 0, removed: 0 },
   },
   suspended: {
     ...hexwave,
-    states: { running: 2, stopped: 7, failed: 1, archived: 0 },
+    states: { running: 2, stopped: 7, failed: 1, archived: 0, removed: 0 },
     suspension: { since: '8 Nov at 14:35', by: account.login, stopping: 2 },
   },
   deleted: {
     id: 'org_p1n3cr7t',
     name: 'Pinecrest',
     initials: 'PC',
+    account: 'boat',
     created: '3 Nov 2026',
     repositories: 1,
     builds: 0,
-    states: { running: 0, stopped: 4, failed: 0, archived: 0 },
+    states: { running: 0, stopped: 4, failed: 0, archived: 0, removed: 0 },
     members: [
       { login: 'ana-p', name: 'Ana Pereira', initials: 'AP', role: 'Admin' },
       { login: 'joe-q', name: 'Joe Quinn', initials: 'JQ', role: 'Member' },

@@ -26,7 +26,7 @@ import {
   MOUNTED_TEST_TIMEOUT,
 } from '../../test-support/mount'
 import { listItems } from '../account/test-markup'
-import { bodiesOf } from '../routines/routine-test-kit'
+import { bodiesOf } from '../automations/automation-test-kit'
 import { Shell } from '../Shell'
 import { click, mountScreen, settle, typeText } from '../test-mount'
 import { textOf } from '../test-render'
@@ -120,6 +120,8 @@ describe('the steps of Get started', () => {
       completedAt: FAKE_TIME - 582_000,
       durationMs: 138_000,
       error: 'The cloud computer image could not build.',
+      storageTotalBytes: null,
+      storageFreeBytes: null,
     }
     const started: ImageBuild = {
       ...failed,

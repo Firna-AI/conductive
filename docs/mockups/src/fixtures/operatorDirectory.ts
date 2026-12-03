@@ -2,6 +2,7 @@
  * The orgs that the operator finds in the Orgs tab, and the types that the
  * lists and the pages of orgs and users share.
  */
+import type { AccountId } from './operatorProviders'
 
 /** A user or an org as the operator sees it: in use, suspended, or deleted. */
 export type TargetStatus = 'active' | 'suspended' | 'deleted'
@@ -15,12 +16,31 @@ export type OrgRow = {
   workspaces: number
   running: number
   status: TargetStatus
+  /**
+   * The provider account of the org, where its new workspaces start. An
+   * operator can switch it on the page of the org.
+   */
+  account: AccountId
   /** Why a search that is not a name found the org. */
   match?: string
 }
 
-/** The newest orgs first, as the Orgs tab lists them with no search. */
+/**
+ * The newest orgs first, as the Orgs tab lists them with no search. Acme
+ * Labs is the test org that the operator created on e2b. Every other org
+ * is on boat.
+ */
 export const newestOrgs: readonly OrgRow[] = [
+  {
+    name: 'Acme Labs',
+    initials: 'AL',
+    created: '8 Nov',
+    members: 1,
+    workspaces: 0,
+    running: 0,
+    status: 'active',
+    account: 'e2b',
+  },
   {
     name: 'Rhino Data',
     initials: 'RD',
@@ -29,6 +49,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 2,
     running: 1,
     status: 'active',
+    account: 'boat',
   },
   {
     name: 'Tidepool',
@@ -38,6 +59,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 3,
     running: 0,
     status: 'active',
+    account: 'boat',
   },
   {
     name: 'Pinecrest',
@@ -47,6 +69,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 4,
     running: 0,
     status: 'deleted',
+    account: 'boat',
   },
   {
     name: 'Hexwave',
@@ -56,6 +79,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 10,
     running: 2,
     status: 'suspended',
+    account: 'boat',
   },
   {
     name: 'Lumen Works',
@@ -65,6 +89,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 18,
     running: 1,
     status: 'active',
+    account: 'boat',
   },
   {
     name: 'Blue Harbor',
@@ -74,6 +99,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 97,
     running: 2,
     status: 'active',
+    account: 'boat',
   },
   {
     name: 'Northwind',
@@ -83,6 +109,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 164,
     running: 4,
     status: 'active',
+    account: 'boat',
   },
   {
     name: 'Kestrel Labs',
@@ -92,6 +119,7 @@ export const newestOrgs: readonly OrgRow[] = [
     workspaces: 212,
     running: 6,
     status: 'active',
+    account: 'boat',
   },
 ]
 
@@ -100,7 +128,7 @@ export const orgSearches = {
   name: {
     query: 'north',
     rows: [
-      newestOrgs[6],
+      newestOrgs[7],
       {
         name: 'Northstar Labs',
         initials: 'NL',
@@ -109,12 +137,13 @@ export const orgSearches = {
         workspaces: 5,
         running: 0,
         status: 'active',
+        account: 'boat',
       },
     ],
   },
   preview: {
     query: 'https://k7q2m9fz.conductive.page',
-    rows: [{ ...newestOrgs[3], match: 'Preview address' }],
+    rows: [{ ...newestOrgs[4], match: 'Preview address' }],
   },
   none: { query: 'acme-old', rows: [] },
 } as const satisfies Record<string, { query: string; rows: readonly OrgRow[] }>

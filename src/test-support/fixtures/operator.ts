@@ -13,6 +13,7 @@ import type {
   OperatorSuspension,
   OperatorUserDetail,
   OperatorUserSummary,
+  OperatorWorkspaceStates,
 } from '../../shared/operator'
 import { FAKE_TIME, fakeUser } from './core'
 import {
@@ -31,6 +32,7 @@ import {
   type SampleOrg,
   type SampleUser,
 } from './operator-samples'
+import { withSampleSwitch } from './operator-switch'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -88,19 +90,20 @@ function sampleUser(login: string): SampleUser {
   return user
 }
 
-/** The page of a sample org, with its records. */
+/** The page of a sample org, with its records and its switch fields. */
 export function sampleOrgDetail(
   org: SampleOrg,
   records: OperatorRecords,
   now = FAKE_TIME,
 ): OperatorOrgDetail {
-  return {
+  const detail: OperatorOrgDetail = {
     id: org.id,
+    providerAccount: 'boat',
     name: org.name,
     initials: org.initials,
     createdAt: daysBefore(now, org.createdDaysAgo),
     repositories: org.repositories,
-    workspaceStates: org.states,
+    workspaceStates: wireStates(org.states),
     running: { workspaces: org.states.running, builds: org.builds },
     members: Object.entries(org.members).map(([login, role]) => {
       const { githubId, name } = sampleUser(login)
@@ -110,6 +113,7 @@ export function sampleOrgDetail(
     suspension: records.orgSuspensions.get(org.id) ?? null,
     deletion: records.orgDeletions.get(org.id) ?? null,
   }
+  return withSampleSwitch(detail, now)
 }
 
 /** The page of a sample user, with their orgs and their record. */
@@ -138,6 +142,15 @@ export function sampleUserDetail(
   }
 }
 
+/**
+ * The state counts of a Worker reply, from the counts that a page shows.
+ * The reply counts the removed workspaces in `archived` too, so that an
+ * older app adds up, and the app takes them out again.
+ */
+function wireStates(states: OperatorWorkspaceStates): OperatorWorkspaceStates {
+  return { ...states, archived: states.archived + states.removed }
+}
+
 function totalOf(org: OperatorOrgDetail): number {
   const { running, stopped, failed, archived } = org.workspaceStates
   return running + stopped + failed + archived
@@ -155,6 +168,7 @@ export function orgRow(
       : 'active'
   return {
     id: org.id,
+    providerAccount: org.providerAccount,
     name: org.name,
     initials: org.initials,
     createdAt: org.createdAt,
@@ -188,12 +202,14 @@ export function userRow(user: OperatorUserDetail): OperatorUserSummary {
 /**
  * The numbers of the Overview of the mockups, for the 30 UTC days up to
  * the day of `readAt`. The largest orgs are those of the samples, so that
- * each opens its page, and `waiting` counts the people who wait.
+ * each opens its page, and `waiting` counts the people who wait. The long
+ * runs come only from the samples, as other orgs have no sample runs.
  */
 export function operatorOverview(
   orgs: readonly OperatorOrgDetail[],
   readAt = FAKE_TIME,
   waiting = 0,
+  sampledAt = readAt,
 ): OperatorOverview {
   const today = Math.floor(readAt / DAY)
   const dated = (days: readonly { count: number }[]) =>
@@ -214,7 +230,7 @@ export function operatorOverview(
     orgs: operatorTotals.orgs,
     workspaces: operatorTotals.workspaces,
     running: { ...runningComputers },
-    workspaceStates: { ...workspaceStates },
+    workspaceStates: wireStates(workspaceStates),
     newWorkspacesByDay: dated(newWorkspacesByDay),
     newUsersByDay: dated(newUsersByDay),
     largestOrgs: largest.map((org) => ({
@@ -225,7 +241,40 @@ export function operatorOverview(
       workspaces: totalOf(org),
       running: org.workspaceStates.running,
     })),
+    longRuns: orgs
+      .filter((org) => org.workspaceStates.running > 0 || org.deletion)
+      .flatMap((org) => {
+        const source = sampleOrgs.find((sample) => sample.id === org.id)
+        return source ? [{ org, source }] : []
+      })
+      .slice(0, 10)
+      .map(({ org, source }, index) => {
+        const owner =
+          org.members.find(
+            (member) => member.githubId === SAMPLE_IDS.suspendedUser,
+          ) ?? org.members[0]
+        if (!owner) throw new Error('The sample run has no owner.')
+        const pending = org.id === 'acme'
+        return {
+          workspaceId: `${org.id}-long-run`,
+          workspaceNumber: index + 1,
+          orgId: org.id,
+          orgName: org.name,
+          orgStatus: orgRow(org).status,
+          ownerGithubId: owner.githubId,
+          ownerLogin: owner.login,
+          ownerStatus: owner.suspended ? 'suspended' : 'active',
+          cloudComputerId: pending ? null : sampleComputerId(source),
+          state: pending ? 'starting' : 'ready',
+          runningSince: sampledAt - (pending ? 41_000 : (10 - index) * HOUR),
+          lastActivityAt: sampledAt - (pending ? 0 : (index + 1) * MINUTE),
+        }
+      }),
   }
+}
+
+export function sampleComputerId(org: SampleOrg): string {
+  return org.computers[0] ?? `sbx_${org.id}`
 }
 
 /** Every reply of the operator samples at `now`, with their records. */

@@ -2,9 +2,17 @@
 
 This doc states how a cloud computer gets GitHub access, who its commits
 name as their author, and how the Worker acts on GitHub as a member.
+[GitHub tokens: the Worker as a member](github-tokens-worker.md) states
+the merges, the branch reads, the fetches of the trusted jobs, and the
+steps of the merge queue.
+[GitHub tokens: image builds](github-tokens-image-builds.md) states which
+GitHub tokens an image job uses to copy the repositories. An image job is
+a build or a refresh of the org image.
 [Access and security](access-and-security.md) states the shared access
 rules. A decision number names a dated record, as
-[Decision numbers](../architecture.md#decision-numbers) says.
+[Decision numbers](../architecture.md#decision-numbers) says. A skills
+decision number names a decision of the change that adds the
+[skills repository](org-skills.md), as that doc says.
 
 ## Git and the GitHub CLI
 
@@ -20,11 +28,16 @@ rules. A decision number names a dated record, as
 - In an agent turn, Git and `gh` use the token of the person who sent that
   turn. Pushes and pull requests show as that person, as decision 50 requires.
 - Outside an agent turn, `gh` uses the workspace owner's GitHub account.
-  The terminal is shared, so this account is the same for each connection.
+  The members share the terminals, so this account is the same in each
+  terminal and for each connection.
 - A supplied turn ID must name a current turn. An unknown or ended turn
   never falls back to the workspace owner.
-- A trusted Continue job is the one other case. Its fetch gets the token
-  of the member who pressed Continue, as [Continue](#continue) says.
+- Trusted jobs are the other cases. The fetch of a Continue job or of a
+  repository change job gets the token of the member who pressed the
+  action, as [Continue](github-tokens-worker.md#continue) says. The fetch
+  of a moved base, also of a base move of a queued workspace, gets the
+  token of the workspace owner, as
+  [A moved base](github-tokens-worker.md#a-moved-base) says.
 - Each command that an agent runs in a turn has the ID of that turn. This
   holds also in a shell that loads the sandbox's own variables again, such
   as the login shell in which Codex runs each command.
@@ -66,7 +79,7 @@ rules. A decision number names a dated record, as
   each agent turn name the workspace owner. An update of the sandbox
   software gives such a sandbox a newer runner at a later start, as
   [Updates](sandbox-software.md#updates) says.
-- Outside an agent turn, such as in the shared terminal or in the startup
+- Outside an agent turn, such as in the shared terminals or in the startup
   script, the author is the workspace owner.
 - The author of the first commit that the app pushes to an empty
   repository is the sender of the turn that creates the workspace.
@@ -125,34 +138,34 @@ rules. A decision number names a dated record, as
 
 ## Image builds and refreshes
 
-- A build or a refresh copies each repository of the image with Git in the
-  build sandbox, as decision 90 requires. Each copy uses its own GitHub App
-  installation token, which can only read the contents of that one
-  repository.
-- The Worker gives the token only to the Git command of that copy. The
-  Worker and Git do not write it to command text, command history, a
-  remote URL, a Git config, a file, or a saved snapshot.
-- The Git command gets the token with a one-use build grant. The grant
-  works once, and only for its own build and repository.
-- The Worker revokes the token as soon as the Git command ends, also when
-  the command fails. The build goes on only after GitHub confirms the
-  revocation. The build starts no checkout, software step, install script,
-  snapshot, or other repository code before that.
-- Risk: a later build and a refresh start from the last org image. A
-  program with root access that an earlier install left in that image can
-  read the clone token of a later copy. That token can only read its own
-  repository, which the image already holds. The Worker revokes it when
-  the copy ends.
-- A build of an org without an org image starts from the software image or
-  from the base image, where no org code has run.
-- Reason: Git in the build sandbox copies a repository of any size, and the
-  Git data does not pass through the Worker. Larger uploads and stored
-  progress were rejected, because one repository or one Git response must
-  still fit in one Worker job. A Git proxy in the Worker and a Workflow
-  were rejected, because each puts a new service in the path of the Git
-  data.
+- [GitHub tokens: image builds](github-tokens-image-builds.md) states how
+  a build or a refresh copies each repository with its own installation
+  token.
 - A workspace sandbox never gets an installation token. Its Git gets
   GitHub tokens only from the git credential helper.
+
+## The skills repository
+
+- The runner copies the [skills repository](org-skills.md) of the org,
+  and checks it for new commits, with no GitHub token (skills
+  decision 6 A). So only a public repository gives skills.
+- For the copy and its checks, Git gets no token from the git credential
+  helper, and it asks for no password. So a private or missing repository
+  fails at once.
+- Reason: the copy and its checks run outside any agent turn, and Git
+  gets no GitHub access there, as
+  [Git and the GitHub CLI](#git-and-the-github-cli) says.
+  [Public repositories only](org-skills.md#public-repositories-only)
+  gives the ways with a token that were rejected.
+- The Worker looks up the skills repository for the Skills section of the
+  org settings, as [The list of skills](org-skills.md#the-list-of-skills)
+  says. It reads GitHub with the GitHub sign-in of the member who views
+  the section. The answer goes only to that member.
+- The lookup only reads. It reads the record of the repository and the
+  file tree of its default branch.
+- Reason: one request for the file tree finds every skill. A sign-in gets
+  a higher GitHub rate limit than a request with no token. A lookup with
+  no token was rejected for that reason.
 
 ## The Actions permission
 
@@ -178,40 +191,25 @@ rules. A decision number names a dated record, as
 
 ## Merge as the member
 
-- The Worker reads, for each member, the access of that member to the
-  repository and the merge method that GitHub gives that member
-  (decision 221). It reads with the member's own GitHub token, and the
-  answer goes only to that member.
-- A member may merge when GitHub gives that member write access or more.
-  GitHub still checks the rules of the branch at the merge.
-- Reason: GitHub reports no single field for the right to merge.
-- The Worker merges with the GitHub token of the member who clicks Merge
-  (decision 220). GitHub then shows that member as the merger, and checks
-  the rights of that member.
-- A merge with a token of the app was rejected. GitHub would then show the
-  app as the merger, and skip the rights of the member.
-- The Worker refuses a merge for a person who is not a member of the org,
-  in a suspended org, and in an archived workspace.
-- No GitHub error text reaches the browser. The Worker gives each refusal
-  of GitHub as an error code of the app.
+[Merge as the member](github-tokens-worker.md#merge-as-the-member) states
+whose GitHub token a merge and Ready for review use.
+
+## Branch reads
+
+[Branch reads](github-tokens-worker.md#branch-reads) states whose GitHub
+token reads the branches of a repository.
 
 ## Continue
 
-- Continue fetches the latest default branch with the GitHub token of the
-  member who pressed Continue (decision 226). GitHub then checks the read
-  access of that member.
-- The workspace runs this fetch as a trusted Continue job, as it runs the
-  fetch of a create. The credential route gives the token to that job only
-  while its fetch runs.
-- The token reaches only that fetch. No Git setting and no hook of the
-  repository folder runs with it. Reason: agent code can change the Git
-  settings and the hooks of the repository folder.
-- Every member may press Continue (decision 224). So the token of a member
-  who is not the owner reaches the sandbox of the owner for the fetch, as
-  it does for a message of that member.
-- These ways were rejected (decision 226):
-  - The token of the workspace owner, through the mode that `gh` uses
-    outside a turn. It works only in a workspace from a newer org image.
-  - An installation token that reads only the one repository. A workspace
-    sandbox then gets an installation token, and the fetch needs the revoke
-    steps of image builds.
+[Continue](github-tokens-worker.md#continue) states whose GitHub token the
+fetch of Continue and of a repository change uses.
+
+## A moved base
+
+[A moved base](github-tokens-worker.md#a-moved-base) states whose GitHub
+token the fetch of a moved base uses.
+
+## The merge queue
+
+[The merge queue](github-tokens-worker.md#the-merge-queue) states whose
+GitHub token each step of the merge queue uses.

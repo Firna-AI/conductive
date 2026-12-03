@@ -7,6 +7,14 @@ import type { SelectedRepository } from './settings-data'
 import type { RepositoryLocation } from './repository-locations'
 import type { ImageSoftwareArtifact } from './image-software'
 import { serializeSavedScript, type SavedScript } from './saved-script'
+import { writeBuildEnd } from './build-end-data'
+import { clearBuildRequestsStatement } from './build-request'
+import { endedSwitchRepairStatements } from './provider-switch-repair-data'
+import {
+  switchAdmission,
+  switchAdmissionStatements,
+  type SwitchBuildAdmission,
+} from './build-switch-admission'
 
 export async function finishUnscheduledBuild(
   db: D1Database,
@@ -31,7 +39,7 @@ export async function finishUnscheduledBuild(
 
 export async function insertBuild(
   db: D1Database,
-  input: {
+  input: SwitchBuildAdmission & {
     id: string
     orgId: string
     providerAccount: string
@@ -49,13 +57,21 @@ export async function insertBuild(
     now: number
     nextImageRefreshAt?: number
   },
-): Promise<void> {
-  await db.batch([
+): Promise<boolean> {
+  const admission = switchAdmission(input)
+  const repair =
+    !input.operatorSwitchId && input.expectedOrgAccount !== undefined
+      ? endedSwitchRepairStatements(db, input.orgId, input.now)
+      : []
+  const result = await db.batch([
+    ...repair,
     db
       .prepare(
         `INSERT INTO image_builds (id, org_id, kind, state, settings_revision,
-       runner_protocol_version, started_by_user_id, started_at, provider_account)
-       SELECT ?, ?, ?, 'running', ?, ?, ?, ?, ? WHERE ${activeOrgIdPredicate('?')}`,
+       runner_protocol_version, started_by_user_id, started_at, provider_account,
+       operator_switch_id, waiting_for_switch_id, execution_started_at)
+       SELECT ?, ?, ?, 'running', ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE ${activeOrgIdPredicate('?')} ${admission.sql}`,
       )
       .bind(
         input.id,
@@ -66,7 +82,11 @@ export async function insertBuild(
         input.userId,
         input.now,
         input.providerAccount,
+        input.operatorSwitchId ?? null,
+        input.waitingForSwitchId ?? null,
+        input.waitingForSwitchId ? null : input.now,
         input.orgId,
+        ...admission.values,
       ),
     db
       .prepare(
@@ -105,8 +125,13 @@ export async function insertBuild(
         input.nextImageRefreshAt ?? null,
         input.id,
       ),
+    ...(input.kind === 'build' && !input.operatorSwitchId
+      ? [clearBuildRequestsStatement(db, input.orgId, input.id)]
+      : []),
+    ...switchAdmissionStatements(db, input),
   ])
   await requireActiveOrg(db, input.orgId)
+  return result[repair.length].meta.changes === 1
 }
 
 export async function publishBuild(
@@ -114,54 +139,6 @@ export async function publishBuild(
   job: BuildJob,
   now: number,
 ): Promise<void> {
-  await db.batch([
-    db
-      .prepare(
-        `INSERT INTO org_images
-         (org_id, provider_account, image_name, image_build_id, last_refresh_at, next_image_refresh_at)
-         SELECT ?, ?, ?, ?, ?, ? WHERE ${activeOrgIdPredicate('?')}
-         ON CONFLICT (org_id, provider_account) DO UPDATE SET
-         image_name = excluded.image_name, image_build_id = excluded.image_build_id,
-         last_refresh_at = excluded.last_refresh_at,
-         next_image_refresh_at = excluded.next_image_refresh_at`,
-      )
-      .bind(
-        job.orgId,
-        job.providerAccount,
-        job.snapshotName,
-        job.buildId,
-        now,
-        now + 86_400_000,
-        job.orgId,
-      ),
-    db
-      .prepare(
-        `UPDATE image_builds SET state = 'succeeded', completed_at = ?, error = NULL, provider_retry_json = NULL WHERE id = ? AND ${activeOrgIdPredicate('image_builds.org_id')}`,
-      )
-      .bind(now, job.buildId),
-    db
-      .prepare(
-        `UPDATE image_build_jobs SET phase = CASE WHEN
-          (? IS NULL AND ? = 'build'
-            AND EXISTS (SELECT 1 FROM settings WHERE org_id = ? AND revision > ?))
-          OR (EXISTS (SELECT 1 FROM repositories r WHERE r.org_id = ? AND r.selected = 1
-            AND NOT EXISTS (SELECT 1 FROM json_each(image_build_jobs.repositories_json) repository
-              WHERE json_extract(repository.value, '$.id') = r.id))
-            AND (SELECT state FROM image_builds WHERE org_id = ? AND kind = 'build'
-              ORDER BY started_at DESC, id DESC LIMIT 1) = 'succeeded')
-          THEN 'cleanup-build' ELSE 'cleanup' END,
-          process_id = NULL WHERE build_id = ? AND EXISTS
-          (SELECT 1 FROM image_builds WHERE id = image_build_jobs.build_id AND state = 'succeeded')`,
-      )
-      .bind(
-        job.previousImageName,
-        job.kind,
-        job.orgId,
-        job.settingsRevision,
-        job.orgId,
-        job.orgId,
-        job.buildId,
-      ),
-  ])
+  await writeBuildEnd(db, { state: 'succeeded', job }, now)
   await requireActiveOrg(db, job.orgId)
 }

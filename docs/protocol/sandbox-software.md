@@ -3,7 +3,8 @@
 This doc holds the requirements and the decisions in force for the
 [sandbox software](../architecture.md#terms), the app's own software in
 each sandbox. It covers the releases, the updates of each sandbox, the
-install in a build, and the software image that a first build starts from.
+install in a build, and the disk hold. [Software image](software-image.md)
+covers the software image that a first build starts from.
 It belongs to [Workspaces and sandboxes](workspaces-and-sandboxes.md).
 [Sandbox software](../architecture/sandbox-software.md) in the
 architecture docs describes its parts. The terms are those of the
@@ -11,8 +12,11 @@ architecture docs describes its parts. The terms are those of the
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A sandbox software decision number, such as sandbox software
 decision 5, names a decision of the change that makes the sandbox software
-update itself. A build time decision number, such as build time decision 1,
-names a decision of the change that shortens the software step of a build.
+update itself. An idle update decision number, such as idle update
+decision 2, names a decision of the change that installs a new release
+while the workspace is idle. A build time decision number, such as build
+time decision 1, names a decision of the change that shortens the software
+step of a build.
 
 ## Releases
 
@@ -59,10 +63,20 @@ names a decision of the change that shortens the software step of a build.
   fix then reaches each sandbox with no new workspace and no manual
   install.
 - The program checks for a newer release each time that the agent runner
-  starts, such as at each start of the sandbox. It also checks every hour
-  while the runner runs (sandbox software decision 5).
+  starts, such as at each start of the sandbox. It also checks every 10
+  minutes while the runner runs (idle update decision 2). Reason: the
+  check reads one small static file, so a fix reaches a running sandbox
+  sooner for almost no cost.
+- An hourly check was rejected, because a running sandbox then learns of a
+  fix up to an hour late.
+- A check that the Worker asks for after each deploy, and a check soon
+  after each new connection, were rejected. Reason: each needs more work.
+  The first also needs a new command, and an older runner closes its
+  connection at an unknown command.
 - It downloads a newer release in the background. A start never waits for
-  a download.
+  a download of a newer release. Only Restart in the workspace header and
+  the automatic restart wait for one, with a limit of 60 seconds, as
+  [Restart the software](restart-the-software.md) says.
 - An update downloads only the parts that changed since the release that
   the sandbox runs.
 - The program installs only a release with a higher version than the
@@ -77,10 +91,35 @@ names a decision of the change that shortens the software step of a build.
   tool call and the running runner then never mix two releases.
 - The next start of the agent runner applies the newest complete download,
   before the runner starts its work.
-- The program never restarts the software to apply an update. Reason: a
-  restart during a session stops each running turn.
+- Before the agent runner starts, the program checks that each part of
+  the release that starts is on the disk. It downloads each missing part
+  again, with the digest check of an update. Only such a start waits for
+  a download.
+- When that download fails, the program logs a warning, and the start goes
+  on. The next start tries again. Reason: the start then fails no more
+  often than with no check.
+- Reason: the runner cannot start without its parts, and a sandbox
+  provider can lose files of a saved disk. A repair by hand was rejected,
+  because a lost part then blocks the workspace until an operator acts. A
+  check by the Worker at each start was rejected, because it needs
+  changes in the Worker and in the program for the same result.
+- While the sandbox runs, the runner also installs a newer release when
+  its workspace is idle, as [Installs at idle](#installs-at-idle) says.
+- The program never restarts the runner service to apply an update.
+  Reason: a restart stops each running turn, and each ordinary process
+  that an agent started, such as a dev server. A
+  [service](services.md#lifetime) keeps running. A member can restart the
+  service with Restart in the workspace header, which then applies the
+  newest download, as
+  [Restart the software](workspace-life.md#restart-the-software) says.
+  The Worker also restarts it by itself for a runner that stays away
+  while a message waits, as
+  [Automatic restart](restart-the-software.md#automatic-restart) says.
 - The sandbox keeps the previous release. When the software of a new
   release fails to start, the next start runs the previous release again.
+- A new runner confirms its release when it first connects to the Worker.
+  A new release without that confirmation at the next start counts as a
+  failed start. The program never installs that release again.
 - A sandbox without the program gets the program at its next start. That
   start changes nothing else. The program then updates the rest of the
   software by these rules.
@@ -96,6 +135,71 @@ names a decision of the change that shortens the software step of a build.
   each part.
 - A check at each command was rejected, because each command then waits
   for a request to the release address.
+
+### Installs at idle
+
+- The runner installs a newer release when its workspace is idle (idle
+  update decision 1). Reason: a fix then reaches each running workspace
+  within minutes.
+- The workspace is idle when no turn runs in any session and no command
+  waits or runs in the runner. A turn that waits for its
+  [background work](agent-runner.md#background-work) is a running turn.
+  Input in a terminal or a port preview does not count.
+- The runner installs only when the workspace was idle for 2 minutes.
+  Reason: the next message most likely comes just after a turn ends.
+- It installs only when its own release is confirmed, and never a release
+  that failed to start. Reason: an install then never goes back or loops.
+- The runner swaps to the new release in place. It closes its connection
+  and ends its work as at a shutdown. It then installs the release and
+  runs the new release in the same process.
+- So the runner service keeps running. Each process that an agent started
+  keeps running, such as a dev server or a build daemon. Each terminal
+  keeps running too.
+- The app shows nothing new for the install. The runner is away for a few
+  seconds, as after a short drop of its connection. A command that the
+  runner did not read before the install reaches the new release once.
+- The install restarts neither the preview relay nor the terminal service.
+  They run the new release from their next start, such as at the next
+  start of the sandbox.
+- After a failed install that changed nothing, the runner logs a warning.
+  It then connects again on its own release. It does not install at idle
+  again until its next start. Reason: the same failure then does not
+  disconnect the runner every 2 minutes.
+- A new release that exits at its start is a failed start. The runner
+  service then starts again within seconds, on the previous release. That
+  restart stops each ordinary process that an agent started. Each service
+  keeps running.
+- A runner that cannot install at idle gets each update at a later start.
+- A new release that runs but never connects to the Worker gets the
+  [automatic restart](restart-the-software.md#automatic-restart) when a
+  message waits for the runner (Cal's decision of 20 November 2026). That
+  restart starts the runner again. So the release counts as a failed
+  start, and the previous release runs again, as [Updates](#updates) says.
+- Reason: the agents of such a workspace then work again with no new start
+  of the sandbox.
+- Risk: a broken release reaches each idle running workspace within
+  minutes of its deploy. A message there then waits some minutes for its
+  reply. The restart also ends each process that an agent started.
+- A rollback by the sandbox itself, when the new release has not connected
+  after some minutes, was rejected. This holds for a check by the new
+  release and for a check by the previous release. Reason: the rollback
+  stops that release for good, so an outage of the Worker can keep a good
+  fix away until the next deploy. A broken release can also break its own
+  check.
+- The automatic restart also stops such a release for good. The outage
+  reason does not apply to it, because the Worker itself starts it.
+- A restart only when no process of an agent runs was rejected, because a
+  build daemon can then hold the update back for hours. A restart that
+  stops only the runner process was rejected, because systemd advises
+  against it, and a crash then also leaves processes behind.
+- Installs only at a later start, and a notice in the app that asks a
+  member to restart, were rejected, because a workspace that stays on then
+  keeps its old release.
+- An install by the check every 10 minutes was rejected, because that
+  check cannot tell whether a turn runs.
+- A service of its own for the processes that agents start, so that a
+  restart of the runner stops none of them, was not chosen for updates.
+  Reason: the install in place already stops no such process.
 
 ## Installs in a build
 
@@ -135,48 +239,10 @@ names a decision of the change that shortens the software step of a build.
   the release with it. Reason: either way, each build and each refresh end
   with the newest release.
 
-## The software image
+## The disk hold
 
-- The software image is a saved snapshot of the base image with the app's
-  own software installed. That software is a release of the sandbox
-  software, the terminal packages, and the GitHub CLI.
-- It holds no org data and no secret, because every org uses it.
-- One software image belongs to each version of the app's own software. A
-  change of any install step of that software makes a new version.
-- A build of an org without an org image starts from the ready software
-  image of the current version. It copies the repositories, installs the
-  newest release, then runs the install script. A later build and a
-  refresh start from the last org image.
-- Reason: the first build of a new org then installs only the parts that a
-  newer release changed.
-- In place of the software image, a skip of the parts that each org image
-  already holds was rejected. It does not make a first build faster. A
-  later build and a refresh still skip the apt part when their org image
-  holds it, as [Installs in a build](#installs-in-a-build) says.
-- Without a ready software image of the current version, such a build
-  starts from the base image. It copies the repositories, installs the
-  app's own software, then runs the install script. A missing software
-  image slows a build and never fails it.
-- Each deploy run asks the Worker to build the software image of the
-  deployed version, and waits for the result. A deploy run whose version
-  has a ready software image waits for nothing.
-- A Worker cron job that builds it by itself, and a build at the first org
-  build after a release, were rejected. Reason: the deploy run then shows
-  the result.
-- The deploy run proves itself with a token of its own, as
-  [Hostnames and gates](access-and-security.md#hostnames-and-gates) says.
-- The deploy run fails unless the software image is ready when its wait
-  ends. The new Worker stays live. Reason: one rule covers a failed build,
-  a wait that ends first, and a refused request. A warning in the summary
-  of the run was rejected, because it hides the failure.
-- One software image build runs at a time. A build of a newer version ends
-  an unfinished build of an older version.
-- A failed build starts again only for a later deploy run. So a re-run of
-  the deploy builds again.
-- A software image build has a time limit of 60 minutes. A build that
-  outlasts the wait of its deploy run goes on until it ends or reaches
-  that limit.
-- When a new software image is ready, the app deletes each older one that
-  no running build still starts from. A rollback of the Worker then finds
-  no software image of its version, so builds install the app's own
-  software until the next deploy run builds one.
+- A part of the sandbox software holds the [disk line](disk-line.md) of
+  its sandbox. It runs as root, apart from the agent runner.
+  [The hold](disk-line.md#the-hold) states when it sets the hold.
+- That part comes with each release, as the other parts do. So an update
+  brings it to an older sandbox, as [Updates](#updates) says.

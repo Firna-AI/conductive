@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { ACCOUNT_PATHS } from '../shared/account'
 import { API_PATHS } from '../shared/api'
+import { repositoryBranchesPath } from '../shared/branches'
 import { workspacesPath } from '../shared/workspaces'
 import { FakeApiServer } from '../test-support/fake-api'
 import {
@@ -11,6 +12,8 @@ import {
 import { workspaceFixtures } from '../test-support/fixtures/workspaces'
 import { AppModel } from './app-model'
 import { ApiError } from './api/client'
+import { items, record } from './api/parse'
+import { readOrg } from './api/read-core'
 import { HeldRequests, testServices } from './test-kit'
 
 const defaults = {
@@ -116,6 +119,43 @@ describe('AppModel', () => {
     })
   })
 
+  test('two org moves show at once and reach the server in call order', async () => {
+    const server = new FakeApiServer()
+    const held = new HeldRequests(server)
+    const services = testServices(server, { fetch: held.fetch })
+    const app = new AppModel(services)
+    await app.start()
+    const order = () => app.orgs.get().map((org) => org.id)
+    held.hold('PUT', API_PATHS.orgOrder)
+    const first = app.moveOrg('firna', 1)
+    expect(order()).toEqual(['acme', 'firna', 'futex'])
+    const second = app.moveOrg('firna', 0)
+    expect(order()).toEqual(['firna', 'acme', 'futex'])
+    held.release('PUT', API_PATHS.orgOrder)
+    await Promise.all([first, second])
+
+    const moves = server.requests.filter(
+      (request) =>
+        request.method === 'PUT' &&
+        new URL(request.url).pathname === API_PATHS.orgOrder,
+    )
+    const saved = await services.api.get(API_PATHS.orgs, (body) =>
+      items(record(body), 'orgs', readOrg),
+    )
+    expect({
+      sent: await Promise.all(moves.map((request) => request.clone().json())),
+      saved: saved.map((org) => org.id),
+      shown: order(),
+    }).toEqual({
+      sent: [
+        { orgId: 'firna', index: 1 },
+        { orgId: 'firna', index: 0 },
+      ],
+      saved: ['firna', 'acme', 'futex'],
+      shown: ['firna', 'acme', 'futex'],
+    })
+  })
+
   test('a session that the Worker refuses shows the sign-in, not an error', async () => {
     const server = new FakeApiServer()
     server.json(
@@ -195,5 +235,25 @@ describe('AppModel', () => {
 
     expect(kept).toEqual({ canWrite: true, mergeMethod: 'squash' })
     expect(access.get()).toBeUndefined()
+  })
+
+  test('another person who signs in gets no branch list of the person before', async () => {
+    const server = new FakeApiServer()
+    server.json('GET', repositoryBranchesPath(FAKE_IDS.org, 'storefront'), {
+      branches: [{ name: 'calummoore/private-work', committedAt: null }],
+    })
+    const app = new AppModel(testServices(server))
+    await app.start()
+    const lists = app.org(FAKE_IDS.org).branches
+    await lists.of('storefront').read()
+    const kept = lists.of('storefront').store.get().state
+
+    server.signIn(fakeUsers[1])
+    await app.start()
+
+    expect({ kept, after: lists.of('storefront').store.get() }).toEqual({
+      kept: 'ready',
+      after: { state: 'loading' },
+    })
   })
 })

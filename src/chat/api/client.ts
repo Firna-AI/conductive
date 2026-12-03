@@ -2,8 +2,7 @@ import type { TranscriptDetail } from '../../shared/generated/TranscriptDetail'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
 import type { ApiClient } from '../../app/api/client'
 import { readWorkspaces } from '../../app/api/read-workspaces'
-import { uploadAttachment } from '../../app/attachment-upload'
-import type { UploadHooks } from '../../app/draft-files'
+import { uploadAttachment, type UploadHooks } from '../../app/attachment-upload'
 import { ACCOUNT_PATHS } from '../../shared/account'
 import { MODELS_PATH } from '../../shared/agents'
 import { orgPath, type EmptyRequest } from '../../shared/api'
@@ -11,6 +10,7 @@ import { chatHistoryPath } from '../../shared/events'
 import { membersPath } from '../../shared/members'
 import type { SendMessageRequest } from '../../shared/messages'
 import {
+  explainSessionPath,
   retryMessagePath,
   sessionPath,
   sessionTranscriptPath,
@@ -19,13 +19,16 @@ import {
   type ChangeModelRequest,
   type CloseSessionRequest,
   type CreateSessionRequest,
+  type ExplainSessionRequest,
   type InterruptRequest,
   type RenameSessionRequest,
 } from '../../shared/sessions'
 import {
   workspaceViewPath,
   type UpdateWorkspaceViewRequest,
+  type WorkspaceView,
 } from '../../shared/workspace-view'
+import { viewToWire } from '../../shared/workspace-view-wire'
 import {
   workspacePath,
   workspacePaths,
@@ -42,10 +45,10 @@ import {
   readSessionResponse,
   readSessions,
   readTranscript,
-  readView,
-  readViewReply,
 } from './read-responses'
+import { readView, readViewReply } from './read-view'
 import { readNewestStoredEvents, readWorkspaceResponse } from './read-workspace'
+import { withSkillTabsApart } from './view-skills'
 
 export interface WorkspaceTarget {
   orgId: string
@@ -97,11 +100,22 @@ export function createChatApi(client: ApiClient, target: WorkspaceTarget) {
         chatHistoryPath(orgId, workspaceId, sessionId, before, through),
         readNewestStoredEvents,
       ),
-    /** The saved view, with the routine of a run workspace. */
+    /** The saved view, with the automation of a run workspace. */
     view: () =>
       client.get(workspaceViewPath(orgId, workspaceId), readViewReply),
-    saveView: (view: UpdateWorkspaceViewRequest) =>
-      client.send('PUT', workspaceViewPath(orgId, workspaceId), view, readView),
+    /**
+     * Saves the view, with its skill tabs in their own fields, as
+     * `withSkillTabsApart` says.
+     */
+    saveView: (view: WorkspaceView) =>
+      client.send(
+        'PUT',
+        workspaceViewPath(orgId, workspaceId),
+        viewToWire(
+          withSkillTabsApart(view),
+        ) satisfies UpdateWorkspaceViewRequest,
+        readView,
+      ),
     models: () => client.get(MODELS_PATH, readModels),
     account: () => client.get(ACCOUNT_PATHS.account, readAccount),
     org: () => client.get(orgPath(orgId), readOrg),
@@ -132,6 +146,17 @@ export function createChatApi(client: ApiClient, target: WorkspaceTarget) {
       client.send('POST', routes(id).reopen, empty, readSessionResponse),
     send: (id: string, request: SendMessageRequest) =>
       client.send('POST', routes(id).messages, request, readSendResponse),
+    /**
+     * Starts an explanation of a quote of a message of the parent session.
+     * The reply holds the new session and its written prompt, as a send's.
+     */
+    explain: (parentId: string, request: ExplainSessionRequest) =>
+      client.send(
+        'POST',
+        explainSessionPath(orgId, workspaceId, parentId),
+        request,
+        readSendResponse,
+      ),
     retry: (id: string, messageId: string) =>
       client.send(
         'POST',

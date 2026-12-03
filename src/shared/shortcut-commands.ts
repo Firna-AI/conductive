@@ -40,9 +40,13 @@ export const shortcutCommandIds = [
   'create-pull-request',
   'fix-checks',
   'resolve-conflicts',
+  'merge-latest',
   'address-review',
   'commit-and-push',
+  'mark-ready-for-review',
   'merge-pull-request',
+  'add-to-merge-queue',
+  'remove-from-merge-queue',
   'continue-after-merge',
   'open-pull-request',
   'go-to-all-files',
@@ -50,6 +54,7 @@ export const shortcutCommandIds = [
   'go-to-checks',
   'go-to-terminal',
   'go-to-preview',
+  'new-terminal',
   'new-session',
   'session-history',
   'focus-message',
@@ -60,6 +65,7 @@ export const shortcutCommandIds = [
   'stop-agent',
   'copy-concise-transcript',
   'copy-full-transcript',
+  'explain-selection',
 ] as const
 
 export type ShortcutCommandId = (typeof shortcutCommandIds)[number]

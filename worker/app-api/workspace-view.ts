@@ -1,12 +1,22 @@
-import type {
-  TemporaryTab,
-  WorkspaceTab,
-  WorkspaceView,
+import {
+  isTabPort,
+  type TemporaryTab,
+  type WorkspaceTab,
+  type WorkspaceView,
 } from '../../src/shared/workspace-view'
+import {
+  viewFromWire,
+  type PreviewTabPlace,
+} from '../../src/shared/workspace-view-wire'
 import { identifier, record } from '../chat/inputs'
 import { HttpError } from '../http'
-import { activeOrgIdPredicate } from '../data/org-access'
 import { requireActiveOrg } from '../data/user-access'
+import { isTerminalId } from '../../src/shared/terminal'
+import {
+  withWorkspaceSkills,
+  workspaceSkillPatch,
+} from './workspace-view-skills'
+import { SAVE_WORKSPACE_VIEW } from './workspace-view-sql'
 
 function invalidView(): never {
   throw new HttpError(
@@ -23,6 +33,8 @@ function viewTab(value: unknown): WorkspaceTab {
   if (tab.kind === 'diff') return { kind: 'diff', path: identifier(tab.path) }
   if (tab.kind === 'file' && (tab.mode === 'preview' || tab.mode === 'source'))
     return { kind: 'file', path: identifier(tab.path), mode: tab.mode }
+  if (tab.kind === 'preview' && isTabPort(tab.port))
+    return { kind: 'preview', port: tab.port }
   return invalidView()
 }
 
@@ -36,7 +48,9 @@ function temporaryTab(
     const path = identifier(tab.path)
     return tabs.some(
       (open) =>
-        open.kind !== 'session' && open.kind === tab.kind && open.path === path,
+        (open.kind === 'file' || open.kind === 'diff') &&
+        open.kind === tab.kind &&
+        open.path === path,
     )
       ? { kind: tab.kind, path }
       : null
@@ -45,7 +59,7 @@ function temporaryTab(
   }
 }
 
-export function workspaceViewInput(value: unknown): WorkspaceView {
+function workspaceViewInput(value: unknown): WorkspaceView {
   const view = record(value)
   if (
     !Array.isArray(view.tabs) ||
@@ -64,7 +78,54 @@ export function workspaceViewInput(value: unknown): WorkspaceView {
     temporaryTab: temporaryTab(view.temporaryTab, tabs),
     fileList: view.fileList,
     tool: view.tool,
+    ...(isTerminalId(view.terminal) ? { terminal: view.terminal } : {}),
   }
+}
+
+/** The Preview tabs of a save, each with a port and a place in the row. */
+function previewPlaces(value: unknown): PreviewTabPlace[] {
+  if (!Array.isArray(value)) return invalidView()
+  return value.map((item: unknown) => {
+    const place = record(item)
+    if (
+      !isTabPort(place.port) ||
+      typeof place.place !== 'number' ||
+      !Number.isSafeInteger(place.place) ||
+      place.place < 0
+    )
+      return invalidView()
+    return { port: place.port, place: place.place }
+  })
+}
+
+function workspaceViewPatch(value: unknown) {
+  const body = record(value)
+  const base = workspaceViewInput(body)
+  const keepsPreviews = body.previewTabs === undefined
+  const places = keepsPreviews ? [] : previewPlaces(body.previewTabs)
+  const activePreview = body.activePreview ?? null
+  if (activePreview !== null && !isTabPort(activePreview)) return invalidView()
+  const skills = workspaceSkillPatch(body) ?? invalidView()
+  return {
+    keepsPreviews,
+    activePreview,
+    patch: {
+      ...viewFromWire(base, places, activePreview),
+      ...skills,
+      terminal: base.terminal ?? null,
+    },
+  }
+}
+
+function readSavedView(json: string): WorkspaceView {
+  const value = record(JSON.parse(json))
+  const base = workspaceViewInput(value)
+  const skillBase = Array.isArray(value.skillBaseTabs)
+    ? value.skillBaseTabs.map((tab: unknown) =>
+        tab === null ? null : viewTab(tab),
+      )
+    : base.tabs
+  return withWorkspaceSkills(base, value, skillBase) ?? invalidView()
 }
 
 export async function savedWorkspaceView(
@@ -86,8 +147,7 @@ export async function savedWorkspaceView(
       fileList: 'all',
       tool: 'terminal',
     }
-  const value: unknown = JSON.parse(row.viewJson)
-  return workspaceViewInput(value)
+  return readSavedView(row.viewJson)
 }
 
 export async function saveWorkspaceView(
@@ -96,25 +156,24 @@ export async function saveWorkspaceView(
     workspaceId: string
     orgId: string
     userId: string
-    view: WorkspaceView
+    view: unknown
     now: number
   },
-): Promise<void> {
-  await db
-    .prepare(
-      `INSERT INTO workspace_views (workspace_id, org_id, user_id, view_json, updated_at)
-     SELECT ?, ?, ?, ?, ? WHERE ${activeOrgIdPredicate('?')}
-     ON CONFLICT(workspace_id, user_id) DO UPDATE SET
-     view_json = excluded.view_json, updated_at = excluded.updated_at`,
-    )
+): Promise<WorkspaceView> {
+  const { patch, keepsPreviews, activePreview } = workspaceViewPatch(input.view)
+  const row = await db
+    .prepare(SAVE_WORKSPACE_VIEW)
     .bind(
       input.workspaceId,
       input.orgId,
       input.userId,
-      JSON.stringify(input.view),
+      JSON.stringify(patch),
       input.now,
-      input.orgId,
+      keepsPreviews ? 1 : 0,
+      activePreview,
     )
-    .run()
+    .first<{ viewJson: string }>()
   await requireActiveOrg(db, input.orgId)
+  if (!row) throw new Error('The workspace view write returned no row.')
+  return readSavedView(row.viewJson)
 }

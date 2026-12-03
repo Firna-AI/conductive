@@ -24,7 +24,36 @@ export type RunnerHello = {
    */
   streamId: string
   /**
+   * One runner program start, retained across reconnections and fresh links.
+   */
+  processStartId?: string
+  /**
    * loginKinds.
    */
   loginKinds?: ReadonlyVec<RunnerLoginKind>
+  /**
+   * The runner's repository folder. Its presence means that the runner
+   * accepts repository.move. Older runners omit it.
+   */
+  repositoryFolder?: string
+  /**
+   * Offer complete tool sources in private numbered parts.
+   */
+  completeToolDetails?: boolean
+  /**
+   * True while this runner's repository file server listens.
+   */
+  fileServer?: boolean
+  /**
+   * This runner answers skill reads.
+   */
+  skillReads?: boolean
+  /**
+   * This runner can deliver app notes and acknowledge the lines read.
+   */
+  capabilityNotices?: boolean
+  /**
+   * Offer independent service traffic. Absent means no service support.
+   */
+  services?: boolean
 }

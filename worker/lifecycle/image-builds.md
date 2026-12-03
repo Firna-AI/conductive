@@ -10,8 +10,10 @@ files of the image code.
 
 ## Build sandboxes
 
-- A build sandbox starts from the current org image. A first build uses a
+- An ordinary build sandbox starts from the current org image. A first build uses a
   matching ready software image, or a new default sandbox without one.
+  A hidden switch build uses the same first-build path on its target
+  account. It never starts from an older image of the org there.
   Its env holds only the folder variables.
 - Risk: a program with root access that an earlier install left in that
   image can read the clone token of a later copy. That token can only read
@@ -42,7 +44,9 @@ Suspended orgs get no disk retention restart, including after an owner change.
 
 `startImageBuild` in [`image-builds.ts`](image-builds.ts) records a build or
 refresh for an org admin and returns its ID. A request during a job gets
-its ID and schedules it again. Each alarm advances the job one step with
+its ID and schedules it again. During a hidden switch build, it records
+a waiting member build instead. [Provider switches](provider-switches.md)
+gives the queue, execution deadline, and input capture. Each alarm advances the job one step with
 `advanceBuildStep` in [`image-build-steps.ts`](image-build-steps.ts).
 Software and install commands run detached and stream their output.
 The software release includes the workspace CLI and MCP server.
@@ -59,8 +63,12 @@ an existing running build keeps that build running.
 
 `changeShellRepository` in
 [`feature-repositories.ts`](../app-api/feature-repositories.ts) starts a
-build after a save adds a repository. It uses the admin who added it,
-also after a failed build. A repeated save and a removal start no build.
+build after a save adds a repository, unless the save says
+`build: false`. The app sends that body, and Done of the Repositories tab
+then starts one build through the builds route. An add without the
+field, from an older copy of the app, builds at once. The build uses the
+admin who added the repository, also after a failed build. A repeated
+save and a removal start no build.
 A failed start keeps the saved choice and writes one fixed warning.
 
 `publishBuild` in [`build-admission-data.ts`](build-admission-data.ts)
@@ -69,14 +77,43 @@ settings. A successful build or refresh also gets an added build when its
 repositories lack a chosen repository and the newest build succeeded.
 Its `cleanup-build` phase keeps that work through coordinator
 reconstruction. `cleanupBuild` in [`build-execution.ts`](build-execution.ts)
-finishes resource cleanup before `startAddedImageBuild` in
+finishes resource cleanup before `startFollowingBuild` in
 [`first-image-build.ts`](first-image-build.ts) starts the added build.
 The added build uses the first admin who is not suspended. A failed start
 keeps the published image and writes one fixed warning. A failed build
 starts no added build. A refresh after a failed build gets none either.
 
+Build computer, Try again, and Done pass `requested: true` to `startImageBuild`.
+During a refresh, `requestBuildAfterRefresh` in
+[`build-request.ts`](build-request.ts) saves the admin in
+`image_build_jobs.requested_build_user_id`, only while the refresh runs.
+When the refresh ended after the first read, the click starts the build at
+once. `startFollowingBuild` in [`first-image-build.ts`](first-image-build.ts)
+runs where a job becomes `done`: at the end of `cleanupBuild`, and in the
+failure path without a provider. It takes the request once and starts the
+build for that admin, else the added build. A failed start writes the
+`requested_image_build_start_failed` warning. A new build that is not a
+switch build clears each saved request of the org in its insert batch, in
+`insertBuild` of [`build-admission-data.ts`](build-admission-data.ts), so a
+refresh that ends later starts no second build. The build readers return
+`buildRequested: true` for a running refresh with a request.
+
+A job that fails while the image coordinator advances it writes the
+`image_build_failed` warning, in `handleImageBuildFailure` of
+[`image-build-failure.ts`](image-build-failure.ts). Other paths that fail a
+build, such as a job that could not be scheduled, write none. When the job fails
+in the `sources` phase, the warning adds `sourceStep`, the fixed step of the
+repository load that failed, and `githubStatus`, the HTTP status of a GitHub
+reply that was not OK, or null. [`image-sources/failure.ts`](image-sources/failure.ts)
+gives the steps. A step that the code does not know gives `unknown`. The
+warning holds no token, no repository name, and no response text.
+
 `readBuildHistory` in [`build-data.ts`](build-data.ts) returns
-`BuildsResponse.changes` with the build history. `readBuildChanges` in
+`BuildsResponse.changes` with the build history. It excludes operator
+switch builds. A hidden published image points the member reply at the
+newest visible successful build. A normal published pointer stays unchanged.
+`readBuildSnapshot` excludes hidden rows from both its header and its log
+query, so direct reads and streams expose neither a hidden build nor its log. `readBuildChanges` in
 [`build-changes-data.ts`](build-changes-data.ts) compares the raw saved
 install script with the newest successful build's script in the requested
 provider account. Before that account's first image, it uses the newest
@@ -89,10 +126,44 @@ D1 keeps at most 4 MiB of each build log: the first and the last output.
 A write that passes that budget removes whole rows from the middle.
 The line `[N output bytes omitted]` takes their place in the event order.
 
+Each step writes a heading line to the log: the repository copies, the
+software command, and the install script. The snapshot step writes
+`SNAPSHOT_START_LOG` from [`build-command-data.ts`](build-command-data.ts)
+in the same D1 batch as the new snapshot name, before the provider call.
+It writes `SNAPSHOT_DONE_LOG` in the same batch as the change to the
+`publish` phase. So a retry or a replayed save repeats neither line.
+
+`failBuild` in [`build-data.ts`](build-data.ts) and `publishBuild` in
+[`build-admission-data.ts`](build-admission-data.ts) end a build through
+one [shared writer](build-end-data.ts). A failure saves the failed state,
+the failure message, and its log line. A publication saves the succeeded
+state, the org image, and the `cleanup` or `cleanup-build` phase. The writer
+saves each end in one D1 batch. It saves an end only for the call that
+changes a `running` build to `failed` or `succeeded`. A publication also
+needs an active org.
+
+So a scheduling failure that arrives after an alarm ended the build does
+not change the state, the saved message, or the log. A publication that
+runs after a failure ended the build does not change the state, the org
+image, or the phase. Cleanup then deletes the snapshot of the failed
+build. Other log writes do not check the build state. So output can still
+reach the log during cleanup.
+
+The phase write of each step before publication does not check the build
+state. So a step that an alarm already runs can save a later phase after a
+scheduling failure ended the build. That write can replace the phase that
+the failure chose: `allocating`, `cleanup`, or `done`. `pendingImageCleanup`
+in [`image-maintenance-data.ts`](image-maintenance-data.ts) selects a build
+for cleanup when its state is `failed` or `succeeded` and its job phase is
+not `done`. So that build keeps its cleanup ownership, whatever phase the
+step saved.
+
 - A build loads the chosen repositories, installs the image software, runs
   the install script with Bash, and saves a snapshot. A first build that
-  pins a matching ready software image starts from it and still installs
-  the newest release. Admission records the pin in the job insert. The pin stays
+  pins a matching ready software image of its own account starts from it
+  and still installs the newest release. A first build in an account with
+  no such image, such as `e2b`, installs the software on the provider base
+  of that account. Admission records the pin in the job insert. The pin stays
   until the job reaches `done`, including its cleanup. The
   [software image backend](../software-image/README.md) owns these images.
   A refresh loads the repositories of the current image again, installs
@@ -114,6 +185,53 @@ The line `[N output bytes omitted]` takes their place in the event order.
 - The composition root must pass the Members lifecycle hooks through
   `withImageSourceCleanup(env, fetch, hooks)` from `image-sources/members.ts`,
   as the [source loader](repository-layout.md#the-source-loader) says.
+
+## Free storage
+
+The save step of each build and refresh measures the free storage of the
+image, as [The org image](../../docs/protocol/org-image.md#the-org-image)
+requires. While the job has no snapshot name, `measureImageStorage` in
+[`image-storage.ts`](image-storage.ts) runs `df` on `/` after the command
+journals are removed. The root file system is available before the home
+folder restore ends. Build sandboxes get no disk line variable or hold.
+`saveImageStorage` writes the raw "Size", "Avail", and "Used" bytes to
+`image_builds.storage_total_bytes`, `storage_free_bytes`, and
+`storage_root_used_bytes`. A repeat of the step writes the same columns
+again. A failed or unreadable `df` records the `image_storage_unmeasured`
+warning and the image save continues.
+
+Build history, details, and log streams show storage only for good builds
+of the org's current provider account. For an account with a disk line,
+`readBuildStorage` uses the full current line as the total. It subtracts
+the measured used bytes from the line to get free space, with a minimum
+of zero. It returns null for both fields when the row has no root usage
+measurement. An account without a disk line uses the saved size and
+available bytes.
+
+## Step records
+
+Each build and refresh writes the job step records of
+[Step timing](../../docs/protocol/step-timing.md#job-step-records).
+`buildPhaseStepStatements` in [`build-step-data.ts`](build-step-data.ts)
+maps each phase to its steps. Each statement commits in the D1 batch of the
+phase change that it measures: `beginBuildAllocation` and
+`completeBuildPhase` in [`build-phase-data.ts`](build-phase-data.ts),
+`failBuild` in [`build-data.ts`](build-data.ts), and `publishBuild` in
+[`build-admission-data.ts`](build-admission-data.ts).
+
+- `phase:allocating` and `computer:request` begin before the request for
+  the build sandbox.
+- `phase:sources` and `computer:boot` begin when the request returns. The
+  first copy heading, `Updating the repositories.`, ends `computer:boot` in
+  its own batch, because a copy command runs only on a ready sandbox. A
+  build without that heading ends it with the next phase.
+- `phase:software`, `phase:install`, `phase:snapshot`, and
+  `phase:publish` begin with their phases. Each new phase ends the open
+  steps.
+- The publish ends the last step with `done`, at the time of
+  `completed_at`. `failBuild` ends the open step with `failed`. Cleanup
+  gets no step.
+- A repeated phase change opens no second row and moves no begin.
 
 ## The software step
 
@@ -141,70 +259,9 @@ it too, so the version and the snapshot always come from the same image.
 
 ## Provider retries
 
-Builds, refreshes, and workspace starts share one saved policy for a
-transient Boat error. `transientProviderError` in
-[`provider-retry.ts`](provider-retry.ts) decides which errors are
-transient. Other errors keep their existing handling.
-
-- The first transient error in an unfinished step opens a retry window of
-  10 minutes, `PROVIDER_RETRY_WINDOW_MS`. A completed step resets it. A
-  successful sandbox read or deadline update does not reset it.
-- The first retry waits 1 second. Each later retry waits twice as long, up
-  to 60 seconds. A retry never comes before the `Retry-After` of the error,
-  and never after the end of the window. The next alarm comes at that time.
-- When no retry fits in the rest of the window, or the window ends before
-  a pending retry runs, the existing failure and cleanup handling runs. For
-  an image job, that cleanup also revokes any source token, as the
-  [source loader](repository-layout.md#the-source-loader) says.
-- When a step runs without an error but does not finish, it clears only
-  the pending wait. The next alarm then comes after 1 second. So a healthy
-  command can run past the age of the window. A later fault in the same
-  step still uses the first window.
-- The window does not limit a whole job or a healthy command.
-- The whole-job deadline takes precedence over a retry wait. The limits
-  are in [Time limits of builds and starts](../../docs/protocol/workspace-life.md#time-limits-of-builds-and-starts).
-- Cancellation and terminal cleanup do not wait for a pending retry.
-- A source command start never retries. It fails closed, as the source
-  loader says.
-- Workspace allocation uses the retry handling in [`start-allocation.ts`](start-allocation.ts).
-
-An image job keeps this state in the nullable
-`image_builds.provider_retry_json` column of migration
-`202611070007_lifecycle_provider_retry.sql`. A start
-keeps the same state in its saved start job. So the window survives a
-restart of the object. Each completed build or source phase clears the
-state in the same D1 batch as the phase change. A start changes only its
-retry state in a storage transaction, so a cancellation and the saved
-output offsets stay.
-
-`nextProviderRetry` computes each wait.
-[`image-retry-data.ts`](image-retry-data.ts) reads and writes the state of
-an image job, and `completeBuildPhase` in
-[`build-phase-data.ts`](build-phase-data.ts) completes a build phase.
-`retryStartError` in [`start-provider-retry.ts`](start-provider-retry.ts)
-and `retry` in [`start-storage.ts`](start-storage.ts) do the same for a
-start.
-
-[`job-time-limit.ts`](job-time-limit.ts) supplies the job limits. An image
-job uses its saved `started_at` value. A start saves one absolute deadline
-beside its retry state. A phase change clears retry state and keeps the
-job deadline. The image and workspace alarm schedulers cap their next
-retry at that deadline. Terminal cleanup keeps its own retries after the
-job fails.
-
-A failed image job keeps the `allocating` phase when a dispatched request
-has no confirmed sandbox ID. The existing build row owns that cleanup.
-[`cleanupBuild`](build-execution.ts) replays the saved request through
-[`recoverImageBuildAllocation`](image-allocation.ts), then saves the ID
-before it deletes the sandbox. Only finished cleanup writes `done`.
-A definite refusal of the first dispatch needs no allocation recovery.
-A refused replay after an uncertain dispatch keeps the saved ownership.
-
-An old start without a saved deadline uses its saved creation time or
-lifecycle start time. The start coordinator saves the restored deadline
-before it advances the job. A timed-out start with an unresolved
-allocation moves its encrypted request to a separate cleanup job, as
-[`retryAllocationCleanup`](start-allocation-cleanup.ts) handles.
+[Provider retries](provider-retries.md) gives the retry policy of builds,
+refreshes, and starts after a transient provider error, the saved retry
+state, the job limits, and the cleanup of an unresolved allocation.
 
 ## Refresh timers
 
@@ -218,22 +275,51 @@ verified GitHub webhook receiver may call it. The
 coordinator starts the daily refresh by itself.
 A daily refresh sets the saved daily deadline 24 hours after its start.
 
+`imageHoldsOldValues` in
+[`org-image-refresh-data.ts`](org-image-refresh-data.ts) is true when the
+published image holds a repository name or default branch that differs from
+the saved one, and the newest build succeeded. `readImageSchedule` then makes
+the next alarm due at once, and `admitImageBuild` starts a build in place of
+each refresh, also one that an admin starts. So a build follows each job or
+failed start that leaves old values in the image.
+In every other case, a refresh captures the repositories of the published
+image with their saved name and default branch, read by repository ID in
+`repositoriesWithSavedValues` of [`settings-data.ts`](settings-data.ts). It
+keeps the folders of the image. So a refresh after a rename or a move works
+also while the newest build failed, and the next build moves the folder. A
+switch build captures its repositories the same way. The check reads no GitHub data,
+so it cannot find a change whose webhook never saved it.
+`wakeImagesForRepositoryChange` in
+[`repository-change-builds.ts`](repository-change-builds.ts) wakes the
+coordinator of each such org after the GitHub webhook receiver saves a
+repository change. Its discovery reads the image of each org's current account.
+It calls `scheduleIdleImage` in [`image-schedule.ts`](image-schedule.ts),
+which reads that account and schedules from the saved job and refresh deadlines.
+It reads the software release only when an org needs a wake.
+[Repository changes on GitHub](../../docs/protocol/repository-changes-on-github.md)
+states the rules.
+
 Both refreshes start with the first admin who is not suspended, from
 `firstActiveOrgAdmin` in [`settings-data.ts`](settings-data.ts). An org
 without such an admin gets neither refresh. Its push uses no part of the
-30-minute limit, a recorded push refresh stays pending, and the image
-coordinator sets no new alarm.
+30-minute limit, and a recorded push refresh stays pending. Without a
+waiting switch, the image coordinator sets no new alarm. A waiting switch
+keeps its eligibility alarm.
 [Operator actions](../../docs/protocol/operator-actions.md#starts-stops-and-builds)
 states the rule.
 
 ## Key code
 
 - [`build-admission-data.ts`](build-admission-data.ts): guarded image build admission and publication, with the installed runner version.
+- [`build-end-data.ts`](build-end-data.ts): the shared writer for failure
+  and publication, with the final state and its writes in one D1 batch.
 - [`build-changes-data.ts`](build-changes-data.ts): `readBuildChanges`, the
   saved install script change and the added and removed repositories in
   `BuildsResponse.changes`. It reads the script reference and the published
   image's repositories for one provider account. The repository read uses
   the same source as creation admission.
+- [`image-build-start.ts`](image-build-start.ts): new build input capture and guarded admission.
+- [Provider switches](provider-switches.md#key-code): switch admission, waits, cancellation, and publication.
 - [`image-builds.ts`](image-builds.ts): `startImageBuild` and
   `advanceImageBuild`, which removes the command journals before a snapshot.
 - [`first-image-build.ts`](first-image-build.ts): `startAddedImageBuild`,
@@ -242,10 +328,14 @@ states the rule.
   when the newest build succeeded.
 - [`image-build-failure.ts`](image-build-failure.ts): image failure classification, retry, warning, and allocation cleanup.
 - [`build-execution.ts`](build-execution.ts): build commands and cleanup of every live ledger computer for the exact org and build.
-- [`image-allocation.ts`](image-allocation.ts): `recoverImageBuildAllocation`
-  replays a saved allocation request and saves the recovered sandbox ID.
-  Failed image jobs retain their unresolved allocation phase until cleanup
-  recovers and deletes the sandbox.
+- [`image-allocation.ts`](image-allocation.ts): `allocateImageBuild` creates
+  or replays the allocation of a running build with the provider of its
+  caller, saves the sandbox ID, and completes the allocation phase.
+  `recoverImageBuildForCleanup` recovers a saved allocation for
+  `cleanupBuild`, which passes a cleanup-mode client. It saves a recovered
+  sandbox ID, or returns null after a certified absence. Failed image jobs
+  retain their unresolved allocation phase until cleanup recovers and
+  deletes the sandbox.
 - [`build-log-statements.ts`](build-log-statements.ts): `buildLogStatements`,
   which splits output into rows and adds the budget statements of
   [`build-log-retention.ts`](build-log-retention.ts) to the same D1 batch.
@@ -253,6 +343,9 @@ states the rule.
   reads the build state and its log in one D1 batch.
 - [`image-timers.ts`](image-timers.ts): `refreshImagesForPush` and
   `runImageAlarm`.
+- [`repository-change-builds.ts`](repository-change-builds.ts):
+  `wakeImagesForRepositoryChange`, the wake-up after a repository change on
+  GitHub.
 - [`image-coordinator.ts`](image-coordinator.ts): `ImageCoordinator`.
 - [Software images](../software-image/README.md): the shared software builds and their cleanup.
 - [`image-software.ts`](image-software.ts): the release install and workspace startup commands.

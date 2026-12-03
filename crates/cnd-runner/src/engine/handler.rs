@@ -6,23 +6,27 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use cnd_runner_interface::runner_commands::{
-    RunnerChangeModel, RunnerCommand, RunnerControlCommand, RunnerInterrupt, RunnerTurn,
+    RunnerCommand, RunnerControlCommand, RunnerInterrupt, RunnerTurn,
 };
 use cnd_runner_interface::runner_credentials::{CodexTurnCredential, RunnerTurnCredential};
 use futures_util::future::BoxFuture;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::oneshot;
 
 use crate::error::{Error, Result};
 use crate::runtime::CommandHandler;
+use crate::skills::boundary::OrgSkills;
+use crate::skills::service::SkillsCopy;
 use crate::state::records::{RunnerState, SavedTurn};
 
 use super::actor::run;
 use super::control::Control;
 use super::dependencies::EngineDependencies;
+use super::mailbox::Mailbox;
+use super::routing::route;
 use super::types::{Session, Work};
 
 struct SessionHandle {
-    mailbox: mpsc::UnboundedSender<Work>,
+    mailbox: Mailbox,
     controls: Arc<Mutex<BTreeMap<String, Control>>>,
 }
 #[derive(Default)]
@@ -39,18 +43,30 @@ pub struct AgentEngine {
     registry: Mutex<Registry>,
     closed: AtomicBool,
     welcomed: AtomicBool,
+    skills: Arc<dyn OrgSkills>,
 }
 
 impl AgentEngine {
     /// Compose from loaded state. RunnerCore recovers unfinished turns before start.
     pub fn new(dependencies: EngineDependencies, loaded: RunnerState) -> Self {
+        let skills: Arc<dyn OrgSkills> = Arc::new(SkillsCopy::on_disk(
+            dependencies.configuration.skills_repository.clone(),
+            dependencies.configuration.home.clone(),
+        ));
         Self {
+            skills,
             dependencies: Arc::new(dependencies),
             loaded,
             registry: Mutex::new(Registry::default()),
             closed: AtomicBool::new(false),
             welcomed: AtomicBool::new(false),
         }
+    }
+
+    /// Supply a different skills lifecycle before starting the engine or any session.
+    pub fn with_skills(mut self, skills: Arc<dyn OrgSkills>) -> Self {
+        self.skills = skills;
+        self
     }
 
     /// Wait for queued commands and flush each session's streaming text.
@@ -73,42 +89,31 @@ impl AgentEngine {
     }
 }
 
-fn route(command: &RunnerCommand) -> Option<(&str, &str, Option<&str>)> {
-    match command {
-        RunnerCommand::RunnerTurn(RunnerTurn::Turn {
-            command_id,
-            session_id,
-            turn_id,
-            ..
-        }) => Some((command_id, session_id, Some(turn_id))),
-        RunnerCommand::RunnerMessageDuringTurn(
-            cnd_runner_interface::runner_commands::RunnerMessageDuringTurn::Message {
-                command_id,
-                session_id,
-                ..
-            },
-        ) => Some((command_id, session_id, None)),
-        RunnerCommand::RunnerControlCommand(RunnerControlCommand::RunnerInterrupt(
-            RunnerInterrupt::Interrupt {
-                command_id,
-                session_id,
-                turn_id,
-            },
-        )) => Some((command_id, session_id, Some(turn_id))),
-        RunnerCommand::RunnerControlCommand(RunnerControlCommand::RunnerChangeModel(
-            RunnerChangeModel::Model {
-                command_id,
-                session_id,
-                ..
-            },
-        )) => Some((command_id, session_id, None)),
-        _ => None,
-    }
-}
-
 #[async_trait]
 impl CommandHandler for AgentEngine {
+    async fn busy(&self) -> Result<bool> {
+        if self
+            .registry
+            .lock()
+            .or(Err(Error::InvalidCommand))?
+            .sessions
+            .values()
+            .any(|session| session.mailbox.busy())
+        {
+            return Ok(true);
+        }
+        Ok(self
+            .dependencies
+            .store
+            .snapshot()
+            .await
+            .turns
+            .iter()
+            .any(|turn| turn.end_event_number.is_none()))
+    }
+
     async fn start(&self) -> Result<()> {
+        self.skills.start().await;
         self.dependencies.startup.prepare().await
     }
     fn connected(&self) -> BoxFuture<'static, Result<()>> {
@@ -165,11 +170,12 @@ impl CommandHandler for AgentEngine {
                 }
                 return Ok(());
             }
-            let (mailbox, receiver) = mpsc::unbounded_channel();
+            let (mailbox, receiver) = Mailbox::channel();
             let controls = Arc::new(Mutex::new(BTreeMap::new()));
             let session = Session {
                 id: session_id.clone(),
                 dependencies: self.dependencies.clone(),
+                skills: self.skills.clone(),
                 saved: self
                     .loaded
                     .sessions
@@ -242,6 +248,7 @@ impl CommandHandler for AgentEngine {
             .or(Err(Error::Canceled))
     }
     async fn shutdown(&self) -> Result<()> {
+        self.skills.close().await;
         self.closed.store(true, Ordering::Release);
         let receivers = {
             let registry = self.registry.lock().or(Err(Error::InvalidCommand))?;
@@ -267,3 +274,7 @@ impl CommandHandler for AgentEngine {
         self.dependencies.store.persist().await
     }
 }
+
+#[cfg(test)]
+#[path = "_tests_/busy_tests.rs"]
+mod busy_tests;

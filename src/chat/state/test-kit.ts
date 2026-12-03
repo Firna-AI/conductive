@@ -14,7 +14,10 @@ import { FAKE_IDS, FAKE_TIME, fakeUser } from '../../test-support/fixtures/core'
 import { senderSnapshot } from '../../test-support/fixtures/workspaces'
 import { record, text } from '../api/json'
 import { readDraft } from '../api/read-chat'
-import type { StreamTimers } from '../stream/workspace-stream'
+import type {
+  StreamTimers,
+  SubscribeToWorkspace,
+} from '../stream/workspace-stream'
 import { ChatController } from './controller'
 
 /**
@@ -71,22 +74,38 @@ export function opensSession(
   }
 }
 
-/** Timers that run only when a test says so. */
-export function manualTimers(): StreamTimers & { runAll(): void } {
-  const waiting = new Map<number, () => void>()
+/**
+ * Timers that run only when a test says so. `waits` gives the wait of each
+ * timer that waits, in ms, in the order that they started. `run` runs only
+ * the timers of one wait, such as the wait before a retry of an upload.
+ */
+export function manualTimers(): StreamTimers & {
+  runAll(): void
+  run(ms: number): void
+  waits(): number[]
+} {
+  const waiting = new Map<number, { callback: () => void; ms: number }>()
   let next = 0
   return {
-    set: (callback) => {
+    set: (callback, ms) => {
       next += 1
-      waiting.set(next, callback)
+      waiting.set(next, { callback, ms })
       return setTimeout(() => {}, 0)
     },
     clear: () => {},
     runAll: () => {
-      const callbacks = [...waiting.values()]
+      const timers = [...waiting.values()]
       waiting.clear()
-      for (const callback of callbacks) callback()
+      for (const { callback } of timers) callback()
     },
+    run: (ms) => {
+      for (const [key, timer] of [...waiting]) {
+        if (timer.ms !== ms) continue
+        waiting.delete(key)
+        timer.callback()
+      }
+    },
+    waits: () => [...waiting.values()].map(({ ms }) => ms),
   }
 }
 
@@ -109,11 +128,20 @@ export function chatFor(
      * own readers, such as two tabs, get the same events.
      */
     stream?: FakeWorkspaceEvents
+    subscribe?: SubscribeToWorkspace
     /**
-     * Sends the raw files of uploads. By default they go through the fetch
+     * Sends the raw parts of uploads. By default they go through the fetch
      * of the chat, with no progress, as `fetchFiles` says.
      */
     files?: FileTransport
+    /**
+     * Uploads whose parts wait for the test, as `controlledUploads` gives
+     * them. They take the parts, and answer the start and complete calls.
+     */
+    uploads?: {
+      files: FileTransport
+      answer: (request: Request) => Promise<Response | null>
+    }
     readOnly?: () => boolean
   } = {},
 ) {
@@ -128,7 +156,11 @@ export function chatFor(
       await new Promise<void>((resolve) => held.push(resolve))
     }
     const recorded = await server.fetch(input, init)
-    return (await options.answer?.(request)) ?? recorded
+    return (
+      (await options.uploads?.answer(request)) ??
+      (await options.answer?.(request)) ??
+      recorded
+    )
   }
   const after: number[] = []
   const timers = manualTimers()
@@ -138,9 +170,13 @@ export function chatFor(
       orgId: FAKE_IDS.org,
       workspaceId: options.workspaceId ?? FAKE_IDS.workspace,
     },
-    client: createApiClient(fetch, options.files ?? fetchFiles(fetch)),
+    client: createApiClient(
+      fetch,
+      options.uploads?.files ?? options.files ?? fetchFiles(fetch),
+    ),
     subscribe: (_target, from, listener) => {
       after.push(from)
+      if (options.subscribe) return options.subscribe(_target, from, listener)
       return (options.stream ?? server.events).subscribe(from, (message) =>
         listener.message(message),
       )
@@ -236,8 +272,14 @@ export function shown(controller: ChatController, sessionId: string): string[] {
         return `failed: ${item.error.message}`
       case 'lost':
         return `lost: ${item.marker.runnerEventType} ${item.marker.reason}`
+      case 'capabilities-changed':
+        return `capabilities changed by ${item.member.githubLogin}: ${item.changes.map((change) => change.kind).join(', ')}`
       case 'continued':
         return `continued by ${item.member.githubLogin}: ${item.branch} from ${item.baseBranch}`
+      case 'repository-changed':
+        return `repository changed by ${item.member.githubLogin}: ${item.repository.fullName} on ${item.branch}`
+      case 'wake':
+        return `wake: ${item.notice.state} in ${item.notice.watchedSession.id}`
     }
   })
 }

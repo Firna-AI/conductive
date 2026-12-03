@@ -14,6 +14,7 @@ import {
 import {
   buildHistory,
   changedInstallScript,
+  endedBuild,
   envVars,
   failedBuild,
   firnaInstallScript,
@@ -32,6 +33,7 @@ import {
   type Membership,
 } from '../fixtures/members'
 import { type Org, orgs } from '../fixtures/orgs'
+import { acmeSecrets, type OrgSecret } from '../fixtures/secrets'
 import {
   acmeRepositories,
   changedAcmeRepositories,
@@ -43,15 +45,19 @@ import {
 import {
   acmeBuildLog,
   buildLog,
+  endedBuildLog,
+  endedFirstBuildLog,
   failedBuildLog,
   failedFirstBuildLog,
   firstBuildLog,
   timedOutBuildLog,
   timedOutFirstBuildLog,
+  waitingBuildLog,
 } from '../fixtures/terminal'
 import { type Workspace, workspaceList } from '../fixtures/workspaces'
 import { paths } from '../paths'
-import type { OrgSettingsState } from './OrgSettingsScreen'
+import type { OrgSettingsState } from './orgSettingsState'
+import { acmeSkillsComputer } from './settingsSkills'
 
 /** The org whose settings show, and what its tabs hold. */
 export type SettingsOrg = {
@@ -62,6 +68,8 @@ export type SettingsOrg = {
   /** The workspaces of the org, with their owners. */
   workspaces: readonly Workspace[]
   computer: OrgComputer
+  /** The secrets of the org, which agents use after approval. */
+  secrets: readonly OrgSecret[]
   /** The workspace list of the org, and its sections in the sidebar. */
   list: string
   sections: readonly SidebarSection[]
@@ -83,14 +91,17 @@ const acme: SettingsOrg = {
     history: buildHistory,
     logs: {
       building: buildLog,
+      waiting: waitingBuildLog,
       failed: failedBuildLog,
       'time-limit': timedOutBuildLog,
+      ended: endedBuildLog,
     },
     installScript,
     changedInstallScript,
     startupScript,
     envVars,
   },
+  secrets: acmeSecrets,
   list: paths.shell,
   sections: workspaceSections(),
   newWorkspace: paths.newWorkspace,
@@ -110,15 +121,18 @@ function firnaBuilds(build: BuildState): Omit<OrgBuilds, 'logs'> {
       return { history: [failedBuild] }
     case 'time-limit':
       return { history: [timedOutBuild] }
+    case 'ended':
+      return { history: [endedBuild] }
     case 'building':
+    case 'waiting':
     case 'none':
       return { history: [] }
   }
 }
 
 /**
- * Firna, which Cal created in Get started. Its scripts are empty and it
- * has no env vars, as for every new org, until an admin adds them.
+ * Firna, which Cal created in Get started. Its scripts are empty, and it
+ * has no env vars, no skills repository, and no secrets.
  */
 function firna(build: BuildState): SettingsOrg {
   return {
@@ -131,18 +145,25 @@ function firna(build: BuildState): SettingsOrg {
       ...firnaBuilds(build),
       logs: {
         building: firstBuildLog,
+        waiting: waitingBuildLog,
         failed: failedFirstBuildLog,
         'time-limit': timedOutFirstBuildLog,
+        ended: endedFirstBuildLog,
       },
       installScript: '',
       changedInstallScript: firnaInstallScript,
       startupScript: '',
       envVars: [],
     },
+    secrets: [],
     list: paths.newOrg,
     sections: newOrgSections(),
     newWorkspace: paths.firstBuildWorkspace,
-    links: { ...settingsLinks, computer: paths.firstBuildComputer },
+    links: {
+      ...settingsLinks,
+      computer: paths.firstBuildComputer,
+      secrets: paths.secretsEmpty,
+    },
   }
 }
 
@@ -173,16 +194,29 @@ function acmeAfter(change: RepositoryChange): SettingsOrg {
 }
 
 /**
+ * Acme in a state of its skills repository, with what the lookup of the
+ * saved repository found, as `settingsSkills.ts` gives them.
+ */
+function acmeWithSkills(state: OrgSettingsState): SettingsOrg {
+  const settings = acmeAfter(state.repositoryChange)
+  return {
+    ...settings,
+    computer: { ...settings.computer, ...acmeSkillsComputer(state) },
+  }
+}
+
+/**
  * The org of the settings: Acme in use, Acme suspended, or Firna. Acme
- * shows the saved change of its repositories of the state.
+ * shows the saved change of its repositories and its skills repository
+ * of the state.
  */
 export function settingsOrg(state: OrgSettingsState): SettingsOrg {
   switch (state.org) {
     case 'active':
-      return acmeAfter(state.repositoryChange)
+      return acmeWithSkills(state)
     case 'suspended':
       return {
-        ...acmeAfter(state.repositoryChange),
+        ...acmeWithSkills(state),
         list: paths.suspendedOrg,
         sections: suspendedSections(),
         links: suspendedSettingsLinks,

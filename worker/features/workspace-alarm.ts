@@ -1,6 +1,9 @@
 import type { RunnerConnections } from '../chat/runner-connections'
+import type { ChatStore } from '../chat/store'
+import { retryAutomationReport } from '../chat/automation-run'
 import type { BrowserTabs } from '../chat/browser-tabs'
 import type { DeviceRuntime } from '../devices/runtime'
+import type { SecretRuntime } from '../secrets/runtime'
 import type { WorkspaceCompositionEnv } from '../chat/workspace-integration'
 import type { WorkspaceMembersReceiver } from '../members/workspace-receiver'
 import type { ReceiverStorage } from '../members/receiver-storage'
@@ -9,8 +12,14 @@ import type { WorkspaceAlarms } from './alarms'
 import { WorkspaceAlarmTasks } from './alarm-tasks'
 import type { WorkspaceGitHub } from './github'
 import type { WorkspaceFeatures } from './workspace'
-import type { WorkspaceContinue } from '../lifecycle/continue'
+import type { WorkspaceJobs } from '../lifecycle/workspace-jobs'
+import type { DispatchAutomaticRestart } from '../lifecycle/automatic-restart'
 import { pendingContinue } from '../lifecycle/continue-types'
+import { reportQueueFixes } from '../merge-queue/fix-report'
+import {
+  pendingRepositoryChange,
+  pendingWorkspaceChange,
+} from '../lifecycle/repository-change-types'
 import {
   expireWorkspacePreviews,
   runWorkspaceAlarms,
@@ -25,11 +34,14 @@ interface WorkspaceAlarmInput {
   browsers: BrowserTabs
   runner: RunnerConnections
   devices: DeviceRuntime
+  secrets: SecretRuntime
   members: WorkspaceMembersReceiver
   github: WorkspaceGitHub
   features: WorkspaceFeatures
-  continuation: Pick<WorkspaceContinue, 'advance'>
-  lifecycle: () => Promise<void>
+  jobs: Pick<WorkspaceJobs, 'continuation' | 'repositoryChange'>
+  lifecycle: (dispatchRestart?: DispatchAutomaticRestart) => Promise<void>
+  chatStore: ChatStore
+  sessionWatches: () => Promise<void>
 }
 
 export class WorkspaceAlarmRunner {
@@ -61,6 +73,10 @@ export class WorkspaceAlarmRunner {
           throw error
         }
       })
+    if (security.has('secrets'))
+      this.tasks.start('secrets', () =>
+        alarms.run('secrets', claimAt, () => this.input.secrets.reconcile()),
+      )
     await alarms.deferRegular(now() + 2_000)
     this.tasks.start('regular', () => this.regular(security))
   }
@@ -86,18 +102,28 @@ export class WorkspaceAlarmRunner {
         await alarms.set('lifecycle:access', now() + 30_000)
         return
       }
-      const { lifecycle, github, features, storage, continuation } = this.input
+      const { lifecycle, github, features, storage, jobs } = this.input
       await runWorkspaceAlarms(
         alarms,
         now,
         {
           continuation: async () => {
-            if (await pendingContinue(storage)) await continuation.advance()
+            if (await pendingContinue(storage))
+              await jobs.continuation.advance()
+          },
+          repositoryChange: async () => {
+            if (await pendingRepositoryChange(storage))
+              await jobs.repositoryChange.advance()
           },
           lifecycleAllowed: async () =>
-            !(await pendingContinue(storage)) ||
+            !(await pendingWorkspaceChange(storage)) ||
             Boolean(await storage.get('lifecycle:start-job')),
-          lifecycle,
+          lifecycle: () =>
+            lifecycle(
+              this.tasks.has('restart')
+                ? undefined
+                : (work) => this.tasks.start('restart', work),
+            ),
           github: () => github.alarm(),
           previews: () =>
             expireWorkspacePreviews(storage, alarms, features.previews),
@@ -106,6 +132,10 @@ export class WorkspaceAlarmRunner {
             const id = await storage.get<string>('previews:workspace-id')
             if (id) await features.publishRevocations(id)
           },
+          automationReport: () =>
+            retryAutomationReport(env.DB, this.input.chatStore, now),
+          queueFixReport: () => reportQueueFixes(env, storage),
+          sessionWatches: this.input.sessionWatches,
         },
         { securityHandled: true, fallbackLifecycle: security.size === 0 },
       )

@@ -2,11 +2,13 @@ import {
   Bot,
   FolderGit2,
   Keyboard,
+  KeyRound,
   Laptop,
   LogIn,
   Server,
   Settings2,
   SlidersHorizontal,
+  Star,
   Users,
 } from 'lucide-react'
 import { orgs } from '../../fixtures/orgs'
@@ -33,6 +35,18 @@ export const orgSettings: readonly Command[] = [
     lead: icon(Server),
     words: ['install', 'startup script', 'env', 'build', 'sandbox'],
     to: paths.cloudComputer,
+  },
+  {
+    label: 'Agents',
+    lead: icon(Bot),
+    words: ['claude', 'codex', 'org login', 'api key', 'endpoint'],
+    to: paths.orgAgents,
+  },
+  {
+    label: 'Secrets',
+    lead: icon(KeyRound),
+    words: ['reveal', 'approve', 'token', 'password'],
+    to: paths.secrets,
   },
   {
     label: 'Members',
@@ -84,9 +98,10 @@ function shortcutsSetting(mac: boolean): Command {
 }
 
 /**
- * The sections of the Account page, which every org shares, in the order
- * of its tabs. Keyboard shortcuts follows New workspaces, and the Mac app
- * adds the This Mac tab last.
+ * The sections of Account settings, which every org shares, in the order
+ * of its tabs. Favourites comes before New workspaces, as the Preferences
+ * tab holds them, and "favorites" finds it too. Keyboard shortcuts follows
+ * New workspaces, and the Mac app adds the This Mac tab last.
  */
 export function accountSettings(place: { mac?: boolean }): Command[] {
   const mac = place.mac ?? false
@@ -98,6 +113,12 @@ export function accountSettings(place: { mac?: boolean }): Command[] {
       to: paths.account,
     },
     ...generalSettings,
+    {
+      label: 'Favourites',
+      lead: icon(Star),
+      words: ['favorites', 'model menu'],
+      to: paths.accountPreferences,
+    },
     {
       label: 'New workspaces',
       lead: icon(SlidersHorizontal),

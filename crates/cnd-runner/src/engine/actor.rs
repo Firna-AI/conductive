@@ -15,9 +15,10 @@ use crate::error::{Error, ErrorResultExt, Result};
 
 use super::control::Control;
 use super::finish::failure;
+use super::mailbox::Queued;
 use super::types::{End, Session, Work};
 
-pub(super) async fn run(mut session: Session, mut receiver: mpsc::UnboundedReceiver<Work>) {
+pub(super) async fn run(mut session: Session, mut receiver: mpsc::UnboundedReceiver<Queued>) {
     loop {
         let flush = session.active.as_ref().and_then(|turn| turn.output.due);
         if flush.is_some_and(|due| Instant::now() >= due) {
@@ -49,7 +50,11 @@ pub(super) async fn run(mut session: Session, mut receiver: mpsc::UnboundedRecei
                 continue;
             },
         };
-        let Some(work) = work else {
+        let Some(Queued {
+            work,
+            pending: _pending,
+        }) = work
+        else {
             break;
         };
         match work {
@@ -138,6 +143,7 @@ impl Session {
                 self.input(ProviderInput::Message(message), control, received_at)
                     .await
             }
+            RunnerCommand::RunnerNotice(notice) => self.notice(notice, received_at).await,
             RunnerCommand::RunnerControlCommand(RunnerControlCommand::RunnerChangeModel(
                 RunnerChangeModel::Model { choice, .. },
             )) => {
@@ -223,6 +229,7 @@ impl Session {
                     error: failure(error),
                     retry_message_id: message.id,
                     duration_ms: 0,
+                    notice_ids: vec![],
                 }])
                 .await;
         }

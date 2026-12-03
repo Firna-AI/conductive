@@ -1,10 +1,10 @@
 import { Check, CircleAlert } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
+import { Notice } from '../../ui/components/common/Notice'
 import {
   approveQuestion,
   approveTitle,
   type ApproveTarget,
-} from '../../../docs/mockups/src/components/operator/accessCopy'
+} from '../../ui/components/operator/accessCopy'
 import { ActionButton } from '../ui/actions'
 import { Dialog, DialogText } from '../ui/Dialog'
 import { useQuestion } from './useQuestion'
@@ -25,22 +25,18 @@ export function ApproveDialog(props: {
   const approve = useQuestion(props.approve, props.close)
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={approve.pending} onPress={approve.dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={approve.pending}
-            icon={Check}
-            onPress={() => approve.run()}
-            tone="primary"
-          >
-            Approve
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={approve.pending}
+          icon={Check}
+          onPress={() => approve.run()}
+          tone="primary"
+        >
+          Approve
+        </ActionButton>
       }
-      close={approve.dismiss}
+      busy={approve.pending}
+      close={props.close}
       title={approveTitle(person.login)}
     >
       {approveQuestion(person).map((text) => (

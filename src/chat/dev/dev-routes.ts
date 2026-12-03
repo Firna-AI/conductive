@@ -1,16 +1,15 @@
 import type { Session } from '../../shared/generated/Session'
 import type { Attachment } from '../../shared/generated/Attachment'
 import type { UserMessage } from '../../shared/generated/UserMessage'
-import { filePaths } from '../../shared/files'
 import { attachmentFiles, readCopiedFile } from '../../app/dev/attachment-files'
-import { attachmentPath } from '../../shared/attachment-paths'
 import { sessionsPath } from '../../shared/sessions'
 import { workspaceViewPath } from '../../shared/workspace-view'
 import { workspacePaths } from '../../shared/workspaces'
 import { list, record, text } from '../api/json'
-import { readAttachment, readChoice } from '../api/read-chat'
+import { readChoice } from '../api/read-chat'
 import type { DevBackend } from './dev-backend'
 import { requestStop, resume } from './dev-sandbox'
+import { handleUpload } from './dev-uploads'
 import {
   askTitle,
   clearRetry,
@@ -112,6 +111,34 @@ function accept(backend: DevBackend, session: Session, outgoing: Outgoing) {
   return answer(backend.agent.start(session.id, [message]))
 }
 
+/**
+ * Starts an explanation, as the Worker does: an open session with the
+ * anchor of the selection, whose first message is a prompt that the page
+ * writes. The scripted agent answers it, and the parent tab stays shown.
+ */
+async function explain(backend: DevBackend, parent: Session, request: Request) {
+  const body = await bodyOf(request)
+  const quote = text(body.quote).slice(0, 2000)
+  const before = text(body.before)
+  const anchor = {
+    parentSessionId: parent.id,
+    messageId: text(body.messageId),
+    quote,
+    before: before.slice(Math.max(0, before.length - 300)),
+    after: text(body.after).slice(0, 300),
+  }
+  const choice = { ...parent.choice, fast: false }
+  const session = newSession(backend, choice, { anchor })
+  const [firstLine = ''] = quote.split(/\r\n|\n|\r/)
+  backend.count += 1
+  return accept(backend, session, {
+    id: `dev-explain-${backend.count}`,
+    text: `Explain "${firstLine}"\n\nKeep the answer short, because it shows in a small popover.`,
+    attachments: [],
+    choice,
+  })
+}
+
 async function sessionWrite(
   backend: DevBackend,
   request: Request,
@@ -146,6 +173,8 @@ async function sessionWrite(
   }
   if (method === 'POST' && action === 'messages')
     return send(backend, session, request)
+  if (method === 'POST' && action === 'explain')
+    return explain(backend, session, request)
   if (method === 'POST' && action === 'interrupt' && running) {
     requestStop(backend, session.id)
     return recordReply(backend, { turnId: running, state: 'stopping' })
@@ -216,26 +245,8 @@ export async function handleWrite(
   if (method === 'POST' && path === workspacePaths.resume(orgId, workspaceId)) {
     return reply(resume(backend))
   }
-  if (method === 'POST' && path === filePaths.attachments(orgId, workspaceId)) {
-    const query = new URL(request.url).searchParams
-    const mediaType = text(query.get('mediaType'))
-    const file = {
-      id: `dev-file-${attachments.size + 1}`,
-      name: text(query.get('name')),
-    }
-    const path = await attachmentPath(file)
-    const bytes = await request.arrayBuffer()
-    const attachment = readAttachment({
-      ...file,
-      path,
-      kind: mediaType.startsWith('image/') ? 'image' : 'file',
-      mediaType,
-      sizeBytes: bytes.byteLength,
-    })
-    attachments.set(attachment.id, attachment)
-    attachmentFiles(backend).retain(attachment, bytes)
-    return reply({ attachment }, 201)
-  }
+  const uploaded = await handleUpload(backend, request, attachments)
+  if (uploaded) return uploaded
   const prefix = `${sessionsPath(orgId, workspaceId)}/`
   if (!path.startsWith(prefix)) return null
   const [id = '', action = '', messageId, retry] = path

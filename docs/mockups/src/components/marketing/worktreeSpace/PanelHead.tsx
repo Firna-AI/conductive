@@ -1,4 +1,4 @@
-import { classes } from '../../common/classes'
+import { classes } from '../../../../../../src/ui/components/common/classes'
 import styles from './parts.module.css'
 
 /** The top of a panel: a label in capitals, a large figure, and a line. */

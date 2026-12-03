@@ -1,9 +1,11 @@
+import { rememberWorkerVersion } from './lifecycle/job-steps'
 import { DurableObject } from 'cloudflare:workers'
 import type { UserMessage } from '../src/shared/generated/UserMessage'
 import type { StartStep } from '../src/shared/generated/StartStep'
 import type { WorkspaceStart } from '../src/shared/generated/WorkspaceStart'
 import type { RunnerLifecycleEvent } from './lifecycle/runner-lifecycle'
-import type { ChatWorkspaceSummary } from './chat/workspace-summary'
+import type { ChatWorkspaceSummaryOptions } from './chat/workspace-summary'
+import { waitingSummary } from './lifecycle/waiting-summary'
 import { WorkspaceChat } from './chat/backend'
 import { runWorkspaceLifecycle } from './chat/lifecycle-queue'
 import type { QueueTurn } from './chat/queue-turn'
@@ -11,8 +13,8 @@ import type { DeviceOperationResult } from './devices/internal'
 import {
   createWorkspaceIntegration,
   type WorkspaceCompositionEnv,
-  type WorkspaceChatResolvers,
 } from './chat/workspace-integration'
+import type { WorkspaceChatResolvers } from './chat/workspace-resolvers'
 import { DeviceRuntime } from './devices/runtime'
 import { activeStoredTurn } from './devices/access'
 import { credentialSender } from './lifecycle/credential-sender'
@@ -40,6 +42,7 @@ import { lifecycleDependencies } from './lifecycle/runtime'
 import type { ConnectionScheduler } from './security/connection-access'
 import type { ComputerIdentity } from './lifecycle/computer-ledger'
 import type { TurnTokenCheck } from './model-gateway/types'
+import { fetchWorkspaceFeatures } from './chat/fetch-workspace-features'
 
 export class WorkspaceLifecycle
   extends DurableObject<WorkspaceCompositionEnv>
@@ -62,6 +65,7 @@ export class WorkspaceLifecycle
     activitySchedule?: ConnectionScheduler,
   ) {
     super(context, env)
+    rememberWorkerVersion(env)
     this.context = context
     this.activityNow = now
     const integration = createWorkspaceIntegration(context, env, now, resolvers)
@@ -133,8 +137,8 @@ export class WorkspaceLifecycle
     })
   }
 
-  async readChatWorkspaceSummary(): Promise<ChatWorkspaceSummary> {
-    return this.chat.workspaceSummary()
+  readChatWorkspaceSummary(options?: ChatWorkspaceSummaryOptions) {
+    return waitingSummary(this.chat, () => this.readLifecycle(), options)
   }
 
   async waitLifecycleStart() {
@@ -149,8 +153,8 @@ export class WorkspaceLifecycle
       () => this.readLifecycleStartLog(),
     )
   }
-  async waitCreationAdmission() {
-    return this.controller.waitCreationAdmission()
+  async waitCreationAdmission(timeoutMs?: number) {
+    return this.controller.waitCreationAdmission(timeoutMs)
   }
   async readCreationLifecycleResult() {
     const result = await this.controller.readCreationLifecycleResult()
@@ -277,8 +281,9 @@ export class WorkspaceLifecycle
     return this.run(() => this.controller.finishDiskMaintenance())
   }
 
-  protected async alarmLifecycle(): Promise<void> {
-    await this.run((turn) => this.controller.alarm(turn))
+  protected alarmLifecycle(restart?: () => Promise<void>): Promise<void> {
+    const advance = (turn: QueueTurn) => this.controller.alarm(turn, restart)
+    return this.run(this.integration.startRecords.queued(advance))
   }
 
   deviceOperation(
@@ -289,11 +294,6 @@ export class WorkspaceLifecycle
   }
 
   protected async fetchChat(request: Request): Promise<Response> {
-    const deviceResponse = await this.devices.fetch(request)
-    if (deviceResponse) return deviceResponse
-    const response = await this.chat.fetch(request)
-    if (request.method !== 'GET' && request.method !== 'HEAD')
-      this.context.waitUntil(this.devices.reconcile())
-    return response
+    return fetchWorkspaceFeatures(this.integration, this.context, request)
   }
 }

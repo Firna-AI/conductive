@@ -1,9 +1,6 @@
 import { CircleAlert, CirclePause, Pause, Play } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import {
-  pausedTitle,
-  pauseWords,
-} from '../../../docs/mockups/src/components/operator/codeCopy'
+import { Notice } from '../../ui/components/common/Notice'
+import { pausedTitle, pauseWords } from '../../ui/components/operator/codeCopy'
 import { useServices } from '../../app/services'
 import { useStore } from '../../app/store'
 import { ActionButton } from '../ui/actions'
@@ -59,22 +56,18 @@ export function PauseDialog(props: {
   const pause = useQuestion(props.pause, props.close)
   return (
     <Dialog
-      actions={
-        <>
-          <ActionButton disabled={pause.pending} onPress={pause.dismiss}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            busy={pause.pending}
-            icon={Pause}
-            onPress={() => pause.run()}
-            tone="danger"
-          >
-            {pauseWords.pause}
-          </ActionButton>
-        </>
+      action={
+        <ActionButton
+          busy={pause.pending}
+          icon={Pause}
+          onPress={() => pause.run()}
+          tone="danger"
+        >
+          {pauseWords.pause}
+        </ActionButton>
       }
-      close={pause.dismiss}
+      busy={pause.pending}
+      close={props.close}
       title={pauseWords.question}
     >
       {pauseWords.questionText.map((text) => (

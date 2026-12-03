@@ -1,5 +1,7 @@
 import type { OrgRole } from './api'
+import type { WorkspaceState } from './generated/WorkspaceState'
 import type { OperatorUserAccess } from './operator-waitlist'
+import type { OperatorOrgSwitchDetail } from './operator-switch'
 
 export function operatorOverviewPath(): string {
   return '/api/operator/overview'
@@ -23,13 +25,36 @@ export interface OperatorOverview {
     workspaces: number
     running: number
   }[]
+  longRuns: readonly OperatorLongRun[]
 }
 
+export interface OperatorLongRun {
+  workspaceId: string
+  workspaceNumber: number
+  orgId: string
+  orgName: string
+  orgStatus: OperatorOrgSummary['status']
+  ownerGithubId: number
+  ownerLogin: string
+  ownerStatus: OperatorUserSummary['status']
+  cloudComputerId: string | null
+  state: WorkspaceState
+  runningSince: number
+  lastActivityAt: number | null
+}
+
+/**
+ * The workspaces in each state, as the app shows them: Archived counts the
+ * archived workspaces of the list, and Removed those whose Restore ended.
+ * The Worker reply counts every archived workspace in `archived`, so that
+ * an older app adds up. `readWorkspaceStates` takes Removed out of it.
+ */
 export interface OperatorWorkspaceStates {
   running: number
   stopped: number
   failed: number
   archived: number
+  removed: number
 }
 
 export interface OperatorDirectoryQuery {
@@ -68,6 +93,7 @@ export type OperatorOrgMatch =
 
 export interface OperatorOrgSummary {
   id: string
+  providerAccount: string
   name: string
   initials: string | null
   createdAt: number
@@ -118,8 +144,9 @@ export interface OperatorOrgMember {
   suspended: boolean
 }
 
-export interface OperatorOrgDetail {
+export interface OperatorOrgDetail extends Partial<OperatorOrgSwitchDetail> {
   id: string
+  providerAccount: string
   name: string
   initials: string | null
   createdAt: number

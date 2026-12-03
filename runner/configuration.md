@@ -5,12 +5,19 @@ The [agent runner](README.md) reads these variables when the service starts.
 | Variable                             | Required | Value                                                                 |
 | ------------------------------------ | -------- | --------------------------------------------------------------------- |
 | `CONDUCTIVE_WORKSPACE_ID`            | Yes      | The workspace ID. The runner sends it in `hello`.                     |
+| `CONDUCTIVE_WORKSPACE_LINK`          | No       | The canonical workspace link. |
+| `CONDUCTIVE_WORKSPACE_DEPTH`         | No       | Its depth as an unsigned decimal number. Top-level workspaces have depth `0`. |
+| `CONDUCTIVE_WORKSPACE_MAX_DEPTH`     | No       | The deepest permitted depth, supplied by the Worker. |
+| `CONDUCTIVE_PARENT_WORKSPACE_ID`     | No       | The direct parent's ID, for a sub-workspace only. |
+| `CONDUCTIVE_PARENT_WORKSPACE_LINK`   | No       | The direct parent's canonical link, for a sub-workspace only. |
 | `CONDUCTIVE_WORKSPACE_TOKEN`         | Yes      | The workspace token. The runner sends it as a bearer token.           |
 | `CONDUCTIVE_RUNNER_URL`              | Yes      | The `https:` or `wss:` URL of the runner route.                       |
 | `CONDUCTIVE_REPOSITORY`              | Yes      | The folder of the workspace repository.                               |
 | `CONDUCTIVE_REPOSITORY_<FOLDER>_DIR` | No       | The folder of each repository of the image, with one variable each.   |
 | `CONDUCTIVE_DEFAULT_BRANCH`          | Yes      | The workspace base branch, as a name that Git resolves in that folder.       |
 | `CONDUCTIVE_WORKSPACE_BRANCH`        | No       | The workspace branch that the app tracks, from the Worker's record.   |
+| `CONDUCTIVE_SKILLS_REPOSITORY`       | No       | One public GitHub skills repository as `owner/name`, or empty.         |
+| `CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY` | No     | The skills repository that the org trusts, as `owner/name`, or empty.  |
 | `CONDUCTIVE_HOME`                    | No       | The home folder of the agents. The default is the home of the user.   |
 | `CONDUCTIVE_STATE_PATH`              | No       | The state file. The default is `.conductive/runner-state.json` there. |
 
@@ -52,10 +59,42 @@ The [agent runner](README.md) reads these variables when the service starts.
   folder variable with its folder in name order, and the two branches. A
   saved session keeps its saved text. So a changed value reaches only new
   sessions, as [What it does](README.md#what-it-does) says.
+- The workspace link, depth, and deepest depth form one optional tree
+  context. A sub-workspace must also supply both parent variables.
+  Links must be absolute HTTP or HTTPS URLs. Depths must be unsigned
+  decimal integers, and the deepest depth must be positive.
+  The workspace depth must not exceed it. A top-level workspace has no
+  parent variables. IDs must be nonblank and contain no white space or
+  control characters. A workspace cannot name itself as its parent.
+  Missing or malformed context keeps the runner working and produces
+  one warning:
+  `The workspace tree context is unavailable. Agent instructions will omit it.`
+  Its instructions then omit all tree facts and nesting guidance.
 - The home folder also holds `.conductive/claude` and `.conductive/codex`,
   where the agents keep their sessions. Boat keeps the disk across a stop
   and a resume, so the sessions stay.
 - The state file belongs to one workspace. Keep it out of the org image.
+- `CONDUCTIVE_SKILLS_REPOSITORY` selects the public copy under
+  `.conductive/skills/` in that home. The Worker sets it at each start,
+  including a resume. An empty value removes the copy. A changed name
+  removes the previous repository before the new copy starts. Invalid
+  names warn and load no org skills. The runner never uses a GitHub token
+  for this copy. A repository with no commits gives no skills. Its empty
+  state warns once until the state changes.
+  [The copy](../docs/protocol/org-skills-copy.md#the-copy) gives its
+  background timing and failure behavior.
+- `CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY` names the skills repository that
+  an admin trusts. The Worker sets it at each start, including a resume.
+  The runner trusts the repository of `CONDUCTIVE_SKILLS_REPOSITORY` only
+  when this value is a valid name that matches it without regard to letter
+  case. A missing, invalid, or different value means untrusted. A valid
+  `CONDUCTIVE_SKILLS_REPOSITORY` sets the trust policy of each agent start,
+  also before its first copy ends. An empty or invalid repository sets no
+  policy. [Repository trust](../docs/protocol/org-skills-trust.md) states
+  the policy. A changed value reaches the runner only at the next start or
+  resume of the cloud computer, because the Worker supplies these
+  variables only then. Restart and a release update keep the values of
+  that start.
 - After a failed or dropped connection, the runner connects again in 1 second.
 
 When a required variable is missing or the state file cannot be read,

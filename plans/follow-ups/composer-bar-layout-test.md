@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-09, from branch `calummoore/claude-login-notice-removal`, pull request #75, review round 2, finding 1.
-- **Location:** `docs/mockups/src/components/chat/ModelPicker.module.css`, `docs/mockups/src/components/chat/SessionLogin.module.css`, and the bar in `src/chat/components/Composer.tsx`. The gate is the `check` script of `package.json`.
+- **Location:** `src/ui/components/chat/ModelPicker.module.css`, `src/ui/components/chat/SessionLogin.module.css`, and the bar in `src/chat/components/Composer.tsx`. The gate is the `check` script of `package.json`.
 - **Reason:** Each test option adds a browser to the gate, and the user decides each new gate step.
 
 - **Source:** Review.
@@ -18,7 +18,7 @@
   - The fix lets the button shrink. Its text then gives way with an ellipsis: the effort first, then the model. A one-time measurement from 320 to 430 pixels showed no overlap after the fix.
   - The chat tests render markup with `react-dom/server`, which has no layout. So no test of the repository can see an overlap.
   - The web app has no browser test harness, and `npm run check` runs no browser test. The desktop package has `playwright-core` for its own checks.
-  - A later review of the Conductor Cloud comparison mockups found another phone overlap. Two legend columns let "Under consideration" cover the next icon at 366 pixels, the catalogue's phone frame width. A single phone column and shared status wrapping fix that layout. One-time measurements check it from 320 to 430 pixels. This is another case that a future layout harness could protect.
+  - A later review of the Conductor Cloud comparison mockups found another phone overlap. Two legend columns let "Under consideration" cover the next icon at 366 pixels, the phone frame width of the catalogue at that time. A single phone column and shared status wrapping fix that layout. One-time measurements check it from 320 to 430 pixels. This is another case that a future layout harness could protect.
 - **Problem:** No test fails when one control of the composer bar covers another. A later change, such as a new item in the bar or a longer text, can bring an overlap back unseen.
 - **Impact if no action:** An overlap can reach phone users again. Only a person who looks at a phone screen sees it.
 - **Root question:** How does the project notice that one control of the composer bar covers another?

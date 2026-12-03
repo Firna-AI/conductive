@@ -45,6 +45,56 @@ set -euo pipefail
 redis-server --daemonize yes`
 
 /**
+ * The GitHub repository of skills that an admin of Acme chose, as
+ * owner/name. The agents of every workspace of the org use its skills. A
+ * new org has none.
+ */
+export const skillsRepository = 'acme/agent-skills'
+
+/** The same repository as a link from GitHub, which an admin can paste. */
+export const skillsRepositoryLink = `https://github.com/${skillsRepository}`
+
+/**
+ * The skill folders of acme/agent-skills, in name order, as the lookup of
+ * the Skills section lists them. Acme keeps its own copy of skills that
+ * futex-ai/skills also has.
+ */
+export const agentSkills: readonly string[] = [
+  'brainstorming',
+  'databases',
+  'decisions-and-findings',
+  'documentation',
+  'git-commit',
+  'git-merge',
+  'implementation-review',
+  'mockups',
+  'plans',
+  'product-ui',
+  'testing',
+  'typescript',
+]
+
+/**
+ * The skills in a file tree of acme/agent-skills that GitHub cut short, as
+ * it does for a very large repository: the ones before the cut. The cloud
+ * computer still copies every skill.
+ */
+export const cutTreeSkills: readonly string[] = agentSkills.slice(0, 7)
+
+/** acme/agent-skills with a typo, which GitHub does not find. */
+export const misspelledSkillsRepository = 'acme/agent-skils'
+
+/**
+ * The name of the repository without its owner. It is neither owner/name
+ * nor a link from GitHub, so Save stores it as typed, and it names no
+ * repository that an admin can trust.
+ */
+export const invalidSkillsRepository = 'agent-skills'
+
+/** Another repository of Acme, which an admin types in place of the saved one. */
+export const replacementSkillsRepository = 'acme/team-skills'
+
+/**
  * An env var of the org: its name, and its Secret mark. The chat and the
  * start logs hide the value of a secret variable. No screen shows a value.
  */
@@ -62,26 +112,59 @@ export const newEnvVar = { name: 'SENTRY_DSN', value: 'https://sentry.example' }
 
 type BuildResult = 'succeeded' | 'failed'
 
-export type Build = { when: string; result: BuildResult; duration: string }
+/**
+ * A build that ended. A good build also gives the free storage that its
+ * image leaves for each new cloud computer, measured before the save.
+ */
+export type Build = {
+  when: string
+  result: BuildResult
+  duration: string
+  storage?: string
+}
 
 /** The newest good build, which every workspace starts from. */
 export const lastBuild: Build = {
   when: '8 hours ago',
   result: 'succeeded',
   duration: '6m 41s',
+  storage: '31.2 GB free of 50.1 GB',
 }
 
 /** The builds of the computer, newest first. */
 export const buildHistory: readonly Build[] = [
   lastBuild,
-  { when: 'Yesterday', result: 'succeeded', duration: '6m 02s' },
+  {
+    when: 'Yesterday',
+    result: 'succeeded',
+    duration: '6m 02s',
+    storage: '31.6 GB free of 50.1 GB',
+  },
   { when: '3 Nov', result: 'failed', duration: '2m 18s' },
-  { when: '3 Nov', result: 'succeeded', duration: '5m 57s' },
-  { when: '28 Oct', result: 'succeeded', duration: '7m 13s' },
+  {
+    when: '3 Nov',
+    result: 'succeeded',
+    duration: '5m 57s',
+    storage: '33.0 GB free of 50.1 GB',
+  },
+  {
+    when: '28 Oct',
+    result: 'succeeded',
+    duration: '7m 13s',
+    storage: '33.4 GB free of 50.1 GB',
+  },
 ]
 
 /** The build that runs, in that state. */
 export const runningBuild = { elapsed: '2m 14s' } as const
+
+/**
+ * The build that an admin started while another update of the cloud
+ * computer runs, which members do not see, such as the switch build of an
+ * operator. It waits for that update. The tab shows it as a build that
+ * runs, with its time from Build computer.
+ */
+export const waitingBuild = { elapsed: '1m 05s' } as const
 
 /**
  * The first build of the cloud computer of a new org, which Create org
@@ -106,6 +189,7 @@ export const firstGoodBuild: Build = {
   when: '1 minute ago',
   result: 'succeeded',
   duration: '4m 52s',
+  storage: '41.8 GB free of 50.1 GB',
 }
 
 /**
@@ -143,4 +227,17 @@ export const timedOutBuild: FailedBuild = {
   duration: '1h 00m',
   error:
     'The cloud computer image did not build within the 60-minute limit. Check the log and try again.',
+}
+
+/**
+ * The build that an operator ended for another update of the cloud
+ * computer, which members do not see, such as the switch build of an
+ * operator. Members see a failed build with Try again, and its message
+ * names no provider and no switch.
+ */
+export const endedBuild: FailedBuild = {
+  when: '3 minutes ago',
+  result: 'failed',
+  duration: '6m 12s',
+  error: 'Another update of the cloud computer stopped this build. Try again.',
 }

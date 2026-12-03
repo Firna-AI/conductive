@@ -1,7 +1,10 @@
 import { expect, it } from 'vitest'
 
 import { terminalPassword } from '../terminal/credentials'
-import { TERMINAL_RUNTIME_VIEW } from '../terminal/scripts'
+import {
+  TERMINAL_RUNTIME_VIEW,
+  TERMINAL_SUPPORT_FILE,
+} from '../terminal/scripts'
 import { setupBackendTests } from './backend-test-hooks'
 import { FIRST_MESSAGE } from './durable-test-support'
 import { DISK_KEEPALIVE_MS } from './durable-types'
@@ -71,10 +74,10 @@ it('starts and caches the terminal after startup at create and resume while rete
   await coordinator.advance()
   expect(await coordinator.job()).toMatchObject({
     phase: 'terminal',
-    processId: null,
+    processId: expect.any(Number),
   })
-  expect(terminalStarts).toBe(0)
-  await coordinator.advance()
+  expect(terminalStarts).toBe(1)
+  boat.commandRunning = true
   await reportReadyDuringTerminal()
   expect(await coordinator.job()).toMatchObject({
     phase: 'terminal',
@@ -83,13 +86,17 @@ it('starts and caches the terminal after startup at create and resume while rete
   expect(terminalStarts).toBe(1)
   expect(boat.fileReads).toEqual([])
   await coordinator.advance()
-  expect(await coordinator.job()).toMatchObject({ phase: 'terminal-password' })
+  expect(await coordinator.job()).toMatchObject({ phase: 'terminal' })
   expect(boat.fileReads).toEqual([])
+  boat.commandRunning = false
   await coordinator.advance()
   expect((await creation).workspace.state).toBe('starting')
   expect((await endpoint.readLifecycle())?.state).toBe('ready')
   expect(terminalStarts).toBe(1)
-  expect(boat.fileReads).toEqual([`${TERMINAL_RUNTIME_VIEW}/password`])
+  expect(boat.fileReads).toEqual([
+    `${TERMINAL_RUNTIME_VIEW}/password`,
+    `${TERMINAL_RUNTIME_VIEW}/${TERMINAL_SUPPORT_FILE}`,
+  ])
   expect(await terminalPassword(runtime.env, id, 'bx_1', 'boat')).toBe(
     'b'.repeat(64),
   )
@@ -107,7 +114,10 @@ it('starts and caches the terminal after startup at create and resume while rete
   expect((await endpoint.readLifecycle())?.state).toBe('stopped')
   expect(boat.resumeIds).toEqual(['bx_1'])
   expect(terminalStarts).toBe(1)
-  expect(boat.fileReads).toEqual([`${TERMINAL_RUNTIME_VIEW}/password`])
+  expect(boat.fileReads).toEqual([
+    `${TERMINAL_RUNTIME_VIEW}/password`,
+    `${TERMINAL_RUNTIME_VIEW}/${TERMINAL_SUPPORT_FILE}`,
+  ])
 
   boat.terminalPassword = 'c'.repeat(64)
   const resumeQueued = fixture.nextQueued()
@@ -127,7 +137,9 @@ it('starts and caches the terminal after startup at create and resume while rete
   )
   expect(boat.fileReads).toEqual([
     `${TERMINAL_RUNTIME_VIEW}/password`,
+    `${TERMINAL_RUNTIME_VIEW}/${TERMINAL_SUPPORT_FILE}`,
     `${TERMINAL_RUNTIME_VIEW}/password`,
+    `${TERMINAL_RUNTIME_VIEW}/${TERMINAL_SUPPORT_FILE}`,
   ])
   expect(boat.commands.join('\n')).not.toContain(boat.terminalPassword)
 })

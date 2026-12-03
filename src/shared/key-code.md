@@ -12,7 +12,8 @@ page.
   they put the escaped name of each attached file in place of its mention.
   The attachments line then lists only the other files. A Continue note
   copies as one note with the words of the chat, the name of the member,
-  and both branches as code, under no heading.
+  and both branches as code, under no heading. Each branch shows by its
+  label, or by its real name when the note has no label.
   [Markdown code](transcript/markdown-code.ts)
   keeps inline and block fences longer than their content's backticks.
 - [Lost data](transcript/lost-data.ts) maps refusal event types to the same
@@ -21,6 +22,12 @@ page.
 - [Agent tool runtime](agent-tools.ts) owns the machine paths, turn environment names, turn header, and workspace MCP registration.
 - [Agent words](agents.ts) supply the effort labels, model lookup, and model
   labels for the chat, the new-workspace picker, and the mockups.
+  `sameChoice` compares two choices with one equality for each field of
+  `AgentChoice`. The chat, the automation draft, and the Worker checks of a
+  repeated message or model change use it. The Worker checks first read a
+  stored choice without `fast` as off, as
+  [The models with fast mode](../../docs/protocol/fast-mode.md#the-models-with-fast-mode)
+  says.
 - [Duration](transcript/duration.ts) formats elapsed chat and command times.
   [Tool words](transcript/tool-words.ts) supply tool verbs, fold counts,
   and the rule that starts a run open.
@@ -35,10 +42,20 @@ page.
   Continue note.
 - [Session log](transcript/session-log.ts) folds those events and session
   records in event order. It keeps the transcript and each item's first time.
-- [Transcript](transcript/transcript.ts) defines the items and folds each
-  session event with its [turn helpers](transcript/turn-events.ts).
-- [Item placement](transcript/item-placement.ts) keeps late items in their
-  turn. [Command placement](transcript/command-placement.ts) puts each Mac
+  It folds the new entries of each `merge` or `offer` as one
+  [transcript batch](transcript/transcript-batch.ts), a private working copy
+  that publishes one transcript. An older entry makes the next read fold the
+  whole log again.
+- [Transcript](transcript/transcript.ts) defines the items, and its
+  `foldEvent` folds one event as a batch of one. The batch folds each event
+  with its [turn helpers](transcript/turn-events.ts).
+- [Fold items](transcript/fold-items.ts) index the items of a batch, with
+  [fold turns](transcript/fold-turns.ts) and the
+  [item order](transcript/item-order.ts). `FoldItems.place` keeps each item
+  of a turn in that turn, also a late item.
+  [Transcript lookups](transcript/transcript-lookups.ts) index a published
+  transcript for reads such as `turnOf`.
+  [Command placement](transcript/command-placement.ts) puts each Mac
   command after the items that began before it.
 - [Turn work](transcript/turn-work.ts) finds each ended turn's folded work.
   [Transcript entries](transcript/transcript-entries.ts) group the items and
@@ -48,6 +65,10 @@ page.
 
 - [Mention text](mention-text.ts) reads and writes the mention of a file or
   a folder, for the chat field, sent messages, and the attachment mentions.
+- [Skill text](skill-text.ts): `skillTextAt` reads the skill text `/name`
+  at one place, and `skillNames` gives the names of the skill texts of a
+  message outside code, each once. The runner uses it for the skill input
+  of Codex, and code reads as in a sent message of the chat.
 - [Attachment paths](attachment-paths.ts): `attachmentPath` builds the copy
   path of a file: `ATTACHMENTS_DIRECTORY`, a digest of the file ID alone,
   and the safe file name. The Worker and the development and test fakes
@@ -66,7 +87,10 @@ page.
 - [Terminal contracts](terminal.ts) own the port shared with the listener exclusion.
 - [Restore marker](restore-marker.ts) names the file that the Worker writes at the end of the disk restore. The terminal and the agent runner read it.
 - [Commit author](commit-author.ts) builds a GitHub user's commit author and its four Git variables.
-- [Org contracts](orgs.ts) carry custom initials and GitHub repository choices for org creation, and the request reader for org moves.
+- [Org contracts](orgs.ts) carry custom initials, the colour of the org, and GitHub repository choices for org creation, and the request reader for org moves.
+  `CreateOrgRequest.providerAccount` carries an operator's account choice.
+  Omission means By weights. The Worker ignores the field from other users.
+- [Org colours](org-colors.ts) list the preset keys of an org colour, with Blue as the default for an org without one or with an unknown key.
 - [Member contracts](members.ts) name each invitation by its email. Each member keeps the `User` with their GitHub login. `PendingOrgInvite` adds the org ID and name, for the invitations that the signed-in user can accept.
 - [Account contracts](account.ts) include the repository list available before an org exists.
   An own endpoint write carries its endpoint and key.
@@ -92,23 +116,26 @@ page.
 - [Waitlist contracts](waitlist.ts) define the state read, code use, and join paths. Their state gives app access, the pause, the required `waitlistOn` flag of the waitlist switch, the approval email, and the personal referral code's totals. `SessionResponse` in [account.ts](account.ts) adds app access to the sign-in session reply.
 - [Operator waitlist contracts](operator-waitlist.ts) define approval results, email states, code management, pause and switch changes, and user access details.
 - [GitHub setup](github-setup.ts) names the address where GitHub returns after an install, and the `state` values of the install link.
-- [Workspace contracts](workspaces.ts) give `workspacePaths.continue` and `workspacePaths.continueResult`. `ContinueWorkspaceRequest` sends the `expectedBranch` that the caller shows, and an optional `allowLocalWork`. `ContinueWorkspaceResponse` is a pending job with its `continueId`, a `confirmation-required` reply with the `branch`, the `baseBranch`, and the `LocalWork` that the check of Continue found, or a `continued` reply with the `workspace` and its `eventNumber`. [Continue routes](../../worker/lifecycle/continue-routes.md) gives the routes and the errors.
-- [GitHub contracts](github.ts) give the five `githubPaths` routes of a workspace: the banner and checks reads, the member capability, the merge start, and the merge result. `PullRequest.headSha` is the head commit that the banner shows, and `GitHubMergeRequest` sends it back with the merge method. `GitHubCapabilities` gives `canWrite` and the `mergeMethod` that the member may use, or null. `GitHubMergeResponse` is a pending app job with its `mergeId`, or a completed merge. These member replies never become workspace events. [Member merges](../../worker/github/merges.md) gives the replies and the error codes.
+- [Workspace state read types](workspace-state-read.ts) define the seed
+  of the ordered workspace GET and the cutoff state of a Files list.
+- [Workspace contracts](workspaces.ts) give `workspacePaths.continue` and `workspacePaths.continueResult`. `ContinueWorkspaceRequest` sends the `expectedBranch` that the caller shows, and an optional `allowLocalWork`. `ContinueWorkspaceResponse` is a pending job with its `continueId`, a `confirmation-required` reply with the `branch`, the `baseBranch`, and the `LocalWork` that the check of Continue found, or a `continued` reply with the `workspace` and its `eventNumber`. The optional `displayBaseBranch` of that question and `LocalWork.displayUncommittedFiles` are masked labels of the exact `baseBranch` and of each path of `uncommittedFiles`, in the same order. `filterContinueResponse` in [output fields](output-fields.ts) fills them. The Continue routes send them. The repository change routes send `LocalWork.displayUncommittedFiles` too, as [Labels](../../worker/lifecycle/repository-change.md#labels) in the repository change guide says. Requests and Git keep the real names. [Continue routes](../../worker/lifecycle/continue-routes.md) gives the routes and the errors.
+- [GitHub contracts](github.ts) give the seven `githubPaths` routes of a workspace: the banner, checks, and stored reads, the member capability, the merge start, the merge result, and Ready for review. `GitHubBanner.displayBranch`, `displayBaseBranch`, and `displayBaseMoved` are optional masked labels of the exact `branch`, `baseBranch`, and `baseMoved`. The Worker leaves out a label that equals its real name, and `filterGitHubBanner` in [output fields](output-fields.ts) fills them, with `movedBaseLabel` in [the moved base label](moved-base-label.ts) for `baseMoved`. `PullRequest.headSha` is the head commit that the banner shows, and `GitHubMergeRequest` sends it back with the merge method. `GitHubCapabilities` gives `canWrite` and the `mergeMethod` that the member may use, or null. `GitHubMergeResponse` is a pending app job with its `mergeId`, or a completed merge. `GitHubReadyRequest` sends the `pullNumber` that the bar shows, and `GitHubReadyResponse` says that the pull request is ready. These member replies never become workspace events. [Member merges](../../worker/github/merges.md) gives the replies and the error codes.
 - `githubSummary` in [GitHub contracts](github.ts) maps the banner state to the list mark, and `checksSummary` gives the checks state that the bar uses. [The summary reader](github-read.ts) reads `Workspace.github`.
 - [Org settings](org-settings.ts) carry the base image software for the Cloud computer tab.
-- [Feedback contracts](feedback.ts) define the feedback path, its request and reply, and its byte limits.
+- [Feedback contracts](feedback.ts) define the feedback path, its request and reply, its byte limits, and its send limit.
 - [Image signatures](images.ts) give `readImage` and `CheckedImage`. [images.test.ts](images.test.ts) checks the four formats, both GIF signatures, and refused or short signatures.
-- [Routines](routines.ts) define routine paths, editable fields, triggers, inactive reasons, and run states.
+- [Automations](automations.ts) define automation paths, editable fields, triggers, inactive reasons, and run states.
   Author-filter requests carry logins. Saved filters carry account IDs and canonical logins.
   Run now takes a page request ID and returns its run after workspace admission.
-  Run history returns up to 50 runs and a `nextCursor` for `routinePaths.runs`.
-  Each run carries its own `agent` and `owner`, independent of later routine edits or owner moves.
+  Run history returns up to 50 runs and a `nextCursor` for `automationPaths.runs`.
+  Each run carries its own `agent` and `owner`, independent of later automation edits or owner moves.
   An unknown historical agent or owner is null.
-  Removed workspaces have a null run workspace ID, while first-turn failures keep their workspace link.
+  A run has a null workspace ID when its workspace record is absent.
+  Archived and removed workspaces keep their links, as do first-turn failures.
   A pull request trigger can carry `skipLogin`, the account login of an author or sender skip.
   Older runs and skips without an account omit it.
-- [Workspace views](workspace-view.ts) add the routine ID and name of a run, or null, in backend replies.
-  The routine's `pullRequest` holds the run's pull request number and URL, or null for scheduled and Run now runs.
+- [Workspace views](workspace-view.ts) add the automation ID and name of a run, or null, in backend replies.
+  The automation's `pullRequest` holds the run's pull request number and URL, or null for scheduled and Run now runs.
   Replies also carry `baseBranch`, resolved by the Worker. View writes cannot change it.
 - [Base image](base-image.ts) records the software labels, their primary source, and the source check date.
 - [Browser fakes](../test-support/README.md) use these response types.

@@ -17,7 +17,7 @@ import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { holdAnimationFrames, mount, waitFor } from '../../test-support/mount'
 import { nameLabel } from '../../shared/name-label'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
-import { readView } from '../api/read-responses'
+import { readView } from '../api/read-view'
 import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import type { CopyServices } from '../transcript-copy'
 import { WorkspaceChat } from '../WorkspaceChat'
@@ -90,19 +90,24 @@ export async function mountChat(options: {
   })
   const subscribe: SubscribeToWorkspace = (_target, after, listener) =>
     server.events.subscribe(after, (message) => listener.message(message))
-  await mount(
+  const client = createApiClient(server.fetch)
+  const render = (readOnly = options.readOnly) => (
     <WorkspaceChat
-      client={createApiClient(server.fetch)}
+      client={client}
       copy={options.copy}
       orgId={FAKE_IDS.org}
-      readOnly={options.readOnly}
+      readOnly={readOnly}
       renderTab={options.renderTab}
       subscribe={subscribe}
       viewport={options.viewport}
       workspaceId={FAKE_IDS.workspace}
-    />,
+    />
   )
+  const mounted = await mount(render())
   await waitFor(() => queryByText(debounce), 'the session tabs')
+  return {
+    setReadOnly: (readOnly: boolean) => mounted.rerender(render(readOnly)),
+  }
 }
 
 /**
@@ -112,16 +117,26 @@ export async function mountChat(options: {
  * the row takes from a real path shows the secret value. The tab that
  * `temporary` names is the temporary tab: it draws in italics, and Keep open
  * of its tab menu calls `keep` of the navigation, which changes no view.
+ * A label that hides a secret value has no Copy path. A safe path gets
+ * the optional copy action, as the app gives it.
  */
 export function fileTabs(
   navigation: FilesNavigation,
   temporary: TemporaryTab | null = null,
+  copyPath?: (path: string) => void,
 ): RenderTab {
-  return (tab) => {
+  return (host) => {
+    // These rows hold no Preview or skill tab, so each host tab is a file
+    // or a diff.
+    if (host.kind === 'preview' || host.kind === 'skill') {
+      throw new Error('Only file and diff tabs here')
+    }
+    const tab = host
     const label = labelOf(tab.path)
     const isTemporary =
       temporary !== null &&
       temporary.kind === tab.kind &&
+      'path' in temporary &&
       temporary.path === tab.path
     return {
       title: fileTabName(tab, label),
@@ -143,6 +158,8 @@ export function fileTabs(
         ),
       show: () => navigation.navigate(tab),
       keep: isTemporary ? () => navigation.keep(tab) : null,
+      copyPath:
+        copyPath && label === tab.path ? () => copyPath(tab.path) : null,
     }
   }
 }

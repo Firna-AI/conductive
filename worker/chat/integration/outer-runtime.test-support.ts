@@ -23,8 +23,10 @@ type OuterConfiguration = Partial<
     AppEnv,
     | 'CONDUCTIVE_MODELS'
     | 'CONDUCTIVE_DEFAULT_CHOICE'
+    | 'CONDUCTIVE_STARTING_FAVOURITES'
     | 'GITHUB_APP_PRIVATE_KEY'
     | 'GITHUB_WEBHOOK_SECRET'
+    | 'OPERATOR_GITHUB_IDS'
     | 'PREVIEW_DOMAIN'
   >
 >
@@ -81,7 +83,10 @@ export async function createOuterRuntime(
           config: {
             name: 'outer-chat-tests',
             compatibilityDate: '2026-11-06',
-            compatibilityFlags: ['global_fetch_strictly_public'],
+            compatibilityFlags: [
+              'global_fetch_strictly_public',
+              'enable_request_signal',
+            ],
             exports: {
               Workspace: { type: 'durable-object', storage: 'sqlite' },
             },
@@ -214,8 +219,6 @@ export async function createOuterRuntime(
       headers,
       request,
       restart: async () => {
-        if (!options.persistencePath)
-          throw new Error('The restart fixture needs persistent storage.')
         await runtime.dispose()
         runtime = createRuntime()
         env.DB = await runtime.getD1Database('DB')

@@ -11,12 +11,21 @@ export type TabPlace = { before: WorkspaceTab } | { after: WorkspaceTab }
 /**
  * The key of a tab, or of the mark of the temporary tab. One file or diff
  * keeps its identity when its display mode changes, so the mark, which
- * names no mode, has the key of its tab.
+ * names no mode, has the key of its tab. A port has one Preview tab. A
+ * skill tab holds one skill of one agent. No agent holds a `/`, so the key
+ * of a skill with a `/` in its name stays apart from each other key.
  */
 export function tabKey(tab: WorkspaceTab | TemporaryTab): string {
-  return tab.kind === 'session'
-    ? `session:${tab.sessionId}`
-    : `${tab.kind}:${tab.path}`
+  switch (tab.kind) {
+    case 'session':
+      return `session:${tab.sessionId}`
+    case 'preview':
+      return `preview:${tab.port}`
+    case 'skill':
+      return `skill:${tab.agent}/${tab.name}`
+    default:
+      return `${tab.kind}:${tab.path}`
+  }
 }
 
 /** The visible saved tabs, then the sessions that have no saved place. */
@@ -43,11 +52,10 @@ export function rowTabs(
 
 /** Adds one arriving session's missing place without removing any other place. */
 export function withSessionPlace(
-  view: WorkspaceView | null,
+  view: WorkspaceView,
   sessionId: string,
-): WorkspaceView | null {
+): WorkspaceView {
   if (
-    view === null ||
     view.tabs.some(
       (tab) => tab.kind === 'session' && tab.sessionId === sessionId,
     )
@@ -78,10 +86,9 @@ export function withSessionTabAt(
 
 /** Keeps one place per open session, and appends missing places in creation order. */
 export function withSessionPlaces(
-  view: WorkspaceView | null,
+  view: WorkspaceView,
   open: readonly Session[],
-): WorkspaceView | null {
-  if (view === null) return null
+): WorkspaceView {
   const ids = new Set(open.map((session) => session.id))
   const placed = new Set<string>()
   const tabs = view.tabs.filter((tab) => {
@@ -139,11 +146,12 @@ export function moveTab(
 }
 
 /**
- * The view without the given file and diff tabs, as Close tabs to the right
- * of the tab menu closes them. A session tab closes through the server
- * instead, so this keeps each session tab. A closed temporary tab loses its
- * mark. A closed active tab leaves no active tab, so close it after the
- * row shows another tab. A change that closes nothing gives the same view.
+ * The view without the given file and diff tabs, as Close other tabs and
+ * Close tabs to the right of the tab menu close them. A session tab closes
+ * through the server instead, so this keeps each session tab. A closed
+ * temporary tab loses its mark. A closed active tab leaves no active tab,
+ * so close it after the row shows another tab. A change that closes
+ * nothing gives the same view.
  */
 export function withoutTabs(
   view: WorkspaceView,

@@ -71,7 +71,10 @@ export async function workspaceMachine(
       startedAt: null,
       updatedAt: now,
     }
-    deviceWire({ type: 'command.request', request: record })
+    deviceWire({
+      type: 'command.request',
+      request: record,
+    })
     let stored = await devices.records.create(
       record,
       workspace.tokenHash,

@@ -17,6 +17,7 @@ import { deviceBrokerName } from './paths'
 import { commandPending, DeviceRecords } from './records'
 import { workspaceMachine } from './workspace-machine'
 import type { DeviceStateProjection } from './state'
+import { commandAccessError, commandFailureState } from './mac-access'
 
 export class WorkspaceDevices {
   readonly records: DeviceRecords
@@ -73,15 +74,9 @@ export class WorkspaceDevices {
       commandPending(record)
         ? {
             ...record,
-            state: reason === 'turn_ended' ? 'failed' : 'unavailable',
+            state: commandFailureState(reason),
             updatedAt: this.now(),
-            error: {
-              code: reason,
-              message:
-                reason === 'turn_ended'
-                  ? 'The agent turn has ended.'
-                  : 'The Mac is not available.',
-            },
+            error: commandAccessError(reason),
           }
         : record,
     )
@@ -93,7 +88,8 @@ export class WorkspaceDevices {
       await this.records.tokenHash(record.requestId),
     )
     if (!check.valid) {
-      await this.fail(record.requestId, check.reason)
+      const ended = await this.fail(record.requestId, check.reason)
+      if (commandPending(ended)) return
       await deviceCall(this.env, deviceBrokerName(record.sender.id), {
         type: 'broker.cancel',
         requestId: record.requestId,
@@ -217,15 +213,11 @@ export class WorkspaceDevices {
         if (!check.valid || !alive)
           return {
             ...current,
-            state: check.reason === 'turn_ended' ? 'failed' : 'unavailable',
+            state: commandFailureState(check.reason),
             updatedAt: this.now(),
-            error: {
-              code: check.valid ? 'device_unavailable' : check.reason,
-              message:
-                check.reason === 'turn_ended'
-                  ? 'The agent turn has ended.'
-                  : 'The Mac is not available.',
-            },
+            error: commandAccessError(
+              check.valid ? 'device_unavailable' : check.reason,
+            ),
           }
         if (
           state === 'waiting' ||

@@ -1,21 +1,9 @@
+import type {
+  ModelListCheck,
+  UnlistedModel,
+} from '../../../../src/ui/components/settings/modelListCheck'
 import type { AgentChoice } from './agents'
 import type { ChatItem } from './conversations'
-
-/**
- * A model of the app that the model list of an own endpoint does not name:
- * its label in the picker, and the ID that the agent sends.
- */
-type UnlistedModel = { label: string; id: string }
-
-/**
- * The last read of the model list of an own endpoint that lacks models of
- * the app: those models, and when the read ran. A read that fails keeps the
- * last list and its time.
- */
-export type ModelListCheck = {
-  unlisted: readonly UnlistedModel[]
-  checked: string
-}
 
 /** The Claude model that the list of Cal's proxy does not name. */
 const fable: UnlistedModel = { label: 'Fable 5.1', id: 'claude-fable-5-1' }
@@ -36,8 +24,18 @@ export const keptModelCheck: ModelListCheck = {
 }
 
 /**
- * The labels of the models that the pickers of Cal leave out, because the
- * list of the proxy does not name them. A model that the proxy serves but
+ * The last read of the list of the gateway of Acme for Claude, the endpoint
+ * of the org login of Acme. It lacks Fable 5.1 too.
+ */
+export const gatewayModelCheck: ModelListCheck = {
+  unlisted: [fable],
+  checked: '12 minutes ago',
+}
+
+/**
+ * The labels of the models that a picker leaves out, because the list of
+ * the endpoint does not name them: the pickers of Cal on his proxy, and the
+ * pickers on the org login of Acme. A model that the endpoint serves but
  * does not list is left out too.
  */
 export const unlistedLabels: readonly string[] = proxyModelCheck.unlisted.map(

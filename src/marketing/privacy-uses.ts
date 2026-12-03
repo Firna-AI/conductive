@@ -1,5 +1,6 @@
-import { productName } from '../../docs/mockups/src/brand'
+import { productName } from '../shared/brand'
 import { list, paragraph, text, type LegalDocument } from './legal-text'
+import { privacyOperationItems } from './privacy-operations'
 
 /**
  * The section of the privacy notice that lists the personal data that
@@ -37,10 +38,28 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         token for your account. ${productName} stores it encrypted, for
         every account, also while you wait for app access. It uses the
         token to read GitHub for you, and for the git calls of your
-        turns. It reads your repository rights and merge method. A merge
-        uses the token of the member who clicks. Continue fetches the
-        latest default branch with the token of the member who clicks
-        Continue.`,
+        turns. It reads your repository rights and merge method.
+        It reads the current branch list with your token and stores no copy
+        of that list. It checks named branches other than the default before
+        creating a workspace. This check uses the GitHub token of the member
+        who requests the workspace. Selecting a merge action or Ready for
+        review uses your GitHub token. Add to merge queue uses it to mark a
+        draft ready. An automatic merge uses the stored GitHub token of the
+        member who added the last pull request that the queue asks GitHub
+        to merge. The queue sends agent turns as the member who added the
+        pull request. Continue fetches the branch that the pull request
+        merged into with the token of the member who clicks Continue.
+        If that branch no longer exists, it fetches the default branch.
+        A repository change fetches the latest default branch of the new
+        repository with the token of the member who changes the repository.
+        For a workspace outside the merge queue, ${productName} fetches
+        the default branch if GitHub deletes its base or changes the default
+        branch it follows. The cloud computer uses the new base only after
+        the fetch succeeds. When no member starts the move, the fetch
+        uses the workspace owner's GitHub token. This includes moves from
+        GitHub events, automatic retries, and resumes of stopped cloud
+        computers. A merge queue base fetch also uses the workspace owner's
+        GitHub token.`,
       text`The waitlist: a new account without app access waits while the
         waitlist is on or sign-ups are paused. It sees only the waitlist.
         When the waitlist is off and sign-ups are not paused, open sign-up
@@ -84,60 +103,88 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         second cookie protects the GitHub sign-in while it runs. A third
         cookie keeps the screen that you left for GitHub, for up to 1 hour.`,
       text`Your orgs: the orgs, members, roles, invites, sections,
-        repositories, workspaces, routines, scripts, and settings that you and your
+        repositories, workspaces, automations, scripts, and settings that you and your
         team make. Each invite includes the invited email address. They
         run the service.`,
-      text`Routines: the prompt, the triggers, and the author filters of
-        each routine, with the GitHub accounts that a filter names. Each
-        run keeps its owner, its agent, its trigger, its state, and its pull
-        request. A skipped
+      text`Automations: the prompt, the triggers, the chosen org secrets, and
+        the author filters of each automation, with the GitHub accounts
+        that a filter names. Each run keeps its owner, its agent, its trigger,
+        its state, and its pull request. Each run workspace records the
+        chosen secrets as pre-approved by the owner. Its agents use them
+        without a new request. A skipped
         run keeps the GitHub login of the account outside the org whose
-        event it skipped. They run the routines and show their runs.`,
-      text`Keys and logins: the env var values of each org, and your
-        agent logins. An own endpoint login holds the endpoint address and
-        its key. ${productName} stores these values encrypted. It
-        uses your login only for the turns of the sessions that you start,
-        also the sessions that the runs of your routines start. The one
+        event it skipped. They run the automations and show their runs.`,
+      text`Keys and logins: the env var values and agent logins of each
+        org, the values of its secrets, and your personal agent logins. An
+        own endpoint login holds the endpoint address and its key.
+        ${productName} stores these values encrypted. It
+        uses a login only for the turns of sessions on it, including
+        automation runs. The one
         exception is that ${productName} reads an own endpoint's model list
         with its key, at the times in Endpoint models below.
-        The messages of other members in those sessions use it only when
-        you let other members use that login. ${productName} keeps agent
+        A personal login serves the sessions that its owner starts on it.
+        Other members use a personal login in those sessions only when its
+        owner allows it. Each member can send messages on a session's org
+        login. ${productName} keeps agent
         logins outside cloud computers. Each turn gets only a temporary
         credential for model requests through ${productName} while that
         turn runs. ${productName} renews your saved ChatGPT sign-in itself.
         An own endpoint's address and key never reach a cloud computer.
         ${productName} starts turns only with supported agent software.`,
+      text`Secrets: the Secrets settings of an org keep the name, the
+        description, and the value of each secret. They also keep the member
+        who added it, whether it is for all agents, and the admin and the
+        time of each reveal. ${productName} keeps the approvals of each
+        session and the pre-approvals of each workspace. It also keeps a
+        value that a member gives an agent, for 15 minutes or until its
+        workspace is archived. They let an agent use a secret in a command
+        only after a member allows it.`,
       text`Endpoint models: ${productName} reads the endpoint's model list
-        with its key when you save the login or press Refresh on your account
-        page. When you save a Codex endpoint whose address gives no model
-        list, it can read the list a second time, at that address with /v1
-        added. When only that read gives a list, it saves the address with
-        /v1 added. It also reads the list in the background when a turn on
-        that login starts, at most once in 10 minutes. It stores the model
+        with its key when you or an admin save the login or select Refresh. For a
+        personal login, you use Refresh in your Account settings. For an org
+        login, an admin uses Refresh on the Agents tab of the org settings.
+        When you or an admin save a Codex endpoint whose address gives no
+        model list, it can read the list a second time, at that address with
+        /v1 added. When only that read gives a list, it saves the address
+        with /v1 added. It also reads the list in the background when a turn
+        on that login starts, at most once in 10 minutes. It stores the model
         IDs from the last list it could read to set the models in your
-        pickers.`,
+        pickers. For an org endpoint, that list sets the pickers of every
+        member on the org login.`,
       text`Own endpoints: ${productName} sends each model request of a turn
         on an own endpoint login to that endpoint, with its key. The endpoint
         gets the messages, the files, and the command results of each turn
         on the login, whoever sent the message.`,
       text`Your work: ${productName} keeps your messages, including those
-        sent by pull request bar actions, and the answers of the agents as
-        the chat history of each workspace.
+        sent by pull request bar actions and by Explain, and the answers of
+        the agents as the chat history of each workspace.
+        It also keeps messages from the merge queue.
         Messages from agent tools end with Sent by: and a link to the
         sending session. The chat history keeps that link.
+        Explain sends a message for you that quotes the text that you
+        select, with the text around it and a link to its session. The new
+        session keeps that quote and its place, so that the chat marks it.
         A stop through agent tools also records the sending session.
         This includes a close that stops a running turn. The chat and
         copied transcripts name that session with Stopped from and its link.
-        The chat history also records
-        who used Continue, the new branch, and the branch it starts from. It keeps
-        the last file list and the last summary of changes of each
-        workspace. With the chat history, it keeps each list of the
-        servers that run in the cloud computer of a workspace: the port,
-        a short program name, and the folder of each server. The files
-        that you attach to a message stay in the
-        storage of ${productName} at Cloudflare. When the agent starts
-        work on the message, ${productName} copies them to the cloud
-        computer of the workspace.`,
+        The chat history also records who used Continue, the new branch,
+        and the branch it starts from. It also records who changed the
+        repository of a workspace, the new repository, and the new branch.
+        It also records who changed the capabilities of a workspace, and
+        the names of the secrets that changed. It keeps the last file list
+        and the last summary of changes of each workspace. With the chat
+        history, it keeps each list of the servers that run in the cloud
+        computer of a workspace: the port, a short program name, and the
+        folder of each server. It also keeps the latest list of the skills
+        of each workspace, with the name and the description of each skill.
+        The files that you attach to a message stay in the storage of
+        ${productName} at Cloudflare until the agent starts work on the
+        message. The cloud computer of the workspace then downloads them.
+        When the cloud computer has a file and its first start succeeded,
+        ${productName} deletes its own copy. The file stays in the cloud
+        computer. Removing the workspace from the list keeps its chat
+        history until the org is deleted.`,
+      ...privacyOperationItems,
       text`Mac commands: ${productName} keeps each request and its result.
         They record the command, its folder, its reason, its time limit,
         and the output. A request also names the Mac that gets it.
@@ -146,9 +193,15 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         permissions stay only on your Mac. The Mac saves timed permissions,
         including the end time set by Extend. Permission until you stop
         stays only in memory and ends when you quit the Mac app or sign out.`,
+      text`Secret requests: ${productName} keeps each request of an agent
+        for a secret, and its result, in the chat history. They record the
+        names, the reason, the command that the agent said it would run, the
+        member who answered, and what let the command run. They never hold a
+        value or the output of the command.`,
       text`Your code: your repositories and files live in the cloud
         computers that ${productName} runs for your org. ${productName}
-        reads a file or a diff when you open it, to show it to you. The
+        reads a file, a diff, or the text of a skill when you open it, and
+        a picture that an agent answer shows, to show it to you. The
         agents send their model requests through ${productName} to
         Anthropic, OpenAI, or the chosen endpoint.
         Agent settings in the repository can send them to another address
@@ -160,9 +213,28 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         of them to its logs. ${productName} still keeps the chat history and
         the Mac command records above.`,
       text`GitHub events: the state of the pull requests and the checks
-        of your branches, which GitHub sends to ${productName}. A routine
+        of your branches, and the new name, owner, or default branch of a
+        repository, which GitHub sends to ${productName}. An automation
         also uses the GitHub accounts that open, push to, or merge a pull
         request, to decide whether the event starts a run.`,
+      text`For each merge queue, ${productName} keeps its repository and
+        default branch. Each entry records its workspace, pull request,
+        place, member who added it, state, and the time of each step.
+        The queue uses these records and GitHub events to run and show its
+        progress to the org. For the workspace list, ${productName}
+        temporarily stores your write access and when GitHub checked it.
+        It also stores open pull request bases, whether they come from
+        forks, and whether the default branch needs GitHub's queue.`,
+      text`Merge records: ${productName} keeps one record for each merged
+        pull request of a workspace branch. This includes each pull request
+        that the queue merges. The record holds the GitHub
+        repository ID, the pull request number, the org, the workspace, the
+        workspace owner at the time of the record, the merge time from
+        GitHub, and the time of the record. ${productName} writes it when it
+        reads a merged pull request from GitHub for a workspace, and when
+        GitHub sends the event of the merge, also for an archived workspace.
+        The records are for the counts of merged pull requests on the Stats
+        tab of your Account settings.`,
       text`Feedback: your message and any screenshots help the team answer
         questions, find problems, and improve ${productName}. Each message
         includes your ${productName} user ID, GitHub user ID and login, the
@@ -173,14 +245,21 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         metadata, such as a photo's location, from selected screenshots
         before sending. The reply address is your primary verified email
         on GitHub, when available.`,
+      text`Feedback send records: ${productName} keeps your user ID, hashed
+        delivery identifiers, random identifiers, attempt times, delivery
+        status, and active request counts. They limit feedback sends and
+        prevent duplicate emails. These records hold no message, screenshot,
+        email address, or secret.`,
       text`Panel sizes: your browser keeps the sizes of the panels of the
         app. They stay in your browser.`,
       text`Last workspaces: your browser keeps the address of the last
         workspace page that you opened in each org. The address holds the
-        IDs of the org, the workspace, and the session or the preview. It
-        can also hold the name of a tool and the path of an open file. A
-        switch to the org opens that page again. The addresses stay in your
-        browser, also after you sign out, until you clear its saved data.`,
+        IDs of the org, the workspace, and the session, the preview, the
+        port of a preview, or the terminal. It can also hold the name of a
+        tool, the path of an open file, or the agent and the name of an
+        open skill. A switch to the org opens that
+        page again. The addresses stay in your browser, also after you sign
+        out, until you clear its saved data.`,
     ),
     paragraph`Where data protection law requires a lawful basis, the
       operator relies on performance of a contract to provide the

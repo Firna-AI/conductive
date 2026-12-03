@@ -27,6 +27,8 @@ function build(id: string, state: ImageBuild['state']): ImageBuild {
     completedAt: ended ? now : null,
     durationMs: ended ? 134_000 : null,
     error: null,
+    storageTotalBytes: null,
+    storageFreeBytes: null,
   }
 }
 
@@ -37,8 +39,10 @@ function view(builds: BuildsResponse) {
       builds={builds}
       log={[]}
       now={now}
+      onRetrySkills={() => undefined}
       org={{ id: 'firna', name: 'Firna', role: 'member' }}
       settings={settings}
+      skills={{ status: 'loading' }}
       timeZone="UTC"
       viewport="desktop"
     />

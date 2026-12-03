@@ -18,15 +18,13 @@ mac:
   identity: '-'
   hardenedRuntime: false
   notarize: false
-  target:
-    - target: dmg
-      arch: [arm64, x64]
-    - target: zip
-      arch: [arm64, x64]
+  # The package commands choose the architectures with --arm64 and --x64.
+  # An arch list here would override those flags.
+  target: [dmg, zip]
 dmg:
   writeUpdateInfo: false
 publish:
-  # Keep owner and repo equal to sourceRepository in docs/mockups/src/brand.ts.
+  # Keep owner and repo equal to sourceRepository in src/shared/brand.ts.
   provider: github
   owner: Firna-AI
   repo: conductive

@@ -1,8 +1,10 @@
 # Workspace menu
 
 This doc holds the requirements and the decisions in force for the menu
-of a workspace row. The menu moves, reassigns, renames, and archives the
-workspace of its row, and it copies the link of that workspace. It belongs
+of a workspace row, which the header of the open workspace also opens.
+The menu moves, reassigns, renames, and archives the
+workspace of its row, and it copies the link of that workspace. It also
+adds the workspace to the merge queue, or removes it. It belongs
 to
 [Workspaces and sandboxes](workspaces-and-sandboxes.md). The terms are
 those of the [architecture doc](../architecture.md#terms). A decision
@@ -10,7 +12,9 @@ number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. The
 [mockup catalogue](../mockups/catalogue.md) draws the menu at
 `app/workspace-menu`, on desktop and on a phone, and in the flow
-`user-flows/archive-from-list`.
+`user-flows/archive-from-list`. It draws the menu of a nested row at
+`app/sub-workspaces/menu`, and the menu of the header at
+`app/workspace-menu/header`.
 
 ## The menu
 
@@ -18,19 +22,26 @@ number names a dated record, as
   person can use, as [Who sees each action](#who-sees-each-action) says.
   This holds in the sidebar and on the list page, in the desktop layout
   and in the phone layout.
-- This includes routine run workspaces, as
-  [A run is a workspace](routine-runs.md#a-run-is-a-workspace) says.
-- The menu holds Move to section, Reassign to, Rename, Copy link, and
-  Archive, in that order. A line comes before Archive.
+- This includes automation run workspaces, as
+  [A run is a workspace](automation-runs.md#a-run-is-a-workspace) says.
+- The header of the open workspace has the same menu, as
+  [The menu in the header](#the-menu-in-the-header) says.
+- The menu holds Move to section, Reassign to, Rename, Copy link, Add to
+  merge queue, and Archive, in that order. A line comes before Add to
+  merge queue and Archive, when the menu shows either of them.
+- On a queued row, Remove from queue takes the place of Add to merge
+  queue. [Merge queue in the app](merge-queue-in-the-app.md) gives both.
 - On 9 November 2026 the user chose the four actions that change the
   workspace. On 12 November 2026 the user added Copy link, as
-  [Copy link](#copy-link) says.
+  [Copy link](#copy-link) says. On 22 November 2026 the user added Add to
+  merge queue (decision 317).
 - Other actions, such as Pin and Mark as unread, were rejected for the
-  menu, because the user chose these five actions.
+  menu, because the user chose these actions.
 - Each action other than Copy link changes the workspace of its row, also
   while another workspace is open.
 - Each such action changes only its own part of the workspace: the
-  section, the owner, the name, or the archive state.
+  section, the owner, the name, the archive state, or its entry in the
+  merge queue.
 - Archive can also advance the activity time, as [Archive](#archive) says.
 - The reply to an action does not bring back an older value of another
   part, such as an older state of the workspace.
@@ -46,7 +57,8 @@ number names a dated record, as
   the menu opens as a sheet.
 - No row has a button for the menu, on any screen. A touch screen gets
   no other way to open it. A long press of a finger still only lifts the
-  row for a drag.
+  row for a drag. On a nested row, it does nothing, as
+  [Moves](sub-workspaces.md#moves) says.
 - Reason: the user asked for no such button, for the Archive shortcut as
   it was, and for a right click that opens the menu. A More button on
   each row, or only on touch screens, was rejected for that reason.
@@ -75,6 +87,35 @@ number names a dated record, as
   [Sections](orgs-and-members.md#sections) says.
 - The app adds no keys that run an action of the menu directly.
 
+## The menu in the header
+
+- The name of the open workspace in its header is a button. A press on it
+  opens the menu of its row below the name. In the phone layout, the menu
+  opens as a sheet. A second press on the name closes the menu.
+- The name shows no caret. It looks like the name, and only a hover or a
+  press shows that it is a button.
+- The user asked on 17 November 2026 for the menu in the header, and then
+  chose a press on the name.
+- A right click on the header bar was rejected. In the Mac app the bar
+  moves the window, so macOS takes its presses and the page never hears a
+  right click there. The name is a button, so it takes its press in the
+  Mac app too, as [the Mac app](desktop-app.md) says of the controls of a
+  top bar.
+- A right click on the header opens the menu of the browser, as before.
+- The menu has the same actions, for the same people, as the menu of the
+  row, as [Who sees each action](#who-sees-each-action) says. It shows
+  only when the list of the org has loaded and shows the workspace,
+  because the list gives the section and the tree of the workspace.
+  Otherwise the name is plain text.
+- Each action works as in the menu of the row, with one exception: Rename
+  puts its field in the header, in place of the name, as
+  [Rename](#rename) says.
+- The rules of [Opening and closing](#opening-and-closing) hold for the
+  menu in the header too. When the menu closes, the focus goes back to the
+  name.
+- The name takes the focus as other buttons do. Enter or Space on it opens
+  the menu.
+
 ## Who sees each action
 
 - The menu shows only the actions that the person can use. An action that
@@ -101,6 +142,12 @@ number names a dated record, as
   [What members of a suspended org keep](operator-actions.md#what-members-of-a-suspended-org-keep)
   says.
 - Move to section shows only when the org has more than one section.
+- A nested row has no Move to section, as
+  [Moves](sub-workspace-list.md#moves) says. A queued row has none either,
+  because it shows in no section.
+- Add to merge queue and Remove from queue show only to a member with
+  write access or more to the repository. Add to merge queue shows only
+  for a workspace that can join.
 - A change of the role, the workspace, or the org can take an action away
   while the menu is open. The menu then drops that action and its choices.
   Copy link stays, so the menu stays open.
@@ -131,6 +178,8 @@ number names a dated record, as
   sheet, under the name of the workspace.
 - A choice of another section moves the workspace to the top of that
   section. A choice of the section of the workspace changes nothing.
+- The move also moves each workspace nested under the row, as
+  [Moves](sub-workspaces.md#moves) says.
 - When the move fails, the row goes back to its place, and a toast names
   the failure.
 
@@ -151,6 +200,8 @@ number names a dated record, as
 
 - Rename puts a field in the row, in place of the name and the time. The
   field holds the name, and the name is selected.
+- Rename in the menu of the header puts the field in the header, in place
+  of the name. The field works as the field of the row.
 - A double click on a row of the sidebar also opens this field, when the
   menu of the row offers Rename. A double click with a modifier key does
   not. The user asked for it on 12 November 2026.

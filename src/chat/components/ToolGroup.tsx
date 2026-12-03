@@ -18,13 +18,10 @@ import {
   toolEnding,
   toolVerb,
 } from '../../shared/transcript/tool-words'
-import { LeftOut } from '../../../docs/mockups/src/components/chat/LeftOut'
-import {
-  leftOutOfCall,
-  leftOutOfRun,
-} from '../../../docs/mockups/src/components/chat/lostCopy'
-import styles from '../../../docs/mockups/src/components/chat/ToolGroup.module.css'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
+import { LeftOut } from '../../ui/components/chat/LeftOut'
+import { leftOutOfCall, leftOutOfRun } from '../../ui/components/chat/lostCopy'
+import styles from '../../ui/components/chat/ToolGroup.module.css'
+import { classes } from '../../ui/components/common/classes'
 import { useFold, type Fold } from './useFold'
 
 const icons: Readonly<Record<ToolCall['kind'], LucideIcon>> = {
@@ -57,7 +54,7 @@ export function CallLine(props: { call: ToolCall }) {
       {call.state === 'running' ? (
         <Spinner color={theme.colors.muted} size={12} />
       ) : null}
-      {ending ? <span className={styles.detail}>{ending}</span> : null}
+      {ending ? <span className={styles.ending}>{ending}</span> : null}
     </>
   )
 }

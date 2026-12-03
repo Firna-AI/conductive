@@ -33,6 +33,7 @@ export async function createHarness(
     SESSION_SIGNING_KEY: btoa('s'.repeat(32)),
     BOAT_API_KEY: 'boat-first',
     BOAT_ORG_ID: 'app-org',
+    PROVIDER_SWITCH: 'on',
     BOAT_KEY_ENCRYPTION_KEY: btoa('e'.repeat(32)),
   }
   const native = await createNativeRuntime(
@@ -126,6 +127,13 @@ export async function createHarness(
       await native.reset()
       await db.batch(
         [
+          'job_runs',
+          'job_steps',
+          'e2b_traffic_tokens',
+          'e2b_snapshot_mappings',
+          'e2b_create_operations',
+          'provider_assignment_events',
+          'idle_stop_events',
           'chat_attachments',
           'github_webhook_deliveries',
           'github_connections',
@@ -143,8 +151,8 @@ export async function createHarness(
           'terminal_credentials',
           'workspace_tokens',
           'section_preferences',
-          'routine_runs',
-          'routines',
+          'automation_runs',
+          'automations',
           'workspaces',
           'sections',
           'repositories',
@@ -164,6 +172,18 @@ export async function createHarness(
           'oauth_states',
         ].map((table) => db.prepare(`DELETE FROM ${table}`)),
       )
+      await db
+        .prepare(
+          `UPDATE provider_assignment_settings SET weights_json = '{"boat":100}',
+           updated_at = NULL, updated_by_user_id = NULL WHERE id = 1`,
+        )
+        .run()
+      await db
+        .prepare(
+          `UPDATE idle_stop_settings SET minutes = 30, updated_at = NULL,
+           updated_by_user_id = NULL WHERE id = 1`,
+        )
+        .run()
       await db
         .prepare(
           `UPDATE signup_settings SET paused = 0, updated_at = NULL, updated_by_user_id = NULL,

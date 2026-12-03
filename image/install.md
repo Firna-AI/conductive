@@ -35,14 +35,29 @@ The Worker installs no separate tool source files or launcher.
 
 The command first runs the apt part. It installs `ttyd` and `tmux` with
 `terminalPackagesCommand()`, then `gh`, with apt. It disables and masks the
-package's own ttyd service. `imagePackagesVersion()` hashes this part alone,
-so a new release does not change it. Each build job and each software image
-row records the version of the part that its command ran. A later build
-reads the version that its source image holds. When that version is
-current, the command first checks the image. When `dpkg-query` finds the
-three packages installed and `systemctl is-enabled ttyd.service` prints
-`masked`, the command skips apt. Otherwise, and for a software image build
-from the base image, it runs the apt part.
+package's own ttyd service.
+
+The `apt-get update` of the apt part adds
+`-o Acquire::AllowReleaseInfoChange::Label=true`, so apt accepts a changed
+`Label` in the release file of a source. The Boat base image holds
+`ondrej/php`, a Launchpad apt source of PHP packages. Its `Label` changed to
+`PPA for PHP (deprecated)`. Without the option, `apt-get update` fails with
+exit code 100 while the cached lists hold the old `Label`. apt still checks
+the signatures. A changed `Origin` or `Codename` still stops the update.
+
+`imagePackagesVersion()` hashes this part alone, so a new release does not
+change it. A change of the part's text, such as an apt option, changes this
+version. It also changes the app software version, which hashes the release
+version and the whole install command. Each build job and each software
+image row records the version of the part that its command ran.
+
+A later build reads the version that its source image holds. When that
+version is current, the command first checks the image. When `dpkg-query`
+finds the three packages installed and `systemctl is-enabled ttyd.service`
+prints `masked`, the command skips apt. Otherwise, and for a software image
+build from the base image, it runs the apt part. So after a change of the
+part, the next build or refresh from each image with an older version runs
+the apt part once.
 
 The release part runs as root with `umask 022`, so services that run as
 `user` can read the release files. When `/opt/conductive/current/conductive`
@@ -126,6 +141,7 @@ previous -> versions/<previous-version>
 pending                         # JSON start journal, absent after confirmation
 update.lock                     # exclusive background-check lock
 update-apply.lock               # exclusive apply/confirmation lock
+part-publish.lock               # lock of the last check and rename of a part
 versions/<version>/conductive
 versions/<version>/parts.json
 versions/<version>/sdk-helper -> /opt/conductive/parts/<sdk-helper-sha256>
@@ -143,30 +159,61 @@ parts/<system-sha256>/*          # scripts, units, wrapper, and udev rule
 The links use absolute targets under the configured root. The Node part
 removes the archive's top folder. The SDK helper archive has its entry
 point at the part root. The complete marker is written last. An interrupted check can
-leave incomplete version folders and `.partial` part folders. Those
-folders never qualify for apply. A later check replaces them.
+leave incomplete version folders and private `.partial-<process ID>`
+part folders. Those folders never qualify for apply. A later check or
+collection replaces them.
+
+Apply reads `parts.json` of the version that it starts. A part is
+present when its folder has the `complete` marker and the entry files of
+its role: `bin/node`, `sdk-helper.mjs`, or `runner-start.sh` and
+`install-system.sh`. Apply downloads each missing part again, with the
+digest check of a check. It takes no download lock. All part downloads
+of one apply share a limit of 60 seconds. A failed download logs a
+warning, and apply goes on. Each unpack, by a check or by apply, writes
+into the private folder `parts/<sha256>.partial-<process ID>`. It holds
+`part-publish.lock` only for the last presence check and the rename, and
+it keeps a part that is present. Collection removes a private folder
+that an interrupted unpack leaves.
 
 Apply calls `current/system/install-system.sh`. That script installs all
 release units into `/etc/systemd/system`, copies the udev rule, sets the
 system Git credential helper, and links the `gh` wrapper. It also links
 `/usr/local/bin/conductive` to `/opt/conductive/current/conductive`.
-That program serves workspace commands, MCP, previews, Git credentials, and release updates.
+That program serves workspace commands, MCP, previews, Git credentials, release updates, and the disk hold.
 The credential alias `/usr/local/bin/conductive-git-credential` links to the
 same program and selects `git-credential`.
 It runs
-`systemctl daemon-reload` and enables the runner, relay, terminal, and
-check timer. It starts no service and changes no package.
+`systemctl daemon-reload` and enables the runner, relay, terminal, check
+timer, disk hold timer, and disk hold path unit. It changes no package,
+and it starts no stopped service.
+A changed start of a running unit, such as its commands, user, or
+environment, applies only at the next start of that unit. The reload
+applies a changed `OOMPolicy` of a running unit at once.
+Last, it restarts the relay when the relay runs, without waiting.
+Boat starts the relay at boot, before the runner pre-start step applies a
+release, so the relay otherwise keeps the release that was active at boot.
+The socket holds port 7682 during the restart. A failed restart prints a
+warning, and the installer still succeeds.
 
 The release units are:
 
 - `conductive-update-check.service`: root background download.
-- `conductive-update-check.timer`: boot and hourly checks.
+- `conductive-update-check.timer`: boot checks and a check every 10 minutes.
+- `conductive-disk-hold.service`: root command to set the ext4 disk hold.
+- `conductive-disk-hold.timer`: boot check and a check every five minutes.
+- `conductive-disk-hold.path`: starts the hold service when the restore marker changes.
 - `conductive-runner.service`: root activation in pre-start, then the Rust runner as `user`.
 - `conductive-preview-relay.service` and `.socket`: Rust relay as `user`.
 - `conductive-terminal.service` and `conductive-terminal-sessions.service`: terminal services as `user`.
 
 The runner pre-start step runs apply only when `/run/conductive/workspace-ready` exists.
 Relay and terminal restarts do not change the selected release.
+A running runner also runs apply itself, through `sudo -n`, when its
+workspace is idle and its own release is confirmed. It then executes the new
+`current/system/runner-start.sh` in the same process, as the
+[runner service guide](../runner/service/README.md) says. The apply runs
+the same system installer, which restarts no unit. So the relay and
+terminal keep their running release until they start again.
 The runner, relay, and terminal entry points use `current/system/`.
 The runner executes `/opt/conductive/current/conductive runner`. It resolves
 its private Node and SDK helper beside that executable. The relay executes

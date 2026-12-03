@@ -26,7 +26,8 @@ function isWork(item: TranscriptItem, turnId: string): item is WorkItem {
 
 /**
  * The parts of a turn: the positions of its items in the chat, split at
- * each of its messages. A message starts a part and belongs to none.
+ * each of its messages and wake lines. A message or a wake line starts a
+ * part and belongs to none, so it never folds.
  */
 function partsOf(
   items: readonly TranscriptItem[],
@@ -34,7 +35,8 @@ function partsOf(
 ): number[][] {
   const parts: number[][] = [[]]
   for (const position of positions) {
-    if (items[position].kind === 'user') parts.push([])
+    const { kind } = items[position]
+    if (kind === 'user' || kind === 'wake') parts.push([])
     else parts.at(-1)?.push(position)
   }
   return parts
@@ -116,4 +118,23 @@ export function foldedWork(
         return answer === null ? [] : runsOf(items, turn.id, part, answer)
       }),
     )
+}
+
+/**
+ * The ID of the first message of the newest answer, once its turn ended:
+ * the answer of the last part of the newest turn, which stays in view when
+ * its work folds. Null while a turn runs, and when that part has no agent
+ * message, such as after a failure with no answer.
+ */
+export function newestAnswer(transcript: Transcript): string | null {
+  const newest = transcript.turns.at(-1)
+  if (transcript.turn !== null || !newest) return null
+  if (!hasEnded(transcript, newest.id)) return null
+  const { items } = transcript
+  const positions = items.flatMap((item, position) =>
+    turnOf(transcript, item) === newest.id ? [position] : [],
+  )
+  const part = partsOf(items, positions).at(-1) ?? []
+  const answer = answerOf(items, part, new Set())
+  return answer === null ? null : items[answer].id
 }

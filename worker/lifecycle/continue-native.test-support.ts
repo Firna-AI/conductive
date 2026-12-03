@@ -1,18 +1,12 @@
 import { execFile } from 'node:child_process'
-import {
-  chmod,
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import process from 'node:process'
 
 import { onTestFinished } from 'vitest'
 
 import { isolatedProcessEnvironment } from '../test-support/process-environment'
+import { testDirectory } from '../test-support/test-directory'
 import type { CommandResult } from '../sandbox/provider'
 import { FakeGitHubGit } from './fake-github-git-test-support'
 import { shellQuote } from './commands'
@@ -25,9 +19,8 @@ import {
 import { localWorkCommand, localWorkResult } from './local-work'
 
 export async function continueNativeFixture(trackIgnored = false) {
-  const parent = resolve('.context/pull-request-bar-actions/milestone-7/native')
-  await mkdir(parent, { recursive: true })
-  const root = await mkdtemp(join(parent, 'case-'))
+  const files = await testDirectory('continue-')
+  const root = files.path
   const home = join(root, 'home')
   const directory = join(home, "working repo's folder")
   const seed = join(root, 'seed')
@@ -66,7 +59,7 @@ export async function continueNativeFixture(trackIgnored = false) {
                 : null
               : 0,
             stdout,
-            stderr: stderr || error?.message || '',
+            stderr,
             timedOut: false,
           }),
       )
@@ -120,8 +113,11 @@ export async function continueNativeFixture(trackIgnored = false) {
   })
   const origin = await server.listen()
   onTestFinished(async () => {
-    await server.close()
-    await rm(root, { recursive: true, force: true })
+    try {
+      await server.close()
+    } finally {
+      await files.remove()
+    }
   })
   const helper = join(root, 'legacy-helper')
   await writeFile(
@@ -145,18 +141,33 @@ export async function continueNativeFixture(trackIgnored = false) {
       installationId: 1,
     },
   }
-  // Only the HOME of the command is the home of the cloud computer. The
-  // fixture folders can also start with /home/user, in a checkout there.
+  // Map only the cloud computer's HOME assignment, not fixture paths.
   const map = (command: string) =>
     command
       .replaceAll('HOME=/home/user ', `HOME=${shellQuote(home)} `)
+      .replaceAll(
+        'GIT_CEILING_DIRECTORIES=/home/user ',
+        `GIT_CEILING_DIRECTORIES=${shellQuote(home)} `,
+      )
       .replaceAll('/tmp/conductive-continue', join(root, 'continuations'))
+      .replaceAll('/tmp/conductive-base-change', join(root, 'base-changes'))
+      .replaceAll('cd /tmp', `cd ${shellQuote(root)}`)
       .replaceAll('/usr/local/bin/conductive-git-credential', helper)
       .replaceAll(
         'https://github.com/example/repository.git',
         `${origin}/repository.git`,
       )
-  const execute = (command: string) => run('/bin/sh', ['-c', map(command)])
+  const execute = (command: string) => {
+    const mapped = map(command)
+    const unmapped = mapped.replaceAll(root, '<fixture>')
+    if (
+      /\bsudo\b|systemctl|\/(?:opt|run|home\/user|tmp)(?:\/|\b)|\/usr\/local\/bin\/conductive|https:\/\/github\.com\//.test(
+        unmapped,
+      )
+    )
+      throw new Error('The native command keeps a production operation')
+    return run('/bin/sh', ['-c', mapped])
+  }
   return {
     root,
     home,
@@ -167,6 +178,8 @@ export async function continueNativeFixture(trackIgnored = false) {
     server,
     credentialIds,
     git,
+    seedGit,
+    pushBase: () => seedGit('push', '--quiet', remote, 'main'),
     remoteGit,
     write: (file: string, content: string) =>
       writeFile(join(directory, file), content),

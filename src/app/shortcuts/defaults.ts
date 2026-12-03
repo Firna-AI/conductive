@@ -22,7 +22,7 @@ const defaults: Readonly<Record<PlainId, Defaults>> = {
   'account-page': { mac: ['Meta+,'], other: ['Ctrl+,'] },
   'create-org': { mac: [], other: [] },
   'send-feedback': { mac: ['Alt+Meta+F'], other: ['Alt+Shift+F'] },
-  'toggle-sidebar': { mac: ['Meta+B', '['], other: [] },
+  'toggle-sidebar': { mac: ['Meta+B', '['], other: ['Ctrl+B', '['] },
   'toggle-right-column': {
     mac: ['Alt+Meta+B', ']'],
     other: ['Alt+Shift+B', ']'],
@@ -75,9 +75,13 @@ const defaults: Readonly<Record<PlainId, Defaults>> = {
   },
   'fix-checks': { mac: ['Alt+Meta+X'], other: ['Alt+Shift+X'] },
   'resolve-conflicts': { mac: [], other: [] },
+  'merge-latest': { mac: [], other: [] },
   'address-review': { mac: [], other: [] },
   'commit-and-push': { mac: ['Shift+Meta+Y'], other: ['Ctrl+Shift+Y'] },
+  'mark-ready-for-review': { mac: [], other: [] },
   'merge-pull-request': { mac: ['Shift+Meta+M'], other: ['Ctrl+Shift+M'] },
+  'add-to-merge-queue': { mac: [], other: [] },
+  'remove-from-merge-queue': { mac: [], other: [] },
   'continue-after-merge': { mac: [], other: [] },
   'open-pull-request': { mac: ['Shift+Meta+G'], other: ['Ctrl+Shift+G'] },
   'go-to-all-files': { mac: [], other: [] },
@@ -85,6 +89,7 @@ const defaults: Readonly<Record<PlainId, Defaults>> = {
   'go-to-checks': { mac: [], other: [] },
   'go-to-terminal': { mac: ['Meta+J'], other: ['Ctrl+J'] },
   'go-to-preview': { mac: [], other: [] },
+  'new-terminal': { mac: [], other: [] },
   'new-session': {
     mac: ['Meta+T', 'Alt+Meta+T'],
     other: ['Ctrl+T', 'Alt+Shift+T'],
@@ -101,6 +106,7 @@ const defaults: Readonly<Record<PlainId, Defaults>> = {
   'stop-agent': { mac: ['Ctrl+Meta+Backspace'], other: ['Alt+Shift+S'] },
   'copy-concise-transcript': { mac: ['Alt+Meta+C'], other: ['Alt+Shift+C'] },
   'copy-full-transcript': { mac: [], other: [] },
+  'explain-selection': { mac: ['Alt+Meta+E'], other: ['Alt+Shift+E'] },
 }
 
 /** Includes kept keys, so a saved override has the same meaning in every host. */
@@ -124,7 +130,7 @@ export function defaultShortcutKeys(
   return (entry?.[1][keyboard] ?? []).map(readShortcutKeyText)
 }
 
-/** Back, Forward, and the sidebar toggle belong only to the Mac app. */
+/** Back and Forward belong only to the Mac app. */
 export function commandInHost(
   id: ShortcutCommandId,
   host: ShortcutHost,

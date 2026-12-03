@@ -1,4 +1,9 @@
 import { barConversationKeys } from './barConversations'
+import { capabilityConversationKeys } from './capabilityConversations'
+import { secretConversationKeys } from './secretConversations'
+import { secretValueConversationKeys } from './secretValueConversations'
+import { explanationConversationKeys } from './explanationChats'
+import { wakeConversationKeys } from './wakeConversations'
 
 /**
  * The keys of the chat transcripts of `conversations.ts`, one for each
@@ -12,6 +17,7 @@ export const conversationKeys = [
   'sandbox-stopped',
   'stopped-from',
   'stopped-from-other',
+  'stopped-from-unknown',
   'failed',
   'model-not-served',
   'queued',
@@ -24,6 +30,7 @@ export const conversationKeys = [
   'mac-denied',
   'mac-done',
   'mac-unavailable',
+  'mac-access-off',
   'output-left-out',
   'output-left-out-running',
   'files-left-out',
@@ -40,6 +47,8 @@ export const conversationKeys = [
   'sent-files',
   'sent-files-listed',
   'queued-files',
+  'missing-file',
+  'missing-files',
   'link-sent',
   'link-answer',
   'other-org-link',
@@ -49,20 +58,39 @@ export const conversationKeys = [
   'steered',
   'mac-in-work',
   'mention-answer',
+  'skill-answer',
+  'skill-answer-pointer',
+  'file-answer',
+  'file-answer-in-work',
+  'svg-answer',
   'table-resources',
   'table-header',
   'table-rows',
   'table-short-row',
   'table-wide',
+  'table-line-breaks',
   'tables-in-work',
   'nested-lists',
   'nested-lists-in-work',
+  'task-lists',
   'headings',
   'headings-in-work',
+  'formatting',
+  'formatting-writing',
+  'formatting-in-work',
+  'marks-as-typed',
+  'web-images',
+  'code-blocks',
+  'postcode-history',
   'chat-links',
   'chat-link-labels',
   'chat-link-local',
   'chat-links-sent',
   'chat-links-in-work',
   ...barConversationKeys,
+  ...secretConversationKeys,
+  ...secretValueConversationKeys,
+  ...capabilityConversationKeys,
+  ...explanationConversationKeys,
+  ...wakeConversationKeys,
 ] as const

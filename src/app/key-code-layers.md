@@ -18,8 +18,8 @@ the folder of this page.
   between the list mark and the name. `commands.ts` holds the labels, the search words, and
   `actionCommands`, the command of the keys of each action. Each command
   row names its command in `CommandRow.command`. The Account group of the
-  Settings tab lists `accountSettingIds` in the order of the Account page
-  of `../shell/account/AccountScreen.tsx`, tab by tab, so This Mac follows
+  Settings tab lists `accountSettingIds` in the order of Account settings
+  in `../shell/account/AccountTabContent.tsx`, tab by tab, so This Mac follows
   Sign-in in the Mac app. A section that the page adds or moves takes the
   same place in that list. The group ends with Keyboard shortcuts, which
   opens that tab. `feedbackRow` in `palette-rows.ts` is the row of Send
@@ -28,8 +28,11 @@ the folder of this page.
   `listed-commands.ts` gives `listedCommands`, the commands that the
   palette lists now with their rows, which the keys of the palette run.
   It leaves out Switch to org 1 to 9, which the org rail runs.
-  `page-actions.ts` gives the offers of the parts of the page and
-  `workspaceActionIds`. `palette-org.ts` chooses the org of the palette,
+  `page-actions.ts` gives the offers of the parts of the page,
+  `workspaceActionIds`, and `showsGoToRows`, where the Go to rows and New
+  terminal show. The group of the open workspace in `palette-groups.ts`
+  takes the rows of each part that offers for it, such as its screen and
+  its Terminal tool, in the order of `offeredActionIds`. `palette-org.ts` chooses the org of the palette,
   and gives `switchCommand`, the key of the Switch to row of an org by its
   place in the rail. `controller.ts` gives the open state and the offers
   of one tab, with `show`, the one way to open the palette.
@@ -70,18 +73,66 @@ the folder of this page.
   `useDismiss`, the layer of sheets and dialogs, and `useModalLayer`, which
   every sheet and dialog uses. Escape closes only the newest layer. Its
   optional `returnFocus` names a trigger that a render can replace, such as
-  the row of a phone menu sheet.
+  the row of a phone menu sheet. The option `focusOutside` of `useDismiss`
+  also closes a layer when an element outside it takes the focus. The
+  branch dropdown of New workspace turns it on, so Tab reaches its Try
+  again and its Target part.
   `../shell/ui/screen-focus.ts`: `requestScreenFocus`, the focus of a new
   screen after a layer closes with a move, which the main area of a
   desktop frame takes through `useScreenFocus`.
+- `../shell/ui/lost-focus.ts`: `useLostFocus`, which gives a lost focus
+  back to an open layer. A render can take away the focused element, such
+  as an item of a menu. The focus then falls to the page. After each
+  render, such a focus goes to the part that `target` gives, which the
+  layer focuses as it opens. Any other focus stays. `focusLost` says
+  whether the focus fell to the page. `PointMenu.tsx`, `useLayerFocus` of
+  `Overlay.tsx`, and `useFocusInside` of `../chat/ui/dismiss.ts` call it.
+  So the menus, sheets, and dialogs of the shell and the chat share it.
+- [ModalCard.module.css](../ui/components/common/ModalCard.module.css):
+  the parts of the modal card, the card of a desktop dialog. They keep the
+  card inside its layer. Its `.head` and its `.foot` keep their size, and
+  only its `.body` scrolls when the content is taller.
+  `../shell/ui/Dialog.tsx`, the `ConfirmDialog` of `../chat/ui/overlays.tsx`
+  and of `../members/ui/ConfirmDialog.tsx`, and the New workspace dialog
+  use them. `.topLayer` keeps the question of the members UI, a native
+  dialog element in the top layer of the browser, inside the window.
+- `../shell/ui/tab-stops.ts`: `controlsOf` gives the controls of a layer
+  that Tab reaches. `tabWithScrollingBody` gives the `.body` of a modal
+  card a Tab stop while it scrolls text without a control.
+  `../shell/ui/Dialog.tsx` uses it through `trapTab`, the `ConfirmDialog`
+  of `../chat/ui/overlays.tsx` through `useFocusTrap`, and the
+  `ConfirmDialog` of `../members/ui/ConfirmDialog.tsx` directly. Each body
+  stays out of the native Tab order. Each dialog keeps its first focus,
+  such as Cancel in a question or the chosen field of a form. Any other
+  card keeps the Tab order of its controls. When no body is a stop,
+  `trapTab` and `useFocusTrap` keep Tab inside the controls with
+  `keepTabInside`. From an element outside the controls, such as a body
+  that does not scroll, Tab goes to the first and Shift+Tab to the last.
+- [dialog-scroll-keyboard.spec.ts](../../desktop/tests/dialog-scroll-keyboard.spec.ts):
+  the check that the keyboard reaches the whole Change repository work
+  list at the 480 px minimum height of the Mac window. A second test
+  checks that the question of a pending member removal keeps the focus on
+  Cancel after repeated Escape. Run
+  `npm --prefix desktop run test:electron -- tests/dialog-scroll-keyboard.spec.ts`.
+  The suite runs only Electron, so check a change in Safari by hand.
 - `../shell/new-workspace/NewWorkspaceHost.tsx`: `NewWorkspaceHost`, the
   New workspace dialog of a desktop frame, and `useNewWorkspace`, the one
   way that each place opens New workspace as the dialog or the page.
-  `NewWorkspaceDialog.tsx`: the dialog.
+  `NewWorkspaceDialog.tsx`: the dialog. Only its message and its notices
+  sit in the `.body` of the modal card. Its pickers, the Capabilities
+  control, and Create sit in the `.head` and the `.foot`.
+  [new-workspace-height.spec.ts](../../desktop/tests/new-workspace-height.spec.ts)
+  checks a tall dialog at the 480 px minimum height of the Mac window. Run
+  `npm --prefix desktop run test:electron -- tests/new-workspace-height.spec.ts`.
 - `../shell/new-workspace/useNewWorkspaceForm.ts`: the form that the page
-  and the dialog share: the repository, the notices, the readiness, and
-  the send. `parts.tsx`: their repository menu. `waiting.tsx`: the notice
-  of a repository that waits for its build.
+  and the dialog share: the repository, the branch and its target, the
+  notices, the readiness, and the send. `parts.tsx`: their repository
+  menu. `BranchPicker.tsx`, `BranchMenu.tsx`, and `BranchList.tsx`: the
+  branch control, its dropdown with the Target part, and the list of its
+  Start from part, as [Start from a branch](start-branch.md) says.
+  `create-failure.tsx`: the notice of a failed create. `dialog-parts.tsx`:
+  the header and Create of the dialog. `waiting.tsx`: the notice of a
+  repository that waits for its build.
   The model of each form is the `owner` of its chip field. The shared chip
   field supplies their focus handle. `CaretAtEndPlugin`
   restores the saved caret position when keyboard focus enters. Without a
@@ -121,11 +172,20 @@ the folder of this page.
   and a failed read. `ScreenshotChips` draws the chips.
   `screenshot-input.ts` gives `pastedFiles` and `useScreenshotDrop`.
   `FeedbackDialog.test.tsx` mounts the dialog in happy-dom, with
-  `feedback-test-kit.tsx`.
+  `feedback-test-kit.tsx`. `send-limit.test.tsx` checks the notice of the
+  send limit.
 - `../shell/ui/Dialog.tsx` and `Sheet.tsx`: their optional `initial` names
   the part that takes the focus as they open. The Feedback dialog passes
-  its message box. `Sheet` puts its content in the scrolling `.body` of
-  the mockup sheet.
-- [feedbackCopy.ts](../../docs/mockups/src/components/feedback/feedbackCopy.ts):
+  its message box. Their optional `returnFocus` places the focus as they
+  close, such as on the next row after Remove of a repository took away
+  the row of the trigger. Their optional `wrapTitle` shows the whole
+  title. A sheet then gives the title more lines in place of one line with
+  an ellipsis, and a word longer than a line breaks, also on desktop. The
+  question before Remove of a repository passes it, because only its title
+  names the repository. The `.wrapTitle` rules live in the shared
+  `Sheet.module.css` and `ConfirmDialog.module.css`. `Sheet` puts its
+  content in the scrolling `.body` of `Sheet.module.css`.
+- [feedbackCopy.ts](../ui/components/feedback/feedbackCopy.ts):
   the words of the row, the dialog, and the toast that the app and the
-  mockups share.
+  mockups share. Its `sendLimitBody` gives the words of a send over the
+  limit.

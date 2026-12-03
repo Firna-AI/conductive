@@ -1,17 +1,18 @@
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
 import { fileMark } from '../../app/draft-marks'
 import { pickChatFiles } from './draft-files.test-support'
 import { readyIds } from '../../app/draft-files'
 import { chatHistoryPath } from '../../shared/events'
-import { filePaths } from '../../shared/files'
+import {
+  attachmentUploadCompletePath,
+  attachmentUploadStartPath,
+} from '../../shared/messages'
 import { retryMessagePath, sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { record, text } from '../api/json'
-import { now, textOf } from '../components/render-kit'
-import { SessionChat } from '../components/SessionChat'
+import { sessionMarkup, textOf } from '../components/render-kit'
 import {
   askedText,
   isSend,
@@ -102,9 +103,10 @@ describe('a reply that names a linked session', () => {
     chat.controller.setDraft(first, words)
     await chat.controller.send(first)
     expect(snapshot(chat).notice?.title).toBe("Your message didn't send")
-    // The Worker took the message before its reply got lost.
-    streamLinked(chat)
+    // The Worker took the message before its reply got lost. A send again
+    // before the stream shows it keeps the same ID.
     await chat.controller.send(first)
+    streamLinked(chat)
     const bodies = await chat.bodies(
       'POST',
       sessionPaths.messages(org, ws, first),
@@ -159,15 +161,9 @@ describe('a reply that names a linked session', () => {
     expect(other.draftOf(first)?.text).toBe('Cal types here.')
     expect(shown(other.controller, LINKED)).toEqual([`user: ${words}`])
     await other.controller.select(LINKED)
-    const markup = renderToStaticMarkup(
-      <SessionChat
-        controller={other.controller}
-        mobile={false}
-        now={now}
-        snapshot={snapshot(other)}
-      />,
+    expect(textOf(sessionMarkup(other.controller))).toContain(
+      "Priya Raman's login",
     )
-    expect(textOf(markup)).toContain("Priya Raman's login")
   })
 })
 
@@ -177,9 +173,11 @@ const codex: AgentChoice = {
   effort: 'medium',
   fast: false,
 }
+const target = { type: 'workspace', workspaceId: ws } as const
+/** The start call of an upload, which comes before its parts. */
 const isUpload = (request: Request) =>
   request.method === 'POST' &&
-  new URL(request.url).pathname === filePaths.attachments(org, ws)
+  new URL(request.url).pathname === attachmentUploadStartPath(org, target)
 const isRetry = (request: Request) =>
   request.method === 'POST' && request.url.endsWith('/retry')
 
@@ -187,7 +185,7 @@ const isRetry = (request: Request) =>
 function attachThatWaits(chat: Chat) {
   chat.server.json(
     'POST',
-    filePaths.attachments(org, ws),
+    attachmentUploadCompletePath(org, target, FAKE_IDS.upload),
     {
       attachment: {
         id: 'late-file',

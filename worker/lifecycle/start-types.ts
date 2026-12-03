@@ -1,11 +1,14 @@
 import type { User } from '../../src/shared/api'
+import type { CreateWorkspaceRequest } from '../../src/shared/workspaces'
 import type { SendMessageRequest } from '../../src/shared/messages'
+import type { WorkspaceCapabilities } from '../../src/shared/secrets'
 import type { MaskedStartLog } from './masked-start-log'
 import type { SavedProvisionedWorkspace } from './workspace-response'
 import type { RepositoryLocation } from './repository-locations'
 import type { SavedScript } from './saved-script'
 import type { ProviderRetryState } from './provider-retry'
 import type { FirstWorkspaceMessage } from './workspace-runtime'
+import type { StartAfterStop } from './start-after-stop'
 
 interface WorkspaceStartData {
   workspaceId: string
@@ -16,6 +19,7 @@ interface WorkspaceStartData {
   environmentCiphertext: string | null
   defaultBranch: string
   baseBranch?: string
+  startBranch?: string
   startSha?: string
   repositoryLocations?: readonly RepositoryLocation[]
   turnId: string
@@ -24,6 +28,10 @@ interface WorkspaceStartData {
   commandAttempt?: string
   /** A retained create rebuilds runtime files from this phase after readiness. */
   afterReadyPhase?: 'fetch' | 'branch' | 'startup'
+  /** Publish the restore marker from the first command of this machine. */
+  markRestoreEnded?: boolean
+  /** Next restore check when the ready machine is still restoring. */
+  restorePollAt?: number
   creation?: WorkspaceCreation
   processId: number | null
   stdoutOffset: number
@@ -40,6 +48,8 @@ interface WorkspaceStartData {
   requestedByUserId?: string
   providerRetry?: ProviderRetryState | null
   deadlineAt?: number
+  waitStartedAt?: number
+  autoStopSetAt?: number
 }
 
 /** Admission intent is transient. Saved starts always continue their progress. */
@@ -77,13 +87,16 @@ export type WorkspaceStartJob =
     })
 
 interface WorkspaceCreation {
+  capabilities?: WorkspaceCapabilities
   user: User
   sender: User
   repositoryId: string
   sectionId?: string
+  parentId?: string
   city: string
   name?: string
   firstSessionTitle?: string
+  branches?: Pick<CreateWorkspaceRequest, 'startBranch' | 'baseBranch'>
   branch: string
   sessionId: string
   request: SendMessageRequest
@@ -117,6 +130,14 @@ export interface StartJobStorage {
     intent?: WorkspaceStartIntent,
   ): Promise<boolean>
   stop(): Promise<boolean>
+  /** Keeps a start that a pending stop refused, for the end of that stop. */
+  holdAfterStop(
+    job: WorkspaceStartJob,
+    intent: WorkspaceStartIntent,
+    epoch: number,
+  ): Promise<void>
+  heldAfterStop(): Promise<StartAfterStop | undefined>
+  clearAfterStop(): Promise<void>
   update(job: WorkspaceStartJob): Promise<void>
   retry(
     attempt: string,

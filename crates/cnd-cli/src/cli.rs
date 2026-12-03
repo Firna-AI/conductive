@@ -3,10 +3,12 @@
 use clap::Parser;
 
 use crate::command::Command;
+use crate::disk_command;
 use crate::error::{Error, Result};
 use crate::release;
 use crate::runner_command;
 use crate::sandbox_command;
+use crate::service_command;
 use crate::update_command;
 
 /// Arguments for the Conductive program.
@@ -29,8 +31,14 @@ impl Cli {
         if let Command::Update(arguments) = self.command {
             return update_command::execute(arguments).await;
         }
+        if let Command::Disk(arguments) = self.command {
+            return disk_command::execute(arguments);
+        }
         if let Command::Runner = self.command {
             return runner_command::execute().await;
+        }
+        if let Command::ServiceExec { record } = self.command {
+            return service_command::execute(record).await;
         }
         if let Command::Relay = self.command {
             return sandbox_command::relay().await;

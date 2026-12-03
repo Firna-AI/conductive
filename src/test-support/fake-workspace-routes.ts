@@ -1,9 +1,18 @@
 import type { GitHubSummary } from '../shared/generated/GitHubSummary'
 import type { WorkspaceState } from '../shared/generated/WorkspaceState'
 import type { PathState } from '../../docs/mockups/src/fixtures/maskedFiles'
+import { workspaceAfterEvent } from '../app/workspace-detail'
 import { chatHistoryPath } from '../shared/events'
 
 import { workspaceOwnerPath } from '../shared/members'
+import {
+  secretRequestsPath,
+  type SecretRequestsResponse,
+} from '../shared/secret-requests'
+import {
+  workspaceCapabilitiesPath,
+  type WorkspaceCapabilitiesResponse,
+} from '../shared/secrets'
 import {
   retryMessagePath,
   sessionPath,
@@ -16,9 +25,13 @@ import {
   workspacePath,
   workspacePaths,
   workspacesPath,
+  type OrderedWorkspaceResponse,
+  type WorkspaceResponse,
 } from '../shared/workspaces'
 import type { FakeRouteWriter } from './fake-api-routes'
+import type { FakeWorkspaceEvents } from './fake-events'
 import { FAKE_IDS, FAKE_TIME } from './fixtures/core'
+import { withSubWorkspaces } from './fixtures/sub-workspaces'
 import { workspaceFixtures } from './fixtures/workspaces'
 import {
   maskedChangedFiles,
@@ -37,41 +50,68 @@ const runningAtEnd: ReadonlySet<RecordedChatScenario> = new Set([
 ])
 
 /**
- * The event number of each recorded reply and read. The recorded state
- * holds before the events that a test sends, so each sent event is newer.
+ * The event number of each recorded session reply. The recorded session
+ * state holds before the events that a test sends.
  */
 const eventNumber = 0
+
+function recordedDetail(
+  detail: WorkspaceResponse,
+  events: FakeWorkspaceEvents,
+): WorkspaceResponse {
+  const history = events.history(0, detail.workspace.id)
+  return history.events.reduce((current, { event }) => {
+    switch (event.type) {
+      case 'workspace.updated':
+      case 'workspace.title':
+      case 'start.updated':
+        return workspaceAfterEvent(current, event)
+      default:
+        return current
+    }
+  }, detail)
+}
 
 export function fakeWorkspaceRoutes(
   routes: FakeRouteWriter,
   state: WorkspaceState,
-  conversation: RecordedChatScenario,
+  conversation: RecordedChatScenario | undefined,
   paths: PathState = 'plain',
   /** The GitHub state of the default workspace, as `workspaceFixtures` takes it. */
   github?: GitHubSummary | null,
+  workspaceStates?: ReadonlyMap<string, WorkspaceState>,
+  /** The list has the sub-workspaces of the mockups too. */
+  subWorkspaces = false,
+  events?: FakeWorkspaceEvents,
 ) {
   const data = workspaceFixtures(state, github)
   const org = FAKE_IDS.org
-  routes.json('GET', workspacesPath(org), data.workspaces)
+  // The list keeps the removed workspace of the fixtures, as the Worker
+  // does, so that its links still resolve. The app leaves it out of its
+  // groups.
+  const listed = subWorkspaces
+    ? withSubWorkspaces(data.workspaces.workspaces)
+    : data.workspaces.workspaces
+  routes.json('GET', workspacesPath(org), { workspaces: listed })
   routes.json('POST', workspacesPath(org), data.created, 201)
-  for (const workspace of [
-    ...data.workspaces.workspaces,
-    data.created.workspace,
-  ]) {
+  for (const workspace of [...listed, data.created.workspace]) {
     const id = workspace.id
     const detail =
       workspace.id === data.created.workspace.id
         ? data.created
         : { ...data.detail, workspace }
-    const running = runningAtEnd.has(conversation)
+    const workspaceState = workspaceStates?.get(id) ?? workspace.state
+    const scenario =
+      conversation ?? (workspaceState === 'working' ? 'running' : 'history')
+    const running = runningAtEnd.has(scenario)
     const sessions = {
       eventNumber,
       sessions: data.sessions.sessions.map((session) => ({
         ...session,
         workspaceId: id,
-        activeTurnId: running ? 'turn-1' : session.activeTurnId,
-        activeTurnStartedAt: running ? FAKE_TIME : session.activeTurnStartedAt,
-        retryMessageId: conversation === 'failed' ? data.message.id : null,
+        activeTurnId: running ? 'turn-1' : null,
+        activeTurnStartedAt: running ? FAKE_TIME : null,
+        retryMessageId: scenario === 'failed' ? data.message.id : null,
       })),
       history: data.sessions.history.map((session) => ({
         ...session,
@@ -100,10 +140,21 @@ export function fakeWorkspaceRoutes(
       start: detail.start,
       error: detail.error,
     }
-    const ordered = { ...reply, eventNumber }
-    routes.json('GET', workspacePath(org, id), ordered)
+    const ordered = (seed: boolean): OrderedWorkspaceResponse => {
+      if (!events) return { ...reply, eventNumber }
+      const current = recordedDetail(reply, events)
+      return seed
+        ? { ...current, ...events.stateRead(id) }
+        : { ...current, eventNumber: events.last(id) }
+    }
+    routes.handle('GET', workspacePath(org, id), async () =>
+      Response.json(ordered(true)),
+    )
     routes.json('PATCH', workspacePath(org, id), reply)
-    routes.json('POST', workspacePaths.resume(org, id), ordered)
+    routes.handle('POST', workspacePaths.resume(org, id), async () =>
+      Response.json(ordered(false)),
+    )
+    routes.json('POST', workspacePaths.restart(org, id), { updateCheck: 'ok' })
     routes.empty('POST', workspacePaths.activity(org, id))
     routes.empty('PUT', workspacePaths.read(org, id))
     // Archive keeps the cloud computer for the days of Restore. Archive and
@@ -137,6 +188,17 @@ export function fakeWorkspaceRoutes(
     routes.json('GET', workspaceViewPath(org, id), data.view)
     routes.json('PUT', workspaceViewPath(org, id), data.view)
     routes.json('GET', sessionsPath(org, id), sessions)
+    routes.json('GET', secretRequestsPath(org, id), {
+      requests: [],
+      workspaceValues: [],
+    } satisfies SecretRequestsResponse)
+    routes.json('GET', workspaceCapabilitiesPath(org, id), {
+      capabilities: {
+        preapprovedSecretIds: [],
+        macAccess: true,
+        sessionApprovals: [],
+      },
+    } satisfies WorkspaceCapabilitiesResponse)
     routes.json(
       'POST',
       sessionsPath(org, id),
@@ -172,7 +234,7 @@ export function fakeWorkspaceRoutes(
         state: 'stopping',
         eventNumber,
       })
-      const recorded = recordedChatEvents(conversation, id, session.id)
+      const recorded = recordedChatEvents(scenario, id, session.id)
       const events =
         paths === 'masked'
           ? withMaskedTurnFiles(recorded, maskedChangedFiles())

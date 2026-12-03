@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { chatGptSignInCopy as copy } from '../../../docs/mockups/src/components/settings/chatGptSignInCopy'
+import { chatGptSignInCopy as copy } from '../../ui/components/settings/chatGptSignInCopy'
 import { ManualDelay } from '../../app/test-kit'
 import { ACCOUNT_PATHS, codexDevicePath } from '../../shared/account'
 import { byRole, queryByRole } from '../../test-support/dom-queries'
@@ -201,7 +201,7 @@ describe('the ChatGPT sign-in of Codex', () => {
       () => !codexItem(view).includes(copy.signedOut),
       'the connected Codex login',
     )
-    const share = `Let other members use this login Their messages in your sessions start a new session on their own login.`
+    const share = `Let other members use this login Their messages in your sessions start a new session.`
     expect({ signedOut, signIn, connected: codexItem(view) }).toEqual({
       signedOut: `Codex ${copy.signedOut} ChatGPT plan Remove ${cause} ${copy.signInAgain} ${share}`,
       signIn: {

@@ -1,11 +1,13 @@
 import type { TurnStopRequester } from '../../src/shared/session-stop'
 import type { ChatTransaction } from './store'
 import type { StoredTurn } from './types'
+import { invalidateSessionWatches } from './session-watch-stop'
 
-async function firstStoredRequester(
+export async function firstStopRequester(
   transaction: ChatTransaction,
   turn: StoredTurn,
 ): Promise<TurnStopRequester | undefined> {
+  if (turn.stopRequest !== undefined) return turn.stopRequest ?? undefined
   if (turn.state === 'queued' || turn.state === 'running') return undefined
   let after = 0
   for (;;) {
@@ -28,9 +30,11 @@ export async function recordStopRequest(
   transaction: ChatTransaction,
   turn: StoredTurn,
   requester: TurnStopRequester,
+  nonce: string,
 ): Promise<void> {
+  await invalidateSessionWatches(transaction, turn.sessionId, nonce)
   turn.stopRequest ??=
-    (await firstStoredRequester(transaction, turn)) ?? requester
+    (await firstStopRequester(transaction, turn)) ?? requester
   await transaction.saveTurn(turn)
   await transaction.emit({
     type: 'turn.stop-requested',

@@ -1,7 +1,8 @@
 # Member merges
 
 The Worker reads each member's merge access and merges a pull request as
-that member, with the member's own GitHub token.
+that member, with the member's own GitHub token. It marks a draft ready for
+review in the same way.
 [Merge as the member](../../docs/protocol/github-tokens.md#merge-as-the-member)
 and [Merge](../../docs/protocol/github-banner.md#merge) state the
 requirements. This guide gives the routes, the stored jobs, and the checks
@@ -18,6 +19,7 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
 | `/github/capabilities` | GET or HEAD | 200 with `GitHubCapabilities` |
 | `/github/merge` | POST with `GitHubMergeRequest` | 202 with `{ "state": "pending", "mergeId": "<app ID>" }`, or 200 with `{ "state": "merged" }` |
 | `/github/merge/:mergeId` | GET or HEAD | 200 with a pending or a merged `GitHubMergeResponse` |
+| `/github/ready` | POST with `GitHubReadyRequest` | 200 with `{ "state": "ready" }` |
 
 - [handleGitHubMerge](merge-handler.ts) runs the existing app gate of the
   session and checks the org of the workspace. Another method, a socket
@@ -29,8 +31,14 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
   `workspace_archived`.
 - The repository and the pull request come from the workspace record,
   never from the request.
+- Before a direct merge, the Worker reads the open stack through the
+  target. It returns 409 `merge_queue_required` if any pull request in that
+  set is queued in any org. The reply gives no entry or org details.
+- A direct stack request carries `stackCount` from the bar. A different
+  live count gives 409 `merge_stack_changed`.
 - A body without a `headSha` text, or with another method than `merge`,
-  `squash`, or `rebase`, returns 400 `invalid_input`.
+  `squash`, or `rebase`, returns 400 `invalid_input`. A ready body without
+  a positive integer `pullNumber` returns the same error.
 
 ## Capabilities
 
@@ -60,6 +68,8 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
 - [requestMerge](merge-client.ts) sends GitHub's asynchronous merge, with
   the displayed head as `sha`, the method, the action `direct_merge`, and
   `bypass_rules: false`.
+  A server caller can use the same client to start and poll a stack layer
+  merge with a member's token and the head that the caller checked.
 - A pending reply must name the same method, a direct merge, the same
   head, and no bypass. Any other pending reply, such as a merge queue,
   returns 409 `github_merge_refused`.
@@ -81,6 +91,24 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
 - Each other reply, such as a failed merge, gets a diagnosis. Without write
   access it returns `github_merge_forbidden`. With a moved head it returns
   `github_head_changed`. Otherwise it returns `github_merge_refused`.
+
+## Ready for review
+
+- [markReady](ready.ts) reads the capabilities again. Without write access
+  it returns 403 `github_ready_forbidden`.
+- It reads the pull request of the branch. A number other than
+  `pullNumber` returns 409 `github_pull_changed`.
+- It reads the node ID, the state, and the draft flag of that pull request
+  from GraphQL. A pull request that is not open returns 409
+  `github_ready_refused`.
+- A draft gets GitHub's `markPullRequestReadyForReview` mutation with the
+  member's token. A reply with GraphQL errors returns 409
+  `github_ready_refused`. A pull request that is no longer a draft gets no
+  mutation.
+- Then it refreshes the shared state, as after a merge, and returns
+  `{ "state": "ready" }`. The change is synchronous, so it stores no job.
+- [memberGitHub](member-github.ts) gives Merge and Ready for review the
+  same fresh token, access checks, readers, and refresh.
 
 ## Access around GitHub
 
@@ -114,10 +142,13 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
 | 403 | `github_merge_forbidden` | The member has no write access or more |
 | 409 | `github_merge_refused` | GitHub refused the direct merge, asked for a merge queue or a bypass, or the method is not allowed |
 | 404 | `github_merge_unavailable` | The job is missing, belongs to another member or binding, or expired on GitHub |
+| 403 | `github_ready_forbidden` | Ready for review: the member has no write access or more |
+| 409 | `github_pull_changed` | Ready for review: the branch has another pull request than the one that the member saw |
+| 409 | `github_ready_refused` | GitHub refused Ready for review, or the pull request is not open |
 | 502 | `github_unavailable` | A GitHub request failed, timed out, or sent a reply outside its contract |
 
 - Each code carries the app's own message from
-  [merge-errors.ts](merge-errors.ts). No GitHub error text reaches the
+  [merge-errors.ts](merge-errors.ts) or [ready.ts](ready.ts). No GitHub error text reaches the
   browser, and no job stores it.
 - The existing gate errors still apply, such as `org_suspended`,
   `workspace_archived`, and 401 `github_reconnect_required`.
@@ -146,7 +177,7 @@ each route under `/api/orgs/:orgId/workspaces/:workspaceId`.
 Run this from the repository root with Node 24:
 
 ```sh
-npm run test -- worker/github/merge-actions.test.ts worker/github/merge-access.test.ts worker/github/merge-refusals.test.ts src/github/githubActions.test.ts worker/features/github-merge-routes.test.ts
+npm run test -- worker/github/merge-actions.test.ts worker/github/ready-actions.test.ts worker/github/ready-access.test.ts worker/github/merge-access.test.ts worker/github/merge-refusals.test.ts src/github/githubActions.test.ts worker/features/github-merge-routes.test.ts worker/features/github-ready-routes.test.ts
 ```
 
 - [merge-actions.test.ts](merge-actions.test.ts) covers the rights, the
@@ -155,12 +186,21 @@ npm run test -- worker/github/merge-actions.test.ts worker/github/merge-access.t
 - [merge-refusals.test.ts](merge-refusals.test.ts) covers missing rights,
   disallowed methods, refusals with HTTP 409, merge queue and bypass
   replies, failures, expired jobs, and merges that GitHub already finished.
+- [ready-actions.test.ts](ready-actions.test.ts) covers Ready for review:
+  the write, the shared publication, a pull request that is no longer a
+  draft, missing rights, another pull request, a refusal, and bad bodies.
+- [ready-access.test.ts](ready-access.test.ts) covers the gates of Ready
+  for review, the token of the member who presses it, access races, and a
+  pull request that is not open.
 - [merge-access.test.ts](merge-access.test.ts) covers the gates, the fresh
   member tokens, the isolation of jobs, and access races.
 - [github-merge-routes.test.ts](../features/github-merge-routes.test.ts)
   runs the production Worker with SQLite object storage and a real browser
   socket. A pending job survives an eviction of the object, and a poll
   sends no second merge to GitHub.
+- [github-ready-routes.test.ts](../features/github-ready-routes.test.ts)
+  runs Ready for review through the production Worker with the member's
+  token.
 - [RepositoryMerges](fake-merges.ts) adds the merge model to
   [RepositoryGitHub](fake-repository.ts).
 - The browser client has its own test,

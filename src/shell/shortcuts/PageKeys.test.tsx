@@ -5,7 +5,12 @@ import { describe, expect, test, vi } from 'vitest'
 import { routes } from '../../app/router'
 import { Store } from '../../app/store'
 import type { ShortcutCommandId } from '../../shared/shortcut-commands'
-import { queryByLabel, queryByRole } from '../../test-support/dom-queries'
+import {
+  byLabel,
+  byRole,
+  queryByLabel,
+  queryByRole,
+} from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import {
@@ -15,23 +20,24 @@ import {
 import type { MacWindowState } from '../mac/mac-app'
 import { feedbackDialog, serveFeedback } from '../feedback/feedback-test-kit'
 import { placeOf, serverWith } from '../new-workspace/dialog-test-kit'
-import { openPaletteTab } from '../palette/palette-test-kit'
-import { press, settle } from '../test-mount'
+import { openPaletteTab, searchField } from '../palette/palette-test-kit'
+import { click, press, settle } from '../test-mount'
 import { pressHintKey } from './shortcut-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const { org, workspace } = FAKE_IDS
 
+/** An address that names no org, whose page works on the first org. */
+const noOrgPage = '/not-a-page'
+
 describe('the keys of the commands of a page', () => {
-  test('a command that the palette lists runs from its key as its row does, also on the Account page', async () => {
+  test('a command that the palette lists runs from its key as its row does, also on a page without an org, and Settings then holds the keys', async () => {
     holdAnimationFrames()
     const server = serverWith('dialog')
     serveFeedback(server)
-    const { app, navigation } = await openPaletteTab(routes.account(), {
-      server,
-    })
-    // The Account page works on Acme, the first org, as the palette does.
+    const { app, navigation } = await openPaletteTab(noOrgPage, { server })
+    // The page works on Acme, the first org, as the palette does.
     pressHintKey(app, 'new-workspace', document.body)
     await settle()
     const dialog = queryByRole('dialog', 'New workspace')
@@ -40,35 +46,42 @@ describe('the keys of the commands of a page', () => {
       address: navigation.href(),
     }
     if (dialog) press(dialog, 'Escape')
+    await settle()
+    // The key of Send feedback opens the Feedback dialog over the page.
+    const feedback = pressHintKey(app, 'send-feedback', document.body)
+    await settle()
+    const sent = {
+      prevented: feedback.defaultPrevented,
+      dialog: feedbackDialog() !== null,
+    }
+    const shown = feedbackDialog()
+    if (shown) press(shown, 'Escape')
+    await settle()
     // The Keyboard shortcuts row of the Settings tab opens the tab.
     const shortcuts = pressHintKey(app, 'keyboard-shortcuts', document.body)
     await settle()
-    expect({
-      opened,
-      shortcuts: {
-        prevented: shortcuts.defaultPrevented,
-        at: navigation.href(),
-      },
-    }).toEqual({
-      opened: { place: 'Acme · General', address: routes.account() },
-      shortcuts: { prevented: true, at: routes.accountTab('shortcuts') },
-    })
-    // The key of Send feedback opens the Feedback dialog over the tab.
-    const feedback = pressHintKey(app, 'send-feedback', document.body)
+    const inSettings = {
+      prevented: shortcuts.defaultPrevented,
+      at: navigation.href(),
+    }
+    // Settings holds the keys, so the key of an org runs nothing over it.
+    const orgKey = pressHintKey(app, 'org-2', document.body)
     await settle()
     expect({
-      prevented: feedback.defaultPrevented,
-      dialog: feedbackDialog() !== null,
-      at: navigation.href(),
+      opened,
+      sent,
+      inSettings,
+      orgKey: { prevented: orgKey.defaultPrevented, at: navigation.href() },
     }).toEqual({
-      prevented: true,
-      dialog: true,
-      at: routes.accountTab('shortcuts'),
+      opened: { place: 'General', address: noOrgPage },
+      sent: { prevented: true, dialog: true },
+      inSettings: { prevented: true, at: routes.accountTab('shortcuts') },
+      orgKey: { prevented: false, at: routes.accountTab('shortcuts') },
     })
   })
 
   test('the rail opens the org at the place of each key, also the org that the palette works on', async () => {
-    const { app, navigation } = await openPaletteTab(routes.account())
+    const { app, navigation } = await openPaletteTab(noOrgPage)
     const step = async (command: ShortcutCommandId) => {
       const key = pressHintKey(app, command, document.body)
       await settle()
@@ -82,8 +95,8 @@ describe('the keys of the commands of a page', () => {
     })
   })
 
-  test('the rail and its keys leave out a deleted org', async () => {
-    const { app, navigation } = await openPaletteTab(routes.account())
+  test('the rail and its keys leave out a deleted org, and the Switch to row of an org in the palette shows the key of its place in the rail', async () => {
+    const { app, navigation, view } = await openPaletteTab(noOrgPage)
     const acme = app.orgs.get().find((item) => item.id === org)
     if (!acme) throw new Error('The app has no Acme.')
     act(() => {
@@ -98,6 +111,27 @@ describe('the keys of the commands of a page', () => {
     expect({ prevented: key.defaultPrevented, at: navigation.href() }).toEqual({
       prevented: true,
       at: routes.org('futex'),
+    })
+    // The palette works on Futex, the org of the page. So its other org is
+    // Firna, the second org of the rail, after the deleted Acme in the list.
+    const tile = byRole('link', 'Firna', byLabel('Orgs', view))
+    pressHintKey(app, 'command-palette', document.body)
+    click(byRole('tab', 'Actions'))
+    const row = byRole('option', 'Switch to Firna')
+    const keys = {
+      tile: tile.getAttribute('aria-keyshortcuts'),
+      row: row.getAttribute('aria-keyshortcuts'),
+    }
+    press(searchField(), 'Escape')
+    await settle()
+    const second = pressHintKey(app, 'org-2', document.body)
+    await settle()
+    expect({
+      keys,
+      second: { prevented: second.defaultPrevented, at: navigation.href() },
+    }).toEqual({
+      keys: { tile: 'Alt+2', row: 'Alt+2' },
+      second: { prevented: true, at: routes.org('firna') },
     })
   })
 
@@ -119,7 +153,7 @@ describe('the keys of the commands of a page', () => {
     })
   })
 
-  test('the right column toggle, Workspace list, and Account page run from their keys', async () => {
+  test('the right column toggle, Workspace list, and Settings run from their keys', async () => {
     holdAnimationFrames()
     const { app, view, navigation } = await openPaletteTab(
       routes.workspace(org, workspace),

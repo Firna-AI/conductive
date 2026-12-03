@@ -1,12 +1,13 @@
 import type { SchemaProps, Viewport } from '@mokly/mokly'
 import { TableCell, type TableColumn } from '@firna/ui/table'
-import { SearchField } from '../components/common/SearchField'
+import { searchField } from '../entries/components/common/SearchField.mockup'
 import {
   DirectoryTable,
   NameCell,
   TargetState,
 } from '../components/operator/directory'
 import { OperatorPage } from '../components/operator/OperatorPage'
+import { userPagePath } from '../components/operator/targetPages'
 import { NameLink, TargetMark } from '../components/operator/targets'
 import { operatorTotals } from '../fixtures/operator'
 import {
@@ -15,6 +16,7 @@ import {
   type UserRow,
 } from '../fixtures/operatorUsers'
 import { paths } from '../paths'
+import { instanceKey } from '../instanceKey'
 
 export const operatorUsersSchema = {
   type: 'object',
@@ -47,14 +49,10 @@ const columns: Readonly<Record<Viewport, TableColumn[]>> = {
  * who waits, or the name.
  */
 function detailOf(row: UserRow) {
-  if (row.status !== 'active') return <TargetState status={row.status} />
+  if (row.status !== 'active') {
+    return <TargetState id={instanceKey(row.login)} status={row.status} />
+  }
   return row.name
-}
-
-/** The users whose own page the catalogue draws. Others open Dana Kim. */
-const userPagePaths: Readonly<Record<string, string>> = {
-  'rho-9': paths.operatorUserInviteCode,
-  'tide-sam': paths.operatorUserReferralCode,
 }
 
 /** The page of each state, or the page drawn for the user. */
@@ -65,7 +63,7 @@ function pageOf(row: UserRow): string {
     case 'waiting':
       return paths.operatorUserWaiting
     case 'active':
-      return userPagePaths[row.login] ?? paths.operatorUser
+      return userPagePath(row.login)
   }
 }
 
@@ -130,8 +128,9 @@ export function OperatorUsersScreen(props: {
   const found = results(props.state.search)
   return (
     <OperatorPage tab="users" title="Operator" viewport={props.viewport}>
-      <SearchField
+      <searchField.Component
         label="Search users"
+        moklyInstance="search-users"
         placeholder="GitHub login, name, or GitHub ID"
         query={found.query}
       />

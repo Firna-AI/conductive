@@ -6,6 +6,7 @@ use async_trait::async_trait;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
 use cnd_runner_interface::runner_files::RunnerFileResponse;
+use cnd_runner_interface::runner_skills::{RunnerSkillResult, SkillReadOutcome};
 use tokio::sync;
 
 use crate::emitter::EventEmitter;
@@ -41,9 +42,7 @@ impl Credentials for CredentialFilter {
     }
     fn add(&self, secret: String) -> Result<()> {
         let mut state = self.state.lock().or(Err(Error::InvalidCommand))?;
-        if !secret.is_empty() && !state.secrets.contains(&secret) {
-            state.secrets.push(secret);
-        }
+        state.registry.add(secret);
         Ok(())
     }
     fn text(&self, value: &str) -> Result<String> {
@@ -67,6 +66,13 @@ impl ReportFilter for CredentialFilter {
     fn response(&self, response: RunnerFileResponse) -> Result<RunnerFileResponse> {
         let state = self.state.lock().or(Err(Error::InvalidCommand))?;
         Ok(fields::response(response, &|s| state.text(s)))
+    }
+    fn skill_response(&self, mut response: RunnerSkillResult) -> Result<RunnerSkillResult> {
+        let RunnerSkillResult::Read { result, .. } = &mut response;
+        if let SkillReadOutcome::Success { text, .. } = result {
+            *text = self.text(text)?;
+        }
+        Ok(response)
     }
 }
 

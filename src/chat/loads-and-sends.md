@@ -2,7 +2,8 @@
 
 This guide belongs to [the chat](README.md). It gives the rules of the
 history loads, the read-only chats, the order of the records, the sends,
-and Stop. [The message field](message-field.md) gives the rules of the
+Stop, the fixed prompts, and Add to chat.
+[The message field](message-field.md) gives the rules of the
 message field of each composer.
 [Attached files of a draft](draft-files.md) gives the rules of the files
 of a draft.
@@ -24,9 +25,9 @@ of a draft.
   merges into the session log at once. Then the workspace and the session
   list load again. The stream starts after that page's
   `throughEventNumber`, while earlier pages still load. No change between
-  the reads and the stream gets lost. The view also gives the routine of a run
+  the reads and the stream gets lost. The view also gives the automation of a run
   workspace, with the pull request of a pull request run. The snapshot keeps
-  it as `routine` for the workspace header.
+  it as `automation` for the workspace header.
 - The history API reads newest first. Each earlier request uses the
   preceding page's `nextBeforeEventNumber` as an exclusive `before`
   cursor. Every request keeps the first page's cutoff. A cursor
@@ -59,11 +60,29 @@ of a draft.
   the workspace is read-only, and the server path otherwise. The controller
   reads `readOnly` at each action, because a suspension can start during a
   visit, and it sends no other write then.
+- The chat of a read-only workspace keeps one local close order. A local
+  close puts its session first in that order. A local reopen takes the
+  session out of the order, so a later close puts it first again. The
+  session history lists the sessions of that order first, and then the
+  other sessions by the stored end times that `endedAt` gives. Reopen
+  closed session runs the first row of the history. So the history lists
+  the session that closed last first, and Reopen closed session reopens
+  it, as [Sessions](../../docs/protocol/agents-and-sessions.md#sessions)
+  and
+  [Where a command runs](../../docs/protocol/keyboard-shortcuts.md#where-a-command-runs)
+  say.
+- The local order changes no time that a row of the history shows. So
+  the times of the rows can show out of order. The chat snapshot keeps the
+  local order in `archiveClosed`, beside `archiveTabs`, in memory only. A
+  reload or a [Restore](../../docs/protocol/workspace-life.md#restore)
+  clears it. A workspace that accepts writes keeps the stored close order,
+  with the closes of every member.
 - A read-only chat shows no composer, no +, no Try again, no drag of a
   tab, and no answer to a Mac command. The tab menu of a session tab holds
-  only the two copy items, and a file or diff tab opens no tab menu, as
-  [the tab row](tab-row.md) says. A copy reads the transcript and sends no
-  write. Its empty state names only the session history.
+  only its three copy items, and the tab menu of a file or diff tab holds
+  only Copy path, as [the tab row](tab-row.md) says. A copy reads the
+  transcript and sends no write. Its empty state names only the session
+  history.
 
 When the chat becomes read-only, it hides an open rename or close question.
 The session history stays open. The tab keeps its old name, and the sandbox bar says why.
@@ -87,6 +106,38 @@ The session history stays open. The tab keeps its old name, and the sandbox bar 
   tab shows again. The notice "The session didn't close" shows with the
   tab, or on the shown tab when the restored tab stays hidden.
   [`state/close-actions.ts`](state/close-actions.ts) holds these steps.
+- A history load, and the stored history that the stream sends before its
+  live events, each replay stored events in pages. While a replay runs,
+  the chat holds the changes that its session records make to the open
+  tabs, their order, and the shown tab. A page shows its messages and the
+  newer fields of its session records, such as a title or a model, when it
+  merges. When the connection of the stream drops during its replay, the
+  hold lasts until the next final page, also an empty one.
+- When the last running replay ends, after a success or a failure, the
+  tabs follow the newest record of each session. The end compares the
+  newest record of each session that the chat knows with the record that
+  places its tab. It also compares that record with the open and the
+  closed lists of the snapshot, `sessions` and `history`. It places each
+  session that differs. So a change also shows when a failed load held
+  it, or when its event comes again as a repeat.
+- The first load counts as a running replay from before the history load
+  of the shown session until its second session list read ends. This
+  holds also when that read fails. So that list sets the tabs, also when
+  the history load ends first. After a failed read, the newest records
+  place the tabs when the last replay ends.
+- Local tabs are the session tabs of a read-only chat after its first tab
+  change in the browser only. `archiveTabs` holds them. While local tabs
+  exist, a replay changes no tab, no order of the tabs, no shown session,
+  and no view. It still puts each session in the open or the closed list,
+  also a session that first shows in the replay. These lists need no hold
+  then, because the local tabs hold the navigation. Each page updates them
+  when it merges. So the session history also lists a session that first
+  shows in a replay, and a Restore shows the stored open sessions as tabs.
+- A close, a reopen, a choice of a tab, and a model change apply at once,
+  also during a replay. A failed close during a replay puts its tab back,
+  also when a page of the replay says that the session closed.
+  [`state/session-replay.ts`](state/session-replay.ts) holds the steps of a
+  replay.
 
 ## Sends and Stop
 
@@ -98,10 +149,10 @@ The session history stays open. The tab keeps its old name, and the sandbox bar 
   [Stops by the workspace tools](../../docs/protocol/messages-and-attachments.md#stops-by-the-workspace-tools)
   says. The line shows "Stopped from" and the chip of that session, then
   the notes of the turn. `components/TranscriptItem.tsx` draws each stop
-  line with the mockups' `StopLine`, and `SessionLinkText` of
+  line with the shared `StopLine`, and `SessionLinkText` of
   `links/LinkedText.tsx` draws the chip.
 - That chip finds its session and opens its page as the chip of a session
-  link in a message does, as [Workspace chips](agent-text.md#workspace-chips)
+  link in a message does, as [Workspace chips](text-links.md#workspace-chips)
   says. This holds also for a session of another workspace, and for a
   closed or unknown session. A workspace that the list of the org does not
   hold leaves the session link as text, with the origin of the link of the
@@ -146,6 +197,16 @@ The session history stays open. The tab keeps its old name, and the sandbox bar 
   [`state/drafts.ts`](state/drafts.ts) says. Text and files that the user
   added during the send stay after it, and the message then gets a new ID.
   The notice "Your message didn't send" shows the Worker's plain message.
+- A send with no answer, or with a server error, can still reach the
+  Worker, as `isRefusal` of [`state/context.ts`](state/context.ts) says.
+  The notice of a failed send keeps the client ID of its message. When a
+  transcript of any session shows that ID, the notice goes, and a draft
+  that still holds that client ID empties, as `withLateSends` of
+  [`state/late-sends.ts`](state/late-sends.ts) says. An edit of the draft
+  clears its client ID, so a changed draft stays. A stream that shows the
+  message before the error arrives gets the same result, as
+  `showSendFailed` of [`state/message-send.ts`](state/message-send.ts)
+  says. A fixed prompt follows the same rule for its notice.
 - Send takes the files whose marks the draft text holds. It writes the
   returned copy path of each file at its mark, as
   [The send](draft-files.md#the-send) says.
@@ -168,9 +229,55 @@ says. `sendPrompt` of the controller, in
 - A session whose login is missing gets no request, and the outcome is
   `blocked`. A failed send shows the notice "Your message didn't send", as
   a send from the composer does. Without an open session, nothing sends.
-- A second try of the same prompt in the same session keeps the client ID
-  of the prompt that did not send, so a lost reply makes no second message.
-  The same prompt in another session is a new message.
+- The controller sends one prompt at a time. From the call until the send
+  of a prompt ends, another call of `sendPrompt` gets no request and
+  changes nothing in the chat. The bar keeps the view for that call, as
+  [Agent actions](../github/actions.md#agent-actions) says. The app keeps
+  the controller while it shows another page, as
+  [A chat that the app keeps](integration.md#a-chat-that-the-app-keeps)
+  says. So a call after the member leaves the workspace and returns also
+  gets no request while the send waits. A send from a composer still goes
+  while a prompt sends.
+- The prompt takes its client ID at the call, before its request goes out.
+  The controller keeps that ID for the session and the text while the send
+  waits. A sent prompt drops it, so the next send of the same prompt is a
+  new message. A failed send keeps it. So a second try of the same prompt
+  in the same session is the same message, and a lost reply makes no
+  second message. The same prompt in another session is a new message.
 - A reply that names a linked session shows the prompt there. No draft
   moves, and the tab moves only as for a draft that cannot move.
 - A read-only workspace sends nothing.
+
+## Add to chat
+
+Add to chat of the menu of a row of the Files panel puts the chip of a
+file or a folder into a message field, as
+[Add to chat](../../docs/protocol/file-mentions.md#add-to-chat) says.
+`addToChat` of the controller, in
+[`state/mention-actions.ts`](state/mention-actions.ts), takes the path
+of the entry and whether it is a folder:
+
+- The chip goes to the session of the chat, as for a fixed prompt: the
+  session that the member saw last, also while a file, a diff, or another
+  tab of a phone shows. The chat shows that session, so a file or diff tab
+  of the centre gives way to the chat, as for a click on a session tab.
+- Without an open session, a new session starts, as "+" starts one.
+  `newSession` gives the ID of the new session just before the chat shows
+  it, so the chip goes into its field.
+- The controller keeps the request for the chip in `mentionRequest` of
+  the snapshot, with the session. A newer request takes its place. The
+  composer of that session takes the request once, when it shows, and puts
+  the chip into its field with `FieldHandle.insertMention`. Then it ends
+  the request with `takeMention`. A field that mounts again has no caret,
+  so the chip goes to the end of the text.
+- The request changes no draft. The field puts the chip in as an edit, so
+  the draft gets the mention from `onChangeText`, and the chip is one step
+  of undo. A draft write from the owner would replace the content and
+  clear the undo history, as [The message field](message-field.md) says.
+- The request holds no focus. On desktop, the shell also makes a focus
+  request of the app. While that request still stands, the field takes the
+  focus with the chip, and the caret stands after it, as
+  `useRequestedMention` of `components/composer-requests.ts` says. A phone
+  makes no focus request, so the field takes no focus, and no keyboard
+  opens.
+- Before the chat loads, and in a read-only workspace, nothing happens.

@@ -23,32 +23,61 @@ plan limits.
   waitlist screen, where Accept invitation also gives app access, as
   `app/sign-in/waitlist/invited` shows.
 - Only an admin renames the org, and changes the repositories, the scripts,
-  and the env vars, from decisions 54 and 57. A member sees the General,
-  Repositories, and Cloud computer tabs read-only: the values, without edit
-  fields, Save, or Build computer. The General tab of a member is the child
+  the env vars, the skills repository and its trust choice, and the org
+  logins, from decisions 54 and 57, decision 2 of the org skills
+  repository plan, and decision 403 of the skills trust plan. A member sees the General,
+  Repositories, Cloud computer, and Agents tabs read-only: the values, without edit
+  fields, Save, Build computer, or Connect. The General tab of a member is the child
   page `app/org-settings/member`, because `app/org-settings` has child
-  pages. `DetailList` in `src/components/settings/` shows such values.
-- Each session runs on the agent login of the member who started it. The
-  messages of other members use that login only while that member shares
-  it, with the switch under each login of the account. So a reassign
-  changes no login, and the cloud computer keeps running.
+  pages. `DetailList` in
+  [`src/ui/components/settings/`](../../src/ui/components/settings/) shows
+  such values.
+  A member also sees the skills that the lookup of the skills repository
+  finds, and each notice in place of that list, from decision 7 of the
+  org skills repository plan. A notice that asks for a change of the
+  repository says that an admin can make it, as
+  `app/org-settings/cloud-computer/member/private-skills` shows.
+- Every member adds secrets on the Secrets tab, and replaces or deletes
+  the secrets that they added, from secrets decision 3. Only an admin
+  switches the mark for all agents and reveals a value, as
+  `app/org-settings/secrets/member` shows.
+- Each session runs on its login: the agent login of the member who
+  started it, or the org login of its org, from decision 1 B of the org
+  logins plan, which the user chose on 16 November 2026. A session takes
+  its login at its first message and keeps it. The messages of other
+  members use the login of a member only while that member shares it, with
+  the switch under each login of the account. The org login has no such
+  switch, so every member of the org sends on it, also after its starter
+  leaves the org. So a reassign changes no login, and the cloud computer
+  keeps running. The owner menu says "Each session keeps its agent login."
+  in `app/reassign`.
 - When a message uses the login of another member, the bar of the
   composer names that login after the model picker, such as "Cal's login"
   in `app/composer/login`. So the box keeps its place. The label names an
-  own endpoint login in the same way, with no host, as [Logins](#logins)
-  says. A message on
-  the own login of the viewer shows no name. When the login of the member who
-  started a session is not available, a message of another member starts
-  a new session. The notice over the composer of the first session says
-  so, and its chat stays as it was, as `app/sessions/no-starter-login`
-  shows. The same happens when that member does not share the login. The
-  notice then says that the login is for the messages of that member only,
-  as `app/composer/not-shared` shows. In both cases, a message does not
-  steer a running turn. A viewer without a login for the agent sees the
-  notice that asks to connect, as `app/composer/no-agent` shows. The new
-  session starts with a line that links back to the first session, then
-  the new message, as `app/sessions/linked` shows. The parts live in
-  `src/components/chat/SessionLogin.tsx` and `LinkedLine.tsx`.
+  own endpoint login in the same way, with no host, as [Logins](logins.md)
+  says. A session on the org login names the org, such as "Acme's login",
+  for every member, also for its starter, as `app/composer/org-login`
+  shows. A new session names the org login while it is the default login
+  of the viewer, as its `new-session` and `every-member` variants show. An
+  empty session of another member names the default login of its starter,
+  which its first message takes, as the `started-session` variant shows. A
+  message on the own login of the viewer shows no name. When the login of
+  the member who started a session is not available, a message of another
+  member starts a new session. The notice over the composer of the first
+  session says so, and its chat stays as it was, as
+  `app/sessions/no-starter-login` shows. The same happens when that member
+  does not share the login. The notice then says that the login is for the
+  messages of that member only, as `app/composer/not-shared` shows. After
+  an admin removed the org login of a session, the notice says that the
+  login of the org is not available, as `app/composer/org-login/removed`
+  shows. In each case, a message does not steer a running turn, and the
+  new session runs on the default login of the sender. A viewer whom no
+  login serves for the agent sees the notice that asks to connect, as
+  `app/composer/no-agent` shows. The new session starts with a line that
+  links back to the first session, then the new message, as
+  `app/sessions/linked` shows. The parts live in
+  [`src/ui/components/chat/SessionLogin.tsx`](../../src/ui/components/chat/SessionLogin.tsx)
+  and `LinkedLine.tsx`.
 - A stopped turn names the member who pressed Stop, from decision 72,
   because all members of an org see the same chat. That member sees "You
   stopped the agent", as `app/chat/turns/interrupted` shows. The other members
@@ -73,10 +102,19 @@ plan limits.
   days after the Archive. The bar gives that last day. Every member of an
   org that is not suspended sees Restore, from decision 2 of PR #138, as
   `app/command-palette/actions/archived` shows. After the last day, nothing
-  offers Restore. The bar gives the day when Restore ended while a failed
-  delete of the cloud computer tries again, as `app/archive/restore-ended`
-  shows. After the delete, the bar says that the cloud computer is deleted,
-  as `app/archive/deleted` shows.
+  offers Restore.
+- On the last day of Restore, the workspace also leaves the list, from
+  decision 518 D of 13 November 2026: the Archived group, its count, and
+  the palette leave it out. The app keeps all its data, so a direct link
+  and a chip still open its read-only chat, from decision 519 B. The words
+  say "removed", never "deleted", for the workspace, from decision 520 A.
+  Until that day, the bar and the toast after Archive give the day when
+  the workspace leaves the list, also when the bar offers no Restore, as
+  `app/archive/no-computer` shows. A removed workspace shows the bar
+  "Removed on" and the day. The bar says that the workspace left the list,
+  that its cloud computer is being deleted while a failed delete tries
+  again, or is deleted, and that the chat is read-only, as
+  `app/archive/removed` and its `deleting` variant show.
 - The menu of a workspace row follows the same roles, as
   `app/workspace-menu/roles` shows. Every member moves and renames a
   workspace that is not archived. Only an admin sees Reassign to, and only
@@ -86,8 +124,10 @@ plan limits.
   org offer only Copy link. The menu has no
   Restore: the row keeps it, for every member of an org that is not
   suspended.
-- No stopped workspace shows as expiring. Near day 14 of a stop, the app
-  starts the cloud computer briefly and stops it again, from decision 43.
+- No stopped workspace shows as expiring. On the `boat` account, near day
+  14 of a stop, the app starts the cloud computer briefly and stops it
+  again, from decision 43. The `e2b` account keeps a stopped cloud
+  computer with no time limit.
 - Any user creates orgs. Create org of the first run returns to Get started.
 - Create org needs at least one repository, from decision 151, because it
   starts the first build of the cloud computer. The hint under
@@ -95,8 +135,13 @@ plan limits.
   one is added, as `app/orgs/new/no-repository` shows. When the GitHub App
   reaches no repository, the list asks the person to give it access, with
   Manage access, as `app/orgs/new/no-access` shows.
+- Create org of an operator also offers the provider account of the org,
+  from e2b decision 222: By weights, the default, or an account by its ID,
+  as `app/orgs/new/operator` shows. An e2b decision is a decision of the change that adds E2B as the second sandbox provider. An operator can switch the account
+  later, on the page of the org, as `app/operator/org/switch` shows.
+  Nobody else sees the choice, so no other screen names a provider.
 - Delete org asks for the org name. The deleted org leaves the rail. Until
-  the date when everything is deleted, the General tab of the Account page
+  the date when everything is deleted, Account › General in Settings
   lists it for its admins with Restore, as `app/account/deleted-orgs`
   shows. Its page still offers Restore at its address.
 - Each person keeps their own order of their orgs, from decision 515 C of
@@ -114,7 +159,8 @@ plan limits.
   also for an admin. Its tile in the rail still moves, because the order of the rail belongs to the person,
   from decision 516 A, as `app/orgs/reorder/suspended` shows. No notice
   promises its files. An archived workspace
-  offers no Restore, as `app/orgs/suspended/workspace/archived` shows. A
+  offers no Restore, and its bar still gives the day when it leaves the
+  list, as `app/orgs/suspended/workspace/archived` shows. A
   deleted org that is also suspended shows the notice above its page, keeps
   the date when everything is deleted, and offers no Restore, as
   `app/orgs/suspended/deleted` shows.
@@ -125,111 +171,55 @@ plan limits.
   the screen names no step that the suspended org refuses.
 - Three orgs show: Acme, Firna, the first org of the sign-up, and Acme Labs,
   which Create org makes. Priya is a member of Acme and of Firna who is not
-  an admin. The parts live in `src/components/members/`.
+  an admin. The parts live in `src/components/members/`. The parts and
+  styles that the app shares live in
+  [`src/ui/components/members/`](../../src/ui/components/members/).
+
+No screen shows the value of an env var. Each env var of an org has a
+Secret mark: an admin switches it in the row, and a new variable starts
+secret. A member sees the mark as a word, without a control.
+[`src/ui/components/settings/EnvVarParts.tsx`](../../src/ui/components/settings/EnvVarParts.tsx)
+gives the switch and the mark, and `envVarCopy.ts` beside it gives the
+note under the list. The app shares both.
+`app/org-settings/cloud-computer`, its `add-variable` and `change-value`
+pages, and its `member` page show them.
+
+The Skills section of the Cloud computer tab names the public GitHub
+repository whose skills the agents of every workspace use. An admin edits
+it in a field, and a member sees it as text. Under it, the section lists
+the skills that a lookup on GitHub finds, or it shows a notice in place of
+the list. `src/components/settings/SkillsSection.tsx` draws the section.
+`SkillList.tsx` in
+[`src/ui/components/settings/`](../../src/ui/components/settings/) draws
+the list, and `skillsCopy.ts` beside it holds the words and the result of
+the lookup. The app shares both. Under the field, an admin sets the
+switch "Trust this skills repository", which starts off for each
+repository, and a member sees the saved choice as text. The choice exists
+only while the field names a repository as owner/name. `SkillsTrust.tsx`
+beside `SkillsSection.tsx` draws the switch and the read-only choice.
+`skillsTrustCopy.ts` beside `SkillList.tsx` holds their words and the
+address of the guide. [The catalogue](catalogue.md) gives its pages.
+
+A secret of an org differs from an env var. An env var reaches every cloud
+computer at each start. A secret reaches only one command that an agent
+runs after a member allows it. The agent gets its name and its variable
+name, never its value. Every
+member adds secrets on the Secrets tab, and only an admin reveals a value,
+one at a time, as `app/org-settings/secrets` shows.
+[Secrets and Capabilities](design-secrets.md) gives the tab, the
+Capabilities control, and the requests in the chat.
+
+A file path can hold a secret value. The lists, the tabs, the page
+headers, and the files of a finished turn then show "[redacted]" in place
+of the value, and each file still opens by its real path. A tab whose file
+name the app does not know shows "File". The `paths` state of the
+workspace screen draws them, as `app/chat/masked-paths` shows.
 
 ## Logins
 
-- The app runs every cloud computer in its own account. So no org has a
-  key for its cloud computers, and no screen asks for one or for another
-  account.
-- The account connects Claude with a subscription token from
-  `claude setup-token` or an API key. It connects Codex with an OpenAI API
-  key or with a device code sign-in to the ChatGPT plan of the member,
-  from decision 175. `AgentConnectForm` opens under the row of the agent,
-  as `app/account/connect-claude` and `app/account/connect-codex` show. Its
-  switch chooses the kind of the login, and the first kind starts
-  selected: Subscription token, API key, and Own endpoint for Claude, and
-  API key, ChatGPT plan, and Own endpoint for Codex. For a token or a key, the words above the field
-  say what to paste and where to make it.
-- [Own endpoint login mockups](own-endpoint-logins.md) describes the fields,
-  connected host, model list, and address refusal for both agents. It also
-  describes the note after a Codex save that added `/v1`, and the warning
-  after a model list read that failed.
-- ChatGPT plan has no field. Its words say that Codex then runs on the
-  plan, and that device code sign-in must be on first in the ChatGPT
-  security settings, as `app/account/connect-codex/chatgpt` shows. They
-  quote no label of ChatGPT, so they stay true after a rename. The link
-  Open ChatGPT settings follows them, and opens those settings in a new
-  tab. Get a code shows a one-time code in large type, the link to
-  `auth.openai.com/codex/device`, the warning never to share the code and
-  to enter only a code that the page shows, and a line that the page waits
-  for the sign-in, as its `code` variant shows. A code works for 15
-  minutes. An expired code offers Get a new code, as its `expired` variant
-  shows. A refused sign-in gives its cause in the same place, as its
-  `refused` variant shows. Its button says Get a code until a code showed,
-  then Get a new code. A refusal because the setting is off has the same
-  link. `ChatGptSignIn` in `src/components/settings/` draws the steps.
-- The app renews a ChatGPT sign-in alone. When OpenAI does not renew it,
-  the app can no longer use the login. Its row then says Signed out in
-  place of Connected, gives the cause under the row, and offers Sign in
-  again, as `app/account/codex-token/not-usable` shows. The cause comes
-  from the field `unusableCause` of the login status. `LoginNotUsable.tsx`
-  in `src/components/settings/` draws it. Sign in again opens the ChatGPT
-  sign-in form in the place of the cause, as
-  `app/account/codex-token/sign-in-again` shows. The row keeps the login
-  with Remove, and the share switch stays, until a new sign-in replaces
-  the login.
-- `chatGptSignInCopy.ts` in `src/components/settings/` gives the words of
-  the ChatGPT sign-in, the address of the ChatGPT settings, the row of a
-  sign-in that stopped working, and the causes of the Worker. It imports no
-  fixture, so the app and the Worker can import the same words.
-- A connected login shows its kind and Remove. The name of the kind
-  depends on the agent: a Claude token is a "Subscription token", the
-  ChatGPT sign-in of Codex is "ChatGPT plan", and a key is an "API key".
-  `loginLabels` in `src/fixtures/logins.ts` holds the names. On a phone,
-  the state and the kind go on a second line under the name of the agent,
-  so that the kind shows in full.
-- Under each connected login, the switch "Let other members use this
-  login" says whether the messages of other members in the sessions of the
-  user run on it, from decision 116. The switch starts off for a Claude
-  subscription token and on for an API key or own endpoint, as `app/account` shows. A
-  ChatGPT plan of Codex starts off too, from decisions 171 and 175, as
-  `app/account/codex-token` shows. The switch saves at once. A
-  change that the app did not save shows its cause beside the switch, as
-  `app/account/share-not-saved` shows. The part lives in
-  `src/components/settings/LoginShare.tsx`.
-- Get started has three steps: install the GitHub App, create an org, and
-  connect Claude or Codex, from decision 33. The next step opens its form.
-  It opens only after app access, so a person who waits sees the
-  waitlist instead. The agent step offers the kinds of the account, also
-  the own endpoint, and it shows no share switch. Its text says that the
-  agents run on the own Claude or OpenAI account of the person, or on
-  their own endpoint (decision 7 B of the own endpoint plan).
-- Create org starts the first build of the cloud computer of the org, from
-  decision 150. The org step shows that build under the org: preparing
-  with its time, then ready, or the failure with its saved message, Try
-  again, and a link to its log. An org with repositories and no build,
-  such as after a build that did not start, shows No build yet with Build
-  computer. The person connects an agent while the build runs.
-- A repository or an install script that an admin saves during the first
-  build goes into one more build, which starts by itself when the first
-  build succeeds, from decision 151. The Cloud computer tab says so, as
-  `app/org-settings/cloud-computer/first-build/script-changed` shows.
-- The finish says that the org is ready for a new workspace only after the
-  first build succeeded. While the build runs, it says that the cloud
-  computer is still being prepared, as `app/sign-in/get-started/preparing`
-  shows. After a failed build, it says that the cloud computer did not
-  build, and with no build, that it needs a build. Open ‹org› stays on in
-  each state.
-- Until the first build succeeds, New workspace shows its state over the
-  composer and keeps Send off, as `app/new-workspace/first-build` shows.
-  Only an admin gets the link to the Cloud computer tab. The app and the
-  mockups take the words of that notice from
-  `src/screens/firstBuildCopy.ts`.
-- A login belongs to the person, so the agent step has its own state. A
-  person who leaves the last org returns to Get started with the agent
-  still connected, as `app/sign-in/get-started/no-org` shows.
-- A person whose orgs are all deleted counts as a person with no org.
-  While a deleted org exists, Get started shows the Deleted orgs list with
-  Restore before its steps, as `app/sign-in/get-started/deleted-orgs`
-  shows. Otherwise it shows no list.
-- The app and the mockups take the words of Get started from
-  `src/screens/getStartedCopy.ts`. The words make no claim about earlier
-  use.
-- The composer shows a notice when the agent of the chosen model is not
-  connected. In a session that another member started, a message uses the
-  available login of that member while that member shares it, so no agent
-  notice shows.
+[Logins](logins.md) gives the agent logins of the account, the org logins
+of the Agents tab of the org settings, the steps of Get started, and the
+notice for an agent that is not connected.
 
 ## The waitlist
 
@@ -267,8 +257,8 @@ sign-in gives app access, from decision 230. This is open sign-up.
   does not work, the waitlist opens with a notice that names the reason,
   as `app/sign-in/join/failed` shows. A person who already has app access
   uses no code, and the app opens as usual.
-- Each user with app access has an invite code with 5 invites. The
-  Account page shows it at the end, after what every org shares, so that
+- Each user with app access has an invite code with 5 invites.
+  Account › General shows it at the end, after what every org shares, so that
   the form of an agent stays near the top on a phone. It gives the invite
   link with Copy, the code alone, and how many invites are left, as
   `app/account` shows.
@@ -277,15 +267,17 @@ sign-in gives app access, from decision 230. This is open sign-up.
   names nobody who used an invite.
 - During open sign-up, a person who waits gets app access at their next
   request, and the app opens. So the waitlist screen needs no state of its
-  own. The invite code on the Account page says that anyone can sign up
+  own. The invite code in Account › General says that anyone can sign up
   now, and that the invites stay for later, as
   `app/account/invites/open-sign-up` shows. The pause wins, so the notice
   of the pause shows while both are on.
 - The words say "waitlist" as one word, "invite code" and "invite link"
   for every code, "Sign-ups are paused" for the pause, and "Anyone can
   sign up now" for open sign-up. They never say "referral", and they never
-  name the waitlist switch. The mockups take them from `src/screens/waitlistCopy.ts`
-  and `src/components/settings/inviteCodeCopy.ts`.
+  name the waitlist switch. The mockups take them from
+  [`src/ui/screens/waitlistCopy.ts`](../../src/ui/screens/waitlistCopy.ts)
+  and
+  [`src/ui/components/settings/inviteCodeCopy.ts`](../../src/ui/components/settings/inviteCodeCopy.ts).
 - The waitlist, the sign-in, and the sign-in of an invite link share one
   frame, as [the design](design.md) gives. The home page asks a visitor
   to sign up, as [the marketing site](marketing-site.md) gives. Outside

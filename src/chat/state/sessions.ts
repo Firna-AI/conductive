@@ -2,6 +2,7 @@ import type { Session } from '../../shared/generated/Session'
 
 import type { WorkspaceTab, WorkspaceView } from '../../shared/workspace-view'
 import type { ChatSnapshot, Overlay } from './chat-snapshot'
+import { withView } from './saved-view'
 import { withSessionPlace } from './tab-order'
 
 const isSessionTab = (
@@ -41,25 +42,30 @@ export function pickActive(
   return open[0]?.id ?? null
 }
 
+/** Whether the session is active, with a session tab or no selected tab. */
+export function showsSession(
+  snapshot: ChatSnapshot,
+  sessionId: string,
+): boolean {
+  const activeTab = snapshot.view?.activeTab ?? null
+  return (
+    snapshot.activeSessionId === sessionId &&
+    (activeTab === null || isSessionTab(activeTab))
+  )
+}
+
 /** The view with the session's tab, made the active tab. */
 export function viewShowing(
-  view: WorkspaceView | null,
+  view: WorkspaceView,
   sessionId: string,
 ): WorkspaceView {
   const tab: WorkspaceTab = { kind: 'session', sessionId }
-  const base = view ?? {
-    tabs: [],
-    activeTab: null,
-    temporaryTab: null,
-    fileList: 'all',
-    tool: 'terminal',
-  }
-  const present = base.tabs.some(
+  const present = view.tabs.some(
     (item) => isSessionTab(item) && item.sessionId === sessionId,
   )
   return {
-    ...base,
-    tabs: present ? base.tabs : [...base.tabs, tab],
+    ...view,
+    tabs: present ? view.tabs : [...view.tabs, tab],
     activeTab: tab,
   }
 }
@@ -97,12 +103,7 @@ export function neighbour(
 const lastClosedFirst = (left: Session, right: Session) =>
   (right.closedAt ?? 0) - (left.closedAt ?? 0)
 
-/**
- * Puts a session record where it belongs: an open session among the tabs, a
- * closed one in the history, the last closed first. When the open session
- * closes, the next session becomes the open one.
- */
-export function placeSession(
+function withMembership(
   snapshot: ChatSnapshot,
   session: Session,
 ): ChatSnapshot {
@@ -116,12 +117,35 @@ export function placeSession(
         : snapshot.sessions.map((item) =>
             item.id === session.id ? session : item,
           )
-    const view = withSessionPlace(snapshot.view, session.id)
     return {
       ...snapshot,
-      view,
-      sessions: orderSessions(sessions, view),
+      sessions,
       history: others(snapshot.history),
+    }
+  }
+  return {
+    ...snapshot,
+    sessions: others(snapshot.sessions),
+    history: [...others(snapshot.history), session].sort(lastClosedFirst),
+  }
+}
+
+/**
+ * Updates stored membership before placing the tab. Local read-only tabs
+ * keep their order, selection, and view. Otherwise a closed session yields
+ * to the next tab, and the history lists the last closed first.
+ */
+export function placeSession(
+  snapshot: ChatSnapshot,
+  session: Session,
+): ChatSnapshot {
+  const placed = withMembership(snapshot, session)
+  if (snapshot.archiveTabs !== null) return placed
+  if (session.closedAt === null) {
+    const next = withView(placed, (view) => withSessionPlace(view, session.id))
+    return {
+      ...next,
+      sessions: orderSessions(next.sessions, next.view),
       activeSessionId: snapshot.activeSessionId ?? session.id,
     }
   }
@@ -130,11 +154,8 @@ export function placeSession(
       ? neighbour(snapshot.sessions, session.id)
       : snapshot.activeSessionId
   return {
-    ...snapshot,
-    sessions: others(snapshot.sessions),
-    history: [...others(snapshot.history), session].sort(lastClosedFirst),
+    ...withView(placed, (view) => viewWithout(view, session.id, active)),
     activeSessionId: active,
-    view: snapshot.view && viewWithout(snapshot.view, session.id, active),
     overlay: overlayWithout(snapshot.overlay, session.id),
   }
 }

@@ -4,16 +4,22 @@ import type {
   ImageBuild,
 } from '../../src/shared/org-settings'
 import { HttpError } from '../http'
-import { DEFAULT_PROVIDER_ACCOUNT } from '../sandbox/account-identity'
-import { readOrgImage } from './org-image-data'
+import { readOrgProviderAccount } from '../data/org-provider-account'
+import {
+  DEFAULT_PROVIDER_DISK_LINES,
+  type ProviderDiskLines,
+} from '../sandbox/accounts'
 import type { CommandStatus } from '../sandbox/provider'
 import { readImageSoftware, type ImageSoftwareArtifact } from './image-software'
-import { readBuildSnapshot } from './build-log-reader'
+import { BUILD_READ_COLUMNS, readBuildSnapshot } from './build-log-reader'
 import { buildLogStatements } from './build-log-statements'
 import { decodeBuildJob, type StoredBuildJob } from './build-job-codec'
 import type { ProviderRetryState } from './provider-retry'
 import type { SavedScript } from './saved-script'
 import { readBuildChanges } from './build-changes-data'
+import { writeBuildEnd } from './build-end-data'
+import { readBuildRow, type BuildRow } from './build-request'
+import type { SwitchBuildFailure } from './provider-switch-end'
 
 export type BuildPhase =
   | 'create'
@@ -30,6 +36,9 @@ export type BuildPhase =
 export interface BuildJob {
   providerRetry: ProviderRetryState | null
   startedAt: number
+  executionStartedAt?: number | null
+  operatorSwitchId?: string | null
+  waitingForSwitchId?: string | null
   buildId: string
   orgId: string
   providerAccount: string
@@ -55,6 +64,8 @@ export interface BuildJob {
 }
 
 const jobColumns = `b.id AS buildId, b.org_id AS orgId, b.kind, b.state, b.started_at AS startedAt,
+  b.execution_started_at AS executionStartedAt, b.operator_switch_id AS operatorSwitchId,
+  b.waiting_for_switch_id AS waitingForSwitchId,
   b.sandbox_id AS sandboxId, b.snapshot_name AS snapshotName,
   b.provider_account AS providerAccount,
   b.settings_revision AS settingsRevision, b.runner_protocol_version AS runnerProtocolVersion,
@@ -67,10 +78,6 @@ const jobColumns = `b.id AS buildId, b.org_id AS orgId, b.kind, b.state, b.start
   j.previous_image_name AS previousImageName, j.software_image_name AS softwareImageName,
   j.provider_account AS previousProviderAccount,
   b.provider_retry_json AS providerRetryJson`
-
-const buildColumns = `id, org_id AS orgId, kind, state, started_at AS startedAt,
-  completed_at AS completedAt, CASE WHEN completed_at IS NULL THEN NULL
-  ELSE completed_at - started_at END AS durationMs, error`
 
 export async function readBuildJob(
   db: D1Database,
@@ -95,11 +102,25 @@ export async function runningBuild(
 ): Promise<string | null> {
   const row = await db
     .prepare(
-      "SELECT id FROM image_builds WHERE org_id = ? AND state = 'running'",
+      "SELECT id FROM image_builds WHERE org_id = ? AND state = 'running' AND waiting_for_switch_id IS NULL",
     )
     .bind(orgId)
     .first<{ id: string }>()
   return row?.id ?? null
+}
+
+/** The one statement of a phase change. It resets the command of the job. */
+export function buildPhaseStatement(
+  db: D1Database,
+  buildId: string,
+  phase: BuildPhase,
+  processId: number | null = null,
+): D1PreparedStatement {
+  return db
+    .prepare(
+      'UPDATE image_build_jobs SET phase = ?, process_id = ?, stdout_offset = 0, stderr_offset = 0 WHERE build_id = ?',
+    )
+    .bind(phase, processId, buildId)
 }
 
 export async function updateBuildJob(
@@ -108,12 +129,7 @@ export async function updateBuildJob(
   phase: BuildPhase,
   processId: number | null = null,
 ): Promise<void> {
-  await db
-    .prepare(
-      'UPDATE image_build_jobs SET phase = ?, process_id = ?, stdout_offset = 0, stderr_offset = 0 WHERE build_id = ?',
-    )
-    .bind(phase, processId, buildId)
-    .run()
+  await buildPhaseStatement(db, buildId, phase, processId).run()
 }
 
 export async function assignBuildSandbox(
@@ -130,18 +146,26 @@ export async function assignBuildSandbox(
     .run()
 }
 
+export function buildSnapshotStatement(
+  db: D1Database,
+  buildId: string,
+  snapshotName: string,
+  providerAccount: string,
+): D1PreparedStatement {
+  return db
+    .prepare(
+      'UPDATE image_builds SET snapshot_name = ?, provider_account = ? WHERE id = ?',
+    )
+    .bind(snapshotName, providerAccount, buildId)
+}
+
 export async function assignBuildSnapshot(
   db: D1Database,
   buildId: string,
   snapshotName: string,
   providerAccount: string,
 ): Promise<void> {
-  await db
-    .prepare(
-      'UPDATE image_builds SET snapshot_name = ?, provider_account = ? WHERE id = ?',
-    )
-    .bind(snapshotName, providerAccount, buildId)
-    .run()
+  await buildSnapshotStatement(db, buildId, snapshotName, providerAccount).run()
 }
 
 export async function saveBuildOutput(
@@ -167,8 +191,9 @@ export async function writeBuildLog(
   buildId: string,
   text: string,
   now: number,
+  records: readonly D1PreparedStatement[] = [],
 ): Promise<void> {
-  await db.batch(buildLogStatements(db, buildId, text, now))
+  await db.batch([...buildLogStatements(db, buildId, text, now), ...records])
 }
 
 export async function failBuild(
@@ -176,32 +201,43 @@ export async function failBuild(
   buildId: string,
   message: string,
   now: number,
+  failure: SwitchBuildFailure = {},
 ): Promise<void> {
-  await db.batch([
-    db
-      .prepare(
-        "UPDATE image_builds SET state = 'failed', completed_at = ?, error = ?, provider_retry_json = NULL WHERE id = ? AND state = 'running'",
-      )
-      .bind(now, message, buildId),
-    ...buildLogStatements(db, buildId, message, now),
-  ])
+  await writeBuildEnd(
+    db,
+    { state: 'failed', buildId, message, ...failure },
+    now,
+  )
 }
 
 export async function readBuildHistory(
   db: D1Database,
   orgId: string,
-  providerAccount = DEFAULT_PROVIDER_ACCOUNT,
+  diskLines: ProviderDiskLines = DEFAULT_PROVIDER_DISK_LINES,
 ): Promise<BuildsResponse> {
+  const providerAccount = await readOrgProviderAccount(db, orgId)
   const { results } = await db
     .prepare(
-      `SELECT ${buildColumns} FROM image_builds WHERE org_id = ? ORDER BY started_at DESC, id DESC`,
+      `SELECT ${BUILD_READ_COLUMNS} FROM image_builds WHERE org_id = ?
+       AND operator_switch_id IS NULL ORDER BY started_at DESC, id DESC`,
     )
     .bind(orgId)
-    .all<ImageBuild>()
-  const image = await readOrgImage(db, orgId, providerAccount)
+    .all<BuildRow>()
+  const builds = results.map((row) => readBuildRow(row, diskLines))
+  const image = await db
+    .prepare(
+      `SELECT i.image_build_id AS imageBuildId, b.operator_switch_id AS operatorSwitchId
+       FROM org_images i LEFT JOIN image_builds b ON b.id = i.image_build_id
+       WHERE i.org_id = ? AND i.provider_account = ?`,
+    )
+    .bind(orgId, providerAccount)
+    .first<{ imageBuildId: string | null; operatorSwitchId: string | null }>()
   return {
-    builds: results,
-    currentImageBuildId: image?.imageBuildId ?? null,
+    builds,
+    currentImageBuildId:
+      image && image.operatorSwitchId !== null
+        ? (builds.find((build) => build.state === 'succeeded')?.id ?? null)
+        : (image?.imageBuildId ?? null),
     changes: await readBuildChanges(db, orgId, providerAccount),
   }
 }
@@ -210,8 +246,9 @@ export async function readBuild(
   db: D1Database,
   orgId: string,
   buildId: string,
+  diskLines?: ProviderDiskLines,
 ): Promise<BuildResponse> {
-  return readBuildSnapshot(db, orgId, buildId)
+  return readBuildSnapshot(db, orgId, buildId, { diskLines })
 }
 
 export function jobSoftware(job: BuildJob): ImageSoftwareArtifact {

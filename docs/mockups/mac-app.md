@@ -5,6 +5,8 @@ how a screen is built, and links to the other pages.
 
 The Mac app is the web app in a window of macOS, from decision 62. Its
 screens live under `mac-app`, and their parts in `src/components/mac/`.
+The parts and styles that the app shares live in
+[`src/ui/components/mac/`](../../src/ui/components/mac/).
 
 - `MacScreen` lays the screen of a Mac out at 1440 × 900 and scales it to
   the width of its box in steps of `--mac-scale`, because a view runs no
@@ -19,7 +21,10 @@ screens live under `mac-app`, and their parts in `src/components/mac/`.
   sit inset at the top left of the left panel, above every layer of the
   app, as macOS draws them. `WindowControls` keeps their space, then shows
   the sidebar toggle, and back and forward at the right. In full screen
-  the buttons are gone, and the toggle takes their space.
+  the buttons are gone, and the toggle takes their space. While the toggle
+  hides the sidebar, the controls keep their own width in the top left
+  corner, and the top bar of the main area starts after them, as
+  `mac-app/window/sidebar-popover` shows.
 - `MacApp` marks the screens inside it as the Mac app, so that `AppFrame`
   draws the window controls and a banner of the Mac app. The account of
   the Mac app keeps the sidebar of the org and adds the This Mac tab last.
@@ -51,7 +56,8 @@ screens live under `mac-app`, and their parts in `src/components/mac/`.
   Each button of the bar links to the page of its result.
   A grant until Stop shows Until you stop and Stop, with no Extend or Keep.
 - The requests that wait share one region above the composer, from
-  `ChatPane.module.css`. It takes at most 40% of the window, so a long
+  `ChatPane.module.css`, with the requests for secrets, as
+  [secrets and Capabilities](design-secrets.md) gives. It takes at most 40% of the window, so a long
   command or many requests scroll inside it, and an edge that cuts a
   request fades. `mac-app/requests` draws four requests with a long script.
   A view cannot open a popover, so the chat draws an open menu with
@@ -59,30 +65,48 @@ screens live under `mac-app`, and their parts in `src/components/mac/`.
   region keeps its bound.
 - Each change of the Mac's settings shows its result until the next change
   of the same control: done, done but not saved, or failed, from
-  `ChangeOutcome` in `src/components/mac/`. This Mac lists the results of
-  Remove under its list, and the bar of the 15 minutes names the result of
-  Stop, also after the 15 minutes end. A change that the Mac made but did
-  not save took its row or its 15 minutes away, so its result offers Try
-  again. `mac-app/this-mac` and `mac-app/stop` draw them.
+  `ChangeOutcome` in
+  [`src/ui/components/mac/`](../../src/ui/components/mac/). This Mac lists
+  the results of Remove under its list, and the bar of the 15 minutes
+  names the result of Stop, also after the 15 minutes end. A change that
+  the Mac made but did not save took its row or its 15 minutes away, so
+  its result offers Try again. `mac-app/this-mac` and `mac-app/stop` draw
+  them.
 - An Extend is done or failed, never done but not saved, because the Mac
   saves the new end first. A done Extend shows no result, because the
   time left shows the change. A failed Extend shows Not extended and its
   cause beside the time left, Extend, and Stop. It has no Try again,
   because Extend stays in the bar. An Extend result shows only while the
   15 minutes run. `mac-app/extend` draws both.
+- The Capabilities control of the Mac app ends with the Mac access part:
+  one switch with no hint, from Mac access decision 7 of 21 November 2026.
+  Each member sees the switch of their own Mac. On starts a grant until
+  Stop of the workspace on this Mac, and off stops it, as Stop does. The
+  result of the Stop shows under the switch. While the 15 minutes run, the
+  switch stays off, and the bar gives the time left. While the page cannot
+  read the settings of this Mac, the switch is off and disabled. A start is
+  done or failed. A start that failed shows Not started and its cause under
+  the switch, from `ChangeOutcome`, and the switch stays, so it needs no Try
+  again. New workspace starts the grant after the create, so a start that
+  failed there shows as a notice in the new workspace, with Try again.
+  `mac-app/capabilities` and `mac-app/new-workspace` draw them, and
+  [secrets and Capabilities](catalogue-secrets.md) lists their child pages
+  and variants. A browser shows no Mac access part.
 - The web app shows a waiting request without the choices, because only
   the Mac app can allow a command on the Mac. Once answered, the command
   shows as a card at its place in the chat: denied, done with its output,
-  or Mac not available. When its turn ends, the card folds with the work
-  of the turn at its place, from decision 151, as
-  `app/chat/work/mac-command` shows.
+  or Mac not available. Agents can always ask (Mac access decision 7). A
+  request that a workspace refused before, while its Mac access was off,
+  keeps its card with Mac access off, as `app/mac-commands/mac-access-off`
+  shows. When its turn ends, the card folds with the work of the turn at
+  its place, from decision 151, as `app/chat/work/mac-command` shows.
 - The Mac app gives the page every key, so its Keyboard shortcuts tab,
   from decision 190, dims no key. `mac-app/shortcuts` draws the tab with
   its child pages `search`, `recording`, and `changes`. A search field at
   the top finds a row by its words, from decision 195. The line under it
   says that keys without ⌘ go to the terminal while it has the focus.
-  Only the Mac app has Hide or show the sidebar, Back, Forward, Paste and
-  match style, and the Mac app group of its menu keys. From decision 193,
+  Only the Mac app has Back, Forward, Paste and match style, and the Mac
+  app group of its menu keys. From decision 193,
   the Workspace group ends with the fixed keys of a focused workspace row
   and a focused divider. Reset all asks first, in a `ConfirmDialog`. A
   browser shows the same tab with the keys of its tab, as

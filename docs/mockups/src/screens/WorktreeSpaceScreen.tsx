@@ -1,5 +1,5 @@
 import type { Viewport } from '@mokly/mokly'
-import { classes } from '../components/common/classes'
+import { classes } from '../../../../src/ui/components/common/classes'
 import { SitePage } from '../components/marketing/SitePage'
 import { BlocksGraphic } from '../components/marketing/worktreeSpace/BlocksGraphic'
 import { GrowthGraphic } from '../components/marketing/worktreeSpace/GrowthGraphic'

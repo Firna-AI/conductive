@@ -1,11 +1,12 @@
 import type { SchemaProps } from '@mokly/mokly'
-import { signInSteps } from '../components/settings/chatGptSignInCopy'
+import { signInSteps } from '../../../../src/ui/components/settings/chatGptSignInCopy'
 import { accountLogins, loginKinds } from '../fixtures/logins'
-import { inviteStates } from '../components/settings/inviteCodeCopy'
+import { inviteStates } from '../../../../src/ui/components/settings/inviteCodeCopy'
 import { shortcutSearches } from '../components/settings/shortcutSearch'
 import { keyChanges } from '../components/settings/ShortcutsSections'
 import { deletedOrgStates } from '../components/settings/DeletedOrgsSection'
 import { browserHosts } from '../fixtures/shortcutHosts'
+import { favouriteSectionStates } from '../fixtures/favourites'
 
 export const accountSchema = {
   type: 'object',
@@ -20,6 +21,7 @@ export const accountSchema = {
     'view',
     'save',
     'shareChange',
+    'orgLogin',
     'invites',
     'ownEndpoint',
     'openSignUp',
@@ -28,15 +30,17 @@ export const accountSchema = {
     'shortcuts',
     'host',
     'modelMenu',
+    'favourites',
     'deletedOrgs',
+    'stats',
   ],
   properties: {
     /**
      * The tab: General, with the sign-in and GitHub, Agents, with the
-     * logins of Claude and Codex, Preferences, or Keyboard shortcuts. Each
-     * tab has its own address.
+     * logins of Claude and Codex, Preferences, Keyboard shortcuts, or Stats,
+     * with the person's own counts. Each tab has its own address.
      */
-    tab: { enum: ['general', 'agents', 'preferences', 'shortcuts'] },
+    tab: { enum: ['general', 'agents', 'preferences', 'shortcuts', 'stats'] },
     /** GitHub and the agents are connected, or not yet, as at the first run. */
     connections: { enum: ['connected', 'not-connected'] },
     /** The kind of the Codex login while Codex is connected. */
@@ -65,10 +69,12 @@ export const accountSchema = {
     /** How New workspace opens on a computer: as the page, or as a dialog. */
     view: { enum: ['page', 'dialog'] },
     /**
-     * The save of the last change on Preferences: saved, or failed. A failed
-     * save shows its error, and the choice keeps its saved value.
+     * The save of the last change on Preferences: saved, a change of how
+     * New workspace opens that failed, or a change of the favourites that
+     * failed. A failed save shows its error, and the setting keeps its saved
+     * value.
      */
-    save: { enum: ['saved', 'failed'] },
+    save: { enum: ['saved', 'failed', 'favourites-failed'] },
     /**
      * The invite code of the user: invites left, sign-ups paused, every
      * invite used, or turned off by an operator.
@@ -84,6 +90,13 @@ export const accountSchema = {
      * login that the app did not save.
      */
     shareChange: { enum: ['none', 'not-saved'] },
+    /**
+     * The org login that serves the new sessions of Cal in Acme, from
+     * decisions 4 and 7 B of the org logins plan: none, the Claude login of
+     * Acme while Cal has no Claude login of his own, or the same login with
+     * "Use for every member" on, which serves Cal also while he has one.
+     */
+    orgLogin: { enum: ['none', 'no-own-login', 'every-member'] },
     /**
      * The own endpoint login: none, the open form on the own endpoint kind
      * with an empty address, with a typed address that the shared rule
@@ -143,11 +156,26 @@ export const accountSchema = {
      */
     modelMenu: { enum: ['closed', 'open-fast'] },
     /**
+     * The Favourites section of Preferences: the five favourites of Cal, so
+     * Add a favourite is off; the list of Add a favourite open over four
+     * favourites, from model favourites decision 4 D; the list after a pick
+     * of Opus 5.5, with Opus 5.5 Medium at its end; a pick of Fable 5.1
+     * that added nothing, because the four favourites hold Fable 5.1 at each
+     * of its efforts; or no favourite, after Cal removed each one, from
+     * decision 6.
+     */
+    favourites: { enum: favouriteSectionStates },
+    /**
      * The orgs that the user deleted and can still restore: none, so the
      * General tab has no Deleted orgs section, Acme Labs with Restore, Acme
      * Labs after the operator suspended it, or a Restore that failed.
      */
     deletedOrgs: { enum: deletedOrgStates },
+    /**
+     * The numbers of the Stats tab: shown, loading when the tab opens, failed
+     * to load, or shown for a new account with no workspace and no automation.
+     */
+    stats: { enum: ['ready', 'loading', 'failed', 'empty'] },
   },
 } as const
 
@@ -173,6 +201,7 @@ export const accountGeneral: AccountState = {
   view: 'page',
   save: 'saved',
   shareChange: 'none',
+  orgLogin: 'none',
   invites: 'left',
   ownEndpoint: 'none',
   openSignUp: 'off',
@@ -181,7 +210,9 @@ export const accountGeneral: AccountState = {
   shortcuts: 'default',
   host: 'chrome-mac',
   modelMenu: 'closed',
+  favourites: 'saved',
   deletedOrgs: 'none',
+  stats: 'ready',
 }
 
 /** The Agents tab of a connected account, in Chrome on a Mac. */
@@ -194,4 +225,10 @@ export const accountAgents: AccountState = {
 export const accountShortcuts: AccountState = {
   ...accountGeneral,
   tab: 'shortcuts',
+}
+
+/** The Stats tab of a connected account, in Chrome on a Mac. */
+export const accountStatsTab: AccountState = {
+  ...accountGeneral,
+  tab: 'stats',
 }

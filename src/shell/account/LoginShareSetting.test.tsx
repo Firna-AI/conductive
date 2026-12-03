@@ -20,14 +20,13 @@ import {
 } from '../../test-support/mount'
 import { mountScreen } from '../test-mount'
 import { startedApp } from '../test-render'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const path = agentLoginPath('claude')
 const sharedHint = 'Their messages in your sessions use this login.'
-const keptHint =
-  'Their messages in your sessions start a new session on their own login.'
+const keptHint = 'Their messages in your sessions start a new session.'
 const notSaved = 'Not saved. The request failed. Try again.'
 
 /** The Claude login of the fixtures after other members may use it. */
@@ -61,7 +60,7 @@ async function account(server: FakeApiServer, fetch?: FetchLike) {
   const app = await startedApp(server, { fetch })
   mountScreen(
     app,
-    <AccountScreen connect={null} tab="agents" user={fakeUser} />,
+    <AccountTabContent connect={null} tab="agents" user={fakeUser} />,
   )
   return app
 }

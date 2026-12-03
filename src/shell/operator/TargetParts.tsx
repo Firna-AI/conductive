@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from 'react'
 import { Ban, ExternalLink, Hourglass, Trash2 } from 'lucide-react'
-import { StatusText } from '../../../docs/mockups/src/components/common/StatusText'
-import directory from '../../../docs/mockups/src/components/operator/directory.module.css'
-import styles from '../../../docs/mockups/src/components/operator/targets.module.css'
+import { StatusText } from '../../ui/components/common/StatusText'
+import directory from '../../ui/components/operator/directory.module.css'
+import styles from '../../ui/components/operator/targets.module.css'
 import type { OperatorOrgSummary } from '../../shared/operator'
 import { AppLink } from '../ui/AppLink'
 import { OrgTile, PersonAvatar } from '../ui/Avatars'
@@ -101,6 +101,14 @@ export function NameCell(props: {
       </span>
     </span>
   )
+}
+
+/**
+ * The provider account of an org by its ID, in the monospace font, in a
+ * cell or in the line under a name. Only operator screens name an account.
+ */
+export function AccountId(props: { id: string }) {
+  return <span className={directory.account}>{props.id}</span>
 }
 
 /**

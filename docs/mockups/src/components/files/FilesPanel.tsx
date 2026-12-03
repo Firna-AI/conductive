@@ -1,17 +1,25 @@
 import type { ReactNode } from 'react'
-import { CircleSlash } from 'lucide-react'
-import { splitPath, withPublicOpen } from '../../fixtures/files'
+import {
+  splitPath,
+  withContextOpen,
+  withPublicOpen,
+  type TreeEntry,
+} from '../../fixtures/files'
 import { filesFor, type PathState } from '../../fixtures/maskedFiles'
-import type { BannerState } from '../../fixtures/pullRequests'
-import { checksPaths, paths } from '../../paths'
-import { allFilesUnavailable } from '../chat/lostCopy'
-import { LostUpdateRow } from '../chat/LostUpdate'
-import { EmptyState } from '../common/EmptyState'
-import { LinkTabs } from '../common/LinkTabs'
-import { PanelBar } from '../workspace/PanelBar'
-import { ChangeList } from './ChangeList'
-import { ChecksList } from './ChecksList'
-import { FileTree } from './FileTree'
+import { limitedLists, type ListState } from '../../fixtures/limitedFiles'
+import type { BannerState } from '../../../../../src/ui/components/workspace/barModel'
+import { wholeChange } from '../../../../../src/ui/components/files/changeTotals'
+import { paths } from '../../paths'
+import { allFilesUnavailable } from '../../../../../src/ui/components/chat/lostCopy'
+import { lostUpdateRow } from '../../entries/components/chat/LostUpdate.mockup'
+import { emptyState } from '../../entries/components/common/EmptyState.mockup'
+import { changeList } from '../../entries/components/files/ChangeList.mockup'
+import { checksList } from '../../entries/components/files/ChecksList.mockup'
+import { listNotice } from '../../entries/components/files/ListNotice.mockup'
+import type { FileRowMenu } from './FileRowMenu'
+import { FileTabs } from './FileTabs'
+import { fileTree } from '../../entries/components/files/FileTree.mockup'
+import { defined } from '../../defined'
 import styles from './FilesPanel.module.css'
 
 /** The lists of the files panel. */
@@ -29,65 +37,81 @@ export type TreeState = (typeof treeStates)[number]
 
 /**
  * The kinds of file that open as a tab in the centre column: a code file,
- * a Markdown file, a diff, the diff of a file whose label hides a secret
- * value, and a file whose name the app does not know. Then a picture of
- * the branch, an image whose bytes the browser cannot draw, and the copy
- * of an attached screenshot, which All files does not list.
+ * the code file at a range of lines that an answer named, a Markdown file,
+ * a diff, the diff of a file whose label hides a secret value, and a file
+ * whose name the app does not know. Then a picture of
+ * the branch, an image whose bytes the browser cannot draw, the SVG
+ * drawing of the branch as its picture, as its source, and as a drawing
+ * that the browser cannot draw, the copy of an
+ * attached screenshot, which All files does not list, and the screenshot
+ * of the agent in the closed context folder. Then the HTML report of the
+ * context folder: its page, its source, the wait until its page loads, the
+ * notice of older cloud computer software, and a preview that did not
+ * open.
  */
 export type FileTabView =
   | 'code'
+  | 'code-lines'
   | 'markdown'
   | 'diff'
   | 'masked-diff'
   | 'unnamed'
   | 'image'
   | 'image-not-drawn'
+  | 'svg'
+  | 'svg-source'
+  | 'svg-not-drawn'
   | 'attachment'
+  | 'screenshot'
+  | 'html'
+  | 'html-source'
+  | 'html-opening'
+  | 'html-older-software'
+  | 'html-failed'
 
 /** The open tab whose row All files marks: a file of the tree. */
-function treeTab(open: FileTabView | undefined) {
+function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
   switch (open) {
+    case 'code-lines':
+      return 'code'
     case 'code':
     case 'markdown':
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
+    case 'html':
       return open
+    case 'svg-source':
+    case 'svg-not-drawn':
+      return 'svg'
+    case 'html-source':
+    case 'html-opening':
+    case 'html-older-software':
+    case 'html-failed':
+      return 'html'
     default:
       return undefined
   }
 }
 
-/** The All files, Changes, and Checks tabs, as links. */
-function FileTabs(props: {
-  view: FileList
-  changes: number
-  banner: BannerState
-}) {
-  return (
-    <PanelBar>
-      <LinkTabs
-        label="Files"
-        tabs={[
-          {
-            label: 'All files',
-            to: paths.filesAll,
-            selected: props.view === 'all',
-          },
-          {
-            label: 'Changes',
-            to: paths.filesChanges,
-            count: props.changes > 0 ? props.changes : undefined,
-            selected: props.view === 'changes',
-          },
-          {
-            label: 'Checks',
-            to: checksPaths[props.banner],
-            selected: props.view === 'checks',
-          },
-        ]}
-      />
-    </PanelBar>
-  )
+/**
+ * The tree with the folder of the open file open: the public folder for an
+ * image of the branch, and the context folder for the report.
+ */
+function withOpenFolder(
+  tree: readonly TreeEntry[],
+  open: TreeEntry['preview'],
+): readonly TreeEntry[] {
+  switch (open) {
+    case 'image':
+    case 'image-not-drawn':
+    case 'svg':
+      return withPublicOpen(tree)
+    case 'html':
+      return withContextOpen(tree)
+    default:
+      return tree
+  }
 }
 
 /**
@@ -100,30 +124,41 @@ function FileTabs(props: {
  * is available. `paths` adds two files whose labels hide a secret value.
  * `checksTop` stands above the checks, such as the actions of the pull
  * request bar on a phone. `only` keeps the changes of these paths, such as
- * the changed files that moved to the new branch of Continue.
+ * the changed files that moved to the new branch of Continue. `menu` is the
+ * open menu of a row of the shown list. Limited `lists` show the lists of a
+ * large branch: each list keeps a notice of what it leaves out, also beside
+ * the notice of a list that is not the latest one, and the Changes tab
+ * counts the whole change. While `only` filters the changes, the rows are
+ * no longer the list of the large branch, so its totals and its notice of
+ * Changes stay out, and the tab counts the rows.
+ * `markdownTo` is the page that the row of README.md in All files leads to,
+ * when it differs from its plain preview, such as with a kept skill tab.
  */
 export function FilesPanel(props: {
   view: FileList
   edited: boolean
   banner: BannerState
   tree: TreeState
+  lists?: ListState
   open?: FileTabView
   placeholder?: ReactNode
   paths?: PathState
   checksTop?: ReactNode
   only?: readonly string[]
+  menu?: FileRowMenu
+  markdownTo?: string
 }) {
   const { view, open, only } = props
-  const masked = props.paths === 'masked'
-  const files = filesFor(props.paths ?? 'plain')
+  const limited = props.lists === 'limited' ? limitedLists : undefined
+  const masked = !limited && props.paths === 'masked'
+  const files = limited ?? filesFor(props.paths ?? 'plain')
   const changes = props.edited
     ? files.changes.filter((file) => !only || only.includes(file.path))
     : []
+  const totals = props.edited && !only ? limited?.totals : undefined
   const names = new Set(changes.map((file) => splitPath(file.path).name))
   const treeOpen = treeTab(open)
-  // The images of the branch lie in the public folder, which their tabs open.
-  const pictures = treeOpen === 'image' || treeOpen === 'image-not-drawn'
-  const shown = pictures ? withPublicOpen(files.tree) : files.tree
+  const shown = withOpenFolder(files.tree, treeOpen)
   const tree = shown.map((entry) =>
     props.edited && (!only || names.has(entry.name))
       ? entry
@@ -132,31 +167,65 @@ export function FilesPanel(props: {
   const lists = !props.placeholder
   return (
     <div className={styles.files}>
-      <FileTabs banner={props.banner} changes={changes.length} view={view} />
+      <FileTabs
+        banner={props.banner}
+        changes={
+          totals
+            ? wholeChange(totals.listed, totals.omitted).files
+            : changes.length
+        }
+        view={view}
+      />
       {view === 'checks' ? props.checksTop : null}
-      {view === 'checks' ? <ChecksList state={props.banner} /> : null}
+      {view === 'checks' ? (
+        <checksList.Component
+          moklyInstance="checks-list"
+          state={props.banner}
+        />
+      ) : null}
       {view !== 'checks' && props.placeholder ? props.placeholder : null}
       {view === 'all' && lists && props.tree === 'none' ? (
-        <EmptyState
+        <emptyState.Component
           body={allFilesUnavailable.body}
-          icon={CircleSlash}
+          icon="circle-slash"
+          moklyInstance="all-files-empty"
           title={allFilesUnavailable.title}
+        />
+      ) : null}
+      {view === 'all' && lists && props.tree !== 'none' && limited ? (
+        <listNotice.Component
+          count={limited.omittedEntries}
+          list="all-files"
+          moklyInstance="files-omitted"
         />
       ) : null}
       {view === 'all' && lists && props.tree !== 'none' ? (
         <div className={styles.scroll} data-mokly-scroll="file-tree">
-          <FileTree entries={tree} open={treeOpen} />
+          <fileTree.Component
+            entries={tree}
+            moklyInstance="file-tree"
+            {...defined({
+              markdownTo: props.markdownTo,
+              menu: props.menu,
+              open: treeOpen,
+            })}
+          />
         </div>
       ) : null}
       {view === 'changes' && lists ? (
-        <ChangeList
+        <changeList.Component
           diffOpen={open === 'diff' || open === 'masked-diff'}
           diffTo={masked ? paths.maskedPaths : paths.diff}
           files={changes}
+          moklyInstance="change-list"
+          {...defined({ menu: props.menu, totals })}
         />
       ) : null}
       {props.tree === 'saved' ? (
-        <LostUpdateRow repair={{ data: 'all-files' }} />
+        <lostUpdateRow.Component
+          moklyInstance="lost-files"
+          repair={{ data: 'all-files' }}
+        />
       ) : null}
     </div>
   )

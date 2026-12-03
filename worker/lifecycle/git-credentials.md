@@ -3,7 +3,9 @@
 `Workspace.credentialSender` maps the turn ID of a git credential request
 to a sender, in the chat queue. `credentialSender` in
 [`credential-sender.ts`](credential-sender.ts) holds the rules below for a
-create and a chat turn. The [machine route](routes.md#machine-route)
+create and a chat turn. It asks `preparingCredentialSender` in
+[`preparing-credential-sender.ts`](preparing-credential-sender.ts) first,
+for a create that prepares its repository and for a saved base-move fetch. The [machine route](routes.md#machine-route)
 gives the handler, which reads that turn ID from a request header. The
 [Workspace Durable Object](workspace-object.md) guide gives the other
 methods of the object.
@@ -13,6 +15,10 @@ methods of the object.
   and its `turnId` matches. The grant gives the sender of the admitted
   first message.
 - A Continue fetch has its own grant too, as [Continue](#continue) says.
+  So has the fetch of a repository change.
+- A saved base-move fetch grants the workspace owner, as
+  [Moved bases](README.md#moved-bases) says. Its trusted ID cannot name an
+  agent turn. The grant ends when the fetch request ends.
 - Otherwise the turn must be the running stored chat turn: the active
   turn of an open session. `activeStoredTurn` in
   [`access.ts`](../devices/access.ts) reads it. So access ends with the
@@ -40,3 +46,11 @@ Continue job, and passes each other ID to the rules above.
 - The scope lives only in the memory of the object. A rebuilt object has
   no open scope, so an earlier fetch ID never works again.
 - [Continue](continue.md#the-fetch) gives the fetch that sends this ID.
+- `WorkspaceRepositoryChange.credentialSender` in
+  [`repository-change.ts`](repository-change.ts) answers next, with the
+  same rules for the fetch ID of a running repository change. It gives the
+  member who changed the repository. That fetch reads the new repository
+  while the record still names the old one. The user token of the member
+  reaches each repository that the member can read, so the fetch needs no
+  other grant. [`workspace-jobs.ts`](workspace-jobs.ts) asks Continue
+  first, then the change, then the rules above.

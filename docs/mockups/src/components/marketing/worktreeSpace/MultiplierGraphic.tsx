@@ -1,4 +1,4 @@
-import { classes } from '../../common/classes'
+import { classes } from '../../../../../../src/ui/components/common/classes'
 import {
   agentNames,
   formatSize,

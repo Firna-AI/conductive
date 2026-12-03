@@ -5,6 +5,7 @@ import {
   type BuildsResponse,
   type ImageBuild,
   type OrgSettingsResponse,
+  type SkillsRepositoryLookupResponse,
 } from '../../shared/org-settings'
 import {
   coreFixtures,
@@ -29,6 +30,11 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
+/** The free storage of a good build: each later build fills a little more. */
+function storageFree(ago: number): number {
+  return 31_200_000_000 + Math.round(ago / HOUR) * 10_000_000
+}
+
 function finished(
   id: string,
   ago: number,
@@ -48,6 +54,8 @@ function finished(
       state === 'failed'
         ? 'The install script stopped with exit code 1.'
         : null,
+    storageTotalBytes: state === 'succeeded' ? 50_100_000_000 : null,
+    storageFreeBytes: state === 'succeeded' ? storageFree(ago) : null,
   }
 }
 
@@ -139,6 +147,7 @@ export function computerReplies(
 /** The data of the live scene, which the dev page gives the controlled view. */
 export type LiveComputer = {
   settings: OrgSettingsResponse['settings']
+  skills: SkillsRepositoryLookupResponse
   builds: BuildsResponse
   log: BuildResponse['log']
 }
@@ -147,6 +156,7 @@ export type LiveComputer = {
 export function liveComputer(): LiveComputer {
   return {
     settings: coreFixtures().settings.settings,
+    skills: coreFixtures().skills,
     builds: {
       builds: [runningBuild, ...history],
       currentImageBuildId: 'build-5',
