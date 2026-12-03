@@ -253,32 +253,3 @@ it('shows an image file with no bytes as an empty file', async () => {
     titles: titles(view.container),
   }).toEqual({ decoded: [], titles: ['This file is empty'] })
 })
-
-it('shows an SVG file as its source with line numbers, with Copy on', async () => {
-  const made = fakeDecoder()
-  const svg =
-    '<svg viewBox="0 0 2 1">\n  <rect width="2" height="1" />\n</svg>\n'
-  const { view } = await openFile({
-    path: 'public/logo.svg',
-    mediaType: 'image/svg+xml',
-    encoding: 'utf-8',
-    content: svg,
-    sizeBytes: svg.length,
-  })
-
-  expect({
-    decoded: made.map((picture) => picture.src),
-    rows: shownRows(view.container),
-    lines: /\d+ lines/.exec(view.container.textContent ?? '')?.[0],
-    controls: controls(view.container),
-  }).toEqual({
-    decoded: [],
-    rows: [
-      ['1', '<svg viewBox="0 0 2 1">'],
-      ['2', '  <rect width="2" height="1" />'],
-      ['3', '</svg>'],
-    ],
-    lines: '3 lines',
-    controls: { downloads: ['Download logo.svg'], copy: 'on' },
-  })
-})

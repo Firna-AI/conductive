@@ -15,7 +15,7 @@ import { paths } from '../paths'
 import { explainTabs } from './explainModel'
 import { tabLinks } from './walkLinks'
 import type { WalkView } from './walks'
-import { htmlTab, pictureTab, previewTabs } from './workspaceFileTab'
+import { htmlTab, pictureTab, previewTabs, svgTab } from './workspaceFileTab'
 import { chatWaits, tabNeedsInput } from './workspaceRequests'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
@@ -193,6 +193,8 @@ export function tabsFor(
   if (picture) tabs.push(picture)
   const html = htmlTab(state)
   if (html) tabs.push(html)
+  const svg = svgTab(state)
+  if (svg) tabs.push(svg)
   const skill = skillTab(state)
   if (skill) tabs.push(skill)
   tabs.push(...previewTabs(state))

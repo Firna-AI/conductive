@@ -21,19 +21,20 @@ with Copy link.
   a draft, the cells are lit grey. Without a GitHub state, every cell is
   dim grey. An archived workspace keeps faint grey cells, whatever its
   GitHub state. A light runs around the ring while the agent works, the
-  workspace starts, or the checks run, and the centre cell stays dim. The
-  whole square turns the `primary` blue and pulses while the agent waits
-  for the user, such as for the approval of a command, whatever the GitHub
-  state. Every other mark
-  is still, so only bold text marks unread output. With reduced motion,
-  the ring or the blue middle column stays lit, and the other cells stay
-  dim. A workspace that starts keeps the lit ring of a working agent. A
-  mark whose checks run while the agent does not work stays fully lit
-  without motion. The app reads the browser's motion preference. The
-  mockup part `ReducedMotion` in
-  `src/components/common/` marks a screen with `data-motion="reduced"`.
-  Under it, the marks of `WorkspaceMark` and `StatusGlyph` take the same
-  still forms as with reduced motion, as
+  workspace starts with a message in its queue, or the checks run, and
+  the centre cell stays dim. The whole square turns the `primary` blue
+  and pulses while the agent waits for the user, such as for the approval
+  of a command, whatever the GitHub state. Every other mark is still, so
+  only bold text marks unread output. A start with an empty queue uses
+  the usual mark for its GitHub state. With reduced motion, the ring or
+  the blue middle column stays lit, and the other cells stay dim. A
+  workspace that starts with a waiting message keeps the lit ring of a
+  working agent. A mark whose checks run while the agent does not work
+  stays fully lit without motion. The app reads the browser's motion
+  preference. The mockup part `ReducedMotion` in `src/components/common/`
+  marks a screen with `data-motion="reduced"`. Under it, the marks of
+  `WorkspaceMark` and `StatusGlyph` take the same still forms as with
+  reduced motion, as
   `app/tabs/needs-input/reduced-motion` shows.
   `listMarkLabel` in `status.ts` beside it gives the words that screen
   readers hear, such as "Checks failed, Working". The mark imports no

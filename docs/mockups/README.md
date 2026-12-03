@@ -37,16 +37,21 @@ Git ignores the build output, `mokly-static/` and
 `.mokly-export-reservations/`. Each built view is at
 `mokly-static/static/mokly-generated/<path>/index.{mobile,desktop}[.dark].html`.
 
-The catalogue shows the desktop view beside the phone, in a frame narrower
-than a laptop screen. The desktop layout narrows with its app frame, which
-fills the window: below 1280 px the sidebar and the right column get
-narrower, and below 900 px the sidebar hides. The org rail stays. The tile
+The catalogue shows the desktop view beside the phone. The desktop frame
+has the fixed size that the
+[Mokly Browse guide](https://github.com/mokly-ai/mokly/blob/v0.22.0/docs/guides/catalogue/browse.md#look-at-a-screen)
+gives, 1280 × 800 px, and it shows the full desktop layout. The desktop
+layout narrows with its app frame, which fills the window: below 1280 px
+the sidebar and the right column get narrower, and below 900 px the
+sidebar hides. To see a narrower layout, open a built desktop view from
+`mokly-static/` in a browser, and make the window narrower. The tab row of
+a mockup cannot scroll, so a narrower view can cut off the shown tab or
+its menu. The desktop frame shows them. The org rail stays. The tile
 of the current org opens the workspace list as a popover on each page that
 has a sidebar and shows no list, as `app/panels/list-popover` shows. The
 list page of an org shows the list in its main area. The number of a pull request in the bar opens it on GitHub, with
 an arrow. A narrow right column hides the detail of the pull request bar.
 When the bar shows an action, a column narrower than 520 px does the same.
-Use the expand control of the frame to see the full desktop layout.
 
 ## The design
 
@@ -112,12 +117,13 @@ failed upload, a file over 1 GB, the sent message, and the files of a
 queued first message. `app/attachments/missing` shows a Try again that
 failed, because a file of its message is no longer in the cloud computer.
 `app/files/image` shows the picture of an image file in its tab, and an
-image that the browser cannot draw. The flow `user-flows/drop-a-file` goes
+image that the browser cannot draw. Its child page `app/files/image/svg`
+shows an SVG file as a picture and as its source. The flow `user-flows/drop-a-file` goes
 from the drop of a screenshot, through Send, to its file tab.
 `app/file-mentions/answers` shows a screenshot of the agent as a small
 picture in its answer, and its child pages show the picture while it
-loads, the link while the cloud computer is stopped, and the pictures in
-the work of a turn.
+loads, the link while the cloud computer is stopped, the pictures in the
+work of a turn, and the picture of an SVG file.
 
 `app/new-workspace/files` shows the same chips in the first message of a
 new workspace, before the workspace exists. `app/new-workspace/dialog/files`
