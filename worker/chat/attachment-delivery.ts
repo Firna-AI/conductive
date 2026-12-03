@@ -241,6 +241,7 @@ export class AttachmentPreparation {
         })
         await new TurnCompletion(view, session).finish(turn, {
           state: 'failed',
+          randomId: this.dependencies.randomId,
           retryMessageId: outbound.messageId,
           error: failure,
         })

@@ -138,10 +138,9 @@ export class WorkspaceOperations {
       workspaceId,
       async (transaction) => {
         await transaction.emit({ type: 'ports.updated', ports: null })
-        await stopDispatchedTurns(
-          transaction,
-          keepQueued ? dependencies.randomId : undefined,
-        )
+        await stopDispatchedTurns(transaction, {
+          keepQueued: keepQueued ? dependencies.randomId : undefined,
+        })
       },
       publish,
     )
@@ -151,7 +150,11 @@ export class WorkspaceOperations {
     const { store, publish, dependencies } = this.options
     return store.change(
       workspaceId,
-      (transaction) => stopDispatchedTurns(transaction, dependencies.randomId),
+      (transaction) =>
+        stopDispatchedTurns(transaction, {
+          keepQueued: dependencies.randomId,
+          keepUnconfirmed: true,
+        }),
       publish,
     )
   }

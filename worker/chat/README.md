@@ -76,11 +76,11 @@ gives their rules.
 - `readChatWorkspaceSummary(options?)` returns the last event number, the
   last event number with visible output, and whether a dispatched turn
   runs. With `{ messageWaiting: true }`, it also says whether a message
-  waits: a queued message that the runner has not received, or the first
-  message of a create that the chat has not accepted yet. The list read
-  asks this for each starting workspace. An object that runs older code
-  ignores the option and leaves the answer out, which reads as no waiting
-  message.
+  waits. It counts a queued message and the first message of an open turn
+  with no confirmed start. It also counts the first message of a create
+  that chat has yet to accept. The list read asks this for each starting
+  workspace. An object that runs older code ignores the option and leaves
+  the answer out, which reads as no waiting message.
 - `readChatWorkspaceResponse(orgId, workspaceId, appOrigin, includeSeed)`
   returns the ordered workspace reply and its chat summary. GET sets
   `includeSeed`. [Browser routes](../lifecycle/routes.md#browser-routes)

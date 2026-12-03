@@ -1,4 +1,5 @@
 import type { ChatRecords } from './chat-records'
+import type { PendingCommand } from './pending-command'
 import { startedEvidence } from './turn-context'
 import type { StoredTurn } from './types'
 
@@ -15,14 +16,29 @@ export async function sessionHasDispatch(
   return false
 }
 
+/** The Worker removes the pending `turn` command at `turn.started` or turn end. */
+export function turnHasUnconfirmedStart(
+  turn: StoredTurn | undefined,
+  command: PendingCommand,
+): boolean {
+  return (
+    command.type === 'turn' &&
+    turn !== undefined &&
+    command.turnId === turn.id &&
+    (turn.state === 'queued' ||
+      turn.state === 'running' ||
+      turn.state === 'stopping')
+  )
+}
+
 export async function turnHasRunnerStart(
   records: ChatRecords,
   turn: StoredTurn,
 ): Promise<boolean> {
   if (turn.state !== 'running') return false
   if (
-    (await records.pending()).some(
-      (command) => command.type === 'turn' && command.turnId === turn.id,
+    (await records.pending()).some((command) =>
+      turnHasUnconfirmedStart(turn, command),
     )
   )
     return false

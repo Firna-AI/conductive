@@ -32,5 +32,6 @@
 - **Related:**
   - `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same code. Its option D clears the running sessions at the failure. Option A here needs that fix first. Option B here works with it or without it. Keep the order of the turn-end steps.
   - `plans/follow-ups/sandbox-may-run-idle-stop.md`: option D here joins its option B.
+  - `plans/follow-ups/manual-restart-drops-waiting-message.md`: the same manual Restart code. Its option A is option C here, an end of the running turns before the restart command. Choose the two together.
 - **Recommendation:** B. It keeps the error of each failed Restart and keeps the running sessions correct, with no dependency on another item. D best protects the codebase.
 - **Action:** fix after merge, apply B, because the path is on `origin/main`, outside the purpose of the branch. B restores a requirement of `docs/protocol/restart-the-software.md` and adds no rule.

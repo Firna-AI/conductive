@@ -188,3 +188,49 @@ it('fails the held turn after a refused move, and moves again after a new hello'
   )
   expect(moves(again)).toHaveLength(1)
 })
+
+it('fails an unconfirmed resend and interrupts its turn after a refused repository move', async () => {
+  const fixture = await createChatFixture(harness)
+  await folders(fixture)
+  const session = await fixture.createSession()
+  const original = await ready(
+    fixture,
+    new FakeRunner({ workspaceId: WORKSPACE_ID, repositoryFolder: STOREFRONT }),
+  )
+  await fixture.send(session.id, 'refused-resend')
+  const [sent] = messageCommands(original, 'refused-resend')
+  if (sent?.type !== 'turn') throw new Error('The original turn is missing.')
+  await fixture.disconnect(original)
+
+  const replacement = await ready(
+    fixture,
+    new FakeRunner({ workspaceId: WORKSPACE_ID, repositoryFolder: BILLING }),
+  )
+  const [move] = moves(replacement)
+  if (!move) throw new Error('The move is missing.')
+  replacement.reply({
+    type: 'repository.move.refused',
+    commandId: move.commandId,
+    reason: 'not_repository',
+  })
+  await fixture.drain()
+
+  const { events } = await fixture.history(session.id)
+  expect(
+    events.filter(({ event }) => event.type === 'turn.failed'),
+  ).toMatchObject([
+    {
+      event: {
+        type: 'turn.failed',
+        sessionId: session.id,
+        turnId: sent.turnId,
+        error: { code: 'workspace_repository_unavailable' },
+        retryMessageId: 'refused-resend',
+      },
+    },
+  ])
+  expect(messageCommands(replacement, 'refused-resend')).toEqual([])
+  expect(
+    replacement.commands.filter(({ type }) => type === 'interrupt'),
+  ).toMatchObject([{ sessionId: session.id, turnId: sent.turnId }])
+})

@@ -1,9 +1,9 @@
 # Failed restarts can prevent the idle stop
 
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
-- **Added:** 2026-11-21, from branch `calummoore/no-response-issue-l1pn`, review finding 5.
-- **Location:** `worker/lifecycle/durable-restart.ts:57` (`failedRestartLifecycle`), `worker/lifecycle/durable-turns.ts:14-15` (the early return of `applyLifecycleTurn`), `worker/lifecycle/durable-alarm.ts:60-79` (the deadline extension and the idle stop), `worker/lifecycle/automatic-restart.ts` (the catch path of the command step), `worker/lifecycle/durable-start.ts:70` (`readyLifecycle` fails a late restart).
+- **Added:** 2026-11-21, from branch `calummoore/no-response-issue-l1pn`, review finding 5. Updated 2026-12-01, from branch `calummoore/restart-recover-a-sent-turn-the-runner-3puk`, review finding 3 and its check.
+- **Location:** `worker/lifecycle/durable-restart.ts:57` (`failedRestartLifecycle`), `worker/lifecycle/durable-turns.ts:14-15` (the early return of `applyLifecycleTurn`), `worker/lifecycle/durable-alarm.ts:62-81` (the deadline extension and the idle stop), `worker/lifecycle/automatic-restart.ts` (the catch path of the command step), `worker/lifecycle/durable-start.ts:70` (`readyLifecycle` fails a late restart), `worker/chat/workspace-stop.ts` (`stopDispatchedTurns` keeps a running turn whose start the runner never confirmed).
 - **Reason:** A Medium product bug with the likelihood Rare waits for a later branch under the fix rule. Its wider fix changes the idle rule of each error state.
 
 - **Source:** Review. **Category:** Product bug.
@@ -14,10 +14,11 @@
   - **Automatic restart:** the restart that the Worker starts by itself when the runner stays away while a message waits ("Automatic restart" in `docs/protocol/restart-the-software.md`).
 - **Background:**
   - A restart fails when its command fails, or when the runner is not ready 3 minutes after the restart began. `failedRestartLifecycle` then sets the error state. It keeps the running sessions.
-  - When the state becomes error, the stop hook ends the running turns in chat (`worker/lifecycle/create-workspace-lifecycle.ts:53-57`). Each turn end reaches `applyLifecycleTurn` in `worker/lifecycle/durable-turns.ts`.
+  - When the state becomes error, the stop hook ends the running turns in chat (`worker/lifecycle/create-workspace-lifecycle.ts:54-61`). Each turn end reaches `applyLifecycleTurn` in `worker/lifecycle/durable-turns.ts`.
   - For a failed automatic restart, `applyLifecycleTurn` returns at once, so that the turn end keeps the error state (`durable-turns.ts:14-15`). So the turn end removes no session from the running sessions.
   - An automatic restart can fail before it ends the running turns. Its time limit can pass during the update check of up to 60 seconds. A ready event after the time limit also fails it in `readyLifecycle`.
-  - The lifecycle alarm extends the provider deadline while running sessions exist. It stops an idle computer only when none exist (`durable-alarm.ts:60-79`). A failed restart otherwise keeps the idle stop (`isFailedRestart`).
+  - Since 1 December 2026, the automatic restart also covers a turn whose start the runner never confirmed (Cal's decision of that date). It keeps such a running turn open and sends it again after the restart (a design call of the same date). So the session of that turn stays in the running sessions after the restart command is submitted. When the restart then fails, the stop hook ends the kept turn, and the early return leaves its session in the list. On `origin/main` before that change, the restart ended each running turn at submission, which removed its session while the workspace showed Starting.
+  - The lifecycle alarm extends the provider deadline while running sessions exist. It stops an idle computer only when none exist (`durable-alarm.ts:62-81`). A failed restart otherwise keeps the idle stop (`isFailedRestart`).
 - **Problem:** After such a failure, the running sessions stay saved although their turns ended. A focused probe showed that a later alarm extended the provider deadline after the idle limit, and made no stop request.
 - **Impact if no action:** The cloud computer keeps running, and the provider charges for it, after all its turns ended.
 - **Root question:** How does a failed restart allow the cloud computer to stop after its work ends?
@@ -36,5 +37,7 @@
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code. Keep the order of the turn-end steps.
   - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`: the same code, the stopped ends that the failure writes.
   - `plans/follow-ups/runner-readiness-per-process.md`: the same code. A late ready event also fails a restart in `readyLifecycle`, and D covers that path.
-- **Recommendation:** D, in place of the review's C. One change of the failure state covers each failure point. E best protects the codebase.
-- **Action:** fix after merge, apply D, with E as its wider fix, because a Medium product bug with the likelihood Rare gets fix after merge.
+  - `plans/follow-ups/manual-restart-drops-waiting-message.md`: its option D changes the stopped ends that the stop hook writes at a failed restart, the new trigger here.
+  - `plans/follow-ups/error-state-repeats-chat-stop.md`: the same state. While this item is open, a failed restart never reaches the idle stop, so the chat stop that each alarm write repeats never ends.
+- **Recommendation:** E, in place of the earlier D. The rule "The option to apply" of the outcome rules (`decisions-and-findings` skill, `references/outcomes.md`) ranks a structural wider fix first, and E is not blocked: it applies the stop rule of `docs/protocol/stop-and-resume.md` to each state whose computer can run. Add the regression test of the second trigger: a kept turn, a submitted automatic restart that fails, then a stop request after the stop time. The check of a review finding on 1 December 2026 recommended E.
+- **Action:** fix after merge, apply E, because a Medium product bug with the likelihood Rare gets fix after merge, and the fix reaches lifecycle code that the finding's branch does not change.

@@ -3,7 +3,7 @@ import { warnWorker } from '../warnings'
 import { WarningId } from '../warning-values'
 import type { IncomingRepositoryMoveRefused } from './runner-input'
 import type { ChatStore } from './store'
-import { TurnCompletion } from './turn-completion'
+import { canFailTurnBeforeStart, TurnCompletion } from './turn-completion'
 import type { ActiveRunner, ChatDependencies } from './types'
 import type { WorkspaceEventEnvelope } from './workspace-events'
 
@@ -25,18 +25,19 @@ const REFUSED = {
     "The agent could not open the folder of the workspace's repository in this cloud computer.",
 }
 
-/** Fail a waiting turn, because its agent would work in another folder. */
+/** Fail a waiting turn or an unconfirmed resend refused by the folder check. */
 export async function failRepositoryTurn(
   store: ChatStore,
   publish: (events: readonly WorkspaceEventEnvelope[]) => void,
   workspaceId: string,
   turnId: string,
+  randomId: () => string,
 ): Promise<void> {
   await store.change(
     workspaceId,
     async (transaction) => {
       const turn = await transaction.turn(turnId)
-      if (turn?.state !== 'queued') return
+      if (!turn || !(await canFailTurnBeforeStart(transaction, turn))) return
       const session = await transaction.session(turn.sessionId)
       if (session?.activeTurnId !== turn.id) return
       const retryMessageId = turn.messageIds[0]
@@ -47,13 +48,22 @@ export async function failRepositoryTurn(
         turnId: turn.id,
         error: REFUSED,
         retryMessageId,
-        durationMs: 0,
+        durationMs:
+          turn.state === 'queued'
+            ? 0
+            : Math.max(
+                0,
+                transaction.now - (turn.startedAt ?? transaction.now),
+              ),
       })
-      await new TurnCompletion(transaction, session).finish(turn, {
-        state: 'failed',
-        retryMessageId,
-        error: REFUSED,
-      })
+      await new TurnCompletion(transaction, session).failImmediately(
+        turn,
+        randomId,
+        {
+          retryMessageId,
+          error: REFUSED,
+        },
+      )
     },
     publish,
   )

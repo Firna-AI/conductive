@@ -99,9 +99,22 @@ export async function automaticRestartFixture(
   await controls.drain()
   const awayAt = now()
   const tick = (ms: number) => fixture.advanceTo(awayAt + ms, workspaceId)
+  const post = (path: string, body: unknown) =>
+    actor.native.fetch(
+      new Request(`${TEST_ORIGIN}${path}`, {
+        method: 'POST',
+        headers: {
+          Cookie: fixture.session,
+          Origin: TEST_ORIGIN,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      }),
+    )
   return {
     actor,
     fixture,
+    workspaceId,
     lifecycle: () => actor.endpoint().readLifecycle(),
     commands: () =>
       fixture.boat.commands.filter(
@@ -203,29 +216,27 @@ export async function automaticRestartFixture(
         })
       }),
     send: async (id = 'waiting-message') => {
-      const response = await actor.native.fetch(
-        new Request(
-          `${TEST_ORIGIN}${sessionPaths.messages(org.id, workspaceId, sessionId)}`,
-          {
-            method: 'POST',
-            headers: {
-              Cookie: fixture.session,
-              Origin: TEST_ORIGIN,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              id,
-              text: 'Send this after the runner returns.',
-              choice: message.choice,
-              attachmentIds: [],
-            }),
-          },
-        ),
+      const response = await post(
+        sessionPaths.messages(org.id, workspaceId, sessionId),
+        {
+          id,
+          text: 'Send this after the runner returns.',
+          choice: message.choice,
+          attachmentIds: [],
+        },
       )
       expect(response.status).toBe(202)
       expect(await response.json()).toMatchObject({
         message: { id, state: 'queued' },
       })
+    },
+    stopOriginalTurn: async () => {
+      const response = await post(
+        sessionPaths.interrupt(org.id, workspaceId, sessionId),
+        { turnId },
+      )
+      expect(response.status).toBe(200)
+      expect(await response.json()).toMatchObject({ turnId, state: 'stopping' })
     },
     reserveContinue: async () => {
       await runtime.env.DB.prepare(

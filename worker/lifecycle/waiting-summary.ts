@@ -13,8 +13,9 @@ interface SummaryReader {
 
 /**
  * The chat summary of a workspace. With `messageWaiting`, it also says
- * whether a message waits: in the chat queue, or as the first message of
- * a new workspace that the chat has not accepted yet. The list mark runs
+ * whether a message waits: for the runner, as `oldestWaitingMessageAt`
+ * says, or as the first message of a new workspace that the chat has not
+ * accepted yet. The list mark runs
  * its light for a start only while a message waits, as
  * docs/protocol/workspace-marks.md says.
  */

@@ -145,9 +145,13 @@ records the attempt until the runner is ready again. The same state write
 sets `softwareRestartAt` for the shared restart deadline and shows Starting.
 
 The lifecycle alarm finishes its reconciliation and stop checks first.
-It reads the oldest queued message from the pending chat commands. When
-the two times are due, it confirms that the provider still shows a
-running sandbox and checks access to the captured sandbox and account.
+It reads the oldest waiting message from the pending chat commands.
+A pending `turn` command counts while its turn is open. The Worker
+removes that command when the runner sends `turn.started` or the turn
+ends. A pending `message` command counts while its message is queued.
+When the two times are due, the alarm confirms that the provider still
+shows a running sandbox. It checks access to the captured sandbox and
+account.
 [Automatic restart](../../docs/protocol/restart-the-software.md#automatic-restart)
 gives the requirements.
 
@@ -159,14 +163,24 @@ outside the chat queue. Readiness during these checks cancels the restart
 and keeps the running turns active.
 
 Back in the queue, the alarm checks that the attempt is current and its
-deadline is still open. It saves `automaticRestartSubmitted` and ends the
-running turns. Chat keeps their undelivered messages for the next ready
-runner. The alarm then submits the command outside the queue.
+deadline is still open. It saves `automaticRestartSubmitted`.
+Chat keeps each running turn with a pending `turn` command and saves
+`restartKept` on it. The queued later messages stay with the kept turn.
+Chat ends the other running or stopping turns and moves their queued
+messages to new turns. The alarm then submits the command outside the
+queue.
 
 After the submission record, a hello on the saved stream resumes replay
-and keeps Starting.
-A new `runner.ready` before the deadline ends Starting and releases the
-waiting messages.
+and keeps Starting. The replacement can report a stopped end for a kept
+turn before readiness. A new `runner.ready` before the deadline ends
+Starting. Chat sends each pending kept turn with its original ID, then
+sends its queued later messages in that turn.
+
+A stopped, failed, or refused end of a kept turn moves its still-queued
+later messages to a following turn if the session stays open. The move
+deletes the original commands in the same transaction. A permanent login
+or repository refusal of an unconfirmed resend ends the turn with its
+cause and queues an interrupt.
 
 ## Creates and resumes
 

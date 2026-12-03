@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { expectGatewayLogin } from './runner-credential.test-support'
 import { createHarness, type TestHarness } from '../test-support/harness'
+import { continueUnanswered } from './continuation'
 import { CLAUDE, createChatFixture, WORKSPACE_ID } from './harness.test-support'
 import { retryRequest, sessionRecord } from './retry.test-support'
 import { terminalEvent } from './turn-lifecycle.test-support'
@@ -14,6 +15,34 @@ describe('workspace chat durability', () => {
   })
   afterAll(async () => {
     await harness.dispose()
+  })
+  it('moves a pending follow-up only once if continuation runs twice', async () => {
+    const fixture = await createChatFixture(harness)
+    const session = await fixture.createSession()
+    const first = await fixture.send(session.id, 'first-message')
+    await fixture.send(session.id, 'waiting-message')
+
+    const result = await fixture.changeWorkspace(WORKSPACE_ID, async (view) => {
+      const turn = await view.turn(first.session.activeTurnId ?? '')
+      if (!turn) throw new Error('The original turn is missing.')
+      let id = 0
+      const randomId = () => `continuation-${++id}`
+      const following = await continueUnanswered(
+        view,
+        turn,
+        randomId,
+        'queued-later',
+      )
+      const duplicate = await continueUnanswered(
+        view,
+        turn,
+        randomId,
+        'queued-later',
+      )
+      return { following, duplicate }
+    })
+    expect(result.following).toMatchObject({ messageIds: ['waiting-message'] })
+    expect(result.duplicate).toBeUndefined()
   })
   it('continues unanswered messages with their sender after a text-only turn', async () => {
     const fixture = await createChatFixture(harness)

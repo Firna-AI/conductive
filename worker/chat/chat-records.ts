@@ -2,6 +2,7 @@ import type { Session } from '../../src/shared/generated/Session'
 import type { UserMessage } from '../../src/shared/generated/UserMessage'
 
 import { attachmentCopyKey } from './attachment-record'
+import { turnHasUnconfirmedStart } from './capability-start-evidence'
 import { normalizeSession, type StoredSession } from './session-storage'
 import { CHAT_ROOT, chatKey } from './storage-keys'
 import type { ChatData, ModelSessionCreation, StoredTurn } from './types'
@@ -93,8 +94,12 @@ export class ChatRecords {
     for (const command of await this.pending()) {
       if (command.type !== 'turn' && command.type !== 'message') continue
       const message = await this.message(command.messageId)
-      if (message?.state === 'queued')
-        oldest = Math.min(oldest ?? Infinity, message.createdAt)
+      if (!message) continue
+      const waiting =
+        command.type === 'turn'
+          ? turnHasUnconfirmedStart(await this.turn(command.turnId), command)
+          : message.state === 'queued'
+      if (waiting) oldest = Math.min(oldest ?? Infinity, message.createdAt)
     }
     return oldest
   }

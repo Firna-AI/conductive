@@ -45,17 +45,18 @@ This page belongs to [Workspace life](workspace-life.md).
   not need to act. While the agent needs input, the mark pulses, whatever
   the checks. An archived mark stays still.
 - The light also runs around the ring while the workspace is starting
-  and a message waits in its queue (the user's decision of 26 November
+  and a message waits for the agent (the user's decision of 26 November
   2026). A start that no message waits on shows the still mark of the
   other states. Reason: a message that waits for the start is work in
   progress, but a start because a member opened the workspace is not, and
   a moving light then looked busy. A light for every start was rejected
   for that reason. A still mark for every start was rejected, because a
   workspace with a queued message then looked idle.
-- A waiting message is a message that the agent has not received yet,
-  also the first message of a new workspace. Every member sees the same
-  mark in the list, the command palette, and the chips. The mark can show
-  a new waiting message one list read late.
+- A waiting message is a message that waits for the agent, as
+  [Automatic restart](restart-the-software.md#automatic-restart) defines
+  it. The first message of a new workspace also counts. Every member sees
+  the same mark in the list, the command palette, and the chips. The mark
+  can show a new waiting message one list read late.
 - With reduced motion, the ring stays lit while the agent works or a
   message waits for the start. The middle column stays lit in blue while
   the agent needs input. The other cells stay dim, so the state of the agent stays

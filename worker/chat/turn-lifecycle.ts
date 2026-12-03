@@ -96,9 +96,10 @@ export class TurnLifecycle {
       event?.type === 'turn.completed'
         ? event.state === 'finished'
           ? { state: 'finished', randomId }
-          : { state: 'stopped' }
+          : { state: 'stopped', randomId }
         : {
             state: 'failed',
+            randomId,
             ...(event ? { retryMessageId: event.retryMessageId } : {}),
             error:
               event?.type === 'turn.failed'
@@ -133,17 +134,12 @@ export class TurnLifecycle {
       return
     turn.loginFailure ??= cause
     await this.transaction.saveTurn(turn)
-    if (turn.state === 'queued' || completion === 'immediate') {
-      const running = turn.state !== 'queued'
-      await this.finish(turn, { state: 'failed' })
-      if (running)
-        await this.transaction.saveCommand({
-          type: 'interrupt',
-          commandId: randomId(),
-          sessionId: this.session.id,
-          turnId,
-        })
-    } else await this.stop(turn.id, randomId())
+    if (turn.state === 'queued' || completion === 'immediate')
+      await new TurnCompletion(this.transaction, this.session).failImmediately(
+        turn,
+        randomId,
+      )
+    else await this.stop(turn.id, randomId())
   }
 
   async stop(turnId: string, commandId: string, requester?: TurnStopRequester) {

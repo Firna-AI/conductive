@@ -188,8 +188,8 @@ it('restarts when a waiting message shares a running turn and delivers it in a n
   ])
 })
 
-it('leaves a running turn alone when no message waits', async () => {
-  const f = await automaticRestartFixture(fixtureForTest(), 'running')
+it('does not restart for a started turn alone', async () => {
+  const f = await automaticRestartFixture(fixtureForTest(), 'started')
   await f.tick(180_000)
   expect(await f.lifecycle()).toMatchObject({ state: 'working' })
   expect(f.commands()).toEqual([])

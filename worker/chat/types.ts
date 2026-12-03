@@ -72,6 +72,11 @@ export interface StoredTurn {
   /** Retained dispatch evidence. Older records may have no evidence. */
   started?: boolean
   startedAt?: number
+  /**
+   * The automatic restart kept this running turn while its start was
+   * unconfirmed. Older records omit this mark.
+   */
+  restartKept?: true
   /** Fast was requested but absent from the runner's started choice. */
   olderRunner?: true
   closeAfterStop: boolean
