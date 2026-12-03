@@ -38,6 +38,7 @@ impl ScannedOrgSkills {
             repository: self.repository.clone(),
             trusted_repository: self.trusted_repository.clone(),
             directory: lease.map(|lease| lease.path().to_string_lossy().into_owned()),
+            rules_file: None,
         }
     }
 }

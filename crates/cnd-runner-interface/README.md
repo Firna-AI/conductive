@@ -74,6 +74,9 @@ Dependent types include workspace and session records, messages, attachments,
 model choices, file reports, port reports, skill reports, startup reports, and commit authors.
 Skill metadata has no private path. Only private helper messages carry
 the absolute path of a skill file.
+The private `OrgSkills` value can carry `rulesFile`, the saved path
+relative to the leased copy's `directory`. Starts from older runners can
+omit the field. Older helpers ignore the field.
 `SessionLogin` names a personal owner or org without a credential.
 `Session.login` is optional for older clients and stored records.
 `Session.anchor` is optional. It names the parent session and message, and keeps the selected rendered text with its surrounding text.
@@ -178,6 +181,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [File report protocol](../../docs/protocol/file-reports.md)
 - [Runner warnings](../../docs/protocol/runner-warnings.md)
 - [Agent tools](../../docs/protocol/agent-tools.md)
+- [Org skills: the rules file](../../docs/protocol/org-skills-rules-file.md)
 - [Services](../../docs/protocol/services.md) and
   [Service reports](../../docs/protocol/service-reports.md)
 - [Secret requests](../../docs/protocol/secret-requests.md)

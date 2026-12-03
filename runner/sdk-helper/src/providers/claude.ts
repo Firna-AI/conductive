@@ -11,7 +11,11 @@ import { claudeInput } from './claude-input'
 import { ClaudeInputWindow, userInput } from './claude-input-window'
 import { spawnClaudeProcess } from './claude-process'
 import { writeClaudeProfile } from './claude-profile'
-import { claudeSkillSettings, prepareClaudeSkills } from './claude-skills'
+import {
+  claudeSkillSettings,
+  prepareClaudeRules,
+  prepareClaudeSkills,
+} from './claude-skills'
 import { moveClaudeTranscript } from './claude-transcript'
 import { readComputerServer } from './computer-mcp'
 import {
@@ -75,7 +79,11 @@ export function createClaudeFactory(
     const credentials = await preparation
     const orgView = await prepareClaudeSkills(options, lifetime)
     const skillsDiscovery = orgView.directory
-    const skillSettings = claudeSkillSettings(options.orgSkills)
+    const orgRules = await prepareClaudeRules(options)
+    const flagSettings = {
+      ...claudeSkillSettings(options.orgSkills),
+      ...(orgRules ? { cleanupPeriodDays: 36500 } : {}),
+    }
     const env = providerEnvironment(
       options.home,
       options.tools,
@@ -173,13 +181,13 @@ export function createClaudeFactory(
           },
           pathToClaudeCodeExecutable: binary(),
           model: options.choice.model,
-          ...claudeStart(options.choice, skillSettings),
+          ...claudeStart(options.choice, flagSettings),
           ...(options.conversationId ? { resume: options.conversationId } : {}),
           permissionMode: 'bypassPermissions',
           allowDangerouslySkipPermissions: true,
           includePartialMessages: true,
           persistSession: true,
-          settingSources: ['project'],
+          settingSources: orgRules ? ['user', 'project'] : ['project'],
           ...(skillsDiscovery
             ? { additionalDirectories: [skillsDiscovery] }
             : {}),
@@ -268,7 +276,7 @@ export function createClaudeFactory(
         await stream.applyFlagSettings({
           ...claudeEffortSettings(choice.effort),
           fastMode: choice.fast,
-          ...skillSettings,
+          ...flagSettings,
         })
         mapper.speed.mode(choice.fast)
         await stream.setMaxThinkingTokens(choice.effort === 'none' ? 0 : null)

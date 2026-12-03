@@ -667,6 +667,15 @@ Worker ignores the column, so it keeps working. A request on a refresh that
 the previous Worker ends starts no build.
 [Image builds](../worker/lifecycle/image-builds.md#build-jobs) owns it.
 
+`202612011400_org_skills_rules_file.sql` adds `settings.skills_rules_file`
+with an empty text default. Existing rows and inserts from the previous
+Worker get empty text. The `settings_clear_replaced_skills_rules_file`
+trigger clears the path when a Worker changes or removes the repository.
+It compares the repository names without regard to letter case. The new
+Worker writes a path for a replacement after it writes the repository,
+in the same batch. [Rules file saves](../docs/protocol/org-skills-rules-file.md#save)
+gives the contract.
+
 `202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
 `continue` job kind. It keeps every row, column, key, and index. The
 previous Worker can still write its job steps.

@@ -30,6 +30,7 @@ it('lists saved skills with the viewing member token on only the repository and 
     repository: 'owner/skills',
     skills: ['apple', 'zebra'],
     notice: null,
+    hasDefaultRulesFile: false,
     clashes: [
       {
         name: 'apple',
@@ -81,6 +82,7 @@ it.each([
     repository: 'owner/skills',
     skills,
     notice: null,
+    hasDefaultRulesFile: false,
     clashes: [],
   })
 })
@@ -208,6 +210,7 @@ it.each([
       repository: 'owner/skills',
       skills,
       notice,
+      ...(notice === 'no-skills' && { hasDefaultRulesFile: false }),
       clashes: [],
     })
     expect(fixture.github.requests).toHaveLength(calls)

@@ -59,9 +59,20 @@ socket takes the events of its workspace after its own cursor.
   sign-in. Each repository starts untrusted. `?skillsTrust=trusted` makes
   Acme trust its saved repository, so a member and a suspended org see
   Trusted. `?skillsSave=fail` fails the first save of the page that names
-  the skills repository or its trust, and that save changes nothing. The
-  next save works, so Save repository can show a failed save and its
-  retry.
+  the skills repository, its rules file, or its trust, and that save
+  changes nothing. The next save works, so Save repository can show a
+  failed save and its retry.
+- The skills repository of Acme starts without a rules file, as each
+  repository does. Its file tree holds `global/AGENTS.md`, so the Rules
+  file field suggests that path. `?skillsRules=saved` saves
+  `global/AGENTS.md`, `?skillsRules=not-found` saves `global/AGENT.md`,
+  which the tree does not hold, and `?skillsRules=large` saves
+  `global/AGENTS.md` after it grew over 32 KiB. A save stores the path
+  with the rule of the Worker: it trims the path and a leading `./`,
+  another repository clears it, and a path in the same save becomes the
+  path of the new repository. The lookup gives what the tree holds at the
+  saved path, and a cut tree gives neither the suggestion nor the
+  notices, as in the Worker.
 - The branch list of New workspace gives the branches of the mockups for
   acme/storefront, newest commit first, and only the default branch for
   each other repository. `?branches=loading` never answers,

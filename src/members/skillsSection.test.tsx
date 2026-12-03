@@ -20,15 +20,20 @@ const guide =
 /** The markup of a section without the switch of an admin. */
 const noSwitch = ['role="switch"', 'Trust this skills repository']
 
-/** The settings of Acme with this saved skills repository and trusted name. */
+/**
+ * The settings of Acme with this saved skills repository, trusted name,
+ * and rules file.
+ */
 function settings(
   skillsRepository: string,
   trustedSkillsRepository: string,
+  skillsRulesFile: string,
 ): OrgSettings {
   return {
     installScript: '',
     startupScript: '',
     skillsRepository,
+    skillsRulesFile,
     trustedSkillsRepository,
     envVars: [],
     updatedAt: 0,
@@ -37,13 +42,19 @@ function settings(
 
 /**
  * The tab of a person who may not change the settings. `trusted` is the
- * saved trusted repository, empty as each repository starts.
+ * saved trusted repository, and `rulesFile` the saved path of the rules
+ * file, both empty as each repository starts. `lookup` adds to the answer
+ * of the lookup, such as what it found at the saved path.
  */
 function tab(
   repository: string,
   notice: SkillsRepositoryLookupResponse['notice'],
   suspended: boolean,
-  trusted = '',
+  saved: {
+    trusted?: string
+    rulesFile?: string
+    lookup?: Partial<SkillsRepositoryLookupResponse>
+  } = {},
 ) {
   return (
     <MemberComputerView
@@ -60,10 +71,14 @@ function tab(
       now={now}
       onRetrySkills={() => undefined}
       org={{ id: 'acme', name: 'Acme', role: suspended ? 'admin' : 'member' }}
-      settings={settings(repository, trusted)}
+      settings={settings(
+        repository,
+        saved.trusted ?? '',
+        saved.rulesFile ?? '',
+      )}
       skills={{
         status: 'ready',
-        value: { repository, skills: [], notice, clashes: [] },
+        value: { repository, skills: [], notice, clashes: [], ...saved.lookup },
       }}
       suspended={suspended}
       timeZone="UTC"
@@ -119,7 +134,9 @@ describe('the read-only Skills section', () => {
       },
       {
         name: 'member with a repository that its saved name trusts',
-        element: tab('Acme/Agent-Skills', null, false, 'acme/agent-skills'),
+        element: tab('Acme/Agent-Skills', null, false, {
+          trusted: 'acme/agent-skills',
+        }),
         present: [
           `Repository Acme/Agent-Skills Trust Trusted ${on} ${note}`,
           guide,
@@ -128,7 +145,9 @@ describe('the read-only Skills section', () => {
       },
       {
         name: 'suspended org with a trusted name of another repository',
-        element: tab('acme/agent-skills', null, true, 'acme/old-skills'),
+        element: tab('acme/agent-skills', null, true, {
+          trusted: 'acme/old-skills',
+        }),
         present: [`Repository acme/agent-skills Trust Not trusted ${off}`],
         absent: [...noSwitch, 'Trusted'],
       },
@@ -137,6 +156,97 @@ describe('the read-only Skills section', () => {
         element: tab('agent-skills', 'not-found', false),
         present: ['Repository agent-skills agent-skills was not found'],
         absent: ['Trusted', 'Not trusted', 'How trust works'],
+      },
+    ]
+    for (const item of cases) {
+      expect({
+        case: item.name,
+        ...check(item.element, item.present, item.absent),
+      }).toEqual({ case: item.name, missing: [], unwanted: [] })
+    }
+  })
+
+  it('shows_the_saved_rules_file_as_text_with_the_notice_of_each_viewer_first_and_no_suggestion', () => {
+    /** What the lookup found at the saved path, and its one skill. */
+    const found = (rulesFile: SkillsRepositoryLookupResponse['rulesFile']) => ({
+      skills: ['databases'],
+      hasDefaultRulesFile: true,
+      rulesFile,
+    })
+    const missing = found({ path: 'global/AGENT.md', kind: 'missing' })
+    const notFound =
+      'global/AGENT.md was not found The repository has no file at this path, so agents get no rules from it.'
+    const suggestion = ['Use this file', 'The repository has global/AGENTS.md']
+    const cases = [
+      {
+        name: 'member with a saved path that the lookup does not find',
+        element: tab('acme/agent-skills', null, false, {
+          rulesFile: 'global/AGENT.md',
+          lookup: missing,
+        }),
+        present: [
+          'Repository acme/agent-skills Rules file global/AGENT.md Trust Not trusted',
+          `${notFound} An admin can check the path. 1 skill databases`,
+        ],
+        absent: ['Check the path, then save.', ...suggestion],
+      },
+      {
+        name: 'suspended org with a saved path that the lookup does not find',
+        element: tab('acme/agent-skills', null, true, {
+          rulesFile: 'global/AGENT.md',
+          lookup: missing,
+        }),
+        present: [
+          'Rules file global/AGENT.md',
+          `${notFound} 1 skill databases`,
+        ],
+        absent: [
+          'An admin can check the path',
+          'Check the path',
+          ...suggestion,
+        ],
+      },
+      {
+        name: 'member with a saved file over 32 KB',
+        element: tab('acme/agent-skills', null, false, {
+          rulesFile: 'global/AGENTS.md',
+          lookup: found({
+            path: 'global/AGENTS.md',
+            kind: 'file',
+            sizeBytes: 40_000,
+          }),
+        }),
+        present: [
+          'global/AGENTS.md is over 32 KB Agents still follow all of it, but it takes up context in every session. 1 skill databases',
+        ],
+        absent: suggestion,
+      },
+      {
+        name: 'member with a saved path of a private repository',
+        element: tab('acme/agent-skills', 'private', false, {
+          rulesFile: 'global/AGENTS.md',
+        }),
+        present: [
+          'Rules file global/AGENTS.md',
+          'acme/agent-skills is private Agents get no skills or rules from it. An admin can choose a public repository.',
+        ],
+        absent: ['Agents get no skills from it.'],
+      },
+      {
+        name: 'member without a saved path while the repository has global/AGENTS.md',
+        element: tab('acme/agent-skills', null, false, {
+          lookup: { skills: ['databases'], hasDefaultRulesFile: true },
+        }),
+        present: ['Repository acme/agent-skills Trust Not trusted'],
+        absent: ['Rules file', ...suggestion],
+      },
+      {
+        name: 'member with a saved path of text that names no repository',
+        element: tab('agent-skills', 'not-found', false, {
+          rulesFile: 'global/AGENTS.md',
+        }),
+        present: ['Repository agent-skills agent-skills was not found'],
+        absent: ['Rules file', 'global/AGENTS.md'],
       },
     ]
     for (const item of cases) {

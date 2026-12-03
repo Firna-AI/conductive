@@ -20,7 +20,7 @@ const draft =
 export const computerSkillsTrust = defineScreen({
   title: 'Trusted repository',
   description:
-    'Cal trusted acme/agent-skills and saved. The switch "Trust this skills repository" under the field is on. Its hint says that Claude can run automatic commands from the skills of this repository, including future updates, with the access of the workspace, and that running cloud computers keep their current trust until their next start or resume. "How trust works" opens the guide in a new tab. Save repository is off.',
+    'Cal trusted acme/agent-skills and saved. The switch "Trust this skills repository" under the Repository and Rules file fields is on. Its hint says that Claude can run automatic commands from the skills of this repository, including future updates, with the access of the workspace, and that running cloud computers keep their current trust until their next start or resume. "How trust works" opens the guide in a new tab. Save repository is off.',
   rationale: `${decision} ${control} ${draft} An untrusted repository shows the switch off, as app/org-settings/cloud-computer shows.`,
   relatedDocs: [],
   propSchema: orgSettingsSchema,
@@ -41,15 +41,15 @@ export const computerSkillsTrust = defineScreen({
       slug: 'replaced',
       title: 'Another repository in the field',
       description:
-        'acme/agent-skills is trusted, and Cal typed acme/team-skills in its place without saving. The switch is off, and its hint starts with "A new repository starts untrusted." The list still shows the 12 skills of the saved acme/agent-skills. Save repository is on.',
-      rationale: `${draft} A change of the field clears the choice, so the trust of acme/agent-skills never passes to acme/team-skills, and the hint says why the switch is off. Cal can turn the switch on again before Save to trust acme/team-skills. The list belongs to the saved repository, as before.`,
+        'acme/agent-skills is trusted, and Cal typed acme/team-skills in its place without saving. The Rules file field is empty, and its hint starts with "A new repository starts without a rules file." The switch is off, and its hint starts with "A new repository starts untrusted." The list still shows the 12 skills of the saved acme/agent-skills. Save repository is on.',
+      rationale: `${draft} A change of the field clears the choice, so the trust of acme/agent-skills never passes to acme/team-skills, and the hint says why the switch is off. Cal can turn the switch on again before Save to trust acme/team-skills. The list belongs to the saved repository, as before. A change of the repository also clears the rules file, from the design of the skills rules file plan, because its path names a file of the saved repository. So the field is empty, its hint says why, and the suggestion of the lookup waits for the lookup of acme/team-skills after Save. Cal can type a path for acme/team-skills before Save.`,
       props: { skillsTrust: 'replaced' },
     },
     {
       slug: 'member',
       title: 'Trusted, seen by a member',
       description:
-        'Priya, a member who is not an admin, sees acme/agent-skills and "Trust: Trusted" as read-only rows. Under them come the hint of trust, the note, and "How trust works". The section has no switch and no Save.',
+        'Priya, a member who is not an admin, sees acme/agent-skills, "Rules file: global/AGENTS.md", and "Trust: Trusted" as read-only rows. Under them come the hint of trust, the note, and "How trust works". The section has no switch and no Save.',
       rationale:
         'Only an admin changes the choice, for the reason of decision 57, because it changes what Claude does in every workspace of the org. A member sees it, because it also covers the skills and custom slash commands of their own workspaces. An untrusted repository reads "Not trusted" in the same place, as app/org-settings/cloud-computer/member shows.',
       props: { skillsTrust: 'trusted', viewer: 'member' },
