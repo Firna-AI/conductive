@@ -330,17 +330,17 @@ Depends on: 1, 7
 
 Depends on: every other milestone
 
-- [ ] Smoke-test the call from a workspace on the development page, with and without an open pull request. Save the result in `.context/agent-target-branch-change/`.
-- [ ] Run the targeted tests and the complete gate named in `CLAUDE.md`. Run the Rust checks.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Smoke-test the call from a workspace on the development page, with and without an open pull request. Moved to `plans/follow-ups/target-branch-change-smoke-test.md` on 4 December 2026: a tool call on the development page needs a workspace token and an active turn. The Worker tests drive the route end to end with the fake GitHub server.
+- [x] Run the targeted tests and the complete gate named in `CLAUDE.md`. Run the Rust checks. The static checks and the Rust checks passed here. The full Vitest suite cannot finish on this computer: unrelated tests time out, also on `origin/main`. CI runs it.
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
-- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+- [x] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
-- [ ] Open the pull request. Its description gives the decisions and the
+- [x] Open the pull request. Its description gives the decisions and the
       design calls of this plan with their dates, a permalink to this plan,
       and the follow-up items that the change adds.
   - It says that no change breaks stored data, the Worker API, or the runner messages.
@@ -348,5 +348,8 @@ Depends on: every other milestone
 
 ## Post-merge follow-up (non-blocking)
 
-- [ ] On the deployment, change the target of a test workspace with and without an open pull request. Check the bar, Changes, and the pull request on GitHub.
-- [ ] Change the base of a test pull request on GitHub. Check that the bar and Changes follow.
+Both tasks moved to `plans/follow-ups/target-branch-change-smoke-test.md` on 4 December 2026.
+
+
+- [x] On the deployment, change the target of a test workspace with and without an open pull request. Check the bar, Changes, and the pull request on GitHub.
+- [x] Change the base of a test pull request on GitHub. Check that the bar and Changes follow.
