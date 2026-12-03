@@ -235,7 +235,13 @@ Each path is relative to `src/app/`, the folder of this page.
 - `events.ts`: the ordered event stream and its count of reconnects. Its
   `subscribe` tells the replayed events from the live ones.
 - `event-socket.ts`: the event socket of the Worker, and `openSocket`, the
-  terminal socket on the same origin as the events.
+  terminal socket on the same origin as the events. A lost connection of an
+  event socket counts as a drop, so its stream connects again.
+- `socket-check.ts`: `SocketCheck`, the mode that the first frame of a
+  socket picks, the check frames and their waits, and the missed checks
+  of a page that shows. `firstFrameWait` doubles the wait for the first
+  frame after each silent socket in a row. `windowWake` gives the show of
+  the page and the return of the network, which start a check at once.
 - `pointer-drag.ts`: `usePointerDrag`, the drag and drop of any pointer
   that the tab row of the chat, the workspace list, the org rail, and the
   org switcher use: the press, the start after a move of a mouse or a long

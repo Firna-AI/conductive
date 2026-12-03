@@ -106,7 +106,7 @@ it('uses the configured Worker for credentialed API requests and workspace socke
   )
   expect(addresses).toEqual([
     'wss://worker.conductive.test' +
-      workspaceEventsPath('org-one', 'workspace-one', 7),
+      workspaceEventsPath('org-one', 'workspace-one', 7, { checks: true }),
   ])
   stop()
   expect(close).toHaveBeenCalledOnce()
