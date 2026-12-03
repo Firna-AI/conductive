@@ -96,8 +96,8 @@ Select **Start from** followed by the default branch's name, or choose another b
 On a computer, a new account opens the dialog.
 Older accounts keep the page.
 
-1. Open **Account**.
-2. Open **Preferences**.
+1. Open **Settings**.
+2. Select **Preferences** under **Account**.
 3. Find **New workspaces**.
 4. Set **Open New workspace in** to **Page** or **Dialog**.
 
@@ -143,11 +143,11 @@ The list mark shows the state of the pull request bar, in the colour of the bar:
 
 Archived workspaces keep a faint grey mark.
 
-A light runs around the mark while the agent works or the checks run.
+A light runs around the mark while the agent works, a message waits for the cloud computer to start, or the checks run.
 The moving light means that you do not need to act.
 The mark turns blue and pulses when the agent needs input.
 The pull request bar still shows the state of the pull request.
-With reduced motion, a still ring means the agent works.
+With reduced motion, a still ring means the agent works or a message waits for the start.
 A still blue middle column means it needs input.
 Bold workspace names mark unread output.
 
@@ -193,22 +193,31 @@ The default section stays available.
 
 A sub-workspace is a workspace nested under another workspace, its parent.
 A tree contains a top-level workspace and all sub-workspaces nested under it.
-Sub-workspaces follow their parent when it moves between sections.
+Sub-workspaces that are in sections follow their parent when it moves between sections.
 Each tree stays open in the list.
-Collapsing a section hides all workspaces in it.
+Collapsing a section hides the workspaces in it, except the workspace that you have open.
 
 Drag a top-level workspace to move its whole tree between sections.
 Drag the header of a section to move the section to another place in the list.
 On a phone, use a long press to lift a top-level row or a section header.
 With a keyboard, focus a top-level row and press **Alt+Up** or **Alt+Down**.
 On a Mac, use **Option** in place of **Alt**.
+The workspace that you have open in a collapsed section does not move this way. Use **Move to section** in its menu, or open the section first.
 Every member of the org sees the same order of sections.
 
 You can also select **Move to section** in the top-level row's menu.
 This moves the whole tree to the top of the section you choose.
-In the list, a nested row moves only with its top-level workspace.
+Between sections, a nested row moves with its top-level workspace.
 Its menu has no **Move to section**.
 To move a workspace under another parent, or out of its tree, ask an agent.
+
+Queued workspaces leave their sections and show in **Merge queue** at the top of the list.
+A queued sub-workspace has its own row in this group.
+When a parent joins, its sub-workspaces in sections show under the nearest workspace above them that is in a section.
+If none is in a section, they show at the top level.
+They return under their parent when it returns to its section.
+
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 ## Let an agent manage workspaces
 
@@ -287,9 +296,10 @@ The stop ends every service and discards its saved command, settings, and logs.
 Start needed services again after **Resume**.
 
 Open a stopped workspace to start its computer again.
-If it stops while the workspace is open, select **Resume**, open a file or a change, select **Explain** on chat text, or send a question with **Ask**.
+If it stops while the workspace is open, select **Resume** or open a file, a change, or a skill.
+You can also select **Explain** on chat text or send a question with **Ask**.
 The history remains readable while the computer starts.
-A file or change that you open then waits for the computer, then opens.
+A file, change, or skill that you open then waits for the computer, then opens.
 One that already shows stays.
 
 A message from an agent tool also starts a stopped workspace's computer.
@@ -307,6 +317,8 @@ The start follows the same checks as opening the workspace.
 An accepted watch wake can also start the computer.
 It returns to the session that set the watch.
 The start follows the same checks as opening the workspace.
+
+The merge queue can start the computer for an agent turn that resolves a rebase conflict.
 
 **Stop** in chat interrupts an agent turn.
 Services keep running after this Stop.
@@ -446,6 +458,7 @@ A shell that runs a command keeps its folder.
 File tabs of the old repository close.
 The startup script runs in the new folder at the next start.
 The old branch, its pull request, and the files in the old folder stay.
+If the pull request was queued, it leaves the merge queue.
 
 If the change fails, the workspace keeps its repository and branch, and a message names the reason.
 If changed files in the new folder clash with its latest default branch, commit or discard them, then try again.
@@ -474,10 +487,11 @@ Archive works while the computer is running, stopped, starting, or has an error.
 Archive does not check for uncommitted files or unpushed commits.
 It asks no confirmation question.
 Archive stops the computer and its agent work at once.
+Archiving a queued workspace removes its pull request from the merge queue.
 
 Sub-workspaces that are not archived keep working when you archive their parent.
-They take the archived row's place in the list.
-They show under the nearest workspace above them that is not archived.
+If the parent was in a section, its sub-workspaces in that section take its place.
+Sub-workspaces in sections show under the nearest workspace above them that is in a section.
 If none remains above them, they show at the top level.
 
 Conductive keeps the computer and its files for 14 days after Archive.
@@ -509,9 +523,9 @@ It also gives the day the workspace leaves the list, even when Restore is unavai
 
 Restore brings back the workspace with its files and agent sessions.
 A top-level workspace returns to its section and its place in the list.
-A restored sub-workspace shows under the nearest workspace above it that is not archived.
+A restored sub-workspace shows under the nearest workspace above it that is in a section.
 It shows at the top level when none remains above it.
-Restoring a parent puts its sub-workspaces that are not archived back under it.
+Restoring a parent puts its sub-workspaces in sections back under it.
 
 The workspace comes back stopped.
 Restore does not start its computer.

@@ -47,8 +47,11 @@ export const explainStateProperties = {
    * before Send, by the line of the answer, which keeps its highlight, with
    * an empty field. In `ask-typed` its field holds the question of Cal. A
    * phone shows the popover as a sheet at half height, and `popover-full`
-   * drags it to full height. A read-only workspace shows a selection with
-   * no button, and no Ask.
+   * drags it to full height. `popover-resized`
+   * has the panel of a computer at the size that Cal chose with its
+   * handles, with the focus on its height handle. A phone has no handles,
+   * so its sheet stays at half height. A read-only workspace shows a
+   * selection with no button, and no Ask.
    */
   explainOpen: {
     enum: [
@@ -60,6 +63,7 @@ export const explainStateProperties = {
       'menu',
       'popover',
       'popover-full',
+      'popover-resized',
     ],
   },
 } as const

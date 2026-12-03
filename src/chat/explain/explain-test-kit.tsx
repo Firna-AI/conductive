@@ -5,6 +5,8 @@ import type { SessionAnchor } from '../../shared/generated/SessionAnchor'
 import type { WorkspaceEvent } from '../../shared/events'
 import { buildShortcutKeymap } from '../../app/shortcuts/keymap'
 import { createApiClient } from '../../app/api/client'
+import type { PanelLayout } from '../../app/panels'
+import { PanelContext } from '../../shell/layout/panels'
 import { ShortcutContext } from '../../shell/shortcuts/shortcut-context'
 import { ShortcutOffers } from '../../shell/shortcuts/shortcut-offers'
 import { FakeApiServer, type FakeApiOptions } from '../../test-support/fake-api'
@@ -74,7 +76,8 @@ export const recordEvent = (session: Session): WorkspaceEvent => ({
  * shortcut layer whose offers a test reads. `stored` goes into the history
  * of the fake after its recorded events, such as the records of
  * explanations. `clock` gives the time of the chat. `mentions` gives the
- * chat the files of the workspace, as the shell does.
+ * chat the files of the workspace, as the shell does. `panels` gives the
+ * panel layout of the app, whose storage keeps the size of the popover.
  */
 export async function mountChat(
   options: FakeApiOptions & {
@@ -83,6 +86,7 @@ export async function mountChat(
     readOnly?: boolean
     clock?: Clock
     mentions?: ChatMentions
+    panels?: PanelLayout
     setup?: (server: FakeApiServer) => void
   } = {},
 ) {
@@ -104,7 +108,9 @@ export async function mountChat(
   }
   const element = (children: ReactNode) => (
     <ShortcutContext.Provider value={layer}>
-      {children}
+      <PanelContext.Provider value={options.panels ?? null}>
+        {children}
+      </PanelContext.Provider>
     </ShortcutContext.Provider>
   )
   const view = await mount(

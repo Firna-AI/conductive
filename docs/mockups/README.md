@@ -37,16 +37,21 @@ Git ignores the build output, `mokly-static/` and
 `.mokly-export-reservations/`. Each built view is at
 `mokly-static/static/mokly-generated/<path>/index.{mobile,desktop}[.dark].html`.
 
-The catalogue shows the desktop view beside the phone, in a frame narrower
-than a laptop screen. The desktop layout narrows with its app frame, which
-fills the window: below 1280 px the sidebar and the right column get
-narrower, and below 900 px the sidebar hides. The org rail stays. The tile
+The catalogue shows the desktop view beside the phone. The desktop frame
+has the fixed size that the
+[Mokly Browse guide](https://github.com/mokly-ai/mokly/blob/v0.22.0/docs/guides/catalogue/browse.md#look-at-a-screen)
+gives, 1280 × 800 px, and it shows the full desktop layout. The desktop
+layout narrows with its app frame, which fills the window: below 1280 px
+the sidebar and the right column get narrower, and below 900 px the
+sidebar hides. To see a narrower layout, open a built desktop view from
+`mokly-static/` in a browser, and make the window narrower. The tab row of
+a mockup cannot scroll, so a narrower view can cut off the shown tab or
+its menu. The desktop frame shows them. The org rail stays. The tile
 of the current org opens the workspace list as a popover on each page that
 has a sidebar and shows no list, as `app/panels/list-popover` shows. The
 list page of an org shows the list in its main area. The number of a pull request in the bar opens it on GitHub, with
 an arrow. A narrow right column hides the detail of the pull request bar.
 When the bar shows an action, a column narrower than 520 px does the same.
-Use the expand control of the frame to see the full desktop layout.
 
 ## The design
 
@@ -95,8 +100,9 @@ of the org settings, the Capabilities pages, the child pages of
 `app/secret-requests`, and the flow `user-flows/secret-request`.
 The [account](catalogue-account.md) page gives the child pages of
 `app/account`. The
-[workspace menu and sub-workspaces](catalogue-workspace-list.md) page gives
-the child pages of `app/workspace-menu` and `app/sub-workspaces`. The
+[workspace menu, sub-workspaces, and the merge queue](catalogue-workspace-list.md)
+page gives the child pages of `app/workspace-menu`, `app/sub-workspaces`,
+and `app/merge-queue`. The
 [first build and waiting repositories](catalogue-org-builds.md) page gives
 the first build of a new org and the repositories that wait for a build.
 
@@ -110,12 +116,13 @@ failed upload, a file over 1 GB, the sent message, and the files of a
 queued first message. `app/attachments/missing` shows a Try again that
 failed, because a file of its message is no longer in the cloud computer.
 `app/files/image` shows the picture of an image file in its tab, and an
-image that the browser cannot draw. The flow `user-flows/drop-a-file` goes
+image that the browser cannot draw. Its child page `app/files/image/svg`
+shows an SVG file as a picture and as its source. The flow `user-flows/drop-a-file` goes
 from the drop of a screenshot, through Send, to its file tab.
 `app/file-mentions/answers` shows a screenshot of the agent as a small
 picture in its answer, and its child pages show the picture while it
-loads, the link while the cloud computer is stopped, and the pictures in
-the work of a turn.
+loads, the link while the cloud computer is stopped, the pictures in the
+work of a turn, and the picture of an SVG file.
 
 `app/new-workspace/files` shows the same chips in the first message of a
 new workspace, before the workspace exists. `app/new-workspace/dialog/files`
@@ -151,7 +158,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, and `src/servicePaths.ts` for the services of the Preview tool |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
@@ -171,7 +178,9 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   of New workspace from the states of those two screens. The tab and
   composer states of the workspace screen live in
   `src/screens/chatStates.ts`. `tabStates` covers the session, file,
-  image, HTML, and Preview tabs of the centre column. `temporaryTabStates` covers the
+  image, HTML, Preview, and skill tabs of the centre column.
+  `src/screens/workspaceSkillTab.ts` draws the skill tab in the row and
+  chooses its view. `temporaryTabStates` covers the
   temporary tab, which `src/screens/workspaceTemporaryTab.ts` draws in the
   row. `composerStates` covers the composer, with its links, mentions,
   skills, attached files, drops, the chip of Add to chat, and the
@@ -181,15 +190,27 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   the favourites and All models of an open model menu.
   `src/screens/rowMenuState.ts` holds the open menu of a row of All files
   or Changes, which `src/screens/workspaceRowMenu.ts` draws, and the toast
-  after Copy path. `src/screens/explainState.ts` holds the marks of
+  after Copy path. `src/screens/listsState.ts` holds the lists of All files
+  and Changes, complete or limited. Each page of the large branch spreads
+  `largeBranchState` of `src/screens/workspaceState.ts`, the one place that
+  sets limited lists, so its pages also show the same checks.
+  `src/fixtures/limitedFiles.ts` fills the lists of a large branch, and All
+  files draws its rows from one list of kept entries there. The list of `@`
+  searches the same list while the lists are limited, as
+  `src/screens/mentionComposer.ts` chooses.
+  `src/screens/explainState.ts` holds the marks of
   explanations, the state of the explanation of Cal, and what lies open
   by the text or over the chat, which `src/screens/explainModel.ts`
   reads. `src/screens/layoutState.ts` holds the layout of the
   desktop columns: a drag of a handle, the right column, and the sidebar.
+  It also gives the sizes of the columns during a drag.
   `src/screens/serviceState.ts` holds the services of the Preview tool and
   what lies open over them, which `src/screens/workspaceServices.tsx`
   draws. The pages of the services start from `servicesWorkspace` in
-  `src/screens/servicesWorkspace.ts`.
+  `src/screens/servicesWorkspace.ts`. `src/screens/queueBarStates.ts`
+  holds the merge queue of the open workspace, and
+  `src/screens/queueStates.tsx` the merge queues of the list, from the
+  queues of `src/screens/queueSpecs.ts`.
 - A flow (`defineUseCase`) lists the paths of existing screens. Each screen
   that a flow uses names the flow in `useCasePaths`.
 - Screens link to each other with `ScreenLink` from
@@ -197,6 +218,17 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   becomes a link through `ScreenLink asChild`. Tabs are links, so each view
   has its own path. A link to a page outside the app reads its address from
   `useOutsideHref`.
+- While the lists of a workspace are limited, `WorkspaceScreen` gives
+  `ScreenLink` the table of `src/limitedListPaths.ts` through `LinkPages`,
+  from `src/screens/workspaceLinks.tsx`. The table maps All files, Changes,
+  and the pages of the diff, the code file, and the Markdown file to their
+  limited pages. So each file link of a limited screen keeps the lists of
+  the large branch: the rows and the tabs of the lists, the back links and
+  the Files tab of a phone, the file tabs, and the file chips of the chat.
+  Each other link keeps its page, such as the Checks tab and the tools.
+  The page of the registered files panel gives the same table while its
+  `lists` prop is limited. Inside an enclosing table, such as the table of
+  a workspace screen, `LinkPages` keeps the enclosing table.
 - A screen takes a part that the app uses too from
   [`src/ui/`](../../src/ui/README.md). A part that only the mockups use
   lives in `src/components/`. When the app starts to use such a part, the
@@ -243,7 +275,7 @@ started, and the notice for an agent that is not connected.
 
 [The waitlist](orgs-and-logins.md#the-waitlist) gives the screen of a
 person without app access, the invite codes and invite links, the invite
-code on the Account page, and open sign-up.
+code in Account › General, and open sign-up.
 
 ## The Mac app
 

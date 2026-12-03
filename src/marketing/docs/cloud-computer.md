@@ -11,6 +11,10 @@ A build prepares your org's setup with its chosen repositories and installed sof
 Each new workspace starts its own cloud computer from that setup.
 Workspaces then have their own files and branches.
 
+Some cloud computers have room for about 50 GB of your own files.
+When your cloud computer reaches its storage limit, writes fail with "No space left on device".
+Delete build output that you can rebuild, such as Rust `target/` folders, to make room.
+
 Only an org admin can change repositories, scripts, environment variables, and the skills repository.
 Other members can read the settings without changing them.
 If you joined an org, its admin handles this setup for you.
@@ -41,7 +45,7 @@ You can keep a draft there while you wait.
 After the first successful build, use these steps to change its repositories:
 
 1. Open the org's **Settings**.
-2. Select **Repositories**.
+2. Select **Repositories** under the org's name.
 3. Select **Edit**.
 4. Add or remove the repositories you want in its setup.
 5. Select **Done**.
@@ -53,8 +57,17 @@ If you leave the tab before **Done**, nothing changes.
 The full list has **Manage access** for the GitHub App's access on GitHub.
 Your account and the app must both be able to reach a repository to select it.
 
+To remove one repository outside **Edit**, open its **More** menu on the **Repositories** tab and choose **Remove**.
+A question then says what the removal changes.
+**New workspace** no longer offers the repository.
+Its automations turn off, and only the owner of each can turn it on again.
+If it is the first repository, the next one becomes the default.
+Select **Remove** to confirm, or **Cancel** to keep the repository.
+The removal saves at once and starts no build.
+
 Selecting **Done** after you add repositories starts one build automatically, so you can add many repositories first.
-If a build or refresh is running, one more build usually starts after it succeeds.
+If a build is running, one more build usually starts after it succeeds.
+If a refresh is running, the build starts when the refresh ends.
 When the repository notice offers **Try again**, the last build failed, and the repository waits for it.
 Select **Try again** to build it.
 A newly added repository goes at the end of the order.
@@ -65,11 +78,15 @@ When a repository gets a new name or default branch on GitHub, Conductive saves 
 After that build, the repository's folder uses its new name, such as `~/code/<new-name>`.
 Update each install or startup script that names the old folder.
 Existing workspaces keep their old folders.
-Workspaces that target the default branch fetch its new name and then target it.
+Outside the merge queue, workspaces that target the default branch fetch its new name and then target it.
 A stopped computer completes this move when it resumes.
-Workspaces that target another branch keep that target.
+Outside the merge queue, workspaces that target another branch keep that target.
+Renaming the default branch keeps the merge queue.
+Choosing a different default branch empties the queue.
+The pull request bar shows a wait while the queue verifies the change.
 If a build is running, the new build starts after it.
 If the last build failed, the change waits for **Try again**.
+Until then, refreshes still fetch new commits, and the folder keeps its old name.
 
 When a repository moves to another owner on GitHub, Conductive follows the move like a new name.
 It does so only when the org already has another repository of the new owner.
@@ -109,7 +126,7 @@ Outside **Edit**, move a repository in one of these ways:
 
 ## Install software
 
-1. Open **Cloud computer** in the org's **Settings**.
+1. Open **Cloud computer** under the org's name in **Settings**.
 2. Enter an install script under **Install software**.
 3. Select **Save script**.
 4. Select **Build computer**.
@@ -131,7 +148,7 @@ Folders normally use `~/code/<repo>`.
 Repeated repository names get an owner prefix, such as `~/code/acme-storefront`.
 A remaining folder-name collision adds a numeric suffix.
 
-The page lists the software included before your install script runs.
+**Cloud computer** lists the software included before your install script runs.
 Builds do not get your org's environment variable values.
 Use startup commands for work that needs those values.
 
@@ -187,7 +204,7 @@ The author of a commit does not prove who made it.
 
 The **Secret** mark hides exact copies of a value in displayed agent output and start logs.
 It also hides them in server and service details and service logs in **Preview**.
-The same rule covers skill names and descriptions in the message box.
+The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
 It does not hide values in file content, pictures in agent replies, diffs, or Terminal.
 
 ## Share agent skills across the org
@@ -347,7 +364,7 @@ Use **Secrets** for a key that an agent should use only with a member's approval
 Use environment variables for values that every computer needs at each start.
 
 1. Open the org's **Settings**.
-2. Select **Secrets**.
+2. Select **Secrets** under the org's name.
 3. Select **Add secret**.
 4. Enter its **Name**, **Description**, and **Value**.
 5. Select **Save secret**.
@@ -393,6 +410,8 @@ An [automatic software update](#apply-setup-changes) adds support for these name
 
 A successful build updates the starting setup for new workspaces.
 A failed build keeps the last successful setup.
+A successful build can show the free storage it leaves under the storage limit for new workspaces, such as "34.7 GB free of 72.0 GB".
+Use it to check that your repositories and install script leave enough space.
 Existing workspaces keep their files.
 
 Selecting **Done** after you add repositories starts a build automatically.
@@ -446,6 +465,11 @@ New workspaces can keep using the last successful setup while a later build runs
 Changes during the first successful build get one extra build automatically.
 If that first build fails, **Try again** uses the saved settings.
 The build action stays unavailable while a build is running.
+
+While a refresh runs after a successful build, **Cloud computer** shows **Refreshing**, and **Build computer** stays available.
+Select it to build after the refresh ends.
+After a failed build, **Try again** during a refresh also builds after the refresh ends.
+The tab then says that a build starts when the refresh ends.
 
 ## Recover from a failed build
 

@@ -18,11 +18,15 @@ import { ExpandedPicture } from './ExpandedPicture'
 import { usePictureZoom } from './use-picture-zoom'
 import styles from './FilePage.module.css'
 
-/** A picture that the browser drew: its address, its name, and its size. */
+/**
+ * A picture that the browser drew: its address, its name, and its size.
+ * A `smooth` picture, such as an SVG drawing, never shows sharp pixels.
+ */
 export interface ShownPicture {
   address: string
   name: string
   size: PictureSize
+  smooth?: boolean
 }
 
 /**
@@ -119,6 +123,7 @@ export function ZoomablePicture(props: {
       dragging={zoom.dragging}
       movable={zoom.movable}
       size={size}
+      smooth={props.picture.smooth}
       stageProps={zoom.handlers}
       stageRef={zoom.stageRef}
       zoom={zoom.fitted || !zoom.place ? undefined : zoom.place}

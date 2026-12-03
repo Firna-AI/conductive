@@ -38,12 +38,12 @@ interface FileLinkPart extends FileTarget {
   kind: 'file-link'
   label: readonly AnswerPart[]
   /**
-   * Set for the Markdown image of a PNG, JPEG, GIF, or WebP file, such as
+   * Set for the Markdown image of a picture file, by `pictureType`, such as
    * `![Phone view](shots/after.png)`, which can show as its picture, as
    * "Pictures in answers" of `file-mentions-answers.md` says. `source` is
    * the image as the agent wrote it, which a copy of the picture gives. The
-   * file tab shows the same files as pictures, so the image of an SVG file
-   * and a link without `!` stay links.
+   * file tab shows the same files as pictures, and a link without `!` stays
+   * a link.
    */
   picture: { source: string } | null
 }

@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import type { ExplainSize } from '../../app/explain-size'
 import {
   askLabel,
   popoverChatLabel,
@@ -29,6 +30,7 @@ export function AskPopover(props: {
   /** The box over the kept quote, if it shows. */
   anchor: HTMLElement | null
   mobile: boolean
+  size: ExplainSize
   stopAt: HTMLElement | null
   onChangeText: (text: string) => void
   onSend: () => void
@@ -51,6 +53,7 @@ export function AskPopover(props: {
       }}
       onPressOutside={props.onClose}
       quote={ask.kept.quote}
+      size={props.size}
       stopAt={props.stopAt}
       title={askLabel}
       waits={false}

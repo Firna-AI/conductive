@@ -1,5 +1,11 @@
 import type { PictureSize } from '../../ui/components/files/ImageView'
 
+/**
+ * The size of an SVG drawing for which the browser gives no size: the
+ * default size of a replaced element in CSS.
+ */
+export const drawingSize: PictureSize = { width: 300, height: 150 }
+
 /** The outcome of one decode: the size of the picture, or a failure. */
 export type DecodedPicture =
   { status: 'drawn'; size: PictureSize } | { status: 'failed' }
@@ -8,12 +14,15 @@ export type DecodedPicture =
  * Loads the picture of one address in the browser, apart from the page,
  * to learn its size before the page draws it. `done` runs once: with the
  * size, or with a failure when the browser cannot draw the bytes or finds
- * no size in them. The returned function stops the wait, and then `done`
- * never runs, so the outcome of an older address never shows.
+ * no size in them. With `fallback`, a picture with no size shows at that
+ * size instead, as an SVG drawing with no width and no `viewBox` does. The
+ * returned function stops the wait, and then `done` never runs, so the
+ * outcome of an older address never shows.
  */
 export function decodePicture(
   address: string,
   done: (decoded: DecodedPicture) => void,
+  fallback?: PictureSize,
 ): () => void {
   const image = new Image()
   const stop = () => {
@@ -23,11 +32,13 @@ export function decodePicture(
   image.onload = () => {
     stop()
     const { naturalWidth: width, naturalHeight: height } = image
-    done(
-      width > 0 && height > 0
-        ? { status: 'drawn', size: { width, height } }
-        : { status: 'failed' },
-    )
+    if (width > 0 && height > 0) {
+      done({ status: 'drawn', size: { width, height } })
+    } else {
+      done(
+        fallback ? { status: 'drawn', size: fallback } : { status: 'failed' },
+      )
+    }
   }
   image.onerror = () => {
     stop()

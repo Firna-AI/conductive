@@ -15,6 +15,7 @@ import {
 } from '../../../../src/ui/components/explain/explainCopy'
 import { ExplainPopover } from '../components/explain/ExplainPopover'
 import { FollowUpField } from '../components/explain/FollowUpField'
+import type { ResizedPanel } from '../components/explain/PopoverResize'
 import { replacesComposer } from '../../../../src/ui/components/workspace/sandboxNoticeState'
 import { explanationChatsOf, promptId } from '../fixtures/explanationChats'
 import { askQuestion, explanations } from '../fixtures/explanations'
@@ -32,6 +33,13 @@ import { viewerOf } from './sessionStarter'
 import { startingLogFor } from './workspaceParts'
 import { sandboxNotice } from './workspaceSandbox'
 import type { WorkspaceState } from './workspaceState'
+
+/**
+ * The size that Cal chose for the popover of a computer with its handles,
+ * wider and higher than the default 400 px by 420 px, with the focus on
+ * the height handle after its keys moved it.
+ */
+const resizedByCal: ResizedPanel = { width: 560, height: 600, focus: 'height' }
 
 /**
  * The chat of the explanation of Cal in its popover. It leaves out the
@@ -66,6 +74,7 @@ function popoverChat(
     <ChatPane
       compact
       field={field}
+      fromTop={!starting && !explainRuns(session)}
       hide={promptId}
       items={starting ? [chats.queued] : chats.stages[session]}
       notice={reopens}
@@ -149,7 +158,8 @@ export function explainOverlay(
   if (!parentShows(state)) return null
   switch (state.explainOpen) {
     case 'popover':
-    case 'popover-full': {
+    case 'popover-full':
+    case 'popover-resized': {
       const explanation = followedExplanation(state)
       return (
         <ExplainPopover
@@ -157,6 +167,9 @@ export function explainOverlay(
           expandTo={expandPage(state, readOnly)}
           height={sheetHeight(state)}
           quote={explanation.text}
+          resized={
+            state.explainOpen === 'popover-resized' ? resizedByCal : undefined
+          }
           title={nameLabel(explanation.title)}
           viewport={viewport}
         >

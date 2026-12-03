@@ -140,7 +140,7 @@ describe('file chips in an answer', () => {
     ).toEqual([
       { path: 'shots/after.png', picture: true },
       { path: 'shots/after.png', picture: false },
-      { path: 'docs/flow.svg', picture: false },
+      { path: 'docs/flow.svg', picture: true },
       { path: 'shots.png', picture: false },
       { path: 'src/app.ts', picture: false },
     ])

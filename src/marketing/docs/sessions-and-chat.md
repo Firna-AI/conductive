@@ -60,7 +60,7 @@ That first build is separate from the start of an existing workspace's computer.
 
 ## Mention a repository file
 
-Use a mention for a file or folder already in the workspace.
+Use a mention for a file or folder that **All files** lists.
 
 1. Type `@` at the start of your message, or after a space or line break.
 2. Type part of the file or folder name.
@@ -70,8 +70,12 @@ The entry becomes a chip, a small box with its name, in the message field.
 Your message gives the agent its path, such as `@src/app.ts` or `@src/lib/`.
 Use **Attach files** for a file from your own computer.
 
-You can also select **Add to chat** from a row's menu in **All files** or **Changes**.
+When **All files** has a notice about files or folders left out, `@` says some files are outside the list if it finds no match.
+Type the path in your message or ask the agent to find it.
 
+A row's menu in **All files** or **Changes** offers **Add to chat** only if you can mention its path.
+
+- [Find files outside the lists](/docs/files-and-changes#find-files-outside-the-lists)
 - [Copy a path or add a file to chat](/docs/files-and-changes#copy-a-path-or-add-a-file-to-chat)
 
 ## Attach files
@@ -106,7 +110,7 @@ If the browser cannot read the folder, use **Attach files** in the notice to pic
 
 Each chip keeps its place in the sent message.
 When the message reaches the agent, select its file chip to open the copy.
-The copy opens in the workspace's file view.
+The copy opens in the workspace's file view even if **All files** leaves out its path.
 This can start a stopped cloud computer.
 Restore an archived workspace within 14 days before opening its attached files.
 After removal, the cloud computer and the attached files in it are deleted.
@@ -124,9 +128,9 @@ Attach that file again in a new message.
 
 With current cloud computer software, workspaces also get a `.context/` folder for agent notes, screenshots, and files for other sessions.
 Git ignores the folder's files unless your repository already tracks them.
-**All files** lists them, so you can open them there.
+Look for the files in **All files**.
 **Changes** does not list them.
-An older workspace gets this folder and its file list with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
+An older workspace gets this folder with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
 
 - [Read files and pictures](/docs/files-and-changes#read-a-file)
 
@@ -144,7 +148,13 @@ If it cannot send while you stay in the workspace on the same branch, the chat o
 If you leave or change the branch before the failure arrives, your chosen page stays open.
 The cause waits in that session's message box, also if you return before the failure arrives.
 
+If the merge queue needs an agent to rebase a branch, it waits for all running turns in the workspace to end.
+When no turn runs, it sends one message to the newest open session.
+The member who added the pull request is the sender.
+The session's login rules apply.
+
 - [Choose a pull request action](/docs/pull-requests#read-the-pull-request-state)
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 ## Delegate work to another session
 
@@ -285,6 +295,7 @@ An agent powered by Claude can leave work running in the background, such as a c
 After its reply, the turn stays open while background tasks or scheduled wake-ups remain.
 The chat shows **Working**, and **Stop** stays available.
 When a task ends or a wake-up arrives, the agent continues in the same turn.
+This also holds for a task that a helper agent of the agent started. If the helper does not continue within 2 minutes, the agent picks up its result.
 The turn ends when the agent finishes and no background work remains.
 
 The time limit is 30 days from the start of the first wait.
@@ -322,15 +333,21 @@ A wide table scrolls sideways inside the message.
 The text around it keeps the width of the chat.
 
 Agents name the files of your repository as `@` and a path, such as `@src/app.ts`.
-Each one shows as a file chip.
-Code that holds only the path of a file of the workspace also shows as a file chip.
+An `@` mention shows as a file chip when **All files** lists its path.
+Code that holds only a listed file's path also shows as a file chip.
 Select a chip to open its file.
-A Markdown link or image to a file of the workspace shows as a link with its label.
+A Markdown link or image to a listed file shows as a link with its label.
 Select the link to open the file.
-While the cloud computer runs, an image of a PNG, JPEG, GIF, or WebP file, such as a screenshot that the agent took, shows as a small picture instead.
+While the cloud computer runs, an image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
 Select the picture to open the file.
 A path can end with a line or a range of lines, such as `@src/app.ts:42` or `src/app.ts:42-50`.
 Its chip opens the file as text, with those lines in view and marked.
+
+For paths that **All files** leaves out, `@` mentions and Markdown links show as typed text, and paths in code stay as code.
+A Markdown image that points to one of these paths shows only its label.
+If the label is blank, chat shows nothing for the image.
+
+A code block shows syntax colours, as a file does, when the agent names its language after the opening backticks.
 To copy a code block, select **Copy code** in its top corner.
 With a mouse, the button shows when you point at the block.
 **Code copied** confirms the copy.
@@ -357,14 +374,31 @@ Its tab opens at the end of the tab row.
 The tab that you read stays shown.
 
 **Ask** works as **Explain** does, but you write a question first.
-It opens a small panel by the text at once, with an empty field.
+It opens by the selection at once with an empty field.
 Write your question, then select **Send** to start the new session.
 Your question comes first in its first message, and the first line of the question becomes the title of its tab.
 Closing the panel before **Send** starts nothing and drops your question.
 
-The answer shows in a small panel by the text.
+On a computer, the answer shows in a panel by the text.
+The panel leaves the marked text visible.
+To make the panel larger or smaller, drag an edge that is away from the marked text.
+Use the top or bottom edge to change the height.
+Use the side edge to change the width.
+Drag the corner between those edges to change both.
+
+Press **Tab** until an edge handle has focus.
+On the height handle, press **Up** or **Down**.
+On the width handle, press **Left** or **Right**.
+Hold **Shift** while you press an arrow key to move the handle further.
+Press **Home** for the smallest size or **End** for the largest.
+
+Your browser keeps the size you choose for future panels.
+
 On a phone, the panel is a sheet over half the screen.
 Drag its handle up to see more.
+
+When a turn ends, the panel shows the top of the answer, unless you read an earlier part of its chat.
+
 Ask a follow-up at the foot of the panel.
 A follow-up during a turn guides that turn.
 **Stop** ends the turn.
@@ -395,7 +429,7 @@ On a phone, use a long press.
   With either close, if the shown tab closes, this tab shows.
 - Drag a tab to place it elsewhere in the row.
 
-File and diff tabs share the row on a computer.
+File, diff, and skill tabs share the row on a computer.
 A phone shows the session tabs there.
 
 Each tab in the row keeps your place when you open another tab or another workspace.

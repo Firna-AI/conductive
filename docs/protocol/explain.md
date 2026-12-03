@@ -13,8 +13,8 @@ Two pages belong to this doc:
 - [Explain: Ask](explain-ask.md) gives Ask: the selection of an Ask, the
   unsent popover, Send, and the written prompt of an Ask.
 - [Explain: the mark and the popover](explain-popover.md) gives the marks
-  in the parent chat, the popover, a closed explanation, and read-only
-  workspaces.
+  in the parent chat, the popover and its size, a closed explanation, and
+  read-only workspaces.
 
 It belongs to [Agents and sessions](agents-and-sessions.md#explain). The
 terms are those of the [architecture doc](../architecture.md#terms) and the
@@ -45,6 +45,9 @@ gives the look of each part.
 - **Unsent popover:** the popover of an Ask before Send. It stands by the
   highlighted quote, and it shows the quote and a field for the question.
   It has no mark and no session yet.
+- **Free edge:** an edge of the popover on a computer that is not at its
+  mark. Below the mark, the bottom edge is free, and above the mark, the
+  top edge. The side edge that does not line up with the mark is free too.
 - **Written prompt:** the first message of an explanation, which the app
   writes. The written prompt of an Ask starts with the question.
 
@@ -206,3 +209,24 @@ gives the look of each part.
   anchor. Reason: list entries stay short, and an agent finds the parent
   link, the message ID, and the quote in the written prompt with
   `read_session`.
+
+## The mark
+
+[The mark](explain-popover.md#the-mark) gives the rules for the marks in the
+parent chat and the menu of overlapping marks.
+
+## The popover
+
+[The popover](explain-popover.md#the-popover) holds the requirements of the
+popover: its place, its follow-up field, Expand and Close, its keys and
+focus, and its size on a computer.
+
+## A closed explanation
+
+[A closed explanation](explain-popover.md#a-closed-explanation) gives the
+rules for reading and reopening a closed explanation.
+
+## Read-only workspaces
+
+[Read-only workspaces](explain-popover.md#read-only-workspaces) gives the
+rules for the marks and popover in a read-only workspace.

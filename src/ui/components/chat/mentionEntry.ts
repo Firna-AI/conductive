@@ -6,5 +6,5 @@ export type MentionEntry = {
   path: string
   folder: boolean
   /** The tab that a press on the chip of this file shows, when drawn. */
-  preview?: 'code' | 'markdown' | 'screenshot'
+  preview?: 'code' | 'markdown' | 'screenshot' | 'svg'
 }
