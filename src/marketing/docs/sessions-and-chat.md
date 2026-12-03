@@ -338,7 +338,7 @@ Code that holds only a listed file's path also shows as a file chip.
 Select a chip to open its file.
 A Markdown link or image to a listed file shows as a link with its label.
 Select the link to open the file.
-While the cloud computer runs, an image of a listed PNG, JPEG, GIF, or WebP file, such as a screenshot that the agent took, shows as a small picture instead.
+While the cloud computer runs, an image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
 Select the picture to open the file.
 A path can end with a line or a range of lines, such as `@src/app.ts:42` or `src/app.ts:42-50`.
 Its chip opens the file as text, with those lines in view and marked.

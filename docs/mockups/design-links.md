@@ -89,10 +89,11 @@ gives the chips, which take the place of a link to a workspace of the org.
   with its label, from answer chip decision 4. Its title is the path, and
   a press opens the file tab. `FileLinkText` in `MentionChip.tsx` of
   `src/components/chat/` draws it.
-- A Markdown image of an answer to a PNG, JPEG, GIF, or WebP file shows as
-  a small picture, from screenshot decision 2 of 18 November 2026, as
-  `app/file-mentions/answers` shows. An SVG file and a link without `!`
-  stay links. `AnswerPicture` in
+- A Markdown image of an answer to a PNG, JPEG, GIF, WebP, or SVG file
+  shows as a small picture, from screenshot decision 2 of 18 November 2026
+  and SVG decision 1 A of 1 December 2026, as `app/file-mentions/answers`
+  and `app/file-mentions/answers/svg` show. A link without `!` stays a
+  link. `AnswerPicture` in
   [`src/ui/components/chat/`](../../src/ui/components/chat/) draws it. The
   app and the mockups both import it.
   - The picture stands in the line of text at the place of the image. The

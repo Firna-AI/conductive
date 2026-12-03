@@ -17,7 +17,7 @@ import { maskedDiffPath } from '../fixtures/maskedFiles'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
-import { htmlTab } from './workspaceFileTab'
+import { htmlTab, svgTab } from './workspaceFileTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
@@ -227,6 +227,8 @@ export function tabsFor(
   if (picture) tabs.push(picture)
   const html = htmlTab(state)
   if (html) tabs.push(html)
+  const svg = svgTab(state)
+  if (svg) tabs.push(svg)
   const skill = skillTab(state)
   if (skill) tabs.push(skill)
   tabs.push(...previewTabs(state))
