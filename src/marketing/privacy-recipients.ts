@@ -103,6 +103,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         login serves its sender. The terms of that provider or endpoint apply.`,
       text`The members of your orgs see the workspaces of the org,
         their chats, and each Mac command request and result.
+        Only members get the target branch notes in each session and its
+        copied transcript.
         Members also see the org's merge queues. The pull request bar can
         say that another org queues a lower pull request. It gives no
         details of that org or its queue. Members can read

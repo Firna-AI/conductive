@@ -276,6 +276,7 @@ Earlier chat and logs keep their text.
 Changed or encoded values can still appear.
 File content, pictures in agent replies, diff content, downloaded files, and Terminal do not hide secret values.
 Some displayed path labels hide values, but the browser still receives real file paths.
+Chat notes about a new target use the masked branch name, also in a copied transcript.
 Merge queue controls and prompts hide these values in branch labels.
 Queue prompts use pull request numbers and commits in Git commands.
 

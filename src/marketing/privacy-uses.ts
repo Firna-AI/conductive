@@ -172,6 +172,12 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         The chat history also records who used Continue, the new branch,
         and the branch it starts from. It also records who changed the
         repository of a workspace, the new repository, and the new branch.
+        Outside the merge queue, each session keeps the new target branch
+        when an agent changes it or the workspace follows a new pull
+        request base on GitHub. For an agent's change, the note keeps the
+        turn sender's user ID, GitHub login, display name, and avatar link.
+        It also keeps a link to the agent's session. For a change on
+        GitHub, it keeps the pull request number and link.
         It also records who changed the capabilities of a workspace, and
         the names of the secrets that changed. It keeps the last file list
         and the last summary of changes of each workspace. With the chat

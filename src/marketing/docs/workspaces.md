@@ -100,6 +100,8 @@ Wait for **Continue**, a repository change, or **Restart** to finish before you 
 If the workspace has an open pull request, Conductive changes the base of that pull request on GitHub.
 The member whose message started the turn needs GitHub write access for that change.
 
+Outside the merge queue, each session's chat records the new target, the member whose message started the turn, and a link to the agent's session.
+
 - [See how the workspace follows the pull request base](/docs/pull-requests#change-the-base-branch)
 
 ## Choose the page or dialog

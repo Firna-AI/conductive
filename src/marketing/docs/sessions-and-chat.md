@@ -444,6 +444,11 @@ A repository change also keeps these sessions and their conversation context.
 Each session shows a note with the member who changed the repository, the new repository, and the new branch.
 Later messages tell the agent the folder of the new repository and the new branch.
 
+Outside the merge queue, each session's chat keeps a note when an agent changes the target branch or the workspace follows a new pull request base on GitHub.
+The note gives the new target branch.
+An agent's change names the member who started the turn and links to the agent's session.
+A change on GitHub links to the pull request.
+
 With current agent software, later messages tell the agent the current workspace branch and base branch when either branch changes.
 
 - [Continue after a merge](/docs/workspaces#continue-after-a-merge)
@@ -465,7 +470,8 @@ After a turn ends, a run outside its folded work stays open if one of its calls 
 **Copy full transcript** includes the messages and work inside every fold.
 The copy uses each attached file's name where its chip appears.
 
-Agents can read the same transcript text through their workspace tools.
+Agents can read transcripts through their workspace tools.
+Target branch notes appear only in members' copies.
 The read uses the concise text by default and can request the full text.
 A long read returns part of the transcript, with its line range and a way to read earlier lines.
 For a stop through an agent's tools, the transcript gives **Stopped from** and the sending session's link.

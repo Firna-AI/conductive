@@ -6,13 +6,18 @@ import type { MessageSender } from '../generated/MessageSender'
 import type { UserMessage } from '../generated/UserMessage'
 import type { SessionWatchNotice } from '../generated/SessionWatchNotice'
 import type { StopSessionReference } from '../session-stop'
-import type { ChatEvent, RunnerEventRefused } from '../chat-events'
+import type {
+  ChatEvent,
+  RunnerEventRefused,
+  WorkspaceTargetChanged,
+} from '../chat-events'
 import type { KnownTurn } from './known-turns'
 import { TranscriptBatch } from './transcript-batch'
 import type { CapabilityChangeNote } from '../capability-change'
 
 /** One part of a chat transcript, in the order that the chat shows it. */
 export type TranscriptItem =
+  | { kind: 'target-changed'; id: string; note: WorkspaceTargetChanged }
   | {
       kind: 'capabilities-changed'
       id: string

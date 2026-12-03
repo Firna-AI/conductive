@@ -62,9 +62,11 @@ export class WorkspaceGitHub {
     input: ToolWorkspaceRetarget,
     runLifecycle: WorkspaceChat['runLifecycle'],
   ) {
+    const operation = this.chat.operation(input.workspaceId)
     return retargetWorkspace(this.env, this.dependencies, input, {
       storage: this.storage,
       state: this.stateOf(input.workspaceId),
+      change: (work) => operation.change((view) => work(view.github)),
       runLifecycle,
       refresh: (workspace, signal) => this.refresh(workspace, signal),
       scheduleFresh: (workspace) => this.scheduleFresh(workspace),
@@ -124,14 +126,11 @@ export class WorkspaceGitHub {
       createGitHubStatePort(
         this.chat,
         workspaceId,
-        async (request, delayMs) => {
-          await this.storage.put(
-            `github-refresh:${this.dependencies.randomToken()}`,
-            {
-              at: this.dependencies.now() + delayMs,
-              request,
-            } satisfies ScheduledRead,
-          )
+        async (request, delayMs, id = this.dependencies.randomToken()) => {
+          await this.storage.put(`github-refresh:${id}`, {
+            at: this.dependencies.now() + delayMs,
+            request,
+          } satisfies ScheduledRead)
           await this.schedule()
         },
       ),
@@ -248,15 +247,11 @@ export class WorkspaceGitHub {
     return result
   }
 
-  async scheduleFresh(workspace: GitHubWorkspace): Promise<void> {
-    await this.storage.put(
-      `github-refresh:${this.dependencies.randomToken()}`,
-      {
-        at: this.dependencies.now(),
-        request: { workspace, signal: {} },
-      } satisfies ScheduledRead,
+  scheduleFresh(workspace: GitHubWorkspace): Promise<void> {
+    return this.stateOf(workspace.id).scheduleRefresh(
+      { workspace, signal: {} },
+      0,
     )
-    await this.schedule()
   }
 
   async alarm(): Promise<void> {

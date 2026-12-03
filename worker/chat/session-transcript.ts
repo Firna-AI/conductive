@@ -40,6 +40,7 @@ export async function sessionTranscript(
         orgId: access.workspace.orgId,
         number: access.presentation.number,
         origin: access.presentation.origin,
+        includeTargetChanges: true,
       },
       store,
       storage,
@@ -53,6 +54,7 @@ export interface TranscriptAccess {
   orgId: string
   number: number
   origin: string
+  includeTargetChanges?: true
 }
 
 export async function buildSessionTranscript(
@@ -111,7 +113,13 @@ export async function buildSessionTranscript(
         ),
       ),
     )
-    builder.merge(page.events)
+    builder.merge(
+      access.includeTargetChanges
+        ? page.events
+        : page.events.filter(
+            ({ event }) => event.type !== 'workspace.target-changed',
+          ),
+    )
     if (!page.hasMore) break
     after = page.nextAfterEventNumber
   }

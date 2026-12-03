@@ -298,17 +298,17 @@ Depends on: 1, 5
 
 Decision 5 B chose the note.
 
-- [ ] Add a chat event for the note, as `workspace.continued` in `src/shared/chat-events.ts`. Emit it in each session for each change that the option covers.
+- [x] Add a chat event for the note, as `workspace.continued` in `src/shared/chat-events.ts`. Emit it in each session for each change that the option covers.
   - The event names the new target, and either the sender and the session link, or the number and the address of the pull request.
   - A call emits it directly after the guarded target write, in `worker/features/workspace-retarget.ts`. A queued workspace writes through the queue base move in `worker/lifecycle/queue-base-change.ts`, which emits nothing new.
-- [ ] Move `docs/mockups/src/components/chat/targetChangedCopy.ts` to `src/ui/components/chat/`. Use it in the session copy, with the session link in place of the chip, as the wake line does, and with the pull request link.
-- [ ] Commit the note of a change on GitHub in the same write as the GitHub state. Reason: the repeated copy to D1 in `worker/github/refresh.ts` must not lose or repeat a note.
-- [ ] Mask secret values in the branch names of the note, as `worker/chat/workspace-event-labels.ts` does. Add the note to the session copy in `src/shared/transcript/session-events.ts`.
-- [ ] Check that a tab of the previous app ignores the new event.
-- [ ] State the note and the decision in [What the chat shows](../docs/protocol/chat-and-events.md#what-the-chat-shows).
+- [x] Move `docs/mockups/src/components/chat/targetChangedCopy.ts` to `src/ui/components/chat/`. Use it in the session copy, with the session link in place of the chip, as the wake line does, and with the pull request link.
+- [x] Commit the note of a change on GitHub in the same write as the GitHub state. Reason: the repeated copy to D1 in `worker/github/refresh.ts` must not lose or repeat a note.
+- [x] Mask secret values in the branch names of the note, as `worker/chat/workspace-event-labels.ts` does. Add the note to the session copy in `src/shared/transcript/session-events.ts`.
+- [x] Check that a tab of the previous app ignores the new event.
+- [x] State the note and the decision in [What the chat shows](../docs/protocol/chat-and-events.md#what-the-chat-shows).
 - [x] Under option C, state the message in `github-banner.md`. Not needed: decision 5 chose B.
-- [ ] Update the Terms sentence on the notes in the chat history, the Privacy page, and the guides. Set the effective dates.
-- [ ] Test the event after a call and after a change on GitHub.
+- [x] Update the Terms sentence on the notes in the chat history, the Privacy page, and the guides. Set the effective dates.
+- [x] Test the event after a call and after a change on GitHub.
 
 ## Milestone 8: The note in the chat
 

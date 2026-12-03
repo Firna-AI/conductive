@@ -11,7 +11,8 @@ the [architecture doc](../architecture.md#terms). A decision number names
 a dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A background work decision number names a decision of the change
 that keeps a turn open for background work, as
-[Agent runner](agent-runner.md) says.
+[Agent runner](agent-runner.md) says. Retarget decision numbers name the
+[decisions on target branches](base-branches.md).
 
 ## Agents
 
@@ -118,6 +119,23 @@ holds how an agent action of the pull request bar sends its fixed prompt.
   one note at its place, with the member who changed the repository, the
   new repository, and the new branch. To that member it says "You". The
   note reaches no agent.
+- Each session keeps one note when Conductive stores a new
+  [workspace target](base-branches.md) after an agent's call or a new base
+  of an open pull request on GitHub (retarget decision 5 B). A base change
+  that the merge queue handles gives no such note.
+- A call shows "{member} changed the target branch to {branch} in", then
+  the calling session's chip. To that member it says "You". The chip also
+  shows in the calling session, after the call. The note stays visible
+  when the turn's work folds.
+- A change on GitHub shows "The target branch changed to {branch} on pull
+  request #{number}". The pull request number links to GitHub.
+- The note uses the masked label of the target branch when available.
+  Each member transcript copy includes the note, with the session link
+  in place of the chip. Retarget decision 5 B reserves the note for members.
+  [Agent transcript reads](transcript-reads.md#reads-by-agents) omit it.
+- The chat keeps the source of each change available in every session.
+  A temporary message under the pull request bar would need a rule for
+  when to hide it.
 - A change of the capabilities shows a change note in the sessions whose
   facts it changes, as [In the chat](capabilities-agents.md#in-the-chat) says.
 - A wake of a watch shows as one line of the app at its place. It gives

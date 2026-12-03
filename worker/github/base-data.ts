@@ -9,18 +9,32 @@ export interface WorkspaceTargetChange {
 }
 
 /** Use the default branch from the same GitHub read as the new target. */
+export function workspaceTargetChange(
+  workspace: GitHubWorkspace,
+  branch: string,
+  defaultBranch: string,
+): WorkspaceTargetChange | null {
+  requireGitBranchName(branch)
+  const from = workspace.baseBranch ?? defaultBranch
+  if (branch === from) return null
+  const target = branch === defaultBranch ? null : branch
+  return { binding: workspace, change: { from, to: branch }, target }
+}
+
 export async function writeWorkspaceTarget(
   db: D1Database,
   workspace: GitHubWorkspace,
   branch: string,
   defaultBranch: string,
 ): Promise<WorkspaceTargetChange | null> {
-  requireGitBranchName(branch)
-  const previous = workspace.baseBranch ?? null
-  const from = previous ?? defaultBranch
-  if (branch === from) return null
+  const change = workspaceTargetChange(workspace, branch, defaultBranch)
+  return change && (await applyWorkspaceTarget(db, change)) ? change : null
+}
 
-  const target = branch === defaultBranch ? null : branch
+export async function applyWorkspaceTarget(
+  db: D1Database,
+  { binding: workspace, target }: WorkspaceTargetChange,
+): Promise<boolean> {
   const result = await db
     .prepare(
       `UPDATE workspaces SET base_branch = ?
@@ -41,15 +55,13 @@ export async function writeWorkspaceTarget(
       workspace.id,
       workspace.orgId,
       workspace.branch,
-      previous,
+      workspace.baseBranch ?? null,
       workspace.repositoryId,
       workspace.installationId,
       workspace.fullName,
     )
     .run()
   return result.meta.changes === 1
-    ? { binding: workspace, change: { from, to: branch }, target }
-    : null
 }
 
 /** The committed snapshot keeps the cause before these repairable D1 writes. */

@@ -72,7 +72,12 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       note that names who used Continue and the branches. It also keeps
       a note that names who changed the repository of a workspace, the
       new repository, and the new branch. It also keeps a note that names
-      who changed the capabilities of a workspace, and what changed.`,
+      who changed the capabilities of a workspace, and what changed.
+      Outside the merge queue, each session keeps a note when an agent
+      changes the target branch or the workspace follows a new pull
+      request base on GitHub. The note names the new target and links to
+      the agent's session or the pull request. For an agent's change, the
+      note also names the member whose message started the turn.`,
     paragraph`You keep any rights that you have in your repositories,
       files, messages, and other content. You give the operator
       permission to store, copy, process, and transmit that content as

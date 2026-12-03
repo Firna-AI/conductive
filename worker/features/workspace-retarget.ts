@@ -1,15 +1,21 @@
+import { sessionLink } from '../../src/shared/session-link'
 import type { QueueTurn } from '../chat/queue-turn'
 import type { AppDependencies, AppEnv } from '../env'
-import { writeWorkspaceTarget } from '../github/base-data'
+import { workspaceTargetChange } from '../github/base-data'
 import { requireGitBranchName } from '../github/branch-name'
 import type {
   GitHubRefreshWorkspace,
+  GitHubStateTransaction,
   GitHubWorkspace,
 } from '../github/contracts'
 import { readMergeWorkspace } from '../github/merge-access'
 import { repositoryMemberGitHub } from '../github/member-github'
 import { readMemberOpenPull } from '../github/queue-pulls'
 import { prepareRetarget } from '../github/retarget'
+import {
+  commitTargetPublication,
+  writeTargetWithNote,
+} from '../github/target-publication'
 import type { WorkspaceGitHubState } from '../github/workspace-state'
 import { HttpError, warnUnexpectedError } from '../http'
 import {
@@ -34,12 +40,14 @@ import type {
   ToolWorkspaceRetarget,
   ToolWorkspaceWriteResult,
 } from '../tools/services'
+import { memberSender } from '../tools/store'
 import { scheduleWorkspaceAlarm } from './alarms'
 import { requireFeatureResult } from './result'
 
 interface RetargetPorts {
   storage: ReceiverStorage
   state: WorkspaceGitHubState
+  change<T>(work: (view: GitHubStateTransaction) => Promise<T>): Promise<T>
   runLifecycle<T>(work: (turn: QueueTurn) => Promise<T>): Promise<T>
   refresh: GitHubRefreshWorkspace
   scheduleFresh(workspace: GitHubWorkspace): Promise<void>
@@ -72,8 +80,9 @@ export async function retargetWorkspace(
   const { storage, state } = ports
   const access = () =>
     readMergeWorkspace(env.DB, orgId, workspaceId, senderUserId)
-  const outcome = await state.run(() =>
-    ports.runLifecycle(async (turn) => {
+  const outcome = await state.run(async () => {
+    await state.recoverTargetPublication(access, dependencies.now)
+    return ports.runLifecycle(async (turn) => {
       const binding = await access()
       await checkRetargetIdle(storage)
       requireGitBranchName(baseBranch)
@@ -89,10 +98,10 @@ export async function retargetWorkspace(
       const moveSaved =
         queue === null &&
         (await saveRetargetTarget(
-          env.DB,
-          storage,
+          env,
+          ports,
+          input,
           workspace,
-          baseBranch,
           github.defaultBranch,
           dependencies.now,
         ))
@@ -110,8 +119,8 @@ export async function retargetWorkspace(
         moveSaved,
         liveDefaultTarget,
       }
-    }),
-  )
+    })
+  })
 
   const { workspace, queue, pullNumber, moveSaved } = outcome
   if (outcome.queuedWithoutWrite) {
@@ -195,22 +204,50 @@ async function hasOpenPull(
 }
 
 async function saveRetargetTarget(
-  db: D1Database,
-  storage: ReceiverStorage,
+  env: AppEnv,
+  ports: RetargetPorts,
+  input: ToolWorkspaceRetarget,
   workspace: GitHubWorkspace,
-  branch: string,
   defaultBranch: string,
   now: () => number,
 ) {
+  const {
+    baseBranch: branch,
+    senderUserId,
+    orgId,
+    callerWorkspaceId,
+    callerSessionId,
+  } = input
+  const { state, storage, change } = ports
   const target = workspace.baseBranch ?? null
-  const unchanged = branch === (target ?? defaultBranch)
-  const move = unchanged
-    ? null
-    : await writeWorkspaceTarget(db, workspace, branch, defaultBranch)
-  if (!unchanged && !move)
-    throw new Error('The guarded target write did not match the workspace.')
+  const move = workspaceTargetChange(workspace, branch, defaultBranch)
+  if (move) {
+    const member = await memberSender(env.DB, orgId, senderUserId)
+    if (!member)
+      throw new HttpError(
+        404,
+        'workspace_not_found',
+        'The workspace is not available.',
+      )
+    const publication = await writeTargetWithNote(env.DB, state, change, move, {
+      kind: 'call',
+      member,
+      session: {
+        id: callerSessionId,
+        workspaceId: callerWorkspaceId,
+        link: sessionLink(
+          env.APP_ORIGIN,
+          orgId,
+          callerWorkspaceId,
+          callerSessionId,
+        ),
+      },
+    })
+    if (!publication)
+      throw new Error('The guarded target write did not match the workspace.')
+    await change((view) => commitTargetPublication(view, publication))
+  }
 
-  // The record write above is where a new target becomes visible.
   return storage
     .transaction(async (transaction) => {
       if (!move) {

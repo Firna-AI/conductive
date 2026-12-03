@@ -7,6 +7,10 @@ import type {
   GitHubChecksResponse,
 } from '../../src/shared/github'
 import type { HttpFetch } from '../env'
+import type {
+  TargetChangeNote,
+  TargetNotePublication,
+} from '../chat/target-change-notes'
 
 export interface GitHubWorkspace {
   id: string
@@ -84,7 +88,11 @@ export interface GitHubReadDependencies {
 export interface GitHubStateTransaction {
   get<T>(key: string): Promise<T | undefined>
   put<T>(key: string, value: T): Promise<void>
+  delete(key: string): Promise<boolean>
   emit(event: GitHubUpdate): Promise<WorkspaceEventEnvelope>
+  targetChanged(
+    note: TargetChangeNote,
+  ): Promise<TargetNotePublication | undefined>
 }
 
 export type GitHubUpdate = Extract<WorkspaceEvent, { type: 'github.updated' }>
@@ -94,6 +102,7 @@ interface GitHubStateOperation {
     action: (transaction: GitHubStateTransaction) => Promise<T>,
   ): Promise<T>
   publish(envelope: WorkspaceEventEnvelope): Promise<void>
+  replay(range: TargetNotePublication): Promise<void>
 }
 
 export interface GitHubStatePort {
@@ -104,5 +113,9 @@ export interface GitHubStatePort {
     work: (operation: GitHubStateOperation) => Promise<T>,
   ): Promise<T>
   /** Persist plain request data for a fresh read after the given delay. */
-  scheduleRefresh(request: GitHubRefreshRequest, delayMs: number): Promise<void>
+  scheduleRefresh(
+    request: GitHubRefreshRequest,
+    delayMs: number,
+    id?: string,
+  ): Promise<void>
 }

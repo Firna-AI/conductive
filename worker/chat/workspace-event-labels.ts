@@ -1,4 +1,5 @@
 import {
+  baseLabel,
   filterContinued,
   filterGitHubBanner,
   filterRepositoryChanged,
@@ -22,6 +23,8 @@ function eventLabeler(
       })
     case 'workspace.continued':
       return (text) => filterContinued(event, text)
+    case 'workspace.target-changed':
+      return (text) => baseLabel(event, text)
     case 'workspace.repository-changed':
       return (text) => filterRepositoryChanged(event, text)
   }

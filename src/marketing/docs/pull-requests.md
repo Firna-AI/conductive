@@ -48,6 +48,7 @@ GitHub checks that member's write access to the repository.
 
 Outside the merge queue, a workspace with an open pull request follows its base on GitHub.
 This includes draft pull requests and base changes that a member or GitHub makes there.
+When the workspace follows a new base on GitHub, each session's chat records the new target and links to the pull request.
 
 The merge queue manages the base of a queued workspace as its pull request's target changes on GitHub.
 If you change that target on GitHub, the pull request leaves the queue.

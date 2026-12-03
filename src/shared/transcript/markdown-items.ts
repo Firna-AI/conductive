@@ -22,6 +22,10 @@ import { continuedNote } from '../../ui/components/workspace/barCopy'
 import { repositoryChangedNote } from '../../ui/components/workspace/repositoryMoveCopy'
 import { wakeText, wakeWords } from '../../ui/components/chat/wakeCopy'
 import {
+  targetCallNote,
+  targetGitHubNote,
+} from '../../ui/components/chat/targetChangedCopy'
+import {
   commandCopy,
   commandRan,
   limitLabel,
@@ -177,6 +181,23 @@ export function itemMarkdown(
       const branch = inlineCode(item.displayBranch ?? item.branch)
       return note(
         `${words.before}${inlineCode(item.repository.fullName)}${words.between}${branch}`,
+      )
+    }
+    case 'target-changed': {
+      const { baseBranch, displayBaseBranch, source } = item.note
+      const branch = inlineCode(displayBaseBranch ?? baseBranch)
+      if (source.kind === 'call') {
+        const words = targetCallNote(
+          plainText(continuedBy(source.member, readers)),
+        )
+        return note(
+          `${words.before}${branch}${words.between}<${source.session.link}>`,
+        )
+      }
+      const { number, url } = source.pullRequest
+      const words = targetGitHubNote
+      return note(
+        `${words.before}${branch}${words.between}[${words.pullRequest(number)}](<${url}>)`,
       )
     }
     case 'wake': {

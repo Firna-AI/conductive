@@ -1,4 +1,4 @@
-import { githubSummary, type GitHubBanner } from '../../src/shared/github'
+import { githubSummary } from '../../src/shared/github'
 import { HttpError } from '../http'
 import {
   saveBaseChangeJob,
@@ -6,11 +6,7 @@ import {
 } from '../lifecycle/base-change-job'
 import { scopeForQueueWorkspace } from '../merge-queue/data'
 import { readStackBelow, readStackPrefix } from '../merge-queue/stack-read'
-import {
-  moveWorkspaceBase,
-  writeWorkspaceTarget,
-  type WorkspaceTargetChange,
-} from './base-data'
+import { moveWorkspaceBase, workspaceTargetChange } from './base-data'
 import { GitHubReader } from './client'
 import type {
   GitHubReadDependencies,
@@ -20,69 +16,19 @@ import type {
 } from './contracts'
 import { activeWorkspace } from './data'
 import { recordPullRequestMerge } from './merge-record-data'
+import { hasOpenPullRequest, needsRead, tabReadKey } from './refresh-signals'
 import { saveWorkspaceGitHubSummary } from './summary-data'
 import { readMergeWorkspace } from './merge-access'
+import {
+  commitTargetPublication,
+  writeTargetWithNote,
+  type TargetPublication,
+} from './target-publication'
 import type { WorkspaceGitHubState } from './workspace-state'
 
 // Three fresh reads, one second apart, bound GitHub's merge-state retry work.
 const MERGE_STATE_RETRY_LIMIT = 3
 const MERGE_STATE_RETRY_DELAY_MS = 1000
-
-function hasOpenPullRequest(banner: GitHubBanner): boolean {
-  return (
-    banner.pullRequest !== null &&
-    banner.state !== 'merged' &&
-    banner.state !== 'closed'
-  )
-}
-
-/**
- * Decide from the stored state whether a webhook can change this workspace.
- * A push to another branch matters only to an open pull request into it. A
- * check event that names no branch matters only to an open pull request.
- * Without stored state of the current branch, the workspace reads GitHub.
- */
-function needsRead(
-  workspace: GitHubWorkspace,
-  signal: GitHubRefresh,
-  stored: GitHubSnapshot | undefined,
-): boolean {
-  const otherPush =
-    signal.pushBranch !== undefined && signal.pushBranch !== workspace.branch
-  if (!otherPush && !signal.openPullRequestOnly) return true
-  if (stored?.banner.branch !== workspace.branch) return true
-  const { banner } = stored
-  const open = hasOpenPullRequest(banner)
-  if (!otherPush) return open
-  if (
-    workspace.baseBranch != null &&
-    signal.pushBranch === workspace.baseBranch
-  )
-    return true
-  return (
-    open && signal.pushBranch === (workspace.baseBranch ?? banner.baseBranch)
-  )
-}
-
-/**
- * The key of a read that a tab of one member asks for, or null for another
- * read, such as a webhook read or a retry. Equal keys read the same thing.
- */
-function tabReadKey(
-  workspace: GitHubWorkspace,
-  signal: GitHubRefresh,
-): string | null {
-  const { userId, ...other } = signal
-  if (userId === undefined || Object.keys(other).length > 0) return null
-  return JSON.stringify([
-    userId,
-    workspace.repositoryId,
-    workspace.installationId,
-    workspace.fullName,
-    workspace.branch,
-    workspace.baseBranch ?? null,
-  ])
-}
 
 /**
  * Call inside the workspace DO. It rechecks access before reads and commits.
@@ -113,7 +59,7 @@ async function readAndCommit(
 ): Promise<GitHubSnapshot | null> {
   let binding = workspace
   let queued = false
-  let targetChange: WorkspaceTargetChange | null = null
+  let targetChange: TargetPublication | null = null
   const authorize = async () => {
     const current =
       signal.requireWritable && signal.userId !== undefined
@@ -254,18 +200,29 @@ async function readAndCommit(
         if (signal.pushBranch === baseBranch) await schedule()
         if (
           !queued &&
+          pull &&
           hasOpenPullRequest(snapshot.banner) &&
           snapshot.banner.baseBranch !==
             (binding.baseBranch ?? branches.defaultBranch)
         ) {
           await authorize()
-          // One D1 write supplies the move to the retryable chat transaction.
-          targetChange = await writeWorkspaceTarget(
-            db,
+          const move = workspaceTargetChange(
             binding,
             snapshot.banner.baseBranch,
             branches.defaultBranch,
           )
+          if (move)
+            targetChange = await writeTargetWithNote(
+              db,
+              state,
+              (work) => state.change(authorize, work),
+              move,
+              {
+                kind: 'github',
+                pullRequest: { number: pull.number, url: pull.url },
+              },
+              { snapshot, deliveryId: signal.deliveryId },
+            )
         }
         return snapshot
       } catch (error) {
@@ -279,20 +236,30 @@ async function readAndCommit(
     signal,
     // A receipt can replay committed state from before Continue.
     copy,
-    async (transaction, snapshot) => {
-      if (targetChange && (binding.baseBranch ?? null) === targetChange.target)
-        await saveWorkspaceTargetChange(
-          transaction,
-          targetChange,
-          dependencies.now(),
-        )
-      else if (!queued && !hasOpenPullRequest(snapshot.banner))
-        await saveBaseChangeJob(
-          transaction,
-          snapshot,
-          binding,
-          dependencies.now(),
-        )
+    {
+      prepare: async (transaction, snapshot) => {
+        if (targetChange) {
+          if ((binding.baseBranch ?? null) === targetChange.move.target)
+            await saveWorkspaceTargetChange(
+              transaction,
+              targetChange.move,
+              dependencies.now(),
+            )
+          return commitTargetPublication(transaction, targetChange)
+        }
+        if (!queued && !hasOpenPullRequest(snapshot.banner))
+          await saveBaseChangeJob(
+            transaction,
+            snapshot,
+            binding,
+            dependencies.now(),
+          )
+      },
+      recover: () =>
+        state.recoverTargetPublication(async () => {
+          await authorize()
+          return binding
+        }, dependencies.now),
     },
   )
 }

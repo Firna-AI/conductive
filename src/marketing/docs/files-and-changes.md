@@ -226,6 +226,7 @@ Otherwise, the base is the repository's default branch.
 After a repository change, the initial base is the new repository's latest default branch.
 Ask an agent to change the base branch of a workspace.
 Outside the merge queue, a workspace with an open pull request follows its base on GitHub.
+Each session's chat records the new base when an agent changes it or the workspace follows GitHub outside the queue.
 A base that follows the default also follows a later rename of that default branch.
 While a workspace is queued, the queue manages its base as the pull request's target changes on GitHub.
 Outside the queue, if GitHub deletes the base while no pull request is open, Conductive moves the base to the default branch.
