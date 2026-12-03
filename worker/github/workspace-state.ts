@@ -20,6 +20,13 @@ export class WorkspaceGitHubState {
     this.port = port
   }
 
+  /** Run a target change or a refresh in the same order. */
+  run<T>(work: () => Promise<T>): Promise<T> {
+    const result = this.pending.then(work)
+    this.pending = result.catch(() => undefined)
+    return result
+  }
+
   refresh(
     read: () => Promise<GitHubSnapshot | null>,
     authorize: () => Promise<void>,
@@ -30,7 +37,7 @@ export class WorkspaceGitHubState {
       snapshot: GitHubSnapshot,
     ) => Promise<void>,
   ): Promise<GitHubSnapshot | null> {
-    const result = this.pending.then(async () => {
+    return this.run(async () => {
       await authorize()
       const key =
         signal.deliveryId === undefined
@@ -85,8 +92,6 @@ export class WorkspaceGitHubState {
       await this.copyCurrent(authorize, copy)
       return snapshot
     })
-    this.pending = result.catch(() => undefined)
-    return result
   }
 
   /**

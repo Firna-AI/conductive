@@ -8,7 +8,7 @@ The [first session title migration](../../migrations/202611111230_workspace_firs
 The [parent migration](../../migrations/202611161700_workspace_parents.sql) keeps the parent link in the workspace and its creation plan.
 [Sub-workspaces](../../docs/protocol/sub-workspaces.md) gives the nesting rules.
 [Parent changes](../../docs/protocol/parent-changes.md) gives the move targets and refusals.
-[Workspace calls](workspaces.md) gives the get, rename, move, and archive routes, the list options, and the replay of a create.
+[Workspace calls](workspaces.md) gives the get, rename, move, retarget, and archive routes, the list options, and the replay of a create.
 [Session management calls](sessions.md) gives the session get, rename, close, and stop routes, the message get, and the session list paging.
 [Section and preview calls](sections-and-previews.md) gives the section create and delete routes, and the preview list, open, and close routes.
 
@@ -24,7 +24,7 @@ uses the same machine entry point. `secrets.ts` forwards only
 workspace object. The list needs only the token. A run needs the stored
 running turn. The feature README gives the command, grant, pending-result,
 browser-answer, and event contracts for the workspace tools.
-The create handler, the session writes, the workspace rename and move routes, and the Mac command handler use `readJsonObject` from the [shared request reader](../http/README.md#json-request-objects).
+The create handler, the session writes, the workspace rename, move, and retarget routes, and the Mac command handler use `readJsonObject` from the [shared request reader](../http/README.md#json-request-objects).
 The entry owns the 1,000,000-byte cap, and the reader owns the media type policy.
 The entry preserves HTTP 413, and the handler preserves HTTP 415.
 Direct handler tests also use the shared entry policy before dispatch.
@@ -38,7 +38,7 @@ It also accepts GET at `/v1/tools/repositories`, `/v1/tools/sections`, and `/v1/
 It accepts the section writes and the preview routes, as [Routes](sections-and-previews.md#routes) says.
 It accepts session list, transcript read, create, and send routes under `/v1/tools/workspaces/<workspaceId>/sessions`.
 It also accepts session get, message get, rename, close, and stop routes there, as [Routes](sessions.md#routes) says.
-It accepts GET at `/v1/tools/workspaces/<workspaceId>`, and POST at its `rename`, `move`, and `archive` paths, as [Routes and access](workspaces.md#routes-and-access) says.
+It accepts GET at `/v1/tools/workspaces/<workspaceId>`, and POST at its `rename`, `move`, `retarget`, and `archive` paths, as [Routes and access](workspaces.md#routes-and-access) says.
 It uses workspace bearer authentication instead of browser sessions.
 It returns private responses with caching disabled.
 
@@ -210,7 +210,7 @@ It reads the configured account default model when the owner has no saved prefer
 [workspace-create-composition.ts](workspace-create-composition.ts) calls the normal workspace lifecycle with a separate owner and sender.
 It also replays a saved creation.
 It waits for creation to finish before it returns the workspace and session.
-[workspace-write-composition.ts](workspace-write-composition.ts) sends a rename or a move to the app's metadata write, and an archive to the workspace object.
+[workspace-write-composition.ts](workspace-write-composition.ts) sends a rename or a move to the app's metadata write. It sends a retarget or an archive to the workspace object.
 Session gets, message gets, and session management call the target object's RPCs with the app origin.
 [section-composition.ts](section-composition.ts) runs the app's section action as the sender.
 Preview calls reach the target object's `agentPreviewCall` with the app origin.
@@ -256,7 +256,7 @@ The real-object route tests live in [worker/features](../features/).
 - [workspace-data.ts](workspace-data.ts) queries the workspace list with its default removal filter and builds details with the removal time.
 - [workspace-parent-data.ts](workspace-parent-data.ts) reads a parent's stored depth within its org.
 - [workspace-tree.ts](../../src/shared/workspace-tree.ts) places live rows with their shown section, parent, and depth.
-- [workspace-write-composition.ts](workspace-write-composition.ts) runs a rename, a move, or an archive as the sender.
+- [workspace-write-composition.ts](workspace-write-composition.ts) runs a rename, a move, a retarget, or an archive as the sender.
 - [workspace-create-composition.ts](workspace-create-composition.ts) completes a create and its replay.
 - [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the workspace path builders.
 - [services.ts](services.ts) defines the lifecycle and active-turn integration boundary.

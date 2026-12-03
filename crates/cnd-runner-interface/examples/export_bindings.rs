@@ -155,6 +155,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     tools::workspaces::AgentListWorkspacesResponse::export_all(&cfg)?;
     tools::workspaces::AgentWorkspaceResponse::export_all(&cfg)?;
     tools::workspaces::AgentRenameWorkspaceRequest::export_all(&cfg)?;
+    tools::workspaces::AgentRetargetWorkspaceRequest::export_all(&cfg)?;
     tools::workspaces::AgentMoveWorkspaceRequest::export_all(&cfg)?;
     let helper_output = root.join("runner/sdk-helper/src/generated");
     if helper_output.exists() {

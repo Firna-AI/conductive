@@ -90,7 +90,8 @@ branch, as [Base branches](base-branches.md) says.
 - The call takes any branch that GitHub has, also the workspace branch
   itself. Reason: retarget decision 4 A adds no other refusal, and a create
   takes any pair of branches.
-- A call that names the current target branch changes nothing.
+- A call that names the current target branch keeps the stored target. It
+  saves a move if no move to that branch is pending.
 - The call does not wait for the move of the cloud computer, as
   [The move in the cloud computer](base-branches.md#the-move-in-the-cloud-computer)
   says.
@@ -115,13 +116,20 @@ branch, as [Base branches](base-branches.md) says.
   with the error code `github_retarget_forbidden`.
 - Another refusal of GitHub gets HTTP 409 with the error code
   `github_retarget_refused`. No GitHub error text reaches the agent.
-- GitHub can change the base and then lose its reply. The next GitHub
-  read still takes the new base, as
+- A base change by the call makes a queued workspace leave the merge
+  queue. The leave keeps the new base, as
+  [Leaving the queue](merge-queue.md#leaving-the-queue) says.
+- GitHub can change the base and then lose its reply. The call returns
+  HTTP 502 `github_unavailable`. The next GitHub read still takes the new
+  base, as
   [The base of an open pull request](base-branches.md#the-base-of-an-open-pull-request)
   says. Reason: GitHub then holds the base that the call asked for.
 - When the record of the workspace cannot store the new target branch
   after the change on GitHub, the call fails. The webhook of that change
   starts the next GitHub read, which stores the new base.
+- A storage failure when saving a move returns HTTP 500
+  `workspace_target_move_save_failed`. A later call for the stored target
+  saves the move.
 
 ### Refusals of a target change
 
@@ -148,9 +156,16 @@ branch, as [Base branches](base-branches.md) says.
   sender. A sender who must sign in to GitHub again gets HTTP 401 with the
   error code `github_reconnect_required`, as for Merge. Unlike a create,
   the call then does not go on. Reason: the call acts for the sender.
-- A refused call changes nothing. The pull request on GitHub, the record
-  of the workspace, and the cloud computer keep their state. Reason: no
-  partial change.
+- When GitHub cannot answer the branch check, the open pull request read,
+  or the base write, the call returns HTTP 502 `github_unavailable`
+  (retarget decision 6 A). The call leaves the stored target and any
+  pending move as they are. The agent can try again.
+- Reason: Continue, Merge, and Ready for review also refuse the action
+  when GitHub cannot answer. Storing the target anyway was rejected.
+  The next GitHub read could move it back to the pull request's base.
+- An access, lifecycle, branch, or GitHub refusal keeps the pull request,
+  the workspace record, and the cloud computer in their current state.
+  Reason: no partial change.
 
 ### The reply and the help
 
@@ -158,6 +173,9 @@ branch, as [Base branches](base-branches.md) says.
   Reason: each other workspace write gives the same reply.
 - After a change on GitHub, the reply also gives a `notice`. The notice
   names the pull request and its new base.
+- The notice also reports a leave from the merge queue. If a merge step
+  delays the leave, the notice says that the leave will follow that step.
+- If the merge queue still holds a workspace with no open pull request, the call returns HTTP 200 with its current target and a `notice` that explains why it stayed the same and says to try again after the workspace leaves the queue.
 - The help of the CLI and the description of `retarget_workspace` say what
   the target branch does. They say that the call changes the base of an
   open pull request on GitHub, as the sender. They also say that the call

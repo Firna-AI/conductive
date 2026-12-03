@@ -14,7 +14,9 @@ import type { AgentRenameSessionRequest } from '../../src/shared/generated/Agent
 import type { AgentCloseSessionRequest } from '../../src/shared/generated/AgentCloseSessionRequest'
 import type { AgentCreateWorkspaceResponse } from '../../src/shared/generated/AgentCreateWorkspaceResponse'
 import type { AgentRenameWorkspaceRequest } from '../../src/shared/generated/AgentRenameWorkspaceRequest'
+import type { AgentRetargetWorkspaceRequest } from '../../src/shared/generated/AgentRetargetWorkspaceRequest'
 import type { AgentMoveWorkspaceRequest } from '../../src/shared/generated/AgentMoveWorkspaceRequest'
+import type { AgentWorkspaceResponse } from '../../src/shared/generated/AgentWorkspaceResponse'
 import type { AgentModel } from '../../src/shared/generated/AgentModel'
 import type { AgentCreateSectionRequest } from '../../src/shared/generated/AgentCreateSectionRequest'
 import type { AgentCreateSectionResponse } from '../../src/shared/generated/AgentCreateSectionResponse'
@@ -100,18 +102,32 @@ export type ToolSessionManagement = {
   | { kind: 'stop' }
 )
 
-export type ToolWorkspaceWrite = {
+type WorkspaceWriter = {
   orgId: string
   workspaceId: string
   senderUserId: string
-} & (
-  | ({ kind: 'rename' } & AgentRenameWorkspaceRequest)
-  | ({
-      kind: 'move'
-      target?: WorkspaceParentTarget
-    } & AgentMoveWorkspaceRequest)
-  | { kind: 'archive' }
-)
+}
+
+export type ToolWorkspaceRetarget = WorkspaceWriter &
+  AgentRetargetWorkspaceRequest & {
+    kind: 'retarget'
+    callerWorkspaceId: string
+    callerSessionId: string
+  }
+
+export type ToolWorkspaceWrite = WorkspaceWriter &
+  (
+    | ({ kind: 'rename' } & AgentRenameWorkspaceRequest)
+    | ({
+        kind: 'move'
+        target?: WorkspaceParentTarget
+      } & AgentMoveWorkspaceRequest)
+    | { kind: 'archive' }
+    | ToolWorkspaceRetarget
+  )
+
+export type ToolWorkspaceWriteResult = Pick<AgentWorkspaceResponse, 'notice'> &
+  Partial<Pick<AgentWorkspaceResponse['workspace'], 'baseBranch'>>
 
 export interface ToolSessionAccess {
   user: User
@@ -138,7 +154,9 @@ export interface AgentToolServices {
   replayWorkspaceCreation(
     input: ToolWorkspaceReplay,
   ): Promise<AgentCreateWorkspaceResponse | null>
-  writeWorkspace(input: ToolWorkspaceWrite): Promise<void>
+  writeWorkspace(
+    input: ToolWorkspaceWrite,
+  ): Promise<ToolWorkspaceWriteResult | void>
   models(): Promise<readonly AgentModel[]>
   manageSession(
     input: ToolSessionManagement,

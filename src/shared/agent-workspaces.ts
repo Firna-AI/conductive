@@ -8,4 +8,5 @@ export const agentWorkspacePaths = {
   rename: (id?: string) => `${agentWorkspacePath(id)}/rename`,
   move: (id?: string) => `${agentWorkspacePath(id)}/move`,
   archive: (id?: string) => `${agentWorkspacePath(id)}/archive`,
+  retarget: (id?: string) => `${agentWorkspacePath(id)}/retarget`,
 } as const

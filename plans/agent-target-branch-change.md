@@ -142,7 +142,7 @@ My calls, made on 25 November 2026:
 - The call takes any branch that GitHub has, also the workspace branch itself. Reason: decision 4 A adds no other refusal, and a create takes any pair of branches.
 - The help and the tool description say that the cloud computer targets the new branch after its fetch. Until then, `gh pr create` needs `--base`. Reason: a pull request into the earlier branch would lead the target back.
 - New sessions name the call in the tool list of their agent instructions. Reason: that list names each workspace call. This narrows the call of 24 November 2026 on no runner change to how agents learn a new target.
-- No mockup work outside decision 5. Reason: the bar already names any target, and the call shows as a tool line in the chat.
+- No mockup work outside decision 5. Reason: the call shows as a tool line in the chat. While no pull request is open, the bar names the target. While a pull request is open, the bar names no target, as before this change, and the note names each new target. Corrected on 3 December 2026, after the mockups showed the bar of an open pull request.
 - Compatibility: an explicit target uses the one saved move and its alarm, with one new optional field. Its `change.from` names the earlier target. The Worker writes the record first, and saves the move only after that write succeeds. Reason: the previous Worker then finds a record that does not name the start of the move. So it drops the move and writes nothing. It runs a move to the default branch as its own move, with the same result. A second job key was rejected, because two saved moves could then wait in one workspace after a rollback.
 - During a deploy, the previous Worker answers the route with HTTP 404, and its workspace objects lack the new method. Nothing changes, and the agent can try again.
 - No runner message changes, and the schema stays, as [Keep the previous Worker working](../migrations/README.md#keep-the-previous-worker-working) asks. An older `conductive` lacks the call until its update.
@@ -156,7 +156,7 @@ My calls, made on 25 November 2026:
 - A merged or closed pull request does not count. The stored target stays until a call, Continue, or a move of decision 304.
 - A base that a member changes on GitHub, and GitHub's own retarget of a stack: the next GitHub read follows. A `pull_request` webhook of the branch, such as `edited`, starts that read.
 - At the deploy, each live workspace whose open pull request targets another branch follows at its next GitHub read.
-- The merge queue (decision 313, merged from `main` on 3 December 2026): the queue owns the target of a queued workspace, so the follow rule skips it. A call on a queued workspace changes the base on GitHub, and a base change that the queue did not make is a leave. The reply notice says that the workspace left the queue. My call, 3 December 2026, because the leave rule of the queue already covers it.
+- The merge queue (decision 313, merged from `main` on 3 December 2026): the queue owns the target of a queued workspace, so the follow rule skips it. A call on a queued workspace changes the base on GitHub. The [queue leave](../docs/protocol/merge-queue.md#leaving-the-queue) keeps that new base. The reply notice reports the leave. My call, 3 December 2026, because the leave rule of the queue already covers it.
 
 ## Milestone 1: Mockups
 
@@ -166,11 +166,19 @@ Depends on: none
 
 Decision 5 B chose the note. Only Milestones 7 and 8 depend on this milestone.
 
-- [ ] Add a child page under `app/banner`, beside `app/banner/continued`, for the note of a new target. Draw a note of a call and a note of a change on GitHub. Draw desktop and phone.
+- [x] Add a child page under `app/banner`, beside `app/banner/continued`, for the note of a new target. Draw a note of a call and a note of a change on GitHub. Draw desktop and phone.
 - [x] Under option C, draw the message under the bar. Not needed: decision 5 chose B.
-- [ ] Update `docs/mockups/catalogue.md`.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
+- [x] Update `docs/mockups/catalogue.md`.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages. Commit `3293cc4a1`. Screenshots in `.context/agent-target-branch-change/m1-screens/`.
+- [x] Update the design and the TODOs of this plan for each problem that the mockups show.
+  - The design call on the bar was wrong while a pull request is open. It is corrected.
+  - Milestones 7 and 8 got TODOs that move the words and the line of the note into `src/ui/`.
+  - The words of the note, my calls of 3 December 2026:
+    - A call: "{who} changed the target branch to {branch} in {session chip}". "in" matches the wake line. "from" could read as the earlier target.
+    - GitHub: "The target branch changed to {branch} on pull request #{n}". It leads with the branch, because the bar names no target while a pull request is open.
+    - The note of a call shows the session chip in every session, also the session of the call, so one event gives the same words in each session.
+    - In the session of the call, the note comes after the call and does not fold into the work of the turn, as the capability note does not.
+    - One pull request arrow icon marks both notes. On a phone, the pull request link has a 40 px touch area.
 
 ## Milestone 2: Documentation and protocol
 
@@ -184,7 +192,7 @@ not wait for the mockups, because they show only decision 5.
 - [x] In the same doc, remove the sentence that left the follow rule out. Limit decision 304 to a branch with no open pull request.
 - [x] In the same doc, state that each saved move fetches its new target first, and that a new target replaces an unfinished move.
 - [x] In `docs/protocol/workspace-management.md`, add "Change the target branch". Give the call, the write of decision 2, the refusals of decision 4, the reply, and the rights of decision 3.
-- [ ] In the same section, state the rule of decision 6 when GitHub cannot answer.
+- [x] In the same section, state the rule of decision 6 when GitHub cannot answer.
 - [x] Add the call to the table of `docs/protocol/workspace-calls.md`, with a section that links to it.
 - [x] In `docs/protocol/agent-tools.md`, count 28 Worker calls and 10 workspace calls. Say that the call can change a pull request on GitHub.
 - [x] State the rights of decision 3 in `agent-tool-access.md`. Add the call to the writes in `tokens-and-secrets.md`, and its risk to `isolation.md`.
@@ -246,23 +254,32 @@ Verification logs are in `.context/agent-target-branch-change/m4-checks/`.
 
 Depends on: 4
 
-- [ ] Add `AgentRetargetWorkspaceRequest`, with `baseBranch`, to `crates/cnd-runner-interface/src/tools/workspaces.rs` and `examples/export_bindings.rs`.
-- [ ] Run `cargo run -p cnd-runner-interface --example export_bindings` and the Rust checks of `CLAUDE.md`. Commit the new files in `src/shared/generated/`.
-- [ ] Add the `retarget` path to `src/shared/agent-workspaces.ts` and to the routes of `worker/tools/workspace-routes.ts`. Keep the turn and member checks of each write.
-- [ ] Add a `retargetWorkspace` method to the workspace object. Call it as `workspace-write-composition.ts` calls Archive.
-- [ ] In that method, apply the refusals of decision 4. Check the branch with the sender's token, as `create-branches.ts` does. Unlike a create, do not go on after `github_unavailable` or `github_reconnect_required`.
-- [ ] With an open pull request, check the write access of the sender. Change the base as `worker/github/ready.ts` marks a draft ready.
-- [ ] Then write the record, save the move, and refresh the GitHub state. Run the method in the queue of the GitHub reads.
-- [ ] Reply with `AgentWorkspaceResponse` and the notice of the design calls.
-- [ ] Add a change of the base to the fake GitHub server in `worker/github/fake-repository.ts`.
-- [ ] Test beside `worker/tools/workspace-actions.test.ts` and `handler.management.test.ts`:
+- [x] Add `AgentRetargetWorkspaceRequest`, with `baseBranch`, to `crates/cnd-runner-interface/src/tools/workspaces.rs` and `examples/export_bindings.rs`.
+- [x] Run `cargo run -p cnd-runner-interface --example export_bindings` and the Rust checks of `CLAUDE.md`. Include the generated request in `src/shared/generated/`.
+- [x] Add the `retarget` path to `src/shared/agent-workspaces.ts` and to the routes of `worker/tools/workspace-routes.ts`. Keep the turn and member checks of each write.
+- [x] Add a `retargetWorkspace` method to the workspace object. Call it as `workspace-write-composition.ts` calls Archive.
+- [x] In that method, apply the refusals of decision 4. Check the branch with the sender's token, as `create-branches.ts` does. Unlike a create, do not go on after `github_unavailable` or `github_reconnect_required`.
+- [x] With an open pull request, check the write access of the sender. Change the base as `worker/github/ready.ts` marks a draft ready.
+- [x] Then write the record, save the move, and refresh the GitHub state. Run the method in the queue of the GitHub reads.
+- [x] Reply with `AgentWorkspaceResponse` and the notice of the design calls.
+- [x] Use the fake GitHub base write in `worker/github/fake-repository.ts`. Add a fault that loses the reply after the edit.
+- [x] Test beside `worker/tools/workspace-actions.test.ts` and `handler.management.test.ts`:
   - each refusal, a workspace of another org, and a sender without GitHub write access
   - a call with and without an open pull request, and the current target
-  - the default branch stored as null
+  - the live default branch stored as null and named in the reply before the repository record changes
   - a refused write on GitHub, which changes nothing
   - a write whose reply is lost, which the follow rule then follows
-- [ ] Apply the rule of decision 6 when GitHub cannot answer, and test it.
-- [ ] Update `worker/tools/README.md` and `worker/tools/workspaces.md`.
+  - a failed move save, which a call for the same target repairs
+  - a queued workspace that leaves and keeps the new base
+- [x] Apply the rule of decision 6 when GitHub cannot answer, and test it.
+- [x] Update `worker/tools/README.md` and `worker/tools/workspaces.md`.
+- [x] Run the targeted Worker tests, typecheck, lint, and format check.
+
+The implementation brief adds one repair to the current-target call. The
+call keeps the record and saves a move when there is no matching pending
+move. This lets a later call recover from a failed move save.
+
+Verification logs are in `.context/agent-target-branch-change/m5-checks/`.
 
 ## Milestone 6: The call in the tools and the agent instructions
 
@@ -282,6 +299,9 @@ Depends on: 1, 5
 Decision 5 B chose the note.
 
 - [ ] Add a chat event for the note, as `workspace.continued` in `src/shared/chat-events.ts`. Emit it in each session for each change that the option covers.
+  - The event names the new target, and either the sender and the session link, or the number and the address of the pull request.
+  - A call emits it directly after the guarded target write, in `worker/features/workspace-retarget.ts`. A queued workspace writes through the queue base move in `worker/lifecycle/queue-base-change.ts`, which emits nothing new.
+- [ ] Move `docs/mockups/src/components/chat/targetChangedCopy.ts` to `src/ui/components/chat/`. Use it in the session copy, with the session link in place of the chip, as the wake line does, and with the pull request link.
 - [ ] Commit the note of a change on GitHub in the same write as the GitHub state. Reason: the repeated copy to D1 in `worker/github/refresh.ts` must not lose or repeat a note.
 - [ ] Mask secret values in the branch names of the note, as `worker/chat/workspace-event-labels.ts` does. Add the note to the session copy in `src/shared/transcript/session-events.ts`.
 - [ ] Check that a tab of the previous app ignores the new event.
@@ -296,7 +316,7 @@ Tags: ui
 
 Depends on: 1, 7
 
-- [ ] Show the note in the chat as the mockup shows, beside `src/ui/components/chat/ContinuedLine.tsx`.
+- [ ] Move `TargetChangedLine.tsx` and its CSS module from `docs/mockups/src/components/chat/` to `src/ui/components/chat/`, and keep the mockup entry. Show the note in the chat as the mockup shows, beside `src/ui/components/chat/ContinuedLine.tsx`. Compare it with `app/banner/retargeted` and its three variants on desktop and phone.
 - [ ] Test the note. Compare it with its mockup on desktop and on a phone.
 
 ## Milestone 9: Verification, commit, review, and pull request

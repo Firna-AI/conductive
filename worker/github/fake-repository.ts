@@ -35,6 +35,7 @@ export class RepositoryGitHub {
   /** GitHub refuses Ready for review, such as for a rule of the branch. */
   readyRefused = false
   readonly refusedBaseWrites = new Set<number>()
+  loseNextBaseWriteReply = false
   onRequest: ((operation: string) => Promise<void>) | null = null
   private readonly signIn: FakeGitHub
 
@@ -181,7 +182,12 @@ export class RepositoryGitHub {
         )
       }
       await this.onRequest?.('ChangePullBase')
-      return changeFakePullBase(this, request, Number(rest[3]))
+      const response = await changeFakePullBase(this, request, Number(rest[3]))
+      if (response.ok && this.loseNextBaseWriteReply) {
+        this.loseNextBaseWriteReply = false
+        return new Response(null, { status: 503 })
+      }
+      return response
     }
     const body: unknown = await request.json()
     if (

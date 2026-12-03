@@ -1,0 +1,253 @@
+import type { QueueTurn } from '../chat/queue-turn'
+import type { AppDependencies, AppEnv } from '../env'
+import { writeWorkspaceTarget } from '../github/base-data'
+import { requireGitBranchName } from '../github/branch-name'
+import type {
+  GitHubRefreshWorkspace,
+  GitHubWorkspace,
+} from '../github/contracts'
+import { readMergeWorkspace } from '../github/merge-access'
+import { repositoryMemberGitHub } from '../github/member-github'
+import { readMemberOpenPull } from '../github/queue-pulls'
+import { prepareRetarget } from '../github/retarget'
+import type { WorkspaceGitHubState } from '../github/workspace-state'
+import { HttpError, warnUnexpectedError } from '../http'
+import {
+  BASE_CHANGE_JOB_KEY,
+  saveWorkspaceTargetChange,
+  type BaseChangeJob,
+} from '../lifecycle/base-change-job'
+import { continueBusy } from '../lifecycle/continue-admission'
+import { pendingContinue } from '../lifecycle/continue-types'
+import {
+  LIFECYCLE_STATE_KEY,
+  type DurableLifecycleState,
+} from '../lifecycle/durable-types'
+import {
+  pendingRepositoryChange,
+  repositoryChangeBusy,
+} from '../lifecycle/repository-change-types'
+import type { ReceiverStorage } from '../members/receiver-storage'
+import { scopeForQueueWorkspace } from '../merge-queue/data'
+import { queueObject } from '../merge-queue/wake'
+import type {
+  ToolWorkspaceRetarget,
+  ToolWorkspaceWriteResult,
+} from '../tools/services'
+import { scheduleWorkspaceAlarm } from './alarms'
+import { requireFeatureResult } from './result'
+
+interface RetargetPorts {
+  storage: ReceiverStorage
+  state: WorkspaceGitHubState
+  runLifecycle<T>(work: (turn: QueueTurn) => Promise<T>): Promise<T>
+  refresh: GitHubRefreshWorkspace
+  scheduleFresh(workspace: GitHubWorkspace): Promise<void>
+}
+
+async function checkRetargetIdle(storage: ReceiverStorage) {
+  if (await pendingContinue(storage)) throw continueBusy()
+  if (await pendingRepositoryChange(storage)) throw repositoryChangeBusy()
+  const lifecycle =
+    await storage.get<DurableLifecycleState>(LIFECYCLE_STATE_KEY)
+  if (
+    lifecycle?.state === 'starting' &&
+    lifecycle.softwareRestartAt !== undefined
+  )
+    throw new HttpError(
+      409,
+      'workspace_restarting',
+      'The software is restarting. Try again when it is ready.',
+    )
+}
+
+/** Change the pull request first, then store the target and save its move. */
+export async function retargetWorkspace(
+  env: AppEnv,
+  dependencies: AppDependencies,
+  input: ToolWorkspaceRetarget,
+  ports: RetargetPorts,
+): Promise<ToolWorkspaceWriteResult> {
+  const { orgId, workspaceId, senderUserId, baseBranch } = input
+  const { storage, state } = ports
+  const access = () =>
+    readMergeWorkspace(env.DB, orgId, workspaceId, senderUserId)
+  const outcome = await state.run(() =>
+    ports.runLifecycle(async (turn) => {
+      const binding = await access()
+      await checkRetargetIdle(storage)
+      requireGitBranchName(baseBranch)
+      const github = await turn.outside(() =>
+        prepareRetarget(env, dependencies, binding, senderUserId, baseBranch),
+      )
+      await github.authorize()
+      await checkRetargetIdle(storage)
+      const before = await scopeForQueueWorkspace(env.DB, binding)
+      const pullNumber = await github.write()
+      const workspace = await access()
+      const queue = await scopeForQueueWorkspace(env.DB, workspace)
+      const moveSaved =
+        queue === null &&
+        (await saveRetargetTarget(
+          env.DB,
+          storage,
+          workspace,
+          baseBranch,
+          github.defaultBranch,
+          dependencies.now,
+        ))
+      const liveDefaultTarget =
+        queue === null &&
+        baseBranch === github.defaultBranch &&
+        baseBranch !== workspace.defaultBranch
+          ? baseBranch
+          : undefined
+      return {
+        workspace,
+        queue: queue ?? before,
+        queuedWithoutWrite: queue !== null && pullNumber === null,
+        pullNumber,
+        moveSaved,
+        liveDefaultTarget,
+      }
+    }),
+  )
+
+  const { workspace, queue, pullNumber, moveSaved } = outcome
+  if (outcome.queuedWithoutWrite) {
+    // The edit also returns null when an open pull request already matches.
+    const openPull = await hasOpenPull(
+      env,
+      dependencies,
+      workspace,
+      senderUserId,
+    ).catch(() => false)
+    return openPull
+      ? {}
+      : {
+          notice:
+            'The target branch did not change because the merge queue still holds this workspace. Try again after the workspace leaves the queue.',
+        }
+  }
+  let notice: string | undefined
+  if (pullNumber !== null) {
+    notice = `Pull request #${pullNumber} now targets ${baseBranch}.`
+    if (queue) {
+      // The queue can wait for a GitHub refresh of this workspace during a merge.
+      // Release the refresh queue before calling the leave step.
+      requireFeatureResult(
+        await queueObject(env, queue).wakeMergeQueue(queue, {
+          cause: 'base-changed',
+          workspaceId,
+          branch: workspace.branch,
+          baseBranch,
+          pullNumber,
+          actorId: senderUserId,
+        }),
+      )
+      const stillQueued = await scopeForQueueWorkspace(env.DB, workspace)
+      notice += stillQueued
+        ? ' The workspace will leave the merge queue after its current merge step.'
+        : ' The workspace left the merge queue.'
+    }
+  }
+  if (moveSaved || pullNumber !== null) {
+    try {
+      await ports.refresh(workspace, {
+        userId: senderUserId,
+        requireWritable: true,
+      })
+    } catch (error) {
+      if (
+        !(error instanceof HttpError) ||
+        ![
+          'github_unavailable',
+          'github_pending',
+          'github_reconnect_required',
+        ].includes(error.code)
+      )
+        throw error
+      await ports.scheduleFresh(workspace)
+    }
+  }
+  return {
+    ...(notice !== undefined && { notice }),
+    ...(outcome.liveDefaultTarget !== undefined && {
+      baseBranch: outcome.liveDefaultTarget,
+    }),
+  }
+}
+
+async function hasOpenPull(
+  env: AppEnv,
+  dependencies: AppDependencies,
+  workspace: GitHubWorkspace,
+  senderUserId: string,
+) {
+  const { checked, fetch, token } = await repositoryMemberGitHub(
+    env,
+    dependencies,
+    workspace,
+    senderUserId,
+  )
+  const live = await checked(() => readMemberOpenPull(fetch, token, workspace))
+  return live.kind === 'open'
+}
+
+async function saveRetargetTarget(
+  db: D1Database,
+  storage: ReceiverStorage,
+  workspace: GitHubWorkspace,
+  branch: string,
+  defaultBranch: string,
+  now: () => number,
+) {
+  const target = workspace.baseBranch ?? null
+  const unchanged = branch === (target ?? defaultBranch)
+  const move = unchanged
+    ? null
+    : await writeWorkspaceTarget(db, workspace, branch, defaultBranch)
+  if (!unchanged && !move)
+    throw new Error('The guarded target write did not match the workspace.')
+
+  // The record write above is where a new target becomes visible.
+  return storage
+    .transaction(async (transaction) => {
+      if (!move) {
+        const pending =
+          await transaction.get<BaseChangeJob>(BASE_CHANGE_JOB_KEY)
+        const pendingTarget = pending?.queueBase?.to ?? pending?.target ?? null
+        if (
+          pending?.binding.branch === workspace.branch &&
+          pending.binding.repositoryId === workspace.repositoryId &&
+          pending.binding.installationId === workspace.installationId &&
+          pending.binding.fullName === workspace.fullName &&
+          pending.change.to === branch &&
+          pendingTarget === target
+        )
+          return false
+      }
+      await saveWorkspaceTargetChange(
+        transaction,
+        move ?? {
+          binding: workspace,
+          target,
+          // A repair has no earlier base. An empty value cannot match a stored
+          // branch in a Worker that reads this job as a deleted-base move.
+          change: { from: '', to: branch },
+        },
+        now(),
+      )
+      await scheduleWorkspaceAlarm(transaction)
+      return true
+    })
+    .catch((error: unknown) => {
+      if (error instanceof HttpError) throw error
+      warnUnexpectedError(error)
+      throw new HttpError(
+        500,
+        'workspace_target_move_save_failed',
+        'The target is stored. Try the same target again to move the cloud computer.',
+      )
+    })
+}
