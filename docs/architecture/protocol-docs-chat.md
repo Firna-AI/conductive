@@ -16,7 +16,7 @@ This page lists the protocol docs that belong to
     turn that cannot run fast.
   - [Dropped answers](../protocol/dropped-answers.md): the continue
     message of a Claude turn after its model answer drops.
-- [The scroll of the chat](../protocol/chat-scroll.md): the row that
+- [The scroll of the chat](../protocol/chat-scroll.md): the part that
   stays in view, the scroll after a send, and the place that each tab
   keeps.
 - [File mentions](../protocol/file-mentions.md): the list of `@` in the

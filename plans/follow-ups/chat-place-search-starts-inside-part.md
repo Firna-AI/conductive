@@ -1,0 +1,43 @@
+# The text search can start inside a picture
+
+- **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, review round 3, finding 18, with two new problems from its check.
+- **Location:** `src/chat/components/place-marks.ts:79-83`, where `readPlace` takes its marks down to the element at the top edge. `src/chat/components/place-point.ts:128-137`, `blockOf`, which finds the block where the search starts, and `:35-48`, the walker, which reads a `data-mention` span as one part at line 41. `src/ui/components/chat/AnswerPicture.module.css:19-23`, which makes each child of a picture a block. `src/chat/components/place-marks.test.ts:79`, the case of text before a picture, whose link holds no `img`. `vitest.config.ts:24`, which applies only `ChipCopyText.module.css` in tests. `src/chat/key-code.md`, the entry of `components/reading-place.ts`, which says that the search starts at the block that holds the last mark.
+- **Reason:** The two fix rounds of the branch that found it are used, so its fix waits for a later branch.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Keeper:** `ReadingPlace` in `src/chat/components/place-keeper.ts`, which keeps the point that the reader reads at the top of the chat in place.
+  - **Point:** the first text, chip, or picture that shows under the top edge of the chat, in reading order, from `readPoint` in `src/chat/components/place-point.ts`.
+  - **Marks:** the elements from the row down to the element at the top edge, which `readPlace` reads at each note.
+  - **Mention span:** the span with `data-mention` that `FilePicture` puts around the link of a picture, and that a chip has. The keeper reads it as one part and reads no text in it.
+- **Background:**
+  - `docs/protocol/chat-scroll.md:13-20` says that the line of text that the top edge cuts keeps its place. `src/chat/key-code.md` says that the text before a picture in the same paragraph counts.
+  - `readPoint` starts its search at the block that holds the last mark, which `blockOf` finds by the layout.
+  - A soft line break of Markdown shows as a space, through `src/chat/markdown/agent-inline.ts:117-118`. So "Here is the result:" with the image on the next line of the source shares one line with the picture.
+- **Problem:**
+  - When the top edge cuts the line of a picture that came, the marks go down into the mention span, the link, and the `img`. The CSS makes the `img` a block, so `blockOf` returns the `img`. The search finds nothing in it and starts after the picture, so the words before the picture on the cut line never count. A probe of the place code with a given layout chose the next paragraph at 350 px while the words on the cut line went from 90 to 110 px, under a top edge at 100 px.
+  - The same start skips the words before a file chip that ends its paragraph. A probe chose the next paragraph at 130 px.
+  - The same start can make the label of a loading box the point, which `src/chat/answer-pictures.md` says never happens. The label is a flex item, so its display is `block`. When it wraps on two lines and the top edge cuts its lower line under the icon, `blockOf` stops at the label. A probe chose the label text at 130 px under a top edge at 140 px. When the picture comes, the label goes, and the visible text under the picture moves.
+- **Screenshot:** None, because the problem is a move of the text, which a still picture cannot show. A picture would show an answer with text beside a picture that came, with a box around the words that the keeper skips.
+- **Impact if no action:** On a tab return the picture shows its box first. The box takes the full width, so the words stand on their own line of 20 px above the box of 240 px, and the paragraph is 260 px high. The keeper keeps the next paragraph at its place, so the read words move up by 260 px less the height of the picture until it comes: 20 px for a picture of 240 px, 176 px for a picture of 84 px. A change of width that wraps the picture moves the words too.
+- **Root question:** How does the chat find the first words in reading order on the line that the top edge cuts, when a chip or a picture stands in that line?
+- **Options:**
+  - **A.** In `blockOf`, skip the `img` of a picture. Cost: it fixes only the current markup of a picture, not a chip or the label of a box. Effort: Small.
+  - **B.** Use one rule for where a chip or a picture starts and ends: when the start lies inside a mention span, start the search at the block around that span, as the walker already does. Add the regression beside the case at `src/chat/components/place-marks.test.ts:79`, with an `img` whose display is `block` in the test markup and the top edge on the line of the words. Update the entry in `src/chat/key-code.md`. Cost: little, because the search already reads a block from its start with a binary search. Effort: Small.
+  - **C.** Let the Markdown renderers give the keeper the text blocks that it can read. Cost: a contract between the renderers and the keeper. Effort: Medium.
+  - **D.** In `blockOf`, go up past each parent whose layout is inline, such as `inline-block` and `inline-flex`, then take the nearest block. Cost: an inline box that holds blocks of text, such as a future inline table, makes the search start at the whole row, so each note reads the whole answer. Effort: Small.
+  - **E.** Stop the marks of `readPlace` at a mention span, so the last mark is never inside a chip or a picture. Cost: the saved steps and the live fallback end at the span, and three expected lists of marks in `place-marks.test.ts` change. Effort: Small.
+- **Left out:** A hit test of the browser at the top edge still needs the walk in reading order to apply the rule of a cut picture, at a Large effort, and B is better on every point. Starting after the picture is the current behaviour, and it fails the goal. A change of the CSS of the `img` fixes one shape only, because the children of an `inline-flex` chip or box always compute to `block`, and B is better on every point at the same effort.
+- **Wider fix:** B. No search starts inside a chip or a picture, whatever markup it holds.
+- **Previous examples:** Commit `6dd1d01a0` of the same branch fixed the text before a picture in the same paragraph. That fix starts at the block that holds the last mark, which a picture that came turns into its `img`.
+- **Related:**
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, the same code: both need text beside a loaded picture, so build their regressions on one test fixture.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same code: the point that this item fixes also sets the fallback of that item.
+  - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same code: B makes the sentence of `src/chat/answer-pictures.md` on the label of a box true again.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: happy-dom applies no picture CSS, so its desktop spec can add words beside a cut picture that came.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same code: its option A builds a saved quote from the read point that this item fixes.
+  - `plans/follow-ups/css-module-tests-accept-missing-classes.md`, the same file: its option A loads more CSS modules in the tests, such as `AnswerPicture.module.css`, which would give the regression of this item the real display of the `img`.
+- **Recommendation:** B. It uses the boundary that the walker already uses, and it also fixes the chip and the label of a box.
+- **Action:** fix after merge, apply B, because the two fix rounds of the branch that found it are used.

@@ -139,12 +139,12 @@ export function fakeReader() {
 }
 
 /**
- * Mounts `content` in the chat pane of a workspace with a tree that holds
- * the screenshots, and with `reader` as the picture reader of the chat,
- * as while the cloud computer runs. A press on a file notes its path.
+ * The mentions of the chat of a workspace with a tree that holds the
+ * screenshots, and with `reader` as the picture reader of the chat, as
+ * while the cloud computer runs. A press on a file notes its path in
+ * `opened`.
  */
-export async function mountPictures(
-  content: ReactNode,
+export async function pictureMentions(
   reader?: ChatPictures,
   files?: WorkspaceFiles,
 ) {
@@ -165,6 +165,20 @@ export async function mountPictures(
     showFolder: () => undefined,
     href: (entry) => `/files/${entry.path}`,
   }
+  return { mentions, opened }
+}
+
+/**
+ * Mounts `content` in the chat pane of a workspace with a tree that holds
+ * the screenshots, and with `reader` as the picture reader of the chat,
+ * as while the cloud computer runs. A press on a file notes its path.
+ */
+export async function mountPictures(
+  content: ReactNode,
+  reader?: ChatPictures,
+  files?: WorkspaceFiles,
+) {
+  const { mentions, opened } = await pictureMentions(reader, files)
   const view = await mount(
     <LinksProvider value={{ links: { orgId: FAKE_IDS.org, workspaces: [] } }}>
       <MentionsProvider value={mentions}>
