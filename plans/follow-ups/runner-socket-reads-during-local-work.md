@@ -1,0 +1,35 @@
+# Runner reads no frame during slow local work
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/runner-reconnect-after-a-stalled-morv`: the wider fix that the branch split off review finding 4 of round 2.
+- **Location:** `crates/cnd-runner/src/link/receive.rs` (`next_message` reads one frame and works on it in the same link step), `crates/cnd-runner/src/runtime/connection.rs:90-113` (the step arm of the connection loop, and the repository move check in its body), `crates/cnd-runner/src/runtime/heartbeat.rs:39` (the silence limit), `crates/cnd-runner/src/link/status.rs` (the lock-free counts of pending writes and of frames in work), and `crates/cnd-runner/src/socket.rs:129` (`Socket::receive`).
+- **Reason:** The fix rebuilds the receive path of the runner, and the branch that found the problem had no review left after its last fix round.
+
+- **Terms:**
+  - **Runner:** the program `conductive runner` in each cloud computer. It keeps one WebSocket to the Durable Object of its workspace.
+  - **Link step:** one call of `RunnerLink::step`. It waits for one frame, then works on it, for example with a state save for a welcome or a confirmation, before the next frame is read.
+  - **Silence limit:** the runner closes a connection that receives no frame for 90 seconds, and connects again. It sends a WebSocket Ping every 30 seconds, and the Cloudflare runtime answers each with a Pong.
+- **Background:**
+  - The runner reads its socket only in the link step. While the step works on a frame, or while the connection loop checks a repository move, no frame is read, and each Pong waits unread.
+  - On 1 December 2026 the branch above made the silence limit start again while a send waits, while a received frame is in work, and while the move check runs. So a slow save or a slow move check no longer closes a working connection.
+  - The state saves keep their order under a disk lock, so the next welcome save waits for an earlier save. The repository move check saves no state (`check_move` in `crates/cnd-runner/src/relocation.rs:104`).
+  - The socket sets `TCP_USER_TIMEOUT` to 90 seconds, so a peer that stops acknowledging data fails the next Ping, and the link ends that connection.
+- **Problem:** During local work the runner cannot tell a dead connection from a slow one. A peer that still acknowledges TCP data but sends no frames is found only up to 90 seconds after the local work ends.
+- **Impact if no action:** In that rare case the runner reconnects later than it could. After a slow save, its ready time stays the same, because the next welcome save waits for the same disk lock. After a slow move check, the runner gets ready up to the length of that check later than it could.
+- **Root question:** How does the runner keep checking the health of its connection while local work blocks the frames?
+- **Options:**
+  - **B.** Give each connection one reader task. It reads every frame, notes each Pong and Ping, and notices a closed socket, while the link step works. It passes the other frames to the step in wire order, through a bounded queue. The silence limit then waits only while that queue is full. The reader must mark the welcome when it arrives, keep the save order of the disk lock, run under the cancellation signal of `ActiveSocket` in `crates/cnd-runner/src/link/active_socket.rs`, and stop at the one cleanup site in `RunnerCore::connected` before the socket closes. It reads through `Socket::receive`, which takes the send lock to flush the Pong for an incoming Ping (`crates/cnd-runner/src/socket.rs:136-138`), so the reader can still wait behind a large send. The order of the step and the socket close is guarded by `crates/cnd-runner/src/link/_tests_/runtime/deadlock_tests.rs` and `receive_tests.rs`. The silence rules are guarded by `crates/cnd-runner/tests/core/connection_local_work_tests.rs`, the end of a pending receive by `crates/cnd-runner/tests/core/connection_send_tests.rs`, and the save order by `crates/cnd-runner/src/_tests_/disk_save_tests.rs`. Add a test of the result of B: a save held while the endpoint stops its Pongs closes the connection about 90 seconds after the last Pong, during the save. Effort: Medium.
+  - **D.** Take the confirmation saves off the read path: the step records the newest cursor and returns at once, and a saver that the link owns applies it with `EventStore::confirm`, one save at a time. A welcome then reports `LinkUpdate::Connected` before its save ends. A failed confirmation save then no longer closes the connection, which the runner does today, so this needs the user's approval. D does not cover the move check. Effort: Medium.
+- **Left out:**
+  - A longer silence limit, or a cap on the time that the limit waits for local work. Each repeats the failure with slower work.
+  - A second socket for the heartbeat. It cannot check the command socket, and it needs a Worker change.
+  - Change nothing. The limit that waits for local work stays in force and meets the users' need, but the runner still cannot check its connection during that work, which is the root question.
+- **Wider fix:** B. Its reader keeps reads running wherever local work happens, also in code that a later change adds.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/runner-heartbeat-production-check.md` checks the same heartbeat on production.
+  - `plans/follow-ups/runner-connection-rules-in-protocol-docs.md` asks where the protocol docs state the silence limit.
+  - `plans/follow-ups/runner-liveness-after-provider-stop.md` states the same silence rule, and its option B adds a ping message that the reader of B must also read and pass on.
+- **Recommendation:** B. It separates the health of the connection from local work, and it keeps the wire order of the frames.
+- **Action:** fix after merge, apply B, because it rebuilds the receive path and needs its own review.

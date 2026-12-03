@@ -9,21 +9,40 @@ use crate::relocation::{RepositoryTarget, check_move, requested_move};
 use crate::services::tasks::ServiceTasks;
 use crate::update::IdleUpdate;
 
+use super::heartbeat::Heartbeat;
 use super::{RunExit, RunnerCore};
 
+enum ConnectionEnd {
+    Shutdown,
+    Disconnected,
+    CloseAndRetry,
+    Exit(RunExit),
+}
+
 impl RunnerCore {
+    /// Drive an open link and stop its Ping and private service tasks on exit.
     pub(super) async fn connected(
         &self,
         shutdown: &mut watch::Receiver<bool>,
         jobs: &mut JoinSet<(u64, Result<()>)>,
         round: u64,
+        stalls: &mut u32,
     ) -> Option<RunExit> {
         let mut services = ServiceTasks::default();
-        let result = self
-            .connected_inner(shutdown, jobs, round, &mut services)
+        let mut heartbeat = Heartbeat::new(self.clock.as_ref(), self.link.clone());
+        let end = self
+            .connected_inner(shutdown, jobs, round, stalls, &mut services, &mut heartbeat)
             .await;
+        heartbeat.stop().await;
         services.close().await;
-        result
+        match end {
+            ConnectionEnd::Shutdown | ConnectionEnd::Disconnected => None,
+            ConnectionEnd::CloseAndRetry => {
+                let _ = self.link.close().await;
+                None
+            }
+            ConnectionEnd::Exit(exit) => Some(exit),
+        }
     }
 
     async fn connected_inner(
@@ -31,9 +50,13 @@ impl RunnerCore {
         shutdown: &mut watch::Receiver<bool>,
         jobs: &mut JoinSet<(u64, Result<()>)>,
         round: u64,
+        stalls: &mut u32,
         services: &mut ServiceTasks,
-    ) -> Option<RunExit> {
+        heartbeat: &mut Heartbeat<'_>,
+    ) -> ConnectionEnd {
         let mut step = self.link.step();
+        let mut welcome = self.clock.welcome_limit(*stalls);
+        let mut waiting_for_welcome = true;
         let mut check = self.clock.update_delay();
         let mut idle = IdleUpdate::default();
         let mut welcomed = false;
@@ -41,7 +64,7 @@ impl RunnerCore {
         loop {
             if let Some(target) = relocation.take() {
                 match self.handler.working().await {
-                    Ok(false) => return Some(RunExit::Relocate(target)),
+                    Ok(false) => return ConnectionEnd::Exit(RunExit::Relocate(target)),
                     Ok(true) => relocation = Some(target),
                     Err(_) => {
                         tracing::warn!("The runner could not check its turns before a move.");
@@ -51,16 +74,13 @@ impl RunnerCore {
             }
             tokio::select! {
                 biased;
-                _ = async { let _ = shutdown.wait_for(|stopped| *stopped).await; } => return None,
+                _ = async { let _ = shutdown.wait_for(|stopped| *stopped).await; } => return ConnectionEnd::Shutdown,
                 finished = jobs.join_next(), if !jobs.is_empty() => {
                     match finished {
                         Some(Ok((job_round, Err(_)))) => {
                             tracing::warn!("The runner command could not finish.");
                             if job_round == round {
-                                drop(step);
-                                services.close().await;
-                                let _ = self.link.close().await;
-                                return None;
+                                break;
                             }
                         },
                         Some(Err(_)) => tracing::warn!("The runner command task could not finish."),
@@ -68,9 +88,12 @@ impl RunnerCore {
                     }
                 },
                 update = &mut step => {
+                    heartbeat.reset_silence();
                     match update {
                         Ok(LinkUpdate::Connected) => {
                             if let Some(log) = &self.startup_log { log.welcomed(); }
+                            *stalls = 0;
+                            waiting_for_welcome = false;
                             welcomed = true;
                             if let Some(source) = &self.services
                                 && let Some(connection) = self.link.service_connection().await {
@@ -82,16 +105,29 @@ impl RunnerCore {
                         Ok(LinkUpdate::Command(command)) => {
                             idle.reset();
                             if let Some(request) = requested_move(&command) {
-                                if let Some(target) = check_move(self.folders.as_ref(), self.link.as_ref(), request).await {
-                                    relocation = Some(target);
-                                }
+                                let target = tokio::select! {
+                                    biased;
+                                    _ = async { let _ = shutdown.wait_for(|stopped| *stopped).await; } => return ConnectionEnd::Shutdown,
+                                    target = check_move(self.folders.as_ref(), self.link.as_ref(), request) => target,
+                                    _ = heartbeat.wait_for_silence(true) => break,
+                                };
+                                relocation = target.or(relocation);
                             } else if self.handler.command(*command).is_err() { tracing::warn!("The runner command could not finish."); }
                         },
                         Ok(LinkUpdate::Progress) => {},
                         Ok(LinkUpdate::ServiceCommand { connection, command }) => services.command(connection, command),
-                        Ok(LinkUpdate::Disconnected) | Err(_) => return None,
+                        Ok(LinkUpdate::Disconnected) | Err(_) => return ConnectionEnd::Disconnected,
                     }
                     step = self.link.step();
+                },
+                _ = heartbeat.wait_for_silence(false) => break,
+                _ = &mut welcome, if waiting_for_welcome => {
+                    if !self.link.welcome_received() {
+                        *stalls = stalls.saturating_add(1);
+                        tracing::warn!("The runner received no welcome in time.");
+                        break;
+                    }
+                    waiting_for_welcome = false;
                 },
                 _ = &mut check => {
                     check = self.clock.update_delay();
@@ -100,7 +136,7 @@ impl RunnerCore {
                         continue;
                     }
                     match self.check_update(&mut idle).await {
-                        Ok(true) => return Some(RunExit::Swap),
+                        Ok(true) => return ConnectionEnd::Exit(RunExit::Swap),
                         Ok(false) => {},
                         Err(error) => {
                             idle.reset();
@@ -112,6 +148,7 @@ impl RunnerCore {
                 _ = services.finished(), if services.pending() => {},
             }
         }
+        ConnectionEnd::CloseAndRetry
     }
 
     async fn check_update(&self, idle: &mut IdleUpdate) -> Result<bool> {

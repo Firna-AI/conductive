@@ -18,6 +18,7 @@ use crate::state::store::EventStore;
 use crate::update::ReleaseReadiness;
 
 mod connection;
+mod heartbeat;
 
 /// Why the runner completed its normal shutdown path.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -122,6 +123,7 @@ impl Runner for RunnerCore {
         self.handler.start().await?;
         let mut jobs = JoinSet::new();
         let mut round = 0;
+        let mut stalls = 0_u32;
         let mut exit = RunExit::Shutdown;
         let mut swap_close = Ok(());
         while !*shutdown.borrow() && shutdown.has_changed().is_ok() {
@@ -129,13 +131,22 @@ impl Runner for RunnerCore {
             let connected = tokio::select! {
                 biased;
                 _ = async { let _ = shutdown.wait_for(|stopped| *stopped).await; } => break,
-                connected = self.link.connect() => connected,
+                connected = self.link.connect() => connected.is_ok(),
+                _ = self.clock.connect_limit(stalls) => {
+                    stalls = stalls.saturating_add(1);
+                    tracing::warn!("The runner connection did not open in time.");
+                    let _ = self.link.close().await;
+                    false
+                },
             };
-            if connected.is_ok() {
+            if connected {
                 if let Some(log) = &self.startup_log {
                     log.connected();
                 }
-                if let Some(ended) = self.connected(&mut shutdown, &mut jobs, round).await {
+                if let Some(ended) = self
+                    .connected(&mut shutdown, &mut jobs, round, &mut stalls)
+                    .await
+                {
                     swap_close = self.link.close().await;
                     exit = ended;
                     break;

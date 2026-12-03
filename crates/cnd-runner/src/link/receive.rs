@@ -1,36 +1,51 @@
 //! Ordered workspace input and stale connection suppression.
 
 use cnd_runner_interface::runner_handshake::{
-    RunnerConfirm, RunnerResend, RunnerWelcome, WorkspaceToRunner,
+    RunnerConfirm, RunnerEventEnvelope, RunnerResend, RunnerToWorkspace, RunnerWelcome,
+    WorkspaceToRunner,
 };
 
 use crate::error::{Error, Result};
+use crate::socket::Inbound;
 
 use super::connection::SavedRunnerLink;
 use super::ports::{LinkUpdate, ServiceConnection};
 
 impl SavedRunnerLink {
+    /// Process one frame in order while its connection is active.
     pub(super) async fn next_message(&self) -> Result<LinkUpdate> {
         let _message = self.messages.lock().await;
-        let (generation, socket) = {
-            let active = self.connection.lock().await;
-            let Some(socket) = &active.socket else {
-                return Ok(LinkUpdate::Disconnected);
-            };
-            (active.generation, socket.clone())
+        let Some(active) = self.connection.lock().await.socket.clone() else {
+            return Ok(LinkUpdate::Disconnected);
         };
-        let result = match socket.receive().await {
-            Ok(Some(message)) => self.receive(message, generation).await,
+        let Some(inbound) = active.receive().await else {
+            return Ok(LinkUpdate::Disconnected);
+        };
+        let _processing = matches!(&inbound, Ok(Some(_))).then(|| self.status.begin_processing());
+        let result = match inbound {
+            Ok(Some(Inbound::Message(message))) => self.receive(message, active.generation).await,
+            Ok(Some(Inbound::Heartbeat)) => Ok(LinkUpdate::Progress),
             Ok(None) => {
-                self.disconnect(generation).await;
+                self.disconnect(active.generation).await;
                 Ok(LinkUpdate::Disconnected)
             }
             Err(error) => Err(error),
         };
         if result.is_err() {
-            self.disconnect(generation).await;
+            self.disconnect(active.generation).await;
         }
         result
+    }
+
+    /// Replay committed events from the workspace cursor.
+    pub(super) async fn resend(&self, from: u64) {
+        for envelope in self.store.snapshot().await.outbox {
+            let RunnerEventEnvelope::Event { event_number, .. } = &envelope;
+            if *event_number >= from {
+                self.send(RunnerToWorkspace::RunnerEventEnvelope(envelope))
+                    .await;
+            }
+        }
     }
 
     async fn receive(&self, message: WorkspaceToRunner, generation: u64) -> Result<LinkUpdate> {
@@ -50,8 +65,15 @@ impl SavedRunnerLink {
                 services,
                 ..
             }) => {
-                if welcomed || stream_id != stream {
-                    return Err(Error::InvalidWelcome);
+                {
+                    let active = self.connection.lock().await;
+                    if active.generation != generation {
+                        return Ok(LinkUpdate::Progress);
+                    }
+                    if active.welcomed || stream_id != stream {
+                        return Err(Error::InvalidWelcome);
+                    }
+                    self.status.set_welcome_received(true);
                 }
                 self.store.confirm(confirmed_through).await?;
                 {

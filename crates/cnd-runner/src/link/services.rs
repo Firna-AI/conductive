@@ -9,6 +9,7 @@ use super::connection::SavedRunnerLink;
 use super::ports::ServiceConnection;
 
 impl SavedRunnerLink {
+    /// Capture the generation that negotiated service support.
     pub(super) async fn accepted_services(&self) -> Option<ServiceConnection> {
         let active = self.connection.lock().await;
         (active.welcomed && active.services).then_some(ServiceConnection {
@@ -16,29 +17,29 @@ impl SavedRunnerLink {
         })
     }
 
+    /// Send a private reply only on the connection that accepted the request.
     pub(super) async fn send_service(
         &self,
         connection: ServiceConnection,
         message: RunnerServiceMessage,
     ) -> Result<bool> {
-        let socket = {
+        let _write = self.status.begin_write();
+        let current = {
             let active = self.connection.lock().await;
             if active.generation != connection.generation || !active.welcomed || !active.services {
                 return Ok(false);
             }
             active.socket.clone()
         };
-        let Some(socket) = socket else {
+        let Some(active) = current else {
             return Ok(false);
         };
-        if socket
-            .send(&RunnerToWorkspace::RunnerServiceMessage(message))
+        Ok(self
+            .write(
+                active.generation,
+                active.send(&RunnerToWorkspace::RunnerServiceMessage(message)),
+            )
             .await
-            .is_err()
-        {
-            self.disconnect(connection.generation).await;
-            return Ok(false);
-        }
-        Ok(true)
+            .is_ok())
     }
 }

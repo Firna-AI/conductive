@@ -29,7 +29,7 @@ pub enum LinkUpdate {
         /// Private command outside the ordinary saved command union.
         command: RunnerServiceCommand,
     },
-    /// A confirmation, resend, ignored command, or stale message.
+    /// A heartbeat, confirmation, resend, ignored command, or stale message.
     Progress,
     /// The active socket closed.
     Disconnected,
@@ -41,6 +41,17 @@ pub enum LinkUpdate {
 pub trait RunnerLink: Send + Sync {
     /// Replace any prior connection and send hello before other messages.
     async fn connect(&self) -> Result<()>;
+    /// Check the current socket with a WebSocket Ping.
+    async fn ping(&self) -> Result<()>;
+    /// Read whether a welcome for the current connection passed its frame checks.
+    /// This method never waits for a lock.
+    fn welcome_received(&self) -> bool;
+    /// Check for pending sends or Pings without waiting for a lock.
+    /// Pending writes include waits for the connection or socket sender.
+    fn sending(&self) -> bool;
+    /// Check whether a step is processing a received frame.
+    /// This method never waits for a lock.
+    fn processing(&self) -> bool;
     /// Process one message. A single runtime owner drives this method.
     /// Keep this future until it finishes or the connection ends: receipt precedes processing.
     async fn step(&self) -> Result<LinkUpdate>;

@@ -10,10 +10,10 @@ use cnd_runner::disk::Disk;
 use cnd_runner::error::{Error, ErrorResultExt, Result};
 use cnd_runner::link::connection::SavedRunnerLink;
 use cnd_runner::link::ports::RunnerLink;
-use cnd_runner::socket::{Connector, Socket};
+use cnd_runner::socket::{Connector, Inbound, Socket};
 use cnd_runner::state::records::RunnerState;
 use cnd_runner::state::store::{DurableStore, EventStore};
-use cnd_runner_interface::runner_handshake::{RunnerToWorkspace, WorkspaceToRunner};
+use cnd_runner_interface::runner_handshake::RunnerToWorkspace;
 use unimock::{MockFn, Unimock, matching};
 use uuid::{Uuid, Version};
 
@@ -52,7 +52,10 @@ impl Socket for Boundary {
     async fn send(&self, message: &RunnerToWorkspace) -> Result<()> {
         StartIo::sent(&self.0, message)
     }
-    async fn receive(&self) -> Result<Option<WorkspaceToRunner>> {
+    async fn ping(&self) -> Result<()> {
+        Ok(())
+    }
+    async fn receive(&self) -> Result<Option<Inbound>> {
         Err(Error::Disconnected)
     }
     async fn close(&self) -> Result<()> {

@@ -11,7 +11,8 @@ The `conductive runner` command composes this crate. The installed service runs 
 - Name the repository folder in hello, and move the runner to another
   repository folder of the sandbox on `repository.move`.
 - Save numbered events before sending them. Keep unconfirmed events across restarts.
-- Process welcome, confirmations, gaps, resends, and connection retries.
+- Process welcome, confirmations, gaps, and resends.
+- Check connection health with time limits and WebSocket heartbeats. Retry stalled connections.
 - Keep conversation references, instructions, file revisions, turn records, and report receipts.
 - Read and write the existing Node state file format without a migration.
 - Read safe repository files and compare Git changes through private indexes and objects.
@@ -34,6 +35,8 @@ A store has pending state and committed state. A failed save rejects its
 call and keeps its pending changes. Later saves write the complete pending
 state. Sends and resends read only committed events. A confirmation removes
 an accepted turn record only when it covers the turn's end.
+Each state save that starts finishes before the next save starts, even if
+its caller stops waiting.
 
 If a state save fails with ENOSPC, the runner calls `conductive disk
 free-reserve` through `sudo -n` and retries the save once. The runner logs
@@ -68,6 +71,22 @@ It preserves valid pairs and literal escaped backslashes. Integer dates,
 counts, and event numbers must fit JavaScript's safe integer range.
 
 The runtime retries a dropped or failed connection after one second.
+The first connect attempt has 30 seconds to open the WebSocket and send hello.
+The first welcome has 60 seconds from hello to receipt of a valid welcome frame.
+Each connect or welcome timeout doubles both limits for the next attempt.
+Each limit is capped at four minutes. A welcome resets both limits.
+The runtime schedules a WebSocket Ping every 30 seconds from the start of the connection.
+Each Ping runs on its own task. The runtime aborts a pending Ping when the connection ends.
+Incoming Ping and Pong frames reset the silence timer.
+The runtime closes the connection after 90 seconds without an incoming frame.
+If a send, Ping, received frame, or repository move check is still in progress
+at the limit, the runtime starts a new silence interval. Pings continue during that work.
+On Linux and Android, the socket sets `TCP_USER_TIMEOUT` to 90 seconds.
+The kernel can then end a connection whose data stays unacknowledged.
+Closing a connection cancels its pending socket work.
+The next welcome replays saved events that remain unconfirmed.
+The link gives the socket up to five seconds to close.
+
 Its command handler owns full reports, readiness, commands, and live-turn
 shutdown. These operations can run while the socket handles confirmations.
 The handler queues commands in wire order. It must stop its work when shutdown starts.
@@ -304,8 +323,10 @@ repositories, native watches, a controlled disk, and an in-memory endpoint.
 Turn tests use controlled helper and repository boundaries. Helper transport
 tests start a small Node 24 fixture through real private pipes. No test needs
 an agent login or a cloud computer.
-The fake endpoint models cursors, gaps, duplicates, refusal confirmations,
-and connection drops. It does not run the Worker.
+The in-memory endpoint models cursors, gaps, duplicates, refusal confirmations,
+and connection drops. It answers Pings by default. Tests can disable the replies
+and hold connects, hello sends, event sends, and closes. The production socket
+test uses in-memory WebSocket streams to check control frames and JSON messages.
 
 ### Key Code
 
@@ -316,11 +337,13 @@ and connection drops. It does not run the Worker.
 - [records.rs](src/state/records.rs): `RunnerState` reads the existing JSON format.
 - [disk.rs](src/disk.rs): `AtomicDisk` retries saves that run out of space.
 - [disk_files.rs](src/disk_files.rs): The filesystem boundary replaces state atomically and allocates the reserve.
-- [connection.rs](src/link/connection.rs): `SavedRunnerLink` sends hello and saved events.
-- [socket.rs](src/socket.rs): `WebSocketConnector` supplies the production TLS socket.
+- [clock.rs](src/clock.rs): `Clock` supplies the connection time limits and retry delays.
+- [connection.rs](src/link/connection.rs): `SavedRunnerLink` sends hello and saved events and ends socket work when the connection closes.
+- [socket.rs](src/socket.rs): `WebSocketConnector` supplies the production TLS socket with JSON and heartbeat frames.
 - [emitter.rs](src/emitter.rs): `SavingEmitter` applies the failed-save retry policy.
 - [runtime.rs](src/runtime.rs): `RunnerCore` recovers turns and owns reconnection and shutdown.
-- [connection.rs](src/runtime/connection.rs): drives ordinary socket steps while keeping private service jobs outside update and move waits.
+- [connection.rs](src/runtime/connection.rs): The connection loop drives socket steps, enforces the welcome limit, and manages private service jobs.
+- [heartbeat.rs](src/runtime/heartbeat.rs): `Heartbeat` starts Ping tasks and detects silence.
 - [ports.rs](src/services/ports.rs): `ServiceEffects` defines the native operations supplied by the composition root.
 - [tasks.rs](src/services/tasks.rs): observes actual service state and dispatches controls and complete log reads independently.
 - [sender.rs](src/services/sender.rs): sends typed documents in byte-aware parts on their captured connection generation.

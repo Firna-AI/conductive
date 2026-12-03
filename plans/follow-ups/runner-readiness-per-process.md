@@ -41,5 +41,6 @@
 - **Related:**
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code and a shared wider fix. One rule can serve both items. A ready event before the restart command is submitted cancels the restart. After the submission, only the ready event of a process that connected after the command ends the restart. Test the two fixes together.
   - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`: only its option C waits for this item, because C needs a fresh readiness signal.
+  - `plans/follow-ups/runner-connection-rules-in-protocol-docs.md` would move the hello fields of "The agent runner" to a new linked page, while option B here changes the hello. `plans/follow-ups/runner-liveness-after-provider-stop.md` names the same section and the same `worker/chat/runner-channel.ts`.
 - **Recommendation:** B. It ends the false proof on each path, and it keeps the readiness of a reconnect of the same process. C is the smallest step for Restart alone.
 - **Action:** ask the user, because B changes how Restart and each resume on `origin/main` decide readiness, and it changes the rule in `docs/protocol/runner-warnings.md` that the process-start ID serves only the warnings. No recorded user decision covers either change.

@@ -4,6 +4,7 @@
 
 use std::io::{self, ErrorKind};
 use std::path::Path;
+use std::sync::Arc;
 
 use unimock::{Clause, MockFn, Unimock, matching};
 
@@ -28,7 +29,7 @@ fn save(result: io::Result<()>) -> impl Clause {
 async fn frees_the_root_reserve_and_retries_a_full_state_save_once() {
     let disk = AtomicDisk::with_files(
         STATE.into(),
-        Box::new(Unimock::new((
+        Arc::new(Unimock::new((
             save(Err(full())),
             StateFilesMock::free_reserve
                 .next_call(matching!())
@@ -43,7 +44,7 @@ async fn frees_the_root_reserve_and_retries_a_full_state_save_once() {
 async fn retries_once_even_if_freeing_the_reserve_fails() {
     let disk = AtomicDisk::with_files(
         STATE.into(),
-        Box::new(Unimock::new((
+        Arc::new(Unimock::new((
             save(Err(full())),
             StateFilesMock::free_reserve
                 .next_call(matching!())
@@ -61,7 +62,7 @@ async fn retries_once_even_if_freeing_the_reserve_fails() {
 async fn keeps_the_reserve_when_the_state_save_fails_for_another_reason() {
     let disk = AtomicDisk::with_files(
         STATE.into(),
-        Box::new(Unimock::new(save(Err(ErrorKind::PermissionDenied.into())))),
+        Arc::new(Unimock::new(save(Err(ErrorKind::PermissionDenied.into())))),
     );
     assert!(matches!(
         disk.write(b"state").await,
