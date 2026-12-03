@@ -296,7 +296,8 @@ The stop ends every service and discards its saved command, settings, and logs.
 Start needed services again after **Resume**.
 
 Open a stopped workspace to start its computer again.
-If it stops while the workspace is open, select **Resume**, or open a file, a change, or a skill.
+If it stops while the workspace is open, select **Resume** or open a file, a change, or a skill.
+You can also select **Explain** on chat text or send a question with **Ask**.
 The history remains readable while the computer starts.
 A file, change, or skill that you open then waits for the computer, then opens.
 One that already shows stays.

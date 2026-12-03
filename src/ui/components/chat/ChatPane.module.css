@@ -1,4 +1,6 @@
 .chat {
+  /* The chat takes the focus only from code, such as after a close. */
+  outline: none;
   display: flex;
   flex: 1;
   flex-direction: column;

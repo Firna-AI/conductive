@@ -1,14 +1,59 @@
-# The Explain popover
+# Explain: the mark and the popover
 
-This doc holds the requirements and the decisions in force for the popover
-of an explanation. It belongs to [Explain](explain.md), whose terms and
-decision names it uses. A popover resize decision, such as popover resize
-decision 1, is a decision of the change that lets a member resize the
-popover. Its pull request keeps the record.
+This doc holds the requirements and the decisions in force for the marks of
+the explanations in the chat of their parent session, and for the popover
+of an explanation. It also covers a closed explanation and read-only
+workspaces. It belongs to [Explain](explain.md), which gives the selection,
+the explanation, and the terms. The
+[mockup catalogue](../mockups/catalogue-chat-and-automations.md) draws the
+marks and the popover at `app/chat/explain`.
 
+A popover resize decision, such as popover resize decision 1, is a decision
+of the change that lets a member resize the popover. Its pull request keeps
+the record.
+
+## The mark
+
+- The chat of a session marks the quote of each explanation whose anchor
+  names that session.
+- Every member sees the marks. Reason: the members of an org share the
+  sessions of each workspace.
+- A mark never goes away, and a press on it always opens the popover of its
+  explanation. The user chose this on 17 November 2026.
+- A mark that goes away when its explanation closes was rejected. An action
+  that removes a mark was rejected too.
+- The app finds a mark again in the text that the chat shows for its
+  message, from the quote and the text around it.
+- When that text no longer matches, the mark covers the whole message.
+  Reason: a message can show in another way after a change of the app, and
+  a mark never goes away.
+- A press on the text of a whole-message mark opens its explanation. In a
+  message line that folds, a press on the text still opens or closes the
+  line, as [The work of a turn](chat-and-events.md#the-work-of-a-turn)
+  says, and the state at the end of the mark opens the explanation.
+- A mark stays inside one message. Tool lines and notices have no marks.
+- A mark inside a folded part of a turn shows when the fold opens.
+- The end of a mark shows the state of its explanation:
+  - a spinner while a turn runs, also while the turn waits for the cloud
+    computer
+  - Needs input while a request of the agent waits for a member
+  - a red alert when the newest turn failed
+  - the icon of Explain in every other case, such as after an answer or a
+    stop
+- Each state has its own shape, so no state depends on colour alone.
+- Screen readers hear the title of the explanation and its state, such as
+  "Needs input". The pointer over a mark shows that title.
+- Where marks overlap, a press on the overlap opens a short menu of their
+  explanations. Each row shows the state and the title of one explanation,
+  in the order that they started.
+- A row of the menu opens the popover of its explanation. On a phone, the
+  menu is a sheet.
+
+## The popover
 
 - A press on Explain opens the popover of the new explanation. A press on a
-  mark opens the popover of its explanation.
+  mark opens the popover of its explanation. A press on Ask opens the
+  unsent popover, as [Explain: Ask](explain-ask.md) says.
 - Reason: the answer shows by the text, and the parent chat stays in view
   around it. The user chose a small popover by the mark on 20 November
   2026. A large overlay over the chat was rejected.
@@ -50,8 +95,13 @@ popover. Its pull request keeps the record.
 - The popover leaves out the written prompt. The tab of the explanation
   shows it as a normal message, so nothing is hidden. Reason: the quote in
   the header names what the chat is about.
+- This holds for an Ask too. Its question shows in the title of its tab,
+  in the tooltip of its mark, and in its tab, not in the popover. The user
+  chose this on 25 November 2026. A popover that shows the question as the
+  first message, under the quote in the header, or in the whole written
+  prompt was not chosen.
 
-## The follow-up field
+### The follow-up field
 
 - The foot of the popover holds the follow-up field. It grows from one line
   to four. It has Stop while a turn runs, and Send.
@@ -65,10 +115,10 @@ popover. Its pull request keeps the record.
   follow-up field. Reason: the popover and the tab of the explanation then
   behave the same, and a follow-up never waits with no start.
 
-## Expand and Close
+### Expand and Close
 
 - Expand shows the tab of the explanation. When the tab is closed, Expand
-  reopens it first, as [A closed explanation](explain.md#a-closed-explanation) says.
+  reopens it first, as [A closed explanation](#a-closed-explanation) says.
 - Close closes the popover. The explanation goes on as it is, and its mark
   shows its state.
 - On a computer, a press outside the popover closes it too. A press on a
@@ -76,15 +126,21 @@ popover. Its pull request keeps the record.
   press in a part that the popover opens, such as a menu, keeps it too.
   The user chose this on 23 November 2026. Reason: the popover then closes
   as the other panels and menus of the app do.
+- A press outside moves no focus, so the focus goes where the press puts
+  it. This holds for each popover, also for an unsent popover. Reason: the
+  member chose that place with the press.
 
-## Keys and focus
+### Keys and focus
 
-- At most one popover is open. The popover of another mark replaces the
-  open popover when it opens, from a press on the mark or from a row of
-  the menu. The open popover stays while the menu of overlapping marks
-  shows. A press on Explain closes the open popover first.
-- The popover takes the focus when it opens. Escape closes it, and the
-  focus returns to its mark.
+- At most one popover is open, also when it is an unsent popover. The
+  popover of another mark replaces the open popover when it opens, from a
+  press on the mark or from a row of the menu. The open popover stays while
+  the menu of overlapping marks shows. A press on Explain or on Ask closes
+  the open popover first.
+- The popover of an explanation takes the focus when it opens. Escape
+  closes it, and the focus returns to its mark.
+  [Send and close](explain-ask.md#send-and-close) gives the focus of an
+  unsent popover.
 - A follow-up from a member who cannot use the login of the explanation
   starts a new session, as
   [Messages](messages-and-attachments.md#messages) says. That session has
@@ -97,7 +153,7 @@ popover. Its pull request keeps the record.
   session that took the request. Reason: a late reply never changes the
   popover of another explanation.
 
-## The size on a computer
+### The size on a computer
 
 - On a computer, the member drags a free edge of the popover to change its
   size. A drag of the corner between the two free edges changes both
@@ -164,3 +220,27 @@ popover. Its pull request keeps the record.
   size.
 - On a phone, the sheet has none of these handles. Reason: a drag of its
   handle already takes it to full height.
+
+## A closed explanation
+
+- The mark of a closed explanation stays. A press on it opens the popover
+  with the chat of the explanation to read.
+- A notice over the follow-up field says that a follow-up or Expand
+  reopens the explanation.
+- A follow-up or Expand there reopens the explanation, as a
+  [session link](agents-and-sessions.md#session-links) reopens a closed
+  session. Its tab opens again at the end of the row, for every member.
+
+## Read-only workspaces
+
+- A read-only workspace, such as an archived workspace or a workspace of a
+  suspended org, shows the marks. A press on a mark opens the popover to
+  read.
+- A read-only workspace shows no Explain and no Ask, so the key of Explain
+  starts nothing there. Reason: an explanation starts a session, and a
+  read-only workspace takes no message.
+- The popover there has no follow-up field and no Stop.
+- The popover there keeps the handles of its free edges. Reason: a resize
+  changes nothing in the workspace.
+- No turn runs there, so each mark shows an ended turn. A mark whose newest
+  turn failed keeps its alert.

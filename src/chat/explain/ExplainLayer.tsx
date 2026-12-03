@@ -1,15 +1,18 @@
+import { useRef } from 'react'
 import type { ExplainSize } from '../../app/explain-size'
 import { useExplainSize } from '../../shell/layout/panels'
 import { markMenuTitle } from '../../ui/components/explain/explainCopy'
 import { MarkGlyph } from '../../ui/components/explain/MarkGlyph'
+import type { FieldHandle } from '../components/chip-field/focus-plugins'
 import type { MenuEntry } from '../ui/Menu'
 import { PointMenu } from '../ui/PointMenu'
+import { AskPopover } from './AskPopover'
+import type { ExplainState, OpenPopover } from './explain-state'
 import { waitsForMember, type Explanation } from './explanations'
 import { ExplainPopover } from './ExplainPopover'
 import styles from './explain.module.css'
 import { PopoverChat, type PopoverChatProps } from './PopoverChat'
 import { keepPopover } from './press-outside'
-import type { ExplainState, OpenPopover } from './useExplain'
 
 /**
  * The rows of the menu of overlapping marks: the state and the title of
@@ -35,7 +38,7 @@ function menuEntries(
 /** What the chat of the popover takes from the chat of the shown session. */
 export type LayerChat = Omit<
   PopoverChatProps,
-  'sessionId' | 'explanation' | 'onOpenSession' | 'onSend' | 'onRetry'
+  'sessionId' | 'explanation' | 'onOpenSession' | 'onSend' | 'onRetry' | 'field'
 >
 
 /**
@@ -46,6 +49,8 @@ export type LayerChat = Omit<
  * a linked session, the popover shows that session with the draft, while
  * it still shows the session of the request. The first line of that
  * session links back. A press on that link shows the explanation again.
+ * When it takes the place of an unsent popover whose field had the focus,
+ * its follow-up field takes the focus, so the member types on.
  */
 function Popover(props: {
   popover: OpenPopover
@@ -57,6 +62,7 @@ function Popover(props: {
 }) {
   const { popover, state, chat } = props
   const { snapshot, controller } = chat
+  const field = useRef<FieldHandle>(null)
   const shown = popover.sessionId
   const view = state.popoverView(popover.explanationId)
   const show = (sessionId: string) => {
@@ -66,6 +72,7 @@ function Popover(props: {
   return (
     <ExplainPopover
       anchor={state.anchor}
+      field={popover.focusField ? field : undefined}
       mobile={chat.mobile}
       onClose={() => state.closePopover(true)}
       onPressOutside={() => state.closePopover(false)}
@@ -82,6 +89,7 @@ function Popover(props: {
       <PopoverChat
         {...chat}
         explanation={shown === popover.explanationId}
+        field={field}
         onOpenSession={(sessionId) =>
           sessionId === popover.explanationId
             ? view.show(sessionId)
@@ -97,12 +105,12 @@ function Popover(props: {
 
 /**
  * What Explain lays over the chat of the shown session tab: the popover of
- * the open explanation, and the menu of overlapping marks, at the press on
- * a computer and in a sheet on a phone. A press anywhere in this layer
- * keeps the popover, also in the menu, which lies in a portal of its own,
- * because React gives the press to the root of the layer first. Each
- * popover opens at the size that the member chose last, from
- * `useExplainSize`.
+ * the open explanation or the unsent popover of an Ask, and the menu of
+ * overlapping marks, at the press on a computer and in a sheet on a phone.
+ * A press anywhere in this layer keeps the popover, also in the menu, which
+ * lies in a portal of its own, because React gives the press to the root of
+ * the layer first. Each popover opens at the size that the member chose
+ * last, from `useExplainSize`.
  */
 export function ExplainLayer(props: {
   state: ExplainState
@@ -128,6 +136,18 @@ export function ExplainLayer(props: {
           popover={popover}
           size={size}
           state={state}
+          stopAt={props.stopAt}
+        />
+      ) : null}
+      {state.unsent ? (
+        <AskPopover
+          anchor={state.anchor}
+          ask={state.unsent}
+          mobile={props.chat.mobile}
+          onChangeText={state.changeQuestion}
+          onClose={state.closeAsk}
+          onSend={state.sendQuestion}
+          size={size}
           stopAt={props.stopAt}
         />
       ) : null}

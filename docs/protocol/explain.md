@@ -1,29 +1,39 @@
 # Explain
 
-This doc holds the requirements and the decisions in force for Explain. A
-member selects text in the chat of a session and presses Explain. The app
-writes a prompt and sends it at once, in a new session. The answer shows in
-a popover by the text, and the text keeps a mark. This doc covers the
-selection, the keyboard start, the written prompt, the explanation, its
-anchor, its mark, the popover and its size, closed explanations, and
-read-only workspaces.
+This doc holds the requirements and the decisions in force for Explain and
+Ask. A member selects text in the chat of a session and presses Explain or
+Ask. With Explain, the app writes a prompt and sends it at once, in a new
+session. With Ask, the member first writes a question in the popover, and
+Send starts the session. The answer shows in a popover by the text, and the
+text keeps a mark. This doc covers the selection, the keyboard start, the
+written prompt, the explanation, and its anchor.
+
+Two pages belong to this doc:
+
+- [Explain: Ask](explain-ask.md) gives Ask: the selection of an Ask, the
+  unsent popover, Send, and the written prompt of an Ask.
+- [Explain: the mark and the popover](explain-popover.md) gives the marks
+  in the parent chat, the popover and its size, a closed explanation, and
+  read-only workspaces.
 
 It belongs to [Agents and sessions](agents-and-sessions.md#explain). The
 terms are those of the [architecture doc](../architecture.md#terms) and the
 terms below. A decision number names a dated record, as
-[Decision numbers](../architecture.md#decision-numbers) says. [The Explain
-popover](explain-popover.md) holds the rules of the popover. The
+[Decision numbers](../architecture.md#decision-numbers) says. The
 [mockup catalogue](../mockups/catalogue-chat-and-automations.md) draws
-Explain at `app/chat/explain`, and its flow at
-`user-flows/explain-chat-text`. [Explain](../mockups/design-chat.md#explain)
-in the design of the chat gives the look of each part.
+Explain at `app/chat/explain`, with its flow at
+`user-flows/explain-chat-text`. It draws Ask at `app/chat/explain/ask`,
+with its flow at `user-flows/ask-about-chat-text`.
+[Explain](../mockups/design-chat.md#explain) in the design of the chat
+gives the look of each part.
 
 ## Terms
 
-- **Explanation:** the session that Explain starts.
+- **Explanation:** the session that Explain or Ask starts.
 - **Parent session:** the session whose chat holds the explained text.
-- **Quote:** the text that the member selected and explained, as the chat
-  shows it.
+- **Quote:** the text that the member selected for Explain or Ask, as the
+  chat shows it.
+- **Question:** the text that the member writes for an Ask.
 - **Anchor:** what the record of an explanation holds to find its quote
   again: the parent session, the message, and the quote with the text
   before and after it.
@@ -32,11 +42,14 @@ in the design of the chat gives the look of each part.
 - **Popover:** the small panel by a mark that shows the chat of its
   explanation. On a phone, it is a sheet. The docs do not call it a
   preview, because that word names a [port preview](port-previews.md).
+- **Unsent popover:** the popover of an Ask before Send. It stands by the
+  highlighted quote, and it shows the quote and a field for the question.
+  It has no mark and no session yet.
 - **Free edge:** an edge of the popover on a computer that is not at its
   mark. Below the mark, the bottom edge is free, and above the mark, the
   top edge. The side edge that does not line up with the mark is free too.
 - **Written prompt:** the first message of an explanation, which the app
-  writes.
+  writes. The written prompt of an Ask starts with the question.
 
 ## The selection and Explain
 
@@ -49,22 +62,29 @@ in the design of the chat gives the look of each part.
   one message.
 - Only finished text shows Explain. So a selection in an answer that the
   agent still writes shows no Explain.
+- Ask stands just after Explain, and it shows under the same rules.
+  Reason: the two actions share one selection.
 - The button says Explain. A press sends the written prompt at once, and
   the popover of the new explanation opens.
-- The member writes no prompt. The app writes the prompt, with the context
-  that the agent needs. The user chose this on 20 November 2026. A prompt
-  field by the selection, where the member writes a question, was rejected.
-- On a computer, Explain stands just above the middle of the selection, as
-  the selection tools of most editors put it. So it covers none of the text
-  that the member reads next.
-- In a member message at the right of the chat, Explain lines up with the
-  end of the selection. Reason: Explain then stays inside the chat.
+- With Explain, the member writes nothing. The app writes the prompt, with
+  the context that the agent needs.
+- Ask lets the member write a question first, as
+  [Explain: Ask](explain-ask.md) says. The user chose Ask on 24 November
+  2026.
+- A prompt field by the selection stays rejected, because Ask uses the
+  popover.
+- On a computer, Explain and Ask stand just above the middle of the
+  selection, as the selection tools of most editors put them. So they
+  cover none of the text that the member reads next.
+- In a member message at the right of the chat, they line up with the end
+  of the selection. Reason: they then stay inside the chat.
 - A place under the end of the selection was rejected. The user found it
   odd on 20 November 2026, because it stood over the next line.
-- On a phone, Explain stands above the composer. Reason: the phone shows
-  its own selection menu and handles by the selection, and they could hide
-  the button.
-- Explain is a normal control, so Tab reaches it from the selection.
+- On a phone, Explain and Ask stand above the composer. Reason: the phone
+  shows its own selection menu and handles by the selection, and they
+  could hide the buttons.
+- Explain and Ask are normal controls. So Tab reaches Explain from the
+  selection, then Ask.
 
 ## The keyboard start
 
@@ -80,19 +100,28 @@ in the design of the chat gives the look of each part.
 - A start with the pointer only was rejected, because keyboard users could
   not use Explain. A menu on each message was rejected, because it adds a
   control to every message.
+- Ask has no key of its own. Tab reaches Ask just after Explain. The user
+  chose this on 24 November 2026.
+- A new default key for Ask was rejected. Reason: most free ⌥⌘ letters
+  clash with a browser or with macOS, such as ⌥⌘K in Firefox and ⌥⌘M in
+  macOS.
 
 ## The written prompt
 
-- The member who presses Explain is the starter of the explanation and the
-  sender of its written prompt. The written prompt follows the rules of
+- The member who presses Explain, or Send in an unsent popover, is the
+  starter of the explanation and the sender of its written prompt. The
+  written prompt follows the rules of
   [Messages](messages-and-attachments.md#messages), as each message of that
   member does.
-- The first line is Explain and the first line of the quote in quotation
-  marks, such as this line:
+- The first line of the written prompt of Explain is Explain and the first
+  line of the quote in quotation marks, such as this line:
   `Explain "Manual entry still works when there is no match."`
 - This line gives the title of the explanation, cut at the title limit by
   the title rule of [Sessions](agents-and-sessions.md#sessions). So the
   title names the quote.
+- The written prompt of an Ask starts with the question instead, as
+  [The written prompt of an Ask](explain-ask.md#the-written-prompt-of-an-ask)
+  says.
 - Then the written prompt holds the session link of the parent session, the
   ID of the message, and the quote with the text before and after it.
 - It names the parent session only with its link. Reason: the chat shows
@@ -130,21 +159,25 @@ in the design of the chat gives the look of each part.
 - The user chose the open start on 17 November 2026. A closed start, with
   no tab for each explanation, was not chosen for now. It needs rules for
   the turns of a closed session and for its place in the session history.
-- The explanation takes the default login of the member who presses
-  Explain, as [The default login](org-logins.md#the-default-login) says. It
-  takes the saved default model and effort of that member, or the default
-  choice of the app when the member saved none.
-- Fast mode is off for an explanation, also when the saved default has it
-  on. Reason: a press on Explain does not spend a login at the higher price
-  of [fast mode](fast-mode.md), as a session that `create_session` starts
-  does not.
+- The explanation takes the default login of its starter, as
+  [The default login](org-logins.md#the-default-login) says. It takes the
+  saved default model and effort of that member, or the default choice of
+  the app when the member saved none.
+- The fast mode of an explanation is off unless its start request turns it
+  on, also when the saved default has it on, as
+  [Start a session](session-calls.md#start-a-session) says for
+  `create_session`. Explain and Ask in the app do not turn it on. Reason:
+  an explanation does not spend a login at the higher price of
+  [fast mode](fast-mode.md) unless its request asks for it.
 - The written prompt is a normal message, so it follows the rules of
   [Messages](messages-and-attachments.md#messages). It also starts the cloud
   computer when the workspace does not run, in the same cases and with the
   same checks as an open, as
-  [Stop and resume](stop-and-resume.md) says. Reason: the press asks for
-  an answer at once. A message of the composer does not start it, because
-  a stopped tab shows the bar with Resume in its place.
+  [Stop and resume](stop-and-resume.md) says. Reason: a press on Explain,
+  or Send in an unsent popover, asks for an answer at once. A message of
+  the composer does not start it, because a stopped tab shows the bar with
+  Resume in its place.
+- A press on Ask starts no cloud computer, because it sends nothing.
 - The agent of an explanation has the tools of each session. So it can
   change files that the parent session also works on, although the written
   prompt asks it to change none.
@@ -179,67 +212,21 @@ in the design of the chat gives the look of each part.
 
 ## The mark
 
-- The chat of a session marks the quote of each explanation whose anchor
-  names that session.
-- Every member sees the marks. Reason: the members of an org share the
-  sessions of each workspace.
-- A mark never goes away, and a press on it always opens the popover of its
-  explanation. The user chose this on 17 November 2026.
-- A mark that goes away when its explanation closes was rejected. An action
-  that removes a mark was rejected too.
-- The app finds a mark again in the text that the chat shows for its
-  message, from the quote and the text around it.
-- When that text no longer matches, the mark covers the whole message.
-  Reason: a message can show in another way after a change of the app, and
-  a mark never goes away.
-- A press on the text of a whole-message mark opens its explanation. In a
-  message line that folds, a press on the text still opens or closes the
-  line, as [The work of a turn](chat-and-events.md#the-work-of-a-turn)
-  says, and the state at the end of the mark opens the explanation.
-- A mark stays inside one message. Tool lines and notices have no marks.
-- A mark inside a folded part of a turn shows when the fold opens.
-- The end of a mark shows the state of its explanation:
-  - a spinner while a turn runs, also while the turn waits for the cloud
-    computer
-  - Needs input while a request of the agent waits for a member
-  - a red alert when the newest turn failed
-  - the icon of Explain in every other case, such as after an answer or a
-    stop
-- Each state has its own shape, so no state depends on colour alone.
-- Screen readers hear the title of the explanation and its state, such as
-  "Needs input". The pointer over a mark shows that title.
-- Where marks overlap, a press on the overlap opens a short menu of their
-  explanations. Each row shows the state and the title of one explanation,
-  in the order that they started.
-- A row of the menu opens the popover of its explanation. On a phone, the
-  menu is a sheet.
+[The mark](explain-popover.md#the-mark) gives the rules for the marks in the
+parent chat and the menu of overlapping marks.
 
 ## The popover
 
-[The Explain popover](explain-popover.md) holds the requirements of the
+[The popover](explain-popover.md#the-popover) holds the requirements of the
 popover: its place, its follow-up field, Expand and Close, its keys and
 focus, and its size on a computer.
 
 ## A closed explanation
 
-- The mark of a closed explanation stays. A press on it opens the popover
-  with the chat of the explanation to read.
-- A notice over the follow-up field says that a follow-up or Expand
-  reopens the explanation.
-- A follow-up or Expand there reopens the explanation, as a
-  [session link](agents-and-sessions.md#session-links) reopens a closed
-  session. Its tab opens again at the end of the row, for every member.
+[A closed explanation](explain-popover.md#a-closed-explanation) gives the
+rules for reading and reopening a closed explanation.
 
 ## Read-only workspaces
 
-- A read-only workspace, such as an archived workspace or a workspace of a
-  suspended org, shows the marks. A press on a mark opens the popover to
-  read.
-- A read-only workspace shows no Explain, so its key starts nothing there.
-  Reason: an explanation starts a session, and a read-only workspace takes
-  no message.
-- The popover there has no follow-up field and no Stop.
-- The popover there keeps the handles of its free edges. Reason: a resize
-  changes nothing in the workspace.
-- No turn runs there, so each mark shows an ended turn. A mark whose newest
-  turn failed keeps its alert.
+[Read-only workspaces](explain-popover.md#read-only-workspaces) gives the
+rules for the marks and popover in a read-only workspace.
