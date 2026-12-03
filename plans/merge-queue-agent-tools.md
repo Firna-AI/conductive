@@ -114,7 +114,8 @@ protocol docs cite each one as "queue tools decision N".
 
 ### Queue tools decision 3: a removal that takes more entries
 
-- **Open.** Raised by the options check on 2026-11-27.
+- **Decided:** B, by Cal on 2026-12-03. Raised by the options check on
+  2026-11-27.
 - **Severity:** Medium. **Effort:** Small.
 - **Background:** In the app, Remove from queue asks first. The question
   names the planned base and the upper entries of the unit that leave with
@@ -147,8 +148,10 @@ protocol docs cite each one as "queue tools decision N".
   - A member approval: decision 277 rejected it.
 - **Recommendation:** B. It keeps the question of the app for the one case
   where the agent can miss the effect, and it costs one field.
-- **Blocks:** the remove call in Milestones 1, 2, 3, and 4. The other calls
-  do not wait.
+- **Error code (my call, 2026-12-03):** `merge_queue_removal_confirmation_required`,
+  HTTP 409, in the form of `stop_confirmation_required`. The field is
+  `removeEntriesAbove` in the MCP tool and `--remove-entries-above` in the
+  CLI. The app route does not change.
 
 ### Design calls
 
