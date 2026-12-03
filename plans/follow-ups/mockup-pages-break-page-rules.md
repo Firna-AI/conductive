@@ -1,0 +1,34 @@
+# Mockup pages break the page rules
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-01, from branch `calummoore/svg-preview-in-chat-b8nb`, the check of review finding 9.
+- **Location:** `docs/mockups/src/entries/app/org-settings/repositories/index.mockup.tsx`, `docs/mockups/src/entries/app/orgs/suspended/settings/index.mockup.tsx`, `docs/mockups/src/entries/app/sections/index.mockup.tsx`, `docs/mockups/src/entries/app/banner/blocked/index.mockup.tsx`, `docs/mockups/src/entries/app/banner/local-work/index.mockup.tsx`, `docs/mockups/src/entries/app/banner/sent/index.mockup.tsx`, `docs/mockups/src/entries/mac-app/commands/index.mockup.tsx`, `docs/mockups/catalogue.md:56-63`, `docs/mockups/catalogue.md:69-74`
+- **Reason:** These pages were already on `main` before the SVG change, which fixed only the page that it touched, `app/files/image`.
+
+- **Terms:**
+  - **Mockup catalogue:** the visual spec of the app in `docs/mockups/`, built with Mokly from the `*.mockup.tsx` entries.
+  - **Saved state:** a variant in the `variants` list of an entry. Mokly shows it as one more screen on the page of the entry.
+  - **Child page:** an entry in a subfolder of the folder of another entry.
+  - **Canonical screen:** the main screen of an entry, which its `props` give, without a saved state.
+- **Background:** `docs/mockups/catalogue.md` says that a folder page shows at most five screens, saved states included, and that a folder with child folders shows only its canonical screen. The `mockups` skill states the same rule. When a page breaks it, earlier changes moved each saved state into its own folder at the same path, as commit `aa1f344ee` did for `app/capabilities`, and as the SVG change did for `app/files/image`.
+- **Problem:** Seven pages break the rules. Three have child pages and still define saved states:
+  - `app/org-settings/repositories` has the child page `order` and five saved states, so the page shows six screens, above the limit of five.
+  - `app/orgs/suspended/settings` has the child pages `secrets` and `agents` and three saved states. `catalogue.md` lists it as a page that shows only its canonical screen.
+  - `app/sections` has the child page `new` and the two saved states `drag` and `drag-section`.
+  - Four more pages show more than five screens, counted as the canonical screen plus each top-level `slug:` of the `variants` list: `app/banner/blocked` shows 9, `app/banner/local-work` 6, `app/banner/sent` 6, and `mac-app/commands` 7.
+- The catalogue pages that describe these pages may need an edit after a move: `docs/mockups/catalogue.md:18` for `app/sections`, `docs/mockups/catalogue-org-builds.md:59` for `app/org-settings/repositories`, and `docs/mockups/catalogue-operator.md:53-55` for `app/orgs/suspended/settings`. The links to the suspended settings states come from `docs/mockups/src/paths.ts:35-38` through `suspendedSettingsLinks` in `docs/mockups/src/components/settings/OrgSections.tsx`; their paths stay the same under option A.
+- **Impact if no action:** These pages break the catalogue rule, and a reader finds their states in two structures.
+- **Root question:** How do these pages follow the page rules of the catalogue, and keep the paths of their states?
+- **Options:**
+  - **A.** Move each saved state into its own folder at its current path, and keep its props and links. Add the new folders to the `_folder.json` order of the page; `app/orgs/suspended/settings` has no `_folder.json` yet, and the other pages have one. Add each page that is not there yet to the two lists of `docs/mockups/catalogue.md`: the pages that show only their canonical screen, at lines 56-63, where `app/orgs/suspended/settings` already is, and the pages whose states moved into their own folders, at lines 69-74. Effort: Small.
+  - **B.** Move the child pages beside their parent instead, and update every link to their paths. Effort: Medium.
+- **Left out:** Fewer than three approaches are real, because either the saved states or the child pages must move. Changing the rule is left out, because the rule is in force in the `mockups` skill and its reason holds.
+- **Wider fix:** None here. `plans/follow-ups/mockup-page-structure-check.md` holds the check that would find such pages.
+- **Previous examples:** Commit `aa1f344ee` for `app/capabilities`, and about 18 earlier pages that `docs/mockups/catalogue.md:69-77` lists, such as `app/shell` and `app/sign-in/get-started`.
+- **Related:**
+  - `plans/follow-ups/mockup-page-structure-check.md` is the wider fix for this class. A check would fail on these pages, so fix them first or in the same branch.
+  - `plans/follow-ups/registered-parts-over-page-limit.md` has the same cause, the page limit, for two registered parts.
+  - `plans/follow-ups/suspended-settings-tab-count.md` edits the catalogue text of `app/orgs/suspended/settings`, which a move can also touch.
+- **Recommendation:** A. It keeps every path and follows the earlier moves.
+- **Action:** fix after merge, apply A, because the pages are outside the scope of the SVG change.

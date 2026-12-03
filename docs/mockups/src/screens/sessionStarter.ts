@@ -42,6 +42,9 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
     case 'unnamed-file':
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
+    case 'svg-source':
+    case 'svg-not-drawn':
     case 'attachment':
     case 'screenshot':
     case 'html':

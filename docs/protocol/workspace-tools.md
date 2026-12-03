@@ -98,7 +98,8 @@ decision of the change that reads Markdown with one parser, as
   Reason: Boat's file read stops at 5 MiB, so a file read that falls back
   to it cannot read more.
 - [Pictures in file tabs](file-pictures.md) states how a file tab shows a
-  PNG, JPEG, GIF, or WebP file, with its zoom bar and its expanded view.
+  PNG, JPEG, GIF, WebP, or SVG file, with its zoom bar and its expanded
+  view.
 - The Markdown preview fills short table rows only up to 65,536 empty
   cells in one file. Then it shows the rest of the file as text
   (decision 88).

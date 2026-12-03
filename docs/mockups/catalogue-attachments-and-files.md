@@ -70,14 +70,21 @@ alt text as a link, from item 10 B of the Markdown plan of 18 November
 `ts` shows the colours of a TypeScript file tab, and the test commands
 stay plain, from code colours decision 1 A of 26 November 2026.
 `app/files/image` has a picture of the branch in the temporary tab, from
-decision 265 B. Its `cannot-draw` variant has an image whose bytes the
-browser cannot draw, with "Download this file to open it". Its
-`from-answer` variant has the screenshot after.png of the agent, which a
+decision 265 B. The page shows only its canonical screen. Its child page
+`cannot-draw` has an image whose bytes the browser cannot draw, with
+"Download this file to open it". Its child page `from-answer` has the
+screenshot after.png of the agent, which a
 press on its picture in `app/file-mentions/answers` opened in the
 temporary tab, from screenshot decision 2 of 18 November 2026. The
 picture has its zoom bar under it, from Cal's request of 22 November
-2026. Its `expanded` variant has the picture in the large window of an
-expanded Preview tab, after Expand. The `image-view` component page has a
+2026. Its child page `expanded` has the picture in the large window of an
+expanded Preview tab, after Expand. The child page `app/files/image/svg`
+has the SVG drawing `public/checkout-flow.svg` in Preview, from SVG
+decision 1 A, which Cal chose on 1 December 2026. The drawing shows as a
+picture with its zoom bar, and the header has the switch between Preview
+and Source. Its `source` variant has the text of the file, and its
+`cannot-draw` variant has a drawing that the browser cannot draw. The
+`image-view` component page has a
 `zoomed` variant, and the `picture-zoom-bar` component page has the
 states of the bar.
 
