@@ -50,6 +50,8 @@
   - Commit `a82236777` moved the D1 and Boat calls of a sandbox start out of the chat queue, so chat and runner receipts could go on.
   - `plans/follow-ups/lifecycle-calls-hold-chat-queue.md` lists other lifecycle work that still holds the queue during D1 and Boat calls.
   - The retarget base edit in the background.
-- **Related:** `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`, the same cause for D1 and Boat calls. That item moves those calls outside the queue. Option C of this item fails tests on those calls until that item lands. Option B checks GitHub requests only, so it does not wait for that item.
+- **Related:**
+  - `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`, the same cause for D1 and Boat calls. That item moves those calls outside the queue. Option C of this item fails tests on those calls until that item lands. Option B checks GitHub requests only, so it does not wait for that item.
+  - `plans/follow-ups/retarget-archive-refusal-hides-base-change.md`, the same code. The base edit runs outside the queue turn, so Archive can run during it. Option D of that item needs a reservation of the kind that this item leaves out.
 - **Recommendation:** B. It finds each GitHub request in a queue turn in a test, before members wait, with one mark and one check. A also gives a cheap signal in production for every slow call.
 - **Action:** ask the user, because B adds a new check that fails tests, and the always-on rules reserve each new check for the user.

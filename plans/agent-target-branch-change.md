@@ -26,6 +26,10 @@ Contract owners:
 - The [Moved bases](../worker/lifecycle/moved-bases.md) guide, the [GitHub README](../worker/github/README.md), the [agent tools README](../worker/tools/README.md), and the [cnd-tools README](../crates/cnd-tools/README.md).
 - The [Terms](../src/marketing/terms.ts) and [Privacy](../src/marketing/privacy.ts) pages, and the guides in `src/marketing/docs/`.
 
+Replaced ways:
+
+- The note commit with the GitHub state (Milestone 7) → the pending target record. Consumers: the GitHub refresh and the call. Moved and deleted in the round 2 review fixes.
+
 ## Terms
 
 - **Target:** the base branch of a workspace, as [Base branches](../docs/protocol/base-branches.md) defines it.

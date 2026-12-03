@@ -74,6 +74,10 @@ export class WorkspaceGitHub {
   }
 
   async refresh(workspace: GitHubWorkspace, signal: GitHubRefresh) {
+    if (signal.defer) {
+      await this.scheduleFresh(workspace)
+      return null
+    }
     if (signal.repositoryDefault) {
       this.stateOf(workspace.id)
       await saveRepositoryDefaultChange(

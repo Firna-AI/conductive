@@ -1,0 +1,41 @@
+# A pending webhook read skips the queue wake
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, a new problem of the check of finding 11.
+- **Location:** `worker/github/webhook.ts:211` to `:222`, the workspace reads of `handleGitHubWebhook`, with the throw at line 218. `worker/github/webhook.ts:230` to `:234`, the collected failures, the queue wake, and the delivery record. `worker/merge-queue/wake.ts:61`, `wakeQueueWebhook`. `worker/features/github.ts:257`, `WorkspaceGitHub.alarm`.
+- **Reason:** The handler and the scheduled reads are the same on `origin/main`, and the branch that found this item does not change them.
+
+- **Terms:**
+  - **Workspace read:** one GitHub read of a workspace that updates its pull request bar, through `refreshGitHub` of the workspace object.
+  - **Pending read:** a workspace read that ends in HTTP 503 `github_pending`, because GitHub still calculates whether the open pull request can merge, at `worker/github/banner.ts:123` to `:131`.
+  - **Queue wake:** a request that schedules the next step of each merge queue of a repository, `wakeQueueWebhook` in `worker/merge-queue/wake.ts`.
+  - **Delivery record:** a row of `github_webhook_deliveries` in D1. When the handler marks it processed, a repeat of the same delivery does nothing.
+- **Background:**
+  - The GitHub App sends push, pull request, review, review thread, check run, check suite, and status webhooks to `handleGitHubWebhook` in `worker/github/webhook.ts`.
+  - For each event, the handler runs these steps in order:
+    - It starts the automation runs of a pull request event and records a merge. It keeps a failure of either step for later, at lines 170 to 195.
+    - It runs the workspace read of each matching workspace, at lines 205 to 223.
+    - It throws a failure that it kept, at lines 230 to 232.
+    - It wakes the merge queues of the repository, at line 233, and marks the delivery record processed, at line 234.
+  - A queue step reads each queued pull request on GitHub. So the queue notices a merge, a close, a draft, a new base, or new checks. `docs/protocol/merge-queue.md` says: "A close or draft event wakes the queue, and the current GitHub state decides whether the entry leaves."
+  - A push keeps a failed workspace read for later and goes on. It skips a pending read, with the comment "A push refresh starts at attempt zero. Pending state has its own retry."
+  - Each other event throws the first failed workspace read at once, at line 218.
+  - A pending read schedules up to three more reads, one second apart, at `worker/github/refresh.ts:23`, `worker/github/refresh.ts:24`, and `worker/github/refresh.ts:219` to `:223`.
+  - `WorkspaceGitHub.alarm` at `worker/features/github.ts:257` runs those scheduled reads. It reads the workspace and wakes no queue.
+  - The error reply goes back to GitHub. GitHub does not send a failed webhook again by itself, as `docs/protocol/repository-changes-on-github.md` says for a repository webhook. An owner of the GitHub App can send it again from the settings of the app.
+- **Problem:** A `pull_request` webhook whose workspace read returns `github_pending` throws at `worker/github/webhook.ts:218`, before the queue wake at line 233. The scheduled reads that follow wake no queue. So the merge queue does not hear of that event, and the same holds for each other event except a push.
+- **Impact if no action:** The queue acts on the event only at its next wake: another GitHub event of the repository, a member action, or a timer that the queue set for itself. Until then, a queued workspace whose base a member changed on GitHub stays in the queue, and a ready layer can wait for its merge.
+- **Root question:** How does the merge queue hear of each GitHub event when a workspace read of that event fails?
+- **Options:**
+  - **A.** Wake the queue for each routed event, also when a step fails. Keep the first failure of the workspace reads, as the push path does. Wake the queue after the reads, before the handler throws any failure that it kept. The error reply and the open delivery record stay as they are. Effort: Small.
+  - **B.** Skip a pending read for each event, as the push path does. The read already scheduled its next tries, so the handler goes on, wakes the queue, and marks the delivery record processed. Each other failure still throws before the wake. Effort: Small.
+  - **C.** Wake each merge queue that holds entries on a slow timer, so that a lost wake costs at most one interval. It adds routine GitHub reads. `plans/follow-ups/merge-queue-wake-sources.md` weighs this timer for every wait of the queue. Effort: Large.
+- **Left out:** Let a scheduled read wake the queue of a queued workspace when it succeeds. The scheduled reads stop after three tries, so the wake can still be lost. A wakes the queue at once, at the same cost.
+- **Wider fix:** A. No failure of a workspace read, of the automation runs, or of the merge record can then stop the wake.
+- **Previous examples:** The push path at `worker/github/webhook.ts:217` to `:222` keeps a failed read and goes on. The automation runs at lines 170 to 176 and the merge record at lines 178 to 195 also keep their failures, so that the workspace reads still run.
+- **Related:**
+  - `plans/follow-ups/merge-queue-wake-sources.md`, the same class. A queue wait there also needs a wake that can be lost. Its timer option would also cover this item.
+  - `plans/follow-ups/default-branch-push-skips-stale-bar.md`, the same cause. A pull request event whose read ends pending also leaves a stored Closed bar, which makes a later push skip its read.
+- **Recommendation:** A. It is small, and the queue reads GitHub on its own, so its wake does not need the workspace reads to succeed.
+- **Action:** fix after merge, apply A, because the problem is on `main` already and outside this change.

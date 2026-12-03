@@ -7,10 +7,7 @@ import type {
   GitHubChecksResponse,
 } from '../../src/shared/github'
 import type { HttpFetch } from '../env'
-import type {
-  TargetChangeNote,
-  TargetNotePublication,
-} from '../chat/target-change-notes'
+import type { TargetChangeNote } from '../chat/target-change-notes'
 
 export interface GitHubWorkspace {
   id: string
@@ -57,6 +54,8 @@ export interface GitHubRefresh {
   openPullRequestOnly?: true
   retryAttempt?: number
   requireWritable?: true
+  /** Save a fresh app-token read for the workspace alarm. */
+  defer?: true
 }
 
 export interface GitHubRefreshRequest {
@@ -90,9 +89,7 @@ export interface GitHubStateTransaction {
   put<T>(key: string, value: T): Promise<void>
   delete(key: string): Promise<boolean>
   emit(event: GitHubUpdate): Promise<WorkspaceEventEnvelope>
-  targetChanged(
-    note: TargetChangeNote,
-  ): Promise<TargetNotePublication | undefined>
+  targetChanged(note: TargetChangeNote): Promise<void>
 }
 
 export type GitHubUpdate = Extract<WorkspaceEvent, { type: 'github.updated' }>
@@ -102,7 +99,6 @@ interface GitHubStateOperation {
     action: (transaction: GitHubStateTransaction) => Promise<T>,
   ): Promise<T>
   publish(envelope: WorkspaceEventEnvelope): Promise<void>
-  replay(range: TargetNotePublication): Promise<void>
 }
 
 export interface GitHubStatePort {

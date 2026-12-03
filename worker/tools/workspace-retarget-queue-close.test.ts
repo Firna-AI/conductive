@@ -37,6 +37,41 @@ it('reads the open pull request once when a queued workspace already targets the
   }
 })
 
+it('returns the stored base and wakes the queue when a retry finds the base GitHub already accepted', async () => {
+  const f = await retargetFixture(bundle)
+  try {
+    expect((await f.queue()).status).toBe(204)
+    const id = queueId({
+      orgId: OUTER_ORG,
+      githubRepositoryId: f.api.repositoryId,
+    })
+    const queue = f.actor(id)
+    await queue.advanceStartAlarm()
+    expect(await queue.readStartAlarm()).toBeNull()
+
+    f.api.loseNextBaseWriteReply = true
+    expect((await f.retarget()).status).toBe(502)
+    expect(f.api.pulls[2].baseRefName).toBe('release/next')
+    expect(await f.target()).toBeNull()
+
+    const response = await f.retarget()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      workspace: { id: OTHER_WORKSPACE, baseBranch: 'main' },
+      notice:
+        'The workspace will leave the merge queue with the new base after the queue checks the pull request.',
+    })
+    expect(
+      (await readQueueEntries(f.db, id)).map(({ workspaceId }) => workspaceId),
+    ).toEqual([OTHER_WORKSPACE])
+    expect(await f.target()).toBeNull()
+    expect(await queue.readStartAlarm()).toBe(await queue.testAlarmTime())
+    expect(f.patches()).toHaveLength(1)
+  } finally {
+    await f.dispose()
+  }
+})
+
 it('keeps the current target and gives a notice when the queue still holds a closed pull request', async () => {
   const f = await retargetFixture(bundle)
   try {

@@ -226,9 +226,11 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         of your branches, and the new name, owner, or default branch of a
         repository, which GitHub sends to ${productName}. Outside the merge
         queue, ${productName} uses the base of an open pull request to update
-        its workspace's base branch. An automation uses the GitHub accounts
-        that open, push to, or merge a pull request to decide whether the
-        event starts a run.`,
+        its workspace's base branch. An archived workspace keeps its stored
+        base when the pull request's base changes. The first GitHub read
+        after Restore follows the pull request if it is still open.
+        An automation uses the GitHub accounts that open, push to, or merge
+        a pull request to decide whether the event starts a run.`,
       text`For each merge queue, ${productName} keeps its repository and
         default branch. Each entry records its workspace, pull request,
         place, member who added it, state, and the time of each step.

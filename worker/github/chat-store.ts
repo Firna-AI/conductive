@@ -16,16 +16,6 @@ export function createGitHubStatePort(
           transaction: (action) =>
             operation.change((transaction) => action(transaction.github)),
           publish: async (envelope) => operation.publish(envelope),
-          replay: async ({ after, through }) => {
-            while (true) {
-              const page = await chat.store.read(workspaceId, (view) =>
-                view.history(after, through),
-              )
-              for (const envelope of page.events) operation.publish(envelope)
-              if (!page.hasMore) return
-              after = page.nextAfterEventNumber
-            }
-          },
         }),
       ),
     scheduleRefresh,

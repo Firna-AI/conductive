@@ -7,6 +7,7 @@ import {
   OTHER_WORKSPACE,
   OUTER_ORG,
 } from '../chat/integration/outer-seed.test-support'
+import { featureState } from '../features/fixture.test-support'
 import { heldOperation } from '../test-support/held-operation'
 import {
   retargetFixture,
@@ -85,6 +86,45 @@ it('returns a record-write failure after the GitHub edit and repairs the record 
   expect(await f.refresh()).toMatchObject({ ok: true })
   expect(await f.target()).toBe('release/next')
   expect(await f.pending()).toMatchObject({ target: 'release/next' })
+})
+
+it('returns membership_required and schedules an app read after the sender leaves during the final GitHub read', async () => {
+  const f = (fixture = await retargetFixture(bundle))
+  expect(await f.refresh()).toMatchObject({
+    ok: true,
+    value: { banner: { baseBranch: 'main' } },
+  })
+  f.api.onRequest = async (operation) => {
+    if (operation === 'BannerLookup')
+      await f.db
+        .prepare('DELETE FROM org_members WHERE org_id = ? AND user_id = ?')
+        .bind(OUTER_ORG, 'member')
+        .run()
+  }
+
+  const response = await f.retarget()
+  expect(response.status, await response.clone().text()).toBe(403)
+  expect(await response.json()).toMatchObject({
+    error: { code: 'membership_required' },
+  })
+  expect(await f.target()).toBe('release/next')
+  expect(f.api.pulls[2].baseRefName).toBe('release/next')
+  const records = featureState(await f.targetActor.inspectFeatureState())
+  expect(records.get('github:state')).toMatchObject({
+    banner: { baseBranch: 'main' },
+  })
+  expect(
+    [...records]
+      .filter(([key]) => key.startsWith('github-refresh:'))
+      .map(([, read]) => read),
+  ).toEqual([
+    expect.objectContaining({
+      request: {
+        workspace: expect.objectContaining({ id: OTHER_WORKSPACE }),
+        signal: {},
+      },
+    }),
+  ])
 })
 
 it('commits a chat event during the GitHub edit and keeps GitHub refresh behind it', async () => {

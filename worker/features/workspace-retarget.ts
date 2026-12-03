@@ -11,11 +11,11 @@ import type {
 import { readMergeWorkspace } from '../github/merge-access'
 import { prepareRetarget } from '../github/retarget'
 import {
-  commitTargetPublication,
+  throwTargetMoveSaveFailed,
   writeTargetWithNote,
 } from '../github/target-publication'
 import type { WorkspaceGitHubState } from '../github/workspace-state'
-import { HttpError, warnUnexpectedError } from '../http'
+import { HttpError } from '../http'
 import {
   BASE_CHANGE_JOB_KEY,
   saveWorkspaceTargetChange,
@@ -96,7 +96,7 @@ export async function retargetWorkspace(
       )
       await github.authorize()
       await checkRetargetIdle(storage)
-      const before = await scopeForQueueWorkspace(env.DB, binding)
+      const queueBeforeEdit = await scopeForQueueWorkspace(env.DB, binding)
       const edit = await github.write(turn.outside)
       const workspace = await access()
       let queue = await scopeForQueueWorkspace(env.DB, workspace)
@@ -130,77 +130,94 @@ export async function retargetWorkspace(
           : undefined
       return {
         workspace,
-        queue: queue ?? before,
-        queuedWithoutOpenPull: queue !== null && edit.kind === 'no-open-pull',
+        queue,
+        queueBeforeEdit,
         edit,
         moveSaved,
         liveDefaultTarget,
       }
     })
   })
-  const outcome = await retarget.catch(async (error: unknown) => {
+  let finalRead: GitHubWorkspace | undefined
+  try {
+    const outcome = await retarget
+    const { workspace, queue, queueBeforeEdit, edit, moveSaved } = outcome
+    if (queue && edit.kind === 'no-open-pull')
+      return {
+        notice:
+          'The target branch did not change because the merge queue still holds this workspace. Try again after the workspace leaves the queue.',
+      }
+    let notice: string | undefined
+    // A queue step can wait for a GitHub refresh of this workspace.
+    if (
+      queue &&
+      edit.kind === 'matching-base' &&
+      (workspace.baseBranch ?? workspace.defaultBranch) !== baseBranch
+    ) {
+      requireFeatureResult(await queueObject(env, queue).wakeMergeQueue(queue))
+      await access()
+      return {
+        notice:
+          'The workspace will leave the merge queue with the new base after the queue checks the pull request.',
+      }
+    }
+    if (edit.kind === 'edited') {
+      const { pullNumber } = edit
+      notice = `Pull request #${pullNumber} now targets ${baseBranch}.`
+      const leaveScope = queue ?? queueBeforeEdit
+      if (leaveScope) {
+        requireFeatureResult(
+          await queueObject(env, leaveScope).wakeMergeQueue(leaveScope, {
+            cause: 'base-changed',
+            workspaceId,
+            branch: workspace.branch,
+            baseBranch,
+            pullNumber,
+            actorId: senderUserId,
+          }),
+        )
+        const stillQueued = await scopeForQueueWorkspace(env.DB, workspace)
+        notice += stillQueued
+          ? ' The workspace will leave the merge queue after its current merge step.'
+          : ' The workspace left the merge queue.'
+      }
+    }
+    if (moveSaved || edit.kind === 'edited') {
+      finalRead = workspace
+      try {
+        await ports.refresh(workspace, {
+          userId: senderUserId,
+          requireWritable: true,
+        })
+      } catch (error) {
+        if (
+          !(error instanceof HttpError) ||
+          ![
+            'github_unavailable',
+            'github_pending',
+            'github_reconnect_required',
+          ].includes(error.code)
+        )
+          throw error
+        await ports.scheduleFresh(workspace)
+      }
+    }
+    return {
+      ...(notice !== undefined && { notice }),
+      ...(outcome.liveDefaultTarget !== undefined && {
+        baseBranch: outcome.liveDefaultTarget,
+      }),
+    }
+  } catch (error) {
     if (
       error instanceof HttpError &&
       error.code === 'workspace_not_found' &&
       !(await memberSender(env.DB, orgId, senderUserId))
-    )
+    ) {
+      if (finalRead) await ports.scheduleFresh(finalRead)
       throw membershipRequired()
+    }
     throw error
-  })
-
-  const { workspace, queue, edit, moveSaved } = outcome
-  if (outcome.queuedWithoutOpenPull)
-    return {
-      notice:
-        'The target branch did not change because the merge queue still holds this workspace. Try again after the workspace leaves the queue.',
-    }
-  let notice: string | undefined
-  if (edit.kind === 'edited') {
-    const { pullNumber } = edit
-    notice = `Pull request #${pullNumber} now targets ${baseBranch}.`
-    if (queue) {
-      // The queue can wait for a GitHub refresh of this workspace during a merge.
-      // Release the refresh queue before calling the leave step.
-      requireFeatureResult(
-        await queueObject(env, queue).wakeMergeQueue(queue, {
-          cause: 'base-changed',
-          workspaceId,
-          branch: workspace.branch,
-          baseBranch,
-          pullNumber,
-          actorId: senderUserId,
-        }),
-      )
-      const stillQueued = await scopeForQueueWorkspace(env.DB, workspace)
-      notice += stillQueued
-        ? ' The workspace will leave the merge queue after its current merge step.'
-        : ' The workspace left the merge queue.'
-    }
-  }
-  if (moveSaved || edit.kind === 'edited') {
-    try {
-      await ports.refresh(workspace, {
-        userId: senderUserId,
-        requireWritable: true,
-      })
-    } catch (error) {
-      if (
-        !(error instanceof HttpError) ||
-        ![
-          'github_unavailable',
-          'github_pending',
-          'github_reconnect_required',
-        ].includes(error.code)
-      )
-        throw error
-      await ports.scheduleFresh(workspace)
-    }
-  }
-  return {
-    ...(notice !== undefined && { notice }),
-    ...(outcome.liveDefaultTarget !== undefined && {
-      baseBranch: outcome.liveDefaultTarget,
-    }),
   }
 }
 
@@ -225,43 +242,46 @@ async function saveRetargetTarget(
   if (move) {
     const member = await memberSender(env.DB, orgId, senderUserId)
     if (!member) throw membershipRequired()
-    const publication = await writeTargetWithNote(env.DB, state, change, move, {
-      kind: 'call',
-      member,
-      session: {
-        id: callerSessionId,
-        workspaceId: callerWorkspaceId,
-        link: sessionLink(
-          env.APP_ORIGIN,
-          orgId,
-          callerWorkspaceId,
-          callerSessionId,
-        ),
+    const saved = await writeTargetWithNote(
+      env.DB,
+      state,
+      change,
+      move,
+      {
+        kind: 'call',
+        member,
+        session: {
+          id: callerSessionId,
+          workspaceId: callerWorkspaceId,
+          link: sessionLink(
+            env.APP_ORIGIN,
+            orgId,
+            callerWorkspaceId,
+            callerSessionId,
+          ),
+        },
       },
-    })
-    if (!publication) return null
-    await change((view) => commitTargetPublication(view, publication))
+      now,
+    )
+    return saved ? true : null
   }
 
   return storage
     .transaction(async (transaction) => {
-      if (!move) {
-        const pending =
-          await transaction.get<BaseChangeJob>(BASE_CHANGE_JOB_KEY)
-        const pendingTarget = pending?.queueBase?.to ?? pending?.target ?? null
-        if (
-          pending?.binding.branch === workspace.branch &&
-          pending.binding.repositoryId === workspace.repositoryId &&
-          pending.binding.installationId === workspace.installationId &&
-          pending.binding.fullName === workspace.fullName &&
-          pending.change.to === branch &&
-          pendingTarget === target
-        )
-          return false
-      }
+      const pending = await transaction.get<BaseChangeJob>(BASE_CHANGE_JOB_KEY)
+      const pendingTarget = pending?.queueBase?.to ?? pending?.target ?? null
+      if (
+        pending?.binding.branch === workspace.branch &&
+        pending.binding.repositoryId === workspace.repositoryId &&
+        pending.binding.installationId === workspace.installationId &&
+        pending.binding.fullName === workspace.fullName &&
+        pending.change.to === branch &&
+        pendingTarget === target
+      )
+        return false
       await saveWorkspaceTargetChange(
         transaction,
-        move ?? {
+        {
           binding: workspace,
           target,
           // A repair has no earlier base. An empty value cannot match a stored
@@ -273,13 +293,5 @@ async function saveRetargetTarget(
       await scheduleWorkspaceAlarm(transaction)
       return true
     })
-    .catch((error: unknown) => {
-      if (error instanceof HttpError) throw error
-      warnUnexpectedError(error)
-      throw new HttpError(
-        500,
-        'workspace_target_move_save_failed',
-        'The target is stored. Try the same target again to move the cloud computer.',
-      )
-    })
+    .catch(throwTargetMoveSaveFailed)
 }

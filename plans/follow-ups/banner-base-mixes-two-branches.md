@@ -51,6 +51,8 @@
   - Replace `baseBranch` with two new fields. Older copies of the Mac app read only `baseBranch`, so they would lose the base. This breaks the rule that older copies keep working.
 - **Wider fix:** B. A separate pull request base stops each view from taking the target branch as the base of the pull request, or the reverse.
 - **Previous examples:** None found of an earlier wrong label. Commit `a89df57e5` added `bannerForQueue`, which swaps the pull request base into `baseBranch` for a queued workspace. So the field already had a second meaning before the branch above.
-- **Related:** `plans/follow-ups/docs-say-bar-always-names-base.md`, the same bar. If the user chooses to show the base in the bar of an open pull request, that bar needs the field of option B.
+- **Related:**
+  - `plans/follow-ups/docs-say-bar-always-names-base.md`, the same bar. If the user chooses to show the base in the bar of an open pull request, that bar needs the field of option B.
+  - `plans/follow-ups/default-branch-push-skips-stale-bar.md`, the same code. Its push filter, `needsRead`, reads the base field of a stored bar. Both fixes must agree on which base the filter reads.
 - **Recommendation:** B. Each reader then names the fact that it needs, and older Mac app copies keep their field.
 - **Action:** fix after merge, apply B, because the direct fix already corrects the merged label, and B changes bar and queue readers outside this change.

@@ -82,7 +82,7 @@ Workspaces that follow the default branch fetch the new default with the workspa
 They use it after the fetch succeeds.
 A stopped computer fetches it when it resumes.
 A change of the default branch alone leaves an explicit target in place.
-Outside the merge queue, a workspace with an open pull request follows its base on GitHub.
+See [when a workspace follows the base of its pull request](/docs/pull-requests#change-the-base-branch).
 Renaming the default branch keeps the merge queue.
 Choosing a different default branch empties the queue.
 The pull request bar shows a wait while the queue verifies the change.

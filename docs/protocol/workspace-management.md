@@ -120,16 +120,18 @@ branch, as [Base branches](base-branches.md) says.
   queue. The leave keeps the new base, as
   [Leaving the queue](merge-queue.md#leaving-the-queue) says.
 - GitHub can change the base and then lose its reply. The call returns
-  HTTP 502 `github_unavailable`. The next GitHub read still takes the new
-  base, as
+  HTTP 502 `github_unavailable`. A queued workspace takes the new base
+  when it [leaves the queue](merge-queue.md#leaving-the-queue).
   [The base of an open pull request](base-branches.md#the-base-of-an-open-pull-request)
-  says. Reason: GitHub then holds the base that the call asked for.
+  gives the follow rule for a workspace outside the queue.
 - When the record of the workspace cannot store the new target branch
-  after the change on GitHub, the call fails. The webhook of that change
-  starts the next GitHub read, which stores the new base.
+  after the change on GitHub, the call fails.
+  [The base of an open pull request](base-branches.md#the-base-of-an-open-pull-request)
+  says when the workspace follows the new base.
 - A storage failure when saving a move returns HTTP 500
-  `workspace_target_move_save_failed`. A later call for the stored target
-  saves the move.
+  `workspace_target_move_save_failed`. If the call stored a new target
+  before that failure, a scheduled GitHub read saves the move and the
+  chat notes for the change.
 
 ### Refusals of a target change
 
@@ -167,7 +169,9 @@ branch, as [Base branches](base-branches.md) says.
   and the cloud computer in their current state.
 - If the sender loses access or the workspace is archived during a
   successful edit, the call returns a refusal. GitHub already has the new
-  base. The next GitHub read follows that base.
+  base.
+  [The base of an open pull request](base-branches.md#the-base-of-an-open-pull-request)
+  says when the workspace follows it.
 
 ### The reply and the help
 
@@ -177,6 +181,10 @@ branch, as [Base branches](base-branches.md) says.
   names the pull request and its new base.
 - The notice also reports a leave from the merge queue. If a merge step
   delays the leave, the notice says that the leave will follow that step.
+- If the queued workspace's pull request already targets the requested
+  branch and its stored target differs, the call returns its stored
+  target with a notice. The notice says that the workspace will leave the
+  merge queue with the new base after the queue checks the pull request.
 - If the merge queue still holds a workspace with no open pull request, the call returns HTTP 200 with its current target and a `notice` that explains why it stayed the same and says to try again after the workspace leaves the queue.
 - The help of the CLI and the description of `retarget_workspace` say what
   the target branch does. They say that the call changes the base of an

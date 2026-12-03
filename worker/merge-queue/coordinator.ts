@@ -1,7 +1,10 @@
-import { HttpError } from '../http'
-import { warnWorker } from '../warnings'
+import { workspaceBinding } from '../app-api/workspace-state'
+import { requireFeatureResult } from '../features/result'
+import { activeWorkspace } from '../github/data'
 import { readMergeWorkspace } from '../github/merge-access'
 import { repositoryMemberGitHub } from '../github/member-github'
+import { HttpError } from '../http'
+import { warnWorker } from '../warnings'
 import { addUnit } from './admission'
 import {
   queueId,
@@ -9,7 +12,7 @@ import {
   type QueueMemberAction,
   type QueueScope,
 } from './contracts'
-import { readQueue, readQueueEntries } from './data'
+import { readQueue, readQueueEntries, scopeForQueueWorkspace } from './data'
 import { queueChanged, queueMissing, queueWriteRequired } from './errors'
 import type { QueueFixEnd, QueueRestack } from './fix-contracts'
 import { QueueFixTurns } from './fix-turns'
@@ -79,8 +82,39 @@ export class QueueCoordinator {
     const storage = this.context.storage
     const leaves = await storage.get<QueueLeave[]>(DEFERRED_LEAVES)
     if (!leaves) return
-    for (const signal of leaves) await this.applyLeave(scope, signal)
+    const refreshes = new Map<string, string>()
+    for (const signal of leaves) {
+      await this.applyLeave(scope, signal)
+      if (signal.cause === 'base-changed')
+        refreshes.set(signal.workspaceId, signal.branch)
+    }
+    for (const [workspaceId, branch] of refreshes)
+      await this.refreshAfterBaseLeave(scope, workspaceId, branch)
     await storage.delete(DEFERRED_LEAVES)
+  }
+
+  private async refreshAfterBaseLeave(
+    scope: QueueScope,
+    workspaceId: string,
+    branch: string,
+  ) {
+    const { env } = this.runtime
+    const workspace = await activeWorkspace(env.DB, workspaceId, scope.orgId)
+    if (
+      workspace?.branch !== branch ||
+      workspace.repositoryId !== scope.githubRepositoryId ||
+      (await scopeForQueueWorkspace(env.DB, workspace))
+    )
+      return
+    const actor = workspaceBinding(env).getByName(workspace.id)
+    try {
+      requireFeatureResult(await actor.refreshGitHub(workspace, {}))
+    } catch (error) {
+      if (error instanceof HttpError && error.code === 'github_pending') return
+      requireFeatureResult(
+        await actor.refreshGitHub(workspace, { defer: true }),
+      )
+    }
   }
 
   change(

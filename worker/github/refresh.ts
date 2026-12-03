@@ -180,17 +180,15 @@ async function readAndCommit(
             baseBranch,
             branches.defaultBranch,
           )
-          if (
-            move &&
-            (await writeTargetWithNote(
+          if (move)
+            await writeTargetWithNote(
               db,
               state,
               (work) => state.change(authorize, work),
               move,
               { kind: 'github', pullRequest: openPull },
-            ))
-          )
-            await recoverTarget()
+              dependencies.now,
+            )
         }
         const snapshot = await reader.read(branches, {
           storedBase: binding.baseBranch ?? null,

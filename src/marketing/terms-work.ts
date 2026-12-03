@@ -53,9 +53,12 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       the folder of the old repository stay. Its base follows the new
       repository's default branch, also after a later rename.`,
     paragraph`Outside the merge queue, a workspace with an open pull
-      request follows that pull request's base on GitHub. If GitHub
-      deletes the base while no pull request is open, ${productName} moves
-      the base to the repository's default branch. A workspace that
+      request follows that pull request's base on GitHub. An archived
+      workspace keeps its stored base when the pull request's base changes.
+      The first GitHub read after Restore follows the pull request if it
+      is still open. If GitHub deletes the base while no pull request is
+      open, ${productName} moves the base to the repository's default
+      branch. A workspace that
       targets the default branch also follows changes to that default.
       The merge queue sets the base of each queued workspace.`,
     paragraph`When an agent, a GitHub change, or the queue moves the base,

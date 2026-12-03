@@ -1,0 +1,31 @@
+# A comment names the wrong refresh token
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, a problem outside the scope that the round left open.
+- **Location:** `worker/github/member-github.ts:54` to `:57`, the doc comment of `refresh` in `memberGitHub`. `worker/features/github.ts:96` to `:98`, the token choice in `WorkspaceGitHub.refresh`.
+- **Reason:** The comment and the code are the same on `origin/main`, and the branch that found this item does not change them.
+
+- **Terms:**
+  - **Workspace read:** one GitHub read of a workspace that updates its pull request bar, `WorkspaceGitHub.refresh` in `worker/features/github.ts`.
+  - **App token:** an installation token of the GitHub App for one repository, from `installationTokenProvider` in `worker/github/credentials.ts`.
+  - **Member token:** the GitHub user token of one member, from `freshGitHubUserToken` in `worker/security/github-tokens.ts`.
+- **Background:**
+  - `memberGitHub` at `worker/github/member-github.ts:35` gives Merge and Ready for review the member token, the access checks, and the readers of the member who clicks.
+  - Its `refresh` runs a workspace read after the write, with the user ID of the member and `requireWritable: true`. Merge calls it at `worker/github/merge.ts:150`, and Ready for review at `worker/github/ready.ts:97`.
+  - The doc comment of that `refresh` says: "Reads the GitHub state of the branch with the app's token, and pushes it to every open tab of the workspace."
+  - `WorkspaceGitHub.refresh` reads with the member token when the signal has `requireWritable` and a user ID, at `worker/features/github.ts:96` to `:98`. Otherwise it reads with the app token.
+  - The member token can fail with HTTP 401 `github_reconnect_required` when the GitHub sign-in of the member expired. The app token does not fail in this way.
+  - Continue reads with the same flag, at `worker/lifecycle/continue-progress.ts:52` to `:55`. `docs/protocol/github-tokens-worker.md`, section "Continue", says: "Continue reads the merged pull request with the GitHub token of the member who pressed Continue."
+  - The comment came with commit `eed5a2fd1` on 17 November 2026, when this read used the app token. Commit `e482385ef`, pull request #644 on 22 November 2026, gave the member token to each read with `requireWritable`, and it did not change the comment.
+- **Problem:** The comment says that the read after Merge and after Ready for review uses the app token. The code gives that read the member token.
+- **Impact if no action:** A maintainer who trusts the comment can misjudge which GitHub account reads after a merge. That maintainer can then miss a failure that only the member token gives, such as `github_reconnect_required`.
+- **Root question:** How does the code tell a maintainer which token the read after Merge and Ready for review uses?
+- **Options:**
+  - **A.** Correct the comment. Say that the read uses the member token, because `refresh` passes the user ID of the member with `requireWritable: true`. Effort: Small.
+  - **B.** Remove the token from the comment. Say only that the read runs as the member, with `requireWritable: true`. `WorkspaceGitHub.refresh` then stays the one place that chooses the token. Effort: Small.
+- **Left out:** Change the code to read with the app token, as the comment says. Continue needs the member token on the same path, and no requirement asks Merge or Ready for review to change. So A and B are better on every point. No other way makes the comment and the code agree.
+- **Wider fix:** B. The token choice then has one home in the code, so this comment cannot go stale when the choice changes again.
+- **Previous examples:** None found.
+- **Recommendation:** B. It keeps the token choice in one place, so the comment and the code cannot disagree again.
+- **Action:** fix after merge, apply B, because the comment is the same on `main` and outside this change.

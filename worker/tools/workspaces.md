@@ -118,11 +118,11 @@ states the rule.
   [retarget.ts](../github/retarget.ts) checks the branch and reads the
   open pull request with the sender's GitHub access. It edits the pull
   request with that access when its base needs to change.
-- The call writes the target record and saves the move before it
-  refreshes the GitHub state. If GitHub cannot finish that refresh, the
-  object schedules another read. A repeat can repair a move save that
-  failed after the record write. A fresh read can recover from a lost
-  GitHub write reply.
+- The call writes the target record, then saves the move and chat notes
+  together before it refreshes the GitHub state. A scheduled GitHub read
+  finishes that save after an interruption. If GitHub cannot finish the
+  refresh, the object schedules another read. A fresh read can recover
+  from a lost GitHub write reply.
 - For a queued workspace, the object delegates the record and move to the
   existing [merge queue leave](../../docs/protocol/merge-queue.md#leaving-the-queue).
 

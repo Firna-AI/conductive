@@ -1,6 +1,4 @@
 import { sameGitHubState } from '../../src/shared/github-state'
-import type { TargetNotePublication } from '../chat/target-change-notes'
-import { saveWorkspaceTargetChange } from '../lifecycle/base-change-job'
 import { githubUpdated, type GitHubDeliveryReceipt } from './delivery-receipt'
 import type {
   GitHubRefresh,
@@ -10,12 +8,7 @@ import type {
   GitHubStateTransaction,
   GitHubWorkspace,
 } from './contracts'
-import {
-  commitTargetPublication,
-  discardTargetPublication,
-  TARGET_PUBLICATION_KEY,
-  type TargetPublication,
-} from './target-publication'
+import { recoverTargetPublication } from './target-publication'
 
 const GITHUB_STATE_KEY = 'github:state'
 
@@ -52,8 +45,8 @@ export class WorkspaceGitHubState {
       prepare(
         transaction: GitHubStateTransaction,
         snapshot: GitHubSnapshot,
-      ): Promise<TargetNotePublication | undefined>
-      recover(): Promise<TargetPublication['github']>
+      ): Promise<void>
+      recover(): Promise<void>
     },
   ): Promise<GitHubSnapshot | null> {
     return this.run(async () => {
@@ -62,12 +55,7 @@ export class WorkspaceGitHubState {
         signal.deliveryId === undefined
           ? null
           : `github:delivery:${signal.deliveryId}`
-      const recovered = await options?.recover()
-      if (recovered) {
-        await this.copyCurrent(authorize, copy)
-        if (key !== null && recovered.deliveryId === signal.deliveryId)
-          return recovered.snapshot
-      }
+      await options?.recover()
       const receipt =
         key === null
           ? undefined
@@ -75,7 +63,6 @@ export class WorkspaceGitHubState {
       if (receipt) {
         await authorize()
         await this.port.run(authorize, async (operation) => {
-          if (receipt.targetNotes) await operation.replay(receipt.targetNotes)
           if (receipt.envelope !== null)
             await operation.publish({
               ...receipt.envelope,
@@ -89,53 +76,19 @@ export class WorkspaceGitHubState {
       await authorize()
       if (snapshot === null) return null
       await this.change(authorize, async (transaction) => {
-        const notes = await options?.prepare(transaction, snapshot)
-        await writeSnapshot(transaction, snapshot, key, notes)
+        await options?.prepare(transaction, snapshot)
+        await writeSnapshot(transaction, snapshot, key)
       })
       await this.copyCurrent(authorize, copy)
       return snapshot
     })
   }
 
-  /** Finish a guarded write that reached D1 before the chat commit failed. */
-  async recoverTargetPublication(
+  recoverTargetPublication(
     readWorkspace: () => Promise<GitHubWorkspace>,
     now: () => number,
-  ): Promise<TargetPublication['github']> {
-    const pending = await this.port.read<TargetPublication>(
-      TARGET_PUBLICATION_KEY,
-    )
-    if (!pending) return
-    const { move, github } = pending
-    let current: GitHubWorkspace
-    return this.change(
-      async () => {
-        current = await readWorkspace()
-      },
-      async (transaction) => {
-        const { binding, target } = move
-        if (
-          (current.baseBranch ?? null) !== target ||
-          current.branch !== binding.branch ||
-          current.repositoryId !== binding.repositoryId ||
-          current.installationId !== binding.installationId ||
-          current.fullName !== binding.fullName
-        ) {
-          await discardTargetPublication(transaction, pending)
-          return
-        }
-        await saveWorkspaceTargetChange(transaction, move, now())
-        const notes = await commitTargetPublication(transaction, pending)
-        if (github) {
-          const key =
-            github.deliveryId === undefined
-              ? null
-              : `github:delivery:${github.deliveryId}`
-          await writeSnapshot(transaction, github.snapshot, key, notes)
-        }
-        return github
-      },
-    )
+  ): Promise<void> {
+    return recoverTargetPublication(this.port, readWorkspace, now)
   }
 
   /**
@@ -190,13 +143,11 @@ async function writeSnapshot(
   transaction: GitHubStateTransaction,
   snapshot: GitHubSnapshot,
   key: string | null,
-  targetNotes: TargetNotePublication | undefined,
 ) {
   const stored = await transaction.get<GitHubSnapshot>(GITHUB_STATE_KEY)
   const changed = !stored || !sameGitHubState(stored, snapshot)
   if (
     changed ||
-    targetNotes ||
     (stored.baseChange && !snapshot.baseChange) ||
     stored.stackBelow?.join() !== snapshot.stackBelow?.join()
   )
@@ -212,6 +163,5 @@ async function writeSnapshot(
     await transaction.put(key, {
       snapshot,
       envelope,
-      ...(targetNotes && { targetNotes }),
     } satisfies GitHubDeliveryReceipt)
 }

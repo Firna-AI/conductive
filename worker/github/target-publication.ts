@@ -1,6 +1,12 @@
 import type { TargetChangeNote } from '../chat/target-change-notes'
+import { HttpError, warnUnexpectedError } from '../http'
+import { saveWorkspaceTargetChange } from '../lifecycle/base-change-job'
 import { applyWorkspaceTarget, type WorkspaceTargetChange } from './base-data'
-import type { GitHubSnapshot, GitHubStateTransaction } from './contracts'
+import type {
+  GitHubStatePort,
+  GitHubStateTransaction,
+  GitHubWorkspace,
+} from './contracts'
 import type { WorkspaceGitHubState } from './workspace-state'
 
 export const TARGET_PUBLICATION_KEY = 'github:target-publication'
@@ -9,10 +15,9 @@ type Change = (
   work: (view: GitHubStateTransaction) => Promise<void>,
 ) => Promise<void>
 
-export interface TargetPublication {
+interface TargetPublication {
   move: WorkspaceTargetChange
   note: TargetChangeNote
-  github?: { snapshot: GitHubSnapshot; deliveryId?: string }
 }
 
 const retryId = (noteId: string) => `target-change:${noteId}`
@@ -24,7 +29,8 @@ export async function writeTargetWithNote(
   change: Change,
   move: WorkspaceTargetChange,
   source: TargetChangeNote['source'],
-): Promise<TargetPublication | null> {
+  now: () => number,
+): Promise<boolean> {
   const note: TargetChangeNote = {
     type: 'workspace.target-changed',
     noteId: crypto.randomUUID(),
@@ -39,12 +45,61 @@ export async function writeTargetWithNote(
   )
   await change((view) => view.put(TARGET_PUBLICATION_KEY, publication))
   const memberId = source.kind === 'call' ? source.member.id : null
-  if (await applyWorkspaceTarget(db, move, memberId)) return publication
-  await change((view) => discardTargetPublication(view, publication))
-  return null
+  if (!(await applyWorkspaceTarget(db, move, memberId))) {
+    await change((view) => discardTargetPublication(view, publication))
+    return false
+  }
+  await change((view) =>
+    finishTargetPublication(view, publication, now()),
+  ).catch((error: unknown) => {
+    if (source.kind === 'call') throwTargetMoveSaveFailed(error)
+    throw error
+  })
+  return true
 }
 
-export async function discardTargetPublication(
+export function throwTargetMoveSaveFailed(error: unknown): never {
+  if (error instanceof HttpError) throw error
+  warnUnexpectedError(error)
+  throw new HttpError(
+    500,
+    'workspace_target_move_save_failed',
+    'The target is stored. Try the same target again to move the cloud computer.',
+  )
+}
+
+/** Finish a guarded write that reached D1 before its chat transaction committed. */
+export async function recoverTargetPublication(
+  port: GitHubStatePort,
+  readWorkspace: () => Promise<GitHubWorkspace>,
+  now: () => number,
+): Promise<void> {
+  const pending = await port.read<TargetPublication>(TARGET_PUBLICATION_KEY)
+  if (!pending) return
+  const { binding, target } = pending.move
+  let current: GitHubWorkspace
+  await port.run(
+    async () => {
+      current = await readWorkspace()
+    },
+    (operation) =>
+      operation.transaction(async (view) => {
+        if (
+          (current.baseBranch ?? null) !== target ||
+          current.branch !== binding.branch ||
+          current.repositoryId !== binding.repositoryId ||
+          current.installationId !== binding.installationId ||
+          current.fullName !== binding.fullName
+        ) {
+          await discardTargetPublication(view, pending)
+          return
+        }
+        await finishTargetPublication(view, pending, now())
+      }),
+  )
+}
+
+async function discardTargetPublication(
   view: GitHubStateTransaction,
   publication: TargetPublication,
 ): Promise<void> {
@@ -52,12 +107,12 @@ export async function discardTargetPublication(
   await view.delete(`github-refresh:${retryId(publication.note.noteId)}`)
 }
 
-/** Save all session notes before retiring the pending publication. */
-export async function commitTargetPublication(
+async function finishTargetPublication(
   view: GitHubStateTransaction,
   publication: TargetPublication,
-) {
-  const range = await view.targetChanged(publication.note)
+  now: number,
+): Promise<void> {
+  await saveWorkspaceTargetChange(view, publication.move, now)
+  await view.targetChanged(publication.note)
   await discardTargetPublication(view, publication)
-  return range
 }

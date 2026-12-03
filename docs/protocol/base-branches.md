@@ -120,6 +120,10 @@ merge.
   base branch. When the two differ, the Worker stores the base of the pull
   request. The cloud computer then moves to it, as
   [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+- An archived workspace keeps its stored base branch when the pull
+  request's base changes. The first GitHub read after
+  [Restore](workspace-life.md#restore) follows the pull request if it is
+  still open.
 - A null stored base compares with the default branch of the same read. A
   base on the default branch is stored as null, as for a create
   (decision 312).
@@ -130,8 +134,6 @@ merge.
   starts a GitHub read. So the base branch follows a new base from a
   member, from an agent that runs `gh pr edit --base`, and from GitHub's
   own retarget of a stack.
-- The rule holds also for a workspace whose open pull request already
-  targets another branch. Its next GitHub read follows that base.
 - A merged or a closed pull request does not count. The base branch then
   stays until another change, such as a call, Continue, or the move of a
   deleted base.

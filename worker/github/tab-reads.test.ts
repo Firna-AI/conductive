@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { githubPaths } from '../../src/shared/github'
+import {
+  branch,
+  seedTargetSessions,
+} from '../chat/target-change-notes.test-support'
+import { BASE_CHANGE_JOB_KEY } from '../lifecycle/base-change-job'
+import { TEST_TIME } from '../test-support/harness'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 let harness: GitHubTestHarness
@@ -76,4 +82,27 @@ it('reads again after a shared read ends', async () => {
   const again = await costOf(() => harness.read(banner, session))
 
   expect(again).toEqual(one)
+})
+
+it('keeps the archived workspace target and chat history when a tab reads a new pull request base', async () => {
+  const { actor, notes, orgId, session, target, workspaceId } =
+    await seedTargetSessions(harness)
+  await harness.env.DB.prepare(
+    "UPDATE workspaces SET state = 'archived', archived_at = ? WHERE id = ?",
+  )
+    .bind(TEST_TIME, workspaceId)
+    .run()
+  harness.api.pulls[2].baseRefName = branch
+
+  const response = await harness.read(
+    githubPaths.banner(orgId, workspaceId),
+    session,
+  )
+  expect(response.status).toBe(200)
+  expect(await response.json()).toMatchObject({
+    banner: { baseBranch: branch, pullRequest: { number: 2 } },
+  })
+  expect(await target()).toBeNull()
+  expect(await notes()).toEqual([])
+  expect(await actor.api.storage.get(BASE_CHANGE_JOB_KEY)).toBeUndefined()
 })

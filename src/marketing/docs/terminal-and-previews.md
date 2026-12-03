@@ -179,12 +179,12 @@ All workspace terminals still use the workspace owner's account.
 
 An agent's change to the base of an open pull request uses the GitHub account of the member whose message started the turn.
 A base move from an agent, a GitHub change, or the merge queue fetches with the workspace owner's GitHub account.
-Outside the queue, an open pull request supplies the target.
 If GitHub deletes the base while no pull request is open, the default branch becomes the target.
 A workspace that targets the default branch also follows changes to that default.
 Automatic retries and resumes use the same account.
 
 - [Use pull request actions](/docs/pull-requests)
+- [See how the pull request sets the target](/docs/pull-requests#change-the-base-branch)
 
 ## Run a server as a service
 

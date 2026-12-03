@@ -4,19 +4,12 @@ import { createGitHubStatePort } from '../github/chat-store'
 import type { GitHubWorkspace } from '../github/contracts'
 import { activeWorkspace } from '../github/data'
 import { handleRepositoryChange } from '../github/repository-change'
-import {
-  commitTargetPublication,
-  writeTargetWithNote,
-} from '../github/target-publication'
+import { writeTargetWithNote } from '../github/target-publication'
 import { WorkspaceGitHubState } from '../github/workspace-state'
 import type { ReceiverStorage } from '../members/receiver-storage'
 import { heldOperation } from '../test-support/held-operation'
 import { TEST_TIME, type TestHarness } from '../test-support/harness'
-import {
-  BASE_CHANGE_JOB_KEY,
-  saveWorkspaceTargetChange,
-  type BaseChangeJob,
-} from './base-change-job'
+import { BASE_CHANGE_JOB_KEY, type BaseChangeJob } from './base-change-job'
 import { LifecycleBoat } from './lifecycle-boat-test-support'
 import { saveRepositoryDefaultChange } from './repository-default-change'
 import { WorkspaceBaseChanges } from './workspace-base'
@@ -127,7 +120,7 @@ export async function repositoryDefaultRaceFixture(harness: TestHarness) {
     ) => {
       const move = workspaceTargetChange(workspace, branch, defaultBranch)
       if (!move) return null
-      const publication = await writeTargetWithNote(
+      const saved = await writeTargetWithNote(
         db,
         state,
         (work) => state.change(async () => {}, work),
@@ -139,16 +132,9 @@ export async function repositoryDefaultRaceFixture(harness: TestHarness) {
             url: `https://github.com/${workspace.fullName}/pull/1`,
           },
         },
+        () => TEST_TIME,
       )
-      if (!publication) return null
-      await state.change(
-        async () => {},
-        async (view) => {
-          await saveWorkspaceTargetChange(view, move, TEST_TIME)
-          await commitTargetPublication(view, publication)
-        },
-      )
-      return move
+      return saved ? move : null
     },
     older,
     runDelivery,

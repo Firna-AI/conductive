@@ -18,10 +18,10 @@ A stopped computer keeps the job until it can run again.
 Each resume attempts the same job before startup, even when its retry time is later.
 A failed attempt leaves the job and does not fail the resume.
 
-[`writeTargetWithNote`](../github/target-publication.ts) saves a pending note and compares the earlier stored base when it writes the new target in D1.
+[`writeTargetWithNote`](../github/target-publication.ts) saves a pending target record and schedules recovery before it checks the earlier base and writes the new target in D1.
 It stores null for the live default branch from the same GitHub read.
-[`saveWorkspaceTargetChange`](base-change-job.ts) takes the result of that write.
-It saves the job and alarm source in a chat transaction and clears any old repair marker.
+After the D1 write, it saves the move and its alarm source, clears any old repair marker, adds the notes, and deletes the pending record in one chat transaction.
+The next GitHub read uses that same transaction to finish an interrupted write that took effect in D1.
 The optional `target` field holds the new stored base. `change.from` holds the earlier branch name.
 The job reads D1 to check the target before it fetches and installs the branch.
 It ends when the record moves to another target.
