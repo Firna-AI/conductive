@@ -15,7 +15,7 @@
 - **Background:**
   - The runner keeps the hash of each scanned file in memory, with its file fingerprint. A later scan reuses the hash when the fingerprint is equal. The change time must also be at least 2 seconds before the start of the scan that stored the hash.
   - On 20 November 2026, Cal chose to stop hashing unchanged files again. The same choice bounded the scan queue and added the automatic restart of the Worker. Before that, each scan hashed every file of the repository folder. In workspace W-153, `.context/` held 6.3 GB in 87,856 files, so one scan took 25 to 30 seconds.
-  - The file reporter sends a file as changed when its hash changed since the last scan (`updates.rs:48-56`). The app reloads an open file tab at such a change (`syncDelta` in `src/files/model/files-sync.ts:115`).
+  - The file reporter sends a file as changed when its hash changed since the last scan (`updates.rs:48-56`). The app reloads an open file tab at such a change (`syncDelta` in `src/files/model/files-sync.ts:133`).
   - Ignored files in `.context/` have no Git change record, so their hash is their only change signal (`context_files` in `crates/cnd-runner/src/repository/context.rs:17`).
   - Linux updates the times of a file at the first write fault on a clean mapped page. A later write to a page that is still dirty changes no time. Inotify reports no write through a memory mapping, so such a write starts no scan by itself.
 - **Problem:** A Linux probe changed bytes on an already dirty mapped page after the 2-second cutoff. All five fingerprint values stayed equal. So each later scan reuses the old hash and leaves the file out of its updates.

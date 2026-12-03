@@ -21,6 +21,8 @@
 - **Left out:** A third-party patch parser, because it still reads text, and the runner already has the facts.
 - **Wider fix:** A.
 - **Previous examples:** Review findings 26 and 75 of the same branch, which first named this field as their wider fix.
-- **Related:** `plans/follow-ups/runner-diff-plumbing.md` changes the same patch command.
+- **Related:**
+  - `plans/follow-ups/runner-diff-plumbing.md` changes the same patch command.
+  - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same code. Option A here changes `parseDiff` in `worker/files/content.ts:70`, and option C there changes the base check of the same function at `:78`. Both items concern the diff of an omitted path. Make the second change on top of the first.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because it is a cross-layer wire change that needs its own review.

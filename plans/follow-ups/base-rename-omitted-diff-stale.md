@@ -1,29 +1,59 @@
-# A base rename leaves an omitted diff failed
+# Omitted diffs miss base and attribute changes
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Fix after merge.
-- **Added:** 2026-11-24, from branch `calummoore/object-memory-runner-report-limits-0m1g`, review finding 100 of round 8.
-- **Location:** `crates/cnd-runner/src/reports/refreshes.rs:67`, `worker/files/content.ts:78`, and `src/files/model/files-sync.ts:207`.
-- **Reason:** It is a Rare Medium product bug that Try again recovers, so it is not fixed in the last fix round of the change that found it.
+- **Kind:** Needs decision.
+- **Added:** 2026-11-24, from branch `calummoore/object-memory-runner-report-limits-0m1g`, review finding 100 of round 8. Widened on 2026-12-03 with the omitted-file part of review finding 1 of round 1 of branch `calummoore/changes-list-deltas-aedi`, which that review found on 2026-11-27.
+- **Location:** `crates/cnd-runner/src/reports/refreshes.rs:54` (`omitted_diff_paths`) and `:67`, `crates/cnd-runner/src/reports/changes.rs:75-84`, `worker/files/content.ts:78`, and `src/files/model/files-sync.ts:197`.
+- **Reason:** Its option B adds a change of the base branch and an edit of a Git attribute file to the refresh rule of "Updates and refreshes" in `docs/protocol/file-reports.md`, a requirement that no user decision covers.
 
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium.
-- **Source:** Review.
-- **Category:** Product bug.
-- **Location:** See the header.
 - **Terms:**
-  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 1,000 changed files.
+  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 1,000 changed files (`FILE_CHANGES_REPORT_MAX_FILES` at `crates/cnd-runner-interface/src/file_changes.rs:195`).
   - **Base branch:** The branch that Changes compares with. The runner reads it from the Git setting `branch.<name>.gh-merge-base`, and the Worker asks for the branch of its stored Changes report.
-- **Background:** The runner refreshes the open diff of an omitted path after the base commit changes (`docs/protocol/file-reports.md:178`). The Worker refuses a diff reply that names another branch than the stored Changes report, with HTTP 502 `file_unavailable` (`worker/files/content.ts:78`). The app reads again only the paths of the old and the new Changes list (`src/files/model/files-sync.ts:207`).
-- **Problem:** Two product moves change the base branch name at the same merge base: a rename of the default branch, and the move to the default branch after GitHub deletes a merged base. An open diff of an omitted path that reads between the Git change and the new Changes report gets HTTP 502. The base commit did not change, so the runner sends no refresh, and the new Changes report does not name the path.
-- **Impact if no action:** The diff tab shows "This diff didn't open" until the member presses Try again.
-- **Root question:** How does each open diff of an omitted file end on the current comparison after the base branch or the merge base changes?
+  - **Changes delta:** The runner event `changes.changed`, which carries only the rows that change, in place of a full list, the event `changes.updated` with every row.
+  - **Refresh:** A tree delta that removes an absent path or upserts an unchanged entry, so that each open file or diff of that path reads again (`docs/protocol/file-reports.md:182-185`).
+  - **Git attribute file:** A file named `.gitattributes` at any depth of the work tree. Its rules, such as `*.rs diff=rust`, can change how Git makes the patch of other files.
+  - **Hunk heading:** The text after the second `@@` of each hunk of a patch. Git takes it from an earlier line that the diff rules of the file match.
+- **Background:**
+  - The runner refreshes the open diff of an omitted path after the base commit changes (`docs/protocol/file-reports.md:191`). The refresh rule at `crates/cnd-runner/src/reports/refreshes.rs:67` compares only the base commit.
+  - Two product moves change the base branch name at the same merge base: a rename of the default branch, and the move to the default branch after GitHub deletes a merged base. The base commit then stays the same, so the runner sends no refresh, and the new Changes report does not name an omitted path.
+  - Since changes deltas, `ChangesHistory::update` sends a full list after a change of the base commit or of the base branch (`crates/cnd-runner/src/reports/changes.rs:75-84`). Its base checks are at `:78-79`. "When a full list goes" in `docs/protocol/changes-deltas.md` states that rule. Cal approved it with the plan of branch `calummoore/changes-list-deltas-aedi` on 27 November 2026.
+  - The Worker refuses a diff reply that names another branch than the stored Changes report, with HTTP 502 `file_unavailable` (`worker/files/content.ts:78`).
+  - After a full list, the app reads again only the paths of the old and the new Changes list (`src/files/model/files-sync.ts:197`).
+  - These facts come from the review of branch `calummoore/changes-list-deltas-aedi` on 27 November 2026, from Cal's answer on 3 December 2026, and from a read of the code on 3 December 2026:
+    - No protocol doc requires in general that an open diff reads again when its patch changes. The docs name fixed cases only: a refresh of its path, a changes delta that removes or upserts its path, a full list for each path of the old and the new list, and a full tree after a repair (`docs/protocol/file-reports.md:216-217`).
+    - The app reads every open file and diff again after each full tree, not only after a repair (the `files.snapshot` case of `syncEvent`, `src/files/model/files-sync.ts:165-180`). The runner sends a full tree after each connect (`docs/protocol/file-reports.md:65`).
+    - The tree update of a scan names each path whose content changes (`crates/cnd-runner/src/reports/updates.rs:156`).
+    - The diff read and the line counts use the attributes of the work tree (`crates/cnd-runner/src/repository/diff.rs:86` and `crates/cnd-runner/src/repository/changes.rs:88`).
+    - In a scratch check on 27 November 2026, the heading of one edit of `crates/cnd-runner/src/reports/files.rs` changed from `impl FileReporter {` to `async fn scan(` after `*.rs diff=rust` went into `.gitattributes`.
+    - Cal chose on 3 December 2026 that the runner sends one full list when a scan adds, changes, or removes a Git attribute file at any depth of the work tree. Each listed diff then reads again. "When a full list goes" in `docs/protocol/changes-deltas.md` states that rule.
+    - The check of that rule at `crates/cnd-runner/src/reports/changes.rs:80-82` takes each path whose identity changed between two scans from `content_paths` (`crates/cnd-runner/src/reports/refreshes.rs:41-51`). That set also holds the paths that appear or disappear.
+    - The check compares the last segment of each such path with `.gitattributes`. A test of the end of the path is wrong, because it also matches a name such as `x.gitattributes`. The test `changes_delta_resumes_after_full_reports_for_base_changes_attribute_edits_and_repairs` (`crates/cnd-runner/src/_tests_/reports/changes_delta_tests.rs:189`) checks both names.
+    - A full list names no omitted path. `omitted_diff_paths` (`crates/cnd-runner/src/reports/refreshes.rs:54`) refreshes the diff of an omitted path only after a change of the base commit or of a row of the complete changes list.
+    - `.git/info/attributes` and the Git settings that change how Git makes a patch, such as `diff.<driver>.xfuncname`, are not files of the work tree. When an edit of them changes no field of a row, the runner sends no event at all, also on `origin/main`. "When a full list goes" in `docs/protocol/changes-deltas.md` says that such a change sends no full list. The base branch is a Git setting too, but its change sends a full list.
+- **Problem:** After a change of the base branch name at the same merge base, the runner sends no refresh of an omitted path. An open diff of that path that reads between the Git change and the new Changes report gets HTTP 502 `file_unavailable`. An edit of a Git attribute file sends no refresh of an omitted path either, so its open diff keeps a stale hunk heading.
+- **Screenshot:** None, because both cases need a live workspace with more than 1,000 changed files and an open diff of an omitted file. A picture would box the text "This diff didn't open" (`src/files/ui/FileStates.tsx:55`), or the stale heading on the `@@` line of a Files diff tab.
+- **Impact if no action:** After a base rename, the diff tab shows "This diff didn't open" until Try again or the next full tree, such as after a connect. After an attribute edit, the diff keeps a stale hunk heading until it reads again, but its lines and counts stay correct.
+- **Root question:** How does each open diff of an omitted file end on the current comparison after an input of its diff changes: the base branch, the merge base, or a Git attribute file?
 - **Options:**
-  - **A.** Treat a change of the base branch name like a change of the base commit in the refresh rule. Effort: Small.
-  - **B.** Build the comparison value of the refresh plan from the output of `comparison_base` at `crates/cnd-runner/src/repository/service.rs:112`, which the diff read also uses. Refresh the omitted paths when that value changes. Update `docs/protocol/file-reports.md:178`. Add a regression that checks a refresh in the same scan as the new Changes report. Effort: Medium.
-  - **C.** Let the Worker also accept a diff reply that names the workspace base in D1. This relaxes a check that commit `c41f62825` kept, so it needs the user. Effort: Small.
-- **Left out:** A fix only in the app, because older Mac apps bundle their own web app.
-- **Wider fix:** B. A new input to the comparison then reaches the refresh plan with no second change.
-- **Previous examples:** Commit `c41f62825` fixed diffs that used the wrong base after a default-branch rename.
-- **Related:** None.
-- **Recommendation:** B.
-- **Action:** fix after merge, apply B, because the bug is Rare and Medium and Try again recovers it.
+  - **A.** Treat a change of the base branch name like a change of the base commit in the refresh rule. This copies the base branch check of `crates/cnd-runner/src/reports/changes.rs:79` into `refreshes.rs:67`. It leaves the attribute case open. Effort: Small.
+  - **B.** Give the runner one comparison value, a value that holds each input of the diff of an omitted file. Build it from the output of `comparison_base` at `crates/cnd-runner/src/repository/service.rs:112`, which the diff read also uses. Add the identities of each Git attribute file, from `identities` and `read_identities` of `RepositorySnapshot` (`crates/cnd-runner/src/repository/service.rs:24`). Select these files by the last segment of the path, as the check at `changes.rs:80-82` does. When the value changes, add each omitted path to the refresh plan, the set of paths that `TreeHistory::delta` refreshes (`crates/cnd-runner/src/reports/updates.rs:118-130`). Use the same value for the full-list check of `changes.rs:75-84`, so that both places share one comparison value. Update `docs/protocol/file-reports.md:191` for each input. Add a regression that checks a refresh in the same scan as the new Changes report, after a change of the base branch and after an addition, a change, and a removal of a Git attribute file. Effort: Medium.
+  - **C.** Let the Worker also accept a diff reply that names the workspace base in D1. This relaxes a check that commit `c41f62825` kept, so it needs the user. It leaves the attribute case open. Effort: Small.
+  - **D.** Record the effective Git diff settings of each omitted path in each scan, and refresh each path whose settings change. It also covers `.git/info/attributes` and the Git settings that change a patch. It adds Git work to each scan, and it leaves the base case open. Effort: Large.
+  - **E.** Record a digest of the patch of each omitted path in each scan, and refresh each path whose digest changes. It covers every input of a diff. It costs one full patch of each omitted path in each scan. Effort: Large.
+- **Left out:**
+  - A fix only in the app, because older Mac apps bundle their own web app.
+  - A refresh of only the omitted paths in the folder of the Git attribute file. The runner then repeats how Git applies that file. Cal rejected that approach for the listed rows on 3 December 2026.
+  - A read of each patch and of the line counts with the attributes of the base commit, through `git --attr-source=<base commit>`. An attribute edit on the branch then shows only after the base has it. That breaks Cal's choice of 3 December 2026, which reads the listed diffs again after such an edit. Each sandbox also needs a Git that knows `--attr-source`.
+  - B with `.git/info/attributes` and the Git settings that change a patch in its value. B shares its value with the full-list check, so their edit would then send a full list, against "When a full list goes" in `docs/protocol/changes-deltas.md` (Cal, 3 December 2026).
+  - A rule in the Worker, because the Worker holds no Git state and sees the same path events as the browser.
+  - A new header field that tells tabs to read the omitted diffs again. It adds a wire field, Worker storage, and a browser rule, and B needs no new field.
+- **Wider fix:** B. A new input to the comparison then reaches the refresh plan with no second change. Its full list and its tree refreshes reach every reader, also an older Mac app. E covers every input with no list of inputs, but it costs one full patch of each omitted path in each scan.
+- **Previous examples:** Commit `c41f62825` fixed diffs that used the wrong base after a default-branch rename. Commit `d0801ded8` added the refreshes of omitted diffs after a base change, in `crates/cnd-runner/src/reports/refreshes.rs`. `plans/follow-ups/reverted-file-tab-stays-stale.md` records an open file whose refresh never comes.
+- **Related:**
+  - `plans/follow-ups/changes-deltas-live-check.md`: the same cause, an edit of a `.gitattributes` file. Its attribute check confirms the full list for the listed files. This item holds the omitted files.
+  - `plans/follow-ups/diff-read-loads-whole-changes-list.md`: the same code. Both items concern the base of each diff read and the base check of `parseDiff` at `worker/files/content.ts:78`. Option C here lets the Worker accept the base of D1, and the **Left out** of that item rejects that base. Its option A reads the base from the manifest of the saved list.
+  - `plans/follow-ups/diff-reply-row-facts.md`: the same code. Its option A changes `parseDiff` in `worker/files/content.ts:70`, and option C here changes the base check of the same function at `:78`. Both items concern the diff of an omitted path. Make the second change on top of the first.
+  - `plans/follow-ups/runner-diff-plumbing.md`: the same line, `crates/cnd-runner/src/repository/diff.rs:86`, and the same class of cause: an input that is not the content of a file changes its patch. There, the input is a Git display setting. Make the second change on top of the first.
+  - `plans/follow-ups/reverted-file-tab-stays-stale.md`: the same class, an open tab whose refresh never comes, and the same code. Both fixes add paths to the refresh plan at `crates/cnd-runner/src/reports/updates.rs:118-130`. Make the second change on top of the first.
+- **Recommendation:** B. One comparison value then serves the full-list check and the refresh of omitted paths, so each input of a diff, also a later one, reaches every reader.
+- **Action:** ask the user, because B adds cases to the refresh rule of "Updates and refreshes" in `docs/protocol/file-reports.md`, and no user decision covers them. On 3 December 2026, Cal chose a full list after an edit of a Git attribute file, which reaches only the listed rows, and left the shared comparison value to this item.

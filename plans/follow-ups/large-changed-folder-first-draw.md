@@ -24,6 +24,6 @@
 - **Left out:** A lower tree limit, because Cal chose 50,000 entries on 20 November 2026.
 - **Wider fix:** B. Every large list then mounts only its visible rows.
 - **Previous examples:** None found.
-- **Related:** None.
+- **Related:** `plans/follow-ups/changes-costs-per-read-and-connect.md`: the same cause in the Changes panel, which also draws every row with no virtual list. One virtual list component can serve both panels.
 - **Recommendation:** B, because it fixes the freeze for any large folder, also one that the member opens by hand.
 - **Action:** ask the user, because A changes which folders open at first, a visible rule that the mockups draw, and B is new design work.

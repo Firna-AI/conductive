@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-18, from branch `calummoore/agent-stopped-mn5l`, the investigation of "The agent process ended."
-- **Location:** `worker/chat/runner-channel.ts:190`, `worker/chat/workspace-integration.ts:144`, and `worker/lifecycle/create-workspace-lifecycle.ts:70`.
+- **Location:** `worker/chat/runner-channel.ts:195` (the receipt through `commitRunnerReceipt`, before the after-commit step), `worker/chat/workspace-integration.ts:144`, and `worker/lifecycle/create-workspace-lifecycle.ts:70`.
 - **Reason:** The problem is in the Worker, and the fix of that branch changes only the SDK helper.
 
 - **Source:** Implementation. **Category:** Product bug.
