@@ -237,6 +237,7 @@ export function ChatItemView(props: { item: SingleItem; viewer: PersonKey }) {
     case 'continued':
     case 'repository-changed':
     case 'capabilities-changed':
+    case 'target-changed':
       return <ChangeNoteView item={item} viewer={viewer} />
     case 'stopped': {
       const source = stopSource(item, viewer)

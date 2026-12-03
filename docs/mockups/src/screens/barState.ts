@@ -39,9 +39,11 @@ export const barStateProperties = {
    * The base branch of the workspace: its own, the picked branch after a
    * start that stacks on it (decision 301), or the default branch after
    * GitHub deleted that picked branch (decision 304). Then a line under
-   * the bar says that the base moved.
+   * the bar says that the base moved. `retargeted` is the release branch
+   * after a call of an agent or a new base of the pull request on GitHub
+   * changed the target branch.
    */
-  base: { enum: ['own', 'stacked', 'moved'] },
+  base: { enum: ['own', 'stacked', 'moved', 'retargeted'] },
   /**
    * The repository change of the workspace: none, a change that runs, or
    * the workspace after the change, on a new branch of acme/billing-service.

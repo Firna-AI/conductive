@@ -26,6 +26,13 @@ const cal = people.cal.login
 const priya = people.priya.login
 
 /**
+ * The release branch of acme/storefront. Checkout address autocomplete
+ * targets it in place of main after a call of an agent or a new base of
+ * its pull request on GitHub.
+ */
+export const releaseBranch = 'release/2026.11'
+
+/**
  * The other branches of acme/storefront, newest commit first: the branches
  * of workspaces, and the branches that members pushed from elsewhere.
  */
@@ -36,7 +43,7 @@ const storefrontBranches: readonly BranchRow[] = [
   { name: `${priya}/checkout-tax-rates`, updated: '1h' },
   { name: checkoutAutocomplete.branch, updated: '2h' },
   { name: 'develop', updated: '1d' },
-  { name: 'release/2026.11', updated: '3d' },
+  { name: releaseBranch, updated: '3d' },
   { name: 'dependabot/npm_and_yarn/next-16.0.3', updated: '5d' },
 ]
 
