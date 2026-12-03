@@ -1,6 +1,6 @@
 # Agent workspace tools
 
-This area handles workspace, session, section, and preview calls from agents inside a Conductive workspace.
+This area handles workspace, session, section, preview, and merge queue calls from agents inside a Conductive workspace.
 It implements the [agent-tool requirements](../../docs/protocol/agent-tools.md).
 It uses the existing [shared contracts](../../src/shared/README.md) and D1 tables.
 The [workspace name migration](../../migrations/202611081300_workspace_creation_name.sql) keeps an agent's chosen name through creation retries.
@@ -11,6 +11,7 @@ The [parent migration](../../migrations/202611161700_workspace_parents.sql) keep
 [Workspace calls](workspaces.md) gives the get, rename, move, and archive routes, the list options, and the replay of a create.
 [Session management calls](sessions.md) gives the session get, rename, close, and stop routes, the message get, and the session list paging.
 [Section and preview calls](sections-and-previews.md) gives the section create and delete routes, and the preview list, open, and close routes.
+[Merge queue calls](../../docs/protocol/merge-queue-calls.md) gives the queue calls and their access rules.
 
 The [Mac command feature](../devices/README.md) also uses this area's machine entry point.
 `mac-command.ts` forwards only its fixed paths to the token's exact workspace object.
@@ -24,7 +25,7 @@ uses the same machine entry point. `secrets.ts` forwards only
 workspace object. The list needs only the token. A run needs the stored
 running turn. The feature README gives the command, grant, pending-result,
 browser-answer, and event contracts for the workspace tools.
-The create handler, the session writes, the workspace rename and move routes, and the Mac command handler use `readJsonObject` from the [shared request reader](../http/README.md#json-request-objects).
+The create handler and the session, workspace, merge queue, and Mac command routes use `readJsonObject` from the [shared request reader](../http/README.md#json-request-objects) for JSON input.
 The entry owns the 1,000,000-byte cap, and the reader owns the media type policy.
 The entry preserves HTTP 413, and the handler preserves HTTP 415.
 Direct handler tests also use the shared entry policy before dispatch.
@@ -35,6 +36,7 @@ Direct handler tests also use the shared entry policy before dispatch.
 Workspace lists and details use that clock to compute removal at the time of the read.
 It accepts GET and POST at `MACHINE_PATHS.workspaces`, which is `/v1/tools/workspaces`, on that origin only.
 It also accepts GET at `/v1/tools/repositories`, `/v1/tools/sections`, and `/v1/tools/models`.
+It accepts GET at `/v1/tools/merge-queues` and POST at `/v1/tools/workspaces/<workspaceId>/merge-queue/{add|remove|move|merge}`.
 It accepts the section writes and the preview routes, as [Routes](sections-and-previews.md#routes) says.
 It accepts session list, transcript read, create, and send routes under `/v1/tools/workspaces/<workspaceId>/sessions`.
 It also accepts session get, message get, rename, close, and stop routes there, as [Routes](sessions.md#routes) says.
@@ -65,7 +67,14 @@ Each model includes a boolean `fast` mark.
 `defaultChoice` holds the owner's saved model and effort, else the app default, else `null`.
 Its fast mode is always off.
 An unavailable model list returns HTTP 503 `models_unavailable`.
-All four lists need only the workspace token. They need no active turn.
+These lists need only the workspace token.
+
+## Merge queue calls
+
+[merge-queue-data.ts](merge-queue-data.ts) reads the saved queue data for the calling org.
+[merge-queue-routes.ts](merge-queue-routes.ts) resolves `current` and the stored sender for each change.
+The write uses the same [queue object](../merge-queue/README.md) as the app.
+The object checks removal confirmation before it removes any entry.
 
 ## Session reads
 
@@ -236,6 +245,8 @@ The tests call the HTTP routes directly and need no Rust toolchain.
 [handler.management.test.ts](handler.management.test.ts) checks management route inputs and replies.
 Workspace handler tests inject the lifecycle and active-turn services.
 [sessions.test.ts](sessions.test.ts) uses production composition, native chat storage, and a stored calling turn.
+[merge-queue-read.test.ts](merge-queue-read.test.ts) checks the queue list and org isolation.
+[merge-queue-writes.test.ts](merge-queue-writes.test.ts) uses the real queue object and a fake GitHub server.
 CLI parsing, reply validation, and MCP protocol tests live in the Rust tools crate.
 The production services live in [composition.ts](composition.ts).
 The real-object route tests live in [worker/features](../features/).
@@ -248,7 +259,7 @@ The real-object route tests live in [worker/features](../features/).
 - [input.ts](input.ts) narrows workspace creation inputs and stored model choices.
 - [workspace-replies.ts](workspace-replies.ts) narrows the created workspace reply and stored sender fields.
 - [create.ts](create.ts) builds the stable first-message ID and tries a replay. It then checks the parent and depth, and resolves the owner, sender, section, and model choice.
-- [lists.ts](lists.ts) reads the four lists and resolves the listed default choice.
+- [lists.ts](lists.ts) dispatches the lists and resolves the listed default choice.
 - [store.ts](store.ts) reads the token's workspace, members, owner defaults, sections, and repository admission in D1.
 - [workspace-routes.ts](workspace-routes.ts) matches the workspace routes and runs their reads and writes.
 - [workspace-move-input.ts](workspace-move-input.ts) reads a move's optional section and parent target.

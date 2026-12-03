@@ -6,6 +6,9 @@ use serde_json::Value;
 use cnd_runner_interface::json::decoder;
 use cnd_runner_interface::services::local::ServiceLocalResponse;
 use cnd_runner_interface::tools::device::{DeviceCommandResponse, DeviceCommandState};
+use cnd_runner_interface::tools::merge_queue_calls::{
+    AgentListMergeQueuesResponse, AgentMergeQueueResponse,
+};
 use cnd_runner_interface::tools::previews::{
     AgentClosePreviewResponse, AgentListPreviewsResponse, AgentOpenPreviewResponse,
 };
@@ -48,6 +51,8 @@ pub(crate) enum Reply {
     ListRepositories(AgentListRepositoriesResponse),
     ListSections(AgentListSectionsResponse),
     ListModels(AgentListModelsResponse),
+    ListMergeQueues(AgentListMergeQueuesResponse),
+    MergeQueue(AgentMergeQueueResponse),
     ListSessions(AgentListSessionsResponse),
     ReadSession(AgentReadSessionResponse),
     CreateSession(AgentCreateSessionResponse),
@@ -142,6 +147,14 @@ pub(crate) fn parse(name: Name, body: &str) -> Result<Reply> {
             }
             Name::ListModels => {
                 serde_json::from_value::<AgentListModelsResponse>(value).map(Reply::ListModels)
+            }
+            Name::ListMergeQueues => serde_json::from_value::<AgentListMergeQueuesResponse>(value)
+                .map(Reply::ListMergeQueues),
+            Name::AddQueueEntry
+            | Name::RemoveQueueEntry
+            | Name::MoveQueueEntry
+            | Name::MergeQueueEntry => {
+                serde_json::from_value::<AgentMergeQueueResponse>(value).map(Reply::MergeQueue)
             }
             Name::ListSessions => {
                 serde_json::from_value::<AgentListSessionsResponse>(value).map(Reply::ListSessions)

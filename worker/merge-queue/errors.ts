@@ -70,6 +70,15 @@ export const queueMerging = () =>
     'Wait for the merge to finish, then try again.',
   )
 
+export function queueRemovalConfirmationRequired(pullNumbers: number[]) {
+  const pulls = pullNumbers.map((number) => `#${number}`).join(', ')
+  return new HttpError(
+    409,
+    'merge_queue_removal_confirmation_required',
+    `This also removes ${pulls} from the merge queue. Confirm to continue.`,
+  )
+}
+
 export const queueChanged = () =>
   new HttpError(
     409,

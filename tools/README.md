@@ -1,10 +1,11 @@
 # Workspace CLI and MCP server
 
-The Rust program `conductive` provides 27 Worker tools and five local service
-tools as CLI commands and as a stdio MCP server. It manages workspaces,
-sessions, messages, sections, and private port previews. It lists repositories and models.
-It can ask to run a command on the active turn sender's connected Mac.
-It lists org secrets and runs a command with approved values in its environment.
+The workspace tool crate of `conductive` provides CLI and stdio MCP adapters
+for 32 Worker calls and five local service calls. The tools manage workspaces,
+sessions, messages, sections, private port previews, and merge queues.
+They list repositories, models, and org secrets.
+They can ask to run a command on the active turn sender's connected Mac.
+They run commands with approved secret values in the command environment.
 [Workspace tool calls](calls.md) gives each call with its options and replies.
 
 The Worker calls use fixed machine routes under `/v1/tools/`.
@@ -62,6 +63,7 @@ The create help gives the depth limit, the section rule, and sibling advice.
 Both adapters keep parent IDs, parent entries, depth, direct children, and notices in their JSON replies.
 The [workspace calls](calls.md#workspaces) describe these fields.
 Both tools preserve the Worker's error code and message, such as `session_closed: Reopen the session to send a message.`
+HTTP 501 without a Worker error code gives `The Worker does not have this call yet. Try again later.`
 They give a generic failure for malformed replies and network failures.
 Error text never includes the known workspace credential.
 The shared JSON decoder replaces lone UTF-16 surrogate escapes with U+FFFD
@@ -100,7 +102,7 @@ Every read needs only the workspace token.
 
 ## MCP
 
-The stdio server exposes the 27 Worker calls of [the call table](calls.md#the-calls).
+The stdio server exposes the 32 Worker calls of [the call table](calls.md#the-calls).
 Their fields take the values of the CLI options.
 Their optional `workspaceId` defaults to the caller.
 The ID fields name the calls or links that supply their values.
@@ -108,7 +110,8 @@ The descriptions say which calls need only the token and which need an active tu
 They also give the reach and the links of the replies.
 The workspace name and session title fields give the same guidance as the `--name` help.
 Reads have `readOnlyHint: true`.
-`archive_workspace`, `delete_section`, `run_mac_command`, and `run_with_secrets` have `destructiveHint: true`.
+`archive_workspace`, `delete_section`, `run_mac_command`, `run_with_secrets`,
+`add_queue_entry`, `remove_queue_entry`, and `merge_queue_entry` have `destructiveHint: true`.
 The server supports the `2025-11-25` MCP revision.
 It returns this supported revision during initialization.
 It never copies an unknown offered revision into its reply.

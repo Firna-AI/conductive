@@ -188,6 +188,7 @@ export async function toolFixture(harness: TestHarness) {
       .fn<AgentToolServices['replayWorkspaceCreation']>()
       .mockResolvedValue(null),
     writeWorkspace: vi.fn<AgentToolServices['writeWorkspace']>(),
+    changeMergeQueue: vi.fn<AgentToolServices['changeMergeQueue']>(),
     callingTurn,
     ownerDefaultChoice,
     createWorkspace,

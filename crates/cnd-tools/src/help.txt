@@ -16,6 +16,11 @@ conductive sections list
 conductive sections create --name TEXT
 conductive sections delete --section ID
 conductive models list
+conductive merge-queues list [--repository ID]
+conductive queue-entries add [--workspace ID]
+conductive queue-entries remove [--workspace ID] [--remove-entries-above]
+conductive queue-entries move (--before ID | --end) [--workspace ID]
+conductive queue-entries merge --ahead N [--workspace ID]
 conductive sessions list [--workspace ID] [--limit NUMBER] [--offset NUMBER]
 conductive sessions get --session ID [--workspace ID]
 conductive sessions read --session ID [--workspace ID] [--detail concise|full]
@@ -145,6 +150,25 @@ Use mac run when the task needs the member's Mac.
 It needs an active calling turn.
 The request goes to the Mac of the member whose message started the turn.
 The Mac app asks before each command, unless a permission that its user chose there covers it.
+
+Merge queues
+
+List the org's nonempty queues with the workspace token. Use a repository ID from repositories list to filter.
+Each queue gives its repository, default branch, and entries in place order with workspace links.
+Queue changes reach each workspace in this org. An omitted --workspace names the calling workspace.
+Each change needs an active calling turn and acts as its sender with GitHub write access.
+Change the queue only when a member asks. Never merge a queued pull request with gh pr merge.
+An add makes the sender the queuer and schedules a merge into the default branch with the sender's GitHub token.
+Add marks a draft ready for review. It can also add lower pull requests in its stack.
+Tell the member which entries will leave before removing them. Removed entries lose their places for good.
+Removing a lower entry also removes the entries above it in its unit. This needs --remove-entries-above.
+Move takes the whole unit. Use --before ID to move before the unit of that workspace.
+Use --end to move to the end of the queue.
+Merge lands the entry and every entry ahead of it into the default branch at once when all are ready.
+Set --ahead to the entry's place minus one. Use 0 for the first entry.
+Each change returns the queue. The merge reply comes before the merge finishes.
+After merge_queue_not_ready, push your work and read the queue again.
+A failed send can leave entries shown as queued. A second merge call during a merge gets merge_queue_merging.
 
 Local services
 

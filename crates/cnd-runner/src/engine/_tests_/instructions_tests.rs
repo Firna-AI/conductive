@@ -112,7 +112,7 @@ fn gives_the_disk_limit_line_only_when_the_environment_sets_it() -> Result<()> {
 }
 
 #[test]
-fn asks_both_agents_to_label_code_fences_in_replies() -> Result<()> {
+fn gives_merge_queue_and_code_fence_guidance_to_both_agents() -> Result<()> {
     let config = Configuration::parse(
         &configured("0"),
         Path::new("/repo"),
@@ -120,6 +120,7 @@ fn asks_both_agents_to_label_code_fences_in_replies() -> Result<()> {
     )?;
     for agent in [Agent::Claude, Agent::Codex] {
         let (text, _) = build(&config, None, None, &agent)?;
+        assert!(text.contains("\n\nUse list_merge_queues to list the merge queues of the org. Use add_queue_entry, remove_queue_entry, move_queue_entry, and merge_queue_entry to change their entries. An add schedules a merge into the default branch as the sender. Never merge a queued pull request with gh pr merge.\n\n"), "{agent:?}");
         assert_eq!(
             text.split("\n\n")
                 .skip_while(|line| !line.starts_with("Name a file or a folder of the repository"))

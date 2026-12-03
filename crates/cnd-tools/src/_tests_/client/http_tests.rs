@@ -88,6 +88,21 @@ async fn hides_transport_details_and_opaque_server_bodies() -> Result<()> {
             }),
             "The workspace login is not valid. Start the workspace again.",
         ),
+        (
+            Ok(HttpResponse {
+                status: 501,
+                body: String::new(),
+            }),
+            "The Worker does not have this call yet. Try again later.",
+        ),
+        (
+            Ok(HttpResponse {
+                status: 501,
+                body: json!({"error":{"code":"unavailable","message":"The call is unavailable."}})
+                    .to_string(),
+            }),
+            "unavailable: The call is unavailable.",
+        ),
     ];
     for (response, message) in cases {
         let error = client(response)?
@@ -102,9 +117,9 @@ async fn hides_transport_details_and_opaque_server_bodies() -> Result<()> {
 }
 
 #[tokio::test]
-async fn keeps_redacted_worker_refusals_for_all_26_calls() -> Result<()> {
+async fn keeps_redacted_worker_refusals_for_all_31_calls_in_the_route_table() -> Result<()> {
     let calls = cases()?;
-    assert_eq!(calls.len(), 26);
+    assert_eq!(calls.len(), 31);
     for case in calls {
         let name = case.call.name();
         let call = case.call;

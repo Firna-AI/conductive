@@ -1,4 +1,5 @@
 import type { AgentListModelsResponse } from '../../src/shared/generated/AgentListModelsResponse'
+import type { AgentListMergeQueuesResponse } from '../../src/shared/generated/AgentListMergeQueuesResponse'
 import type { AgentListRepositoriesResponse } from '../../src/shared/generated/AgentListRepositoriesResponse'
 import type { AgentListSectionsResponse } from '../../src/shared/generated/AgentListSectionsResponse'
 import type { AgentListWorkspacesResponse } from '../../src/shared/generated/AgentListWorkspacesResponse'
@@ -7,6 +8,11 @@ import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 
 import { sectionToolMethods } from './section-routes'
 import { previewToolMethods } from './preview-routes'
+import {
+  mergeQueueListInput,
+  mergeQueueToolMethods,
+} from './merge-queue-routes'
+import { listToolMergeQueues } from './merge-queue-data'
 import { listToolWorkspaces } from './workspace-data'
 import { workspaceToolMethods } from './workspace-routes'
 import { workspaceListInput } from './workspace-input'
@@ -26,10 +32,12 @@ export function isAgentToolPath(path: string): boolean {
     sectionToolMethods(path) !== null ||
     previewToolMethods(path) !== null ||
     workspaceToolMethods(path) !== null ||
+    mergeQueueToolMethods(path) !== null ||
     isAgentSessionPath(path) ||
     [
       MACHINE_PATHS.workspaces,
       MACHINE_PATHS.repositories,
+      MACHINE_PATHS.mergeQueues,
       MACHINE_PATHS.sections,
       MACHINE_PATHS.models,
     ].some((toolPath) => toolPath === path)
@@ -66,6 +74,7 @@ export async function listFromTool(
 ): Promise<
   | AgentListWorkspacesResponse
   | AgentListRepositoriesResponse
+  | AgentListMergeQueuesResponse
   | AgentListSectionsResponse
   | AgentListModelsResponse
 > {
@@ -90,6 +99,13 @@ export async function listFromTool(
     }
     case MACHINE_PATHS.sections:
       return { sections: await orgSections(db, caller.orgId) }
+    case MACHINE_PATHS.mergeQueues:
+      return listToolMergeQueues(
+        db,
+        caller.orgId,
+        origin,
+        mergeQueueListInput(url.searchParams),
+      )
     case MACHINE_PATHS.models:
       return {
         models: (await services.models()).map((model) => ({

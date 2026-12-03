@@ -94,6 +94,9 @@ pub(crate) fn valid(value: &Value, source: &Value, key: &str) -> bool {
                     | "line"
                     | "offset"
                     | "port"
+                    | "place"
+                    | "pullNumber"
+                    | "blockedByPullNumber"
             ) =>
         {
             number

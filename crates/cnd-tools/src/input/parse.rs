@@ -3,6 +3,9 @@
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
+use cnd_runner_interface::tools::merge_queue_calls::{
+    AgentAddQueueEntryRequest, AgentListMergeQueuesRequest,
+};
 use cnd_runner_interface::tools::previews::OpenPreviewRequest;
 use cnd_runner_interface::tools::resources::AgentCreateSectionRequest;
 use cnd_runner_interface::tools::session_actions::{
@@ -17,7 +20,7 @@ use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::process::CommandInput;
 use crate::secrets::input;
 
-use super::{lists, watches, writes};
+use super::{lists, merge_queue, watches, writes};
 
 pub(crate) fn parse(name: Name, fields: &Map<String, Value>, request_id: &str) -> Result<Call> {
     let workspace =
@@ -45,6 +48,15 @@ pub(crate) fn parse(name: Name, fields: &Map<String, Value>, request_id: &str) -
         Name::ListRepositories => Call::ListRepositories,
         Name::ListSections => Call::ListSections,
         Name::ListModels => Call::ListModels,
+        Name::ListMergeQueues => Call::ListMergeQueues(AgentListMergeQueuesRequest {
+            repository_id: optional_text(fields, "repositoryId")?,
+        }),
+        Name::AddQueueEntry => Call::AddQueueEntry(workspace()?, AgentAddQueueEntryRequest {}),
+        Name::RemoveQueueEntry => {
+            Call::RemoveQueueEntry(workspace()?, merge_queue::remove(fields)?)
+        }
+        Name::MoveQueueEntry => Call::MoveQueueEntry(workspace()?, merge_queue::reorder(fields)?),
+        Name::MergeQueueEntry => Call::MergeQueueEntry(workspace()?, merge_queue::merge(fields)?),
         Name::ListSessions => Call::ListSessions(workspace()?, lists::sessions(fields)?),
         Name::ReadSession => {
             Call::ReadSession(workspace()?, session()?, lists::transcript(fields)?)

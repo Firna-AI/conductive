@@ -7,7 +7,7 @@ Use `cnd-runner-interface` for the shared wire types.
 ## Responsibilities
 
 Parse tool options. Preserve valid Unicode message text. Authenticate fixed-route HTTP
-requests. Validate replies. Serve 27 Worker calls and five local service calls through CLI and MCP.
+requests. Validate replies. Provide CLI and MCP adapters for 32 Worker calls and five local service calls.
 Run commands with approved secrets under their variable names, and filter their output.
 
 ## What This Crate Does
@@ -70,6 +70,8 @@ saved `WORKSPACE_TOKEN` to the runtime token field.
 Help needs no credential. HTTP never follows redirects.
 Worker refusal codes and messages keep their meaning, with the known
 credential removed. Malformed replies and network errors use fixed text.
+HTTP 501 without a Worker error code says that the Worker does not have
+the call yet.
 The shared JSON decoder replaces lone UTF-16 surrogate escapes with U+FFFD
 in Worker replies and MCP tool text. Valid surrogate pairs remain unchanged.
 Every MCP reply preserves its request ID exactly, including error replies.
@@ -120,6 +122,13 @@ A turn end does not mean the whole delegated task is complete.
 Explicit Stop drops older pending wakes of the calling session.
 Automatic idle computer stops keep watches.
 
+### Merge queues
+
+The list call reads the org's queues with the workspace token. A write
+uses the active turn and the sender's GitHub write access. Writes take a
+workspace ID and default to the calling workspace.
+[Merge queue commands](../../tools/calls.md#merge-queues) gives the options and replies.
+
 ## Quick Start
 
 Run from the repository root:
@@ -160,7 +169,9 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [Service dispatch](src/services/dispatch.rs) targets the observed generation and keeps lost replies Unconfirmed.
 - [mcp-services.json](src/mcp-services.json) holds only local service descriptors and schemas.
 - [input](src/input/mod.rs) validates untrusted fields without changing text.
+- [cli_commands.rs](src/cli_commands.rs) maps CLI spellings to tool names and allowed options.
 - [request.rs](src/request.rs) maps typed calls to fixed HTTP routes.
+- [merge_queue.rs](src/input/merge_queue.rs) parses removal confirmation, move targets, and merge counts.
 - [watches.rs](src/input/watches.rs) parses optional exact-turn selection for session watches.
 - [mcp](src/mcp/mod.rs) runs concurrent protocol requests and drains them at EOF.
 - [mcp-tools.json](src/mcp-tools.json) holds the MCP descriptors and input schemas.
@@ -175,6 +186,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 
 - [Architecture](../../docs/architecture.md)
 - [Agent tools](../../docs/protocol/agent-tools.md)
+- [Merge queue calls](../../docs/protocol/merge-queue-calls.md)
 - [Service calls](../../docs/protocol/service-calls.md)
 - [Session watches](../../docs/protocol/session-watches.md)
 - [Secret requests](../../docs/protocol/secret-requests.md)

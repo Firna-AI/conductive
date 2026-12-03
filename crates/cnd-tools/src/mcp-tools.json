@@ -361,6 +361,114 @@
     }
   },
   {
+    "name": "list_merge_queues",
+    "description": "List nonempty merge queues for this org. Needs only the workspace token. Each queue gives its repository, default branch, and entries in place order with workspace links. Use repositoryId from list_repositories to see one repository's queue.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repositoryId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "add_queue_entry",
+    "description": "Add a workspace's pull request to its repository's merge queue. The sender becomes the queuer. This schedules a merge into the default branch with the sender's GitHub token. A draft is marked ready for review. An upper entry can also add lower pull requests of its stack. Needs an active calling turn and acts as its sender with GitHub write access. Reaches each workspace in this org. Change the queue only when a member asks. Returns the updated queue with workspace links. Never merge a queued pull request with gh pr merge.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Defaults to the calling workspace."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "remove_queue_entry",
+    "description": "Remove a workspace's entry from its merge queue. Tell the member which entries will leave before removing them. Removed entries lose their places for good. Removing a lower entry also removes the entries above it in its unit and needs removeEntriesAbove: true. Needs an active calling turn and acts as its sender with GitHub write access. Reaches each workspace in this org. Change the queue only when a member asks. Returns the updated queue with workspace links.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Defaults to the calling workspace."
+        },
+        "removeEntriesAbove": {
+          "type": "boolean",
+          "description": "Set to true to allow removal of the upper entries in the same unit."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "move_queue_entry",
+    "description": "Move a workspace's whole queue unit before another unit or to the end. Needs an active calling turn and acts as its sender with GitHub write access. Reaches each workspace in this org. Change the queue only when a member asks. Returns the updated queue with workspace links.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Defaults to the calling workspace."
+        },
+        "beforeWorkspaceId": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "A workspace ID in the unit to move before, or null to move to the end."
+        }
+      },
+      "required": ["beforeWorkspaceId"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
+    "name": "merge_queue_entry",
+    "description": "Merge an entry and every entry ahead of it into the default branch at once when all are ready. Needs an active calling turn and acts as its sender with GitHub write access. Reaches each workspace in this org. Change the queue only when a member asks. Returns the queue with workspace links before the merge finishes. If merge_queue_not_ready occurs, push your work and read the queue again. A failed send can leave entries shown as queued. A second merge call during a merge gets merge_queue_merging. Never merge a queued pull request with gh pr merge.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Defaults to the calling workspace."
+        },
+        "ahead": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "The number of entries ahead of this one. Use its place minus one."
+        }
+      },
+      "required": ["ahead"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false
+    }
+  },
+  {
     "name": "list_sessions",
     "description": "List sessions of a workspace in this org, including closed sessions, their choice, starter, state, and link. Needs only the workspace token. These calls reach workspaces in this org. An omitted workspaceId names the calling workspace. Use names and returned links in normal answers. Workspace and session links show as chips. A session link holds both IDs. A Sent by: line names the sending session. Do not reply only to confirm it.",
     "inputSchema": {

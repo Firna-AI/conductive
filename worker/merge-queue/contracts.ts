@@ -1,3 +1,4 @@
+import type { AgentRemoveQueueEntryRequest } from '../../src/shared/generated/AgentRemoveQueueEntryRequest'
 import type { MergeQueueEntry } from '../../src/shared/generated/MergeQueueEntry'
 import type { MergeQueueWait } from '../../src/shared/generated/MergeQueueWait'
 import type { ReorderMergeQueue } from '../../src/shared/generated/ReorderMergeQueue'
@@ -59,7 +60,7 @@ export type QueueCandidate = Pick<
 
 export type QueueMemberAction =
   | { kind: 'add' }
-  | { kind: 'remove' }
+  | ({ kind: 'remove' } & AgentRemoveQueueEntryRequest)
   | { kind: 'merge'; ahead: number }
   | ({ kind: 'merge-stack' } & RequestQueueStackMerge)
   | ({ kind: 'reorder' } & ReorderMergeQueue)

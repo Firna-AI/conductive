@@ -42,6 +42,10 @@ pub(crate) enum Command {
     Repositories(PendingArgs),
     /// List models.
     Models(PendingArgs),
+    /// List merge queues.
+    MergeQueues(PendingArgs),
+    /// Manage merge queue entries.
+    QueueEntries(PendingArgs),
     /// Manage port previews.
     Previews(PendingArgs),
     /// Run a command on a connected Mac.
@@ -68,6 +72,8 @@ impl fmt::Display for Command {
             Self::Sections(_) => "sections",
             Self::Repositories(_) => "repositories",
             Self::Models(_) => "models",
+            Self::MergeQueues(_) => "merge-queues",
+            Self::QueueEntries(_) => "queue-entries",
             Self::Previews(_) => "previews",
             Self::Mac(_) => "mac",
             Self::Secrets(_) => "secrets",

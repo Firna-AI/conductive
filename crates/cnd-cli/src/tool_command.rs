@@ -26,6 +26,8 @@ pub(crate) fn selected(args: &[String]) -> bool {
                     | "sections"
                     | "repositories"
                     | "models"
+                    | "merge-queues"
+                    | "queue-entries"
                     | "previews"
                     | "mac"
                     | "secrets"

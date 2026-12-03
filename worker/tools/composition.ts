@@ -3,6 +3,7 @@ import { workspaceBinding } from '../app-api/workspace-state'
 import { configuredDefaultChoice, configuredModels } from '../app-api/models'
 import { createAgentToolsHandler } from './handler'
 import { requireFeatureResult } from '../features/result'
+import { queueObject } from '../merge-queue/wake'
 import {
   createWorkspaceFromTool,
   replayWorkspaceFromTool,
@@ -32,6 +33,15 @@ export function productionAgentTools(
         ),
       writeWorkspace: (input) =>
         writeWorkspaceFromTool(env, dependencies, input),
+      changeMergeQueue: async (scope, workspaceId, senderUserId, action) =>
+        requireFeatureResult(
+          await queueObject(env, scope).changeMergeQueue(
+            scope,
+            workspaceId,
+            senderUserId,
+            action,
+          ),
+        ),
       models: async () => configuredModels(env),
       writeSession: (input) => writeSessionFromTool(env, dependencies, input),
       listSessions: async (orgId, workspaceId, input) =>

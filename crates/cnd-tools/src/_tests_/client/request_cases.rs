@@ -104,6 +104,36 @@ pub(super) fn cases() -> Result<Vec<Case>> {
         read(Name::ListSections, json!({}), &["sections"], json!({}))?,
         read(Name::ListModels, json!({}), &["models"], json!({}))?,
         read(
+            Name::ListMergeQueues,
+            json!({"repositoryId":"repo / one"}),
+            &["merge-queues"],
+            json!({"repositoryId":"repo / one"}),
+        )?,
+        write(
+            Name::AddQueueEntry,
+            json!({}),
+            &["workspaces", "current", "merge-queue", "add"],
+            json!({}),
+        )?,
+        write(
+            Name::RemoveQueueEntry,
+            json!({"workspaceId":"team / one","removeEntriesAbove":true}),
+            &["workspaces", "team%20%2F%20one", "merge-queue", "remove"],
+            json!({"removeEntriesAbove":true}),
+        )?,
+        write(
+            Name::MoveQueueEntry,
+            json!({"beforeWorkspaceId":null}),
+            &["workspaces", "current", "merge-queue", "move"],
+            json!({"beforeWorkspaceId":null}),
+        )?,
+        write(
+            Name::MergeQueueEntry,
+            json!({"workspaceId":"team / one","ahead":2.0}),
+            &["workspaces", "team%20%2F%20one", "merge-queue", "merge"],
+            json!({"ahead":2}),
+        )?,
+        read(
             Name::ListSessions,
             json!({"workspaceId":"team / one","limit":1,"offset":2}),
             &["workspaces", "team%20%2F%20one", "sessions"],

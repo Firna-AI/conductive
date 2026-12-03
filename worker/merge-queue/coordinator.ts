@@ -10,12 +10,17 @@ import {
   type QueueScope,
 } from './contracts'
 import { readQueue, readQueueEntries } from './data'
-import { queueChanged, queueMissing, queueWriteRequired } from './errors'
+import {
+  queueChanged,
+  queueMissing,
+  queueRemovalConfirmationRequired,
+  queueWriteRequired,
+} from './errors'
 import type { QueueFixEnd, QueueRestack } from './fix-contracts'
 import { QueueFixTurns } from './fix-turns'
 import { MERGE_RETRY_MS } from './merge-job'
 import { QueueMerges } from './merges'
-import { moveUnit } from './order'
+import { leaveOrder, moveUnit } from './order'
 import { QUEUE_SCOPE_KEY, saveQueueAlarm } from './queue-alarm'
 import { leaveQueue, stepQueue, type QueueRuntime } from './step'
 import { QueueRestacks } from './restacks'
@@ -144,22 +149,26 @@ export class QueueCoordinator {
       }
       if (!queue || !entry) throw queueMissing()
       await member.authorize()
-      await this.schedule(scope)
       const writer = { workspace, memberId: userId }
       if (action.kind === 'remove') {
-        await leaveQueue(
-          this.runtime,
-          queue,
-          entries,
-          {
-            cause: 'removed',
-            workspaceId,
-            branch: workspace.branch,
-          },
-          writer,
-        )
+        const signal = {
+          cause: 'removed',
+          workspaceId,
+          branch: workspace.branch,
+        } as const
+        if (action.removeEntriesAbove !== true) {
+          const { removed } = leaveOrder(entries, signal)
+          const above = removed.slice(1)
+          if (above.length)
+            throw queueRemovalConfirmationRequired(
+              above.map(({ pullNumber }) => pullNumber),
+            )
+        }
+        await this.schedule(scope)
+        await leaveQueue(this.runtime, queue, entries, signal, writer)
         return
       }
+      await this.schedule(scope)
       const ordered = moveUnit(entries, entry, action.beforeWorkspaceId)
       if (ordered !== entries) {
         const saved = await saveQueueOrder(env.DB, {

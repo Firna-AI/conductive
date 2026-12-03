@@ -20,7 +20,10 @@ function parseAction(
     if (request.method === 'POST')
       return { kind: 'add' } satisfies QueueMemberAction
     if (request.method === 'DELETE')
-      return { kind: 'remove' } satisfies QueueMemberAction
+      return {
+        kind: 'remove',
+        removeEntriesAbove: true,
+      } satisfies QueueMemberAction
   }
   if (
     path === mergeQueuePaths.merge(orgId, workspaceId) &&

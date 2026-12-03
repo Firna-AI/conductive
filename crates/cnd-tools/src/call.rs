@@ -4,6 +4,10 @@ use serde::{Deserialize, Serialize};
 
 use cnd_runner_interface::tools::{
     device::DeviceCommandInput,
+    merge_queue::{ReorderMergeQueue, RequestQueueMerge},
+    merge_queue_calls::{
+        AgentAddQueueEntryRequest, AgentListMergeQueuesRequest, AgentRemoveQueueEntryRequest,
+    },
     previews::OpenPreviewRequest,
     resources::AgentCreateSectionRequest,
     secrets::RunWithSecretsRequest,
@@ -19,7 +23,7 @@ use cnd_runner_interface::tools::{
 
 use crate::process::CommandInput;
 
-/// The 27 public tool identities.
+/// The 32 public Worker tool identities.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Name {
@@ -35,6 +39,11 @@ pub(crate) enum Name {
     ListRepositories,
     ListSections,
     ListModels,
+    ListMergeQueues,
+    AddQueueEntry,
+    RemoveQueueEntry,
+    MoveQueueEntry,
+    MergeQueueEntry,
     ListSessions,
     ReadSession,
     CreateSession,
@@ -67,6 +76,11 @@ pub(crate) enum Call {
     ListRepositories,
     ListSections,
     ListModels,
+    ListMergeQueues(AgentListMergeQueuesRequest),
+    AddQueueEntry(String, AgentAddQueueEntryRequest),
+    RemoveQueueEntry(String, AgentRemoveQueueEntryRequest),
+    MoveQueueEntry(String, ReorderMergeQueue),
+    MergeQueueEntry(String, RequestQueueMerge),
     ListSessions(String, AgentListSessionsRequest),
     ReadSession(String, String, AgentReadSessionRequest),
     CreateSession(String, AgentCreateSessionRequest),
@@ -99,6 +113,11 @@ impl Call {
             Self::ListRepositories => Name::ListRepositories,
             Self::ListSections => Name::ListSections,
             Self::ListModels => Name::ListModels,
+            Self::ListMergeQueues(..) => Name::ListMergeQueues,
+            Self::AddQueueEntry(..) => Name::AddQueueEntry,
+            Self::RemoveQueueEntry(..) => Name::RemoveQueueEntry,
+            Self::MoveQueueEntry(..) => Name::MoveQueueEntry,
+            Self::MergeQueueEntry(..) => Name::MergeQueueEntry,
             Self::ListSessions(..) => Name::ListSessions,
             Self::ReadSession(..) => Name::ReadSession,
             Self::CreateSession(..) => Name::CreateSession,

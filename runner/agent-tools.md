@@ -45,11 +45,12 @@ A message from another member or a deferred model change keeps the
 active turn's context. Each new turn starts fresh tool processes.
 Closing the SDK or App Server also stops its workspace MCP child.
 
-The tools give 27 Worker calls across the org. They manage workspaces,
+The tools give 32 Worker calls across the org. They manage workspaces,
 sessions, and messages, create and delete sections, and open, list, and
 close private port previews. They also list repositories, sections, and
 models, and ask to run Mac commands.
 They also list secrets and run commands with approved values.
+They list merge queues and add, remove, move, or merge their entries.
 [Workspace tool calls](../tools/calls.md) gives each call with its
 options, defaults, transcript continuation, and retry IDs.
 
@@ -61,6 +62,9 @@ options, defaults, transcript continuation, and retry IDs.
   Archiving the calling workspace ends the turn. Stopping or closing the
   calling session can also end it.
 - Preview links need sign-in.
+- Merge queue changes need the sender's GitHub write access. An add schedules
+  a merge into the default branch as the sender. Never merge a queued pull
+  request with `gh pr merge`.
 - A session link contains the workspace and session IDs. Workspace and
   session links in an answer show as chips.
 - A `Sent by:` line names the sending session. An agent must not reply

@@ -275,45 +275,45 @@ Rust owns the types of the tool calls in `crates/cnd-runner-interface/`.
 
 Depends on: 2
 
-- [ ] Add the read route under `worker/tools/`, from the stored queue
+- [x] Add the read route under `worker/tools/`, from the stored queue
       data, with the org of the calling workspace only.
-- [ ] Add the four change routes. Each one needs the calling turn, takes
+- [x] Add the four change routes. Each one needs the calling turn, takes
       the sender from the record of that turn, and calls
       `changeMergeQueue` of the queue object, as
       `worker/app-api/merge-queue.ts` does.
-- [ ] Add the routes to the token gate list in `worker/tools/lists.ts`.
-- [ ] Add tests: the read, each change, a sender without write access, a
+- [x] Add the routes to the token gate list in `worker/tools/lists.ts`.
+- [x] Add tests: the read, each change, a sender without write access, a
       write without a calling turn, a workspace of another org, a bad
       `ahead`, and a bad move target. Add a read test for two orgs that
       saved the same repository: each org sees only its own entries.
-- [ ] Update `worker/tools/README.md`.
+- [x] Update `worker/tools/README.md`.
 
 ## Milestone 4: Rust tools
 
 Depends on: 2
 
-- [ ] Add the five calls to `crates/cnd-tools/`: the MCP tools in
+- [x] Add the five calls to `crates/cnd-tools/`: the MCP tools in
       `mcp-tools.json`, the CLI commands, the help, and the call list in
       `call.rs`.
-- [ ] Write each tool description with the facts of the design calls:
+- [x] Write each tool description with the facts of the design calls:
       which calls need a turn, that they reach each workspace of the org,
       that they act as the sender, the removal and the merge effects, and
       the rule against `gh pr merge` on a queued pull request.
-- [ ] Give a clear message for HTTP 501 with no error payload, in
+- [x] Give a clear message for HTTP 501 with no error payload, in
       `crates/cnd-tools/src/error.rs`, as the design call "Older tools and
       Workers" says.
-- [ ] Add tests for the MCP and CLI inputs and replies, and for the 501
+- [x] Add tests for the MCP and CLI inputs and replies, and for the 501
       message.
-- [ ] Update `tools/README.md`, `tools/calls.md`,
+- [x] Update `tools/README.md`, `tools/calls.md`,
       `crates/cnd-tools/README.md`, `crates/cnd-cli/README.md`, and
       `runner/agent-tools.md`.
-- [ ] Run the Rust checks of `CLAUDE.md`.
+- [x] Run the Rust checks of `CLAUDE.md`.
 
 ## Milestone 5: Agent instructions
 
 Depends on: 4
 
-- [ ] Add a line about the queue calls to the instructions in
+- [x] Add a line about the queue calls to the instructions in
       `crates/cnd-runner/src/engine/instructions.rs`, with its test. The
       line says that an add schedules a merge into the default branch as
       the sender. It says never to merge a queued pull request with

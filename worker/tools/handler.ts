@@ -17,6 +17,10 @@ import { createFromTool } from './create'
 import { createWorkspaceInput, ToolInputError } from './input'
 import { createdWorkspace } from './workspace-replies'
 import { isAgentToolPath, listFromTool } from './lists'
+import {
+  mergeQueueToolMethods,
+  writeMergeQueueFromTool,
+} from './merge-queue-routes'
 import type { AgentToolServices } from './services'
 import { callingWorkspace } from './store'
 import {
@@ -48,6 +52,7 @@ export function createAgentToolsHandler(
         previewToolMethods(url.pathname) ??
         workspaceToolMethods(url.pathname) ??
         sessionToolMethods(url.pathname) ??
+        mergeQueueToolMethods(url.pathname) ??
         (url.pathname === MACHINE_PATHS.workspaces ? ['GET', 'POST'] : ['GET'])
       const allow = methods.join(', ')
       if (!methods.includes(request.method) || request.headers.has('Upgrade')) {
@@ -128,6 +133,15 @@ export function createAgentToolsHandler(
         env.APP_ORIGIN,
       )
       if (preview) return privateResponse(preview)
+      const queue = await writeMergeQueueFromTool(
+        request,
+        url,
+        env.DB,
+        caller,
+        services,
+        env.APP_ORIGIN,
+      )
+      if (queue) return privateResponse(queue)
       const workspace = await writeWorkspaceFromTool(
         request,
         url,

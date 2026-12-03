@@ -24,10 +24,12 @@ sorts below every release.
 
 The commands are `runner`, `relay`, `mcp`, `git-credential`, `update`, `disk`,
 `workspaces`, `sessions`, `messages`, `sections`, `repositories`, `models`,
-`previews`, `mac`, `secrets`, and `services`. The workspace commands and
-`mcp` run 27 Worker calls and five local service calls in
-[cnd-tools](../cnd-tools/README.md). They preserve the Worker replies and
-refusal codes. `relay` serves previews through [cnd-relay](../cnd-relay/README.md).
+`merge-queues`, `queue-entries`, `previews`, `mac`, `secrets`, and `services`.
+The workspace commands and `mcp` use [cnd-tools](../cnd-tools/README.md).
+The tool crate provides adapters for 32 Worker calls and five local service
+calls. The adapters preserve the Worker replies and refusal codes.
+[Merge queue commands](../../tools/calls.md#merge-queues) gives the queue tool
+options. `relay` serves previews through [cnd-relay](../cnd-relay/README.md).
 `secrets list` returns metadata only. `secrets run --secret NAME -- <command>`
 puts approved values only in that command's environment. It keeps stdin,
 filters exact copies from stdout and stderr, and returns the child's exit status.

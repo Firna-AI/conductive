@@ -44,6 +44,17 @@ pub(crate) fn request(call: &Call) -> Result<Request> {
         Call::ListRepositories => read("/v1/tools/repositories".into()),
         Call::ListSections => read("/v1/tools/sections".into()),
         Call::ListModels => read("/v1/tools/models".into()),
+        Call::ListMergeQueues(input) => read(query("/v1/tools/merge-queues".into(), input)?),
+        Call::AddQueueEntry(workspace, input) => write(queue_entry_path(workspace, "add"), input)?,
+        Call::RemoveQueueEntry(workspace, input) => {
+            write(queue_entry_path(workspace, "remove"), input)?
+        }
+        Call::MoveQueueEntry(workspace, input) => {
+            write(queue_entry_path(workspace, "move"), input)?
+        }
+        Call::MergeQueueEntry(workspace, input) => {
+            write(queue_entry_path(workspace, "merge"), input)?
+        }
         Call::ListSessions(workspace, input) => read(query(
             format!("{}/sessions", workspace_path(workspace)),
             input,
@@ -106,6 +117,11 @@ pub(crate) fn request(call: &Call) -> Result<Request> {
 fn workspace_path(id: &str) -> String {
     format!("/v1/tools/workspaces/{}", component(id))
 }
+
+fn queue_entry_path(workspace: &str, action: &str) -> String {
+    format!("{}/merge-queue/{action}", workspace_path(workspace))
+}
+
 fn session_path(workspace: &str, session: &str) -> String {
     format!(
         "{}/sessions/{}",

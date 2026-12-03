@@ -32,6 +32,7 @@ import type {
 
 import type { User } from '../../src/shared/api'
 import type { WorkspaceParentTarget } from '../app-api/workspace-parent-change-data'
+import type { QueueMemberAction, QueueScope } from '../merge-queue/contracts'
 
 export type ToolSectionWrite = { orgId: string; senderUserId: string } & (
   | ({ kind: 'create' } & AgentCreateSectionRequest)
@@ -139,6 +140,12 @@ export interface AgentToolServices {
     input: ToolWorkspaceReplay,
   ): Promise<AgentCreateWorkspaceResponse | null>
   writeWorkspace(input: ToolWorkspaceWrite): Promise<void>
+  changeMergeQueue(
+    scope: QueueScope,
+    workspaceId: string,
+    senderUserId: string,
+    action: QueueMemberAction,
+  ): Promise<void>
   models(): Promise<readonly AgentModel[]>
   manageSession(
     input: ToolSessionManagement,

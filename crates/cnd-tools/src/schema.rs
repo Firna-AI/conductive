@@ -32,10 +32,17 @@ enum Literal {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+enum SchemaType {
+    Single(String),
+    Union(Vec<String>),
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Schema {
     #[serde(rename = "type")]
-    kind: String,
+    kind: SchemaType,
     #[serde(skip_serializing_if = "Option::is_none")]
     properties: Option<BTreeMap<String, Schema>>,
     #[serde(skip_serializing_if = "Option::is_none")]

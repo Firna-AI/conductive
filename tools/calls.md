@@ -1,15 +1,15 @@
 # Workspace tool calls
 
 This page belongs to the [workspace CLI and MCP server](README.md). It
-gives the 27 Worker calls, their options, and their replies.
+gives the 32 Worker calls, their options, and their replies.
 The five [local service calls](services.md) use the same CLI and MCP server.
 [Agent tools](../docs/protocol/agent-tools.md#workspace-tools) and the
 pages that it links state the requirements.
 
 ## The calls
 
-The Rust CLI and stdio MCP server give each call. Each CLI command starts
-with `conductive`.
+The table gives the stdio MCP names and the CLI syntax for each call.
+Each CLI command starts with `conductive`.
 `conductive --help` gives the same commands and options.
 
 | MCP tool | CLI command and options | Kind |
@@ -25,6 +25,11 @@ with `conductive`.
 | `create_section` | `sections create --name TEXT` | Write |
 | `delete_section` | `sections delete --section ID` | Write |
 | `list_models` | `models list` | Read |
+| `list_merge_queues` | `merge-queues list [--repository ID]` | Read |
+| `add_queue_entry` | `queue-entries add [--workspace ID]` | Write |
+| `remove_queue_entry` | `queue-entries remove [--workspace ID] [--remove-entries-above]` | Write |
+| `move_queue_entry` | `queue-entries move (--before ID \| --end) [--workspace ID]` | Write |
+| `merge_queue_entry` | `queue-entries merge --ahead N [--workspace ID]` | Write |
 | `list_sessions` | `sessions list [--workspace ID] [--limit NUMBER] [--offset NUMBER]` | Read |
 | `get_session` | `sessions get --session ID [--workspace ID]` | Read |
 | `read_session` | `sessions read --session ID [--workspace ID] [--detail concise\|full] [--start-line NUMBER] [--start-offset NUMBER]` | Read |
@@ -52,6 +57,8 @@ The MCP fields take the values of the CLI options, with these names:
 - `--agent` and `--model` give one `model` field with `agent` and `model`.
 - `--stop-running-turn` gives `stopRunningTurn: true`.
 - `--top-level` gives `topLevel: true` for a workspace move.
+- `--remove-entries-above` gives `removeEntriesAbove: true` for a queue removal.
+- `--before ID` and `--end` give `beforeWorkspaceId` as the ID and `null`, respectively.
 - `--archived` and `--removed` take the text `true` or `false`. The
   `archived` and `removed` fields take a boolean.
 - Each other option gives its name in camel case, such as `updatedSince`,
@@ -64,6 +71,38 @@ The MCP fields take the values of the CLI options, with these names:
 [Mac commands](README.md#mac-commands) gives the rules of
 `run_mac_command`.
 [Secrets](#secrets) gives the two secret calls.
+
+## Merge queues
+
+`list_merge_queues` uses `GET /v1/tools/merge-queues` and needs only the
+workspace token. Use `repositoryId` from `list_repositories` to filter it.
+The reply is `{ queues: [...] }`. It lists only queues with entries.
+Each queue gives its repository, default branch, and entries in place order.
+Each entry gives its workspace link and any stored reason it waits.
+
+Each write sends `POST /v1/tools/workspaces/{workspaceId}/merge-queue/{action}`
+with the active turn header. Omit the workspace ID to use `current`.
+Writes reach each workspace in the org and use the sender's GitHub write access.
+Each write returns the repository's queue. Merge returns before it finishes.
+Change the queue only when a member asks.
+
+- `add` sends `{}`. The sender becomes the queuer. The queue schedules a merge
+  into the default branch with the sender's GitHub token.
+- `remove` takes optional `removeEntriesAbove`. A removed entry loses its place
+  for good. Tell the member which entries will leave before the removal.
+  Removing a lower entry also removes the entries above it in its unit.
+  This needs `removeEntriesAbove: true` or `--remove-entries-above`.
+- `move` takes `beforeWorkspaceId`. It moves the whole unit before the unit
+  of that workspace. Use `null` to move to the end. In the CLI use either
+  `--before ID` or `--end`.
+- `merge` takes `ahead`. Set it to the place of the entry minus one.
+  The merge lands the entry and every entry ahead of it into the default branch
+  at once when all are ready. After `merge_queue_not_ready`, push the work and
+  read the queue again. A failed send can leave entries shown as queued.
+  A second merge call during a merge gets `merge_queue_merging`.
+
+Never merge a queued pull request with `gh pr merge`.
+[Merge queue calls](../docs/protocol/merge-queue-calls.md) states the requirements.
 
 ## Secrets
 

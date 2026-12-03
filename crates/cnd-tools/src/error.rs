@@ -82,6 +82,9 @@ impl Error {
             Self::Status { status: 401, .. } => {
                 "The workspace login is not valid. Start the workspace again.".into()
             }
+            Self::Status { status: 501, .. } => {
+                "The Worker does not have this call yet. Try again later.".into()
+            }
             Self::Status { mac, .. } => format!(
                 "The {} request failed. Check its fields and try again.",
                 subject(*mac)
@@ -155,6 +158,15 @@ pub enum InputError {
     /// Choose whether to stop the running turn.
     #[error("Choose whether to stop the running turn.")]
     Close,
+    /// Confirm removal of entries above the selected entry.
+    #[error("Use true or false for removing the entries above.")]
+    QueueRemove,
+    /// Choose a move target for the queue entry.
+    #[error("Choose a workspace to move before or the end of the queue.")]
+    QueueMove,
+    /// Count the entries ahead of the selected entry.
+    #[error("Give the number of entries ahead as a nonnegative whole number.")]
+    QueueAhead,
     /// Choose a port number for the preview.
     #[error("Choose a port number for the preview.")]
     Port,
