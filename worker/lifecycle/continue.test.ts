@@ -12,7 +12,7 @@ import { sessionPaths } from '../../src/shared/sessions'
 import { WORKSPACE_ID } from '../chat/harness.test-support'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import { continueFixture } from './continue.test-support'
-import { continueJobKey, type ContinueJob } from './continue-types'
+import { continueJobKey, readContinueReply } from './continue-types'
 import { readWorkspace } from './workspace-data'
 import { saveWorkspaceGitHubSummary } from '../github/summary-data'
 
@@ -209,9 +209,7 @@ it('repairs publication after a committed transaction loses its reply without a 
     ({ event }) => event.type === 'workspace.continued',
   )
   expect(after).toHaveLength(1)
-  const saved = await f.storage.get<ContinueJob>(
-    continueJobKey(pending.continueId),
-  )
+  const saved = await readContinueReply(f.storage, pending.continueId)
   if (!saved?.outcome?.ok || saved.outcome.value.state !== 'continued')
     throw new Error('Missing committed Continue reply.')
   await f.storage.put(continueJobKey(pending.continueId), {
@@ -253,7 +251,9 @@ it('publishes an already switched branch after the command loses its exit result
   const pending = await f.start()
   if (pending.state !== 'pending') throw new Error('Expected pending Continue.')
   const job = await f.advanceTo('move')
+  f.boat.commandRunning = true
   await f.coordinator.advance()
+  f.boat.commandRunning = false
   f.boat.commandExitCode = 125
   f.inspectBranch('another/branch')
   await f.coordinator.advance()

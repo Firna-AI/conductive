@@ -20,5 +20,6 @@
 - **Left out:** A larger `/run`, because it only moves the limit. A cap on one command's output, because it changes the log of a failed start, which needs a user decision.
 - **Wider fix:** B.
 - **Previous examples:** `worker/lifecycle/build-log-retention.ts` bounds build logs.
+- **Related:** `plans/follow-ups/continue-move-has-no-time-limit.md`: its option B needs a command stop, which a journal owner would hold.
 - **Recommendation:** B, because one program then owns the result, the lease, and the bound.
 - **Action:** fix after merge, apply B, because it is Large and the direct fix removes the likely cause.
