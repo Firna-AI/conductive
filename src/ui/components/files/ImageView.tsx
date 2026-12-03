@@ -46,7 +46,8 @@ function pictureStyle(
  * size, or smaller, so that it fits the width and the height of the stage.
  * With `zoom`, it shows at that scale and place, and the stage cuts it.
  * From two times its own size, its pixels show sharp, so the detail of a
- * screenshot stays clear. The app draws the bytes of the file from a
+ * screenshot stays clear. A `smooth` picture, such as an SVG drawing, never
+ * shows sharp pixels, because it stays clear at each scale. The app draws the bytes of the file from a
  * `data:` address. Mokly takes no `data:` address, so a view of the
  * mockups gives the picture as an SVG drawing of the same size.
  */
@@ -60,6 +61,8 @@ export function ImageView(props: {
   stageProps?: HTMLAttributes<HTMLDivElement>
   /** A drag can move the picture. */
   movable?: boolean
+  /** The picture is a drawing of shapes, which never shows sharp pixels. */
+  smooth?: boolean
   dragging?: boolean
   children: ReactNode
 }) {
@@ -79,7 +82,7 @@ export function ImageView(props: {
           className={classes(
             styles.picture,
             zoom && styles.placed,
-            zoom && zoom.scale >= sharpScale && styles.sharp,
+            zoom && zoom.scale >= sharpScale && !props.smooth && styles.sharp,
           )}
           style={pictureStyle(props.size, zoom)}
         >

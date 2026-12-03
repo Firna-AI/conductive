@@ -62,6 +62,7 @@ export const conversationKeys = [
   'skill-answer-pointer',
   'file-answer',
   'file-answer-in-work',
+  'svg-answer',
   'table-resources',
   'table-header',
   'table-rows',

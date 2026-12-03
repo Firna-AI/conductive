@@ -86,7 +86,7 @@ images at `app/chat/formatting`, and links at `app/chat/links`.
 - A Markdown link or image whose target is a file of the file tree of the workspace shows
   as a link with its label, which opens the file, as
   [Files in answers](file-mentions-answers.md#files-in-answers) says.
-- A Markdown image of a PNG, JPEG, GIF, or WebP file of the file tree of the workspace
+- A Markdown image of a PNG, JPEG, GIF, WebP, or SVG file of the file tree of the workspace
   shows as a small picture instead, which opens the file.
   [Pictures in answers](file-mentions-answers.md#pictures-in-answers)
   says where the picture shows, and when the image shows as the link.
