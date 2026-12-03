@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.39.0](https://github.com/Firna-AI/conductive/compare/v0.38.0...v0.39.0) (2026-12-03)
+
+
+### Features
+
+* **chat:** show a waiting line while a session watch waits ([#720](https://github.com/Firna-AI/conductive/issues/720)) ([32167dc](https://github.com/Firna-AI/conductive/commit/32167dc309f059c9bd2b7f57b9f4bc2b5dc05f69))
+* **files:** send changes deltas in place of the whole changes list ([#708](https://github.com/Firna-AI/conductive/issues/708)) ([49746b2](https://github.com/Firna-AI/conductive/commit/49746b2a0c2280116ffd41eeb5eb3db62da7f107))
+* **files:** show SVG files as pictures in chat and file tabs ([#710](https://github.com/Firna-AI/conductive/issues/710)) ([9c2f119](https://github.com/Firna-AI/conductive/commit/9c2f1198a2a918436dae1918cca86867e47e52d1))
+* **skills:** load an optional rules file from the skills repository ([#718](https://github.com/Firna-AI/conductive/issues/718)) ([74baa08](https://github.com/Firna-AI/conductive/commit/74baa08d077ca2f363c270965c633b97e213c026))
+
+
+### Bug Fixes
+
+* **chat:** keep the read text in place while answer pictures load ([#711](https://github.com/Firna-AI/conductive/issues/711)) ([1788673](https://github.com/Firna-AI/conductive/commit/1788673b144641dba7ca2ae572ee2268ebeb160f))
+* **chat:** open agent preview links in the Preview tool ([#709](https://github.com/Firna-AI/conductive/issues/709)) ([a2961cd](https://github.com/Firna-AI/conductive/commit/a2961cd186757bcbe6d9630ce49156f847b772ce))
+* **chat:** reconnect an event socket that stops getting events ([#713](https://github.com/Firna-AI/conductive/issues/713)) ([1d8b889](https://github.com/Firna-AI/conductive/commit/1d8b8895f3257871fb67a620b3cfabac5947a545))
+* **previews:** forget a sought preview when its read fails ([a2961cd](https://github.com/Firna-AI/conductive/commit/a2961cd186757bcbe6d9630ce49156f847b772ce))
+
+
+### Performance Improvements
+
+* **continue:** make Continue faster and record its step times ([#721](https://github.com/Firna-AI/conductive/issues/721)) ([d8277ad](https://github.com/Firna-AI/conductive/commit/d8277ad54a9321e88ffc7e3ff3cce0c7409f1b46))
+
 ## [0.38.0](https://github.com/Firna-AI/conductive/compare/v0.37.0...v0.38.0) (2026-11-28)
 
 
