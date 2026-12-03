@@ -4,7 +4,7 @@
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-13, from the mockup milestone of the temporary file tabs change on branch `calummoore/oslo-k1ce`. Updated 2026-11-27 on branch `calummoore/upgrade-mokly-kfcn`, for the fixed desktop frame of Mokly 0.22.0.
 - **Location:** `docs/mockups/src/components/workspace/WorkspaceTabs.tsx`, the `endInView` rule at line 135, and `src/ui/components/workspace/TabScroll.module.css`, the `scrolledToEnd` class at line 37 and the `clipSides` rule at line 46.
-- **Reason:** The fix changes the shared mockup tab row, so it changes many pages that neither the temporary tab change nor the Mokly upgrade touches.
+- **Reason:** The fix changes the shared mockup tab row. It affects narrow views of many pages outside the scope of the temporary tab change and the Mokly upgrade.
 
 - **Source:** Implementation.
 - **Category:** Mockup.
@@ -13,7 +13,7 @@
   - **Desktop frame:** the frame of the desktop view in the catalogue. Since Mokly 0.22.0 it has a fixed size of 1280 × 800 px and no expand control.
   - **Narrow view:** a built desktop view under `mokly-static/` that a reader opens in a browser window narrower than 1280 px, as `docs/mockups/README.md` says. It shows the narrower desktop layouts.
   - **Temporary tab:** the one tab of the tab row that the next look at another file, diff, or skill replaces, as `docs/protocol/temporary-tabs.md` says.
-- **Background:** The tab row of a workspace in the mockups is a static picture, so it cannot scroll. It shows the end of a row only in the `full` state of `tabRow`, through `scrolledToEnd`. The app scrolls the row so that the shown tab stays in view, as `docs/protocol/tab-row.md` says in its scroll rules at lines 37 to 46. The app also draws the tab menu above the page, but the mockup row clips its sides with `clipSides`.
+- **Background:** The tab row of a workspace in the mockups is a static picture, so it cannot scroll. It shows the end of a row only in the `full` state of `tabRow`, through `scrolledToEnd`. The app scrolls the row so that the shown tab stays in view, as `docs/protocol/tab-row.md` says in its scroll rules at lines 40 to 49. The app also draws the tab menu above the page, but the mockup row clips its sides with `clipSides`.
 - **Problem:** A row that does not fit shows its start and cuts off its end. On 2026-11-27, the 1280 px desktop frame of Mokly 0.22.0 showed the shown tab and the whole menu on all 19 desktop pages with a long or temporary tab row. In a 900 px narrow view of `app/files/temporary`, the `kept` variant hides the new temporary tab `AddressForm.tsx`, and the `menu` variant cuts off the right side of the tab menu.
 - **Screenshot:** The 900 px narrow views of the `kept` and `menu` variants of `app/files/temporary` showed a row of four shortened tabs without the temporary tab, and a tab menu cut off after its first letters.
 - **Impact if no action:** A reviewer who opens a narrow view, as the mockups README says, cannot see the tab or the menu that the screen is about.
@@ -26,6 +26,6 @@
   - A static alignment in the CSS modules that the app shares, because the app scrolls that row with script, and the alignment would block that scroll.
   - Shorter fixture titles, because other pages share the fixtures, and the shown tab still clips in a narrow enough view.
 - **Wider fix:** B. It fixes the class for every page with a long row.
-- **Previous examples:** The `full` variant of `app/tabs` and the terminal tab row in `docs/mockups/src/components/tools/TerminalTabs.tsx` at line 44 already draw a row scrolled to its end with `scrolledToEnd`.
+- **Previous examples:** The child page `app/tabs/full` and the terminal tab row in `docs/mockups/src/components/tools/TerminalTabs.tsx` at line 44 both use `scrolledToEnd`. The phone rename row on `app/tabs/rename` uses the full row to keep the rename field in view at its start.
 - **Recommendation:** B. It makes the mockups match the scroll rule of the tab row at every width.
 - **Action:** fix after merge, apply B, because the fix changes many pages outside the temporary tab change and the Mokly upgrade.
