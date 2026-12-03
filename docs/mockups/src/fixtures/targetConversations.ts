@@ -24,7 +24,7 @@ import {
  * the member whose message started the turn and the session link of the
  * session of the agent, or a new base of the open pull request on GitHub.
  */
-export type TargetSource =
+type TargetSource =
   | { kind: 'call'; by: PersonKey; session: string }
   | { kind: 'github'; number: number; url: string }
 
