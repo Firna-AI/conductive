@@ -26,5 +26,6 @@
 - **Left out:** Treating `ENOSPC` as a disk-space failure does not address the reported resource. Always disabling watches removes normal reloads. An unmeasured limit increase does not identify the cause.
 - **Wider fix:** A can remove unnecessary watch allocation at its owner. First identify that owner. No allocation cause has been confirmed.
 - **Previous examples:** No matching file-watch-limit follow-up was found. The observed failure affected several mockup paths in one server start.
+- **Related:** `plans/follow-ups/repository-watcher-stops-after-one-error.md` has the same cause, the shared limit of 65,536 watches. The repository watcher of the runner is one owner of the watches, and a full limit also stops that watcher.
 - **Recommendation:** A. Find the allocation cause before choosing a lasting configuration change.
 - **Action:** fix after merge, apply A, because this development-environment investigation is independent of repository trust.

@@ -49,5 +49,6 @@
   - `plans/follow-ups/file-reads-have-no-time-limit.md`: option A here needs that time limit.
   - `plans/follow-ups/ended-reads-reach-the-runner.md` changes the same send of the runner reads. No options conflict.
   - `plans/follow-ups/skill-read-recheck-refusals.md`: after a failed recheck, its option A runs the admission checks of the skill route again, so the refusal equals the reply to a new request. With B here, give the recheck of the file and diff reads the same rerun. No options conflict.
+  - `plans/follow-ups/unreadable-folder-watch-requirement.md` can also add a rule to "Files and changes" of `docs/protocol/workspace-tools.md`, which has 249 of about 250 lines. Whichever lands second splits that section into linked pages, or uses the new watch page of that item's option D.
 - **Recommendation:** B. It puts both checks where the Worker acts for the caller, for every read through the runner, as for the skill reads. Choose A if the user accepts a documented window for the file and diff reads.
 - **Action:** ask the user, because B, C, and D add a new refusal, and A adds a new requirement to a protocol doc.

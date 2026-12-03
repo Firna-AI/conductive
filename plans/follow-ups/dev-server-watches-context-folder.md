@@ -25,5 +25,6 @@
 - **Left out:** A dev server without a file watcher, because members need the reload on each change.
 - **Wider fix:** B. It covers each folder that Vite does not serve.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/repository-watcher-stops-after-one-error.md` has the same cause, the shared limit of 65,536 watches. A fix here leaves more watches for the repository watcher of the runner.
 - **Recommendation:** B. It keeps the reload and stays far below the limit.
 - **Action:** fix after merge, apply B, because the change is in the dev setup, outside this branch.

@@ -1,0 +1,42 @@
+# One unreadable folder fails every scan and turn
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, the check of review finding 4.
+- **Location:** `crates/cnd-runner/src/repository/io.rs` (`LocalRepositoryIo::kind`, lines 129 to 150), `crates/cnd-runner/src/repository/paths.rs` (the parent walk, line 86), `crates/cnd-runner/src/repository/index.rs` (the path checks, lines 149 to 161), `crates/cnd-runner/src/reports/files.rs` (the `files.unavailable` report, lines 148 to 162), `crates/cnd-runner/src/engine/input.rs` (the checkpoint before a turn, lines 183 to 185), `docs/protocol/workspace-tools.md` (the `files.unavailable` rule at line 170, its decision in force at lines 191 to 193), `docs/protocol/agent-runner.md` (the failed-read rules, lines 188 to 200).
+- **Reason:** The fix branch changed only the repository watcher, and a change here changes the rules of decision 109 for the file lists and the turns, which needs Cal's decision.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **File scan:** the runner's capture of the file tree and the changes list. Git lists the paths, and the runner then reads the metadata of each path and of its parent folders.
+  - **Checkpoint:** the record of the repository that the runner takes before each agent turn, so that it can list the files that the turn changed. It reads the same path metadata as the file scan.
+  - **`files.unavailable`:** the runner event that marks the latest file tree as unavailable. All files then keeps the last tree with a notice that the latest list is unavailable.
+- **Background:**
+  - On 2 December 2026, a folder that the runner's user could not read stopped the repository watcher, and so the runner, at each start. The fix skips such a folder in the watcher, with one warning.
+  - The file scan has the same pattern. `LocalRepositoryIo::kind` reads the metadata of a path with `symlink_metadata`. It treats a missing path as absent. Every other error, such as `Permission denied`, fails the whole scan.
+  - Every failed scan makes `FileReporter` log "The file tree could not be read." and send `files.unavailable`: the scan after a connect, each scan after a burst of changes, and each repair.
+  - Each agent turn takes a checkpoint first. The checkpoint reads the same path metadata, so it fails too, and the turn ends before the agent starts, with "The repository could not be read before the agent started." Each diff read fails the same way. These turn and diff results come from a read of the code. Nobody ran them.
+  - These rules come from decision 109, "Report a file read or a save that fails", which the user chose on 7 November 2026: each runner step still ends, and the runner contract marks the data that the runner could not read. `docs/protocol/workspace-tools.md` line 170 states `files.unavailable` for a runner that cannot read the repository. `docs/protocol/agent-runner.md` lines 191 and 192 state that a turn whose changed files the runner cannot read ends with `filesUnavailable: true`.
+  - The decision in force at lines 191 to 193 of `workspace-tools.md` says: "A failed scan with no mark was rejected, because the tab then shows an old tree as the latest one."
+  - The scan already marks some paths that it cannot use, with no failure. A special file gets `EntryState::Unavailable` (`paths.rs` line 95), the index keeps it apart (`index.rs` lines 154 to 157), and `changes.rs` line 72 warns once. `identity` marks a file that it cannot open or read as `IdentityRead::Unavailable` (`io.rs` lines 206 and 218).
+  - A check of the runner's own `GitRepository::snapshot`, as a normal user in scratch repositories, gave these results:
+    - A tracked file below a folder with mode `000` failed the scan with `Permission denied (os error 13)`.
+    - An untracked file in a folder with mode `444`, which Git can list but not enter, failed the scan the same way.
+    - An untracked folder with mode `000` did not fail the scan, because Git lists nothing inside it.
+    - A folder with mode `000` under the ignored `.context/`, as in the incident, did not fail the scan.
+- **Problem:** While such a path exists, every file scan fails, and one folder marks the whole tree unavailable after each burst of changes. Each agent turn also fails before its agent starts.
+- **Impact if no action:** The workspace cannot run an agent until someone repairs the permissions of one folder, for example in the terminal. The lists show that the latest list is unavailable for the whole repository.
+- **Root question:** What should the runner do with a path of the repository whose metadata it cannot read?
+- **Options:**
+  - **A.** Keep it. A failed read marks the tree unavailable and fails the turn, as decision 109 states, and the member repairs the permissions. Effort: Small.
+  - **B.** Treat such a path as the scan treats a special file: mark it unavailable, log one warning for each folder, and complete the scan, the checkpoint, and the diff reads. The lists and the turns then work for the rest of the repository. Changes can then miss edits in that folder, which comes close to the rejected "failed scan with no mark". So B needs a decision on how the lists mark the gap, a change of the rules of decision 109, and a read of the legal pages and the public guides. Effort: Medium.
+  - **C.** As B, and report such paths with a mark that they cannot be read, so that All files shows the cause. It needs a new field in the runner messages, a compatible rollout, and app text. Effort: Large.
+- **Left out:** A higher privilege for the runner, because it hides the cause, and the agents, which run as the same user, still cannot read the folder.
+- **Wider fix:** B. One rule for a path that the runner cannot read, in the shared path check, covers the scan, the checkpoint, and the diff reads.
+- **Previous examples:** The special-file and `identity` cases above, which already mark a path as unavailable. The 2 December 2026 watcher fix in `crates/cnd-runner/src/watcher/linux.rs`, which skips an unreadable folder with one warning.
+- **Related:**
+  - `plans/follow-ups/unreadable-folder-watch-requirement.md`: its requirement text keeps the `files.unavailable` rule for a failed scan. A change here changes that sentence.
+  - `plans/follow-ups/skipped-folder-watch-recovery.md`: its option C runs timed scans, which fail here while the folder stays unreadable.
+  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: its recommended option B runs timed scans, which fail here while such a path exists. It also names an unreadable folder as a possible cause of an earlier watcher error.
+- **Recommendation:** B. It keeps the agents and the rest of the lists working, as the watcher does, and it reuses the mark that the scan already has for a special file.
+- **Action:** Ask the user, because B changes the rules of decision 109 for the file lists and the turns, and it needs a choice of how the lists mark the gap.
