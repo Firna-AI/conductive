@@ -222,6 +222,10 @@ pages:
     with two screenshots. The closed line of the first message shows its
     image as a link, and the open line of the last message shows its
     picture.
+  - `app/file-mentions/answers/svg` has an answer with the Markdown image
+    of the SVG drawing `public/checkout-flow.svg`, which shows as a small
+    picture, from SVG decision 1 A of 1 December 2026. A press on it
+    opens `app/files/image/svg`.
 
 On a phone each chip of the composer keeps its icon and ends with a ×.
 The flow `user-flows/mention-a-file` goes from the query to the sent

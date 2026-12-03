@@ -28,8 +28,12 @@ const file = (path: string): FileEntry => ({
   change: null,
 })
 
-/** The files of the tree of the tests: two screenshots. */
-const entries = [file('shots/after.png'), file('shots/before.png')]
+/** The files of the tree of the tests: two screenshots and a drawing. */
+const entries = [
+  file('shots/after.png'),
+  file('shots/before.png'),
+  file('docs/flow.svg'),
+]
 
 /** The bytes of a screenshot, as the reader gives them. */
 export const shotAddress = 'data:image/png;base64,c2NyZWVuc2hvdA=='

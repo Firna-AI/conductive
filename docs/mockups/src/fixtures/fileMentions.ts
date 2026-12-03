@@ -26,6 +26,7 @@ export const mentionEntries: readonly MentionEntry[] = [
   { path: 'prisma', folder: true },
   { path: 'prisma/schema.prisma', folder: false },
   { path: 'public', folder: true },
+  { path: 'public/checkout-flow.svg', folder: false, preview: 'svg' },
   { path: 'src', folder: true },
   { path: 'src/app', folder: true },
   { path: 'src/app/api', folder: true },

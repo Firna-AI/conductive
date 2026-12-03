@@ -69,13 +69,16 @@ Use its back action to return to **All files**.
 Text shows line numbers and syntax colours.
 Markdown offers **Preview** for its rendered content and **Source** for its text.
 An HTML file opens as a page, as [Preview an HTML file](#preview-an-html-file) says.
-PNG, JPEG, GIF, and WebP files show as pictures up to the 5 MiB read limit.
+PNG, JPEG, GIF, WebP, and SVG files show as pictures up to the 5 MiB read limit.
 A picture keeps its proportions and fits the view.
 To zoom, use the wheel, pinch, or use the zoom bar under the picture.
 Drag a zoomed picture to move it.
 Double-click the picture to zoom in, and double-click it again to fit it.
 On desktop, select **Expand** to show the picture in a large window.
-SVG files show their source as text.
+An SVG file opens on **Preview**, which shows its picture.
+Select **Source** to see its text.
+A link to a line of an SVG file opens its text at that line.
+The picture shows no outside images or fonts, and runs no script of the file.
 
 Other binary files offer **Download** so you can open them with another application.
 The file view also offers **Download** if the browser cannot draw an image within the read limit.
