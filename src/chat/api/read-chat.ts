@@ -3,7 +3,6 @@ import type { SessionLogin } from '../../shared/generated/SessionLogin'
 import type { Agent } from '../../shared/generated/Agent'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
 import type { Effort } from '../../shared/generated/Effort'
-import type { ToolCall } from '../../shared/generated/ToolCall'
 import type { Attachment } from '../../shared/generated/Attachment'
 import type { MessageSender } from '../../shared/generated/MessageSender'
 import type { UserMessage } from '../../shared/generated/UserMessage'
@@ -16,6 +15,8 @@ import { readStopRequester } from './read-stop'
 import { readCapabilityChangeNote } from './read-capability-change'
 import { readChangedFile } from './read-changed-file'
 import { readContinued, readRepositoryChanged } from './read-continued'
+import { readTool } from './read-tool'
+import { readWaitingWatches } from './read-waiting-watches'
 import { readWatchNotice } from './read-watch-notice'
 import {
   count,
@@ -39,21 +40,6 @@ export const readEffort = oneOf<Effort>({
   xhigh: true,
   max: true,
   ultra: true,
-})
-const readToolKind = oneOf<ToolCall['kind']>({
-  read: true,
-  search: true,
-  create: true,
-  edit: true,
-  run: true,
-  computer: true,
-  other: true,
-})
-const readToolState = oneOf<ToolCall['state']>({
-  running: true,
-  done: true,
-  stopped: true,
-  failed: true,
 })
 const readRunnerEventType = oneOf<RunnerEventRefused['runnerEventType']>({
   'turn.started': true,
@@ -145,13 +131,17 @@ export function readSessionLogin(value: unknown): SessionLogin {
  * A session record. An empty session and an older record have no `login`,
  * so the record then has none either. An empty session names the default
  * login of its starter as `defaultLogin`, which its first message takes,
- * while a login serves that starter. An older record names none.
+ * while a login serves that starter. An older record names none. A record
+ * lists `waitingWatches` only while a watch of the session waits, as
+ * `readWaitingWatches` reads them, so an unreadable list never makes the
+ * record unreadable.
  */
 export function readSession(value: unknown): Session {
   const source = record(value, 'session')
   const login = optional(nullable(readSessionLogin))(source.login)
   const defaultLogin = optional(nullable(readSessionLogin))(source.defaultLogin)
   const anchor = readAnchor(source.anchor)
+  const waitingWatches = readWaitingWatches(source.waitingWatches)
   return {
     id: text(source.id),
     workspaceId: text(source.workspaceId),
@@ -166,21 +156,10 @@ export function readSession(value: unknown): Session {
     ...(login === undefined ? {} : { login }),
     ...(defaultLogin === undefined ? {} : { defaultLogin }),
     ...(anchor === null ? {} : { anchor }),
+    ...(waitingWatches.length === 0 ? {} : { waitingWatches }),
     sourceSessionId: nullable(text)(source.sourceSessionId),
     loginAvailable: flag(source.loginAvailable),
     loginShared: flag(source.loginShared),
-  }
-}
-
-function readTool(value: unknown): ToolCall {
-  const source = record(value, 'tool')
-  return {
-    id: text(source.id),
-    kind: readToolKind(source.kind),
-    target: text(source.target),
-    detail: nullable(text)(source.detail),
-    omittedDetailBytes: safeCount(source.omittedDetailBytes),
-    state: readToolState(source.state),
   }
 }
 

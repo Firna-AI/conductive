@@ -170,12 +170,12 @@ in the design of the chat gives the look of each part.
   and the text on each side away from the quote. Reason: a long selection
   still starts an explanation, and a session record stays small.
 - The replies of `create_session` and `send_message` of the
-  [agent tools](session-calls.md) give the whole session record, so they
-  also give its anchor. The replies that list, get, and manage sessions
-  give the facts that [Session calls](session-calls.md) lists, without the
-  anchor. Reason: list entries stay short, and an agent finds the parent
-  link, the message ID, and the quote in the written prompt with
-  `read_session`.
+  [agent tools](session-calls.md) give the session record without its
+  waiting watches, so they also give its anchor. The replies that list,
+  get, and manage sessions give the facts that
+  [Session calls](session-calls.md) lists, without the anchor. Reason:
+  list entries stay short, and an agent finds the parent link, the
+  message ID, and the quote in the written prompt with `read_session`.
 
 ## The mark
 

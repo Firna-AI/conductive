@@ -144,6 +144,7 @@ export function createAgentToolsHandler(
         env.DB,
         caller,
         services,
+        now,
       )
       if (written) return privateResponse(written)
       let input: AgentCreateWorkspaceRequest

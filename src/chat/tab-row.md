@@ -188,13 +188,13 @@ the requirements.
   `PlaceMemory`, which only `placeMemory` builds from that store and a
   session ID, reads and writes the place of one session, so a test also
   keeps it in that store. `TranscriptView` puts each entry, pending message,
-  and the running turn in one row with a `data-row` key, which lays out its
-  parts as the transcript does. The keeper of the reader's place in
-  `components/place-keeper.ts` writes the place at each note, and a new
-  keeper, for another session or a new mount, shows the kept place. A row
-  that left the transcript gives the bottom. Each send of this tab, also a
-  fixed prompt while a file tab shows, puts the place of its session at the
-  bottom. The places live in a `TabPlaces` store of
+  waiting line of a watch, and the running turn in one row with a `data-row`
+  key, which lays out its parts as the transcript does. The keeper of the
+  reader's place in `components/place-keeper.ts` writes the place at each
+  note, and a new keeper, for another session or a new mount, shows the
+  kept place. A row that left the transcript gives the bottom. Each send of
+  this tab, also a fixed prompt while a file tab shows, puts the place of
+  its session at the bottom. The places live in a `TabPlaces` store of
   [the web app](../app/tab-places.ts). The chat gives it each list of the
   session tabs through `useFollowTabs`, and a session that leaves the tabs,
   such as at a close, forgets its place, so it opens at the bottom again.

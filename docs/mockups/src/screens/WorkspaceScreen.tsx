@@ -99,6 +99,7 @@ export function WorkspaceScreen(props: {
         rows,
         workspace,
         items: empty ? [] : chatItemsFor(open.items, state.paths),
+        waiting: empty ? undefined : open.waiting,
         composer: { ...composerFor(state, workspace, viewport), pickerPart },
         // An archived workspace keeps its archived bar, so the notice of a
         // suspended org shows above it.

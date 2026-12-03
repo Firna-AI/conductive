@@ -4,7 +4,8 @@
  * The agent of the woken session and the copy of a transcript get the same
  * words, with the link of that session in place of the chip. The app, the
  * Worker, and the mockups take them from here, so the texts cannot drift
- * apart. The module draws nothing and reads no fixtures.
+ * apart. The module also holds the words of the line that shows while a
+ * watch waits. The module draws nothing and reads no fixtures.
  */
 
 import type { TurnEndReason } from '../../../shared/generated/TurnEndReason'
@@ -44,6 +45,18 @@ export function wakeWords(
     lead: leads[end],
     notes: reason === undefined ? [] : [endReasonText(reason)],
   }
+}
+
+/**
+ * The words of a watch whose watched turn has not ended yet, so they name
+ * no end and no note. The chat shows them before the chip of the watched
+ * session, in the place where the wake line shows at the end of that turn.
+ * Only the chat shows them: the line is live state, so the agent and a copy
+ * of a transcript get no text for it. `wakeText` gives them as one text,
+ * if one ever needs them.
+ */
+export function waitingWords(): WakeWords {
+  return { lead: 'Waiting for a turn in', notes: [] }
 }
 
 /**

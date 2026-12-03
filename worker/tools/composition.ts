@@ -87,6 +87,10 @@ export function productionAgentTools(
             .getByName(input.workspaceId)
             .watchAgentSession(input),
         ),
+      recordSessionWatchWaiting: (input) =>
+        workspaceBinding(env)
+          .getByName(input.caller.workspaceId)
+          .recordSessionWatchWaiting(input),
       ownerDefaultChoice: async () => configuredDefaultChoice(env),
       createWorkspace: (input) =>
         createWorkspaceFromTool(env, dependencies, input),

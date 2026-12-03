@@ -22,7 +22,7 @@ import {
   HistoryFailure,
   Waiting,
 } from '../components/SessionStatus'
-import { TranscriptView } from '../components/TranscriptView'
+import { showsContent, TranscriptView } from '../components/TranscriptView'
 import { sendBlock } from '../state/blockers'
 import {
   sessionState,
@@ -114,13 +114,12 @@ export function PopoverChat(props: PopoverChatProps) {
     () => newestAnswer(state.transcript),
     [state.transcript],
   )
-  const content =
-    starting !== null ||
-    state.transcript.turn !== null ||
-    state.transcript.items.some(
-      (item) => item.kind !== 'user' || item.message.id !== prompt,
-    ) ||
-    state.pending.some((message) => message.id !== prompt)
+  const content = showsContent({
+    transcript: state.transcript,
+    pending: state.pending,
+    hide: prompt,
+    children: starting,
+  })
   const empty =
     status === 'failed' ? (
       <HistoryFailure
