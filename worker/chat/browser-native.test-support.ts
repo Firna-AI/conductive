@@ -45,16 +45,25 @@ export function browserControls(
       return request('inspect')
     },
     /**
-     * `search` follows the address, such as `&checks=1`. `history` is the
-     * first message, which is a check answer when the tab asks for checks.
+     * `history` is the first message, which is a check answer when the tab
+     * asks for checks.
      */
-    open: async (origin = TEST_ORIGIN, search = '') => {
-      const response = await runtime.dispatchFetch(
-        `${origin}${workspaceEventsPath('org', WORKSPACE_ID)}${search}`,
-        {
-          headers: { ...headers, Origin: origin, Upgrade: 'websocket' },
-        },
+    open: async (
+      origin = TEST_ORIGIN,
+      options: { after?: number; forms?: string | null; checks?: boolean } = {},
+    ) => {
+      const address = new URL(
+        workspaceEventsPath('org', WORKSPACE_ID, options.after, {
+          checks: options.checks,
+        }),
+        origin,
       )
+      if (options.forms === null) address.searchParams.delete('forms')
+      else if (options.forms !== undefined)
+        address.searchParams.set('forms', options.forms)
+      const response = await runtime.dispatchFetch(address.toString(), {
+        headers: { ...headers, Origin: origin, Upgrade: 'websocket' },
+      })
       if (response.status !== 101 || !response.webSocket)
         throw new Error(`Browser upgrade returned ${response.status}`)
       const socket = response.webSocket

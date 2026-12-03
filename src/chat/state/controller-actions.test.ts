@@ -4,7 +4,7 @@ import { pickChatFiles } from './draft-files.test-support'
 import { attachmentUploadStartPath } from '../../shared/messages'
 import { retryMessagePath, sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
-import { wakeNotice } from '../../test-support/recorded-wakes'
+import { wakeNotice } from '../../test-support/recorded-watches'
 import { record, text } from '../api/json'
 import { chatFor, opensSession, shown } from './test-kit'
 

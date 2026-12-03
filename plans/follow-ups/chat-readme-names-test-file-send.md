@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 1, a problem outside the scope from the Worker review.
-- **Location:** `worker/chat/integration/README.md:189-190`, `worker/chat/backend.ts:261-269` (`WorkspaceChat.sendFileCommand`), `worker/chat/runner-channel.ts:284-298` (`RunnerChannel.sendFileCommand`), `worker/chat/harness.test-support.ts:159-163`, `worker/chat/recorded-events.test.ts:23-80`.
+- **Location:** `worker/chat/integration/README.md:189-190`, `worker/chat/backend.ts:261-269` (`WorkspaceChat.sendFileCommand`), `worker/chat/runner-channel.ts:279-293` (`RunnerChannel.sendFileCommand`), `worker/chat/harness.test-support.ts:159-163`, `worker/chat/recorded-events.test.ts:23-80`.
 - **Reason:** The README line and the method that only tests use are on `origin/main`, and the skill tabs change uses neither.
 
 - **Source:** Review. **Category:** Docs or spec.

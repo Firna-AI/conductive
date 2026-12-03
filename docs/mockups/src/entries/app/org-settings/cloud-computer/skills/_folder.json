@@ -1,6 +1,7 @@
 {
   "order": [
     "trust",
+    "rules-file",
     "pasted-link",
     "private",
     "not-found",

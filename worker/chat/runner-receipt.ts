@@ -1,27 +1,92 @@
 import type { RunnerEventEnvelope } from '../../src/shared/generated/RunnerEventEnvelope'
-import type { WorkspaceEventEnvelope } from './workspace-events'
+import type {
+  PublishWorkspaceEvents,
+  WorkspaceEventEnvelope,
+} from './workspace-events'
 import { HttpError } from '../http'
-import { InvalidRunnerReport, RunnerFileReports } from '../files/runner-reports'
+import {
+  InvalidRunnerReport,
+  UnreadableChanges,
+  throwUnreadableChanges,
+} from '../files/errors'
+import { RunnerFileReports } from '../files/runner-reports'
+import { dropSavedChanges } from '../files/storage'
 import {
   parseRunnerEnvelope,
   parseRunnerOutputEnvelope,
   type IncomingRunnerEnvelope,
 } from './runner-input'
 import { refuseRunnerEvent } from './runner-refusal'
-import type { ChatTransaction } from './store'
+import type { ChatStore, ChatTransaction } from './store'
 import { prepareAgentEvent } from './turn-events'
 import { observeRepairPart } from './repair-refusal'
 import { storeWorkspaceTitle } from './workspace-title'
 import type { ChatDependencies, RunnerWorkspaceRecord } from './types'
 import type { FilteredRunnerOutput } from './runner-output'
 import { invalidInput } from './inputs'
+import { readCompleteChanges } from './browser-changes'
+
+interface ReceiptPublication {
+  needsCompleteChanges(): boolean
+  publish: PublishWorkspaceEvents
+}
+
+export async function commitRunnerReceipt(
+  store: ChatStore,
+  workspace: RunnerWorkspaceRecord,
+  message: IncomingRunnerEnvelope,
+  dependencies: ChatDependencies,
+  publication: ReceiptPublication,
+) {
+  let completeChanges: WorkspaceEventEnvelope | undefined
+  const commit = (discardChanges: boolean) =>
+    store.change(
+      workspace.id,
+      async (transaction) => {
+        completeChanges = undefined
+        const cursor = await transaction.cursor(message.streamId)
+        if (message.eventNumber !== cursor + 1)
+          return { cursor, ready: false, stored: [] }
+        if (discardChanges) await dropSavedChanges(transaction.files)
+        const receipt = await storeRunnerReceipt(
+          transaction,
+          workspace,
+          message,
+          dependencies,
+          () => publication.needsCompleteChanges(),
+        )
+        completeChanges = receipt.completeChanges ?? undefined
+        await transaction.saveCursor(message.streamId, message.eventNumber)
+        return {
+          ready: receipt.ready,
+          stored: receipt.stored,
+          cursor: message.eventNumber,
+        }
+      },
+      (events) => publication.publish(events, completeChanges),
+    )
+  try {
+    return await commit(false)
+  } catch (error) {
+    if (!(error instanceof UnreadableChanges)) throw error
+    // The first transaction rolled back. The new one discards the list
+    // and records the missing-list refusal together.
+    return commit(true)
+  }
+}
+
 /** Only validation errors become permanent refusals. Storage and sends must retry. */
-export async function storeRunnerReceipt(
+async function storeRunnerReceipt(
   transaction: ChatTransaction,
   workspace: RunnerWorkspaceRecord,
   message: IncomingRunnerEnvelope,
   dependencies: ChatDependencies,
-): Promise<{ ready: boolean; stored: WorkspaceEventEnvelope[] }> {
+  needsCompleteChanges: () => boolean,
+): Promise<{
+  ready: boolean
+  stored: WorkspaceEventEnvelope[]
+  completeChanges?: WorkspaceEventEnvelope | null
+}> {
   const stored: WorkspaceEventEnvelope[] = []
   const { randomId } = dependencies
   let parsed: RunnerEventEnvelope
@@ -88,7 +153,16 @@ export async function storeRunnerReceipt(
     if (!result.accepted) break
   }
   if (accepted) await filtered.save()
-  return { ready, stored }
+  const delta = stored.find(({ event }) => event.type === 'changes.changed')
+  const completeChanges =
+    delta && needsCompleteChanges()
+      ? await readCompleteChanges(
+          transaction.files,
+          delta,
+          filtered.filterLabel,
+        ).catch(throwUnreadableChanges)
+      : null
+  return { ready, stored, completeChanges }
 }
 
 async function refuseInvalid(
@@ -166,7 +240,8 @@ async function applyRunnerEvent(
     event.type === 'files.snapshot' ||
     event.type === 'files.unavailable' ||
     event.type === 'files.changed' ||
-    event.type === 'changes.updated'
+    event.type === 'changes.updated' ||
+    event.type === 'changes.changed'
   ) {
     try {
       const complete = await new RunnerFileReports(transaction.files).accept(

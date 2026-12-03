@@ -3,6 +3,7 @@ import type { Viewport } from '../../../../../src/ui/components/common/viewport'
 import type { ChatItem } from '../../fixtures/conversations'
 import type { PersonKey } from '../../fixtures/members'
 import type { StartingLog } from '../../fixtures/starting'
+import type { WaitingWatch } from '../../fixtures/waitingConversations'
 import { defined, plainData } from '../../defined'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { DrawnChoices } from '../mac/CommandActions'
@@ -25,6 +26,7 @@ import { secretRunWords } from '../../../../../src/ui/components/chat/secretRunC
 import { toolGroup } from '../../entries/components/chat/ToolGroup.mockup'
 import type { FoldState } from './WorkFold'
 import { workFold } from '../../entries/components/chat/WorkFold.mockup'
+import { WaitingLines, withWaitingLines } from './WaitingLines'
 import { noop } from '../../../../../src/ui/noop'
 import { instanceKey } from '../../instanceKey'
 import { ToBottomButton } from '../../../../../src/ui/components/chat/ToBottomButton'
@@ -42,7 +44,9 @@ import styles from '../../../../../src/ui/components/chat/ChatPane.module.css'
  * call stays at its place, as a late request. A small chat, such as the
  * popover of an explanation, is `compact`, and its `field` takes the place
  * of the composer. While the reader reads higher up, a round button above
- * the right end of the footer shows the bottom of the chat.
+ * the right end of the footer shows the bottom of the chat. Each watch of
+ * the session that waits shows its line below the last item, above the
+ * line of a turn that runs.
  */
 export function ChatPane(props: {
   items: readonly ChatItem[]
@@ -92,6 +96,11 @@ export function ChatPane(props: {
   pictures?: PictureRead
   /** The reader reads higher up, so the button to the bottom shows. */
   scrolledUp?: boolean
+  /**
+   * The watches of the session that wait for a turn of another session.
+   * Each shows its line below the last item of the transcript.
+   */
+  waiting?: readonly WaitingWatch[]
 }) {
   const mac = useMacApp()
   const empty = props.items.length === 0 && !props.starting
@@ -99,8 +108,11 @@ export function ChatPane(props: {
   const pending = props.items.filter(isPendingRequest)
   const commands = pending.filter(isPendingCommand)
   const transcript = props.items.filter((item) => !isPendingRequest(item))
-  const entries = groupItems(transcript).filter(
-    (entry) => entry.kind !== 'item' || entry.item.id !== props.hide,
+  const entries = withWaitingLines(
+    groupItems(transcript).filter(
+      (entry) => entry.kind !== 'item' || entry.item.id !== props.hide,
+    ),
+    props.waiting ?? [],
   )
   const fold = props.fold ?? 'closed'
   const box = props.composer ? composerData(props.composer) : null
@@ -167,6 +179,10 @@ export function ChatPane(props: {
                         moklyInstance={`item-${instanceKey(entry.item.id)}`}
                         viewer={props.viewer}
                       />
+                    )
+                  case 'waiting':
+                    return (
+                      <WaitingLines key={entry.id} watches={entry.watches} />
                     )
                 }
               })}

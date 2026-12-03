@@ -23,5 +23,6 @@
 - **Left out:** Retry flaky tests: the flaky-test rule forbids retries.
 - **Wider fix:** B. The lint catches each new case.
 - **Previous examples:** The two waits in `worker/features/user-activity.test.ts` of branch `calummoore/milan-mq6q`, fixed there before the merge.
+- **Related:** `plans/follow-ups/hand-written-chat-store-lint.md` and `plans/follow-ups/test-fixed-sleeps-lint.md`: options that conflict. Option B of each also adds a `no-restricted-syntax` rule for test files in `eslint.config.js`. In flat config, a later block with the same rule for the same files replaces the earlier selectors. The comment at `eslint.config.js:94` says this for `no-restricted-imports`. So one `no-restricted-syntax` block for test files must hold the selectors of all three items. Cal chose the lint of `hand-written-chat-store-lint.md` on 28 November 2026.
 - **Recommendation:** B. A alone lets new cases in.
 - **Action:** ask the user, because B adds a new lint, and the always-on rules reserve that choice for the user.

@@ -1,5 +1,6 @@
 import type { AgentChatEvent } from '../generated/AgentChatEvent'
 import type { Session } from '../generated/Session'
+import type { SessionWatchWaiting } from '../generated/SessionWatchWaiting'
 import type { ChatEvent } from '../chat-events'
 import { FoldItems } from './fold-items'
 import { FoldTurns } from './fold-turns'
@@ -15,6 +16,7 @@ import { foldRefused } from './refused-events'
 import type { Transcript } from './transcript'
 import { foldTurn } from './turn-events'
 import { endShownTurn, foldRecord } from './turn-records'
+import { withoutWatch } from './waiting-watches'
 
 type Completion = Extract<AgentChatEvent, { type: 'turn.completed' }>
 
@@ -28,6 +30,7 @@ export class TranscriptBatch {
   readonly turnCompletions: Record<string, Completion>
   turn: Transcript['turn']
   retryMessageId: string | null
+  waitingWatches: readonly SessionWatchWaiting[]
   private times: Map<string, number> | null = null
   private changed = false
 
@@ -41,6 +44,7 @@ export class TranscriptBatch {
     this.items = new FoldItems(start.items, this.turns)
     this.turn = start.turn
     this.retryMessageId = start.retryMessageId
+    this.waitingWatches = start.waitingWatches
     this.stopRequests = { ...start.stopRequests }
     this.turnCompletions = { ...start.turnCompletions }
   }
@@ -80,12 +84,14 @@ export class TranscriptBatch {
   private apply(event: ChatEvent, occurredAt: number, late: boolean): void {
     switch (event.type) {
       case 'session.watch-notice':
+        // The wake line takes the place of the waiting line of its watch.
         this.changed = true
         this.items.put({
           kind: 'wake',
           id: wakeKey(event.watchId),
           notice: event,
         })
+        this.waitingWatches = withoutWatch(this.waitingWatches, event.watchId)
         return
       case 'capabilities.changed':
         this.changed = true
@@ -200,6 +206,7 @@ export class TranscriptBatch {
         turns: this.turns.values,
         turn: this.turn,
         retryMessageId: this.retryMessageId,
+        waitingWatches: this.waitingWatches,
         stopRequests: this.stopRequests,
         turnCompletions: this.turnCompletions,
       },

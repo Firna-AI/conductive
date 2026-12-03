@@ -31,6 +31,7 @@ import type {
   CallingWatchTurn,
   ToolSessionWatch,
 } from '../chat/session-watch-records'
+import type { SessionWatchWaitingInput } from '../chat/session-watch-waiting'
 
 import type { User } from '../../src/shared/api'
 import type { WorkspaceParentTarget } from '../app-api/workspace-parent-change-data'
@@ -141,6 +142,7 @@ export interface AgentToolServices {
     turnId: string,
   ): Promise<CallingWatchTurn | null>
   watchSession(input: ToolSessionWatch): Promise<AgentWatchSessionResponse>
+  recordSessionWatchWaiting(input: SessionWatchWaitingInput): Promise<void>
   writeSection(
     input: ToolSectionWrite,
   ): Promise<AgentCreateSectionResponse | AgentDeleteSectionResponse>

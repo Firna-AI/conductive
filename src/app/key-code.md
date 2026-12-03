@@ -205,18 +205,23 @@ Each path is relative to `src/app/`, the folder of this page.
   only the mark of a variable, and sends no value. `replaceEnvVar` changes
   only the value, and sends no mark, so the Worker keeps the stored mark.
   `setEnvVar` sends a value and a mark, for Add variable.
-  `saveSkillsRepository` saves the text of the Skills field and its trust
-  choice in one write, with a grant that names that same text, and then
+  `saveSkillsRepository` saves a Skills draft in one write: the text of
+  the Skills field, and the rules file path and the trust grant only when
+  the admin edited them. For another repository, the path goes only while
+  the field has text, and the grant only while the switch is on. Then it
   looks up the skills again. `loadSkills` is Try again of the lookup.
 - `skills-lookup.ts`: `SkillsLookup`, the reads of the lookup of the
   skills repository, of which only the newest answer shows, and
   `shownSkills`, the list or the notice that the Skills section shows for
   an answer. The tab of an admin and the read-only tab of the members UI
   share it.
-- `skills-trust.ts`: `SkillsChoice`, the skills repository and its trust
-  choice as one value. `sameSkillsChoice` is the equality of the draft of
-  the Skills section, so a newer saved value never pairs the trust of one
-  repository with the text of another. `savedSkillsChoice` and
+- `skills-trust.ts`: `SkillsChoice`, the skills repository with its rules
+  file and its trust choice as one value, and `SkillsDraft`, that choice
+  with a record of the controls that the admin edited. `skillsDraft`,
+  `followSkillsDraft`, and `settleSkillsDraft` keep that record, so each
+  control that the admin did not touch follows the newest saved value,
+  also after another admin saved the repository that the admin typed.
+  `skillsChoiceWrite` sends only the edited controls. `savedSkillsChoice` and
   `savedSkillsTrust` read the saved choice of the settings, and
   `namesSkillsRepository` says whether the text of the field has a trust
   choice. The tab of an admin and the read-only tab of the members UI

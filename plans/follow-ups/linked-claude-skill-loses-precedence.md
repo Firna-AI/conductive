@@ -14,7 +14,7 @@
   - **Open check:** the check in `readRegularSkill`. Outside the org skills copy, it accepts a `SKILL.md` only when the opened file is a regular file named `SKILL.md`.
   - **Precedence read:** `repositoryNames`, which reads the names of the workspace skills of one agent, so that no org skill of such a name loads.
 - **Background:**
-  - A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:184-185`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:232` restates the rule.
+  - A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:250` restates the rule.
   - `selectAgentSkills` gets the names from the precedence read (`skills.ts:75`). It leaves out each org skill with such a name, with the warning "The workspace skill <org folder> takes precedence. The org skill will not load." (`skills.ts:87-90`).
   - The agent start, the skills list, and the tab read of an org skill all use this choice (`runner/sdk-helper/src/providers/skill-view.ts:114`, `runner/sdk-helper/src/skill-org.ts:42` and `:79`).
   - On 25 November 2026, Cal chose the open check for the skill tabs change (skill tab decision 3 B). Reason: a link in a skill folder must not bring another file, such as a configuration file, into a skill tab or the list. "The read" in `docs/protocol/skill-tabs.md:108-121` states it.
@@ -54,7 +54,7 @@
     - Add the rule to the skills paragraph of `runner/sdk-helper/README.md`.
     - Effort: Small.
 - **Left out:**
-  - Change nothing. Claude then keeps two skills of one name, against `docs/protocol/org-skills.md:184-185`.
+  - Change nothing. Claude then keeps two skills of one name, against `docs/protocol/org-skills.md:189-190`.
   - Drop the open check for every read, as before skill tab decision 3 B. It breaks that decision, which stays.
   - Hide such a workspace skill from Claude. The helper does not change the workspace's own skill files, and Claude would lose a skill of its repository.
 - **Wider fix:** C. One discovery result keeps the agent start, the list, the tab, and the precedence on the same skills. Option B of `plans/follow-ups/claude-reserved-skill-identities.md` is a smaller step for the Claude names.

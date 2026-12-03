@@ -212,13 +212,14 @@ It does not hide values in file content, pictures in agent replies, diffs, or Te
 ## Share agent skills across the org
 
 Agents powered by Claude and Codex use shared skills from one public GitHub repository in every workspace of the org.
+They can also follow one rules file from that repository.
 
 An org admin chooses one repository under **Skills** in **Settings**, on the **Cloud computer** tab.
 The repository must be public on GitHub.
 The **Repository** field accepts `owner/repository` or a link such as `https://github.com/owner/repository`.
 **Save repository** saves that choice as `owner/repository`.
 Save removes spaces and line breaks at the start and end of the text.
-Other members see the saved repository and its skills without being able to change it.
+Other members see the saved repository, its rules file, and its skills without being able to change them.
 An admin clears the field and saves to remove the repository.
 
 ### Prepare the skill folders
@@ -245,24 +246,55 @@ If a repository has no `skills/` folder and has a `SKILL.md` file at its root, t
 A skill's subfolders do not load as separate skills.
 Agents skip the `.git/` folder.
 
-The setting loads skills only.
-It loads no hooks, MCP servers, agents, rules files such as `AGENTS.md`, separate custom slash commands, or settings from that repository.
+The setting loads skills and the one rules file that an admin chooses.
+It loads no hooks, MCP servers, agents, other rules files, separate custom slash commands, or settings from that repository.
 Keep project instruction files in your workspace's own repository.
 A skill in the workspace's own repository takes priority over a shared skill with the same name.
 
+### Add a rules file
+
+A rules file holds rules that agents follow in every session.
+A skills repository can keep one for its skills, such as `global/AGENTS.md`.
+
+1. Open the org's **Settings**.
+2. Select **Cloud computer**.
+3. Under **Skills**, enter the file's path in **Rules file**.
+4. Select **Save repository**.
+
+The **Rules file** field shows when **Repository** names a repository.
+When the saved repository has `global/AGENTS.md`, the empty field suggests it.
+Select **Use this file** to fill the field, then save.
+Agents follow the file after an admin saves its path.
+Changing or removing the repository clears the rules file.
+To keep a rules file for a replacement, enter its path before you save.
+
+In a new session, agents read the shared rules file before the rules of the workspace's own repository.
+Agents follow it with trust on or off.
+A file over 32 KB still loads in full, and the section shows a notice about its size.
+
+A rules file can bring in another file of the same repository with `@` and its path, such as `@testing.md`.
+Agents then get the text of that file in place of the `@` path.
+A relative path starts from the folder of the rules file.
+An `@` path to a file outside the repository, or to no file, stays as plain text.
+
+Claude also follows `~/.claude/CLAUDE.md` in the cloud computer, and Codex follows `~/.codex/AGENTS.md`.
+Both read the shared rules file first.
+If you once copied shared rules into such a file by hand, remove that copy.
+That copy does not update, so agents would get old rules beside the current ones.
+
 ### Get skill updates
 
-A changed repository applies at the next start or resume of each workspace.
+A saved change to **Repository** or **Rules file** applies at the next start or resume of each workspace.
 The cloud computer copies the repository when it starts.
 It follows the repository's default branch and checks for new commits every 5 minutes.
 Agent turns do not wait for a copy or an update check.
-A turn that starts before the first copy finishes runs without the shared skills.
-Updated skills apply at the next turn of each session.
+A turn that starts before the first copy finishes runs without the shared skills and rules file.
+Updated skills and an updated rules file apply at the next turn of each session.
 The shared skills also show in the list that `/` opens in the message box, after the first copy finishes.
 That list shows updated skills soon after each new copy.
 A failed update keeps the last successful copy, including across a stop and resume.
 
-An older cloud computer needs software that supports org skills.
+An older cloud computer needs software that supports org skills and the rules file.
 
 - [Apply updated cloud computer software](/docs/cloud-computer#apply-setup-changes)
 
@@ -274,7 +306,7 @@ The list describes the current repository contents on GitHub.
 The list does not confirm which skills each workspace has copied.
 The list that `/` opens in a workspace shows the skills that its cloud computer copied.
 
-A private repository gives no skills.
+A private repository gives no skills or rules.
 Ask an admin to choose a public repository.
 If the repository is not found, ask an admin to check its name and save again.
 GitHub can also report a private repository as not found.
@@ -282,9 +314,14 @@ Text that is neither `owner/repository` nor a GitHub link still saves.
 It gives the notice that the repository was not found and supplies no skills.
 If no skills are found, check the folder layouts above.
 
+If the rules file is not found, ask an admin to check its path and save again.
+The path must name a file, not a folder.
+A rules file over 32 KB gives a notice, and agents still follow all of it.
+
 GitHub can cut short the file list of a large repository.
 The section then says that its skills list can be incomplete.
-Agents still get all skill folders from the full repository copy.
+It shows no notice or suggestion for the rules file.
+Agents still get all skill folders and the rules file from the full repository copy.
 If the list does not load, use **Try again**.
 A failed lookup keeps the saved repository.
 An expired GitHub sign-in shows a sign-in error instead.
@@ -326,7 +363,7 @@ The choice concerns Claude only.
 It does not change Codex's behavior.
 With no valid repository name saved, workspace skills keep their usual behavior.
 Trust permits automatic commands without forcing them or bypassing other restrictions.
-It still loads only skills, as [Prepare the skill folders](#prepare-the-skill-folders) explains.
+The setting loads the same skills and rules file with trust on or off, as [Prepare the skill folders](#prepare-the-skill-folders) explains.
 
 ### Apply or revoke trust
 

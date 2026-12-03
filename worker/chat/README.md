@@ -175,6 +175,39 @@ all call `TurnLifecycle.stop` with a `TurnStopRequester` from
   [Sends and Stop](../../src/chat/loads-and-sends.md#sends-and-stop) says.
   The copy gives its link instead.
 
+## Session watches
+
+[Session watches](../../docs/protocol/session-watches.md) states the watch
+call and its delivery. [Session watch lines](../../docs/protocol/session-watch-lines.md)
+states what the calling session shows.
+[Session watch key code](key-code-session-watches.md) names the files.
+
+The object of the calling workspace stores each waiting entry by session
+ID and watch ID. Each entry holds the Stop nonce of its calling turn.
+`ChatRecords.session` adds `waitingWatches` to the browser session. It
+omits entries with a wake receipt or an old Stop nonce. A session with no
+waiting records needs one prefix list and no other watch reads.
+`ChatRecords.saveSession` saves the base session fields.
+Each change of the waiting list emits `session.updated` for the open tabs.
+Only the browser receives the waiting list.
+
+- The calling workspace reads the calling turn in its queue before the
+  route registers the watch. The route takes the time from its clock
+  before it calls the watched workspace. After a `watching` result, the
+  route passes that time to `recordSessionWatchWaiting`. Entries with
+  equal times follow the order of their first writes.
+  [Watch route](../tools/session-watch-route.ts)
+- The waiting-entry transaction checks the receipt, the Stop nonce, and
+  that the session exists. A repeat keeps the earliest time for its watch
+  ID. An idle close keeps the watch eligible if the session reopens
+  before delivery. Delivery checks whether the session is open.
+- A failed add logs a warning. The route still gives the `watching`
+  reply, and the wake still comes.
+- `acceptSessionWatchNotice` removes the entry in the transaction that
+  saves the receipt, for an accepted and for a suppressed wake.
+- `invalidateSessionWatches` removes each entry of the session in the
+  transaction of the explicit session Stop.
+
 ## Message admission
 
 Send and Retry use the normal login and session checks during a first start.
@@ -191,7 +224,8 @@ Its optional acceptance callback saves a tool request in the message transaction
 It reads member messages from their stored records and finished agent answers from paged session history, with `agent-message.ts`.
 `get_message` uses the same lookup of finished agent answers.
 `explain-prompt.ts` builds the prompt with the canonical parent session link.
-`ChatRecords` stores each `ToolSessionRequest` beside its accepted session and message.
+`ChatRecords` stores each `ToolSessionRequest` with the accepted message
+and the tool session fields. The field pick also builds the tool reply.
 The workspace title request removes only the canonical final tool footer from its stored first-message input.
 
 ## Access
@@ -243,8 +277,21 @@ A chat without that alarm, as in some tests, gives the error to the caller, whic
 runner for one fresh full report after it refuses an update. It describes
 the stored records, the refusal checks, and the sends before each confirm.
 
+## Browser sockets
+
 `workspace-events.ts` defines the private saved event shape and presents browser events.
 Each authorized tab socket keeps its app origin and immutable workspace number in its attachment.
+`sockets.ts` reads the `forms` query parameter as a comma list.
+The attachment keeps the recognized forms across a wake.
+The socket gets `changes.changed` when it names that form.
+Each other socket gets a complete `changes.updated` list with the same event number.
+When an older socket is open, the runner receipt reads that list once from the projection in its commit task.
+The publisher sends it after the commit.
+For an older socket replay, the history reader uses the list only at the stored delta's revision.
+It leaves the delta out when the saved list is unreadable.
+The replay byte budget counts the form that the socket receives.
+[Workspace events](../../docs/protocol/workspace-events.md#events)
+
 Replay and live events get the same fields before they reach the browser.
 Older saved workspace updates can omit number and link.
 Presentation fills both fields while it keeps each saved name, state, time, and event number.

@@ -92,6 +92,7 @@ async fn start(root: tempfile::TempDir) -> Harness {
         workspace_branch: Some("alice/cart-v1-ab12".into()),
         skills_repository: None,
         trusted_skills_repository: None,
+        skills_rules_file: None,
         repository_directories: BTreeMap::from([
             ("CONDUCTIVE_REPOSITORY_BILLING_DIR".into(), billing.clone()),
             (

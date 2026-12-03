@@ -26,7 +26,7 @@ export type RecordedChatScenario =
   | RecordedWakeScenario
   | RecordedTargetScenario
 
-const { message } = workspaceFixtures()
+const { message, sessions } = workspaceFixtures()
 const turn = { sessionId: FAKE_IDS.session, turnId: 'turn-1' }
 const accepted: ChatEvent = { type: 'message.accepted', message }
 const started: ChatEvent = {
@@ -137,7 +137,7 @@ function stoppedTurn(requester: TurnStopRequester): readonly ChatEvent[] {
 
 const records: Readonly<Record<RecordedChatScenario, readonly ChatEvent[]>> = {
   history: [...beginning, ...completed],
-  ...recordedWakes([...beginning, ...completed], message),
+  ...recordedWakes([...beginning, ...completed], message, sessions.sessions[0]),
   ...recordedTargets(
     {
       history: [...beginning, ...completed],
@@ -261,7 +261,11 @@ const records: Readonly<Record<RecordedChatScenario, readonly ChatEvent[]>> = {
   ],
 }
 
-/** Recorded product events. They contain no provider events or credentials. */
+/**
+ * Recorded product events. They contain no provider events or credentials.
+ * Each event and each record of a session names the session `sessionId` of
+ * the workspace `workspaceId`.
+ */
 export function recordedChatEvents(
   scenario: RecordedChatScenario = 'history',
   workspaceId: string = FAKE_IDS.workspace,
@@ -272,6 +276,10 @@ export function recordedChatEvents(
     if ('sessionId' in event && event.sessionId !== null)
       event.sessionId = sessionId
     if (event.type === 'message.accepted') event.message.sessionId = sessionId
+    if (event.type === 'session.updated') {
+      event.session.id = sessionId
+      event.session.workspaceId = workspaceId
+    }
     return {
       workspaceId,
       eventNumber: index + 1,

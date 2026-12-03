@@ -13,12 +13,13 @@ use serde_json::json;
 use super::helpers::Process;
 
 pub(super) fn configuration() -> std::result::Result<Configuration, Box<dyn std::error::Error>> {
-    skills_configuration(None, None)
+    skills_configuration(None, None, None)
 }
 
 pub(super) fn skills_configuration(
     repository: Option<&str>,
     trusted: Option<&str>,
+    rules_file: Option<&str>,
 ) -> std::result::Result<Configuration, Box<dyn std::error::Error>> {
     let mut values = BTreeMap::from([
         ("CONDUCTIVE_WORKSPACE_ID".into(), "workspace".into()),
@@ -40,6 +41,7 @@ pub(super) fn skills_configuration(
     for (name, value) in [
         ("CONDUCTIVE_SKILLS_REPOSITORY", repository),
         ("CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY", trusted),
+        ("CONDUCTIVE_SKILLS_RULES_FILE", rules_file),
     ] {
         if let Some(value) = value {
             values.insert(name.into(), value.into());

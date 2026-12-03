@@ -12,6 +12,7 @@ import type { AppEnv } from '../env'
 import { agentToolMessage } from '../tools/message-text'
 import { ownerPreference } from '../tools/store'
 import type { ToolSessionWrite } from '../tools/services'
+import { toolSessionFields } from '../tools/session-write-fields'
 import { acceptMessage } from './messages'
 import type { ChatOperation } from './operation'
 import { send } from './send-message'
@@ -30,6 +31,7 @@ async function acceptance(
     throw new HttpError(404, 'turn_not_found', 'The turn is not available.')
   return {
     ...response,
+    session: toolSessionFields(response.session),
     turnId,
   }
 }
@@ -69,7 +71,8 @@ export async function acceptToolSessionWrite(
         input.kind === 'send' ? 'message_id_conflict' : 'session_id_conflict',
         'Send the changed request with a new request ID.',
       )
-    return previous.accepted
+    const { accepted } = previous
+    return { ...accepted, session: toolSessionFields(accepted.session) }
   }
   const defaults =
     input.kind === 'send'
@@ -172,7 +175,7 @@ export async function acceptToolSessionWrite(
           ),
         )
       : {
-          session,
+          session: toolSessionFields(session),
           message: null,
           turnId: null,
           eventNumber: transaction.eventNumber,

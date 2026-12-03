@@ -606,6 +606,11 @@ second of two parts first. `WorkspaceStream` then connects again and gets
 both parts from the stored history. It delivers each part once and in
 order, also after the late copy of the first part.
 
+`dev/dev-stop.test.ts` presses Stop through the backend of the
+development page in `wake-waiting-during-turn`. The next session list and
+the folded events of the session then hold no watch that waits. The stop
+line still names the member who pressed Stop.
+
 The tests of the secret requests are in the
 [README of the secret requests](secrets/README.md#tests).
 

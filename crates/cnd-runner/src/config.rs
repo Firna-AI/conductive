@@ -60,6 +60,8 @@ pub struct Configuration {
     pub skills_repository: Option<String>,
     /// Matching trusted source identity, compared without letter case.
     pub trusted_skills_repository: Option<String>,
+    /// Saved rules file path of the configured skills repository.
+    pub skills_rules_file: Option<String>,
     /// Validated tree facts, omitted for older or malformed service settings.
     pub workspace_context: Option<WorkspaceContext>,
     /// Image repository variables in name order.
@@ -114,6 +116,11 @@ impl Configuration {
                     .is_some_and(|source| source.eq_ignore_ascii_case(value))
             })
             .map(|value| value.to_ascii_lowercase());
+        let skills_rules_file = skills_repository
+            .as_ref()
+            .and_then(|_| env.get("CONDUCTIVE_SKILLS_RULES_FILE"))
+            .filter(|path| !path.is_empty())
+            .cloned();
         Ok(Self {
             workspace_id,
             request: ConnectionRequest {
@@ -131,6 +138,7 @@ impl Configuration {
             workspace_branch,
             skills_repository,
             trusted_skills_repository,
+            skills_rules_file,
             workspace_context,
             repository_directories: env
                 .iter()

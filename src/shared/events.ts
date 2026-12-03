@@ -21,8 +21,9 @@ export const EVENT_SOCKET_PONG = '{"type":"browser.pong"}'
 export const EVENT_SOCKET_CHECKS = 'checks'
 
 /**
- * The event socket path of a workspace after an event number. `checks`
- * asks the workspace to answer the connection checks of the tab.
+ * The event socket path of a workspace after an event number. `forms`
+ * asks for changes deltas. `checks` asks the workspace to answer the
+ * connection checks of the tab.
  */
 export function workspaceEventsPath(
   orgId: string,
@@ -30,8 +31,12 @@ export function workspaceEventsPath(
   afterEventNumber = 0,
   options: { checks?: boolean } = {},
 ): string {
-  const path = `${workspacePath(orgId, workspaceId)}/events?after=${afterEventNumber}`
-  return options.checks ? `${path}&${EVENT_SOCKET_CHECKS}=1` : path
+  const query = new URLSearchParams({
+    after: String(afterEventNumber),
+    forms: 'changes.changed',
+  })
+  if (options.checks) query.set(EVENT_SOCKET_CHECKS, '1')
+  return `${workspacePath(orgId, workspaceId)}/events?${query}`
 }
 export function chatHistoryPath(
   orgId: string,

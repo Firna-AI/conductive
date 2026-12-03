@@ -59,6 +59,7 @@ import {
 import { taskListConversations } from './taskListConversations'
 import { unavailableConversations } from './unavailableConversations'
 import { wakeConversations, type WakeItem } from './wakeConversations'
+import { waitingConversations } from './waitingConversations'
 import { workConversations } from './workConversations'
 import { conversationKeys } from './conversationKeys'
 import { answerFileConversations } from './answerFiles'
@@ -243,6 +244,7 @@ export const conversations: Readonly<
   ...speedConversations({ history, cutOff: cutOffTurn }),
   ...agentStopConversations(cutOffTurn),
   ...wakeConversations(history),
+  ...waitingConversations(history),
   ...backgroundConversations,
   ...linkedConversations,
   ...attachmentConversations(history),

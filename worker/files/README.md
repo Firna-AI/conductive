@@ -48,6 +48,12 @@ A tree delta reads buckets one at a time. A delta with one or more removes visit
 A delta of absent-path removes leaves the row and order chunks alone.
 An empty delta reads no row bucket. It can set the omitted entry count in the manifest.
 A delta without a count keeps a valid saved count and advances its revision with the tree.
+A changes manifest keeps the revision of its list when the revision is known.
+A changes delta reads the touched buckets and the order text.
+It checks the digests of the buckets that it reads.
+It checks the new summary from the previous summary and the affected rows.
+It writes changed buckets, changed order text, and the new manifest.
+A delta with only a header reads and checks the order text. It leaves healthy list chunks unchanged.
 A connection reset updates the manifest. An unavailable-tree mark and a repository move update the manifest of a bucket projection without reading list items.
 The first list write or tree mark of an old projection converts retained lists one entry at a time.
 It reads the old chunks in bounded batches.
@@ -74,6 +80,8 @@ On each `hello`, the chat backend calls `beginStream(streamId)`.
 A new stream discards the stored parts of the old stream and starts both revision sequences again.
 The last complete tree and changes stay, and the projection then belongs to the new stream.
 A reconnect of the same stream keeps its revisions and pending parts.
+The runner welcome accepts the changes delta offer when `CHANGES_DELTAS` is `"on"`.
+Both settings allow a valid delta from the runner's outbox. [The agreement](../../docs/protocol/changes-deltas.md#the-agreement)
 
 Each new file event that passes the event checks goes to `accept(event)`.
 It checks each part's revision, part number, and part count on arrival.
@@ -94,7 +102,7 @@ Each chunk has at most 65,536 JavaScript string characters.
 The chat backend applies the byte limits to the raw runner event.
 Its filter can then add masked display labels, so a stored part can be larger than those limits.
 A part stored as one value, without a manifest, stays readable.
-A newer revision, a refusal, and a new stream remove each obsolete part with its chunks.
+A newer full report, a refused full report, and a new stream remove each obsolete part with its chunks.
 When the last part arrives, `accept` loads the stored parts once.
 It joins all entries in part order.
 It checks the saved parts for matching omission metadata because a previous Worker can have stored parts during a rollback.
@@ -103,16 +111,24 @@ It also refuses the last part if the report is empty and has more than one part.
 For a changes report, it checks that the summary counts the listed files and their added and removed lines.
 `accept` then applies the complete report to the projection and returns it for the history and the browser tabs.
 It returns `null` while parts are pending and for an identical repeated part.
-It applies a tree delta only when the delta has the next tree revision and no tree report is incomplete.
+It applies a delta only when the delta has the next revision of its kind and no full report of that kind is incomplete.
+A changes delta needs the stored changes list of its stream.
+The stream sequence gives the previous revision when an older list omits it.
+The delta checks cover the paths, upsert indexes, and new summary. [Changes deltas](../../docs/protocol/changes-deltas.md#checks-and-repairs)
+When the delta reads a damaged saved list, its transaction rolls back.
+This also applies when a live conversion for an older tab reads the damage.
+The refusal transaction drops that list and records the repair and cursor together.
+The next complete changes report writes its buckets from an empty projection.
 It throws `InvalidRunnerReport` for a part or a delta that breaks the shared contract.
-Other errors are not refusals. The chat backend then closes the runner connection without a confirm.
+A storage failure closes the runner connection without a confirm, so the runner can resend the event.
 
 For each refused file event, the chat backend stores a refusal marker and calls `refuse(type)`.
-That call discards the incomplete report of the refused kind. A tree delta has the tree kind.
+That call discards the incomplete report of the same kind after a refused `files.snapshot` or `changes.updated` event.
+A refused `files.changed` or `changes.changed` keeps the parts of an incomplete report.
 `storedReportGenerations` gives the newest applied or incomplete revision of a kind, and the revision of its incomplete report.
 The chat backend reads it and the refused report identity before that call.
 The [report repairs](../chat/report-repairs.md) compare its stream, revision, and part number with the stored revisions.
-The last complete tree and changes stay in the projection while parts are pending or refused.
+The projection keeps the last complete lists while replacement parts are pending.
 The chat backend's `runnerEventStored` hook is a notification after the commit and the confirm.
 It must not apply a file report again.
 
@@ -144,7 +160,7 @@ It sends the accepted event to browser tabs only when the hook returns `true`.
 The hook rejects a malformed payload and ignores an old connection or stale tree revision.
 It keeps the last tree until the current connection sends its new full snapshot.
 Tree revisions can restart on a new connection.
-The owner handles duplicate `changes.updated` envelopes because the complete browser payload has no revision.
+The owner handles duplicate `changes.updated` envelopes through the runner stream cursor.
 
 ### File and diff results
 
@@ -154,8 +170,8 @@ In the combined integration, these results reach the owner through the chat back
 These results use request IDs and bypass the numbered chat event history.
 Real file paths and base branches stay unchanged for every operation.
 Separate masked display labels come from the shared output field policy.
-The gated handler fills those labels from the actual start capture for
-runner results, direct opens, cached reports, and provider fallback.
+The gated handler fills those labels from the start capture for runner
+results, direct opens, and provider fallback.
 The browser receives no secret list. Raw operational paths can therefore
 contain marked values; the access protocol states this exposure.
 The broker checks the response type, connection, requested path, requested base branch, and file byte count.
@@ -175,9 +191,10 @@ It returns the last stored lists while the sandbox sleeps.
 The list routes load the output filter after the request gates.
 They wait for the shared read-state recovery when it must run.
 One chat-queued view gives the list and its `stateRead`.
+The view uses the current secret values to mask the display labels of the list.
 This field gives the event number, the first open repair failure of that list, and the repository ID at that event number.
 Omission metadata is part of the list payload.
-The handler filters the list after the queued read.
+The changes payload also gives the list revision when it is known.
 A missing list gives HTTP 503 `file_unavailable` with `stateRead`.
 For the tree, this can occur before the first tree report or unavailable-tree mark.
 See [The state of a new tab](../../docs/protocol/workspace-events.md#the-state-of-a-new-tab).
@@ -273,11 +290,12 @@ The D1 workspace schema holds the base branch.
   Its `storedReportKeys` lists each part key and chunk key that a removal needs.
 - [report-generation.ts](report-generation.ts) reads the newest stored revision and the incomplete revision of a report kind for repair checks.
 - [runner-input.ts](runner-input.ts) parses a runner file event with its revision and part fields.
-- `readFilesManifest` and `readFileList` read the manifest and one list in either layout. `markFilesMoved` marks the projection after a repository move. [storage.ts](storage.ts)
+- `readFilesManifest` and `readFileList` read the manifest and one list in either layout. `markFilesMoved` marks the projection after a repository move. `dropSavedChanges` removes a damaged changes list during a refusal. [storage.ts](storage.ts)
 - [bucket-layout.ts](bucket-layout.ts) defines the bucket layout in its doc comment and parses the bucket manifest.
 - [bucket-read.ts](bucket-read.ts) reads one list of the bucket layout from its buckets and its order text.
 - `writeBucketList` writes changed buckets and list order. [bucket-write.ts](bucket-write.ts)
 - `writeTreeDelta` applies an ordered tree delta. [bucket-delta.ts](bucket-delta.ts)
+- `applyChangesDelta` checks and applies an ordered changes delta. [bucket-changes-delta.ts](bucket-changes-delta.ts)
 - `convertFilesProjection` converts old lists during the transaction that changes the projection. [bucket-convert.ts](bucket-convert.ts)
 - [runner.ts](runner.ts) matches file and diff commands to their results.
 - [boat.ts](boat.ts) converts the provider's file read result for the browser.

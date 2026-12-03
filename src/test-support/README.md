@@ -47,6 +47,11 @@ All other session records hold null.
 Each session record names its starter in `startedBy`, as `senderSnapshot` copies a person.
 An open session takes the starter that the mockups name, and a closed one the workspace owner.
 Each record has `sourceSessionId: null`, `loginAvailable: true`, and `loginShared: true`.
+The `wake-waiting`, `wake-waiting-two`, and `wake-waiting-during-turn` conversations each have one owner in `recordedWaits`: the session that set their watches, `FAKE_IDS.session`.
+In each workspace of the fake, only the owner gets the recorded chat, and only its record lists the watches that wait in `waitingWatches`.
+Each other session gets the chat of its workspace without the option, and its record has no list, as the Worker leaves it out when no watch waits.
+A record of the session list holds event number 0, before the turns of its chat, so it names only a first turn that runs.
+So the chat of `wake-waiting-during-turn` ends with the record that the Worker sends when its later turn starts: it names that turn and the watch.
 The replies of Send and Try again name the session that took the message, with its record.
 Browser file recordings contain complete reports.
 `recordedRunnerFileEvents` keeps four complete runner reports for current file readers.
@@ -304,7 +309,8 @@ Replies, timers, and `waitFor` go on.
 - `fake-terminal-list.ts` keeps each workspace's terminal list, support state, shells, and list events.
 - `fake-terminal-socket.ts` adapts a decoded fake shell to the app's browser socket interface and ttyd framing.
 - `recorded-chat.ts` supplies partial text, tools, queued messages, steer, stop, failure, omission counts, and refusal markers.
-- `recorded-wakes.ts` supplies the recorded chats of the wakes of a watch, as the mockups draw them at `app/chat/wakes`, and `wakeNotice`, which tests use for a wake at a chosen turn.
+- `recorded-wakes.ts` supplies the recorded chats of the wakes of a watch, as the mockups draw them at `app/chat/wakes`, and the same chats before the wake, while the watches wait, as the mockups draw them at `app/chat/wakes/waiting`.
+- `recorded-watches.ts` supplies the watches of those chats: `wakeNotice`, which tests use for a wake at a chosen turn, `waitingWatch`, one watch that waits, and `recordedWaits`, the watches that wait at the end of each chat of a wait with the session that set them. `recordedWait` finds the wait of a conversation.
 - `recorded-targets.ts` supplies the recorded chats with the notes of a new target branch, as the mockups draw them at `app/banner/retargeted`.
 - `recorded-files.ts` supplies complete browser reports, runner parts, consecutive tree deltas, reads, diffs, and a size error.
 - `recorded-repairs.ts` supplies the first losses, failed repairs, complete reports, and tree deltas of the data without a session, and stores failed repairs in the fake history.

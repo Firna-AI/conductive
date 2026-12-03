@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 1, a problem outside the scope from the check of finding 23.
-- **Location:** `worker/files/runner.ts:73-94`, `worker/chat/runner-read-requests.ts:27-34`, `worker/files/handlers.ts:86-91` and `:118-122`, `src/files/api/files-client.ts:52-90`.
+- **Location:** `worker/files/runner.ts:73-94`, `worker/chat/runner-read-requests.ts:27-34`, `worker/files/handlers.ts:83-88` and `:115-119`, `src/files/api/files-client.ts:54-93`.
 - **Reason:** The file and diff reads on `origin/main` had no time limit before the skill tabs change, which bounded only its own skill reads.
 
 - **Source:** Review. **Category:** Product bug.
@@ -15,7 +15,7 @@
   - The skill tabs change gave each skill read a time limit of 30 seconds in the tracker (`worker/skills/runner.ts:13`). At the limit, the skill tab gets `skill_unavailable`, and the tracker drops a later reply (`runner-read-requests.ts:63-66`).
   - The tracker type allows a limit only for skill reads. A file or diff read has `timeoutMs?: never` (`runner-read-requests.ts:27-34`).
   - So a file or diff read waits for the reply, a disconnect of the runner, or the end of the browser request.
-  - The files client of the app sets no limit of its own. `readJson` passes only the signal of its caller (`src/files/api/files-client.ts:52-90`).
+  - The files client of the app sets no limit of its own. `readJson` passes only the signal of its caller (`src/files/api/files-client.ts:54-93`).
   - On `origin/main`, before the skill tabs change, `worker/files/runner.ts` kept its own pending reads, also with no limit.
   - A failed read with `file_unavailable` and HTTP 503 shows "This file didn't open" or "This diff didn't open", with Try again (`src/files/ui/FileStates.tsx:44-57`).
 - **Problem:** When the runner accepts a file or diff read and never answers while its connection stays open, the read never ends. The tab keeps its loading state.
@@ -34,5 +34,6 @@
 - **Related:**
   - `plans/follow-ups/file-reads-after-access-ends.md`: its option A needs this limit. A limit of 30 seconds or less keeps the window of decision 70 for an open tab.
   - `plans/follow-ups/ended-reads-reach-the-runner.md`: its option B checks the time limit and the cancel of each read right before the write to the socket. With both, a file or diff read past its limit never reaches the runner. No options conflict.
+  - `plans/follow-ups/diff-read-loads-whole-changes-list.md` and `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: the same code in the diff and file branches of `createFilesHandler` in `worker/files/handlers.ts`. No options conflict. Make the second change on top of the first.
 - **Recommendation:** A. It ends each pending read at its owner, with the failure notice that the tabs already have.
 - **Action:** fix after merge, apply A, because the problem is on `origin/main`, a stalled read is rare, and the fix costs the same later.

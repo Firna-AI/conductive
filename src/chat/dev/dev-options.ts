@@ -90,6 +90,9 @@ export const choices = {
     'retargeted-by-member',
     'retargeted-pull-request',
     'retargeted-on-github',
+    'wake-waiting',
+    'wake-waiting-two',
+    'wake-waiting-during-turn',
   ],
   workspace: ['existing', 'new'],
   state: [

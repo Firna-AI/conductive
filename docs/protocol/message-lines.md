@@ -59,7 +59,7 @@ number names a decision of the change that added the
 - Reason: no member sent the change note. Its text names the member who
   made the change, as the text of a late answer names the member who
   answered.
-- The [wake](session-watches.md#the-wake-line) of a watch is a line of the
+- The [wake](session-watch-lines.md#the-wake-line) of a watch is a line of the
   app too, not a message of a member. It reaches the agent as a message,
   with its sender line under the rules above.
 - That sender line names the member who set the watch. When the wake joins

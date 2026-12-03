@@ -125,6 +125,8 @@ export interface OrgSettings {
   startupScript: string
   /** Older replies may omit the skills repository. */
   skillsRepository?: string
+  /** Empty text means no saved rules file. Older replies may omit it. */
+  skillsRulesFile?: string
   /** An absent name means untrusted, also in older replies. */
   trustedSkillsRepository?: string
   /** A stored value never goes back to the browser. */
@@ -138,6 +140,7 @@ export interface UpdateOrgSettingsRequest {
   installScript?: string
   startupScript?: string
   skillsRepository?: string
+  skillsRulesFile?: string
   trustedSkillsRepository?: string
   envVars?: readonly (
     | { operation: 'set'; name: string; value: string; secret?: boolean }
@@ -149,11 +152,19 @@ export interface UpdateOrgSettingsRequest {
 type SkillsRepositoryNotice =
   'private' | 'not-found' | 'no-skills' | 'incomplete' | 'failed'
 
+export type SkillsRulesFileLookup =
+  | { path: string; kind: 'file'; sizeBytes: number | null }
+  | { path: string; kind: 'link' | 'missing' }
+
 export interface SkillsRepositoryLookupResponse {
   repository: string
   skills: readonly string[]
   notice: SkillsRepositoryNotice | null
   clashes: readonly SkillFolderClash[]
+  /** Present when the lookup read a complete tree. */
+  hasDefaultRulesFile?: boolean
+  /** Present when the lookup checked a saved path in a complete tree. */
+  rulesFile?: SkillsRulesFileLookup
 }
 
 export interface ImageBuild {

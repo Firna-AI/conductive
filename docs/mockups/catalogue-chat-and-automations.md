@@ -16,11 +16,23 @@ as text. The link breaks to fit the line.
 
 `app/chat/wakes` draws the line that wakes a session when a turn that it
 watched ends, from watch decisions 1 C and 6 B. Its canonical screen has
-"A turn finished in" and the session chip of the watched session, then
-the new turn, which reads that session. Its variants have a failed turn,
-a stopped turn, a session of another workspace whose turn finished at the
-time limit of background work, with that end reason after a dot, and a
-wake that joins a turn that runs.
+"A turn finished in" and the session chip of the watched session, in the
+place of the waiting line. The new turn follows, and it reads that
+session. Its saved states moved into their own folders and kept their
+paths, so the page shows only its canonical screen. `failed` has a failed
+turn, `stopped` a stopped turn, and `during-turn` a wake that joins a turn
+that runs. In `other-workspace`, the turn of a session of another
+workspace finished at the time limit of background work, so that end
+reason follows the chip after a dot.
+
+The child page `app/chat/wakes/waiting` draws the waiting line of a
+watch, from waiting-line decision 1 B of 1 December 2026. It has "Waiting
+for a turn in" and the session chip, below the reply of the agent. Its
+`woken` variant has the same chat after the wake. Its `two` variant has a
+line for each of two watches, one in another workspace. Its own
+`during-turn` variant has the line above the working line of a turn that
+runs.
+
 `app/chat/work` draws the work of ended
 turns, from decisions 150 and 151: the open work of the finished turn with
 one message open, a turn with a message that the user sent during it, whose

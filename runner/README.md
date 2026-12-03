@@ -83,10 +83,11 @@ A failed copy warns and stops no start or turn.
 Each helper start gets the optional `HelperOptions.orgSkills` value. It is
 absent when `CONDUCTIVE_SKILLS_REPOSITORY` holds no valid name. Otherwise
 its `OrgSkills` value carries the configured `repository`, `trustedRepository` from
-`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, and the leased current complete
-folder as `directory` when one exists. A present value keeps its trust
-policy also without a folder. [Runner configuration](configuration.md) gives both
-variables.
+`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, the optional `rulesFile` from
+`CONDUCTIVE_SKILLS_RULES_FILE`, and the leased current complete folder as
+`directory` when one exists. A present value keeps its trust policy also
+without a folder. [Runner configuration](configuration.md) gives the
+repository and trust variables.
 
 The helper uses the shared folder rule and compares names as each agent
 shows them. Workspace skills win. Duplicate org names keep the first path.
@@ -99,6 +100,32 @@ The Codex view does not depend on trust. The helper
 and the trust policy.
 Claude gets skill links in an additional directory. Codex gets extra skill
 roots. Existing turns keep their folders. The next turn gets updates.
+
+Before each turn, the helper reads and expands the rules file from the
+same copy. It writes the expanded text to `~/.conductive/claude/CLAUDE.md`
+for Claude, with a comment on the first line to mark it as generated.
+The helper replaces or removes only a file with that marker. If an
+unmarked file exists, the helper keeps it and logs that the turn skips
+the org rules. For a generated file, the helper enables the `user`
+setting source. It sets `cleanupPeriodDays: 36500` to keep transcripts
+for resumed sessions. Keep user settings, skills, agents, commands,
+output styles, and `rules/` out of `~/.conductive/claude`. Claude reads
+those entries when the `user` source is enabled.
+
+API-key and ChatGPT turns use the same Codex home for a given session
+across resumes. Before each start, the helper links the top-level
+entries of the shared Codex home, including `sessions` and
+`archived_sessions`. A shared `config.toml` can use relative paths through
+those entries. The helper skips `AGENTS.md`, `AGENTS.override.md`,
+`auth.json`, `.auth-*`, and `session-homes`. It removes stale links it made
+and keeps existing session files. Codex uses the shared SQLite database
+by default.
+
+The helper writes the combined `AGENTS.md` only in the session home
+before it starts Codex. It reads member rules from the shared home as
+input. It reports rule warnings through the private runner log.
+[Org rules file](../docs/protocol/org-skills-rules-file.md) gives the
+read, import, and home rules requirements.
 
 The runner removes escaping and dangling links before publication.
 It reclaims retired copies after their last helper closes. Its startup
@@ -199,6 +226,8 @@ tools that time the first agent start after a resume.
 
 [Key code](key-code.md) lists the entry points of the runner, and the
 guides that give the entry points of each part.
+[Rules file](sdk-helper/src/providers/rules-file.ts) reads and expands
+the org rules and writes the files that the providers load.
 
 ## Related docs
 

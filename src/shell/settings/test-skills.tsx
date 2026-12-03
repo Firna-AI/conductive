@@ -1,13 +1,16 @@
+import rulesStyles from '../../ui/components/settings/SkillsRulesFile.module.css'
 import trustStyles from '../../ui/components/settings/SkillsTrust.module.css'
 import { requestLines } from '../../app/test-kit'
 import {
   orgSettingsPaths,
+  type OrgSettingsResponse,
   type SkillsRepositoryLookupResponse,
+  type SkillsRulesFileLookup,
 } from '../../shared/org-settings'
 import { byRole, queryByRole } from '../../test-support/dom-queries'
 import type { FakeApiServer } from '../../test-support/fake-api'
-import { FAKE_IDS } from '../../test-support/fixtures/core'
-import { mountScreen, settle } from '../test-mount'
+import { coreFixtures, FAKE_IDS } from '../../test-support/fixtures/core'
+import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp } from '../test-render'
 import { ComputerTab } from './ComputerTab'
 
@@ -16,6 +19,21 @@ export const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
 
 /** The settings route of Acme, which saves the skills repository. */
 export const settingsPath = orgSettingsPaths.settings(FAKE_IDS.org)
+
+/** The startup script that the admin saves while the Skills draft waits. */
+export const script = 'npm run dev'
+
+/**
+ * Saves the startup script of the tab. The answer of its save gives the
+ * settings that the server holds, also the save of another admin.
+ */
+export function saveStartupScript(view: HTMLElement): void {
+  const editor = byRole('textbox', 'Startup script', view)
+  const section = editor.closest('section')
+  if (!section) throw new Error('The Startup script section is missing.')
+  typeText(editor, script)
+  click(byRole('button', 'Save script', section))
+}
 
 /** A lookup of acme/agent-skills that found these skills, or a notice. */
 export function lookup(
@@ -28,6 +46,26 @@ export function lookup(
     clashes: [],
     ...fields,
   }
+}
+
+/**
+ * The settings of Acme, which saved acme/agent-skills untrusted, with this
+ * saved rules file and these other fields.
+ */
+export function settingsWith(
+  skillsRulesFile: string,
+  fields: Partial<OrgSettingsResponse['settings']> = {},
+): OrgSettingsResponse {
+  const { settings } = coreFixtures().settings
+  return { settings: { ...settings, skillsRulesFile, ...fields } }
+}
+
+/** What the lookup found at a saved path: a file of this size. */
+export function fileAt(
+  path: string,
+  sizeBytes: number | null,
+): SkillsRulesFileLookup {
+  return { path, kind: 'file', sizeBytes }
 }
 
 /**
@@ -95,6 +133,43 @@ export function trustOf(
   return {
     on: control.getAttribute('aria-checked') === 'true',
     hint: row?.querySelector(`.${trustStyles.hint}`)?.textContent ?? null,
+  }
+}
+
+/** The Rules file field of an admin, or `null` while it is hidden. */
+export function rulesField(view: HTMLElement): HTMLInputElement | null {
+  const input = queryByRole('textbox', 'Rules file', view)
+  if (input === null) return null
+  if (!(input instanceof HTMLInputElement)) throw new Error('No field.')
+  return input
+}
+
+/** The lines under a field, as a screen reader reads them. */
+function linesOf(input: HTMLElement): string {
+  return (input.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ')
+}
+
+/**
+ * The Rules file field that the section of an admin shows: its text, its
+ * hint, and the line of its suggestion without the button, or `null`
+ * while the field is hidden.
+ */
+export function rulesOf(
+  view: HTMLElement,
+): { value: string; hint: string; suggestion: string | null } | null {
+  const input = rulesField(view)
+  if (!input) return null
+  const line = input
+    .closest(`.${rulesStyles.field}`)
+    ?.querySelector(`.${rulesStyles.found}`)
+  return {
+    value: input.value,
+    hint: linesOf(input),
+    suggestion: line?.textContent ?? null,
   }
 }
 
