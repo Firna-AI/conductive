@@ -1,5 +1,7 @@
 import type { TextBlock } from '../../../../src/chat/markdown/agent-blocks'
 import { code, codeBlock, image, p, strong } from './agentText'
+import { branchPictures } from './files'
+import { flowDiagramLines } from './flowDiagramSource'
 import type { ChatItem } from './conversations'
 import { repositoryFolder } from './fileMentions'
 
@@ -62,6 +64,20 @@ const fileAnswer: readonly TextBlock[] = [
   ),
   codeBlock(
     'npx playwright screenshot --device="iPhone 13" http://localhost:3000/checkout .context/shots/after.png',
+  ),
+]
+
+/** The message of Cal before the answer with the SVG drawing. */
+const svgAsk = 'Can you draw the steps of the checkout for the README?'
+
+/**
+ * The answer with the SVG drawing that the agent wrote. Its Markdown image
+ * shows as a small picture, as the image of a screenshot does.
+ */
+const svgAnswer: readonly TextBlock[] = [
+  p(
+    'I drew the four steps of the checkout, with the address step marked: ',
+    image('Checkout flow', branchPictures.diagram),
   ),
 ]
 
@@ -188,5 +204,29 @@ export function answerFileConversations(history: readonly ChatItem[]) {
       },
     ],
     'file-answer-in-work': workShots,
+    'svg-answer': [
+      ...history,
+      { kind: 'user', id: 'svg-answer-ask', text: svgAsk },
+      done(
+        'svg-answer-write',
+        'edit',
+        branchPictures.diagram,
+        `+${flowDiagramLines}`,
+      ),
+      { kind: 'agent', id: 'svg-answer', blocks: svgAnswer },
+      {
+        kind: 'turn-end',
+        id: 'svg-answer-turn-end',
+        duration: '38s',
+        files: [
+          {
+            path: branchPictures.diagram,
+            change: 'added',
+            added: flowDiagramLines,
+            removed: 0,
+          },
+        ],
+      },
+    ],
   } as const satisfies Record<string, readonly ChatItem[]>
 }

@@ -116,12 +116,13 @@ failed upload, a file over 1 GB, the sent message, and the files of a
 queued first message. `app/attachments/missing` shows a Try again that
 failed, because a file of its message is no longer in the cloud computer.
 `app/files/image` shows the picture of an image file in its tab, and an
-image that the browser cannot draw. The flow `user-flows/drop-a-file` goes
+image that the browser cannot draw. Its child page `app/files/image/svg`
+shows an SVG file as a picture and as its source. The flow `user-flows/drop-a-file` goes
 from the drop of a screenshot, through Send, to its file tab.
 `app/file-mentions/answers` shows a screenshot of the agent as a small
 picture in its answer, and its child pages show the picture while it
-loads, the link while the cloud computer is stopped, and the pictures in
-the work of a turn.
+loads, the link while the cloud computer is stopped, the pictures in the
+work of a turn, and the picture of an SVG file.
 
 `app/new-workspace/files` shows the same chips in the first message of a
 new workspace, before the workspace exists. `app/new-workspace/dialog/files`

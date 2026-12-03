@@ -5,8 +5,9 @@ tree of the files, up to the limit of its report. Changes lists the files
 that the branch changes against the base branch, up to its limit, under
 the totals of the whole change. A file opens as a
 page with rendered Markdown or text with line numbers and syntax colours.
-An image file, which is a PNG, JPEG, GIF, or WebP file, opens as a
-picture, which zooms and expands. An HTML file opens its page in a frame
+An image file, which is a PNG, JPEG, GIF, WebP, or SVG file, opens as a
+picture, which zooms and expands. An SVG file also has a switch to its
+source. An HTML file opens its page in a frame
 from the files preview of the workspace. A changed file opens its unified
 diff, with the same syntax colours. A code block of rendered Markdown
 takes the same colours from its fence label. A skill tab shows the text
