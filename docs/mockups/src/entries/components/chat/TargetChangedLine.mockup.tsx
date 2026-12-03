@@ -1,5 +1,5 @@
 import { defineComponent } from '@mokly/mokly'
-import { TargetChangedLine } from '../../../components/chat/TargetChangedLine'
+import { TargetChangedLine } from '../../../../../../src/ui/components/chat/TargetChangedLine'
 import { nameLabel } from '../../../../../../src/shared/name-label'
 import { workspaceLabel } from '../../../../../../src/ui/components/workspaces/label'
 import { releaseBranch } from '../../../fixtures/branches'

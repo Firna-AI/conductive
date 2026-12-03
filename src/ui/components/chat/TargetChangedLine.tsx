@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react'
 import { ArrowUpRight, GitPullRequestArrow } from 'lucide-react'
-import { classes } from '../../../../../src/ui/components/common/classes'
-import branchStyles from '../../../../../src/ui/components/chat/ContinuedLine.module.css'
-import lineStyles from '../../../../../src/ui/components/chat/StopLine.module.css'
-import {
-  targetCallNote,
-  targetGitHubNote,
-} from '../../../../../src/ui/components/chat/targetChangedCopy'
+import { classes } from '../common/classes'
+import branchStyles from './ContinuedLine.module.css'
+import lineStyles from './StopLine.module.css'
+import { targetCallNote, targetGitHubNote } from './targetChangedCopy'
 import styles from './TargetChangedLine.module.css'
 
 /**

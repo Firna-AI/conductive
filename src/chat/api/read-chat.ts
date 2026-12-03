@@ -16,6 +16,7 @@ import { readStopRequester } from './read-stop'
 import { readCapabilityChangeNote } from './read-capability-change'
 import { readChangedFile } from './read-changed-file'
 import { readContinued, readRepositoryChanged } from './read-continued'
+import { readTargetChanged } from './read-target-changed'
 import { readWatchNotice } from './read-watch-notice'
 import {
   count,
@@ -196,6 +197,8 @@ export function readChatEvent(source: Record<string, unknown>): ChatEvent {
       return readContinued(source)
     case 'workspace.repository-changed':
       return readRepositoryChanged(source)
+    case 'workspace.target-changed':
+      return readTargetChanged(source)
     case 'capabilities.changed':
       return readCapabilityChangeNote(source)
     case 'session.watch-notice':

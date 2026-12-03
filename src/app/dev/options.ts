@@ -39,6 +39,10 @@ const CONVERSATIONS = [
   'wake-stopped',
   'wake-other-workspace',
   'wake-during-turn',
+  'retargeted',
+  'retargeted-by-member',
+  'retargeted-pull-request',
+  'retargeted-on-github',
 ] as const satisfies readonly RecordedChatScenario[]
 
 /** The run lists of Review pull requests that the mockups also draw. */

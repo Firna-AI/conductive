@@ -316,8 +316,10 @@ Tags: ui
 
 Depends on: 1, 7
 
-- [ ] Move `TargetChangedLine.tsx` and its CSS module from `docs/mockups/src/components/chat/` to `src/ui/components/chat/`, and keep the mockup entry. Show the note in the chat as the mockup shows, beside `src/ui/components/chat/ContinuedLine.tsx`. Compare it with `app/banner/retargeted` and its three variants on desktop and phone.
-- [ ] Test the note. Compare it with its mockup on desktop and on a phone.
+- [x] Move `TargetChangedLine.tsx` and its CSS module from `docs/mockups/src/components/chat/` to `src/ui/components/chat/`, and keep the mockup entry. Show the note in the chat as the mockup shows, beside `src/ui/components/chat/ContinuedLine.tsx`. Compare it with `app/banner/retargeted` and its three variants on desktop and phone.
+- [x] Test the note. Compare it with its mockup on desktop and on a phone.
+  - My calls, 3 December 2026: the app skips a note whose source it does not know and keeps reading the next events, as the other note readers do. The four development chats `retargeted`, `retargeted-by-member`, `retargeted-pull-request`, and `retargeted-on-github` copy the mockup chats and change no stored target.
+  - Screenshots in `.context/agent-target-branch-change/m8-screens/`.
 
 ## Milestone 9: Verification, commit, review, and pull request
 

@@ -9,7 +9,10 @@ Without `?conversation=`, a working workspace has a running recorded chat.
 Other recorded workspaces have a finished chat. An explicit conversation
 option overrides this default, including queued chats that show no spinner.
 `dev/options.ts` lists the values. The `wake-` values give the wakes of a
-watch, as the mockups draw them at `app/chat/wakes`.
+watch, as the mockups draw them at `app/chat/wakes`. The `retargeted`
+values give the notes of a new target branch, as the mockups draw them at
+`app/banner/retargeted`. They change no target, so the pull request bar
+still names `main`.
 
 `dev/workspace-routes.ts` gives the detail and seed of a workspace with
 the cutoff of its own event log. Resume gives its event number. Each

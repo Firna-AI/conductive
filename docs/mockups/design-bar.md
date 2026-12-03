@@ -80,12 +80,11 @@ Continue, the note of a new target branch, and the merge queue.
     first line of a linked session. It takes no fixtures.
   - Each session shows a note for each new target branch, from retarget
     decision 5 B, as `app/banner/retargeted` shows. `TargetChangedLine` in
-    `src/components/chat/` draws it centred and muted, as the note of
-    Continue, with the icon of a pull request and the new target in the
-    font of the branch of the bar. `targetChangedCopy.ts` beside it holds
-    the words. It takes no fixtures, so it can move to
-    [`src/ui/components/chat/`](../../src/ui/components/chat/) when the app
-    draws the note.
+    [`src/ui/components/chat/`](../../src/ui/components/chat/) draws it for
+    the app and the mockups, centred and muted, as the note of Continue,
+    with the icon of a pull request and the new target in the font of the
+    branch of the bar. `targetChangedCopy.ts` beside it holds the words. It
+    takes no fixtures.
     - A call of an agent names the member who sent the message, "You" to
       that member, and the session chip of the session of the agent, as a
       wake line names a session: "Priya Raman changed the target branch to

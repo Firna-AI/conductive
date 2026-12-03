@@ -1,9 +1,14 @@
 import { CircleAlert } from 'lucide-react'
+import type { WorkspaceTargetChanged } from '../../shared/chat-events'
 import type { UserMessage } from '../../shared/generated/UserMessage'
 import { CapabilityChangeLine } from '../../ui/components/chat/CapabilityChangeLine'
 import { ContinuedLine } from '../../ui/components/chat/ContinuedLine'
 import { RepositoryChangedLine } from '../../ui/components/chat/RepositoryChangedLine'
 import { StopLine, type StopSource } from '../../ui/components/chat/StopLine'
+import {
+  TargetChangedLine,
+  type TargetNoteSource,
+} from '../../ui/components/chat/TargetChangedLine'
 import { WakeLine } from '../../ui/components/chat/WakeLine'
 import { classes } from '../../ui/components/common/classes'
 import { Notice } from '../../ui/components/common/Notice'
@@ -86,6 +91,27 @@ function stopSource(attribution: StopFacts['attribution']): StopSource {
 export function StoppedLine(props: { facts: StopFacts }) {
   const { facts } = props
   return <StopLine notes={facts.notes} source={stopSource(facts.attribution)} />
+}
+
+/**
+ * What gave the workspace its new target branch, as its note names it: the
+ * member who sent the message, "You" to that member, with the chip of the
+ * session of the agent, or the pull request with its address on GitHub.
+ */
+function targetSource(
+  source: WorkspaceTargetChanged['source'],
+  readers: ChatReaders,
+): TargetNoteSource {
+  if (source.kind === 'github') {
+    const { number, url } = source.pullRequest
+    return { kind: 'github', number, href: url }
+  }
+  const { id, workspaceId } = source.session
+  return {
+    kind: 'call',
+    who: continuedBy(source.member, readers),
+    session: <SessionLinkText sessionId={id} workspaceId={workspaceId} />,
+  }
 }
 
 export interface ItemActions {
@@ -171,6 +197,14 @@ export function ItemView(props: {
           branch={item.displayBranch ?? item.branch}
           repository={item.repository.fullName}
           who={continuedBy(item.member, props.readers)}
+        />
+      )
+    case 'target-changed':
+      // The new target shows by its label, or by its real name without one.
+      return (
+        <TargetChangedLine
+          source={targetSource(item.note.source, props.readers)}
+          target={item.note.displayBaseBranch ?? item.note.baseBranch}
         />
       )
     case 'wake': {
