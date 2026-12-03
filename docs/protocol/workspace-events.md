@@ -52,6 +52,28 @@ the change that gives a new tab the state of a workspace from reads.
   workspace until the tab reads it, and that memory has a fixed limit. A
   replay of the whole history on one connection was rejected, because a
   long history then stopped the workspace.
+- An open tab checks that each of its event connections still reaches
+  the workspace. The workspace answers once when the connection opens.
+  Then the tab checks about every 25 seconds, when the page shows again,
+  and when the network comes back.
+- When a check gets no answer within about 10 seconds, the tab connects
+  again after the last event that it got. While the page shows, a last
+  answer older than about 35 seconds, as after a sleep of the computer,
+  also makes the tab connect again.
+- The tab then tries again after about a second. Each failed try makes the
+  next wait longer, up to about 15 seconds.
+- A workspace whose first message on a connection is not the answer does
+  not answer checks. The tab then sends no checks on that connection.
+- When no message comes within about 10 seconds of the open, the tab
+  connects again. Each such connection in a row waits twice as long for
+  its first message, up to about 160 seconds.
+- A check is not activity. It never starts a stopped cloud computer.
+- Reason: after a sleep or a change of network, a connection can look
+  open but get nothing. The chat then shows old state, such as Working for
+  a turn that has ended. A check only when the page shows again was
+  rejected, because a connection can also die while the page shows.
+  Regular checks alone were rejected, because a tab then shows old state
+  for up to 35 seconds after a wake.
 - The chat shows each event of a session once and in event order, also
   when earlier history arrives after newer events.
 - While the earlier history loads, the chat says so above the messages

@@ -51,6 +51,7 @@ On a Mac, hold Cmd and click a link to open it.
 On Windows and Linux, hold Ctrl and click it.
 On a touch screen, tap the link.
 A local address, such as `http://localhost:3000`, opens **Preview** at its port.
+A preview link that an agent gives opens its server in **Preview**.
 Other links open in a new browser tab.
 When a program shows a link with a label, its hint names the website that it opens.
 
@@ -342,8 +343,11 @@ A copied preview address grants no access by itself.
 
 Ask an agent to list, open, or close previews.
 To open a preview, give the agent your server's port.
+When the port already has an open preview, the agent gives its link.
 It can do this in any workspace of the same org.
 Previews that agents open need sign-in and workspace access.
+When the agent gives the preview link in its reply, click the link to show its server in **Preview**.
+If that preview has ended, the link opens a new preview of the same port.
 
 ## Recover from a connection error
 

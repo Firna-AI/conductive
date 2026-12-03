@@ -75,7 +75,10 @@ describe('createLiveServices', () => {
       )
       expect(addresses).toEqual([
         [
-          socketOrigin + workspaceEventsPath('org-one', 'workspace-one', 7),
+          socketOrigin +
+            workspaceEventsPath('org-one', 'workspace-one', 7, {
+              checks: true,
+            }),
           undefined,
         ],
         [
@@ -94,6 +97,45 @@ describe('createLiveServices', () => {
       )
     },
   )
+
+  test('checks an answered event socket when the window goes back online and when the page shows again', () => {
+    window.location.href = 'http://127.0.0.1:5173/account'
+    const sockets: EventTarget[] = []
+    const sent: string[] = []
+    class Socket extends EventTarget {
+      constructor() {
+        super()
+        sockets.push(this)
+      }
+      send(frame: string) {
+        sent.push(frame)
+      }
+      close() {}
+    }
+    vi.stubGlobal('WebSocket', Socket)
+    const services = createLiveServices(
+      window,
+      'http://127.0.0.1:5173',
+      'same-origin',
+    )
+    const stop = services.events.open(
+      { orgId: 'org-one', workspaceId: 'workspace-one', afterEventNumber: 7 },
+      { message: () => {}, closed: () => {} },
+    )
+    const [socket] = sockets
+    const answer = () =>
+      socket.dispatchEvent(
+        new MessageEvent('message', { data: '{"type":"browser.pong"}' }),
+      )
+    socket.dispatchEvent(new Event('open'))
+    answer()
+    window.dispatchEvent(new Event('online'))
+    expect(sent).toEqual(['{"type":"browser.ping"}'])
+    answer()
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(sent).toEqual(['{"type":"browser.ping"}', '{"type":"browser.ping"}'])
+    stop()
+  })
 
   test('uploads a raw part on the page origin with the cookie and measured progress through native XHR', async () => {
     window.location.href = 'http://127.0.0.1:5173/account'

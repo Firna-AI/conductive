@@ -35,6 +35,11 @@ export interface PreviewRoute {
    * the address.
    */
   port: number | null
+  /**
+   * The address is the link of a preview, which the shell resolves. The
+   * page waits until the shell replaces the address.
+   */
+  waiting?: boolean
   /** The address of the tab of one preview. */
   href: (previewId: string) => string
   /** Goes to the address of one preview without a page load. */
@@ -113,7 +118,9 @@ function PreviewToolBody(props: PreviewToolProps) {
   const reloadList = () => dispatch({ type: 'load' })
 
   let content
-  if (state.load?.state === 'loading') {
+  // A link address waits from the first render, so the frame of another
+  // preview never shows first.
+  if (state.load?.state === 'loading' || route.waiting === true) {
     content = <ToolWaiting label="Loading previews" />
   } else if (state.load?.state === 'failed') {
     content = (

@@ -29,7 +29,9 @@ interface FakeGitHubGitInput {
 export class FakeGitHubGit {
   private readonly input: FakeGitHubGitInput
   readonly requests: GitRequest[] = []
+  readonly fetchPackObjectCounts: number[] = []
   readFailure: 'none' | 'denied' | 'unavailable' = 'none'
+  rejectNextUploadPack = false
   denyPush = false
   beforeReceive: (() => Promise<void>) | undefined
   private readonly server = createServer((request, response) => {
@@ -107,6 +109,16 @@ export class FakeGitHubGit {
       response.end('GitHub request refused')
       return
     }
+    if (
+      this.rejectNextUploadPack &&
+      request.method === 'POST' &&
+      url.pathname.endsWith('/git-upload-pack')
+    ) {
+      this.rejectNextUploadPack = false
+      response.writeHead(503)
+      response.end('Git upload-pack refused')
+      return
+    }
     if (isPush && this.beforeReceive) {
       const beforeReceive = this.beforeReceive
       this.beforeReceive = undefined
@@ -160,7 +172,13 @@ export class FakeGitHubGit {
       if (name.toLowerCase() === 'status') status = Number(value.split(' ')[0])
       else response.setHeader(name, value)
     }
+    const body = bytes.subarray(split + 4)
+    if (url.pathname.endsWith('/git-upload-pack')) {
+      const header = body.indexOf('PACK')
+      if (header >= 0 && header + 12 <= body.length)
+        this.fetchPackObjectCounts.push(body.readUInt32BE(header + 8))
+    }
     response.writeHead(status)
-    response.end(bytes.subarray(split + 4))
+    response.end(body)
   }
 }

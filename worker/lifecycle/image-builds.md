@@ -77,11 +77,26 @@ settings. A successful build or refresh also gets an added build when its
 repositories lack a chosen repository and the newest build succeeded.
 Its `cleanup-build` phase keeps that work through coordinator
 reconstruction. `cleanupBuild` in [`build-execution.ts`](build-execution.ts)
-finishes resource cleanup before `startAddedImageBuild` in
+finishes resource cleanup before `startFollowingBuild` in
 [`first-image-build.ts`](first-image-build.ts) starts the added build.
 The added build uses the first admin who is not suspended. A failed start
 keeps the published image and writes one fixed warning. A failed build
 starts no added build. A refresh after a failed build gets none either.
+
+Build computer, Try again, and Done pass `requested: true` to `startImageBuild`.
+During a refresh, `requestBuildAfterRefresh` in
+[`build-request.ts`](build-request.ts) saves the admin in
+`image_build_jobs.requested_build_user_id`, only while the refresh runs.
+When the refresh ended after the first read, the click starts the build at
+once. `startFollowingBuild` in [`first-image-build.ts`](first-image-build.ts)
+runs where a job becomes `done`: at the end of `cleanupBuild`, and in the
+failure path without a provider. It takes the request once and starts the
+build for that admin, else the added build. A failed start writes the
+`requested_image_build_start_failed` warning. A new build that is not a
+switch build clears each saved request of the org in its insert batch, in
+`insertBuild` of [`build-admission-data.ts`](build-admission-data.ts), so a
+refresh that ends later starts no second build. The build readers return
+`buildRequested: true` for a running refresh with a request.
 
 A job that fails while the image coordinator advances it writes the
 `image_build_failed` warning, in `handleImageBuildFailure` of
@@ -176,16 +191,22 @@ step saved.
 The save step of each build and refresh measures the free storage of the
 image, as [The org image](../../docs/protocol/org-image.md#the-org-image)
 requires. While the job has no snapshot name, `measureImageStorage` in
-[`image-storage.ts`](image-storage.ts) runs `df` on the home folder after
-the command journals are removed. `saveImageStorage` writes the size and
-the "Avail" bytes to `image_builds.storage_total_bytes` and
-`storage_free_bytes`. A repeat of the step writes the same columns again.
-A failed or unreadable `df` records the `image_storage_unmeasured` warning
-and leaves both columns null, and the save goes on.
+[`image-storage.ts`](image-storage.ts) runs `df` on `/` after the command
+journals are removed. The root file system is available before the home
+folder restore ends. Build sandboxes get no disk line variable or hold.
+`saveImageStorage` writes the raw "Size", "Avail", and "Used" bytes to
+`image_builds.storage_total_bytes`, `storage_free_bytes`, and
+`storage_root_used_bytes`. A repeat of the step writes the same columns
+again. A failed or unreadable `df` records the `image_storage_unmeasured`
+warning and the image save continues.
 
-`BUILD_STORAGE_COLUMNS` gives the two fields of `ImageBuild` to the build
-list and the build snapshot. It returns them only for a good build of the
-org's current provider account, and null for every other row.
+Build history, details, and log streams show storage only for good builds
+of the org's current provider account. For an account with a disk line,
+`readBuildStorage` uses the full current line as the total. It subtracts
+the measured used bytes from the line to get free space, with a minimum
+of zero. It returns null for both fields when the row has no root usage
+measurement. An account without a disk line uses the saved size and
+available bytes.
 
 ## Step records
 

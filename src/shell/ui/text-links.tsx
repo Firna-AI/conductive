@@ -17,8 +17,8 @@ interface PortPreviews {
 
 /**
  * What a screen gives the links of untrusted text, such as chat text: the
- * origin of the app host with the check for a page of the app, and the
- * port previews of its workspace. A link of the app opens its page through
+ * origin of the app host with the page of the app that an address opens,
+ * and the port previews of its workspace. A link of the app opens its page through
  * the navigation of the app, as `AppLink` does.
  */
 export interface LinkOpening extends WebLinkContext {
@@ -64,7 +64,7 @@ const LinkStateContext = createContext<LinkState>({
 })
 
 /** Outside a screen that opens links, no address is a page of the app. */
-const outside: WebLinkContext = { appOrigin: '', isAppPage: () => false }
+const outside: WebLinkContext = { appOrigin: '', appPage: () => null }
 
 /**
  * Where an address leads. Outside a screen, every accepted address is a

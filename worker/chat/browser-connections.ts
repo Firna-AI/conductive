@@ -1,3 +1,4 @@
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PONG } from '../../src/shared/events'
 import type { WorkspaceLinkContext } from '../data/workspace-link'
 import type {
   WorkspaceSockets,
@@ -40,7 +41,7 @@ export class BrowserConnections extends BrowserTabs {
     this.native = native
     native?.sockets.register('browser', {
       restore: (socket, state) => this.restoreSocket(socket, state),
-      message: async () => undefined,
+      message: async (socket, _state, value) => this.answerCheck(socket, value),
       close: (socket, state) => this.closeSocket(socket, state),
     })
   }
@@ -149,6 +150,22 @@ export class BrowserConnections extends BrowserTabs {
     this.connections.set(socket, peer)
     await this.restore(peer, saved.registration, this.stateWriter(state.id))
     return true
+  }
+
+  /**
+   * Answers the check frame of a tab whose access still holds. A tab whose
+   * access ended gets no answer, and its socket closes.
+   */
+  private answerCheck(socket: WebSocket, value: string | ArrayBuffer): void {
+    if (value !== EVENT_SOCKET_PING) return
+    const peer = this.connections.get(socket)
+    if (!peer) return
+    try {
+      this.check(peer)
+    } catch {
+      return
+    }
+    socket.send(EVENT_SOCKET_PONG)
   }
 
   private async closeSocket(

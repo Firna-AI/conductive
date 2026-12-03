@@ -1,5 +1,9 @@
 import type { WorkspaceToRunner } from '../../src/shared/generated/WorkspaceToRunner'
-import type { WorkspaceSocketMessage } from '../../src/shared/events'
+import {
+  EVENT_SOCKET_CHECKS,
+  EVENT_SOCKET_PONG,
+  type WorkspaceSocketMessage,
+} from '../../src/shared/events'
 import { HttpError, warnUnexpectedError } from '../http'
 import type { WorkspaceChat } from './backend'
 import type { BrowserAccess } from './browser-authorization'
@@ -37,7 +41,9 @@ function socketPair(request: Request) {
  * Answers the events socket once the tab is registered, before its history.
  * A refusal before then is the HTTP reply. The history pages follow the
  * handshake, so the tab reads them while the replay goes on. The replay
- * closes the socket itself when it fails. The route logs the failure.
+ * closes the socket itself when it fails. The route logs the failure. A tab
+ * that asks for checks first gets one check answer, so it knows that this
+ * workspace answers its checks.
  */
 export async function browserUpgrade(
   chat: WorkspaceChat,
@@ -45,7 +51,9 @@ export async function browserUpgrade(
   access: BrowserAccess,
 ): Promise<Response> {
   const { client, server } = socketPair(request)
-  const after = afterNumber(new URL(request.url))
+  const url = new URL(request.url)
+  const after = afterNumber(url)
+  const checks = url.searchParams.get(EVENT_SOCKET_CHECKS) === '1'
   const peer = {
     send: (message: WorkspaceSocketMessage) =>
       server.send(JSON.stringify(message)),
@@ -55,7 +63,10 @@ export async function browserUpgrade(
   const ready = new Promise<void>((resolve) => {
     registered = resolve
   })
-  const replay = chat.subscribe(access, after, peer, server, () => registered())
+  const replay = chat.subscribe(access, after, peer, server, () => {
+    if (checks) server.send(EVENT_SOCKET_PONG)
+    registered()
+  })
   try {
     await Promise.race([ready, replay])
   } catch (error) {

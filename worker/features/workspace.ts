@@ -122,7 +122,7 @@ export class WorkspaceFeatures {
     if (/\/services(?:\/.*)?$/.test(path)) return this.services(request)
     if (/\/terminal(?:\/.*)?$/.test(path)) return this.terminal.fetch(request)
     if (path.endsWith('/desktop')) return this.desktop.fetch(request)
-    if (/\/previews(?:\/[^/]+)?$/.test(path)) {
+    if (/\/previews(?:\/[^/]+(?:\/state)?)?$/.test(path)) {
       const response = await this.previews.fetch(request)
       if (response.status < 400) await this.publishRevocations(workspaceId)
       await this.schedulePreview(

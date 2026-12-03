@@ -87,6 +87,7 @@ export function useToolNavigation(context: WorkspaceContext): ToolNavigation {
   const placeTool = place?.tool ?? null
   const placePreview = place?.previewId ?? null
   const placePort = place?.port ?? null
+  const placeLink = place?.linkId ?? null
   const saved = useSavedView(savedView)
   const known = useViewKnown(savedView)
   useEffect(() => {
@@ -106,11 +107,20 @@ export function useToolNavigation(context: WorkspaceContext): ToolNavigation {
     return {
       previewId: placeTool === 'preview' ? placePreview : null,
       port: placePort,
+      waiting: placeTool === 'preview' && placeLink !== null,
       href: previewHref,
       navigate: (id) => navigation.push(previewHref(id)),
       replace: (id) => navigation.replace(previewHref(id)),
     }
-  }, [org.id, workspace.id, placeTool, placePreview, placePort, navigation])
+  }, [
+    org.id,
+    workspace.id,
+    placeTool,
+    placePreview,
+    placePort,
+    placeLink,
+    navigation,
+  ])
   return {
     tool: shownTool(placeTool ?? saved?.tool ?? 'terminal'),
     href,
