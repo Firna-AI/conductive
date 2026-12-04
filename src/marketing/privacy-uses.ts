@@ -117,11 +117,12 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
       text`Keys and logins: the env var values and agent logins of each
         org, the values of its secrets, and your personal agent logins. An
         own endpoint login holds the endpoint address and its key.
-        ${productName} stores these values encrypted. It
-        uses a login only for the turns of sessions on it, including
-        automation runs. The one
-        exception is that ${productName} reads an own endpoint's model list
-        with its key, at the times in Endpoint models below.
+        ${productName} stores these values encrypted. For model requests,
+        it uses a login only for turns in sessions on that login,
+        including automation runs. For image requests, it uses the
+        sender's default Codex login in the org, as described in Image
+        generation below. It reads an own endpoint's model list with its
+        key at the times in Endpoint models below.
         A personal login serves the sessions that its owner starts on it.
         Other members use a personal login in those sessions only when its
         owner allows it. Each member can send messages on a session's org

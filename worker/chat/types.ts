@@ -151,6 +151,7 @@ export interface ChatDependencies {
     workspaceId: string,
     sessionId: string,
   ): Promise<RunnerCapabilities | null>
+  hasImageLogin(workspaceId: string, senderId: string): Promise<boolean>
   /** The record repository and the stored folders, or null without them. */
   readRepository(workspaceId: string): Promise<RunnerRepositoryRecord | null>
   readCommitAuthor: (userId: string) => Promise<CommitAuthor | null>

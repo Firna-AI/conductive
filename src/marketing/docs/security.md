@@ -12,7 +12,7 @@ Members can use the files and tools of workspaces that are not archived.
 Their terminal access can reach credentials available on a workspace's cloud computer.
 
 Work in an org with people you trust with your code, agent logins, and GitHub access.
-A personal agent login's share setting controls whose messages spend that login.
+Your personal login's share setting controls who can use it for model requests in the sessions you start with it.
 It does not hide credentials available to code or terminal users on the same computer.
 It does not stop them from using those credentials.
 Each member can spend the org login in sessions on it.
@@ -38,6 +38,7 @@ A wake that joins a running turn keeps that turn's sender.
 | Action | Account or person it uses |
 | --- | --- |
 | Agent model use | The session's personal or org login, including a chosen endpoint |
+| Image generation | The turn sender's default Codex login in the org, if it is an OpenAI API key or ChatGPT sign-in |
 | Git and GitHub CLI in a turn | The turn sender's GitHub account |
 | GitHub commands in any workspace terminal | The workspace owner's GitHub account |
 | GitHub CLI outside a turn | The workspace owner's GitHub account |
@@ -89,6 +90,7 @@ Every org member can Continue after a merge, but their GitHub account needs repo
 Every org member can also change a workspace's repository, and their GitHub account needs read access to the new repository for its fetch.
 
 - [Use the merge queue](/docs/pull-requests#merge-queue)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Understand what agents can reach
 
@@ -133,6 +135,7 @@ The tools can:
 - Create and delete sections.
 - Open and close private previews.
 - Run a command with a secret that the session may use, or ask members to allow it.
+- Make images with a usable OpenAI API key or ChatGPT sign-in as the turn sender's default Codex login.
 
 An agent can archive the workspace where it runs, which ends its turn.
 Tool messages follow the receiving session's login rules.

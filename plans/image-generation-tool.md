@@ -184,22 +184,23 @@ pays for an image.
 
 ## Milestone 2: The image tool flag in the turn command
 
-Depends on: 1
+Depends on: none. It changes no doc, and the design of this plan gives
+its contract, so it runs beside Milestone 1.
 
 The Worker finds the image login at each turn start and sends the flag.
 
-- [ ] Add an optional image tool flag to `RunnerTurn::Turn` in
+- [x] Add an optional image tool flag to `RunnerTurn::Turn` in
       `crates/cnd-runner-interface/src/runner_commands.rs`, with
       `serde(default)`. Regenerate the TypeScript with
       `cargo run -p cnd-runner-interface --example export_bindings`.
-- [ ] Add one Worker function that gives the image login of a sender in
+- [x] Add one Worker function that gives the image login of a sender in
       an org: the default Codex login, when it is an OpenAI API key or a
       ChatGPT sign-in that the app can use. Reuse the default login code
       of the org logins.
-- [ ] Set the flag in each `turn` command that the workspace Durable
+- [x] Set the flag in each `turn` command that the workspace Durable
       Object sends, also for a wake, a late secret answer, and an
       automation run.
-- [ ] Add Worker tests: the flag for an API key, a ChatGPT sign-in, and an
+- [x] Add Worker tests: the flag for an API key, a ChatGPT sign-in, and an
       org login with its switch on. No flag for an own endpoint, a refused
       renewal, or no Codex login.
 

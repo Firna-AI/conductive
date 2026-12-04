@@ -138,6 +138,22 @@ The row shows **Connected** after either connection succeeds.
 Choose a model for the connected agent when you send a message.
 The message box asks you to connect only when no usable personal or org login serves the agent.
 
+## Generate images
+
+Ask an agent powered by Claude or Codex to make an image.
+The tool uses OpenAI's `gpt-image-2`.
+When your message starts the turn, the tool uses your default Codex login for that org.
+This is the login that would serve you in a new Codex session.
+The tool is available only when that login is a usable OpenAI API key or ChatGPT sign-in.
+
+OpenAI bills the account of an API key per image.
+The org's OpenAI API key pays when it is your default Codex login, including in a Claude session.
+A ChatGPT sign-in uses the image limits of your plan.
+
+Conductive sends the prompt and any reference images to OpenAI.
+The image tool saves the result on the workspace's cloud computer.
+Conductive keeps no copy when it sends the image to the workspace.
+
 ## Connect an own endpoint
 
 Connect the endpoint separately for each agent that will use it.

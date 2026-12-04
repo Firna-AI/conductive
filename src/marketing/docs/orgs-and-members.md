@@ -124,7 +124,10 @@ You need no personal login when the org login serves you.
 Automation runs follow the same rule for their owner.
 The org login stays when the admin who connected it leaves.
 
+The org's OpenAI API key pays for images if it is the default Codex login of the member whose message started the turn.
+
 - [Connect and manage an org login](/docs/agent-logins#use-an-org-login)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Choose the org colour
 
