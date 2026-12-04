@@ -1,0 +1,293 @@
+# Image generation tool for agents
+
+Status: Active. On branch `calummoore/openai-image-generation-limitation-3c36`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+
+No agent in a Conductive workspace can make an image today. A Codex
+session on an OpenAI API key gets no image tool from Codex. A Codex
+session on a ChatGPT sign-in gets the built-in `image_gen` tool, but the
+model gateway refuses its route, `POST /backend-api/codex/images/generations`.
+A Claude session has no image tool at all. A local probe of Codex 0.167.0
+showed each of these facts. Its log is in `.context/image-generation-tool/`.
+
+This change adds one workspace tool, `generate_image`, for Claude and
+Codex agents alike. The Worker makes the image with the Codex login of the
+sender and the model `gpt-image-2`. The tool writes the image to a file in
+the sandbox. The login never reaches the sandbox. The change does not cover
+other image models, other image providers, transparent backgrounds, a
+picture of the image in the tool row of the chat, or own endpoint logins.
+
+## Decisions
+
+- **Image decision 1, 4 December 2026.** Root question: how should agents
+  in a workspace generate images? Cal chose C: a Conductive image tool for
+  every agent. His words were "ok, lets go with C". The alternatives were:
+  - A. No code. An OpenAI API key as an org secret, used through
+    `run_with_secrets` and the fallback script of the Codex image skill.
+    It was not chosen, because each org must store a separate key, and
+    Claude agents get no tool.
+  - B. The gateway forwards the Codex image routes for a ChatGPT sign-in.
+    It was not chosen, because only Codex sessions on a ChatGPT sign-in
+    benefit.
+- **Image decision 2, 4 December 2026.** Cal set two limits on option C:
+  "only add the tool if codex login is provided - uses gpt-image-2". So
+  an agent gets the tool only when a Codex login can pay for the image,
+  and the model is always `gpt-image-2`.
+- The options check of the `implementation-review` skill did not run for
+  these decisions. Cal had already answered them when they went into this
+  plan.
+
+## Design
+
+### Terms
+
+- **Image login:** the Codex login that pays for the images of a turn. It
+  is the default Codex login of the sender in the org of the workspace, as
+  [The default login](../docs/protocol/org-logins.md#the-default-login)
+  says, when its kind is an OpenAI API key or a ChatGPT sign-in.
+- **Image tool flag:** a field of the `turn` command that tells the runner
+  that the turn has an image login.
+
+### The flow
+
+1. The workspace Durable Object starts a turn. It looks up the image login
+   of the sender. When one exists, the `turn` command carries the image
+   tool flag.
+2. The runner gives the flag to the workspace tools of the agent process,
+   as the env var `CONDUCTIVE_IMAGE_TOOL=1`. Each turn starts a new agent
+   process, so the flag follows the sender of each turn.
+3. With the flag, the MCP server lists `generate_image`, and the CLI
+   accepts `conductive images generate`. Without it, the MCP server does
+   not list the tool, and the CLI refuses the command with a message that
+   names the missing Codex login.
+4. The tool sends the prompt, the size, the quality, and up to four
+   reference images to the Worker route `POST /v1/tools/images/generate`,
+   with the workspace token and the turn ID.
+5. The Worker checks the calling turn and the sender, as each write does.
+   It looks up the image login again, because the login can change during
+   the turn. Without one, it refuses with HTTP 403 and the error code
+   `image_login_required`.
+6. The Worker calls OpenAI with the image login and `gpt-image-2`:
+   - An OpenAI API key calls `https://api.openai.com/v1/images/generations`,
+     or `/v1/images/edits` when the call has reference images.
+   - A ChatGPT sign-in calls `/backend-api/codex/images/generations`, or
+     `/backend-api/codex/images/edits`, on the workspace backend that
+     OpenAI selects. The call goes through the egress container, and it
+     reuses the token renewal and the routing of the model gateway.
+7. The Worker returns the image as base64 PNG data, with the revised
+   prompt when OpenAI gives one. It keeps no copy.
+8. The tool writes the PNG file to the path that the call names, or to
+   `.context/images/<time>-<short id>.png` in the repository folder. The
+   reply gives the path, the pixel size, and the revised prompt. It never
+   holds the image data.
+
+### Design calls
+
+These are my calls under the decision test, each dated 4 December 2026.
+
+- The image login is the default Codex login of the sender, also in a
+  Codex session on another login. Reason: one rule then serves Claude and
+  Codex sessions, as the default login already serves the sessions, the
+  agent tools, and the automation runs.
+- An own endpoint login gives no image tool. Reason: the app cannot know
+  whether an endpoint serves the Images API, so the tool would fail for
+  many endpoints. A later change can add it.
+- The CLI keeps the command in its help, and refuses it without the flag.
+  The MCP server hides the tool. Reason: the help of the CLI is static,
+  and an MCP tool list is what the agent reads to choose a tool.
+- The Worker checks the image login again at each call. The flag only
+  decides what the agent sees. Reason: agent code can set the env var, and
+  a login can change during a turn.
+- The call takes reference images in the first version. Reason: the first
+  task that needs the tool, the match-cut key frames of a launch video,
+  needs a sketch and a photo with the same composition. Codex's own image
+  tool also takes reference images.
+- Limits: a prompt of up to 32,000 characters, as OpenAI allows. Up to
+  four reference images, PNG, JPEG, or WebP, of up to 20 MiB together.
+  `size` is `auto` or a `WIDTHxHEIGHT` that `gpt-image-2` accepts.
+  `quality` is `low`, `medium`, `high`, or `auto`. The defaults are `auto`.
+- A Codex session on a ChatGPT sign-in runs with
+  `features.image_generation=false`. Reason: the gateway refuses the
+  route of the built-in tool, so its calls always fail, and
+  `generate_image` replaces it.
+- The Codex settings give the `conductive` MCP server a tool timeout of
+  10 minutes. Reason: Codex stops an MCP call after 60 seconds by default,
+  and an image can take two minutes or more.
+- The agent instructions name the tool in one sentence, only for a turn
+  with the flag. They say to show the image as a Markdown image in the
+  reply.
+- The tool row of the chat stays the generic row of a workspace tool. The
+  agent shows the image in its answer. So the change has no screen and no
+  mockup work.
+
+### Compatibility
+
+- The image tool flag is an optional field. An older runner ignores it, so
+  its agents get no tool. An older Worker sends no flag.
+- An older `conductive` program lists no tool, also with the flag.
+- The route is new, so no older caller uses it.
+
+### Risks to check
+
+- The probe showed only the request of the ChatGPT image route, with a fake
+  server. The answer shape, the sizes that it accepts, and the form of an
+  edit request need a check with a real ChatGPT sign-in.
+- An image login that is a ChatGPT sign-in spends the image limits of the
+  plan of that member. An OpenAI API key bills its account per image. The
+  org login rule changes, so the legal pages and the guides must say this.
+
+Contract owners:
+
+- [Agent tools](../docs/protocol/agent-tools.md) and
+  [Agent tool access](../docs/protocol/agent-tool-access.md).
+- A new protocol page, `docs/protocol/image-calls.md`.
+- [Org logins](../docs/protocol/org-logins.md) and
+  [Tokens and secrets](../docs/protocol/tokens-and-secrets.md).
+- [Model gateway: requests and answers](../docs/protocol/model-gateway-requests.md),
+  for the ChatGPT egress that the image call reuses.
+- [Isolation](../docs/protocol/isolation.md).
+- The [tools README](../tools/README.md), the
+  [cnd-tools README](../crates/cnd-tools/README.md), the
+  [Worker tools README](../worker/tools/README.md), the
+  [model gateway README](../worker/model-gateway/README.md), and the
+  [runner README](../runner/README.md).
+
+## Milestone 1: Documentation and protocol
+
+Depends on: none
+
+The protocol docs state the image call, its access, the image login, and
+the changed use of the org login. The legal pages and the guides say who
+pays for an image.
+
+- [ ] Add `docs/protocol/image-calls.md`: the image login, the flag, the
+      route, its inputs and limits, its error codes, the upstream of each
+      login kind, the file that the tool writes, and the design calls
+      above with their reasons.
+- [ ] Update `docs/protocol/agent-tools.md`: 28 Worker calls, with the
+      image call in the list and a link to the new page.
+- [ ] Update `docs/protocol/agent-tool-access.md`: the image call is a
+      write, and it uses the image login of the sender.
+- [ ] Update `docs/protocol/org-logins.md`: an org login also pays for the
+      images of each turn whose sender takes it as the default login.
+- [ ] Update `docs/protocol/tokens-and-secrets.md` and
+      `docs/protocol/isolation.md` where they say what a login pays for or
+      reaches.
+- [ ] Add the new page to the index of `docs/protocol/README.md` and of
+      the architecture doc, where they list pages.
+- [ ] Read the Terms page in `src/marketing/terms.ts` and the Privacy page
+      in `src/marketing/privacy.ts` in full. Update each sentence that
+      says what a login pays for, or what goes to OpenAI. Set the
+      effective date of the Terms when its text changes.
+- [ ] Read each guide in `src/marketing/docs/` in full, and update each
+      sentence that restates a changed fact, such as in `agent-logins.md`.
+- [ ] Check each relative link of each changed Markdown file.
+
+## Milestone 2: The image tool flag in the turn command
+
+Depends on: 1
+
+The Worker finds the image login at each turn start and sends the flag.
+
+- [ ] Add an optional image tool flag to `RunnerTurn::Turn` in
+      `crates/cnd-runner-interface/src/runner_commands.rs`, with
+      `serde(default)`. Regenerate the TypeScript with
+      `cargo run -p cnd-runner-interface --example export_bindings`.
+- [ ] Add one Worker function that gives the image login of a sender in
+      an org: the default Codex login, when it is an OpenAI API key or a
+      ChatGPT sign-in that the app can use. Reuse the default login code
+      of the org logins.
+- [ ] Set the flag in each `turn` command that the workspace Durable
+      Object sends, also for a wake, a late secret answer, and an
+      automation run.
+- [ ] Add Worker tests: the flag for an API key, a ChatGPT sign-in, and an
+      org login with its switch on. No flag for an own endpoint, a refused
+      renewal, or no Codex login.
+
+## Milestone 3: The Worker image route
+
+Depends on: 2
+
+- [ ] Add `POST /v1/tools/images/generate` to the machine host routes and
+      the token gate, in `worker/tools/`. Check the calling turn and the
+      sender as each write does.
+- [ ] Check the inputs with the limits of the design calls. Refuse a bad
+      input with HTTP 400 and `invalid_input`.
+- [ ] Call the API key upstream, with `gpt-image-2`. Use a JSON body for a
+      generation and a multipart body for an edit.
+- [ ] Call the ChatGPT upstream through the egress container. Reuse the
+      token renewal, the account header, and the routing of
+      `worker/model-gateway/`. Add the two image paths to the allowed
+      paths of the egress container only for this call.
+- [ ] Map the OpenAI errors to Worker errors that keep their meaning,
+      such as a content policy refusal or a rate limit, with no login data.
+- [ ] Add tests with fake OpenAI and ChatGPT servers: both login kinds,
+      generations and edits, no login, a changed login, a refused input,
+      and an upstream error.
+- [ ] Update `worker/tools/README.md` and `worker/model-gateway/README.md`.
+
+## Milestone 4: The CLI command and the MCP tool
+
+Depends on: 3
+
+- [ ] Add `generate_image` to `crates/cnd-tools/src/mcp-tools.json`. List
+      it only when `CONDUCTIVE_IMAGE_TOOL` is `1`.
+- [ ] Add `conductive images generate --prompt <text>` with `--size`,
+      `--quality`, `--reference <path>` up to four times, and `--out
+      <path>`. Refuse it without the flag. Update `help.txt`.
+- [ ] Read the reference images from disk, check their type and size, and
+      send them to the Worker.
+- [ ] Write the PNG file. Refuse to replace an existing file. Create the
+      folder of the default path. Return the path, the size, and the
+      revised prompt, never the image data.
+- [ ] Add Rust tests for both adapters: the hidden tool, the refusal
+      without the flag, the default path, an existing file, the reference
+      images, and a Worker refusal.
+- [ ] Update `tools/README.md`, `tools/calls.md`, and
+      `crates/cnd-tools/README.md`. Change the count of Worker calls to 28.
+
+## Milestone 5: The runner and the agent settings
+
+Depends on: 4
+
+- [ ] Pass the flag from the `turn` command to the env of the `conductive`
+      MCP server, for Claude and for Codex, in `runner/sdk-helper/` and in
+      `crates/cnd-runner/`.
+- [ ] Give the `conductive` MCP server of Codex a tool timeout of 10
+      minutes. Check the MCP tool timeout of Claude, and set it to 10
+      minutes when it is shorter.
+- [ ] Turn off the built-in image tool of Codex with
+      `features.image_generation=false`.
+- [ ] Add the sentence on the tool to the agent instructions, in
+      `crates/cnd-runner/src/engine/instructions.rs`, only for a turn with
+      the flag.
+- [ ] Add runner tests for the env var, the Codex settings, and the
+      instructions.
+- [ ] Update `runner/README.md` and `runner/behavior.md`.
+
+## Milestone 6: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run the targeted tests, the complete gate `npm run check`, and the
+      Rust checks named in `CLAUDE.md`.
+- [ ] Smoke-test the tool in the local dev app from a Claude session and a
+      Codex session. Use a real OpenAI API key and a real ChatGPT sign-in,
+      which Cal connects. Check a generation, an edit with a reference
+      image, and a session with no Codex login. Save the images and the
+      log under `.context/image-generation-tool/`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the
+      `implementation-review` skill after the push. Report the findings,
+      then apply the fix rule: fix the `fix now` findings, record
+      follow-up items under `plans/follow-ups/` for the rest, re-review
+      once, and report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+      plan".
+- [ ] Open the pull request. Its description gives the decisions and the
+      design calls of this plan with their dates, a permalink to this plan,
+      and the follow-up items that the change adds.
+
+## Post-merge follow-up (non-blocking)
+
+- [ ] Make the video key frames of the Mokly launch film with the tool in
+      production, as the first real use.
