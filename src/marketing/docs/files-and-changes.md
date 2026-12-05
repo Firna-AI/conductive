@@ -81,7 +81,10 @@ A link to a line of an SVG file opens its text at that line.
 The picture shows no outside images or fonts, and runs no script of the file.
 
 Other binary files offer **Download** so you can open them with another application.
-The file view also offers **Download** if the browser cannot draw an image within the read limit.
+When a file is over the read limit, its text or binary view shows **Download this file to open it**.
+It shows the read limit, the file size, and a **Download** button.
+Its header also offers **Download**.
+**Copy** is unavailable for that file.
 
 You can read files, copy content or paths, and add files or folders to chat.
 To change a file, ask the agent or use **Terminal**.
@@ -134,6 +137,8 @@ They can send them to another site.
 
 The preview has no 5 MiB limit, but **Source** keeps it.
 It does not appear in **Preview** or in the previews that agents list.
+An HTML file over the read limit still opens in **Preview**, and its header offers **Download**.
+**Copy** is unavailable in **Preview** for that file.
 If the tab asks for newer software, select **Restart** in the workspace header.
 An [automatic software update](/docs/cloud-computer#apply-setup-changes) also brings the preview to an older workspace at a later start or when it is idle.
 
@@ -248,14 +253,21 @@ Use `git status` in **Terminal** to inspect it.
 
 Use the copy action in a file header to copy its text.
 Use **Download** to save its original bytes on your computer.
+In a browser, the file goes to the browser's download list, which shows its progress.
+In the Mac app, **Download** asks where to save the file and shows its progress on the Dock icon.
 The header confirms a copy with **Copied**.
 To select only the text of a file or a diff, click in it and press **Cmd+A**, or **Ctrl+A** on Windows and Linux.
 A copy of selected file text keeps its blank lines.
 
-If copying or downloading fails, the header asks you to try again.
-Read the file successfully before you try its download action.
+If copying fails, the header asks you to try again.
+If a download cannot start, the header says **The download didn't start. Try again.**
+In the Mac app, a download that stops part way says **The download didn't finish. Try again.**
+A long download can stop when the cloud computer stops.
+Resume the cloud computer, then start the download again.
 
-File reads and downloads have a 5 MiB limit.
+File reads have a 5 MiB limit.
+Downloads have no size limit, including for pictures and HTML files over the read limit.
+The diff tab keeps the 5 MiB read limit.
 Large diffs can also exceed the reader's limit.
 Use **Terminal** or ask the agent to inspect a file that is too large.
 

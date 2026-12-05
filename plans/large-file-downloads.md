@@ -301,7 +301,7 @@ Depends on: 1
       streamed file with no byte budget that the Worker never holds whole.
 - [x] `docs/protocol/desktop-app.md`: the main process starts a download
       for a navigation of the main frame to the download path.
-- [ ] Read both legal pages and every public guide in full. Update
+- [x] Read both legal pages and every public guide in full. Update
       `src/marketing/docs/files-and-changes.md`, which says that downloads
       have a 5 MiB limit and need a read that fits first. Update each other
       sentence that restates a changed fact.
