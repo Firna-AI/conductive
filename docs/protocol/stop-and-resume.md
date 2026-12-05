@@ -41,7 +41,8 @@ number names a decision of the change that adds the
   count of only the page loads that the user starts, and a count of the
   user's clicks in the frame, were rejected.
 - An open tab alone is not activity. An open connection is not activity
-  either, such as the live reload of a dev server.
+  either, such as the live reload of a dev server or a
+  [file download](file-downloads.md#long-downloads).
 - Reason: a forgotten tab must not keep a sandbox running, and a stop must
   not cut off real work.
 - A [service](services.md) is not activity either (services decision 1 B).

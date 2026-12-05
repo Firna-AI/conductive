@@ -53,6 +53,9 @@ and the separate preview domain.
   a saved snapshot.
 - The port credential of a sandbox, such as its E2B traffic token, stays
   on the server. The proxies add it, and the browser never gets it.
+- A file download passes through the Worker, which keeps no copy. The
+  signed address of a Boat download stays in the Worker, as
+  [Orgs and workspaces](../protocol/isolation.md#orgs-and-workspaces) says.
 - Sandbox code is untrusted. Agents write and run it, and previews show it
   only on the preview domain.
 - A sandbox never reads the attachment storage. It gets each attached file

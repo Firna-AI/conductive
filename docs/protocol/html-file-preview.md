@@ -121,7 +121,13 @@ the tab at `app/files/html`, on desktop and on a phone.
   serves no dot file (HTML preview decision 2 D), so its page can never
   load.
 - The page and the files that it loads have no read limit. The read limit
-  of 5 MiB holds for Source.
+  of 5 MiB holds for Source. In Source, an HTML file over the read limit
+  shows the notice of
+  [a file over the read limit](file-downloads.md#a-file-over-the-read-limit),
+  with Download.
+- In Preview, the page of an HTML file over the read limit shows, and the
+  header offers Download. Copy is off, because the app holds no text of
+  the file.
 - Source, Copy, and Download give the file as it is on disk. The changes
   that the [file server](file-server.md#local-file-addresses) makes apply
   only to the files preview.

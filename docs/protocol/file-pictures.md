@@ -50,8 +50,9 @@ picture at `app/files/image` and its variants, and an SVG file at
 - When the browser cannot draw the bytes of a PNG, JPEG, GIF, or WebP
   file, the tab shows "Download this file to open it", with Download, as
   for each other binary file.
-- An image over the read limit shows "Open this file in the terminal", as
-  each other file over the limit does.
+- An image over the read limit shows the notice of
+  [a file over the read limit](file-downloads.md#a-file-over-the-read-limit),
+  with Download, as each other file over the limit does.
 - The header keeps Copy and Download. Copy is off for a PNG, JPEG, GIF,
   or WebP picture, as for each other binary file.
 - Reason: a press on a screenshot then shows its picture in the file tab,

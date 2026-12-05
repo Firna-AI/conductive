@@ -108,6 +108,9 @@ protocol docs.
   - [Pictures in file tabs](../protocol/file-pictures.md): the PNG, JPEG,
     GIF, and WebP files that a file tab shows as a picture, the zoom bar,
     the expanded view, and the cases that show no picture.
+  - [File downloads](../protocol/file-downloads.md): Download of a file
+    of any size, the notice of a file over the read limit, the check, the
+    download address and its reply, and the risks of a long download.
   - [File reports](../protocol/file-reports.md): the limits, the listed
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's

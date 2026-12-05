@@ -5,7 +5,8 @@ app. The Mac app is a small Electron shell for macOS. It shows the web app
 in its own window. The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
-says.
+says. A download decision number names a decision of the change that lets
+a member [download a file](file-downloads.md) of any size.
 
 With Mac commands, an agent can ask to run a command on the Mac of the
 person who sent its turn (decision 62).
@@ -29,7 +30,8 @@ These docs belong to this doc:
 - The Mac app follows the desktop app of Mokly Cloud: an Electron shell
   around the build of the web app (decision 62).
 - The Mac app has no product screens of its own. It shows the screens of
-  the web app, and adds the controls of [The window](#the-window) and of
+  the web app, and adds the controls of [The window](#the-window), of
+  [File downloads](#file-downloads), and of
   [Mac commands](desktop-commands.md#mac-commands).
 - Agents never run on the Mac. Each agent runs in the sandbox of its
   workspace, as it does for the web app in a browser.
@@ -100,6 +102,8 @@ These docs belong to this doc:
   second window.
 - The launch address of a port preview follows the rules of
   [Port previews](#port-previews).
+- The download address of a file follows the rules of
+  [File downloads](#file-downloads).
 - An address with another scheme, such as `file:`, goes nowhere.
 - A frame in the page, such as a port preview or the live desktop of a
   sandbox, can load its own pages. It cannot replace the main frame, and it
@@ -131,6 +135,51 @@ These docs belong to this doc:
 - The browser gets the grant of that one preview, and no sign-in session.
   Reason: the launch address needs a sign-in session, and the browser may
   hold none.
+
+## File downloads
+
+[File downloads](file-downloads.md) states Download, its check, and its
+download address. This section states the save in the Mac app (download
+decision 2 D).
+
+- A navigation of the main frame on the desktop origin to the download
+  address of a file starts a download in the Mac app. The window keeps
+  its page.
+- Reason: the Mac app sends each other address of the API to the default
+  browser, which has no sign-in session of the Mac app.
+- The Mac app accepts only the exact path of the download address on
+  `app.conductive.build`. Every other address follows the rules of
+  [Navigation](#navigation).
+- Only the main frame on the desktop origin starts a download, as for a
+  browser launch. A frame in the page and a request for a new window
+  cannot start one.
+- The Mac app reads the download address itself. It sends its own sign-in
+  session and the desktop origin in the `Origin` header, as for a browser
+  launch.
+- So the Worker reads the cookie of the Mac app by the rules of
+  [The sign-in session](desktop-sign-in.md#the-sign-in-session). The
+  download needs no new rule in the gate or for that cookie.
+- The Mac app asks where to save the file, in a save dialog of macOS. The
+  name of the file is the default name.
+- While the file arrives, the Mac app writes it to a temporary file in the
+  folder of the chosen place. It gives the file its chosen name only after
+  the whole body arrived. So no part of a file shows under the chosen
+  name.
+- While a download runs, the Dock icon shows its progress. Reason: the Mac
+  app has no download list.
+- When the read fails or ends early, the Mac app removes the temporary
+  file. It then shows a message: "The download didn't finish. Try again."
+- These options of download decision 2 were not chosen:
+  - The Worker also reads the cookie of the Mac app on a GET of the
+    download address with no `Origin` header, as for a launch address. A
+    port preview in the window could then send such a GET, and each one
+    makes the Worker read a file from the provider. That breaks the rule
+    that a frame in the window cannot use the session of the Mac app.
+  - The Mac app hands the download to the default browser with a short
+    grant. It adds a new credential.
+  - A save in the main process that the page asks for through a bridge.
+    The page has no bridge to the main process, as
+    [Permissions](desktop-commands.md#permissions) says.
 
 ## GitHub App install
 

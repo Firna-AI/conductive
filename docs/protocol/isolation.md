@@ -21,7 +21,8 @@ as that doc also says. A secrets decision number names a decision of the
 change that adds [secrets](secrets.md), as that doc says. An e2b decision
 number names a decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
-says.
+says. A download decision number names a decision of the change that lets
+a member [download a file](file-downloads.md) of any size.
 
 ## Orgs and workspaces
 
@@ -74,17 +75,40 @@ says.
   sandbox belongs to a workspace or a build of that org.
 - The Worker calls only a fixed list of routes of each provider. It has
   no general pass-through to a provider.
+- For a [file download](file-downloads.md), the fixed list of Boat routes
+  holds `POST /sandboxes/{id}/files/download-url` (download decision 1 A).
+  It gives a short-lived signed address of one file. On E2B, a download
+  reads the envd route `GET /files` of the sandbox, the same route as the
+  file read.
+- The Worker also reads the signed address that the Boat route gives, by
+  these rules:
+  - The signed address stays in the Worker. No browser, Mac app, or log
+    gets it. Reason: anyone with the address can read the file until it
+    expires.
+  - The Worker asks for an address that works for 300 seconds.
+  - The Worker reads a signed address only when it is an HTTPS address
+    with no user name or password. It sends no provider key, no cookie,
+    and no header of the browser to that address.
+  - A redirect from a signed address is an error. The Worker follows no
+    redirect, and it never passes its `Location` on.
+  - The Worker does not check the host of a signed address. Reason: Boat
+    does not document the host, and a wrong host rule would break each
+    Boat download. A host that Boat gives gets no credential of the app.
 - The Worker gives the token of an attachment download only to the sandbox
   that the workspace of the file names. The token gives only that one
   file, as [Hostnames and gates](access-and-security.md#hostnames-and-gates)
   says.
 - Lifecycle, saved snapshot, file metadata, and error replies from a
-  provider can contain at most 1 MiB, or 1,048,576 bytes (decision 84).
+  provider can contain at most 1 MiB, or 1,048,576 bytes (decision 84). A
+  reply with a signed download address counts as file metadata.
 - A successful command reply from a provider can contain at most 18 MiB,
   or 18,874,368 bytes. The limit includes the whole body of the reply.
 - A reply above these budgets gets HTTP 502, even when the provider
   permits it. For a command reply, the error says "The command output is
   too large."
+- A file download has no byte budget, because a download has no size limit
+  (download decision 1 A). The Worker passes its bytes on as they arrive,
+  and it never holds the whole file.
 - [Orgs and members](orgs-and-members.md#members-and-roles) states the
   rules of each role.
 

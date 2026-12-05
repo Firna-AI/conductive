@@ -222,10 +222,27 @@ These are my calls, made on 5 December 2026 unless a line says otherwise.
     on its own line at the end of the header, as Reload and Open of an
     HTML page already do. Reason found by the mockups: on a phone, "The
     download didn't start. Try again." left one letter of the path.
+24. While a download runs, the Worker checks the access of its member
+    again at most every 30 seconds, and it ends the download when the
+    check fails. Reason found by the docs milestone: decision 70 ends
+    access within 30 seconds, and decision 117 names the desktop stream as
+    its one exception. Option A, a second exception, was not chosen,
+    because Cal asked for downloads that work safely.
+25. The reply carries the `ETag` or `Last-Modified` of the provider when
+    it gives one, and `Accept-Ranges: bytes` when the provider takes
+    ranges. The Worker passes `If-Range` on to the provider. Reason found
+    by the docs milestone: Chromium continues a cut download only with
+    such a header.
+26. The download rules live on a new page, `docs/protocol/file-downloads.md`,
+    because `workspace-tools.md` was over the length target. The check and
+    the download address never start or resume the cloud computer. An
+    invalid path gets HTTP 400 with `invalid_input`. In the Mac app, a
+    frame or a request for a new window cannot start a download.
 
 Contract owners:
 
 - [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes).
+- [File downloads](../docs/protocol/file-downloads.md).
 - [Pictures in file tabs](../docs/protocol/file-pictures.md).
 - [Isolation](../docs/protocol/isolation.md).
 - The [files README](../src/files/README.md) and [screens](../src/files/screens.md).
@@ -273,16 +290,16 @@ Evidence: `.context/large-file-downloads/mockups/`.
 
 Depends on: 1
 
-- [ ] `docs/protocol/workspace-tools.md`: the read limit holds for the
+- [x] `docs/protocol/workspace-tools.md`: the read limit holds for the
       view only. A download has no size limit, reads through the provider
       also while the runner is connected, and saves through the browser's
       download list. Record the risk that the stop time can cut a long
       download.
-- [ ] `docs/protocol/file-pictures.md`: an image over the limit offers
+- [x] `docs/protocol/file-pictures.md`: an image over the limit offers
       Download.
-- [ ] `docs/protocol/isolation.md`: the Boat download address route, and a
+- [x] `docs/protocol/isolation.md`: the Boat download address route, and a
       streamed file with no byte budget that the Worker never holds whole.
-- [ ] `docs/protocol/desktop-app.md`: the main process starts a download
+- [x] `docs/protocol/desktop-app.md`: the main process starts a download
       for a navigation of the main frame to the download path.
 - [ ] Read both legal pages and every public guide in full. Update
       `src/marketing/docs/files-and-changes.md`, which says that downloads
@@ -314,6 +331,9 @@ milestone runs beside Milestones 1 and 2.
       today's files handler. Take `files/download` out of the object routes
       in `worker/features/paths.ts`.
 - [ ] Delete the download branch of `worker/files/handlers.ts`.
+- [ ] Check access again at most every 30 seconds during a download,
+      and end it when the check fails (design call 24). Pass the
+      validators and `If-Range` (design call 25).
 - [ ] Tests: a file over the read limit streams whole, the check gives
       its size, a missing file, a folder, a stopped sandbox, a foreign org,
       and a cancelled download.

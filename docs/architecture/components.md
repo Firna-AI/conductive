@@ -65,6 +65,10 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 - It calls each sandbox and each saved snapshot through the client of its
   provider account. It takes that account from its own records, as it
   takes the sandbox or the saved snapshot.
+- It streams each file download from the provider of the sandbox to the
+  browser or the Mac app, outside the workspace Durable Object. It never
+  holds the whole file, as [File downloads](../protocol/file-downloads.md)
+  says.
 - It sets the first provider account of each new org, from the choice of
   an operator or from a draw by the weights. After a switch by an
   operator, it changes the account of the org when the switch build

@@ -83,6 +83,7 @@ decision of the change that reads Markdown with one parser, as
   loads, because a picture at a web address makes the browser of each
   reader call a server that the file chose.
 - The header of a file tab can copy and download the file.
+  [File downloads](file-downloads.md) states Download.
 - Select all, Cmd+A on a Mac or Ctrl+A, in the text or the diff of a file
   tab selects only that text, without the line numbers. A press in the
   text gives it the focus. Reason: Cal asked on 23 November 2026, because
@@ -94,9 +95,10 @@ decision of the change that reads Markdown with one parser, as
   text selected, leaves the clipboard as it is. The Copy of the header
   stays the exact copy of the file. Reason: the browser left each empty
   line out of such a copy.
-- Reading a file has a size limit of 5 MiB, or 5,242,880 bytes.
-  Reason: Boat's file read stops at 5 MiB, so a file read that falls back
-  to it cannot read more.
+- Each read of a file or a diff to show it has a size limit of 5 MiB, or
+  5,242,880 bytes: the read limit. Reason: Boat's file read stops at
+  5 MiB, so a file read that falls back to it cannot read more. A
+  download has no size limit.
 - [Pictures in file tabs](file-pictures.md) states how a file tab shows a
   PNG, JPEG, GIF, WebP, or SVG file, with its zoom bar and its expanded
   view.
@@ -155,7 +157,8 @@ decision of the change that reads Markdown with one parser, as
   A file tab and a diff tab read their path directly, so a link or an
   open tab of an omitted path still works.
 - The runner reads one file or one diff on request. When the runner is not
-  connected, a file read falls back to the file read of the provider.
+  connected, a file read falls back to the file read of the provider. A
+  download always reads through the provider.
 - The Durable Object keeps the last tree and the last changes, with their
   omitted totals. So both tabs still show them and their notices while
   the sandbox sleeps and while it starts again.
