@@ -109,7 +109,7 @@ it('starts and polls a direct member merge with the displayed head and publishes
     type: 'github.updated',
     banner: {
       state: 'merged',
-      baseBranch: 'feature/review',
+      baseBranch: 'main',
       pullRequest: { headSha: HEAD_SHA },
     },
   })

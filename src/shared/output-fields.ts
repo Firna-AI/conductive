@@ -27,7 +27,7 @@ function pathLabel<T extends { path: string; displayPath?: string }>(
     : { ...value, displayPath }
 }
 
-function baseLabel<
+export function baseLabel<
   T extends { baseBranch: string; displayBaseBranch?: string },
 >(value: T, text: FilterText): T {
   const displayBaseBranch = text(value.displayBaseBranch || value.baseBranch)

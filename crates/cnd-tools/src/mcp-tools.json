@@ -303,6 +303,31 @@
     }
   },
   {
+    "name": "retarget_workspace",
+    "description": "Change the target branch for pull requests and Changes in a workspace. If the workspace branch has an open pull request, this call changes its base on GitHub. Needs an active calling turn. Acts for the member whose message started that turn. Every member can use this call for any workspace in this org. An omitted workspaceId names the calling workspace. The cloud computer targets the new branch after it fetches that branch. Until then, use gh pr create --base BRANCH to open a pull request to the new target. Use names and returned links in normal answers. A workspace link in a message names that workspace. Workspace and session links show as chips. A session link holds both IDs. A Sent by: line names the sending session. Do not reply only to confirm it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A workspace ID from list_workspaces or a returned link. Defaults to the calling workspace."
+        },
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The GitHub branch to use as the new target."
+        }
+      },
+      "required": ["baseBranch"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false
+    }
+  },
+  {
     "name": "archive_workspace",
     "description": "Archive a workspace. Only its owner or an org admin can archive it. Archiving the calling workspace ends this turn. A member can restore it for 14 days. Then it leaves the workspace list. Needs an active calling turn. Acts for the member whose message started that turn. These calls reach workspaces in this org. An omitted workspaceId names the calling workspace. Use names and returned links in normal answers. Workspace and session links show as chips. A session link holds both IDs. A Sent by: line names the sending session. Do not reply only to confirm it.",
     "inputSchema": {

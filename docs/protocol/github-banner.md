@@ -119,6 +119,7 @@ Rules for the bar:
   GitHub write access.
 - The bar shows Blocked only when no other state applies. Its number opens
   the pull request on GitHub, where GitHub names the reason.
+- "Merged into" names the branch that GitHub merged the pull request into.
 - Each state shows an icon and words, never only a colour.
 - A state tints the whole bar. No edge of the bar gets its own colour.
 - The bar of a workspace in the merge queue keeps its state, and a line

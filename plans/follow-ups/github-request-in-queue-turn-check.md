@@ -1,0 +1,57 @@
+# No check catches GitHub requests that hold chat
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, the wider fix of finding 4.
+- **Location:** `worker/chat/queue-turn.ts:34`, `ChatQueue.run`, and `worker/chat/queue-turn.ts:44`, `outside`. `worker/github/transport.ts:34`, `withGitHubResponse`. `worker/security/github-refresh.ts:6`, `refreshGitHubTokens`. `wrangler.jsonc:6`, `compatibility_flags`. `worker/test-support/native-runtime.ts:48`. `worker/warnings.ts:38`, `warnWorker`.
+- **Reason:** The fix adds a check that fails tests and a compatibility flag of the production Worker, and only the user can approve a new check.
+
+- **Terms:**
+  - **Chat queue:** the serial queue of a workspace Durable Object, `ChatQueue` in `worker/chat/queue-turn.ts`, which runs chat, runner, and lifecycle work one task at a time.
+  - **Queue turn:** one task that holds the chat queue, with a `QueueTurn` handle whose `outside(call)` releases the queue during the call.
+  - **Async context:** a value that follows one chain of async calls, such as `AsyncLocalStorage` of `node:async_hooks`, which a Worker has only with the flag `nodejs_als` or `nodejs_compat`.
+  - **Compatibility flag:** an entry of `compatibility_flags` in `wrangler.jsonc` that turns on one runtime feature of Cloudflare Workers.
+- **Background:**
+  - `ChatStore.run` in `worker/chat/store.ts` runs its tasks in the chat queue. Chat reads, chat event writes, runner messages, and lifecycle work all wait for it.
+  - After an outside call, the turn waits at the back of the queue to take it again.
+  - A task that makes a slow call must give the chat queue up first, with `turn.outside`. Commit `a82236777` did this for the D1 and Boat calls of a sandbox start.
+  - The GitHub requests of the workspace features go through `withGitHubResponse` in `worker/github/transport.ts`. Each request has a deadline of 30 seconds.
+  - `GitHubClient` in `worker/security/github.ts` builds its own requests. Only the sign-in routes use it.
+  - The token refresh in `worker/security/github-refresh.ts` also builds its own request. Workspace features reach it through `worker/security/github-tokens.ts`, before a GitHub request.
+  - The agent tool `retarget_workspace` changes the target branch of a workspace. Its call, `retargetWorkspace` in `worker/features/workspace-retarget.ts`, runs its checks in a queue turn. It makes its GitHub reads through `turn.outside`.
+  - That call first made its GitHub base edit inside the queue turn. In a local Worker fixture, an unrelated chat event entered the queue during the edit. It committed only after GitHub replied.
+  - The branch `calummoore/change-base-branch-e2ho` moved that edit into `turn.outside` too. No test or log had reported it.
+  - `wrangler.jsonc` sets only the flags `global_fetch_strictly_public` and `enable_request_signal`. So production code has no `AsyncLocalStorage`.
+  - The tests run Worker code in Node, where `AsyncLocalStorage` exists. `worker/test-support/native-host-bridge.ts` already uses it.
+  - Some tests start workerd through Miniflare, in `createNativeRuntime` of `worker/test-support/native-runtime.ts`. It sets a compatibility date and no flags.
+  - The generated runtime types in `.wrangler/worker-configuration.d.ts` declare no `node:` module. `npm run typecheck` checks the production code of the Worker without Node types.
+  - `warnWorker` in `worker/warnings.ts` logs one typed Worker warning. `worker/warning-types.ts` lists the warning kinds.
+- **Problem:** No check reports a GitHub request that starts while its caller holds the chat queue. Each caller must remember `turn.outside`. The retarget call missed it for its base edit, and no test failed.
+- **Impact if no action:** A new GitHub request in a queue turn can stall chat reads, chat events, and Stop requests for up to 30 seconds. Nobody learns of it until a member waits.
+- **Root question:** How does the Worker catch a GitHub request that holds the chat queue, before members wait for it?
+- **Options:**
+  - **A.** Warn when one turn holds the queue too long. `ChatQueue` records when a turn takes the queue. It warns through `warnWorker` when the turn holds it longer than a set time, for example 5 seconds. It needs no flag and fails no test. It finds slow D1 and Boat calls too, but only after members waited. It cannot name the slow call. Effort: Small.
+  - **B.** Mark each queue turn in an async context, and check the mark at each GitHub request. Effort: Medium. The steps:
+    - Add the flag `nodejs_als` to `wrangler.jsonc` and to the Miniflare setup of the tests.
+    - Give `node:async_hooks` a type for the production typecheck.
+    - Let `ChatQueue.run` run each task with a mark in an `AsyncLocalStorage`. Let `outside` run its call without the mark.
+    - Let `withGitHubResponse` and the token refresh read the mark. In production, they log a new warning kind through `warnWorker` and go on. In tests, they throw, so that the test fails.
+    - Choose the mode with a value that only the test runtime sets, for example an environment value.
+    - First run the whole suite in warn mode. Move each reported request outside with `turn.outside`.
+    - This is a new check that fails tests.
+  - **C.** Do B for every outbound request, not only for GitHub. Check the mark where the Worker sends each outbound request, so that Boat and E2B requests count too. Many lifecycle calls make Boat requests in the queue today, as `plans/follow-ups/lifecycle-calls-hold-chat-queue.md` says. So tests fail until that item lands, or the check keeps an allow list. Effort: Large.
+- **Left out:**
+  - Change nothing, and rely on reviews and the `turn.outside` pattern. A review found the retarget edit only after the code was written, so this fails the goal.
+  - A shorter GitHub deadline. Chat still stalls for the length of the deadline.
+  - One reservation pattern for the external writes of retarget, Continue, and repository change. It adds new refusals to Continue, repository change, Restart, and Archive, which need the user. It also does not catch a new caller that skips it.
+  - A type barrier, where only `turn.outside` gives a GitHub client. A client that a closure holds still reaches GitHub inside a turn, so it fails the goal without the check.
+- **Wider fix:** B. It catches each later case in a test, before the merge.
+- **Previous examples:**
+  - Commit `a82236777` moved the D1 and Boat calls of a sandbox start out of the chat queue, so chat and runner receipts could go on.
+  - `plans/follow-ups/lifecycle-calls-hold-chat-queue.md` lists other lifecycle work that still holds the queue during D1 and Boat calls.
+  - The retarget base edit in the background.
+- **Related:**
+  - `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`, the same cause for D1 and Boat calls. That item moves those calls outside the queue. Option C of this item fails tests on those calls until that item lands. Option B checks GitHub requests only, so it does not wait for that item.
+  - `plans/follow-ups/retarget-archive-refusal-hides-base-change.md`, the same code. The base edit runs outside the queue turn, so Archive can run during it. Option D of that item needs a reservation of the kind that this item leaves out.
+- **Recommendation:** B. It finds each GitHub request in a queue turn in a test, before members wait, with one mark and one check. A also gives a cheap signal in production for every slow call.
+- **Action:** ask the user, because B adds a new check that fails tests, and the always-on rules reserve each new check for the user.

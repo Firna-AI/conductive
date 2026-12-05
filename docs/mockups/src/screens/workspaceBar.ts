@@ -4,7 +4,7 @@ import {
 } from '../../../../src/ui/components/workspace/barModel'
 import { defined } from '../defined'
 import { continuedBranch, viewerMergeMethod } from '../fixtures/barActions'
-import { pickedBranch } from '../fixtures/branches'
+import { pickedBranch, releaseBranch } from '../fixtures/branches'
 import { repositories, type RepositoryKey } from '../fixtures/repositories'
 import { movedBranch, movedRepository } from '../fixtures/repositoryMove'
 import type { Workspace } from '../fixtures/workspaces'
@@ -103,10 +103,11 @@ type WorkspaceBase = Pick<Workspace, 'baseBranch' | 'movedBase'>
 
 /**
  * The base branch of the workspace: its own, the picked branch that a
- * start stacked it on, or the default branch after GitHub deleted that
- * branch, which `movedBase` then names. A queued workspace stores the
- * branch of the layer below it. It holds no undefined field, because the
- * registered parts of Mokly take the workspace as data.
+ * start stacked it on, the default branch after GitHub deleted that
+ * branch, which `movedBase` then names, or the release branch after a new
+ * target. A queued workspace stores the branch of the layer below it. It
+ * holds no undefined field, because the registered parts of Mokly take the
+ * workspace as data.
  */
 function baseOf(state: WorkspaceState, workspace: Workspace): WorkspaceBase {
   const queued = queueBaseOf(state.queue)
@@ -121,5 +122,7 @@ function baseOf(state: WorkspaceState, workspace: Workspace): WorkspaceBase {
         baseBranch: repositories[workspace.repository].defaultBranch,
         movedBase: pickedBranch,
       }
+    case 'retargeted':
+      return { baseBranch: releaseBranch }
   }
 }

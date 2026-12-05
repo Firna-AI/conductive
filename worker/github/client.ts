@@ -1,6 +1,6 @@
 import type { GitHubBanner } from '../../src/shared/github'
 import { isGitCommitOid } from '../../src/shared/git-commit-oid'
-import { parsePull, pullBanner } from './banner'
+import { parsePull, pullBanner, type GitHubPull } from './banner'
 import { readChecks } from './check-rollup'
 import type {
   GitHubBranchDependencies,
@@ -10,6 +10,7 @@ import type {
 } from './contracts'
 import {
   githubFailure,
+  githubUrl,
   integer,
   nextPage,
   nodes,
@@ -19,17 +20,20 @@ import {
 import { CHECKS, COMPARE, LOOKUP, PULL, REVIEWS } from './queries'
 import { readChangesRequestedBy } from './reviewers'
 import { graphql } from './transport'
-import { checkRepositoryBranch } from './branch-check'
-import { requireGitBranchName } from './branch-name'
+import { deletedBaseChange } from './branch-check'
 import { HttpError } from '../http'
+
+interface BranchLookup extends GitHubBranchDependencies {
+  defaultBranch: string
+  openPullRequest: { number: number; url: string } | null
+}
 
 export class GitHubReader {
   private readonly dependencies: GitHubReadDependencies
   private readonly workspace: GitHubWorkspace
   private readonly token: string
-  private liveDefaultBranch: string
   private branchPull: {
-    dependencies: GitHubBranchDependencies
+    dependencies: BranchLookup
     pull: Record<string, unknown>
   } | null = null
 
@@ -41,7 +45,6 @@ export class GitHubReader {
     this.dependencies = dependencies
     this.workspace = workspace
     this.token = token
-    this.liveDefaultBranch = workspace.defaultBranch
   }
 
   private async repository(query: string, variables: Record<string, unknown>) {
@@ -64,6 +67,10 @@ export class GitHubReader {
       states: ['OPEN'],
       after: null,
     })
+    return this.repositoryDefault(repository)
+  }
+
+  private repositoryDefault(repository: Record<string, unknown>): string {
     return repository.defaultBranchRef === null
       ? this.workspace.defaultBranch
       : text(object(repository.defaultBranchRef).name)
@@ -81,16 +88,29 @@ export class GitHubReader {
   }
 
   async read(
-    branches?: GitHubBranchDependencies,
-    followDeletedBase = true,
+    branches?: BranchLookup,
+    { storedBase, queued } = {
+      storedBase: this.workspace.baseBranch ?? null,
+      queued: false,
+    },
   ): Promise<GitHubSnapshot> {
     const lookup = branches ?? (await this.dependenciesForBranch())
-    const baseChange = followDeletedBase ? await this.baseChange() : undefined
+    const baseChange =
+      queued || lookup.openPullRequest
+        ? undefined
+        : await deletedBaseChange(
+            this.dependencies.fetch,
+            this.token,
+            {
+              githubId: this.workspace.repositoryId,
+              fullName: this.workspace.fullName,
+              defaultBranch: lookup.defaultBranch,
+            },
+            storedBase,
+          )
+    const baseBranch = baseChange?.to ?? storedBase ?? lookup.defaultBranch
     if (lookup.pullNumber === null) {
-      const snapshot = await this.withoutPull(
-        lookup.headSha,
-        baseChange?.to ?? lookup.baseBranch,
-      )
+      const snapshot = await this.withoutPull(lookup.headSha, baseBranch)
       if (baseChange) {
         snapshot.banner.baseMoved = baseChange.from
         snapshot.baseChange = baseChange
@@ -100,18 +120,24 @@ export class GitHubReader {
     const firstPage =
       this.branchPull?.dependencies === lookup
         ? this.branchPull.pull
-        : object(
-            (await this.repository(PULL, { number: lookup.pullNumber }))
-              .pullRequest,
-          )
+        : await this.pull(lookup.pullNumber)
     this.branchPull = null
-    return this.snapshot(firstPage, baseChange)
+    const pull = parsePull(firstPage, this.workspace)
+    return this.snapshot(
+      firstPage,
+      pull,
+      pull.state === 'MERGED' || (!queued && pull.state === 'OPEN')
+        ? pull.baseBranch
+        : baseBranch,
+      baseChange,
+    )
   }
 
   async queuedPull(pullNumber: number) {
     const page = await this.pull(pullNumber)
     const pull = parsePull(page, this.workspace)
-    const snapshot = await this.snapshot(page, undefined, pull).catch(
+    const base = this.workspace.baseBranch ?? this.workspace.defaultBranch
+    const snapshot = await this.snapshot(page, pull, base).catch(
       (error: unknown) => {
         if (error instanceof HttpError && error.code === 'github_pending')
           return null
@@ -150,8 +176,9 @@ export class GitHubReader {
 
   private async snapshot(
     firstPage: Record<string, unknown>,
+    pull: GitHubPull,
+    baseBranch: string,
     baseChange?: GitHubSnapshot['baseChange'],
-    pull = parsePull(firstPage, this.workspace),
   ): Promise<GitHubSnapshot> {
     const checks = await readChecks(pull, firstPage, (after, mergeAfter) =>
       this.repository(CHECKS, { number: pull.number, after, mergeAfter }),
@@ -166,9 +193,7 @@ export class GitHubReader {
     )
     return {
       banner: pullBanner(
-        baseChange
-          ? { ...this.workspace, baseBranch: baseChange.to }
-          : this.workspace,
+        { branch: this.workspace.branch, baseBranch },
         pull,
         checks,
         reviewers,
@@ -184,11 +209,11 @@ export class GitHubReader {
     }
   }
 
-  async dependenciesForBranch(): Promise<GitHubBranchDependencies> {
+  async dependenciesForBranch(): Promise<BranchLookup> {
     this.branchPull = null
     let headSha: string | null = null
     let fullName = this.workspace.fullName
-    let baseBranch = this.workspace.baseBranch ?? this.workspace.defaultBranch
+    let defaultBranch = this.workspace.defaultBranch
     for (const states of [['OPEN'], ['MERGED', 'CLOSED']]) {
       let after: string | null = null
       do {
@@ -199,15 +224,7 @@ export class GitHubReader {
           after,
         })
         fullName = text(repository.nameWithOwner)
-        this.liveDefaultBranch =
-          repository.defaultBranchRef === null
-            ? this.workspace.defaultBranch
-            : text(object(repository.defaultBranchRef).name)
-        baseBranch =
-          this.workspace.baseBranch != null ||
-          repository.defaultBranchRef === null
-            ? baseBranch
-            : text(object(repository.defaultBranchRef).name)
+        defaultBranch = this.repositoryDefault(repository)
         headSha =
           repository.ref === null
             ? null
@@ -221,12 +238,20 @@ export class GitHubReader {
               this.workspace.repositoryId &&
             text(pull.headRefName) === this.workspace.branch
           ) {
+            const open = pull.state === 'OPEN'
+            const url = open ? githubUrl(pull.url) : null
+            if (open && url === null) throw githubFailure()
+            const number = integer(pull.number)
             const dependencies = {
-              pullNumber: integer(pull.number),
+              pullNumber: number,
               headBranch: this.workspace.branch,
               headSha,
               fullName,
-              baseBranch: this.workspace.baseBranch ?? text(pull.baseRefName),
+              baseBranch: open
+                ? text(pull.baseRefName)
+                : (this.workspace.baseBranch ?? defaultBranch),
+              defaultBranch,
+              openPullRequest: url === null ? null : { number, url },
             }
             this.branchPull = { dependencies, pull }
             return dependencies
@@ -240,32 +265,9 @@ export class GitHubReader {
       headBranch: this.workspace.branch,
       headSha,
       fullName,
-      baseBranch,
-    }
-  }
-
-  private async baseChange(): Promise<GitHubSnapshot['baseChange']> {
-    const from = this.workspace.baseBranch
-    if (from == null) return undefined
-    requireGitBranchName(from)
-    try {
-      await checkRepositoryBranch(
-        this.dependencies.fetch,
-        this.token,
-        {
-          githubId: this.workspace.repositoryId,
-          fullName: this.workspace.fullName,
-          defaultBranch: this.liveDefaultBranch,
-        },
-        from,
-      )
-      return undefined
-    } catch (error) {
-      if (!(error instanceof HttpError) || error.code !== 'branch_not_found')
-        throw error
-      requireGitBranchName(this.liveDefaultBranch)
-      if (from === this.liveDefaultBranch) throw githubFailure()
-      return { from, to: this.liveDefaultBranch }
+      baseBranch: this.workspace.baseBranch ?? defaultBranch,
+      defaultBranch,
+      openPullRequest: null,
     }
   }
 

@@ -55,6 +55,15 @@ export const TOOL_ROUTE_CASES: readonly ToolRouteCase[] = [
     reply: { workspace: { id: workspaceId } },
   },
   {
+    name: 'retarget_workspace',
+    path: agentWorkspacePaths.retarget(workspaceId),
+    body: { baseBranch: 'release/next' },
+    reply: {
+      workspace: { id: workspaceId },
+      notice: 'Pull request #2 now targets release/next.',
+    },
+  },
+  {
     name: 'archive_workspace',
     path: agentWorkspacePaths.archive(workspaceId),
     body: {},

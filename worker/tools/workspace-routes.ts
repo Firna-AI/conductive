@@ -1,20 +1,23 @@
 import type { AgentWorkspaceResponse } from '../../src/shared/generated/AgentWorkspaceResponse'
 
-import { MACHINE_PATHS } from '../../src/shared/agent-tools'
+import { MACHINE_PATHS, TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
 import { sessionTitleFrom } from '../../src/shared/session-title'
-import { TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
 import { HttpError } from '../http'
 import { identifier, invalidInput } from '../chat/inputs'
 import { readJsonObject } from '../http/json-body'
 import { readWorkspaceMove } from '../app-api/feature-workspaces-data'
 import { requireCallingToolTurn } from './calling-turn'
-import type { AgentToolServices } from './services'
+import type {
+  AgentToolServices,
+  CallingTurn,
+  ToolWorkspaceWrite,
+} from './services'
 import type { CallingWorkspace } from './store'
 import { toolWorkspaceDetail } from './workspace-data'
 import { workspaceMoveInput } from './workspace-move-input'
 
 const WORKSPACE_ROUTE = new RegExp(
-  `^${MACHINE_PATHS.workspaces}/([^/]+)(?:/(rename|move|archive))?$`,
+  `^${MACHINE_PATHS.workspaces}/([^/]+)(?:/(rename|move|archive|retarget))?$`,
 )
 
 export function workspaceToolMethods(path: string): string[] | null {
@@ -65,7 +68,7 @@ export async function writeWorkspaceFromTool(
 ): Promise<Response | null> {
   const match = url.pathname.match(WORKSPACE_ROUTE)
   if (!match || !match[2]) return null
-  const { sender } = await requireCallingToolTurn(
+  const { sender, turn } = await requireCallingToolTurn(
     db,
     caller,
     request.headers.get(TOOL_TURN_HEADER),
@@ -73,23 +76,12 @@ export async function writeWorkspaceFromTool(
   )
   const workspaceId = target(match[1], caller)
   await toolWorkspaceDetail(db, caller.orgId, workspaceId, origin, now)
-  const body: Record<string, unknown> =
-    match[2] === 'archive' ? {} : await readJsonObject(request)
-  const input =
-    match[2] === 'rename'
-      ? {
-          kind: 'rename' as const,
-          name: sessionTitleFrom(identifier(body.name)) ?? invalidInput(),
-        }
-      : match[2] === 'move'
-        ? workspaceMoveInput(body)
-        : { kind: 'archive' as const }
-  await services.writeWorkspace({
-    ...input,
+  const input = await workspaceWriteInput(request, match[2], turn, {
     orgId: caller.orgId,
     workspaceId,
     senderUserId: sender.id,
   })
+  const result = await services.writeWorkspace(input)
   const move =
     input.kind === 'move' && input.target === undefined
       ? await readWorkspaceMove(db, caller.orgId, workspaceId)
@@ -102,7 +94,11 @@ export async function writeWorkspaceFromTool(
     now,
   )
   return Response.json({
-    workspace,
+    workspace:
+      result?.baseBranch === undefined
+        ? workspace
+        : { ...workspace, baseBranch: result.baseBranch },
+    ...(result?.notice !== undefined && { notice: result.notice }),
     ...(input.kind === 'move' &&
       input.target?.kind === 'parent' &&
       input.sectionId !== undefined &&
@@ -113,5 +109,35 @@ export async function writeWorkspaceFromTool(
       move.root && {
         notice: `Move W-${move.root.number} to move this workspace.`,
       }),
-  })
+  } satisfies AgentWorkspaceResponse)
+}
+
+async function workspaceWriteInput(
+  request: Request,
+  action: string,
+  turn: CallingTurn,
+  writer: Pick<ToolWorkspaceWrite, 'orgId' | 'workspaceId' | 'senderUserId'>,
+): Promise<ToolWorkspaceWrite> {
+  if (action === 'archive') return { ...writer, kind: 'archive' }
+  const body = await readJsonObject(request)
+  switch (action) {
+    case 'rename':
+      return {
+        ...writer,
+        kind: 'rename',
+        name: sessionTitleFrom(identifier(body.name)) ?? invalidInput(),
+      }
+    case 'move':
+      return { ...writer, ...workspaceMoveInput(body) }
+    case 'retarget':
+      return {
+        ...writer,
+        kind: 'retarget',
+        baseBranch: identifier(body.baseBranch),
+        callerWorkspaceId: turn.workspaceId,
+        callerSessionId: turn.sessionId,
+      }
+    default:
+      return invalidInput()
+  }
 }

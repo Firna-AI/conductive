@@ -1,0 +1,49 @@
+# Docs say the bar always names the base
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, a problem outside the scope that the check of finding 6 found.
+- **Location:** `docs/protocol/github-banner.md:89`, `docs/protocol/base-branches.md:70`, `docs/mockups/design.md:395`, `src/marketing/docs/pull-requests.md:31`, `src/github/PullRequestBar.tsx:99`, and the mockup bar at `docs/mockups/src/components/workspace/PullRequestBar.tsx:69`.
+- **Reason:** The same claim and the same bar are on `origin/main`, and the fix changes a bar requirement that the target branch change kept.
+
+- **Terms:**
+  - **Pull request bar:** the bar of a workspace that shows the GitHub state of the workspace branch and its actions, `PullRequestBar` in `src/github/PullRequestBar.tsx`.
+  - **Base branch:** the branch that the work of a workspace targets, which Changes compares with and Create PR opens a pull request into.
+- **Background:**
+  - Some docs call the base branch the target branch.
+  - While the branch has no pull request, the bar shows `Branches` from `src/github/bannerParts.tsx`: a branch icon, the branch, an arrow, and the base branch. Then it shows the actions or a note.
+  - While the branch has a pull request, `src/github/PullRequestBar.tsx:99` takes the other path. The bar shows the number of the pull request as a link to GitHub, the words of its state, a detail, and the actions. It shows no branch names.
+  - Two states name a branch, from `src/github/bannerStatus.ts`. A merged pull request shows "Merged into" and the branch. On a wide bar, a merge conflict shows the detail "with" and the base.
+  - `docs/protocol/github-banner.md:122` says that "Merged into" names the branch that GitHub merged the pull request into.
+  - The mockup bar at `docs/mockups/src/components/workspace/PullRequestBar.tsx:69` draws the same two paths.
+  - `docs/mockups/design-bar.md:100` says that while a pull request is open, the bar names no target branch. That sentence and the one at `docs/protocol/github-banner.md:122` came with the branch `calummoore/change-base-branch-e2ho` on 3 December 2026.
+  - On a phone, the top of the Checks tab names the branch and its base only while the branch has no pull request. `docs/protocol/github-banner-layouts.md` gives that rule and the ways that it rejected.
+  - These four sentences make the claim with no condition:
+    - `docs/protocol/github-banner.md:89`: "The bar names the branch of the workspace and its base branch". It cites decision 507 G, which gives each workspace a base branch, as `docs/protocol/base-branches.md` says.
+    - `docs/protocol/base-branches.md:70`: "The pull request bar names the base branch, and "Create PR" opens a pull request into it".
+    - `docs/mockups/design.md:395`: "The pull request bar names the base branch of a workspace", with three examples.
+    - `src/marketing/docs/pull-requests.md:31`, a public guide: "On a computer, the pull request bar names the workspace's base branch."
+  - The four files pass their length targets, with 255, 263, 525, and 331 lines. The `documentation` skill asks a change that touches a protocol doc over about 250 lines to split it in the same change.
+  - `AGENTS.md` asks each change of a fact in a protocol doc to read both legal pages in full, `src/marketing/terms.ts` and `src/marketing/privacy.ts`. It also asks to read each public guide in `src/marketing/docs/` in full. The change updates each sentence that restates the fact.
+- **Problem:** Four docs say that the pull request bar names the base branch, with no condition. The bar names it only while the branch has no pull request, the same as on `origin/main` at `49746b2a0`.
+- **Impact if no action:** A member who reads the public guide looks in the bar of an open pull request for a base that it does not show. An agent that reads the protocol docs can take the bar for a defect, or add the branches to it.
+- **Root question:** Where does a member see the base branch while the workspace branch has a pull request?
+- **Options:**
+  - **A.** Correct the docs to the app. Effort: Medium. The steps:
+    - In `docs/protocol/github-banner.md`, say that the bar names the branch and its base while the branch has no pull request. With a pull request, it shows the number and the state, and the pull request on GitHub shows its base.
+    - Keep the new rule in agreement with the sentence at `docs/protocol/github-banner.md:122` and with the detail of a merge conflict.
+    - Let `docs/protocol/base-branches.md:70` and `docs/mockups/design.md:395` link that rule, not restate it. Correct the sentence of the public guide.
+    - Read the legal pages and each public guide, as `AGENTS.md` asks.
+    - Split `docs/protocol/github-banner.md` and `docs/protocol/base-branches.md`, as the `documentation` skill asks.
+    - This changes a requirement of two protocol docs.
+  - **B.** Show the branch and its base in the bar also while a pull request exists, as the docs say. Draw it first in the mockups, on desktop and on a phone. Remove the sentence at `docs/mockups/design-bar.md:100`. The bar then needs the pull request base, which option B of `plans/follow-ups/banner-base-mixes-two-branches.md` gives. This changes the approved layout of the bar. Effort: Large.
+- **Left out:**
+  - Change nothing. The docs then keep a claim that the app does not meet, so this fails the goal.
+  - A tooltip on the number that names the base. A phone has no tooltip, as `docs/protocol/github-banner-layouts.md` says, so this fails the goal on a phone.
+- **Wider fix:** None. The `documentation` skill already asks each doc to agree with the code, and each fact to have one home. Option A applies the one-home rule, because two of the docs then link the rule of the bar.
+- **Previous examples:** The branch `calummoore/change-base-branch-e2ho` removed the same claim from a new paragraph of `docs/protocol/isolation.md`. An agent can change the base of an open pull request. That paragraph said that a later merge then goes into the new base, "which the pull request bar names".
+- **Related:**
+  - `plans/follow-ups/banner-base-mixes-two-branches.md`, the same bar. Option B of this item needs option B of that item.
+  - `plans/follow-ups/github-banner-doc-length.md`, the same file. A change of `docs/protocol/github-banner.md` splits it in the same change, so do the two items together.
+- **Recommendation:** A. The app, the mockups, and the phone rule already agree, and A keeps the approved layout. B fits only if members need the base in the bar of an open pull request.
+- **Action:** ask the user, because A changes a requirement of `docs/protocol/github-banner.md` and `docs/protocol/base-branches.md`, and no recorded user decision says which side is right.

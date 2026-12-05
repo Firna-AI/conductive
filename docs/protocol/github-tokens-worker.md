@@ -5,6 +5,7 @@ Worker acts on GitHub as a member: a merge, Ready for review, the branch
 reads, the fetches of Continue and of a moved base, and the steps of the
 merge queue. A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says.
+The retarget decisions are those of [Base branches](base-branches.md).
 
 ## Merge as the member
 
@@ -32,6 +33,12 @@ merge queue. A decision number names a dated record, as
   [Ready for review](github-banner-merge.md#ready-for-review) says. The same
   access rule, refusals, and error codes of the app apply. The user chose
   this on 17 November 2026.
+- When an agent changes the target branch, the Worker changes the base of
+  its open pull request with the GitHub token of the turn sender
+  (retarget decision 2 C). GitHub attributes the edit to the sender and
+  checks their write access. The Worker gives GitHub refusals as app
+  errors. [Change the target branch](workspace-management.md#change-the-target-branch)
+  states the call.
 
 ## Branch reads
 
@@ -53,6 +60,9 @@ merge queue. A decision number names a dated record, as
   branch is missing.
 - The Worker gives each refusal of GitHub as an error code of the app, as
   for a merge.
+- A call of an agent that changes the target branch checks the named
+  branch and reads the open pull request with the GitHub token of the
+  turn sender. The call acts for that member.
 
 ## Continue
 
@@ -84,18 +94,16 @@ merge queue. A decision number names a dated record, as
 
 ## A moved base
 
-- When GitHub deletes the base branch of a workspace, the Worker moves the
-  base branch to the default branch (decision 304). The cloud computer
-  then fetches the latest commit of the default branch, as
+- Each move fetches the latest commit of its new base branch, as
   [The move in the cloud computer](base-branches.md#the-move-in-the-cloud-computer)
-  says.
-- That fetch gets the GitHub token of the workspace owner (decision 307).
-  The owner's account is the one that `gh` already uses outside an agent
-  turn.
-- Reason: no member starts the move. The Worker starts it after a GitHub
-  read, such as the read after a GitHub webhook. The saved retry of the
-  move or a resume runs the fetch. So no turn and no press of a member
-  gives a token.
+  says. This includes a deleted base (decision 304), a changed default
+  branch (decision 310), a new target from an agent or GitHub (retarget
+  decision 1 C), and a merge queue move (decision 313).
+- The fetch uses the GitHub token of the workspace owner (decision 307),
+  also for a move that an agent call starts. This is the account that
+  `gh` uses outside an agent turn.
+- Reason: a GitHub read can start a move on its own, and a retry or resume
+  can fetch after the turn that requested the move ends.
 - The workspace runs this fetch as a trusted job, as it runs the fetch of
   Continue. The credential route gives the token to that job only while
   its fetch runs. GitHub then checks the read access of the owner.

@@ -8,8 +8,14 @@ export async function writeWorkspaceFromTool(
   env: AppEnv,
   dependencies: AppDependencies,
   input: ToolWorkspaceWrite,
-): Promise<void> {
+) {
   const { orgId, workspaceId, senderUserId } = input
+  if (input.kind === 'retarget')
+    return requireFeatureResult(
+      await workspaceBinding(env)
+        .getByName(workspaceId)
+        .retargetWorkspace(input),
+    )
   if (input.kind === 'archive') {
     requireFeatureResult(
       await workspaceBinding(env)

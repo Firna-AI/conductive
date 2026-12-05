@@ -1,8 +1,24 @@
 import { requireActiveWorkspaceOwner } from '../data/user-access'
+import type { GitHubWorkspace } from '../github/contracts'
 import { activeWorkspace } from '../github/data'
 import { requireWorkspaceOrg } from './access'
 import type { BaseChangeJob } from './base-change-job'
 import { readWorkspace } from './workspace-data'
+
+function matchesTarget(current: GitHubWorkspace, job: BaseChangeJob): boolean {
+  if (job.target === undefined)
+    return current.baseBranch == null
+      ? current.defaultBranch === job.change.to
+      : current.baseBranch === job.change.from
+
+  if ((current.baseBranch ?? null) !== job.target) return false
+  // The saved default can still have the name from before the GitHub read.
+  return (
+    job.target !== null ||
+    current.defaultBranch === job.change.to ||
+    current.defaultBranch === job.binding.defaultBranch
+  )
+}
 
 export async function baseChangeWorkspace(db: D1Database, job: BaseChangeJob) {
   const current = await boundBaseWorkspace(db, job.binding)
@@ -16,13 +32,7 @@ export async function baseChangeWorkspace(db: D1Database, job: BaseChangeJob) {
         current.binding.defaultBranch !== job.change.to)
     )
       return null
-  } else if (
-    current.binding.baseBranch != null
-      ? current.binding.baseBranch !== job.change.from
-      : current.binding.defaultBranch !== job.change.to
-  ) {
-    return null
-  }
+  } else if (!matchesTarget(current.binding, job)) return null
   await requireActiveWorkspaceOwner(
     db,
     current.row.ownerUserId,

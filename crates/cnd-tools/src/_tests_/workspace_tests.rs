@@ -1,4 +1,4 @@
-//! Workspace tree inputs and replies through CLI and stdio MCP boundaries.
+//! Workspace requests and replies through CLI and stdio MCP boundaries.
 
 #![allow(clippy::unwrap_used)]
 
@@ -77,7 +77,7 @@ fn http(case: &fixtures::Case) -> Unimock {
 }
 
 #[tokio::test]
-async fn cli_sends_parent_options_and_keeps_tree_fields_and_notices() -> Result<()> {
+async fn cli_sends_workspace_requests_and_keeps_details_and_notices() -> Result<()> {
     for case in fixtures::cases() {
         let output = Arc::new(Mutex::new(Vec::<Value>::new()));
         let mock = Arc::new(Unimock::new((
@@ -110,7 +110,7 @@ async fn cli_sends_parent_options_and_keeps_tree_fields_and_notices() -> Result<
 }
 
 #[tokio::test]
-async fn mcp_sends_parent_fields_and_keeps_tree_fields_and_notices() -> Result<()> {
+async fn mcp_sends_workspace_requests_and_keeps_details_and_notices() -> Result<()> {
     for case in fixtures::cases() {
         let input = Arc::new(Mutex::new(VecDeque::from([
             json!({"jsonrpc":"2.0", "id":"init", "method":"initialize", "params":{"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test", "version":"1"}}}).to_string(),

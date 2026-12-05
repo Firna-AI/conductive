@@ -168,7 +168,7 @@ pub enum InputError {
     #[error("Choose a command. Use --help for details.")]
     Unknown,
     /// Choose one of the workspace commands.
-    #[error("Use workspaces list, get, create, rename, move, or archive.")]
+    #[error("Use workspaces list, get, create, rename, move, retarget, or archive.")]
     WorkspaceCommand,
     /// Choose one of the session commands.
     #[error("Use sessions list, get, read, create, send, rename, close, stop, or watch.")]

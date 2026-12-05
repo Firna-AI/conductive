@@ -1,6 +1,6 @@
 # Workspace CLI and MCP server
 
-The Rust program `conductive` provides 27 Worker tools and five local service
+The Rust program `conductive` provides 28 Worker tools and five local service
 tools as CLI commands and as a stdio MCP server. It manages workspaces,
 sessions, messages, sections, and private port previews. It lists repositories and models.
 It can ask to run a command on the active turn sender's connected Mac.
@@ -34,6 +34,7 @@ conductive workspaces create --repository repo-id --parent workspace-id --messag
 conductive workspaces list --parent workspace-id
 conductive workspaces move --workspace workspace-id --parent parent-id
 conductive workspaces move --workspace workspace-id --top-level
+conductive workspaces retarget --base-branch release/next --workspace workspace-id
 conductive workspaces create --repository repo-id --message-file task.md \
   --agent codex --model model-name --effort high --fast true --section section-id \
   --name 'Review the change' --first-session-title 'First review' --request-id review-1
@@ -60,7 +61,10 @@ Move also accepts `--top-level`, or MCP `topLevel: true`, to take a tree out of 
 Move needs a section, a target, or both. A section-only move keeps its existing rules.
 The create help gives the depth limit, the section rule, and sibling advice.
 Both adapters keep parent IDs, parent entries, depth, direct children, and notices in their JSON replies.
-The [workspace calls](calls.md#workspaces) describe these fields.
+The [workspace commands](workspaces.md) describe these fields.
+`workspaces retarget` and `retarget_workspace` change the target branch.
+They return the workspace's target and any notice about the pull request or merge queue.
+[Change the target branch](workspaces.md#change-the-target-branch) gives the options and reply.
 Both tools preserve the Worker's error code and message, such as `session_closed: Reopen the session to send a message.`
 They give a generic failure for malformed replies and network failures.
 Error text never includes the known workspace credential.
@@ -100,7 +104,7 @@ Every read needs only the workspace token.
 
 ## MCP
 
-The stdio server exposes the 27 Worker calls of [the call table](calls.md#the-calls).
+The stdio server exposes the 28 Worker calls of [the call table](calls.md#the-calls).
 Their fields take the values of the CLI options.
 Their optional `workspaceId` defaults to the caller.
 The ID fields name the calls or links that supply their values.

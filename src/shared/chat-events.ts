@@ -62,10 +62,26 @@ export interface RunnerEventRefused {
   repairFailed?: true
 }
 
+export interface WorkspaceTargetChanged {
+  type: 'workspace.target-changed'
+  sessionId: string
+  noteId: string
+  baseBranch: string
+  displayBaseBranch?: string
+  source:
+    | {
+        kind: 'call'
+        member: MessageSender
+        session: { id: string; workspaceId: string; link: string }
+      }
+    | { kind: 'github'; pullRequest: { number: number; url: string } }
+}
+
 export type ChatEvent =
   | AgentChatEvent
   | CapabilityChangeNote
   | SessionWatchNotice
+  | WorkspaceTargetChanged
   | {
       type: 'workspace.continued'
       sessionId: string

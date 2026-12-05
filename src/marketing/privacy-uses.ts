@@ -44,22 +44,24 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         creating a workspace. This check uses the GitHub token of the member
         who requests the workspace. Selecting a merge action or Ready for
         review uses your GitHub token. Add to merge queue uses it to mark a
-        draft ready. An automatic merge uses the stored GitHub token of the
-        member who added the last pull request that the queue asks GitHub
-        to merge. The queue sends agent turns as the member who added the
-        pull request. Continue fetches the branch that the pull request
-        merged into with the token of the member who clicks Continue.
-        If that branch no longer exists, it fetches the default branch.
-        A repository change fetches the latest default branch of the new
-        repository with the token of the member who changes the repository.
-        For a workspace outside the merge queue, ${productName} fetches
-        the default branch if GitHub deletes its base or changes the default
-        branch it follows. The cloud computer uses the new base only after
-        the fetch succeeds. When no member starts the move, the fetch
-        uses the workspace owner's GitHub token. This includes moves from
-        GitHub events, automatic retries, and resumes of stopped cloud
-        computers. A merge queue base fetch also uses the workspace owner's
-        GitHub token.`,
+        draft ready. An automatic merge uses the token of the member who
+        added the last pull request that the queue asks GitHub to merge.
+        The queue sends agent turns as the member who added the pull
+        request. When an agent changes the base branch, ${productName}
+        checks the new branch and reads the pull request state with the
+        token of the member whose message started the turn. If the pull
+        request is open, it uses that token to change the base on GitHub.
+        Continue fetches the branch that the pull request merged into, or
+        the default if that branch is gone. It uses the token of the member
+        who clicks Continue. A repository change fetches the latest default
+        branch of the new repository with the token of the member who changes
+        it. A base move after an agent changes the target, a workspace follows
+        GitHub, or the merge queue moves its base fetches with the workspace
+        owner's token. If GitHub deletes the base outside the queue while no
+        pull request is open, the fetch takes the default branch. This also
+        serves a new default for workspaces that follow it. The same owner
+        token serves retries and resumes. The cloud computer uses the new
+        base after the fetch succeeds.`,
       text`The waitlist: a new account without app access waits while the
         waitlist is on or sign-ups are paused. It sees only the waitlist.
         When the waitlist is off and sign-ups are not paused, open sign-up
@@ -170,6 +172,12 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         The chat history also records who used Continue, the new branch,
         and the branch it starts from. It also records who changed the
         repository of a workspace, the new repository, and the new branch.
+        Outside the merge queue, each session keeps the new target branch
+        when an agent changes it or the workspace follows a new pull
+        request base on GitHub. For an agent's change, the note keeps the
+        turn sender's user ID, GitHub login, display name, and avatar link.
+        It also keeps a link to the agent's session. For a change on
+        GitHub, it keeps the pull request number and link.
         It also records who changed the capabilities of a workspace, and
         the names of the secrets that changed. It keeps the last file list,
         each change to that list, and the last summary of changes of each
@@ -216,9 +224,13 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         the Mac command records above.`,
       text`GitHub events: the state of the pull requests and the checks
         of your branches, and the new name, owner, or default branch of a
-        repository, which GitHub sends to ${productName}. An automation
-        also uses the GitHub accounts that open, push to, or merge a pull
-        request, to decide whether the event starts a run.`,
+        repository, which GitHub sends to ${productName}. Outside the merge
+        queue, ${productName} uses the base of an open pull request to update
+        its workspace's base branch. An archived workspace keeps its stored
+        base when the pull request's base changes. The first GitHub read
+        after Restore follows the pull request if it is still open.
+        An automation uses the GitHub accounts that open, push to, or merge
+        a pull request to decide whether the event starts a run.`,
       text`For each merge queue, ${productName} keeps its repository and
         default branch. Each entry records its workspace, pull request,
         place, member who added it, state, and the time of each step.

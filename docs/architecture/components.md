@@ -72,10 +72,12 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 - It runs one gate for each hostname before every route and every
   WebSocket upgrade. [Access and security](../protocol/access-and-security.md)
   states the gates.
-- It writes to GitHub only as a member. A merge and Ready for review from
-  the pull request bar use the GitHub token of the member who clicks, as
-  [Merge as the member](../protocol/github-tokens.md#merge-as-the-member)
-  says.
+- It writes to GitHub only as a member. A merge and Ready for review use
+  the GitHub token of the member who clicks. A target change of the agent
+  tools uses the token of the sender of its turn, as
+  [The Worker as a member](../protocol/github-tokens-worker.md) says.
+  The [merge queue](../protocol/merge-queue.md) uses the GitHub access of
+  the member who acts for each step.
 - It keeps the secrets of each org and their grants. It returns the value
   of a secret only to a run of the agent tools that a grant allows, and to
   an admin who reveals it, as [Secrets](../protocol/secrets.md) says.

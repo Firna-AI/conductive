@@ -91,9 +91,10 @@ and the terms below. A decision number names a dated record, as
   the branch below them, and they join with their unit. A unit that targets
   another branch, such as `develop`, cannot join.
 - The same rule holds at each read of GitHub: a unit stays while its bottom
-  pull request targets the default branch on GitHub. Reason: outside the
-  queue, the base branch of a workspace does not follow GitHub, as
-  [Base branches](base-branches.md#the-base-branch-of-a-workspace) says.
+  pull request targets the default branch on GitHub. Reason: the queue
+  owns the base branch of a queued workspace, as
+  [The base of a queued workspace](base-branches.md#the-base-of-a-queued-workspace)
+  says.
 - Add on a draft first marks it ready for review with the GitHub access of
   the member who adds, as
   [Ready for review](github-banner-merge.md#ready-for-review) does.
@@ -114,10 +115,8 @@ and the terms below. A decision number names a dated record, as
 
 - A member stack moves through the queue as one unit (decision 315). Its
   upper pull request always stays directly above its lower pull request.
-- The queue reads a member stack from GitHub: the base of each pull request
-  on GitHub, and a stack that a member made on GitHub. Reason: the base
-  branch of a workspace does not follow a base change on GitHub outside the
-  queue (decisions 301 and 304).
+- The queue reads each pull request's live base and the stack that a
+  member made on GitHub. This lets it check the unit's order at admission.
 - Add on an upper workspace of a member stack also adds each lower pull
   request of the stack that is not queued yet, in stack order.
 - If a queued unit is the lowest part of a member's GitHub stack and the

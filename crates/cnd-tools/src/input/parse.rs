@@ -9,7 +9,7 @@ use cnd_runner_interface::tools::session_actions::{
     AgentCloseSessionRequest, AgentRenameSessionRequest,
 };
 use cnd_runner_interface::tools::workspaces::{
-    AgentMoveWorkspaceRequest, AgentRenameWorkspaceRequest,
+    AgentMoveWorkspaceRequest, AgentRenameWorkspaceRequest, AgentRetargetWorkspaceRequest,
 };
 
 use crate::call::{Call, Name};
@@ -41,6 +41,12 @@ pub(crate) fn parse(name: Name, fields: &Map<String, Value>, request_id: &str) -
             },
         ),
         Name::MoveWorkspace => Call::MoveWorkspace(workspace()?, move_workspace(fields)?),
+        Name::RetargetWorkspace => Call::RetargetWorkspace(
+            workspace()?,
+            AgentRetargetWorkspaceRequest {
+                base_branch: text(fields, "baseBranch")?,
+            },
+        ),
         Name::ArchiveWorkspace => Call::ArchiveWorkspace(workspace()?),
         Name::ListRepositories => Call::ListRepositories,
         Name::ListSections => Call::ListSections,

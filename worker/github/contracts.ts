@@ -7,6 +7,7 @@ import type {
   GitHubChecksResponse,
 } from '../../src/shared/github'
 import type { HttpFetch } from '../env'
+import type { TargetChangeNote } from '../chat/target-change-notes'
 
 export interface GitHubWorkspace {
   id: string
@@ -53,6 +54,8 @@ export interface GitHubRefresh {
   openPullRequestOnly?: true
   retryAttempt?: number
   requireWritable?: true
+  /** Save a fresh app-token read for the workspace alarm. */
+  defer?: true
 }
 
 export interface GitHubRefreshRequest {
@@ -84,7 +87,9 @@ export interface GitHubReadDependencies {
 export interface GitHubStateTransaction {
   get<T>(key: string): Promise<T | undefined>
   put<T>(key: string, value: T): Promise<void>
+  delete(key: string): Promise<boolean>
   emit(event: GitHubUpdate): Promise<WorkspaceEventEnvelope>
+  targetChanged(note: TargetChangeNote): Promise<void>
 }
 
 export type GitHubUpdate = Extract<WorkspaceEvent, { type: 'github.updated' }>
@@ -104,5 +109,9 @@ export interface GitHubStatePort {
     work: (operation: GitHubStateOperation) => Promise<T>,
   ): Promise<T>
   /** Persist plain request data for a fresh read after the given delay. */
-  scheduleRefresh(request: GitHubRefreshRequest, delayMs: number): Promise<void>
+  scheduleRefresh(
+    request: GitHubRefreshRequest,
+    delayMs: number,
+    id?: string,
+  ): Promise<void>
 }

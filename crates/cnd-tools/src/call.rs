@@ -13,13 +13,13 @@ use cnd_runner_interface::tools::{
     sessions::{AgentCreateSessionRequest, AgentSendMessageRequest},
     workspaces::{
         AgentCreateWorkspaceRequest, AgentListWorkspacesRequest, AgentMoveWorkspaceRequest,
-        AgentRenameWorkspaceRequest,
+        AgentRenameWorkspaceRequest, AgentRetargetWorkspaceRequest,
     },
 };
 
 use crate::process::CommandInput;
 
-/// The 27 public tool identities.
+/// The 28 Worker tool identities.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Name {
@@ -31,6 +31,7 @@ pub(crate) enum Name {
     GetWorkspace,
     RenameWorkspace,
     MoveWorkspace,
+    RetargetWorkspace,
     ArchiveWorkspace,
     ListRepositories,
     ListSections,
@@ -63,6 +64,7 @@ pub(crate) enum Call {
     GetWorkspace(String),
     RenameWorkspace(String, AgentRenameWorkspaceRequest),
     MoveWorkspace(String, AgentMoveWorkspaceRequest),
+    RetargetWorkspace(String, AgentRetargetWorkspaceRequest),
     ArchiveWorkspace(String),
     ListRepositories,
     ListSections,
@@ -95,6 +97,7 @@ impl Call {
             Self::GetWorkspace(..) => Name::GetWorkspace,
             Self::RenameWorkspace(..) => Name::RenameWorkspace,
             Self::MoveWorkspace(..) => Name::MoveWorkspace,
+            Self::RetargetWorkspace(..) => Name::RetargetWorkspace,
             Self::ArchiveWorkspace(..) => Name::ArchiveWorkspace,
             Self::ListRepositories => Name::ListRepositories,
             Self::ListSections => Name::ListSections,

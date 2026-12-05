@@ -257,6 +257,14 @@ pub struct AgentRenameWorkspaceRequest {
     pub name: String,
 }
 
+/// Request to change a workspace's target branch.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentRetargetWorkspaceRequest {
+    /// Branch to use as the new target.
+    pub base_branch: String,
+}
+
 /// AgentMoveWorkspaceRequest wire fields.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

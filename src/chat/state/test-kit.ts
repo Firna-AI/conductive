@@ -276,6 +276,8 @@ export function shown(controller: ChatController, sessionId: string): string[] {
         return `capabilities changed by ${item.member.githubLogin}: ${item.changes.map((change) => change.kind).join(', ')}`
       case 'continued':
         return `continued by ${item.member.githubLogin}: ${item.branch} from ${item.baseBranch}`
+      case 'target-changed':
+        return `target changed: ${item.note.displayBaseBranch ?? item.note.baseBranch}`
       case 'repository-changed':
         return `repository changed by ${item.member.githubLogin}: ${item.repository.fullName} on ${item.branch}`
       case 'wake':

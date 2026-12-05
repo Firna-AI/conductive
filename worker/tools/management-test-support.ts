@@ -34,7 +34,10 @@ export async function toolRouteFixture(harness: TestHarness) {
     closed: false,
   }
   const base = { workspace, session }
-  fixture.services.writeWorkspace.mockResolvedValue()
+  fixture.services.writeWorkspace.mockImplementation(async (input) => {
+    if (input.kind === 'retarget')
+      return { notice: 'Pull request #2 now targets release/next.' }
+  })
   fixture.services.getSession.mockResolvedValue(base)
   fixture.services.manageSession.mockImplementation(async (input) =>
     input.kind === 'stop'

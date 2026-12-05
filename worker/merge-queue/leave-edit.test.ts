@@ -1,13 +1,57 @@
 import { beforeAll, expect, it } from 'vitest'
 
 import { OUTER_WORKSPACE } from '../chat/integration/outer-seed.test-support'
+import { requireFeatureResult } from '../features/result'
 import { HEAD_SHA, passedRun } from '../github/fake-pull'
+import { BASE_CHANGE_JOB_KEY } from '../lifecycle/base-change-job'
 import { mergeFixture, TOP_HEAD } from './merge.test-support'
 import { queueBundle } from './queue.test-support'
 
 let bundle: string
 beforeAll(async () => {
   bundle = await queueBundle()
+})
+
+it('lets the queue save a base edit after the pull request bar reads it', async () => {
+  const f = await mergeFixture(bundle, 'units')
+  try {
+    const base = () =>
+      f.db
+        .prepare('SELECT base_branch FROM workspaces WHERE id = ?')
+        .bind(f.top)
+        .first<string>('base_branch')
+    const baseMove = async () =>
+      new Map(await f.actor(f.top).inspectFeatureState()).get(
+        BASE_CHANGE_JOB_KEY,
+      )
+    f.api.checks.set(HEAD_SHA, [{ ...passedRun, conclusion: 'FAILURE' }])
+    await f.queue.advanceStartAlarm()
+    expect(await base()).toBe('changes')
+    const queuedMove = await baseMove()
+
+    f.api.branches.set('refs/heads/review-target', TOP_HEAD)
+    f.api.pulls[f.pullNumber].baseRefName = 'review-target'
+    const bar = await f.bar(f.top)
+    expect(bar.status).toBe(200)
+    expect(await bar.json()).toMatchObject({
+      banner: { baseBranch: 'review-target' },
+      queue: { place: 2, count: 2 },
+    })
+    expect(await base()).toBe('changes')
+    expect(await baseMove()).toEqual(queuedMove)
+
+    requireFeatureResult(await f.queue.wakeMergeQueue(f.scope))
+    await f.queue.advanceStartAlarm()
+    expect((await f.entries()).map(({ workspaceId }) => workspaceId)).toEqual([
+      OUTER_WORKSPACE,
+    ])
+    expect(await base()).toBe('review-target')
+    expect(await baseMove()).toMatchObject({
+      queueBase: { from: 'changes', to: 'review-target' },
+    })
+  } finally {
+    await f.dispose()
+  }
 })
 
 it.each(['Remove from queue', 'a refused Merge click'])(

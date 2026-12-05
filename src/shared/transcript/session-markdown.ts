@@ -159,11 +159,11 @@ export class SessionMarkdown {
         continue
       }
       if (entry.kind === 'item') {
-        // The note of a Continue or of a repository change belongs to no
-        // turn, so it has no heading.
+        // A workspace change note belongs to no turn and has no heading.
         const { kind } = entry.item
         if (
           kind !== 'continued' &&
+          kind !== 'target-changed' &&
           kind !== 'repository-changed' &&
           kind !== 'capabilities-changed'
         ) {

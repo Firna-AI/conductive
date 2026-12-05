@@ -44,6 +44,7 @@ pub(crate) enum Reply {
     GetWorkspace(AgentWorkspaceResponse),
     RenameWorkspace(AgentWorkspaceResponse),
     MoveWorkspace(AgentWorkspaceResponse),
+    RetargetWorkspace(AgentWorkspaceResponse),
     ArchiveWorkspace(AgentWorkspaceResponse),
     ListRepositories(AgentListRepositoriesResponse),
     ListSections(AgentListSectionsResponse),
@@ -130,6 +131,8 @@ pub(crate) fn parse(name: Name, body: &str) -> Result<Reply> {
             Name::MoveWorkspace => {
                 serde_json::from_value::<AgentWorkspaceResponse>(value).map(Reply::MoveWorkspace)
             }
+            Name::RetargetWorkspace => serde_json::from_value::<AgentWorkspaceResponse>(value)
+                .map(Reply::RetargetWorkspace),
             Name::ArchiveWorkspace => {
                 serde_json::from_value::<AgentWorkspaceResponse>(value).map(Reply::ArchiveWorkspace)
             }

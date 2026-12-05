@@ -29,6 +29,7 @@ import { CapabilityNoteRecords } from './capability-note-records'
 import type { WorkspaceEventLabelPreparation } from './workspace-event-labels'
 import { readWorkspaceReadMark } from './workspace-read-mark'
 import { WorkspaceReadProjection } from './workspace-read-state'
+import { emitTargetChangeNotes } from './target-change-notes'
 
 function deepFreeze(value: object): void {
   const children: readonly unknown[] = Array.isArray(value)
@@ -81,7 +82,9 @@ export class ChatTransaction extends ChatRecords {
     this.github = {
       get: (key) => data.get(key),
       put: (key, value) => data.put(key, value),
+      delete: (key) => data.delete(key),
       emit: (event) => this.emit(event),
+      targetChanged: (note) => emitTargetChangeNotes(this, note),
     }
     this.readStateMark = readWorkspaceReadMark(metadata.readState)
     this.readState = new WorkspaceReadProjection(data, this.readStateMark)

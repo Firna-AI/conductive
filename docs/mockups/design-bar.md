@@ -4,7 +4,7 @@ This page belongs to [the design](design.md), which gives the style, the
 layouts, the design tokens, and the shared parts. This page gives the pull
 request bar: its one main action in each state, the line under the bar,
 the branches and the actions on top of the Checks tab of a phone,
-Continue, and the merge queue.
+Continue, the note of a new target branch, and the merge queue.
 
 - The pull request bar shows one main action in each state, beside its
   links to GitHub, from decisions 220 to 228. `barModel.ts` in
@@ -78,6 +78,27 @@ Continue, and the merge queue.
     `ContinuedLine` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
     draws the note of Continue in each session, centred and muted, as the
     first line of a linked session. It takes no fixtures.
+  - Each session shows a note for each new target branch, from retarget
+    decision 5 B, as `app/banner/retargeted` shows. `TargetChangedLine` in
+    [`src/ui/components/chat/`](../../src/ui/components/chat/) draws it for
+    the app and the mockups, centred and muted, as the note of Continue,
+    with the icon of a pull request and the new target in the font of the
+    branch of the bar. `targetChangedCopy.ts` beside it holds the words. It
+    takes no fixtures.
+    - A call of an agent names the member who sent the message, "You" to
+      that member, and the session chip of the session of the agent, as a
+      wake line names a session: "Priya Raman changed the target branch to
+      release/2026.11 in", then the chip. The session of the call shows the
+      chip of its own session too.
+    - A new base of the open pull request on GitHub names the pull request
+      as a link with the arrow of the number of the bar: "The target branch
+      changed to release/2026.11 on pull request #482". It names no
+      member.
+    - The note shows at the time of the change. In the session of a call it
+      comes inside the turn, after the call, and it does not fold with the
+      work of the turn.
+    - While a pull request is open, the bar names no target branch, so the
+      note is the one place in the chat and the bar that names it.
 
 ## The merge queue
 

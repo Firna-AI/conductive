@@ -16,7 +16,7 @@ import {
 } from '../fixtures/sessionLinks'
 import { workspaceSessions } from '../fixtures/sessions'
 import { checkoutAutocomplete, savedCarts } from '../fixtures/workspaces'
-import { paths } from '../paths'
+import { barPaths, paths } from '../paths'
 import { parentPage } from './explainModel'
 import { isNew } from './workspaceTabs'
 import type { WorkspaceState } from './workspaceState'
@@ -107,13 +107,27 @@ export function changedWorkspaces(
 }
 
 /**
+ * The chats in which the first session called the workspace tool that
+ * changed the target branch, with the screen of each. The note of the call
+ * names that session, so its chip opens the screen of the call.
+ */
+const targetCallPages: Partial<Record<ConversationKey, string>> = {
+  retargeted: barPaths.retargeted,
+  'retargeted-pull-request': barPaths.retargetedPullRequest,
+}
+
+/**
  * The screen that shows an open session that a link names. The written
  * prompt in the tab of an explanation links to its parent, the first
  * session, whose page then shows the parent chat with its marks, as
- * `parentPage` says.
+ * `parentPage` says. In the chat of a call that changed the target branch,
+ * the first session is the screen of that call.
  */
 function sessionPage(state: WorkspaceState, key: string): string | undefined {
-  const parent = key === workspaceSessions[0].key && state.tab === 'explanation'
+  const first = key === workspaceSessions[0].key
+  const call = targetCallPages[state.conversation]
+  if (first && call) return call
+  const parent = first && state.tab === 'explanation'
   return parent ? parentPage(state) : sessionPages[key]
 }
 

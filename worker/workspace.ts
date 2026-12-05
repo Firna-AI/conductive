@@ -6,7 +6,7 @@ import type { WorkspaceCompositionEnv } from './chat/workspace-integration'
 import type { WorkspaceChatResolvers } from './chat/workspace-resolvers'
 import { MergeQueueWorkspace } from './merge-queue/workspace'
 import { lifecycleDependencies } from './lifecycle/runtime'
-import type { ToolPreviewCall } from './tools/services'
+import type { ToolPreviewCall, ToolWorkspaceRetarget } from './tools/services'
 import { WorkspaceFeatures } from './features/workspace'
 import { WorkspaceGitHub } from './features/github'
 import {
@@ -73,13 +73,10 @@ export class Workspace extends MergeQueueWorkspace {
     this.integration.onStopped((id) => this.features.revokeWorkspace(id, true))
     this.integration.onStopped(this.chat.runner.services.stoppedHook)
     this.github = new WorkspaceGitHub(
-      this.integration.storage,
       env,
       dependencies,
-      this.chat,
       matches,
-      this.integration.alarms,
-      this.integration.baseChanges,
+      this.integration,
     )
     this.members = new WorkspaceMembersReceiver(
       context.storage,
@@ -129,6 +126,12 @@ export class Workspace extends MergeQueueWorkspace {
 
   refreshGitHub(workspace: GitHubWorkspace, signal: GitHubRefresh) {
     return featureResult(() => this.github.refresh(workspace, signal))
+  }
+
+  retargetWorkspace(input: ToolWorkspaceRetarget) {
+    return featureResult(() =>
+      this.github.retarget(input, (operation) => this.run(operation)),
+    )
   }
 
   suspendMemberLifecycle(
