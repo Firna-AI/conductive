@@ -41,7 +41,7 @@ with `conductive`.
 | `run_mac_command` | `mac run --command TEXT --folder PATH --reason TEXT [--timeout-seconds SECONDS] [--longer-timeout-reason TEXT] [--request-id ID]` | Mac command |
 | `list_secrets` | `secrets list` | Read |
 | `run_with_secrets` | `secrets run --secret NAME [--secret NAME…] [--reason TEXT] -- <command>` | Write |
-| `generate_image` | `images generate --prompt TEXT [--size SIZE] [--quality QUALITY] [--reference PATH]... [--out PATH]` | Write |
+| `generate_image` | `images generate --prompt TEXT [--model MODEL] [--size SIZE] [--quality QUALITY] [--reference PATH]... [--out PATH]` | Write |
 
 The MCP fields take the values of the CLI options, with these names:
 
@@ -51,6 +51,8 @@ The MCP fields take the values of the CLI options, with these names:
 - `--message` gives `firstMessage` for the two create calls, and `text`
   for `send_message`.
 - `--agent` and `--model` give one `model` field with `agent` and `model`.
+  For `generate_image`, `--model` alone gives the `model` field, with the
+  name of an image model.
 - `--stop-running-turn` gives `stopRunningTurn: true`.
 - `--top-level` gives `topLevel: true` for a workspace move.
 - `--archived` and `--removed` take the text `true` or `false`. The
@@ -73,10 +75,15 @@ The MCP fields take the values of the CLI options, with these names:
 `images generate` and `generate_image` need `CONDUCTIVE_IMAGE_TOOL=1` and
 an active turn. The sender's default Codex login pays for the request.
 Use a prompt of 1 to 32,000 characters. Size is `auto` or `WIDTHxHEIGHT`.
+Model is `gpt-image-2.6-sunburst`, the default, for detailed work, or
+`gpt-image-2.6-flare` for fast iteration.
 Quality is `auto`, `low`, `medium`, or `high`. Size and quality default to `auto`.
 Give up to four PNG, JPEG, or WebP files, up to 20 MiB together.
-The tools check the files and send their raw bytes with the JSON request
-fields as multipart form data to `POST /v1/tools/images/generate`.
+The tools check the files and send multipart form data to `POST /v1/tools/images/generate`:
+the JSON request fields as the first part, then the raw bytes of each file.
+When the Worker answers `image_login_renewed`, the tools send the same request
+once more, with `resend: true` in the request fields. They give each error of
+that resend to the agent.
 
 Relative paths start in the current folder. Without `out`, the tool saves
 the PNG under `.context/images/` in the repository folder. If the repository
@@ -86,7 +93,8 @@ It checks that it can write to the output folder before it calls the Worker.
 It decodes the PNG before it saves it with mode `0644`.
 The reply has `path`, `width`, `height`, and optional `revisedPrompt`.
 It gives an absolute path and pixel dimensions. Show the image as a Markdown image with that path.
-See [Image calls](../docs/protocol/image-calls.md) for the limits and refusals.
+See [Image calls](../docs/protocol/image-calls.md) for the limits and refusals,
+and [the upload to OpenAI](../docs/protocol/image-uploads.md) for the body.
 
 ## Secrets
 

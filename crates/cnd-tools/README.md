@@ -53,9 +53,13 @@ The CLI prints that message and exits 1. MCP returns the status with `isError: t
 `images generate` and `generate_image` use the sender's Codex login to make
 one PNG. They need `CONDUCTIVE_IMAGE_TOOL=1` and an active turn.
 MCP lists the tool only with that flag. The call can take several minutes.
+The optional model is `gpt-image-2.6-sunburst`, the default, or
+`gpt-image-2.6-flare`.
 Both adapters check that they can write to the output folder before they
-send raw references as multipart files. They decode the PNG before they
-save it with mode `0644`. They refuse to replace an existing file.
+send raw references as multipart files. When the Worker answers
+`image_login_renewed`, they send the same request once more with
+`resend: true`, and they return each error of that resend.
+They decode the PNG before they save it with mode `0644`. They refuse to replace an existing file.
 Their printable reply contains the absolute path, pixel dimensions, and
 the revised prompt if available.
 Use the absolute path in a Markdown image.
@@ -197,6 +201,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [Secret requests](../../docs/protocol/secret-requests.md)
 - [Secret variables](../../docs/protocol/secret-variables.md)
 - [Image calls](../../docs/protocol/image-calls.md)
+- [Image calls: the upload to OpenAI](../../docs/protocol/image-uploads.md)
 - [Workspace commands](../../tools/README.md)
 - [Runner registration](../../runner/agent-tools.md)
 - [Sub-workspaces](../../docs/protocol/sub-workspaces.md)

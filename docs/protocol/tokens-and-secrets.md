@@ -202,8 +202,13 @@ that doc says.
   renewals for each login. It saves the rotated refresh token before
   using the new access token. A refused renewal makes the login unusable
   with a cause, until the user signs in again.
-- A second OpenAI 401 after a successful renewal does the same. A late
-  401 for a token that a newer renewal or sign-in replaced saves no cause.
+- On the model gateway, a second OpenAI 401 after a successful renewal
+  does the same. In an image call, a 401 after a successful renewal does
+  the same only when the account check of OpenAI sends it. A refusal by
+  an image route alone changes no login state, as
+  [Renewal during a call](image-uploads.md#renewal-during-a-call) says.
+- A late 401 for a token that a newer renewal or sign-in replaced saves
+  no cause.
 - A concurrent 401 never ends a renewal in flight. It waits for the
   newer login as [the model gateway](model-gateway.md#how-the-agents-reach-the-gateway) says.
 - A copied login file was rejected. Its single-use refresh token would
@@ -223,7 +228,8 @@ that doc says.
   no subscription login. A later release of the agent program can then
   stop the tokens.
 - Risk: a revoked sign-in or a refused renewal stops later requests.
-  A second OpenAI 401 after renewal also stops them.
+  So does a second OpenAI 401 on the model gateway after renewal, or an
+  account check that refuses the renewed login in an image call.
   The member must sign in again. Sandbox code can still copy and spend
   the turn token while its turn runs.
 - Risk: an admin of a ChatGPT workspace can enforce Codex settings, such as

@@ -401,12 +401,25 @@ Design calls of 5 December 2026, mine:
   and gives the error to the agent after a second one.
 - A bad input that the Worker finds while it streams aborts the upstream
   request before its end, so OpenAI gets no complete request.
+- The tool sets `resend: true` in the `request` part of its one resend
+  after `image_login_renewed`. On a resend, a 401 on the paid request
+  gives `image_login_refused`, starts no new renewal, and saves no
+  sign-out. Reason: this meets image decisions 4 and 5 together, and
+  stops a loop of renewals and uploads for a login that the account check
+  accepts and the image route refuses.
+- `image_model_unavailable` names the model of the call and says that
+  the other model can still work. Reason: an agent should not give up on
+  images when only one model is refused.
+- The protocol docs give two reasons that Cal did not state, as my calls:
+  image decision 3 D was not chosen because the agent then cannot choose
+  the model for its task, and image decision 4 A and B were not chosen
+  because each refuses a call when the isolate is busy.
 
-- [ ] Update `docs/protocol/image-calls.md`: the model input and its
+- [x] Update `docs/protocol/image-calls.md`: the model input and its
       default, the streamed upload and its checks, the retry, the new
       error code, and the sign-out rule of image decision 5.
-- [ ] Update `docs/protocol/tokens-and-secrets.md` for image decision 5.
-- [ ] Update the other protocol docs and READMEs that name `gpt-image-2`.
+- [x] Update `docs/protocol/tokens-and-secrets.md` for image decision 5.
+- [x] Update the other protocol docs and READMEs that name `gpt-image-2`.
 - [ ] Read the Terms and the Privacy page in full, and the guides in
       `src/marketing/docs/`. Replace the model name with both successors.
       Set the effective dates.

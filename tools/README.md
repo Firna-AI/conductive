@@ -199,9 +199,13 @@ See [Secret variables](../docs/protocol/secret-variables.md) and
 
 ## Images
 
-Use `images generate` or `generate_image` to make one PNG with OpenAI
-`gpt-image-2`. The call needs an active turn. The sender's Codex login
-pays for the image. A call can take several minutes.
+Use `images generate` or `generate_image` to make one PNG with an OpenAI
+image model. The default, `gpt-image-2.6-sunburst`, suits detailed work.
+For fast iteration, pass `--model gpt-image-2.6-flare`, or set the MCP
+field `model` to that name. When OpenAI does not offer a model for the
+login, the error names that model. Try the other model then.
+The call needs an active turn. The sender's Codex login pays for the
+image. A call can take several minutes.
 The reply gives the absolute path and pixel dimensions of the saved image.
 Show the image in your answer as a Markdown image with that path.
 See [Image generation](calls.md#image-generation) for the options and reply fields.

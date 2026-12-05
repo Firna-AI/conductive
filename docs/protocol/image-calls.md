@@ -3,10 +3,13 @@
 This doc holds the requirements and the decisions in force for the image
 call of the workspace tools. The call makes one image that the Codex login
 of the sender pays for, and the tool writes the image to a file in the
-sandbox. This doc covers who gets the call, its inputs, the upstream of
-each login, its refusals, the file and the reply, older runners and tools,
-and the risks. It belongs to [Agent tools](agent-tools.md). The terms are
-those of [Agent tool access](agent-tool-access.md#terms) and of the
+sandbox. This doc covers who gets the call, its inputs, its model, its
+refusals, the file and the reply, older runners and tools, and the risks.
+[Image calls: the upload to OpenAI](image-uploads.md) covers the upstream
+of each login, the body of the call and its stream to OpenAI, and the
+renewal of a ChatGPT sign-in during a call. This doc belongs to
+[Agent tools](agent-tools.md). The terms are those of
+[Agent tool access](agent-tool-access.md#terms) and of the
 [architecture doc](../architecture.md#terms).
 
 A decision number names a dated record, as
@@ -39,8 +42,9 @@ merge.
   key, and Claude agents get no tool.
 - Gateway routes for the image tool of Codex were rejected. Only Codex
   sessions on a ChatGPT sign-in would then get images.
-- Each call makes one image with the model `gpt-image-2` (image
-  decision 2). The call takes no model, no count, and no background.
+- Each call makes one image, with one of two image models of OpenAI, as
+  [The model](#the-model) says. The call takes no count and no
+  background.
 - The call is a write. So it needs an active turn, and it acts for the
   sender, as [Agent tool access](agent-tool-access.md) says. Reason: the
   call spends the login of the sender.
@@ -77,13 +81,15 @@ merge.
 ## Inputs and limits
 
 - The CLI takes the inputs as
-  `conductive images generate --prompt TEXT [--size SIZE] [--quality QUALITY] [--reference PATH]... [--out PATH]`.
+  `conductive images generate --prompt TEXT [--model MODEL] [--size SIZE] [--quality QUALITY] [--reference PATH]... [--out PATH]`.
   The MCP tool takes the same inputs.
 - The prompt holds 1 to 32,000 characters, because OpenAI takes up to
   32,000.
+- The model is `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare`, as
+  [The model](#the-model) says.
 - The size is `auto`, or a size in pixels as `WIDTHxHEIGHT`, such as
-  `1024x1024`. The Worker checks the form, and OpenAI checks whether
-  `gpt-image-2` takes the size.
+  `1024x1024`. The Worker checks the form, and OpenAI checks whether the
+  model takes the size.
 - The quality is `low`, `medium`, `high`, or `auto`. The default of the
   size and of the quality is `auto`.
 - The call takes up to four reference images, as paths of files in the
@@ -93,66 +99,48 @@ merge.
   an image often must keep the composition of a sketch or a photo, and
   the image tool of Codex also takes reference images.
 - An input outside these limits gets HTTP 400 with the error code
-  `invalid_input`. OpenAI then gets no request, so the login pays for
-  nothing.
-- The tools send the inputs as a `multipart/form-data` body. Its `request`
-  part holds the prompt, the size, and the quality as JSON. Each reference
-  image is a `reference` part with the raw bytes of its file.
-- The body holds at most 22 MB, or 22,000,000 bytes, as
-  [Request bodies](access-and-security.md#request-bodies) says.
-- Reason: base64 text is a third larger than the raw bytes. So one call
-  holds about the size of its images in the memory of the isolate, which
-  has 128 MB for all of its requests.
-- A sandbox upload as JSON with base64 images was rejected, because it needs about
-  28 MB and holds more memory. A smaller limit for the reference images
-  was rejected, because each call could then carry fewer or smaller
-  photos.
+  `invalid_input`. OpenAI then gets no complete request, so the login pays
+  for nothing, as [The stream](image-uploads.md#the-stream) says.
+- The tools send the inputs as a `multipart/form-data` body of at most
+  22 MB, as [The body](image-uploads.md#the-body) says.
+
+## The model
+
+- The call takes an optional model: `gpt-image-2.6-sunburst` or
+  `gpt-image-2.6-flare` (image decision 3). The CLI takes it as
+  `--model MODEL`, and the MCP tool as the field `model`.
+- Reason: OpenAI deprecated `gpt-image-2`. Its notice of 10 November 2026
+  shuts that model down in its API on 10 February 2027, and names these
+  two models as the replacements.
+- A launch with `gpt-image-2` and a switch before the shutdown was
+  rejected, because it needs a second release and a second change of the
+  Terms on a fixed date.
+- One model for each login kind was rejected, because the two login kinds
+  then no longer share one contract.
+- One model for all calls, from a setting of the deployment, was rejected,
+  because the agent then cannot choose the model for its task.
+- Without a model, the call uses `gpt-image-2.6-sunburst`. Reason: OpenAI
+  suggests it for detailed work, and the first task of the tool, the key
+  frames of a launch video, needs detail.
+- OpenAI suggests `gpt-image-2.6-flare` for fast iteration.
+- Risk: no call with a real ChatGPT sign-in has checked yet that the
+  ChatGPT image routes take these two models. Until such a check passes,
+  a call on a ChatGPT sign-in can get `image_model_unavailable`.
 
 ## The upstream
 
-- For an OpenAI API key, the Worker calls
-  `https://api.openai.com/v1/images/generations`, or
-  `https://api.openai.com/v1/images/edits` for a call with reference
-  images. It sends the reference files as multipart `image[]` parts.
-- For a ChatGPT sign-in, the Worker calls
-  `POST /backend-api/codex/images/generations`, or
-  `POST /backend-api/codex/images/edits` for a call with reference images.
-  The image tool of Codex uses these routes. A ChatGPT edit sends JSON
-  with `images` entries. Each entry has an `image_url` data URL with
-  the file's media type and base64 bytes.
-- Such a call follows the rules of the model gateway for a ChatGPT
-  sign-in: the egress container, the workspace backend that OpenAI
-  selects, the account headers, and the renewal of the login, as
-  [Requests and answers](model-gateway-requests.md#requests-and-answers)
-  and [How the agents reach the gateway](model-gateway.md#how-the-agents-reach-the-gateway)
-  say.
-- Each request to OpenAI names `gpt-image-2`, the prompt, the size, the
-  quality, and an opaque background. An edit also carries the reference
-  images.
-- No login reaches the sandbox. The route replies with JSON that holds
-  only the image, as base64 PNG data, and the revised prompt when OpenAI
-  gives one.
-- The Worker and the egress container keep no copy of the prompt, the
-  reference images, or the image. They write no body to a log.
-- When the tool ends its call, such as at the end of its turn, the Worker
-  cancels the request to OpenAI.
-- The MCP server cancels a pending image call when it gets
-  `notifications/cancelled` for it. The end of its standard input cancels
-  each pending image call. Other calls still finish. A cancelled image
-  call saves no file.
-- The image call has an eight-minute deadline. It covers account routing,
-  renewal, retries, the upload, and the reply. On expiry the Worker
-  cancels the request to OpenAI and returns HTTP 502
-  `image_upstream_unavailable`.
+[The upstream](image-uploads.md#the-upstream) states the routes of OpenAI
+that each login calls, what each request carries, the reply, the end of a
+call, and its deadline.
 
 ## Refusals
 
 - The checks of each write apply, as
   [Tokens and turns](agent-tool-access.md#tokens-and-turns) and
   [The sender](agent-tool-access.md#the-sender) say.
-  The workspace token, the original turn, and the sender must still
-  pass these checks before each paid attempt, including a retry. A
-  token that fails the check gives HTTP 401 `workspace_token_invalid`.
+  The workspace token, the calling turn, and the sender must still pass
+  these checks right before the Worker sends the paid request to OpenAI.
+  A token that fails the check gives HTTP 401 `workspace_token_invalid`.
 - A sender without an image login gets HTTP 403 with the error code
   `image_login_required`. The message says that the sender needs a Codex
   login that is an OpenAI API key or a ChatGPT sign-in.
@@ -162,15 +150,26 @@ merge.
     `invalid_input`.
   - OpenAI refuses the prompt or an image under its content rules:
     HTTP 400 with `image_refused`.
-  - OpenAI refuses the login, for a ChatGPT sign-in also after a renewal:
-    HTTP 403 with `image_login_refused`.
+  - OpenAI refuses the login: HTTP 403 with `image_login_refused`. The
+    next entry is the one exception.
+  - An image route refuses a ChatGPT sign-in with HTTP 401, in a call that
+    is not a resend: HTTP 409 with `image_login_renewed`, after the Worker
+    renewed the login. The tool then sends the call once more, as a
+    resend.
   - OpenAI limits the rate, the quota, or the plan of the login: HTTP 429
     with `image_rate_limited`.
   - OpenAI does not offer the image model, including a `model_not_found`
     refusal or HTTP 404: HTTP 502 with `image_model_unavailable`. The
-    message says that the image model is not available and a retry does not help.
+    message names the model of the call. It says that a retry with that
+    model does not help, and that the other model can still work. A
+    silent switch to the other model was rejected, because the agent
+    chose the model.
   - OpenAI fails, does not answer, sends an incomplete PNG, or sends a
     JSON image reply above 32 MiB: HTTP 502 with `image_upstream_unavailable`.
+- [Renewal during a call](image-uploads.md#renewal-during-a-call) states
+  when a ChatGPT sign-in gets a renewal, when it becomes unusable, and
+  when a newer login or a running renewal gives
+  `image_upstream_unavailable`.
 
 ## The file
 
@@ -208,9 +207,12 @@ merge.
 ## Tool descriptions
 
 - The description of `generate_image` and the help of the CLI say that
-  the call makes one PNG image with `gpt-image-2`, and that the Codex
-  login of the sender pays for it. Reason: the agent then makes an image
-  only when the task needs one.
+  the call makes one PNG image, and that the Codex login of the sender
+  pays for it. Reason: the agent then makes an image only when the task
+  needs one.
+- They name both models and the default. They say to choose
+  `gpt-image-2.6-sunburst` for detailed work, and `gpt-image-2.6-flare`
+  for fast iteration.
 - They tell the agent to show each image in its answer as a Markdown image
   of the path that the reply gives.
 - They say that a call can take several minutes. Reason: Claude stops a
