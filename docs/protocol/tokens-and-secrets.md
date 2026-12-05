@@ -43,6 +43,8 @@ that doc says.
   - list the secrets of its org at any time, and run a command with the
     secrets that a grant allows while a turn of its workspace runs, as
     [Secret requests](secret-requests.md) says
+  - make an image with the [image login](image-calls.md#terms) of the
+    sender of a turn of its workspace, while that turn runs
 - [Agent tool access](agent-tool-access.md) states the reach of these
   calls and the rights that each write uses.
 - The token allows nothing else. It can never answer a request for a Mac
@@ -237,9 +239,12 @@ that doc says.
 - A user's personal logins serve all of that user's orgs (decision 21). An
   org login serves only the members of its org (org login decision 1 B).
 - The app uses a personal login only for the turns of the sessions that
-  its owner started on it. The one exception is that the Worker reads the
+  its owner started on it, with two exceptions. The Worker reads the
   model list of an own endpoint with its key, at the times that
-  [Own endpoint logins](own-endpoint-logins.md) gives.
+  [Own endpoint logins](own-endpoint-logins.md) gives. An OpenAI API key
+  or a ChatGPT sign-in also pays for the images of each turn that its
+  owner sends in an org where it is the default login of its owner, as
+  [Image calls](image-calls.md) says.
   The login itself never reaches a sandbox, as
   [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
   says. The GitHub token of a turn still belongs to its sender, as

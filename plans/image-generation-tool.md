@@ -112,9 +112,41 @@ These are my calls under the decision test, each dated 4 December 2026.
 - The Codex settings give the `conductive` MCP server a tool timeout of
   10 minutes. Reason: Codex stops an MCP call after 60 seconds by default,
   and an image can take two minutes or more.
-- The agent instructions name the tool in one sentence, only for a turn
-  with the flag. They say to show the image as a Markdown image in the
-  reply.
+- The agent instructions do not name the tool. The tool description and
+  the CLI help say to show the image as a Markdown image in the reply, and
+  that a call can take minutes. Reason: a session keeps the same agent
+  instructions for its whole life, as
+  [Session instructions](../docs/protocol/session-instructions.md) says,
+  and the flag can change between two turns. The MCP server lists the tool
+  only with the flag, so its description reaches exactly the turns that
+  have it. This replaces the first call, a sentence in the instructions
+  for each turn with the flag (5 December 2026).
+- The route takes a `multipart/form-data` body: a `request` part with the
+  inputs, and one file part with raw bytes for each reference image. The
+  route has a body limit of about 22 MB. The reply is JSON with base64 PNG
+  data. Reason: base64 JSON of 20 MiB of images is about 28 MB, and one
+  Worker isolate has 128 MB for all its requests. Raw parts pass on to
+  OpenAI with no decode. A lower limit of 7 MiB was not chosen, because
+  two photos would not fit (5 December 2026).
+- Error codes: an input refusal from OpenAI gives `invalid_input` (400),
+  a content refusal `image_refused` (400), a refused login
+  `image_login_refused` (403), a rate, quota, or plan limit
+  `image_rate_limited` (429), and a failure or no answer
+  `image_upstream_unavailable` (502). Reason: each keeps the meaning of the
+  OpenAI error with no login data (5 December 2026).
+- An own endpoint as the default Codex login gives no image tool, and no
+  other Codex login pays. Reason: with "Use for every member" on, an admin
+  can then keep the images of the org away from OpenAI (5 December 2026).
+- The tool refuses an existing output path before it calls the Worker, so
+  the login never pays for an image that cannot be saved. It creates the
+  missing folders of the path. A relative path counts from the current
+  folder of the call. The reply gives an absolute path (5 December 2026).
+- The Worker checks only the form of `size`. OpenAI checks the value,
+  because the sizes that `gpt-image-2` accepts on the ChatGPT route are
+  not verified (5 December 2026).
+- The Worker cancels the request to OpenAI when the tool ends its call,
+  as the model gateway does. Each request asks for an opaque background,
+  as Codex's own tool does (5 December 2026).
 - The tool row of the chat stays the generic row of a workspace tool. The
   agent shows the image in its answer. So the change has no screen and no
   mockup work.
@@ -159,28 +191,35 @@ The protocol docs state the image call, its access, the image login, and
 the changed use of the org login. The legal pages and the guides say who
 pays for an image.
 
-- [ ] Add `docs/protocol/image-calls.md`: the image login, the flag, the
+- [x] Add `docs/protocol/image-calls.md`: the image login, the flag, the
       route, its inputs and limits, its error codes, the upstream of each
       login kind, the file that the tool writes, and the design calls
       above with their reasons.
-- [ ] Update `docs/protocol/agent-tools.md`: 28 Worker calls, with the
+- [x] Update the architecture pages where they say that the model gateway
+      is the only path from a sandbox to a login, or that a turn bills only
+      the login of its session: `docs/architecture.md`,
+      `docs/architecture/components.md`, `data-and-trust.md`,
+      `sandbox-software.md`, and `docs/protocol/automation-risks.md`.
+- [x] Add the image route to "Request bodies" in
+      `docs/protocol/access-and-security.md`.
+- [x] Update `docs/protocol/agent-tools.md`: 28 Worker calls, with the
       image call in the list and a link to the new page.
-- [ ] Update `docs/protocol/agent-tool-access.md`: the image call is a
+- [x] Update `docs/protocol/agent-tool-access.md`: the image call is a
       write, and it uses the image login of the sender.
-- [ ] Update `docs/protocol/org-logins.md`: an org login also pays for the
+- [x] Update `docs/protocol/org-logins.md`: an org login also pays for the
       images of each turn whose sender takes it as the default login.
-- [ ] Update `docs/protocol/tokens-and-secrets.md` and
+- [x] Update `docs/protocol/tokens-and-secrets.md` and
       `docs/protocol/isolation.md` where they say what a login pays for or
       reaches.
-- [ ] Add the new page to the index of `docs/protocol/README.md` and of
+- [x] Add the new page to the index of `docs/protocol/README.md` and of
       the architecture doc, where they list pages.
-- [ ] Read the Terms page in `src/marketing/terms.ts` and the Privacy page
+- [x] Read the Terms page in `src/marketing/terms.ts` and the Privacy page
       in `src/marketing/privacy.ts` in full. Update each sentence that
       says what a login pays for, or what goes to OpenAI. Set the
       effective date of the Terms when its text changes.
-- [ ] Read each guide in `src/marketing/docs/` in full, and update each
+- [x] Read each guide in `src/marketing/docs/` in full, and update each
       sentence that restates a changed fact, such as in `agent-logins.md`.
-- [ ] Check each relative link of each changed Markdown file.
+- [x] Check each relative link of each changed Markdown file.
 
 ## Milestone 2: The image tool flag in the turn command
 
@@ -258,11 +297,7 @@ Depends on: 4
       minutes when it is shorter.
 - [ ] Turn off the built-in image tool of Codex with
       `features.image_generation=false`.
-- [ ] Add the sentence on the tool to the agent instructions, in
-      `crates/cnd-runner/src/engine/instructions.rs`, only for a turn with
-      the flag.
-- [ ] Add runner tests for the env var, the Codex settings, and the
-      instructions.
+- [ ] Add runner tests for the env var and the Codex settings.
 - [ ] Update `runner/README.md` and `runner/behavior.md`.
 
 ## Milestone 6: Verification, commit, review, and pull request

@@ -18,6 +18,8 @@ the calls of the workspace tools:
   the sections and of the port previews.
 - [Secret requests](secret-requests.md): the calls that list the secrets
   of the org and run a command with secrets.
+- [Image calls](image-calls.md): the call that makes an image with the
+  Codex login of the sender.
 - [Names from the workspace tools](tool-names.md): the rule for each name
   and title that a call gives.
 
@@ -35,7 +37,7 @@ says. A Mac access decision names a decision of the change that makes
 
 - Every sandbox has two workspace tools: an MCP server and a CLI.
 - Both tools give each call. Reason: the two tools stay equal.
-- The tools have 27 calls of the Worker:
+- The tools have 28 calls of the Worker:
   - 9 workspace calls: create, list, get, rename, move, and archive a
     workspace, and list the repositories, the sections, and the models
     that a create call takes
@@ -47,6 +49,8 @@ says. A Mac access decision names a decision of the change that makes
     secrets, as [Secret requests](secret-requests.md) says
   - 1 call that asks to run a command on a Mac, as
     [Mac commands](#mac-commands) says
+  - 1 call that makes an image, only in a turn whose sender has an
+    [image login](image-calls.md#terms)
 - The tools also have 5 service calls: start, list, stop, and restart a
   service, and read its log. They act only on the cloud computer of the
   tools, and they call no Worker route, as
@@ -120,7 +124,8 @@ says. A Mac access decision names a decision of the change that makes
   [Run a command with secrets](secret-requests.md#run-a-command-with-secrets)
   states the text of the secret calls.
   [Agent guidance](services.md#agent-guidance) states the text of the
-  service calls.
+  service calls. [Tool descriptions](image-calls.md#tool-descriptions)
+  states the text of the image call.
 
 ## Create and list calls
 
