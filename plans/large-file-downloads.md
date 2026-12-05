@@ -258,7 +258,7 @@ Replaced ways:
   `useFileTargets` in `src/shell/workspace/files/workspace-files.ts`, the
   development page and the tests that inject `fetchedDownload`, and the
   blob rule of `desktop/src/downloads.ts`. Moved in Milestones 4 and 5.
-  Deleted in Milestone 5.
+  Deleted in Milestones 4 and 6.
 - The download route's read through the runner and the JSON read of the
   provider, with the read limit → the provider stream. Consumer: the
   download branch of `worker/files/handlers.ts`. Moved and deleted in
@@ -363,7 +363,8 @@ Depends on: 3
 
 ## Milestone 5: Download in the Mac app
 
-Depends on: 4
+Depends on: none. It changes only `desktop/`, and the download address
+that it watches already exists, so it runs beside Milestones 3 and 4.
 
 - [ ] Add the `download` action of design call 10 to
       `desktop/src/navigation.ts`, with tests.
@@ -373,11 +374,21 @@ Depends on: 4
       the body ends. It shows the progress on the Dock icon. When the read
       fails, it removes the temporary file and shows a message box: "The
       download didn't finish. Try again."
-- [ ] Delete the blob rule of `desktop/src/downloads.ts`, which the
-      bundled page no longer uses.
 - [ ] Update `desktop/README.md`.
 
-## Milestone 6: Verification, commit, review, and pull request
+## Milestone 6: Remove the save from memory in the Mac app
+
+Depends on: 4, 5
+
+The page stops saving from memory in Milestone 4, so the blob rule of the
+Mac app goes only after it. Until then, Download of a small file keeps
+working in the Mac app.
+
+- [ ] Delete the blob rule of `desktop/src/downloads.ts`, which the
+      bundled page no longer uses, with its tests. Update
+      `desktop/README.md`.
+
+## Milestone 7: Verification, commit, review, and pull request
 
 Depends on: every other milestone
 
