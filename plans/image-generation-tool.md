@@ -330,15 +330,15 @@ Verification logs are in `.context/image-generation-tool/` with the prefix `m5-`
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests, the complete gate `npm run check`, and the
+- [x] Run the targeted tests, the complete gate `npm run check`, and the
       Rust checks named in `CLAUDE.md`.
 - [ ] Smoke-test the tool in the local dev app from a Claude session and a
       Codex session. Use a real OpenAI API key and a real ChatGPT sign-in,
       which Cal connects. Check a generation, an edit with a reference
       image, and a session with no Codex login. Save the images and the
       log under `.context/image-generation-tool/`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
