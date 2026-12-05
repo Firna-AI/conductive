@@ -119,6 +119,14 @@ These calls date from 4 December 2026 unless a call gives another date.
 - The Codex settings give the `conductive` MCP server a tool timeout of
   10 minutes. Reason: Codex stops an MCP call after 60 seconds by default,
   and an image can take two minutes or more.
+- On 5 December 2026 I kept Claude's MCP defaults. The stdio idle
+  timeout is 30 minutes and the overall tool timeout is about 28 hours.
+  Both exceed the image call's 10-minute limit.
+  [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
+  gives the defaults.
+- On 5 December 2026 I passed the flag in the helper's tool context from
+  the first command of the active turn. A replacement helper keeps that
+  value. Each agent start clears an inherited value when the flag is off.
 - The agent instructions do not name the tool. The tool description and
   the CLI help say to show the image as a Markdown image in the reply, and
   that a call can take minutes. Reason: a session keeps the same agent
@@ -301,16 +309,18 @@ Verification logs are in `.context/image-generation-tool/` with the prefix `m4-`
 
 Depends on: 4
 
-- [ ] Pass the flag from the `turn` command to the env of the `conductive`
+- [x] Pass the flag from the `turn` command to the env of the `conductive`
       MCP server, for Claude and for Codex, in `runner/sdk-helper/` and in
       `crates/cnd-runner/`.
-- [ ] Give the `conductive` MCP server of Codex a tool timeout of 10
+- [x] Give the `conductive` MCP server of Codex a tool timeout of 10
       minutes. Check the MCP tool timeout of Claude, and set it to 10
       minutes when it is shorter.
-- [ ] Turn off the built-in image tool of Codex with
+- [x] Turn off the built-in image tool of Codex with
       `features.image_generation=false`.
-- [ ] Add runner tests for the env var and the Codex settings.
-- [ ] Update `runner/README.md` and `runner/behavior.md`.
+- [x] Add runner tests for the env var and the Codex settings.
+- [x] Update `runner/README.md` and `runner/behavior.md`.
+
+Verification logs are in `.context/image-generation-tool/` with the prefix `m5-`.
 
 ## Milestone 6: Verification, commit, review, and pull request
 

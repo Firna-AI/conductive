@@ -64,6 +64,11 @@ A changed `current` link cannot mix their releases.
 [Runner behavior](behavior.md) describes turn execution, saved events,
 recovery, agent settings, filtering, and shutdown.
 
+Both agents get the workspace MCP server for each turn. The server offers
+image generation when the turn carries the image tool flag. A helper
+restart on the same turn keeps that flag.
+[Runner agent tools](agent-tools.md#workspace-tools) gives the tool settings.
+
 ## Background work
 
 [Background work](background-work.md) gives how a Claude turn waits for the

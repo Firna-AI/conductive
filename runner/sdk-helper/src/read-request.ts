@@ -122,6 +122,9 @@ function options(value: unknown): HelperOptions {
       machineOrigin: string(tools.machineOrigin),
       workspaceToken: string(tools.workspaceToken),
       turnId: string(tools.turnId),
+      ...(typeof tools.imageTool === 'boolean'
+        ? { imageTool: tools.imageTool }
+        : {}),
     },
     backgroundNoteIds: array(input.backgroundNoteIds, string),
   }

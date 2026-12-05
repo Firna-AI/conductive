@@ -17,7 +17,12 @@ use super::support::{Fixture, TestResult};
 #[tokio::test]
 async fn defers_input_in_order_with_original_token_author_and_turn_context() -> TestResult {
     let h = Fixture::new().await?;
-    h.command(turn("session", "first")?).await?;
+    let mut initial = turn("session", "first")?;
+    let RunnerCommand::RunnerTurn(RunnerTurn::Turn { image_tool, .. }) = &mut initial else {
+        return Err("Bad turn fixture".into());
+    };
+    *image_tool = Some(true);
+    h.command(initial).await?;
     let first = h.latest()?;
     first.deferred.store(true, Ordering::SeqCst);
     let mut next = message("session", "first", "second")?;
@@ -63,7 +68,7 @@ async fn defers_input_in_order_with_original_token_author_and_turn_context() -> 
     );
     assert_eq!(
         options["tools"],
-        json!({"machineOrigin":"https://machines.test","workspaceToken":"workspace-token","turnId":"first"})
+        json!({"machineOrigin":"https://machines.test","workspaceToken":"workspace-token","turnId":"first","imageTool":true})
     );
     assert_eq!(options["conversationId"], "conversation-1");
     assert_eq!(options["choice"]["model"], "next-model");

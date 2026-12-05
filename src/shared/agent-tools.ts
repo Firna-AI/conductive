@@ -3,6 +3,7 @@ export const TOOL_ENV = {
   machineOrigin: 'CONDUCTIVE_MACHINE_ORIGIN',
   workspaceToken: 'CONDUCTIVE_WORKSPACE_TOKEN',
   turnId: 'CONDUCTIVE_TURN_ID',
+  imageTool: 'CONDUCTIVE_IMAGE_TOOL',
 } as const
 
 /** Context is a turn identifier, not a credential or a sender identity. */
