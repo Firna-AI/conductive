@@ -104,6 +104,35 @@ pub enum InputError {
     /// Supply names and a command for a run, or use secrets list.
     #[error("Use secrets list or secrets run --secret NAME [--reason TEXT] -- <command>.")]
     Secrets,
+    /// Choose the image generation command and its options.
+    #[error("Use images generate --prompt TEXT. Use --help for options.")]
+    ImageOptions,
+    /// The sender needs a supported Codex login to generate images.
+    #[error(
+        "This turn needs a Codex login with an OpenAI API key or ChatGPT sign-in to make images."
+    )]
+    ImageLogin,
+    /// Send valid image request fields.
+    #[error("invalid_input: Check the image request fields. Use --help for options.")]
+    ImageFields,
+    /// Use up to four references.
+    #[error("invalid_input: Use up to four reference images.")]
+    ImageReferenceCount,
+    /// Reference data exceeds the combined limit.
+    #[error("invalid_input: Use up to 20 MiB of reference images in total.")]
+    ImageReferenceBytes,
+    /// A reference does not have a supported image signature.
+    #[error("invalid_input: Use PNG, JPEG, or WebP reference images.")]
+    ImageReferenceType,
+    /// A path does not name a readable reference file.
+    #[error("invalid_input: A reference image could not be read. Check its path.")]
+    ImageReferenceFile,
+    /// The output path is already in use.
+    #[error("The image output path already exists. Choose another path.")]
+    ImageOutputExists,
+    /// The output path could not be prepared or written.
+    #[error("The image could not be saved. Check the output path and available disk space.")]
+    ImageOutput,
     /// Start the workspace before you use its tools.
     #[error("Start the workspace before you use its tools.")]
     Credentials,

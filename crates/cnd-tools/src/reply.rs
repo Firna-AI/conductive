@@ -28,6 +28,7 @@ use cnd_runner_interface::tools::workspaces::{
 
 use crate::call::Name;
 use crate::error::{Error, ErrorResultExt, Result};
+use crate::images::SavedImage;
 use crate::reply_validation::{cap_output, mark_member_author, normalize_paths, valid};
 use crate::secrets::response;
 use crate::services::tools;
@@ -38,6 +39,7 @@ pub(crate) enum Reply {
     Services(ServiceLocalResponse),
     ListSecrets(ListSecretsResult),
     RunWithSecrets(RunWithSecretsResult),
+    GenerateImage(SavedImage),
     RunMacCommand(DeviceCommandResponse),
     CreateWorkspace(AgentCreateWorkspaceResponse),
     ListWorkspaces(AgentListWorkspacesResponse),
@@ -113,7 +115,7 @@ pub(crate) fn parse(name: Name, body: &str) -> Result<Reply> {
     let parsed =
         match name {
             Name::ListSecrets => return Err(Error::Reply { mac }),
-            Name::RunWithSecrets => return Err(Error::Reply { mac }),
+            Name::RunWithSecrets | Name::GenerateImage => return Err(Error::Reply { mac }),
             Name::RunMacCommand => {
                 serde_json::from_value::<DeviceCommandResponse>(value).map(Reply::RunMacCommand)
             }

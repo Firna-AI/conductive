@@ -7,7 +7,7 @@ Use `cnd-runner-interface` for the shared wire types.
 ## Responsibilities
 
 Parse tool options. Preserve valid Unicode message text. Authenticate fixed-route HTTP
-requests. Validate replies. Serve 27 Worker calls and five local service calls through CLI and MCP.
+requests. Validate replies. Serve 28 Worker calls and five local service calls through CLI and MCP.
 Run commands with approved secrets under their variable names, and filter their output.
 
 ## What This Crate Does
@@ -49,6 +49,15 @@ The values never enter serializable replies or diagnostics.
 The value-bearing Worker reply stays separate from the printable list and run replies.
 Pending, denied, and not-answered results start no child and keep the Worker's message.
 The CLI prints that message and exits 1. MCP returns the status with `isError: true`.
+
+`images generate` and `generate_image` use the sender's Codex login to make
+one PNG. They need `CONDUCTIVE_IMAGE_TOOL=1` and an active turn.
+MCP lists the tool only with that flag. The call can take several minutes.
+Both adapters send raw references as multipart files and save the PNG
+without replacing an existing file. Their printable reply contains the
+absolute path, pixel dimensions, and the revised prompt if available.
+Use the absolute path in a Markdown image.
+[Image generation](../../tools/calls.md#image-generation) gives the options.
 
 The [service calls](../../docs/protocol/service-calls.md) start, list,
 stop, and restart the services of the same cloud computer, and read their
@@ -131,6 +140,7 @@ cargo run -p cnd-cli -- workspaces move --workspace workspace-id --parent parent
 cargo run -p cnd-cli -- workspaces move --workspace workspace-id --top-level
 cargo run -p cnd-cli -- sessions send --session session-id --message-file task.md
 cargo run -p cnd-cli -- secrets list
+cargo run -p cnd-cli -- images generate --prompt 'A red cube on a wooden table'
 cargo run -p cnd-cli -- services start --name web -- npm run dev
 cargo run -p cnd-cli -- secrets run --secret API_TOKEN --reason 'Deploy the service' -- ./deploy
 cargo run -p cnd-cli -- mcp
@@ -155,7 +165,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 
 - [cli.rs](src/cli.rs) exposes the `Program` boundary and composes both adapters.
 - [client.rs](src/client.rs) authenticates requests and validates typed replies.
-- [lazy_client.rs](src/lazy_client.rs) resolves remote credentials only for a remote MCP call.
+- [lazy_client.rs](src/lazy_client.rs) reads the image tool flag and resolves remote credentials on demand.
 - [Local services](src/services/tools.rs) supplies the CLI/MCP boundary and caller context.
 - [Service dispatch](src/services/dispatch.rs) targets the observed generation and keeps lost replies Unconfirmed.
 - [mcp-services.json](src/mcp-services.json) holds only local service descriptors and schemas.
@@ -169,6 +179,8 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [runtime.rs](src/runtime.rs) implements native HTTP, input, polling, and stdio.
 - [process.rs](src/process.rs) owns the child boundary, native execution, and filtered streams.
 - [secrets](src/secrets/mod.rs) reads the Rust-owned Worker contracts and filters split byte matches.
+- [images](src/images/mod.rs) reads the Worker image reply and prepares the printable result.
+- [Image files](src/images/files.rs) checks references, prepares paths, and saves the PNG.
 - [Secret environment](src/secrets/environment.rs) derives variable names and checks ownership of every child entry before HTTP.
 
 ### Related Docs
@@ -179,6 +191,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [Session watches](../../docs/protocol/session-watches.md)
 - [Secret requests](../../docs/protocol/secret-requests.md)
 - [Secret variables](../../docs/protocol/secret-variables.md)
+- [Image calls](../../docs/protocol/image-calls.md)
 - [Workspace commands](../../tools/README.md)
 - [Runner registration](../../runner/agent-tools.md)
 - [Sub-workspaces](../../docs/protocol/sub-workspaces.md)

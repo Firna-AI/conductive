@@ -148,6 +148,9 @@ These calls date from 4 December 2026 unless a call gives another date.
   the login never pays for an image that cannot be saved. It creates the
   missing folders of the path. A relative path counts from the current
   folder of the call. The reply gives an absolute path (5 December 2026).
+- On 5 December 2026 I chose to write the PNG to a temporary file beside
+  its destination. The tool publishes the file only if that path is free.
+  This preserves a file created while the Worker makes the image.
 - The Worker checks only the form of `size`. OpenAI checks the value,
   because the sizes that `gpt-image-2` accepts on the ChatGPT route are
   not verified (5 December 2026).
@@ -276,21 +279,23 @@ Depends on: 2
 
 Depends on: 3
 
-- [ ] Add `generate_image` to `crates/cnd-tools/src/mcp-tools.json`. List
+- [x] Add `generate_image` to `crates/cnd-tools/src/mcp-tools.json`. List
       it only when `CONDUCTIVE_IMAGE_TOOL` is `1`.
-- [ ] Add `conductive images generate --prompt <text>` with `--size`,
+- [x] Add `conductive images generate --prompt <text>` with `--size`,
       `--quality`, `--reference <path>` up to four times, and `--out
       <path>`. Refuse it without the flag. Update `help.txt`.
-- [ ] Read the reference images from disk, check their type and size, and
+- [x] Read the reference images from disk, check their type and size, and
       send them to the Worker.
-- [ ] Write the PNG file. Refuse to replace an existing file. Create the
+- [x] Write the PNG file. Refuse to replace an existing file. Create the
       folder of the default path. Return the path, the size, and the
       revised prompt, never the image data.
-- [ ] Add Rust tests for both adapters: the hidden tool, the refusal
+- [x] Add Rust tests for both adapters: the hidden tool, the refusal
       without the flag, the default path, an existing file, the reference
       images, and a Worker refusal.
-- [ ] Update `tools/README.md`, `tools/calls.md`, and
+- [x] Update `tools/README.md`, `tools/calls.md`, and
       `crates/cnd-tools/README.md`. Change the count of Worker calls to 28.
+
+Verification logs are in `.context/image-generation-tool/` with the prefix `m4-`.
 
 ## Milestone 5: The runner and the agent settings
 

@@ -1,7 +1,7 @@
 # Workspace tool calls
 
 This page belongs to the [workspace CLI and MCP server](README.md). It
-gives the 27 Worker calls, their options, and their replies.
+gives the 28 Worker calls, their options, and their replies.
 The five [local service calls](services.md) use the same CLI and MCP server.
 [Agent tools](../docs/protocol/agent-tools.md#workspace-tools) and the
 pages that it links state the requirements.
@@ -41,6 +41,7 @@ with `conductive`.
 | `run_mac_command` | `mac run --command TEXT --folder PATH --reason TEXT [--timeout-seconds SECONDS] [--longer-timeout-reason TEXT] [--request-id ID]` | Mac command |
 | `list_secrets` | `secrets list` | Read |
 | `run_with_secrets` | `secrets run --secret NAME [--secret NAME…] [--reason TEXT] -- <command>` | Write |
+| `generate_image` | `images generate --prompt TEXT [--size SIZE] [--quality QUALITY] [--reference PATH]... [--out PATH]` | Write |
 
 The MCP fields take the values of the CLI options, with these names:
 
@@ -60,10 +61,30 @@ The MCP fields take the values of the CLI options, with these names:
   says.
 - Repeated `--secret NAME` options give the `names` array.
   The command after `--` gives `command`. `--reason` gives `reason`.
+- Repeated `--reference PATH` options give the `reference` array.
 
 [Mac commands](README.md#mac-commands) gives the rules of
 `run_mac_command`.
 [Secrets](#secrets) gives the two secret calls.
+[Image generation](#image-generation) describes `generate_image`.
+
+## Image generation
+
+`images generate` and `generate_image` need `CONDUCTIVE_IMAGE_TOOL=1` and
+an active turn. The sender's default Codex login pays for the request.
+Use a prompt of 1 to 32,000 characters. Size is `auto` or `WIDTHxHEIGHT`.
+Quality is `auto`, `low`, `medium`, or `high`. Size and quality default to `auto`.
+Give up to four PNG, JPEG, or WebP files, up to 20 MiB together.
+The tools check the files and send their raw bytes with the JSON request
+fields as multipart form data to `POST /v1/tools/images/generate`.
+
+Relative paths start in the current folder. Without `out`, the tool saves
+the PNG under `.context/images/` in the repository folder. If the repository
+folder is unknown, the tool uses `.context/images/` in the current folder.
+The tool creates missing folders and refuses to replace a file.
+The reply has `path`, `width`, `height`, and optional `revisedPrompt`.
+It gives an absolute path and pixel dimensions. Show the image as a Markdown image with that path.
+See [Image calls](../docs/protocol/image-calls.md) for the limits and refusals.
 
 ## Secrets
 

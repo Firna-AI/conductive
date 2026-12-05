@@ -4,6 +4,7 @@ use serde_json::{Map, Value};
 
 use crate::call::Name;
 use crate::cli_secrets;
+use crate::cli_values::{self, field, number};
 use crate::error::{Error, InputError, Result};
 use crate::services;
 
@@ -18,8 +19,8 @@ pub(crate) fn help(args: &[String]) -> bool {
     if args.is_empty() {
         return true;
     }
-    if args[0] == "secrets" {
-        return cli_secrets::help(args);
+    if matches!(args[0].as_str(), "images" | "secrets") {
+        return cli_values::help(args);
     }
     if args[0] == "services" {
         return services::cli::help(args);
@@ -68,9 +69,11 @@ fn name(group: &str, verb: &str) -> Result<Name> {
         ("previews", "open") => Name::OpenPreview,
         ("previews", "close") => Name::ClosePreview,
         ("mac", "run") => Name::RunMacCommand,
+        ("images", "generate") => Name::GenerateImage,
         ("workspaces", _) => return Err(Error::Input(InputError::WorkspaceCommand)),
         ("sessions", _) => return Err(Error::Input(InputError::SessionCommand)),
         ("mac", _) => return Err(Error::Input(InputError::MacCommand)),
+        ("images", _) => return Err(Error::Input(InputError::ImageOptions)),
         _ => return Err(Error::Input(InputError::Unknown)),
     })
 }
@@ -78,6 +81,7 @@ fn name(group: &str, verb: &str) -> Result<Name> {
 fn options(name: Name) -> Vec<&'static str> {
     let options = match name {
         Name::ListSecrets | Name::RunWithSecrets => "",
+        Name::GenerateImage => "prompt size quality reference out",
         Name::CreateWorkspace => {
             "repository message message-file agent model effort fast section parent name first-session-title request-id start-branch base-branch"
         }
@@ -112,34 +116,14 @@ fn options(name: Name) -> Vec<&'static str> {
     options.split_whitespace().collect()
 }
 
-fn field(key: &str) -> String {
-    match key {
-        "workspace" | "session" | "repository" | "section" | "preview" | "owner" | "parent" => {
-            format!("{key}Id")
-        }
-        _ => {
-            let mut parts = key.split('-');
-            let mut result = parts.next().unwrap_or_default().to_string();
-            for part in parts {
-                let mut chars = part.chars();
-                if let Some(first) = chars.next() {
-                    result.extend(first.to_uppercase());
-                    result.extend(chars);
-                }
-            }
-            result
-        }
-    }
-}
-
 pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
     if args.first().is_some_and(|group| group == "secrets") {
         return cli_secrets::parse(args);
     }
-    let invalid = if args.first().is_some_and(|group| group == "sessions") {
-        InputError::SessionOptions
-    } else {
-        InputError::Command
+    let invalid = match args.first().map(String::as_str) {
+        Some("sessions") => InputError::SessionOptions,
+        Some("images") => InputError::ImageOptions,
+        _ => InputError::Command,
     };
     if args.len() < 2 {
         return Err(Error::Input(invalid));
@@ -157,6 +141,7 @@ pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
         });
     let allowed = options(name);
     let mut fields = Map::new();
+    let mut reference = Vec::new();
     let mut i = 2;
     while i < args.len() {
         let Some(option) = args[i].strip_prefix("--") else {
@@ -183,8 +168,16 @@ pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
             i += 1;
             args.get(i).ok_or(Error::Input(invalid))?
         };
-        fields.insert(field(key), Value::String(value.into()));
+        let value = Value::String(value.into());
+        if key == "reference" {
+            reference.push(value);
+        } else {
+            fields.insert(field(key), value);
+        }
         i += 1;
+    }
+    if !reference.is_empty() {
+        fields.insert("reference".into(), Value::Array(reference));
     }
     let name = parsed_name?;
     let message_path = fields
@@ -264,31 +257,4 @@ pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
         message_path,
         command: None,
     })
-}
-
-fn number(value: &str) -> Value {
-    let value = value.trim();
-    if value.is_empty() {
-        return Value::from(0);
-    }
-    for (prefixes, radix) in [(["0x", "0X"], 16), (["0b", "0B"], 2), (["0o", "0O"], 8)] {
-        if let Some(digits) = prefixes
-            .iter()
-            .find_map(|prefix| value.strip_prefix(prefix))
-        {
-            return u64::from_str_radix(digits, radix)
-                .map(Value::from)
-                .unwrap_or(Value::Null);
-        }
-    }
-    if let Ok(integer) = value.parse::<i64>() {
-        return Value::from(integer);
-    }
-    if let Ok(number) = value.parse::<f64>() {
-        if number.is_finite() && number.fract() == 0.0 && number.abs() <= 9_007_199_254_740_991.0 {
-            return Value::from(number as i64);
-        }
-        return Value::from(number);
-    }
-    Value::Null
 }

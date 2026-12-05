@@ -36,6 +36,8 @@ conductive mac run --command TEXT --folder PATH --reason TEXT
   [--timeout-seconds SECONDS] [--longer-timeout-reason TEXT] [--request-id ID]
 conductive secrets list
 conductive secrets run --secret NAME [--secret NAME...] [--reason TEXT] -- <command>
+conductive images generate --prompt TEXT [--size SIZE] [--quality QUALITY]
+  [--reference PATH]... [--out PATH]
 
 Workspace and session calls reach every workspace in this org.
 An omitted --workspace names the calling workspace.
@@ -104,6 +106,20 @@ A Sent by: line names the sending session. Do not reply only to confirm it.
 
 Use secrets list before you ask a member for an API key, a token, or another credential.
 Use secrets run for each command that needs a secret.
+
+Image generation
+
+Make one PNG image with OpenAI gpt-image-2. A call can take several minutes.
+The command needs an active turn whose sender has a Codex login for images.
+That login pays for the image.
+Use a prompt of 1 to 32,000 characters.
+Size is auto or WIDTHxHEIGHT in pixels, such as 1024x1024.
+Quality is auto, low, medium, or high. Size and quality default to auto.
+Give up to four --reference paths to PNG, JPEG, or WebP files, up to 20 MiB together.
+Relative paths start in the current folder. Use --out to choose a new file.
+The default is a new PNG under .context/images/ in the repository folder.
+Without a known repository folder, the default uses the current folder.
+Show the saved image in your answer as a Markdown image with the absolute path from the reply.
 
 Session watches
 

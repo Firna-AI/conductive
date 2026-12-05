@@ -51,7 +51,7 @@ impl Mcp for Server {
                 Ok(None) => break Ok(()),
                 Err(error) => break Err(error),
             };
-            match protocol::prepare(&line, &mut phase) {
+            match protocol::prepare(&line, &mut phase, || self.client.image_tool_enabled()) {
                 Action::Immediate(response) => {
                     if let Some(response) = response
                         && let Err(error) = emit(&*streams, response).await
