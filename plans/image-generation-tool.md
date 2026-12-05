@@ -1,6 +1,6 @@
 # Image generation tool for agents
 
-Status: Active. On branch `calummoore/openai-image-generation-limitation-3c36`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. [PR #723](https://github.com/Firna-AI/conductive/pull/723) is open as a draft. Cal asked for it on 5 December 2026, before milestones 8 to 10 are complete. The last commit of the work deletes this plan, as the `plans` skill says.
 
 No agent in a Conductive workspace can make an image today. A Codex
 session on an OpenAI API key gets no image tool from Codex. A Codex
@@ -377,7 +377,7 @@ Depends on: every other milestone
       once, and report.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
-- [ ] Open the pull request. Its description gives the decisions and the
+- [x] Open the pull request. Its description gives the decisions and the
       design calls of this plan with their dates, a permalink to this plan,
       and the follow-up items that the change adds.
 
