@@ -1,0 +1,37 @@
+# A paid image attempt outlives its turn
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, the wider fix of review findings 51 and 56.
+- **Location:** `generateImageFromTool` in `worker/tools/image-route.ts`, `ImageCallLifetime` in `worker/tools/image-lifetime.ts`, `dispatchImage` in `worker/tools/image-upstream.ts`, and "The upstream" and "Refusals" in `docs/protocol/image-calls.md`.
+- **Reason:** The fix adds a refusal in the middle of a paid call, which is a new rule at the boundary that the user decides.
+
+- **Terms:**
+  - **Image call:** the workspace tool call that makes one PNG image. Agents use it as the MCP tool `generate_image` or the CLI command `conductive images generate`.
+  - **Paid attempt:** one request of the Worker to OpenAI for an image. A call makes a second attempt only when a ChatGPT sign-in gets HTTP 401 and the Worker renews it.
+  - **Turn check:** a read of the calling turn through the workspace Durable Object. It refuses a turn that ended or that stops. `requireCallingToolTurn` in `worker/tools/calling-turn.ts` runs it with the checks of the token and the sender.
+  - **Model gateway:** the Worker routes that send the model requests of the agents upstream, with the login of the turn.
+- **Background:**
+  - Before each paid attempt, the image route checks the workspace token, runs a turn check, and checks the sender.
+  - The whole call has a deadline of eight minutes, for the routing, each attempt, the upload, and the reply. `ImageCallLifetime` aborts the call at that deadline, or when the tool closes its connection. The abort cancels the request to OpenAI.
+  - The model gateway runs a turn check every 15 seconds while a request runs, also during the upload and the wait. A refusal stops the request at once.
+  - A decision of 16 November 2026 made a late or failed gateway check not stop the request. Reason: slow checks cut long answers, and the agent then paid again for the whole request.
+  - "Streams" in `docs/protocol/model-gateway-requests.md` states these gateway rules. `GatewayRequestLifetime` in `worker/model-gateway/request-lifetime.ts` meets them.
+  - Nobody has checked whether OpenAI bills an image request that its caller cancels.
+- **Problem:** After an attempt starts, the image route runs no turn check. When the turn ends and the tool keeps its connection open, OpenAI makes the image, and the tool saves it after the turn. The connection stays open when the turn end does not stop the tool, such as in a background command or a member's terminal.
+- **Impact if no action:** Stop does not stop an image that is in progress, and the login can pay for it. A process outside the turn can finish an image in the name of the turn.
+- **Root question:** How does a paid image attempt end when its turn ends, also while the tool keeps its connection open?
+- **Options:**
+  - **A.** Change nothing. An attempt that started during its turn runs until OpenAI answers or the deadline ends. Each new attempt still needs a running turn. Effort: Small.
+  - **B.** Run a turn check every 15 seconds during each attempt, as the model gateway does. A refusal cancels the request to OpenAI and returns HTTP 403 `calling_turn_required`. A late or failed check does not stop the attempt. Reuse the check schedule of `GatewayRequestLifetime`. Cost: one turn read every 15 seconds for each call, and an attempt can run about 15 seconds after its turn. Effort: Medium.
+  - **C.** The workspace Durable Object owns the life of each paid attempt. It registers the attempt when the last check passes, and it cancels the attempt when the turn stops. Cost: the object must track each attempt. The image route runs in another request of the main Worker, so it needs a channel from the object, such as an open stream. Effort: Large.
+- **Left out:**
+  - End each tool process with its turn, so that its connection closes: the Worker then trusts sandbox programs, which agents and members control.
+  - A shorter deadline: it also cuts long images of turns that still run.
+- **Wider fix:** B. One lifetime with turn checks then covers each long paid request of a turn, as it already covers the model gateway.
+- **Previous examples:** The model gateway added its turn checks for the same reason, as "Streams" in `docs/protocol/model-gateway-requests.md` says. `plans/follow-ups/file-reads-after-access-ends.md` and `plans/follow-ups/desktop-stream-after-access-loss.md` record other connections that outlast the access that started them.
+- **Related:**
+  - `plans/follow-ups/codex-mcp-server-outlives-turn.md`: a tool process that outlives its turn. B or C ends the paid attempt whatever that process does.
+  - `plans/follow-ups/egress-request-signal-passthrough.md`: for a ChatGPT sign-in, the cancel of B or C reaches OpenAI through the forwards of the egress Worker, which that item changes.
+- **Recommendation:** B. It reuses a tested rule of the model gateway, and it ends the paid work within about 15 seconds of the end of the turn.
+- **Action:** ask the user, because B adds a refusal in the middle of a paid call, and nobody knows whether a cancel saves the cost.

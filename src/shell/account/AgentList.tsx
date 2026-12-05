@@ -197,6 +197,7 @@ export function AgentList(props: {
             {login && props.shares ? (
               <LoginShareSetting
                 agent={agent}
+                kind={login.kind}
                 nameId={nameId}
                 noReuse={login.noReuse}
               />

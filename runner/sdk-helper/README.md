@@ -24,6 +24,13 @@ Request IDs match response or error messages.
 Agent events stream while a request waits. Result message lists retain their exact IDs and order.
 Background note updates carry the work IDs that the active turn already named.
 
+The start request carries the original active turn's tool context in
+`options.tools`. Both adapters set `CONDUCTIVE_IMAGE_TOOL=1` for
+`imageTool: true` and remove any inherited value for other turns.
+Claude's stdio MCP child inherits the variable. Codex forwards it through
+the `conductive` server's `env_vars` setting.
+[Image generation](../agent-tools.md#image-generation) gives the timeouts.
+
 A `skill.read` request takes a private scanned path or a leased org copy.
 The helper selects the named org skill in that copy and gives the safe
 view for the selected agent. The byte limit is at most 1 MiB.

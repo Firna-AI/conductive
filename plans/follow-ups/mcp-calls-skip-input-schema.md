@@ -1,0 +1,32 @@
+# MCP calls accept values outside their schema
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`: option F of review finding 84, merged with the problem outside the scope that the check of that finding found.
+- **Location:** `prepare` in `crates/cnd-tools/src/mcp/protocol.rs:151`, where a `tools/call` gets its arguments, the advertised schemas in `crates/cnd-tools/src/mcp-tools.json` and `crates/cnd-tools/src/mcp-services.json`, `Start` and `Named` at `crates/cnd-tools/src/services/input.rs:32` and `:44`, and `ImageInput::parse` in `crates/cnd-tools/src/images/mod.rs`.
+- **Reason:** The fix refuses calls that the tools accept today, and only the user adds a stricter validation.
+
+- **Terms:**
+  - **Advertised schema:** the `inputSchema` of each tool in the reply of the MCP server to `tools/list`. `crates/cnd-tools/src/mcp-tools.json` and `crates/cnd-tools/src/mcp-services.json` hold them.
+  - **Service calls:** the five local calls of the MCP server, such as `start_service`. They reach the runner of the same sandbox, not the Worker.
+- **Background:**
+  - The MCP server lists a JSON schema for the inputs of each tool. For example, `start_service` takes `folder` as a string, `waitForPort` as an object, and `requestId` as a string.
+  - The server does not check a `tools/call` against that schema. The Rust code of each call reads its own fields.
+  - For each call that reaches the Worker, the Worker refuses an input of the wrong form with HTTP 400 `invalid_input`, as `docs/protocol/agent-tools.md` says. The service calls do not reach the Worker.
+  - `Start` and `Named` in `crates/cnd-tools/src/services/input.rs` read `folder`, `waitForPort`, and `requestId` as `Option` fields. Serde reads an explicit `null` as an omitted field.
+  - So `folder: null` starts the service in the current folder of the MCP process. `requestId: null` gets a new ID, and `waitForPort: null` waits for no port.
+  - The tool crate has no JSON Schema validator in its dependencies.
+- **Problem:** An MCP call can send a value that its advertised schema does not allow, and the call can act as if the field were omitted. The caller then gets a default with no error, although the documented contract refuses an input of the wrong form.
+- **Impact if no action:** An agent that sends a wrong value gets a default that it did not ask for. For `start_service`, the service can start in another folder.
+- **Root question:** Which part makes each MCP call keep to its advertised schema, so that a value outside it never acts as a default?
+- **Options:**
+  - **A.** Say in `docs/protocol/agent-tools.md` that an explicit `null` means an omitted field, and make the Worker read it so too. Cost: a change of the input contract, and the image call then makes an image for `quality: null`. Effort: Small.
+  - **B.** Fix each reader. Make each `Option` field that the schema types as a string or an object refuse an explicit `null`. Add an MCP test for each field. Cost: each later field can miss the rule. Effort: Small.
+  - **C.** Check each `tools/call` against its advertised schema in `crates/cnd-tools/src/mcp/protocol.rs`, before any tool code runs. Refuse a call outside the schema with a tool error, as each input error does today. Cost: a validator for the parts of JSON Schema that the two files use, or a new crate, and refusals for calls that pass today. Effort: Medium.
+  - **D.** Build the advertised schemas and the readers from one Rust type for each call. Cost: a schema generator, and the descriptions of the schemas move into the types. Effort: Large.
+- **Left out:** Change nothing: the gap stays silent for each new field.
+- **Wider fix:** C. One check at the entry of every call keeps each call to its schema, also for later fields. D also prevents the drift, at a larger cost.
+- **Previous examples:** On 2026-12-05, a review of the branch that added the image call found the same gap in `generate_image`. MCP read `quality: null` as an omitted field and made an image at the default quality, while the Worker refuses `null`. The fix round of that review chose to refuse an explicit `null` for `size`, `quality`, and `out` in `ImageInput::parse`, as B does for one reader.
+- **Related:** `plans/follow-ups/mcp-cancellation-of-other-calls.md` changes the same function, `prepare` in `crates/cnd-tools/src/mcp/protocol.rs`, for `notifications/cancelled`. Both changes touch how the server reads each message.
+- **Recommendation:** C. One check covers every call and every later field, with no rule to repeat in each reader.
+- **Action:** ask the user, because C refuses calls that the tools accept today, and only the user adds a stricter validation.

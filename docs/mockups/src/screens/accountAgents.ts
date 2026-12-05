@@ -152,10 +152,10 @@ function unusableFor(state: AccountState): UnusableLogin | undefined {
 /**
  * The Agents section in a state of the account: the open form with the
  * step of its ChatGPT sign-in, the connected logins, the share setting
- * that the app did not save, and a Codex login that the app can no longer
- * use, whose Sign in again opens the ChatGPT sign-in form under its row.
- * While the org login of Acme serves the new sessions of Cal, a line under
- * Claude names it.
+ * that the app did not save or that the user turned off, and a Codex login
+ * that the app can no longer use, whose Sign in again opens the ChatGPT
+ * sign-in form under its row. While the org login of Acme serves the new
+ * sessions of Cal, a line under Claude names it.
  */
 export function agentsFor(
   state: AccountState,
@@ -163,7 +163,10 @@ export function agentsFor(
   return {
     form: formFor(state),
     logins: loginsFor(state),
-    shares: { notSaved: state.shareChange === 'not-saved' ? 'claude' : null },
+    shares: {
+      notSaved: state.shareChange === 'not-saved' ? 'claude' : null,
+      ...(state.shareChange === 'codex-off' ? { kept: 'codex' } : {}),
+    },
     unusable: unusableFor(state),
     orgLogins: state.orgLogin === 'none' ? undefined : acmeLoginUse(),
   }

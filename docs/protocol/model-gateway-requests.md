@@ -53,6 +53,10 @@ complete.
 - When a deployment has no egress container, the gateway sends these
   requests to the egress proxy that its settings name, with a shared
   secret. Without that setting, it sends them directly.
+- The image call of the workspace tools sends its ChatGPT requests to
+  OpenAI in the same way, as [The upstream](image-calls.md#the-upstream)
+  says. Its two image routes are not gateway routes, so a turn token never
+  reaches them.
 - The gateway refuses WebSocket upgrades. Codex then uses HTTP streaming.
   The runner turns off request compression for ChatGPT turns.
 - The gateway refuses every other route, with no call to the upstream.

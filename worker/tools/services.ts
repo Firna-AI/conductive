@@ -25,6 +25,7 @@ import type { AgentClosePreviewResponse } from '../../src/shared/generated/Agent
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import type { MessageSender } from '../../src/shared/generated/MessageSender'
 import type { AgentWatchSessionResponse } from '../../src/shared/generated/AgentWatchSessionResponse'
+import type { GenerateImageResponse } from '../../src/shared/generated/GenerateImageResponse'
 import type {
   CallingWatchTurn,
   ToolSessionWatch,
@@ -33,6 +34,7 @@ import type { SessionWatchWaitingInput } from '../chat/session-watch-waiting'
 
 import type { User } from '../../src/shared/api'
 import type { WorkspaceParentTarget } from '../app-api/workspace-parent-change-data'
+import type { ImageInput } from './image-input'
 
 export type ToolSectionWrite = { orgId: string; senderUserId: string } & (
   | ({ kind: 'create' } & AgentCreateSectionRequest)
@@ -74,6 +76,13 @@ export interface CallingTurn {
   turnId: string
   senderUserId: string
   sessionId: string
+}
+
+export interface ImageToolCall {
+  turn: CallingTurn
+  input: ImageInput
+  signal: AbortSignal
+  confirmTurn(): Promise<void>
 }
 
 export type ToolSessionWrite = {
@@ -121,6 +130,7 @@ export interface ToolSessionAccess {
 
 /** The composition root supplies the lifecycle and the workspace's turn store. */
 export interface AgentToolServices {
+  generateImage(call: ImageToolCall): Promise<GenerateImageResponse>
   callingWatchTurn(
     workspaceId: string,
     turnId: string,

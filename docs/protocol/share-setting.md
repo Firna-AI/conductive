@@ -42,3 +42,18 @@ says.
   session spend it. Anthropic's rules for hosted products ask each end user
   to sign in with their own credentials. So a shared Claude subscription
   stays a risk (decisions 105 and 116).
+- Risk: the share setting covers only the messages of other members in
+  the sessions on the login. Each write of the workspace tools acts for
+  the sender of its turn, as [The sender](agent-tool-access.md#the-sender)
+  says. So in a turn that the owner of the login starts, a message of
+  another member that joins the turn can steer the agent to spend a login
+  of the owner, also while the owner does not share it. Examples are a new
+  session on the default login of the owner, and images that the
+  [image login](image-calls.md#terms) of the owner pays for. A process in
+  the sandbox can make the same calls while the turn runs, as
+  [What the workspace tools reach](isolation.md#what-the-workspace-tools-reach)
+  says.
+- The Agents tab states this limit under the share setting of each
+  personal login. Under an OpenAI API key or a ChatGPT sign-in of Codex,
+  it names images as the example. Reason: the owner learns the limit where
+  the owner makes the choice.

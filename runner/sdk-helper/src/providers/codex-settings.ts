@@ -18,23 +18,26 @@ export function codexSettings(options: ProviderOptions) {
     env,
     tokenMode,
     modelProvider: tokenMode ? 'openai' : 'conductive',
-    config: tokenMode
-      ? {
-          model_provider: 'openai',
-          chatgpt_base_url: `${options.endpoint}/backend-api`,
-          openai_base_url: `${options.endpoint}/backend-api/codex`,
-          'features.enable_request_compression': false,
-          cli_auth_credentials_store: 'file',
-          sqlite_home: codexStorageHome(options.home),
-        }
-      : {
-          model_provider: 'conductive',
-          'model_providers.conductive.name': 'Conductive',
-          'model_providers.conductive.base_url': options.endpoint,
-          'model_providers.conductive.wire_api': 'responses',
-          'model_providers.conductive.requires_openai_auth': true,
-          cli_auth_credentials_store: 'ephemeral',
-        },
+    config: {
+      'features.image_generation': false,
+      ...(tokenMode
+        ? {
+            model_provider: 'openai',
+            chatgpt_base_url: `${options.endpoint}/backend-api`,
+            openai_base_url: `${options.endpoint}/backend-api/codex`,
+            'features.enable_request_compression': false,
+            cli_auth_credentials_store: 'file',
+            sqlite_home: codexStorageHome(options.home),
+          }
+        : {
+            model_provider: 'conductive',
+            'model_providers.conductive.name': 'Conductive',
+            'model_providers.conductive.base_url': options.endpoint,
+            'model_providers.conductive.wire_api': 'responses',
+            'model_providers.conductive.requires_openai_auth': true,
+            cli_auth_credentials_store: 'ephemeral',
+          }),
+    },
   }
 }
 

@@ -1,7 +1,8 @@
 import { capabilityChangeText } from '../../src/shared/capability-change'
-import type { AgentLogin } from './login-kind'
 import { runnerSupportsLogin } from '../../src/shared/runner'
+import { warnUnexpectedError } from '../http'
 import { RunnerAccessDenied, SenderAccessDenied } from './login-access'
+import type { AgentLogin } from './login-kind'
 import { ChatOperation } from './operation'
 import { commandDispatchState, type DispatchResult } from './ordered-dispatch'
 import { compatibilityFailure } from './runner-gateway-command'
@@ -158,15 +159,29 @@ export class RunnerCommandPreparation {
     const turn = await this.store.read(active.state.workspace.id, (view) =>
       view.turn(command.turnId),
     )
+    const [commitAuthor, imageTool] = await Promise.all([
+      turn ? this.dependencies.readCommitAuthor(turn.senderId) : null,
+      turn
+        ? this.imageToolAvailable(active.state.workspace.id, turn.senderId)
+        : false,
+    ])
     return {
       state: 'send',
       command: {
         type: 'turn',
         ...fields,
-        commitAuthor: turn
-          ? await this.dependencies.readCommitAuthor(turn.senderId)
-          : null,
+        commitAuthor,
+        ...(imageTool ? { imageTool: true } : {}),
       },
+    }
+  }
+
+  private async imageToolAvailable(workspaceId: string, senderId: string) {
+    try {
+      return await this.dependencies.hasImageLogin(workspaceId, senderId)
+    } catch (error) {
+      warnUnexpectedError(error)
+      return false
     }
   }
 

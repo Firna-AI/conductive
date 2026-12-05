@@ -3,6 +3,7 @@ import type { Agent } from '../../shared/generated/Agent'
 import { LoginShare } from '../../ui/components/settings/LoginShare'
 import { useApp } from '../context'
 import { useAction } from '../ui/useAction'
+import type { LoginKind } from './labels'
 
 /**
  * The share setting of a connected login of the account, which saves at
@@ -11,10 +12,12 @@ import { useAction } from '../ui/useAction'
  * switch shows the new value and takes no other change. A change that the
  * app did not save shows its cause under the switch until the next change,
  * and the switch shows the saved value again. `nameId` is the id of the
- * name of the agent in its row.
+ * name of the agent in its row. `kind` is the kind of the login, which
+ * decides whether its hint names images.
  */
 export function LoginShareSetting(props: {
   agent: Agent
+  kind: LoginKind
   noReuse: boolean
   nameId: string
 }) {
@@ -30,7 +33,9 @@ export function LoginShareSetting(props: {
   }
   return (
     <LoginShare
+      agent={props.agent}
       error={save.error?.message ?? null}
+      kind={props.kind}
       nameId={props.nameId}
       onChange={change}
       saving={save.pending}

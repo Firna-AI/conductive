@@ -7,7 +7,7 @@ Use `cnd-runner-interface` for the shared wire types.
 ## Responsibilities
 
 Parse tool options. Preserve valid Unicode message text. Authenticate fixed-route HTTP
-requests. Validate replies. Serve 27 Worker calls and five local service calls through CLI and MCP.
+requests. Validate replies. Serve 28 Worker calls and five local service calls through CLI and MCP.
 Run commands with approved secrets under their variable names, and filter their output.
 
 ## What This Crate Does
@@ -50,6 +50,21 @@ The value-bearing Worker reply stays separate from the printable list and run re
 Pending, denied, and not-answered results start no child and keep the Worker's message.
 The CLI prints that message and exits 1. MCP returns the status with `isError: true`.
 
+`images generate` and `generate_image` use the sender's Codex login to make
+one PNG. They need `CONDUCTIVE_IMAGE_TOOL=1` and an active turn.
+MCP lists the tool only with that flag. The call can take several minutes.
+The optional model is `gpt-image-2.6-sunburst`, the default, or
+`gpt-image-2.6-flare`.
+Both adapters check that they can write to the output folder before they
+send raw references as multipart files. When the Worker answers
+`image_login_renewed`, they send the same request once more with
+`resend: true`, and they return each error of that resend.
+They decode the PNG before they save it with mode `0644`. They refuse to replace an existing file.
+Their printable reply contains the absolute path, pixel dimensions, and
+the revised prompt if available.
+Use the absolute path in a Markdown image.
+[Image generation](../../tools/calls.md#image-generation) gives the options.
+
 The [service calls](../../docs/protocol/service-calls.md) start, list,
 stop, and restart the services of the same cloud computer, and read their
 logs. They reach the local runner, not the Worker, and they need no
@@ -59,8 +74,11 @@ folder. Restart uses its saved definition. Printable results contain no
 environment map. [Local service tools](../../tools/services.md) gives the flags and fields.
 
 The server negotiates MCP `2025-11-25`. It requires initialization before
-tool calls, ignores notifications, answers ping while HTTP calls wait,
-and finishes outstanding replies before it exits at EOF.
+tool calls and answers ping while HTTP calls wait. A
+`notifications/cancelled` notification cancels the matching pending image
+call. End of stdin cancels all pending image calls. A canceled image call
+saves no file and sends no reply. The server finishes other calls before
+it exits.
 
 The runtime uses `CONDUCTIVE_MACHINE_ORIGIN`,
 `CONDUCTIVE_WORKSPACE_TOKEN`, and optional `CONDUCTIVE_TURN_ID`.
@@ -131,6 +149,7 @@ cargo run -p cnd-cli -- workspaces move --workspace workspace-id --parent parent
 cargo run -p cnd-cli -- workspaces move --workspace workspace-id --top-level
 cargo run -p cnd-cli -- sessions send --session session-id --message-file task.md
 cargo run -p cnd-cli -- secrets list
+cargo run -p cnd-cli -- images generate --prompt 'A red cube on a wooden table'
 cargo run -p cnd-cli -- services start --name web -- npm run dev
 cargo run -p cnd-cli -- secrets run --secret API_TOKEN --reason 'Deploy the service' -- ./deploy
 cargo run -p cnd-cli -- mcp
@@ -155,20 +174,22 @@ isolation and filtered output. Worker route tests need no Rust build.
 
 - [cli.rs](src/cli.rs) exposes the `Program` boundary and composes both adapters.
 - [client.rs](src/client.rs) authenticates requests and validates typed replies.
-- [lazy_client.rs](src/lazy_client.rs) resolves remote credentials only for a remote MCP call.
+- [lazy_client.rs](src/lazy_client.rs) reads the image tool flag and resolves remote credentials on demand.
 - [Local services](src/services/tools.rs) supplies the CLI/MCP boundary and caller context.
 - [Service dispatch](src/services/dispatch.rs) targets the observed generation and keeps lost replies Unconfirmed.
 - [mcp-services.json](src/mcp-services.json) holds only local service descriptors and schemas.
 - [input](src/input/mod.rs) validates untrusted fields without changing text.
 - [request.rs](src/request.rs) maps typed calls to fixed HTTP routes.
 - [watches.rs](src/input/watches.rs) parses optional exact-turn selection for session watches.
-- [mcp](src/mcp/mod.rs) runs concurrent protocol requests and drains them at EOF.
+- [mcp](src/mcp/mod.rs) runs concurrent protocol requests and cancels pending image calls.
 - [mcp-tools.json](src/mcp-tools.json) holds the MCP descriptors and input schemas.
 - [ports.rs](src/ports.rs) defines replaceable runtime and transport effects.
 - [environment.rs](src/environment.rs) keeps runtime values ahead of injected saved settings.
 - [runtime.rs](src/runtime.rs) implements native HTTP, input, polling, and stdio.
 - [process.rs](src/process.rs) owns the child boundary, native execution, and filtered streams.
 - [secrets](src/secrets/mod.rs) reads the Rust-owned Worker contracts and filters split byte matches.
+- [images](src/images/mod.rs) reads the Worker image reply and prepares the printable result.
+- [Image files](src/images/files.rs) checks references and output folders and saves the checked PNG.
 - [Secret environment](src/secrets/environment.rs) derives variable names and checks ownership of every child entry before HTTP.
 
 ### Related Docs
@@ -179,6 +200,8 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [Session watches](../../docs/protocol/session-watches.md)
 - [Secret requests](../../docs/protocol/secret-requests.md)
 - [Secret variables](../../docs/protocol/secret-variables.md)
+- [Image calls](../../docs/protocol/image-calls.md)
+- [Image calls: the upload to OpenAI](../../docs/protocol/image-uploads.md)
 - [Workspace commands](../../tools/README.md)
 - [Runner registration](../../runner/agent-tools.md)
 - [Sub-workspaces](../../docs/protocol/sub-workspaces.md)

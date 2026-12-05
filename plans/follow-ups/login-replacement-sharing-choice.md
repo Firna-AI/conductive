@@ -8,7 +8,7 @@
 
 - **Terms:**
   - **Agent login:** a Claude subscription token or an Anthropic or OpenAI API key that a member saves in Account for the sessions that the member starts.
-  - **Share setting:** the switch **Let other members use this login** under a connected login in Account, stored as `no_reuse` in `agent_logins`, where 1 means off.
+  - **Share setting:** the switch **Let other members' messages use this login** under a connected login in Account, stored as `no_reuse` in `agent_logins`, where 1 means off.
   - **Same-kind replacement:** a new secret saved over a saved login of the same agent and kind, such as a new API key over an old one.
   - **Terms revision:** the version of the Terms that each sign-in accepts, named by `TERMS_VERSION` in `src/shared/terms.ts:4`.
 - **Background:**

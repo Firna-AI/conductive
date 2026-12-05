@@ -1,5 +1,6 @@
 //! Concurrent workspace tool requests over stdio MCP.
 
+mod id;
 mod protocol;
 mod server;
 mod wire;

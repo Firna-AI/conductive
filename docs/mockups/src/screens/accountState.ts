@@ -86,10 +86,11 @@ export const accountSchema = {
      */
     openSignUp: { enum: ['off', 'on'] },
     /**
-     * The last change of a share setting: none, or a change of the Claude
-     * login that the app did not save.
+     * The last change of a share setting: none, a change of the Claude
+     * login that the app did not save, or a change that turned off the
+     * switch of the Codex login, which the app saved.
      */
-    shareChange: { enum: ['none', 'not-saved'] },
+    shareChange: { enum: ['none', 'not-saved', 'codex-off'] },
     /**
      * The org login that serves the new sessions of Cal in Acme, from
      * decisions 4 and 7 B of the org logins plan: none, the Claude login of

@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 3 December 2026.`,
+  it uses it, and who gets it. Effective date: 5 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -43,6 +43,18 @@ export const privacyDocument: LegalDocument = {
     },
     privacyUsesSection,
     privacyRecipientsSection,
+    {
+      title: 'Image generation',
+      blocks: [
+        paragraph`To make an image, ${productName} sends the prompt and any
+          reference images to OpenAI for its gpt-image-2 model. ${productName}
+          uses the sender's default Codex login in the org. The sender is the
+          member whose message started the turn. That default must be a usable
+          OpenAI API key or ChatGPT sign-in. It can be the org's OpenAI API key,
+          including in Claude sessions. The login stays outside the cloud
+          computer.`,
+      ],
+    },
     privacySkillsSection,
     {
       title: 'Transfers to other countries',
@@ -73,13 +85,16 @@ export const privacyDocument: LegalDocument = {
             approve transfers to countries in the European Economic Area.
             Other provider operations can involve processing outside that
             area.`,
-          text`For a Claude subscription, ChatGPT plan, or provider API key, Anthropic or OpenAI processes agent requests under
-            the agreement for the connected account that the session uses.
+          text`For a Claude subscription, ChatGPT plan, or provider API key,
+            Anthropic or OpenAI processes model requests under the agreement
+            for the connected account that the session uses. OpenAI processes
+            image requests under the agreement for the account of the sender's
+            default Codex login in the org.
             Their published privacy and data processing terms describe
             adequacy approvals, standard contractual clauses, and the UK
             Addendum where they apply.`,
           text`For an own endpoint login, the chosen endpoint processes
-            agent requests where its owner runs it. Its terms and privacy
+            model requests where its owner runs it. Its terms and privacy
             notice govern that processing.`,
         ),
         paragraph`For copies of the published safeguards named above,
@@ -107,6 +122,9 @@ export const privacyDocument: LegalDocument = {
         paragraph`Removing a workspace from the list keeps its chat history
           until the org is deleted. A direct link or a chat link still opens
           its read-only chat.`,
+        paragraph`The image tool saves each generated image on the workspace's
+          cloud computer. ${productName} keeps no copy when it sends the image
+          to the workspace.`,
         paragraph`${productName} keeps each attached file until the cloud
           computer of its workspace has it and its first start succeeds.
           It then deletes its own copy. The file stays in the cloud computer.

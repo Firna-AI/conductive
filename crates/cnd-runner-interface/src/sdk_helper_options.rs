@@ -36,6 +36,10 @@ pub struct WorkspaceToolContext {
     pub workspace_token: String,
     /// Original active turn identity.
     pub turn_id: String,
+    /// The original active turn has a Codex login for images.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub image_tool: Option<bool>,
 }
 
 /// Input accepted by an agent adapter.

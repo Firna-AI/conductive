@@ -18,6 +18,20 @@ export interface CallingWorkspace {
   orgId: string
   ownerUserId: string
   repositoryId: string
+  tokenHash: string
+}
+
+const callingWorkspaceAccess = `t.token_hash = ? AND ${workspaceTokenAccessPredicate}
+  AND w.state != 'archived'
+  AND EXISTS (SELECT 1 FROM org_members owner
+    WHERE owner.org_id = w.org_id AND owner.user_id = w.owner_user_id)`
+
+export function invalidWorkspaceToken(): HttpError {
+  return new HttpError(
+    401,
+    'workspace_token_invalid',
+    'The workspace login is not valid. Start the workspace again.',
+  )
 }
 
 export async function callingWorkspace(
@@ -27,12 +41,11 @@ export async function callingWorkspace(
   const row = await db
     .prepare(
       `SELECT w.id AS workspaceId, w.org_id AS orgId,
-       w.owner_user_id AS ownerUserId, w.repository_id AS repositoryId
+       w.owner_user_id AS ownerUserId, w.repository_id AS repositoryId,
+       t.token_hash AS tokenHash
        FROM workspace_tokens t
        JOIN workspaces w ON w.id = t.workspace_id
-       JOIN org_members m ON m.org_id = w.org_id AND m.user_id = w.owner_user_id
-       WHERE t.token_hash = ? AND ${workspaceTokenAccessPredicate}
-       AND w.state != 'archived'`,
+       WHERE ${callingWorkspaceAccess}`,
     )
     .bind(await hash(token))
     .first<unknown>()
@@ -43,7 +56,29 @@ export async function callingWorkspace(
     orgId: text(fields.orgId),
     ownerUserId: text(fields.ownerUserId),
     repositoryId: text(fields.repositoryId),
+    tokenHash: text(fields.tokenHash),
   }
+}
+
+export async function callingToolAccess(
+  db: D1Database,
+  caller: CallingWorkspace,
+  senderUserId: string | null,
+): Promise<{ sender: MessageSender | null } | null> {
+  const row = await db
+    .prepare(
+      `SELECT u.id, u.github_login AS githubLogin,
+        u.display_name AS displayName, u.avatar_url AS avatarUrl
+       FROM workspace_tokens t
+       JOIN workspaces w ON w.id = t.workspace_id
+       LEFT JOIN org_members m ON m.org_id = w.org_id AND m.user_id = ?
+       LEFT JOIN users u ON u.id = m.user_id AND u.suspended_at IS NULL
+       WHERE ${callingWorkspaceAccess} AND w.id = ? AND w.org_id = ?`,
+    )
+    .bind(senderUserId, caller.tokenHash, caller.workspaceId, caller.orgId)
+    .first<unknown>()
+  if (row === null) return null
+  return { sender: record(row).id === null ? null : messageSender(row) }
 }
 
 export async function orgSections(

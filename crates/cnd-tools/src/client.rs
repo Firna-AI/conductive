@@ -1,5 +1,6 @@
 //! Authenticated request orchestration with typed reply validation.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -10,8 +11,9 @@ use cnd_runner_interface::tools::secret_results::RunWithSecretsResult;
 use cnd_runner_interface::tools::secrets::RunWithSecretsResponse;
 
 use crate::call::{Call, Name};
-use crate::error::{Error, InputError, Result};
-use crate::ports::{Http, HttpRequest, Runtime};
+use crate::error::{Error, ErrorResultExt, InputError, Result};
+use crate::images::{self, ImageInput};
+use crate::ports::{Http, HttpRequest, HttpResponse, ImageForm, Runtime};
 use crate::process::Process;
 use crate::reply::{self, Reply};
 use crate::request::{self, Request};
@@ -24,6 +26,7 @@ pub struct Configuration {
     origin: String,
     token: String,
     turn_id: Option<String>,
+    pub(crate) repository_dir: Option<PathBuf>,
 }
 
 impl Configuration {
@@ -62,6 +65,7 @@ impl Configuration {
             origin: origin.trim_end_matches('/').into(),
             token,
             turn_id: turn_id.filter(|v| !v.is_empty()),
+            repository_dir: None,
         })
     }
 }
@@ -93,6 +97,9 @@ impl Client {
 
 #[async_trait]
 pub(crate) trait Dispatch: Send + Sync {
+    fn image_tool_enabled(&self) -> bool {
+        false
+    }
     async fn execute(&self, call: Call) -> Result<Reply>;
 }
 
@@ -100,8 +107,13 @@ pub(crate) trait Dispatch: Send + Sync {
 impl Dispatch for Client {
     async fn execute(&self, call: Call) -> Result<Reply> {
         let name = call.name();
-        if name == Name::RunMacCommand && self.configuration.turn_id.is_none() {
+        if matches!(name, Name::RunMacCommand | Name::GenerateImage)
+            && self.configuration.turn_id.is_none()
+        {
             return Err(Error::Input(InputError::ActiveTurn));
+        }
+        if let Call::GenerateImage(input) = call {
+            return self.generate_image(input).await;
         }
         if let Call::RunWithSecrets(input, command) = &call {
             let environment = SecretEnvironment::new(&input.names)?;
@@ -136,25 +148,74 @@ impl Dispatch for Client {
 }
 
 impl Client {
+    async fn generate_image(&self, input: ImageInput) -> Result<Reply> {
+        let cancellation = input.cancellation;
+        cancellation.check()?;
+        let files = self
+            .runtime
+            .prepare_image(
+                input.reference,
+                input.out,
+                self.configuration.repository_dir.clone(),
+            )
+            .await?;
+        let request = self.http_request(
+            "/v1/tools/images/generate",
+            ImageForm {
+                request: input.request,
+                references: files.references,
+            },
+        );
+        let response = tokio::select! {
+            biased;
+            _ = cancellation.cancelled() => return Err(Error::ImageCancelled),
+            response = self.http.send_image(request) => response,
+        };
+        let body = self.response_body(Name::GenerateImage, response)?;
+        let (reply, png) =
+            tokio::task::spawn_blocking(move || images::read_reply(files.destination, &body))
+                .await
+                .internal()??;
+        cancellation.check()?;
+        match self
+            .runtime
+            .save_image(reply.path.clone(), png, cancellation)
+            .await
+        {
+            Ok(()) => {}
+            Err(Error::Input(InputError::ImageOutputExists)) => {
+                return Err(Error::ImageSaveOutputExists);
+            }
+            Err(Error::Input(InputError::ImageOutput)) => return Err(Error::ImageSaveOutput),
+            Err(error) => return Err(error),
+        }
+        Ok(Reply::GenerateImage(reply))
+    }
+
+    fn http_request<B>(&self, path: &str, body: B) -> HttpRequest<B> {
+        HttpRequest {
+            url: format!("{}{path}", self.configuration.origin),
+            token: self.configuration.token.clone(),
+            turn_id: self.configuration.turn_id.clone(),
+            body,
+        }
+    }
+
     async fn read(&self, name: Name, request: Request) -> Result<Reply> {
         reply::parse(name, &self.body(name, request).await?)
     }
 
     async fn body(&self, name: Name, request: Request) -> Result<String> {
-        let mac = name == Name::RunMacCommand;
         let body = request
             .body
             .map(|body| if body == "null" { "{}".into() } else { body });
-        let response = match self
-            .http
-            .send(HttpRequest {
-                url: format!("{}{}", self.configuration.origin, request.path),
-                token: self.configuration.token.clone(),
-                turn_id: self.configuration.turn_id.clone(),
-                body,
-            })
-            .await
-        {
+        let response = self.http.send(self.http_request(&request.path, body)).await;
+        self.response_body(name, response)
+    }
+
+    fn response_body(&self, name: Name, response: Result<HttpResponse>) -> Result<String> {
+        let mac = name == Name::RunMacCommand;
+        let response = match response {
             Ok(response) => response,
             Err(_) => return Err(Error::Network { mac }),
         };

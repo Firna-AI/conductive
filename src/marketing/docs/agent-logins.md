@@ -138,6 +138,26 @@ The row shows **Connected** after either connection succeeds.
 Choose a model for the connected agent when you send a message.
 The message box asks you to connect only when no usable personal or org login serves the agent.
 
+## Generate images
+
+Ask an agent powered by Claude or Codex to make an image.
+The tool uses OpenAI's `gpt-image-2`.
+When your message starts the turn, the tool uses your default Codex login for that org.
+This is the login that would serve you in a new Codex session.
+The tool is available only when that login is a usable OpenAI API key or ChatGPT sign-in.
+
+OpenAI bills the account of an API key per image.
+The org's OpenAI API key pays when it is your default Codex login, including in a Claude session.
+A ChatGPT sign-in uses the image limits of your plan.
+
+During your turn, programs on the cloud computer and members with terminal access can use the image tool.
+A message from another member that joins your turn can steer the agent to make images.
+Your default Codex login pays for these images even when sharing is off for that login.
+
+Conductive sends the prompt and any reference images to OpenAI.
+The image tool saves the result on the workspace's cloud computer.
+Conductive keeps no copy when it sends the image to the workspace.
+
 ## Connect an own endpoint
 
 Connect the endpoint separately for each agent that will use it.
@@ -230,16 +250,19 @@ Your choices remain the models that Conductive offers.
 ## Choose who can use your login
 
 Each session keeps its starter's personal login or the org login.
-This share setting applies only to your personal login.
-Other members can spend it in sessions that you start on it when you allow them.
+The share setting applies only to personal logins.
+It controls whose messages can use your login for model requests in sessions you start with it.
 
-In **Account**, find **Let other members use this login** under the connected agent.
+In **Account**, find **Let other members' messages use this login** under the connected agent.
 The switch saves each change at once.
 
 | Setting | What another member's message does in your session |
 | --- | --- |
-| On | Uses your login and its connected account or endpoint |
+| On | Uses your login and its connected account or endpoint for model requests |
 | Off | Starts a new session on that member's personal or org login under the rule above |
+
+Agents in turns that you start can still use your logins when another member's message asks, even when sharing is off.
+For example, your default Codex login can pay for images, as [Generate images](#generate-images) describes.
 
 Sharing starts off for a new Claude subscription token or ChatGPT sign-in.
 It starts on for a new API key or own endpoint login.
@@ -256,10 +279,10 @@ Share a login only when the provider's terms allow that use.
 ## Replace or remove a login
 
 1. Open the agent's row in **Account**.
-2. Note your choice for **Let other members use this login** before you remove the login.
+2. Note your choice for **Let other members' messages use this login** before you remove the login.
 3. Select **Remove**.
 4. Select **Connect** if you want to save a replacement.
-5. After connecting a replacement, check **Let other members use this login**.
+5. After connecting a replacement, check **Let other members' messages use this login**.
 6. Set the switch to your preferred choice if needed.
 
 Removing a login keeps the session history.
@@ -289,11 +312,11 @@ You can also connect an OpenAI API key.
 
 Check the error from the provider.
 Make sure you connected the account you want to use.
-Note your choice for **Let other members use this login** before removing the login.
+Note your choice for **Let other members' messages use this login** before removing the login.
 Remove the saved login if you need to replace it.
 Then connect the correct token, key, or endpoint.
 
-Check **Let other members use this login** after connecting.
+Check **Let other members' messages use this login** after connecting.
 Set the switch to your preferred choice if needed.
 
 A failed token or API key save keeps the secret in its field.
