@@ -7,7 +7,10 @@ credential and environment rules. The
 
 The runner starts `codex app-server` from the `@openai/codex` package that
 `@openai/codex-sdk` installs. `sdk-helper/package.json` pins version 0.170.0.
-Check both routes again at each update of the pinned program.
+At each update of the pinned program, check both model gateway login
+routes and both ChatGPT image routes. Check the paths, request bodies,
+and required headers. [Image calls](../docs/protocol/image-calls.md#the-upstream)
+gives the image routes.
 
 ## Conversation continuation
 

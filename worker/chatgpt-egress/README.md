@@ -31,8 +31,9 @@ states the rules.
 - The Durable Object in front of the container relays each chunk of an
   answer in its own code. In live tests, an answer that it passed on
   unchanged stopped after 1 to 12 minutes.
-- The Worker enables request signals so that a caller that disconnects
-  can cancel its request to the proxy.
+- The Worker and its Durable Object each use an owned abort signal for
+  their forward. A caller disconnect aborts those signals and cancels
+  the request to the proxy.
 - The container runs [the egress proxy](../../tools/chatgpt-egress/proxy.ts)
   with `CHATGPT_EGRESS_PRIVATE_NETWORK=1`, because only its Durable Object
   can reach its port. The proxy calls only an `https` origin on

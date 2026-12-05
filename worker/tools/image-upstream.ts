@@ -1,6 +1,17 @@
 import type { HttpFetch } from '../env'
+import { chatGptEditBody } from './image-edit-body'
 import { imageError } from './image-errors'
 import type { ImageInput } from './image-input'
+
+function imageFields(input: ImageInput) {
+  return {
+    model: 'gpt-image-2',
+    background: 'opaque',
+    prompt: input.prompt,
+    size: input.size,
+    quality: input.quality,
+  }
+}
 
 export function imageRequest(
   base: string,
@@ -8,13 +19,7 @@ export function imageRequest(
   headers: Headers,
   signal: AbortSignal,
 ): Request {
-  const fields = {
-    model: 'gpt-image-2',
-    background: 'opaque',
-    prompt: input.prompt,
-    size: input.size,
-    quality: input.quality,
-  }
+  const fields = imageFields(input)
   const init = { method: 'POST', redirect: 'manual' as const, headers, signal }
   if (input.references.length === 0) {
     headers.set('Content-Type', 'application/json')
@@ -31,11 +36,49 @@ export function imageRequest(
   return new Request(`${base}/edits`, { ...init, body: form })
 }
 
+export function chatGptImageRequest(
+  base: string,
+  input: ImageInput,
+  headers: Headers,
+  signal: AbortSignal,
+): Request {
+  const fields = imageFields(input)
+  const edit = input.references.length > 0
+  const body = edit
+    ? chatGptEditBody(fields, input.references, signal)
+    : JSON.stringify(fields)
+  headers.set('Content-Type', 'application/json')
+  const init = {
+    method: 'POST',
+    redirect: 'manual' as const,
+    duplex: 'half' as const,
+    headers,
+    signal,
+    body,
+  }
+  return new Request(`${base}/${edit ? 'edits' : 'generations'}`, init)
+}
+
 export async function fetchImageUpstream(fetch: HttpFetch, request: Request) {
   if (request.signal.aborted) throw imageError('image_upstream_unavailable')
   try {
-    return await fetch(request)
+    const response = await fetch(request)
+    if (request.signal.aborted) {
+      void response.body?.cancel().catch(() => undefined)
+      throw imageError('image_upstream_unavailable')
+    }
+    return response
   } catch {
     throw imageError('image_upstream_unavailable')
   }
+}
+
+/** Every paid image attempt checks its original caller immediately before fetch. */
+export async function dispatchImage(
+  fetch: HttpFetch,
+  request: Request,
+  confirmTurn: () => Promise<void>,
+): Promise<Response> {
+  await confirmTurn()
+  return fetchImageUpstream(fetch, request)
 }

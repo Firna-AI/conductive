@@ -37,6 +37,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can also make images when the sender's default Codex login
+        can pay for them.
         These actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
         in the app. The tools can also run a command with each secret that
@@ -63,7 +65,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         key or endpoint pays for model use, including automation runs.`,
       text`Each session keeps its starter's personal login or the org
         login. Each member can send messages on a session's org login.
-        Other members use a personal login only when its owner allows it.
+        Other members' messages use a personal login for model requests
+        only when its owner allows it.
         Otherwise, their message starts a new session under the login rule
         above. A message also starts a new session when the session's login
         cannot be used. If no usable login serves the sender, the message
@@ -92,8 +95,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         repository.
         The queue sends agent turns as the member who added the pull
         request. The turn uses the session's agent login.`,
-      text`Each personal login has a setting that lets other members use
-        it in the sessions that you start on it. For a Claude
+      text`Your personal login's share setting controls whose messages can
+        use it for model requests in sessions you start on it. For a Claude
         subscription or a ChatGPT sign-in, the setting starts off. For an API key or an own
         endpoint, it starts on. An own endpoint can use personal
         subscriptions. Other members can spend those subscriptions until
@@ -156,6 +159,12 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         turn on a personal login also ends there if its owner loses org
         access.`,
       text`The setting of your personal login does not change these risks.
+        While a turn runs, programs on the cloud computer and members with
+        terminal access there can use workspace tools with the sender's
+        rights. A message from another member that joins the turn can steer
+        the agent to use those tools. These calls can spend a login of the
+        sender even when sharing is off for that login. For example, the
+        sender's default Codex login can pay for images.
         Work in an org only with people whom you trust with your logins.`,
       text`An automation runs an agent without a person, on a schedule or when
         a pull request opens, gets new commits, or merges. Each run starts
@@ -191,6 +200,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         when the automation has a pull request trigger and a chosen secret.
         Such text can also steer the agent to read and change work across
         the org, with that member's workspace tool rights.
+        It can also steer the agent to make images with the automation
+        owner's default Codex login.
         Messages follow the same session login rules.`,
       text`A tool message, an accepted late answer to a secret request,
         or an accepted watch wake can start a stopped workspace's cloud

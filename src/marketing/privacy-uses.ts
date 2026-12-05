@@ -124,9 +124,9 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         generation below. It reads an own endpoint's model list with its
         key at the times in Endpoint models below.
         A personal login serves the sessions that its owner starts on it.
-        Other members use a personal login in those sessions only when its
-        owner allows it. Each member can send messages on a session's org
-        login. ${productName} keeps agent
+        Other members' messages use a personal login for model requests in
+        those sessions only when its owner allows it. Each member can send
+        messages on a session's org login. ${productName} keeps agent
         logins outside cloud computers. Each turn gets only a temporary
         credential for model requests through ${productName} while that
         turn runs. ${productName} renews your saved ChatGPT sign-in itself.

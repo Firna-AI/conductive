@@ -2,14 +2,18 @@
 
 use std::path::Path;
 use std::process::{Output, Stdio};
+use std::time::Duration;
 
 use serde_json::{Value, json};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 use tokio::process::{Child, Command};
+use tokio::time::timeout;
 
 use cnd_tools::error::{Error, ErrorResultExt, Result};
 
+#[path = "image/cancellation_tests.rs"]
+mod cancellation_tests;
 #[path = "image/output_tests.rs"]
 mod output_tests;
 #[path = "image/validation_tests.rs"]
@@ -19,6 +23,7 @@ mod worker;
 
 const LOGIN_MESSAGE: &str =
     "This turn needs a Codex login with an OpenAI API key or ChatGPT sign-in to make images.";
+const MCP_TIMEOUT: Duration = Duration::from_secs(10);
 
 fn program(flag: Option<&str>) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_conductive"));
@@ -76,16 +81,39 @@ fn start_mcp(mut command: Command) -> Result<Child> {
         .internal()
 }
 
-async fn mcp(command: Command, requests: impl IntoIterator<Item = Value>) -> Result<Output> {
+async fn mcp<const N: usize>(command: Command, requests: [Value; N]) -> Result<Output> {
     let mut child = start_mcp(command)?;
-    {
-        let mut stdin = child.stdin.take().ok_or(Error::Command)?;
-        stdin
-            .write_all(lines(initialize().into_iter().chain(requests)).as_bytes())
-            .await
-            .internal()?;
-    }
-    child.wait_with_output().await.internal()
+    send(&mut child, initialize().into_iter().chain(requests)).await?;
+    mcp_output(child, N + 1).await
+}
+
+async fn send(child: &mut Child, requests: impl IntoIterator<Item = Value>) -> Result<()> {
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Command)?
+        .write_all(lines(requests).as_bytes())
+        .await
+        .internal()
+}
+
+async fn mcp_output(mut child: Child, reply_count: usize) -> Result<Output> {
+    timeout(MCP_TIMEOUT, async move {
+        let mut reader = BufReader::new(child.stdout.take().ok_or(Error::Command)?);
+        let mut stdout = Vec::new();
+        for _ in 0..reply_count {
+            if reader.read_until(b'\n', &mut stdout).await.internal()? == 0 {
+                break;
+            }
+        }
+        let (mut output, _) =
+            tokio::try_join!(child.wait_with_output(), reader.read_to_end(&mut stdout),)
+                .internal()?;
+        output.stdout = stdout;
+        Ok(output)
+    })
+    .await
+    .internal()?
 }
 
 fn result(output: &Output, id: &str) -> Result<Value> {

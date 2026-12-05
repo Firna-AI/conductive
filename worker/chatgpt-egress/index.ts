@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
-import { proxyFetch } from './container'
+import { proxyFetch, type ProxyContainer } from './container'
 import { relayAnswer } from './relay'
+import { ownedRequestSignal } from './request-signal'
 
 interface EgressEnv {
   EGRESS: DurableObjectNamespace<ChatGptEgress>
@@ -11,9 +12,12 @@ interface EgressEnv {
 export class ChatGptEgress extends DurableObject<EgressEnv> {
   private readonly send: (url: string, request: Request) => Promise<Response>
 
-  constructor(state: DurableObjectState, env: EgressEnv) {
+  constructor(
+    state: DurableObjectState,
+    env: EgressEnv,
+    container: ProxyContainer | undefined = state.container,
+  ) {
     super(state, env)
-    const container = state.container
     if (!container)
       throw new Error('The egress Durable Object has no container.')
     this.send = proxyFetch(container)
@@ -42,6 +46,7 @@ export default {
     // requests at once, and the object of the old version finishes its open
     // answers.
     const name = `chatgpt-egress-${env.VERSION.id}`
-    return env.EGRESS.getByName(name).fetch(request)
+    const signal = ownedRequestSignal(request.signal)
+    return env.EGRESS.getByName(name).fetch(new Request(request, { signal }))
   },
 } satisfies ExportedHandler<EgressEnv>

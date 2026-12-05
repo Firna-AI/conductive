@@ -10,8 +10,9 @@ use crate::schema;
 use crate::services::tools::ServiceName;
 
 use super::PROTOCOL_VERSION;
+use super::id::Id;
 pub(crate) use super::wire::Response;
-use super::wire::{Capabilities, Empty, Id, Info, Initialized, Success};
+use super::wire::{Capabilities, Empty, Info, Initialized, Success};
 
 pub(super) enum Phase {
     New,
@@ -20,6 +21,7 @@ pub(super) enum Phase {
 }
 pub(super) enum Action {
     Immediate(Option<Response>),
+    CancelImage(Id),
     Tool {
         id: Id,
         name: Name,
@@ -72,6 +74,11 @@ pub(super) fn prepare(
             && matches!(phase, Phase::Initialized | Phase::Ready)
         {
             *phase = Phase::Ready;
+        }
+        if method == "notifications/cancelled"
+            && let Ok(Some(request_id)) = Id::cancelled_from_line(line)
+        {
+            return Action::CancelImage(request_id);
         }
         return Action::Immediate(None);
     };

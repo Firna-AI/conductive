@@ -13,7 +13,12 @@ use cnd_runner_interface::tools::images::{GenerateImageRequest, GenerateImageRes
 
 use crate::error::{Error, InputError, Result};
 
+mod cancellation;
 pub(crate) mod files;
+mod png;
+
+pub use self::cancellation::ImageCancellation;
+pub use self::png::CheckedPng;
 
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
@@ -24,6 +29,8 @@ pub(crate) struct ImageInput {
     #[serde(default)]
     pub(crate) reference: Vec<PathBuf>,
     pub(crate) out: Option<PathBuf>,
+    #[serde(skip)]
+    pub(crate) cancellation: ImageCancellation,
 }
 
 impl ImageInput {
@@ -51,16 +58,15 @@ pub(crate) struct SavedImage {
     revised_prompt: Option<String>,
 }
 
-pub(crate) fn read_reply(path: PathBuf, body: &str) -> Result<(SavedImage, Vec<u8>)> {
+pub(crate) fn read_reply(path: PathBuf, body: &str) -> Result<(SavedImage, CheckedPng)> {
     let Ok(response) = decoder::decode::<GenerateImageResponse>(body.as_bytes()) else {
         return Err(Error::Reply { mac: false });
     };
     let Ok(bytes) = STANDARD.decode(response.image_base64) else {
         return Err(Error::Reply { mac: false });
     };
-    let Some((width, height)) = dimensions(&bytes) else {
-        return Err(Error::Reply { mac: false });
-    };
+    let png = CheckedPng::decode(bytes)?;
+    let (width, height) = png.dimensions();
     Ok((
         SavedImage {
             path,
@@ -68,14 +74,6 @@ pub(crate) fn read_reply(path: PathBuf, body: &str) -> Result<(SavedImage, Vec<u
             height,
             revised_prompt: response.revised_prompt,
         },
-        bytes,
+        png,
     ))
-}
-
-fn dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
-    let header = bytes.strip_prefix(PNG_SIGNATURE)?;
-    let ihdr = header.strip_prefix(b"\0\0\0\x0dIHDR")?;
-    let width = u32::from_be_bytes(ihdr.get(..4)?.try_into().ok()?);
-    let height = u32::from_be_bytes(ihdr.get(4..8)?.try_into().ok()?);
-    (ihdr.len() >= 17 && width > 0 && height > 0).then_some((width, height))
 }

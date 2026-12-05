@@ -53,9 +53,11 @@ The CLI prints that message and exits 1. MCP returns the status with `isError: t
 `images generate` and `generate_image` use the sender's Codex login to make
 one PNG. They need `CONDUCTIVE_IMAGE_TOOL=1` and an active turn.
 MCP lists the tool only with that flag. The call can take several minutes.
-Both adapters send raw references as multipart files and save the PNG
-without replacing an existing file. Their printable reply contains the
-absolute path, pixel dimensions, and the revised prompt if available.
+Both adapters check that they can write to the output folder before they
+send raw references as multipart files. They decode the PNG before they
+save it with mode `0644`. They refuse to replace an existing file.
+Their printable reply contains the absolute path, pixel dimensions, and
+the revised prompt if available.
 Use the absolute path in a Markdown image.
 [Image generation](../../tools/calls.md#image-generation) gives the options.
 
@@ -68,8 +70,11 @@ folder. Restart uses its saved definition. Printable results contain no
 environment map. [Local service tools](../../tools/services.md) gives the flags and fields.
 
 The server negotiates MCP `2025-11-25`. It requires initialization before
-tool calls, ignores notifications, answers ping while HTTP calls wait,
-and finishes outstanding replies before it exits at EOF.
+tool calls and answers ping while HTTP calls wait. A
+`notifications/cancelled` notification cancels the matching pending image
+call. End of stdin cancels all pending image calls. A canceled image call
+saves no file and sends no reply. The server finishes other calls before
+it exits.
 
 The runtime uses `CONDUCTIVE_MACHINE_ORIGIN`,
 `CONDUCTIVE_WORKSPACE_TOKEN`, and optional `CONDUCTIVE_TURN_ID`.
@@ -172,7 +177,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [input](src/input/mod.rs) validates untrusted fields without changing text.
 - [request.rs](src/request.rs) maps typed calls to fixed HTTP routes.
 - [watches.rs](src/input/watches.rs) parses optional exact-turn selection for session watches.
-- [mcp](src/mcp/mod.rs) runs concurrent protocol requests and drains them at EOF.
+- [mcp](src/mcp/mod.rs) runs concurrent protocol requests and cancels pending image calls.
 - [mcp-tools.json](src/mcp-tools.json) holds the MCP descriptors and input schemas.
 - [ports.rs](src/ports.rs) defines replaceable runtime and transport effects.
 - [environment.rs](src/environment.rs) keeps runtime values ahead of injected saved settings.
@@ -180,7 +185,7 @@ isolation and filtered output. Worker route tests need no Rust build.
 - [process.rs](src/process.rs) owns the child boundary, native execution, and filtered streams.
 - [secrets](src/secrets/mod.rs) reads the Rust-owned Worker contracts and filters split byte matches.
 - [images](src/images/mod.rs) reads the Worker image reply and prepares the printable result.
-- [Image files](src/images/files.rs) checks references, prepares paths, and saves the PNG.
+- [Image files](src/images/files.rs) checks references and output folders and saves the checked PNG.
 - [Secret environment](src/secrets/environment.rs) derives variable names and checks ownership of every child entry before HTTP.
 
 ### Related Docs

@@ -1,6 +1,7 @@
 import { TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
 import { requireCallingToolTurn } from './calling-turn'
 import { readImageInput } from './image-input'
+import { ImageCallLifetime } from './image-lifetime'
 import type { AgentToolServices } from './services'
 import type { CallingWorkspace } from './store'
 
@@ -12,15 +13,23 @@ export async function generateImageFromTool(
 ): Promise<Response> {
   const turnId = request.headers.get(TOOL_TURN_HEADER)
   const authorize = () => requireCallingToolTurn(db, caller, turnId, services)
-  const { turn } = await authorize()
-  const input = await readImageInput(request)
-  const reply = await services.generateImage({
-    turn,
-    input,
-    signal: request.signal,
-    confirmTurn: async () => {
-      await authorize()
-    },
+  const lifetime = new ImageCallLifetime(request.signal)
+  return lifetime.run(async () => {
+    const { turn } = await authorize()
+    const { signal } = lifetime
+    signal.throwIfAborted()
+    const body = request.body?.pipeThrough(new TransformStream(), { signal })
+    const init = { body, signal, duplex: 'half' as const }
+    const input = await readImageInput(new Request(request, init))
+    signal.throwIfAborted()
+    const reply = await services.generateImage({
+      turn,
+      input,
+      signal,
+      confirmTurn: async () => {
+        await authorize()
+      },
+    })
+    return Response.json(reply)
   })
-  return Response.json(reply)
 }

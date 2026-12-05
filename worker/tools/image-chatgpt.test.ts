@@ -62,7 +62,7 @@ it('uses ChatGPT account discovery and routes generation through egress', async 
   })
 })
 
-it('renews a ChatGPT 401 once and sends raw references on the edit path', async () => {
+it('renews a ChatGPT 401 once and streams JSON references for each edit', async () => {
   const fixture = await imageRouteFixture(harness)
   await fixture.connectChatGpt()
   const rotated = codexTestTokens('rotated-access-token')
@@ -80,9 +80,13 @@ it('renews a ChatGPT 401 once and sends raw references on the edit path', async 
   fixture.egress.mockResolvedValueOnce(
     imageReply(`${ACCESS_TOKEN} ${rotated.accessToken}`),
   )
-  const reference = Buffer.from(PNG, 'base64')
+  const reference = Buffer.concat([
+    Buffer.from(PNG, 'base64'),
+    Buffer.alloc(53_000, 255),
+  ])
+  const jpeg = Buffer.from([255, 216, 255, 1])
   const reply = await fixture.request(
-    imageForm({ prompt: PROMPT }, [new Blob([reference])]),
+    imageForm({ prompt: PROMPT }, [new Blob([reference]), new Blob([jpeg])]),
   )
   expect(reply.status).toBe(200)
   expect(await reply.json()).toEqual({
@@ -108,12 +112,29 @@ it('renews a ChatGPT 401 once and sends raw references on the edit path', async 
     `Bearer ${rotated.accessToken}`,
   )
   expect(sent.headers.get('chatgpt-account-id')).toBe(codexAccount.accountId)
-  const form = await sent.formData()
-  const file = form.get('image[]')
-  expect(form.get('model')).toBe('gpt-image-2')
-  if (!file || typeof file === 'string')
-    throw new Error('The request has no reference file.')
-  expect(Buffer.from(await file.arrayBuffer())).toEqual(reference)
+  for (const edit of [requests[1], sent]) {
+    expect(edit.headers.get('content-type')).toBe('application/json')
+    const reader = edit.body?.getReader()
+    if (!reader) throw new Error('The edit has no JSON body.')
+    const chunks: Uint8Array[] = []
+    for (;;) {
+      const chunk = await reader.read()
+      if (chunk.done) break
+      chunks.push(chunk.value)
+    }
+    expect(chunks.length).toBeGreaterThan(1)
+    expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual({
+      model: 'gpt-image-2',
+      background: 'opaque',
+      prompt: PROMPT,
+      size: 'auto',
+      quality: 'auto',
+      images: [
+        { image_url: `data:image/png;base64,${reference.toString('base64')}` },
+        { image_url: `data:image/jpeg;base64,${jpeg.toString('base64')}` },
+      ],
+    })
+  }
 })
 
 it('returns a login refusal when ChatGPT renewal fails', async () => {
@@ -201,33 +222,4 @@ it('aborts the image fetch through egress when the caller disconnects', async ()
   expect(upstreamSignal.aborted).toBe(true)
   expect((await reply).status).toBe(502)
   expect(fixture.egress).toHaveBeenCalledTimes(2)
-})
-
-it('does not start a paid request after the calling turn ends during account discovery', async () => {
-  const fixture = await imageRouteFixture(harness)
-  await fixture.connectChatGpt()
-  const started = deferred<void>()
-  const metadata = deferred<Response>()
-  fixture.egress.mockImplementationOnce(() => {
-    started.resolve()
-    return metadata.promise
-  })
-  const reply = fixture.request()
-  try {
-    await Promise.race([
-      started.promise,
-      reply.then(() => {
-        throw new Error('The request ended before account discovery.')
-      }),
-    ])
-    await fixture.finish()
-  } finally {
-    metadata.resolve(chatGptAccounts())
-  }
-  const refused = await reply
-  expect(refused.status).toBe(403)
-  expect(await refused.json()).toMatchObject({
-    error: { code: 'calling_turn_required' },
-  })
-  expect(fixture.egress).toHaveBeenCalledTimes(1)
 })

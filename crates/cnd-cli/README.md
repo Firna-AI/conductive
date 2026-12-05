@@ -29,7 +29,8 @@ The commands are `runner`, `relay`, `mcp`, `git-credential`, `update`, `disk`,
 [cnd-tools](../cnd-tools/README.md). They preserve Worker refusal codes.
 `relay` serves previews through [cnd-relay](../cnd-relay/README.md).
 `images generate` uses the Codex login of an active turn to save a PNG
-and return its absolute path and pixel dimensions.
+and return its absolute path and pixel dimensions. It checks the output
+folder before making the request. It decodes the PNG before it saves it.
 `secrets list` returns metadata only. `secrets run --secret NAME -- <command>`
 puts approved values only in that command's environment. It keeps stdin,
 filters exact copies from stdout and stderr, and returns the child's exit status.

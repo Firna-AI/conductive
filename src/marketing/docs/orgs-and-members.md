@@ -239,7 +239,7 @@ It does not move an existing session to the new owner's agent login.
 Every member can see every workspace and chat in the org.
 Sessions share the files and branch of their workspace.
 Each session keeps its starter's personal login or the org login.
-The personal login's share setting controls whether other members can use it in that session.
+The personal login's share setting controls whose messages can use it for model requests in that session.
 Every member can send messages on a session's org login.
 
 Members with terminal access can read credentials available on the computer.

@@ -1,6 +1,10 @@
 import { HttpError } from '../http'
 import type { AgentToolServices } from './services'
-import { memberSender, type CallingWorkspace } from './store'
+import {
+  callingToolAccess,
+  invalidWorkspaceToken,
+  type CallingWorkspace,
+} from './store'
 
 export async function requireCallingToolTurn(
   db: D1Database,
@@ -11,6 +15,8 @@ export async function requireCallingToolTurn(
   const turn = turnId
     ? await services.callingTurn(caller.workspaceId, turnId)
     : null
+  const access = await callingToolAccess(db, caller, turn?.senderUserId ?? null)
+  if (!access) throw invalidWorkspaceToken()
   if (
     !turn ||
     turn.workspaceId !== caller.workspaceId ||
@@ -23,7 +29,7 @@ export async function requireCallingToolTurn(
       'Start this request from an active agent turn.',
     )
   }
-  const sender = await memberSender(db, caller.orgId, turn.senderUserId)
+  const { sender } = access
   if (!sender)
     throw new HttpError(
       403,

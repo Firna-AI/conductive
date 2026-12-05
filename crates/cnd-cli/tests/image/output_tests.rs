@@ -1,6 +1,7 @@
 //! Image transport, saved files, and printable replies through both adapters.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -143,6 +144,10 @@ async fn image_cli_sends_raw_references_and_saves_under_the_repository() -> Resu
         json!({"path":path,"width":2,"height":3,"revisedPrompt":"A red cube on a table"})
     );
     assert_eq!(fs::read(path).internal()?, PNG);
+    assert_eq!(
+        fs::metadata(path).internal()?.permissions().mode() & 0o777,
+        0o644
+    );
     Ok(())
 }
 
@@ -153,9 +158,9 @@ async fn image_mcp_answers_ping_while_generating_and_saves_to_a_relative_path() 
     let destination = folder.join("output/cube.png");
     let listener = TcpListener::bind("127.0.0.1:0").await.internal()?;
     let mut child = start_mcp(connected(&listener, &folder)?)?;
+    let mut input = child.stdin.take().ok_or(Error::Command)?;
     let mut output = BufReader::new(child.stdout.take().ok_or(Error::Command)?).lines();
     let mut stream = {
-        let mut input = child.stdin.take().ok_or(Error::Command)?;
         input
             .write_all(lines(initialize()).as_bytes())
             .await
@@ -223,6 +228,7 @@ async fn image_mcp_answers_ping_while_generating_and_saves_to_a_relative_path() 
         .internal()?,
         expected
     );
+    drop(input);
     assert_eq!(output.next_line().await.internal()?, None);
     let child = child.wait_with_output().await.internal()?;
     assert_eq!(child.status.code(), Some(0));

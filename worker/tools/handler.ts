@@ -19,7 +19,7 @@ import { createdWorkspace } from './workspace-replies'
 import { isAgentToolPath, listFromTool } from './lists'
 import { generateImageFromTool } from './image-route'
 import type { AgentToolServices } from './services'
-import { callingWorkspace } from './store'
+import { callingWorkspace, invalidWorkspaceToken } from './store'
 import {
   readSessionsFromTool,
   sessionToolMethods,
@@ -71,13 +71,7 @@ export function createAgentToolsHandler(
       const authorization = request.headers.get('Authorization')
       const bearer = authorization?.match(/^Bearer ([^\s]+)$/i)?.[1]
       const caller = bearer ? await callingWorkspace(env.DB, bearer) : null
-      if (!caller) {
-        throw new HttpError(
-          401,
-          'workspace_token_invalid',
-          'The workspace login is not valid. Start the workspace again.',
-        )
-      }
+      if (!caller) throw invalidWorkspaceToken()
       if (url.pathname === MACHINE_PATHS.generateImage)
         return privateResponse(
           await generateImageFromTool(request, env.DB, caller, services),

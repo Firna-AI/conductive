@@ -120,6 +120,8 @@ It never copies an unknown offered revision into its reply.
 The client must finish initialization before it calls a tool.
 Each stdout line contains one JSON-RPC message.
 Notifications produce no replies.
+`notifications/cancelled` cancels the matching pending `generate_image` call.
+End of stdin cancels all pending image calls and lets other calls finish.
 Tool failures return `isError: true`.
 Malformed protocol requests return JSON-RPC errors.
 The MCP server reads no message file. Its message fields take the text.

@@ -82,6 +82,8 @@ Relative paths start in the current folder. Without `out`, the tool saves
 the PNG under `.context/images/` in the repository folder. If the repository
 folder is unknown, the tool uses `.context/images/` in the current folder.
 The tool creates missing folders and refuses to replace a file.
+It checks that it can write to the output folder before it calls the Worker.
+It decodes the PNG before it saves it with mode `0644`.
 The reply has `path`, `width`, `height`, and optional `revisedPrompt`.
 It gives an absolute path and pixel dimensions. Show the image as a Markdown image with that path.
 See [Image calls](../docs/protocol/image-calls.md) for the limits and refusals.

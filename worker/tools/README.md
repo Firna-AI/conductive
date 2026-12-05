@@ -72,14 +72,19 @@ All four lists need only the workspace token. They need no active turn.
 
 [Image calls](../../docs/protocol/image-calls.md) gives the inputs, access, and refusals.
 The machine route checks the workspace token, the active turn, and the current membership of its stored sender.
-It checks the turn again before it sends the paid request.
+Every paid attempt repeats those checks before it sends the request.
 The entry caps this multipart body at 22,000,000 bytes.
 Its `request` part holds `GenerateImageRequest` as JSON.
 Each `reference` part holds a raw PNG, JPEG, or WebP file.
-The Worker checks the file signatures and passes the files to OpenAI as `image[]` parts for an edit.
+The Worker checks the file signatures. It sends API-key edits with
+multipart `image[]` file parts and streams ChatGPT edits as JSON with
+base64 data URLs in the `images` array.
 
 The current default Codex login of the sender selects the upstream.
 An API key calls OpenAI directly. A ChatGPT sign-in uses the [ChatGPT egress](../model-gateway/chatgpt-egress.md).
+One eight-minute deadline covers the image call, from access and account
+routing through the upload and reply reads. The Worker checks the PNG
+chunk boundaries and caps the upstream JSON reply at 32 MiB.
 The response holds `imageBase64` and an optional `revisedPrompt`, as defined in `GenerateImageResponse`.
 The Worker sends a private response. It stores no image and returns no provider error text.
 
@@ -293,7 +298,7 @@ The real-object route tests live in [worker/features](../features/).
 - [message-text.ts](message-text.ts) builds the canonical sending-session footer and selects title input.
 - [workspace.ts](workspace.ts) exposes trusted calling-turn, session write, management, and watch RPCs with queued access checks.
 - [session-access.ts](session-access.ts) reads a target workspace inside the calling org, including archives.
-- [calling-turn.ts](calling-turn.ts) holds `requireCallingToolTurn`, which reads the stored calling turn of a write and checks the current membership of its sender.
+- [calling-turn.ts](calling-turn.ts) reads the stored calling turn of a write and checks the token and sender's membership.
 - [image-route.ts](image-route.ts) checks the image caller, then reads multipart inputs with [image-input.ts](image-input.ts).
 - [image-service.ts](image-service.ts) resolves the image login and calls its upstream. [image-chatgpt.ts](image-chatgpt.ts) handles account discovery, egress, and renewal for a ChatGPT sign-in.
 - [section-routes.ts](section-routes.ts) and [preview-routes.ts](preview-routes.ts) match the section and preview routes and read their inputs.

@@ -1,8 +1,9 @@
 import type { GenerateImageResponse } from '../../src/shared/generated/GenerateImageResponse'
-import { readImage } from '../../src/shared/images'
 import { isRecord } from '../http'
-import { readBoundedJson } from '../http/bounded-body'
 import { imageError } from './image-errors'
+import { completePngBase64 } from './image-png'
+
+const IMAGE_REPLY_BYTES = 32 * 1024 * 1024
 
 const contentRefusals = new Set([
   'content_policy_violation',
@@ -17,7 +18,27 @@ const limitRefusals = new Set([
   'usage_limit_reached',
 ])
 
-async function refusal(response: Response) {
+export async function readImageJson(
+  response: Response,
+  budget: number,
+  signal: AbortSignal,
+): Promise<unknown> {
+  if (!response.body) throw imageError('image_upstream_unavailable')
+  let remaining = budget
+  const budgeted = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        remaining -= chunk.byteLength
+        if (remaining < 0) throw imageError('image_upstream_unavailable')
+        controller.enqueue(chunk)
+      },
+    }),
+    { signal },
+  )
+  return new Response(budgeted).json()
+}
+
+async function refusal(response: Response, signal: AbortSignal) {
   const { status } = response
   if (status === 401 || status === 429 || status < 400 || status >= 500) {
     await response.body?.cancel().catch(() => undefined)
@@ -25,7 +46,9 @@ async function refusal(response: Response) {
     if (status === 429) return imageError('image_rate_limited')
     return imageError('image_upstream_unavailable')
   }
-  const body = await readBoundedJson(response.body, 64 * 1024).catch(() => null)
+  const body = await readImageJson(response, 64 * 1024, signal).catch(
+    () => null,
+  )
   const error = isRecord(body) && isRecord(body.error) ? body.error : null
   const codes = [error?.code, error?.type].filter(
     (code): code is string => typeof code === 'string',
@@ -39,28 +62,21 @@ async function refusal(response: Response) {
   return imageError('image_upstream_unavailable')
 }
 
-function pngBase64(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length < 12 || value.length % 4 !== 0)
-    return false
-  const data = value.replace(/={1,2}$/, '')
-  if (/[^A-Za-z0-9+/]/.test(data)) return false
-  const signature = Uint8Array.from(atob(data.slice(0, 12)), (byte) =>
-    byte.charCodeAt(0),
-  )
-  return readImage(signature)?.kind === 'png'
-}
-
 export async function readGeneratedImage(
   response: Response,
+  signal: AbortSignal,
   privateValues: readonly string[],
 ): Promise<GenerateImageResponse> {
-  if (!response.ok) throw await refusal(response)
-  const value: unknown = await response.json().catch(() => null)
+  if (!response.ok) throw await refusal(response, signal)
+  const value = await readImageJson(response, IMAGE_REPLY_BYTES, signal).catch(
+    () => null,
+  )
   const image: unknown =
     isRecord(value) && Array.isArray(value.data) ? value.data[0] : null
   if (!isRecord(image)) throw imageError('image_upstream_unavailable')
   const imageBase64 = image.b64_json
-  if (!pngBase64(imageBase64)) throw imageError('image_upstream_unavailable')
+  if (!completePngBase64(imageBase64))
+    throw imageError('image_upstream_unavailable')
   const redactions = privateValues
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)

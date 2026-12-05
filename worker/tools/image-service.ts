@@ -5,7 +5,7 @@ import type { AppEnv, AppDependencies } from '../env'
 import { gatewayLogin, decryptGatewayLogin } from '../model-gateway/login'
 import { generateChatGptImage } from './image-chatgpt'
 import { imageError } from './image-errors'
-import { fetchImageUpstream, imageRequest } from './image-upstream'
+import { dispatchImage, imageRequest } from './image-upstream'
 import { readGeneratedImage } from './image-upstream-response'
 import type { ImageToolCall } from './services'
 
@@ -33,11 +33,11 @@ export async function generateImage(
     throw imageError('image_login_required')
   const login = await decryptGatewayLogin(env, row).catch(() => null)
   if (login?.kind !== 'api-key') throw imageError('image_login_refused')
-  await call.confirmTurn()
   const headers = new Headers({ Authorization: `Bearer ${login.secret}` })
   const request = imageRequest(openAiImages, call.input, headers, call.signal)
   return readGeneratedImage(
-    await fetchImageUpstream(dependencies.fetch, request),
+    await dispatchImage(dependencies.fetch, request, call.confirmTurn),
+    call.signal,
     [login.secret, request.url, new URL(request.url).origin],
   )
 }

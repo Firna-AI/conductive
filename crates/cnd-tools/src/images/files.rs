@@ -3,6 +3,7 @@
 use std::env;
 use std::fs::{self, File};
 use std::io::{ErrorKind, Read, Write};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use tempfile::NamedTempFile;
@@ -13,7 +14,7 @@ use uuid::Uuid;
 use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::ports::{ImageFiles, ImageFormat, ImageReference};
 
-use super::PNG_SIGNATURE;
+use super::{CheckedPng, ImageCancellation, PNG_SIGNATURE};
 
 const MAX_REFERENCES: usize = 4;
 const MAX_REFERENCE_BYTES: usize = 20 * 1024 * 1024;
@@ -61,10 +62,17 @@ fn destination(path: &Path) -> Result<PathBuf> {
     };
     let path = parent.join(name);
     match fs::symlink_metadata(&path) {
-        Ok(_) => Err(Error::Input(InputError::ImageOutputExists)),
-        Err(error) if error.kind() == ErrorKind::NotFound && path.to_str().is_some() => Ok(path),
-        Err(_) => Err(Error::Input(InputError::ImageOutput)),
+        Ok(_) => return Err(Error::Input(InputError::ImageOutputExists)),
+        Err(error) if error.kind() == ErrorKind::NotFound && path.to_str().is_some() => {}
+        Err(_) => return Err(Error::Input(InputError::ImageOutput)),
     }
+    let Ok(probe) = NamedTempFile::new_in(parent) else {
+        return Err(Error::Input(InputError::ImageOutput));
+    };
+    if probe.close().is_err() {
+        return Err(Error::Input(InputError::ImageOutput));
+    }
+    Ok(path)
 }
 
 fn references(paths: Vec<PathBuf>) -> Result<Vec<ImageReference>> {
@@ -121,16 +129,27 @@ fn reference(path: &Path, remaining: usize) -> Result<ImageReference> {
     Ok(ImageReference { format, bytes })
 }
 
-pub(crate) fn save(destination: &Path, png: &[u8]) -> Result<()> {
+pub(crate) fn save(
+    destination: &Path,
+    png: CheckedPng,
+    cancellation: ImageCancellation,
+) -> Result<()> {
+    cancellation.check()?;
     let Some(parent) = destination.parent() else {
         return Err(Error::Input(InputError::ImageOutput));
     };
     let Ok(mut file) = NamedTempFile::new_in(parent) else {
         return Err(Error::Input(InputError::ImageOutput));
     };
-    if file.write_all(png).is_err() {
+    if file.write_all(png.as_bytes()).is_err()
+        || file
+            .as_file()
+            .set_permissions(fs::Permissions::from_mode(0o644))
+            .is_err()
+    {
         return Err(Error::Input(InputError::ImageOutput));
     }
+    cancellation.begin_publish()?;
     match file.persist_noclobber(destination) {
         Ok(_) => Ok(()),
         Err(error) if error.error.kind() == ErrorKind::AlreadyExists => {

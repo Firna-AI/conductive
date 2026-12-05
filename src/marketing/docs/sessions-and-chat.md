@@ -490,7 +490,7 @@ The endpoint gets the messages, files, and command results of each turn on that 
 
 When an agent makes an image, the default Codex login of the member whose message started the turn pays for it.
 
-If the starter shares a personal login, other members' messages use it too.
+If the starter shares a personal login, other members' messages can use it for model requests.
 Each member can send messages on a session's org login.
 The message box names another member's login or the org login when you use it.
 An org login shows the org's name, such as **Acme's login**.

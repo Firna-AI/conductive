@@ -11,7 +11,7 @@ use cnd_runner_interface::tools::secret_results::RunWithSecretsResult;
 use cnd_runner_interface::tools::secrets::RunWithSecretsResponse;
 
 use crate::call::{Call, Name};
-use crate::error::{Error, InputError, Result};
+use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::images::{self, ImageInput};
 use crate::ports::{Http, HttpRequest, HttpResponse, ImageForm, Runtime};
 use crate::process::Process;
@@ -149,6 +149,8 @@ impl Dispatch for Client {
 
 impl Client {
     async fn generate_image(&self, input: ImageInput) -> Result<Reply> {
+        let cancellation = input.cancellation;
+        cancellation.check()?;
         let files = self
             .runtime
             .prepare_image(
@@ -157,21 +159,27 @@ impl Client {
                 self.configuration.repository_dir.clone(),
             )
             .await?;
-        let response = self
-            .http
-            .send_image(self.http_request(
-                "/v1/tools/images/generate",
-                ImageForm {
-                    request: input.request,
-                    references: files.references,
-                },
-            ))
-            .await;
-        let (reply, png) = images::read_reply(
-            files.destination,
-            &self.response_body(Name::GenerateImage, response)?,
-        )?;
-        self.runtime.save_image(reply.path.clone(), png).await?;
+        let request = self.http_request(
+            "/v1/tools/images/generate",
+            ImageForm {
+                request: input.request,
+                references: files.references,
+            },
+        );
+        let response = tokio::select! {
+            biased;
+            _ = cancellation.cancelled() => return Err(Error::ImageCancelled),
+            response = self.http.send_image(request) => response,
+        };
+        let body = self.response_body(Name::GenerateImage, response)?;
+        let (reply, png) =
+            tokio::task::spawn_blocking(move || images::read_reply(files.destination, &body))
+                .await
+                .internal()??;
+        cancellation.check()?;
+        self.runtime
+            .save_image(reply.path.clone(), png, cancellation)
+            .await?;
         Ok(Reply::GenerateImage(reply))
     }
 

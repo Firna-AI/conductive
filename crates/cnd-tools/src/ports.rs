@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use cnd_runner_interface::tools::images::GenerateImageRequest;
 
 use crate::error::Result;
+pub use crate::images::{CheckedPng, ImageCancellation};
 
 /// One authenticated fixed-route HTTP request.
 #[derive(Clone)]
@@ -101,8 +102,13 @@ pub trait Runtime: Send + Sync {
         out: Option<PathBuf>,
         repository: Option<PathBuf>,
     ) -> Result<ImageFiles>;
-    /// Save the PNG only if the destination is still free.
-    async fn save_image(&self, destination: PathBuf, png: Vec<u8>) -> Result<()>;
+    /// Publish the checked PNG if the request is active and the destination is free.
+    async fn save_image(
+        &self,
+        destination: PathBuf,
+        png: CheckedPng,
+        cancellation: ImageCancellation,
+    ) -> Result<()>;
 }
 
 /// MCP lines and command output streams.

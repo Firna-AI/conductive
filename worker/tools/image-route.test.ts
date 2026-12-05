@@ -2,7 +2,11 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 import { IMAGE_REQUEST_MAX_BYTES } from '../../src/shared/agent-images'
-import { removePersonalLogin } from '../chat/org-login.test-support'
+import {
+  preferChatOrgLogin,
+  removePersonalLogin,
+  saveChatOrgLogin,
+} from '../chat/org-login.test-support'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import {
   imageForm,
@@ -55,6 +59,39 @@ it('generates on the caller’s Codex API key from a Claude turn', async () => {
     size: 'auto',
     quality: 'auto',
   })
+})
+
+it('uses the preferred org Codex key for the paid image request', async () => {
+  const fixture = await imageRouteFixture(harness)
+  const secret = 'preferred-org-image-key'
+  await saveChatOrgLogin(harness, fixture, { agent: 'codex', secret })
+  await preferChatOrgLogin(harness, fixture, true, 'codex')
+
+  const reply = await fixture.request()
+  expect(reply.status).toBe(200)
+  expect(await reply.json()).toEqual({ imageBase64: PNG })
+  expect(fixture.egress).not.toHaveBeenCalled()
+  expect(fixture.direct).toHaveBeenCalledTimes(1)
+  const [[sent]] = fixture.direct.mock.calls
+  expect(sent.headers.get('authorization')).toBe(`Bearer ${secret}`)
+  expect(sent.headers.get('authorization')).not.toBe(`Bearer ${fixture.apiKey}`)
+})
+
+it('refuses images when a preferred org endpoint takes precedence', async () => {
+  const fixture = await imageRouteFixture(harness)
+  await saveChatOrgLogin(harness, fixture, {
+    agent: 'codex',
+    endpoint: 'https://endpoint.example.test/v1',
+  })
+  await preferChatOrgLogin(harness, fixture, true, 'codex')
+
+  const reply = await fixture.request()
+  expect(reply.status).toBe(403)
+  expect(await reply.json()).toMatchObject({
+    error: { code: 'image_login_required' },
+  })
+  expect(fixture.direct).not.toHaveBeenCalled()
+  expect(fixture.egress).not.toHaveBeenCalled()
 })
 
 it('sends four raw reference files at the combined byte limit to OpenAI edits', async () => {
@@ -229,4 +266,17 @@ it('rejects an upload above the image route body budget', async () => {
     error: { code: 'body_too_large' },
   })
   expect(fixture.direct).not.toHaveBeenCalled()
+})
+
+it('refuses a provider PNG with only its header', async () => {
+  const fixture = await imageRouteFixture(harness)
+  const header = Buffer.from(PNG, 'base64').subarray(0, 33)
+  fixture.direct.mockResolvedValueOnce(
+    Response.json({ data: [{ b64_json: header.toString('base64') }] }),
+  )
+  const reply = await fixture.request()
+  expect(reply.status).toBe(502)
+  expect(await reply.json()).toMatchObject({
+    error: { code: 'image_upstream_unavailable' },
+  })
 })

@@ -14,7 +14,8 @@ use uuid::Uuid;
 use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::images::files;
 use crate::ports::{
-    Http, HttpRequest, HttpResponse, ImageFiles, ImageForm, ImageFormat, Runtime, Streams,
+    CheckedPng, Http, HttpRequest, HttpResponse, ImageCancellation, ImageFiles, ImageForm,
+    ImageFormat, Runtime, Streams,
 };
 
 const IMAGE_TIMEOUT: Duration = Duration::from_secs(600);
@@ -130,8 +131,13 @@ impl Runtime for NativeRuntime {
             .await
             .internal()?
     }
-    async fn save_image(&self, destination: PathBuf, png: Vec<u8>) -> Result<()> {
-        tokio::task::spawn_blocking(move || files::save(&destination, &png))
+    async fn save_image(
+        &self,
+        destination: PathBuf,
+        png: CheckedPng,
+        cancellation: ImageCancellation,
+    ) -> Result<()> {
+        tokio::task::spawn_blocking(move || files::save(&destination, png, cancellation))
             .await
             .internal()?
     }

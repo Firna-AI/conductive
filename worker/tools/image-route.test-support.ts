@@ -25,7 +25,7 @@ import type { TestHarness } from '../test-support/harness'
 
 export const PROMPT = 'A red cube in sunlight'
 export const PNG =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+bD1sAAAAASUVORK5CYII='
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='
 export const ACCESS_TOKEN = 'chatgpt-access-test-token'
 export const REGIONAL_ORIGIN = 'https://regional.chatgpt.com'
 

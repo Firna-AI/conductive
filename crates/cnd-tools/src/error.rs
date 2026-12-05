@@ -41,6 +41,9 @@ pub enum Error {
         /// Whether the request concerns a Mac command.
         mac: bool,
     },
+    /// The caller canceled an image request.
+    #[error("[cnd-tools/images] request canceled")]
+    ImageCancelled,
     /// The response did not satisfy the tool contract.
     #[error("[cnd-tools/http] invalid reply")]
     Reply {
@@ -78,6 +81,7 @@ impl Error {
             ),
             Self::Worker { code, message, .. } => format!("{code}: {message}"),
             Self::Network { mac } => format!("The {} request failed. Try again.", subject(*mac)),
+            Self::ImageCancelled => "The image request was canceled.".into(),
             Self::Reply { mac } => format!("The {} reply is not valid. Try again.", subject(*mac)),
             Self::Status { status: 401, .. } => {
                 "The workspace login is not valid. Start the workspace again.".into()

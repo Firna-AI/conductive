@@ -1,17 +1,20 @@
 //! Concurrent stdio MCP lifecycle and dispatch.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use tokio::task::JoinSet;
+use tokio::task::{self, JoinSet};
 
+use crate::call::Call;
 use crate::client::Dispatch;
 use crate::error::{ErrorResultExt, Result};
 use crate::input;
-use crate::ports::{Runtime, Streams};
+use crate::ports::{ImageCancellation, Runtime, Streams};
 use crate::reply::Reply;
 use crate::services::tools::ServiceTools;
 
+use super::id::Id;
 use super::protocol::{self, Action, Phase, Response};
 
 /// A stdio server that handles independent tool calls concurrently.
@@ -44,6 +47,7 @@ impl Mcp for Server {
     async fn serve(&self, runtime: Arc<dyn Runtime>, streams: Arc<dyn Streams>) -> Result<u8> {
         let mut phase = Phase::New;
         let mut pending = JoinSet::new();
+        let mut images = HashMap::<task::Id, (Id, ImageCancellation)>::new();
         let mut failed = false;
         let input_result = loop {
             let line = match streams.line().await {
@@ -59,15 +63,32 @@ impl Mcp for Server {
                         break Err(error);
                     }
                 }
+                Action::CancelImage(request_id) => {
+                    for (id, cancellation) in images.values() {
+                        if id.matches(&request_id) {
+                            cancellation.cancel();
+                        }
+                    }
+                }
                 Action::Tool { id, name, fields } => {
                     let client = Arc::clone(&self.client);
-                    let runtime = Arc::clone(&runtime);
                     let streams = Arc::clone(&streams);
-                    pending.spawn(async move {
-                        let result = match input::parse(name, &fields, &runtime.request_id()) {
+                    let call = input::parse(name, &fields, &runtime.request_id());
+                    let cancellation = match &call {
+                        Ok(Call::GenerateImage(input)) => Some(input.cancellation.clone()),
+                        _ => None,
+                    };
+                    let image = cancellation
+                        .as_ref()
+                        .map(|cancellation| (id.clone(), cancellation.clone()));
+                    let task = pending.spawn(async move {
+                        let result = match call {
                             Ok(call) => client.execute(call).await,
                             Err(error) => Err(error),
                         };
+                        if cancellation.is_some_and(|signal| signal.is_cancelled()) {
+                            return false;
+                        }
                         let response = match result {
                             Ok(reply) => Response::tool(id, reply),
                             Err(error) => Response::tool_error(id, error.message()),
@@ -82,6 +103,9 @@ impl Mcp for Server {
                             }
                         }
                     });
+                    if let Some(image) = image {
+                        images.insert(task.id(), image);
+                    }
                 }
                 Action::Services { id, name, fields } => {
                     let services = self.services.clone();
@@ -99,10 +123,23 @@ impl Mcp for Server {
                     });
                 }
             }
-            while let Some(result) = pending.try_join_next() {
-                failed |= result.unwrap_or(true);
+            while let Some(result) = pending.try_join_next_with_id() {
+                let id = match result {
+                    Ok((id, task_failed)) => {
+                        failed |= task_failed;
+                        id
+                    }
+                    Err(error) => {
+                        failed = true;
+                        error.id()
+                    }
+                };
+                images.remove(&id);
             }
         };
+        for (_, cancellation) in images.into_values() {
+            cancellation.cancel();
+        }
         while let Some(result) = pending.join_next().await {
             failed |= result.unwrap_or(true);
         }

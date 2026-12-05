@@ -4,14 +4,17 @@ import type { CodexTaskOwner } from '../codex-auth/tasks'
 import type { CodexTokens } from '../codex-auth/tokens'
 import type { AppEnv, AppDependencies, HttpFetch } from '../env'
 import { HttpError } from '../http'
-import { readBoundedJson } from '../http/bounded-body'
 import { codexRouting } from '../model-gateway/codex-routing'
 import { chatGptEgress, chatGptHost } from '../model-gateway/egress'
 import { setCodexAccountHeaders } from '../model-gateway/headers'
 import { codexTokenPaths } from '../model-gateway/paths'
 import { imageError } from './image-errors'
-import { fetchImageUpstream, imageRequest } from './image-upstream'
-import { readGeneratedImage } from './image-upstream-response'
+import {
+  chatGptImageRequest,
+  dispatchImage,
+  fetchImageUpstream,
+} from './image-upstream'
+import { readGeneratedImage, readImageJson } from './image-upstream-response'
 import type { ImageToolCall } from './services'
 
 const accountsUrl = `https://chatgpt.com${codexTokenPaths.accounts}`
@@ -60,22 +63,20 @@ async function callImageBackend(
     }),
   )
   if (!accounts.ok) return { response: accounts, url: accountsUrl }
-  const value = await readBoundedJson(accounts.body, 1_000_000).catch(
+  const value = await readImageJson(accounts, 1_000_000, call.signal).catch(
     () => null,
   )
   const routing = backend(value, tokens.accountId)
   if (routing.override)
     headers.set('x-openai-account-routing-override', routing.override)
-  await call.confirmTurn()
-  // Live ChatGPT edits are unverified. Use the Images API multipart fields.
-  const request = imageRequest(
+  const request = chatGptImageRequest(
     `${routing.origin}/backend-api/codex/images`,
     call.input,
     headers,
     call.signal,
   )
   return {
-    response: await fetchImageUpstream(fetch, request),
+    response: await dispatchImage(fetch, request, call.confirmTurn),
     url: request.url,
   }
 }
@@ -104,7 +105,7 @@ export async function generateChatGptImage(
     privateValues.push(url, new URL(url).origin)
     if (response.status !== 401) {
       // The live ChatGPT answer shape is unverified. Read the Images API form.
-      return readGeneratedImage(response, privateValues)
+      return readGeneratedImage(response, call.signal, privateValues)
     }
     await response.body?.cancel().catch(() => undefined)
     failed = tokens.accessToken

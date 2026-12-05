@@ -99,12 +99,11 @@ merge.
   part holds the prompt, the size, and the quality as JSON. Each reference
   image is a `reference` part with the raw bytes of its file.
 - The body holds at most 22 MB, or 22,000,000 bytes, as
-  [Request bodies](access-and-security.md#request-bodies) says. The Worker
-  passes the reference parts on to OpenAI with no base64 decode.
+  [Request bodies](access-and-security.md#request-bodies) says.
 - Reason: base64 text is a third larger than the raw bytes. So one call
   holds about the size of its images in the memory of the isolate, which
   has 128 MB for all of its requests.
-- A JSON body with base64 images was rejected, because it needs about
+- A sandbox upload as JSON with base64 images was rejected, because it needs about
   28 MB and holds more memory. A smaller limit for the reference images
   was rejected, because each call could then carry fewer or smaller
   photos.
@@ -114,11 +113,13 @@ merge.
 - For an OpenAI API key, the Worker calls
   `https://api.openai.com/v1/images/generations`, or
   `https://api.openai.com/v1/images/edits` for a call with reference
-  images.
+  images. It sends the reference files as multipart `image[]` parts.
 - For a ChatGPT sign-in, the Worker calls
   `POST /backend-api/codex/images/generations`, or
   `POST /backend-api/codex/images/edits` for a call with reference images.
-  The image tool of Codex uses these routes.
+  The image tool of Codex uses these routes. A ChatGPT edit sends JSON
+  with `images` entries. Each entry has an `image_url` data URL with
+  the file's media type and base64 bytes.
 - Such a call follows the rules of the model gateway for a ChatGPT
   sign-in: the egress container, the workspace backend that OpenAI
   selects, the account headers, and the renewal of the login, as
@@ -135,12 +136,23 @@ merge.
   reference images, or the image. They write no body to a log.
 - When the tool ends its call, such as at the end of its turn, the Worker
   cancels the request to OpenAI.
+- The MCP server cancels a pending image call when it gets
+  `notifications/cancelled` for it. The end of its standard input cancels
+  each pending image call. Other calls still finish. A cancelled image
+  call saves no file.
+- The image call has an eight-minute deadline. It covers account routing,
+  renewal, retries, the upload, and the reply. On expiry the Worker
+  cancels the request to OpenAI and returns HTTP 502
+  `image_upstream_unavailable`.
 
 ## Refusals
 
 - The checks of each write apply, as
   [Tokens and turns](agent-tool-access.md#tokens-and-turns) and
   [The sender](agent-tool-access.md#the-sender) say.
+  The workspace token, the original turn, and the sender must still
+  pass these checks before each paid attempt, including a retry. A
+  token that fails the check gives HTTP 401 `workspace_token_invalid`.
 - A sender without an image login gets HTTP 403 with the error code
   `image_login_required`. The message says that the sender needs a Codex
   login that is an OpenAI API key or a ChatGPT sign-in.
@@ -154,12 +166,13 @@ merge.
     HTTP 403 with `image_login_refused`.
   - OpenAI limits the rate, the quota, or the plan of the login: HTTP 429
     with `image_rate_limited`.
-  - OpenAI fails or does not answer: HTTP 502 with
-    `image_upstream_unavailable`.
+  - OpenAI fails, does not answer, sends an incomplete PNG, or sends a
+    JSON image reply above 32 MiB: HTTP 502 with `image_upstream_unavailable`.
 
 ## The file
 
-- The tool writes each image as a PNG file in the sandbox. The reply never
+- The tool decodes the complete PNG, then writes it as a file in the
+  sandbox. The reply never
   holds the image data. Reason: the data would fill the context of the
   agent, and the chat shows the image from its file.
 - A call can name the path of the file. A relative path counts from the
@@ -170,9 +183,10 @@ merge.
   calls apart. Reason: Git ignores the context folder, and All files
   lists its files.
 - The tool creates each missing folder of the path.
-- The tool never replaces a file. It refuses a path that exists before it
-  calls the Worker, so that the login pays for no image that the tool
-  cannot write.
+- The tool never replaces a file. Before it calls the Worker, it refuses
+  a path that exists and a folder where it cannot create a file, so that
+  the login pays for no image that the tool cannot write.
+- The file has mode `0644`, so that each user of the sandbox can read it.
 - The reply gives the absolute path of the file, the width and the height
   of the image in pixels, and the revised prompt when OpenAI gives one.
   Reason: the chat reads an absolute path in the repository folder as a
