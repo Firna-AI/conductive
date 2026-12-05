@@ -32,6 +32,7 @@ export function isAgentToolPath(path: string): boolean {
       MACHINE_PATHS.repositories,
       MACHINE_PATHS.sections,
       MACHINE_PATHS.models,
+      MACHINE_PATHS.generateImage,
     ].some((toolPath) => toolPath === path)
   )
 }

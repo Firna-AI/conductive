@@ -59,9 +59,10 @@ picture of the image in the tool row of the chat, or own endpoint logins.
    accepts `conductive images generate`. Without it, the MCP server does
    not list the tool, and the CLI refuses the command with a message that
    names the missing Codex login.
-4. The tool sends the prompt, the size, the quality, and up to four
-   reference images to the Worker route `POST /v1/tools/images/generate`,
-   with the workspace token and the turn ID.
+4. The tool sends a multipart body to `POST /v1/tools/images/generate`,
+   with the workspace token and the turn ID. The `request` part holds
+   the prompt, size, and quality as JSON. Up to four `reference` parts
+   carry raw image files.
 5. The Worker checks the calling turn and the sender, as each write does.
    It looks up the image login again, because the login can change during
    the turn. Without one, it refuses with HTTP 403 and the error code
@@ -82,7 +83,7 @@ picture of the image in the tool row of the chat, or own endpoint logins.
 
 ### Design calls
 
-These are my calls under the decision test, each dated 4 December 2026.
+These calls date from 4 December 2026 unless a call gives another date.
 
 - The image login is the default Codex login of the sender, also in a
   Codex session on another login. Reason: one rule then serves Claude and
@@ -105,6 +106,12 @@ These are my calls under the decision test, each dated 4 December 2026.
   four reference images, PNG, JPEG, or WebP, of up to 20 MiB together.
   `size` is `auto` or a `WIDTHxHEIGHT` that `gpt-image-2` accepts.
   `quality` is `low`, `medium`, `high`, or `auto`. The defaults are `auto`.
+- Cal set the multipart transport and 22,000,000-byte route limit on
+  5 December 2026. Raw references use less Worker memory than base64 JSON.
+- On 5 December 2026 I chose one image retry after a ChatGPT 401 and
+  renewal. Fresh account discovery uses the renewed login. A turn check
+  before each paid request keeps a turn that ends during routing from
+  starting image generation.
 - A Codex session on a ChatGPT sign-in runs with
   `features.image_generation=false`. Reason: the gateway refuses the
   route of the built-in tool, so its calls always fail, and
@@ -247,23 +254,23 @@ The Worker finds the image login at each turn start and sends the flag.
 
 Depends on: 2
 
-- [ ] Add `POST /v1/tools/images/generate` to the machine host routes and
+- [x] Add `POST /v1/tools/images/generate` to the machine host routes and
       the token gate, in `worker/tools/`. Check the calling turn and the
       sender as each write does.
-- [ ] Check the inputs with the limits of the design calls. Refuse a bad
+- [x] Check the inputs with the limits of the design calls. Refuse a bad
       input with HTTP 400 and `invalid_input`.
-- [ ] Call the API key upstream, with `gpt-image-2`. Use a JSON body for a
+- [x] Call the API key upstream, with `gpt-image-2`. Use a JSON body for a
       generation and a multipart body for an edit.
-- [ ] Call the ChatGPT upstream through the egress container. Reuse the
+- [x] Call the ChatGPT upstream through the egress container. Reuse the
       token renewal, the account header, and the routing of
-      `worker/model-gateway/`. Add the two image paths to the allowed
-      paths of the egress container only for this call.
-- [ ] Map the OpenAI errors to Worker errors that keep their meaning,
+      `worker/model-gateway/`. Build the two image paths in the tool
+      route and keep them outside the turn-token gateway.
+- [x] Map the OpenAI errors to Worker errors that keep their meaning,
       such as a content policy refusal or a rate limit, with no login data.
-- [ ] Add tests with fake OpenAI and ChatGPT servers: both login kinds,
+- [x] Add tests with fake OpenAI and ChatGPT servers: both login kinds,
       generations and edits, no login, a changed login, a refused input,
       and an upstream error.
-- [ ] Update `worker/tools/README.md` and `worker/model-gateway/README.md`.
+- [x] Update `worker/tools/README.md` and `worker/model-gateway/README.md`.
 
 ## Milestone 4: The CLI command and the MCP tool
 

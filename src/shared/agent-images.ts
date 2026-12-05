@@ -1,0 +1,1 @@
+export const IMAGE_REQUEST_MAX_BYTES = 22_000_000

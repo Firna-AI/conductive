@@ -3,9 +3,9 @@
 OpenAI refuses the requests to `chatgpt.com` that a Cloudflare Worker
 sends. It accepts them from a Cloudflare container. This Worker,
 `conductive-chatgpt-egress`, owns that container, the egress container.
-The model gateway of the main Worker sends each request of a ChatGPT
-sign-in here, through the service binding `CHATGPT_EGRESS`.
-[Requests and answers](../../docs/protocol/model-gateway.md#requests-and-answers)
+The model gateway and the workspace image route send ChatGPT requests
+here through the service binding `CHATGPT_EGRESS`.
+[Requests and answers](../../docs/protocol/model-gateway-requests.md#requests-and-answers)
 states the rules.
 
 ## What it does
@@ -31,6 +31,8 @@ states the rules.
 - The Durable Object in front of the container relays each chunk of an
   answer in its own code. In live tests, an answer that it passed on
   unchanged stopped after 1 to 12 minutes.
+- The Worker enables request signals so that a caller that disconnects
+  can cancel its request to the proxy.
 - The container runs [the egress proxy](../../tools/chatgpt-egress/proxy.ts)
   with `CHATGPT_EGRESS_PRIVATE_NETWORK=1`, because only its Durable Object
   can reach its port. The proxy calls only an `https` origin on

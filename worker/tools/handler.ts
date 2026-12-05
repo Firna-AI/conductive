@@ -17,6 +17,7 @@ import { createFromTool } from './create'
 import { createWorkspaceInput, ToolInputError } from './input'
 import { createdWorkspace } from './workspace-replies'
 import { isAgentToolPath, listFromTool } from './lists'
+import { generateImageFromTool } from './image-route'
 import type { AgentToolServices } from './services'
 import { callingWorkspace } from './store'
 import {
@@ -48,7 +49,11 @@ export function createAgentToolsHandler(
         previewToolMethods(url.pathname) ??
         workspaceToolMethods(url.pathname) ??
         sessionToolMethods(url.pathname) ??
-        (url.pathname === MACHINE_PATHS.workspaces ? ['GET', 'POST'] : ['GET'])
+        (url.pathname === MACHINE_PATHS.generateImage
+          ? ['POST']
+          : url.pathname === MACHINE_PATHS.workspaces
+            ? ['GET', 'POST']
+            : ['GET'])
       const allow = methods.join(', ')
       if (!methods.includes(request.method) || request.headers.has('Upgrade')) {
         return privateResponse(
@@ -73,6 +78,10 @@ export function createAgentToolsHandler(
           'The workspace login is not valid. Start the workspace again.',
         )
       }
+      if (url.pathname === MACHINE_PATHS.generateImage)
+        return privateResponse(
+          await generateImageFromTool(request, env.DB, caller, services),
+        )
       if (request.method === 'GET') {
         const previews = await readPreviewsFromTool(
           url,

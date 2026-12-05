@@ -1,6 +1,6 @@
 # Agent workspace tools
 
-This area handles workspace, session, section, and preview calls from agents inside a Conductive workspace.
+This area handles workspace, session, section, preview, and image calls from agents inside a Conductive workspace.
 It implements the [agent-tool requirements](../../docs/protocol/agent-tools.md).
 It uses the existing [shared contracts](../../src/shared/README.md) and D1 tables.
 The [workspace name migration](../../migrations/202611081300_workspace_creation_name.sql) keeps an agent's chosen name through creation retries.
@@ -36,6 +36,7 @@ Workspace lists and details use that clock to compute removal at the time of the
 It accepts GET and POST at `MACHINE_PATHS.workspaces`, which is `/v1/tools/workspaces`, on that origin only.
 It also accepts GET at `/v1/tools/repositories`, `/v1/tools/sections`, and `/v1/tools/models`.
 It accepts the section writes and the preview routes, as [Routes](sections-and-previews.md#routes) says.
+It accepts POST at `/v1/tools/images/generate`, as [Image calls](#image-calls) says.
 It accepts session list, transcript read, create, and send routes under `/v1/tools/workspaces/<workspaceId>/sessions`.
 It also accepts session get, message get, rename, close, and stop routes there, as [Routes](sessions.md#routes) says.
 It accepts GET at `/v1/tools/workspaces/<workspaceId>`, and POST at its `rename`, `move`, and `archive` paths, as [Routes and access](workspaces.md#routes-and-access) says.
@@ -66,6 +67,21 @@ Each model includes a boolean `fast` mark.
 Its fast mode is always off.
 An unavailable model list returns HTTP 503 `models_unavailable`.
 All four lists need only the workspace token. They need no active turn.
+
+## Image calls
+
+[Image calls](../../docs/protocol/image-calls.md) gives the inputs, access, and refusals.
+The machine route checks the workspace token, the active turn, and the current membership of its stored sender.
+It checks the turn again before it sends the paid request.
+The entry caps this multipart body at 22,000,000 bytes.
+Its `request` part holds `GenerateImageRequest` as JSON.
+Each `reference` part holds a raw PNG, JPEG, or WebP file.
+The Worker checks the file signatures and passes the files to OpenAI as `image[]` parts for an edit.
+
+The current default Codex login of the sender selects the upstream.
+An API key calls OpenAI directly. A ChatGPT sign-in uses the [ChatGPT egress](../model-gateway/chatgpt-egress.md).
+The response holds `imageBase64` and an optional `revisedPrompt`, as defined in `GenerateImageResponse`.
+The Worker sends a private response. It stores no image and returns no provider error text.
 
 ## Session reads
 
@@ -239,6 +255,8 @@ The tests call the HTTP routes directly and need no Rust toolchain.
 [handler.management.test.ts](handler.management.test.ts) checks management route inputs and replies.
 Workspace handler tests inject the lifecycle and active-turn services.
 [sessions.test.ts](sessions.test.ts) uses production composition, native chat storage, and a stored calling turn.
+[image-route.test.ts](image-route.test.ts), [image-input.test.ts](image-input.test.ts), and [image-chatgpt.test.ts](image-chatgpt.test.ts) use fake upstreams and stored turns.
+[image-runtime.test.ts](image-runtime.test.ts) sends a raw multipart edit through the Worker runtime.
 CLI parsing, reply validation, and MCP protocol tests live in the Rust tools crate.
 The production services live in [composition.ts](composition.ts).
 The real-object route tests live in [worker/features](../features/).
@@ -276,6 +294,8 @@ The real-object route tests live in [worker/features](../features/).
 - [workspace.ts](workspace.ts) exposes trusted calling-turn, session write, management, and watch RPCs with queued access checks.
 - [session-access.ts](session-access.ts) reads a target workspace inside the calling org, including archives.
 - [calling-turn.ts](calling-turn.ts) holds `requireCallingToolTurn`, which reads the stored calling turn of a write and checks the current membership of its sender.
+- [image-route.ts](image-route.ts) checks the image caller, then reads multipart inputs with [image-input.ts](image-input.ts).
+- [image-service.ts](image-service.ts) resolves the image login and calls its upstream. [image-chatgpt.ts](image-chatgpt.ts) handles account discovery, egress, and renewal for a ChatGPT sign-in.
 - [section-routes.ts](section-routes.ts) and [preview-routes.ts](preview-routes.ts) match the section and preview routes and read their inputs.
 - [section-composition.ts](section-composition.ts) calls the app's `featureSectionWrite` as the sender and shapes its reply.
 - [agent-sections.ts](../../src/shared/agent-sections.ts) and [agent-previews.ts](../../src/shared/agent-previews.ts) hold the section and preview paths.

@@ -106,6 +106,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     workspaces::WorkspaceStart::export_all(&cfg)?;
     tools::device::DeviceCommandInput::export_all(&cfg)?;
     tools::device::DeviceCommandResponse::export_all(&cfg)?;
+    tools::images::GenerateImageRequest::export_all(&cfg)?;
+    tools::images::GenerateImageResponse::export_all(&cfg)?;
     tools::secrets::ListSecretsResponse::export_all(&cfg)?;
     tools::secrets::RunWithSecretsRequest::export_all(&cfg)?;
     tools::secrets::RunWithSecretsResponse::export_all(&cfg)?;
