@@ -60,11 +60,14 @@ The brainstorm report, with every approach, is in
   (`docs/protocol/tokens-and-secrets.md`). Each member who can open the
   workspace can download it (`docs/protocol/isolation.md`).
 
-### 2. Download holds the whole file in memory: open again
+### 2. Download holds the whole file in memory: D
 
 - Cal chose C on 5 December 2026. The options check of the plan then
-  found option D and a security problem in C, so the item is open again.
-  The report is in `.context/large-file-downloads/options-check.md`.
+  found option D and a security problem in C, so the item was asked
+  again. The report is in `.context/large-file-downloads/options-check.md`.
+- Cal answered on 5 December 2026: "I just want this to work safely in
+  the mac app and in the browser". D is the option that works in both
+  apps with no new exception in the gate, so the plan applies D.
 - **Root question:** How does a member save a file of any size, and see
   its progress, in a browser and in the Mac app? The options check added
   the progress, because the Mac app has no download list.
@@ -94,6 +97,7 @@ The brainstorm report, with every approach, is in
   Large.
 - **Recommendation:** D, in place of the first choice C. D keeps the rule
   that a frame in the Mac window cannot use the session of the Mac app.
+  Chosen.
 - **Left out:** the browser's save-file picker, because Safari and
   Firefox do not have it. A save in the Mac app's main process through a
   bridge, because `docs/protocol/desktop-app.md` rejects a bridge into the
@@ -109,8 +113,9 @@ The brainstorm report, with every approach, is in
   sandbox and reads it with `curl`. Effort: Small.
 - **B.** Cal runs the same two `curl` calls on his Mac and gives the
   output without the address. Effort: Small.
-- **C.** Merge without a live check and run it after the merge. A wrong
-  host rule then breaks every Boat download, also the small ones.
+- **C.** Merge without a live check and run it after the merge. Since
+  design call 12 checks no host, the remaining risks are the reply
+  headers, ranges, and the expiry of a long transfer.
 - **Left out:** a check against the fake Boat server only, because the
   fake knows only what the docs say.
 
@@ -158,14 +163,18 @@ These are my calls, made on 5 December 2026 unless a line says otherwise.
     main process cancels the navigation and starts the download itself.
     Each other download keeps the current rules. Reason: the Mac app sends
     every other `/api/` navigation to the system browser, which has no
-    session of the Mac app. How the main process authenticates waits for
-    item 2.
-11. Waits for item 2. With C, the Worker reads the cookie of the Mac app
-    on a GET of the download path with no `Origin` and no `Upgrade` header,
-    only with `Sec-Fetch-Site: none`. With D, the gate does not change.
+    session of the Mac app. The main process reads the address with
+    `Origin: conductive-app://desktop` and `credentials: include`, as the
+    preview launch does, by item 2 D.
+11. The gate does not change, by item 2 D. The Mac app reads the download
+    address with its own `Origin`, which the gate already accepts.
 12. The Boat signed address stays in the Worker. The Worker accepts it
-    only when it is HTTPS on a host under `boat.dev`. A redirect from it is
-    an error, and the Worker never passes its `Location` on. It asks for a
+    only when it is HTTPS with no user name or password, and it sends no
+    key, cookie, or header of the browser to it. A redirect from it is an
+    error, and the Worker never passes its `Location` on. The Worker does
+    not check the host, because Boat does not document it, and a wrong
+    guess would break every Boat download. Updated on 5 December 2026,
+    after the options check found that risk. It asks for a
     time to live of 300 seconds. Reason: anyone with the address can read
     the file until it expires. The live check of Milestone 3 confirms the
     host, the reply headers, and whether the expiry ends a running
@@ -213,7 +222,6 @@ Contract owners:
 - [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes).
 - [Pictures in file tabs](../docs/protocol/file-pictures.md).
 - [Isolation](../docs/protocol/isolation.md).
-- [Desktop sign-in](../docs/protocol/desktop-sign-in.md).
 - The [files README](../src/files/README.md) and [screens](../src/files/screens.md).
 - The [Worker files README](../worker/files/README.md) and the
   [sandbox README](../worker/sandbox/README.md).
@@ -266,9 +274,6 @@ Depends on: 1
       Download.
 - [ ] `docs/protocol/isolation.md`: the Boat download address route, and a
       streamed file with no byte budget that the Worker never holds whole.
-- [ ] `docs/protocol/desktop-sign-in.md` and
-      `docs/protocol/access-and-security.md`: the cookie of the Mac app on
-      a GET of the download path.
 - [ ] `docs/protocol/desktop-app.md`: the main process starts a download
       for a navigation of the main frame to the download path.
 - [ ] Read both legal pages and every public guide in full. Update
@@ -278,7 +283,8 @@ Depends on: 1
 
 ## Milestone 3: Streamed download route in the Worker
 
-Depends on: 2
+Depends on: none. The design calls give the whole contract, so this
+milestone runs beside Milestones 1 and 2.
 
 - [ ] Add `downloadFile(sandboxId, path, signal)` to `SandboxProvider`. It
       returns the raw body stream and its length when known, or the
@@ -300,9 +306,6 @@ Depends on: 2
       today's files handler. Take `files/download` out of the object routes
       in `worker/features/paths.ts`.
 - [ ] Delete the download branch of `worker/files/handlers.ts`.
-- [ ] Gate: only when item 2 is C, read the cookie of the Mac app on a
-      GET of the download path, as design call 11 says, with tests next to
-      the preview launch tests.
 - [ ] Tests: a file over the read limit streams whole, the check gives
       its size, a missing file, a folder, a stopped sandbox, a foreign org,
       and a cancelled download.
@@ -330,16 +333,14 @@ Depends on: 3
 
 Depends on: 4
 
-Depends also on the answer to item 2.
-
 - [ ] Add the `download` action of design call 10 to
       `desktop/src/navigation.ts`, with tests.
-- [ ] With D: the main process reads the address with the Origin of the
-      Mac app, asks for the place in a save dialog, streams the body to the
-      file, and shows the progress on the Dock icon. With C: it calls
-      `downloadURL`, and `desktop/src/downloads.ts` allows that address
-      once, with no check of the initiator origin or the frame, which
-      Electron leaves empty for such a download.
+- [ ] The main process reads the address with the Origin of the Mac app,
+      asks for the place in a save dialog with the file name as default,
+      streams the body to a temporary file beside it, and renames it when
+      the body ends. It shows the progress on the Dock icon. When the read
+      fails, it removes the temporary file and shows a message box: "The
+      download didn't finish. Try again."
 - [ ] Delete the blob rule of `desktop/src/downloads.ts`, which the
       bundled page no longer uses.
 - [ ] Update `desktop/README.md`.
