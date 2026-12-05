@@ -1,8 +1,14 @@
 import type { FileTabView } from '../components/files/FilesPanel'
 import type { BackLink } from '../components/layout/Page'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
-import { branchPictures, contextFiles, splitPath } from '../fixtures/files'
+import {
+  branchPictures,
+  contextFiles,
+  largeFile,
+  splitPath,
+} from '../fixtures/files'
 import { paths } from '../paths'
+import { tooLargePaths } from '../tooLargePaths'
 import type { WorkspaceState } from './workspaceState'
 
 /**
@@ -31,6 +37,8 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
     case 'html-opening':
     case 'html-older-software':
     case 'html-failed':
+    case 'too-large':
+    case 'too-large-not-started':
       return state.tab
     case 'session':
     case 'new-session':
@@ -49,6 +57,15 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
     case 'skill-failed':
       return undefined
   }
+}
+
+/**
+ * Whether the tab shows the file, which a stopped sandbox keeps. The notice
+ * of a file over the read limit shows no file, so it gives way to the state
+ * of the sandbox, as the notice of a skill tab does.
+ */
+export function showsFile(open: FileTabView): boolean {
+  return open !== 'too-large' && open !== 'too-large-not-started'
 }
 
 /** The way back from a file page on a phone: to its list. */
@@ -75,6 +92,8 @@ export function backFrom(open: FileTabView): BackLink {
     case 'html-opening':
     case 'html-older-software':
     case 'html-failed':
+    case 'too-large':
+    case 'too-large-not-started':
       return { label: 'All files', to: paths.filesAll }
   }
 }
@@ -128,6 +147,29 @@ export function svgTab(state: WorkspaceState): WorkspaceTab | undefined {
       return tab(paths.svgSource)
     case 'svg-not-drawn':
       return tab(paths.svgNotDrawn)
+    default:
+      return undefined
+  }
+}
+
+/**
+ * The tab of the file over the read limit that the state opens: with
+ * Download, or after a download that did not start. It takes the icon that
+ * All files gives the file, and each view leads to its own screen.
+ */
+export function tooLargeTab(state: WorkspaceState): WorkspaceTab | undefined {
+  const tab = (to: string): WorkspaceTab => ({
+    key: 'large-file',
+    kind: 'file',
+    title: splitPath(largeFile.path).name,
+    to,
+    selected: true,
+  })
+  switch (state.tab) {
+    case 'too-large':
+      return tab(tooLargePaths.shown)
+    case 'too-large-not-started':
+      return tab(tooLargePaths.notStarted)
     default:
       return undefined
   }

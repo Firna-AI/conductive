@@ -14,7 +14,14 @@ export type TreeEntry = {
   open?: boolean
   change?: ChangeKind
   /** The tab that opening this file shows, when the mockups draw one. */
-  preview?: 'code' | 'markdown' | 'image' | 'image-not-drawn' | 'svg' | 'html'
+  preview?:
+    | 'code'
+    | 'markdown'
+    | 'image'
+    | 'image-not-drawn'
+    | 'svg'
+    | 'html'
+    | 'too-large'
 }
 
 export const fileTree: readonly TreeEntry[] = [
@@ -64,6 +71,15 @@ export const branchPictures = {
 } as const
 
 /**
+ * The file of the branch over the read limit of a file tab, 5 MB: the
+ * addresses that seed the database. `size` is its size as the tab gives it.
+ */
+export const largeFile = {
+  path: 'prisma/addresses.csv',
+  size: '5.3 MB',
+} as const
+
+/**
  * The files of the context folder that the mockups open. Git ignores the
  * folder, so All files lists them and Changes does not.
  */
@@ -103,6 +119,17 @@ export function withPublicOpen(tree: readonly TreeEntry[]): TreeEntry[] {
     childFile(branchPictures.diagram, 'svg'),
     childFile(branchPictures.picture, 'image'),
     childFile(branchPictures.damaged, 'image-not-drawn'),
+  ])
+}
+
+/**
+ * The tree with the prisma folder open, with the large file and the schema.
+ * The tab of the large file shows the tree this way, with its row marked.
+ */
+export function withPrismaOpen(tree: readonly TreeEntry[]): TreeEntry[] {
+  return withRootFolderOpen(tree, 'prisma', [
+    childFile(largeFile.path, 'too-large'),
+    { name: 'schema.prisma', depth: 1, folder: false },
   ])
 }
 

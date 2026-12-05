@@ -7,7 +7,7 @@ import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
 import { PreviewPage } from '../components/tools/PreviewPage'
 import { SandboxPanel } from '../components/workspace/SandboxNotice'
-import { openFile } from './workspaceFileTab'
+import { openFile, showsFile } from './workspaceFileTab'
 import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { filePlaceholder } from './workspaceParts'
 import { panelState } from './workspaceSandbox'
@@ -35,7 +35,9 @@ function expandedScreen(file: FileTabView): string | undefined {
  * Preview tab shows the sandbox state in place of the page, with its
  * action. A skill tab shows the state of the sandbox as a file tab does.
  * While it shows no text, such as while its text loads, a stopped sandbox
- * takes the place of its notice too, as `filePlaceholder` says.
+ * takes the place of its notice too, as `filePlaceholder` says. The notice
+ * of a file over the read limit shows no file, so it gives way in the same
+ * way.
  */
 export function centreOf(state: WorkspaceState, chat: ReactNode): ReactNode {
   const skill = openSkill(state)
@@ -58,7 +60,9 @@ export function centreOf(state: WorkspaceState, chat: ReactNode): ReactNode {
         expandTo={expandedScreen(file)}
         moklyInstance="file-page"
         view={file}
-        {...defined({ placeholder: filePlaceholder(state, true) })}
+        {...defined({
+          placeholder: filePlaceholder(state, true, showsFile(file)),
+        })}
       />
     )
   }

@@ -4,10 +4,11 @@ This page belongs to [the design](design.md), which gives the style, the
 layouts, the design tokens, and the shared parts. This page gives the
 messages that wait for the sandbox and the tab row of the centre column,
 with its temporary tab, the menu of a row of the Files panel, and the
-notices of the file lists of a large branch. It gives the page of an HTML
-file in its tab, the skill tab, the terminal tabs, and the services of the
-Preview tool. It also gives the number of a workspace with Copy link, and
-the bars of the cloud computer.
+notices of the file lists of a large branch. It gives the notice of a file
+over the read limit and the line of a failed action in a file tab, the
+page of an HTML file in its tab, the skill tab, the terminal tabs, and the
+services of the Preview tool. It also gives the number of a workspace with
+Copy link, and the bars of the cloud computer.
 
 - While a sandbox starts, also for the first time, Send queues each
   message in the workspace, as `app/new-workspace/waiting` shows. A queued
@@ -118,6 +119,15 @@ the bars of the cloud computer.
   a limited screen opens the limited page of its file or list, from the
   table of `src/limitedListPaths.ts`, which `ScreenLink` reads. The Checks
   tab and the other views of the workspace keep their standard pages.
+- `FilePage` in `src/components/files/` draws a file tab. A file over the
+  read limit shows a notice with Download in place of its text, as
+  `app/files/too-large` shows, and the header keeps Download, with Copy
+  off. After an action on the file failed, such as a download that did
+  not start, the header shows its line before the line count and Copy, in
+  the rose colour of an error, as `app/files/too-large/not-started` shows.
+  On a page up to 480 px wide, such as a phone, that line takes its own
+  line at the end of the header, so the first line keeps the path and the
+  actions on the file.
 - The tab of an HTML file shows its page in a frame, from HTML preview
   decision 1 A, as `app/files/html` shows. `PageFrame` in
   [`src/ui/components/files/`](../../src/ui/components/files/) holds the

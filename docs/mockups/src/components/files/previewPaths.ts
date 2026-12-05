@@ -1,4 +1,5 @@
 import { paths } from '../../paths'
+import { tooLargePaths } from '../../tooLargePaths'
 
 /** The tab that each kind of file opens in the centre column. */
 export const previewPaths = {
@@ -9,4 +10,5 @@ export const previewPaths = {
   svg: paths.svg,
   screenshot: paths.imageFromAnswer,
   html: paths.html,
+  'too-large': tooLargePaths.shown,
 } as const

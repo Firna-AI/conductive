@@ -56,6 +56,7 @@ export const treePreviews = [
   'image-not-drawn',
   'svg',
   'html',
+  'too-large',
 ] as const satisfies readonly NonNullable<TreeEntry['preview']>[]
 
 /** An entry of All files as JSON, with the fields of `TreeEntry`. */
@@ -96,4 +97,6 @@ export const fileTabViews = [
   'html-opening',
   'html-older-software',
   'html-failed',
+  'too-large',
+  'too-large-not-started',
 ] as const satisfies readonly FileTabView[]

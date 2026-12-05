@@ -22,6 +22,11 @@
  * cannot serve the files of the workspace yet. `html-failed` shows a
  * preview that did not open, with the message of the server.
  *
+ * `too-large` shows a file over the read limit of a file tab, with
+ * Download in its notice and in its header (download decision 1 A).
+ * `too-large-not-started` shows the same tab after a download that did not
+ * start, with the line of the header that says so.
+ *
  * `preview` shows the page of port 3000 in its Preview tab, beside the
  * Preview tab of port 6006 (decision 291). `preview-behind` shows the first
  * session, and both Preview tabs stay in the row with their pages loaded.
@@ -59,6 +64,8 @@ export const tabStates = [
   'html-opening',
   'html-older-software',
   'html-failed',
+  'too-large',
+  'too-large-not-started',
   'preview',
   'preview-behind',
   'explanation',

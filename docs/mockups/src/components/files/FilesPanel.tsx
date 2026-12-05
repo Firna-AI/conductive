@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import {
   splitPath,
   withContextOpen,
+  withPrismaOpen,
   withPublicOpen,
   type TreeEntry,
 } from '../../fixtures/files'
@@ -47,7 +48,8 @@ export type TreeState = (typeof treeStates)[number]
  * of the agent in the closed context folder. Then the HTML report of the
  * context folder: its page, its source, the wait until its page loads, the
  * notice of older cloud computer software, and a preview that did not
- * open.
+ * open. Then a file over the read limit, with Download, and the same file
+ * after a download that did not start.
  */
 export type FileTabView =
   | 'code'
@@ -68,6 +70,8 @@ export type FileTabView =
   | 'html-opening'
   | 'html-older-software'
   | 'html-failed'
+  | 'too-large'
+  | 'too-large-not-started'
 
 /** The open tab whose row All files marks: a file of the tree. */
 function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
@@ -89,6 +93,9 @@ function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
     case 'html-older-software':
     case 'html-failed':
       return 'html'
+    case 'too-large':
+    case 'too-large-not-started':
+      return 'too-large'
     default:
       return undefined
   }
@@ -96,7 +103,8 @@ function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
 
 /**
  * The tree with the folder of the open file open: the public folder for an
- * image of the branch, and the context folder for the report.
+ * image of the branch, the context folder for the report, and the prisma
+ * folder for the file over the read limit.
  */
 function withOpenFolder(
   tree: readonly TreeEntry[],
@@ -109,6 +117,8 @@ function withOpenFolder(
       return withPublicOpen(tree)
     case 'html':
       return withContextOpen(tree)
+    case 'too-large':
+      return withPrismaOpen(tree)
     default:
       return tree
   }

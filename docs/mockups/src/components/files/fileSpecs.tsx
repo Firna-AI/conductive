@@ -25,6 +25,7 @@ import { diffStat } from '../../entries/components/files/DiffStat.mockup'
 import { diffView } from '../../entries/components/files/DiffView.mockup'
 import type { FileTabView } from './FilesPanel'
 import { htmlSpec } from './htmlSpecs'
+import { tooLargeSpec } from './tooLargeSpecs'
 import { imageView } from '../../entries/components/files/ImageView.mockup'
 import { pictureZoomBar } from '../../entries/components/files/PictureZoomBar.mockup'
 import { markdownView } from '../../entries/components/files/MarkdownView.mockup'
@@ -38,8 +39,17 @@ export type FileSpec = {
   content: ReactNode
   /** The file did not open, so the header has no Download and no Copy. */
   closed?: true
-  /** The file is not text, so the header keeps Download, and Copy is off. */
-  binary?: true
+  /**
+   * The page holds no text of the file, such as for a picture or a file
+   * over the read limit, so the header keeps Download, and Copy is off.
+   */
+  noText?: true
+  /**
+   * The line that the header shows before Copy, in the colour of an error,
+   * after an action on the file failed, such as a download that did not
+   * start.
+   */
+  status?: string
   /**
    * The file shows rendered or as its source, so the header has the switch
    * between Preview and Source, which shows this view.
@@ -88,7 +98,7 @@ function picture(
         <CheckoutPicture label={splitPath(path).name} view={view} />
       </imageView.Component>
     ),
-    binary: true,
+    noText: true,
   }
 }
 
@@ -113,7 +123,7 @@ function notDrawn(path: string): FileSpec {
         title="Download this file to open it"
       />
     ),
-    binary: true,
+    noText: true,
   }
 }
 
@@ -230,5 +240,8 @@ export function specFor(view: FileTabView, expandTo?: string): FileSpec {
     case 'html-older-software':
     case 'html-failed':
       return htmlSpec(view)
+    case 'too-large':
+    case 'too-large-not-started':
+      return tooLargeSpec(view)
   }
 }

@@ -43,9 +43,14 @@ function isDiff(view: FileTabView): boolean {
  * A file, a code preview, a picture, or a diff as a full page: a tab of the
  * centre column on desktop, and a page of the Files tab on a phone. The
  * header shows the label of the path, and the actions on the file. A file
- * whose name the app does not know shows "File". A file that is not text,
- * such as a picture, keeps Download, and its Copy is off. A Markdown or an
- * HTML file has the switch between Preview and Source at the end. The page
+ * whose name the app does not know shows "File". A page that holds no text
+ * of the file, such as a picture or a file over the read limit, keeps
+ * Download, and its Copy is off. After an action on the file failed, such
+ * as a download that did not start, the header says so before Copy, in the
+ * colour of an error. A narrow page, such as a phone, gives that line its
+ * own line at the end of the header, so the path keeps its room. A
+ * Markdown or an HTML file has the switch between Preview and Source at
+ * the end. The page
  * of an HTML file in a frame adds Reload, Expand on desktop, and Open
  * before Copy, as the bar of a Preview tab has them. A picture has its
  * zoom bar under it, with Expand on desktop. A narrow page, such as a phone, moves them to
@@ -75,7 +80,13 @@ export function FilePage(props: {
   const pageUrl = waiting ? undefined : spec.pageUrl
   return (
     <section aria-label={name} className={styles.page}>
-      <div className={classes(styles.header, pageUrl && styles.framed)}>
+      <div
+        className={classes(
+          styles.header,
+          pageUrl && styles.framed,
+          spec.status && styles.withStatus,
+        )}
+      >
         <div className={styles.start}>
           {props.back ? (
             <ScreenLink className={styles.back} to={props.back.to}>
@@ -101,10 +112,15 @@ export function FilePage(props: {
             <PreviewActions expandTo={props.expandTo} href={pageUrl} />
           </div>
         ) : null}
+        {spec.status ? (
+          <span className={styles.failed} role="status">
+            {spec.status}
+          </span>
+        ) : null}
         <div className={styles.end}>
           {meta ? <span className={styles.meta}>{meta}</span> : null}
           <iconButton.Component
-            disabled={closed || spec.binary === true}
+            disabled={closed || spec.noText === true}
             icon="copy"
             label={`Copy the text of ${name}`}
             moklyInstance="copy-file-text"

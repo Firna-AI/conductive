@@ -183,9 +183,11 @@ These are my calls, made on 5 December 2026 unless a line says otherwise.
     cancelled download stops the provider read.
 14. The too-large state of a file tab keeps its size line and adds a
     Download button. The header offers Download too. Copy stays off.
-    Proposed title: "This file is too large to show here". The mockup
-    milestone shows the words. Reason: the state of a binary file already
-    shows a notice with Download.
+    The title is "Download this file to open it", the title of the notice
+    of a binary file, and the size line stays word for word. Reason: one
+    state reads one way, and the `product-ui` skill keeps a limit out of a
+    headline. Changed after the mockups, from the first proposal "This file
+    is too large to show here".
 15. A picture over the limit and an HTML file over the limit get the same
     Download. Reason: they show the same too-large state.
 16. A stopped cloud computer follows the current tab rule: the tab shows
@@ -216,6 +218,10 @@ These are my calls, made on 5 December 2026 unless a line says otherwise.
 22. The Boat path is checked live before the merge, because design call 3
     moves today's small downloads onto it too. Reason found by the options
     check: a wrong host rule would break every Boat download.
+23. On a page up to 480 px wide, the status line of the file header goes
+    on its own line at the end of the header, as Reload and Open of an
+    HTML page already do. Reason found by the mockups: on a phone, "The
+    download didn't start. Try again." left one letter of the path.
 
 Contract owners:
 
@@ -250,16 +256,18 @@ Depends on: none
 The too-large state of a file tab gets Download, and the header offers
 it.
 
-- [ ] Add `app/files/too-large`: a file tab of a file of 5.3 MB, with the
+- [x] Add `app/files/too-large`: a file tab of a file of 5.3 MB, with the
       too-large state, its size line, and a Download button. The header
       shows Download, and Copy is off.
-- [ ] Add a variant where the download didn't start, with the header
+- [x] Add a variant where the download didn't start, with the header
       status "The download didn't start. Try again."
-- [ ] Update the note of `app/files/image` so that an image over the read
+- [x] Update the note of `app/files/image` so that an image over the read
       limit offers Download.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
+
+Evidence: `.context/large-file-downloads/mockups/`.
 
 ## Milestone 2: Documentation and protocol
 
@@ -325,6 +333,10 @@ Depends on: 3
 - [ ] Show Download in the too-large state and in the header of a file
       over the limit, also for a picture and an HTML file, as the mockups
       show.
+- [ ] On a narrow page, put the status line of the file header on its own
+      line, as design call 23 says.
+- [ ] In Preview, an HTML file over the read limit shows its page. Its
+      header offers Download too.
 - [ ] Move the development page and the tests from `fetchedDownload` to
       the new download, and delete `fetched-download.ts`.
 - [ ] Update `src/files/README.md` and `src/files/screens.md`.

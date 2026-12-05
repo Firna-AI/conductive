@@ -27,7 +27,7 @@ import { rowMenuOf } from './workspaceRowMenu'
 import { freshPromptFor, runStartingLog } from './workspaceRun'
 import { panelState } from './workspaceSandbox'
 import { previewServicesOf } from './workspaceServices'
-import { backFrom, openFile } from './workspaceFileTab'
+import { backFrom, openFile, showsFile } from './workspaceFileTab'
 import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { isNew } from './workspaceTabs'
 import { readmeBesideKeptSkill } from './workspaceTemporaryTab'
@@ -63,8 +63,9 @@ function changedPaths(state: WorkspaceState): readonly string[] | undefined {
  * while its start is refused, and after a failed first start. A stopped
  * sandbox, one whose later start failed, and an archived one keep the
  * content that the tab shows. A tab without content, `hasContent` false,
- * such as a skill tab whose text still loads, shows their state too, with
- * Resume or Try again, as the app does. `withAction` adds the action and
+ * such as a skill tab whose text still loads or the notice of a file over
+ * the read limit, shows their state too, with Resume or Try again, as the
+ * app does. `withAction` adds the action and
  * the words of a refusal, as a phone shows them, and as a file page shows
  * them on desktop, where the page hides the bar of the chat.
  */
@@ -159,7 +160,9 @@ export function FilesContent(props: {
         back={backFrom(open)}
         moklyInstance="file-page"
         view={open}
-        {...defined({ placeholder: filePlaceholder(state, true) })}
+        {...defined({
+          placeholder: filePlaceholder(state, true, showsFile(open)),
+        })}
       />
     )
   }

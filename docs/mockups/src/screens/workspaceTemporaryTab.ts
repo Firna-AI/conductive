@@ -12,8 +12,9 @@ import type { WorkspaceState } from './workspaceState'
  * draw, the SVG drawing as its picture or its source, the copy of an
  * attached screenshot, the screenshot of the agent, a
  * file whose name the app does not know, the HTML report in each of its
- * views, and the skill tab in each of its views (skill tab decision 2 A).
- * The code file stays a kept tab.
+ * views, a file over the read limit in each of its views, and the skill
+ * tab in each of its views (skill tab decision 2 A). The code file stays a
+ * kept tab.
  */
 const pressedTabs: ReadonlySet<WorkspaceState['tab']> = new Set([
   'markdown',
@@ -31,6 +32,8 @@ const pressedTabs: ReadonlySet<WorkspaceState['tab']> = new Set([
   'html-opening',
   'html-older-software',
   'html-failed',
+  'too-large',
+  'too-large-not-started',
   'skill',
   'skill-source',
   'skill-loading',

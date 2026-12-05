@@ -52,6 +52,8 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
     case 'html-opening':
     case 'html-older-software':
     case 'html-failed':
+    case 'too-large':
+    case 'too-large-not-started':
     case 'preview':
     case 'preview-behind':
     case 'skill':

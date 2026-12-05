@@ -18,7 +18,7 @@ import { watchedSessionKeys } from '../fixtures/waitingConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
-import { htmlTab, svgTab } from './workspaceFileTab'
+import { htmlTab, svgTab, tooLargeTab } from './workspaceFileTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
@@ -230,6 +230,8 @@ export function tabsFor(
   if (html) tabs.push(html)
   const svg = svgTab(state)
   if (svg) tabs.push(svg)
+  const large = tooLargeTab(state)
+  if (large) tabs.push(large)
   const skill = skillTab(state)
   if (skill) tabs.push(skill)
   tabs.push(...previewTabs(state))

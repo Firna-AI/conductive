@@ -113,6 +113,19 @@ marked in the open context folder of All files. Its variants:
   failure of a Preview tab: "The preview couldn't open", the message of
   the server, and Try again. The header has no Reload and no Open.
 
+`app/files/too-large` has `prisma/addresses.csv`, a file of 5.3 MB, in the
+temporary tab. Cal asked on 4 December 2026 to download a file of any
+size, and download decisions 1 A and 2 D of 5 December 2026 let Download
+save a file of each size. The file is over the read limit of 5 MB of a
+file tab, so a notice takes the place of its text: "Download this file to
+open it", the line "Files up to 5 MB open here. This one has 5.3 MB.", and
+Download. The header has Download beside the path, and Copy is off. The
+row of the file is marked in the open prisma folder of All files. A
+picture over the limit shows the same notice. Its `not-started` variant
+has the line "The download didn't start. Try again." in the header, before
+Copy. On a phone, that line takes its own line at the end of the header,
+so the path keeps its room.
+
 `app/files/temporary` draws the temporary tab, from decisions 284 to 287.
 Its canonical screen has README.md, which a press in All files opened in
 the temporary tab at the end of the row, with its title in italics.
