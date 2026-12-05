@@ -195,6 +195,7 @@ export function createClaudeFactory(
             conductive: {
               command: WORKSPACE_TOOLS_MCP.command,
               args: [...WORKSPACE_TOOLS_MCP.args],
+              timeout: 1_800_000,
             },
             ...(computer ? { computer } : {}),
           },

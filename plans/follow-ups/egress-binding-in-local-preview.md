@@ -30,5 +30,8 @@
   - Dropping the binding in the Vite config customizer: `vite preview` skips the customizer, so it fixes only `vite dev`, which runs no real turn.
 - **Wider fix:** F. It keeps each binding that only a deployment has out of every local build. Its deploy risk keeps it below E.
 - **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/image-tool-real-login-smoke-test.md` must run its ChatGPT points on the deployed app, because a local Worker answers each ChatGPT request with HTTP 503. After the fix here, a local preview can run them too.
+  - `plans/follow-ups/egress-request-signal-passthrough.md` changes how the fetch handler in `worker/chatgpt-egress/index.ts` passes the cancel of each forward. The ready route of E goes in the same handler.
 - **Recommendation:** E. It keeps the local proxy and direct paths in `npm run preview`, and production keeps the binding. F best protects the codebase.
 - **Action:** fix after merge, apply E.

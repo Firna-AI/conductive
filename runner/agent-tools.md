@@ -79,10 +79,11 @@ The tool description gives the agent the image guidance.
 [Image calls](../docs/protocol/image-calls.md) states the requirements.
 
 The Codex settings turn off its built-in image tool and set
-`mcp_servers.conductive.tool_timeout_sec=600`. Claude keeps its
-default 30-minute idle timeout for stdio tools and its overall timeout
-of about 28 hours. [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
-gives those defaults.
+`mcp_servers.conductive.tool_timeout_sec=600`. Claude sets
+`timeout: 1_800_000` on the Conductive MCP entry. This gives image calls
+the required ten minutes even when the environment sets a shorter global
+MCP timeout. [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
+gives the global setting.
 
 ## Local service tools
 

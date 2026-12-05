@@ -177,9 +177,18 @@ impl Client {
                 .await
                 .internal()??;
         cancellation.check()?;
-        self.runtime
+        match self
+            .runtime
             .save_image(reply.path.clone(), png, cancellation)
-            .await?;
+            .await
+        {
+            Ok(()) => {}
+            Err(Error::Input(InputError::ImageOutputExists)) => {
+                return Err(Error::ImageSaveOutputExists);
+            }
+            Err(Error::Input(InputError::ImageOutput)) => return Err(Error::ImageSaveOutput),
+            Err(error) => return Err(error),
+        }
         Ok(Reply::GenerateImage(reply))
     }
 

@@ -88,6 +88,7 @@ it.each(['claude', 'codex'] as const)(
               conductive: {
                 command: '/usr/local/bin/conductive',
                 args: ['mcp'],
+                timeout: 1_800_000,
               },
             }
           : [

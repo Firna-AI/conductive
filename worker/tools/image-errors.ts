@@ -16,6 +16,10 @@ const errors = {
     502,
     'OpenAI could not make the image. Try again.',
   ],
+  image_model_unavailable: [
+    502,
+    'The image model is not available. A retry does not help.',
+  ],
 } as const
 
 export function imageError(code: keyof typeof errors, detail?: string) {

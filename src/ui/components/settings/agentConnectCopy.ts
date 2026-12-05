@@ -3,7 +3,7 @@ import type { Agent } from '../../../shared/generated/Agent'
 import { productName } from '../../../shared/brand'
 
 /** The kind of a connected login, as the account API names it. */
-type LoginKind = Extract<AgentLoginStatus, { connected: true }>['kind']
+export type LoginKind = Extract<AgentLoginStatus, { connected: true }>['kind']
 
 /** The kinds of each agent, in the order of a switch. */
 type KindOrder = Readonly<Record<Agent, readonly [LoginKind, ...LoginKind[]]>>

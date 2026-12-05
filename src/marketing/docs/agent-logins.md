@@ -253,13 +253,16 @@ Each session keeps its starter's personal login or the org login.
 The share setting applies only to personal logins.
 It controls whose messages can use your login for model requests in sessions you start with it.
 
-In **Account**, find **Let other members use this login** under the connected agent.
+In **Account**, find **Let other members' messages use this login** under the connected agent.
 The switch saves each change at once.
 
 | Setting | What another member's message does in your session |
 | --- | --- |
 | On | Uses your login and its connected account or endpoint for model requests |
 | Off | Starts a new session on that member's personal or org login under the rule above |
+
+Agents in turns that you start can still use your logins when another member's message asks, even when sharing is off.
+For example, your default Codex login can pay for images, as [Generate images](#generate-images) describes.
 
 Sharing starts off for a new Claude subscription token or ChatGPT sign-in.
 It starts on for a new API key or own endpoint login.
@@ -276,10 +279,10 @@ Share a login only when the provider's terms allow that use.
 ## Replace or remove a login
 
 1. Open the agent's row in **Account**.
-2. Note your choice for **Let other members use this login** before you remove the login.
+2. Note your choice for **Let other members' messages use this login** before you remove the login.
 3. Select **Remove**.
 4. Select **Connect** if you want to save a replacement.
-5. After connecting a replacement, check **Let other members use this login**.
+5. After connecting a replacement, check **Let other members' messages use this login**.
 6. Set the switch to your preferred choice if needed.
 
 Removing a login keeps the session history.
@@ -309,11 +312,11 @@ You can also connect an OpenAI API key.
 
 Check the error from the provider.
 Make sure you connected the account you want to use.
-Note your choice for **Let other members use this login** before removing the login.
+Note your choice for **Let other members' messages use this login** before removing the login.
 Remove the saved login if you need to replace it.
 Then connect the correct token, key, or endpoint.
 
-Check **Let other members use this login** after connecting.
+Check **Let other members' messages use this login** after connecting.
 Set the switch to your preferred choice if needed.
 
 A failed token or API key save keeps the secret in its field.

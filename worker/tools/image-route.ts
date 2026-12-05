@@ -1,5 +1,8 @@
 import { TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
-import { requireCallingToolTurn } from './calling-turn'
+import {
+  requireCallingToolTurn,
+  requireCallingToolTurnAfterAccess,
+} from './calling-turn'
 import { readImageInput } from './image-input'
 import { ImageCallLifetime } from './image-lifetime'
 import type { AgentToolServices } from './services'
@@ -26,9 +29,14 @@ export async function generateImageFromTool(
       turn,
       input,
       signal,
-      confirmTurn: async () => {
-        await authorize()
-      },
+      confirmTurn: () =>
+        requireCallingToolTurnAfterAccess(
+          db,
+          caller,
+          turnId,
+          turn.senderUserId,
+          services,
+        ).then(() => undefined),
     })
     return Response.json(reply)
   })

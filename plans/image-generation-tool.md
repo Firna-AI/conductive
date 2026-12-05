@@ -117,13 +117,15 @@ These calls date from 4 December 2026 unless a call gives another date.
   route of the built-in tool, so its calls always fail, and
   `generate_image` replaces it.
 - The Codex settings give the `conductive` MCP server a tool timeout of
-  10 minutes. Reason: Codex stops an MCP call after 60 seconds by default,
+  10 minutes. Reason: Codex stops an MCP call after 300 seconds by default (Codex 0.170.0),
   and an image can take two minutes or more.
-- On 5 December 2026 I kept Claude's MCP defaults. The stdio idle
-  timeout is 30 minutes and the overall tool timeout is about 28 hours.
-  Both exceed the image call's 10-minute limit.
-  [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
-  gives the defaults.
+- On 5 December 2026 the Claude `conductive` MCP entry got a fixed
+  `timeout` of 30 minutes. Reason: an inherited `MCP_TOOL_TIMEOUT`, from
+  the org env vars or from the repository's Claude settings, could
+  otherwise stop an image call early. A per-server value wins over each
+  global limit, and 30 minutes keeps today's limit for long
+  `run_with_secrets` and `run_mac_command` calls. This replaces the first
+  call of the same day, which kept Claude's defaults.
 - On 5 December 2026 I passed the flag in the helper's tool context from
   the first command of the active turn. A replacement helper keeps that
   value. Each agent start clears an inherited value when the flag is off.
@@ -152,8 +154,10 @@ These calls date from 4 December 2026 unless a call gives another date.
 - An own endpoint as the default Codex login gives no image tool, and no
   other Codex login pays. Reason: with "Use for every member" on, an admin
   can then keep the images of the org away from OpenAI (5 December 2026).
-- The tool refuses an existing output path before it calls the Worker, so
-  the login never pays for an image that cannot be saved. It creates the
+- The tool refuses an existing output path and an unwritable folder
+  before it calls the Worker, so the known save failures cost nothing. A
+  save that still fails after the paid request says that the login paid
+  (review finding 85, 5 December 2026). It creates the
   missing folders of the path. A relative path counts from the current
   folder of the call. The reply gives an absolute path (5 December 2026).
 - On 5 December 2026 I chose to write the PNG to a temporary file beside

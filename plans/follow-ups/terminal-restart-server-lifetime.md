@@ -19,6 +19,7 @@
 - **Left out:** Change turn cleanup to make the old claim true. That changes process lifetime and requires a separate user decision. This item verifies and corrects the claim only.
 - **Wider fix:** None. The task needs a one-time behavior check, not a new gate or a test of documentation.
 - **Previous examples:** The runner's `KillMode=control-group` ends agent children at a runner-service restart. A turn end uses helper process-group cleanup instead. These are different boundaries.
+- **Related:** `plans/follow-ups/codex-mcp-server-outlives-turn.md`: the same process-group cleanup in `crates/cnd-runner/src/helper/process.rs`. Codex 0.170.0 starts each MCP server in a new process group, so that cleanup misses them too. The checks of B here can also check those servers.
 - **Recommendation:** B. It settles the real turn boundary before restoration relies on the claim.
 - **Action:** fix after merge, apply B, because the correction belongs to the separate terminal restart change.
 

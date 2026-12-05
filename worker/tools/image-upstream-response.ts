@@ -1,5 +1,6 @@
 import type { GenerateImageResponse } from '../../src/shared/generated/GenerateImageResponse'
 import { isRecord } from '../http'
+import { warnWorker } from '../warnings'
 import { imageError } from './image-errors'
 import { completePngBase64 } from './image-png'
 
@@ -16,6 +17,13 @@ const limitRefusals = new Set([
   'insufficient_quota',
   'rate_limit_exceeded',
   'usage_limit_reached',
+])
+const modelRefusals = new Set([
+  'model_not_found',
+  'model_unavailable',
+  'model_not_available',
+  'invalid_model',
+  'unsupported_model',
 ])
 
 export async function readImageJson(
@@ -53,6 +61,10 @@ async function refusal(response: Response, signal: AbortSignal) {
   const codes = [error?.code, error?.type].filter(
     (code): code is string => typeof code === 'string',
   )
+  if (status === 404 || codes.some((code) => modelRefusals.has(code))) {
+    warnWorker({ kind: 'image_model_unavailable' })
+    return imageError('image_model_unavailable')
+  }
   if (codes.some((code) => contentRefusals.has(code)))
     return imageError('image_refused')
   if (codes.some((code) => limitRefusals.has(code)))

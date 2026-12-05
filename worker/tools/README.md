@@ -72,7 +72,7 @@ All four lists need only the workspace token. They need no active turn.
 
 [Image calls](../../docs/protocol/image-calls.md) gives the inputs, access, and refusals.
 The machine route checks the workspace token, the active turn, and the current membership of its stored sender.
-Every paid attempt repeats those checks before it sends the request.
+Before each paid attempt, it reads the token and sender access first, then reads the calling turn last.
 The entry caps this multipart body at 22,000,000 bytes.
 Its `request` part holds `GenerateImageRequest` as JSON.
 Each `reference` part holds a raw PNG, JPEG, or WebP file.

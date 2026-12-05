@@ -35,6 +35,12 @@ pub(crate) struct ImageInput {
 
 impl ImageInput {
     pub(crate) fn parse(fields: &Map<String, Value>) -> Result<Self> {
+        if ["size", "quality", "out"]
+            .into_iter()
+            .any(|field| fields.get(field).is_some_and(Value::is_null))
+        {
+            return Err(Error::Input(InputError::ImageFields));
+        }
         match serde_json::from_value(Value::Object(fields.clone())) {
             Ok(input) => Ok(input),
             Err(_) => Err(Error::Input(InputError::ImageFields)),

@@ -267,7 +267,7 @@ async fn image_cli_keeps_a_file_created_during_the_worker_call() -> Result<()> {
     assert_eq!(output.stdout, b"");
     assert_eq!(
         output.stderr,
-        b"The image output path already exists. Choose another path.\n"
+        b"OpenAI made the image, and the login paid for it, but the image could not be saved because the output path already exists. A new call will pay for another image.\n"
     );
     server.await.internal()??;
     assert_eq!(fs::read(destination).internal()?, b"keep this file");

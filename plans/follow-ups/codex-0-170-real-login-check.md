@@ -22,3 +22,4 @@
 - **Impact if no action:** A refusal of the new models, or a changed rule of the cloud rules, shows only when users meet it.
 - **Needs:** The merged and deployed change, a sandbox on the new sandbox software, a ChatGPT Plus or Pro sign-in, an OpenAI API key, and a ChatGPT business workspace for the cloud rules point.
 - **Done when:** Each point has a recorded result in this file or in the pull request that deletes it, and each failure has its own follow-up item.
+- **Related:** `plans/follow-ups/image-tool-real-login-smoke-test.md` checks the image call of the workspace tools with the same logins on the same deployment. Run both tasks in one session.

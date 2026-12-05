@@ -44,6 +44,12 @@ pub enum Error {
     /// The caller canceled an image request.
     #[error("[cnd-tools/images] request canceled")]
     ImageCancelled,
+    /// OpenAI made the image, but the requested output path was taken before publication.
+    #[error("[cnd-tools/images] generated image could not be saved because the output path exists")]
+    ImageSaveOutputExists,
+    /// OpenAI made the image, but publication failed for another output reason.
+    #[error("[cnd-tools/images] generated image could not be saved")]
+    ImageSaveOutput,
     /// The response did not satisfy the tool contract.
     #[error("[cnd-tools/http] invalid reply")]
     Reply {
@@ -82,6 +88,8 @@ impl Error {
             Self::Worker { code, message, .. } => format!("{code}: {message}"),
             Self::Network { mac } => format!("The {} request failed. Try again.", subject(*mac)),
             Self::ImageCancelled => "The image request was canceled.".into(),
+            Self::ImageSaveOutputExists => "OpenAI made the image, and the login paid for it, but the image could not be saved because the output path already exists. A new call will pay for another image.".into(),
+            Self::ImageSaveOutput => "OpenAI made the image, and the login paid for it, but the image could not be saved because of an output error. A new call will pay for another image.".into(),
             Self::Reply { mac } => format!("The {} reply is not valid. Try again.", subject(*mac)),
             Self::Status { status: 401, .. } => {
                 "The workspace login is not valid. Start the workspace again.".into()

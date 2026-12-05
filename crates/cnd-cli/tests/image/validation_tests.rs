@@ -6,7 +6,7 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 use std::process::Output;
 
-use serde_json::json;
+use serde_json::{Value, json};
 use tokio::net::TcpListener;
 use tokio::process::Command;
 
@@ -174,12 +174,38 @@ async fn image_mcp_keeps_a_worker_refusal_code_and_message() -> Result<()> {
 }
 
 #[tokio::test]
+async fn image_mcp_refuses_explicit_null_options_before_calling_the_worker() -> Result<()> {
+    let directory = tempfile::tempdir().internal()?;
+    let listener = TcpListener::bind("127.0.0.1:0").await.internal()?;
+    for field in ["size", "quality", "out"] {
+        let command = connected(&listener, directory.path())?;
+        let mut fields = json!({"prompt":"A red cube"});
+        fields[field] = Value::Null;
+        let output = tokio::select! {
+            output = mcp(command, [call(fields)]) => output?,
+            incoming = listener.accept() => panic!("Unexpected Worker request from {}", incoming.internal()?.1),
+        };
+        assert_eq!(
+            result(&output, "image")?,
+            json!({"isError":true,"content":[{"type":"text","text":"invalid_input: Check the image request fields. Use --help for options."}]}),
+            "field {field}"
+        );
+    }
+    assert_eq!(fs::read_dir(directory.path()).internal()?.count(), 0);
+    Ok(())
+}
+
+#[tokio::test]
 async fn image_mcp_rejects_an_incomplete_png_without_saving_it() -> Result<()> {
     for (missing, image) in [
         ("image data", "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnW"),
         (
             "end chunk",
             "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGP4z8AARAwoFABE0AX7pM/egA==",
+        ),
+        (
+            "pixel rows",
+            "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAD0lEQVR4nGP4z8DA8J8BAAf/Af8Bf4mnAAAAAElFTkSuQmCC",
         ),
     ] {
         let directory = tempfile::tempdir().internal()?;

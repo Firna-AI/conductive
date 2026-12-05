@@ -166,6 +166,9 @@ merge.
     HTTP 403 with `image_login_refused`.
   - OpenAI limits the rate, the quota, or the plan of the login: HTTP 429
     with `image_rate_limited`.
+  - OpenAI does not offer the image model, including a `model_not_found`
+    refusal or HTTP 404: HTTP 502 with `image_model_unavailable`. The
+    message says that the image model is not available and a retry does not help.
   - OpenAI fails, does not answer, sends an incomplete PNG, or sends a
     JSON image reply above 32 MiB: HTTP 502 with `image_upstream_unavailable`.
 
@@ -184,8 +187,12 @@ merge.
   lists its files.
 - The tool creates each missing folder of the path.
 - The tool never replaces a file. Before it calls the Worker, it refuses
-  a path that exists and a folder where it cannot create a file, so that
-  the login pays for no image that the tool cannot write.
+  a path that exists and a folder where it cannot create a file. These
+  checks avoid the known save failures before the paid request.
+- A save can still fail after OpenAI made the image, for example when
+  another process creates the path during the call. The error then says
+  that the login paid for the image, why the save failed, and that a new
+  call pays again.
 - The file has mode `0644`, so that each user of the sandbox can read it.
 - The reply gives the absolute path of the file, the width and the height
   of the image in pixels, and the revised prompt when OpenAI gives one.
@@ -217,7 +224,7 @@ merge.
   off. Reason: the gateway refuses the route of that tool, so each of its
   calls fails, and `generate_image` takes its place.
 - Each agent waits at least 10 minutes for a call of the MCP server of the
-  workspace tools. Reason: Codex stops an MCP call after 60 seconds by
+  workspace tools. Reason: Codex 0.170.0 stops an MCP call after 300 seconds by
   default, and an image can take two minutes or more.
 
 ## Older runners and tools
