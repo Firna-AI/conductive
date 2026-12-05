@@ -32,6 +32,38 @@ picture of the image in the tool row of the chat, or own endpoint logins.
   "only add the tool if codex login is provided - uses gpt-image-2". So
   an agent gets the tool only when a Codex login can pay for the image,
   and the model is always `gpt-image-2`.
+- **Image decision 3, 5 December 2026.** Root question: which model
+  should the tool use, so that images keep working after OpenAI retires
+  `gpt-image-2`? OpenAI lists the shutdown of `gpt-image-2` and
+  `gpt-image-2-2026-04-21` in the standard API for 10 February 2027, with
+  `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` as replacements
+  (notice of 10 November 2026). Cal chose B, with both successors offered
+  as a model choice in the tool call. His words were "81 = B (offer both
+  as a model choice in the tool call)". This replaces the "always
+  `gpt-image-2`" part of image decision 2. The alternatives were:
+  - A. Launch with `gpt-image-2` and switch before 10 February. Not
+    chosen: a second release and a second Terms change on a fixed date.
+  - C. One model for each login kind. Not chosen: it changes the
+    one-contract rule for both login kinds.
+  - D. The model from one deployment setting. Not chosen.
+- **Image decision 4, 5 December 2026.** Root question: how do image calls
+  stay inside one isolate's memory for any number of calls at the same
+  time? Cal chose D: "2 = D". The Worker streams each upload to OpenAI
+  once, as it arrives, and keeps no copy. After a refused login on the
+  paid request, the Worker renews the login and returns a retryable
+  error, and the tool sends its files again. The alternatives were:
+  - A. A cap of concurrent calls with a busy refusal. Not chosen.
+  - B. A byte budget for each isolate with a busy refusal. Not chosen.
+  - C. Streams with a retry copy in storage. Not chosen: it breaks the
+    rule that the Worker keeps no copy.
+- **Image decision 5, 5 December 2026.** Root question: when does a
+  refused image request mark a ChatGPT sign-in as unusable? Cal chose D:
+  "57 = D". The Worker saves the sign-out only when the account check
+  refuses the renewed login. A 401 from the image route alone gives
+  `image_login_refused` and changes no login state. The alternatives were:
+  - A. Keep the rule, and save the sign-out after each second 401. Not
+    chosen: an image-only refusal would sign the member out of chat.
+  - E. One sender for every ChatGPT request. Not chosen.
 - The options check of the `implementation-review` skill did not run for
   these decisions. Cal had already answered them when they went into this
   plan.
@@ -348,6 +380,78 @@ Depends on: every other milestone
 - [ ] Open the pull request. Its description gives the decisions and the
       design calls of this plan with their dates, a permalink to this plan,
       and the follow-up items that the change adds.
+
+## Milestone 7: Documentation for image decisions 3, 4, and 5
+
+Depends on: none
+
+The protocol, the legal pages, the guides, and the READMEs state the
+model choice, the streamed upload with its retry, and the narrower
+sign-out rule.
+
+Design calls of 5 December 2026, mine:
+
+- The call takes an optional `model`: `gpt-image-2.6-sunburst` or
+  `gpt-image-2.6-flare`. Without it, the call uses
+  `gpt-image-2.6-sunburst`. Reason: OpenAI suggests it for detailed work,
+  and the first use, the video key frames, needs detail. The CLI takes
+  `--model`. The tool descriptions say when to choose each.
+- The retryable error after a renewed login is HTTP 409
+  `image_login_renewed`. The tool sends the same files once more on it,
+  and gives the error to the agent after a second one.
+- A bad input that the Worker finds while it streams aborts the upstream
+  request before its end, so OpenAI gets no complete request.
+
+- [ ] Update `docs/protocol/image-calls.md`: the model input and its
+      default, the streamed upload and its checks, the retry, the new
+      error code, and the sign-out rule of image decision 5.
+- [ ] Update `docs/protocol/tokens-and-secrets.md` for image decision 5.
+- [ ] Update the other protocol docs and READMEs that name `gpt-image-2`.
+- [ ] Read the Terms and the Privacy page in full, and the guides in
+      `src/marketing/docs/`. Replace the model name with both successors.
+      Set the effective dates.
+
+## Milestone 8: The Worker for image decisions 3, 4, and 5
+
+Depends on: none. The design of this plan gives its contract.
+
+- [ ] Add the optional `model` to the shared request type in
+      `crates/cnd-runner-interface/src/tools/images.rs`, as a closed set of
+      the two names. Regenerate the TypeScript.
+- [ ] Send the chosen model on both login paths. Keep the
+      `image_model_unavailable` mapping.
+- [ ] Stream each upload once: run every check, the account routing, and
+      the renewal before the first reference byte goes out. Pass the
+      reference parts on as they arrive, as multipart for an API key and as
+      streamed JSON data URLs for a ChatGPT sign-in. Check the part order,
+      the count, the total size, and each file signature on the way. Abort
+      the upstream request before its end on a bad input. Keep no copy.
+- [ ] After a 401 on the paid request, renew the login and answer HTTP 409
+      `image_login_renewed`.
+- [ ] Save the ChatGPT sign-out only when the account check refuses the
+      renewed login, with the guarded write through the task owner. Map a
+      newer login or a running renewal to a retryable error.
+- [ ] Tests for each of these, with fake upstreams, and a memory test that
+      shows that a call holds no whole upload.
+
+## Milestone 9: The tool for image decisions 3 and 4
+
+Depends on: 8
+
+- [ ] Add the `model` input to the MCP schema and `--model` to the CLI,
+      with help and descriptions.
+- [ ] On `image_login_renewed`, send the same files once more.
+- [ ] Tests for both adapters.
+
+## Milestone 10: Verification, review, and pull request
+
+Depends on: 7, 8, and 9
+
+- [ ] Run the complete gate and the Rust checks.
+- [ ] Review the diff of milestones 7 to 9 with the `implementation-review`
+      skill. Its `fix now` findings become `fix after merge`, except a
+      critical finding, which goes to Cal.
+- [ ] Delete this plan, and open the pull request.
 
 ## Post-merge follow-up (non-blocking)
 
