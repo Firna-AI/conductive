@@ -10,12 +10,17 @@ It has no preload script or privileged renderer bridge.
 Only the bundled main frame can use a sanitized clipboard write.
 All other permissions are denied.
 
-The Download action fetches an authorized file response before it creates a memory blob.
-The main process permits that blob only from the active app window's exact main frame.
-It checks Electron's native frame, window contents, initiator origin, and blob address.
-It cancels downloads from child frames, preview frames, and other windows.
-It also cancels non-blob downloads and downloads with no native source frame.
+The main process turns an exact file download navigation from the trusted
+bundled main frame into a streamed download.
+It asks for a save path, writes to a temporary file beside that path, and
+renames the temporary file only after the response ends.
+The Dock shows the latest active download's progress.
+The main process shows an error message and removes the temporary file when
+the response does not finish.
 The file flow adds no renderer bridge.
+The existing blob rule remains for page downloads that use a blob.
+It cancels every other download, including downloads from child frames,
+preview frames, and other windows.
 
 The desktop entry gives the configured Worker origin and the `include` credential mode to the shared [live services](../src/app/live-services.ts) of the web app.
 The web entry gives the same services the origin of its page.
@@ -236,6 +241,7 @@ The package includes only `dist/app/` and `dist/bundle/`.
 - [Sign-in](src/sign-in.ts) owns the verifier and session exchange.
 - [Desktop contract](../worker/security/desktop-contract.ts) shares the desktop origin and session cookie format without Worker dependencies.
 - [Navigation](src/navigation.ts) keeps remote pages outside the main frame.
+- [File download](src/file-download.ts) streams trusted file navigations to a selected path.
 - [Downloads](src/downloads.ts) allows file response blobs from the bundled main frame only.
 - [Preview launch](src/preview.ts) exchanges an authenticated launcher for a short browser handoff.
 - [Permissions](src/permissions.ts) denies unapproved browser access.

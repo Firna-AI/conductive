@@ -8,7 +8,7 @@ import { INVITE_CODE_PARAMETER } from '../../src/shared/waitlist.ts'
 export type Navigation =
   | { action: 'allow' | 'drop' }
   | { action: 'sign-in'; inviteCode?: string }
-  | { action: 'external' | 'load' | 'preview'; url: string }
+  | { action: 'download' | 'external' | 'load' | 'preview'; url: string }
 
 export type NavigationSource = 'trusted-main' | 'untrusted'
 
@@ -21,6 +21,26 @@ interface NavigationEvent {
   initiator?: NavigationFrame | null
   preventDefault(): void
 }
+
+const downloadPath = /^\/api\/orgs\/[^/]+\/workspaces\/[^/]+\/files\/download$/
+
+export function isDownloadAddress(url: URL, appOrigin: string): boolean {
+  if (
+    url.username ||
+    url.password ||
+    url.origin !== appOrigin ||
+    url.hash ||
+    !downloadPath.test(url.pathname)
+  )
+    return false
+  const parameters = [...url.searchParams.keys()]
+  return (
+    parameters.length === 1 &&
+    parameters[0] === 'path' &&
+    url.searchParams.getAll('path').length === 1
+  )
+}
+
 export interface NavigationHost {
   readonly mainFrame: NavigationFrame
   on(
@@ -69,6 +89,8 @@ export function navigationTarget(
     return popup ? { action: 'load', url: url.href } : { action: 'allow' }
   }
   if (!['http:', 'https:'].includes(url.protocol)) return { action: 'drop' }
+  if (isDownloadAddress(url, appOrigin))
+    return popup ? { action: 'drop' } : { action: 'download', url: url.href }
   if (url.origin === appOrigin && isPreviewLaunchPath(url.pathname))
     return { action: popup ? 'load' : 'preview', url: url.href }
   if (url.origin === appOrigin && !url.pathname.startsWith('/api/')) {
@@ -88,6 +110,7 @@ export function installNavigation(
     external(url: string): Promise<unknown>
     signIn(inviteCode?: string): Promise<unknown>
     preview(url: string): Promise<unknown>
+    download(url: string): Promise<unknown>
     warn(error: unknown): void
   },
 ): void {
@@ -112,6 +135,8 @@ export function installNavigation(
       void dependencies.signIn(result.inviteCode).catch(dependencies.warn)
     if (result.action === 'preview')
       void dependencies.preview(result.url).catch(dependencies.warn)
+    if (result.action === 'download')
+      void dependencies.download(result.url).catch(dependencies.warn)
   }
   contents.on('will-navigate', (event) => {
     const result = navigationTarget(
@@ -121,6 +146,8 @@ export function installNavigation(
     )
     if (result.action !== 'allow') {
       event.preventDefault()
+      if (result.action === 'download' && event.frame !== contents.mainFrame)
+        return
       apply(result)
     }
   })
@@ -134,6 +161,8 @@ export function installNavigation(
     )
     if (result.action !== 'allow') {
       event.preventDefault()
+      // A redirect is not a user navigation and must never start a download.
+      if (result.action === 'download') return
       apply(result)
     }
   })

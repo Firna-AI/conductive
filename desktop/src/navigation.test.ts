@@ -23,6 +23,7 @@ it('admits native app actions only from the trusted main initiator', () => {
     external: vi.fn(async () => {}),
     signIn: vi.fn(async () => {}),
     preview: vi.fn(async () => {}),
+    download: vi.fn(async () => {}),
     warn: vi.fn(),
   }
   installNavigation(contents, 'https://app.conductive.test', dependencies)
@@ -109,6 +110,7 @@ it('hands trusted preview popups to native navigation and rejects child launcher
     external: vi.fn(async () => {}),
     signIn: vi.fn(async () => {}),
     preview: vi.fn(async () => {}),
+    download: vi.fn(async () => {}),
     warn: vi.fn(),
   }
   installNavigation(contents, appOrigin, dependencies)
@@ -129,4 +131,106 @@ it('hands trusted preview popups to native navigation and rejects child launcher
   expect(dependencies.preview).toHaveBeenCalledTimes(1)
   expect(dependencies.load).not.toHaveBeenCalled()
   expect(dependencies.external).not.toHaveBeenCalled()
+})
+
+it('downloads only an exact trusted main-frame address', () => {
+  const appOrigin = 'https://app.conductive.test'
+  const address =
+    appOrigin +
+    '/api/orgs/org/workspaces/workspace/files/download?path=reports%2Flarge.bin'
+  expect(navigationTarget(address, appOrigin, 'trusted-main')).toEqual({
+    action: 'download',
+    url: address,
+  })
+  for (const [candidate, source, popup, action] of [
+    [address, 'untrusted', false, 'drop'],
+    [address, 'trusted-main', true, 'drop'],
+    [address + '&extra=yes', 'trusted-main', false, 'external'],
+    [address + '&path=other.bin', 'trusted-main', false, 'external'],
+    [address + '#fragment', 'trusted-main', false, 'external'],
+    [
+      address.replace('/files/download', '/files/download/child'),
+      'trusted-main',
+      false,
+      'external',
+    ],
+    [
+      address.replace(appOrigin, 'https://other.test'),
+      'trusted-main',
+      false,
+      'external',
+    ],
+    [
+      address.replace('https://', 'https://user:password@'),
+      'trusted-main',
+      false,
+      'drop',
+    ],
+  ] as const) {
+    expect(
+      navigationTarget(candidate, appOrigin, source, popup),
+      candidate,
+    ).toMatchObject({
+      action,
+    })
+  }
+})
+
+it('does not start a download from a popup, frame, or redirect', () => {
+  const appOrigin = 'https://app.conductive.test'
+  const address =
+    appOrigin +
+    '/api/orgs/org/workspaces/workspace/files/download?path=large.bin'
+  expect(navigationTarget(address, appOrigin, 'trusted-main', true)).toEqual({
+    action: 'drop',
+  })
+  const main = { url: `${DESKTOP_ORIGIN}/` }
+  const child = { url: 'https://preview.test/' }
+  let popup: (details: { url: string }) => { action: 'deny' } = () => ({
+    action: 'deny',
+  })
+  const contents = Object.assign(new EventEmitter(), {
+    mainFrame: main,
+    setWindowOpenHandler: (handler: typeof popup) => {
+      popup = handler
+    },
+  })
+  const dependencies = {
+    load: vi.fn(async () => {}),
+    external: vi.fn(async () => {}),
+    signIn: vi.fn(async () => {}),
+    preview: vi.fn(async () => {}),
+    download: vi.fn(async () => {}),
+    warn: vi.fn(),
+  }
+  installNavigation(contents, appOrigin, dependencies)
+  const navigation = {
+    url: address,
+    frame: main,
+    initiator: main,
+    preventDefault: vi.fn(),
+  }
+  contents.emit('will-navigate', navigation)
+  expect(navigation.preventDefault).toHaveBeenCalledOnce()
+  expect(dependencies.download).toHaveBeenCalledExactlyOnceWith(address)
+
+  const redirect = { ...navigation, preventDefault: vi.fn() }
+  contents.emit('will-redirect', redirect)
+  expect(redirect.preventDefault).toHaveBeenCalledOnce()
+  expect(dependencies.download).toHaveBeenCalledOnce()
+
+  contents.emit('will-navigate', {
+    ...navigation,
+    frame: child,
+    preventDefault: vi.fn(),
+  })
+  expect(dependencies.download).toHaveBeenCalledOnce()
+  contents.emit('will-frame-navigate', {
+    ...navigation,
+    frame: child,
+    preventDefault: vi.fn(),
+  })
+  expect(dependencies.download).toHaveBeenCalledOnce()
+  expect(popup({ url: address })).toEqual({ action: 'deny' })
+  expect(dependencies.download).toHaveBeenCalledOnce()
 })

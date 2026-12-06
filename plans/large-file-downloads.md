@@ -366,15 +366,22 @@ Depends on: 3
 Depends on: none. It changes only `desktop/`, and the download address
 that it watches already exists, so it runs beside Milestones 3 and 4.
 
-- [ ] Add the `download` action of design call 10 to
+- [x] Add the `download` action of design call 10 to
       `desktop/src/navigation.ts`, with tests.
-- [ ] The main process reads the address with the Origin of the Mac app,
+- [x] The main process reads the address with the Origin of the Mac app,
       asks for the place in a save dialog with the file name as default,
       streams the body to a temporary file beside it, and renames it when
       the body ends. It shows the progress on the Dock icon. When the read
       fails, it removes the temporary file and shows a message box: "The
       download didn't finish. Try again."
-- [ ] Update `desktop/README.md`.
+- [x] Update `desktop/README.md`.
+
+Calls of the implementor, 6 December 2026: the Dock shows the latest
+active download, the save dialog opens before the request, a matching
+redirect starts no download, and an empty or unsafe name saves as
+`download`. The new file gets mode 0600. Not tested: the native save
+dialog and the Dock progress on a real Mac, because this cloud computer
+has no macOS and no `xvfb-run`.
 
 ## Milestone 6: Remove the save from memory in the Mac app
 

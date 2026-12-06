@@ -23,6 +23,11 @@ import { startMacDevice } from './device/main.js'
 import { workspaceDeviceAddress } from './device/notification.js'
 import { installDownloads } from './downloads.js'
 import { exportHandler, registerScheme } from './export-handler.js'
+import {
+  createDownloadProgress,
+  downloadFile,
+  nodeDownloadFileSystem,
+} from './file-download.js'
 import { offerApplicationsMoveAtLaunch } from './install-location-prompt.js'
 import { startDesktop } from './lifecycle.js'
 import { installMenu } from './menu.js'
@@ -64,10 +69,33 @@ const createAppWindow = () => {
     warn,
   })
   active = window
+  const progress = createDownloadProgress({
+    set: (value, mode) => {
+      if (!window.isDestroyed()) window.setProgressBar(value, { mode })
+    },
+    clear: () => {
+      if (!window.isDestroyed()) window.setProgressBar(-1)
+    },
+  })
   installNavigation(window.webContents, configuration.appOrigin, {
     load: (url) => window.loadURL(url),
     external: (url) => shell.openExternal(url),
     signIn: (code) => signIn.start(code),
+    download: (url) =>
+      downloadFile(url, {
+        appOrigin: configuration.appOrigin,
+        fetch: (request) => window.webContents.session.fetch(request),
+        saveDialog: (options) => dialog.showSaveDialog(window, options),
+        files: nodeDownloadFileSystem(),
+        progress,
+        message: (message) =>
+          dialog.showMessageBox(window, {
+            type: 'error',
+            title: productName,
+            message,
+            buttons: ['OK'],
+          }),
+      }),
     preview: (url) =>
       openPreviewInBrowser(url, {
         appOrigin: configuration.appOrigin,
