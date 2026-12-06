@@ -1,16 +1,58 @@
 import type { HttpFetch } from '../env'
+import { HttpError } from '../http'
 import { chatGptEditBody } from './image-edit-body'
 import { imageError } from './image-errors'
-import type { ImageInput } from './image-input'
+import type { ImageInput, ImageUpload } from './image-input'
 
-function imageFields(input: ImageInput) {
+function fields(input: ImageInput) {
   return {
-    model: 'gpt-image-2',
+    model: input.model,
     background: 'opaque',
     prompt: input.prompt,
     size: input.size,
     quality: input.quality,
   }
+}
+
+function fieldPart(name: string, value: string, boundary: string): Uint8Array {
+  return new TextEncoder().encode(
+    `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`,
+  )
+}
+
+function apiEditBody(
+  input: ImageInput,
+  boundary: string,
+  signal: AbortSignal,
+): ReadableStream<Uint8Array> {
+  const body = (async function* () {
+    const values = fields(input)
+    for (const [name, value] of Object.entries(values))
+      yield fieldPart(name, value, boundary)
+    let index = 0
+    for await (const reference of input.upload.references()) {
+      signal.throwIfAborted()
+      yield new TextEncoder().encode(
+        `--${boundary}\r\nContent-Disposition: form-data; name="image[]"; filename="reference-${++index}.${reference.kind}"\r\nContent-Type: image/${reference.kind}\r\n\r\n`,
+      )
+      for await (const chunk of reference.body) {
+        signal.throwIfAborted()
+        yield chunk
+      }
+      yield new TextEncoder().encode('\r\n')
+    }
+    yield new TextEncoder().encode(`--${boundary}--\r\n`)
+  })()
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const next = await body.next()
+      if (next.done) controller.close()
+      else controller.enqueue(next.value)
+    },
+    async cancel() {
+      await body.return(undefined)
+    },
+  })
 }
 
 export function imageRequest(
@@ -19,21 +61,27 @@ export function imageRequest(
   headers: Headers,
   signal: AbortSignal,
 ): Request {
-  const fields = imageFields(input)
-  const init = { method: 'POST', redirect: 'manual' as const, headers, signal }
-  if (input.references.length === 0) {
+  const edit = input.upload.hasReferences
+  const init = {
+    method: 'POST',
+    redirect: 'manual' as const,
+    headers,
+    signal,
+    duplex: 'half' as const,
+  }
+  if (!edit) {
     headers.set('Content-Type', 'application/json')
     return new Request(`${base}/generations`, {
       ...init,
-      body: JSON.stringify(fields),
+      body: JSON.stringify(fields(input)),
     })
   }
-  const form = new FormData()
-  for (const [name, value] of Object.entries(fields)) form.set(name, value)
-  input.references.forEach(({ file, kind }, index) => {
-    form.append('image[]', file, `reference-${index + 1}.${kind}`)
+  const boundary = `conductive-image-${crypto.randomUUID()}`
+  headers.set('Content-Type', `multipart/form-data; boundary=${boundary}`)
+  return new Request(`${base}/edits`, {
+    ...init,
+    body: apiEditBody(input, boundary, signal),
   })
-  return new Request(`${base}/edits`, { ...init, body: form })
 }
 
 export function chatGptImageRequest(
@@ -42,24 +90,24 @@ export function chatGptImageRequest(
   headers: Headers,
   signal: AbortSignal,
 ): Request {
-  const fields = imageFields(input)
-  const edit = input.references.length > 0
-  const body = edit
-    ? chatGptEditBody(fields, input.references, signal)
-    : JSON.stringify(fields)
+  const edit = input.upload.hasReferences
   headers.set('Content-Type', 'application/json')
   const init = {
     method: 'POST',
-    redirect: 'manual' as const,
-    duplex: 'half' as const,
+    redirect: 'manual',
+    duplex: 'half',
     headers,
     signal,
-    body,
-  }
+    body: edit ? chatGptEditBody(input, signal) : JSON.stringify(fields(input)),
+  } as const
   return new Request(`${base}/${edit ? 'edits' : 'generations'}`, init)
 }
 
-export async function fetchImageUpstream(fetch: HttpFetch, request: Request) {
+export async function fetchImageUpstream(
+  fetch: HttpFetch,
+  request: Request,
+  upload?: ImageUpload,
+) {
   if (request.signal.aborted) throw imageError('image_upstream_unavailable')
   try {
     const response = await fetch(request)
@@ -68,7 +116,12 @@ export async function fetchImageUpstream(fetch: HttpFetch, request: Request) {
       throw imageError('image_upstream_unavailable')
     }
     return response
-  } catch {
+  } catch (error) {
+    if (upload?.failure) {
+      upload.abort(upload.failure)
+      throw upload.failure
+    }
+    if (error instanceof HttpError) throw error
     throw imageError('image_upstream_unavailable')
   }
 }
@@ -78,7 +131,8 @@ export async function dispatchImage(
   fetch: HttpFetch,
   request: Request,
   confirmTurn: () => Promise<void>,
+  upload?: ImageUpload,
 ): Promise<Response> {
   await confirmTurn()
-  return fetchImageUpstream(fetch, request)
+  return fetchImageUpstream(fetch, request, upload)
 }

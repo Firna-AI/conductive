@@ -77,14 +77,17 @@ export async function imageRouteFixture(harness: TestHarness) {
     messageIds: [messageId],
   })
   await fixture.drain()
-  const direct = vi.fn<HttpFetch>().mockImplementation(async () => imageReply())
-  const egress = vi
-    .fn<HttpFetch>()
-    .mockImplementation(async (request) =>
-      new URL(request.url).pathname === codexTokenPaths.accounts
-        ? chatGptAccounts()
-        : imageReply(),
-    )
+  const direct = vi.fn<HttpFetch>().mockImplementation(async (request) => {
+    await request.clone().arrayBuffer()
+    return imageReply()
+  })
+  const egress = vi.fn<HttpFetch>().mockImplementation(async (request) => {
+    if (new URL(request.url).pathname !== codexTokenPaths.accounts)
+      await request.clone().arrayBuffer()
+    return new URL(request.url).pathname === codexTokenPaths.accounts
+      ? chatGptAccounts()
+      : imageReply()
+  })
   const env: AppEnv = {
     ...fixture.env,
     WORKSPACES: harness.native.bindings.WORKSPACES,
@@ -107,6 +110,7 @@ export async function imageRouteFixture(harness: TestHarness) {
         signal?: AbortSignal
         method?: string
         path?: string
+        contentType?: string
       } = {},
     ) => {
       const headers = new Headers({ 'ChatGPT-Account-Id': 'supplied-account' })
@@ -115,15 +119,18 @@ export async function imageRouteFixture(harness: TestHarness) {
       const turnId = options.turnId === undefined ? turn.turnId : options.turnId
       if (token) headers.set('Authorization', `Bearer ${token}`)
       if (turnId) headers.set(TOOL_TURN_HEADER, turnId)
+      if (options.contentType) headers.set('Content-Type', options.contentType)
+      const init = {
+        method: options.method ?? 'POST',
+        headers,
+        body,
+        signal: options.signal,
+        duplex: 'half' as const,
+      }
       return app.fetch(
         new Request(
           `${MACHINE_ORIGIN}${options.path ?? MACHINE_PATHS.generateImage}`,
-          {
-            method: options.method ?? 'POST',
-            headers,
-            body,
-            signal: options.signal,
-          },
+          init,
         ),
         env,
         tasks.execution,

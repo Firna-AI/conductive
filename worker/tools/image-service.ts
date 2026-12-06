@@ -36,8 +36,14 @@ export async function generateImage(
   const headers = new Headers({ Authorization: `Bearer ${login.secret}` })
   const request = imageRequest(openAiImages, call.input, headers, call.signal)
   return readGeneratedImage(
-    await dispatchImage(dependencies.fetch, request, call.confirmTurn),
+    await dispatchImage(
+      dependencies.fetch,
+      request,
+      call.confirmTurn,
+      call.input.upload,
+    ),
     call.signal,
     [login.secret, request.url, new URL(request.url).origin],
+    call.input.model,
   )
 }

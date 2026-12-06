@@ -20,6 +20,10 @@ const errors = {
     502,
     'The image model is not available. A retry does not help.',
   ],
+  image_login_renewed: [
+    409,
+    'The image login was renewed. Send the image call again.',
+  ],
 } as const
 
 export function imageError(code: keyof typeof errors, detail?: string) {

@@ -34,7 +34,7 @@ it('generates on the caller’s Codex API key from a Claude turn', async () => {
   const response = await fixture.request(
     imageForm({
       prompt: PROMPT,
-      model: 'untrusted-model',
+      model: 'gpt-image-2.6-flare',
       background: 'transparent',
       senderId: fixture.owner.id,
     }),
@@ -53,7 +53,7 @@ it('generates on the caller’s Codex API key from a Claude turn', async () => {
   expect(sent.headers.get('authorization')).toBe(`Bearer ${fixture.apiKey}`)
   expect(sent.headers.get('chatgpt-account-id')).toBeNull()
   expect(await sent.json()).toEqual({
-    model: 'gpt-image-2',
+    model: 'gpt-image-2.6-flare',
     background: 'opaque',
     prompt: PROMPT,
     size: 'auto',
@@ -117,7 +117,7 @@ it('sends four raw reference files at the combined byte limit to OpenAI edits', 
   const [[sent]] = fixture.direct.mock.calls
   expect(sent.url).toBe('https://api.openai.com/v1/images/edits')
   const form = await sent.formData()
-  expect(form.get('model')).toBe('gpt-image-2')
+  expect(form.get('model')).toBe('gpt-image-2.6-sunburst')
   expect(form.get('background')).toBe('opaque')
   expect(form.get('prompt')).toBe(PROMPT)
   expect(form.get('size')).toBe('1536x1024')
@@ -265,7 +265,7 @@ it('rejects an upload above the image route body budget', async () => {
   expect(await tooLarge.json()).toMatchObject({
     error: { code: 'body_too_large' },
   })
-  expect(fixture.direct).not.toHaveBeenCalled()
+  expect(fixture.direct).toHaveBeenCalledTimes(1)
 })
 
 it('refuses a provider PNG with only its header', async () => {

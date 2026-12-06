@@ -54,7 +54,7 @@ it('uses ChatGPT account discovery and routes generation through egress', async 
   expect(sent.headers.get('chatgpt-account-id')).toBe(codexAccount.accountId)
   expect(sent.headers.get('x-openai-account-routing-override')).toBe('us')
   expect(await sent.json()).toEqual({
-    model: 'gpt-image-2',
+    model: 'gpt-image-2.6-sunburst',
     background: 'opaque',
     prompt: PROMPT,
     size: 'auto',
@@ -62,7 +62,7 @@ it('uses ChatGPT account discovery and routes generation through egress', async 
   })
 })
 
-it('renews a ChatGPT 401 once and streams JSON references for each edit', async () => {
+it('returns a resend marker after a ChatGPT 401 and renews the login', async () => {
   const fixture = await imageRouteFixture(harness)
   await fixture.connectChatGpt()
   const rotated = codexTestTokens('rotated-access-token')
@@ -88,10 +88,9 @@ it('renews a ChatGPT 401 once and streams JSON references for each edit', async 
   const reply = await fixture.request(
     imageForm({ prompt: PROMPT }, [new Blob([reference]), new Blob([jpeg])]),
   )
-  expect(reply.status).toBe(200)
-  expect(await reply.json()).toEqual({
-    imageBase64: PNG,
-    revisedPrompt: '[redacted] [redacted]',
+  expect(reply.status).toBe(409)
+  expect(await reply.json()).toMatchObject({
+    error: { code: 'image_login_renewed' },
   })
   expect(fixture.direct).toHaveBeenCalledTimes(1)
   expect(fixture.direct.mock.calls[0][0].url).toBe(
@@ -102,17 +101,14 @@ it('renews a ChatGPT 401 once and streams JSON references for each edit', async 
     codexTokenPaths.accounts,
     EDITS,
     codexTokenPaths.accounts,
-    EDITS,
   ])
   expect(requests[1].headers.get('authorization')).toBe(
     `Bearer ${ACCESS_TOKEN}`,
   )
-  const sent = requests[3]
-  expect(sent.headers.get('authorization')).toBe(
-    `Bearer ${rotated.accessToken}`,
-  )
+  const sent = requests[1]
+  expect(sent.headers.get('authorization')).toBe(`Bearer ${ACCESS_TOKEN}`)
   expect(sent.headers.get('chatgpt-account-id')).toBe(codexAccount.accountId)
-  for (const edit of [requests[1], sent]) {
+  for (const edit of [sent]) {
     expect(edit.headers.get('content-type')).toBe('application/json')
     const reader = edit.body?.getReader()
     if (!reader) throw new Error('The edit has no JSON body.')
@@ -124,7 +120,7 @@ it('renews a ChatGPT 401 once and streams JSON references for each edit', async 
     }
     expect(chunks.length).toBeGreaterThan(1)
     expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual({
-      model: 'gpt-image-2',
+      model: 'gpt-image-2.6-sunburst',
       background: 'opaque',
       prompt: PROMPT,
       size: 'auto',
@@ -135,6 +131,34 @@ it('renews a ChatGPT 401 once and streams JSON references for each edit', async 
       ],
     })
   }
+  const failure = await fixture.env.DB.prepare(
+    "SELECT failure_cause AS failureCause FROM agent_logins WHERE user_id = ? AND agent = 'codex'",
+  )
+    .bind(fixture.member.id)
+    .first<{ failureCause: string | null }>()
+  expect(failure?.failureCause).toBeNull()
+})
+
+it('does not renew after a resend marker receives another 401', async () => {
+  const fixture = await imageRouteFixture(harness)
+  await fixture.connectChatGpt()
+  fixture.egress.mockResolvedValueOnce(chatGptAccounts())
+  fixture.egress.mockResolvedValueOnce(new Response('expired', { status: 401 }))
+  const reply = await fixture.request(
+    imageForm({ prompt: PROMPT, resend: true }),
+  )
+  expect(reply.status).toBe(403)
+  expect(await reply.json()).toMatchObject({
+    error: { code: 'image_login_refused' },
+  })
+  expect(fixture.egress).toHaveBeenCalledTimes(2)
+  expect(fixture.direct).not.toHaveBeenCalled()
+  const failure = await fixture.env.DB.prepare(
+    "SELECT failure_cause AS failureCause FROM agent_logins WHERE user_id = ? AND agent = 'codex'",
+  )
+    .bind(fixture.member.id)
+    .first<{ failureCause: string | null }>()
+  expect(failure?.failureCause).toBeNull()
 })
 
 it('returns a login refusal when ChatGPT renewal fails', async () => {
@@ -165,18 +189,26 @@ it('returns a login refusal when ChatGPT rejects the renewed login', async () =>
   fixture.direct.mockResolvedValueOnce(
     Response.json({ access_token: 'renewed-bearer', expires_in: 3600 }),
   )
-  fixture.egress.mockImplementation(async (request) =>
-    new URL(request.url).pathname === codexTokenPaths.accounts
-      ? chatGptAccounts()
-      : new Response('refused', { status: 401 }),
-  )
+  let accountChecks = 0
+  fixture.egress.mockImplementation(async (request) => {
+    if (new URL(request.url).pathname === codexTokenPaths.accounts)
+      return ++accountChecks === 1
+        ? chatGptAccounts()
+        : new Response('refused', { status: 401 })
+    return new Response('refused', { status: 401 })
+  })
   const reply = await fixture.request()
   expect(reply.status).toBe(403)
   expect(await reply.json()).toMatchObject({
     error: { code: 'image_login_refused' },
   })
   expect(fixture.direct).toHaveBeenCalledTimes(1)
-  expect(fixture.egress).toHaveBeenCalledTimes(4)
+  expect(fixture.egress).toHaveBeenCalledTimes(3)
+  const missing = await fixture.request()
+  expect(missing.status).toBe(403)
+  expect(await missing.json()).toMatchObject({
+    error: { code: 'image_login_required' },
+  })
 })
 
 it('refuses a ChatGPT routing destination outside ChatGPT', async () => {

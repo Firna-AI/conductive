@@ -1,5 +1,6 @@
 import type { GenerateImageResponse } from '../../src/shared/generated/GenerateImageResponse'
 import { freshCodexLogin } from '../codex-auth/renew'
+import { failCodexAccessToken } from '../codex-auth/failure'
 import type { CodexTaskOwner } from '../codex-auth/tasks'
 import type { CodexTokens } from '../codex-auth/tokens'
 import type { AppEnv, AppDependencies, HttpFetch } from '../env'
@@ -47,11 +48,17 @@ function backend(value: unknown, accountId: string) {
   }
 }
 
-async function callImageBackend(
+interface AccountRoute {
+  response: Response
+  headers: Headers
+  origin: string
+}
+
+async function accountRoute(
   fetch: HttpFetch,
   tokens: CodexTokens,
-  call: ImageToolCall,
-) {
+  signal: AbortSignal,
+): Promise<AccountRoute> {
   const headers = new Headers({ Accept: 'application/json' })
   setCodexAccountHeaders(headers, tokens)
   const accounts = await fetchImageUpstream(
@@ -59,25 +66,61 @@ async function callImageBackend(
     new Request(accountsUrl, {
       headers,
       redirect: 'manual',
-      signal: call.signal,
+      signal,
     }),
   )
-  if (!accounts.ok) return { response: accounts, url: accountsUrl }
-  const value = await readImageJson(accounts, 1_000_000, call.signal).catch(
+  if (!accounts.ok) {
+    await accounts.body?.cancel().catch(() => undefined)
+    return { response: accounts, headers, origin: 'https://chatgpt.com' }
+  }
+  const value = await readImageJson(accounts, 1_000_000, signal).catch(
     () => null,
   )
   const routing = backend(value, tokens.accountId)
   if (routing.override)
     headers.set('x-openai-account-routing-override', routing.override)
+  return { response: accounts, headers, origin: routing.origin }
+}
+
+function accountFailure(response: Response): never {
+  if (response.status === 403) throw imageError('image_login_refused')
+  throw imageError('image_upstream_unavailable')
+}
+
+async function markRefusedRenewal(
+  env: AppEnv,
+  tasks: CodexTaskOwner,
+  userId: string,
+  accessToken: string,
+): Promise<never> {
+  const saved = await tasks.run(() =>
+    failCodexAccessToken(env, userId, accessToken),
+  )
+  if (saved) throw imageError('image_login_refused')
+  throw imageError('image_upstream_unavailable')
+}
+
+async function paidImage(
+  fetch: HttpFetch,
+  route: AccountRoute,
+  tokens: CodexTokens,
+  call: ImageToolCall,
+) {
   const request = chatGptImageRequest(
-    `${routing.origin}/backend-api/codex/images`,
+    `${route.origin}/backend-api/codex/images`,
     call.input,
-    headers,
+    route.headers,
     call.signal,
   )
   return {
-    response: await dispatchImage(fetch, request, call.confirmTurn),
+    response: await dispatchImage(
+      fetch,
+      request,
+      call.confirmTurn,
+      call.input.upload,
+    ),
     url: request.url,
+    tokens,
   }
 }
 
@@ -89,26 +132,46 @@ export async function generateChatGptImage(
 ): Promise<GenerateImageResponse> {
   const { fetch } = chatGptEgress(env, dependencies)
   const privateValues = [accountsUrl, 'https://chatgpt.com']
-  let failed: string | undefined
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (call.signal.aborted) throw imageError('image_upstream_unavailable')
-    const { senderUserId } = call.turn
-    const tokens = await accessTokens(
+  const { senderUserId } = call.turn
+  let tokens = await accessTokens(env, dependencies, tasks, senderUserId)
+  let route = await accountRoute(fetch, tokens, call.signal)
+  if (route.response.status === 401) {
+    await route.response.body?.cancel().catch(() => undefined)
+    tokens = await accessTokens(
       env,
       dependencies,
       tasks,
       senderUserId,
-      failed,
+      tokens.accessToken,
     )
-    privateValues.push(tokens.accessToken, tokens.refreshToken, tokens.idToken)
-    const { response, url } = await callImageBackend(fetch, tokens, call)
-    privateValues.push(url, new URL(url).origin)
-    if (response.status !== 401) {
-      // The live ChatGPT answer shape is unverified. Read the Images API form.
-      return readGeneratedImage(response, call.signal, privateValues)
-    }
-    await response.body?.cancel().catch(() => undefined)
-    failed = tokens.accessToken
+    route = await accountRoute(fetch, tokens, call.signal)
+    if (route.response.status === 401)
+      await markRefusedRenewal(env, tasks, senderUserId, tokens.accessToken)
   }
-  throw imageError('image_login_refused')
+  if (!route.response.ok) accountFailure(route.response)
+  privateValues.push(tokens.accessToken, tokens.refreshToken, tokens.idToken)
+  const paid = await paidImage(fetch, route, tokens, call)
+  privateValues.push(paid.url, new URL(paid.url).origin)
+  if (paid.response.status === 401) {
+    await paid.response.body?.cancel().catch(() => undefined)
+    if (call.input.resend) throw imageError('image_login_refused')
+    const renewed = await accessTokens(
+      env,
+      dependencies,
+      tasks,
+      senderUserId,
+      tokens.accessToken,
+    )
+    const renewedRoute = await accountRoute(fetch, renewed, call.signal)
+    if (renewedRoute.response.status === 401)
+      await markRefusedRenewal(env, tasks, senderUserId, renewed.accessToken)
+    if (!renewedRoute.response.ok) accountFailure(renewedRoute.response)
+    throw imageError('image_login_renewed')
+  }
+  return readGeneratedImage(
+    paid.response,
+    call.signal,
+    privateValues,
+    call.input.model,
+  )
 }

@@ -20,7 +20,12 @@ it('refuses a valid image in an upstream JSON body above the byte limit', async 
   })
 
   await expect(
-    readGeneratedImage(new Response(body), new AbortController().signal, []),
+    readGeneratedImage(
+      new Response(body),
+      new AbortController().signal,
+      [],
+      'gpt-image-2.6-sunburst',
+    ),
   ).rejects.toMatchObject({
     status: 502,
     code: 'image_upstream_unavailable',

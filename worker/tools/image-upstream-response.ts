@@ -46,7 +46,7 @@ export async function readImageJson(
   return new Response(budgeted).json()
 }
 
-async function refusal(response: Response, signal: AbortSignal) {
+async function refusal(response: Response, signal: AbortSignal, model: string) {
   const { status } = response
   if (status === 401 || status === 429 || status < 400 || status >= 500) {
     await response.body?.cancel().catch(() => undefined)
@@ -63,7 +63,14 @@ async function refusal(response: Response, signal: AbortSignal) {
   )
   if (status === 404 || codes.some((code) => modelRefusals.has(code))) {
     warnWorker({ kind: 'image_model_unavailable' })
-    return imageError('image_model_unavailable')
+    const other =
+      model === 'gpt-image-2.6-flare'
+        ? 'gpt-image-2.6-sunburst'
+        : 'gpt-image-2.6-flare'
+    return imageError(
+      'image_model_unavailable',
+      `The image model ${model} is not available. A retry with it does not help. The other model ${other} can still work.`,
+    )
   }
   if (codes.some((code) => contentRefusals.has(code)))
     return imageError('image_refused')
@@ -78,8 +85,9 @@ export async function readGeneratedImage(
   response: Response,
   signal: AbortSignal,
   privateValues: readonly string[],
+  model: string,
 ): Promise<GenerateImageResponse> {
-  if (!response.ok) throw await refusal(response, signal)
+  if (!response.ok) throw await refusal(response, signal, model)
   const value = await readImageJson(response, IMAGE_REPLY_BYTES, signal).catch(
     () => null,
   )

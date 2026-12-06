@@ -71,14 +71,19 @@ All four lists need only the workspace token. They need no active turn.
 ## Image calls
 
 [Image calls](../../docs/protocol/image-calls.md) gives the inputs, access, and refusals.
+[Image uploads](../../docs/protocol/image-uploads.md) gives the upstream body and renewal rules.
 The machine route checks the workspace token, the active turn, and the current membership of its stored sender.
 Before each paid attempt, it reads the token and sender access first, then reads the calling turn last.
 The entry caps this multipart body at 22,000,000 bytes.
 Its `request` part holds `GenerateImageRequest` as JSON.
 Each `reference` part holds a raw PNG, JPEG, or WebP file.
+The model defaults to `gpt-image-2.6-sunburst` and also accepts
+`gpt-image-2.6-flare`. A resend sets `resend: true`.
 The Worker checks the file signatures. It sends API-key edits with
 multipart `image[]` file parts and streams ChatGPT edits as JSON with
 base64 data URLs in the `images` array.
+It streams each reference once and keeps no image copy. A paid ChatGPT
+401 gives `image_login_renewed` unless the request is a resend.
 
 The current default Codex login of the sender selects the upstream.
 An API key calls OpenAI directly. A ChatGPT sign-in uses the [ChatGPT egress](../model-gateway/chatgpt-egress.md).

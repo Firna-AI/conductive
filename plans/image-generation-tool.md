@@ -428,23 +428,23 @@ Design calls of 5 December 2026, mine:
 
 Depends on: none. The design of this plan gives its contract.
 
-- [ ] Add the optional `model` to the shared request type in
+- [x] Add the optional `model` to the shared request type in
       `crates/cnd-runner-interface/src/tools/images.rs`, as a closed set of
       the two names. Regenerate the TypeScript.
-- [ ] Send the chosen model on both login paths. Keep the
+- [x] Send the chosen model on both login paths. Keep the
       `image_model_unavailable` mapping.
-- [ ] Stream each upload once: run every check, the account routing, and
+- [x] Stream each upload once: run every check, the account routing, and
       the renewal before the first reference byte goes out. Pass the
       reference parts on as they arrive, as multipart for an API key and as
       streamed JSON data URLs for a ChatGPT sign-in. Check the part order,
       the count, the total size, and each file signature on the way. Abort
       the upstream request before its end on a bad input. Keep no copy.
-- [ ] After a 401 on the paid request, renew the login and answer HTTP 409
+- [x] After a 401 on the paid request, renew the login and answer HTTP 409
       `image_login_renewed`.
-- [ ] Save the ChatGPT sign-out only when the account check refuses the
+- [x] Save the ChatGPT sign-out only when the account check refuses the
       renewed login, with the guarded write through the task owner. Map a
       newer login or a running renewal to a retryable error.
-- [ ] Tests for each of these, with fake upstreams, and a memory test that
+- [x] Tests for each of these, with fake upstreams, and a memory test that
       shows that a call holds no whole upload.
 
 ## Milestone 9: The tool for image decisions 3 and 4

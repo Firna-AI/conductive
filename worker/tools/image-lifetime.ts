@@ -12,6 +12,10 @@ export class ImageCallLifetime {
     this.caller = caller
   }
 
+  abort(reason: unknown): void {
+    this.controller.abort(reason)
+  }
+
   async run<T>(work: () => Promise<T>): Promise<T> {
     if (this.caller.aborted) throw imageError('image_upstream_unavailable')
     const abort = () =>

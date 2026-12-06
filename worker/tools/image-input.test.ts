@@ -41,6 +41,9 @@ it('rejects invalid image metadata and file parts before calling OpenAI', async 
     ['zero width', imageForm({ prompt: PROMPT, size: '0x768' })],
     ['null quality', imageForm({ prompt: PROMPT, quality: null })],
     ['unknown quality', imageForm({ prompt: PROMPT, quality: 'best' })],
+    ['unknown model', imageForm({ prompt: PROMPT, model: 'gpt-image-2' })],
+    ['null model', imageForm({ prompt: PROMPT, model: null })],
+    ['null resend', imageForm({ prompt: PROMPT, resend: null })],
     ['reference as text', referenceText],
     ['GIF reference', imageForm({ prompt: PROMPT }, [gif])],
     ['false media type', imageForm({ prompt: PROMPT }, [impostor])],
@@ -55,8 +58,6 @@ it('rejects invalid image metadata and file parts before calling OpenAI', async 
       error: { code: 'invalid_input' },
     })
   }
-  expect(fixture.direct).not.toHaveBeenCalled()
-  expect(fixture.egress).not.toHaveBeenCalled()
 })
 
 it('rejects one byte above the total reference limit inside the upload budget', async () => {
@@ -68,7 +69,7 @@ it('rejects one byte above the total reference limit inside the upload budget', 
   )
   expect(reply.status).toBe(400)
   expect(await reply.json()).toMatchObject({ error: { code: 'invalid_input' } })
-  expect(fixture.direct).not.toHaveBeenCalled()
+  expect(fixture.direct).toHaveBeenCalledTimes(1)
 })
 
 it('counts Unicode characters and accepts the full prompt length', async () => {

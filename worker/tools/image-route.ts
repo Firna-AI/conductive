@@ -23,7 +23,9 @@ export async function generateImageFromTool(
     signal.throwIfAborted()
     const body = request.body?.pipeThrough(new TransformStream(), { signal })
     const init = { body, signal, duplex: 'half' as const }
-    const input = await readImageInput(new Request(request, init))
+    const input = await readImageInput(new Request(request, init), (reason) =>
+      lifetime.abort(reason),
+    )
     signal.throwIfAborted()
     const reply = await services.generateImage({
       turn,
