@@ -40,7 +40,7 @@
   },
   {
     "name": "generate_image",
-    "description": "Make one PNG image with OpenAI gpt-image-2. Needs an active calling turn. The Codex login of the member whose message started the turn pays for the image. A call can take several minutes. Show the saved image in your answer as a Markdown image with the absolute path from the reply.",
+    "description": "Make one PNG image with OpenAI gpt-image-2.6-sunburst or gpt-image-2.6-flare. The default is gpt-image-2.6-sunburst for detailed work. Choose gpt-image-2.6-flare for fast iteration. Needs an active calling turn. The Codex login of the member whose message started the turn pays for the image. A call can take several minutes. Show the saved image in your answer as a Markdown image with the absolute path from the reply.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -49,6 +49,12 @@
           "minLength": 1,
           "maxLength": 32000,
           "description": "Describe the image to make."
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"],
+          "default": "gpt-image-2.6-sunburst",
+          "description": "Use gpt-image-2.6-sunburst for detailed work or gpt-image-2.6-flare for fast iteration."
         },
         "size": {
           "type": "string",

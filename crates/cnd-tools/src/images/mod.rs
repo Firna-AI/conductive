@@ -35,7 +35,7 @@ pub(crate) struct ImageInput {
 
 impl ImageInput {
     pub(crate) fn parse(fields: &Map<String, Value>) -> Result<Self> {
-        if ["size", "quality", "out"]
+        if ["model", "size", "quality", "out"]
             .into_iter()
             .any(|field| fields.get(field).is_some_and(Value::is_null))
         {

@@ -7,12 +7,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 
 use cnd_runner_interface::json::decoder;
+use cnd_runner_interface::tools::images::GenerateImageRequest;
 use cnd_runner_interface::tools::secret_results::RunWithSecretsResult;
 use cnd_runner_interface::tools::secrets::RunWithSecretsResponse;
 
 use crate::call::{Call, Name};
 use crate::error::{Error, ErrorResultExt, InputError, Result};
-use crate::images::{self, ImageInput};
+use crate::images::{self, ImageCancellation, ImageInput};
 use crate::ports::{Http, HttpRequest, HttpResponse, ImageForm, Runtime};
 use crate::process::Process;
 use crate::reply::{self, Reply};
@@ -159,19 +160,18 @@ impl Client {
                 self.configuration.repository_dir.clone(),
             )
             .await?;
-        let request = self.http_request(
-            "/v1/tools/images/generate",
-            ImageForm {
-                request: input.request,
-                references: files.references,
-            },
-        );
-        let response = tokio::select! {
-            biased;
-            _ = cancellation.cancelled() => return Err(Error::ImageCancelled),
-            response = self.http.send_image(request) => response,
+        let mut request = input.request;
+        let response = self
+            .send_image(&request, &files.references, &cancellation)
+            .await?;
+        let response = if image_login_renewed(&response) {
+            request.resend = true;
+            self.send_image(&request, &files.references, &cancellation)
+                .await?
+        } else {
+            response
         };
-        let body = self.response_body(Name::GenerateImage, response)?;
+        let body = self.response_body(Name::GenerateImage, Ok(response))?;
         let (reply, png) =
             tokio::task::spawn_blocking(move || images::read_reply(files.destination, &body))
                 .await
@@ -190,6 +190,26 @@ impl Client {
             Err(error) => return Err(error),
         }
         Ok(Reply::GenerateImage(reply))
+    }
+
+    async fn send_image(
+        &self,
+        request: &GenerateImageRequest,
+        references: &[crate::ports::ImageReference],
+        cancellation: &ImageCancellation,
+    ) -> Result<HttpResponse> {
+        let request = self.http_request(
+            "/v1/tools/images/generate",
+            ImageForm {
+                request: request.clone(),
+                references: references.to_vec(),
+            },
+        );
+        tokio::select! {
+            biased;
+            _ = cancellation.cancelled() => Err(Error::ImageCancelled),
+            response = self.http.send_image(request) => response,
+        }
     }
 
     fn http_request<B>(&self, path: &str, body: B) -> HttpRequest<B> {
@@ -259,6 +279,12 @@ struct Failure {
 struct WorkerFailure {
     code: String,
     message: String,
+}
+
+fn image_login_renewed(response: &HttpResponse) -> bool {
+    response.status == 409
+        && decoder::decode::<Failure>(response.body.as_bytes())
+            .is_ok_and(|failure| failure.error.code == "image_login_renewed")
 }
 
 #[cfg(test)]

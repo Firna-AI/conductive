@@ -80,6 +80,27 @@ async fn image_cli_refuses_a_call_without_an_active_turn() -> Result<()> {
 }
 
 #[tokio::test]
+async fn image_cli_refuses_an_unknown_model_before_calling_the_worker() -> Result<()> {
+    let directory = tempfile::tempdir().internal()?;
+    let listener = TcpListener::bind("127.0.0.1:0").await.internal()?;
+    let mut command = connected(&listener, directory.path())?;
+    command.args([
+        "images",
+        "generate",
+        "--prompt",
+        "A red cube",
+        "--model",
+        "unknown-model",
+    ]);
+    refuse_without_http(
+        command,
+        &listener,
+        "invalid_input: Check the image request fields. Use --help for options.",
+    )
+    .await
+}
+
+#[tokio::test]
 async fn image_cli_refuses_an_unwritable_folder_before_calling_the_worker() -> Result<()> {
     if rustix::process::geteuid().is_root() {
         eprintln!("Skipping the unwritable image folder check because root can write to it.");
@@ -177,7 +198,7 @@ async fn image_mcp_keeps_a_worker_refusal_code_and_message() -> Result<()> {
 async fn image_mcp_refuses_explicit_null_options_before_calling_the_worker() -> Result<()> {
     let directory = tempfile::tempdir().internal()?;
     let listener = TcpListener::bind("127.0.0.1:0").await.internal()?;
-    for field in ["size", "quality", "out"] {
+    for field in ["model", "size", "quality", "out"] {
         let command = connected(&listener, directory.path())?;
         let mut fields = json!({"prompt":"A red cube"});
         fields[field] = Value::Null;

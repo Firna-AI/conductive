@@ -24,6 +24,7 @@ pub struct HttpRequest<Body = Option<String>> {
 }
 
 /// The raw file format identified from a reference's signature.
+#[derive(Clone)]
 pub enum ImageFormat {
     /// Portable Network Graphics.
     Png,
@@ -34,6 +35,7 @@ pub enum ImageFormat {
 }
 
 /// A checked reference file for one multipart part.
+#[derive(Clone)]
 pub struct ImageReference {
     /// Format found in the file header.
     pub format: ImageFormat,

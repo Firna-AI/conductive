@@ -451,10 +451,10 @@ Depends on: none. The design of this plan gives its contract.
 
 Depends on: 8
 
-- [ ] Add the `model` input to the MCP schema and `--model` to the CLI,
+- [x] Add the `model` input to the MCP schema and `--model` to the CLI,
       with help and descriptions.
-- [ ] On `image_login_renewed`, send the same files once more.
-- [ ] Tests for both adapters.
+- [x] On `image_login_renewed`, send the same files once more.
+- [x] Tests for both adapters.
 
 ## Milestone 10: Verification, review, and pull request
 

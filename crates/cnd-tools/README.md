@@ -54,7 +54,8 @@ The CLI prints that message and exits 1. MCP returns the status with `isError: t
 one PNG. They need `CONDUCTIVE_IMAGE_TOOL=1` and an active turn.
 MCP lists the tool only with that flag. The call can take several minutes.
 The optional model is `gpt-image-2.6-sunburst`, the default, or
-`gpt-image-2.6-flare`.
+`gpt-image-2.6-flare`. Use sunburst for detailed work and flare for fast
+iteration.
 Both adapters check that they can write to the output folder before they
 send raw references as multipart files. When the Worker answers
 `image_login_renewed`, they send the same request once more with

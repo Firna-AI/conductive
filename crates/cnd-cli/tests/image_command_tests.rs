@@ -14,8 +14,12 @@ use cnd_tools::error::{Error, ErrorResultExt, Result};
 
 #[path = "image/cancellation_tests.rs"]
 mod cancellation_tests;
+#[path = "image/model_tests.rs"]
+mod model_tests;
 #[path = "image/output_tests.rs"]
 mod output_tests;
+#[path = "image/retry_tests.rs"]
+mod retry_tests;
 #[path = "image/validation_tests.rs"]
 mod validation_tests;
 #[path = "support/worker.rs"]
@@ -155,7 +159,8 @@ async fn image_cli_keeps_help_available_without_a_login() -> Result<()> {
     assert_eq!(output.stderr, b"");
     let help = String::from_utf8(output.stdout).internal()?;
     assert!(help.contains("conductive images generate --prompt TEXT"));
-    assert!(help.contains("gpt-image-2"));
+    assert!(help.contains("gpt-image-2.6-sunburst"));
+    assert!(help.contains("gpt-image-2.6-flare"));
     Ok(())
 }
 

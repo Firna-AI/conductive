@@ -81,7 +81,7 @@ fn name(group: &str, verb: &str) -> Result<Name> {
 fn options(name: Name) -> Vec<&'static str> {
     let options = match name {
         Name::ListSecrets | Name::RunWithSecrets => "",
-        Name::GenerateImage => "prompt size quality reference out",
+        Name::GenerateImage => "prompt model size quality reference out",
         Name::CreateWorkspace => {
             "repository message message-file agent model effort fast section parent name first-session-title request-id start-branch base-branch"
         }
@@ -203,7 +203,8 @@ pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
             value,
         );
     }
-    if fields.contains_key("agent") || fields.contains_key("model") {
+    if name != Name::GenerateImage && (fields.contains_key("agent") || fields.contains_key("model"))
+    {
         let mut model = Map::new();
         if let Some(value) = fields.remove("agent") {
             model.insert("agent".into(), value);
