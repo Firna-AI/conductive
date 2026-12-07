@@ -115,8 +115,8 @@ in the `boat` account, when the deploy run asks. The software image holds
 the base image and a release of this software, and no org data. A build of
 an org on `boat` without an org image starts from it. That build then
 installs only the parts that a newer release changed. A first build of an
-org on another account, such as `e2b`, starts from the base image of that
-account, and installs this software.
+org on another account, such as `e2b` or `instabox`, starts from the base
+image of that account, and installs this software.
 
 ## Agents and ports
 
@@ -175,7 +175,8 @@ sandbox.
   the runner.
 - The definitions, the receipts, and the logs live only in runtime storage,
   in the memory of the sandbox. No disk, saved snapshot, or org image
-  holds them. A stop of the sandbox ends each unit and discards this data.
+  holds them. A cold stop of the sandbox ends each unit and discards this
+  data. A memory stop keeps them with the rest of the memory.
 - The runner reports the services, and it links each listening port to
   its service, as
   [Ports of services](../protocol/listening-ports.md#ports-of-services)

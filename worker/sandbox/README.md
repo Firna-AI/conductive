@@ -83,6 +83,8 @@ The `boat` account, `DEFAULT_PROVIDER_ACCOUNT` in
 A Boat entry has `kind`, `apiKey`, and `orgId`.
 An E2B entry has `kind`, `apiKey`, `domain`, and `templateId`.
 [The E2B account](#the-apps-e2b-account) gives its setup.
+An Instabox entry has `kind`, `apiKey`, and `baseSnapshotId`.
+[The Instabox account](#the-apps-instabox-account) gives its setup.
 The parser retains valid entries and warns safely about malformed entries.
 It always replaces a supplied `boat` entry with the pinned credentials.
 
@@ -139,6 +141,19 @@ Ask E2B for filesystem-only pause and snapshots, and the required disk size.
 Use E2B Pro before real org use.
 The [deployment guide](../../docs/deployment.md) gives the deployment inputs and requirements.
 The [E2B README](e2b/README.md) gives its fixed control routes and recovery rules.
+
+## The app's Instabox account
+
+Put the `instabox` entry in the same JSON `SANDBOX_PROVIDER_ACCOUNTS` Worker secret.
+The client calls only the fixed origin `https://api.instabox.sh`.
+The `baseSnapshotId` names the base snapshot that the operator script under `image/instabox/` builds.
+The API key stays inside the Worker.
+The client stores each private port token encrypted in D1, because Instabox returns it only once.
+It sends that token only as the `__Host-instabox_port_auth` cookie, and the
+[port credential](#port-credentials) strips that cookie both ways.
+[The app's Instabox account](../../docs/sandbox-provider-accounts.md#the-apps-instabox-account)
+gives the setup and the steps before a real org.
+No Instabox client exists in this area yet, so the parser drops an `instabox` entry with a warning.
 
 ## Response byte limits
 

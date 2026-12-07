@@ -291,9 +291,13 @@ The computer stops after a set time without user activity and without a running 
 An open tab alone does not keep it running.
 Using a port preview or the preview of an HTML file does not keep it running either.
 A normal stop keeps its files, sessions, and chat history.
+On some cloud computers, it also keeps the running programs, such as services, servers, and the commands in your terminals.
+They go on after **Resume**, and the stopped bar says that your running programs are saved.
+In a rare case, the cloud computer still starts fresh at that resume.
 Services do not count as activity and never keep the computer running.
-The stop ends every service and discards its saved command, settings, and logs.
-Start needed services again after **Resume**.
+A stop that ends every program ends every service and discards its saved command, settings, and logs.
+Archive, a suspension, and the deletion of an org always end every program.
+Start needed services again after such a stop.
 
 Open a stopped workspace to start its computer again.
 If it stops while the workspace is open, select **Resume**, or open a file, a change, or a skill.
@@ -455,7 +459,7 @@ The pull request bar then follows the new branch without a pull request.
 Each idle shell in the old folder moves to the new folder, and a line that you typed but did not send is cleared.
 A shell that runs a command keeps its folder.
 File tabs of the old repository close.
-The startup script runs in the new folder at the next start.
+The startup script runs in the new folder at the next start or resume, unless its programs still run.
 The old branch, its pull request, and the files in the old folder stay.
 If the pull request was queued, it leaves the merge queue.
 

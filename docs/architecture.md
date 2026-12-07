@@ -1,7 +1,8 @@
 # Architecture
 
 Conductive is a coding tool at `conductive.build`. Each workspace has its
-own cloud computer, a sandbox on Boat or E2B, and one branch at a time. It
+own cloud computer, a sandbox on Boat, E2B, or Instabox, and one branch at
+a time. It
 can hold one task after another. Agents powered by Claude and Codex work
 only in the sandbox. The user follows them in the browser or in the Mac
 app, which shows the web app. Automations also start agents without a
@@ -84,13 +85,14 @@ each feature.
 - **Default login:** the agent login that a new session of a member takes,
   as [The default login](protocol/org-logins.md#the-default-login) says.
 - **Provider account:** an account of the app with a sandbox provider:
-  `boat` with Boat, or `e2b` with E2B. Each org runs in one provider
-  account at a time, the account of the org. Each workspace keeps the
-  account that it started on. The Worker holds the credentials of each
-  account, and reaches it through its own client.
-- **Boat key** and **E2B key:** the one key of the app's account with Boat
-  or with E2B. Each key reaches every sandbox and every org image of the
-  orgs on its account. Each is a Worker secret.
+  `boat` with Boat, `e2b` with E2B, or `instabox` with Instabox. Each org
+  runs in one provider account at a time, the account of the org. Each
+  workspace keeps the account that it started on. The Worker holds the
+  credentials of each account, and reaches it through its own client.
+- **Boat key**, **E2B key**, and **Instabox key:** the one key of the
+  app's account with Boat, E2B, or Instabox. Each key reaches every
+  sandbox and every org image of the orgs on its account. Each is a
+  Worker secret.
 - **Weights:** the chance, in percent, that a new org gets each provider
   account. An operator sets them.
 - **Switch:** the change of the provider account of one org by an
@@ -98,8 +100,8 @@ each feature.
   members do not see that build. New workspaces of the org start on the
   new account when that build succeeds, as
   [Switch account](protocol/switch-account.md) says.
-- **Sandbox:** the cloud computer of one workspace, on Boat or on E2B. The
-  product calls it a cloud computer or a sandbox.
+- **Sandbox:** the cloud computer of one workspace, on Boat, E2B, or
+  Instabox. The product calls it a cloud computer or a sandbox.
 - **Org image:** the saved snapshot that every new sandbox of an org starts
   from. It holds a prepared copy of each repository that the org chose
   when the build of the image began.
@@ -141,6 +143,14 @@ each feature.
 - **Start:** each create or resume of a sandbox, also the sandbox of a
   build, a refresh, or a software image build. Each provider account of
   the app limits the starts of its orgs.
+- **Memory stop** and **cold stop:** the two kinds of stop of a sandbox.
+  Both keep its disk. A memory stop also keeps its memory, so that its
+  running programs go on at the next resume, a memory resume. A cold stop
+  ends every process, as
+  [Memory stops and cold stops](protocol/stop-and-resume.md#memory-stops-and-cold-stops)
+  says.
+- **Cold boot:** a start in which no program from before goes on, such as
+  a create or a resume after a cold stop.
 - **Plan:** what an org pays for each month, with the cloud hours that it
   includes: Free, Plus, Pro, or Ultra. [Pricing](protocol/pricing.md)
   states the plans. Billing has not started, so no org has a plan yet.
@@ -169,9 +179,10 @@ each feature.
 The [components page](architecture/components.md) describes each
 component and its responsibilities. It covers the apps, the Worker and
 its storage, the sandbox providers, the sandbox software, and the external
-services. The [sandbox software page](architecture/sandbox-software.md)
-describes the two programs in each sandbox, their releases, and their
-updates.
+services. The [sandbox providers page](architecture/sandbox-providers.md)
+describes the providers, their accounts, and what each keeps at a stop.
+The [sandbox software page](architecture/sandbox-software.md) describes
+the two programs in each sandbox, their releases, and their updates.
 
 ## Hostnames
 

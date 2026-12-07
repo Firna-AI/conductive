@@ -232,9 +232,9 @@ Use the provider's controls to revoke exposed logins or tokens.
 Archive stops its cloud computer and ends that workspace's connection access.
 It also revokes that workspace's token, including copies used to read other chats.
 The cloud computer keeps its disk files for 14 days.
-Those files can still hold copied credentials during that window.
+Those files can still hold copied credentials during that window, and so can the memory that an earlier stop kept.
 Restore leaves the computer stopped.
-Its next resume gives it a new workspace token.
+Its next resume starts the computer fresh and gives it a new workspace token.
 Archive and Restore do not revoke logins or GitHub tokens already copied elsewhere.
 
 - [Replace an agent login](/docs/agent-logins#replace-or-remove-a-login)
@@ -268,7 +268,10 @@ It also hides them in server and service details and service logs in **Preview**
 The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
 It starts on for a new variable.
 Conductive hides these values before shortening program names, folders, and service details for display.
-Values and marks changed in settings apply at the computer's next start.
+Changed values reach the programs that start after the computer's next start or resume.
+Programs that kept running keep their old values.
+A changed mark applies at the next start or resume.
+A value that was secret at an earlier start stays hidden until a stop ends every program.
 Earlier chat and logs keep their text.
 
 Changed or encoded values can still appear.
@@ -282,7 +285,7 @@ Queue prompts use pull request numbers and commits in Git commands.
 ## Understand services
 
 A service is a named program that runs outside an agent turn.
-It uses the org environment values installed at this computer start, plus values supplied for that service.
+It uses the org environment values that the computer had when the service started, plus values supplied for that service.
 It does not inherit the agent's credentials, turn context, or secrets added to an approved command.
 Services run as the same computer user as the other programs.
 Their code can still read available files and credentials, including those of later turns.
@@ -417,8 +420,9 @@ Keep the app open and retry if a permission change takes effect but cannot save.
 
 A normal computer stop keeps its files and sessions.
 The chat stays readable while the computer is stopped.
-The stop ends all services and discards their saved commands, settings, and logs.
-Services do not restart themselves after a resume.
+On some cloud computers, a stop after a time without use can also keep the running programs and services.
+A stop that ends every program ends all services and discards their saved commands, settings, and logs.
+Services do not restart themselves after such a stop.
 
 Archive stops the computer and keeps it and its files for 14 days.
 Its chat stays read-only, with no file lists or tools.

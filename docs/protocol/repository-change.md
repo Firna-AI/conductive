@@ -136,8 +136,9 @@ names a decision of the change that added this action.
   seconds in most cases. Progress in every tab was rejected for now,
   because it needs new events from the Worker.
 - The change does not run the startup script. The next start or resume
-  runs it in the new folder. Reason: the script can start services that
-  already run.
+  runs it in the new folder, unless its programs still run after a memory
+  stop, as [The startup script](startup-script-and-env-vars.md#the-startup-script)
+  says. Reason: the script can start services that already run.
 
 ## The question
 

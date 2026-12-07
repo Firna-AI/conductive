@@ -108,8 +108,8 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
   in the same way. The relay forwards each of its requests to the file
   server of the agent runner, which reads the files of the repository.
 - For a sandbox on Boat, the Worker asks Boat for a short-lived desktop
-  URL, and the browser shows Boat's desktop stream. A sandbox on E2B has
-  no desktop stream. The app hides the Desktop tool for now.
+  URL, and the browser shows Boat's desktop stream. A sandbox on E2B or
+  Instabox has no desktop stream. The app hides the Desktop tool for now.
 
 ## GitHub events
 
@@ -201,9 +201,15 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
 
 - The Durable Object stops a sandbox when the stop rule of
   [Stop and resume](../protocol/stop-and-resume.md) says so.
+- On E2B and Instabox, that stop keeps the memory of the sandbox, so its
+  programs go on at the resume. Archive, a suspension, and an org deletion
+  stop it cold, as
+  [Memory stops and cold stops](../protocol/stop-and-resume.md#memory-stops-and-cold-stops)
+  says.
 - On Boat, near day 14 of a stop, the app starts the sandbox briefly and
-  stops it again, so that Boat keeps its disk (decision 43). E2B keeps a
-  stopped sandbox with no time limit, so it gets no such restart.
+  stops it again, so that Boat keeps its disk (decision 43). E2B and
+  Instabox keep a stopped sandbox with no time limit, so they get no such
+  restart.
 - Archive stops a running sandbox at once, and keeps the sandbox. The
   Durable Object deletes it 14 days after the Archive, unless a member
   restores the workspace first, as

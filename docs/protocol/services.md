@@ -16,7 +16,9 @@ runner, the Worker, and the app, and older software. This doc belongs to
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A services
 decision number, such as services decision 19, names a decision of the
-change that adds services. The
+change that adds services. An instabox decision number names a decision
+of the change that adds Instabox as the third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says. The
 [mockup catalogue](../mockups/catalogue-workspace-tools.md) draws the
 services at `app/tools/services` and its child pages.
 
@@ -52,14 +54,17 @@ services at `app/tools/services` and its child pages.
   runner. So a crash, a restart, an update, and a move of the runner end no
   service. [Restart](restart-the-software.md#restart) in the workspace
   header ends no service either.
-- A service runs until a Stop, the end of its own process, or the stop of
-  the cloud computer.
-- A stop of the cloud computer ends each service, with its definition, its
-  log, and its record (services decision 19 A). Each kind of stop does
-  this, such as the idle stop, Archive, and a suspension.
-- A resume starts no service. A new run of the cloud computer starts with
-  no services. A member or an agent starts each service that they need
-  again.
+- A service runs until a Stop, the end of its own process, or a cold stop
+  of the cloud computer.
+- A cold stop of the cloud computer ends each service, with its
+  definition, its log, and its record (services decision 19 A). A memory
+  stop keeps each of them, and the run goes on at the resume with the same
+  generation, as
+  [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
+  says (instabox decisions 3 C and 6 A).
+- A resume starts no service. After a cold stop, the cloud computer starts
+  with no services. A member or an agent starts each service that they
+  need again.
 - A restore of services after a resume was not chosen for the first
   release (services decision 19 A). Reason: it needs protected saved
   definitions, and a start after the normal startup.
@@ -69,7 +74,7 @@ services at `app/tools/services` and its child pages.
 - Reason: an automatic retry hides a failure, and it can run a broken
   command again and again.
 - No call and no control removes a service (services decision 19 A). Its
-  record stays until the stop of the cloud computer. A Start reuses its
+  record stays until a cold stop of the cloud computer. A Start reuses its
   name.
 - Reason: the record keeps the result and the log of the last run for a
   diagnosis. The first release leaves out a Remove control.
@@ -111,8 +116,8 @@ tools that start, list, stop, and restart services, and read their logs.
 
 - A run gets a clean environment (services decision 19 A). It holds these
   values:
-  - the [env vars of the org](workspaces-and-sandboxes.md#startup-script-and-env-vars),
-    as the cloud computer got them at its current start
+  - the [env vars of the org](startup-script-and-env-vars.md#env-vars),
+    as the cloud computer has them when the run starts
   - the explicit values of its definition
   - the base variables of a program of the sandbox user, such as `HOME`
     and `PATH`
@@ -126,8 +131,11 @@ tools that start, list, stop, and restart services, and read their logs.
 - A Start inside a run with secrets is not refused. Its service still gets
   no value of that run, because its environment never comes from the
   caller.
-- A Restart uses the same explicit values. The env vars of the org change
-  only at the next start of the cloud computer.
+- A Restart uses the same explicit values, and the env vars of the org as
+  the cloud computer has them then. A run that goes on through a memory
+  stop keeps the values of its own start, as
+  [A memory resume](startup-script-and-env-vars.md#a-memory-resume) says
+  (instabox decision 7 G).
 - These ways were not chosen (services decision 19 A):
   - A fixed environment with no explicit values. A server then gets no
     env var of the org and no value of its own.
@@ -138,7 +146,7 @@ tools that start, list, stop, and restart services, and read their logs.
 - An inherited environment without the known token names was rejected.
   Such a filter cannot find an approved secret with a name of the project.
 - Risk: a caller can copy a value of a run with secrets into an explicit
-  value. The service then keeps that value until the stop of the cloud
+  value. The service then keeps that value until a cold stop of the cloud
   computer.
 
 ## Out of memory
@@ -168,6 +176,8 @@ tools that start, list, stop, and restart services, and read their logs.
 - The log uses the memory of the cloud computer, not its disk. So no saved
   disk and no snapshot holds it.
 - Reason: output can hold a secret, and a saved disk keeps each file.
+- A memory stop keeps the log with the rest of the memory of the cloud
+  computer, until the resume.
 - A restart of the agent runner loses no output of a service. Reason: the
   unit of the service writes its log, so a restart of the runner breaks no
   output pipe.
@@ -205,8 +215,9 @@ tools that start, list, stop, and restart services, and read their logs.
   - The agent starts a server that a member needs after the reply as a
     service.
   - The agent tells the member the name and the port of such a service. It
-    says that the service runs until the cloud computer stops, and that the
-    use of its preview adds no awake time.
+    says that the service runs until a Stop or the end of its own process,
+    and that a cold stop of the cloud computer ends it (instabox decision
+    11 B). It also says that the use of its preview adds no awake time.
   - Builds, tests, and waits for checks that must finish stay in the turn
     of the agent.
 - [The note](background-work.md#the-note) of a Claude turn gives the same
@@ -230,8 +241,9 @@ tools that start, list, stop, and restart services, and read their logs.
   [Turn tokens in a sandbox](version-pins.md#turn-tokens-in-a-sandbox) and
   [What the workspace tools reach](isolation.md#what-the-workspace-tools-reach)
   give these risks.
-- A service lives longer than a turn. So its code can read the credentials
-  of each later turn, also of the sessions of other members.
+- A service lives longer than a turn, and a memory stop keeps it. So its
+  code can read the credentials of each later turn, also of the sessions
+  of other members.
 - The sandbox user can run a command as root with `sudo`, with no
   password. So the code of a service can do this too.
 - Each process of the sandbox user can make the service calls. So code in

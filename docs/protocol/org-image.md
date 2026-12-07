@@ -41,11 +41,9 @@ the change that adds the [disk line](disk-line.md).
 - The install script prepares the image. It is a script, not a terminal
   session, and it runs only in a build.
 - Bash runs the install script.
-- The Cloud computer tab lists the operating system and software that the
-  base image includes before the install script runs.
-- The base image holds the same operating system and software on each
-  provider. Reason: the Cloud computer tab lists one base image for every
-  org.
+- The base image is the operating system and the software of each
+  sandbox before the install script runs, as
+  [Base image](base-image.md) says.
 - "Build computer" starts a build. A build runs the install script on a
   copy of the image, with every chosen repository cloned (decision 12).
 - A Build computer or a Try again during a switch build waits until that
@@ -217,6 +215,12 @@ the change that adds the [disk line](disk-line.md).
   build too, as
   [Repository changes on GitHub](repository-changes-on-github.md#the-org-image)
   says.
+
+## The base image
+
+[Base image](base-image.md) holds the operating system and the software
+of each sandbox before the install script runs, on each provider, and
+the saved snapshot that is the base image on Instabox.
 
 ## The software image
 

@@ -38,6 +38,9 @@ protocol docs.
 - [Repository folders](../protocol/repository-folders.md): the folder and the
   shell variable of each repository in a sandbox, and the context folder
   of each workspace.
+- [Startup script and env vars](../protocol/startup-script-and-env-vars.md):
+  who changes the scripts and the env vars, when the startup script runs,
+  the values that a sandbox gets, and what a memory resume applies.
 - [Org skills](../protocol/org-skills.md): the skills repository of an
   org and the skills that load, with the linked pages
   [the copy](../protocol/org-skills-copy.md),
@@ -50,8 +53,8 @@ protocol docs.
   - [Workspace list marks](../protocol/workspace-marks.md): GitHub colours,
     agent motion, unread output, and reduced motion.
   - [Stop and resume](../protocol/stop-and-resume.md): the stop of an
-    idle sandbox, the resume, the starts from the agent tools, and the
-    restart near day 14 of a stop.
+    idle sandbox, the memory stops and the cold stops, the resume, the
+    starts from the agent tools, and the restart near day 14 of a stop.
     - [Disk line](../protocol/disk-line.md): the disk line that keeps each
       saved disk small enough to resume, the line of each provider, the
       hold that keeps it, a disk above the line, when the line applies,

@@ -156,18 +156,21 @@ Use startup commands for work that needs those values.
 
 Use **Startup script** for commands needed when you start or resume a workspace.
 Bash runs it in the workspace's selected repository folder.
+It runs when a workspace starts or resumes, unless its programs still run.
 
 1. Enter the commands under **Startup script**.
 2. Select **Save script**.
 
 The changed script applies when a workspace next starts or resumes.
+Programs that the old script started stop first if they still run.
 It does not rerun just because you saved it while a computer was running.
 Archive and Restore do not run this script.
 
 Use a [service](/docs/terminal-and-previews#run-a-server-as-a-service) for a server that you need after an agent replies.
 Services keep running through software updates and **Restart** in the workspace header.
-A computer stop discards their saved commands, settings, and logs.
-Services do not restore themselves after **Resume**.
+On some cloud computers, a stop after a time without use can keep the services, and they go on after **Resume**.
+A stop that ends every program discards their saved commands, settings, and logs.
+Services do not restore themselves after such a stop.
 
 ## Set environment variables
 
@@ -181,11 +184,13 @@ A new variable starts with **Secret** on.
 Use a row's change action to replace its value.
 Saved values stay hidden in settings, including values without the **Secret** mark.
 
-Values and marks apply at the next start of each workspace's computer.
+Changed values reach the programs that start after the next start or resume of each workspace's computer.
+Programs that kept running keep their old values.
+A changed **Secret** mark applies at the next start or resume.
 Every workspace receives the org's environment values, except values with a name that Conductive sets itself.
 Agents and members with terminal access can read the values that the computer receives.
 
-Services use the org values installed at this computer start, plus values supplied for the service.
+Services use the org values that the computer had when the service started, plus values supplied for the service.
 They do not inherit the agent's credentials, turn context, or secrets added to an approved command.
 They still share the computer's files and available credentials, as [Understand services](/docs/security#understand-services) says.
 
@@ -458,7 +463,7 @@ A new build does not replace the existing computer.
 
 Conductive's own software updates itself in existing cloud computers.
 Fixes need no new workspace or manual install.
-The software checks for a newer release when it starts, including at each cloud computer start, and every 10 minutes while it runs.
+The software checks for a newer release when it starts, and every 10 minutes while it runs.
 It downloads a newer release in the background.
 A start never waits for a download of a newer release.
 If a software part of the release that starts is missing, the start downloads that part again first.
@@ -470,7 +475,8 @@ The update never interrupts a running turn.
 Agents keep their context.
 Programs that agents started, including development servers, keep running.
 Terminals keep running.
-Terminal and preview software update when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at the next cloud computer start.
+Terminal and preview software update when Conductive [restarts its software](/docs/workspaces#restart-the-software).
+They also update when the cloud computer starts after a stop that ended every program.
 
 To apply the newest release now, select the state in the workspace header, then **Restart**.
 Restart first downloads the newest release, for up to 60 seconds, as [Restart the software](/docs/workspaces#restart-the-software) says.

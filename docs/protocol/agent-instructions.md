@@ -176,8 +176,8 @@ says.
   the agent that cause (stop diagnostics decision 4 A).
 - Reason for the disk guidance: an agent meets the line as a failed write,
   often in a build, so the guidance tells it how to make room. Without a
-  line, as on E2B, the instructions hold no disk guidance, because it
-  would be false there.
+  line, as on E2B and Instabox, the instructions hold no disk guidance,
+  because it would be false there.
 - Reason for the screenshot guidance: no member watches the desktop, so
   the screenshot shows the member what the agent saw. The chat shows that
   Markdown image as a picture, as

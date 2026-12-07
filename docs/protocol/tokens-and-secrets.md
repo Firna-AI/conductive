@@ -88,7 +88,13 @@ that doc says.
 - The Durable Object of the workspace hides each exact copy of a secret
   value in the text that screens show from each runner event. It does
   this before it checks, stores, or sends the event. It uses the values
-  and the marks of the last start of the sandbox.
+  and the marks of every start since the last cold boot of the sandbox, as
+  each filter of secret values in this section does (instabox decision
+  7 G). Instabox decision numbers are the decisions of the change that
+  adds Instabox as the third sandbox provider.
+- Reason: a program that kept running through a memory stop can still
+  print an old secret value. So such a value stays hidden until the next
+  cold boot, also after an admin changes it or clears its mark.
 - The Durable Object does this for each runner, also for an older runner
   from an org image or a saved disk. It also hides a copy that consecutive
   text events of one answer split, as

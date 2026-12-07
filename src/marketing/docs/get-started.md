@@ -282,8 +282,10 @@ Existing workspaces keep their files.
 
 Use **Startup script** for commands needed when you start or resume a workspace.
 It starts in the workspace's repository folder.
+It runs when a workspace starts or resumes, unless its programs still run.
 Use **Environment variables** for values your application needs.
-Changed values apply at the next start of each workspace's cloud computer.
+Changed values reach the programs that start after the next start or resume of each workspace's cloud computer.
+Programs that kept running keep their old values.
 Use **Secrets** for keys that agents should use only with a member's approval.
 
 - [Read the Overview](/docs)

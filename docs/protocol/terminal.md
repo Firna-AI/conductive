@@ -131,7 +131,7 @@ terminals at `app/tools` and its child pages.
 - Reason: a + there would open a copy of the first shell. A row with one
   tab, no close button, and no + gives the user nothing.
 - This lasts until the terminal service of a newer release starts, at a
-  later start of the sandbox or at a restart of the software (terminal
+  later cold boot of the sandbox or at a restart of the software (terminal
   tabs decision 6 B). [Restart the software](restart-the-software.md)
   gives each kind of restart that restarts the terminal service. An
   automatic software update brings that release. An install while the

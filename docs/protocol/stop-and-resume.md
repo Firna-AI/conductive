@@ -1,8 +1,9 @@
 # Stop and resume
 
 This doc holds the requirements and the decisions in force for the stop
-and the resume of the sandbox of a workspace. It also covers the restart
-near day 14 of a stop. [Disk line](disk-line.md) states the disk line
+and the resume of the sandbox of a workspace, and for the stops that keep
+memory. It also covers the restart near day 14 of a stop.
+[Disk line](disk-line.md) states the disk line
 that keeps each saved disk small enough to resume. It belongs to
 [Life of a workspace](workspace-life.md). The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
@@ -11,12 +12,15 @@ says. A services decision number names a decision of the change that adds
 [services](services.md). A skill tab decision number names a decision of
 the change that adds [skill tabs](skill-tabs.md). A disk hold decision
 number names a decision of the change that adds the
-[disk line](disk-line.md).
+[disk line](disk-line.md). An instabox decision number names a decision of
+the change that adds Instabox as the third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## The stop
 
 - A sandbox stops after the stop time without user activity on its
-  workspace and without a running agent turn (decisions 11 and 29).
+  workspace and without a running agent turn (decisions 11 and 29). This
+  is the idle stop.
 - The operator sets one stop time for every workspace of every org, on the
   [Settings tab](operator-section.md#the-settings-tab). The choices are 15,
   30, 60, 90, and 120 minutes. The stop time is 30 minutes until an
@@ -47,9 +51,52 @@ number names a decision of the change that adds the
 - A [service](services.md) is not activity either (services decision 1 B).
   Its processes, its output, its reports, and the reads of its log never
   keep a sandbox running, as [Activity](services.md#activity) says.
-- A stop ends every process in the sandbox. Its files and its agent
-  sessions stay. The stop also ends each service, with its definition and
-  its log.
+- The provider also stops each sandbox by itself shortly after the stop
+  time, in case the idle stop of the app fails. This is the backstop of
+  the provider.
+
+## Memory stops and cold stops
+
+- Each stop keeps the files and the agent sessions of the sandbox.
+- A cold stop ends every process in the sandbox. It also ends each
+  service, with its definition and its log.
+- A memory stop keeps every process, so that each program goes on at the
+  resume. Examples are the services, the shells of the terminals with
+  their commands, and the servers that agents started.
+- On each provider that can keep memory, the idle stop and the backstop
+  of the provider are memory stops (instabox decisions 3 C and 6 A). These
+  providers are E2B and Instabox.
+- Each other stop is a cold stop, such as Archive, a suspension, and an
+  org deletion.
+- Reason: a member comes back to the programs that ran before a stop for
+  a time without use. Archive and a suspension still end each program, so
+  their rules stay true.
+- Boat has no memory stop, so each stop on Boat is a cold stop. Reason: a
+  Boat resume within 10 minutes only sometimes gets the same machine back.
+- A cold stop on each provider, a memory stop only on Instabox, a memory
+  stop at each stop, and a memory stop unless the stop revokes the
+  workspace token were rejected.
+- A sandbox that holds memory boots cold at its next resume after an
+  Archive, a suspension, or a revocation of its workspace token (instabox
+  decision 6 A). So no program from before such an action goes on.
+- Risk: in a rare case, the provider loses the memory of a stopped
+  sandbox. Its resume then boots cold, also after a stopped state that
+  said that the running programs are saved (instabox decision 13 A). A
+  fresh start shown for such a resume, and softer words for each memory
+  stop, were rejected.
+- The idle stop never lands in a turn, but the backstop of the provider
+  can. Each stop ends a running turn as stopped, as
+  [The end of the watched turn](session-watches.md#the-end-of-the-watched-turn)
+  says.
+- At a memory resume, the runner ends each turn that the app ended, before
+  it connects again (instabox decision 14 B). Reason: an agent must not
+  go on in a turn that the app already ended. A rule that only keeps the
+  backstop out of a turn, and a turn that stays open through the stop,
+  were rejected.
+- No saved snapshot holds memory. The memory that a stop keeps never
+  starts another sandbox, as
+  [Saved snapshots and saved memory](what-a-sandbox-holds.md#saved-snapshots-and-saved-memory)
+  says.
 
 ## The resume
 
@@ -73,6 +120,10 @@ number names a decision of the change that adds the
   read.
 - When a sandbox stops while its workspace is open, the tab shows the
   stopped state with Resume (decision 11).
+- After a memory stop, the stopped state says "Your files, chat, and
+  running programs are saved." After a cold stop, it says "Your files and
+  chat are saved." So the words say what the stop kept (instabox decision
+  13 A).
 - A resume at once when the tab shows again was rejected. Resume avoids a
   start that the user did not ask for.
 - Opening a file tab, a diff tab, or a [skill tab](skill-tabs.md) also
@@ -136,6 +187,10 @@ number names a decision of the change that adds the
 - While the sandbox is stopped, the chat history shows, and the stopped
   state takes the place of the composer.
 - A resume starts no service, as [Lifetime](services.md#lifetime) says.
+  After a memory stop, each service of the earlier run goes on.
+- A memory resume gives the sandbox the settings of the org again, and
+  each program that kept running keeps the values of its own start, as
+  [A memory resume](startup-script-and-env-vars.md#a-memory-resume) says.
 - A start that fails shows the error state with Try again. The chat history
   stays.
 
@@ -150,8 +205,8 @@ number names a decision of the change that adds the
   than 14 days, and a resume then fails.
 - Each such restart uses a start and some minutes of the app's Boat
   account.
-- A sandbox on E2B gets no such restart. Reason: E2B keeps the disk of a
-  stopped sandbox with no time limit.
+- A sandbox on E2B or Instabox gets no such restart. Reason: E2B and
+  Instabox keep the disk of a stopped sandbox with no time limit.
 - An archived workspace gets this restart only when Boat's 14 days end
   before the app deletes its sandbox, as
   [Archive](workspace-life.md#archive) says. So a sandbox that Archive

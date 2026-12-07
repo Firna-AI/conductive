@@ -8,7 +8,9 @@ of [Services](services.md#terms) and of the
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A services decision number names a decision of the change that adds
 services, as [Services](services.md) says. A UI call is a design call of
-20 November 2026 of that change. The
+20 November 2026 of that change. An instabox decision number names a
+decision of the change that adds Instabox as the third sandbox provider,
+as [Workspaces and sandboxes](workspaces-and-sandboxes.md) says. The
 [mockup catalogue](../mockups/catalogue-workspace-tools.md) draws each
 state at `app/tools/services` and its child pages.
 
@@ -52,11 +54,17 @@ state at `app/tools/services` and its child pages.
   section does not show, and the tool shows as before (UI call). Reason:
   no support differs from an empty list.
 - When the report holds no service, the section shows one line: "Ask the
-  agent to start a server as a service, which runs until the cloud
-  computer stops."
+  agent to start a server as a service. It keeps running after the agent
+  replies." (instabox decision 11 B).
+- Reason: a memory stop keeps each service, so a line that says that a
+  service runs until the cloud computer stops is not true on each cloud
+  computer. The old line, and words for each kind of cloud computer, were
+  rejected.
 - While the cloud computer does not run, the tool shows the state of the
-  cloud computer, as each tool does. A stop ends each service, so no list
-  of an earlier run shows.
+  cloud computer, as each tool does. It shows no list of services.
+- After a memory stop, the list of the earlier run shows again at the
+  resume. After a cold stop, no list of an earlier run shows, because the
+  stop ends each service.
 - No control of a service ends a preview, and the close of a preview stops
   no service (services decision 19 A). Each Preview tab of a port stays
   after a Stop or a Restart of its service. Reason: a tab is a view of a
@@ -123,8 +131,8 @@ state at `app/tools/services` and its child pages.
   control could restart a server twice, and a control that names its
   generation is safe to try again.
 - A control that waits when the cloud computer stops ends with no effect.
-  It never runs after a resume. Reason: a control for a run of an earlier
-  start of the cloud computer must not act on a new run.
+  It never runs after a resume. Reason: a control for a run that a cold
+  stop ended must not act on a new run.
 - A resend of a waiting control after a new connection, and a wait of 30
   seconds before Unconfirmed, were not chosen. Reason: a resend can run a
   control twice, and the wait adds a timer and a second result.

@@ -206,9 +206,9 @@ decision about the warning for runner work that did not finish.
   UUID of version 4, in its lowercase text form.
 - The runner keeps the ID until that runner start ends. Each reconnect of
   the runner sends the same ID.
-- Each new runner start makes a new ID. Examples are each start of the
-  sandbox, each resume, and each restart of the runner service, also after
-  a crash.
+- Each new runner start makes a new ID. Examples are each cold boot of the
+  sandbox and each restart of the runner service, also after a crash. A
+  memory stop and its resume keep the runner start and its ID.
 - A runner start never sends the ID of an earlier runner start. An ID that
   the runner saves with its event stream was rejected. Reason: a later
   runner start then sends that ID again.

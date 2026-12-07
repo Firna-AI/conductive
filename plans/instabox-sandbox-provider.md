@@ -266,28 +266,28 @@ without naming a provider.
 
 Depends on: 1
 
-- [ ] Update `docs/protocol/workspaces-and-sandboxes.md` with three
+- [x] Update `docs/protocol/workspaces-and-sandboxes.md` with three
       providers and instabox decision 1.
-- [ ] Update `docs/protocol/stop-and-resume.md` and
+- [x] Update `docs/protocol/stop-and-resume.md` and
       `docs/protocol/services.md` with the memory stop, from decisions 3,
       6, and 7.
-- [ ] Update `docs/protocol/isolation.md` with the app's Instabox key and
+- [x] Update `docs/protocol/isolation.md` with the app's Instabox key and
       the rule for saved memory.
-- [ ] Update `docs/protocol/org-image.md`, `docs/protocol/software-image.md`,
+- [x] Update `docs/protocol/org-image.md`, `docs/protocol/software-image.md`,
       and `docs/protocol/disk-line.md` with the Instabox template and disk.
-- [ ] Update `docs/protocol/port-previews.md` with the Instabox port
+- [x] Update `docs/protocol/port-previews.md` with the Instabox port
       credential.
-- [ ] Update `worker/sandbox/README.md`, `docs/deployment.md`, and
+- [x] Update `worker/sandbox/README.md`, `docs/deployment.md`, and
       `docs/sandbox-provider-accounts.md`.
 - [ ] Update `docs/protocol/workspace-life.md` and
       `docs/protocol/workspaces-and-sandboxes.md` with decisions 9 and 10.
-- [ ] Update `docs/protocol/services-in-the-app.md`,
+- [x] Update `docs/protocol/services-in-the-app.md`,
       `docs/protocol/terminal-shell.md`, and the env var rule of
       `docs/protocol/workspaces-and-sandboxes.md` for the memory stop, with
       decisions 11 and 12.
-- [ ] Write decision 14 into `docs/protocol/stop-and-resume.md` and
+- [x] Write decision 14 into `docs/protocol/stop-and-resume.md` and
       `docs/protocol/session-watches.md`.
-- [ ] Read both legal pages and each public guide in full. Update each
+- [x] Read both legal pages and each public guide in full. Update each
       sentence that restates a changed fact. Known sentences: the services
       paragraph of `src/marketing/privacy.ts`, and lines in
       `src/marketing/docs/workspaces.md`,
@@ -295,7 +295,7 @@ Depends on: 1
       `src/marketing/docs/security.md`, and
       `src/marketing/docs/cloud-computer.md`. Set the Terms date when the
       Terms text changes.
-- [ ] Update the services guidance of the runner in
+- [x] Update the services guidance of the runner in
       `crates/cnd-runner/src/engine/instructions.rs`.
 
 ## Milestone 3: Shared machine layer

@@ -4,7 +4,7 @@ This guide lists the inputs of a deployment of the Conductive Worker: its
 bindings, its public variables, and its secrets. It also says which
 settings the Worker gives to each workspace sandbox.
 [Sandbox provider accounts](sandbox-provider-accounts.md) gives the
-accounts of the sandbox providers, Boat and E2B.
+accounts of the sandbox providers, Boat, E2B, and Instabox.
 [Architecture](architecture.md) describes the Worker and its hostnames.
 The [Worker README](../worker/README.md#routes) lists the routes that the
 Worker serves now. [Automatic deploys](automatic-deploys.md) says how each
@@ -139,7 +139,7 @@ examples.
 | --- | --- | --- |
 | `GITHUB_CLIENT_SECRET` | GitHub sign-in, and each refresh of a stored GitHub user token | The client secret of the GitHub App. |
 | `BOAT_API_KEY` | Each call to the `boat` account | An API key for the app's Boat organization, and the only Boat credential, as [The app's Boat account](sandbox-provider-accounts.md#the-apps-boat-account) says. |
-| `SANDBOX_PROVIDER_ACCOUNTS` | Each call to another provider account, such as `e2b`, the draw of the account of each new org, and the account choice of operators | Optional. JSON text with the other provider accounts of the app, as [The app's E2B account](sandbox-provider-accounts.md#the-apps-e2b-account) says. Without it, `boat` is the only account. |
+| `SANDBOX_PROVIDER_ACCOUNTS` | Each call to another provider account, such as `e2b` or `instabox`, the draw of the account of each new org, and the account choice of operators | Optional. JSON text with the other provider accounts of the app, as [The app's E2B account](sandbox-provider-accounts.md#the-apps-e2b-account) and [The app's Instabox account](sandbox-provider-accounts.md#the-apps-instabox-account) say. Without it, `boat` is the only account. |
 | `SESSION_SIGNING_KEY` | Sign-in, the sign-in of the Mac app, and every signed-in route | 32 random bytes, encoded as Base64. |
 | `BOAT_KEY_ENCRYPTION_KEY` | Every route that stores or reads a stored secret | A separate 32 random bytes, encoded as Base64. |
 | `GITHUB_APP_PRIVATE_KEY` | The GitHub banner and Checks, the workspace refreshes of verified GitHub webhooks, and image builds and refreshes of an org that chose a repository | The private key of the GitHub App, as PEM. The PEM file from GitHub works as it is. A PKCS#8 PEM works too. |
@@ -152,8 +152,9 @@ examples.
 - `BOAT_KEY_ENCRYPTION_KEY` encrypts the agent logins, the GitHub user
   tokens, the env vars of each org, and the workspace tokens. It also
   encrypts the start logs, the credentials of each image source copy, the
-  terminal and preview credentials, and the traffic token of each E2B
-  sandbox. It encrypts no provider key. A new key cannot read the values
+  terminal and preview credentials, the traffic token of each E2B
+  sandbox, and the port tokens of each Instabox sandbox. It encrypts no
+  provider key. A new key cannot read the values
   that the old key encrypted.
 
 ## The attachment bucket
@@ -249,4 +250,5 @@ the [agent instructions](protocol/agent-instructions.md#the-branches).
 
 [Sandbox provider accounts](sandbox-provider-accounts.md) gives the
 provider accounts of a deployment: the app's Boat account, the app's E2B
-account, and the steps before a real org runs on E2B.
+account, the app's Instabox account, and the steps before a real org runs
+on E2B or on Instabox.

@@ -35,7 +35,9 @@ keeps them after the merge.
   after a merge.
   [The branch of a pull request run](base-branches.md#the-branch-of-a-pull-request-run)
   gives its steps.
-- A resume shows that the files come back as the user left them.
+- A resume shows that the files come back as the user left them. A memory
+  resume shows that the programs come back too, and that the startup
+  script keeps running when its programs still run.
 - The chat history shows at once while a sandbox starts. The tools wait
   until the sandbox is ready.
 - All files and Changes show the lists that the workspace saved while a

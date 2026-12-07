@@ -73,7 +73,8 @@ Each deploy from `main` asks the Worker for the
 version. The software image holds the base image, the Conductive release, and
 the rest of the app's own sandbox software. The Worker builds it in the
 `boat` account only. The first build of an org on `e2b` installs the app's
-own software on the E2B template.
+own software on the E2B template. The first build of an org on `instabox`
+installs it on the base snapshot of the app in that account.
 
 1. Before the Worker upload, the deploy makes 32 random bytes as its
    deploy token. It keeps the token in a file of the deploy job only, and
