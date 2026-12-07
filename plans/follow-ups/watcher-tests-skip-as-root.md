@@ -1,0 +1,33 @@
+# Watcher permission tests pass as root unchecked
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, review finding 5.
+- **Location:** `crates/cnd-runner/tests/repository/watch_support.rs` (`UnreadableFolder::create`), `crates/cnd-runner/tests/repository/watch_tests.rs` (`opens_watch_and_reports_changes_beside_an_unreadable_folder` and `reports_later_changes_after_a_new_unreadable_folder`), `crates/cnd-runner/Cargo.toml` (`[dev-dependencies]`).
+- **Reason:** On 7 December 2026, Cal chose D and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Permission tests:** the two integration tests of the repository watcher that make a folder with mode `000` and check that the watcher skips it, warns, and keeps reporting changes.
+  - **Capability:** a part of the power of root that Linux keeps for each thread. `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` let a process read and enter any folder.
+- **Background:**
+  - The permission tests protect the fix of 2 December 2026: one folder that the runner's user cannot read no longer stops the runner. They use a real folder with mode `000` in a temporary folder and real inotify.
+  - Cal asked: "Skip the test when it runs as root, because root can read every folder." The shared fixture `UnreadableFolder::create` makes the folder, tries to read it, and returns `None` when it can. Each test then returns before its assertions.
+  - The default Rust test harness has no runtime skip. A run as root showed `2 passed; 0 failed; 0 ignored`. Only `--show-output` showed the two skip messages.
+  - The `Rust gate` job of CI runs the tests as a normal user on `ubuntu-24.04`, so CI checks them.
+  - A check as root showed that a thread that drops `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` from its effective set gets `EACCES` from `inotify_add_watch` and from `read_dir` on a mode-`000` folder. A copy of the test binary run as root without those two capabilities ran both tests in full, and they passed.
+- **Problem:** A developer who runs the suite as root gets two passing tests that checked nothing, and the output does not show it.
+- **Impact if no action:** A root run can hide a regression of the watcher fix. CI still catches it, because CI runs as a normal user.
+- **Root question:** How can the permission tests check permission denial for every user who runs them, and fail or report a skip when they cannot?
+- **Options:**
+  - **A.** Fail the fixture when the test user can read the folder, with a message to run the tests as a normal user. Each root run of `cargo test --workspace` then shows two failures. Effort: Small.
+  - **B.** Run these cases in a child process when the caller can bypass permissions. The child keeps uid 0 and drops the two capabilities, because another uid cannot run a binary under a private home folder, such as `/home/user/code` with mode `700`. Effort: Medium.
+  - **C.** Move the tests to a target with its own harness, `harness = false`, that reports a runtime skip apart from a pass. It is the only option that keeps Cal's instruction as he wrote it. Effort: Medium.
+  - **D.** Make the fixture deny access for root too. In `UnreadableFolder::create`, remove `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` from the effective set of the test thread with `rustix::thread::capabilities` and `set_capabilities`, and restore the set when the fixture drops. Add a `rustix` entry with the `thread` feature under `[dev-dependencies]`, because `rustix` is now only under `[dependencies]`, with the `fs` and `process` features. Remove the two early returns. Fail when the folder is still readable after the drop, for example on a file system that ignores modes. The tests already run the watch on the test thread, on a current-thread runtime. If a later change moves the watch to another thread, the warning check fails, so the test does not pass silently. Effort: Small.
+- **Left out:** A skip message in the default output, because the harness still counts a pass. A build-time `#[ignore]` set from the user who builds, because the build user and the run user can differ. Ignored tests that only CI runs, because local runs then lose the regression test. A mocked watch boundary, because it replaces the real mode-`000` test that Cal asked for.
+- **Wider fix:** None, because the `testing` skill already requires a failure or a visible skip when a prerequisite is missing.
+- **Previous examples:** None found.
+- **Related:** `plans/follow-ups/skipped-folder-watch-recovery.md` uses the same fixture for a recovery test. Cal chose its option B on 7 December 2026, which adds a recovery test, and D here. Make both test changes in one edit. With D here, the capabilities drop only on the test thread, so the retry of a recovery test must also run on the test thread.
+- **Recommendation:** D. It runs every check also as root, with no skip, no child process, and no harness change. It keeps the purpose of Cal's instruction, because the reason for the skip is gone.
+- **Action:** fix after merge, apply D, because Cal chose it on 7 December 2026.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, D. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges. It replaces his instruction of 2 December 2026 to skip these tests as root.

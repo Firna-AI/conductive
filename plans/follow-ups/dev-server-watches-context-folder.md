@@ -38,6 +38,6 @@
 - **Previous examples:** `plans/follow-ups/dev-server-file-watch-limit.md`: on 18 November 2026, the dev server ran out of file watchers on paths under `docs/mockups/src/entries/`.
 - **Related:**
   - `plans/follow-ups/dev-server-file-watch-limit.md` has the same symptom, ENOSPC from the dev server, with no confirmed owner of the watchers. This item names folders that Vite watches without need, so option B here can settle the investigation of that item.
-  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: the same cause. Each program of the user shares the 65,536 file watchers, and the runner watches the repository too. So Vite can make the watcher of the runner fail, and the runner can make Vite fail.
+  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: the same cause. Each program of the user shares the 65,536 file watchers, and the runner watches the repository too. So Vite can make the watcher of the runner fail, and the runner can make Vite fail. A fix here leaves more watches for the repository watcher of the runner.
 - **Recommendation:** B. It keeps the reload, and Vite then watches about 9,298 files of a checkout, far below the limit of 65,536.
 - **Action:** fix after merge, apply B, because the change is in the dev setup, outside the branches that found it.
