@@ -24,6 +24,13 @@ export const sandboxBar = defineComponent({
   render: (props) => <SandboxBar {...props.state} />,
   variants: [
     {
+      slug: 'memory',
+      title: 'Stopped with its programs',
+      description:
+        'A stop that kept the running programs in memory, with Resume. The body says that the running programs are saved too.',
+      props: { state: { problem: 'stopped', memory: true } },
+    },
+    {
       slug: 'error',
       title: "Couldn't start",
       description: 'A start that failed, in the danger tone, with Try again.',
@@ -78,6 +85,13 @@ export const sandboxPanel = defineComponent({
     />
   ),
   variants: [
+    {
+      slug: 'memory',
+      title: 'Stopped with its programs',
+      description:
+        'The Preview tool of a stop that kept the running programs in memory, such as its services, with Resume on a phone.',
+      props: { state: { problem: 'stopped', memory: true }, place: 'preview' },
+    },
     {
       slug: 'starting',
       title: 'Starting',

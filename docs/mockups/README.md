@@ -158,7 +158,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/restartPaths.ts` for Restart computer in the header state menu, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
@@ -207,7 +207,10 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   `src/screens/serviceState.ts` holds the services of the Preview tool and
   what lies open over them, which `src/screens/workspaceServices.tsx`
   draws. The pages of the services start from `servicesWorkspace` in
-  `src/screens/servicesWorkspace.ts`. `src/screens/queueBarStates.ts`
+  `src/screens/servicesWorkspace.ts`. `src/screens/stopState.ts` holds how
+  the cloud computer last stopped: a stop that ended every program, a stop
+  that kept the running programs in memory, or Restart computer. The
+  stopped bar and the steps of the next start read it. `src/screens/queueBarStates.ts`
   holds the merge queue of the open workspace, and
   `src/screens/queueStates.tsx` the merge queues of the list, from the
   queues of `src/screens/queueSpecs.ts`.

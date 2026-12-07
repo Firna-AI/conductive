@@ -137,8 +137,16 @@ Preview tool, and the hidden Desktop:
   - `app/tools/services/unavailable` has a report with no service, whose
     line asks the user to have the agent start one. Its `older-software`
     variant has software without services, which shows the tool as before,
-    and its `stopped` variant has a stopped cloud computer, whose tools show
-    the state of the cloud computer with Resume.
+    and its `stopped` variant has a cloud computer whose stop ended every
+    program, whose tools show the state of the cloud computer with Resume.
+  - `app/tools/services/resume` has the services after a resume that kept
+    the running programs in memory, from instabox decisions 3 and 6:
+    `storybook`, `web`, and `worker` run on with the times of their starts
+    before the stop, and `seed` keeps its record. Its `stopped` variant has
+    the Preview tool during such a stop, which says that the running
+    programs are saved, and its `cold` variant has the empty list after a
+    resume that follows a stop that ended every program, such as Restart
+    computer.
   - `app/tools/services/load-failed` has a first read of the list that
     failed. Under Services, the notice "The services didn't load", with the
     message of the server and Try again, takes the place of the rows. No
@@ -172,9 +180,12 @@ The flow `user-flows/stop-a-service` goes from the list of services,
 through the menu of `web` and the question, to `web` after the Stop. The
 flow `user-flows/restart-a-service` goes from the list, through the menu,
 to the new run of `web`. The flow `user-flows/read-a-failed-service-log`
-goes from the failed row of `storybook` to the end of its log.
+goes from the failed row of `storybook` to the end of its log. The flow
+`user-flows/resume-with-programs` goes from the bar of a stop that kept the
+running programs, through the resume, to the services that run on.
 `app/restart` names the services too: Restart in the header keeps them
 running, and the commands that agents started end with the runner.
+Restart computer ends them, as `app/restart/computer` says.
 
 `app/file-mentions` draws the list of `@` and the file chips of decisions
 213 to 217. Its canonical screen has the query `@addr` in Checkout address

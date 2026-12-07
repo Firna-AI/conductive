@@ -37,11 +37,42 @@ export const firstSecondLog: StartingLog = {
   elapsed: '1s',
 }
 
-/** A stopped workspace resumes with its files as they were. */
+/**
+ * A stopped workspace resumes with its files as they were. Each resume
+ * after a stop that ended every program shows this step.
+ */
 export const resumingLog: StartingLog = {
   title: 'Resuming the sandbox',
   steps: ['Resuming with your files as you left them'],
   elapsed: '3s',
+}
+
+/**
+ * A resume after a stop that kept the running programs in memory: they go
+ * on with the files. The startup script ran before the stop, and its
+ * programs still run, so it does not run again (instabox decision 9).
+ */
+export const memoryResumingLog: StartingLog = {
+  title: 'Resuming the sandbox',
+  steps: [
+    'Resuming with your files and programs as you left them',
+    'Keeping your startup script running',
+  ],
+  elapsed: '4s',
+}
+
+/**
+ * The start after Restart computer, which ended every program: the cloud
+ * computer starts again with its files, and the startup script runs again.
+ */
+export const restartingComputerLog: StartingLog = {
+  title: 'Restarting the sandbox',
+  steps: [
+    'Ending every program',
+    'Starting fresh with your files',
+    'Applying your startup script',
+  ],
+  elapsed: '9s',
 }
 
 /** Why a start failed: a failure, or the 20-minute limit. */

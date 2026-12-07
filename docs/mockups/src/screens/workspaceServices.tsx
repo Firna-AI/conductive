@@ -24,6 +24,7 @@ import {
 } from '../fixtures/previews'
 import {
   endedServices,
+  keptServices,
   memoryLog,
   memoryService,
   memoryServices,
@@ -51,6 +52,7 @@ const lists: Readonly<Record<ListState, readonly ServiceEntry[]>> = {
   // A first read that failed shows no row, so no port leaves Servers.
   'load-failed': [],
   running: runningServices,
+  kept: keptServices,
   ended: endedServices,
   memory: memoryServices,
   ports: severalPortsServices,

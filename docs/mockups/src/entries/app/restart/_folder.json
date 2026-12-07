@@ -1,0 +1,9 @@
+{
+  "order": [
+    "confirm",
+    "restarting",
+    "update-check-failed",
+    "failed",
+    "computer"
+  ]
+}

@@ -16,6 +16,8 @@ import { unpushedWork } from '../fixtures/barActions'
 import {
   creatingLog,
   firstSecondLog,
+  memoryResumingLog,
+  restartingComputerLog,
   resumingLog,
   type StartingLog,
 } from '../fixtures/starting'
@@ -32,6 +34,18 @@ import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { isNew } from './workspaceTabs'
 import { readmeBesideKeptSkill } from './workspaceTemporaryTab'
 import type { WorkspaceState } from './workspaceState'
+import type { LastStop } from './stopState'
+
+/**
+ * The steps of the start of a workspace that exists, for its last stop: a
+ * resume with its files, a resume that also brings back the running
+ * programs, or the fresh start after Restart computer.
+ */
+const startLogs: Readonly<Record<LastStop, StartingLog>> = {
+  cold: resumingLog,
+  memory: memoryResumingLog,
+  restart: restartingComputerLog,
+}
 
 /**
  * The steps of a sandbox start, while the sandbox starts. A new workspace
@@ -41,7 +55,7 @@ export function startingLogFor(state: WorkspaceState): StartingLog | undefined {
   if (state.sandbox !== 'starting') return undefined
   const run = runStartingLog(state)
   if (run) return run
-  if (!isNew(state)) return resumingLog
+  if (!isNew(state)) return startLogs[state.lastStop ?? 'cold']
   return state.name === 'untitled' ? firstSecondLog : creatingLog
 }
 

@@ -220,13 +220,13 @@ A memory stop keeps services, terminals, and dev servers running across a
 stop. The services panel, the start steps, and the stopped bar must say so
 without naming a provider.
 
-- [ ] Add mockup states of the services panel after a resume that kept
+- [x] Add mockup states of the services panel after a resume that kept
       memory, and after a cold resume.
-- [ ] Add mockup states of the start steps and the stopped bar for a
+- [x] Add mockup states of the start steps and the stopped bar for a
       memory resume.
-- [ ] Add the cold restart of decision 10 to the header state menu, with
+- [x] Add the cold restart of decision 10 to the header state menu, with
       its question.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that
       the mockups show.
 

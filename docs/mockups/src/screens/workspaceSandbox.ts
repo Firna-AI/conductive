@@ -149,9 +149,10 @@ function beforeFirstStart(state: WorkspaceState): boolean {
  * The bar under the chat while the sandbox is not running. A refused start
  * shows the words of its cause: the org or the owner. A failed start
  * carries the message that the app saved for it. A failed first start
- * keeps the composer under its bar. An archived workspace says what it can
- * get back, what the app knows of its cloud computer, and when it leaves
- * the list or when it left it.
+ * keeps the composer under its bar. A stop that kept the running programs
+ * in memory says so. An archived workspace says what it can get back, what
+ * the app knows of its cloud computer, and when it leaves the list or when
+ * it left it.
  */
 export function sandboxNotice(state: WorkspaceState): BarNotice | undefined {
   switch (state.sandbox) {
@@ -170,7 +171,9 @@ export function sandboxNotice(state: WorkspaceState): BarNotice | undefined {
         firstStart: beforeFirstStart(state),
       }
     case 'stopped':
-      return { problem: 'stopped' }
+      return state.lastStop === 'memory'
+        ? { problem: 'stopped', memory: true }
+        : { problem: 'stopped' }
     case 'archived':
       return {
         problem: 'archived',
