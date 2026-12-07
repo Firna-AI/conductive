@@ -4,7 +4,10 @@ This page belongs to [Files and changes](workspace-tools.md#files-and-changes).
 It states the limits, the parts, the revisions, and the repairs of the
 runner's reports of the file tree and the branch changes. It also states
 which entries and changes a report keeps, the totals of the rest, the
-updates of the tree, and the rollout to older runners and readers. The
+updates of the tree, and the rollout to older runners and readers.
+[The state of each list](saved-file-lists.md#the-state-of-each-list)
+states when the workspace waits for a newer report of each list, with
+its `files.lists` event. The
 terms are those of the [architecture doc](../architecture.md#terms). A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says.

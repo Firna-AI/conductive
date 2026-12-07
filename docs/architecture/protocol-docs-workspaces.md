@@ -111,6 +111,10 @@ protocol docs.
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's
     reports of the file tree and the branch changes.
+  - [Saved file lists](../protocol/saved-file-lists.md): the copy of All
+    files and Changes that the workspace keeps, the mark of a newer list,
+    both lists after a failed read of the files, and the state of each
+    list with its `files.lists` event.
   - [Port previews](../protocol/port-previews.md): detected servers, manual
     opening, the open from a local address in the chat, preview tabs,
     and the relay requirement.

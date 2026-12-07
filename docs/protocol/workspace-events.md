@@ -1,5 +1,12 @@
 # Workspace events
 
+Status: the state of the file lists in the Files reads and in the Files
+stream is not built yet.
+[Milestone 3](../../plans/file-lists-update-coming.md#milestone-3-worker-list-state)
+builds it in the workspace, and
+[Milestone 4](../../plans/file-lists-update-coming.md#milestone-4-files-store)
+builds its use in a tab.
+
 This page belongs to [Chat and events](chat-and-events.md#events). It
 states how the events of a workspace reach each tab, how a new tab gets
 the current state of a workspace, and what a tab keeps. The terms are
@@ -76,8 +83,8 @@ the change that gives a new tab the state of a workspace from reads.
 - The workspace stream starts after the cutoff of the workspace read.
 - The Files stream starts after the smaller cutoff of the two Files
   reads. Each Files list takes only the events after the cutoff of its
-  own read. This holds also for the failed repair of the list and for its
-  repository.
+  own read. This holds also for the failed repair of the list, for the
+  state of the list, and for its repository.
 - Reason: a tab needs only a few current values from the history. Two
   full replays for each new tab, of the workspace stream and of the Files
   stream, were rejected, because each replay of a long history costs the
@@ -99,9 +106,12 @@ the change that gives a new tab the state of a workspace from reads.
   [The list in the workspace](skill-mentions.md#the-list-in-the-workspace)
   says. No other notice shows.
 - Each Files read gives, at its own cutoff, its list, the open failed
-  repair of that list, and the repository of the workspace. When the
-  workspace has no report of that list yet, the read still gives its
-  cutoff, its failed repair, and the repository.
+  repair of that list, the state of both lists, and the repository of the
+  workspace. When the workspace has no report of that list yet, the read
+  still gives its cutoff, its failed repair, the state of the lists, and
+  the repository. A list takes its state from its own read only.
+  [The state of each list](saved-file-lists.md#the-state-of-each-list)
+  states that state and its `files.lists` event.
 - Each read gives its state together with its cutoff. The state includes
   each event through the cutoff and no later event.
 - A read never leaves the state out to answer sooner. When the workspace
@@ -117,6 +127,9 @@ the change that gives a new tab the state of a workspace from reads.
   of an older Worker without this state, the stream also starts with a
   full replay. The Files stream starts its replay as soon as either Files
   read gives no cutoff, even while the other read is pending.
+- A Files read with a cutoff but with no state of the lists is not such a
+  reply. Its cutoff counts, and its lists have no state. The previous
+  Worker gives such reads.
 - A Files read of a list that has no report yet answers that the list is
   unavailable, and it still gives its cutoff. That cutoff counts as the
   cutoff of the read.
@@ -156,3 +169,8 @@ the change that gives a new tab the state of a workspace from reads.
 - Reason: the Mac app bundles its own copy of the web app, as
   [The page](desktop-app.md#the-page) says. So an older Mac app keeps its
   full replays until it updates.
+- An older app ignores the `files.lists` event in each stream, and the
+  state of the lists in a Files read. So it shows the file lists without
+  their new marks, as
+  [Older apps and the previous Worker](saved-file-lists.md#older-apps-and-the-previous-worker)
+  says.

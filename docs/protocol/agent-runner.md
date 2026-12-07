@@ -192,7 +192,7 @@ run outside every turn, in units of their own.
     `filesUnavailable: true`.
   - After a connect, a failed scan of the repository does not stop
     `runner.ready`. The runner sends `files.unavailable` first, as
-    [Files and changes](workspace-tools.md#files-and-changes)
+    [A failed read](saved-file-lists.md#a-failed-read)
     says. It then accepts commands.
 - Reason: one failed read must not leave a turn running with no agent, or
   the chat in its starting state. An exit of the runner after such a

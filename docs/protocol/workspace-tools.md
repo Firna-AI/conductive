@@ -153,11 +153,10 @@ decision of the change that reads Markdown with one parser, as
   open tab of an omitted path still works.
 - The runner reads one file or one diff on request. When the runner is not
   connected, a file read falls back to the file read of the provider.
-- The Durable Object keeps the last tree and the last changes, with their
-  omitted totals. So both tabs still show them and their notices while
-  the sandbox sleeps and while it starts again.
-- Reason: Boat's API can run `git` and read files only while the sandbox
-  runs, one request at a time, and with no live updates.
+- [Saved file lists](saved-file-lists.md) states the copy of both lists
+  that the workspace keeps while the sandbox sleeps or starts, the mark of
+  a list while a newer list is due, and both lists after a failed read of
+  the files.
 - While the sandbox does not run, a file or diff tab reads nothing. While
   the sandbox is stopped or starts, or after its later start failed, a tab
   keeps the file that it already shows, as the lists keep their copy.
@@ -167,30 +166,6 @@ decision of the change that reads Markdown with one parser, as
   [The resume](stop-and-resume.md#the-resume) says.
 - Opening a file or diff tab resumes a stopped sandbox, as
   [Stop and resume](workspace-life.md#stop-and-resume) says.
-- When the runner cannot read the repository, it sends `files.unavailable`
-  (decision 109). The event holds no other data. A failed scan after a
-  connect does not stop `runner.ready`, as
-  [The agent runner](agent-runner.md#the-agent-runner) says.
-- The workspace then marks the file tree as unavailable, and each open tab
-  gets the mark. The changes list keeps its last complete report.
-- The tree that the workspace serves then carries `unavailable: true`. It
-  keeps the entries, the revision, and the omitted entry count of the last
-  tree. Before the first complete tree, it has revision 0 and no entries.
-- These empty entries mean an unknown tree, not an empty branch.
-- Only a complete full tree clears the mark. A tree delta and an incomplete
-  full tree keep it.
-- After a failed scan, the next scan that succeeds sends a full tree.
-- The mark is never a replacement, and it never ends or fails a repair.
-- All files then keeps the last tree, and a notice says that the latest list
-  is unavailable. Before the first complete tree, All files says that the
-  list is unavailable, in place of the tree.
-- A limited list keeps its notice of omitted entries or files while its
-  latest list is unavailable, and after a
-  [failed repair](lost-workspace-updates.md) of the list. The notice of
-  that state shows too, each notice in its own place.
-- Reason: the user can tell an old or unknown tree from the latest one. A
-  failed scan with no mark was rejected, because the tab then shows an old
-  tree as the latest one.
 
 ## Terminal
 

@@ -52,4 +52,4 @@ decision number names a dated record, as
 - The runner answers each request with a full report of its kind, also
   during a running turn. When it cannot read the repository, it answers a
   request for a file tree or a changes list with `files.unavailable`, as
-  [Files and changes](workspace-tools.md#files-and-changes) says.
+  [A failed read](saved-file-lists.md#a-failed-read) says.

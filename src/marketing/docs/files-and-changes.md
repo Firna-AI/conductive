@@ -10,6 +10,7 @@ order: 30
 Open a workspace that belongs to one of your orgs.
 Its file tools use the workspace's selected repository.
 If its computer is stopped or starts again, the file lists show their last saved copy.
+While newer lists are on their way, the lists say so, as [Handle unavailable or older data](#handle-unavailable-or-older-data) explains.
 Opening a file or a change starts the computer again.
 
 On a computer, the file lists sit beside the chat.
@@ -262,7 +263,15 @@ Use **Terminal** or ask the agent to inspect a file that is too large.
 ## Handle unavailable or older data
 
 The file lists update as the workspace reports changes.
+When the computer starts or its software restarts, the lists wait for a new copy from the computer.
+This can take a short time, also after the header shows **Ready**.
+Until a list gets its new copy, a small spinner shows on its tab.
+The list also says **Checking for newer files** in **All files**, or **Checking for newer changes** in **Changes**.
+You can still read and open its saved rows.
+A stopped computer, or one whose start failed, shows no spinner, because newer lists come only after a start.
+
 If a fresh list is unavailable, a notice can appear beside older saved data.
+This applies to **All files** and **Changes**.
 A notice about files or folders left out stays visible with the saved list.
 Before the first successful list, the view can show an unavailable state.
 

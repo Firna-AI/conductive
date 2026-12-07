@@ -1,5 +1,9 @@
 # Stop and resume
 
+Status: the mark of a newer list on the saved file lists is not built yet.
+[Milestone 5](../../plans/file-lists-update-coming.md#milestone-5-panel)
+builds it.
+
 This doc holds the requirements and the decisions in force for the stop
 and the resume of the sandbox of a workspace. It also covers the restart
 near day 14 of a stop. [Disk line](disk-line.md) states the disk line
@@ -64,13 +68,15 @@ number names a decision of the change that adds the
   reply of that Resume.
 - Meanwhile the tools, and a file, diff, or skill tab without content,
   show that they wait for the sandbox, with no Resume, also on a phone.
-  The file lists keep their saved copy, as during the start that follows,
-  which [Start steps](workspace-life.md#start-steps) describes.
+  The file lists keep their saved copy, with the mark of a newer list, as
+  during the start that follows, which
+  [Start steps](workspace-life.md#start-steps) describes.
 - Reason: the open already resumes the sandbox, so a bar that offers
   Resume for a moment is noise, and so is a Stopped state. Cal asked for
   these on 12 November 2026. Cal chose to keep the saved lists. A wait in
   place of the lists was rejected, because the saved lists can still be
-  read.
+  read. The mark says that a newer list comes, as
+  [A newer list is due](saved-file-lists.md#a-newer-list-is-due) says.
 - When a sandbox stops while its workspace is open, the tab shows the
   stopped state with Resume (decision 11).
 - A resume at once when the tab shows again was rejected. Resume avoids a
@@ -93,8 +99,9 @@ number names a decision of the change that adds the
   the workspace does.
 - Meanwhile the tools, each Preview tab, and each file, diff, or skill tab
   without content show that they wait for the sandbox, with no Resume,
-  also on a phone. The file lists keep their saved copy. The chat keeps
-  its bar, whose Resume or Try again shows that it is busy.
+  also on a phone. The file lists keep their saved copy, with the mark of
+  a newer list. The chat keeps its bar, whose Resume or Try again shows
+  that it is busy.
 - When that Resume fails, the header and these parts show the state of the
   sandbox again, such as the stopped state with Resume.
 - Reason: the Resume already asks for the start, so a Stopped state with

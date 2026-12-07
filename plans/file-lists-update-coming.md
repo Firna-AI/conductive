@@ -66,14 +66,17 @@ after a first lost update, a stopped sandbox, and the fix of
 ## Design
 
 - **The due mark.** The Durable Object keeps a list state for each list:
-  `due`, `unavailable`, or absent. `unavailable` applies only to Changes,
-  because the tree keeps its own mark.
-  - The `hello` of a runner sets both lists to `due`. Each connection runs
-    a full first scan (`crates/cnd-runner/src/runtime/connection.rs:72-80`).
-  - A complete full report of a list clears its mark. A tree delta and an
+  whether it is `due`, and for Changes also whether it is `unavailable`.
+  Changes can be both. `unavailable` applies only to Changes, because the
+  tree keeps its own mark.
+  - The `hello` of a runner marks both lists as `due`, and it keeps
+    `unavailable`. Each connection runs a full first scan
+    (`crates/cnd-runner/src/runtime/connection.rs:72-80`).
+  - A complete full report of a list clears its marks. A tree delta and an
     incomplete report do not.
-  - `files.unavailable` clears the tree mark and sets Changes to
-    `unavailable` when Changes is `due` or has no mark.
+  - `files.unavailable` clears the `due` mark of both lists, and it marks
+    Changes as `unavailable`. Only a complete full changes list clears
+    `unavailable`. A connect and a disconnect keep it.
   - `runner.ready` of that connection clears each `due` mark, because the
     runner sends it after its first reports
     (`crates/cnd-runner/src/reports/handler.rs:153-173`).
@@ -90,7 +93,11 @@ after a first lost update, a stopped sandbox, and the fix of
   `parseFileEvent` of `src/files/api/parse-events.ts` ignores unknown
   events. Milestone 3 checks the chat parsers too. A previous Worker
   ignores the new storage key and sends neither, so the new app shows no
-  mark from the Worker. Runners do not change.
+  mark from the Worker. Runners do not change. After a change by the
+  previous Worker, the Worker rebuilds the state of the lists from the
+  stored events before a read gives it, as the read state does. The
+  previous Worker keeps the read mark of today, so Milestone 3 needs its
+  own way to see such a change.
 - **The client.** `FilesSnapshot` gets `listUpdates`, the state of each
   list. The store applies the read field above the floor of its list and
   each event in stream order. A missing field means no mark.
@@ -147,9 +154,34 @@ Design calls of the mockups, made by the agent on 7 December 2026:
 - The words of the row stay as the design gives them. They meet the copy
   rules of the product.
 
+Design calls of the documentation, made by the agent on 7 December 2026:
+
+- Changes can be `due` and `unavailable` together, and only a complete
+  full changes list clears `unavailable`. Reason: with one state for each
+  list, the `hello` replaced `unavailable` with `due`. A disconnect before
+  the first scan ended then cleared the notice with no newer list, so
+  Changes showed an old list as the latest one. Decision 2 B makes Changes
+  behave as All files, and the rule in force for the tree rejects that
+  case.
+- The state of the lists is part of the state of each Files read, so the
+  rules of "The state of a new tab" in `docs/protocol/workspace-events.md`
+  apply to it. Reason: that rule in force says that a read gives its state
+  through its cutoff, and that a read waits for a rebuild after a change
+  by an older Worker. A stale state after a rollback would break it. The
+  stored events hold no connect and no disconnect, so a rebuilt state can
+  miss them until the next connect.
+- The saved copy, the mark, the failed read of both lists, and the state
+  of each list with the `files.lists` event live on a new page,
+  `docs/protocol/saved-file-lists.md`, which Files and changes links.
+  `file-reports.md` links it from its opening paragraph. Reason:
+  `workspace-tools.md` was at the length target of 250 lines, and the
+  `documentation` skill splits a touched doc that passes it.
+  `file-reports.md` would pass the target with the state too.
+
 Contract owners:
 
-- [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes).
+- [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes)
+  and its page [Saved file lists](../docs/protocol/saved-file-lists.md).
 - [Start steps](../docs/protocol/workspace-life.md#start-steps) and
   [The resume](../docs/protocol/stop-and-resume.md#the-resume).
 - [File reports](../docs/protocol/file-reports.md) and
@@ -188,19 +220,22 @@ Evidence: the check log and the screenshots `m1-*.png` are in
 
 Depends on: 1
 
-- [ ] `docs/protocol/workspace-tools.md` "Files and changes": the due
+- [x] `docs/protocol/workspace-tools.md` "Files and changes": the due
       mark, when it starts and ends, its form, and the unavailable notice
       of Changes, also the state of Changes without a saved copy. Give a
       status line that links Milestone 5.
-- [ ] `docs/protocol/workspace-life.md` "Start steps" and
+- [x] `docs/protocol/workspace-life.md` "Start steps" and
       `docs/protocol/stop-and-resume.md`: replace the rejection of a
       notice with the mark.
-- [ ] `docs/protocol/file-reports.md` and
+- [x] `docs/protocol/file-reports.md` and
       `docs/protocol/workspace-events.md`: the `files.lists` event and the
       `lists` field of the read state.
-- [ ] Read both legal pages and each public guide in full. Update each
+- [x] Read both legal pages and each public guide in full. Update each
       sentence that restates a changed fact, such as
       `src/marketing/docs/files-and-changes.md:12` and `:265`.
+
+Evidence: the check logs `m2-*.log` are in
+`.context/file-lists-update-coming/`.
 
 ## Milestone 3: Worker list state
 
@@ -212,6 +247,11 @@ Depends on: 2
       `files.unavailable`, `runner.ready`, failed repairs, and disconnects.
 - [ ] Publish `files.lists` in the runner transaction, and add `lists` to
       the read state in `worker/files/list-reads.ts`.
+- [ ] After a change by the previous Worker, rebuild the state of the
+      lists from the stored events before a read gives it, as "The state
+      of a new tab" in `docs/protocol/workspace-events.md` requires. The
+      previous Worker keeps the read mark of today, so detect its change
+      in another way. Test it.
 - [ ] Add the shared TypeScript types in `src/shared/`.
 - [ ] Check that each browser parser of the workspace stream, including
       the chat, ignores an unknown event type.

@@ -1,5 +1,9 @@
 # Life of a workspace
 
+Status: the mark of a newer list on the saved file lists is not built yet.
+[Milestone 5](../../plans/file-lists-update-coming.md#milestone-5-panel)
+builds it.
+
 This doc holds the requirements and the decisions in force for the life of a
 workspace. It covers the create, the start steps, the time limits, the
 states, the stop and resume, the restart of the software, the archive, the
@@ -41,15 +45,20 @@ keeps them after the merge.
 - All files and Changes show the lists that the workspace saved while a
   sandbox starts. A list without a saved copy, such as at the first start
   of a new workspace, shows that it waits for the sandbox in its place.
+- Each saved list shows the mark of a newer list while the sandbox starts,
+  and after the header shows Ready until the runner sends its first
+  complete list, as
+  [A newer list is due](saved-file-lists.md#a-newer-list-is-due) says.
 - A file or diff tab keeps the file that it shows while the sandbox
   starts. A tab without content shows that it waits for the sandbox, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
-- Reason: the files of a stopped sandbox do not change, so the saved lists
-  are the latest ones. Cal asked for them during each resume on
+- Reason: the saved lists are the last lists that the runner reported, and
+  they can still be read. Cal asked for them during each resume on
   13 November 2026. A wait in place of the saved lists was rejected,
-  because the lists can still be read. A notice that the lists are a saved
-  copy was rejected, because the copy is the latest one and the header
-  already shows Starting.
+  because the lists can still be read. Saved lists with no mark were
+  rejected, because the header can show Ready before the first scan of a
+  new runner process ends, and members read a saved list as the final
+  list (Cal, 7 December 2026).
 
 ## Time limits of builds and starts
 
