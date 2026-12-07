@@ -37,10 +37,11 @@ Contract owners:
 
 ## Decisions
 
-Each decision has the number of its item in the brainstorm. An "instabox
-decision N" in a protocol doc names one of them.
-
-### Answered
+Each decision has the number of its item in the brainstorm or in a later
+round. An "instabox decision N" in a protocol doc names one of them. Every
+decision is answered. The options check of 7 December 2026 is at
+`.context/instabox-sandbox-provider/options-check.md`. The live import
+test of 7 December 2026 is under `.context/instabox/probe/`.
 
 - **Instabox decision 1, how Instabox joins the providers: D**, chosen by
   Cal on 4 December 2026. Move the shared parts of the E2B adapter into a
@@ -49,148 +50,93 @@ decision N" in a protocol doc names one of them.
   beside E2B with no shared layer. C, Instabox in place of E2B. Reason:
   each later provider then reuses the command supervisor, the env file
   writer, the port helper, and crash recovery.
+- **Instabox decision 2, the base image on Instabox: G**, chosen by Cal
+  on 7 December 2026: "can we not just make our own image from scratch
+  which replicates what boat/e2b has?". The app builds its own Ubuntu
+  24.04 image with the same install steps as the E2B template. Instabox's
+  `snapshot import` lays it over a build machine from the `ci` template,
+  which is a real Ubuntu 24.04. The build then removes GitHub's extra
+  software and the GitHub runner units, and saves the snapshot.
+  - Rejected: A, a template that Instabox staff build. B, an import over
+    the default Debian 13 build machine. C, the `ci` template with its
+    extra software. D, Debian 13 with a rule change. E, `ci` with a strip
+    step and no image of our own. F, C now and A later.
+  - Reason: the live test showed that an import over the default build
+    machine says "Ubuntu 24.04.5" but keeps Debian 13's C library,
+    systemd, package database, and `apt` sources. An import over `ci`
+    gave Ubuntu's C library 2.39, systemd 255, and Ubuntu's `apt` sources,
+    with a 79 GiB system disk.
+  - Left behind by the `ci` build machine: about 15 GiB of GitHub's
+    software, such as `/opt/hostedtoolcache`, `/usr/local/lib/android`,
+    and `/usr/share/dotnet`, and the inactive `instabox-ci-runner` units.
 - **Instabox decision 3, a stop that keeps memory: C**, chosen by Cal on 4
   December 2026: "memory stop is actually really useful". Use a stop that
   keeps memory on each provider that can keep memory. Rejected: A, the cold
   stop on every provider. B, the memory stop on Instabox only. Boat has no
   stop that keeps memory: a Boat resume within 10 minutes only sometimes
-  gets the same machine back. So C covers E2B and Instabox. Decisions 6 and
-  7 hold the questions that C opens.
+  gets the same machine back. So C covers E2B and Instabox.
 - **Instabox decision 4, room for files: B**, chosen by Cal on 4 December
   2026. Grow the `/data` disk of each Instabox machine to about 55 GiB.
-  Instabox bills `/data` beyond the plan's pooled disk at $0.08 a
-  GiB-month, also while a machine is stopped. Rejected: A, the 20 GiB
-  default. C, a vendor template with a large system disk. Decision 2 can
-  open a new option. See decision 4b.
+  Rejected: A, the 20 GiB default. C, a vendor template with a large
+  system disk. Decision 4b, home on the free system disk of a `ci` build,
+  was raised on 7 December 2026. Cal answered "n/a" on 7 December 2026, so
+  decision 4 B stays.
 - **Instabox decision 5, the Instabox plan: B, Builder**, recorded on 4
   December 2026. Cal's account is already on Builder: $100 a month, 1,000
   machines, 200 running, 1 TiB pooled disk. Rejected: Pro, Team, and
   Enterprise.
-
-### Open
-
-The decisions below wait for Cal. The reply of 7 December 2026 gave each
-one in full, in the layout of the `decisions-and-findings` skill. A short
-form is here. The options check of 7 December 2026 added options and
-changed two recommendations. Its report is at
-`.context/instabox-sandbox-provider/options-check.md`.
-
-- **Instabox decision 8, the Instabox account space.** High. Cal's key
-  belongs to his personal Instabox org, `calum@firna.ai`, on Builder. The
-  Instabox GitHub App runs Cal's CI jobs there. Any workflow in a linked
-  repository can name a snapshot that was saved from a `ci` machine, and
-  an org image holds the repository copies of a customer org. The CI jobs
-  also share the limits of the account. Options:
-  - **A.** Keep the personal org for the live check and test orgs with
-    test repositories only. Require B or C before the first real org.
-    Effort: Small.
-  - **B.** Move Cal's CI to a new Instabox workspace, and keep the
-    personal org on Builder for the app only. Effort: Small.
-  - **C.** Buy a new Instabox workspace for the app only, with no GitHub
-    App. A new workspace can be only Pro or Team, so C reopens decision 5.
-    Effort: Small.
-  - Recommendation: B. It keeps Builder for the app and ends the CI link
-    before the first snapshot exists.
-- **Instabox decision 2, the base image on Instabox.** High. Cal asked on 4
-  December 2026: "can we not make our own template". Instabox has no route
-  that uploads a root file system. A saved snapshot is the template of our
-  own. A paid plan can create the `ci` template, Ubuntu 24.04 with an 80
-  GiB system disk, through the API. A snapshot keeps the system disk.
-  Options:
-  - **A.** Ask Instabox staff to build a template from the app's public
-    Ubuntu image. The vendor wait has no bound. Effort: Medium.
-  - **B.** Our own template with `snapshot import` of the app's image. The
-    machine keeps Debian 13 under Ubuntu files. Effort: Medium.
-  - **C.** Our own template from `ci`. It keeps GitHub's extra software,
-    such as Ruby, PHP, .NET, the Android SDK, and browsers. That breaks
-    the rule of the same software on each provider. Effort: Medium.
-  - **D.** Accept Debian 13 on Instabox, and change the base image rule.
-    Effort: Large.
-  - **E.** C with a step that removes the extra software and checks the
-    result against a saved list. The list drifts each month. Effort:
-    Large.
-  - **F.** C now, for the live check and test orgs only. Ask Instabox for
-    A at once. Choose A, or E when Instabox refuses, before the weight of
-    `instabox` rises above 0%. Effort: Medium.
-  - Recommendation: F, changed from C by the options check. Test orgs get
-    a real Ubuntu now, and real orgs keep the same-software rule.
-- **Instabox decision 6, which stops keep memory.** Medium. No stop exists
-  for a repository change, so the earlier option C is gone. Options:
-  - **A.** Only the idle stop and the provider backstop keep memory.
-    Archive, a suspension, and an org deletion stop cold. A sandbox that
-    already holds memory boots cold at its next resume after an Archive, a
-    suspension, or a token revocation. Effort: Medium.
-  - **B.** Every stop keeps memory. Archive and abuse stops then leave
-    programs in place. Effort: Medium.
-  - **D.** A stop keeps memory unless it revokes the workspace token. An
-    org deletion then keeps memory, and an org Restore brings the programs
-    back. Effort: Medium.
-  - Recommendation: A. It keeps the Archive and abuse rules true, and an
-    admin who deletes an org expects its programs to end.
-- **Instabox decision 7, what a resume that keeps memory applies.**
-  Medium. A plain stop and resume keeps the workspace token. The settings
-  that apply only at a start are the org env vars and their secret marks,
-  the skills repository, trust, and rules file, the branches, the
-  repository folder, and the startup script. A Restart of the app's
-  software ends the programs that agents start outside services. Options:
-  - **A.** Restart the app's software at each memory resume. It ends the
-    agents' dev servers each time, and surviving programs show old secret
-    values without the filter. Effort: Medium.
-  - **B.** A, and boot cold when the org env vars changed. Effort: Medium.
-  - **C.** Boot cold when any start setting changed. Effort: Medium.
-  - **D.** Write the env file at each memory resume. Boot cold when the
-    env vars or their marks changed. Restart the app's software only when
-    a value that it reads changed. Otherwise restart nothing. Effort:
-    Medium.
-  - **E.** D, but the runner reads its settings again in place. Effort:
-    Large.
-  - **F.** D, plus a cold boot when the last one is more than 7 days old,
-    so that guest kernel fixes arrive. Effort: Medium.
-  - Recommendation: D, changed from B by the options check. It keeps the
-    env var rule and the secret filter true, and it ends agent programs
-    only when it must.
-- **Instabox decision 9, the startup script at a memory resume.** Medium.
-  The startup script runs at each start and each resume. After a memory
-  resume, the programs that it started still run. Options:
-  - **A.** Run it at every resume. Each script must allow a second run.
-    Effort: Small.
-  - **B.** Skip it at a memory resume. A changed script waits for the next
-    cold start. Effort: Small.
-  - **C.** Skip it at a memory resume unless the script changed. A changed
-    script makes that resume boot cold. Effort: Medium.
-  - **D.** Run it at every resume, with a variable that says whether
-    memory was kept. Effort: Small.
-  - Recommendation: C. Programs do not start twice, and a changed script
-    still applies at the next resume, as the guide says.
-- **Instabox decision 10, a fresh computer on request.** Medium. Today
-  each stop clears stuck programs and a full `/tmp`. With memory stops,
-  only Archive, Restore, and Resume give a cold boot, and only owners and
-  admins can archive. Options:
-  - **A.** Change nothing. Effort: Small.
-  - **B.** Add "Restart the computer" to the workspace header menu, as a
-    cold stop and start. Effort: Medium.
-  - **C.** Offer a fresh start beside Resume in the stopped bar. Effort:
-    Medium.
-  - **D.** Rely on the weekly cold boot of decision 7 F. Effort: Small.
-  - Recommendation: B. It gives every member a fresh computer at once,
-    and it reuses the cold path of decision 6 A.
-- **Instabox decision 4b, room for files with a `ci` template.** Low.
-  Changed by decision 2. The `ci` system disk is 80 GiB, and Instabox does
-  not bill a system disk. Each machine still gets a 20 GiB `/data`. Only
-  Instabox admins can grow a system disk. Options:
-  - **A.** Keep decision 4 B: grow `/data` to about 55 GiB. Effort: Small.
-  - **B.** Keep home on the free system disk, and leave `/data` at 20 GiB.
-    Effort: Small.
-  - **C.** B, with Docker's data and the temp folder on `/data`. Effort:
-    Medium.
-  - Recommendation: B, when the live check shows an 80 GiB system disk,
-    home on `/`, about 50 GB free after the install steps, and a working
-    machine with a full `/`. Otherwise A.
+- **Instabox decision 6, which stops keep memory: A**, chosen by Cal on 7
+  December 2026. Only the idle stop and the provider backstop keep memory.
+  Archive, a suspension, and an org deletion stop cold. A sandbox that
+  already holds memory boots cold at its next resume after an Archive, a
+  suspension, or a token revocation. Rejected: B, every stop keeps memory.
+  D, a stop keeps memory unless it revokes the token. Reason: the Archive
+  and abuse rules stay true.
+- **Instabox decision 7, what a resume that keeps memory applies: G**,
+  chosen by Cal on 7 December 2026: "can we not update the settings but
+  keep from memory?". A memory resume never boots cold for a changed
+  setting.
+  - The Worker writes the env file again at each memory resume. The runner
+    then reads its settings again in place, through the path of its
+    release swap. Programs that agents started keep running.
+  - Each program that starts after the resume gets the new values: new
+    agent commands, new services, new terminals.
+  - Programs that kept running keep the values of their own start. Unix
+    cannot change the env vars of a running program.
+  - The output filter hides the values of every start since the last cold
+    boot, so that an old secret value stays hidden.
+  - Rejected: A, a Restart at each memory resume. B, A and a cold boot when
+    the env vars changed. C, a cold boot when any start setting changed. D,
+    a cold boot when the env vars changed and a Restart when needed. E, D
+    with an in-place reload. F, D with a weekly cold boot. Reason: Cal
+    wants the programs to stay.
+- **Instabox decision 8, the Instabox account space: keep the personal
+  org**, chosen by Cal on 7 December 2026: "don't worry about it". The app
+  uses Cal's personal Instabox org on Builder, beside his CI jobs.
+  Rejected: A, test orgs only until a move. B, move the CI to a new
+  Instabox workspace. C, a new Instabox workspace for the app. Risk that
+  stays: any workflow in a linked private repository can name a snapshot
+  that was saved from a `ci` machine, and decision 2 G saves from one. The
+  CI jobs also share the limits of the account.
+- **Instabox decision 9, the startup script at a memory resume: E**,
+  chosen by Cal on 7 December 2026: "can we not check what is running or
+  something". The startup script runs in a unit of its own. At a memory
+  resume, it runs again only when none of its programs still run.
+  Rejected: A, run it at every resume. B, skip it at a memory resume. C,
+  skip it unless it changed, with a cold boot for a change. D, run it with
+  a variable that says whether memory was kept. Reason: programs never
+  start twice, and a script whose programs ended runs again.
+- **Instabox decision 10, a fresh computer on request: B**, chosen by Cal
+  on 7 December 2026: "we already have a restart on the ready dropdown".
+  Add a cold restart of the whole cloud computer to the menu of the header
+  state, beside Restart. Rejected: A, change nothing. C, a fresh start in
+  the stopped bar. D, a weekly cold boot.
 
 ## Design calls
 
 Each call is mine, made on 4 December 2026, and revised on 7 December
-2026 after the options check. None changes a requirement.
+2026 after the options check and the live import test. None changes a
+requirement.
 
 1. Add the account kind `instabox` with the account ID `instabox`. Its
    entry in `SANDBOX_PROVIDER_ACCOUNTS` has `kind`, `apiKey`, and
@@ -234,11 +180,24 @@ Each call is mine, made on 4 December 2026, and revised on 7 December
     It is not a saved snapshot.
 21. The E2B backstop keeps memory too, so that it acts as the idle stop
     does. Check the cost and the retention of an E2B memory pause first.
+22. An operator script under `image/instabox/` builds the Instabox base
+    snapshot, as `image/e2b/build-template.mjs` builds the E2B template.
+    The Worker never builds it. The script pins the `ci` template version
+    and checks the result against a saved list of removed folders and
+    units.
+23. Keep `/home/user` on the grown `/data` disk with a bind mount, so that
+    decision 4 B gives the room and the app's paths stay the same.
+24. Keep the image's own user. The import maps UID 1000 to the machine's
+    user, so the build makes that user `user`, as on Boat and E2B.
+25. A runner that cannot read its settings in place gets a Restart at a
+    memory resume. Older runners then keep working.
+26. When the startup script changed since its last run, a memory resume
+    stops the programs that are left from it, then runs the new script.
+27. Put the cold restart of decision 10 in the header state menu for
+    the states that already show Restart. Its words name no provider.
 
 ## Blockers outside the repository
 
-- Decision 8: an Instabox account space that holds only the app's
-  machines and snapshots.
 - Written consent that the app may run its users' code on its Instabox
   account.
 - The countries of Instabox's hosts, saved memory, snapshots, and object
@@ -265,7 +224,8 @@ without naming a provider.
       memory, and after a cold resume.
 - [ ] Add mockup states of the start steps and the stopped bar for a
       memory resume.
-- [ ] Add the mockup of decision 10, when Cal chooses B or C.
+- [ ] Add the cold restart of decision 10 to the header state menu, with
+      its question.
 - [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that
       the mockups show.
@@ -320,6 +280,8 @@ Depends on: 2
 
 - [ ] Move the install steps under `image/e2b/` that are not E2B-specific
       into a shared folder. The E2B template build gives the same image.
+- [ ] Add a Docker image of the app's base, `FROM ubuntu:24.04` with the
+      shared install steps, for the Instabox import.
 - [ ] Run the E2B `--prepare` command and the image typecheck.
 
 ## Milestone 5: Instabox adapter
@@ -343,16 +305,14 @@ Depends on: 3
 
 Depends on: 4, 5
 
-- [ ] Add the template build of decision 2, and record its snapshot ID.
+- [ ] Add the base snapshot build of decision 2 and design call 22, and
+      record its snapshot ID.
 - [ ] Add a live check under `image/instabox/`. It checks create, stop,
       resume, ports, a WebSocket preview, commands, files, and a heavy
       build. It also checks these facts:
-  - [ ] An API create of `ci` outside a CI job, with `deleteAt: null`.
-  - [ ] The GitHub runner units and files, and their removal.
-  - [ ] The place of home, and the free room on `/` after the install
-        steps.
-  - [ ] `rootSizeBytes` and `template` of the saved snapshot, and a
-        machine from it.
+  - [ ] A machine from the base snapshot has `deleteAt: null` and no
+        GitHub runner units.
+  - [ ] Home on the grown `/data`, and the free room on `/` and `/data`.
   - [ ] A full `/` and a full `/data`.
   - [ ] The guest clock after a long memory stop.
   - [ ] How long old programs run in a cold boot from memory.
@@ -371,17 +331,25 @@ Depends on: 2, 5
 - [ ] Store a mark when a sandbox holds memory. Boot cold at the next
       resume after a stop that decision 6 makes cold. On Instabox, that
       needs a resume with memory, then a restart.
-- [ ] Apply decisions 7 and 9 at each resume that kept memory.
+- [ ] Apply decision 7 at each memory resume: write the env file, and
+      make the runner read its settings again in place. Add the runner
+      message and its generated types with
+      `cargo run -p cnd-runner-interface --example export_bindings`.
+- [ ] Make the output filter hide the values of every start since the
+      last cold boot.
+- [ ] Run the startup script in a unit of its own, and apply decision 9
+      at each memory resume.
 - [ ] Keep services and their records across a memory stop.
-- [ ] Add the fresh computer of decision 10, when Cal chooses it.
+- [ ] Add the Worker route of the cold restart of decision 10.
 
-## Milestone 8: Services panel
+## Milestone 8: Services panel and cold restart
 
 Tags: ui
 
 Depends on: 1, 7
 
 - [ ] Build the services panel states from the mockups.
+- [ ] Build the cold restart in the header state menu from the mockups.
 
 ## Milestone 9: Verification, commit, review, and pull request
 
