@@ -12,37 +12,8 @@ number names a dated record, as
 
 ## The GitHub App
 
-- One GitHub App gives the app its sign-in, its repository access, and its
-  GitHub webhooks.
-- A user installs the GitHub App on each GitHub account that owns
-  repositories that the user wants to use.
-- After an install, or a change of an install, GitHub returns the user to
-  `https://app.conductive.build/github/setup`.
-- From a browser, the return opens the screen where the user started the
-  install or the change: Get started, Account, or the screen of a list with
-  Manage access, such as Create org or the Repositories tab of org
-  settings. A return without a known screen opens Home.
-- A browser starts each install or change at the app, which keeps the
-  screen in a cookie for up to 1 hour and then sends the browser to GitHub.
-  The cookie is HttpOnly, Secure, and SameSite=Lax. The return deletes it.
-- The return opens only a screen of the app origin. It never opens an API
-  route or another site.
-- A screen in `state` alone was rejected. Reason: GitHub drops `state` when
-  the user changes an install that exists.
-- The return needs no sign-in, and it trusts no value that GitHub adds.
-  The app reads the installs with the user's own GitHub token.
-- Get started and Account read the installs again each time that the user
-  comes back to the page.
-- A return through the sign-in callback was rejected. Reason: the callback
-  refuses a GitHub reply that the app's own sign-in did not start.
-- [The Mac app](desktop-sign-in.md#github-app-install) has its own return.
-- The GitHub App sends pull request, check, status, push, and repository
-  webhooks to the Worker, at `https://api.conductive.build/v1/github/webhooks`.
-  [Repository changes on GitHub](repository-changes-on-github.md) says what
-  a repository webhook changes.
-- A pull request webhook can also start the runs of automations, as
-  [Pull request runs](pull-request-runs.md) says.
-- The Worker accepts a GitHub webhook only with a valid GitHub signature.
+[The GitHub App](github-app.md) states the install of the GitHub App, the
+return from GitHub, and its webhooks.
 
 ## State of a branch
 
@@ -86,9 +57,10 @@ The bar shows one state of the branch of the workspace (decision 18):
 
 Rules for the bar:
 
-- The bar names the branch of the workspace and its base branch, as
-  [Base branches](base-branches.md) says (decision 507 G). A narrow column
-  cuts each name with an ellipsis, and the full name shows as a tooltip.
+- While the branch has no pull request, the bar names the branch of the
+  workspace and its base branch, as [Base branches](base-branches.md) says
+  (decision 507 G). A narrow column cuts each name with an ellipsis, and
+  the full name shows as a tooltip.
 - Reason: one layout of the bar serves every workspace. This includes a
   workspace whose base branch is not the default branch, such as a stack or
   a pull request run.
@@ -96,6 +68,16 @@ Rules for the bar:
   no pull request (decision 306).
   [The branch and its base on a phone](github-banner-layouts.md#the-branch-and-its-base-on-a-phone)
   gives the rules.
+- While the branch has a pull request, the bar shows the number of the pull
+  request, the words of its state, a detail, and the actions. It shows no
+  branch names. The pull request on GitHub shows its base. The user chose
+  this on 7 December 2026.
+- Two states name the base of the pull request. "Merged into" names the
+  branch that GitHub merged the pull request into. On a wide bar, the
+  detail of a merge conflict names the base that the branch conflicts with.
+- The branch and its base in the bar of a pull request were rejected.
+  Reason: the bar keeps its room for the state and the actions, and the
+  number links to the pull request, which names its base on GitHub.
 - The Worker moves a base branch that GitHub deleted to the default branch,
   as [A base branch that GitHub deleted](base-branches.md#a-base-branch-that-github-deleted)
   says. A message under the bar then says so (decision 304). It names the
@@ -119,7 +101,6 @@ Rules for the bar:
   GitHub write access.
 - The bar shows Blocked only when no other state applies. Its number opens
   the pull request on GitHub, where GitHub names the reason.
-- "Merged into" names the branch that GitHub merged the pull request into.
 - Each state shows an icon and words, never only a colour.
 - A state tints the whole bar. No edge of the bar gets its own colour.
 - The bar of a workspace in the merge queue keeps its state, and a line

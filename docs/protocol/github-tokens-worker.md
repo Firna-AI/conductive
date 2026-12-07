@@ -95,7 +95,7 @@ The retarget decisions are those of [Base branches](base-branches.md).
 ## A moved base
 
 - Each move fetches the latest commit of its new base branch, as
-  [The move in the cloud computer](base-branches.md#the-move-in-the-cloud-computer)
+  [The move in the cloud computer](base-branch-moves.md)
   says. This includes a deleted base (decision 304), a changed default
   branch (decision 310), a new target from an agent or GitHub (retarget
   decision 1 C), and a merge queue move (decision 313).

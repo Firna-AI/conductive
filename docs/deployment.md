@@ -174,7 +174,7 @@ above.
 | Request user authorization (OAuth) during installation | Off. When it is on, GitHub turns off the Setup URL and sends each install to the sign-in callback, which refuses it. |
 | Setup URL | `<APP_ORIGIN>/github/setup`, such as `https://app.conductive.build/github/setup`. GitHub sends the user there after an install. |
 | Redirect on update | On, so that a change of an install, such as a new repository, returns to the app too. |
-| Webhook URL | `<MACHINE_ORIGIN>/v1/github/webhooks`, as [The GitHub App](protocol/github-banner.md#the-github-app) says. |
+| Webhook URL | `<MACHINE_ORIGIN>/v1/github/webhooks`, as [The GitHub App](protocol/github-app.md) says. |
 | Webhook secret | The value of `GITHUB_WEBHOOK_SECRET`. |
 
 - Subscribe to the webhook events that the

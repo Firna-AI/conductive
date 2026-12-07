@@ -50,7 +50,7 @@ accept that callback address, for example
 `http://127.0.0.1:5174/api/auth/github/callback` for `npm run preview`. The
 GitHub App is "Conductive Build", with the slug `conductive-build`, in the
 Firna-AI organization. It sends its webhooks to the address in
-[The GitHub App](protocol/github-banner.md#the-github-app).
+[The GitHub App](protocol/github-app.md).
 [The GitHub App](deployment.md#the-github-app) in the deployment guide
 gives each setting of the GitHub App, with the address where GitHub returns
 the user after an install.

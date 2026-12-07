@@ -28,6 +28,8 @@ This page lists each protocol doc and what it covers.
     wait.
 - [GitHub banner](../protocol/github-banner.md): the pull request bar, its
   actions, Merge, and its events.
+  - [The GitHub App](../protocol/github-app.md): the install of the GitHub
+    App, the return from GitHub, and its webhooks.
   - [The GitHub state](../protocol/github-summary.md): the four summary
     values for workspace list marks and their order.
   - [GitHub banner: checks and layouts](../protocol/github-banner-layouts.md):

@@ -67,9 +67,9 @@ merge.
   merge base of the two.
 - Reason: the base branch can move while a workspace works. A plain
   comparison would show the newer commits of the base branch as reverted.
-- The pull request bar names the base branch, and "Create PR"
-  opens a pull request into it, as
-  [Banner states](github-banner.md#banner-states) says.
+- "Create PR" opens a pull request into the base branch.
+  [Banner states](github-banner.md#banner-states) says when the pull
+  request bar names it.
 - A pull request that the agent opens with the GitHub CLI, `gh`, targets the
   base branch by default.
 - So a pull request run shows only its own work. It sends that work to the
@@ -103,7 +103,7 @@ merge.
 - A new base branch that is the default branch is stored as null, as for a
   create (decision 312). It then follows a later rename.
 - The cloud computer then moves to the new base branch, as
-  [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+  [The move in the cloud computer](base-branch-moves.md) says.
 - The call does not merge or rebase the workspace branch. Reason: the
   agent does each step that changes code (decision 220), and
   [Merge latest](command-palette-actions.md#merge-latest) asks it to merge
@@ -119,7 +119,7 @@ merge.
 - Each GitHub read of the workspace compares that base with the stored
   base branch. When the two differ, the Worker stores the base of the pull
   request. The cloud computer then moves to it, as
-  [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+  [The move in the cloud computer](base-branch-moves.md) says.
 - An archived workspace keeps its stored base branch when the pull
   request's base changes. The first GitHub read after
   [Restore](workspace-life.md#restore) follows the pull request if it is
@@ -158,7 +158,7 @@ merge.
 - Only an answer of GitHub that the branch does not exist moves the base
   branch. A failed read of GitHub keeps it.
 - The cloud computer follows the move, as
-  [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+  [The move in the cloud computer](base-branch-moves.md) says.
   Changes, the diffs, and a pull request that the agent opens with `gh`
   then use the default branch.
 - The pull request bar then names the default branch, and a message under
@@ -179,7 +179,7 @@ merge.
   (decision 310). Its stored base stays null, because it already follows
   the saved default.
 - A workspace with a stored base keeps its base and its cloud target.
-- The move uses [the saved move and retry](#the-move-in-the-cloud-computer).
+- The move uses [the saved move and retry](base-branch-moves.md).
   A running cloud computer fetches the new default branch, then targets
   it. A stopped computer runs the same move when it resumes.
 - Reason: the app and cloud computer must agree on the target. An old
@@ -203,7 +203,7 @@ merge.
 - Each change of that base runs a base move in the cloud computer. The
   cloud computer first fetches the newest commit of the new base branch,
   and only then targets it, with the saved retry of
-  [The move in the cloud computer](#the-move-in-the-cloud-computer)
+  [The move in the cloud computer](base-branch-moves.md)
   (decisions 307 and 308). The fetch uses the token of the workspace
   owner, as [A moved base](github-tokens-worker.md#a-moved-base) says.
 - When GitHub changes the base of a queued pull request, such as after a
@@ -229,35 +229,8 @@ merge.
 
 ## The move in the cloud computer
 
-- A move takes the cloud computer to a new base branch. It follows a
-  deleted base, a new default branch, a call of an agent, or a new base of
-  the open pull request. Each new base of a queued workspace also gets a
-  move. Continue and a repository change use their own steps.
-- Each move first fetches the latest commit of the new base branch from
-  GitHub into the cloud computer. Only after that fetch does the cloud
-  computer target the new base branch (decision 307).
-- Reason: Changes compare from the merge base. An old copy of the new base
-  branch lacks its newer commits, such as a merge commit of the deleted
-  branch. Changes would then show merged work as work of the workspace.
-- [A moved base](github-tokens-worker.md#a-moved-base) says whose GitHub token
-  the fetch uses, and gives the ways that decision 307 rejected.
-- Until the fetch succeeds, the cloud computer keeps its earlier target.
-  Changes and the diffs then still work, against the earlier base branch.
-- One saved retry owns each unfinished move, in the record of the
-  workspace and in the cloud computer (decision 308). After each failure,
-  it tries again. It waits longer each time, up to a fixed longest wait.
-- A new base branch replaces an unfinished move (decision 308). The cloud
-  computer then fetches and targets only the newest base branch. Reason:
-  the record of the workspace names only that branch.
-- Each resume of the cloud computer also runs an unfinished move. A
-  failure then does not stop the resume, and the saved retry stays.
-- The GitHub read, repository webhook, agent call, or queue step that
-  starts a move saves that retry. The retry runs the cloud command
-  independently, so a cloud failure cannot fail the bar read or the call.
-- Reason: one retry for each move keeps the tries of a long failure few.
-  The pull request bar does not depend on the cloud computer.
-- A retry inside the GitHub read was rejected (decision 308). A failure in
-  the cloud computer then also fails that read.
+[The move in the cloud computer](base-branch-moves.md) states how the cloud
+computer fetches and targets a new base branch, and its saved retry.
 
 ## The branch of a pull request run
 

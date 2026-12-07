@@ -138,7 +138,7 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
   the sandbox. The fetch gets the GitHub token of the workspace owner
   through the credential helper, only while it runs. Only then does the
   sandbox compare with the new base branch, as
-  [The move in the cloud computer](../protocol/base-branches.md#the-move-in-the-cloud-computer)
+  [The move in the cloud computer](../protocol/base-branch-moves.md)
   says.
 
 ## Merge

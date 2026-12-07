@@ -28,9 +28,10 @@ It targets the workspace's base branch, which is the branch this work will merge
 A workspace you create initially targets the branch you select in **New workspace**.
 You can choose the default branch as the target instead.
 For a pull request run, its first message names the initial target under **Your work goes to**.
-On a computer, the pull request bar names the workspace's base branch.
+On a computer, the pull request bar names the workspace's base branch while the branch has no pull request.
 On a phone, the top of **Checks** shows the branch and its base while the branch has no pull request.
-After **Continue**, it targets the branch the pull request merged into, or the default branch if that branch is gone.
+After the pull request opens, select its number in the bar to see its base on GitHub.
+After **Continue**, the workspace targets the branch the pull request merged into, or the default branch if that branch is gone.
 After a repository change, the workspace starts with the new repository's latest default branch as its target.
 Your draft and its attached files stay unchanged.
 Conductive then shows the pull request's state for that branch.

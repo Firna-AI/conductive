@@ -97,8 +97,10 @@ Continue, the note of a new target branch, and the merge queue.
     - The note shows at the time of the change. In the session of a call it
       comes inside the turn, after the call, and it does not fold with the
       work of the turn.
-    - While a pull request is open, the bar names no target branch, so the
-      note is the one place in the chat and the bar that names it.
+    - While a pull request is open, the bar names the target branch only in
+      the detail of a merge conflict on a wide bar, as
+      [Banner states](../protocol/github-banner.md#banner-states) says. So
+      the note is the one place in the chat that names it.
 
 ## The merge queue
 

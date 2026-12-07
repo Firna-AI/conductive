@@ -34,8 +34,11 @@ protocol docs.
     repository.
 - [Base branches](../protocol/base-branches.md): the base branch of each
   workspace, changes by an agent, the base of an open pull request, a
-  deleted base branch, the base of a queued workspace, the move in the
-  cloud computer, and the branch of a pull request run.
+  deleted base branch, the base of a queued workspace, and the branch of a
+  pull request run.
+  - [Base branches: the move in the cloud computer](../protocol/base-branch-moves.md):
+    the fetch and the target of a new base branch in the cloud computer,
+    and its saved retry.
 - [Repository folders](../protocol/repository-folders.md): the folder and the
   shell variable of each repository in a sandbox, and the context folder
   of each workspace.

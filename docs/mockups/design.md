@@ -391,10 +391,11 @@ sessions as tabs above the chat, and four tabs at the bottom.
   says. A suspended org keeps its Automations link, and shows
   its automations read-only under its notice. `RunLinks` in
   `src/components/workspace/` draws the line under the header of a run
-  workspace, which links to its automation and to its pull request. The pull
-  request bar names the base branch of a workspace: the default branch, the
-  picked branch of a start that stacks on it, or for a pull request run the
-  head branch of its pull request. A long base
+  workspace, which links to its automation and to its pull request. The base
+  branch of a workspace is the default branch, the picked branch of a start
+  that stacks on it, or for a pull request run the head branch of its pull
+  request. [Banner states](../protocol/github-banner.md#banner-states) says
+  when the pull request bar names it. A long base
   branch ends in an ellipsis at half of the line. The
   bubble of a message keeps its line breaks, as in the app, so the first
   message of a run shows the facts of its trigger on their own lines.

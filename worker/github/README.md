@@ -116,7 +116,7 @@ The [shared contracts](../../src/shared/github.ts) define the response bodies.
    Keep suspension and repository access records current.
    No active installation means no read or webhook publication.
 3. Route `MACHINE_PATHS.githubWebhook`, which is `/v1/github/webhooks`, to `handleGitHubWebhook` before the machine stub.
-   Set the webhook URL of the GitHub App to the address in [The GitHub App](../../docs/protocol/github-banner.md#the-github-app).
+   Set the webhook URL of the GitHub App to the address in [The GitHub App](../../docs/protocol/github-app.md).
    Subscribe to `push`, `pull_request`, `pull_request_review`, `pull_request_review_thread`, `check_run`, `check_suite`, `status`, and `repository`.
    Keep the raw request body intact.
 4. Route both app read paths to `handleGitHubRead` before the existing general app gate dispatch.

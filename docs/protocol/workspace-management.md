@@ -93,7 +93,7 @@ branch, as [Base branches](base-branches.md) says.
 - A call that names the current target branch keeps the stored target. It
   saves a move if no move to that branch is pending.
 - The call does not wait for the move of the cloud computer, as
-  [The move in the cloud computer](base-branches.md#the-move-in-the-cloud-computer)
+  [The move in the cloud computer](base-branch-moves.md)
   says.
 
 ### The pull request on GitHub

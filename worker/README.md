@@ -90,7 +90,7 @@ The Worker keeps the screen in the return cookie, then sends the browser to the 
 GitHub sends the user to `/github/setup` after an install or a change.
 That route sends a browser back to the screen of the return cookie, or to Home, and deletes the cookie.
 It answers an install from the Mac app with a page that sends the user back to the Mac app.
-[The GitHub App](../docs/protocol/github-banner.md#the-github-app) states the rules.
+[The GitHub App](../docs/protocol/github-app.md) states the rules.
 
 The [app API](app-api/README.md) serves the account, shell, workspace, and feedback routes after the request gate.
 `CONDUCTIVE_FRAME_SOURCES` adds trusted HTTPS desktop stream origins to the asset policy.

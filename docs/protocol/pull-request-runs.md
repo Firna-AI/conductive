@@ -20,7 +20,7 @@ says.
   of the pull request, and has a matching trigger. The rules below decide
   whether it does.
 - The GitHub App sends the pull request webhooks, as
-  [The GitHub App](github-banner.md#the-github-app) says.
+  [The GitHub App](github-app.md) says.
 - A pull request from a fork never starts a run.
 - Reason: its code is untrusted, and a run holds the owner's GitHub access
   and the org's env vars.
