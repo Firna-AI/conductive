@@ -1,6 +1,12 @@
 import { defineComponent } from '@mokly/mokly'
-import { ListNotice } from '../../../../../../src/ui/components/files/ListNotice'
-import { omittedLists } from '../../../../../../src/ui/components/files/listNoticeCopy'
+import {
+  ListNotice,
+  ListUpdateNotice,
+} from '../../../../../../src/ui/components/files/ListNotice'
+import {
+  omittedLists,
+  updatingLists,
+} from '../../../../../../src/ui/components/files/listNoticeCopy'
 import { limitedLists } from '../../../fixtures/limitedFiles'
 
 /**
@@ -34,6 +40,37 @@ export const listNotice = defineComponent({
       description:
         'The notice under the summary of Changes, whose totals include 1,243 files that the list does not show.',
       props: { list: 'changes', count: limitedLists.totals.omitted.files },
+    },
+  ],
+})
+
+/**
+ * The row above a saved file list while a newer list can come, registered
+ * with Mokly. Its pages show the row of Changes and of All files.
+ */
+export const listUpdateNotice = defineComponent({
+  slug: 'list-update-notice',
+  title: 'List update notice',
+  description:
+    'The row above a saved file list while a newer list can come: the cloud computer starts, or it has not sent its first full lists since it connected. It has the quiet fill of the list notice, with a small spinner in place of the icon, and it says that the check runs. Its own page shows the row of Changes.',
+  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
+  propSchema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['list'],
+    properties: {
+      /** The list that a newer list can replace. */
+      list: { enum: updatingLists },
+    },
+  } as const,
+  props: { list: 'changes' },
+  render: (props) => <ListUpdateNotice list={props.list} />,
+  variants: [
+    {
+      slug: 'all-files',
+      title: 'All files',
+      description: 'The row above the saved tree of All files.',
+      props: { list: 'all-files' },
     },
   ],
 })

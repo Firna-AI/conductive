@@ -123,3 +123,14 @@ export const allFilesUnavailable = {
   title: 'The list of all files is unavailable',
   body: 'The list shows after a successful read.',
 } as const
+
+/**
+ * Changes when the cloud computer could not read the files and no list of
+ * changes was saved before, as All files says above. It replaces the rows,
+ * so that no one reads a branch without changes. With a saved list, the
+ * rows stay over the notice of `changes` above.
+ */
+export const changesListUnavailable = {
+  title: 'The list of changes is unavailable',
+  body: 'The list shows after a successful read.',
+} as const

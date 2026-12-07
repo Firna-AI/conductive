@@ -24,6 +24,17 @@
   color: var(--ui-muted);
 }
 
+/* The spinner of a list that a newer list can replace keeps the box of the icon. */
+.busy {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
 .text {
   flex: 1;
   min-width: 0;

@@ -12,7 +12,11 @@ that wakes a session when a turn that it watched ends.
   line with the same words. All files keeps the list that it saved before,
   under the notice "The latest list of all files is unavailable", which has
   no time. With no saved list, All files says "The list of all files is
-  unavailable" in place of the tree. `lostCopy.ts` holds these words too.
+  unavailable" in place of the tree. Changes does the same after that read.
+  Its saved rows keep the notice "The latest list of changes is
+  unavailable", under the notice of All files. With no saved list, Changes
+  says "The list of changes is unavailable" in place of its rows.
+  `lostCopy.ts` holds these words too.
 - `StopLine` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
   draws the line of a stopped turn: the stop icon, who stopped the turn,
   then each note of the turn after a dot, such as "Changed files

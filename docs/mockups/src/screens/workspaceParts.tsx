@@ -23,6 +23,7 @@ import { terminalSets } from '../fixtures/terminals'
 import { openPort } from '../fixtures/previews'
 import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
+import { changesListOf, listsUpdating } from './listMarks'
 import { rowMenuOf } from './workspaceRowMenu'
 import { freshPromptFor, runStartingLog } from './workspaceRun'
 import { panelState } from './workspaceSandbox'
@@ -117,7 +118,8 @@ function listsPlaceholder(state: WorkspaceState, phone: boolean): ReactNode {
  * the cloud computer. A row of the lists can show its open menu. While the
  * tab row keeps the skill tab of `plans` before README.md, the row of
  * README.md in All files leads to that tab row, as `readmeBesideKeptSkill`
- * says.
+ * says. The saved lists show the mark of a newer list, and Changes its
+ * state after a failed read, as `listMarks` says.
  */
 export function FilesContent(props: {
   state: WorkspaceState
@@ -172,6 +174,7 @@ export function FilesContent(props: {
       tree={state.tree}
       view={state.files}
       {...defined({
+        changesList: changesListOf(state),
         checksTop: props.checksTop,
         // Complete lists pass nothing, so the panel keeps its earlier props.
         lists: state.lists === 'limited' ? state.lists : undefined,
@@ -180,6 +183,8 @@ export function FilesContent(props: {
         only: changedPaths(state),
         open,
         placeholder: listsPlaceholder(state, phone),
+        // Lists without the mark pass nothing, as complete lists do.
+        updating: listsUpdating(state) ? true : undefined,
       })}
     />
   )

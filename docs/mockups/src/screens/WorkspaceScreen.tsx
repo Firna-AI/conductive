@@ -47,7 +47,7 @@ import { sandboxNotice } from './workspaceSandbox'
 import type { WorkspaceState } from './workspaceState'
 import { tabRowOf } from './workspaceTabRow'
 import { historyFor, noMessages, tabsFor } from './workspaceTabs'
-import { WorkspaceLinks } from './workspaceLinks'
+import { WorkspaceStateLinks } from './listMarks'
 import styles from '../../../../src/ui/screens/WorkspaceScreen.module.css'
 
 /**
@@ -227,7 +227,7 @@ export function WorkspaceScreen(props: {
       tool,
     }
     return (
-      <WorkspaceLinks lists={state.lists}>
+      <WorkspaceStateLinks state={state}>
         <WorkspaceMobile
           archived={archived}
           bar={bar}
@@ -241,11 +241,11 @@ export function WorkspaceScreen(props: {
             </div>
           }
         />
-      </WorkspaceLinks>
+      </WorkspaceStateLinks>
     )
   }
   return (
-    <WorkspaceLinks lists={state.lists}>
+    <WorkspaceStateLinks state={state}>
       <appFrame.Component
         overlay={
           <>
@@ -294,6 +294,6 @@ export function WorkspaceScreen(props: {
           })}
         />
       </appFrame.Component>
-    </WorkspaceLinks>
+    </WorkspaceStateLinks>
   )
 }

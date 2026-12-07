@@ -28,10 +28,10 @@ export const filesLimited = defineScreen({
       slug: 'unavailable',
       title: 'Saved list of a large branch',
       description:
-        'After the cloud computer resumed, it could not read the files of the branch. All files keeps the limited list that it saved, with its count. The row at the top still says that 18,412 files and folders are not listed, and the amber notice under the lists says "The latest list of all files is unavailable", with no time. The first notice counts the list that shows, and the second says that a newer list did not come, so the two do not conflict. The next complete list replaces both the rows and the count.',
+        'After the cloud computer resumed, it could not read the files of the branch. All files keeps the limited list that it saved, with its count. The row at the top still says that 18,412 files and folders are not listed, and the amber notice under the lists says "The latest list of all files is unavailable", with no time. The notice of Changes follows it: "The latest list of changes is unavailable". The first notice counts the list that shows, and the others say that a newer list did not come, so the notices do not conflict. The next complete list replaces both the rows and the count.',
       rationale:
-        'Runner file report limits keep the count of a saved list while the latest list is unavailable, and a new complete list replaces it, also with a count of zero. A design call of 23 November 2026 keeps each notice in its own place: the count above the rows that it describes, and the state of the latest list under the lists, as `app/chat/unavailable-files/saved-list` draws it.',
-      props: { tree: 'saved' },
+        'Runner file report limits keep the count of a saved list while the latest list is unavailable, and a new complete list replaces it, also with a count of zero. A design call of 23 November 2026 keeps each notice in its own place: the count above the rows that it describes, and the state of the latest list under the lists, as `app/chat/unavailable-files/saved-list` draws it. One read gives both lists, so Changes shows its notice too, from file list update decision 2 B of 7 December 2026.',
+      props: { tree: 'saved', listUpdates: 'changes-unavailable' },
     },
   ],
 })

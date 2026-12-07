@@ -22,7 +22,7 @@ export const filesPanel = defineComponent({
   slug: 'files-panel',
   title: 'Files panel',
   description:
-    'The files of the workspace: the All files, Changes, and Checks tabs, then the shown list. When the cloud computer could not read the files, All files keeps the saved list under a notice, or says that no list is available. The limited lists of a large branch each show a notice of the entries that they leave out, and the Changes tab counts the whole change. A right click on a row of All files or Changes opens its menu at the pointer. A screen can supply the state of a sandbox in place of the lists, and the actions of the pull request bar above the checks. Its own page shows the Changes of the branch.',
+    'The files of the workspace: the All files, Changes, and Checks tabs, then the shown list. When the cloud computer could not read the files, All files keeps the saved list under a notice, or says that no list is available, and Changes can do the same. While a newer list can come, a small spinner follows the name of each list tab, and a quiet row above the shown list says that the check runs. The limited lists of a large branch each show a notice of the entries that they leave out, and the Changes tab counts the whole change. A right click on a row of All files or Changes opens its menu at the pointer. A screen can supply the state of a sandbox in place of the lists, and the actions of the pull request bar above the checks. Its own page shows the Changes of the branch.',
   relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
@@ -37,6 +37,10 @@ export const filesPanel = defineComponent({
       banner: { enum: bannerStates },
       /** The list of All files: the latest, a saved one, or none. */
       tree: { enum: treeStates },
+      /** The list of Changes: the latest, a saved one, or none. */
+      changesList: { enum: treeStates },
+      /** A newer list of both lists can come. */
+      updating: { type: 'boolean' },
       /** The lists of All files and Changes: complete, or limited. */
       lists: { enum: listStates },
       /** The file of the open tab, whose row the lists mark. */
@@ -62,6 +66,7 @@ export const filesPanel = defineComponent({
     <WorkspaceLinks lists={props.lists}>
       <FilesPanel
         banner={props.banner}
+        changesList={props.changesList}
         checksTop={props.checksTop}
         edited={props.edited}
         lists={props.lists}
@@ -72,6 +77,7 @@ export const filesPanel = defineComponent({
         paths={props.paths}
         placeholder={props.placeholder}
         tree={props.tree}
+        updating={props.updating}
         view={props.view}
       />
     </WorkspaceLinks>

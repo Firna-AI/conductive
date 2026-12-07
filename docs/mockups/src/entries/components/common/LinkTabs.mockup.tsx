@@ -1,5 +1,7 @@
 import { defineComponent } from '@mokly/mokly'
+import { checkingText } from '../../../../../../src/ui/components/files/listNoticeCopy'
 import { LinkTabs, type LinkTab } from '../../../components/common/LinkTabs'
+import { listMarkPaths } from '../../../listMarkPaths'
 import { paths } from '../../../paths'
 
 /** A tab as JSON, with the fields of `LinkTab`. */
@@ -13,6 +15,8 @@ const tabSchema = {
     to: { type: 'string' },
     /** A count after the label, such as the number of changed files. */
     count: { type: 'number' },
+    /** The spoken name of a spinner after the label and the count. */
+    spinner: { type: 'string' },
     /** The tooltip and the spoken name of a tab whose label is cut. */
     title: { type: 'string' },
     selected: { type: 'boolean' },
@@ -29,14 +33,14 @@ const settingsTabs = [
 
 /**
  * A row of tabs that are links, registered with Mokly. Its pages show a
- * row with a count, the three columns of a phone, and a row that flows
- * onto a second line.
+ * row with a count, the three columns of a phone, a row that flows onto a
+ * second line, and the Files tabs with spinners.
  */
 export const linkTabs = defineComponent({
   slug: 'link-tabs',
   title: 'Link tabs',
   description:
-    'A row of tabs, where each tab is a link to the screen that shows it, with an optional count after its label. A row can put its tabs in three columns, or keep them on one line while they fit and move the rest to a second line. Its own page shows the Files tabs with the count of changed files.',
+    'A row of tabs, where each tab is a link to the screen that shows it, with an optional count and an optional small spinner after its label. A row can put its tabs in three columns, or keep them on one line while they fit and move the rest to a second line. Its own page shows the Files tabs with the count of changed files.',
   relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
@@ -82,6 +86,29 @@ export const linkTabs = defineComponent({
       description:
         'The tabs of the org settings keep one line while they fit, and the rest moves to a second line.',
       props: { label: 'Org settings', tabs: settingsTabs, flow: true },
+    },
+    {
+      slug: 'spinners',
+      title: 'Spinners',
+      description:
+        'The Files tabs while a newer list can come: a small muted spinner follows All files and the count of Changes. Each spinner speaks the words of the row above its list.',
+      props: {
+        tabs: [
+          {
+            label: 'All files',
+            to: listMarkPaths.allUpdating,
+            spinner: checkingText('all-files'),
+            selected: false,
+          },
+          {
+            label: 'Changes',
+            to: listMarkPaths.changesUpdating,
+            count: 5,
+            spinner: checkingText('changes'),
+            selected: true,
+          },
+        ],
+      },
     },
   ],
 })

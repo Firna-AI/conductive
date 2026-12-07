@@ -1,11 +1,12 @@
 import { formatCount } from '../common/counts'
 
 /**
- * The words of the file lists that leave out entries: the notices of All
- * files and Changes, and the line of the list of `@` when nothing that it
- * lists matches. The words name the files that the list does not show and
- * where the member finds them. They use the counts of the lists, never the
- * limits of the reports.
+ * The words of the quiet notices of the file lists. The notices of All
+ * files and Changes that leave out entries, and the line of the list of `@`
+ * when nothing that it lists matches, name the files that the list does not
+ * show and where the member finds them. They use the counts of the lists,
+ * never the limits of the reports. The row of a list that a newer list can
+ * replace says that the check runs.
  */
 
 /** The lists that can leave out entries. */
@@ -48,4 +49,21 @@ export function omittedText(list: OmittedList, count: number): string {
  */
 export function omittedMentionLine(query: string): string {
   return `Nothing matches “${query}”. Some files are not listed, so type the path or ask the agent.`
+}
+
+/** The lists that can show the saved list while a newer list can come. */
+export const updatingLists = ['all-files', 'changes'] as const
+
+export type UpdatingList = (typeof updatingLists)[number]
+
+/**
+ * The row above a saved list while a newer list can come: the cloud
+ * computer starts, or it has not sent its first full lists since it
+ * connected. The words say that a check runs, not that the list is wrong.
+ * The spinner on the tab of the list speaks the same words.
+ */
+export function checkingText(list: UpdatingList): string {
+  return list === 'all-files'
+    ? 'Checking for newer files'
+    : 'Checking for newer changes'
 }

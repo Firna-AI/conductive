@@ -1,9 +1,10 @@
 import { listStates } from '../fixtures/limitedFiles'
 
 /**
- * The part of the workspace state that limits the file lists, as the
- * runner limits the reports of a large branch. `workspaceState.ts` adds it
- * to the state of the screen as an optional property.
+ * The parts of the workspace state that shape the file lists: the limits
+ * that the runner puts on the reports of a large branch, and the state of
+ * each list at the workspace. `workspaceState.ts` adds them to the state of
+ * the screen as optional properties.
  */
 export const listsStateProperties = {
   /**
@@ -18,4 +19,15 @@ export const listsStateProperties = {
    * of every earlier state, so Mokly's Changes lists no earlier screen.
    */
   lists: { enum: listStates },
+  /**
+   * The state of the lists at the workspace: `due` while the runner that
+   * connected still owes its first full lists, also after the header shows
+   * Ready. Then both lists show the mark of a newer list.
+   * `changes-unavailable` follows a failed read of the files, which `tree`
+   * gives for All files: Changes keeps its saved rows under a notice, or
+   * says that its list is unavailable when a new workspace saved none.
+   * While the sandbox starts, the lists show the mark without this
+   * property. The property is optional for the same reason as `lists`.
+   */
+  listUpdates: { enum: ['due', 'changes-unavailable'] },
 } as const

@@ -158,7 +158,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/listMarkPaths.ts` for the marks of the file lists, and `src/skillPaths.ts` for the skill tab |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
@@ -191,7 +191,11 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   `src/screens/rowMenuState.ts` holds the open menu of a row of All files
   or Changes, which `src/screens/workspaceRowMenu.ts` draws, and the toast
   after Copy path. `src/screens/listsState.ts` holds the lists of All files
-  and Changes, complete or limited. Each page of the large branch spreads
+  and Changes, complete or limited, and the state of each list at the
+  workspace: due for a newer list, or Changes unavailable after a failed
+  read. `src/screens/listMarks.tsx` reads that state and the sandbox. It
+  says when the lists show the mark of a newer list, and what Changes
+  shows after a failed read. Each page of the large branch spreads
   `largeBranchState` of `src/screens/workspaceState.ts`, the one place that
   sets limited lists, so its pages also show the same checks.
   `src/fixtures/limitedFiles.ts` fills the lists of a large branch, and All
@@ -229,6 +233,11 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   The page of the registered files panel gives the same table while its
   `lists` prop is limited. Inside an enclosing table, such as the table of
   a workspace screen, `LinkPages` keeps the enclosing table.
+- With complete lists, `WorkspaceScreen` gives `ScreenLink` the table of
+  the marks of its lists, from `src/listMarkPaths.ts`, through
+  `WorkspaceStateLinks` of `src/screens/listMarks.tsx`. So the links to All
+  files and Changes keep the state of the page, such as the mark of a newer
+  list while the sandbox starts. Each other link keeps its page.
 - A screen takes a part that the app uses too from
   [`src/ui/`](../../src/ui/README.md). A part that only the mockups use
   lives in `src/components/`. When the app starts to use such a part, the

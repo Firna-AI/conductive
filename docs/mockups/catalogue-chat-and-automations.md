@@ -183,7 +183,9 @@ Preview tool, as `app/tools/preview-repair` shows.
 could not read: a finished turn and a stopped turn
 without their changed files, All files with its saved list under a notice,
 and a new workspace with no list. The `tree` state draws the two states of
-All files.
+All files. The `changes-unavailable` value of the `listUpdates` state adds
+the state of Changes after the same read: the notice of Changes under the
+notice of All files, or no list of changes in a new workspace.
 `app/chat/endpoint-models` shows option G of decision 10 of the own
 endpoint plan, which Cal chose on 10 November 2026: the pickers of the
 owner of a login hide each model that its endpoint does not list. In a

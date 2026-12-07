@@ -192,7 +192,8 @@ standard pages.
   `app/files/changes/limited`. Its `unavailable` variant has the saved list
   after a read of the files that failed. The row at the top keeps its
   count, and the amber notice "The latest list of all files is unavailable"
-  stays under the lists, with no time.
+  stays under the lists, with no time. The notice of Changes follows it, as
+  `app/files/changes/unavailable` gives.
 - `app/files/changes/limited` has Changes with 1,000 files, in the order of
   Changes, by path. The summary and the Changes tab give the whole change:
   2,243 files, which add 55,866 lines and remove 17,843 lines. The row under
@@ -207,6 +208,37 @@ standard pages.
   useAddressAutocomplete.ts, and README.md open beside the limited lists,
   with the row of the open file marked. On a phone, the back link of each
   file page opens its limited list.
+
+`app/files/updating` and `app/files/changes/updating` draw the mark of a
+saved list that a newer list can replace. They come from file list update
+decision 1 C, which Cal chose on 7 December 2026. The workspace marks both
+lists as due when the runner connects. The first complete list of each list
+clears its mark. So the mark also shows after the header shows Ready, until
+the first scan of the runner ends. The canonical screen of each page shows
+that time, after a resume.
+
+- A small muted spinner follows All files and the count of Changes,
+  because one scan gives both lists.
+- A quiet row above the shown list says "Checking for newer changes" on
+  Changes and "Checking for newer files" on All files. It has the style of
+  the notice of a limited list, with the spinner in place of the icon. On
+  Changes it stands above the summary.
+- The saved rows stay readable, and a press still opens a file or a diff.
+- Each `starting` variant has the same mark while the sandbox resumes and
+  the header shows Starting. `app/shell/starting` shows it too.
+- A stopped sandbox, a sandbox with an error, and the first start of a new
+  workspace show no mark.
+- The links to All files and Changes keep the state of the page, from the
+  tables of `src/listMarkPaths.ts`.
+
+`app/files/changes/unavailable` draws Changes after a failed read of the
+files, from file list update decision 2 B, which Cal chose on 7 December
+2026. Changes keeps its saved rows. Under the lists, the amber notice "The
+latest list of changes is unavailable" follows the notice of All files,
+with no time. Its `no-list` variant has a new workspace that saved no list.
+Changes says "The list of changes is unavailable" in place of its rows, as
+All files does in `app/chat/unavailable-files/no-list`. A design call of 7
+December 2026 gives Changes this state.
 
 `app/file-mentions/list/limited` has the list of `@` of the same branch, as
 [workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)

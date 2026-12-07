@@ -1,25 +1,27 @@
 import type { ReactNode } from 'react'
-import {
-  splitPath,
-  withContextOpen,
-  withPublicOpen,
-  type TreeEntry,
-} from '../../fixtures/files'
+import { splitPath } from '../../fixtures/files'
 import { filesFor, type PathState } from '../../fixtures/maskedFiles'
 import { limitedLists, type ListState } from '../../fixtures/limitedFiles'
 import type { BannerState } from '../../../../../src/ui/components/workspace/barModel'
 import { wholeChange } from '../../../../../src/ui/components/files/changeTotals'
 import { paths } from '../../paths'
-import { allFilesUnavailable } from '../../../../../src/ui/components/chat/lostCopy'
+import {
+  allFilesUnavailable,
+  changesListUnavailable,
+} from '../../../../../src/ui/components/chat/lostCopy'
 import { lostUpdateRow } from '../../entries/components/chat/LostUpdate.mockup'
 import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { changeList } from '../../entries/components/files/ChangeList.mockup'
 import { checksList } from '../../entries/components/files/ChecksList.mockup'
-import { listNotice } from '../../entries/components/files/ListNotice.mockup'
+import {
+  listNotice,
+  listUpdateNotice,
+} from '../../entries/components/files/ListNotice.mockup'
 import type { FileRowMenu } from './FileRowMenu'
 import { FileTabs } from './FileTabs'
 import { fileTree } from '../../entries/components/files/FileTree.mockup'
 import { defined } from '../../defined'
+import { treeTab, withOpenFolder } from './treeOpen'
 import styles from './FilesPanel.module.css'
 
 /** The lists of the files panel. */
@@ -69,51 +71,6 @@ export type FileTabView =
   | 'html-older-software'
   | 'html-failed'
 
-/** The open tab whose row All files marks: a file of the tree. */
-function treeTab(open: FileTabView | undefined): TreeEntry['preview'] {
-  switch (open) {
-    case 'code-lines':
-      return 'code'
-    case 'code':
-    case 'markdown':
-    case 'image':
-    case 'image-not-drawn':
-    case 'svg':
-    case 'html':
-      return open
-    case 'svg-source':
-    case 'svg-not-drawn':
-      return 'svg'
-    case 'html-source':
-    case 'html-opening':
-    case 'html-older-software':
-    case 'html-failed':
-      return 'html'
-    default:
-      return undefined
-  }
-}
-
-/**
- * The tree with the folder of the open file open: the public folder for an
- * image of the branch, and the context folder for the report.
- */
-function withOpenFolder(
-  tree: readonly TreeEntry[],
-  open: TreeEntry['preview'],
-): readonly TreeEntry[] {
-  switch (open) {
-    case 'image':
-    case 'image-not-drawn':
-    case 'svg':
-      return withPublicOpen(tree)
-    case 'html':
-      return withContextOpen(tree)
-    default:
-      return tree
-  }
-}
-
 /**
  * The files of the workspace: the All files, Changes, and Checks tabs. A
  * file opens as a tab in the centre column, and `open` marks its row. A
@@ -121,7 +78,12 @@ function withOpenFolder(
  * state of a sandbox that starts, replaces the file lists. The checks come
  * from GitHub and still show. When the cloud computer could not read the
  * files, `tree` keeps the saved list under a notice, or says that no list
- * is available. `paths` adds two files whose labels hide a secret value.
+ * is available. `changesList` does the same for Changes: its saved rows
+ * keep a notice under the lists, after the notice of All files, and with
+ * none saved, Changes says that its list is unavailable. While a newer list
+ * can come, `updating` puts a spinner on the tabs of both lists and a quiet
+ * row above the shown list. `paths` adds two files whose labels hide a
+ * secret value.
  * `checksTop` stands above the checks, such as the actions of the pull
  * request bar on a phone. `only` keeps the changes of these paths, such as
  * the changed files that moved to the new branch of Continue. `menu` is the
@@ -139,6 +101,8 @@ export function FilesPanel(props: {
   edited: boolean
   banner: BannerState
   tree: TreeState
+  changesList?: TreeState
+  updating?: boolean
   lists?: ListState
   open?: FileTabView
   placeholder?: ReactNode
@@ -165,6 +129,7 @@ export function FilesPanel(props: {
       : { ...entry, change: undefined },
   )
   const lists = !props.placeholder
+  const changesList = props.changesList ?? 'latest'
   return (
     <div className={styles.files}>
       <FileTabs
@@ -174,6 +139,7 @@ export function FilesPanel(props: {
             ? wholeChange(totals.listed, totals.omitted).files
             : changes.length
         }
+        updating={props.updating}
         view={view}
       />
       {view === 'checks' ? props.checksTop : null}
@@ -184,6 +150,12 @@ export function FilesPanel(props: {
         />
       ) : null}
       {view !== 'checks' && props.placeholder ? props.placeholder : null}
+      {view !== 'checks' && lists && props.updating ? (
+        <listUpdateNotice.Component
+          list={view === 'all' ? 'all-files' : 'changes'}
+          moklyInstance="list-update"
+        />
+      ) : null}
       {view === 'all' && lists && props.tree === 'none' ? (
         <emptyState.Component
           body={allFilesUnavailable.body}
@@ -212,7 +184,15 @@ export function FilesPanel(props: {
           />
         </div>
       ) : null}
-      {view === 'changes' && lists ? (
+      {view === 'changes' && lists && changesList === 'none' ? (
+        <emptyState.Component
+          body={changesListUnavailable.body}
+          icon="circle-slash"
+          moklyInstance="changes-unavailable"
+          title={changesListUnavailable.title}
+        />
+      ) : null}
+      {view === 'changes' && lists && changesList !== 'none' ? (
         <changeList.Component
           diffOpen={open === 'diff' || open === 'masked-diff'}
           diffTo={masked ? paths.maskedPaths : paths.diff}
@@ -225,6 +205,12 @@ export function FilesPanel(props: {
         <lostUpdateRow.Component
           moklyInstance="lost-files"
           repair={{ data: 'all-files' }}
+        />
+      ) : null}
+      {changesList === 'saved' ? (
+        <lostUpdateRow.Component
+          moklyInstance="unread-changes"
+          repair={{ data: 'changes' }}
         />
       ) : null}
     </div>
