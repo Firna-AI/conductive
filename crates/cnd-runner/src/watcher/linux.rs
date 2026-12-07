@@ -1,6 +1,7 @@
 //! Native recursive Linux watches reopen the live path after a restore.
 
 use std::collections::BTreeMap;
+use std::io::{self, ErrorKind};
 use std::mem::MaybeUninit;
 use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
@@ -33,54 +34,86 @@ struct NativeEvent {
     name: Option<PathBuf>,
 }
 
+/// A folder walk can continue after a disappearance or a permission failure.
+enum SkipReason {
+    Vanished,
+    Denied,
+}
+
 fn add_tree(fd: &OwnedFd, root: &Path, paths: &mut BTreeMap<i32, PathBuf>) -> Result<()> {
     let mut folders = vec![root.to_path_buf()];
     while let Some(folder) = folders.pop() {
-        let descriptor = match inotify::add_watch(
-            fd,
-            &folder,
-            WatchFlags::MODIFY
-                | WatchFlags::ATTRIB
-                | WatchFlags::CREATE
-                | WatchFlags::DELETE
-                | WatchFlags::DELETE_SELF
-                | WatchFlags::MOVE_SELF
-                | WatchFlags::MOVED_FROM
-                | WatchFlags::MOVED_TO
-                | WatchFlags::CLOSE_WRITE
-                | WatchFlags::ONLYDIR
-                | WatchFlags::DONT_FOLLOW,
-        ) {
-            Ok(descriptor) => descriptor,
-            Err(Errno::NOENT | Errno::NOTDIR) => continue,
-            Err(error) => return Err(Error::internal(error)),
-        };
-        paths.insert(descriptor, folder.clone());
-        let entries = match std::fs::read_dir(folder) {
-            Ok(entries) => entries,
-            Err(error) if vanished(&error) => continue,
-            Err(error) => return Err(Error::internal(error)),
-        };
-        for entry in entries {
-            let entry = entry.internal()?;
-            let kind = match entry.file_type() {
-                Ok(kind) => kind,
-                Err(error) if vanished(&error) => continue,
-                Err(error) => return Err(Error::internal(error)),
-            };
-            if kind.is_dir() {
-                folders.push(entry.path());
-            }
+        let siblings = folders.len();
+        if add_folder(fd, &folder, paths, &mut folders)?.is_some() {
+            folders.truncate(siblings);
         }
     }
     Ok(())
 }
 
-fn vanished(error: &std::io::Error) -> bool {
-    matches!(
-        error.kind(),
-        std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
-    )
+/// Watch a folder before listing it so that inotify catches concurrent changes.
+/// The walk can skip a folder when it cannot watch or list it.
+/// It adds no further watches for a skipped folder or any folder below it.
+/// Any watch already in place stays, even if the folder loses access later.
+fn add_folder(
+    fd: &OwnedFd,
+    folder: &Path,
+    paths: &mut BTreeMap<i32, PathBuf>,
+    folders: &mut Vec<PathBuf>,
+) -> Result<Option<SkipReason>> {
+    let descriptor = match inotify::add_watch(
+        fd,
+        folder,
+        WatchFlags::MODIFY
+            | WatchFlags::ATTRIB
+            | WatchFlags::CREATE
+            | WatchFlags::DELETE
+            | WatchFlags::DELETE_SELF
+            | WatchFlags::MOVE_SELF
+            | WatchFlags::MOVED_FROM
+            | WatchFlags::MOVED_TO
+            | WatchFlags::CLOSE_WRITE
+            | WatchFlags::ONLYDIR
+            | WatchFlags::DONT_FOLLOW,
+    ) {
+        Ok(descriptor) => descriptor,
+        Err(error) => return Ok(Some(skip_reason(folder, error.into())?)),
+    };
+    paths.insert(descriptor, folder.to_owned());
+    let entries = match std::fs::read_dir(folder) {
+        Ok(entries) => entries,
+        Err(error) => return Ok(Some(skip_reason(folder, error)?)),
+    };
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(error) => return Ok(Some(skip_reason(folder, error)?)),
+        };
+        let kind = match entry.file_type() {
+            Ok(kind) => kind,
+            Err(error) => match skip_reason(folder, error)? {
+                SkipReason::Vanished => continue,
+                SkipReason::Denied => return Ok(Some(SkipReason::Denied)),
+            },
+        };
+        if kind.is_dir() {
+            folders.push(entry.path());
+        }
+    }
+    Ok(None)
+}
+
+/// Log permission failures once at the point the walk decides to skip a folder.
+#[track_caller]
+fn skip_reason(folder: &Path, error: io::Error) -> Result<SkipReason> {
+    match error.kind() {
+        ErrorKind::NotFound | ErrorKind::NotADirectory => Ok(SkipReason::Vanished),
+        ErrorKind::PermissionDenied => {
+            tracing::warn!(folder = %folder.display(), %error, "The repository watcher skips a folder that it cannot read.");
+            Ok(SkipReason::Denied)
+        }
+        _ => Err(Error::internal(error)),
+    }
 }
 
 fn drain(fd: &OwnedFd) -> Result<Vec<NativeEvent>> {
