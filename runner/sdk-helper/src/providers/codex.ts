@@ -6,11 +6,15 @@ import {
 import { object, string } from '../parse'
 import { codexBinary } from './binaries'
 import { codexInput } from './codex-input'
-import { writeCodexCredentials } from './codex-credentials'
+import {
+  codexStorageHome,
+  prepareCodexSessionHome,
+  writeCodexCredentials,
+} from './codex-credentials'
 import { codexNotification } from './codex-events'
 import { codexStdioServer } from './codex-mcp'
 import { checkCodexGateway, codexSettings } from './codex-settings'
-import { prepareCodexSkills } from './codex-skills'
+import { prepareCodexRules, prepareCodexSkills } from './codex-skills'
 import { openCodexThread } from './codex-thread'
 import { readComputerServer } from './computer-mcp'
 import { prepareProviderHome } from './environment'
@@ -62,17 +66,23 @@ export function createCodexFactory(
             options.credential.token,
             options.credential.account,
           )
-        : Promise.resolve(null)
-    lifetime.registerCleanup(() =>
-      preparation.then(
-        (value) => value?.remove(),
-        () => {},
-      ),
-    )
+        : null
+    if (preparation)
+      lifetime.registerCleanup(() =>
+        preparation.then(
+          (credential) => credential.remove(),
+          () => {},
+        ),
+      )
     const settings = codexSettings(options)
+    let sessionHome: string
     try {
-      const credential = await preparation
-      if (credential) settings.env.CODEX_HOME = credential.directory
+      sessionHome = preparation
+        ? (await preparation).directory
+        : await prepareCodexSessionHome(options.home, options.sessionId)
+      settings.env.CODEX_HOME = sessionHome
+      if (!settings.tokenMode)
+        settings.env.CODEX_SQLITE_HOME = codexStorageHome(options.home)
       options.signal?.throwIfAborted()
     } catch (error) {
       await lifetime.close()
@@ -89,6 +99,7 @@ export function createCodexFactory(
     let closed = false
     let rpc: JsonRpc
     try {
+      await prepareCodexRules(options, sessionHome)
       options.signal?.throwIfAborted()
       const args = [
         codexBinary(),

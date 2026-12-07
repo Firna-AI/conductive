@@ -95,6 +95,17 @@ export const invalidSkillsRepository = 'agent-skills'
 export const replacementSkillsRepository = 'acme/team-skills'
 
 /**
+ * The rules file of acme/agent-skills, as futex-ai/skills keeps it. The
+ * agents of every workspace follow it after an admin saves its path. The
+ * lookup suggests it while no path is saved, because it is a
+ * `global/AGENTS.md`.
+ */
+export const skillsRulesFile = 'global/AGENTS.md'
+
+/** The path of the rules file with a typo, which the file tree does not hold. */
+export const misspelledRulesFile = 'global/AGENT.md'
+
+/**
  * An env var of the org: its name, and its Secret mark. The chat and the
  * start logs hide the value of a secret variable. No screen shows a value.
  */

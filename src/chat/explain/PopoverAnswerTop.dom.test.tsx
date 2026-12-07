@@ -8,7 +8,7 @@ import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { MOUNTED_TEST_TIMEOUT, waitFor } from '../../test-support/mount'
 import { popoverChatLabel } from '../../ui/components/explain/explainCopy'
-import { layOutChat } from '../components/reading-place-test-kit'
+import { layOutChat } from '../components/chat-layout-test-kit'
 import { mountChat } from './explain-test-kit'
 import {
   explained,

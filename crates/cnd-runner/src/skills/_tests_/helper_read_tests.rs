@@ -224,6 +224,7 @@ async fn org_skill_read_leases_the_newly_published_copy_until_the_reply() {
                     repository: "acme/skills".into(),
                     trusted_repository: Some("acme/skills".into()),
                     directory: Some(NEW.into()),
+                    rules_file: None,
                 },
                 agent: Agent::Claude,
                 name: "review".into(),

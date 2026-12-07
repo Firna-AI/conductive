@@ -2,8 +2,10 @@ import type { RunnerEvent } from '../../src/shared/generated/RunnerEvent'
 import type { TurnEventContext } from '../../src/shared/generated/TurnEventContext'
 import { isRecord } from '../http'
 
+type KnownRunnerEventType = RunnerEvent['type']
+
 type RunnerEventContextSources = {
-  [Type in RunnerEvent['type']]: Extract<
+  [Type in KnownRunnerEventType]: Extract<
     RunnerEvent,
     { type: Type }
   > extends TurnEventContext
@@ -14,7 +16,7 @@ type RunnerEventContextSources = {
 }
 
 type RunnerEventScopes = {
-  [Type in RunnerEvent['type']]: RunnerEventContextSources[Type] extends 'none'
+  [Type in KnownRunnerEventType]: RunnerEventContextSources[Type] extends 'none'
     ? 'workspace'
     : 'turn'
 }
@@ -35,6 +37,7 @@ const eventScopes = {
   'files.unavailable': 'workspace',
   'files.changed': 'workspace',
   'changes.updated': 'workspace',
+  'changes.changed': 'workspace',
   'ports.updated': 'workspace',
   'skills.updated': 'workspace',
 } satisfies RunnerEventScopes
@@ -55,13 +58,14 @@ const eventContextSources = {
   'files.unavailable': 'none',
   'files.changed': 'none',
   'changes.updated': 'none',
+  'changes.changed': 'none',
   'ports.updated': 'none',
   'skills.updated': 'none',
 } satisfies RunnerEventContextSources
 
 export interface RunnerEventIdentity {
-  type: Exclude<RunnerEvent['type'], 'tool.detail.part'> | null
-  scope: RunnerEventScopes[RunnerEvent['type']] | 'unknown'
+  type: Exclude<KnownRunnerEventType, 'tool.detail.part'> | null
+  scope: RunnerEventScopes[KnownRunnerEventType] | 'unknown'
   sessionId: string | null
   turnId: string | null
   revision: number | null
@@ -96,7 +100,9 @@ export function readRunnerEventIdentity(value: unknown): RunnerEventIdentity {
       ? value.tree
       : type === 'changes.updated'
         ? value.changes
-        : null
+        : type === 'changes.changed'
+          ? value.delta
+          : null
   let revision: number | null = null
   let partNumber: number | null = null
   if (isRecord(report)) {
@@ -107,6 +113,7 @@ export function readRunnerEventIdentity(value: unknown): RunnerEventIdentity {
     )
       revision = report.revision
     if (
+      type !== 'changes.changed' &&
       typeof report.partNumber === 'number' &&
       Number.isSafeInteger(report.partNumber) &&
       report.partNumber > 0
@@ -124,6 +131,6 @@ export function readRunnerEventIdentity(value: unknown): RunnerEventIdentity {
   }
 }
 
-function isRunnerEventType(type: unknown): type is RunnerEvent['type'] {
+function isRunnerEventType(type: unknown): type is KnownRunnerEventType {
   return typeof type === 'string' && Object.hasOwn(eventScopes, type)
 }

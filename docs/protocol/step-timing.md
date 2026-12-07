@@ -2,11 +2,12 @@
 
 This doc holds the requirements and the decisions in force for the
 `Server-Timing` header of the replies of the Worker, and for the
-[job step records](#job-step-records) of builds and starts. It belongs to
-[Access and security](access-and-security.md). The terms are those of the
-[architecture doc](../architecture.md#terms). A decision number names a
-dated record, as [Decision numbers](../architecture.md#decision-numbers)
-says. A create-speed decision number names a decision of the change that
+[job step records](#job-step-records) of builds, starts, and Continue. It
+belongs to [Access and security](access-and-security.md). The terms are
+those of the [architecture doc](../architecture.md#terms). A decision
+number names a dated record, as
+[Decision numbers](../architecture.md#decision-numbers) says. A
+create-speed decision number names a decision of the change that
 made the create of a workspace answer sooner. A preview timing decision
 number names a decision of the change that added the header to the
 previews.
@@ -47,13 +48,17 @@ jobs. Cal chose these rules on 18 November 2026: one database record for every
 kind of job (step decision 2), the step boundaries below (step decision
 3), 90 days of retention (step decision 4), and no view for users (step
 decision 5). A step decision number names a decision of the change that
-added these records.
+added these records. On 1 December 2026, Cal chose records for Continue
+too (faster-Continue decision C). A faster-Continue decision names a
+decision of the change that made Continue faster.
 
 - The app records the begin and the end of each step of each build,
-  refresh, create, and resume of a workspace (step decision 2).
+  refresh, create, and resume of a workspace (step decision 2). It also
+  records them for each Continue (faster-Continue decision C).
 - A step is each phase of the job, the request for its cloud computer,
   the wait until that computer is ready, and each start step that the
-  workspace shows (step decision 3).
+  workspace shows (step decision 3). For Continue, a step is each phase of
+  the job: verify, resume, check, fetch, move, and publish.
 - Each run of a start also gets one record. A run is one piece of the
   start work, from the time that it was due to the real end of its work.
   The record gives its waits for the chat queue, the count and the time of
@@ -61,6 +66,9 @@ added these records.
   the time of its slowest call (step decision 3).
 - Reason: the waits between steps and inside each run are the largest
   part of a start. Records of the steps alone cannot show them.
+- Continue gets no run records. Reason: the run records hold fields that
+  only a start has. Continue goes on at once when it waits for nothing, so
+  the length of each phase shows where it waits.
 - Each record holds fixed step names, the IDs of the job, the org, and the
   workspace, the times, the outcome, and the version of the Worker. It
   holds no step label, address, or secret. Reason: a label can hold the
@@ -74,5 +82,4 @@ added these records.
 - The app deletes each record after 90 days (step decision 4), and with
   its org. Reason: the perf work compares weeks. A record for the life of
   the org was rejected, because the records can grow to many gigabytes.
-- Disk retention restarts, software image builds, and Continue get no
-  records yet.
+- Disk retention restarts and software image builds get no records yet.

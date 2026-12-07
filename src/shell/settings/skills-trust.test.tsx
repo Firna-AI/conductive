@@ -208,7 +208,7 @@ describe('the trust choice of an admin', () => {
           skillsRepository: 'acme/agent-skills',
           trustedSkillsRepository: 'acme/agent-skills',
         },
-        { skillsRepository: 'acme/team-skills', trustedSkillsRepository: '' },
+        { skillsRepository: 'acme/team-skills' },
       ],
     })
   })

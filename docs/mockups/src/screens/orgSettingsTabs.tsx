@@ -30,6 +30,7 @@ import type { OrgSettingsState } from './orgSettingsState'
 import { settingsOrg } from './settingsOrgs'
 import { settingsRepositoryNotice } from './settingsRepositoryNotice'
 import { skillsDraft, skillsTrust } from './settingsSkills'
+import { skillsRules } from './settingsSkillsRules'
 import { defined, plainData } from '../defined'
 
 /** The person signed in: Cal, an admin, or Priya, a member who is not. */
@@ -185,6 +186,7 @@ export function TabBody(props: {
             repositoryNotice:
               settingsRepositoryNotice(state, settings) ?? undefined,
             skillsDraft: skillsDraft(state),
+            skillsRules: plainData(skillsRules(state, readOnly !== undefined)),
             skillsTrust: skillsTrust(state, readOnly !== undefined),
           })}
         />

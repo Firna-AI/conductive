@@ -19,5 +19,6 @@
 - **Left out:** A recorded long turn in `src/test-support/`, because the page then shows it only as stored history, not as a turn that ends live.
 - **Wider fix:** None. This is one page.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/chat-place-browser-test.md`, the same kind of fix: a new option of the development page for a desktop spec.
 - **Recommendation:** A. The default turn stays short for the other smoke tests.
 - **Action:** fix after merge, apply A, because the reviewed change did not edit the development page.

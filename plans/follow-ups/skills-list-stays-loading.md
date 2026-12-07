@@ -1,33 +1,55 @@
-# Skills list can stay loading after a race
+# Skills lookup races hide the list or notice
 
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
-- **Added:** 2026-11-17, from branch `calummoore/oslo-3u7a`, review finding 401.
-- **Location:** `src/app/skills-lookup.ts:125`, `src/app/skills-lookup.ts:138`, `src/members/MemberComputerTab.tsx:61`.
-- **Reason:** The race needs an admin's save during the first reads of the tab, and reopening the tab recovers. The fix rule defers a Rare Medium product bug whose fix does not get harder after the merge.
+- **Added:** 2026-11-17, from branch `calummoore/oslo-3u7a`, review finding 401. On 2026-12-01, it took in review finding 8 of branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository). The option E of that finding is option G here. The fresh check of this item on 2026-12-01 found that option D needs no D1 change. So option H, which holds the wider fix D, replaced G as the action.
+- **Location:** `src/app/skills-lookup.ts:76-94`, `src/app/skills-lookup.ts:126-132`, `src/app/skills-lookup.ts:183-196`, `src/members/MemberComputerTab.tsx:61-82`, `src/app/computer-skills.test.ts:186-200`, `worker/app-api/feature-skills.ts:19-32`, `worker/app-api/skills-github.ts:119-132`, `worker/app-api/feature-settings-data.ts:52`, `src/shared/org-settings.ts:159`, `src/app/api/read-settings.ts:140-157`.
+- **Reason:** Both races need an admin's save during the first reads of the tab, reopening the tab recovers, and the fix does not get harder after the merge.
 
-### 1. Skills list can stay loading after a race
-
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small.
-- **Source:** Review.
-- **Category:** Product bug.
-- **Location:** `src/app/skills-lookup.ts:125`.
 - **Terms:**
-  - **Skills section:** the last section of the Cloud computer tab of the org settings. It names the org skills repository and lists the skills that a GitHub lookup finds.
-  - **Lookup:** the request `GET /api/orgs/:orgId/settings/skills`. The Worker reads the saved repository itself and returns its skills or a notice.
-- **Background:** The tab reads the settings and starts the lookup at the same time. The section hides a lookup answer that names another repository than the saved one. When the names differ, it reads the settings again once. `ComputerModel` serves the admin and member views of the app. The dev-only `MemberComputerTab` copies the same rule.
-- **Problem:** On a first opening, an admin's save can make the lookup read repository A while the settings read B. The reread returns B again, and no request then looks up B. A failed reread also keeps the older settings and reads nothing more. In both cases the section shows a spinner that never ends. In another order, the reread proves the lookup newer, and the section looks up on GitHub a second time without need.
-- **Impact if no action:** A member or an admin sees a permanent spinner in the Skills section until the tab reopens or the app reloads.
-- **Root question:** How does the Skills section always end with the saved repository's list, or a notice with Try again, whichever answer is older or fails?
+  - **Skills section:** the last section of the Cloud computer tab of the org settings. It names the org skills repository and its rules file, and lists the skills that a GitHub lookup finds.
+  - **Lookup:** the request `GET /api/orgs/:orgId/settings/skills`. The Worker reads the saved repository and the saved rules file path itself, and returns the skills and a rules file result with its own `path`.
+  - **Rules file notice:** the notice under the Rules file field for a saved path that the tree does not hold, or for a file over 32 KB.
+- **Background:**
+  - The tab reads the settings and starts the lookup at the same time. An admin's save can land between the two reads.
+  - The section hides a lookup answer that names another repository than the saved one (`src/app/skills-lookup.ts:126-132`). Then it reads the settings again once (`reconcile`, lines 183-196). `reconcile` compares the repository names only.
+  - The section shows the rules file notice only when the `rulesFile.path` of the lookup equals the saved path. `rulesFileNotice` checks this with `file.path !== saved` (`src/app/skills-lookup.ts:76-94`, the check at line 81).
+  - `ComputerModel` (`src/app/computer-model.ts`) serves the admin and member views of the app. The dev-only `MemberComputerTab` (`src/members/MemberComputerTab.tsx:61-82`), which `src/members/dev/DevHost.tsx` uses, copies the same rule.
+  - The settings answer already holds `updatedAt`, the time of the last save (`worker/app-api/feature-settings-data.ts:52`). Each save of the settings sets `updated_at` in D1 (line 77, and `worker/app-api/feature-repositories-data.ts:24`).
+  - The lookup reads the saved settings at `worker/app-api/feature-skills.ts:19-20`, but its answer holds no such time today.
+  - Repository race: on a first opening, a save can make the lookup read repository A while the settings read B. The reread returns B again, and no request looks up B. A failed reread also keeps the older settings and reads nothing more.
+  - In another order of the repository race, the reread proves the lookup newer, and the section looks up on GitHub a second time without need.
+  - The test "a mismatch that a settings reread cannot reconcile does not read in a loop" (`src/app/computer-skills.test.ts:186-200`) expects the state `loading` to stay after the reread.
+  - Path race: a save of only a new rules file path between the two reads gives two answers with the same repository but different paths. A check with held answers against `ComputerModel` showed no notice and no reread in 3 of the 4 orders.
+- **Problem:** After a save between the two first reads, the section can show a spinner that never ends, or hide the rules file notice of the saved path. In both races, nothing reads again.
+- **Screenshot:** In Cloud computer, Skills, after two reads that span a save of a missing path in the same repository, the section shows the saved path with no missing-file notice under it.
+- **Impact if no action:** A member or an admin can see a permanent spinner in the Skills section, or miss the notice that the saved rules file was not found. This lasts until the tab reopens or the app reloads, and the list can otherwise look complete.
+- **Root question:** How does the Skills section always end with the list and the rules file notice of a lookup that read the saved repository and path, or a notice with Try again, whichever answer is older or fails?
 - **Options:**
-  - **A.** After the settings reread, look up again when the names still differ. Apply this in both implementations. Keep obsolete answers hidden. Add a test with held responses. Effort: Small.
-  - **B.** One shared loader for both entry points owns the reconciliation. Effort: Medium.
-  - **C.** The Worker returns the settings and the lookup as one answer, and the settings stay available when the lookup fails. Effort: Large.
-  - **D.** A settings counter in D1 that each save raises, returned in both answers, so the client refreshes the older side. Effort: Medium.
+  - **A.** After the settings reread, look up again when the repository or the path still differs. Apply this in both implementations. Keep obsolete answers hidden. Add tests with held answers for a repository save and for a save of only the path. Effort: Small.
+  - **B.** One shared loader for both entry points owns the reconciliation, and it compares the saved repository and path together. It cannot fix a lookup that is older than the reread settings. Effort: Medium.
+  - **C.** The Worker returns the settings and the lookup as one answer, and the settings stay available when the lookup fails. This changes the shape of the Worker API, so older apps need a compatible path. Effort: Large.
+  - **D.** The lookup also returns the `updatedAt` of the settings that it read. The client compares it with the `updatedAt` of the settings answer, and refreshes the older side: it reads the settings again, or looks up again. The details:
+    - Apply this in both entry points, or in the shared loader of option B.
+    - Add the field to the lookup answer type `SkillsRepositoryLookupResponse` (`src/shared/org-settings.ts:159`) and to its reader `readSkillsLookup` (`src/app/api/read-settings.ts:140-157`).
+    - Fill it in both Worker answers of the lookup, at `worker/app-api/feature-skills.ts:21-32` and `worker/app-api/skills-github.ts:119-132`.
+    - It needs no D1 change, because each save already sets `updated_at`. Older apps ignore the new field.
+    - When an older Worker sends no time, compare the repository and the path, as option A does.
+    - Add tests with held answers for a repository save and for a save of only the path.
+    - Effort: Medium.
   - **E.** On a first opening with no shared settings yet, start the lookup after the first settings answer. Effort: Small.
-  - **F.** When the reread fails, or the names still differ after the allowed refreshes, show the failed-lookup notice with Try again. Change the expected state at `src/app/computer-skills.test.ts:148` from loading to failed. Works with A, B, or E. Effort: Small.
-- **Left out:** Polling, because the protocol looks up only at each load and each Save.
-- **Wider fix:** F. It ends each state that cannot settle, whatever detail fails.
-- **Previous examples:** Review finding 201 of the same branch, which added the reconciliation.
-- **Recommendation:** A with F. A recovers from the race without slowing the common opening, and F ends every other state that cannot settle.
-- **Action:** fix after merge, apply A and F, because the race is rare and reopening the tab recovers.
+  - **F.** When the reread fails, or the two answers still differ after the allowed refreshes, show the failed-lookup notice with Try again. Change the expected state at `src/app/computer-skills.test.ts:196` from `loading` to failed. Works with A, B, D, or E. Effort: Small.
+  - **G.** B, with A and F inside the shared loader. It compares the repository and the path together, looks up a second time when the reread still differs, and then shows the failed-lookup notice with Try again. Add a test with held answers for a save of only the path between the reads. Effort: Medium.
+  - **H.** B, with D and F inside the shared loader. Both entry points then compare the time of the last save in the two answers, refresh the older side, and end a failed or unsettled read with the failed-lookup notice and Try again. Add tests with held answers for a repository save, for a save of only the path, and for a failed reread. Effort: Medium.
+- **Left out:**
+  - Polling. The protocol looks up only at each load and at each Save, and polling adds work in every open tab.
+  - Hide the old notice and do nothing more. The user then still lacks the current result.
+- **Wider fix:** D, because the time of the last save tells the client which answer is older for every saved field, not only for the repository and the path. F ends each state that still cannot settle, and H puts both in one shared loader.
+- **Previous examples:** An earlier review fix on branch `calummoore/oslo-3u7a` added the reconciliation, which hides a lookup for another repository and reads the settings once. `plans/follow-ups/builds-reload-joins-stale-read.md` records another read in `ComputerModel` that can show the state from before a save.
+- **Related:**
+  - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same code, `rulesFileNotice`. When its shared path function lands, the lookup must still return the saved spelling in `rulesFile.path`.
+  - `plans/follow-ups/claude-skips-large-rules-file.md`: the same notice. Its option A changes the text of the large-file notice that this item shows or hides.
+  - `plans/follow-ups/builds-reload-joins-stale-read.md`: the same file, `src/app/computer-model.ts`, and a similar race between a read and a save. The two fixes are separate.
+  - `plans/follow-ups/org-name-editor-stale-draft.md`: the same file, `src/app/computer-model.ts`, and the Skills draft of `src/shell/settings/SkillsSection.tsx`. It records a race between a save and a newer saved value in the draft editors. The two fixes are separate.
+- **Recommendation:** H. It holds the wider fix D, so the time of the last save matches the lookup to the saved settings for every field, whichever answer is older. Its F ends each state that cannot settle, and its shared loader keeps the two entry points the same.
+- **Action:** fix after merge, apply H, because both races are rare and reopening the tab recovers.

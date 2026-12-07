@@ -10,11 +10,13 @@ export const termsServiceSection: LegalDocument['sections'][number] = {
       after another, with one branch at a time.`,
     paragraph`An org admin can choose one public GitHub repository of
       agent skills for every workspace of the org. Agents powered by
-      Claude and Codex use its skill folders. Only an org admin changes
-      this setting. Other members read it without changing it.
-      The cloud computer copies the repository at
-      start and checks for new commits every 5 minutes. A changed
-      repository applies at the next start or resume of each workspace.`,
+      Claude and Codex use its skill folders. The admin can also choose
+      one rules file of the repository, which these agents follow in each
+      session. Only an org admin changes this setting. Other members read
+      it without changing it. The cloud computer copies the repository at
+      start and checks for new commits every 5 minutes. A new choice of
+      repository or rules file applies at the next start or resume of each
+      workspace.`,
     paragraph`Each skills repository starts untrusted. Only an org admin
       can change its trust choice. Other members can read the choice.
       Trust lets Claude run commands automatically while it reads that
@@ -39,10 +41,11 @@ export const termsServiceSection: LegalDocument['sections'][number] = {
       copy gets new updates. Restart restarts software without refreshing
       these settings. This choice needs updated cloud computer software.
       Automatic software updates bring that support to existing workspaces.`,
-    paragraph`This setting loads only skill folders. It loads no hooks,
-      MCP servers, agents, rules files, separate custom slash commands, or
-      settings from that repository. Trust permits automatic commands
-      without forcing them or bypassing other restrictions.`,
+    paragraph`This setting loads only skill folders and the chosen rules
+      file. It loads no hooks, MCP servers, agents, other rules files,
+      separate custom slash commands, or settings from that repository.
+      Trust permits automatic commands without forcing them or bypassing
+      other restrictions.`,
     paragraph`${productName} is free until billing starts. Nobody pays
       until they choose a plan.`,
   ],

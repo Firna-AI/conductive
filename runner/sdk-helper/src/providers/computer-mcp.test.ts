@@ -3,12 +3,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { Agent } from '../generated/Agent'
 import { FakeAppServers } from '../../test-support/app-server'
 import { FakeClaudeQuery } from '../../test-support/claude-query'
+import { providerFixture } from '../../test-support/fixture'
 import { turn } from '../../test-support/input'
 import { fakeToolContext } from '../../test-support/input'
 import { fakeClaudeProfile } from '../../test-support/profile'
 import { createClaudeFactory } from './claude'
 import { createCodexFactory } from './codex'
-import * as environment from './environment'
 import type { ProviderProcess } from './types'
 
 vi.mock('node:fs/promises', async (importOriginal) => ({
@@ -21,8 +21,8 @@ afterEach(() => {
   vi.mocked(fs.readFile).mockReset()
 })
 
-function providerFixture(agent: Agent) {
-  vi.spyOn(environment, 'prepareProviderHome').mockResolvedValue()
+async function fixture(agent: Agent) {
+  const { home } = await providerFixture(agent)
   const queries: FakeClaudeQuery[] = []
   const servers = new FakeAppServers()
   const factory =
@@ -41,7 +41,7 @@ function providerFixture(agent: Agent) {
   const command = turn('computer', 'alice', agent)
   const options = {
     cwd: '/repo',
-    home: '/private-agent-home',
+    home,
     sessionId: command.sessionId,
     endpoint:
       fakeToolContext.machineOrigin +
@@ -78,7 +78,7 @@ function providerFixture(agent: Agent) {
 it.each(['claude', 'codex'] as const)(
   'reads current sandbox computer stdio settings for each %s agent start',
   async (agent) => {
-    const h = providerFixture(agent)
+    const h = await fixture(agent)
     const read = vi.mocked(fs.readFile)
     for (const version of ['first', 'second']) {
       const computer = {
@@ -117,7 +117,7 @@ it.each(['claude', 'codex'] as const)(
 it.each(['claude', 'codex'] as const)(
   'starts %s without computer tools and warns once when the sandbox entry is unavailable',
   async (agent) => {
-    const h = providerFixture(agent)
+    const h = await fixture(agent)
     const read = vi.mocked(fs.readFile)
     const unavailable = [
       new Error('private-global-config-read-error'),

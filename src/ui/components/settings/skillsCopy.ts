@@ -28,7 +28,8 @@ export type SkillsNoticeText = { title: string; body: string }
  * the org use its skills. The cloud computer copies the repository when it
  * starts and then checks it for new commits every 5 minutes, so a running
  * workspace stays current. A changed repository applies at the next start
- * of each workspace, as a changed env var does. The words live here so
+ * or resume of each cloud computer, as a changed rules file does, so the
+ * hints of both fields give the same timing words. The words live here so
  * that the app shell and the members UI can share them with the mockups.
  */
 export const skillsCopy = {
@@ -39,8 +40,11 @@ export const skillsCopy = {
   label: 'Repository',
   /** The field also takes a link from GitHub, and saves it as owner/name. */
   placeholder: 'owner/repository',
-  /** Under the field of an admin: when a changed repository applies. */
-  hint: 'Changes here apply at the next start of each workspace.',
+  /**
+   * Under the field of an admin: when a changed repository applies. The
+   * hint of the Rules file field ends with the same words.
+   */
+  hint: 'Changes here apply at the next start or resume of each cloud computer.',
   save: 'Save repository',
   /**
    * The read-only section when the org has no repository. A member learns
@@ -100,13 +104,16 @@ function sentences(...parts: readonly string[]): string {
  * The notice in place of the list, for a saved repository that gives no
  * skills. GitHub answers "not found" also for a private repository that the
  * sign-in of the viewer cannot see, so that notice speaks of a public
- * repository. The notice of a repository without skills says where the
- * cloud computer looks for them, and it reads the same for each viewer.
+ * repository. While a path of a rules file is saved, `rulesFile`, the
+ * notice of a private repository says that agents get no rules from it
+ * either. The notice of a repository without skills says where the cloud
+ * computer looks for them, and it reads the same for each viewer.
  */
 export function skillsNoticeText(props: {
   cause: NoSkillsCause
   repository: string
   viewer: SkillsViewer
+  rulesFile: boolean
 }): SkillsNoticeText {
   const { repository, viewer } = props
   switch (props.cause) {
@@ -114,7 +121,9 @@ export function skillsNoticeText(props: {
       return {
         title: `${repository} is private`,
         body: sentences(
-          'Agents get no skills from it.',
+          props.rulesFile
+            ? 'Agents get no skills or rules from it.'
+            : 'Agents get no skills from it.',
           recovery.private[viewer],
         ),
       }

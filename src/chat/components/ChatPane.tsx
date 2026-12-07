@@ -11,9 +11,10 @@ import { useScrolledUp } from './scrolled-up'
  * The chat column: the transcript, which keeps the newest message in view,
  * with the notices and the composer or the sandbox bar under it. `empty`
  * takes the place of the transcript, such as for a new session. While the
- * reader is scrolled up, the row that they read keeps its place for every
- * change of size of the transcript, and the folds use the same keeper. The
- * scroll box is the view that the pictures of the answers come near.
+ * reader is scrolled up, the part that they read at the top keeps its place
+ * for every change of size of the transcript, and the folds use the same
+ * keeper. The scroll box is the view that the pictures of the answers come
+ * near.
  * Each new ID in `sent`, a message that the user sent from this chat, shows
  * the bottom of the chat. A message of another member does not move it.
  * `place` keeps the reader's place in the shown session while another tab

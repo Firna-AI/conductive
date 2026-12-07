@@ -1,5 +1,9 @@
 import type { SkillsLookup } from '../../../../../../src/ui/components/settings/skillsCopy'
-import { agentSkills } from '../../../fixtures/computer'
+import type {
+  RulesFileLookup,
+  SkillsRules,
+} from '../../../components/settings/skillsRules'
+import { agentSkills, skillsRulesFile } from '../../../fixtures/computer'
 
 /** Why a saved repository gives no list, as the other results of `SkillsLookup`. */
 const noListResults = [
@@ -54,3 +58,40 @@ export const acmeSkillsLookup = {
   result: 'found',
   skills: agentSkills,
 } as const satisfies SkillsLookup
+
+/** What the tree holds at a saved path, as `RulesFileLookup` lists it. */
+const rulesFilePaths = [
+  'found',
+  'missing',
+  'large',
+] as const satisfies readonly NonNullable<RulesFileLookup['path']>[]
+
+/**
+ * The rules file of the repository that the Skills section names, as
+ * `SkillsRules`: the saved path, the text of the field while an admin has
+ * not saved a change, and what the lookup found at the saved path, with
+ * the `global/AGENTS.md` that an empty field suggests.
+ */
+export const skillsRulesSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['saved'],
+  properties: {
+    saved: { type: 'string' },
+    draft: { type: 'string' },
+    lookup: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        path: { enum: rulesFilePaths },
+        suggestion: { type: 'string' },
+      },
+    },
+  },
+} as const
+
+/** The saved global/AGENTS.md of acme/agent-skills, which the lookup finds. */
+export const acmeSkillsRules = {
+  saved: skillsRulesFile,
+  lookup: { path: 'found', suggestion: skillsRulesFile },
+} as const satisfies SkillsRules

@@ -16,10 +16,8 @@ export async function featureSkills(
 ): Promise<Response> {
   if (!context.org) throw invalidShellInput()
   await requireOrgMember(env.DB, context.org.id, context.user.id)
-  const { skillsRepository: repository } = await readShellSettings(
-    env.DB,
-    context.org.id,
-  )
+  const { skillsRepository: repository, skillsRulesFile } =
+    await readShellSettings(env.DB, context.org.id)
   const empty: SkillsRepositoryLookupResponse = {
     repository,
     skills: [],
@@ -35,7 +33,12 @@ export async function featureSkills(
   try {
     const token = await freshGitHubUserToken(env, context.user.id, dependencies)
     return Response.json(
-      await lookupGitHubSkills(repository, token, dependencies),
+      await lookupGitHubSkills(
+        repository,
+        skillsRulesFile,
+        token,
+        dependencies,
+      ),
     )
   } catch (error) {
     if (

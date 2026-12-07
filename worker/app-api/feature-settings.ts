@@ -1,5 +1,8 @@
 import type { UpdateOrgSettingsRequest } from '../../src/shared/org-settings'
-import { savedSkillsRepositorySettings } from '../../src/shared/skills-repository-settings'
+import {
+  normalizeSkillsRulesFile,
+  savedSkillsRepositorySettings,
+} from '../../src/shared/skills-repository-settings'
 import type { AppDependencies, AppEnv } from '../env'
 import { isRecord, requiredString } from '../http'
 import {
@@ -56,6 +59,9 @@ export async function featureSettings(
     const installScript = optionalShellString(context.body?.installScript)
     const startupScript = optionalShellString(context.body?.startupScript)
     const skillsRepository = optionalShellString(context.body?.skillsRepository)
+    const rulesFile = optionalShellString(context.body?.skillsRulesFile)
+    const skillsRulesFile =
+      rulesFile === undefined ? undefined : normalizeSkillsRulesFile(rulesFile)
     const trustedSkillsRepository = optionalShellString(
       context.body?.trustedSkillsRepository,
     )
@@ -110,6 +116,7 @@ export async function featureSettings(
           skillsRepository,
           trustedSkillsRepository,
         }),
+        skillsRulesFile,
         envVarsCiphertext,
         now: dependencies.now(),
       })

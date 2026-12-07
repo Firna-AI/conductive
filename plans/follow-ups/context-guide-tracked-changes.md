@@ -21,6 +21,6 @@
 - **Left out:** Other wordings say the same fact. One sentence fixes it.
 - **Wider fix:** None. The repository rules already ask guides to restate facts correctly.
 - **Previous examples:** None found.
-- **Related:** None.
+- **Related:** `plans/follow-ups/chat-guide-fold-return-wording.md`, the same file: it fixes another sentence of the guide "Sessions and chat". One pass over the guide can fix both.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the sentence is on `main` and is outside the scope of the change that found it.

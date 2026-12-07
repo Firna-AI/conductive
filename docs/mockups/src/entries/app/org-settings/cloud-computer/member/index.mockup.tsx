@@ -9,6 +9,10 @@ import {
 const skillsAdmin =
   'The user chose option A of decision 2 of the org skills repository plan on 13 November 2026: only an admin chooses the skills repository, for the reason of decision 57, because the skills change the work of every agent of the org.'
 
+/** Why a member sees the saved rules file as text. */
+const skillsRules =
+  'From the design of the skills rules file plan, only an admin changes the path of the rules file, as for the repository, and other members see the saved path as text, as code among the rows. A member sees no suggestion of the lookup, because only an admin can act on it. A path that the file tree does not hold shows its notice to a member too, as app/org-settings/cloud-computer/skills/rules-file/not-found/member shows.'
+
 /** Why a member sees the list of skills and each notice of the lookup. */
 const skillsLookup =
   'The user answered decision 7 of that plan with a new option, H, on 16 November 2026: the section looks up the saved repository on GitHub and lists its skills, or shows a notice in place of the list. The lookup runs for each viewer, with the GitHub sign-in of the viewer, so a member sees the same list and each notice. A member whose agents get no skills then learns why, and can tell an admin, as with the repository notice of decision 241.'
@@ -20,8 +24,8 @@ const adminActs =
 export const computerMember = defineScreen({
   title: 'Seen by a member',
   description:
-    'Priya, a member who is not an admin, sees the last build and its history, both scripts as text, the names of the environment variables with the Secret mark of each secret one, and the skills repository, acme/agent-skills, as text, with the row "Trust: Not trusted", the hint of that choice, and the 12 skills that the lookup found under it. The tab has no Build computer, no Save script, no Add variable, and no Save repository. No variable can be changed or deleted, and no mark has a switch. The intro says that only an admin can change the computer.',
-  rationale: `The user chose option B of decision 57: only admins change the repositories, the scripts, and the environment variables, because a changed script reaches every new sandbox of the org and runs during the turns of other members. A member sees which values are secret, because the app hides only those in agent output and start logs (decision 133). ${skillsAdmin} A member sees which repository the agents use, and its trust choice of decision 403 as text, as app/org-settings/cloud-computer/skills/trust/member shows. ${skillsLookup} Moved here from a saved state of the Cloud computer page, with the same path, so that page shows only its canonical screen.`,
+    'Priya, a member who is not an admin, sees the last build and its history, both scripts as text, the names of the environment variables with the Secret mark of each secret one, and the skills repository, acme/agent-skills, as text, with the rows "Rules file: global/AGENTS.md" and "Trust: Not trusted", the hint of that choice, and the 12 skills that the lookup found under it. The tab has no Build computer, no Save script, no Add variable, and no Save repository. No variable can be changed or deleted, and no mark has a switch. The intro says that only an admin can change the computer.',
+  rationale: `The user chose option B of decision 57: only admins change the repositories, the scripts, and the environment variables, because a changed script reaches every new sandbox of the org and runs during the turns of other members. A member sees which values are secret, because the app hides only those in agent output and start logs (decision 133). ${skillsAdmin} A member sees which repository the agents use, and its trust choice of decision 403 as text, as app/org-settings/cloud-computer/skills/trust/member shows. ${skillsRules} ${skillsLookup} Moved here from a saved state of the Cloud computer page, with the same path, so that page shows only its canonical screen.`,
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'computer', viewer: 'member' },

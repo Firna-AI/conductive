@@ -17,6 +17,7 @@ import {
 import { conversations, type ConversationKey } from '../fixtures/conversations'
 import { startErrors } from '../fixtures/starting'
 import { ownerSuspendedRefusal } from '../fixtures/startRefusals'
+import { watchedSessionKeys } from '../fixtures/waitingConversations'
 import type { OpenableWorkspace } from '../fixtures/workspaces'
 import type { ActivityStatus } from '../../../../src/ui/components/workspaces/activityStatus'
 import { isRunning } from './composerFor'
@@ -50,7 +51,11 @@ export function activityOf(state: WorkspaceState): ActivityStatus {
   if (conversations[state.conversation].some(waitsForAnswer)) return 'input'
   const explain = explainActivity(state)
   if (explain === 'input') return 'input'
-  const works = isRunning(state) || otherSessionWorks.has(state.conversation)
+  // A session of the workspace whose turn the open chat waits for works.
+  const works =
+    isRunning(state) ||
+    otherSessionWorks.has(state.conversation) ||
+    watchedSessionKeys(state.conversation).size > 0
   return works || explain === 'working' ? 'working' : 'ready'
 }
 

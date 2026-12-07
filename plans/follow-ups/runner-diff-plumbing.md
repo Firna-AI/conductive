@@ -20,6 +20,8 @@
 - **Left out:** Isolation from all user Git config, because `hash-object --path` must apply the workspace's line-ending and filter settings.
 - **Wider fix:** A.
 - **Previous examples:** Review finding 151 of the same branch.
-- **Related:** `plans/follow-ups/diff-reply-row-facts.md`.
+- **Related:**
+  - `plans/follow-ups/diff-reply-row-facts.md`.
+  - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same line, `crates/cnd-runner/src/repository/diff.rs:86`, and the same class of cause: an input that is not the content of a file changes its patch. There, the inputs are the base branch and the Git attribute files. Make the second change on top of the first.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because it changes the Changes counts for some members.

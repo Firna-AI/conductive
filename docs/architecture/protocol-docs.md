@@ -69,7 +69,7 @@ This page lists each protocol doc and what it covers.
     its routes.
   - [Step timing](../protocol/step-timing.md): the `Server-Timing` header of
     the preview replies and of the create reply, and what it may hold, and
-    the job step records of builds and starts.
+    the job step records of builds, starts, and Continue.
 - [Model gateway](../protocol/model-gateway.md): the turn token, and the
   Worker routes that add the agent login to each model request.
   - [Model gateway: requests and answers](../protocol/model-gateway-requests.md):
@@ -116,6 +116,8 @@ This page lists each protocol doc and what it covers.
     - [Session watches](../protocol/session-watches.md): the call that
       watches one turn of a session, and the wake that tells the calling
       session of its end.
+      - [Session watch lines](../protocol/session-watch-lines.md): the
+        wake line and the waiting line in the chat of the calling session.
     - [The `Sent by:` line](../protocol/sent-by-line.md): the line that ends
       the text of each tool message.
   - [Section and preview calls](../protocol/section-and-preview-calls.md):
@@ -253,7 +255,8 @@ This page lists each protocol doc and what it covers.
   - [Base prompts](../protocol/base-prompts.md): the base prompt of Claude
     agents and the base instructions of Codex agents.
   - [Agent instructions: how each agent gets them](../protocol/agent-instructions-delivery.md):
-    the system instructions of each agent, and the ways that were rejected.
+    the system instructions of each agent, the ways that were rejected,
+    and why the rules file of the skills repository takes another way.
 - [Waitlist](../protocol/waitlist.md): app access, the waitlist screen, the
   ways in, the approval email, and the record of app access.
 - [Invite and referral codes](../protocol/waitlist-codes.md): the codes of

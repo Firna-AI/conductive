@@ -774,7 +774,7 @@
   },
   {
     "name": "open_preview",
-    "description": "Open a private port preview and return its link. The link needs sign-in. Needs an active calling turn. Acts for the member whose message started that turn. These calls reach workspaces in this org. An omitted workspaceId names the calling workspace. Use names and returned links in normal answers. Workspace and session links show as chips. A session link holds both IDs. A Sent by: line names the sending session. Do not reply only to confirm it.",
+    "description": "Open a private port preview and return its link. The link needs sign-in. Call list_previews first. If the port already has an open preview, give its link and open no new one. Needs an active calling turn. Acts for the member whose message started that turn. These calls reach workspaces in this org. An omitted workspaceId names the calling workspace. Use names and returned links in normal answers. Workspace and session links show as chips. A session link holds both IDs. A Sent by: line names the sending session. Do not reply only to confirm it.",
     "inputSchema": {
       "type": "object",
       "properties": {

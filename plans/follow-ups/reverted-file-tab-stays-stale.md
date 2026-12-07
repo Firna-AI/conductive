@@ -23,6 +23,6 @@
 - **Left out:** A shorter watcher delay narrows the window but does not close it.
 - **Wider fix:** A.
 - **Previous examples:** Review finding 25 of the same branch fixed the case that a Changes-only repair caused.
-- **Related:** None.
+- **Related:** `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same class, an open tab whose refresh never comes, and the same code. Both fixes add paths to the refresh set that `TreeHistory::delta` builds at `crates/cnd-runner/src/reports/updates.rs:118-130`. Make the second change on top of the first.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the behaviour is on `main` and is outside the scope of the change that found it.

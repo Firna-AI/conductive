@@ -7,6 +7,7 @@ import type {
   RepositoriesResponse,
   Repository,
   SkillsRepositoryLookupResponse,
+  SkillsRulesFileLookup,
 } from '../../shared/org-settings'
 import type { SkillFolderClash } from '../../shared/skill-folders'
 import {
@@ -77,6 +78,9 @@ export function parseSettings(value: unknown): OrgSettings {
     ...(source.skillsRepository === undefined
       ? {}
       : { skillsRepository: text(source, 'skillsRepository') }),
+    ...(source.skillsRulesFile === undefined
+      ? {}
+      : { skillsRulesFile: text(source, 'skillsRulesFile') }),
     trustedSkillsRepository:
       source.trustedSkillsRepository === undefined
         ? ''
@@ -105,6 +109,22 @@ function skillClash(value: unknown): SkillFolderClash {
   }
 }
 
+type RulesFileKind = SkillsRulesFileLookup['kind']
+const rulesFileKinds: Readonly<Record<RulesFileKind, RulesFileKind>> = {
+  file: 'file',
+  link: 'link',
+  missing: 'missing',
+}
+
+function rulesFile(value: unknown): SkillsRulesFileLookup {
+  const source = object(value, 'skills rules file')
+  const path = text(source, 'path')
+  const kind = oneOf(source, 'kind', rulesFileKinds)
+  return kind === 'file'
+    ? { path, kind, sizeBytes: countOrNull(source, 'sizeBytes') }
+    : { path, kind }
+}
+
 /** What the lookup of the saved skills repository found on GitHub. */
 export function parseSkillsLookup(
   value: unknown,
@@ -120,6 +140,12 @@ export function parseSkillsLookup(
     notice:
       source.notice === null ? null : oneOf(source, 'notice', skillsNotices),
     clashes: list(source, 'clashes', skillClash),
+    ...(source.hasDefaultRulesFile === undefined
+      ? {}
+      : { hasDefaultRulesFile: flag(source, 'hasDefaultRulesFile') }),
+    ...(source.rulesFile === undefined
+      ? {}
+      : { rulesFile: rulesFile(source.rulesFile) }),
   }
 }
 

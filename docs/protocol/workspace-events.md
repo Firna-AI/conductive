@@ -38,6 +38,22 @@ the change that gives a new tab the state of a workspace from reads.
 - Reason: one event type serves both agents, and the web app needs no
   change when an SDK changes its events.
 - Every open tab of a workspace gets the same events in the same order.
+  The form of a [changes delta](changes-deltas.md) is the one exception.
+- A socket names the event forms that it reads, with the `forms`
+  parameter of its address, such as `forms=changes.changed`. Each event
+  socket of the current app names the delta form.
+- A socket that does not name the delta form gets each changes delta as
+  the complete changes list, with the same event number. This holds live
+  and in replays, as [Chat history](chat-history.md) says.
+- Both forms give the same changes list at each event number.
+- Reason: each edit then costs a current tab only the rows that change,
+  and an older tab or an older Mac app keeps a live Changes panel (Cal,
+  26 November 2026). Each delta for every tab, with a full list at the end
+  of each turn, was rejected, because older copies then lag during a
+  turn, and every tab pays one full list for each turn. Full lists for
+  every tab while an older tab is open were rejected, because one older
+  Mac app then keeps the cost of full lists for every tab of its
+  workspace, and each connect of a socket then writes an event.
 - A tab that shows a session gets the newest part of its stored history
   first. The live events start after that part, and the earlier history
   loads above it (decision 280).
@@ -52,6 +68,28 @@ the change that gives a new tab the state of a workspace from reads.
   workspace until the tab reads it, and that memory has a fixed limit. A
   replay of the whole history on one connection was rejected, because a
   long history then stopped the workspace.
+- An open tab checks that each of its event connections still reaches
+  the workspace. The workspace answers once when the connection opens.
+  Then the tab checks about every 25 seconds, when the page shows again,
+  and when the network comes back.
+- When a check gets no answer within about 10 seconds, the tab connects
+  again after the last event that it got. While the page shows, a last
+  answer older than about 35 seconds, as after a sleep of the computer,
+  also makes the tab connect again.
+- The tab then tries again after about a second. Each failed try makes the
+  next wait longer, up to about 15 seconds.
+- A workspace whose first message on a connection is not the answer does
+  not answer checks. The tab then sends no checks on that connection.
+- When no message comes within about 10 seconds of the open, the tab
+  connects again. Each such connection in a row waits twice as long for
+  its first message, up to about 160 seconds.
+- A check is not activity. It never starts a stopped cloud computer.
+- Reason: after a sleep or a change of network, a connection can look
+  open but get nothing. The chat then shows old state, such as Working for
+  a turn that has ended. A check only when the page shows again was
+  rejected, because a connection can also die while the page shows.
+  Regular checks alone were rejected, because a tab then shows old state
+  for up to 35 seconds after a wake.
 - The chat shows each event of a session once and in event order, also
   when earlier history arrives after newer events.
 - While the earlier history loads, the chat says so above the messages
@@ -102,6 +140,9 @@ the change that gives a new tab the state of a workspace from reads.
   repair of that list, and the repository of the workspace. When the
   workspace has no report of that list yet, the read still gives its
   cutoff, its failed repair, and the repository.
+- The changes read also gives the revision of its list. A tab reads the
+  list again after a gap in the revisions, as
+  [In the browser](changes-deltas.md#in-the-browser) says.
 - Each read gives its state together with its cutoff. The state includes
   each event through the cutoff and no later event.
 - A read never leaves the state out to answer sooner. When the workspace

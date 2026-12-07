@@ -1,0 +1,33 @@
+# The guide misstates the return to a fold
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, review round 3, finding 20, with a new problem from its check.
+- **Location:** `src/marketing/docs/sessions-and-chat.md:429-433`, the paragraph on the places of the tabs, in the guide "Sessions and chat". `docs/protocol/chat-scroll.md:41-56`, the rules of a tab return and their reason. `docs/protocol/chat-and-events.md:139-145` and `:178-179`, which say which folds start closed. `src/chat/components/chat-place.ts:132-151`, `showPlace`.
+- **Reason:** The two fix rounds of the branch that found it are used, so the fix of these words waits for a later branch.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Fold:** a part of the chat that hides its content under one line: the work of an ended turn, a message line in it, and each run of tool calls.
+  - **Work fold:** the fold that takes the work of a turn before its answer when the turn ends, such as "8 tool calls, 7 messages".
+- **Background:**
+  - The guide says: "A session tab returns to the message you read. If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat."
+  - `docs/protocol/chat-scroll.md` says that when the part that the user read no longer shows, such as text in a fold that starts closed again, the nearest part that holds it and shows takes its place, with its top at the top of the chat when none of its text, chips, or pictures would show in the chat at its place. It also says that when the item of the chat that held the read part is gone, the chat shows the bottom.
+  - A run of tool calls is its own item of the chat. When its turn ends while the member is away, the run goes into the work fold, so the chat shows the bottom on return.
+  - The newest run of tool calls of a running turn starts open, and each earlier run starts folded, as `docs/protocol/chat-and-events.md:141-144` says.
+- **Problem:** The guide does not say that the chat shows the newest messages when what the member read went into the work fold of a turn that ended while they were away. For a run of tool calls, the new fold sentence of the guide then promises a fold line that does not show. The reason in `docs/protocol/chat-scroll.md` says that each fold starts closed, but the newest run of a running turn starts open.
+- **Screenshot:** The built guide "Sessions and chat" showed, under "Manage session tabs", the sentence "If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat." in a box.
+- **Impact if no action:** A member who read a run of tool calls can expect a fold line on return and find the newest messages, and a reader of the protocol can read a wrong rule for runs of tool calls.
+- **Root question:** What should readers expect when they return to a place inside a fold?
+- **Options:**
+  - **A.** Say that the chat shows the line of the fold when the fold closes on return, without "at the top", and limit the reason to the work of an ended turn. Cost: it drops "at the top", which is true each time the line shows, and its reason leaves out an earlier run of a running turn, which also starts folded. Effort: Small.
+  - **C.** Keep "at the top", and add one sentence: if the turn ended while you were away and what you read went into its folded work, the chat shows the newest messages. In the reason of `docs/protocol/chat-scroll.md`, name the folds that start closed: the work of an ended turn with its message lines, and each earlier run of tool calls. Cost: none beyond the words. Effort: Small.
+- **Left out:** Closing every fold on return breaks the rule that the newest run of a running turn stays open. Removing the fold sentence of the guide fails the goal, because "A session tab returns to the message you read" stays wrong for a fold that closes again. A link to the protocol fails the goal, because the site does not publish the protocol docs. Option B of the check of this finding, a change of the condition of the restore, is not a question of words: the user chose it on 1 December 2026, and the branch that found this item built it, so the options skip the letter B.
+- **Wider fix:** None. The repository rules already require each sentence of a guide that restates a protocol fact to change with that fact, and no check can compare a sentence of a guide with a rule.
+- **Previous examples:** Commit `9d64fc8d6`, which aligned the guides of the chat with the rules of the chat.
+- **Related:**
+  - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same cause: a guide restates a rule of the reader's place and changes its condition. One pass over the docs can fix both.
+  - `plans/follow-ups/context-guide-tracked-changes.md`, the same file: it fixes another sentence of the guide "Sessions and chat". One pass over the guide can fix both.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same code: its option D keeps the line of a closed fold as the fallback of a part read in that fold.
+- **Recommendation:** C. It keeps each true fact of the guide and adds the case that it misses.
+- **Action:** fix after merge, apply C, because the two fix rounds of the branch that found it are used.

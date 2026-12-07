@@ -1,13 +1,13 @@
 /**
  * The D1 statements of the job step records: the begin and the end of each
- * step of a build, refresh, create, or resume, and one row for each run of
- * a start. Operators and agents read them with SQL, as
- * `docs/protocol/step-timing.md` says. Every statement is conflict-safe and
- * checks the org itself, so a record never fails the batch of the phase
- * change that it measures.
+ * step of a build, refresh, create, resume, or Continue, and one row for
+ * each run of a start. Operators and agents read them with SQL, as
+ * `docs/protocol/step-timing.md` says. Each write checks that the org exists
+ * and is safe to repeat.
  */
 
-type JobKind = 'build' | 'refresh' | 'create' | 'resume'
+type JobKind = 'build' | 'refresh' | 'create' | 'resume' | 'continue'
+type StartJobKind = Extract<JobKind, 'create' | 'resume'>
 export type JobOutcome = 'done' | 'failed'
 
 /** The cron deletes records after this many days. */
@@ -75,9 +75,9 @@ export function buildStepStatements(
   ]
 }
 
-export interface StartStepRecord {
+interface WorkspaceStepRecord {
   jobId: string
-  jobKind: Extract<JobKind, 'create' | 'resume'>
+  jobKind: Exclude<JobKind, 'build' | 'refresh'>
   orgId: string
   workspaceId: string
   step: string
@@ -87,13 +87,15 @@ export interface StartStepRecord {
   workerVersion: string | null
 }
 
+export type StartStepRecord = WorkspaceStepRecord & { jobKind: StartJobKind }
+
 /**
- * Writes a step of a start. A repeat keeps the first begin and the latest
+ * Writes a workspace job step. A repeat keeps the first begin and the latest
  * end, so a send that runs twice changes nothing.
  */
-export function startStepStatement(
+export function workspaceStepStatement(
   db: D1Database,
-  record: StartStepRecord,
+  record: WorkspaceStepRecord,
 ): D1PreparedStatement {
   return db
     .prepare(
@@ -123,7 +125,7 @@ export function startStepStatement(
 export interface JobRunRecord {
   jobId: string
   runNumber: number
-  jobKind: Extract<JobKind, 'create' | 'resume'>
+  jobKind: StartJobKind
   orgId: string
   workspaceId: string
   phase: string

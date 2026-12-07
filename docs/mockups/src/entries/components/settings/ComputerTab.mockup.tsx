@@ -10,7 +10,7 @@ import {
   readOnlyCauseSchema,
 } from './computerSchemas'
 import { repositoryNotice } from './RepositoryNotice.mockup'
-import { skillsTrustSchema } from './skillsSchemas'
+import { skillsRulesSchema, skillsTrustSchema } from './skillsSchemas'
 
 /**
  * The Cloud computer tab of the org settings, registered with Mokly. A
@@ -39,6 +39,8 @@ export const computerTab = defineComponent({
       envForm: { enum: ['none', 'add', 'change'] },
       /** The text of the Skills field, when an admin changed it and has not saved. */
       skillsDraft: { type: 'string' },
+      /** The rules file, while the Skills section names a repository. */
+      skillsRules: skillsRulesSchema,
       /** The trust choice, while the Skills section names a repository. */
       skillsTrust: skillsTrustSchema,
     },
@@ -60,6 +62,7 @@ export const computerTab = defineComponent({
       repositoryNotice={props.repositoryNotice}
       script={props.script}
       skillsDraft={props.skillsDraft}
+      skillsRules={props.skillsRules}
       skillsTrust={props.skillsTrust}
     />
   ),

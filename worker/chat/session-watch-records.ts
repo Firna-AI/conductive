@@ -1,5 +1,6 @@
 import type { AgentWatchSessionRequest } from '../../src/shared/generated/AgentWatchSessionRequest'
 import type { SessionWatchEndState } from '../../src/shared/generated/SessionWatchEndState'
+import type { SessionWatchWaiting } from '../../src/shared/generated/SessionWatchWaiting'
 import type { TurnEndReason } from '../../src/shared/generated/TurnEndReason'
 import type { ChatData } from './types'
 import { cleanupBusy } from '../members/cleanup-lease'
@@ -13,6 +14,12 @@ const RECEIPT = 'chat:session-watch:receipt:'
 const STOP = 'chat:session-watch:stop:'
 const LIVE_TARGET = 'chat:session-watch:live-target:'
 const RESUME = 'chat:session-watch:resume:'
+const WAITING = 'chat:session-watch:waiting:'
+
+const waitingPrefix = (sessionId: string) =>
+  `${WAITING}${encodeURIComponent(sessionId)}:`
+const waitingKey = (sessionId: string, watchId: string) =>
+  `${waitingPrefix(sessionId)}${encodeURIComponent(watchId)}`
 
 export interface CallingWatchTurn {
   workspaceId: string
@@ -58,6 +65,12 @@ export type WatchReceipt = {
     }
 )
 
+interface WaitingWatchRecord {
+  watch: SessionWatchWaiting
+  stopNonce: string | null
+  order: number
+}
+
 /** Enumerate native pages through the end, including pages with only settled work. */
 async function all<T>(data: ChatData, prefix: string): Promise<T[]> {
   const result: T[] = []
@@ -101,6 +114,54 @@ export class SessionWatchRecords {
 
   invalidate(sessionId: string, nonce: string): Promise<void> {
     return this.data.put(`${STOP}${sessionId}`, nonce)
+  }
+
+  waitingRecord(
+    sessionId: string,
+    watchId: string,
+  ): Promise<WaitingWatchRecord | undefined> {
+    return this.data.get(waitingKey(sessionId, watchId))
+  }
+
+  saveWaiting(sessionId: string, record: WaitingWatchRecord): Promise<void> {
+    return this.data.put(waitingKey(sessionId, record.watch.watchId), record)
+  }
+
+  removeWaiting(sessionId: string, watchId: string): Promise<boolean> {
+    return this.data.delete(waitingKey(sessionId, watchId))
+  }
+
+  async clearWaiting(sessionId: string): Promise<boolean> {
+    const records = await all<WaitingWatchRecord>(
+      this.data,
+      waitingPrefix(sessionId),
+    )
+    for (const { watch } of records)
+      await this.removeWaiting(sessionId, watch.watchId)
+    return records.length !== 0
+  }
+
+  async waiting(sessionId: string): Promise<SessionWatchWaiting[]> {
+    const records = await all<WaitingWatchRecord>(
+      this.data,
+      waitingPrefix(sessionId),
+    )
+    if (!records.length) return []
+    const stopNonce = await this.stopNonce(sessionId)
+    const active: WaitingWatchRecord[] = []
+    for (const record of records)
+      if (
+        record.stopNonce === stopNonce &&
+        !(await this.receipt(record.watch.watchId))
+      )
+        active.push(record)
+    return active
+      .sort(
+        (first, second) =>
+          first.watch.createdAt - second.watch.createdAt ||
+          first.order - second.order,
+      )
+      .map(({ watch }) => watch)
   }
 
   target(id: string): Promise<SessionWatch | undefined> {

@@ -4,7 +4,7 @@
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-18, during PR #426 settings smoke checks.
 - **Location:** `vite.config.ts`, `package.json`, `docs/mockups/src/entries/app/automations/_folder.json`.
-- **Reason:** The default development server failed before the settings smoke check, and file-watch allocation is outside repository trust.
+- **Reason:** The default development server failed before the settings smoke check, and file-watch allocation is outside the repository trust change of PR #426, which found it.
 
 - **Terms:**
   - **File watch:** A Linux resource that tells a running program when a file changes.
@@ -25,7 +25,9 @@
   - **C.** Increase the workspace's provisioned limits after measuring expected use. This needs an infrastructure change and can hide a leak. Effort: Medium.
 - **Left out:** Treating `ENOSPC` as a disk-space failure does not address the reported resource. Always disabling watches removes normal reloads. An unmeasured limit increase does not identify the cause.
 - **Wider fix:** A can remove unnecessary watch allocation at its owner. First identify that owner. No allocation cause has been confirmed.
-- **Previous examples:** No matching file-watch-limit follow-up was found. The observed failure affected several mockup paths in one server start.
-- **Related:** `plans/follow-ups/repository-watcher-stops-after-one-error.md` has the same cause, the shared limit of 65,536 watches. The repository watcher of the runner is one owner of the watches, and a full limit also stops that watcher.
+- **Previous examples:** No earlier file-watch-limit follow-up was found on 18 November 2026. The observed failure affected several mockup paths in one server start. Later cases are in `plans/follow-ups/dev-server-watches-context-folder.md`, as Related says.
+- **Related:**
+  - `plans/follow-ups/dev-server-watches-context-folder.md` has the same symptom. It found that Vite watches `.context/`, the mockup build in `mokly-static/`, and the Rust build output in `target/`. On 1 December 2026, each ENOSPC line of one run named a path under `mokly-static/`. Its option B can be the release of unneeded watches that option A here looks for.
+  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: the same cause is the shared limit of 65,536 watches. Each program of the user shares those file watchers. The repository watcher of the runner can take many of them and is one owner of the watches. A full limit also stops that watcher.
 - **Recommendation:** A. Find the allocation cause before choosing a lasting configuration change.
-- **Action:** fix after merge, apply A, because this development-environment investigation is independent of repository trust.
+- **Action:** fix after merge, apply A, because this development-environment investigation is independent of the repository trust change.

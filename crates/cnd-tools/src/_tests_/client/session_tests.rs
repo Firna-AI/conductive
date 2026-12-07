@@ -56,6 +56,13 @@ async fn keeps_empty_creation_but_rejects_unpaired_and_empty_send_acceptance() -
     raw["message"] = Value::Null;
     raw["turnId"] = Value::Null;
     raw["session"]["secret"] = json!(TOKEN);
+    raw["session"]["waitingWatches"] = json!([{
+        "watchId": "watch",
+        "watchedWorkspaceId": "workspace",
+        "watchedSession": {"id":"watched", "link":"https://app.conductive.test/watched"},
+        "watchedTurnId": "watched-turn",
+        "createdAt": 1000
+    }]);
     raw["workspace"]["repositoryId"] = json!("private-repository");
     let reply = client(Ok(response(raw.clone())))?
         .execute(Call::CreateSession("current".into(), decode(json!({}))?))
@@ -81,6 +88,7 @@ async fn keeps_empty_creation_but_rejects_unpaired_and_empty_send_acceptance() -
         (Value::Null, Value::Null)
     );
     assert!(value["session"].get("secret").is_none());
+    assert_eq!(value["session"].get("waitingWatches"), None);
     assert!(value["workspace"].get("repositoryId").is_none());
 
     let error = client(Ok(response(raw.clone())))?

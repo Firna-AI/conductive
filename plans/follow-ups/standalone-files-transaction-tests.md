@@ -19,13 +19,15 @@
 **Root question:** How do the projection writer tests check bucket writes under native transaction behaviour, through the adapter that production writes use?
 
 **Options:**
-- **A.** Run the staged writer cases through `chatFilesStorage` inside `nativeChatStore().store.change`, as `worker/chat/files-projection-commit.test.ts` does. Keep the native standalone cases of `bucket-convert.test.ts`. Effort: Medium.
+- **A.** Run the staged writer cases through `chatFilesStorage` inside `nativeChatStore().store.change`, as `worker/chat/files-projection-commit.test.ts` does. The writer test at `worker/files/bucket-changes-delta.test.ts:15-17` already runs on `chatFilesStorage(native.storage)` from `nativeChatStore()`, so it is a close model. Keep the native standalone cases of `bucket-convert.test.ts`. Effort: Medium.
 - **B.** Replace the staged transaction of `createFilesStorage` with a bridge that runs the Node callback inside the live `durableFilesStorage.transaction`, for every caller. The chat tests already have such a bridge in `worker/test-support/native-host-bridge.ts`. Effort: Large.
 - **C.** Remove the standalone write path (`WorkspaceFiles.connect` and `disconnect`, `FilesState.beginConnection` and `apply`, `durableFilesStorage.transaction`) and do A. It deletes documented functionality on `main`, so it needs the user. Effort: Large.
 
 **Left out:** A pass-through adapter that writes each put at once has no transaction.
 
 **Wider fix:** B removes the simulation for every caller.
+
+**Related:** `plans/follow-ups/hand-written-chat-store-lint.md`: the same class in the chat tests, a test store that skips native transactions. Its lint matches a `transaction` that returns a direct call, so it does not match the longer staged transaction of `createFilesStorage`.
 
 **Recommendation:** A, then B when another storage detail changes.
 

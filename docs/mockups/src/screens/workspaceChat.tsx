@@ -12,6 +12,7 @@ import { defined, plainData } from '../defined'
 import type { ChatItem } from '../fixtures/conversations'
 import type { PersonKey } from '../fixtures/members'
 import type { StartingLog } from '../fixtures/starting'
+import type { WaitingWatch } from '../fixtures/waitingConversations'
 import type { Workspace } from '../fixtures/workspaces'
 
 /**
@@ -23,6 +24,8 @@ type WorkspaceChatParts = {
   rows: readonly ChatRow[]
   workspace: Workspace
   items: readonly ChatItem[]
+  /** The watches of the open session that wait, each with its line. */
+  waiting: readonly WaitingWatch[] | undefined
   composer: ComposerState
   /** A message above the composer, such as a notice of the org. */
   notice: ReactNode
@@ -69,6 +72,7 @@ export function workspaceChat(parts: WorkspaceChatParts): ReactNode {
           pictures: parts.pictures,
           problem: parts.problem && plainData(parts.problem),
           starting: parts.starting && plainData(parts.starting),
+          waiting: parts.waiting && plainData(parts.waiting),
         })}
       />
     </ChatWorkspaces>

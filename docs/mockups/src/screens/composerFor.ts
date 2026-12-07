@@ -22,6 +22,7 @@ import { favouriteLists } from '../fixtures/favourites'
 import { addedChipDraft, mentionChipsDraft } from '../fixtures/fileMentions'
 import { savedCartsDraft } from '../fixtures/newWorkspaceConversations'
 import { sessionLinkDraft } from '../fixtures/sessionLinkConversations'
+import { waitingRunningConversations } from '../fixtures/waitingConversations'
 import { wakeRunningConversations } from '../fixtures/wakeConversations'
 import { workspaceLinkDraft } from '../fixtures/workspaceLinkConversations'
 import type { Workspace } from '../fixtures/workspaces'
@@ -69,6 +70,7 @@ const runningConversations = new Set([
   'secret-late-given',
   ...capabilityRunningConversations,
   ...wakeRunningConversations,
+  ...waitingRunningConversations,
 ])
 
 type ComposerKey = WorkspaceState['composer']

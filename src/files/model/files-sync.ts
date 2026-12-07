@@ -1,14 +1,20 @@
-import type { ChangesResponse } from '../../shared/generated/ChangesResponse'
 import type { FileTreeDelta } from '../../shared/generated/FileTreeDelta'
 import type { FileTreeResponse } from '../../shared/generated/FileTreeResponse'
-import type { FileEvent } from '../../shared/files'
 import type { FilesError } from '../api/files-errors'
+import type { ParsedFileEvent } from '../api/parse-events'
+import { listedPaths } from './changes-model'
+import {
+  mergeChangesRead,
+  replaceChanges,
+  syncChangesDelta,
+  type ChangesSync,
+} from './files-changes-sync'
 import type { FileListRead } from './files-reads'
 import { applyTreeDelta, treeFromSnapshot, type FileTree } from './tree-model'
 
 interface ListState<T> {
   value: T | null
-  /** The read cutoff or the newest event that changed the list. */
+  /** The read cutoff or the newest event that the list must account for. */
   floor: number
   error: FilesError | null
 }
@@ -26,7 +32,7 @@ export interface FilesSync {
   pending: readonly TreeUpdate[]
   /** An update skipped a revision, so the tree must be read again. */
   treeStale: boolean
-  changes: ListState<ChangesResponse>
+  changes: ChangesSync
 }
 
 /** A merge result, with the paths whose content may have changed. */
@@ -42,7 +48,7 @@ export const emptySync: FilesSync = {
   treeUnavailable: false,
   pending: [],
   treeStale: false,
-  changes: { value: null, floor: -1, error: null },
+  changes: replaceChanges(null, -1),
 }
 
 const none: ReadonlySet<string> = new Set()
@@ -53,24 +59,6 @@ function unchanged(sync: FilesSync): SyncStep {
 
 function unknownPaths(sync: FilesSync): SyncStep {
   return { sync, touched: none, allTouched: true }
-}
-
-/**
- * The paths of both change lists. A new change list can change any diff,
- * also one with the same line counts, such as after the default branch
- * moves. So every listed path counts as touched.
- */
-function listedPaths(
-  before: ChangesResponse | null,
-  after: ChangesResponse,
-): ReadonlySet<string> {
-  if (!before) return none
-  const touched = new Set<string>()
-  for (const file of [...before.files, ...after.files]) {
-    touched.add(file.path)
-    if (file.previousPath) touched.add(file.previousPath)
-  }
-  return touched
 }
 
 function fetchedTree(
@@ -98,52 +86,47 @@ function fetchedTree(
   }
 }
 
-/** Merges a list read, or returns null when its cutoff is obsolete. */
+/** Merges a list read, or returns null when a newer read is needed. */
 export function syncRead(
   sync: FilesSync,
   { list, result }: FileListRead,
 ): SyncStep | null {
   const cutoff = result.stateRead?.eventNumber
-  const { floor, value } = sync[list]
-  const repairingTree = list === 'tree' && sync.treeStale
+  if (list === 'changes') {
+    const changes = mergeChangesRead(sync.changes, result, cutoff)
+    if (!changes) return null
+    const next = { ...sync, changes }
+    return cutoff !== undefined || (result.ok && sync.changes.stale)
+      ? unknownPaths(next)
+      : unchanged(next)
+  }
+
+  const { floor, value } = sync.tree
+  const repairing = sync.treeStale
   if (
     cutoff !== undefined &&
-    (cutoff < floor || (cutoff === floor && !repairingTree))
+    (cutoff < floor || (cutoff === floor && !repairing))
   )
     return null
   if (result.ok) {
-    if (cutoff === undefined && value && !repairingTree) return unchanged(sync)
-    const next =
-      list === 'tree'
-        ? fetchedTree(sync, result.value, cutoff)
-        : {
-            ...sync,
-            changes: {
-              value: result.value,
-              floor: cutoff ?? floor,
-              error: null,
-            },
-          }
-    return cutoff !== undefined || repairingTree
+    if (cutoff === undefined && value && !repairing) return unchanged(sync)
+    const next = fetchedTree(sync, result.value, cutoff)
+    return cutoff !== undefined || repairing
       ? unknownPaths(next)
       : unchanged(next)
   }
   if (cutoff === undefined) {
     return unchanged({
       ...sync,
-      [list]: { ...sync[list], error: result.error },
+      tree: { ...sync.tree, error: result.error },
     })
   }
   return unknownPaths({
     ...sync,
-    [list]: { value: null, floor: cutoff, error: result.error },
-    ...(list === 'tree'
-      ? {
-          treeUnavailable: false,
-          treeStale: false,
-          pending: sync.pending.filter((update) => update.eventNumber > cutoff),
-        }
-      : {}),
+    tree: { value: null, floor: cutoff, error: result.error },
+    treeUnavailable: false,
+    treeStale: false,
+    pending: sync.pending.filter((update) => update.eventNumber > cutoff),
   })
 }
 
@@ -175,7 +158,7 @@ function syncDelta(sync: FilesSync, update: TreeUpdate): SyncStep {
 /** Applies one file event of the stream, in event order. */
 export function syncEvent(
   sync: FilesSync,
-  event: FileEvent,
+  event: ParsedFileEvent,
   eventNumber: number,
 ): SyncStep {
   switch (event.type) {
@@ -208,11 +191,21 @@ export function syncEvent(
       return {
         sync: {
           ...sync,
-          changes: { value: event.changes, floor: eventNumber, error: null },
+          changes: replaceChanges(event.changes, eventNumber),
         },
-        touched: listedPaths(sync.changes.value, event.changes),
+        touched: sync.changes.value
+          ? listedPaths(sync.changes.value, event.changes)
+          : none,
         allTouched: sync.changes.value === null,
       }
+    case 'changes.changed': {
+      const next = syncChangesDelta(sync.changes, event.delta, eventNumber)
+      return {
+        sync: { ...sync, changes: next.state },
+        touched: next.touched ?? none,
+        allTouched: false,
+      }
+    }
   }
 }
 
@@ -238,8 +231,6 @@ export function syncMoved(
           treeUnavailable: sync.tree.value !== null || sync.treeUnavailable,
         }
       : {}),
-    ...(changes
-      ? { changes: { value: null, floor: eventNumber, error: null } }
-      : {}),
+    ...(changes ? { changes: replaceChanges(null, eventNumber) } : {}),
   })
 }

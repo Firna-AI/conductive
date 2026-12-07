@@ -3,7 +3,7 @@
 - **Severity:** High. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 1, a problem outside the scope from the check of finding 21.
-- **Location:** `worker/files/handlers.ts:39`, `:62`, `:80-105`, `:118-147`, `worker/files/access.ts:8-24`, `worker/files/runner.ts:73-94`, `worker/files/boat.ts:18` (`readBoatFile`).
+- **Location:** `worker/files/handlers.ts:39`, `:62`, `:77-102`, `:115-144`, `worker/files/access.ts:8-24`, `worker/files/runner.ts:73-94`, `worker/files/boat.ts:18` (`readBoatFile`).
 - **Reason:** The file routes on `origin/main` have this start check, and each option that closes the window adds a new refusal.
 
 - **Source:** Review. **Category:** Security.
@@ -14,7 +14,7 @@
 - **Background:**
   - A file tab reads a file with `GET .../files/content`, and a diff tab reads a diff with `GET .../files/diff`. Both go to `createFilesHandler` in `worker/files/handlers.ts`.
   - The handler checks the sign-in and the org membership with `gate` (line 39), and the workspace with `filesWorkspace` (line 62).
-  - It then sends the read to the runner through `RunnerFiles` (`worker/files/runner.ts:73-94`), or it reads the file through the fallback file read (lines 118-133). It returns the filtered reply with no second check (line 147).
+  - It then sends the read to the runner through `RunnerFiles` (`worker/files/runner.ts:73-94`), or it reads the file through the fallback file read (lines 115-130). It returns the filtered reply with no second check (line 144).
   - A file or diff read through the runner has no time limit, as `plans/follow-ups/file-reads-have-no-time-limit.md` records. It waits for the reply, a disconnect, or the end of the browser request.
   - The runner connection checks only the workspace token of the runner before it sends (`authorize` and `AuthenticatedRunner.send` in `worker/chat/authenticated-runner.ts:36-54`).
   - A removal from the org signals only the workspaces that the removed member owns (`removeOrgMember` in `worker/members/membership.ts:46-67`).
@@ -50,5 +50,6 @@
   - `plans/follow-ups/ended-reads-reach-the-runner.md` changes the same send of the runner reads. No options conflict.
   - `plans/follow-ups/skill-read-recheck-refusals.md`: after a failed recheck, its option A runs the admission checks of the skill route again, so the refusal equals the reply to a new request. With B here, give the recheck of the file and diff reads the same rerun. No options conflict.
   - `plans/follow-ups/unreadable-folder-watch-requirement.md` can also add a rule to "Files and changes" of `docs/protocol/workspace-tools.md`, which has 249 of about 250 lines. Whichever lands second splits that section into linked pages, or uses the new watch page of that item's option D.
+  - `plans/follow-ups/diff-read-loads-whole-changes-list.md` and `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: the same code in the diff and file branches of `createFilesHandler` in `worker/files/handlers.ts`. No options conflict. Make the second change on top of the first.
 - **Recommendation:** B. It puts both checks where the Worker acts for the caller, for every read through the runner, as for the skill reads. Choose A if the user accepts a documented window for the file and diff reads.
 - **Action:** ask the user, because B, C, and D add a new refusal, and A adds a new requirement to a protocol doc.
