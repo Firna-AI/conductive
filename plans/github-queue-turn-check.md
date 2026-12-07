@@ -69,81 +69,104 @@ Depends on: none
 - [x] Run the Worker suite. It reported one request: the GitHub token
       revocation of an image build cleanup. Evidence:
       `.context/queue-check/worker-suite.log`.
+- [x] Check that the production build keeps `node:async_hooks` as a
+      runtime import.
 - [ ] Apply the answer to decision 1 below, so that
-      `worker/lifecycle/image-job-time-limit.test.ts` passes.
+      `worker/lifecycle/image-job-time-limit.test.ts` passes, and so that
+      production logs no warning for the GitHub requests of image steps.
 
-### Decision 1. Image cleanup revokes a token in the queue
+### Decision 1. Image steps make GitHub requests in the queue
 
-- **Severity:** Medium. **Effort:** Small.
+- **Severity:** High. **Effort:** Small.
 - **Source:** Implementation.
-- **Category:** Test.
+- **Category:** Product bug. **Likelihood:** Common.
 - **Location:** `worker/lifecycle/workspace-alarm.ts:74`, the call
-  `input.images.alarm()`. `worker/lifecycle/image-sources/cleanup.ts:36`,
+  `input.images.alarm()`. `worker/lifecycle/image-build-steps.ts:97`, the
+  call `prepareSources`. `worker/lifecycle/image-sources/cleanup.ts:36`,
   the call `revokeInstallationToken`.
 - **Terms:**
   - **Image coordinator:** the workspace object named
     `org-image:<orgId>`. It builds and refreshes the cloud computer image
     of one org. It has no sessions and no chat.
   - **Source token:** a GitHub App installation token that an image build
-    uses to copy repositories. The build cleanup revokes it with a GitHub
-    request.
+    uses to copy repositories. The build mints it, and its cleanup
+    revokes it.
 - **Background:**
   - The image coordinator uses the same object class as a workspace, so
     it has a chat queue too. Its alarm and `scheduleImage` run in that
     queue, one at a time.
-  - The Worker calls `scheduleImage` when a build or a refresh starts,
-    also for a member request.
-  - The alarm runs one image step in a queue turn. It makes Boat calls
-    and, at cleanup, the source token revocation in that turn.
-  - The cleanup has five callers: two in `image-builds.ts`, and one each
-    in `image-build-failure.ts`, `build-execution.ts`, and
-    `image-timers.ts`.
-  - The new check fails a test when a GitHub request starts in a queue
-    turn. With it on, the whole Worker suite passes, except
-    `image-job-time-limit.test.ts`. That test reaches the revocation in
-    the coordinator alarm.
-- **Problem:** The revocation holds the coordinator's chat queue, so the
-  check fails one test. The coordinator has no chat, so no chat read,
-  chat event, or Stop waits for it. Only a `scheduleImage` call waits, as
-  it already waits for the Boat calls of the same step.
+  - The code keeps the two roles apart: `ImageCoordinator.schedule`
+    refuses an object with lifecycle state, and
+    `initializeWorkspaceLifecycle` refuses an object with coordinator
+    state.
+  - The Worker calls `scheduleImage` for member builds, push refreshes,
+    the repair Cron Trigger, operator actions, and Members restores.
+    Members suspension, restore, and purge also wait for this queue. None
+    of these is chat, and each already waits for the Boat calls of a step.
+  - The alarm runs one image step in a queue turn, with its Boat calls.
+    The `sources` step mints source tokens, reads repository metadata,
+    and revokes tokens through GitHub requests. The cleanup step revokes
+    source tokens. All of these run in the turn.
+  - With the check on, the whole Worker suite passes, except
+    `image-job-time-limit.test.ts`. That test reaches a cleanup
+    revocation in the coordinator alarm. No test drives the `sources`
+    step through the alarm, because the backend fixture stubs
+    `prepareSources`.
+- **Problem:** Each GitHub request of an image step holds the
+  coordinator's chat queue, so the check fails one test. In production,
+  each image build or refresh with repositories logs the warning
+  `github_request_in_chat_queue` several times. No chat waits for these
+  requests, so each such warning is false.
 - **Impact if no action:** The test fails, so the gate is red and the
-  pull request cannot merge.
-- **Root question:** How does the image coordinator revoke a source
-  token without the check failing, and without a new risk to its image
-  steps?
+  pull request cannot merge. After a merge, false warnings would hide
+  the real chat stalls that the warning is for.
+- **Root question:** How does the queue check handle the GitHub requests
+  in the image coordinator's queue turns, where no chat waits, without
+  false test failures or false warnings?
 - **Options:**
   - **A.** Leave the image coordinator out of the check. Its alarm runs
     the image step without the mark, through `runUnmarked`, with a comment
-    that says the queue holds no chat. A `scheduleImage` call still waits
-    for the revocation, as today. A later GitHub request in the
-    coordinator is not checked. Effort: Small.
-  - **B.** Send only the revocation through `turn.outside`. Pass the
-    outside call from the alarm through the image runtime to
-    `revokeSourceToken`, for each of the five callers. A `scheduleImage`
-    call can then run during the revocation. The cleanup writes after the
-    revocation are conditional on the stored token, but the image step
-    state needs a check that a schedule during the call is safe. Effort:
-    Medium.
-  - **C.** Send the whole image step through `turn.outside`. One change
-    in `runWorkspaceAlarm`. A `scheduleImage` call can then run during
-    any part of the step, also its Boat calls and its state writes. It
-    needs a guard on the coordinator state, like the start guard of a
-    workspace start. Effort: Medium.
+    that says the queue holds no chat. It covers every GitHub request of
+    the image steps, also later ones. `scheduleImage` and the Members calls
+    still wait for each request, as they do today. Effort: Small.
+  - **B.** Send only the cleanup revocation through `turn.outside`. Pass
+    the outside call from the alarm through the image runtime to the
+    cleanup callers. The writes after the revocation are safe: they need
+    the same stored token. The `sources` requests stay in the queue, so
+    production still warns for each build. Effort: Medium.
+  - **C.** Send the whole image step through `turn.outside`. A
+    `scheduleImage` call can then run during any part of the step, also
+    its Boat calls and its state writes. The coordinator's own `schedule`
+    calls race with it too. It needs a guard on the coordinator state,
+    like the start guard of a workspace start. Effort: Large.
+  - **D.** Send each group of GitHub requests of the image steps through
+    `turn.outside`: the `prepareSources` call and the five cleanup calls
+    of the alarm. Add an outside call to the image runtime, and an alarm
+    test of the `sources` step. One turn must never make two outside
+    calls at once, or the queue deadlocks. A `scheduleImage` turn can run
+    in each gap. A step with no schedule deletes the alarm afterwards.
+    Effort: Medium.
 - **Left out:**
   - Change nothing: the test stays red, so the gate fails.
   - A separate object class for the image coordinator, without a chat
-    queue: it adds a class, a migration, and RPC hops for no chat gain.
-- **Wider fix:** None. The new check is the wider fix of the class.
-- **Previous examples:** `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`
-  lists other lifecycle work that holds the queue during Boat calls,
-  among them the image steps.
-- **Recommendation:** A. The coordinator has no chat to protect, and its
-  Boat calls already hold the queue for longer than the revocation.
+    queue: A gives the same result for the check. A split needs a new
+    class, a migration, a move of each coordinator's live state, and new
+    targets for the Members calls.
+  - `runUnmarked` at each group of GitHub calls, a flag on the request
+    that skips the check, or a serial lane apart from the chat queue: A
+    is better on every point.
+- **Wider fix:** A. It covers every GitHub request of the coordinator
+  alarm, also requests that a later change adds. B and D must know each
+  call site.
+- **Previous examples:** None found. The options check of 2026-12-07 found
+  the `sources` requests, which the suite run did not report. Report:
+  `.context/github-queue-turn-check/options-check-decision-1.md`.
+- **Recommendation:** A. The coordinator's queue holds no chat, and A
+  covers every GitHub request of the image steps in one change, with no
+  new race. If the user wants outside calls instead, D replaces B.
 - **Action:** ask the user, because option A narrows the approved check,
-  which option B of the follow-up item does not name, and B and C trade
-  a race risk for a small gain.
-- [x] Check that the production build keeps `node:async_hooks` as a
-      runtime import.
+  which option B of the follow-up item does not name, and B, C, and D
+  trade a race risk and more work for no chat gain.
 
 ## Milestone 2: Docs
 
