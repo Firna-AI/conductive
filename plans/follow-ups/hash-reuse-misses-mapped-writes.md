@@ -35,5 +35,7 @@
 - **Related:**
   - `plans/follow-ups/scan-shutdown-cancel-active-hash.md`: the same code, `identity` in `io.rs`. Land this fix with that one, or after it. Its option D conflicts with option A here for files above 5 MiB.
   - `plans/follow-ups/file-server-tag-misses-mapped-writes.md`: the same cause. The HTML file server builds its cache tag from the file metadata, so a memory-mapped write keeps the old page after Reload. No option of this item fixes that tag.
+  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: a shared fix. Cal chose its option B on 7 December 2026, which falls back to timed scans. The hash reuse keeps those scans cheap, and option A here gives back most of that cost.
+  - `plans/follow-ups/skipped-folder-watch-recovery.md`: its option C runs timed scans while a folder has no watch, which the hash reuse keeps cheap. Cal chose its option B on 7 December 2026, which runs no timed scans, so the two items share no fix now.
 - **Recommendation:** F, in place of the review's C. It keeps open tabs current with no message change, and every file that no tab reads keeps the hash reuse. C best protects the codebase.
 - **Action:** fix after merge, apply F, because a Medium product bug with the likelihood Rare gets fix after merge. The review proposed to ask the user. But F changes no message and adds no requirement, and each other file keeps the hash reuse. So no condition of the decision test holds.
