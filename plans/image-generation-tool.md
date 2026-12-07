@@ -420,7 +420,7 @@ Design calls of 5 December 2026, mine:
       error code, and the sign-out rule of image decision 5.
 - [x] Update `docs/protocol/tokens-and-secrets.md` for image decision 5.
 - [x] Update the other protocol docs and READMEs that name `gpt-image-2`.
-- [ ] Read the Terms and the Privacy page in full, and the guides in
+- [x] Read the Terms and the Privacy page in full, and the guides in
       `src/marketing/docs/`. Replace the model name with both successors.
       Set the effective dates.
 

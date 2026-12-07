@@ -141,7 +141,8 @@ The message box asks you to connect only when no usable personal or org login se
 ## Generate images
 
 Ask an agent powered by Claude or Codex to make an image.
-The tool uses OpenAI's `gpt-image-2`.
+The tool uses OpenAI's `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare`, chosen by the call.
+The default is `gpt-image-2.6-sunburst`.
 When your message starts the turn, the tool uses your default Codex login for that org.
 This is the login that would serve you in a new Codex session.
 The tool is available only when that login is a usable OpenAI API key or ChatGPT sign-in.
@@ -154,7 +155,8 @@ During your turn, programs on the cloud computer and members with terminal acces
 A message from another member that joins your turn can steer the agent to make images.
 Your default Codex login pays for these images even when sharing is off for that login.
 
-Conductive sends the prompt and any reference images to OpenAI.
+Conductive sends the prompt to OpenAI.
+It passes each reference image to OpenAI as it arrives and keeps no copy of those images.
 The image tool saves the result on the workspace's cloud computer.
 Conductive keeps no copy when it sends the image to the workspace.
 
@@ -301,6 +303,8 @@ The steps below manage your personal login in **Account**.
 
 Conductive shows **Signed out** in place of **Connected** when OpenAI no longer accepts your ChatGPT sign-in.
 This also applies after Conductive renewed it.
+For an image, Conductive signs you out only when OpenAI's account check refuses the renewed sign-in.
+A refusal from the image route alone does not sign you out.
 A turn on that sign-in stops with a login error.
 The row shows the cause, such as **ChatGPT access expired.**
 Select **Sign in again**.

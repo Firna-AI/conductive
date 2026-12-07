@@ -46,13 +46,15 @@ export const privacyDocument: LegalDocument = {
     {
       title: 'Image generation',
       blocks: [
-        paragraph`To make an image, ${productName} sends the prompt and any
-          reference images to OpenAI for its gpt-image-2 model. ${productName}
-          uses the sender's default Codex login in the org. The sender is the
+        paragraph`To make an image, ${productName} sends the prompt to OpenAI
+          and uses gpt-image-2.6-sunburst or gpt-image-2.6-flare, chosen by
+          the call. The default is gpt-image-2.6-sunburst. The image tool uses
+          the sender's default Codex login in the org. The sender is the
           member whose message started the turn. That default must be a usable
           OpenAI API key or ChatGPT sign-in. It can be the org's OpenAI API key,
-          including in Claude sessions. The login stays outside the cloud
-          computer.`,
+          including in Claude sessions. ${productName} passes each reference
+          image to OpenAI as it arrives and keeps no copy of those images. The
+          login stays outside the cloud computer.`,
       ],
     },
     privacySkillsSection,

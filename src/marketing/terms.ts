@@ -95,12 +95,13 @@ export const termsDocument: LegalDocument = {
             send the model requests of the agents to another
             address instead.`,
           text`Agents powered by Claude and Codex can make images with
-            OpenAI's gpt-image-2. The image tool uses the sender's default
-            Codex login in the org. The sender is the member whose message
-            started the turn. That default must be a usable OpenAI API key
-            or ChatGPT sign-in. ${productName} sends the prompt and any
-            reference images to OpenAI. The login stays outside the cloud
-            computer.`,
+            OpenAI's gpt-image-2.6-sunburst or gpt-image-2.6-flare, chosen
+            by the call. The default is gpt-image-2.6-sunburst. The image
+            tool uses the sender's default Codex login in the org. The sender
+            is the member whose message started the turn. That default must
+            be a usable OpenAI API key or ChatGPT sign-in. ${productName}
+            passes each reference image to OpenAI as it arrives and keeps no
+            copy of those images. The login stays outside the cloud computer.`,
           text`OpenAI bills the account of an API key per image. A ChatGPT
             sign-in uses the image limits of the member's plan. An org API
             key pays for images when it is the sender's default Codex
