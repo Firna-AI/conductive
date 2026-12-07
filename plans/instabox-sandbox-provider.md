@@ -38,8 +38,9 @@ Contract owners:
 ## Decisions
 
 Each decision has the number of its item in the brainstorm or in a later
-round. An "instabox decision N" in a protocol doc names one of them. Every
-decision is answered. The options check of 7 December 2026 is at
+round. An "instabox decision N" in a protocol doc names one of them.
+Decisions 1 to 10 are answered. Decisions 11 to 14 come from the mockups
+of Milestone 1 and are open. The options check of 7 December 2026 is at
 `.context/instabox-sandbox-provider/options-check.md`. The live import
 test of 7 December 2026 is under `.context/instabox/probe/`.
 
@@ -132,6 +133,32 @@ test of 7 December 2026 is under `.context/instabox/probe/`.
   state, beside Restart. Rejected: A, change nothing. C, a fresh start in
   the stopped bar. D, a weekly cold boot.
 
+### Open, from the mockups of 7 December 2026
+
+The reply of 7 December 2026 gave each one in full.
+
+- **Instabox decision 11, the empty Services line.** It says a service
+  "runs until the cloud computer stops", which a memory stop makes false.
+  Options: A, keep it. B, "Ask the agent to start a server as a service.
+  It keeps running after the agent replies." C, words by computer kind.
+  Recommendation: B.
+- **Instabox decision 12, the words of the Cloud computer tab.** The
+  startup script line and the env var note say when they apply. Options:
+  A, keep them. B, new words that say the script runs unless its programs
+  still run, and that changes reach programs that start after the next
+  start or resume. C, B and a mark on each service that started before the
+  last change. Recommendation: B.
+- **Instabox decision 13, saved memory that is lost.** The stopped bar
+  says the running programs are saved, but the provider can lose the
+  memory. Options: A, keep the words. B, the Worker clears the memory mark
+  when the saved memory ends, and such a resume shows a fresh start. C,
+  softer words. Recommendation: B.
+- **Instabox decision 14, a memory stop during an agent turn.** A backstop
+  pause can land in a turn, and the agent can wake at the resume in a turn
+  that the app already ended. Options: A, rely on design call 15. B, at a
+  memory resume, the runner ends each turn that the app ended before it
+  connects. C, keep the turn open through the stop. Recommendation: B.
+
 ## Design calls
 
 Each call is mine, made on 4 December 2026, and revised on 7 December
@@ -195,6 +222,10 @@ requirement.
     stops the programs that are left from it, then runs the new script.
 27. Put the cold restart of decision 10 in the header state menu for
     the states that already show Restart. Its words name no provider.
+    Its label is "Restart computer", and it always asks first.
+28. A start after Restart computer keeps `kind: 'resume'` with an optional
+    field such as `fresh: true`, because older apps accept only `create`
+    and `resume`.
 
 ## Blockers outside the repository
 
@@ -227,8 +258,9 @@ without naming a provider.
 - [x] Add the cold restart of decision 10 to the header state menu, with
       its question.
 - [x] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that
+- [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
+- [ ] Add a mockup state with the words of decision 12, when Cal answers.
 
 ## Milestone 2: Documentation and protocol
 
@@ -249,6 +281,12 @@ Depends on: 1
       `docs/sandbox-provider-accounts.md`.
 - [ ] Update `docs/protocol/workspace-life.md` and
       `docs/protocol/workspaces-and-sandboxes.md` with decisions 9 and 10.
+- [ ] Update `docs/protocol/services-in-the-app.md`,
+      `docs/protocol/terminal-shell.md`, and the env var rule of
+      `docs/protocol/workspaces-and-sandboxes.md` for the memory stop, with
+      decisions 11 and 12.
+- [ ] Write decision 14 into `docs/protocol/stop-and-resume.md` and
+      `docs/protocol/session-watches.md`.
 - [ ] Read both legal pages and each public guide in full. Update each
       sentence that restates a changed fact. Known sentences: the services
       paragraph of `src/marketing/privacy.ts`, and lines in
@@ -316,6 +354,7 @@ Depends on: 4, 5
   - [ ] A full `/` and a full `/data`.
   - [ ] The guest clock after a long memory stop.
   - [ ] How long old programs run in a cold boot from memory.
+  - [ ] How long E2B and Instabox keep saved memory, for decision 13.
   - [ ] Whether an activity lease wakes a paused machine or counts as a
         start.
 - [ ] Run the live check on Cal's Builder account. Save its log under
@@ -341,6 +380,9 @@ Depends on: 2, 5
       at each memory resume.
 - [ ] Keep services and their records across a memory stop.
 - [ ] Add the Worker route of the cold restart of decision 10.
+- [ ] Send the new start steps from the Worker and the dev backend, with
+      design call 28.
+- [ ] Apply decisions 13 and 14.
 
 ## Milestone 8: Services panel and cold restart
 
@@ -350,6 +392,9 @@ Depends on: 1, 7
 
 - [ ] Build the services panel states from the mockups.
 - [ ] Build the cold restart in the header state menu from the mockups.
+      Show a refused restart in a toast: "Couldn't restart the cloud
+      computer."
+- [ ] Change the copy of decisions 11 and 12.
 
 ## Milestone 9: Verification, commit, review, and pull request
 
