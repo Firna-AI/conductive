@@ -26,12 +26,11 @@ install -d -m 755 /usr/local/lib/conductive-e2b
 for computer_file in display-start.py computer-config.py desktop-session.conf; do
   install -m 644 "$computer_scripts/$computer_file" "/usr/local/lib/conductive-e2b/$computer_file"
 done
-for computer_unit in display desktop chrome computer-config; do
+for computer_unit in display desktop chrome; do
   install -m 644 "$computer_scripts/$computer_unit.service" \
     "/etc/systemd/system/conductive-e2b-$computer_unit.service"
 done
-systemctl daemon-reload
-systemctl enable conductive-e2b-display.service conductive-e2b-desktop.service \
-  conductive-e2b-chrome.service conductive-e2b-computer-config.service
-systemctl start conductive-e2b-display.service conductive-e2b-desktop.service \
+install -m 644 "$computer_scripts/computer-config.service" \
+  /etc/systemd/system/conductive-e2b-computer-config.service
+systemctl --root=/ enable conductive-e2b-display.service conductive-e2b-desktop.service \
   conductive-e2b-chrome.service conductive-e2b-computer-config.service

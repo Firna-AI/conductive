@@ -128,12 +128,25 @@ The next apply restores the previous release when confirmation did not occur.
 [The private Node runtime](runtime.md) gives the pinned Node release, its
 paths, and its update steps.
 
+## Shared Linux image
+
+The [shared Linux inputs](linux/) install the Ubuntu packages and the
+developer tools that every provider base image uses. They install the pinned
+Node runtime, pnpm, Bun, uv, Python, Go, Rust, Java, GCC, Clang, Docker, git,
+and gh. They also install Google Chrome, Xvfb, Openbox, and the Cua Driver
+computer tools. The installer creates `user` with UID 1000 and enables the
+Docker and computer services for the next system boot.
+
+The [Instabox base image](instabox/README.md) runs these inputs directly from
+`ubuntu:24.04`. The [E2B template](e2b/README.md) stages the same inputs and
+adds its private loopback relay.
+
 ## E2B base template
 
 The [E2B template](e2b/README.md) supplies Ubuntu 24.04 and the software of
 `BASE_IMAGE`, with 4 vCPU and 8192 MiB. Its developer builder uploads only
 public image inputs and prints the actual template ID.
-It installs a private TCP relay for web servers that listen on loopback.
+It adds a private TCP relay for web servers that listen on loopback.
 An enabled systemd service seeds that relay under `/run` at boot.
 The relay holds no credential. The template also supplies the `computer`
 MCP server through Cua Driver 0.54.0, with Google Chrome, Xvfb, and Openbox
