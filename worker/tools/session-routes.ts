@@ -1,6 +1,6 @@
 import type { AgentReadSessionRequest } from '../../src/shared/generated/AgentReadSessionRequest'
 import type { AgentGetMessageRequest } from '../../src/shared/generated/AgentGetMessageRequest'
-import { MACHINE_PATHS } from '../../src/shared/agent-tools'
+import { MACHINE_PATHS, TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
 
 import { sessionTitleFrom } from '../../src/shared/session-title'
 import { HttpError } from '../http'
@@ -9,7 +9,6 @@ import type { AgentToolServices } from './services'
 import type { CallingWorkspace } from './store'
 import { toolSessionWorkspace } from './session-access'
 import { readJsonObject } from '../http/json-body'
-import { TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
 import { requireCallingToolTurn } from './calling-turn'
 import { createSessionInput, sendSessionInput } from './session-input'
 import { sessionPageInput } from './session-page'
@@ -152,6 +151,7 @@ export async function writeSessionsFromTool(
   db: D1Database,
   caller: CallingWorkspace,
   services: AgentToolServices,
+  now: () => number,
 ) {
   const match = route(url.pathname)
   if (!match || ['get', 'message', 'transcript'].includes(match.action))
@@ -166,6 +166,7 @@ export async function writeSessionsFromTool(
         ? caller.workspaceId
         : decode(match.workspaceId),
       decode(match.sessionId),
+      now,
     )
   const { turn } = await requireCallingToolTurn(
     db,

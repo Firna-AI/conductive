@@ -217,9 +217,10 @@ gets:
   org skill as the repository writes them.
 - Trust only removes the restriction of the app. A setting of Claude or a
   managed policy that stops inline commands still stops them.
-- With either choice, only the skill folders of the repository load, as
-  [What loads](org-skills.md#what-loads) says. A skill of the workspace's
-  own repository still wins over an org skill with the same name.
+- With either choice, only the skill folders and the saved rules file of
+  the repository load, as [What loads](org-skills.md#what-loads) says. A
+  skill of the workspace's own repository still wins over an org skill
+  with the same name.
 - Trust changes nothing for Codex. Codex gets each org skill with its
   inline commands inert, with either choice. Reason: trust decision 403
   concerns the inline commands of Claude. So the hint of the switch names

@@ -171,8 +171,10 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         and the branch it starts from. It also records who changed the
         repository of a workspace, the new repository, and the new branch.
         It also records who changed the capabilities of a workspace, and
-        the names of the secrets that changed. It keeps the last file list
-        and the last summary of changes of each workspace. With the chat
+        the names of the secrets that changed. It keeps the last file list,
+        each change to that list, and the last summary of changes of each
+        workspace. It can also keep an earlier summary of changes, with the
+        newest change after that summary. With the chat
         history, it keeps each list of the servers that run in the cloud
         computer of a workspace: the port, a short program name, and the
         folder of each server. It also keeps the latest list of the skills

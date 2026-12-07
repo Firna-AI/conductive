@@ -95,6 +95,7 @@ impl Session {
                         .skills_lease
                         .as_ref()
                         .map(|lease| lease.path().to_string_lossy().into_owned()),
+                    rules_file: self.dependencies.configuration.skills_rules_file.clone(),
                 }),
             cwd: self
                 .dependencies

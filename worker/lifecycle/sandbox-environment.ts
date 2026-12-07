@@ -34,6 +34,7 @@ const TURN_VARIABLES: ReadonlySet<string> = new Set([
 ])
 
 const DISK_LINE_VARIABLE = 'CONDUCTIVE_DISK_LINE_BYTES'
+const MAX_SKILLS_RULES_FILE_PATH_BYTES = 4_096
 
 const WORKSPACE_VARIABLES: ReadonlySet<string> = new Set([
   'CONDUCTIVE_WORKSPACE_LINK',
@@ -43,6 +44,17 @@ const WORKSPACE_VARIABLES: ReadonlySet<string> = new Set([
   'CONDUCTIVE_PARENT_WORKSPACE_LINK',
   DISK_LINE_VARIABLE,
 ])
+
+function sandboxRulesFilePath(path: string): string {
+  if (
+    path.includes('\0') ||
+    new TextEncoder().encode(path).byteLength > MAX_SKILLS_RULES_FILE_PATH_BYTES
+  ) {
+    // An absolute path makes the runner warn and skip the org rules file.
+    return '/invalid-rules-file-path'
+  }
+  return path
+}
 
 export async function sandboxEnvironment(
   env: AppEnv,
@@ -56,10 +68,9 @@ export async function sandboxEnvironment(
 ): Promise<Record<string, string>> {
   const { workspace, environment, locations } = input
   const token = await readWorkspaceToken(env, workspace.id)
-  const { skillsRepository, trustedSkillsRepository } = await readImageSettings(
-    env.DB,
-    workspace.orgId,
-  )
+  const { skillsRepository, skillsRulesFile, trustedSkillsRepository } =
+    await readImageSettings(env.DB, workspace.orgId)
+  const hasSkillsRepository = isSkillsRepository(skillsRepository)
   const tree = await workspaceParent(env.DB, workspace.orgId, workspace.id)
   if (!tree)
     throw new HttpError(
@@ -95,8 +106,9 @@ export async function sandboxEnvironment(
     CONDUCTIVE_MACHINE_ORIGIN: env.MACHINE_ORIGIN ?? '',
     CONDUCTIVE_DEFAULT_BRANCH: input.defaultBranch,
     CONDUCTIVE_WORKSPACE_BRANCH: workspace.branch,
-    CONDUCTIVE_SKILLS_REPOSITORY: isSkillsRepository(skillsRepository)
-      ? skillsRepository
+    CONDUCTIVE_SKILLS_REPOSITORY: hasSkillsRepository ? skillsRepository : '',
+    CONDUCTIVE_SKILLS_RULES_FILE: hasSkillsRepository
+      ? sandboxRulesFilePath(skillsRulesFile)
       : '',
     CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY: effectiveTrustedSkillsRepository(
       skillsRepository,

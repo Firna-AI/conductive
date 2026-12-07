@@ -9,7 +9,7 @@ import {
   closeJobStepsStatement,
   deleteOldJobRecords,
   jobRunStatement,
-  startStepStatement,
+  workspaceStepStatement,
   type JobRunRecord,
   type StartStepRecord,
 } from './job-steps'
@@ -83,15 +83,18 @@ it('keeps the first begin and the latest end of a start step', async () => {
     outcome: null,
     workerVersion: 'version-1',
   }
-  await startStepStatement(db, record).run()
-  await startStepStatement(db, {
+  await workspaceStepStatement(db, record).run()
+  await workspaceStepStatement(db, {
     ...record,
     startedAt: TEST_TIME + 1,
     endedAt: TEST_TIME + 8,
     outcome: 'done',
   }).run()
-  await startStepStatement(db, { ...record, startedAt: TEST_TIME + 3 }).run()
-  await startStepStatement(db, { ...record, orgId: 'missing' }).run()
+  await workspaceStepStatement(db, {
+    ...record,
+    startedAt: TEST_TIME + 3,
+  }).run()
+  await workspaceStepStatement(db, { ...record, orgId: 'missing' }).run()
 
   expect(await steps(db, 'attempt-1')).toEqual([
     {
@@ -132,7 +135,7 @@ it('keeps the first copy of a run and deletes records after 90 days', async () =
   await jobRunStatement(db, run).run()
   await jobRunStatement(db, { ...run, endedAt: TEST_TIME + 900 }).run()
   await jobRunStatement(db, { ...run, runNumber: 2, beganAt: 1 }).run()
-  await startStepStatement(db, {
+  await workspaceStepStatement(db, {
     jobId: 'old',
     jobKind: 'resume',
     orgId: org.id,

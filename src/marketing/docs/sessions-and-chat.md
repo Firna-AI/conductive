@@ -428,6 +428,7 @@ A phone shows the session tabs there.
 
 Each tab in the row keeps your place when you open another tab or another workspace.
 A session tab returns to the message you read.
+If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat.
 If you were at the end of the chat, it shows the newest messages.
 Closing a tab or reloading the page forgets these places.
 

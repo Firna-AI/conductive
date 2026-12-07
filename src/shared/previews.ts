@@ -24,6 +24,17 @@ export function previewPath(
 ): string {
   return `${previewsPath(orgId, workspaceId)}/${encodeURIComponent(previewId)}`
 }
+/**
+ * The route that gives the state of one preview: open, with the preview,
+ * or ended, with its port. It mints no launch grant.
+ */
+export function previewStatePath(
+  orgId: string,
+  workspaceId: string,
+  previewId: string,
+): string {
+  return `${previewPath(orgId, workspaceId, previewId)}/state`
+}
 /** The route that opens the files preview of a workspace, or returns the active one. */
 export function filesPreviewPath(orgId: string, workspaceId: string): string {
   return `${previewsPath(orgId, workspaceId)}/files`
@@ -41,6 +52,12 @@ export interface PreviewResponse {
 export interface PreviewsResponse {
   previews: readonly Preview[]
 }
+/**
+ * The state of one port preview of a workspace. An ended preview gives
+ * only its port. A preview that the workspace never had gets 404.
+ */
+export type PreviewStateResponse =
+  { state: 'open'; preview: Preview } | { state: 'ended'; port: number }
 
 /** Native-only launcher reply. The short preview grant appears only in the URL fragment. */
 export interface PreviewLaunchResponse {

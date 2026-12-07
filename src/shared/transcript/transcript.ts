@@ -5,6 +5,7 @@ import type { ChangedFile } from '../generated/ChangedFile'
 import type { MessageSender } from '../generated/MessageSender'
 import type { UserMessage } from '../generated/UserMessage'
 import type { SessionWatchNotice } from '../generated/SessionWatchNotice'
+import type { SessionWatchWaiting } from '../generated/SessionWatchWaiting'
 import type { StopSessionReference } from '../session-stop'
 import type { ChatEvent, RunnerEventRefused } from '../chat-events'
 import type { KnownTurn } from './known-turns'
@@ -123,6 +124,15 @@ export interface Transcript {
    * Try again. Each record sets it at its place in the event order.
    */
   retryMessageId: string | null
+  /**
+   * The watches of the session that wait, in the order in which the agent
+   * set them. Each record sets them at its place in the event order, and
+   * the wake of a watch takes it out. So the wake line and the waiting line
+   * of a watch never show together, also when a record that is older than
+   * the wake arrives after it. They are live state, not items: the work
+   * folds and a copy never show them.
+   */
+  waitingWatches: readonly SessionWatchWaiting[]
   /** Complete terminal data, including omitted files, without new rendering. */
   turnCompletions: Readonly<
     Record<string, Extract<AgentChatEvent, { type: 'turn.completed' }>>
@@ -139,6 +149,7 @@ export const emptyTranscript: Transcript = {
   turn: null,
   turns: [],
   retryMessageId: null,
+  waitingWatches: [],
   turnCompletions: {},
   stopRequests: {},
 }

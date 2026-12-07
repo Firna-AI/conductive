@@ -1,0 +1,36 @@
+# The picture guide restates the place rule wrongly
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, review round 3, finding 21, with a new problem from its check.
+- **Location:** `src/chat/answer-pictures.md:59-68`, the bullet on the keeper of the reader's place. `src/chat/key-code.md`, the entry of `components/reading-place.ts`, which gives the full rule in the words of the code. `docs/protocol/chat-scroll.md:13-20`, the rule.
+- **Reason:** The two fix rounds of the branch that found it are used, so the fix of these words waits for a later branch.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Keeper:** `ReadingPlace` in `src/chat/components/place-keeper.ts`, which keeps the point that the reader reads at the top of the chat in place.
+  - **Point:** the first text, chip, or picture that shows under the top edge of the chat, in reading order.
+  - **Mention span:** the span with `data-mention` that `FilePicture` puts around the link of a picture in its box and picture states.
+- **Background:**
+  - `src/chat/answer-pictures.md` is the developer guide of the pictures in answers. Its bullet on the keeper says five things: the keeper reads a mention span as one part and reads no text in it, the label of a box never holds the reader's place, a picture that comes does not move the read text, a picture holds the place only when it starts under the top of the chat, and when the top cuts a picture with nothing under it in its row, the next row in view holds the place.
+  - `docs/protocol/chat-scroll.md` says that a picture that the top edge cuts keeps its place when nothing under it shows. The code meets that rule: `readRows` in `src/chat/components/place-marks.ts` gives no point, and `moved` in `place-keeper.ts` keeps the cut picture.
+- **Problem:** The guide drops the case where a cut picture keeps the place, so it gives the wrong rule. It also states two things that the code does not meet yet:
+  - A picture that comes can move the read text, as `plans/follow-ups/chat-place-move-without-size-change.md` shows.
+  - The label of a box can hold the point: a label that wraps is a flex item whose display is `block`, so `blockOf` in `src/chat/components/place-point.ts:128-137` can start the search in it, as `plans/follow-ups/chat-place-search-starts-inside-part.md` shows. When no point shows, the keeper can also keep the label or the icon of a cut box, with a small effect, because the box keeps its size.
+- **Screenshot:** None, because no page of the product shows this developer guide.
+- **Impact if no action:** A maintainer who reads the guide gets a wrong rule for a picture that fills the view.
+- **Root question:** How does a maintainer who reads the picture guide get the right rule for a picture that the top of the chat cuts?
+- **Options:**
+  - **A.** Correct the summary of the rule in the guide, with the case where nothing under the cut picture shows. Cost: the guide keeps a copy of a rule that can drift again. Effort: Small.
+  - **B.** Cut the copy of the rule: remove the sentences on the label of a box, on a picture that comes, on when a picture holds the place, and on the next row. Keep the fact that the keeper reads a mention span as one part and reads no text in it, and the link to the protocol. Cost: a maintainer follows the link to the protocol for the rule. Effort: Small.
+  - **C.** As B, and also link the entry of `components/reading-place.ts` in `src/chat/key-code.md`. Cost: one more link, to a text that changes with each fix of the keeper. Effort: Small.
+- **Left out:** A change of the code that drops the cut picture breaks a requirement of `docs/protocol/chat-scroll.md`. A change of the protocol to match the guide fails the goal, because the cut picture is then the only part in view. Removing the whole bullet removes the only note that the keeper needs the mention span of `FilePicture`. Changing nothing leaves a doc that contradicts the code.
+- **Wider fix:** None. The `documentation` skill already gives each fact one home and asks other docs to link to it, and B applies that rule here.
+- **Previous examples:** Commit `6dd1d01a0` of the same branch wrote the full rule into `src/chat/key-code.md` and a short form into this guide, and only the short form lost the case.
+- **Related:**
+  - `plans/follow-ups/chat-guide-fold-return-wording.md`, the same cause: a guide restates a rule of the reader's place and changes its condition. One pass over the docs can fix both.
+  - `plans/follow-ups/chat-place-search-starts-inside-part.md`, the same code: its fix stops the search inside the label of a box.
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, the same code: its fix keeps the read text through a picture that comes.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same file: its option E changes the markup of `FilePicture` that `src/chat/answer-pictures.md:69-74` describes.
+- **Recommendation:** B. A guide with no copy of the rule cannot drift from it again.
+- **Action:** fix after merge, apply B, because the two fix rounds of the branch that found it are used.

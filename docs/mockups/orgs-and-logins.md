@@ -23,9 +23,10 @@ plan limits.
   waitlist screen, where Accept invitation also gives app access, as
   `app/sign-in/waitlist/invited` shows.
 - Only an admin renames the org, and changes the repositories, the scripts,
-  the env vars, the skills repository and its trust choice, and the org
-  logins, from decisions 54 and 57, decision 2 of the org skills
-  repository plan, and decision 403 of the skills trust plan. A member sees the General,
+  the env vars, the skills repository with its rules file and its trust
+  choice, and the org logins, from decisions 54 and 57, decision 2 of the
+  org skills repository plan, the design of the skills rules file plan,
+  and decision 403 of the skills trust plan. A member sees the General,
   Repositories, Cloud computer, and Agents tabs read-only: the values, without edit
   fields, Save, Build computer, or Connect. The General tab of a member is the child
   page `app/org-settings/member`, because `app/org-settings` has child
@@ -192,13 +193,25 @@ the list. `src/components/settings/SkillsSection.tsx` draws the section.
 `SkillList.tsx` in
 [`src/ui/components/settings/`](../../src/ui/components/settings/) draws
 the list, and `skillsCopy.ts` beside it holds the words and the result of
-the lookup. The app shares both. Under the field, an admin sets the
+the lookup. The app shares both. Under the field, an admin sets the path
+of a rules file of the repository, which the agents of every workspace
+follow, and a member sees the saved path as text. While the field is
+empty, it suggests a `global/AGENTS.md` that the lookup found, with one
+action that fills it. A saved path that the file tree does not hold, and
+a file over 32 KB, give a notice before the list. `SkillsRulesFile.tsx`
+beside `SkillList.tsx` draws the field, its suggestion, and its notices,
+and `skillsRulesFileCopy.ts` beside it holds their words. The app shares
+both. The section gives the field its Use this file button.
+`skillsRules.ts` beside `SkillsSection.tsx` holds the state of the rules
+file that the pages draw, and `SkillsLookupResult.tsx` beside it draws
+the results of the lookup. Under the rules file, an admin sets the
 switch "Trust this skills repository", which starts off for each
-repository, and a member sees the saved choice as text. The choice exists
-only while the field names a repository as owner/name. `SkillsTrust.tsx`
-beside `SkillsSection.tsx` draws the switch and the read-only choice.
-`skillsTrustCopy.ts` beside `SkillList.tsx` holds their words and the
-address of the guide. [The catalogue](catalogue.md) gives its pages.
+repository, and a member sees the saved choice as text. The rules file
+and the choice exist only while the field names a repository as
+owner/name. `SkillsTrust.tsx` beside `SkillsSection.tsx` draws the switch
+and the read-only choice. `skillsTrustCopy.ts` beside `SkillList.tsx`
+holds their words and the address of the guide.
+[The catalogue](catalogue.md) gives its pages.
 
 A secret of an org differs from an env var. An env var reaches every cloud
 computer at each start. A secret reaches only one command that an agent

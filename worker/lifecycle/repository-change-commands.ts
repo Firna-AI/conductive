@@ -1,10 +1,8 @@
 import { TERMINAL_RUNTIME } from '../../src/shared/restore-marker'
 import { TERMINAL_FOLDER_FILE } from '../terminal/bridge/folder'
+import { baseChangeFetchCommand } from './base-change-commands'
 import { shellQuote } from './commands'
-import {
-  continueFetchCommand,
-  continueStagingDirectory,
-} from './continue-commands'
+import { continueStagingDirectory } from './continue-commands'
 import { isolatedSourceCommand } from './image-sources/native-command'
 import {
   CHECKOUT_REFUSED,
@@ -24,11 +22,11 @@ export function carriedWorkCommand(directory: string): string {
 export function repositoryChangeFetchCommand(
   job: Pick<RepositoryChangeJob, 'id' | 'fetchId' | 'baseBranch' | 'target'>,
 ): string {
-  return continueFetchCommand({
-    id: job.id,
+  return baseChangeFetchCommand({
+    stage: continueStagingDirectory(job.id),
     fetchId: job.fetchId,
     baseBranch: job.baseBranch,
-    binding: job.target.binding,
+    fullName: job.target.binding.fullName,
   })
 }
 

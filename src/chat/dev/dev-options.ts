@@ -86,6 +86,9 @@ export const choices = {
     'wake-stopped',
     'wake-other-workspace',
     'wake-during-turn',
+    'wake-waiting',
+    'wake-waiting-two',
+    'wake-waiting-during-turn',
   ],
   workspace: ['existing', 'new'],
   state: [

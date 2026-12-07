@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseRoute, routes } from '../app/router'
+import { routes } from '../app/router'
+import { appPageOf } from '../shell/workspace/app-page'
 import {
   appAddress,
   bareAddressAt,
@@ -11,8 +12,7 @@ import {
 
 const context: WebLinkContext = {
   appOrigin: 'https://app.example',
-  isAppPage: (url) =>
-    parseRoute(url.pathname, url.search).screen !== 'not-found',
+  appPage: appPageOf,
 }
 
 describe('web addresses', () => {

@@ -3,6 +3,7 @@ import { createApiClient } from './api/client'
 import { xhrFileTransport } from './api/xhr-files'
 import { socketEventSource } from './event-socket'
 import { browserDelay } from './events'
+import { windowWake } from './socket-check'
 import { APP_VERSION } from './version'
 import {
   windowFocus,
@@ -39,7 +40,12 @@ export function createLiveServices(
         }),
       xhrFileTransport(() => new XMLHttpRequest(), address),
     ),
-    events: socketEventSource(appOrigin),
+    events: socketEventSource(appOrigin, {
+      now: () => Date.now(),
+      delay: browserDelay,
+      visible: windowVisibility(target).get,
+      onWake: windowWake(target),
+    }),
     now: () => Date.now(),
     delay: browserDelay,
     onFocus: windowFocus(target),

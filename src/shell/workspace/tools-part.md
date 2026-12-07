@@ -28,6 +28,7 @@ tools.
 | `terminal/<terminalId>` | The Terminal tool, with that terminal. A terminal that is not in the list shows the saved one, or the first, and the address moves to it |
 | `preview` | The Preview tool |
 | `preview/<previewId>` | On a phone, the Preview page with that preview. On desktop, the Preview tab of its port |
+| `preview/link/<previewId>` | The link page of a pressed preview link. `usePreviewLookup` puts `preview/<previewId>`, the port of an ended preview, or `preview` in its place. A phone shows the Preview page waiting until then |
 | `preview/port/<port>` | On a phone, the Preview page, which shows or opens the preview of that port. On desktop, the Preview tab of that port |
 | `desktop` | The Terminal tool, because Desktop is hidden |
 

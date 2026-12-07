@@ -12,7 +12,14 @@ They use the same live private-port cache and proxy registry, as [the agent prev
 
 Create one `createPreviewHandler(env, dependencies)` for the route owner.
 Send app API requests to its `fetch(request)` method. They include the
-launch GET of `previewPath(orgId, workspaceId, previewId)`.
+launch GET of `previewPath(orgId, workspaceId, previewId)`, and the GET of
+`previewStatePath(orgId, workspaceId, previewId)`. That route gives a
+`PreviewStateResponse` from `previewState` in [store.ts](store.ts): open,
+with the preview, or ended, with its port, because a revoke or an expiry
+keeps the row. A preview that the workspace never had, and the files
+preview, get 404 `preview_not_found`. It mints no grant. The feature path,
+the workspace router, and `toolRequest` accept this one address below a
+preview.
 Send preview domain HTTP requests and WebSocket upgrades to `proxy(request)`.
 They include the authorizer at `https://authorize.<PREVIEW_DOMAIN>/.conductive/authorize`.
 

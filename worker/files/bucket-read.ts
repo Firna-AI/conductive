@@ -1,17 +1,20 @@
 import {
   BUCKET_SYMBOLS,
+  bucketDigest,
+  bucketKey,
   bucketListChunkKeys,
   type BucketInfo,
   type BucketList,
   type ListKind,
 } from './bucket-layout'
 import { invalidFileResponse } from './errors'
-import type { FilesStorage } from './storage'
+import type { FilesReader } from './storage'
+import { chunkKeys, readStoredText } from './stored-chunks'
 
 const CHUNKS_PER_READ = 64
 
 async function appendChunks(
-  storage: FilesStorage,
+  storage: FilesReader,
   keys: readonly string[],
   chunks: string[],
 ): Promise<void> {
@@ -24,7 +27,7 @@ async function appendChunks(
 }
 
 async function readChunks(
-  storage: FilesStorage,
+  storage: FilesReader,
   keys: Iterable<string>,
 ): Promise<string[]> {
   const chunks: string[] = []
@@ -40,7 +43,11 @@ async function readChunks(
   return chunks
 }
 
-function parseBucket(text: string, info: BucketInfo): unknown[] {
+async function parseBucket(
+  text: string,
+  info: BucketInfo,
+  kind: ListKind,
+): Promise<unknown[]> {
   if (info.count === 0 && info.chunks === 0) return []
   let items: unknown
   try {
@@ -50,11 +57,26 @@ function parseBucket(text: string, info: BucketInfo): unknown[] {
   }
   if (!Array.isArray(items) || items.length !== info.count)
     throw invalidFileResponse()
+  if (kind === 'changes' && (await bucketDigest(text)) !== info.digest)
+    throw invalidFileResponse()
   return items
 }
 
+export async function readBucket(
+  storage: FilesReader,
+  kind: ListKind,
+  bucket: number,
+  info: BucketInfo,
+): Promise<unknown[]> {
+  const text = await readStoredText(
+    storage,
+    chunkKeys(info.chunks, (index) => bucketKey(kind, bucket, index)),
+  )
+  return parseBucket(text, info, kind)
+}
+
 export async function readBucketList(
-  storage: FilesStorage,
+  storage: FilesReader,
   kind: ListKind,
   list: BucketList,
 ): Promise<unknown> {
@@ -63,12 +85,14 @@ export async function readBucketList(
   if (order.length !== list.count) throw invalidFileResponse()
 
   let chunkIndex = list.orderChunks
-  const buckets = list.buckets.map((info) => {
-    const end = chunkIndex + info.chunks
-    const text = chunks.slice(chunkIndex, end).join('')
-    chunkIndex = end
-    return parseBucket(text, info)
-  })
+  const buckets = await Promise.all(
+    list.buckets.map((info) => {
+      const end = chunkIndex + info.chunks
+      const text = chunks.slice(chunkIndex, end).join('')
+      chunkIndex = end
+      return parseBucket(text, info, kind)
+    }),
+  )
   const offsets = buckets.map(() => 0)
   const items: unknown[] = []
   for (const symbol of order) {

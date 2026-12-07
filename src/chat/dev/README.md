@@ -44,7 +44,7 @@ The address chooses the state. The first value of each option is the default:
 
 | Option | Values |
 | --- | --- |
-| `scenario` | `history`, `running`, `steer`, `interrupted`, `failed`, `queued`, `first-turn`, `loss` (left-out output and files, lost events, and a lost turn end), `wake-finished`, `wake-failed`, `wake-stopped`, `wake-other-workspace`, `wake-during-turn` (the wakes of a watch, as the mockups draw them at `app/chat/wakes`) |
+| `scenario` | `history`, `running`, `steer`, `interrupted`, `failed`, `queued`, `first-turn`, `loss` (left-out output and files, lost events, and a lost turn end), `wake-finished`, `wake-failed`, `wake-stopped`, `wake-other-workspace`, `wake-during-turn` (the wakes of a watch, as the mockups draw them at `app/chat/wakes`), `wake-waiting`, `wake-waiting-two`, `wake-waiting-during-turn` (the watches that wait before the wake, as the mockups draw them at `app/chat/wakes/waiting`) |
 | `workspace` | `existing`, `new` (Untitled until its title comes, and it starts) |
 | `state` | `ready`, `working`, `input` (needs input), `unread`, `starting`, `stopped`, `error`, `archived` |
 | `role` | `admin`, `member` |
@@ -86,8 +86,10 @@ the sessions on the org login, with the options of
 sends as the member of the `role` option, who also starts each new
 session. A model change opens its session under the ID that
 the chat chose. Stop and the close of a running tab
-record the member of the `role` option as the one who pressed Stop. Stop
-the sandbox ends a running turn with no Stop request. With `app=mac`, the
+record the member of the `role` option as the one who pressed Stop. They
+also drop the watches of the session that wait, as the Worker does, so
+their waiting lines go away. Stop the sandbox ends a running turn with no
+Stop request, so the watches still wait. With `app=mac`, the
 page's Mac acts on each answer: Deny ends the request, and the other choices
 run the command and keep the choice. The bar of a grant shows above the
 header while it runs. Keep until I stop in the bar of the 15 minutes turns

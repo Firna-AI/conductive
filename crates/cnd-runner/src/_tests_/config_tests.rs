@@ -121,12 +121,22 @@ fn skills_repository_names_match_the_shared_folder_rule() {
     ]);
     for value in valid.iter().chain(invalid.iter()) {
         env.insert("CONDUCTIVE_SKILLS_REPOSITORY".into(), value.clone());
+        env.insert("CONDUCTIVE_SKILLS_RULES_FILE".into(), "../rules.md".into());
         let parsed =
             Configuration::parse(&env, Path::new("/repo"), Path::new("/home/user")).unwrap();
         assert_eq!(
             parsed.skills_repository.as_ref(),
             valid.contains(value).then_some(value)
         );
+        assert_eq!(
+            parsed.skills_rules_file.as_deref(),
+            valid.contains(value).then_some("../rules.md"),
+            "{value:?}"
+        );
+        env.insert("CONDUCTIVE_SKILLS_RULES_FILE".into(), String::new());
+        let parsed =
+            Configuration::parse(&env, Path::new("/repo"), Path::new("/home/user")).unwrap();
+        assert_eq!(parsed.skills_rules_file, None);
     }
 }
 

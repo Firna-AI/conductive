@@ -49,6 +49,7 @@ Close refuses a running turn unless --stop-running-turn is given.
 Stop with no running turn succeeds and reports idle.
 Delete moves the section's workspaces to General. The default section stays.
 Previews require sign-in. Open returns a private preview link.
+List previews first. Reuse an open preview of the port instead of opening another.
 Close of an already closed preview succeeds with closed: false.
 
 Create uses the calling workspace's org and owner.

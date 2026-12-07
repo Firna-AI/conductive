@@ -6,7 +6,11 @@ import {
   workspaceEnvironmentSettings,
 } from '../lifecycle/settings-data'
 import { encrypt } from '../security/crypto'
-import { createHarness, type TestHarness } from '../test-support/harness'
+import {
+  createHarness,
+  TEST_TIME,
+  type TestHarness,
+} from '../test-support/harness'
 import * as settingsData from './feature-settings-data'
 
 let harness: TestHarness
@@ -164,6 +168,50 @@ it('preserves a concurrent trust revocation when a script save retries', async (
       startupScript: 'echo after revocation',
       skillsRepository: 'owner/skills',
       trustedSkillsRepository: '',
+    },
+  })
+})
+
+it('keeps the saved path when a concurrent suspension blocks the settings write', async () => {
+  const cookie = await harness.login()
+  const org = await harness.createOrg(cookie)
+  const path = orgSettingsPaths.settings(org.id)
+  const save = (body: unknown) =>
+    harness.request(path, cookie, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    })
+  expect(
+    (
+      await save({
+        skillsRepository: 'owner/skills',
+        skillsRulesFile: 'before.md',
+      })
+    ).status,
+  ).toBe(200)
+  const update = settingsData.updateShellSettings
+  vi.spyOn(settingsData, 'updateShellSettings').mockImplementationOnce(
+    async (db, input) => {
+      await db
+        .prepare('UPDATE orgs SET suspended_at = ? WHERE id = ?')
+        .bind(TEST_TIME, org.id)
+        .run()
+      return update(db, input)
+    },
+  )
+  const response = await save({
+    skillsRepository: 'other/skills',
+    skillsRulesFile: 'after.md',
+  })
+  expect(response.status).toBe(403)
+  expect(await response.json()).toMatchObject({
+    error: { code: 'org_suspended' },
+  })
+  const settings = await harness.request(path, cookie)
+  expect(await settings.json()).toMatchObject({
+    settings: {
+      skillsRepository: 'owner/skills',
+      skillsRulesFile: 'before.md',
     },
   })
 })

@@ -53,6 +53,7 @@
 - **Previous examples:** Commit `664462e43` of 18 November 2026 added `desktop/tests/chat-menu-clipping.spec.ts`. That spec checks the boxes of a chat menu in a container that clips it. The browser check that found the handles on the old edges, above, met the same class.
 - **Related:**
   - `plans/follow-ups/explain-popover-side-change-reverses-keys.md`: the same code. There, the handles keep the old edges after the panel changes sides with no input. The spec of option D here can hold its browser check.
+  - `plans/follow-ups/chat-place-browser-test.md`: the same kind of fix, a desktop spec of the development page.
   - `plans/follow-ups/explain-popover-equal-width-side.md`: the same code. There, the grip of the width handle draws on the wrong edge when the panel is exactly as wide as its mark.
 - **Recommendation:** D. It checks the drawn edges, the corner, and the settle frames in a real browser, and it proves that it fails for each named break.
 - **Action:** fix after merge, apply D, because D needs a new Electron spec that runs only on the Mac runners, and its effort is Medium.

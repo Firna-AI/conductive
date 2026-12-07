@@ -166,8 +166,24 @@ again, which calls `onRetrySkills`. The shell gives the lookup of
 `ComputerModel`. `MemberComputerTab` loads the lookup on its own, so a
 failed lookup never keeps the tab from showing.
 
+When the saved text names a repository as owner/name and has a saved
+path of a rules file, a Rules file row follows the repository, with the
+path as code, as
+[The field](../../docs/protocol/org-skills-rules-file.md#the-field)
+says. The path comes from `savedSkillsRulesFile` in
+`../app/skills-trust.ts`, which the tab of an admin also uses. Before
+the list, the section shows the notice of that path when the lookup
+gives one: a path that the file tree does not hold, or a file over 32 KB.
+The choice of that notice comes from `rulesFileNotice` in
+`../app/skills-lookup.ts`, and its words from the shared
+`skillsRulesFileCopy.ts`. A member reads that an admin can check the
+path, and a suspended org names no action. The section shows no
+suggestion of a file, because only an admin can act on it. While a path
+is saved, the notice of a private repository says that agents get no
+skills or rules from it.
+
 When the saved text names a repository as owner/name, a Trust row
-follows it, with Trusted or Not trusted. Under the rows comes the
+follows these rows, with Trusted or Not trusted. Under the rows comes the
 hint of that value: what the choice does, that a running cloud computer
 keeps its trust until its next start or resume, and How trust works,
 which opens the Cloud computer guide in a new tab. The section has no
@@ -290,12 +306,14 @@ callbacks and `FakeApiServer`. The other test files run in Node.
 - `api/parseCore.ts` and `api/parseSettings.ts`: the parsers of the replies.
   The settings parser keeps only the names and the Secret marks of the env
   vars. `parseSkillsLookup` reads the lookup of the skills repository.
-- `ComputerSections.tsx`: the read-only sections of the Cloud computer tab:
-  the scripts, the env vars, and the Skills section with its Trust row,
-  its list, and its notices. It takes the words of the Skills section from
-  the shared `skillsCopy.ts` and `skillsTrustCopy.ts`, and the choice
-  of a notice from `shownSkills` in `../app/skills-lookup.ts`, as the tab
-  of an admin does.
+- `ComputerSections.tsx`: the read-only scripts and env vars of the Cloud
+  computer tab.
+- `SkillsSection.tsx`: the read-only Skills section of the Cloud computer
+  tab, with its Rules file and Trust rows, its list, and its notices. It
+  takes the words of the section from the shared `skillsCopy.ts`,
+  `skillsRulesFileCopy.ts`, and `skillsTrustCopy.ts`, and the choice of
+  a notice from `shownSkills` and `rulesFileNotice` in
+  `../app/skills-lookup.ts`, as the tab of an admin does.
 - `membersStore.ts`: the state of the Members tab and each change.
 - `actionOwners.ts`: the owner of each action, and `keepExistingOwners`,
   the owner rule that the store applies after each state change.

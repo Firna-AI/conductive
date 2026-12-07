@@ -4,6 +4,7 @@ import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
 import { explanationConversationKeys } from './explanationChats'
 import { wakeConversationKeys } from './wakeConversations'
+import { waitingConversationKeys } from './waitingConversations'
 
 /**
  * The keys of the chat transcripts of `conversations.ts`, one for each
@@ -93,4 +94,5 @@ export const conversationKeys = [
   ...capabilityConversationKeys,
   ...explanationConversationKeys,
   ...wakeConversationKeys,
+  ...waitingConversationKeys,
 ] as const

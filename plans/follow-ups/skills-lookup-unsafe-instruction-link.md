@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-18, from PR #426 on branch `calummoore/oslo-3u7a`, a new problem from the independent check of round 6 review finding 411.
-- **Location:** `worker/app-api/skills-github.ts:80-86`, `crates/cnd-runner/src/skills/links.rs:17-26`, `docs/protocol/org-skills-list.md:25-27`, `docs/protocol/org-skills.md:147`.
+- **Location:** `worker/app-api/skills-github.ts:80-86`, `crates/cnd-runner/src/skills/links.rs:17-26`, `docs/protocol/org-skills-list.md:31-33`, `docs/protocol/org-skills.md:156`.
 - **Reason:** It needs a `SKILL.md` link that leaves the repository or points nowhere, which is rare, and the fix costs the same later.
 
 ### 1. Skills list counts unsafe instruction links
@@ -18,21 +18,21 @@
   - **Selector:** `findSkillFolders` in `src/shared/skill-folders.ts`, which the lookup and the agents' Node helper both call with relative paths.
   - **Instruction link:** A `SKILL.md` entry that is a symbolic link, which Git stores as a blob that holds the target path.
   - **Folder layout:** The rule that selects skill folders under `skills/`, at the top level, or as one root skill at the repository root.
-- **Background:** An org admin saves one public GitHub repository of skills. The Skills section lists its skills from the lookup, and both agents load the skill folders of the runner's copy. The list rule says that the lookup finds skill folders by the same rule as the agents, at `docs/protocol/org-skills-list.md:25-27`. That rule removes a link that leaves the copy or points nowhere, at `docs/protocol/org-skills.md:147`. A relative link that stays inside the copy remains, so a contained instruction link loads.
+- **Background:** An org admin saves one public GitHub repository of skills. The Skills section lists its skills from the lookup, and both agents load the skill folders of the runner's copy. The list rule says that the lookup finds skill folders by the same rule as the agents, at `docs/protocol/org-skills-list.md:31-33`. That rule removes a link that leaves the copy or points nowhere, at `docs/protocol/org-skills.md:156`. A relative link that stays inside the copy remains, so a contained instruction link loads.
 - **Problem:** The lookup records each GitHub `blob` entry as a file from its path and type, and it reads no mode or link target. So an instruction link that leaves the repository or points nowhere still names a skill in the list. In a repository without a `skills` folder, a root link of this kind also selects the root layout.
 - **Impact if no action:** The list names a skill that the agents never get, because the runner removes its link. With a root link, the list shows one root skill, while the agents get the top-level skills or none.
 - **Root question:** How does the lookup apply the link rule of the copy, so that the list names the skills and the layout that the agents get?
 - **Options:**
   - **A.** Add an exception to the list rule: the lookup does not check instruction links.
     - The list can then name a skill whose link the copy removes. The mismatch stays.
-    - Change no code. Update `docs/protocol/org-skills-list.md:25-27`.
+    - Change no code. Update `docs/protocol/org-skills-list.md:31-33`.
     - Follow the `AGENTS.md` rule for a protocol change. Read the legal pages and the public guides, and update each sentence that restates the rule.
     - Cost: this changes a requirement, so it needs the user's approval.
     - Effort: Small.
   - **B.** Count no instruction link as a skill, on both sides.
     - The lookup skips each `SKILL.md` entry with the link mode `120000`. It needs no extra read.
     - The copy side also drops every instruction link, in the runner or the helper, so the agents match the list.
-    - Update the link rule at `docs/protocol/org-skills.md:147` under the same `AGENTS.md` rule. Add runner and Worker cases for an instruction link.
+    - Update the link rule at `docs/protocol/org-skills.md:156` under the same `AGENTS.md` rule. Add runner and Worker cases for an instruction link.
     - Cost: valid contained instruction links stop loading. This is a stricter rule and a new removal, so it needs the user's approval.
     - Effort: Medium.
   - **C.** Apply the link rule of the copy in the lookup, with a confined, link-aware GitHub read.
@@ -47,10 +47,10 @@
     - C changes no requirement, because the list rule already requires the link rule of the copy.
     - Effort: Medium.
 - **Left out:**
-  - Change nothing. This fails the list rule at `docs/protocol/org-skills-list.md:25-27` together with `docs/protocol/org-skills.md:147`.
-  - Keep unsafe instruction links in the copy, so that the agents match the list. This breaks link confinement at `docs/protocol/org-skills.md:147`.
+  - Change nothing. This fails the list rule at `docs/protocol/org-skills-list.md:31-33` together with `docs/protocol/org-skills.md:156`.
+  - Keep unsafe instruction links in the copy, so that the agents match the list. This breaks link confinement at `docs/protocol/org-skills.md:156`.
   - Show a notice in the list for instruction links. The list still names skills that the agents never get. The notice is also new behaviour that no requirement covers.
-  - Build the list from runner reports of the copy. The list comes from GitHub, not from the copies, at `docs/protocol/org-skills-copy.md:41-43`. An org without a running workspace would also get no list.
+  - Build the list from runner reports of the copy. The list comes from GitHub, not from the copies, at `docs/protocol/org-skills-copy.md:48-50`. An org without a running workspace would also get no list.
   - Download the whole repository archive at each lookup. This gives the same link facts as C at a much larger cost.
   - Give the selector a typed input that makes each caller state link safety. The helper reads a copy whose unsafe links are already gone, so this adds no protection there. It also changes the same selector signature as option C of `plans/follow-ups/skill-duplicate-order.md`.
   - Detection. A test that runs one fixture through both callers is a test for the class, which the outcome rules of the `decisions-and-findings` skill block.

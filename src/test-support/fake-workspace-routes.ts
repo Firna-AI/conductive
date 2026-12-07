@@ -1,4 +1,5 @@
 import type { GitHubSummary } from '../shared/generated/GitHubSummary'
+import type { Session } from '../shared/generated/Session'
 import type { WorkspaceState } from '../shared/generated/WorkspaceState'
 import type { PathState } from '../../docs/mockups/src/fixtures/maskedFiles'
 import { workspaceAfterEvent } from '../app/workspace-detail'
@@ -38,10 +39,14 @@ import {
   withMaskedTurnFiles,
 } from './fixtures/masked-paths'
 import { recordedChatEvents, type RecordedChatScenario } from './recorded-chat'
+import { recordedWait } from './recorded-watches'
 
 /**
- * The recorded chats whose turn still runs at their end. Each session record
- * names that turn and its start, as the Worker does.
+ * The recorded chats whose first turn still runs at their end. Each session
+ * record names that turn and its start, as the Worker does. The record holds
+ * event number 0, before the turns of its chat, so it can name only the first
+ * turn. The chat `wake-waiting-during-turn` names its later turn with a
+ * record at its place in the chat.
  */
 const runningAtEnd: ReadonlySet<RecordedChatScenario> = new Set([
   'running',
@@ -101,18 +106,30 @@ export function fakeWorkspaceRoutes(
         ? data.created
         : { ...data.detail, workspace }
     const workspaceState = workspaceStates?.get(id) ?? workspace.state
-    const scenario =
-      conversation ?? (workspaceState === 'working' ? 'running' : 'history')
-    const running = runningAtEnd.has(scenario)
-    const sessions = {
-      eventNumber,
-      sessions: data.sessions.sessions.map((session) => ({
+    const fallback = workspaceState === 'working' ? 'running' : 'history'
+    const scenario = conversation ?? fallback
+    // Only the session that set the watches of a chat of a wait gets that
+    // chat, and only its record lists the watches, as the Worker writes
+    // them. Each other session gets the chat of its workspace without the
+    // option.
+    const wait = recordedWait(scenario)
+    const chatOf = (sessionId: string): RecordedChatScenario =>
+      wait === null || wait.owner === sessionId ? scenario : fallback
+    const recordOf = (session: Session): Session => {
+      const chat = chatOf(session.id)
+      const running = runningAtEnd.has(chat)
+      return {
         ...session,
         workspaceId: id,
         activeTurnId: running ? 'turn-1' : null,
         activeTurnStartedAt: running ? FAKE_TIME : null,
-        retryMessageId: scenario === 'failed' ? data.message.id : null,
-      })),
+        retryMessageId: chat === 'failed' ? data.message.id : null,
+        ...(wait?.owner === session.id ? { waitingWatches: wait.watches } : {}),
+      }
+    }
+    const sessions = {
+      eventNumber,
+      sessions: data.sessions.sessions.map(recordOf),
       history: data.sessions.history.map((session) => ({
         ...session,
         workspaceId: id,
@@ -120,11 +137,13 @@ export function fakeWorkspaceRoutes(
     }
     if (workspace.id === data.created.workspace.id) {
       // The first session of a new workspace has no title until the title of
-      // the workspace comes.
+      // the workspace comes, and no turn or watch yet.
       sessions.sessions = [
         {
-          ...sessions.sessions[0],
-          id: data.created.sessionId,
+          ...recordOf({
+            ...data.sessions.sessions[0],
+            id: data.created.sessionId,
+          }),
           title: null,
           activeTurnId: null,
           activeTurnStartedAt: null,
@@ -234,7 +253,7 @@ export function fakeWorkspaceRoutes(
         state: 'stopping',
         eventNumber,
       })
-      const recorded = recordedChatEvents(scenario, id, session.id)
+      const recorded = recordedChatEvents(chatOf(session.id), id, session.id)
       const events =
         paths === 'masked'
           ? withMaskedTurnFiles(recorded, maskedChangedFiles())

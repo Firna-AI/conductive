@@ -29,5 +29,6 @@
 - **Left out:** A test with `jsdom`: it has no layout, so it cannot see an overlap.
 - **Wider fix:** C. It covers every composer state that the catalogue draws. B covers one state.
 - **Previous examples:** Commit `8f72972` fixed a similar overflow of a narrow bar in `src/github/PullRequestBar.module.css`.
+- **Related:** `plans/follow-ups/chat-place-browser-test.md`, a shared harness: a desktop spec that builds the development page and measures a layout.
 - **Recommendation:** B. It is the regression test for this defect, and its harness can serve later layout tests. C protects more states, but it is a test for the whole class, so it costs more to keep.
 - **Action:** ask the user, because each test option adds a browser to the gate, and the user decides each new gate step.

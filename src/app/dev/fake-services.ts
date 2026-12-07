@@ -70,7 +70,7 @@ export function createFakeServices(search: string): AppServices {
   const offset = FAKE_TIME - Date.now()
   const now = () => Date.now() + offset
   const newId = () => crypto.randomUUID()
-  seedSkills(state, options.skills, options.skillsTrusted)
+  seedSkills(state, options)
   const acme = state.orgs.find((org) => org.org.id === FAKE_IDS.org)
   if (acme) seedMergeQueue(acme, options.mergeQueue)
   const backend = createBackend(state, server.events, now, newId)
@@ -104,7 +104,7 @@ export function createFakeServices(search: string): AppServices {
     ...attachmentRoutes(backend, options.upload),
     ...attachmentFileRoutes(backend),
     ...settingsRoutes(backend),
-    ...skillsRoutes(backend, options.skills),
+    ...skillsRoutes(backend, options),
     ...skillTabRoutes(backend, options.skillRead),
     ...orgLoginRoutes(backend),
     ...secretRoutes(backend),
