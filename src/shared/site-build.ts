@@ -72,7 +72,10 @@ export type SiteFile = {
   readonly styleHashes?: readonly string[]
 }
 
-/** The file list that the build writes as `SITE_FILE_LIST`. */
+/**
+ * The file list that the build writes as `SITE_FILE_LIST`.
+ * @internal Exported for the Astro config.
+ */
 export type SiteFileList = {
   /** Every built file except the list itself, sorted by path. */
   readonly files: readonly SiteFile[]

@@ -19,7 +19,7 @@ import { openPaletteTab } from '../../palette/palette-test-kit'
 import { pressCommand } from '../../shortcuts/shortcut-test-kit'
 import { click, settle } from '../../test-mount'
 import { linkTo, openTab, socketsOf } from '../wiring-test-kit'
-import { openTerminals, terminalTabs } from './terminal-tabs-kit'
+import { openTerminals, terminalTabs } from './terminal-tabs-test-kit'
 import { toolHref } from './tool-address'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

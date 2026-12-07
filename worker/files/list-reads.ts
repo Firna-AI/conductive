@@ -18,6 +18,7 @@ export interface FilesListRead<List> {
   stateRead: FilesStateRead
 }
 
+/** @internal Exported for tests. */
 export type FilesListFilter<List> = (list: List, text: FilterText) => List
 
 type FilesListWorkspace = Pick<FilesWorkspace, 'id' | 'orgId'>

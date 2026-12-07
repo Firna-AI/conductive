@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
-import { agentSessionMessagesPath } from '../../src/shared/agent-session-paths'
+import { agentSessionMessagesPath } from '../../src/shared/agent-session-paths.test-support'
 import { sessionPaths, sessionsPath } from '../../src/shared/sessions'
 import { workspacesPath } from '../../src/shared/workspaces'
 import { CLAUDE } from '../chat/harness.test-support'

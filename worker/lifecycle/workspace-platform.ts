@@ -8,6 +8,7 @@ import type { WorkspaceStorage } from './platform-storage'
 import type { WorkspaceBaseChanges } from './workspace-base'
 import type { StartJobRecords } from './start-job-records'
 
+/** @internal Exported for tests. */
 export interface WorkspaceEventPublication {
   workspaceId: string
   event: WorkspaceEvent

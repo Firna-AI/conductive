@@ -20,8 +20,8 @@ import type { PromptResult } from './barPorts'
 import { createContinueActions } from './continueActions'
 import { createGitHubActions } from './githubActions'
 import type { GitHubState } from './githubStore'
-import { barWorkspaceStream, githubEvent } from './storeDoubles'
-import { snapshotOf } from './testing'
+import { barWorkspaceStream, githubEvent } from './storeDoubles.test-support'
+import { snapshotOf } from './test-kit'
 
 const target = { orgId: FAKE_IDS.org, workspaceId: FAKE_IDS.workspace }
 const { org, workspace: id } = FAKE_IDS

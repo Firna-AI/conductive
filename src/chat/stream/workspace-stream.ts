@@ -5,6 +5,7 @@ import {
   type StreamEnvelope,
 } from '../api/read-workspace'
 
+/** @internal Exported for tests and the dev pages. */
 export interface StreamListener {
   /** One message of the stream: the stored history first, then each event. */
   message(message: unknown): void

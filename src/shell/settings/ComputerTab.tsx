@@ -54,6 +54,7 @@ function ChangedScript(props: { builds: BuildsResponse; build: Action<[]> }) {
  * one build. The repository notice under the intro has no action, because
  * the build card under it has the same one. The notice of the install
  * script shows only for a change of the script.
+ * @internal Exported for tests.
  */
 export function ComputerSettings(props: {
   org: OrgSummary

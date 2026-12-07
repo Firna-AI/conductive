@@ -4,6 +4,7 @@ import { warnWorker } from '../warnings'
 /**
  * The shortest time between two writes of the last active time of one
  * user. The operator sees the time to the minute at most.
+ * @internal Exported for tests.
  */
 export const ACTIVITY_WRITE_INTERVAL_MS = 60_000
 

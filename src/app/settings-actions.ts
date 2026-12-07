@@ -59,6 +59,7 @@ export function freshAutomations(org: OrgModel): {
  * `index`, which counts the chosen repositories without the moved one. The
  * chosen ones come first, in the repository order, then the others, as the
  * server lists them. A repository that is not chosen moves nothing.
+ * @internal Exported for tests.
  */
 export function repositoryMoved(
   list: readonly Repository[],

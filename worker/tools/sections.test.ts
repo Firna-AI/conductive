@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
-import { agentSectionDeletePath } from '../../src/shared/agent-sections'
+import { agentSectionDeletePath } from '../../src/shared/agent-sections.test-support'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
 import {
   OTHER_WORKSPACE,

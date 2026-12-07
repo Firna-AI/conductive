@@ -7,7 +7,10 @@ import styles from './ChipCopyText.module.css'
  */
 export const COPYING_CLASS = styles.copying
 
-/** The class of the text that a copy of a chip gives. */
+/**
+ * The class of the text that a copy of a chip gives.
+ * @internal Exported for tests.
+ */
 export const COPY_TEXT_CLASS = styles.copyText
 
 /**

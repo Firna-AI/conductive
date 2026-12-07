@@ -8,7 +8,7 @@ import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { otherSession, waitingWatch } from '../../test-support/recorded-watches'
 import { PopoverChat } from '../explain/PopoverChat'
 import type { ChatController } from '../state/controller'
-import { renderChat, sessionMarkup, TestClock, textOf } from './render-kit'
+import { renderChat, sessionMarkup, TestClock, textOf } from './render-test-kit'
 
 const { org, workspace: ws } = FAKE_IDS
 const debounce = 'debounce'

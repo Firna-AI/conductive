@@ -12,7 +12,7 @@ import {
   recordedPullRequest,
   recordedPush,
   recordedStatus,
-} from './recorded-webhooks'
+} from './recorded-test-webhooks'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 let harness: GitHubTestHarness

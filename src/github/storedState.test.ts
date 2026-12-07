@@ -13,7 +13,7 @@ import {
   serveState,
   shown,
   target,
-} from './storeDoubles'
+} from './storeDoubles.test-support'
 
 const storedPath = githubPaths.stored(target.orgId, target.workspaceId)
 const bannerPath = githubPaths.banner(target.orgId, target.workspaceId)

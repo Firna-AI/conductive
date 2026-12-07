@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest'
 import {
   agentPreviewClosePath,
   agentPreviewsPath,
-} from '../../src/shared/agent-previews'
+} from '../../src/shared/agent-previews.test-support'
 import { record } from '../chat/inputs'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
 import {

@@ -4,7 +4,7 @@ import { AGENT_TRANSCRIPT_MAX_BYTES } from '../../src/shared/agent-sessions'
 import {
   agentSessionsPath,
   agentSessionTranscriptPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { sessionAddressPath } from '../../src/shared/session-link'
 import { sessionsPath, sessionPaths } from '../../src/shared/sessions'
 import { CLAUDE } from '../chat/harness.test-support'

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { workspaceEventsPath } from '../../src/shared/events'
-import { recordedPullRequest } from '../github/recorded-webhooks'
+import { recordedPullRequest } from '../github/recorded-test-webhooks'
 import { TARGET_PUBLICATION_KEY } from '../github/target-publication'
 import {
   createGitHubHarness,

@@ -3,7 +3,7 @@ import type {
   OrgSettings,
   SkillsRepositoryLookupResponse,
 } from '../shared/org-settings'
-import { check } from './markupCheck'
+import { check } from './markupCheck.test-support'
 import { MemberComputerView } from './MemberComputerView'
 
 const now = Date.UTC(2026, 10, 17, 12)

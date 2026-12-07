@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { StreamedBody } from './streamed-body'
+import { StreamedBody } from './streamed-body.test-support'
 import { githubJson, githubRequest } from './transport'
 
 it('cancels oversized GitHub JSON responses with a safe upstream error', async () => {

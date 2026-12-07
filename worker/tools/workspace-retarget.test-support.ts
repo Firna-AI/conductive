@@ -1,5 +1,5 @@
 import { TOOL_TURN_HEADER } from '../../src/shared/agent-tools'
-import { agentWorkspacePaths } from '../../src/shared/agent-workspaces'
+import { agentWorkspacePaths } from '../../src/shared/agent-workspaces.test-support'
 import type { Session } from '../../src/shared/generated/Session'
 import { mergeQueuePaths } from '../../src/shared/merge-queue'
 import { CLAUDE } from '../chat/harness.test-support'

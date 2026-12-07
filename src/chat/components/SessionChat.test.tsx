@@ -20,10 +20,10 @@ import {
   workspaceFixtures,
 } from '../../test-support/fixtures/workspaces'
 import { blankDraft } from '../state/chat-snapshot'
-import { loginGone, withSessions } from '../state/linked-kit'
+import { loginGone, withSessions } from '../state/linked-test-kit'
 import { historyEntries } from './ChatOverlays'
 import { Composer } from './Composer'
-import { renderChat, textOf } from './render-kit'
+import { renderChat, textOf } from './render-test-kit'
 import { SessionTabs } from './SessionTabs'
 
 describe('SessionChat', () => {

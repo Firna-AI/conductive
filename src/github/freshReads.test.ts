@@ -14,8 +14,8 @@ import {
   serveState,
   shown,
   target,
-} from './storeDoubles'
-import { snapshotOf } from './testing'
+} from './storeDoubles.test-support'
+import { snapshotOf } from './test-kit'
 
 /*
  * The fresh reads of an open workspace on its slow timer. The timer runs

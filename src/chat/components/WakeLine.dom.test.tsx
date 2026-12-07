@@ -11,8 +11,8 @@ import { holdAnimationFrames, mount, waitFor } from '../../test-support/mount'
 import { wakeNotice } from '../../test-support/recorded-watches'
 import { chatFor, shown } from '../state/test-kit'
 import { WorkspaceChatView } from '../WorkspaceChat'
-import { ended, said, turn, update } from './event-kit'
-import { textOf } from './render-kit'
+import { ended, said, turn, update } from './event-test-kit'
+import { textOf } from './render-test-kit'
 
 const { org, workspace: own, session } = FAKE_IDS
 const fixtures = workspaceFixtures()

@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { fileMark } from '../../../app/draft-marks'
 import { holdAnimationFrames } from '../../../test-support/mount'
 import { pasteMessage, pressInField } from '../../../test-support/message-field'
-import { clip } from './attached-field-events'
+import { clip } from './attached-field-events-test-kit'
 import { mountAttachedField } from './attached-field-test-kit'
 import { PASTE_FILE_CHARACTERS, PASTE_FILE_LINES } from './pasted-text'
 

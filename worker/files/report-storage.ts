@@ -36,6 +36,7 @@ export interface ReportState {
 }
 
 export const REPORT_KEY = 'files:runner:v1'
+/** @internal Exported for tests. */
 export const partKey = (kind: ReportKind, part: number) =>
   `${REPORT_KEY}:${kind}:${part}`
 const CHUNK_CHARACTERS = 65_536

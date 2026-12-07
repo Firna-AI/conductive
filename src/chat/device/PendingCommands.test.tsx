@@ -8,7 +8,7 @@ import {
   fakeMacRequests,
   type FakeMacScenario,
 } from '../../test-support/fixtures/devices'
-import { renderChat, textOf } from '../components/render-kit'
+import { renderChat, textOf } from '../components/render-test-kit'
 import { CommandCard } from './CommandCard'
 import { RequestDetails } from './CommandParts'
 

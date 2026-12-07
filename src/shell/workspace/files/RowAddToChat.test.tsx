@@ -4,7 +4,7 @@ import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import type { Session } from '../../../shared/generated/Session'
 import { HeldRequests } from '../../../app/test-kit'
-import { selectText } from '../../../chat/components/chip-field/attached-field-events'
+import { selectText } from '../../../chat/components/chip-field/attached-field-events-test-kit'
 import {
   focused,
   menuItems,

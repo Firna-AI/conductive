@@ -33,6 +33,7 @@ export function browserNavigation(target: Window): Navigation {
   }
 }
 
+/** @internal Exported for tests and the dev pages. */
 export function memoryNavigation(initial: string): Navigation & {
   readonly history: string[]
 } {

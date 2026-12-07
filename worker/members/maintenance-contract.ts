@@ -31,6 +31,7 @@ export interface DeletedOrgMaintenance {
   retention: DeletedOrgRetention
 }
 
+/** @internal Exported for tests. */
 export interface RestoreOrgMaintenance {
   ownership: LifecycleOwnership
   orgId: string

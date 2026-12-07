@@ -22,6 +22,7 @@ const NAME_PART_LIMIT = 40
  * The part of a branch name that a workspace name gives, such as
  * `saved-carts` for "Saved carts". It keeps only `a-z`, `0-9`, and single
  * hyphens, and it is empty when the name has no letter or digit.
+ * @internal Exported for tests.
  */
 export function branchNamePart(name: string | null | undefined): string {
   const part = (name ?? '')

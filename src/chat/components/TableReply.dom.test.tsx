@@ -4,8 +4,8 @@ import type { ChatEvent } from '../../shared/chat-events'
 import { chatHistoryPath } from '../../shared/events'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { recordedChatEvents } from '../../test-support/recorded-chat'
-import { said, turn } from './event-kit'
-import { renderChat } from './render-kit'
+import { said, turn } from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 const first = 'Here are the sizes.'
 

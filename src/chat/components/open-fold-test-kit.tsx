@@ -12,8 +12,8 @@ import {
 } from '../../test-support/mount'
 import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import { WorkspaceChat } from '../WorkspaceChat'
-import { ended, said, update } from './event-kit'
-import { textOf } from './render-kit'
+import { ended, said, update } from './event-test-kit'
+import { textOf } from './render-test-kit'
 
 const answer = 'The form now suggests addresses.'
 

@@ -10,6 +10,7 @@ import type { WorkspaceStorage } from './platform-storage'
 import { providerState } from './provider-state'
 import { replyOrCurrentState } from './workspace-actions'
 
+/** @internal Exported for tests. */
 export const COMPUTER_STOP_TASK_KEY = 'lifecycle:computer-stops'
 
 export interface ComputerStopTaskState {

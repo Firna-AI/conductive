@@ -29,7 +29,7 @@ import {
   waitFor,
 } from '../test-support/mount'
 import { createMembersApi, type FetchLike, type MembersApi } from './api/client'
-import { closeRequests } from './closeRequests'
+import { closeRequests } from './closeRequests.test-support'
 import { OwnerPicker } from './OwnerPicker'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

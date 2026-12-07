@@ -9,6 +9,7 @@ interface SignatureEvidence {
   assessmentOutput: string
 }
 
+/** @internal Exported for tests. */
 export function assertReleaseSignature(
   evidence: SignatureEvidence,
   teamId: string,

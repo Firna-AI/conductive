@@ -48,6 +48,7 @@ const whole = (room: number): number => Math.max(0, Math.floor(room))
  * shown mark stands at the top right of the frame, so its bottom and left
  * edges are free, and its height stops `footGap` above the bottom of the
  * frame.
+ * @internal Exported for tests.
  */
 export function popoverLayout(
   panel: Box,

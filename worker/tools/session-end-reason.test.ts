@@ -2,7 +2,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest'
 
 import { readNewestStoredEvents } from '../../src/chat/api/read-workspace'
 import { chatHistoryPath } from '../../src/shared/events'
-import { agentSessionTranscriptPath } from '../../src/shared/agent-session-paths'
+import { agentSessionTranscriptPath } from '../../src/shared/agent-session-paths.test-support'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
 import { record } from '../chat/inputs'
 import { machineRead } from './session-management.test-support'

@@ -18,7 +18,10 @@ interface Viewport {
   removeEventListener(type: 'resize' | 'scroll', listener: () => void): void
 }
 
-/** The parts of the window that `followKeyboard` reads and changes. */
+/**
+ * The parts of the window that `followKeyboard` reads and changes.
+ * @internal Exported for tests.
+ */
 export interface KeyboardWindow {
   readonly visualViewport: Viewport | null
   readonly scrollY: number
@@ -49,6 +52,7 @@ function zoomed(viewport: Viewport): boolean {
  * stays at its top, so the app ends at the keyboard. A pinch zoom keeps the
  * browser's own behaviour: while the page is zoomed, nothing changes. The
  * function returns the cleanup.
+ * @internal Exported for tests.
  */
 export function followKeyboard(win: KeyboardWindow): () => void {
   const viewport = win.visualViewport

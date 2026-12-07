@@ -5,7 +5,7 @@ import { BASE_CHANGE_JOB_KEY } from '../lifecycle/base-change-job'
 import { TEST_TIME } from '../test-support/harness'
 import { activeWorkspace } from './data'
 import { repositoryPull } from './fake-pull'
-import { recordedPullRequest, recordedPush } from './recorded-webhooks'
+import { recordedPullRequest, recordedPush } from './recorded-test-webhooks'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 let h: GitHubTestHarness

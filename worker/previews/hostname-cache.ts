@@ -1,4 +1,7 @@
-/** How long the outer Worker keeps the workspace of a preview hostname. */
+/**
+ * How long the outer Worker keeps the workspace of a preview hostname.
+ * @internal Exported for tests.
+ */
 export const PREVIEW_HOSTNAME_CACHE_MS = 5 * 60_000
 const MAX_HOSTNAMES = 1_000
 
@@ -12,6 +15,7 @@ interface CachedHostname {
  * The hostname is not a credential. The workspace object still checks the viewer
  * and the preview on each request, so a revoked hostname that stays here gets its 404 there.
  * Unknown hostnames are never kept.
+ * @internal Exported for tests.
  */
 export class PreviewHostnames {
   private readonly entries = new Map<string, CachedHostname>()

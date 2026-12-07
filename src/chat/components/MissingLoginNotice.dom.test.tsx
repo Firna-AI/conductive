@@ -21,7 +21,7 @@ import {
   waitFor,
 } from '../../test-support/mount'
 import { ChatController } from '../state/controller'
-import { withSessions } from '../state/linked-kit'
+import { withSessions } from '../state/linked-test-kit'
 import type { ChatSources } from '../state/sources'
 import { manualTimers } from '../state/test-kit'
 import { WorkspaceChatView } from '../WorkspaceChat'

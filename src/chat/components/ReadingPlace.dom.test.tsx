@@ -12,7 +12,7 @@ import { asMessageField, typeMessage } from '../../test-support/message-field'
 import { MOUNTED_TEST_TIMEOUT, press, waitFor } from '../../test-support/mount'
 import { paragraphHeights } from './block-layout-test-kit'
 import { layOutChat } from './chat-layout-test-kit'
-import { said } from './event-kit'
+import { said } from './event-test-kit'
 import {
   ended,
   fold,

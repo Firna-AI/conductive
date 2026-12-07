@@ -1,6 +1,9 @@
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567'
 const BASE64_URL = /^[A-Za-z0-9_-]+$/
-/** The sandbox provider accepts only these saved image names. */
+/**
+ * The sandbox provider accepts only these saved image names.
+ * @internal Exported for tests.
+ */
 export const SAVED_IMAGE_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/
 
 function base32(bytes: Uint8Array): string {

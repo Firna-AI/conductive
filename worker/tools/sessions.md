@@ -8,7 +8,7 @@ a message, and the paging of the session list.
 requirements. [Agent tool access](../../docs/protocol/agent-tool-access.md)
 states the reach, the turn rule, and the rights of the sender.
 [Rust tool contracts](../../crates/cnd-runner-interface/src/tools/mod.rs) own the request and reply types.
-[agent-session-paths.ts](../../src/shared/agent-session-paths.ts) holds the path builders.
+[agent-session-paths.test-support.ts](../../src/shared/agent-session-paths.test-support.ts) holds the path builders of the tests.
 
 The CLI and the MCP server offer these routes and the paging options, as
 [Workspace tool calls](../../tools/calls.md#sessions) says. The chat shows

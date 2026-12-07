@@ -15,7 +15,7 @@ import { resumeCompletedWorkspace } from './completed-resume-test-support'
 import { joinedMember } from '../operator/suspension-test-support'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 import { heldOperation } from '../test-support/held-operation'
-import { updateShellWorkspace } from '../app-api/feature-workspaces-data'
+import { updateShellWorkspace } from '../app-api/shell-workspace-test-support'
 import { computerRecords } from './computer-ledger.test-support'
 
 const fixtureForTest = setupBackendTests()

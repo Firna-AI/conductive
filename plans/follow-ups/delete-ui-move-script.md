@@ -13,4 +13,4 @@
 - **Task:** When no open branch needs the script, delete `tools/ui-move/`. Remove `tools/ui-move/main.ts` from the `entry` list of `knip.jsonc` and `tools/ui-move` from the `include` list of `tsconfig.node.json`. Remove the link to `tools/ui-move/README.md` from the "Related docs" list of `src/ui/README.md`. Search `docs/`, `plans/`, and every `README.md` for `tools/ui-move` and remove each live mention.
 - **Impact if no action:** The repository keeps a one-time script and its map, which Knip, the typecheck, and agents keep reading.
 - **Needs:** No open pull request that started before the move. `gh pr list --state open` and the base commit of each branch show it.
-- **Done when:** `tools/ui-move/` is gone, `npm run typecheck`, `npm run lint`, and `npm run exports:check` pass, and no live doc names the script.
+- **Done when:** `tools/ui-move/` is gone, `npm run typecheck`, `npm run lint`, `npm run exports:check`, and `npm run exports:production` pass, and no live doc names the script.

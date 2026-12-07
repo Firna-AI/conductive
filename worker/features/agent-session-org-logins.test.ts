@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
-import { agentSessionsPath } from '../../src/shared/agent-session-paths'
+import { agentSessionsPath } from '../../src/shared/agent-session-paths.test-support'
 import { orgAgentLoginPath } from '../../src/shared/org-settings'
 import {
   OUTER_ORG,

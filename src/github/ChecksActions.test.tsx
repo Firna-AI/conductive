@@ -10,7 +10,7 @@ import {
   render,
   snapshotOf,
   textOf,
-} from './testing'
+} from './test-kit'
 
 /** The words and the buttons of the top of the phone Checks tab, in order. */
 function phoneTop(

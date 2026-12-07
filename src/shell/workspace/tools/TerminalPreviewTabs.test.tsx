@@ -20,7 +20,11 @@ import { pressCommand } from '../../shortcuts/shortcut-test-kit'
 import { click, settle } from '../../test-mount'
 import { bodiesOf } from '../kept-test-kit'
 import { openTab, socketsOf } from '../wiring-test-kit'
-import { firstTerminal, openTerminals, terminalTabs } from './terminal-tabs-kit'
+import {
+  firstTerminal,
+  openTerminals,
+  terminalTabs,
+} from './terminal-tabs-test-kit'
 import { previewPortHref } from './tool-address'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

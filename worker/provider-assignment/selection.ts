@@ -5,6 +5,7 @@ import { warnWorker } from '../warnings'
 import { readProviderAssignmentSetting } from './data'
 import { storedProviderWeights } from './weights'
 
+/** @internal Exported for tests. */
 export async function readEffectiveProviderWeights(
   env: AppEnv,
 ): Promise<Readonly<Record<string, number>>> {

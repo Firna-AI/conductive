@@ -3,8 +3,8 @@ import type { Session } from '../../shared/generated/Session'
 import type { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import type { RecordedChatScenario } from '../../test-support/recorded-chat'
-import { sessionMarkup, textOf } from '../components/render-kit'
-import { withSessions } from '../state/linked-kit'
+import { sessionMarkup, textOf } from '../components/render-test-kit'
+import { withSessions } from '../state/linked-test-kit'
 import { chatFor } from '../state/test-kit'
 
 // The helpers of the tests of secret requests in the chat.

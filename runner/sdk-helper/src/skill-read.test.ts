@@ -8,7 +8,7 @@ import { scannerFixture, skillText } from '../test-support/skills'
 import type { HelperOutput } from './generated/HelperOutput'
 import type { HelperSkillSource } from './generated/HelperSkillSource'
 import type { SkillReadOutcome } from './generated/SkillReadOutcome'
-import { readOutput } from './read-output'
+import { readOutput } from './read-output.test-support'
 import { readRequest } from './read-request'
 import { HelperSession } from './session'
 

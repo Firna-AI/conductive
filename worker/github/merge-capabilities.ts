@@ -28,6 +28,7 @@ const repositoryPermissions = [
   'MAINTAIN',
   'ADMIN',
 ] as const
+/** @internal Exported for tests. */
 export type RepositoryPermission = (typeof repositoryPermissions)[number]
 
 interface RepositoryMergeCapabilities extends GitHubCapabilities {

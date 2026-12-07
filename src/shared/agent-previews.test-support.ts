@@ -1,4 +1,4 @@
-import { agentWorkspacePath } from './agent-workspaces.ts'
+import { agentWorkspacePath } from './agent-workspaces.test-support.ts'
 
 export function agentPreviewsPath(workspaceId?: string): string {
   return `${agentWorkspacePath(workspaceId)}/previews`

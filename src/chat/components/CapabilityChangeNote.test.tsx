@@ -8,7 +8,7 @@ import {
 } from '../../test-support/fixtures/workspaces'
 import { readEnvelope } from '../api/read-workspace'
 import { chatFor, shown } from '../state/test-kit'
-import { textOf } from './render-kit'
+import { textOf } from './render-test-kit'
 import { ItemView } from './TranscriptItem'
 
 const { workspace: ws, session: first } = FAKE_IDS

@@ -78,9 +78,14 @@ Run each command from the repository root, with Node 24 from `.nvmrc`.
 - Early check: `npm run format:check` and `npm run lint`. Lint also
   rejects JavaScript, TypeScript, and Astro files over 300 lines, including
   comments and blank lines.
+- Export checks: `npm run exports:check` runs Knip with `knip.jsonc`. It
+  reports each file, export, and type that no other file imports.
+  `npm run exports:production` runs Knip in production mode. It reads only
+  the patterns of `knip.jsonc` that end with `!`, and it reports each
+  export that only tests, test helpers, fakes, or dev pages import.
 - Complete gate: `npm run check`. It runs `npm run check:static`, then
   `npm run test`. `npm run check:static` checks types, lint, format, file
-  length, the app build, and the mockups. It also runs the typecheck and
+  length, the exports, the app build, and the mockups. It also runs the typecheck and
   the tests of the [agent runner](runner/README.md). The gate stops at its
   first failed step. Run `npm --prefix desktop ci` and
   `npm ci --prefix runner` once before the gate, as CI does. These commands
@@ -179,6 +184,15 @@ Apple silicon Mac jobs on Blacksmith.
   restate a fact in other words.
   [Website docs](docs/protocol/website-docs.md) gives the rules for the
   words of a guide.
+
+- Give a test helper a test file name, such as `*-test-kit.ts`,
+  `*-test-support.ts`, or `*.test-support.ts`, so that
+  `npm run exports:production` reads it as test code. Move a writer that
+  only tests call to such a file, so that no test sets up state through a
+  path that production does not run. Keep each other export that only
+  tests, fakes, or dev pages import with a JSDoc `@internal` tag and its
+  reason, such as `/** @internal Exported for tests. */`. Production mode
+  skips such an export.
 
 - Rust owns the runner messages and their dependent types in
   `crates/cnd-runner-interface/`. `ts-rs` writes their TypeScript into

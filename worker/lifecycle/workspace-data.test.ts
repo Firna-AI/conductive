@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { updateShellWorkspace } from '../app-api/feature-workspaces-data'
+import { updateShellWorkspace } from '../app-api/shell-workspace-test-support'
 import { shellWorkspaces } from '../app-api/shell-data'
 import {
   seedListWorkspaces,

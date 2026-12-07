@@ -16,7 +16,7 @@ import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import { WorkspaceChat } from '../WorkspaceChat'
 import { rowFoldBlocks } from './block-layout-test-kit'
 import { layOutChat } from './chat-layout-test-kit'
-import { ended, said, turn, update } from './event-kit'
+import { ended, said, turn, update } from './event-test-kit'
 
 // The long turn of the chat, for the tests of the reader's place. happy-dom
 // lays out nothing, and its ResizeObserver never calls back. The browser

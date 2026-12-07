@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
-import { recordedPullRequest, recordedPush } from './recorded-webhooks'
+import { recordedPullRequest, recordedPush } from './recorded-test-webhooks'
 import type { RepositoryChange } from './repository-change'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 

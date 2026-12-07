@@ -18,6 +18,7 @@ import {
   warningTurnEndState,
 } from './warning-values'
 
+/** @internal Exported for tests. */
 export type WarningRecord = ReturnType<typeof warningFields>
 
 /** A failed command keeps its state and numbers, with no captured output. */

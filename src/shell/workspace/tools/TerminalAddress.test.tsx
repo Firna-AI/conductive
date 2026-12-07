@@ -28,7 +28,7 @@ import {
   firstTerminal,
   openTerminals,
   terminalTabs,
-} from './terminal-tabs-kit'
+} from './terminal-tabs-test-kit'
 import { terminalHref, toolHref } from './tool-address'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

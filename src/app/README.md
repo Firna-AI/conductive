@@ -235,8 +235,7 @@ the Help row of the palette opens.
   [shortcut model](shortcuts/README.md) stops each repeat of such a key.
   `windowKeys` shares both states per window and keeps them between
   listener subscriptions. It resets a key on its key-up, and every key on
-  blur. `windowLayoutModifiers(window)` reads the same layout modifiers
-  for callers with a window.
+  blur.
 - `AppServices.appVersion` is the version of the build: the version of the
   root `package.json` and the short commit, as `<version> (<commit>)`.
   `build-version.ts` at the repository root makes it for the web and Mac

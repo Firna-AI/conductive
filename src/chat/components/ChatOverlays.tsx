@@ -17,6 +17,7 @@ import { AgentMark } from './AgentMark'
  * `closedFirst` lists the sessions whose last close has no stored time, the
  * last closed first, such as tabs that closed in the browser only. They lead
  * the list, and each row still shows the time of `endedAt`.
+ * @internal Exported for tests.
  */
 export function historyEntries(
   history: readonly Session[],

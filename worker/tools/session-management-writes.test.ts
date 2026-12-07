@@ -4,7 +4,7 @@ import {
   agentSessionPaths,
   agentSessionsPath,
   agentSessionMessagesPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import {
   OTHER_WORKSPACE,
   OUTER_ORG,

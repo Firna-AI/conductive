@@ -268,11 +268,6 @@ export function windowKeys(target: Window): AppServices['onKey'] {
   return windowKeySource(target)
 }
 
-/** The layout modifiers shared with the window's capture listener. */
-export function windowLayoutModifiers(target: Window): LayoutModifiers {
-  return windowKeySource(target).layoutModifiers()
-}
-
 /** The browsers of Apple: a Mac, and an iPad or an iPhone with a keyboard. */
 const appleAgents = /Mac|iPhone|iPad|iPod/
 

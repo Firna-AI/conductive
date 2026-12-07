@@ -13,7 +13,10 @@ function socketUrl(path: string, origin: string): URL {
   return url
 }
 
-/** The parts of a browser socket that the event source uses. */
+/**
+ * The parts of a browser socket that the event source uses.
+ * @internal Exported for tests.
+ */
 export type EventSocket = Pick<
   WebSocket,
   'addEventListener' | 'removeEventListener' | 'send' | 'close'

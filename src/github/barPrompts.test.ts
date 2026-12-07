@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { MASKED_BASE } from '../test-support/fixtures/masked-paths'
 import { promptOf } from './barPrompts'
-import { snapshotOf } from './testing'
+import { snapshotOf } from './test-kit'
 
 it('names the pull request, the target, the blocking checks in GitHub order, and the reviewers, or a reviewer whom GitHub no longer names', () => {
   const conflict = snapshotOf('conflict')

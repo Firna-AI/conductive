@@ -14,7 +14,10 @@ import type {
 
 export type LifecyclePublisher = WorkspacePlatform['publish']
 
-/** The stop time before an operator changes it. */
+/**
+ * The stop time before an operator changes it.
+ * @internal Exported for tests.
+ */
 export const IDLE_MS = DEFAULT_IDLE_STOP_MINUTES * 60_000
 /** The shortest stop time that an operator can choose. */
 export const SHORTEST_IDLE_MS = Math.min(...IDLE_STOP_CHOICES) * 60_000
@@ -98,6 +101,7 @@ export interface LifecycleHooks {
   lastTurnEndedAt?(workspaceId: string): Promise<number | null>
 }
 
+/** @internal Exported for tests. */
 export interface LifecycleTurnRecovery {
   runningSessions: readonly string[]
   lastTurnEndedAt: number | null

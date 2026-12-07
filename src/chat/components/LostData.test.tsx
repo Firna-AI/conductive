@@ -9,8 +9,8 @@ import {
   turn,
   unreadEnd,
   update,
-} from './event-kit'
-import { renderChat, textOf } from './render-kit'
+} from './event-test-kit'
+import { renderChat, textOf } from './render-test-kit'
 
 /** The folded line of each run of tool calls, and whether the run is open. */
 function runs(markup: string) {

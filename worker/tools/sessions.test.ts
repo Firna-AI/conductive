@@ -4,7 +4,7 @@ import {
   agentSessionMessagesPath,
   agentSessionTranscriptPath,
   agentSessionsPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { sessionLink } from '../../src/shared/session-link'
 import { sessionPaths } from '../../src/shared/sessions'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'

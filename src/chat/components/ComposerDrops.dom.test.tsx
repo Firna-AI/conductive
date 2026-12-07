@@ -12,7 +12,10 @@ import {
 } from '../../test-support/file-drop'
 import { pressInField, typeMessage } from '../../test-support/message-field'
 import { MOUNTED_TEST_TIMEOUT, press } from '../../test-support/mount'
-import { layOutPoint, textNode } from './chip-field/attached-field-events'
+import {
+  layOutPoint,
+  textNode,
+} from './chip-field/attached-field-events-test-kit'
 import { mountComposer, names, picked } from './composer-files-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

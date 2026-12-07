@@ -35,8 +35,10 @@ Each call is mine, made on 7 December 2026.
    cover `*-test-kit.ts` and `*-test-support.ts`. `tsconfig.worker.json`
    already treats `worker/**/fake-*.ts` as test code. A test helper with
    another name gets a new name: `-kit` becomes `-test-kit`, and other
-   files get `.test-support` before the extension. Reason: few renames,
-   and one rule for each new helper.
+   files get `.test-support` before the extension.
+   `recorded-webhooks.ts` became `recorded-test-webhooks.ts`, so that one
+   test file stays under 300 lines. Reason: few renames, and one rule for
+   each new helper.
 3. **A kept export carries a JSDoc `@internal` tag with its reason.**
    Knip skips such an export only in production mode. The default mode
    still reports it when no file imports it. Rejected:
@@ -44,11 +46,12 @@ Each call is mine, made on 7 December 2026.
    every export. Rejected: `ignoreIssues` by file, because it hides each
    later export of the file. The repository already uses `@public` with a
    reason in the same way.
-4. **A file that only a build config or a kept feature imports goes under
-   `ignoreFiles`, with a comment.** In production mode, Knip leaves out the
-   plugin configs, such as `vite.config.ts` and `astro.config.ts`, so the
-   files that they import look unused. The default mode still reads those
-   files.
+4. **A file that only a build config or a kept feature imports leaves the
+   production `project` patterns, with a comment.** In production mode,
+   Knip leaves out the plugin configs, such as `vite.config.ts` and
+   `astro.config.ts`, so the files that they import look unused. The
+   default mode still reads those files. Rejected: `ignoreFiles`, because
+   the default mode then prints a configuration hint for each such file.
 5. **Dead exports go, with their tests.** Each deletion follows the dead
    code rule of the `git-commit` skill. The searches go under
    `.context/production-exports-gate/`.
@@ -63,43 +66,43 @@ Each call is mine, made on 7 December 2026.
 
 Depends on: none
 
-- [ ] Name `npm run exports:check` and `npm run exports:production` in the
+- [x] Name `npm run exports:check` and `npm run exports:production` in the
       Commands section of `AGENTS.md`, and in the command table of
       `README.md`.
-- [ ] Update each `README.md` and guide that names a renamed file or a
+- [x] Update each `README.md` and guide that names a renamed file or a
       deleted export.
 
 ## Milestone 2: The production command
 
 Depends on: 1
 
-- [ ] Mark the production `entry` and `project` patterns of `knip.jsonc`
+- [x] Mark the production `entry` and `project` patterns of `knip.jsonc`
       with `!`, and leave out the test names of design call 2.
-- [ ] Add `npm run exports:production`.
+- [x] Add `npm run exports:production`.
 
 ## Milestone 3: Clear the reports
 
 Depends on: 2
 
-- [ ] Rename the test helpers whose names no pattern covers.
-- [ ] Delete the dead exports and their tests: `clearCodexCredentials`,
+- [x] Rename the test helpers whose names no pattern covers.
+- [x] Delete the dead exports and their tests: `clearCodexCredentials`,
       `orgForShortcut`, `windowLayoutModifiers`, and the re-export of
       `IMAGE_POLL_MS`.
-- [ ] Move the test-only writers to test files: `registerCreationAttempt`,
+- [x] Move the test-only writers to test files: `registerCreationAttempt`,
       `insertSourceJob`, and `updateShellWorkspace`.
-- [ ] Give each other reported export an `@internal` tag with its reason.
-- [ ] Put the files that only build configs or kept features import under
-      `ignoreFiles`.
-- [ ] `npm run exports:production` and `npm run exports:check` pass.
+- [x] Give each other reported export an `@internal` tag with its reason.
+- [x] Leave the files that only build configs or kept features import out
+      of the production `project` patterns, with a comment.
+- [x] `npm run exports:production` and `npm run exports:check` pass.
 
 ## Milestone 4: The gate step
 
 Depends on: 3
 
-- [ ] Add `npm run exports:production` to `check:static`, after
+- [x] Add `npm run exports:production` to `check:static`, after
       `npm run exports:check`.
-- [ ] Measure the time that the step adds. Save the measure under
-      `.context/production-exports-gate/`.
+- [x] Measure the time that the step adds. Save the measure under
+      `.context/production-exports-gate/`. The measure is in `timing.txt`.
 
 ## Milestone 5: Verification, commit, review, and pull request
 
@@ -107,7 +110,7 @@ Depends on: every other milestone
 
 - [ ] Run the targeted tests, the Rust-free static gate
       `npm run check:static`, and let CI run the complete gate.
-- [ ] Delete `plans/follow-ups/test-only-exports-pass-gate.md` and each
+- [x] Delete `plans/follow-ups/test-only-exports-pass-gate.md` and each
       link to it.
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against

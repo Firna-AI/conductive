@@ -12,7 +12,7 @@ import {
   sessionPaths,
   type SessionResponse,
 } from '../../src/shared/sessions'
-import type { RunnerConnectionRequest } from '../../src/shared/runner-transport'
+import type { RunnerConnectionRequest } from '../../src/shared/runner-transport.test-support'
 import {
   TEST_ORIGIN,
   TEST_TIME,

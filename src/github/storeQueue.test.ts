@@ -4,7 +4,12 @@ import { FakeApiServer } from '../test-support/fake-api'
 import { FakeWorkspaceEvents } from '../test-support/fake-events'
 import { toolFixtures } from '../test-support/fixtures/tools'
 import { GitHubStore } from './githubStore'
-import { connect, githubEvent, nextChange, target } from './storeDoubles'
+import {
+  connect,
+  githubEvent,
+  nextChange,
+  target,
+} from './storeDoubles.test-support'
 
 const queue = {
   place: 2,

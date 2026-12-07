@@ -1,8 +1,14 @@
 import type { AppEnv, HttpFetch } from '../env'
 
-/** The shared secret that the ChatGPT egress proxy checks. */
+/**
+ * The shared secret that the ChatGPT egress proxy checks.
+ * @internal Exported for tests.
+ */
 export const EGRESS_SECRET_HEADER = 'x-conductive-egress-secret'
-/** The ChatGPT origin that the egress proxy calls for the request. */
+/**
+ * The ChatGPT origin that the egress proxy calls for the request.
+ * @internal Exported for tests.
+ */
 export const EGRESS_ORIGIN_HEADER = 'x-conductive-egress-origin'
 
 type EgressEnv = Pick<

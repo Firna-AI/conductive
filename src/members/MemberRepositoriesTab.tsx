@@ -17,6 +17,7 @@ import styles from './MemberRepositoriesTab.module.css'
  * search, Add, Remove, or moves, for a member who is not an admin
  * (decision 57), and for everyone in a suspended org, whose notice says
  * why. The first one shows Default.
+ * @internal Exported for tests.
  */
 export function OrgRepositoryList(props: {
   repositories: readonly Repository[]

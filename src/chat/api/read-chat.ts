@@ -83,6 +83,7 @@ export function readSender(value: unknown): MessageSender {
   }
 }
 
+/** @internal Exported for tests and the dev pages. */
 export function readAttachment(value: unknown): Attachment {
   const source = record(value, 'attachment')
   return {

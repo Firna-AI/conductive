@@ -240,7 +240,7 @@ this guide.
   `tools/TerminalReconnect.test.tsx`, `tools/TerminalTabsFocus.test.tsx`,
   `tools/TerminalRestart.test.tsx`, and
   `tools/TerminalPreviewTabs.test.tsx` mount the whole app over the fake
-  API, with the helpers of `tools/terminal-tabs-kit.ts`. They check the +
+  API, with the helpers of `tools/terminal-tabs-test-kit.ts`. They check the +
   and the limit, a switch, the connections of the shown terminals, a close
   and its question, the focus after a close, a close by another member,
   the failed open and close, the saved terminal after a reload, the

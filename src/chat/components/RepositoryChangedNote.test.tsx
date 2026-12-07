@@ -20,7 +20,7 @@ import {
 import { readEnvelope } from '../api/read-workspace'
 import type { ChatController } from '../state/controller'
 import { chatFor, shown } from '../state/test-kit'
-import { textOf } from './render-kit'
+import { textOf } from './render-test-kit'
 import { ItemView } from './TranscriptItem'
 
 const { org, workspace: ws, session: first } = FAKE_IDS

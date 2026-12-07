@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
-import { StreamedBody } from './streamed-body'
+import { StreamedBody } from './streamed-body.test-support'
 import {
   createGitHubHarness,
   MACHINE_ORIGIN,

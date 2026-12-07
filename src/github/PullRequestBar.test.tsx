@@ -17,7 +17,7 @@ import {
   render,
   snapshotOf,
   textOf,
-} from './testing'
+} from './test-kit'
 
 const pullUrl = 'https://github.com/acme/storefront/pull/482'
 

@@ -8,8 +8,9 @@ states their requirements.
 [Agent tool access](../../docs/protocol/agent-tool-access.md) states the
 reach, the turn rule, and the rights of the sender.
 [Rust tool contracts](../../crates/cnd-runner-interface/src/tools/mod.rs) own the reply types and the preview contract.
-[agent-sections.ts](../../src/shared/agent-sections.ts) and
-[agent-previews.ts](../../src/shared/agent-previews.ts) hold the path builders.
+[agent-sections.test-support.ts](../../src/shared/agent-sections.test-support.ts) and
+[agent-previews.test-support.ts](../../src/shared/agent-previews.test-support.ts) hold the path builders
+of the tests.
 
 The CLI and the MCP server offer these routes, as
 [Workspace tool calls](../../tools/calls.md#sections-and-previews) says.

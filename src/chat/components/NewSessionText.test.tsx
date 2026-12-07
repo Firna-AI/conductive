@@ -5,7 +5,7 @@ import {
   MASKED_MOVED,
 } from '../../test-support/fixtures/masked-paths'
 import { chatFor, newSessionRecord } from '../state/test-kit'
-import { sessionMarkup } from './render-kit'
+import { sessionMarkup } from './render-test-kit'
 import type { GitHubBranch } from './SessionStatus'
 
 it('names the workspace branch of its own record by its real name while the host gives the GitHub state of another branch, or of that branch without a label', async () => {

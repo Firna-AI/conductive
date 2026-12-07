@@ -13,8 +13,8 @@ import {
   readsOf,
   shown,
   target,
-} from './storeDoubles'
-import { pullRequestBanner } from './testing'
+} from './storeDoubles.test-support'
+import { pullRequestBanner } from './test-kit'
 
 /*
  * Tab openings for the store tests, with the stored history before, during,

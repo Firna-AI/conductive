@@ -11,8 +11,8 @@ import {
   turn,
   unreadEnd,
   update,
-} from './event-kit'
-import { renderChat } from './render-kit'
+} from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 const { message } = workspaceFixtures()
 const second = { ...turn, turnId: 'turn-2' }

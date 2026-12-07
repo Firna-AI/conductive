@@ -170,6 +170,7 @@ export function* bucketListChunkKeys(
   }
 }
 
+/** @internal Exported for tests. */
 export function bucketListKeys(
   kind: ListKind,
   list: BucketList | null,

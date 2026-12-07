@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import type { HelperOutput } from './generated/HelperOutput'
 import { JsonLines } from './json-lines'
-import { readOutput } from './read-output'
+import { readOutput } from './read-output.test-support'
 
 it('frames several messages and preserves partial UTF-8 and escaped newlines', () => {
   const output: HelperOutput[] = []

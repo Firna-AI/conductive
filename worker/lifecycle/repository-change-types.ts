@@ -79,7 +79,10 @@ export interface RepositoryChangeJob {
   outcome?: FeatureResult<StoredReply>
 }
 
-/** The runner connection that the job sees. */
+/**
+ * The runner connection that the job sees.
+ * @internal Exported for tests.
+ */
 export type RunnerView =
   { state: 'none' } | { state: 'hello'; canMove: boolean }
 

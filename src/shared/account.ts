@@ -196,14 +196,17 @@ export interface UpdateAgentLoginRequest {
   noReuse: boolean
 }
 export type UpdateAgentLoginResponse = AgentLoginStatus
+/** @internal Exported for tests. */
 export interface SetDefaultModelRequest {
   choice: AgentChoice
 }
+/** @internal Exported for the dev pages. */
 export type SetDefaultModelResponse = SetDefaultModelRequest
 export interface SetFavouritesRequest {
   favourites: readonly AgentChoice[]
 }
 export type SetFavouritesResponse = SetFavouritesRequest
+/** @internal Exported for tests. */
 export interface SetNewWorkspaceViewRequest {
   view: NewWorkspaceView
 }

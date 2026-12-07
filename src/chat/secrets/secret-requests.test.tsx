@@ -16,7 +16,7 @@ import {
   SECRET_TURN,
 } from '../../test-support/fixtures/secret-requests'
 import { secretTurn } from '../../test-support/fixtures/secret-turn'
-import { textOf } from '../components/render-kit'
+import { textOf } from '../components/render-test-kit'
 import { cardsOf, renderSecrets, textOfCard } from './secret-test-kit'
 
 const sessionId = FAKE_IDS.session

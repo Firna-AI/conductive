@@ -10,7 +10,11 @@ import {
   typeMessage,
 } from '../../../test-support/message-field'
 import { holdAnimationFrames, press } from '../../../test-support/mount'
-import { layOutPoint, selectText, textNode } from './attached-field-events'
+import {
+  layOutPoint,
+  selectText,
+  textNode,
+} from './attached-field-events-test-kit'
 import {
   failedFile,
   mountAttachedField,

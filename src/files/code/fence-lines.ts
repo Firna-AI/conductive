@@ -5,6 +5,7 @@ import { highlightLines, type Token } from './highlight'
  * The longest code block, in UTF-16 code units, that shows colours. A
  * longer block shows plain text, so a huge or crafted block draws one text
  * node, not millions of coloured spans, in the chat and in the preview.
+ * @internal Exported for tests.
  */
 export const maxColouredLength = 200_000
 

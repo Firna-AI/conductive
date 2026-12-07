@@ -24,7 +24,7 @@ import {
   editorOf,
   layOutPoint,
   textNode,
-} from './attached-field-events'
+} from './attached-field-events-test-kit'
 import {
   mountAttachedField,
   readyFile,

@@ -12,6 +12,7 @@ import type { StoredTurn } from './types'
  * queued turn counts only when it has a start time. A running or stopping
  * turn counts when the summary leaves it out, because the sidebar and the
  * idle stop then treat the workspace as idle.
+ * @internal Exported for tests.
  */
 export function activeTurnMismatch(
   turn: StoredTurn | undefined,

@@ -15,10 +15,10 @@ import {
   accountWithDefaults,
   orgListWithout,
 } from '../../app/default-logins.test-support'
-import { loginPrivate, withSessions } from '../state/linked-kit'
+import { loginPrivate, withSessions } from '../state/linked-test-kit'
 import { newSessionRecord } from '../state/test-kit'
 import { spokenChoices } from './model-picker-test-kit'
-import { renderChat, TestClock } from './render-kit'
+import { renderChat, TestClock } from './render-test-kit'
 import { SessionChat } from './SessionChat'
 import { first, mountChat, second } from './tab-drag-test-kit'
 

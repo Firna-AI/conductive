@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { BannerState, GitHubCheck } from '../shared/github'
 import { FAKE_TIME } from '../test-support/fixtures/core'
 import { bannerDetail, bannerStatus } from './bannerStatus'
-import { pullRequestBanner, snapshotOf } from './testing'
+import { pullRequestBanner, snapshotOf } from './test-kit'
 
 /** The times of the mockups: merged 2h ago, and closed 1d ago. */
 const mergedAt = FAKE_TIME - 2 * 3_600_000

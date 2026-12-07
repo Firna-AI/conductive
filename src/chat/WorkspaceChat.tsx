@@ -108,6 +108,7 @@ export interface ChatViewProps {
   composerFocus?: ComposerFocus | null
 }
 
+/** @internal Exported for tests and the dev pages. */
 export interface WorkspaceChatProps extends ChatConnection, ChatViewProps {}
 
 function useReport<T>(value: T | null, report?: (value: T) => void): void {
@@ -257,6 +258,7 @@ function ChatBody(
  * the chat of the open session with its composer. It loads through `client`
  * and follows the workspace through `subscribe`. Give it a stable `client`
  * and `subscribe`, as `useChatController` says.
+ * @internal Exported for tests and the dev pages.
  */
 export function WorkspaceChat(props: WorkspaceChatProps) {
   const { controller, snapshot } = useChatController(

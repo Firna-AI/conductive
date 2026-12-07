@@ -159,7 +159,10 @@ export const emptyTranscript: Transcript = {
   stopRequests: {},
 }
 
-/** Applies one event with the same private working copy used by batch folds. */
+/**
+ * Applies one event with the same private working copy used by batch folds.
+ * @internal Exported for tests.
+ */
 export function foldEvent(
   transcript: Transcript,
   event: ChatEvent,

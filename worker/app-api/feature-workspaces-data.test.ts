@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { TEST_TIME } from '../test-support/harness'
-import { updateShellWorkspace } from './feature-workspaces-data'
+import { updateShellWorkspace } from './shell-workspace-test-support'
 import { shellWorkspaces } from './shell-data'
 import {
   beforeFirstListBatch,

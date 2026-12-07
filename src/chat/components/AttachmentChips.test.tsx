@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Attachment } from '../../shared/generated/Attachment'
 import { OversizeNotice, SentFiles } from './AttachmentChips'
-import { textOf } from './render-kit'
+import { textOf } from './render-test-kit'
 
 const screenshot: Attachment = {
   id: 'attachment-1',

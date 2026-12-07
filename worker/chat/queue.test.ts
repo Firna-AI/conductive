@@ -2,10 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { expectGatewayLogin } from './runner-credential.test-support'
 import type { SendMessageResponse } from '../../src/shared/messages'
 import { sessionPaths } from '../../src/shared/sessions'
-import {
-  completeCreationAttempt,
-  registerCreationAttempt,
-} from '../lifecycle/creation-attempt-data'
+import { completeCreationAttempt } from '../lifecycle/creation-attempt-data'
+import { registerCreationAttempt } from '../lifecycle/creation-attempt-test-support'
 import {
   createHarness,
   TEST_TIME,

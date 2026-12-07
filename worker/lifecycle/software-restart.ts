@@ -32,6 +32,7 @@ export type RestartStep = 'begin' | 'fail' | { terminal: WorkspaceTarget }
  * Download the newest release with the unit of the periodic check, so that
  * the two never run at once. The download goes on in the background after
  * the limit, and the restart applies only a complete download.
+ * @internal Exported for tests.
  */
 export const UPDATE_CHECK_COMMAND =
   'sudo -n -- timeout 60 systemctl start conductive-update-check.service'

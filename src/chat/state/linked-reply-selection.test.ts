@@ -8,7 +8,7 @@ import {
   linkedRecord,
   memberChat,
   pendingIn,
-} from './linked-kit'
+} from './linked-test-kit'
 
 const first = FAKE_IDS.session
 

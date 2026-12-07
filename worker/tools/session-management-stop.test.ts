@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest'
 import {
   agentSessionPaths,
   agentSessionTranscriptPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { sessionPaths } from '../../src/shared/sessions'
 import { sessionLink } from '../../src/shared/session-link'
 import {

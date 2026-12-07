@@ -9,6 +9,7 @@ import type {
 } from './contracts'
 import type { WorkspaceGitHubState } from './workspace-state'
 
+/** @internal Exported for tests. */
 export const TARGET_PUBLICATION_KEY = 'github:target-publication'
 
 type Change = (

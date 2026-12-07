@@ -28,6 +28,7 @@ import { ProviderLifetime } from './lifetime'
 import { InputReceipts } from './input-receipts'
 import type { ProviderFactory } from './types'
 
+/** @internal Exported for tests. */
 export interface ClaudeQuery extends AsyncIterable<unknown> {
   interrupt(): Promise<unknown>
   setModel(model?: string): Promise<void>

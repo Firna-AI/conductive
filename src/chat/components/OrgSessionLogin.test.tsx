@@ -9,9 +9,9 @@ import { ACCOUNT_PATHS } from '../../shared/account'
 import type { OrgRole } from '../../shared/api'
 import { FAKE_IDS, fakeUser, fakeUsers } from '../../test-support/fixtures/core'
 import { senderSnapshot } from '../../test-support/fixtures/workspaces'
-import { withSessions } from '../state/linked-kit'
+import { withSessions } from '../state/linked-test-kit'
 import { newSessionRecord } from '../state/test-kit'
-import { renderChat } from './render-kit'
+import { renderChat } from './render-test-kit'
 
 const id = FAKE_IDS.session
 const sendOff = /aria-label="Send" aria-disabled="true"/

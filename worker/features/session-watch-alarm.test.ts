@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { agentSessionPaths } from '../../src/shared/agent-session-paths'
+import { agentSessionPaths } from '../../src/shared/agent-session-paths.test-support'
 import { record, string } from '../chat/inputs'
 import {
   OTHER_WORKSPACE,

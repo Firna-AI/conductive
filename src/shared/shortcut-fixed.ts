@@ -49,7 +49,10 @@ const fixed: Readonly<Record<ShortcutKeyboard, readonly ShortcutKeyText[]>> = {
   other: [...new Set([...common, ...textShortcutKeys('other', 'unknown')])],
 }
 
-/** The recorder and the Worker use this same host-independent list. */
+/**
+ * The recorder and the Worker use this same host-independent list.
+ * @internal Exported for tests.
+ */
 export function fixedShortcutKeys(
   keyboard: ShortcutKeyboard,
 ): readonly ShortcutKeyText[] {

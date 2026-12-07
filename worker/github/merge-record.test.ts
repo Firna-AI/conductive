@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { purgeOrgRecords } from '../members/purge-data'
 import { TEST_TIME } from '../test-support/harness'
 import { repositoryPull } from './fake-pull'
-import { recordedPullRequest } from './recorded-webhooks'
+import { recordedPullRequest } from './recorded-test-webhooks'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 const MERGED_AT = '2026-11-19T08:30:00Z'

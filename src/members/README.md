@@ -286,7 +286,7 @@ callbacks and `FakeApiServer`. The other test files run in Node.
   animation, which otherwise keeps an async `act` from settling in
   happy-dom. With the frames held, the real spinner stays on its first
   frame.
-- happy-dom sends no close requests of its own. `closeRequests.ts` lists
+- happy-dom sends no close requests of its own. `closeRequests.test-support.ts` lists
   each way to ask a question or a sheet to close, as a browser sends it.
 - Check a busy desktop menu in a real browser, because happy-dom cannot open
   it. On the dev page, `delay` holds each reply and `fail` with `once=1`

@@ -11,7 +11,7 @@ import {
   memberChat,
   pendingIn,
   withSessions,
-} from './linked-kit'
+} from './linked-test-kit'
 import { chatFor } from './test-kit'
 
 const org = FAKE_IDS.org

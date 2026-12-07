@@ -1,6 +1,12 @@
-/** The port of the egress proxy in its container. */
+/**
+ * The port of the egress proxy in its container.
+ * @internal Exported for tests.
+ */
 export const PROXY_PORT = 8080
-/** The key of the proxy image in the `images` map of the Wrangler config. */
+/**
+ * The key of the proxy image in the `images` map of the Wrangler config.
+ * @internal Exported for tests.
+ */
 export const PROXY_IMAGE = 'proxy'
 /** The container stops after this long without a request to its object. */
 const IDLE_MS = 15 * 60 * 1000
@@ -31,6 +37,7 @@ const pause = (ms: number) =>
  * Returns a function that resolves when the proxy of the container takes
  * requests. Each start uses the proxy image of this Worker version and
  * reaches the Internet. Requests that arrive during a start share it.
+ * @internal Exported for tests.
  */
 export function proxyStarter(
   container: ProxyContainer,

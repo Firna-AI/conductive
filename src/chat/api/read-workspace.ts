@@ -153,6 +153,7 @@ function readEvent(value: unknown): ChatStreamEvent | null {
 /**
  * Reads one envelope. An event that this app does not read, or cannot read,
  * keeps its number, so the cursor still moves past it.
+ * @internal Exported for tests.
  */
 export function readEnvelope(value: unknown): StreamEnvelope {
   const source = record(value, 'envelope')
@@ -172,6 +173,7 @@ export function readEnvelope(value: unknown): StreamEnvelope {
   }
 }
 
+/** @internal Exported for tests. */
 export function readStoredEvents(value: unknown): StoredEvents {
   const source = record(value, 'history')
   return {

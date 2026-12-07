@@ -2,6 +2,7 @@ import type { Session } from 'electron'
 
 import { isDesktopAddress } from '../../worker/security/desktop-contract.js'
 
+/** @internal Exported for tests. */
 export function permissionAllowed(
   permission: string,
   main: boolean,

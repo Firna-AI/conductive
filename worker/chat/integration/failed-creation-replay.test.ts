@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
 import { workspaceEventsPath } from '../../../src/shared/events'
-import { registerCreationAttempt } from '../../lifecycle/creation-attempt-data'
+import { registerCreationAttempt } from '../../lifecycle/creation-attempt-test-support'
 import { array } from '../agent-events'
 import { record } from '../inputs'
 import { outerWorkerBundle } from './outer-runtime.test-support'

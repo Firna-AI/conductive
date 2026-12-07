@@ -19,8 +19,8 @@ import {
 import { holdAnimationFrames, mount, waitFor } from '../../test-support/mount'
 import { chatFor } from '../state/test-kit'
 import { WorkspaceChatView } from '../WorkspaceChat'
-import { ended, said, update } from './event-kit'
-import { textOf } from './render-kit'
+import { ended, said, update } from './event-test-kit'
+import { textOf } from './render-test-kit'
 
 const { org, workspace: ws, session } = FAKE_IDS
 const [cal, priya] = fakeUsers.map(senderSnapshot)

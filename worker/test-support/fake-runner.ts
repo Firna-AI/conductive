@@ -11,7 +11,7 @@ import type {
   RunnerConnection,
   RunnerConnectionRequest,
   RunnerConnector,
-} from '../../src/shared/runner-transport'
+} from '../../src/shared/runner-transport.test-support'
 
 export interface FakeRunnerOptions {
   workspaceId: string

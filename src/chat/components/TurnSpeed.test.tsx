@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentChatEvent } from '../../shared/generated/AgentChatEvent'
 import type { TurnSpeed } from '../../shared/generated/TurnSpeed'
-import { count, turn } from './event-kit'
-import { renderChat } from './render-kit'
+import { count, turn } from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 /** The end of a turn with no changed files, at the speed that its end gives. */
 function end(

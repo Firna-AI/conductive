@@ -6,7 +6,8 @@ import { SOFTWARE } from './backend-test-support'
 import { readBuild, readBuildJob } from './build-data'
 import { advanceImageBuild, startImageBuild } from './image-builds'
 import { finishImageBuild } from './image-test-support'
-import { IMAGE_POLL_MS, runImageAlarm } from './image-timers'
+import { IMAGE_POLL_MS } from './image-schedule'
+import { runImageAlarm } from './image-timers'
 
 const backendFixture = setupBackendTests()
 

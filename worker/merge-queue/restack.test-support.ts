@@ -11,7 +11,10 @@ import { CLAUDE } from '../chat/harness.test-support'
 import { OUTER_ORG } from '../chat/integration/outer-seed.test-support'
 import { requireFeatureResult } from '../features/result'
 import { HEAD_SHA, passedRun } from '../github/fake-pull'
-import { recordedPullRequest, recordedPush } from '../github/recorded-webhooks'
+import {
+  recordedPullRequest,
+  recordedPush,
+} from '../github/recorded-test-webhooks'
 import { mergeFixture } from './merge.test-support'
 import { queueWebhook } from './queue.test-support'
 

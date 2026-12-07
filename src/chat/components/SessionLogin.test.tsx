@@ -10,8 +10,8 @@ import {
   FAKE_TIME,
 } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
-import { loginGone, loginPrivate, withSessions } from '../state/linked-kit'
-import { renderChat, textOf } from './render-kit'
+import { loginGone, loginPrivate, withSessions } from '../state/linked-test-kit'
+import { renderChat, textOf } from './render-test-kit'
 
 const id = FAKE_IDS.session
 const sendOff = /aria-label="Send" aria-disabled="true"/

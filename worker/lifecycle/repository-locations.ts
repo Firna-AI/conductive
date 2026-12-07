@@ -7,7 +7,10 @@ export interface RepositoryLocation {
   variable: string
 }
 
-/** Old snapshots keep their original folders until a build moves all contents. */
+/**
+ * Old snapshots keep their original folders until a build moves all contents.
+ * @internal Exported for tests.
+ */
 export function legacyRepositoryDirectory(id: string): string {
   return `/home/user/conductive/repositories/${encodeURIComponent(id)}`
 }

@@ -71,6 +71,7 @@ function firstUnder(parent: Element, edge: number): InnerMark | null {
  * So a change of size above that point, such as a picture that comes
  * higher up in the same long answer, or the picture that the top edge
  * cuts, does not move it.
+ * @internal Exported for tests.
  */
 export function readPlace(row: Element, view: View): Reading {
   const edge = view.top

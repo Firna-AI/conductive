@@ -133,6 +133,7 @@ export interface OrgSettings {
   envVars: readonly { name: string; secret: boolean }[]
   updatedAt: Timestamp
 }
+/** @internal Exported for tests and the dev pages. */
 export interface OrgSettingsResponse {
   settings: OrgSettings
 }

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { WorkspaceChatView } from '../WorkspaceChat'
 import { chatFor } from '../state/test-kit'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
-import { ended, turn } from './event-kit'
+import { ended, turn } from './event-test-kit'
 
 it('updates session tab spinners from live turns before their session records change', async () => {
   const chat = chatFor()

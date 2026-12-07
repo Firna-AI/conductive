@@ -19,8 +19,8 @@ import {
   serveState,
   shown,
   target,
-} from './storeDoubles'
-import { openTab, sameStateEvent } from './storeTabs'
+} from './storeDoubles.test-support'
+import { openTab, sameStateEvent } from './storeTabs.test-support'
 
 const bannerPath = githubPaths.banner(target.orgId, target.workspaceId)
 const checksPath = githubPaths.checks(target.orgId, target.workspaceId)

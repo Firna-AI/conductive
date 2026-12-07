@@ -4,6 +4,7 @@ import type { AgentChoice } from './generated/AgentChoice'
 import type { Effort } from './generated/Effort'
 
 export const MODELS_PATH = '/api/models'
+/** @internal Exported for tests. */
 export interface ModelsResponse {
   models: readonly AgentModel[]
 }

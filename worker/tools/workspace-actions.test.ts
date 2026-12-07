@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest'
 import {
   agentWorkspacePath,
   agentWorkspacePaths,
-} from '../../src/shared/agent-workspaces'
+} from '../../src/shared/agent-workspaces.test-support'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 import {
   outerWorkerBundle,

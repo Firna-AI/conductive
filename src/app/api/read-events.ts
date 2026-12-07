@@ -68,6 +68,7 @@ function readShellEvent(event: JsonObject): ShellEvent | null {
   }
 }
 
+/** @internal Exported for tests. */
 export function readEnvelope(value: unknown): StreamEnvelope {
   const envelope = record(value, 'envelope')
   const event = record(envelope.event, 'event')

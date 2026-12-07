@@ -13,7 +13,9 @@ import {
 import { request as httpsRequest } from 'node:https'
 import { pipeline } from 'node:stream'
 
+/** @internal Exported for tests. */
 export const SECRET_HEADER = 'x-conductive-egress-secret'
+/** @internal Exported for tests. */
 export const ORIGIN_HEADER = 'x-conductive-egress-origin'
 
 /** How the proxy trusts its caller. */
@@ -28,7 +30,10 @@ interface UpstreamRequest {
   headers: OutgoingHttpHeaders
 }
 
-/** Opens the request to OpenAI. Tests replace it with a local server. */
+/**
+ * Opens the request to OpenAI. Tests replace it with a local server.
+ * @internal Exported for tests.
+ */
 export type Upstream = (
   origin: URL,
   request: UpstreamRequest,

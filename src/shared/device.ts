@@ -22,12 +22,14 @@ export function deviceConnectionPath(
       : `&deviceName=${encodeURIComponent(deviceName)}`
   return `/api/devices/connect?deviceId=${encodeURIComponent(deviceId)}${name}`
 }
+/** @internal Exported for tests. */
 export function machineDeviceCommandPath(requestKey: string): string {
   return `${DEVICE_COMMAND_PATH}/${encodeURIComponent(requestKey)}`
 }
 export function deviceCommandsPath(orgId: string, workspaceId: string): string {
   return `/api/orgs/${encodeURIComponent(orgId)}/workspaces/${encodeURIComponent(workspaceId)}/device-commands`
 }
+/** @internal Exported for tests. */
 export function deviceCommandPath(
   orgId: string,
   workspaceId: string,
@@ -51,9 +53,11 @@ export interface DeviceCommandRef {
 export function deviceCommandSucceeded(request: DeviceCommandRecord): boolean {
   return request.state === 'completed' && request.result?.exitCode === 0
 }
+/** @internal Exported for tests. */
 export interface DeviceCommandsResponse {
   requests: readonly DeviceCommandRecord[]
 }
+/** @internal Exported for tests. */
 export interface DeviceCurrentResponse {
   /** Present only for the desktop renderer session paired with this connection. */
   device: DevicePairing | null

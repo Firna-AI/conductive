@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { userInfo } from 'node:os'
 
+/** @internal Exported for tests. */
 export interface ProcessEvents {
   stdout(bytes: Uint8Array): void
   stderr(bytes: Uint8Array): void

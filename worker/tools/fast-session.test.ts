@@ -4,7 +4,7 @@ import { record, string } from '../chat/inputs'
 import {
   agentSessionsPath,
   agentSessionMessagesPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
 import { CLAUDE } from '../chat/harness.test-support'
 import { OUTER_WORKSPACE } from '../chat/integration/outer-seed.test-support'

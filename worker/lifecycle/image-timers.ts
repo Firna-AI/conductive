@@ -26,8 +26,6 @@ import {
   markSwitchPushRefresh,
 } from './org-image-refresh-data'
 
-export { IMAGE_POLL_MS } from './image-schedule'
-
 /** Only the verified GitHub webhook dispatcher calls this entry point. */
 export async function refreshImagesForPush(
   runtime: ImageRuntime,

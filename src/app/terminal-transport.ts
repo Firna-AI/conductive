@@ -2,6 +2,7 @@ import type { TerminalEnd, TerminalTransport } from '../shared/terminal'
 
 type SocketEvent = 'open' | 'message' | 'close' | 'error'
 
+/** @internal Exported for tests. */
 export interface TerminalSocket {
   binaryType: BinaryType
   readonly readyState: number

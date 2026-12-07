@@ -13,6 +13,7 @@ export interface StreamTarget {
   afterEventNumber: number
 }
 
+/** @internal Exported for tests. */
 export interface StreamHandlers {
   /** Each raw message of the socket. The first one holds the history. */
   message: (value: unknown) => void

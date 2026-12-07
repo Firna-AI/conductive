@@ -20,6 +20,7 @@ import {
 } from './continue-stop-causes'
 
 export const CONTINUE_JOB_KEY = 'lifecycle:continue'
+/** @internal Exported for tests. */
 export const continueJobKey = (id: string) => `continue:job:${id}`
 export const continuedBranchKey = (branch: string) =>
   `continue:branch:${branch}`

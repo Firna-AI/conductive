@@ -133,6 +133,7 @@ export function readSecretRequestsResponse(
   }
 }
 
+/** @internal Exported for tests and the dev pages. */
 export function readSecretRequestResponse(
   value: unknown,
 ): SecretRequestResponse {

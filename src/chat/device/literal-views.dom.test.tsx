@@ -7,7 +7,7 @@ import {
   fakeLiteralCommands,
   fakeMacRequest,
 } from '../../test-support/fixtures/devices'
-import { renderChat } from '../components/render-kit'
+import { renderChat } from '../components/render-test-kit'
 import { CommandCard } from './CommandCard'
 
 const [comment, spoof] = fakeLiteralCommands

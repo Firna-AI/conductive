@@ -15,7 +15,7 @@
 - **Impact if no action:** The gate accepts a cache time other than 5 minutes and a restore time other than 14 days.
 - **Root question:** How do the tests catch a cache time other than 5 minutes and a restore time other than 14 days?
 - **Options:**
-  - **A.** Use literal values on both sides of each boundary: `5 * 60_000 - 1` and `5 * 60_000` for the cache, and 14 days in milliseconds for the restore. Remove the `export` of `PREVIEW_HOSTNAME_CACHE_MS` when no other file imports it, because `npm run exports:check` reports an unused export. Effort: Small.
+  - **A.** Use literal values on both sides of each boundary: `5 * 60_000 - 1` and `5 * 60_000` for the cache, and 14 days in milliseconds for the restore. Remove the `export` of `PREVIEW_HOSTNAME_CACHE_MS` and its `@internal` tag when no other file imports it, because `npm run exports:check` reports an unused export. Effort: Small.
 - **Left out:** Keeping the tests as they are fails the goal, because the README and the protocol doc state both times. A lint on test imports of product constants is a new gate, and a syntax rule cannot tell an expected value from fixture data. Only one real approach remains for these two files, and `plans/follow-ups/break-proof-misses-limits.md` holds the approach for the whole class.
 - **Wider fix:** None in this item. `plans/follow-ups/break-proof-misses-limits.md` holds the wider fix for the class: one break proof for each stated limit.
 - **Previous examples:** `plans/follow-ups/restart-limit-tests-use-the-constant.md`. The first socket check tests of branch `calummoore/sandbox-concurrency-x8vk` drove their timers with the product constants, and its review fixed them.

@@ -29,6 +29,7 @@ export async function ensureWorkspaceToken(
   if (!existing) await storeWorkspaceToken(env, workspaceId, randomToken(), now)
 }
 
+/** @internal Exported for tests. */
 export async function storeWorkspaceToken(
   env: AppEnv,
   workspaceId: string,

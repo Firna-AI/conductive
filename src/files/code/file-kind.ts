@@ -16,6 +16,7 @@ export function isMarkdown(path: string): boolean {
  * An HTML file: a name that ends with `.html` or `.htm`, in any case. Its
  * tab shows the page in a frame until the user asks for its source. It
  * keeps the kind and the icon of code, because the code view colours it.
+ * @internal Exported for tests.
  */
 export function isHtml(path: string): boolean {
   return /\.html?$/i.test(path)

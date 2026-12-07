@@ -1,11 +1,4 @@
-import {
-  chmod,
-  mkdir,
-  readFile,
-  readdir,
-  stat,
-  writeFile,
-} from 'node:fs/promises'
+import { chmod, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { expect, it } from 'vitest'
@@ -16,11 +9,7 @@ import {
 } from '../../test-support/codex-token'
 import { fakeCodexAccount } from '../../test-support/input'
 import { object } from '../parse'
-import {
-  clearCodexCredentials,
-  codexStorageHome,
-  writeCodexCredentials,
-} from './codex-credentials'
+import { codexStorageHome, writeCodexCredentials } from './codex-credentials'
 
 it('isolates session credentials with private permissions and preserves shared conversation data', async () => {
   const h = await codexTokenFixture()
@@ -110,33 +99,4 @@ it('isolates session credentials with private permissions and preserves shared c
       'utf8',
     ),
   ).toBe('saved conversation')
-})
-
-it('removes stale Codex credentials and keeps shared session data', async () => {
-  const h = await codexTokenFixture()
-  const stale = await writeCodexCredentials(
-    h.options.home,
-    'stale',
-    'sk-old',
-    fakeCodexAccount,
-  )
-  await writeFile(join(stale.directory, '.auth-interrupted'), 'sk-old')
-  await writeFile(join(stale.directory, 'config.toml'), 'model="saved-model"')
-  const project = join(h.options.home, '.codex')
-  await mkdir(project)
-  await writeFile(codexCredentialFile(project), 'project-login')
-  await clearCodexCredentials(h.options.home)
-  expect(
-    await readFile(codexCredentialFile(stale.directory), 'utf8').catch(
-      () => null,
-    ),
-  ).toBe(null)
-  expect(await readdir(stale.directory)).toEqual([
-    'archived_sessions',
-    'config.toml',
-    'sessions',
-  ])
-  expect(await readFile(codexCredentialFile(project), 'utf8')).toBe(
-    'project-login',
-  )
 })

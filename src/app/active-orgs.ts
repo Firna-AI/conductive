@@ -1,7 +1,10 @@
 import type { OrgSummary } from '../shared/orgs'
 import type { Readable } from './store'
 
-/** The orgs that switchers use, in their saved order, including suspended orgs. */
+/**
+ * The orgs that switchers use, in their saved order, including suspended orgs.
+ * @internal Exported for the dev pages.
+ */
 export function selectActiveOrgs(orgs: readonly OrgSummary[]): OrgSummary[] {
   return orgs.filter((org) => !org.deletion)
 }

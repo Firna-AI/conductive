@@ -1,69 +1,99 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "include": ["files", "exports", "types", "nsExports", "nsTypes"],
+  // A pattern that ends with ! is production code. `npm run exports:production`
+  // reads only these patterns, so it reports each export that only tests,
+  // test helpers, fakes, or dev pages import. A kept export carries a JSDoc
+  // `@internal` tag with its reason.
   "workspaces": {
     ".": {
       // Vite, Wrangler, Vitest, and package scripts supply their own entries.
       // These extra entries run directly or load by browser and framework conventions.
       "entry": [
         "src/**/dev/main.tsx",
-        "src/files/markdown/markdown-worker.ts",
-        "src/marketing/pages/**/*.astro",
-        "tools/chatgpt-egress/proxy.ts",
-        "tools/ui-move/main.ts",
-        "worker/chatgpt-egress/index.ts",
-        "image/*.mjs",
-        "image/live-main.ts",
-        "worker/terminal/bridge/main.ts",
+        "src/files/markdown/markdown-worker.ts!",
+        "src/marketing/pages/**/*.astro!",
+        "tools/chatgpt-egress/proxy.ts!",
+        "tools/ui-move/main.ts!",
+        "worker/chatgpt-egress/index.ts!",
+        "image/*.mjs!",
+        "image/live-main.ts!",
+        "worker/terminal/bridge/main.ts!",
         "worker/chat/integration/run-browser-harness.mjs",
         "worker/chat/integration/browser-server.test-support.ts",
         "worker/chat/integration/*-entry.test-support.ts",
         "worker/devices/test-worker.test-support.ts",
         "worker/lifecycle/workspace-runtime-test-worker.ts",
         "worker/features/{entry,activity-entry,checkpoint-entry,settled-entry}.test-support.ts",
-        "docs/mockups/src/entries/**/*.tsx",
-        "docs/mockups/src/render.tsx",
+        "docs/mockups/src/entries/**/*.tsx!",
+        "docs/mockups/src/render.tsx!",
         // Tests start these Workers by path.
         "worker/chat/device-cleanup-worker.test-support.ts",
         "worker/chat/runner-entry.test-support.ts",
         "worker/features/continue-entry.test-support.ts",
         // The deploy bundles this file by path. Astro loads the content config.
-        "worker/lifecycle/image-runtime.ts",
-        "src/marketing/content.config.ts",
+        "worker/lifecycle/image-runtime.ts!",
+        "src/marketing/content.config.ts!",
+        // `image/package-system.sh` bundles these files and imports their exports.
+        "worker/terminal/{scripts,bridge-files}.ts!",
       ],
       // ts-rs writes one file for each Rust type, also for types that no
       // TypeScript code imports yet.
       "ignore": ["src/shared/generated/**"],
       "project": [
-        "src/**/*.{ts,tsx,astro}",
-        "worker/**/*.{ts,mjs}",
-        "tools/**/*.ts",
-        "image/*.{ts,mjs}",
-        "docs/mockups/src/**/*.{ts,tsx}",
-        "*.{ts,js}",
+        "src/**/*.{ts,tsx,astro}!",
+        "worker/**/*.{ts,mjs}!",
+        "tools/**/*.ts!",
+        "image/*.{ts,mjs}!",
+        "docs/mockups/src/**/*.{ts,tsx}!",
+        "*.{ts,js}!",
+        // Tests, test helpers, fakes, dev pages, and the picture tool are not
+        // production code.
+        "!**/*.test.{ts,tsx}!",
+        "!**/{test,*-test,*.test}-*.{ts,tsx}!",
+        "!**/test-support/**!",
+        "!worker/**/fake-*.ts!",
+        "!src/**/dev/**!",
+        "!tools/marketing-pictures/**!",
+        // Production mode leaves out the Vite and Astro configs, which import
+        // these files.
+        "!build-version.ts!",
+        "!src/marketing/{guide-actions,scroll-regions,tokens}.ts!",
+        // No account deletion exists yet. Its guard keeps the last admin of
+        // each org.
+        "!worker/members/account.ts!",
+        // Only the members dev page loads the tab with its own data.
+        "!src/members/MemberComputerTab.tsx!",
       ],
       "vite": {
         "config": ["vite.config.ts", "src/**/dev/vite.config.{ts,js}"],
       },
     },
     "desktop": {
-      "entry": ["src/main.ts", "renderer/main.tsx", "scripts/*.ts"],
+      "entry": [
+        "src/main.ts!",
+        "renderer/main.tsx!",
+        "scripts/*.ts!",
+        "!scripts/*.{test,test-support}.ts!",
+      ],
       "project": [
-        "src/**/*.ts",
-        "renderer/**/*.{ts,tsx}",
-        "scripts/*.ts",
+        "src/**/*.ts!",
+        "renderer/**/*.{ts,tsx}!",
+        "scripts/*.ts!",
         "tests/**/*.ts",
-        "*.ts",
+        "*.ts!",
+        "!**/*.{test,test-support}.ts!",
       ],
       "includeEntryExports": true,
     },
     "runner/sdk-helper": {
-      "entry": ["src/{main,measure,compare}.ts", "scripts/*.mjs"],
+      "entry": ["src/{main,measure,compare}.ts!", "scripts/*.mjs!"],
       "project": [
-        "src/**/*.ts",
+        "src/**/*.ts!",
         "test-support/**/*.ts",
-        "scripts/*.mjs",
-        "*.ts",
+        "scripts/*.mjs!",
+        "*.ts!",
+        "!**/*.{test,test-support}.ts!",
       ],
       "includeEntryExports": true,
     },

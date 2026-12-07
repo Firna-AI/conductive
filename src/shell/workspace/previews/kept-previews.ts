@@ -59,6 +59,7 @@ export function usePreviewsConnection(context: WorkspaceContext): void {
  * Preview tab of a later show can take the old list as current, and the
  * next connection reads it again. No Preview tab opens a second preview of
  * a port while the list loads.
+ * @internal Exported for tests.
  */
 export function connectPreviews(
   store: PreviewsStore,

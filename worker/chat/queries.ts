@@ -103,6 +103,7 @@ export function loginSecret(value: string): string {
   return value.replace(/\s+/g, '')
 }
 
+/** @internal Exported for tests. */
 export async function readAgentLogin(
   env: AppEnv,
   userId: string,

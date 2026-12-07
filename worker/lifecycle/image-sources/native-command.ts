@@ -15,6 +15,7 @@ export function sourceRepositoryUrl(fullName: string): string {
   return `https://github.com/${parts.map(encodeURIComponent).join('/')}.git`
 }
 
+/** @internal Exported for tests. */
 export function sourceStagingDirectory(buildId: string, index: number): string {
   return `/home/user/conductive/source-fetch/${encodeURIComponent(buildId)}/${index}.git`
 }

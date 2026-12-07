@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
-import { agentWorkspacePath } from '../../src/shared/agent-workspaces'
+import { agentWorkspacePath } from '../../src/shared/agent-workspaces.test-support'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 import { DEVICE_TEST_NOW } from '../devices/clock.test-support'
 import {

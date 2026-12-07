@@ -1,12 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import {
-  windowInput,
-  windowKeys,
-  windowLayoutModifiers,
-  type KeyPress,
-} from './services'
+import { windowInput, windowKeys, type KeyPress } from './services'
 
 const pageAddress = window.location.href
 
@@ -93,10 +88,10 @@ test('window keys hold a layout modifier until its own keyup or blur and share i
       for (const [code, modifier] of codes) {
         send('keydown', group, code)
         expect
-          .soft(windowLayoutModifiers(window), `${group} ${code}`)
+          .soft(windowKeys(window).layoutModifiers(), `${group} ${code}`)
           .toEqual(modifier === null ? [] : [modifier])
         send('keyup', 'changed key', code)
-        expect(windowLayoutModifiers(window)).toBeNull()
+        expect(windowKeys(window).layoutModifiers()).toBeNull()
       }
     }
   } finally {

@@ -54,7 +54,10 @@ import {
 /** The browser's `fetch`, or a fake with the same shape. */
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
-/** A failed request, with the code and the user-facing message of the API. */
+/**
+ * A failed request, with the code and the user-facing message of the API.
+ * @internal Exported for tests.
+ */
 export class ApiRequestError extends Error {
   readonly status: number
   readonly code: string

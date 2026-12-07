@@ -6,7 +6,7 @@ import {
   OUTER_REPOSITORY,
   OUTER_WORKSPACE,
 } from '../chat/integration/outer-seed.test-support'
-import { recordedPullRequest } from '../github/recorded-webhooks'
+import { recordedPullRequest } from '../github/recorded-test-webhooks'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { recordRunningEnvironment } from '../lifecycle/start-environment'
 import { encrypt } from '../security/crypto'

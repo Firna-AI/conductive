@@ -14,6 +14,7 @@ export type PromptResult = 'sent' | 'failed' | 'blocked' | 'unavailable'
  * The last access of the member to the repository of the workspace that
  * this tab read. Another workspace of the same repository shows it at
  * once, while the bar reads the access again.
+ * @internal Exported for tests.
  */
 export interface AccessMemory {
   get: () => GitHubCapabilities | undefined

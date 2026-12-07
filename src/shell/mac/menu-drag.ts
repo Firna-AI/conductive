@@ -6,6 +6,7 @@ import { useMacApp } from './mac-app'
 /**
  * The attribute on the root element while a menu is open in the Mac app.
  * The drag styles of `mac.module.css` read it.
+ * @internal Exported for tests.
  */
 export const MENU_OPEN_ATTRIBUTE = 'data-menu-open'
 

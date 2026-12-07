@@ -58,14 +58,6 @@ export function workspaceForShortcut(
   return undefined
 }
 
-export function orgForShortcut(
-  command: ShortcutCommandId,
-  shown: readonly string[],
-): string | undefined {
-  const index = shortcutDigits.findIndex((digit) => command === `org-${digit}`)
-  return shown[index]
-}
-
 export function workspaceRowMove(press: ShortcutPress): 'up' | 'down' | null {
   if (matchesControlKey('Alt+ArrowUp', press)) return 'up'
   if (matchesControlKey('Alt+ArrowDown', press)) return 'down'

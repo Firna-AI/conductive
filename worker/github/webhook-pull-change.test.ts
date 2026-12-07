@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { recordedPullRequest } from './recorded-webhooks'
+import { recordedPullRequest } from './recorded-test-webhooks'
 import { webhookRoute } from './webhook-routing'
 
 const pull = recordedPullRequest.pull_request

@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest'
 import {
   agentPreviewsPath,
   agentPreviewClosePath,
-} from '../../src/shared/agent-previews'
+} from '../../src/shared/agent-previews.test-support'
 import {
   previewPath,
   previewsPath,

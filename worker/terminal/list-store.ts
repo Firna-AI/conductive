@@ -9,6 +9,7 @@ import type { WorkspaceEvent } from '../chat/workspace-events'
 import type { ChatData } from '../chat/types'
 import { HttpError, isRecord } from '../http'
 
+/** @internal Exported for tests. */
 export const TERMINALS_KEY = 'terminals:list'
 
 interface StoredTerminal {

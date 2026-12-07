@@ -30,7 +30,10 @@ const newline = 0x0a
 const backslash = 0x5c
 const decoder = new TextDecoder()
 
-/** Decodes the escaped data of `%output`: `\ooo` stands for one byte. */
+/**
+ * Decodes the escaped data of `%output`: `\ooo` stands for one byte.
+ * @internal Exported for tests.
+ */
 export function decodeOutput(text: Uint8Array): Uint8Array {
   const bytes = new Uint8Array(text.length)
   let length = 0

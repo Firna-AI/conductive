@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { updateShellWorkspace } from '../app-api/feature-workspaces-data'
+import { updateShellWorkspace } from '../app-api/shell-workspace-test-support'
 import { updateWorkspaceTitle } from '../chat/queries'
 import { TEST_TIME } from '../test-support/harness'
 import { setupBackendTests } from './backend-test-hooks'

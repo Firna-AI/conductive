@@ -3,7 +3,10 @@ import { ArrowDown } from 'lucide-react'
 import { useControlSizes } from '../common/touch'
 import styles from './ChatPane.module.css'
 
-/** The spoken name of the button that shows the bottom of the chat. */
+/**
+ * The spoken name of the button that shows the bottom of the chat.
+ * @internal Exported for tests.
+ */
 export const toBottomLabel = 'Scroll to bottom'
 
 /**

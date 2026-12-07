@@ -12,7 +12,10 @@ import type {
 } from './repository-change-types'
 import { readWorkspace } from './workspace-data'
 
-/** A step after the move that fails for this time ends the change. */
+/**
+ * A step after the move that fails for this time ends the change.
+ * @internal Exported for tests.
+ */
 export const AFTER_MOVE_LIMIT_MS = 10 * 60 * 1_000
 
 /** A failed publication, or a failed branch read of the new folder. */

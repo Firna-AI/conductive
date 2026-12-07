@@ -19,7 +19,7 @@ import {
   MentionsProvider,
   type ChatMentions,
 } from '../mentions/MentionsContext'
-import { textOf } from './render-kit'
+import { textOf } from './render-test-kit'
 import { UserBubble } from './TranscriptItem'
 
 const opus: AgentChoice = {

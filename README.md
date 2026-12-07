@@ -135,6 +135,8 @@ under `.wrangler/`, which Git also ignores.
 | `npm run lint`              | Run ESLint, including the 300-line limit of JavaScript, TypeScript, and Astro files |
 | `npm run format:check`      | Check formatting with Prettier                                 |
 | `npm run format`            | Format the files with Prettier                                 |
+| `npm run exports:check`     | Report the files, exports, and types that no other file imports, with Knip |
+| `npm run exports:production` | Report the exports that only tests, test helpers, fakes, or dev pages import, with Knip in production mode |
 
 The program `conductive` of each sandbox is Rust code in a Cargo workspace
 at the repository root. Its crates live under `crates/`, each with the

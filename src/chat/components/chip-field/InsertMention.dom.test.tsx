@@ -8,7 +8,7 @@ import {
   pressInField,
   typeMessage,
 } from '../../../test-support/message-field'
-import { editorOf, selectText } from './attached-field-events'
+import { editorOf, selectText } from './attached-field-events-test-kit'
 import { mountAttachedField } from './attached-field-test-kit'
 import { sampleTree } from './mention-field-test-kit'
 

@@ -7,12 +7,12 @@ import { readBuild } from './build-data'
 import { imageRetryFixture, statusFault } from './retry-test-support'
 import { readOrgImage } from './org-image-data'
 import {
-  insertSourceJob,
   readSourceJob,
   setSourcePhase,
   sourceTokenContext,
   storeSourceGrant,
 } from './image-sources/source-data'
+import { insertSourceJob } from './image-sources/source-job-test-support'
 
 const backendFixture = setupBackendTests()
 const FAILURE =

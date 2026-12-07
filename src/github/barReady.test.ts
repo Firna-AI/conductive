@@ -13,8 +13,8 @@ import { barViewOf, type BarInput } from './barView'
 import { createContinueActions } from './continueActions'
 import { createGitHubActions } from './githubActions'
 import type { GitHubState } from './githubStore'
-import { barWorkspaceStream } from './storeDoubles'
-import { snapshotOf } from './testing'
+import { barWorkspaceStream } from './storeDoubles.test-support'
+import { snapshotOf } from './test-kit'
 
 const target = { orgId: FAKE_IDS.org, workspaceId: FAKE_IDS.workspace }
 const shortly = { timeout: 10_000 }

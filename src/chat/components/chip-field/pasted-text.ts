@@ -1,10 +1,16 @@
 import type { DraftFile } from '../../../app/draft-files'
 import { nameOf } from './attached-files'
 
-/** A paste with at least this many characters becomes an attached file. */
+/**
+ * A paste with at least this many characters becomes an attached file.
+ * @internal Exported for tests.
+ */
 export const PASTE_FILE_CHARACTERS = 2000
 
-/** A paste with at least this many lines becomes an attached file. */
+/**
+ * A paste with at least this many lines becomes an attached file.
+ * @internal Exported for tests.
+ */
 export const PASTE_FILE_LINES = 40
 
 /** The name of the first pasted file of a draft, before its extension. */
@@ -42,6 +48,7 @@ function pasteNumber(name: string): number | null {
  * The name of the next pasted file of a draft: "Pasted text.txt" for the
  * first, then "Pasted text 2.txt" and on, after the highest number that the
  * draft holds. So the chips of two pastes in one draft show different names.
+ * @internal Exported for tests.
  */
 export function pastedFileName(held: readonly DraftFile[]): string {
   const numbers = held.flatMap((item) => pasteNumber(nameOf(item)) ?? [])

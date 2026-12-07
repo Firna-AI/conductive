@@ -4,7 +4,7 @@ import type { BannerState } from '../shared/github'
 import { promptOf } from './barPrompts'
 import { barViewOf, type BarInput, type BarView } from './barView'
 import type { QueueInput } from './queueView'
-import { snapshotOf } from './testing'
+import { snapshotOf } from './test-kit'
 
 const writer: BarInput['capabilities'] = {
   status: 'ready',

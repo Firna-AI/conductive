@@ -4,7 +4,7 @@ import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { routes } from '../../../app/router'
 import { HeldRequests } from '../../../app/test-kit'
-import { loginGone, withSessions } from '../../../chat/state/linked-kit'
+import { loginGone, withSessions } from '../../../chat/state/linked-test-kit'
 import type { FilesTab } from '../../../files/navigation'
 import { sessionPaths } from '../../../shared/sessions'
 import {

@@ -47,6 +47,7 @@ export interface OperatorOrgSwitchRequest {
   endRunningJob?: boolean
 }
 
+/** @internal Exported for tests and the dev pages. */
 export interface OperatorOrgSwitchResponse {
   switch: OperatorProviderSwitch | null
 }

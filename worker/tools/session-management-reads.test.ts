@@ -5,7 +5,7 @@ import {
   agentSessionPath,
   agentMessagePath,
   agentSessionTranscriptPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { DEVICE_TEST_NOW } from '../devices/clock.test-support'
 import { sessionLink } from '../../src/shared/session-link'
 import type { AgentListSessionsResponse } from '../../src/shared/generated/AgentListSessionsResponse'

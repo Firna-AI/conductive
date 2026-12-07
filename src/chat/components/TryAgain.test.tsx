@@ -9,8 +9,8 @@ import { sessionsPath } from '../../shared/sessions'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { recordedChatEvents } from '../../test-support/recorded-chat'
-import { count, failed, recordNaming, turn } from './event-kit'
-import { renderChat } from './render-kit'
+import { count, failed, recordNaming, turn } from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 const org = FAKE_IDS.org
 const ws = FAKE_IDS.workspace

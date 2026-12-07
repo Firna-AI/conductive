@@ -2,7 +2,10 @@ import type { ApiClient } from './api/client'
 import { isRefusal, noteRefusals } from './api/refusals'
 import type { Readable } from './store'
 
-/** The code of the API for a request that a suspended org refuses. */
+/**
+ * The code of the API for a request that a suspended org refuses.
+ * @internal Exported for the dev pages.
+ */
 export const orgSuspendedCode = 'org_suspended'
 
 /**

@@ -22,6 +22,7 @@ const HIDDEN =
   /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u
 const DRAWN: ReadonlySet<string> = new Set(['\t', ' '])
 
+/** @internal Exported for tests. */
 export type LiteralPart =
   | { kind: 'text'; text: string }
   | { kind: 'hidden'; char: string; code: string }
@@ -35,6 +36,7 @@ function codeOf(char: string): string {
 /**
  * Splits text into runs that draw as themselves and single hidden
  * characters, in order. The parts join to the same text.
+ * @internal Exported for tests.
  */
 export function literalParts(text: string): LiteralPart[] {
   const parts: LiteralPart[] = []

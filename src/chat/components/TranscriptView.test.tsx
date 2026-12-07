@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
-import { count } from './event-kit'
-import { renderChat } from './render-kit'
+import { count } from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 const turn = { sessionId: FAKE_IDS.session, turnId: 'turn-1' }
 

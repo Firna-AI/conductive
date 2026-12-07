@@ -6,7 +6,7 @@ import { HeldRequests } from '../../app/test-kit'
 import {
   layOutPoint,
   textNode,
-} from '../../chat/components/chip-field/attached-field-events'
+} from '../../chat/components/chip-field/attached-field-events-test-kit'
 import { attachmentPath } from '../../shared/attachment-paths'
 import { attachmentUploadCompletePath } from '../../shared/messages'
 import { workspacesPath } from '../../shared/workspaces'

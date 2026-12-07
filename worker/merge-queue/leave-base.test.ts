@@ -5,7 +5,7 @@ import {
   OUTER_WORKSPACE,
 } from '../chat/integration/outer-seed.test-support'
 import { requireFeatureResult } from '../features/result'
-import { recordedPullRequest } from '../github/recorded-webhooks'
+import { recordedPullRequest } from '../github/recorded-test-webhooks'
 import { saveGitHubTokens } from '../security/github-tokens'
 import { mergeFixture } from './merge.test-support'
 import {

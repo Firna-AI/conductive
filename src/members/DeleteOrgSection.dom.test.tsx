@@ -20,7 +20,7 @@ import {
   waitFor,
 } from '../test-support/mount'
 import { createMembersApi, type FetchLike } from './api/client'
-import { closeRequests } from './closeRequests'
+import { closeRequests } from './closeRequests.test-support'
 import { DeleteOrgSection } from './DeleteOrgSection'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

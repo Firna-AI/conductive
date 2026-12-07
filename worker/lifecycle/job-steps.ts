@@ -45,7 +45,10 @@ export function closeJobStepsStatement(
     .bind(endedAt, outcome, jobId, ...keep)
 }
 
-/** Opens a step of a build or refresh. The build row gives its kind and org. */
+/**
+ * Opens a step of a build or refresh. The build row gives its kind and org.
+ * @internal Exported for tests.
+ */
 export function openBuildStepStatement(
   db: D1Database,
   buildId: string,

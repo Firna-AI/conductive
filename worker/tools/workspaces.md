@@ -7,8 +7,8 @@ options of the workspace list, and the replay of a create.
 requirements. [Agent tool access](../../docs/protocol/agent-tool-access.md)
 states the reach, the turn rule, and the rights of the sender.
 [Rust tool contracts](../../crates/cnd-runner-interface/src/tools/mod.rs) own the request and reply types.
-[agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the path builders
-`agentWorkspacePath` and `agentWorkspacePaths`.
+[agent-workspaces.test-support.ts](../../src/shared/agent-workspaces.test-support.ts) holds the
+path builders of the tests, `agentWorkspacePath` and `agentWorkspacePaths`.
 
 [Workspace tool calls](../../tools/calls.md#workspaces) lists the CLI and
 MCP calls, the list options, the first session title, and the create request ID.

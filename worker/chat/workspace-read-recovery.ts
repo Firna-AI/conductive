@@ -25,6 +25,7 @@ import {
   type StoredReadState,
 } from './workspace-read-state'
 
+/** @internal Exported for tests. */
 export const READ_STATE_RECOVERY = chatKey('read-state', 'recovery')
 const PAGE_RECORDS = 4
 

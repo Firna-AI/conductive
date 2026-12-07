@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { agentSessionPaths } from '../../src/shared/agent-session-paths'
+import { agentSessionPaths } from '../../src/shared/agent-session-paths.test-support'
 import { chatHistoryPath } from '../../src/shared/events'
 import { sessionLink } from '../../src/shared/session-link'
 import { closeSockets } from '../chat/adapter-sockets.test-support'

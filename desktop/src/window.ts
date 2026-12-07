@@ -16,6 +16,7 @@ export interface WindowDependencies {
   warn(error: unknown): void
 }
 
+/** @internal Exported for tests. */
 export function windowBounds(
   dependencies: Pick<WindowDependencies, 'readState' | 'visible'>,
 ): Rectangle | { width: number; height: number } {

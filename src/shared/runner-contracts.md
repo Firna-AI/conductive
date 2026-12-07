@@ -84,7 +84,7 @@ has had no report yet. The display cut applies only after the workspace
 filter.
 [The skills report](../../docs/protocol/skill-mentions.md#the-skills-report)
 states that report, its limits, and its refresh.
-`runner-transport.ts` defines the Worker's in-memory runner test socket boundary.
+`runner-transport.test-support.ts` defines the Worker's in-memory runner test socket boundary.
 `RunnerConnection` and `RunnerConnector` take the type of the Worker's
 messages.
 Browser response types carry no login and no turn token.

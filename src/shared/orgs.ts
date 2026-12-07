@@ -16,6 +16,7 @@ export interface OrgSummary extends Org {
   deletion?: { deletedAt: Timestamp; deletesAt: Timestamp }
 }
 
+/** @internal Exported for tests and the dev pages. */
 export interface OrgsResponse {
   orgs: readonly OrgSummary[]
 }
@@ -41,6 +42,7 @@ export function readMoveOrgRequest(value: unknown): MoveOrgRequest | null {
   return { orgId: value.orgId.trim(), index: value.index }
 }
 
+/** @internal Exported for tests and the dev pages. */
 export interface OrgResponse {
   org: OrgSummary
 }
@@ -51,6 +53,7 @@ export interface CreateOrgRequest {
   /** GitHub repository IDs from the account list, not app Repository.id values. */
   repositoryIds?: readonly number[]
 }
+/** @internal Exported for tests. */
 export type CreateOrgResponse = OrgResponse
 export interface RenameOrgRequest {
   name: string

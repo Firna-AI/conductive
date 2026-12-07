@@ -7,7 +7,7 @@ import type {
   Repository,
 } from '../shared/org-settings'
 import { BuildCard } from './BuildCard'
-import { check } from './markupCheck'
+import { check } from './markupCheck.test-support'
 import { MemberComputerView } from './MemberComputerView'
 import { OrgRepositoryList } from './MemberRepositoriesTab'
 

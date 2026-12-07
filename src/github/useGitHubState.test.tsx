@@ -16,8 +16,8 @@ import {
   readsOf,
   serveState,
   target,
-} from './storeDoubles'
-import { snapshotOf } from './testing'
+} from './storeDoubles.test-support'
+import { snapshotOf } from './test-kit'
 import { useGitHubState } from './useGitHubState'
 
 function Probe({

@@ -46,6 +46,7 @@ export interface Setup {
  * prefers the side below the anchor. For a surface that prefers the side
  * above, it places the surface in a mirror image of the window, and the
  * result turns back: its top becomes the bottom.
+ * @internal Exported for tests.
  */
 export function surfacePlacement(
   box: Box,

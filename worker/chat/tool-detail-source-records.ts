@@ -2,6 +2,7 @@ import type { ChatData } from './types'
 import { chatKey } from './storage-keys'
 
 const SOURCE_PREFIX = chatKey('output-tool-source', '')
+/** @internal Exported for tests. */
 export const toolSourcePrefix = (streamId: string) =>
   `${chatKey('output-tool-source', streamId)}:`
 

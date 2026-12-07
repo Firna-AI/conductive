@@ -51,7 +51,10 @@ export const COMPLETE_ENDS = [
  */
 export const PART_RETRY_WAITS_MS: readonly number[] = [1_000, 2_000, 4_000]
 
-/** The number of times that a failed part goes again after its first send. */
+/**
+ * The number of times that a failed part goes again after its first send.
+ * @internal Exported for the dev pages.
+ */
 export const PART_RETRIES = PART_RETRY_WAITS_MS.length
 
 /**

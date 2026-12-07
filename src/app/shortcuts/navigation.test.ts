@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 import {
   dividerKey,
-  orgForShortcut,
   stepShortcutItem,
   workspaceForShortcut,
   workspaceRowMove,
@@ -45,7 +44,6 @@ test('counts shown workspace rows and wraps navigation including the next row th
     'first-asking',
   )
   expect(workspaceForShortcut('next-workspace', listPage, '')).toBeUndefined()
-  expect(orgForShortcut('org-2', ['first-org', 'last-org'])).toBe('last-org')
   expect(stepShortcutItem(['low', 'high'], 'high', 1)).toBe('low')
   expect(stepShortcutItem(['first-tab', 'last-tab'], 'first-tab', -1)).toBe(
     'last-tab',

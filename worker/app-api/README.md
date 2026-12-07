@@ -498,7 +498,7 @@ local D1, Durable Objects, and WebSockets, with fake Boat and GitHub.
   in one D1 batch, including creates in flight under the moved tree.
 - [`feature-workspaces-data.ts`](feature-workspaces-data.ts):
   `readWorkspaceTree` and `readWorkspaceMove` read the org's tree and its
-  shown places for reads and notices. `updateShellWorkspace` prepares the
+  shown places for reads and notices. `writeShellWorkspace` prepares the
   guarded metadata write. `writeWorkspaceTree` saves tree moves in one D1
   batch, with current membership and places.
   [`archive-data.ts`](archive-data.ts) keeps Archive, descendant promotion,

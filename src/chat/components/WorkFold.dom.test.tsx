@@ -4,8 +4,8 @@ import type { ChatEvent } from '../../shared/chat-events'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import type { chatFor } from '../state/test-kit'
-import { ended, refused, said, turn, update } from './event-kit'
-import { renderChat, textOf } from './render-kit'
+import { ended, refused, said, turn, update } from './event-test-kit'
+import { renderChat, textOf } from './render-test-kit'
 
 const { message } = workspaceFixtures()
 const asked = message.text

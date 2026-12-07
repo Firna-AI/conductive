@@ -77,6 +77,7 @@ export async function requireMember(
   return member
 }
 
+/** @internal Exported for the account deletion guard in `account.ts`. */
 export function lastAdminError() {
   return new HttpError(
     409,

@@ -131,6 +131,7 @@ function readAutomation(value: unknown): Automation {
   }
 }
 
+/** @internal Exported for the dev pages. */
 export function readAutomationCapabilities(
   value: unknown,
 ): AutomationCapabilities {

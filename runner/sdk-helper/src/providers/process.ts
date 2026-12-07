@@ -10,6 +10,7 @@ export interface ProcessPort {
   close(): void | Promise<void>
 }
 
+/** @internal Exported for tests. */
 export interface ProcessRequest {
   command: string
   args: readonly string[]

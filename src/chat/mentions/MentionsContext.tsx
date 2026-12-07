@@ -15,6 +15,7 @@ import type { MentionSkills, SkillsStore } from './mention-skills'
 /**
  * What the chat reads of the kept files of the workspace: the store of the
  * Files screens fits it. `tree` is null until a tree loads.
+ * @internal Exported for tests.
  */
 export interface MentionFilesSnapshot {
   tree: {

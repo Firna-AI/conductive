@@ -36,6 +36,7 @@ function viewRules(
 /**
  * The size of each picture in each layout, and the scale of each phone. It
  * uses the arithmetic of the mockup, so each picture has the mockup's size.
+ * @internal Exported for the Astro config.
  */
 export function picturesCss(): string {
   return marketingPictureKeys

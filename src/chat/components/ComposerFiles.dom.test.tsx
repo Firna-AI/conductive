@@ -8,7 +8,7 @@ import { accessibleName, queryAllByRole } from '../../test-support/dom-queries'
 import { pickFiles } from '../../test-support/file-picker'
 import { pressInField, typeMessage } from '../../test-support/message-field'
 import { MOUNTED_TEST_TIMEOUT } from '../../test-support/mount'
-import { selectText } from './chip-field/attached-field-events'
+import { selectText } from './chip-field/attached-field-events-test-kit'
 import {
   failedUpload,
   mountComposer,

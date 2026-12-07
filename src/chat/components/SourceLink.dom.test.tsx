@@ -24,7 +24,7 @@ import {
   press,
   waitFor,
 } from '../../test-support/mount'
-import { acceptedIn, LINKED, linkedRecord } from '../state/linked-kit'
+import { acceptedIn, LINKED, linkedRecord } from '../state/linked-test-kit'
 import type { SubscribeToWorkspace } from '../stream/workspace-stream'
 import { WorkspaceChat } from '../WorkspaceChat'
 

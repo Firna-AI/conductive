@@ -10,7 +10,7 @@ import {
   readyFeed,
   render,
   textOf,
-} from './testing'
+} from './test-kit'
 
 function check(
   name: string,

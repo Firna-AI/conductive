@@ -2,6 +2,7 @@ import type { Agent } from '../shared/generated/Agent'
 import { sessionAddressPath } from '../shared/session-link'
 import { INVITE_CODE_ERROR_PARAMETER } from '../shared/waitlist'
 
+/** @internal Exported for tests. */
 export const SETTINGS_TABS = [
   'general',
   'repositories',
@@ -18,6 +19,7 @@ export type AutomationTab = 'automation' | 'runs'
 /**
  * The tabs of the account. Only the Mac app shows This Mac, so a browser
  * shows General at its address.
+ * @internal Exported for tests.
  */
 export const ACCOUNT_TABS = [
   'general',

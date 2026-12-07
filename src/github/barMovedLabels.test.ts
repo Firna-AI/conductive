@@ -4,7 +4,7 @@ import { filterGitHubBanner } from '../shared/output-fields'
 import { MASKED_BASE, MASKED_HEAD } from '../test-support/fixtures/masked-paths'
 import { barViewOf, type BarInput } from './barView'
 import { readBannerResponse } from './githubParse'
-import { snapshotOf } from './testing'
+import { snapshotOf } from './test-kit'
 
 const writer: BarInput['capabilities'] = {
   status: 'ready',

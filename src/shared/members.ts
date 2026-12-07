@@ -49,6 +49,7 @@ export interface MembersResponse {
 export interface InviteMemberRequest {
   email: string
 }
+/** @internal Exported for tests. */
 export interface InviteMemberResponse {
   invite: OrgInvite
 }

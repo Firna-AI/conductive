@@ -6,7 +6,7 @@ import { byRole, queryByRole } from '../../test-support/dom-queries'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { MOUNTED_TEST_TIMEOUT } from '../../test-support/mount'
 import { click, press, settle } from '../test-mount'
-import { openShell } from './settings-shell-kit'
+import { openShell } from './settings-shell-test-kit'
 import { settingsDialog, settingsRow, settingsRows } from './settings-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

@@ -1,7 +1,7 @@
 import type { RunnerToWorkspace } from '../../src/shared/generated/RunnerToWorkspace'
 import type { WorkspaceToRunner } from '../../src/shared/generated/WorkspaceToRunner'
 import type { WorkspaceSocketMessage } from '../../src/shared/events'
-import type { RunnerConnectionRequest } from '../../src/shared/runner-transport'
+import type { RunnerConnectionRequest } from '../../src/shared/runner-transport.test-support'
 import { FakeRunner } from '../test-support/fake-runner'
 import { FakeRunnerConnection } from '../test-support/runner-connection'
 import type { NativeActor } from '../test-support/native-runtime'

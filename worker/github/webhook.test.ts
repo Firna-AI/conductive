@@ -9,7 +9,7 @@ import {
   recordedPush,
   recordedReview,
   recordedStatus,
-} from './recorded-webhooks'
+} from './recorded-test-webhooks'
 import {
   createGitHubHarness,
   MACHINE_ORIGIN,

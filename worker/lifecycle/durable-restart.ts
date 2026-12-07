@@ -5,7 +5,10 @@ import {
 import { HttpError } from '../http'
 import type { DurableLifecycleState } from './durable-types'
 
-/** The runner must be ready again within this time after Restart. */
+/**
+ * The runner must be ready again within this time after Restart.
+ * @internal Exported for tests.
+ */
 export const SOFTWARE_RESTART_LIMIT_MS = 3 * 60 * 1_000
 
 export function workspaceNotRunning(): HttpError {

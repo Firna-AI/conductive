@@ -21,6 +21,7 @@ export function deviceObject(value: unknown): Record<string, unknown> {
     throw new DeviceContractError('Send a valid Mac request.')
   return value
 }
+/** @internal Exported for tests. */
 export function deviceText(value: unknown): string {
   if (typeof value !== 'string')
     throw new DeviceContractError('Complete the Mac request fields.')

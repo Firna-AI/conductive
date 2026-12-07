@@ -137,7 +137,7 @@ A D1 trigger makes the copy fail.
 
 ## Recorded webhooks
 
-[Recorded routing fields](recorded-webhooks.ts) come from the MIT-licensed
+[Recorded routing fields](recorded-test-webhooks.ts) come from the MIT-licensed
 [Octokit webhook examples](https://github.com/octokit/webhooks/tree/main/payload-examples/api.github.com).
 The fixtures retain the payload shapes and use one test installation.
 The push fixture targets the test branch.

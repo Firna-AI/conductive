@@ -7,8 +7,8 @@ import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { recordedChatEvents } from '../../test-support/recorded-chat'
 import { shown } from '../state/test-kit'
-import { turn, update } from './event-kit'
-import { renderChat } from './render-kit'
+import { turn, update } from './event-test-kit'
+import { renderChat } from './render-test-kit'
 
 const org = FAKE_IDS.org
 const ws = FAKE_IDS.workspace

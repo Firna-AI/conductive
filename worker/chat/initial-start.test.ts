@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import type { SendMessageResponse } from '../../src/shared/messages'
 import { sessionPaths } from '../../src/shared/sessions'
-import {
-  markCreationFailed,
-  registerCreationAttempt,
-} from '../lifecycle/creation-attempt-data'
+import { markCreationFailed } from '../lifecycle/creation-attempt-data'
+import { registerCreationAttempt } from '../lifecycle/creation-attempt-test-support'
 import {
   createHarness,
   TEST_TIME,

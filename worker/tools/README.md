@@ -70,7 +70,7 @@ All four lists need only the workspace token. They need no active turn.
 ## Session reads
 
 The [session call contract](../../docs/protocol/session-calls.md) gives the access and replies.
-`agentSessionsPath` and `agentSessionTranscriptPath` in [agent-session-paths.ts](../../src/shared/agent-session-paths.ts) build the machine paths.
+The tests build the machine paths with `agentSessionsPath` and `agentSessionTranscriptPath` in [agent-session-paths.test-support.ts](../../src/shared/agent-session-paths.test-support.ts).
 The reserved workspace path value `current` resolves to the calling workspace from its token.
 No new sandbox credential supplies that ID.
 The handler and the real target object both check the target's org and the org's active state.
@@ -261,7 +261,7 @@ The real-object route tests live in [worker/features](../features/).
 - [workspace-tree.ts](../../src/shared/workspace-tree.ts) places live rows with their shown section, parent, and depth.
 - [workspace-write-composition.ts](workspace-write-composition.ts) runs a rename, a move, a retarget, or an archive as the sender.
 - [workspace-create-composition.ts](workspace-create-composition.ts) completes a create and its replay.
-- [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the workspace path builders.
+- [agent-workspaces.test-support.ts](../../src/shared/agent-workspaces.test-support.ts) holds the workspace path builders of the tests.
 - [services.ts](services.ts) defines the lifecycle and active-turn integration boundary.
 - [session-routes.ts](session-routes.ts) parses the machine session routes and read query options, and sends management to `manageSession`.
 - [session-watch-route.ts](session-watch-route.ts) reads the calling turn and its Stop nonce. It takes the time from the tool handler clock before registration and sends it to `recordSessionWatchWaiting` after a `watching` result.
@@ -278,6 +278,6 @@ The real-object route tests live in [worker/features](../features/).
 - [calling-turn.ts](calling-turn.ts) holds `requireCallingToolTurn`, which reads the stored calling turn of a write and checks the current membership of its sender.
 - [section-routes.ts](section-routes.ts) and [preview-routes.ts](preview-routes.ts) match the section and preview routes and read their inputs.
 - [section-composition.ts](section-composition.ts) calls the app's `featureSectionWrite` as the sender and shapes its reply.
-- [agent-sections.ts](../../src/shared/agent-sections.ts) and [agent-previews.ts](../../src/shared/agent-previews.ts) hold the section and preview paths.
+- [agent-sections.test-support.ts](../../src/shared/agent-sections.test-support.ts) and [agent-previews.test-support.ts](../../src/shared/agent-previews.test-support.ts) hold the section and preview paths of the tests.
 - [Rust tool contracts](../../crates/cnd-runner-interface/src/tools/mod.rs) own the request and reply types. The generator writes their TypeScript under `src/shared/generated/`.
 - [Sandbox tools](../../tools/README.md) describe the commands and runtime environment.

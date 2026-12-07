@@ -20,9 +20,13 @@ import type { parseRunnerTransport } from './runner-input'
 import { chatKey } from './storage-keys'
 import type { ActiveRunner } from './types'
 
-/** A connection marks its runner work only this long after its hello. */
+/**
+ * A connection marks its runner work only this long after its hello.
+ * @internal Exported for tests.
+ */
 export const RUNNER_WORK_WATCH_MS = 30_000
 
+/** @internal Exported for tests. */
 export const RUNNER_WORK_MARK_KEY = chatKey('runner-work', 'current')
 
 type RunnerTransport = ReturnType<typeof parseRunnerTransport>

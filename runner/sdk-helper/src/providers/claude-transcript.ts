@@ -1,7 +1,10 @@
 import { mkdir, readdir, rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
-/** Claude replaces each character outside A-Z, a-z, and 0-9 with a hyphen. */
+/**
+ * Claude replaces each character outside A-Z, a-z, and 0-9 with a hyphen.
+ * @internal Exported for tests.
+ */
 export function claudeProjectFolder(cwd: string): string {
   return cwd.replace(/[^a-zA-Z0-9]/gu, '-')
 }

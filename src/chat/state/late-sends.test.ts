@@ -5,7 +5,7 @@ import {
   isSend as isMemberSend,
   memberChat,
   streamLinked,
-} from './linked-kit'
+} from './linked-test-kit'
 import { chatFor } from './test-kit'
 
 const id = FAKE_IDS.session

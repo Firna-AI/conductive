@@ -29,7 +29,7 @@ import {
   firstTerminal,
   openTerminals,
   terminalTabs,
-} from '../workspace/tools/terminal-tabs-kit'
+} from '../workspace/tools/terminal-tabs-test-kit'
 import { terminalHref, toolHref } from '../workspace/tools/tool-address'
 import { currents, socketsOf } from '../workspace/wiring-test-kit'
 import { openPaletteTab, palette } from './palette-test-kit'

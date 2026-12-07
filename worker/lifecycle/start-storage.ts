@@ -19,6 +19,7 @@ import type {
 
 export const START_JOB_KEY = 'lifecycle:start-job'
 const JOB = START_JOB_KEY
+/** @internal Exported for tests. */
 export const START_RESULT_KEY = 'lifecycle:start-result'
 const RESULT = START_RESULT_KEY
 const CREATE_RESULT = 'lifecycle:create-result'

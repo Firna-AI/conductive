@@ -11,6 +11,7 @@ import type { TerminalRoute } from './terminalRoute'
 import type { ConnectTerminal } from './TerminalScreen'
 import { useTerminals, type Terminals } from './useTerminals'
 
+/** @internal Exported for tests and the dev pages. */
 export interface TerminalToolProps {
   workspace: ToolWorkspace
   connect: ConnectTerminal
@@ -64,6 +65,7 @@ export type TerminalToolViewProps = Omit<TerminalToolProps, 'workspace'> & {
  * sandbox, with their tabs. It reads the terminal state, and connects only
  * when the terminal is ready. A running sandbox makes a waiting or loading
  * terminal read its state again.
+ * @internal Exported for tests and the dev pages.
  */
 export function TerminalTool(props: TerminalToolProps) {
   return <OwnTerminals key={workspaceKey(props.workspace)} {...props} />

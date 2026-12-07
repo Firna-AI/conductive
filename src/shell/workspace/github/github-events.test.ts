@@ -15,8 +15,8 @@ import {
   readsOf,
   shown,
   target,
-} from '../../../github/storeDoubles'
-import { snapshotOf } from '../../../github/testing'
+} from '../../../github/storeDoubles.test-support'
+import { snapshotOf } from '../../../github/test-kit'
 import type {
   WorkspaceEventEnvelope,
   WorkspaceSocketMessage,

@@ -14,6 +14,7 @@ import type { ComputerStopTaskState } from './computer-stop-task'
 import type { StartRecordEntry, StartRecordMeta } from './start-record-buffer'
 import type { StoredStartAfterStop } from './start-after-stop'
 
+/** @internal Exported for tests. */
 export interface WorkspaceValues {
   archive: WorkspaceArchiveState
   lifecycle: DurableLifecycleState

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { TEST_TIME } from '../test-support/harness'
-import { recordedPullRequest, recordedPush } from './recorded-webhooks'
+import { recordedPullRequest, recordedPush } from './recorded-test-webhooks'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 let harness: GitHubTestHarness

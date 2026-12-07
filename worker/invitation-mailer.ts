@@ -6,6 +6,7 @@ import { createMailSender } from './mail-sender'
 import { errorSummary } from './warning-values'
 import { warnWorker } from './warnings'
 
+/** @internal Exported for tests. */
 export interface InvitationEmail {
   id: string
   email: string

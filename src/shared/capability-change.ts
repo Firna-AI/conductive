@@ -13,6 +13,7 @@ export type CapabilityChangeNote = {
   changes: CapabilityChange[]
 }
 
+/** @internal Exported for tests. */
 export function capabilityChangeNoteWords(
   member: MessageSender,
   changes: readonly CapabilityChange[],

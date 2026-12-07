@@ -12,7 +12,7 @@ import { retryMessagePath, sessionPaths } from '../../shared/sessions'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
 import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import { record, text } from '../api/json'
-import { sessionMarkup, textOf } from '../components/render-kit'
+import { sessionMarkup, textOf } from '../components/render-test-kit'
 import {
   askedText,
   isSend,
@@ -23,7 +23,7 @@ import {
   pendingIn,
   streamLinked,
   type MemberChat,
-} from './linked-kit'
+} from './linked-test-kit'
 import { chatFor, opensSession, shown } from './test-kit'
 
 const org = FAKE_IDS.org

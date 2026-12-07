@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { readRequest } from './read-request'
-import { readOutput } from './read-output'
+import { readOutput } from './read-output.test-support'
 
 it('preserves fast model requests and speed reports across the helper boundary', () => {
   const choice = { agent: 'codex', model: 'test-model', effort: 'high' }

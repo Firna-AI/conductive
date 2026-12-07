@@ -12,7 +12,7 @@ import {
 } from '../../../test-support/message-field'
 import { press } from '../../../test-support/mount'
 import { FakeSkills, sampleSkills } from '../../mentions/skills-test-kit'
-import { clip, editorOf } from './attached-field-events'
+import { clip, editorOf } from './attached-field-events-test-kit'
 import { mountMentionField } from './mention-field-test-kit'
 
 const draft = 'Run /plans, then /codex-tests and /tmp now'

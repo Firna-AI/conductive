@@ -22,7 +22,10 @@ function level(effort: Effort): ClaudeEffortLevel | null {
   return effort
 }
 
-/** The `query()` options that start a Claude session at an effort. */
+/**
+ * The `query()` options that start a Claude session at an effort.
+ * @internal Exported for tests.
+ */
 export function claudeStartOptions(
   effort: Effort,
 ): Pick<Options, 'effort' | 'thinking' | 'settings'> {

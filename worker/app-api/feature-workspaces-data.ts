@@ -13,6 +13,7 @@ import {
 } from './shell-guard'
 import { shellSections } from './shell-data'
 
+/** @internal Exported for tests. */
 export async function readWorkspaceTree(db: D1Database, orgId: string) {
   const [stored, sections, entries] = await Promise.all([
     shellRead(
@@ -223,12 +224,4 @@ export async function writeShellWorkspace(
     updated: result[0].meta.changes > 0,
     workspaceIds: result[0].results.map(({ id }) => id),
   }
-}
-
-/** Renames or moves a workspace, and says whether the write changed it. */
-export async function updateShellWorkspace(
-  db: D1Database,
-  input: Parameters<typeof writeShellWorkspace>[1],
-): Promise<boolean> {
-  return (await writeShellWorkspace(db, input)).updated
 }

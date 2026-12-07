@@ -8,7 +8,7 @@ import { FAKE_TIME } from '../test-support/fixtures/core'
 import type { GitHubState } from './githubStore'
 import { PullRequestBar } from './PullRequestBar'
 import { PullRequestRow } from './PullRequestRow'
-import { controlsOf, feedOf, snapshotOf } from './testing'
+import { controlsOf, feedOf, snapshotOf } from './test-kit'
 
 function mountActions(view: 'desktop' | 'phone', state: GitHubState) {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

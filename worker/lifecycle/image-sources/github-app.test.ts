@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { StreamedBody } from '../../github/streamed-body'
+import { StreamedBody } from '../../github/streamed-body.test-support'
 import { installationToken, revokeInstallationToken } from './github-app'
 import {
   accessFailure,

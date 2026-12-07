@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
-import { agentSessionPaths } from '../../src/shared/agent-session-paths'
+import { agentSessionPaths } from '../../src/shared/agent-session-paths.test-support'
 import { sessionLink } from '../../src/shared/session-link'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import { toolSessionWorkspace } from './session-access'

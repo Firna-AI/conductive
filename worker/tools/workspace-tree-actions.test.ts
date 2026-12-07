@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
-import { agentWorkspacePaths } from '../../src/shared/agent-workspaces'
+import { agentWorkspacePaths } from '../../src/shared/agent-workspaces.test-support'
 import { outerWorkerBundle } from '../chat/integration/outer-runtime.test-support'
 import {
   OTHER_WORKSPACE,

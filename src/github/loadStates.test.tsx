@@ -4,7 +4,7 @@ import { ChecksList } from './ChecksList'
 import type { GitHubFeed } from './githubStore'
 import { PullRequestBar } from './PullRequestBar'
 import { PullRequestRow } from './PullRequestRow'
-import { buttonsIn, feedOf, render, textOf } from './testing'
+import { buttonsIn, feedOf, render, textOf } from './test-kit'
 
 /** Each screen as the app lays it out: the bar or the row over the Checks tab. */
 function renderScreens(github: GitHubFeed) {

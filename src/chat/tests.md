@@ -389,7 +389,7 @@ mention, and a drop inside the dragged text keeps it.
 `components/chip-field/attached-field-test-kit.tsx` mounts the field with
 a store of draft files and an owner that can show another draft, and with
 the files of a workspace when a test gives a tree.
-`components/chip-field/attached-field-events.ts` drives the selection, the
+`components/chip-field/attached-field-events-test-kit.ts` drives the selection, the
 clipboard, and the drags of the field, and lays out a point, which
 happy-dom cannot do.
 `components/chip-field/mention-field-test-kit.tsx` mounts the field with the

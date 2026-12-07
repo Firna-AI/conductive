@@ -8,6 +8,7 @@ import {
   DESKTOP_SESSION_COOKIE,
 } from '../../worker/security/desktop-contract.js'
 
+/** @internal Exported for tests. */
 export interface DesktopCookie {
   url: string
   name: string
@@ -19,6 +20,7 @@ export interface DesktopCookie {
   expirationDate: number
 }
 
+/** @internal Exported for tests. */
 export function handoffToken(address: string): string | undefined {
   return new RegExp(
     `^${DESKTOP_CALLBACK}#token=([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$`,

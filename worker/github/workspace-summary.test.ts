@@ -5,7 +5,7 @@ import { workspacesPath } from '../../src/shared/workspaces'
 import { TEST_TIME } from '../test-support/harness'
 import { readWorkspace, workspaceView } from '../lifecycle/workspace-data'
 import { HEAD_SHA, passedRun } from './fake-pull'
-import { recordedStatus } from './recorded-webhooks'
+import { recordedStatus } from './recorded-test-webhooks'
 import { createGitHubHarness, type GitHubTestHarness } from './test-harness'
 
 let harness: GitHubTestHarness

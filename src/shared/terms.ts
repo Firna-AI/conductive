@@ -6,6 +6,7 @@ import { INVITE_CODE_PARAMETER } from './waitlist'
 /**
  * The revision of a Terms text: `terms-` and a digest of the whole document.
  * A change to any word gives a new revision, so nobody sets it by hand.
+ * @internal Exported for tests.
  */
 export function termsRevision(document: LegalDocument): string {
   return `terms-${textDigest(JSON.stringify(document))}`

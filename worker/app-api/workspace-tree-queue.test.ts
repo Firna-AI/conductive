@@ -1,11 +1,8 @@
 import { expect, it } from 'vitest'
 import { queueId } from '../merge-queue/contracts'
 import { TEST_TIME } from '../test-support/harness'
-import {
-  readWorkspaceMove,
-  readWorkspaceTree,
-  updateShellWorkspace,
-} from './feature-workspaces-data'
+import { readWorkspaceMove, readWorkspaceTree } from './feature-workspaces-data'
+import { updateShellWorkspace } from './shell-workspace-test-support'
 import {
   setupShellListTests,
   type ShellListFixture,

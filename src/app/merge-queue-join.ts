@@ -106,6 +106,7 @@ export function joinCheck(workspace: Workspace, facts: QueueFacts): JoinCheck {
 /**
  * Whether the viewer may take an entry out of the queue: write access, as
  * for Merge (decision 221). A layer that merges cannot leave.
+ * @internal Exported for tests.
  */
 export function mayRemove(workspace: Workspace): boolean {
   return (

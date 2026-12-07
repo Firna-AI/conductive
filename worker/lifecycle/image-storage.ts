@@ -43,6 +43,7 @@ export function readBuildStorage(
 /**
  * Measure the root file system before the home folder restore can finish.
  * Accounts without a disk line use the available bytes that df reports.
+ * @internal Exported for tests.
  */
 export const STORAGE_COMMAND =
   'df --block-size=1 --output=size,used,avail -- / | tail -n 1'
@@ -53,7 +54,10 @@ export interface ImageStorage {
   freeBytes: number
 }
 
-/** Reads the last line of `STORAGE_COMMAND`, or null when it is not valid. */
+/**
+ * Reads the last line of `STORAGE_COMMAND`, or null when it is not valid.
+ * @internal Exported for tests.
+ */
 export function readImageStorage(stdout: string): ImageStorage | null {
   const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s*$/.exec(stdout)
   if (!match) return null

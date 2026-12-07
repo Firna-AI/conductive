@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BannerState } from '../shared/github'
 import { barViewOf, type BarInput, type BarView } from './barView'
-import { snapshotOf } from './testing'
+import { snapshotOf } from './test-kit'
 
 const writer: BarInput['capabilities'] = {
   status: 'ready',

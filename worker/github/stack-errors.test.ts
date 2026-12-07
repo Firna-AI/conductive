@@ -14,7 +14,7 @@ import {
   repository,
   stackRepository,
 } from './stack-client.test-support'
-import { StreamedBody } from './streamed-body'
+import { StreamedBody } from './streamed-body.test-support'
 
 const list = (fetch: HttpFetch) =>
   listPullRequestStacks(fetch, memberToken, repository, 3)

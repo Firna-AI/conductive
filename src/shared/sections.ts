@@ -15,9 +15,11 @@ export interface Section {
   isDefault: boolean
   collapsed: boolean
 }
+/** @internal Exported for tests and the dev pages. */
 export interface SectionsResponse {
   sections: readonly Section[]
 }
+/** @internal Exported for the dev pages. */
 export interface SectionResponse {
   section: Section
 }

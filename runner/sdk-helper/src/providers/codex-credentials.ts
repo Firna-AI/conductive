@@ -154,26 +154,3 @@ async function privateDirectory(path: string): Promise<void> {
 function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && 'code' in error && error.code === code
 }
-
-export async function clearCodexCredentials(home: string): Promise<void> {
-  let sessions
-  try {
-    sessions = await readdir(sessionHomes(home), { withFileTypes: true })
-  } catch (error) {
-    if (hasCode(error, 'ENOENT')) return
-    throw error
-  }
-  await Promise.all(
-    sessions
-      .filter((session) => session.isDirectory())
-      .map(async (session) => {
-        const directory = join(sessionHomes(home), session.name)
-        const files = await readdir(directory)
-        await Promise.all(
-          files
-            .filter(isCredentialFile)
-            .map((name) => rm(join(directory, name), { force: true })),
-        )
-      }),
-  )
-}

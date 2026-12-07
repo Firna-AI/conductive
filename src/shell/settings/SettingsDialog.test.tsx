@@ -10,7 +10,7 @@ import {
   requestDialogClose,
 } from '../../test-support/mount'
 import { click, press, settle } from '../test-mount'
-import { openShell } from './settings-shell-kit'
+import { openShell } from './settings-shell-test-kit'
 import { settingsDialog, settingsGroup, settingsRow } from './settings-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

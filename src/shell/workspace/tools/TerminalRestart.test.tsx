@@ -15,7 +15,7 @@ import {
 import { settle } from '../../test-mount'
 import { emit, lastEvent } from '../kept-test-kit'
 import { openTab, socketsOf } from '../wiring-test-kit'
-import { firstTerminal, terminalTabs } from './terminal-tabs-kit'
+import { firstTerminal, terminalTabs } from './terminal-tabs-test-kit'
 import { toolHref } from './tool-address'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })

@@ -12,12 +12,12 @@ import { installationToken, revokeInstallationToken } from './github-app'
 import { fetchSourceCommand, finalizeSourceCommand } from './native-command'
 import { parallelFixture } from './parallel-test-support'
 import {
-  insertSourceJob,
   readSourceJob,
   setSourcePhase,
   sourceTokenContext,
   storeSourceGrant,
 } from './source-data'
+import { insertSourceJob } from './source-job-test-support'
 
 let harness: TestHarness
 beforeAll(async () => {

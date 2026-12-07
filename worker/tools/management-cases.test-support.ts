@@ -1,19 +1,19 @@
 import {
   agentPreviewClosePath,
   agentPreviewsPath,
-} from '../../src/shared/agent-previews'
-import { agentSectionDeletePath } from '../../src/shared/agent-sections'
+} from '../../src/shared/agent-previews.test-support'
+import { agentSectionDeletePath } from '../../src/shared/agent-sections.test-support'
 import {
   agentMessagePath,
   agentSessionPath,
   agentSessionPaths,
   agentSessionsPath,
-} from '../../src/shared/agent-session-paths'
+} from '../../src/shared/agent-session-paths.test-support'
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 import {
   agentWorkspacePath,
   agentWorkspacePaths,
-} from '../../src/shared/agent-workspaces'
+} from '../../src/shared/agent-workspaces.test-support'
 
 interface ToolRouteCase {
   name: string

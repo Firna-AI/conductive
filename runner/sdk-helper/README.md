@@ -165,7 +165,7 @@ The Rust runner drives the helper directly. The release contains no separate run
 - [json-lines.ts](src/json-lines.ts) frames complete UTF-8 JSON lines.
 - [text-lines.ts](src/text-lines.ts) splits UTF-8 input into lines at LF only, for both JSON-line readers.
 - [process.ts](src/providers/process.ts) starts the Codex App Server and reads its output lines.
-- [read-request.ts](src/read-request.ts) and [read-output.ts](src/read-output.ts) validate boundary data.
+- [read-request.ts](src/read-request.ts) validates boundary data. The tests read the helper output with [read-output.test-support.ts](src/read-output.test-support.ts).
 - [claude.ts](src/providers/claude.ts) and [codex.ts](src/providers/codex.ts) start the two adapters.
 - [skills.ts](src/skills.ts) caches skill discovery from Claude folders and the Codex app server or fallback folders.
 - [skill-org.ts](src/skill-org.ts) lists the org skills of the copy for each agent.

@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 
 import { OUTER_WORKSPACE } from '../chat/integration/outer-seed.test-support'
 import { HEAD_SHA, passedRun } from '../github/fake-pull'
-import { recordedPullRequest } from '../github/recorded-webhooks'
+import { recordedPullRequest } from '../github/recorded-test-webhooks'
 import { BASE_CHANGE_JOB_KEY } from '../lifecycle/base-change-job'
 import { heldOperation } from '../test-support/held-operation'
 import { mergeFixture, TRUNK_HEAD } from './merge.test-support'

@@ -20,6 +20,7 @@ export interface ToolDetailState extends ToolHeldState {
 
 export type ToolDetailOwner = Pick<ChatTransaction, 'output' | 'workspaceId'>
 
+/** @internal Exported for tests. */
 export function toolDetailContext(workspaceId: string, streamId: string) {
   return JSON.stringify(['runner-tool-detail', workspaceId, streamId])
 }

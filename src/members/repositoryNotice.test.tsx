@@ -6,7 +6,7 @@ import type {
 } from '../shared/org-settings'
 import { FakeApiServer } from '../test-support/fake-api'
 import { createMembersApi } from './api/client'
-import { check } from './markupCheck'
+import { check } from './markupCheck.test-support'
 import { MemberComputerView } from './MemberComputerView'
 import { MemberRepositoriesTab } from './MemberRepositoriesTab'
 import noticeStyles from './ui/Notice.module.css'

@@ -1,4 +1,4 @@
-import { recordedPullRequest } from './recorded-webhooks'
+import { recordedPullRequest } from './recorded-test-webhooks'
 import type { RepositoryGitHub } from './fake-repository'
 
 export const HEAD_SHA = recordedPullRequest.pull_request.head.sha

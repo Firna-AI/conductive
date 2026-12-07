@@ -10,7 +10,7 @@ import {
   render,
   snapshotOf,
   textOf,
-} from './testing'
+} from './test-kit'
 
 const checksHref = '/acme/checkout-autocomplete/checks'
 

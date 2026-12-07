@@ -1,7 +1,10 @@
 import { buildSnapshotStatement } from './build-data'
 import { buildLogStatements } from './build-log-statements'
 
-/** The log lines of the snapshot step of a build or refresh. */
+/**
+ * The log lines of the snapshot step of a build or refresh.
+ * @internal Exported for tests.
+ */
 export const SNAPSHOT_START_LOG = 'Saving the cloud computer image.\n'
 export const SNAPSHOT_DONE_LOG = 'Saved the cloud computer image.\n'
 
