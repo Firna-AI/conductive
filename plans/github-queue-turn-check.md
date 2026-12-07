@@ -66,8 +66,82 @@ Depends on: none
       `nodejs_als` to each Miniflare setup that needs it.
 - [x] Test: a GitHub request in a queue turn fails in the test mode, and
       a request in an outside call or after the turn does not.
-- [ ] Run the Worker suite. Move each reported request outside with
-      `turn.outside`.
+- [x] Run the Worker suite. It reported one request: the GitHub token
+      revocation of an image build cleanup. Evidence:
+      `.context/queue-check/worker-suite.log`.
+- [ ] Apply the answer to decision 1 below, so that
+      `worker/lifecycle/image-job-time-limit.test.ts` passes.
+
+### Decision 1. Image cleanup revokes a token in the queue
+
+- **Severity:** Medium. **Effort:** Small.
+- **Source:** Implementation.
+- **Category:** Test.
+- **Location:** `worker/lifecycle/workspace-alarm.ts:74`, the call
+  `input.images.alarm()`. `worker/lifecycle/image-sources/cleanup.ts:36`,
+  the call `revokeInstallationToken`.
+- **Terms:**
+  - **Image coordinator:** the workspace object named
+    `org-image:<orgId>`. It builds and refreshes the cloud computer image
+    of one org. It has no sessions and no chat.
+  - **Source token:** a GitHub App installation token that an image build
+    uses to copy repositories. The build cleanup revokes it with a GitHub
+    request.
+- **Background:**
+  - The image coordinator uses the same object class as a workspace, so
+    it has a chat queue too. Its alarm and `scheduleImage` run in that
+    queue, one at a time.
+  - The Worker calls `scheduleImage` when a build or a refresh starts,
+    also for a member request.
+  - The alarm runs one image step in a queue turn. It makes Boat calls
+    and, at cleanup, the source token revocation in that turn.
+  - The cleanup has five callers: two in `image-builds.ts`, and one each
+    in `image-build-failure.ts`, `build-execution.ts`, and
+    `image-timers.ts`.
+  - The new check fails a test when a GitHub request starts in a queue
+    turn. With it on, the whole Worker suite passes, except
+    `image-job-time-limit.test.ts`. That test reaches the revocation in
+    the coordinator alarm.
+- **Problem:** The revocation holds the coordinator's chat queue, so the
+  check fails one test. The coordinator has no chat, so no chat read,
+  chat event, or Stop waits for it. Only a `scheduleImage` call waits, as
+  it already waits for the Boat calls of the same step.
+- **Impact if no action:** The test fails, so the gate is red and the
+  pull request cannot merge.
+- **Root question:** How does the image coordinator revoke a source
+  token without the check failing, and without a new risk to its image
+  steps?
+- **Options:**
+  - **A.** Leave the image coordinator out of the check. Its alarm runs
+    the image step without the mark, through `runUnmarked`, with a comment
+    that says the queue holds no chat. A `scheduleImage` call still waits
+    for the revocation, as today. A later GitHub request in the
+    coordinator is not checked. Effort: Small.
+  - **B.** Send only the revocation through `turn.outside`. Pass the
+    outside call from the alarm through the image runtime to
+    `revokeSourceToken`, for each of the five callers. A `scheduleImage`
+    call can then run during the revocation. The cleanup writes after the
+    revocation are conditional on the stored token, but the image step
+    state needs a check that a schedule during the call is safe. Effort:
+    Medium.
+  - **C.** Send the whole image step through `turn.outside`. One change
+    in `runWorkspaceAlarm`. A `scheduleImage` call can then run during
+    any part of the step, also its Boat calls and its state writes. It
+    needs a guard on the coordinator state, like the start guard of a
+    workspace start. Effort: Medium.
+- **Left out:**
+  - Change nothing: the test stays red, so the gate fails.
+  - A separate object class for the image coordinator, without a chat
+    queue: it adds a class, a migration, and RPC hops for no chat gain.
+- **Wider fix:** None. The new check is the wider fix of the class.
+- **Previous examples:** `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`
+  lists other lifecycle work that holds the queue during Boat calls,
+  among them the image steps.
+- **Recommendation:** A. The coordinator has no chat to protect, and its
+  Boat calls already hold the queue for longer than the revocation.
+- **Action:** ask the user, because option A narrows the approved check,
+  which option B of the follow-up item does not name, and B and C trade
+  a race risk for a small gain.
 - [x] Check that the production build keeps `node:async_hooks` as a
       runtime import.
 
