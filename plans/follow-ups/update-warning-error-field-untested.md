@@ -1,10 +1,10 @@
 # Update warnings can drop their error unseen
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Outside the scope.
+- **Kind:** Fix after merge.
 - **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, the check of review finding 7.
 - **Location:** `crates/cnd-cli/src/update/engine.rs` (warnings at lines 85 and 97), `crates/cnd-cli/src/update/repair.rs` (warnings at lines 28, 46, and 59), `crates/cnd-cli/src/update/_tests_/warned_parts.rs` (`PartLayer` and `PartField`), `crates/cnd-cli/src/update/_tests_/warning_tests.rs`, `crates/cnd-cli/src/update/_tests_/repair_tests.rs`.
-- **Reason:** The branch that found it changed only the repository watcher of the runner, not the update code of the CLI.
+- **Reason:** The branch that found it did not change the update code of `cnd-cli`, and on 7 December 2026 Cal chose C and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
 
 - **Source:** Review. **Category:** Test.
 - **Terms:**
@@ -28,7 +28,8 @@
 - **Wider fix:** C. It removes the wrong case at these call sites, so no test of the field is needed there.
 - **Previous examples:** The watcher warning of 2 December 2026 in `crates/cnd-runner/src/watcher/linux.rs`. Its tests missed the error field until the shared check `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checked it.
 - **Related:**
-  - `plans/follow-ups/mutation-check-of-changed-lines.md`: the same class, a line that no test protects. Its mutation run would catch a dropped field on a changed line.
+  - `plans/follow-ups/mutation-check-of-changed-lines.md`: the same class, a line that no test protects. Cal chose its option C on 7 December 2026: a report of the mutation score on each pull request. That report may not show a dropped field, because a mutation tool such as `cargo-mutants` may not change the arguments of a macro call such as `tracing::warn!`.
   - `plans/follow-ups/update-parallel-part-repair.md`: its option B rewrites `restore_parts`, which holds the warnings at `repair.rs` lines 46 and 49, and the order that the `WarnedParts` tests check.
 - **Recommendation:** C. It keeps the cause in each update warning without new tests, at a Small cost, and C best protects the codebase.
-- **Action:** Fix after merge, apply C, because the change is in the update code of `cnd-cli`, outside the files of this branch.
+- **Action:** fix after merge, apply C, because Cal chose it on 7 December 2026.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, C. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

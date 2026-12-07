@@ -1,10 +1,10 @@
 # A repaired folder stays without a watch
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Needs decision.
+- **Kind:** Fix after merge.
 - **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, review finding 1.
 - **Location:** `crates/cnd-runner/src/watcher/linux.rs` (`add_folder` line 58, `skip_reason` line 108, the new-folder branch of `LinuxWatch::changed` line 159), `crates/cnd-runner/src/watcher/boundary.rs` (`RepositoryWatch` and `WatchDriver`), `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop line 112, its restore reopen line 134), `crates/cnd-runner/src/_tests_/watcher/support.rs` and `mod.rs` (the test fakes and the virtual-clock tests), `crates/cnd-runner/tests/repository/watch_tests.rs` and `watch_support.rs`.
-- **Reason:** Cal chose a skip that does not see changes in an unreadable folder. A recovery after a permission repair adds behaviour that needs his decision.
+- **Reason:** On 7 December 2026, Cal chose B and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
 
 - **Source:** Review. **Category:** Product bug.
 - **Terms:**
@@ -12,7 +12,7 @@
   - **Skipped folder:** a folder that the watcher cannot add a watch to, because the runner's user cannot read it or cannot reach it. The watcher logs one warning for it and adds no watch on it or below it. A folder that the user can read but not enter keeps its own watch, and each of its child folders is skipped with its own warning.
 - **Background:**
   - On 2 December 2026, folders under `.context/` that agents had made with `sudo`, owned by root with mode `700`, stopped the runner at each start with `Permission denied`. Cal chose the fix: "Skip a folder that the watcher cannot read, and log a warning. The runner then keeps running, but it does not see changes in that folder."
-  - "Files and changes" in `docs/protocol/workspace-tools.md` says at line 119: "The agent runner watches the repository and reports both lists." Lines 124 to 133 add that the runner watches the live folder again after a restore. No requirement says what happens to a skipped folder.
+  - "Files and changes" in `docs/protocol/workspace-tools.md` says at line 122: "The agent runner watches the repository and reports both lists." Lines 127 to 136 add that the runner watches the live folder again after a restore. No requirement says what happens to a skipped folder.
   - The watcher adds watches when it opens: at runner start, at the restore reopen, and at each new runner round, such as after a repository move or an idle update that installs no newer release. It also adds them for a new or moved-in folder, and for the whole tree after an inotify queue overflow.
   - A skipped folder gets no retry. A `chmod` or `chown` that makes it readable sends one `ATTRIB` event to the watch of its parent. That event starts one file scan, but the watcher adds no watch.
   - A kernel test as a normal user, with the watcher's flags, showed this: a folder with mode `000` gave `EACCES`, a `chmod 755` gave one `ATTRIB` event on the parent, and a later write inside the folder gave no event.
@@ -31,12 +31,13 @@
   - **E.** Open the whole watch again from the service. `WatchDriver::open` reports whether it skipped a folder, and the `monitor` loop opens the watch again after a growing delay while a folder stays skipped, as the restore path does. It changes `WatchDriver::open`, its test fakes, and `TrackingDriver` in `watch_tests.rs`. It reuses a tested path, but it walks the whole tree on each try, and one workspace held about 17,300 watches. Effort: Medium.
 - **Left out:** A start error again, because it brings back the restart loop. Higher runner privileges, such as `CAP_DAC_READ_SEARCH`, because the runner would then watch the root-owned trees, use watches from the shared limit of 65,536, and replace the chosen skip. An app notice or a refresh control, because Cal ruled out changes to the runner messages, the Worker, and the app.
 - **Wider fix:** B. The pending set gives every path that adds watches the same recovery.
-- **Previous examples:** Commit `84bdcb29e` (11 November 2026) made the runner watch the live repository folder again after a disk restore, with the rule at lines 124 to 133 of `docs/protocol/workspace-tools.md`.
+- **Previous examples:** Commit `84bdcb29e` (11 November 2026) made the runner watch the live repository folder again after a disk restore, with the rule at lines 127 to 136 of `docs/protocol/workspace-tools.md`.
 - **Related:**
-  - `plans/follow-ups/unreadable-folder-watch-requirement.md`: work that waits for the answer. Its requirement text must state the recovery that this item chooses.
-  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: a shared wider fix. Its option A is the retry of B and E here, and its option B is C here.
-  - `plans/follow-ups/watcher-tests-skip-as-root.md`: the same test fixture, `UnreadableFolder` in `watch_support.rs`. If its option D drops the capabilities of the test thread, a recovery test must run its retry on that thread too.
-  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: it weakens C, because a scan can fail while the folder stays unreadable.
-  - `plans/follow-ups/hash-reuse-misses-mapped-writes.md`: C runs timed scans, which the hash reuse keeps cheap, and option A of that item gives back most of that cost.
+  - `plans/follow-ups/unreadable-folder-watch-requirement.md`: Cal chose its option D on 7 December 2026, a new watch page. The change that builds B here adds its recovery sentence to that page: the runner watches a folder again when the folder becomes readable.
+  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: a shared wider fix. Its option A is the retry of B and E here, and its option B is C here. Cal chose its option B on 7 December 2026, the timed scans of C here. Both chosen options add a timer to the `monitor` loop, so the change that lands second builds on the first.
+  - `plans/follow-ups/watcher-tests-skip-as-root.md`: the same test fixture, `UnreadableFolder` in `watch_support.rs`. Cal chose its option D on 7 December 2026, which drops the capabilities of the test thread, so a recovery test must run its retry on that thread too.
+  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: it weakens C, because a scan can fail while the folder stays unreadable. Cal chose B here, which runs no timed scans.
+  - `plans/follow-ups/hash-reuse-misses-mapped-writes.md`: C runs timed scans, which the hash reuse keeps cheap, and option A of that item gives back most of that cost. Cal chose B here, which runs no timed scans.
 - **Recommendation:** B. It recovers both a child folder and a skipped root, a failed retry costs one `inotify_add_watch` call for each pending path, and it costs less than E for a folder that nobody repairs.
-- **Action:** Ask the user, because B adds recovery behaviour that no requirement covers, and Cal's choice accepts that the runner does not see changes in that folder, so B and D trade off.
+- **Action:** fix after merge, apply B, because Cal chose it on 7 December 2026. The same change adds its recovery sentence to the watch page of option D of `plans/follow-ups/unreadable-folder-watch-requirement.md`, so build that option D first, or in the same change.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, B. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

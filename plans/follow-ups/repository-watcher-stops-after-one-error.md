@@ -1,10 +1,10 @@
 # Repository watcher stops after one error
 
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Outside the scope.
+- **Kind:** Fix after merge.
 - **Added:** 2026-11-20, from branch `calummoore/no-response-issue-l1pn`. Updated 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`.
 - **Location:** `crates/cnd-runner/src/watcher/linux.rs` (`add_tree` line 43, `skip_reason` line 108, `LinuxWatch::changed` line 141, `LinuxWatchDriver::open` line 179), `crates/cnd-runner/src/watcher/service.rs` (the `monitor` loop line 112, its restore reopen line 134, its watch arm line 145, `ReportWatchService::start` line 181), `image/release/conductive-runner.service`.
-- **Reason:** The 2 December 2026 fix skips only the folders that the runner's user cannot read, as Cal chose for that incident. Each option for the other errors adds behaviour that needs his decision.
+- **Reason:** On 7 December 2026, Cal chose B and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
 
 - **Source:** Implementation. **Category:** Product bug.
 - **Terms:**
@@ -29,13 +29,14 @@
   - **D.** Treat each other watch error as the watcher treats an unreadable folder, also at runner start: log one warning, keep the watches that it has, and keep running. A change in a folder with no watch then shows only when another change starts a scan. Effort: Small.
 - **Left out:** A higher inotify limit in the software image, because it only moves the limit and other programs share it.
 - **Wider fix:** B. It keeps the runner running and the lists current for every watch error. C only lowers the use of the limit, and it still watches `.context/`, where W-153 held its files.
-- **Previous examples:** The 2 December 2026 start loop above. Its fix covers only the folders that the runner's user cannot read. The dev server hit the same shared limit on 18 and 20 November 2026, as the two dev server items in **Related** say.
+- **Previous examples:** The 2 December 2026 start loop above. Its fix covers only the folders that the runner's user cannot read. The dev server hit the same shared limit on 18 and 20 November and on 1 December 2026, as the two dev server items in **Related** say.
 - **Related:**
-  - `plans/follow-ups/unreadable-folder-watch-requirement.md` asks for a requirement for the skip of unreadable folders. The answer to this item can extend that requirement to the other watch errors.
-  - `plans/follow-ups/skipped-folder-watch-recovery.md` shares a wider fix. Its retry options for a skipped folder match option A here, and its timed scans match option B here.
+  - `plans/follow-ups/unreadable-folder-watch-requirement.md` asks for a requirement for the skip of unreadable folders. Cal chose its option D on 7 December 2026, a new watch page under "Files and changes". The change that builds B here adds its own requirement sentence for the timed scan to that page.
+  - `plans/follow-ups/skipped-folder-watch-recovery.md` shares a wider fix. Its retry options for a skipped folder match option A here, and its timed scans match option B here. Cal chose its option B on 7 December 2026, a retry of the skipped paths after a delay. Both chosen options add a timer to the `monitor` loop, so the change that lands second builds on the first.
   - `plans/follow-ups/dev-server-watches-context-folder.md` and `plans/follow-ups/dev-server-file-watch-limit.md` have the same cause, the shared limit of 65,536 watches. A fix there leaves more watches for the runner, but it does not stop the runner from failing at a full limit.
   - `plans/follow-ups/hash-reuse-misses-mapped-writes.md` shares a fix. B relies on the hash reuse to keep each scan cheap, and option A of that item gives back most of that cost.
-  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: while a listed path sits below an unreadable folder, each timed scan of B fails.
-  - `plans/follow-ups/idle-update-large-context-smoke-test.md` records a workspace of the same day with the same 6.3 GB in 87,856 files under `.context/`, where one scan took 25 to 30 seconds at about 2.4 cores. That is the cost that the timed scans of B must weigh. Its step 6 checks the hash reuse live. As a post-merge task, it has no link back.
+  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: while a listed path sits below an unreadable folder, each timed scan of B fails. Cal chose option B of that item too. After that fix, such a scan completes.
+  - `plans/follow-ups/idle-update-large-context-smoke-test.md` records a workspace of 20 November 2026 with the same 6.3 GB in 87,856 files under `.context/`, where one scan took 25 to 30 seconds at about 2.4 cores. That is the cost that the timed scans of B must weigh. Its step 6 checks the hash reuse live. As a post-merge task, it has no link back.
 - **Recommendation:** B. It keeps the runner running and the lists current in each case, and the hash reuse keeps each scan cheap.
-- **Action:** Ask the user, because B adds behaviour at a boundary that no requirement covers: a timed scan of the repository.
+- **Action:** fix after merge, apply B, because Cal chose it on 7 December 2026. The same change adds the timed scan as a requirement to the watch page of option D of `plans/follow-ups/unreadable-folder-watch-requirement.md`, so build that option D first, or in the same change.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, B. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

@@ -1,10 +1,10 @@
 # The protocol index omits SVG pictures
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Outside the scope.
+- **Kind:** Fix after merge.
 - **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, the check of review finding 2.
-- **Location:** `docs/architecture/protocol-docs-workspaces.md` (the entry for "Pictures in file tabs", lines 107 to 109), `docs/protocol/file-pictures.md` (line 17, and the section "SVG files" at line 65).
-- **Reason:** The branch that found it changed only the repository watcher of the runner, and this entry belongs to the SVG pictures change.
+- **Location:** `docs/architecture/protocol-docs-workspaces.md` (the entry for "Pictures in file tabs", lines 108 to 110), `docs/protocol/file-pictures.md` (line 17, and the section "SVG files" at line 65).
+- **Reason:** The entry belongs to the SVG pictures change, and on 7 December 2026 Cal chose B and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
 
 - **Source:** Review. **Category:** Docs or spec.
 - **Terms:**
@@ -23,6 +23,7 @@
 - **Left out:** A check of the index against the pages, because no command checks doc prose, and the `testing` skill gives doc prose no test. Only two real choices exist: copy the list or point to it.
 - **Wider fix:** None, because the `documentation` skill already holds the rule for this class: "Each fact lives in one place. Other docs link to it."
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/unreadable-folder-watch-requirement.md`: its option D adds an entry to the same index file, beside this entry.
+- **Related:** `plans/follow-ups/unreadable-folder-watch-requirement.md`: its option D adds an entry to the same index file, beside this entry. Cal chose that option D on 7 December 2026.
 - **Recommendation:** B. It keeps the list of types in one place, as the `documentation` skill asks, so the entry cannot drift again.
-- **Action:** Fix after merge, apply B, because the change is in a doc of another feature, outside the files of this branch.
+- **Action:** fix after merge, apply B, because Cal chose it on 7 December 2026.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, B. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

@@ -1,10 +1,10 @@
 # Watcher permission tests pass as root unchecked
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Needs decision.
+- **Kind:** Fix after merge.
 - **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, review finding 5.
 - **Location:** `crates/cnd-runner/tests/repository/watch_support.rs` (`UnreadableFolder::create`), `crates/cnd-runner/tests/repository/watch_tests.rs` (`opens_watch_and_reports_changes_beside_an_unreadable_folder` and `reports_later_changes_after_a_new_unreadable_folder`), `crates/cnd-runner/Cargo.toml` (`[dev-dependencies]`).
-- **Reason:** Cal asked for these tests to skip as root, and each option except a new harness changes that instruction.
+- **Reason:** On 7 December 2026, Cal chose D and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
 
 - **Source:** Review. **Category:** Test.
 - **Terms:**
@@ -23,10 +23,11 @@
   - **A.** Fail the fixture when the test user can read the folder, with a message to run the tests as a normal user. Each root run of `cargo test --workspace` then shows two failures. Effort: Small.
   - **B.** Run these cases in a child process when the caller can bypass permissions. The child keeps uid 0 and drops the two capabilities, because another uid cannot run a binary under a private home folder, such as `/home/user/code` with mode `700`. Effort: Medium.
   - **C.** Move the tests to a target with its own harness, `harness = false`, that reports a runtime skip apart from a pass. It is the only option that keeps Cal's instruction as he wrote it. Effort: Medium.
-  - **D.** Make the fixture deny access for root too. In `UnreadableFolder::create`, remove `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` from the effective set of the test thread with `rustix::thread::capabilities` and `set_capabilities`, and restore the set when the fixture drops. Enable the `thread` feature of `rustix` under `[dev-dependencies]`. Remove the two early returns. Fail when the folder is still readable after the drop, for example on a file system that ignores modes. The tests already run the watch on the test thread, on a current-thread runtime. If a later change moves the watch to another thread, the warning check fails, so the test does not pass silently. Effort: Small.
+  - **D.** Make the fixture deny access for root too. In `UnreadableFolder::create`, remove `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` from the effective set of the test thread with `rustix::thread::capabilities` and `set_capabilities`, and restore the set when the fixture drops. Add a `rustix` entry with the `thread` feature under `[dev-dependencies]`, because `rustix` is now only under `[dependencies]`, with the `fs` and `process` features. Remove the two early returns. Fail when the folder is still readable after the drop, for example on a file system that ignores modes. The tests already run the watch on the test thread, on a current-thread runtime. If a later change moves the watch to another thread, the warning check fails, so the test does not pass silently. Effort: Small.
 - **Left out:** A skip message in the default output, because the harness still counts a pass. A build-time `#[ignore]` set from the user who builds, because the build user and the run user can differ. Ignored tests that only CI runs, because local runs then lose the regression test. A mocked watch boundary, because it replaces the real mode-`000` test that Cal asked for.
 - **Wider fix:** None, because the `testing` skill already requires a failure or a visible skip when a prerequisite is missing.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/skipped-folder-watch-recovery.md` uses the same fixture for a recovery test. Make both test changes in one edit when both answers are known. With D here, the capabilities drop only on the test thread, so the retry of a recovery test must also run on the test thread.
+- **Related:** `plans/follow-ups/skipped-folder-watch-recovery.md` uses the same fixture for a recovery test. Cal chose its option B on 7 December 2026, which adds a recovery test, and D here. Make both test changes in one edit. With D here, the capabilities drop only on the test thread, so the retry of a recovery test must also run on the test thread.
 - **Recommendation:** D. It runs every check also as root, with no skip, no child process, and no harness change. It keeps the purpose of Cal's instruction, because the reason for the skip is gone.
-- **Action:** Ask the user, because every option except C changes Cal's instruction to skip these tests as root, and C costs a new harness.
+- **Action:** fix after merge, apply D, because Cal chose it on 7 December 2026.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, D. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges. It replaces his instruction of 2 December 2026 to skip these tests as root.
