@@ -1,0 +1,45 @@
+# Overlapping outside calls of one turn deadlock
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-07, from the branch `calummoore/retarget-check-github-calls-in-chat-6no0`, review round 1, outside the scope.
+- **Location:** `worker/chat/queue-turn.ts:47`, `outside` of the `QueueTurn` that `ChatQueue.run` builds. `worker/chat/queue-turn.ts:83`, `ChatQueue.enter`.
+- **Reason:** The deadlock comes from the shared release function and the re-entry of commit `a82236777`, which that branch did not change, and no production caller meets the case today.
+
+- **Terms:**
+  - **Chat queue:** `ChatQueue` in `worker/chat/queue-turn.ts`, the serial queue of a workspace Durable Object. `ChatStore.run` in `worker/chat/store.ts` runs chat reads, chat events, runner messages, Stop requests, and lifecycle work in it, one task at a time.
+  - **Queue turn:** one task that holds the chat queue. Its `QueueTurn` handle has `outside(call)`, which gives the queue up during `call` and takes it again after.
+  - **Queue mark:** the value of `worker/chat/queue-mark.ts` that each queue turn carries. `mark.holding` is true only while the turn holds the queue. The GitHub request check reads it.
+  - **Outside count:** `outsideTurns` of `ChatQueue`, read through `hasOutsideTurns`. Archive reads it to defer the stop of a running sandbox while a queue task is outside, in `worker/lifecycle/archive-state.ts:100` and `:170`, and in `worker/lifecycle/archive-begin.ts:54`.
+- **Background:**
+  - `outside` calls `leave()` to release the queue, raises the outside count, and runs `call`. Then it calls `this.enter(turn, mark, true)` and stores the new release function in the shared variable `leave` of the turn.
+  - `enter` appends one wait to the tail of the queue. The wait ends only when the release function of the previous holder runs. It sets `holding` to the turn and `mark.holding` to true, and lowers the outside count.
+  - Each release function sets `this.holding` to `undefined` and `mark.holding` to false. `currentTurn` reads `holding`. `QueueGenerations.current()` in `worker/chat/queue-generation.ts:16` and `ChatStore.read` in `worker/chat/store.ts:113` read `currentTurn`.
+  - The end of the turn calls `leave()` once, with the value that the last `enter` stored.
+  - 10 production call sites use `turn.outside`. 8 call it directly. `worker/github/retarget.ts:75` and `worker/lifecycle/archive-workspace.ts:42` get it as a parameter. Each makes one outside call at a time, with no `Promise.all` and no nesting. Find them with `grep -rn "outside" worker --include=*.ts | grep -v test`.
+- **Problem:**
+  - Two outside calls of one turn at the same time deadlock the queue. The second `leave()` releases nothing new. When the first call returns, the turn takes the queue again. The second return then waits behind that hold, whose release runs only when the turn ends. A turn that awaits both calls never ends.
+  - An outside call inside another outside call deadlocks in the same way. The inner return takes the queue, and the outer return waits for that hold to end.
+  - An outside call that outlives its turn also blocks the queue. Examples are a call that the turn does not await, and the other call of a `Promise.all` that rejected early. The call takes the queue again after the final `leave()` of the turn, and nothing releases it.
+  - The extra `leave()` of an overlapping call can also clear `holding` while another task holds the queue. Then `currentTurn` reads `undefined` during that task.
+  - No code refuses these uses. Each caller must know the rule.
+  - Evidence, from scripts on 2026-12-07, where `wait` sleeps 10 ms:
+    - `Promise.all([turn.outside(wait), turn.outside(wait)])` was still stuck after 2 seconds.
+    - `turn.outside(() => turn.outside(wait))` was stuck after 2 seconds.
+    - A `Promise.all` of one `turn.outside(wait)` and one rejection ended the turn, and a task queued 100 ms later was stuck after 2 seconds.
+    - One `turn.outside(wait)` finished.
+- **Impact if no action:** A later caller that sends slow calls in parallel through `outside` stops every task of the queue of its object until the object restarts. In a workspace object, that stops its chat reads, chat events, runner messages, and Stop requests.
+- **Root question:** How does a queue turn make several slow calls outside the queue without a risk that the queue never moves again?
+- **Options:**
+  - **A.** Refuse the unsafe uses. `outside` throws when the same turn already has an outside call in progress, with a message that says to group the calls in one outside call. The end of the turn also waits for each outside call in progress before its final release. This adds a new refusal, so it needs the user. Effort: Small.
+  - **B.** Make the uses safe. Count the outside calls of the turn. Release the queue at the first call. Take it again only when the last call ends, so that parallel and nested calls share one gap. The end of the turn waits for each outside call in progress before its final release. Keep the outside count above zero, and `mark.holding` false, until the turn holds the queue again. Release `holding` only for the turn that holds it. Effort: Small.
+  - **C.** Change nothing in the code. Write the rule beside `QueueTurn`, in `worker/chat/history.md` under the serial queue, and in `worker/chat/key-code.md`. Each new caller must still read and follow it. Effort: Small.
+- **Left out:** A new queue type with one lane for each outside call: it changes the order rules of every queue task, which B keeps, for no gain.
+- **Wider fix:** B. It removes the unsafe cases for every caller, also later ones.
+- **Previous examples:** None found. On the same branch, the image coordinator decision considered sending the GitHub requests of an image build through `turn.outside`. Its `prepareSources` step in `worker/lifecycle/image-build-steps.ts:97` reads repository metadata with up to six requests at once, in `worker/lifecycle/image-sources/metadata-read.ts:21`. That is the kind of caller that would meet this deadlock.
+- **Tests:** Add cases to `worker/chat/queue-turn.test.ts` for parallel calls, a nested call, and a call left behind by a rejected `Promise.all`. In each, a task queued after the turn must run. Also check `hasOutsideTurns` during the calls. Run `npm run test -- worker/chat/queue-turn.test.ts`.
+- **Related:**
+  - `plans/follow-ups/lifecycle-calls-hold-chat-queue.md`, the same mechanism. Its options move more lifecycle calls into outside calls, which raises the chance of parallel or nested use.
+  - `plans/follow-ups/read-recovery-delays-archive-stop.md`, the same code. Its options change `outside` and `hasOutsideTurns`, so the two fixes must agree on the outside count.
+- **Recommendation:** B. It makes each pattern of outside calls safe with a small change inside `ChatQueue`, and it adds no refusal.
+- **Action:** fix after merge, apply B, because the cause predates the branch and no production caller meets the case yet.

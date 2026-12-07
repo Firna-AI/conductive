@@ -180,9 +180,13 @@ Depends on: 1
 Depends on: every other milestone
 
 - [ ] Run the targeted tests, the static checks, and the typecheck.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review with the `implementation-review` skill after the push, and
-      apply the fix rule.
+      Done once for commit `8ce8f0719`. Run again after decision 1.
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review with the `implementation-review` skill after the push, and
+      apply the fix rule. Round 1 found no finding in the scope. One
+      problem outside the scope became
+      `plans/follow-ups/queue-turn-outside-reentry-deadlock.md`.
+- [ ] Review the change of decision 1 once it is built.
 - [ ] Delete this plan and the follow-up item, and remove links to them.
 - [ ] Merge `origin/calummoore/change-base-branch-e2ho`, then open the
       pull request into it.

@@ -31,5 +31,6 @@
 - **Left out:** A separate Durable Object for the lifecycle. It adds a class, a migration, and RPC hops, and it still needs the same guards.
 - **Wider fix:** C. After it, no lifecycle work holds the chat queue during a D1 or Boat call.
 - **Previous examples:** The start progress phases in the branch `calummoore/conductor-internal-tools-2d`. Continue runs its Boat commands outside the queue in `worker/lifecycle/continue.ts` and `worker/lifecycle/continue-progress.ts`.
+- **Related:** `plans/follow-ups/queue-turn-outside-reentry-deadlock.md`, the same mechanism. Two outside calls of one turn at the same time, or one inside another, deadlock the queue today. Moving more calls outside must not overlap them, or that item must land first.
 - **Recommendation:** C. It removes the whole class, with the outside call and the guard pattern that the start already uses.
 - **Action:** fix after merge, apply C, because it needs changes of the lifecycle lane, the shown-state writer, and the Archive order that the start branch does not touch.

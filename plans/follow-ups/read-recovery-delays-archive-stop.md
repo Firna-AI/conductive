@@ -30,5 +30,6 @@
 - **Left out:** Holding the queue through the whole recovery: runner reports and chat would wait for the whole scan, against design call 6 of the change. A reply without the seed while the recovery runs: it breaks state read decision 1 B (Cal, 20 November 2026). Archive that stops at once with no start job: it reopens the race of `a82236777`.
 - **Wider fix:** C. It makes the stop guard independent of what else waits outside the queue, also the session index build.
 - **Previous examples:** Commit `a82236777`. `plans/follow-ups/chat-reads-wait-behind-start.md` and `plans/follow-ups/lifecycle-calls-hold-chat-queue.md` record other waits of reads and lifecycle work in the same queue.
+- **Related:** `plans/follow-ups/queue-turn-outside-reentry-deadlock.md`, the same code. Its fix changes `outside` and the outside count that `hasOutsideTurns` reads, so the two fixes must agree on that count.
 - **Recommendation:** B. It is the only option that removes the cause for the new reads, also for the member suspension. C best protects the codebase.
 - **Action:** fix after merge, apply B, because it is a Medium and Rare product bug, and the fix changes the shared queue wait of reads.
