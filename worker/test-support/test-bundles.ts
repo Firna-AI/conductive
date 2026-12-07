@@ -8,6 +8,9 @@ declare module 'vitest' {
   }
 }
 
+/** Test bundles fail on a GitHub request in a chat queue turn. */
+export const QUEUE_CHECK_FAILS = { __CONDUCTIVE_QUEUE_CHECK_FAILS__: 'true' }
+
 const built = new Map<string, Promise<string>>()
 
 /**
@@ -70,12 +73,14 @@ export async function buildWorkerLibrary(entry: string): Promise<string> {
   const result = await build({
     configFile: false,
     logLevel: 'silent',
+    define: QUEUE_CHECK_FAILS,
     build: {
       write: false,
       minify: false,
       target: 'es2022',
       lib: { entry, formats: ['es'] },
-      rolldownOptions: { external: ['cloudflare:workers'] },
+      // Without this, Vite replaces the module with an empty stub.
+      rolldownOptions: { external: ['cloudflare:workers', 'node:async_hooks'] },
     },
   })
   const outputs = (Array.isArray(result) ? result : [result]).flatMap(

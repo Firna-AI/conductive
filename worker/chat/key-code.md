@@ -101,6 +101,9 @@ first.
 - `queue-turn.ts`: `ChatQueue`, the serial queue of `ChatStore.run`, and
   `QueueTurn`, the handle whose `outside(call)` runs one call outside the
   queue. `hasOutsideTurns` tells Archive that a queue task is outside.
+- `queue-mark.ts`: the mark of each queue task, and
+  `checkGitHubRequestOutsideQueue`, which reports a GitHub request whose
+  caller holds the queue, as [History](history.md) says.
 - `queue-generation.ts`: `QueueGenerations`, which keeps the member
   receiver generation of each queue task for the guarded storage, the
   provider fetch check, and the start guard.

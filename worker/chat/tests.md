@@ -67,6 +67,8 @@ npm run typecheck
   It releases the page after the queue signal and checks history before live events.
 - `queue-turn.test.ts` holds an `outside` call of `ChatQueue` and records the order of the queue tasks.
   It checks the return to the back of the queue, the error after the return, and the waits of `idle()` and `settled()`.
+- `queue-mark.test.ts` sends GitHub requests from a queue task, from its `outside` call, and from work that outlives each of them.
+  It checks that only a request while the task holds the queue fails.
 - `queue-generation.test.ts` checks that a queue task in an `outside` call lends its receiver generation to no other task.
 - Send and Retry can commit a login observation before acceptance.
   An acceptance crash test first makes `loginAvailable` current, then injects its commit fault.

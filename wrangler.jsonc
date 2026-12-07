@@ -6,6 +6,8 @@
   "compatibility_flags": [
     "global_fetch_strictly_public",
     "enable_request_signal",
+    // `AsyncLocalStorage` marks each chat queue turn.
+    "nodejs_als",
   ],
   "triggers": { "crons": ["*/15 * * * *", "* * * * *"] },
   // The deployment serves only its own hostnames.

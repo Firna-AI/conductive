@@ -4,5 +4,5 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker-tests.tsbuildinfo",
     "types": ["node"]
   },
-  "exclude": []
+  "exclude": ["worker/node-async-hooks.d.ts"]
 }

@@ -1,14 +1,16 @@
+import { checkGitHubRequestOutsideQueue } from '../chat/queue-mark'
 import type { AppDependencies, AppEnv } from '../env'
 import { HttpError } from '../http'
 import { outboundRequest } from '../http/outbound-request'
 import { parseGitHubTokens, type GitHubTokenBundle } from './github-token-data'
 
 export async function refreshGitHubTokens(
-  env: AppEnv,
+  env: Pick<AppEnv, 'GITHUB_CLIENT_ID' | 'GITHUB_CLIENT_SECRET'>,
   refreshToken: string,
   dependencies: Pick<AppDependencies, 'fetch' | 'now'>,
 ): Promise<GitHubTokenBundle> {
   const now = dependencies.now()
+  checkGitHubRequestOutsideQueue()
   try {
     const response = await dependencies.fetch(
       outboundRequest('https://github.com/login/oauth/access_token', {

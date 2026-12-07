@@ -1,8 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
+import { QUEUE_CHECK_FAILS } from './worker/test-support/test-bundles.ts'
+
 // The HTTP handler uses web APIs that Node provides. Unit tests need no
 // Cloudflare runtime or React plugin.
 export default defineConfig({
+  define: QUEUE_CHECK_FAILS,
   test: {
     include: [
       'src/**/*.test.{ts,tsx}',

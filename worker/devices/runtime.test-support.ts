@@ -38,6 +38,7 @@ export async function deviceFixture(options: { entry?: string } = {}) {
         config: {
           name: 'device-tests',
           compatibilityDate: '2026-11-06',
+          compatibilityFlags: ['nodejs_als'],
           exports: { Workspace: { type: 'durable-object', storage: 'sqlite' } },
           env: {
             DB: { type: 'd1', id: TEST_D1_ID },

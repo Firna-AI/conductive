@@ -22,6 +22,17 @@ streams, and the order of the runner commands.
   Then the task gives the queue up and runs the call. When the call ends,
   the task joins the back of the queue. It gets the result or the error of
   the call only after it holds the queue again.
+- A task must not wait for GitHub while it holds the queue. Each queue
+  task carries a mark in an `AsyncLocalStorage` of
+  [`queue-mark.ts`](queue-mark.ts). An `outside` call, and the work that
+  it starts, carry no mark. The mark counts only while its task holds the
+  queue, so work that outlives its task does not count. A GitHub API
+  request through [the GitHub transport](../github/transport.ts) and a
+  GitHub token refresh check the mark first. When the task holds the
+  queue, production logs the warning `github_request_in_chat_queue` and
+  sends the request. The tests throw `GitHubRequestInChatQueue`, so the
+  test fails. The check cannot tell a request that the task waits for
+  from one that it does not wait for: both count.
 - `ChatStore.settled()` waits until no queue task remains.
   `ChatStore.idle()` waits only for the tasks that exist at the time of the
   call. Both also wait for a task that is in an `outside` call. The drains

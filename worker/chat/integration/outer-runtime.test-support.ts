@@ -86,6 +86,7 @@ export async function createOuterRuntime(
             compatibilityFlags: [
               'global_fetch_strictly_public',
               'enable_request_signal',
+              'nodejs_als',
             ],
             exports: {
               Workspace: { type: 'durable-object', storage: 'sqlite' },

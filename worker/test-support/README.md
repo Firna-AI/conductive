@@ -30,6 +30,11 @@ An interrupted call can get a text error from the runtime instead of JSON.
 When the HTTP reply to a call through the `api` of a native actor is not JSON, the call fails.
 Its error names the native call, the HTTP status, and the reply text.
 
+`vitest.config.ts` and `buildWorkerLibrary` in [test-bundles.ts](test-bundles.ts) define `__CONDUCTIVE_QUEUE_CHECK_FAILS__`.
+So in the Node tests and in each workerd test bundle, a GitHub request that holds the chat queue throws, as [History](../chat/history.md) says.
+The production build does not define it.
+`buildWorkerLibrary` keeps `node:async_hooks` external, and each workerd setup that loads Worker code with the chat queue sets the flag `nodejs_als`.
+
 The root Vitest setup builds one current Worker bundle for each run and watch rerun.
 Native fixtures read that bundle from the provided test context.
 Standalone callers build on demand and reuse that bundle only within their process.

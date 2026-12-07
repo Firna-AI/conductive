@@ -1,3 +1,7 @@
+import {
+  checkGitHubRequestOutsideQueue,
+  GitHubRequestInChatQueue,
+} from '../chat/queue-mark'
 import type { HttpFetch } from '../env'
 import { HttpError } from '../http'
 import { readBoundedJson } from '../http/bounded-body'
@@ -36,6 +40,7 @@ export async function withGitHubResponse<T>(
   request: Request,
   read: (response: Response) => Promise<T>,
 ): Promise<T> {
+  checkGitHubRequestOutsideQueue()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 30_000)
   const signal = AbortSignal.any([request.signal, controller.signal])
@@ -59,7 +64,11 @@ export async function githubJson(
       return readBoundedJson(response.body, GITHUB_API_BODY_BYTES)
     })
   } catch (error) {
-    if (error instanceof GitHubRequestError) throw error
+    if (
+      error instanceof GitHubRequestError ||
+      error instanceof GitHubRequestInChatQueue
+    )
+      throw error
     throw githubFailure()
   }
 }
@@ -121,8 +130,8 @@ export async function githubActionJson(
           ? undefined
           : await readBoundedJson(response.body, GITHUB_API_BODY_BYTES),
     }
-  }).catch(() => {
-    throw githubFailure()
+  }).catch((error: unknown) => {
+    throw error instanceof GitHubRequestInChatQueue ? error : githubFailure()
   })
   if (result.error) throw result.error
   return result.body

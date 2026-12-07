@@ -48,6 +48,7 @@ export async function realRuntimeFixture(bundle: string) {
             compatibilityFlags: [
               'global_fetch_strictly_public',
               'enable_request_signal',
+              'nodejs_als',
             ],
             exports: {
               WorkspaceRuntimeFixture: {

@@ -79,6 +79,15 @@ examples.
   that reaches a workspace Durable Object. It does not turn on
   `request_signal_passthrough`. So forwarding a request by itself does not
   pass its incoming signal to a subrequest.
+- `wrangler.jsonc` also turns on the compatibility flag `nodejs_als`. It
+  gives the Worker only `AsyncLocalStorage` of `node:async_hooks`, not the
+  other Node APIs of `nodejs_compat`. A workspace object marks each task
+  of its chat queue with it, and logs the warning
+  `github_request_in_chat_queue` for a GitHub request that starts while
+  the task holds the queue. Filter on
+  `kind = github_request_in_chat_queue`. Each such warning is a request
+  that stalled the chat of a workspace. Move it out of the queue with
+  `turn.outside`, as [History](../worker/chat/history.md) says.
 - Set each single-line secret with `npx wrangler secret put <NAME>`. The
   command asks for the value. Never put a secret in `wrangler.jsonc` or in
   Git.

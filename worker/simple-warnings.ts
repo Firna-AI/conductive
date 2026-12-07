@@ -2,6 +2,8 @@
 export const SIMPLE_WARNINGS = {
   active_turn_check_failed:
     'The active turn check of a session list did not finish. The list was sent without it.',
+  github_request_in_chat_queue:
+    'A GitHub request started while its caller held the chat queue of a workspace. Chat work waited for the reply.',
   capability_notes_failed: 'Capability notes could not be kept.',
   capability_notes_unavailable:
     'The workspace object is unavailable. The capability route uses the direct save path.',

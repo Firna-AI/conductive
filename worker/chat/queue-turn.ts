@@ -1,3 +1,5 @@
+import { runMarked, runUnmarked, type QueueMark } from './queue-mark'
+
 export interface QueueTurn {
   outside<T>(call: () => Promise<T>): Promise<T>
 }
@@ -40,20 +42,21 @@ export class ChatQueue {
     }
     this.pending.add(ended.promise)
     let leave: () => void
+    const mark: QueueMark = { holding: false }
     const turn: QueueTurn = {
       outside: async (call) => {
         await this.report()
         leave()
         this.outsideTurns++
         try {
-          return await call()
+          return await runUnmarked(call)
         } finally {
-          leave = await this.enter(turn, true)
+          leave = await this.enter(turn, mark, true)
         }
       },
     }
-    return (async () => {
-      leave = await this.enter(turn)
+    return runMarked(mark, async () => {
+      leave = await this.enter(turn, mark)
       try {
         return await work(turn)
       } finally {
@@ -66,7 +69,7 @@ export class ChatQueue {
           if (this.pending.size === 0) this.settle()
         }
       }
-    })()
+    })
   }
 
   settled(): Promise<void> {
@@ -77,15 +80,21 @@ export class ChatQueue {
     return Promise.all([...this.pending]).then(() => undefined)
   }
 
-  private enter(turn: QueueTurn, returning = false): Promise<() => void> {
+  private enter(
+    turn: QueueTurn,
+    mark: QueueMark,
+    returning = false,
+  ): Promise<() => void> {
     const released = completion()
     const prior = this.tail
     this.tail = prior.then(() => released.promise)
     return prior.then(() => {
       this.holding = turn
+      mark.holding = true
       if (returning) this.outsideTurns--
       return () => {
         this.holding = undefined
+        mark.holding = false
         released.resolve()
       }
     })

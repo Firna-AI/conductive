@@ -257,6 +257,8 @@ The GitHub tests that store state run on the production workspace object in Mini
 - [merge-access.ts](merge-access.ts) and [merge-data.ts](merge-data.ts) check active member access for merge operations and their shared-state publication.
 - [merge-errors.ts](merge-errors.ts) defines the safe merge error codes and messages.
 - [transport.ts](transport.ts) owns each request's 30-second deadline through its complete body read, then clears the timer.
+  Before each request it checks that its caller does not hold the chat queue of a workspace, as [History](../chat/history.md) says.
+  `githubJson` and `githubActionJson` pass the error of that check through, so a test shows its cause.
 - [Shared state comparison](../../src/shared/github-state.ts) compares the backend and browser displays without banner time.
 - [credentials.ts](credentials.ts) gets server-only installation read tokens.
 - [app-credentials.ts](app-credentials.ts) shares the signing key cache, JWT, token request, and revocation for GitHub App features.
