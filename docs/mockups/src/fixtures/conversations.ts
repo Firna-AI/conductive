@@ -62,11 +62,14 @@ import { answerFileConversations } from './answerFiles'
 import { fileMentionConversations } from './fileMentions'
 import { sessionLinkConversations } from './sessionLinkConversations'
 import { skillConversations } from './skills'
+import { subAgentConversations } from './subAgentConversations'
+import type { ToolProgress } from './toolProgress'
 import { workspaceLinkConversations } from './workspaceLinkConversations'
 
-export type ToolKind = 'read' | 'search' | 'create' | 'edit' | 'run'
+/** The kinds of a tool call. `other` is a tool of no known kind, such as `Agent`. */
+export type ToolKind = 'read' | 'search' | 'create' | 'edit' | 'run' | 'other'
 
-type ToolCallStatus = 'done' | 'running' | 'stopped'
+type ToolCallStatus = 'done' | 'running' | 'stopped' | 'failed'
 
 export type ChatItem =
   | {
@@ -100,6 +103,8 @@ export type ChatItem =
       /** The size of output that the runner left out of `detail`. */
       omittedDetailBytes?: number
       status: ToolCallStatus
+      /** The steps and the time of the sub-agent that the call runs. */
+      progress?: ToolProgress
     }
   | {
       /** A command that the agent asks to run on the Mac of the sender. */
@@ -241,6 +246,7 @@ export const conversations: Readonly<
   ...wakeConversations(history),
   ...waitingConversations(history),
   ...backgroundConversations,
+  ...subAgentConversations,
   ...linkedConversations,
   ...attachmentConversations(history),
   ...workspaceLinkConversations(history),

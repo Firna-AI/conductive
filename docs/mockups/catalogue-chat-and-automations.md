@@ -214,7 +214,21 @@ work of its agent, a watch of the checks of pull request #482. The checks
 still ran at the time limit, so the turn ends as finished, with
 "Background work stopped at the time limit" above its duration and its
 files. Its `waiting` variant draws the same turn before the limit, which
-shows as any running turn.
+shows as any running turn. Its watch line says "Running" with a spinner
+while the turn waits, and it ends with Stopped at the limit.
+
+`app/chat/sub-agents` draws a turn that waits for two sub-agents and a
+watch of the checks of pull request #482, from decisions 1, 2, 3, and 5 B
+of the sub-agent progress plan of 8 December 2026. The turn shows Working
+with its time. The newest run is open: its `Agent` call says "Using Agent"
+with the task of the sub-agent and a spinner, with a muted line under it,
+such as "Reading src/app/checkout/AddressForm.tsx · 14 steps · 12m 3s".
+The watch says "Running" with a spinner, and it has no such line. The
+earlier run holds the other sub-agent, so it is folded, and its line shows
+a spinner. Its `done` variant has both sub-agents ended: "Used Agent", and
+a line such as "22 steps · 16m 40s". Its `failed` variant has a sub-agent
+that ended with Failed, and its `stopped` variant has the open work of the
+turn after Cal pressed Stop, where each call ends with Stopped.
 
 `app/chat/standard-speed` draws a fast turn that ran at standard speed,
 from fast mode decision 257. Fast is on in the trigger. Claude reached its

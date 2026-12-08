@@ -138,6 +138,15 @@ Preferences.
   - The `fold` state of the workspace opens the folds, and `open-message`
     also opens the last message line of each. A view runs no script, so a
     chat with open folds starts at its top.
+- A call that runs a sub-agent, such as a call of the `Agent` tool, has a
+  muted progress line under it: the current step, the count of steps, and
+  a clock, such as "Reading src/app.ts · 14 steps · 12m 3s". Once the
+  sub-agent ends, the line keeps the count and the duration. `ProgressLine`
+  in `src/components/chat/` draws it, with `ToolProgress.module.css`. A
+  background command stays "Running" with a spinner until it ends. The
+  line of a folded run shows a spinner while a call in it runs. An open
+  run hides that spinner, because the call shows its own. The
+  `app/chat/sub-agents` page shows each state.
 - Data that the chat does not have shows in plain words, from decision 76.
   `lostCopy.ts` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
   holds the words. A tool call whose output the runner shortened shows the
