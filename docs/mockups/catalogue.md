@@ -290,8 +290,8 @@ that the org chose. Its saved states:
 - `app/repository-change/changed` has the workspace on its new branch,
   with the note of the change in the chat.
 
-[Chat and automations](catalogue-chat-and-automations.md) gives those catalogue
-pages, their child pages, and their related flows.
+[Chat](catalogue-chat.md) and [Automations](catalogue-automations.md) give
+those catalogue pages, their child pages, and their related flows.
 
 [Workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)
 gives those catalogue pages and their related flows.

@@ -39,5 +39,6 @@
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: happy-dom applies no picture CSS, so its desktop spec can add words beside a cut picture that came.
   - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same code: its option A builds a saved quote from the read point that this item fixes.
   - `plans/follow-ups/css-module-tests-accept-missing-classes.md`, the same file: its option A loads more CSS modules in the tests, such as `AnswerPicture.module.css`, which would give the regression of this item the real display of the `img`.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, the same file. That item splits `src/chat/key-code.md`, which can move the entry that this item names. The change that lands second finds the entry at its new place.
 - **Recommendation:** B. It uses the boundary that the walker already uses, and it also fixes the chip and the label of a box.
 - **Action:** fix after merge, apply B, because the two fix rounds of the branch that found it are used.

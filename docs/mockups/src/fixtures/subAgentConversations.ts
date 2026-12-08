@@ -83,7 +83,7 @@ const watch: ToolCallItem = {
 
 /**
  * The turn up to the end of the reply. The first run of tool calls holds
- * the sub-agent of the address book. A message follows it, so the run is
+ * the sub-agent of the address book. A newer run follows it, so the run is
  * folded while the turn runs. The second run is the newest, so it shows
  * its calls.
  */

@@ -12,6 +12,7 @@ export const chatSubAgents = defineScreen({
   rationale:
     'Cal chose B of decisions 1, 2, 3, and 5 of the sub-agent progress plan on 8 December 2026, after a member saw only "Working 27m 28s". A progress field on the Agent line, drawn by the app, shows what a sub-agent does. A background command stays running until it ends. A folded run with a running call shows a spinner. This changes background work decision 3, which showed the background call as done at once. Text in the detail of the line, a live line that is not history, and the nested calls of the sub-agent were rejected.',
   relatedDocs: [
+    'docs/protocol/subagents-and-background-commands.md',
     'docs/protocol/chat-and-events.md',
     'docs/protocol/background-work.md',
   ],

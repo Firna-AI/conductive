@@ -13,7 +13,7 @@ terms are those of the [architecture doc](../architecture.md#terms) and the
 terms below. A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. [The Explain
 popover](explain-popover.md) holds the rules of the popover. The
-[mockup catalogue](../mockups/catalogue-chat-and-automations.md) draws
+[mockup catalogue](../mockups/catalogue-chat.md) draws
 Explain at `app/chat/explain`, and its flow at
 `user-flows/explain-chat-text`. [Explain](../mockups/design-chat.md#explain)
 in the design of the chat gives the look of each part.

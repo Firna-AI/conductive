@@ -92,12 +92,12 @@ My calls, 2026-12-08:
 - The current step is the activity text of `task_progress`. When that text
   is the text of the task, the step had no activity text, so the current
   step is the name of the last tool, as the chat names a tool. Otherwise
-  the call has no current step. Reason: a check of the pinned program,
-  0.3.318, shows that `description` is the activity text of the newest
-  step, or else the text of the task. The program sends one
-  `task_progress` for each message of a subagent that calls a tool, and
-  `usage.tool_uses` counts the calls of that subagent alone.
-  (Milestone 4, 2026-12-08.)
+  the call has no current step. Reason: a check of the pinned `claude`
+  program 2.1.318, from Claude Agent SDK 0.3.318, shows that `description`
+  is the activity text of the newest step, or else the text of the task.
+  The program sends one `task_progress` for each message of a subagent that
+  calls a tool, and `usage.tool_uses` counts the calls of that subagent
+  alone. (Milestone 4, 2026-12-08.)
 - The start opens the first interval of 10 seconds. A change in an interval
   waits. The newest progress goes out at the end of the interval, or at
   once with the end of the call. Reason: no step is lost, and each interval
@@ -399,10 +399,14 @@ Design calls of the app milestone, 2026-12-08:
   progress line draws again each second. A call that still runs with a set
   `endedAt` shows the steps and the fixed duration, without the step.
 - A call that ended with no `endedAt` shows the steps and no duration. This
-  happens when the chat ends a running call at the end of its turn, such as
-  after a failure. Reason: the chat does not know the duration, and a clock
-  from the start to now grows on each reload. With no steps, the call shows
-  no progress line.
+  happens to a call that the chat ended itself, because its turn ended with
+  no final call update from the runner, such as after a runner crash.
+  Reason: the call has no end time, because no runner update ended it, and
+  a clock from the start to now grows on each reload. This is a known gap,
+  which
+  [chat-ended-call-shows-no-duration.md](follow-ups/chat-ended-call-shows-no-duration.md)
+  records. With no steps, the call shows no progress line. (Corrected in
+  review round 1, 2026-12-08.)
 - A short target stays whole: `CallTarget`, a shared part, keeps the width
   of the first 16 characters of the target, in `ch` of its monospace font.
   A longer target still shrinks with the detail, down to 16 characters.

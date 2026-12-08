@@ -4,6 +4,7 @@ import type { ToolProgress } from '../../src/shared/generated/ToolProgress'
 import type { ChangedFile } from '../../src/shared/generated/ChangedFile'
 import type { ChangeKind } from '../../src/shared/generated/ChangeKind'
 import { readTurnSpeed } from '../../src/shared/chat-events'
+import { natural } from '../files/parsers'
 import { isRecord } from '../http'
 import { warnWorker } from '../warnings'
 import {
@@ -53,11 +54,6 @@ export function array<T>(value: unknown, parse: (entry: unknown) => T): T[] {
   return value.map(parse)
 }
 
-/** A whole, non-negative count or date in JavaScript's safe integer range. */
-function isSafeCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-}
-
 /**
  * The progress of a call. The Worker leaves out a progress that it cannot
  * read, with a warning, because the call is still right without it.
@@ -67,10 +63,10 @@ function toolProgress(value: unknown): { progress?: ToolProgress } {
   if (isRecord(value)) {
     const { steps, activity, startedAt, endedAt } = value
     if (
-      isSafeCount(steps) &&
+      natural(steps) &&
       (activity === null || typeof activity === 'string') &&
-      isSafeCount(startedAt) &&
-      (endedAt === null || isSafeCount(endedAt))
+      natural(startedAt) &&
+      (endedAt === null || natural(endedAt))
     )
       return { progress: { steps, activity, startedAt, endedAt } }
   }

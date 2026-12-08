@@ -75,13 +75,15 @@ These facts belong to this implementation, not to the protocol docs.
   program keeps a task, it counts a later run on from the earlier run.
   After it dropped the task, it counts the later run from zero. So a new
   run whose first count is not higher than the last count adds that count.
-- The pinned program, 0.3.318, writes each task message when the task
-  changes. So `task_started` comes before the result of its call, and can
-  come before the whole message of that call. The adapter then keeps the
-  progress of the call when that message comes. The program sends one
-  `task_progress` for each message of a subagent that calls a tool. Its
-  `usage.tool_uses` counts the tool calls of that subagent alone. Check
-  this again after each SDK update.
+- The pinned `claude` program 2.1.318, from Claude Agent SDK 0.3.318,
+  writes each task message when the task changes. So `task_started` comes
+  before the result of its call, and can come before the whole message of
+  that call. The adapter then keeps the progress of the call when that
+  message comes. The program sends one `task_progress` for each message of
+  a subagent that calls a tool. Its `usage.tool_uses` counts the tool calls
+  of that subagent alone. It sends the task messages of each task in the
+  order of its runs, so the call line needs no check for late messages.
+  Check this again after each SDK update.
 - Neither adapter adds the text or the tool calls of a subagent to the
   chat. Each adapter sends at most one progress update for each subagent
   in 10 seconds, apart from its start and its end. A change in those
@@ -94,10 +96,12 @@ These facts belong to this implementation, not to the protocol docs.
   Codex subagent. A failure ends the turn, and the close of the agent
   process ends that work.
 - When a turn or its agent process ends, the runner ends each call that
-  still runs. A call with progress, and a call that still ran when the
-  turn started to wait for its background work, end as stopped. At the
-  time limit of the background work, every running call ends as stopped.
-  Each other call ends as stopped after a Stop, failed after a failure, or
+  still runs. At a helper handoff, where a new agent process takes the
+  waiting input of the turn, and at the time limit of the background work,
+  every running call ends as stopped. At another end of the turn, a call
+  with progress, and a call that still ran when the turn started to wait
+  for its background work, end as stopped. Each other call takes the end
+  of the turn: stopped after a Stop, failed after a failure, and otherwise
   done. A progress with no end time gets the time of that end.
 - A progress update is not a new tool call, so it does not interrupt the
   agent for input that waits for a new agent process.

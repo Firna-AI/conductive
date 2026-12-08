@@ -7,7 +7,7 @@ field and the handles that resize it. See [the chat](../README.md) for the
 whole chat,
 [Explain](../../../docs/protocol/explain.md) for the requirements, and the
 `app/chat/explain` pages of the
-[mockup catalogue](../../../docs/mockups/catalogue-chat-and-automations.md)
+[mockup catalogue](../../../docs/mockups/catalogue-chat.md)
 for the screens.
 
 ## Rules for this code

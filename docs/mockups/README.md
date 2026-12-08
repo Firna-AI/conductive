@@ -79,8 +79,10 @@ the pages of the waitlist, the child pages of `app/orgs/suspended`, and the
 operator section. Its linked page
 [the pull request bar](catalogue-bar.md) gives `app/banner` and its child
 pages. Its linked page [New workspace](catalogue-new-workspace.md) gives
-`app/new-workspace/start-branch` and its child pages. The [chat and automations](catalogue-chat-and-automations.md) page gives
-the child pages and flows of `app/chat` and `app/automations`. The
+`app/new-workspace/start-branch` and its child pages. The [chat](catalogue-chat.md) page gives
+the child pages and flows of `app/chat`. The
+[automations](catalogue-automations.md) page gives the child pages and
+flows of `app/automations`. The
 [workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)
 page gives the child pages and flows of `app/workspace-links`,
 `app/file-mentions`, `app/skill-mentions`, and `app/tools`.

@@ -31,5 +31,6 @@
   - `plans/follow-ups/shared-readme-length.md`: the same rule for another README. One change can split both with the same pattern.
   - `plans/follow-ups/shorten-existing-guides.md` and `plans/follow-ups/split-long-workspace-guides.md`: the same rule and the same split fix for the public guides. Option D here covers all of them.
   - `plans/follow-ups/skills-copy-case-change.md`: its option D edits the skills copy text of this README. A split moves that text, so the change that lands second updates the place.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, `plans/follow-ups/chat-guide-too-long.md`, and `plans/follow-ups/mockup-design-and-catalogue-length.md`: the same rule for other Markdown files. Option D here covers them too.
 - **Recommendation:** B. Pages beside the README keep the crate documentation in one place, and the summary keeps the required sections. D best protects the codebase, but it needs the user.
 - **Action:** fix after merge, apply B, because the split touches sections and anchors outside the watch change, which needs no part of it.

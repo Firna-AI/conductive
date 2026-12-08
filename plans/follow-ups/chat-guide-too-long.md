@@ -1,0 +1,35 @@
+# The chat guide passes the length target
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, a new problem of its finding checks.
+- **Location:** `src/marketing/docs/sessions-and-chat.md` (565 lines). The mockup list of guides at `docs/mockups/src/components/marketing/docs/docsGuides.ts`.
+- **Reason:** A split changes the guide pages, their addresses, and the navigation of the public docs, which is a change of its own.
+
+- **Terms:**
+  - **Public guide:** a Markdown page under `src/marketing/docs/` that the marketing site shows under Docs, at the address `/docs/<id>`.
+- **Background:**
+  - The always-on rules keep files near 200 lines and split a file that passes 300. The lint checks only JavaScript, TypeScript, and Astro files, so it does not report Markdown guides.
+  - The Sessions and chat guide, at `/docs/sessions-and-chat`, had 546 lines on `origin/main` at `626662a4a`. The sub-agent progress change added the lines of helper agents and of running background commands, and took it to 565.
+  - It has fifteen sections. The largest are "Guide or stop a running agent" at line 288 with 60 lines, "Choose a model" at line 208 with 58, "Attach files" at line 81 with 56, "Explain chat text" at line 377 with 53, and "Know whose account a session uses" at line 498 with 52.
+  - Other guides link to its sections. `agent-logins.md` and `get-started.md` link to `#set-your-favourites`, `security.md` to `#delegate-work-to-another-session`, `pull-requests.md` to `#use-pull-request-actions-in-chat`, `files-and-changes.md` to `#attach-files` and `#mention-a-repository-file`, and `workspaces.md` to `#choose-a-model`. `overview.md`, `get-started.md`, `agent-logins.md`, and `workspaces.md` also link to the guide itself.
+  - `docs/protocol/website-docs.md` gives the rules of a guide. Its front matter gives its title, description, group, and order. The table of `src/marketing/docs-authoring.md` maps each guide to its internal sources.
+  - The `marketing/docs` mockup draws the list of guides from `docsGuides.ts`, which names each of the 12 guides with its title and its group. `DocsNav.tsx` and `DocsPager.tsx` beside it read that list.
+  - Two follow-up items fix sentences of this guide by line number, which a split moves. **Related** names them.
+- **Problem:** The guide has 565 lines, nearly twice the 300-line limit.
+- **Impact if no action:** Readers must scan one long page, and each new chat feature makes it longer.
+- **Root question:** How should the Sessions and chat guide be split so that each page stays near the target?
+- **Options:**
+  - **A.** Move one or two large topics to their own guides, such as "Choose a model" with "Set your favourites", and "Attach files" with "Mention a repository file". Link each new guide from the chat guide. Update each inbound section link, the table of `src/marketing/docs-authoring.md`, the list in `docsGuides.ts` of the mockups, and each follow-up item that names a moved line. Effort: Medium.
+  - **B.** Split the guide by the work of a member: send and guide a turn, read and copy replies, and manage sessions and their accounts. It needs the same updates as A, for each new guide. Effort: Medium.
+  - **C.** Keep the page, and shorten its sentences. It may not reach the target. Effort: Small.
+  - **D.** Add Markdown files to the length check of the lint, as option D of `plans/follow-ups/runner-readme-length.md` records. It is a new lint, so it needs the user's approval. It finds a long file but splits none. Effort: Large.
+- **Left out:** Change nothing, because the length rule stays in force.
+- **Wider fix:** D, a detection fix for the class. It is blocked, because a new lint needs the user's approval, so it does not block A.
+- **Previous examples:** `plans/follow-ups/workspaces-guide-too-long.md`, the Workspaces guide, which passed the target the same way.
+- **Related:**
+  - `plans/follow-ups/workspaces-guide-too-long.md`, the same length rule for another public guide, with the same kind of split. A split of either guide can move a topic between the two.
+  - `plans/follow-ups/chat-guide-fold-return-wording.md`, which fixes `sessions-and-chat.md:429-433`, and `plans/follow-ups/context-guide-tracked-changes.md`, which fixes `sessions-and-chat.md:132`. The same file: a split moves those lines, so the change that lands second finds the sentence at its new place.
+  - `plans/follow-ups/runner-readme-length.md`, the same length rule. Its option D, a length check for Markdown files, is option D here.
+- **Recommendation:** A. Each moved topic already has its own section, and its inbound links name it. D best protects the codebase, but it needs the user's approval.
+- **Action:** fix after merge, apply A, because the split changes the pages and the navigation of the public docs, which the change that found it does not cover.

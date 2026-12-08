@@ -29,5 +29,6 @@
   - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same cause: a guide restates a rule of the reader's place and changes its condition. One pass over the docs can fix both.
   - `plans/follow-ups/context-guide-tracked-changes.md`, the same file: it fixes another sentence of the guide "Sessions and chat". One pass over the guide can fix both.
   - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same code: its option D keeps the line of a closed fold as the fallback of a part read in that fold.
+  - `plans/follow-ups/chat-guide-too-long.md`, the same file. That item splits the guide "Sessions and chat", which can move the lines that this item fixes. The change that lands second finds the sentence at its new place.
 - **Recommendation:** C. It keeps each true fact of the guide and adds the case that it misses.
 - **Action:** fix after merge, apply C, because the two fix rounds of the branch that found it are used.

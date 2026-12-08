@@ -10,9 +10,12 @@ import { ChatClock, useNow } from '../ui/clock'
  * [Subagents and background commands](../../../docs/protocol/subagents-and-background-commands.md)
  * says. While the work runs, the line keeps its own tick from the clock of
  * the chat, as the time of the running turn does, so only this line draws
- * again each second. Once the work ends, the line gives its duration. A
- * call that ended before its work sent an end, such as at the end of its
- * turn, gives no duration, because the chat does not know it.
+ * again each second. Once the work ends, the line gives its duration. The
+ * chat ends a running call itself when its turn ends with no final call
+ * update from the runner, such as after a runner crash. Such a call has no
+ * end time, because no runner update ended it, so it gives no duration.
+ * This is a known gap, which
+ * `plans/follow-ups/chat-ended-call-shows-no-duration.md` records.
  */
 export function CallProgress(props: {
   state: ToolCall['state']

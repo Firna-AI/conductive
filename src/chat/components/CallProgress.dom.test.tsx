@@ -165,7 +165,7 @@ describe('the progress line of a call', () => {
     expect(progressLines(root)).toEqual([['14 steps', '1m 5s']])
   })
 
-  it('gives no duration for a call that ended before its work sent an end', () => {
+  it('gives no duration for an ended call with no end time', () => {
     const root = page(
       <ToolGroup
         calls={[

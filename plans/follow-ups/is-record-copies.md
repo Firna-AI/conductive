@@ -1,0 +1,31 @@
+# One JSON object check has many copies
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-08, from review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, outside the scope.
+- **Location:** The exported copies: `isRecord` at `worker/http.ts:109`, `src/chat/api/json.ts:16`, and `src/terminal/tool-parts/request.ts:49`, and `isObject` at `src/files/api/guards.ts:4` and `src/members/api/json.ts:6`. The private copies: `isRecord` at `src/shared/shortcut-read.ts:21`, `src/shared/github-state.ts:8`, `src/shared/merge-queue-read.ts:52`, `src/shared/service-inputs.ts:7`, `src/app/last-workspaces.ts:38`, `src/github/githubParse.ts:45`, `worker/model-gateway/codex-routing.ts:10`, and `worker/tools/input.ts:8`, `isObject` at `src/app/api/parse.ts:10`, `src/app/dev/switch-routes.ts:62`, and `src/app/dev/provider-routes.ts:65`, `isDeviceObject` at `src/shared/device-read.ts:15`, and `isActionRecord` at `src/github/githubActionParse.ts:8`. The copies of the SDK helper: `isObject` at `runner/sdk-helper/src/parse.ts:1`, the exported `yamlRecord` at `runner/sdk-helper/src/providers/skill-yaml.ts:5`, and `isFields` at `runner/sdk-helper/src/providers/codex-agents.ts:39`.
+- **Reason:** Nearly all copies are on `origin/main`, outside the change that found them, which needs no change of them.
+
+- **Terms:**
+  - **JSON object check:** a type guard that a value of unknown type is a JSON object: `typeof value === 'object' && value !== null && !Array.isArray(value)`. A reader of untrusted JSON calls it before it reads a field.
+- **Background:**
+  - The Worker, the app, and the SDK helper in `runner/sdk-helper/` read untrusted JSON with small checks. The Worker and the helper already import code from `src/shared/`, as `worker/chat/agent-events.ts` imports `src/shared/chat-events.ts` and `runner/sdk-helper/src/read-output.ts:1` imports `readTurnSpeed` from it.
+  - Five modules export the same check: `isRecord` in `worker/http.ts` for the Worker, in `src/chat/api/json.ts` for the chat readers of the app, and in `src/terminal/tool-parts/request.ts` for the tool parts of the terminal, and `isObject` in `src/files/api/guards.ts` and `src/members/api/json.ts`.
+  - Thirteen more modules of the Worker and the app keep a private copy, under the names `isRecord`, `isObject`, `isDeviceObject`, and `isActionRecord`, at the places that **Location** names. Some narrow to `Readonly<Record<string, unknown>>` or to a named JSON type. Some test `value !== null` first, with the same result.
+  - The SDK helper keeps three copies: `isObject` in `parse.ts`, the exported `yamlRecord` in `providers/skill-yaml.ts`, and `isFields` in `providers/codex-agents.ts`. Branch `calummoore/sub-agent-no-activity-8j1p` added `isFields`, although `yamlRecord` already existed.
+  - `isRecord` in `src/chat/components/same-data.ts:7` is not a copy. It also requires a plain prototype and no React element.
+  - Two more copies are in separate packages, which import nothing from `src/shared/`: `record` in `desktop/src/device/messages.ts:14`, of the Mac app, and the exported `isRecord` in `tools/mutation-report/shared.ts:21`, of the mutation report tool that CI runs in Node.
+  - The `typescript` skill says: "Define a value in its owner module and import it from there."
+- **Problem:** One check has 21 copies under six names: five exported and thirteen private copies in the Worker and the app, and three copies in the SDK helper.
+- **Impact if no action:** A change of the check, such as a refusal of a value with another prototype, must find each copy under each name. Each new reader can add one more copy, as `isFields` shows.
+- **Root question:** Where do the Worker, the app, and the SDK helper keep their one check for a JSON object?
+- **Options:**
+  - **A.** Export one check from a small module in `src/shared/`, and make each copy of the Worker, the app, and the SDK helper use it. Leave the copies of the Mac app and the mutation report tool, which import nothing from `src/shared/`. Effort: Small.
+  - **B.** Keep one export for each side: `worker/http.ts` for the Worker, `src/chat/api/json.ts` for the app, and `runner/sdk-helper/src/parse.ts` for the helper. Replace the other copies of each side with an import. Three copies stay. Effort: Small.
+  - **C.** Add a lint that refuses a new copy of the check. It is a new lint, so it needs the user's approval. It finds new copies, but it removes none of the copies that exist. Effort: Medium.
+- **Left out:** Change nothing, because each new reader can add a copy.
+- **Wider fix:** A. One shared check, which each reader imports, removes the copies. C is a detection fix, which ranks below A, and it needs the user's approval.
+- **Previous examples:** `isFields` in `runner/sdk-helper/src/providers/codex-agents.ts`, added on branch `calummoore/sub-agent-no-activity-8j1p` beside the exported `yamlRecord`. `plans/follow-ups/worker-count-check-copies.md` records the same class for the check of a non-negative safe integer.
+- **Related:** `plans/follow-ups/worker-count-check-copies.md`, the same class for another small JSON check. Its option E keeps that check in `src/shared/`, so one module could hold both checks.
+- **Recommendation:** A. One module in `src/shared/` serves the Worker, the app, and the helper, which already import other shared readers from there.
+- **Action:** fix after merge, apply A, because nearly all copies are on `origin/main`, outside the change that found them.

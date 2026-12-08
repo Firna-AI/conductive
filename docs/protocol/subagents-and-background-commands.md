@@ -1,6 +1,6 @@
 # Subagents and background commands
 
-Status: A failure that only the runner sees can end a running background command as Failed, not Stopped, as [the follow-up item](../../plans/follow-ups/unreported-failure-fails-background-call.md) says.
+Status: A failure that only the runner sees can end a running background command as Failed, not Stopped, as [the follow-up item](../../plans/follow-ups/unreported-failure-fails-background-call.md) says. A subagent call that the chat ends itself, because its turn ended with no final update from the runner, shows no duration, as [its follow-up item](../../plans/follow-ups/chat-ended-call-shows-no-duration.md) says.
 
 This page belongs to [Chat and events](chat-and-events.md). It holds the
 requirements and the decisions in force for the line of a tool call whose

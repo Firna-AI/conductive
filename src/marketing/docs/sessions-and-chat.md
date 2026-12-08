@@ -296,7 +296,7 @@ While the helper works, its line says **Using Agent** with the helper's task and
 A muted line under it shows the helper's current step, its number of steps, and a clock that counts up.
 When the helper ends, its line says **Used Agent** and keeps the number of steps and the time that the helper took.
 If the helper did not finish, the line also says **Failed** or **Stopped**.
-An agent powered by Codex does not wait for its helper agents.
+An agent powered by Codex can end its turn while a helper agent still works.
 When its turn ends while a helper still works, the helper stops, and its line says **Stopped**.
 
 While the agent works, each earlier run of tool calls closes into one line.
@@ -334,7 +334,7 @@ Select **Stop** to interrupt the turn, including a wait for background work.
 Services keep running after this Stop.
 The chat records the stop.
 Each line that still runs ends with **Stopped**.
-This also happens when the time limit or an error ends the turn.
+A helper agent's line and a background command's line also end with **Stopped** when the time limit or an error ends the turn.
 You can send another message to continue the conversation.
 
 A stop through an agent's tools shows **Stopped from** and a link to the sending session.
