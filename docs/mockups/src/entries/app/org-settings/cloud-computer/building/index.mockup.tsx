@@ -23,9 +23,9 @@ export const building = defineScreen({
       slug: 'waiting',
       title: 'Build that waits',
       description:
-        'Cal chose Build computer while another update of the cloud computer runs, one that the tab does not list. His build waits for that update to finish, then runs. The card shows it as a build that runs, with its time from Build computer, and the first line of its log says "Waiting for another update of the cloud computer to finish". The steps of the build follow in the log when the wait ends. Workspaces keep starting from the last good build, and the note names the 60-minute limit, as for every build.',
+        'Cal chose Build computer while another update of the cloud computer runs, such as the switch build of an operator. The history lists that update as a build that runs. His build waits for that update to finish, then runs. The card shows it as a build that runs, with its time from Build computer, and the first line of its log says "Waiting for another update of the cloud computer to finish". The steps of the build follow in the log when the wait ends. Workspaces keep starting from the last good build, and the note names the 60-minute limit, as for every build.',
       rationale:
-        'The user chose switch decision 2 D on 20 November 2026: members do not see the switch build of an operator, and a Build computer or Try again of an admin waits until that build ends. The tab shows the wait with the states that it knows, a build that runs, so that older copies of the Mac app show it too. The log already names each step as it starts, so the wait is its first step. The words name no provider and no switch.',
+        'Under switch decision 2 D of 20 November 2026, a Build computer or Try again of an admin waits until the switch build ends. Since switch decision 5 A of 8 December 2026, members also see the switch build, as any build. The tab shows the wait with the states that it knows, a build that runs, so that older copies of the Mac app show it too. The log already names each step as it starts, so the wait is its first step. The words name no provider and no switch.',
       props: { build: 'waiting' },
     },
   ],

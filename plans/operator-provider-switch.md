@@ -1,6 +1,6 @@
 # An operator switches the provider account of an org
 
-Status: Active. [PR #617](https://github.com/Firna-AI/conductive/pull/617) is open. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. [PR #617](https://github.com/Firna-AI/conductive/pull/617) merged the switch with `PROVIDER_SWITCH` set to `"off"`. Branch `calummoore/set-sandbox-provider-jnfp` makes the switch build visible to members and turns the switch on. No pull request exists for it yet. That pull request deletes this plan, as the `plans` skill says.
 
 Today each org runs on one provider account, `boat` or `e2b`, for its whole
 life (e2b decision 222). An org gets its account once, when it is created.
@@ -159,6 +159,28 @@ Changed by the options check: option E, and the recommendation changed from B to
 - **Recommendation:** A. The operators are the app's own staff, and `docs/sandbox-provider-accounts.md` already holds the rule. Choose D if more people get operator access. The options check also recommends A.
 - **Action:** ask the user, because only the user can accept the risk under E2B's terms.
 - **Chosen:** none of the options, on 20 November 2026. The user said that E2B consented. So the risk is gone, and no guard is needed. The change deletes `plans/follow-ups/e2b-written-consent.md` and the consent steps of `docs/sandbox-provider-accounts.md`. The other steps of "Before a real org runs on E2B" stay.
+
+### switch decision 5. Members see the switch build
+
+- **Severity:** Medium. **Effort:** Medium.
+- **Source:** Design.
+- **Category:** Docs or spec.
+- **Location:** `readBuildHistory` in `worker/lifecycle/build-data.ts`, `readBuildSnapshot` in `worker/lifecycle/build-log-reader.ts`, `src/app/latest-build.ts`, and "What members see" in `docs/protocol/switch-account.md`.
+- **Background:** On 8 December 2026, the user asked again for the switch: "allow an operator to set the sandbox provider for an org - all future sandboxes go to the new provider, no changes to existing ones - it builds the new build with the new sandbox provider on switch, the org can see it - as they can with other stuff". PR #617 hid the switch build from members, under switch decision 2 D.
+- **Problem:** The new message reverses switch decision 2 D. It does not say what members get after a failed switch build. Try again always builds on the account of the org, which is the old account after a failure.
+- **Impact if no action:** The switch build stays hidden, against the new message.
+- **Root question:** What does the org see of a switch build, and what can admins do after it fails?
+- **Options:**
+  - **A.** A normal build. Members see it and its log on the Cloud computer tab. A failure gives the Settings mark and Try again. Try again builds on the old account, and the operator switches again. Admins can see failures that they cannot fix, such as provider errors. Effort: Medium.
+  - **B.** Members see it and its log, but a failure gives no mark and no Try again. Older copies of the Mac app still show both. Effort: Medium.
+  - **C.** A, and Try again after a failed switch build retries the switch on the new account. The retry logic is new. Effort: Large.
+  - **D.** Change nothing. The build stays hidden. Effort: Small.
+- **Left out:** None.
+- **Wider fix:** None. The item chooses a behaviour.
+- **Previous examples:** Switch decision 2, which chose D on 20 November 2026.
+- **Recommendation:** A. It reads "as they can with other stuff" most closely, and the operator page already shows the failure and Switch account.
+- **Action:** ask the user, because the message reverses a recorded decision.
+- **Chosen:** A, by the user on 8 December 2026, as recommended. It replaces switch decision 2 D. Switch decision 2 keeps its input copy and its member build wait as design calls.
 
 ## Design
 
@@ -473,6 +495,36 @@ can change each one.
   login, and the one-account line. The follow-up item
   `plans/follow-ups/switch-mockup-states.md` records them.
 
+### Calls of 8 December 2026
+
+These are agent calls of 8 December 2026, for switch decision 5 A. The
+user can change each one.
+
+- The account of the org still changes when the switch build succeeds, as
+  switch decision 1 B says. Reason: "all future sandboxes go to the new
+  provider" fits B, and a change at the click makes new workspaces fail
+  until the build ends.
+- The switch build still copies the inputs of the newest good image.
+  Reason: a saved install script that no admin built cannot fail the
+  switch, and the code already does it.
+- A Build computer or a Try again of an admin during a switch build still
+  waits for it. Reason: the saved settings of the admin then run, and the
+  code already does it.
+- Member reads show every switch build attempt, also an attempt that a
+  suspension or a stop ended. Reason: members see each other build in the
+  same way.
+- A switch build that Stop switch ends saves "This build was stopped. Try
+  again." Reason: the old words, "Another update of the cloud computer
+  stopped this build", are false for a stop, and the words name no switch.
+- The switch question says "Members see the build on the Cloud computer
+  tab of {org}." in place of "Only this page shows the build."
+- This pull request also turns the switch on. Reason: the compatibility
+  release has been live since 21 November 2026, and the Worker before this
+  deploy already runs switches. It hides the switch build only from its
+  own reads.
+- No switch record exists on production, because `PROVIDER_SWITCH` was
+  `"off"`. So the change needs no migration and no repair of old rows.
+
 ## Milestone 1: Mockups
 
 Tags: mockup
@@ -555,21 +607,59 @@ Depends on: every other milestone
 - [x] Delete this plan when the `plans` skill says, under "Deleting the plan". The work spans two pull requests, so this one keeps the plan, and the activation pull request of Milestone 7 deletes it.
 - [x] Open the pull request. Its description gives the decisions and the design calls of this plan with their dates, a permalink to this plan, and the follow-up items that the change adds. It names e2b decision 222 as changed.
 
-## Milestone 7: Activation
+## Milestone 7: Mockups for visible switch builds
 
-Depends on: 6, and the merge of its pull request
+Tags: mockup
 
-The first pull request ships the switch with the Worker variable
-`PROVIDER_SWITCH` set to `"off"`. This milestone turns it on, in a second
-pull request from a new workspace. Reason: the previous Worker of the
-activation deploy then knows switches, as the calls of the review say.
+Depends on: 6
 
-- [ ] Wait until the deploy of the first pull request has been live on production for at least one hour.
-- [ ] Set `PROVIDER_SWITCH` to `"on"` in `wrangler.jsonc`. Update `docs/automatic-deploys.md`, `worker/operator/README.md`, and `worker/lifecycle/provider-switches.md` so that they describe the switch as on.
-- [ ] Run the targeted switch tests and `npm run check`. Commit and push.
+The Cloud computer tab needs no new screen, because a switch build looks
+like any build. The words and the descriptions change.
+
+- [x] Change the switch question words in `src/ui/components/operator/switchCopy.ts`, and the flow `user-flows/switch-org-account`.
+- [x] Update the descriptions and comments of the mockups that say that members do not see the switch build.
+- [x] Update `docs/mockups/design.md` and `docs/mockups/catalogue-operator.md`.
+- [x] Run `npm run mockups:check`.
+- [x] List the running switch build in the history of the build that waits, in `app/org-settings/cloud-computer/building/waiting`.
+
+## Milestone 8: Documentation for visible switch builds
+
+Depends on: 7
+
+- [x] Update `docs/protocol/switch-account.md` for switch decision 5 A.
+- [x] Update `docs/protocol/org-image.md`, `docs/protocol/repository-changes-on-github.md`, `docs/architecture.md`, and `docs/architecture/flows.md`.
+- [x] Read the Terms page, the Privacy page, and each public guide in full. Update each sentence that restates the hidden build.
+- [x] Update the terms of the follow-up items that call the switch build hidden.
+- [x] Add two lines to the public guide `src/marketing/docs/cloud-computer.md`: the app can start a build itself when it moves new workspaces, and a failed one keeps the last good setup.
+
+## Milestone 9: Visible switch builds in the Worker
+
+Depends on: 8
+
+- [x] Show switch builds in `readBuildHistory` and `readBuildSnapshot`. Use the image pointer as the current build.
+- [x] Save "This build was stopped. Try again." for a switch build that Stop switch ends.
+- [x] Update the switch tests that expect a hidden build.
+- [x] Update the developer docs that call the switch build hidden: `worker/lifecycle/provider-switches.md`, `worker/lifecycle/image-builds.md`, `worker/lifecycle/provider-accounts.md`, `worker/lifecycle/key-code.md`, `worker/lifecycle/README.md`, `worker/operator/README.md`, and `migrations/README.md`.
+
+## Milestone 10: Activation
+
+Depends on: 9
+
+The first pull request shipped the switch with the Worker variable
+`PROVIDER_SWITCH` set to `"off"`. It has been live since 21 November 2026.
+
+- [x] Set `PROVIDER_SWITCH` to `"on"` in `wrangler.jsonc`. Update `docs/automatic-deploys.md`, `docs/local-development.md`, `worker/operator/README.md`, and `worker/lifecycle/provider-switches.md` so that they describe the switch as on.
+- [x] Update the switch question tests in `src/shell/operator/OrgSwitch.test.tsx`.
+
+## Milestone 11: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run the targeted switch tests and `npm run check`.
+- [ ] Commit and push.
 - [ ] Review the diff against `origin/main` with the `implementation-review` skill, and apply the fix rule.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
-- [ ] Open the activation pull request.
+- [ ] Open the pull request.
 
 ## Post-merge follow-up (non-blocking)
 

@@ -5,6 +5,7 @@ import {
   runningBuild,
   timedOutBuild,
   waitingBuild,
+  otherUpdate,
   type Build,
   type FailedBuild,
 } from '../../fixtures/computer'
@@ -24,9 +25,10 @@ import styles from '../../../../../src/ui/components/settings/BuildSection.modul
  * The state of the cloud computer: built, building, failed, stopped at the
  * 60-minute limit of a build, or with no build yet, such as a new org
  * whose first build did not start. `waiting` is a build that waits for
- * another update of the cloud computer, which members do not see, such as
- * the switch build of an operator. The tab knows no state for a wait, so it
- * shows a build that runs, and the first line of its log names the wait.
+ * another update of the cloud computer, such as the switch build of an
+ * operator. The tab knows no state for a wait, so it shows a build that
+ * runs, and the first line of its log names the wait. The history lists
+ * the other update as a build that runs.
  * `ended` is a build that an operator ended for such an update. The tab
  * shows it as a failed build, with its saved message.
  */
@@ -234,6 +236,8 @@ export function BuildSection(props: {
   refresh?: RunningRefresh
 }) {
   const { state, builds } = props
+  const history =
+    state === 'waiting' ? [otherUpdate, ...builds.history] : builds.history
   return (
     <section aria-label="Builds" className={styles.card}>
       <div className={styles.head}>
@@ -244,7 +248,7 @@ export function BuildSection(props: {
       <Body builds={builds} refresh={props.refresh} state={state} />
       {state === 'none' ? null : (
         <buildHistory.Component
-          builds={builds.history.map(buildOf)}
+          builds={history.map(buildOf)}
           moklyInstance="history"
           open={state === 'ready' && props.changeWaits !== true}
         />

@@ -150,10 +150,10 @@ pages:
   with placeholder rows for Long runs.
 
 The switch of the provider account comes from switch decisions 1 to 3 of
-20 November 2026. An operator switches an org to another configured
+20 November 2026 and switch decision 5 of 8 December 2026. An operator switches an org to another configured
 account. New workspaces move when the build on that account succeeds, and
-existing workspaces stay where they run. Members do not see the switch
-build. The pages draw Hexwave, which switches from `boat` to `e2b`:
+existing workspaces stay where they run. Members see the switch build on
+their Cloud computer tab, as any build. The pages draw Hexwave, which switches from `boat` to `e2b`:
 
 - `app/operator/org/switch` has the question before a switch. Its variants
   have the question while a build of the org runs, with the offer to end

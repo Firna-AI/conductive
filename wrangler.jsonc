@@ -33,7 +33,7 @@
   "vars": {
     "MACHINE_ORIGIN": "https://api.conductive.build",
     "PREVIEW_DOMAIN": "conductive.page",
-    "PROVIDER_SWITCH": "off",
+    "PROVIDER_SWITCH": "on",
     "CHANGES_DELTAS": "on",
     "CONDUCTIVE_TITLE_MODEL": "@cf/ibm-granite/granite-4.0-h-micro",
     "CONDUCTIVE_SYMBOLIC_ANSWER_STATE": "true",

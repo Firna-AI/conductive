@@ -429,9 +429,10 @@ sessions as tabs above the chat, and four tabs at the bottom.
   passed its limit names that limit, as
   `app/org-settings/cloud-computer/build-failed/time-limit`,
   `app/shell/error/time-limit`, and `app/new-workspace/time-limit` show.
-- Members do not see the switch build of an operator, from switch decision
-  2 D. A Build computer or Try again of an admin during that build waits
-  until it ends. The Cloud computer tab shows such a build as a build that
+- Members see the switch build of an operator as any build, from switch
+  decision 5 A. A Build computer or Try again of an admin during that build
+  waits until it ends, and the history lists the switch build as a build
+  that runs. The Cloud computer tab shows such a build as a build that
   runs, because the tab and older copies of the Mac app know no state for
   a wait. Its time counts from Build computer, and the first line of its
   log says "Waiting for another update of the cloud computer to finish", as

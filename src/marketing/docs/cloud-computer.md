@@ -452,6 +452,8 @@ Use it to check that your repositories and install script leave enough space.
 Existing workspaces keep their files.
 
 Selecting **Done** after you add repositories starts a build automatically.
+Conductive can also start a build itself, such as when it moves new workspaces of your org to other cloud computers.
+If such a build fails, new workspaces keep using the last successful setup.
 Each build installs the newest release of Conductive's own cloud computer software.
 **Continue** keeps that same computer and the software installed by the org's install script for the workspace's next task.
 A new build does not replace the existing computer.

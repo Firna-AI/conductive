@@ -16,6 +16,8 @@ const WAITING_BUILD_LOG =
   'Waiting for another update of the cloud computer to finish\n'
 export const SWITCH_STOPPED_BUILD =
   'Another update of the cloud computer stopped this build. Try again.'
+/** The saved message of a switch build that Stop switch ended. */
+export const STOPPED_SWITCH_BUILD = 'This build was stopped. Try again.'
 
 export function switchAdmission(input: SwitchBuildAdmission) {
   if (input.operatorSwitchId)

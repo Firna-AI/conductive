@@ -30,8 +30,9 @@ the change that adds the [disk line](disk-line.md).
   [The account of an org](provider-accounts.md#the-account-of-an-org)
   says. Every build and every refresh of the org runs in that account
   (e2b decision 222). The one exception is the switch build of an
-  operator, which members do not see, as
-  [The switch build](switch-account.md#the-switch-build) says.
+  operator, which runs on the new account, as
+  [The switch build](switch-account.md#the-switch-build) says. Members see
+  it as any build.
 - One image for each repository was rejected, because each image costs
   its own saved snapshot and starts.
 - The Repositories tab of the org settings chooses the repositories
@@ -49,7 +50,7 @@ the change that adds the [disk line](disk-line.md).
 - "Build computer" starts a build. A build runs the install script on a
   copy of the image, with every chosen repository cloned (decision 12).
 - A Build computer or a Try again during a switch build waits until that
-  build ends (switch decision 2 D). Its time limit counts from then, as
+  build ends. Its time limit counts from then, as
   [What members see](switch-account.md#what-members-see) says.
 - A Build computer, a Try again, or a Done after an add during a refresh
   saves a request on the refresh, as

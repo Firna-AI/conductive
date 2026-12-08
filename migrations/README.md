@@ -596,7 +596,7 @@ and stop operator and time. A partial unique index allows one waiting or
 building switch per org. Org purge deletes its records. User deletion
 clears the actor references. Build deletion clears the job references.
 The migration also adds three nullable columns to `image_builds`:
-`operator_switch_id` identifies each hidden switch build attempt,
+`operator_switch_id` identifies each switch build attempt,
 `waiting_for_switch_id` identifies a member build that waits for a switch,
 and `execution_started_at` can hold when that build actually starts.
 These fields let the build code retain every switch attempt and keep a

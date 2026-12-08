@@ -1,7 +1,7 @@
 import type { BuildJob } from './build-data'
 import { failBuild, readBuildJob, jobSoftware } from './build-data'
 import { finishUnscheduledBuild } from './build-admission-data'
-import { SWITCH_STOPPED_BUILD } from './build-switch-admission'
+import { STOPPED_SWITCH_BUILD } from './build-switch-admission'
 import {
   buildSwitchState,
   readOpenProviderSwitch,
@@ -51,7 +51,7 @@ export async function fenceSwitchBuild(
         ? suspendedOrgError().message
         : wait
           ? suspendedUserError().message
-          : SWITCH_STOPPED_BUILD,
+          : STOPPED_SWITCH_BUILD,
     runtime.dependencies.now(),
     wait ? { wait } : {},
   )
@@ -99,7 +99,7 @@ export async function stopProviderSwitchBuild(
     await failBuild(
       runtime.env.DB,
       row.id,
-      SWITCH_STOPPED_BUILD,
+      STOPPED_SWITCH_BUILD,
       runtime.dependencies.now(),
     )
     await finishUnscheduledBuild(runtime.env.DB, row.id)
