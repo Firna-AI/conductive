@@ -118,7 +118,9 @@ decision of the change that reads Markdown with one parser, as
   A replaced one keeps its place, as
   [The tab row](agents-and-sessions.md#the-tab-row) says.
 - A right click on a row of All files or Changes opens its row menu, with
-  Add to chat and Copy path, as [File row menu](file-row-menu.md) says.
+  Add to chat, Download, and Copy path, as
+  [File row menu](file-row-menu.md) says. Download of a folder saves it as
+  a zip.
 - Branch changes count uncommitted and untracked work too. The report of
   the branch changes also gives the number of commits of the current
   branch that no remote branch holds. The pull request bar counts them as

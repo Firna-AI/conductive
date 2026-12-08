@@ -8,6 +8,7 @@ import type { RowMenuItems } from '../../../files/panel/row-menu'
 import { useOrgServices } from '../../context'
 import type { WorkspaceContext } from '../features'
 import { useAddToChat } from './add-to-chat'
+import { useRowDownload } from './row-download'
 
 /**
  * Copies a real path from the root of the repository, during the press of
@@ -31,19 +32,22 @@ export function useCopyPath(orgId: string): (path: string) => void {
 }
 
 /**
- * The items of the menu of a row of All files or Changes: Add to chat, as
- * `useAddToChat` says, then a line, then Copy path, with the copy icon of
+ * The items of the menu of a row of All files or Changes, in groups with a
+ * line between two of them: Add to chat, as `useAddToChat` says, then
+ * Download, as `useRowDownload` says, then Copy path, with the copy icon of
  * the mockups. Copy path copies the path of the row as the list holds it,
- * such as `src/lib` for a folder, with no `./` and no final `/`. A row
- * without Add to chat has only Copy path, with no line. The Files screens
- * leave out each row whose label hides a secret value.
+ * such as `src/lib` for a folder, with no `./` and no final `/`. A group
+ * with no item draws no line. The Files screens leave out each row whose
+ * label hides a secret value.
  */
 export function useRowMenuItems(context: WorkspaceContext): RowMenuItems {
   const copyPath = useCopyPath(context.org.id)
   const addToChat = useAddToChat(context)
+  const download = useRowDownload(context)
   return useCallback<RowMenuItems>(
     (row) => [
       addToChat(row),
+      download(row),
       [
         {
           kind: 'item',
@@ -53,6 +57,6 @@ export function useRowMenuItems(context: WorkspaceContext): RowMenuItems {
         },
       ],
     ],
-    [addToChat, copyPath],
+    [addToChat, download, copyPath],
   )
 }

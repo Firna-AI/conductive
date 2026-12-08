@@ -15,7 +15,7 @@ import {
   intakeOf,
   type DroppedItem,
 } from '../../app/file-drags'
-import { ZipStopped } from '../../app/folder-zip'
+import { ZipStopped } from '../../app/zip-writer'
 import type { FieldHandle } from './chip-field/focus-plugins'
 import type { FieldPoint } from './chip-field/point-caret'
 import { useLatest } from './chip-field/use-latest'

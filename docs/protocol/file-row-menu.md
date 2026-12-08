@@ -2,8 +2,8 @@
 
 This doc holds the requirements and the decisions in force for the row
 menu. It covers the items of the menu, how the menu opens and closes, the
-Copy path item of a row and of a tab, and the paths whose label hides a
-secret value. It belongs to
+Copy path item of a row and of a tab, the Download item of a row, and the
+paths whose label hides a secret value. It belongs to
 [Files and changes](workspace-tools.md#files-and-changes).
 [Add to chat](file-mentions.md#add-to-chat) states where Add to chat puts
 its chip, and [The tab row](agents-and-sessions.md#the-tab-row) states the
@@ -32,14 +32,16 @@ draws the row menu at `app/files/menu`, on desktop and on a phone.
 
 - The row menu opens on each row of All files and Changes, for a file and
   for a folder. This holds on desktop and on a phone.
-- The row menu holds two groups, with a line between them: Add to chat,
-  then Copy path (file row menu decision 1).
-- Reason: the user chose these two items. Open changes, Open file, Reveal
-  in All files, and items that change files, such as Rename and Delete,
-  were not chosen.
-- Add to chat comes first. Reason: an action comes before a copy item, as
-  Rename session comes before Copy link in the tab menu, which groups its
-  items by kind (decision 188).
+- The row menu holds three groups, with a line between two of them: Add
+  to chat, then Download, then Copy path (file row menu decisions 1 and
+  5). A group with no item draws no line.
+- Reason: the user chose Add to chat and Copy path, then asked for
+  Download on 8 December 2026. Open changes, Open file, Reveal in All
+  files, and items that change files, such as Rename and Delete, were not
+  chosen.
+- Add to chat and Download come before Copy path. Reason: an action comes
+  before a copy item, as Rename session comes before Copy link in the tab
+  menu, which groups its items by kind (decision 188).
 - No row has a button for the menu.
 - Opening the menu opens no file and no diff, and the shown tab stays.
 - A read-only workspace shows no rows, so no row menu opens there. An
@@ -96,10 +98,49 @@ draws the row menu at `app/files/menu`, on desktop and on a phone.
   computer. So it works also while the cloud computer is stopped, from the
   lists that the workspace keeps.
 
+## Download
+
+- A file row has Download. It saves the file, as Download in the header
+  of its file tab does (file row menu decision 5, Cal, 8 December 2026).
+- A folder row of All files has Download as zip. It saves one zip file
+  with the name of the folder and `.zip`, such as `checkout.zip`. The zip
+  holds the folder under its name, with each file and each folder that
+  All files lists inside it (file row menu decision 5).
+- Changes lists files only, so it has no Download as zip.
+- The browser builds the zip. It reads each file through the download of
+  one file, so each file of the zip has the same content as a Download of
+  its file tab. As there, the content does not hide secret values.
+  Reason: the zip then needs no new route of the Worker or the agent
+  runner, and older runners give it too.
+- The zip leaves out a file whose label hides a secret value, so no path
+  in the zip holds a secret value. It also leaves out a file that the
+  download refuses, such as a file over the read limit of 5 MiB.
+- While the zip builds, a toast says "Zipping checkout…" with Cancel.
+  Cancel stops the zip and each running read at once, and saves nothing.
+- The zip reads at most 4 files at a time.
+- After the zip saves, a toast says "Downloaded checkout.zip". When the zip
+  left out files, the toast also says how many, as "2 files were left
+  out." When All files leaves out entries, as
+  [File reports](file-reports.md) says, the toast also says "It holds only
+  the files that All files lists."
+- When the download refuses every file of the folder, nothing saves, and
+  a toast says "The folder didn't download. Try again." The same holds
+  when a read fails for another reason than a refusal, such as a cloud
+  computer that stops during the zip. Reason: the zip would then lack
+  files with no word about which. A file that does not download says "The
+  file didn't download. Try again."
+- A zip has at most 1 GiB and 65,535 entries. A larger folder saves
+  nothing, and a toast says "The folder is too large to download as a
+  zip." Reason: the browser holds the whole zip until it saves it, and a
+  zip without 64-bit records cannot pass 4 GiB.
+- Download shows only while the cloud computer runs, because the files
+  come from it. A row of Changes for a deleted file has no Download.
+- Download works also in the Mac app, through the Worker of the Mac app.
+
 ## Paths that hide a secret value
 
-- A row whose label hides a secret value has no Copy path and no Add to
-  chat (file row menu decision 2 A). So it opens no row menu, and the
+- A row whose label hides a secret value has no Copy path, no Add to
+  chat, and no Download (file row menu decision 2 A). So it opens no row menu, and the
   browser shows its own menu.
 - Reason: the clipboard or the message would then hold the secret value.
   The list of `@` leaves out such an entry for the same reason, as
