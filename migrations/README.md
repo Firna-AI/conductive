@@ -103,6 +103,7 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Merge queue | `202611231200`–`202611231259` |
 | Build free storage | `202611261200`–`202611261259` |
 | Faster Continue | `202612021200`–`202612021259` |
+| Instabox adapter | `202612080900`–`202612080959` |
 
 ## Key code
 
@@ -679,3 +680,12 @@ gives the contract.
 `202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
 `continue` job kind. It keeps every row, column, key, and index. The
 previous Worker can still write its job steps.
+
+`202612080900_instabox_provider_state.sql` adds `instabox_port_tokens` and
+`instabox_snapshots`. A port token row holds the encrypted token of one
+private port of one Instabox machine, with the key `(provider_account,
+sandbox_id, port)`. A snapshot row maps an app snapshot name to its
+Instabox snapshot ID, with its source machine and its state: `pending`,
+`ready`, or `deleted`. A deleted row stays as a tombstone. The migration
+adds only these tables, so the previous Worker keeps working. The
+[Instabox client](../worker/sandbox/instabox/README.md) owns these records.

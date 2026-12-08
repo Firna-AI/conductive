@@ -17,8 +17,10 @@ machine identity after an uncertain allocation.
 - `MachineFileSession` reads file metadata, complete files, and byte ranges.
 - `MachineEnvironmentTransport` runs the environment helper and uploads its
   staged bytes.
-- `MachinePortTransport` checks readiness, runs a relay, returns a private
-  credential, and publishes preview ingress metadata.
+- `MachinePortTransport` checks readiness, returns the private credential
+  of the requested port, and publishes preview ingress metadata. Its
+  optional relay serves localhost mode. A transport without it keeps the
+  requested port, because its provider reaches loopback listeners itself.
 - `MachineRecoveryOperations` resolves an allocation identity and completes
   its durable record.
 
@@ -32,6 +34,8 @@ the transport implementations and verify the existing behavior.
 
 - [commands.ts](commands.ts) supervises waiting and detached commands.
 - [command-status.ts](command-status.ts) reads output from saved byte offsets.
+- [command-paths.ts](command-paths.ts) gives the guest paths of the
+  supervisor's files and of a process stat file.
 - [command-supervisor.py](command-supervisor.py) runs the detached process and
   writes its private runtime files.
 - [environment.ts](environment.ts) publishes the protected env file and
@@ -39,6 +43,8 @@ the transport implementations and verify the existing behavior.
 - [environment.py](environment.py) performs the atomic guest-file updates.
 - [files.ts](files.ts) reads bounded file content and returns base64 data.
 - [file-content.ts](file-content.ts) validates metadata and byte-range replies.
+- [deadline-response.ts](deadline-response.ts) makes a body read that the
+  request deadline aborts fail with `unavailable`.
 - [ports.ts](ports.ts) runs the loopback relay and returns the shared port
   descriptor.
 - [identity.ts](identity.ts) validates provider-neutral machine identities.

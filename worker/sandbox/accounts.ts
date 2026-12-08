@@ -1,6 +1,7 @@
 import { isRecord } from '../http'
 import { warnWorker } from '../warnings'
 import { DEFAULT_PROVIDER_ACCOUNT } from './account-identity'
+import { validSnapshotId } from './instabox/identity'
 import { validDomain } from './machine/identity'
 
 interface ProviderDiskLine {
@@ -31,6 +32,36 @@ export type ProviderAccountConfiguration =
       readonly templateId: string
       readonly diskLine?: never
     }
+  | {
+      readonly kind: 'instabox'
+      readonly apiKey: string
+      readonly baseSnapshotId: string
+      readonly diskLine?: never
+    }
+
+export type ProviderKind = ProviderAccountConfiguration['kind']
+
+/**
+ * Whether a stopped sandbox of this kind needs a restart before its provider
+ * removes the disk. Only Boat limits a resume by the age of the disk, as the
+ * disk line requirements say. Each kind must answer, so a new kind fails the
+ * type check here.
+ */
+export function requiresDiskRestart(kind: ProviderKind): boolean {
+  switch (kind) {
+    case 'boat':
+      return true
+    case 'e2b':
+    case 'instabox':
+      return false
+    default:
+      return unknownKind(kind)
+  }
+}
+
+function unknownKind(kind: never): never {
+  throw new Error(`Unknown sandbox provider kind: ${String(kind)}`)
+}
 
 export type ProviderAccountConfigurations = Readonly<
   Record<string, ProviderAccountConfiguration>
@@ -105,6 +136,16 @@ function readAccount(value: unknown): ProviderAccountConfiguration | null {
       apiKey: value.apiKey,
       domain: value.domain,
       templateId: value.templateId,
+    }
+  if (
+    value.kind === 'instabox' &&
+    typeof value.baseSnapshotId === 'string' &&
+    validSnapshotId(value.baseSnapshotId)
+  )
+    return {
+      kind: 'instabox',
+      apiKey: value.apiKey,
+      baseSnapshotId: value.baseSnapshotId,
     }
   return null
 }

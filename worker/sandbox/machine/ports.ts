@@ -10,8 +10,14 @@ import type {
 
 export interface MachinePortTransport {
   ensureReady(sandboxId: string): Promise<void>
-  credential(sandboxId: string): Promise<PortCredential>
-  runRelay(sandboxId: string, targetPort: number): Promise<CommandResult>
+  /** The credential of the requested port, before any relay runs. */
+  credential(sandboxId: string, port: number): Promise<PortCredential>
+  /**
+   * Starts the loopback relay of localhost mode. A transport without it
+   * keeps the requested port, because its provider reaches loopback
+   * listeners itself.
+   */
+  runRelay?(sandboxId: string, targetPort: number): Promise<CommandResult>
   registerIngressAlias(
     sandboxId: string,
     targetPort: number,
@@ -37,28 +43,36 @@ export async function privatePort(
 ): Promise<PrivatePort> {
   if (!validPort(port)) throw new ProviderError('invalid_request', 400)
   await transport.ensureReady(sandboxId)
-  const credential = await transport.credential(sandboxId)
+  const credential = await transport.credential(sandboxId, port)
   let listeningPort = port
   if (mode === 'localhost') {
-    const result = await transport.runRelay(sandboxId, port)
-    if (result.exitCode !== 0 || result.timedOut)
-      throw new ProviderError('unavailable', 503)
-    let value: unknown
-    try {
-      value = JSON.parse(result.stdout)
-    } catch {
-      throw new ProviderError('invalid_response', 502)
-    }
-    if (
-      !isRecord(value) ||
-      value.targetPort !== port ||
-      !validPort(value.listenPort) ||
-      value.listenPort === port
-    )
-      throw new ProviderError('invalid_response', 502)
-    listeningPort = value.listenPort
+    if (transport.runRelay)
+      listeningPort = await relayPort(transport.runRelay(sandboxId, port), port)
     if (port === PREVIEW_RELAY_PORT)
       await transport.registerIngressAlias(sandboxId, port, listeningPort)
   }
   return { origin: transport.origin(sandboxId, listeningPort), credential }
+}
+
+async function relayPort(
+  relay: Promise<CommandResult>,
+  port: number,
+): Promise<number> {
+  const result = await relay
+  if (result.exitCode !== 0 || result.timedOut)
+    throw new ProviderError('unavailable', 503)
+  let value: unknown
+  try {
+    value = JSON.parse(result.stdout)
+  } catch {
+    throw new ProviderError('invalid_response', 502)
+  }
+  if (
+    !isRecord(value) ||
+    value.targetPort !== port ||
+    !validPort(value.listenPort) ||
+    value.listenPort === port
+  )
+    throw new ProviderError('invalid_response', 502)
+  return value.listenPort
 }

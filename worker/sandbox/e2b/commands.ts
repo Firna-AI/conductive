@@ -4,38 +4,21 @@ import type {
   CommandStatus,
   StartedCommand,
 } from '../provider'
-import { ProviderError } from '../errors'
 import {
   getCommandStatus as getMachineCommandStatus,
   runSupervised as runMachineSupervised,
   startCommand as startMachineCommand,
   type MachineCommandContext,
 } from '../machine/commands'
-import type {
-  CommandFileName,
-  MachineCommandPaths,
-} from '../machine/command-status'
+import { supervisorPaths } from '../machine/command-paths'
 import type { E2bContext } from './context'
 import { envdSession, type EnvdSession } from './envd'
 import { pythonProcess } from './process'
 
-const commandPaths: MachineCommandPaths = {
-  commandFile(processId: number, name: CommandFileName): string {
-    if (!Number.isSafeInteger(processId) || processId < 1)
-      throw new ProviderError('invalid_request', 400)
-    return `/run/conductive-e2b-commands/${processId}/${name}`
-  },
-  processStat(pid: number): string {
-    if (!Number.isSafeInteger(pid) || pid < 1)
-      throw new ProviderError('invalid_request', 400)
-    return `/proc/${pid}/stat`
-  },
-}
-
 function machineContext(session: EnvdSession): MachineCommandContext {
   return {
     files: session,
-    paths: commandPaths,
+    paths: supervisorPaths,
     process: {
       run: (source, config, budget, timeoutSeconds) =>
         pythonProcess(session, source, config, budget, timeoutSeconds),

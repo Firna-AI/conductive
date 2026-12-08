@@ -196,10 +196,14 @@ requirement.
     snapshot holds memory.
 14. Turn off Instabox's swap file in the template. Snapshots carry it, and
     it can hold secrets.
-15. Keep the app's alarm as the stop. Hold an Instabox activity lease while
-    a turn runs, or turn the idle pause off, so that no pause lands in a
-    turn. A backstop pause keeps memory, and a resume treats it as a memory
-    stop. Treat `runtime.processesPreserved: false` as a cold resume.
+15. Keep the app's alarm as the stop. Create each Instabox machine with its
+    idle pause off, so that no Instabox idle pause lands in a turn.
+    `setAutoStop(ttl)` sets `maxRunMinutes` to the run so far plus `ttl`,
+    as the backstop. On Builder, a max-run pause has no cooldown. A backstop
+    pause keeps memory, and a resume treats it as a memory stop. Treat
+    `runtime.processesPreserved: false` as a cold resume. Revised on 8
+    December 2026: an activity lease wakes a paused machine and lasts at
+    most an hour, so it is not the backstop.
 16. Reject `desktop` and `fork` with the safe typed error, as E2B does.
 17. Give Instabox no disk line and no restart near day 14.
 18. Add the Instabox error codes to the provider codes that logs allow.
@@ -227,9 +231,10 @@ requirement.
 28. A start after a cold restart keeps `kind: 'resume'` with an optional
     field such as `fresh: true`, because older apps accept only `create`
     and `resume`.
-29. The Providers tab keeps its slider between `boat` and `e2b`. An
-    operator puts a test org on `instabox` only with Create org or Switch
-    account, because `instabox` stays at 0%.
+29. The Providers tab shows its existing control for three accounts: one
+    field for each account. The operator keeps `instabox` at 0%, and puts a
+    test org on it with Create org or Switch account. Revised on 8 December
+    2026: the control already shows fields for more than two accounts.
 30. The free storage figure of a build measures the disk that holds the
     home folder. On Instabox, that is `/data`.
 31. An org deletion is a cold stop, as decision 6 A says. A sandbox that
@@ -244,6 +249,18 @@ requirement.
     steps of decision 2 G install them. The live check proves them.
 35. The service help texts in `crates/cnd-tools/` take the words of
     decision 11.
+36. One exhaustive switch, `requiresDiskRestart(kind)`, answers the five
+    Boat-only checks. A new kind then fails the type check there.
+37. Instabox port URLs must use the fixed domain `instabox.tech`. A reply
+    with another URL is refused.
+38. Each Instabox create grows `/data` to 55 GiB, as decision 4 B says.
+39. Instabox root helpers run through `sudo -n` and a small launcher that
+    prints the helper's process ID, because exec reports none. The
+    detached supervisor runs in its own session.
+40. A failed Instabox create replays its failure for the same key. Design
+    call 11 stays, and
+    [the follow-up item](follow-ups/instabox-failed-create-retry.md) holds
+    the fix.
 
 ## Blockers outside the repository
 
@@ -349,17 +366,17 @@ Depends on: 2
 
 Depends on: 3
 
-- [ ] Add the `instabox` kind to `worker/sandbox/accounts.ts` and
+- [x] Add the `instabox` kind to `worker/sandbox/accounts.ts` and
       `worker/sandbox/client.ts`.
-- [ ] Add `worker/sandbox/instabox/` with its fixed routes, byte budgets,
+- [x] Add `worker/sandbox/instabox/` with its fixed routes, byte budgets,
       and typed errors, over the shared machine layer.
-- [ ] Add a D1 migration for the port tokens and the snapshot map. The
+- [x] Add a D1 migration for the port tokens and the snapshot map. The
       previous Worker keeps working on its schema.
-- [ ] Add a fake Instabox server and a contract driver. Register every
+- [x] Add a fake Instabox server and a contract driver. Register every
       contract of the provider contract suite.
-- [ ] Make the five Boat-only checks name each kind. A new kind then fails
+- [x] Make the five Boat-only checks name each kind. A new kind then fails
       the type check.
-- [ ] Let operators choose `instabox` in Create org and Switch account.
+- [x] Let operators choose `instabox` in Create org and Switch account.
       Keep the weights slider as it is, as design call 29 says.
 
 ## Milestone 6: Instabox template and live check
@@ -377,8 +394,15 @@ Depends on: 4, 5
   - [ ] A full `/` and a full `/data`.
   - [ ] The guest clock after a long memory stop.
   - [ ] How long old programs run in a cold boot from memory.
-  - [ ] Whether an activity lease wakes a paused machine or counts as a
-        start.
+  - [ ] A machine with its idle pause off, and a `maxRunMinutes` backstop
+        that pauses it and lets it resume at once.
+  - [ ] The port proxy reaches `127.0.0.1:7682` and keeps the `Host`
+        header. The download route reads as root. A detached helper
+        survives a closed command stream.
+- [ ] Make the preview relay strip every provider's port cookie from one
+      shared list in `src/shared/preview-ingress-config.json`, which the
+      Worker credentials also read. Today it strips only Boat's
+      `_port_auth`, so the Instabox port cookie can reach the previewed app.
 - [ ] Run the live check on Cal's Builder account. Save its log under
       `.context/instabox-sandbox-provider/`.
 

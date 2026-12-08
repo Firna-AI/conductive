@@ -4,8 +4,9 @@ import { BodyBudgetExceeded, readBoundedBody } from '../../http/bounded-body'
 export const CONTROL_BUDGET = 1_048_576
 export const COMMAND_BUDGET = 18_874_368
 
-export function responseOverflow(kind: 'command' | 'sandbox' | 'file'): never {
-  throw new HttpError(
+/** The safe error of a provider reply above its byte budget. */
+export function overflowError(kind: 'command' | 'sandbox' | 'file'): HttpError {
+  return new HttpError(
     502,
     kind === 'command'
       ? 'command_output_too_large'
@@ -14,6 +15,10 @@ export function responseOverflow(kind: 'command' | 'sandbox' | 'file'): never {
       ? 'The command output is too large.'
       : 'The cloud computer response is too large.',
   )
+}
+
+export function responseOverflow(kind: 'command' | 'sandbox' | 'file'): never {
+  throw overflowError(kind)
 }
 
 export class ResponseBudget {

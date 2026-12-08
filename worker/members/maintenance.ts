@@ -1,5 +1,8 @@
 import type { AppDependencies, AppEnv } from '../env'
-import { configuredProviderAccount } from '../sandbox/accounts'
+import {
+  configuredProviderAccount,
+  requiresDiskRestart,
+} from '../sandbox/accounts'
 import { cleanupBusy } from './cleanup-lease'
 import { runLifecycleHook } from './lifecycle-runner'
 import type { OrgMaintenanceHooks } from './maintenance-contract'
@@ -52,8 +55,9 @@ export async function maintainDeletedOrg(
 }
 
 async function retentionDisks(env: AppEnv, orgId: string, now: number) {
-  return (await workspaceDisks(env.DB, orgId, now)).filter(
-    (disk) =>
-      configuredProviderAccount(env, disk.providerAccount).kind === 'boat',
+  return (await workspaceDisks(env.DB, orgId, now)).filter((disk) =>
+    requiresDiskRestart(
+      configuredProviderAccount(env, disk.providerAccount).kind,
+    ),
   )
 }
