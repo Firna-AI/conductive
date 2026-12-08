@@ -240,7 +240,8 @@ services that it runs, and the software image.
   [Own endpoints](../protocol/model-gateway-requests.md#own-endpoints)
   state the rules.
 - **Workers AI:** the Cloudflare model service writes a title for a
-  workspace that has no name, from its first message. Its use bills to the
+  workspace that has no name, from its first message, or from a later
+  message when the first message has no text beside its files. Its use bills to the
   Cloudflare account of the app (decision 184).
 - **Boat and E2B:** the app's accounts with them pay for every sandbox and
   every saved snapshot. Use of the app is free until billing starts, as

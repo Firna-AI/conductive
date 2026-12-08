@@ -18,7 +18,7 @@
   - That change does not attach the files inside a dropped folder.
   - `docs/protocol/message-attachments.md:27-28` says only that the composer refuses a larger file before its upload and names the limit. No protocol doc states the words of a notice or the number of notices.
   - `src/ui/components/chat/attachmentCopy.ts:32-40` holds two titles: "<name> wasn't attached" and "<count> files weren't attached". The app uses the same two titles, in `src/chat/components/AttachmentChips.tsx:63-66`.
-  - The body of that notice is "Each file can be up to 100 MB.", and its action is "Attach a smaller file".
+  - The body of that notice is "Each file can be up to 1 GB.", and its action is "Attach a smaller file".
   - The notice gives no size of a refused file, as `attachmentCopy.ts:42-46` says. The size formatter counts in units of 1024, and the limit counts in units of 1000.
   - The mockup notice for a folder names one folder: "checkout-screens wasn't attached", then "Attach the files in the folder instead.", with "Attach files". It is `folderNotice` in `docs/mockups/src/screens/composerNotice.tsx:63-77`.
   - No words exist for two folders, or for a folder and a file over 100 MB. "2 files weren't attached" is wrong for a folder.

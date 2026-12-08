@@ -7,7 +7,8 @@ sessions, what the chat shows, and the events.
 [Message attachments](message-attachments.md) holds the files that a
 message carries.
 [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
-holds the title that a new workspace takes from its first message. The
+holds the title that a new workspace takes from its first message, or
+from a later message when the first message has no text. The
 terms are those of the [architecture doc](../architecture.md#terms). A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An own
@@ -195,7 +196,7 @@ change that adds the org logins, as
   older message again. The agent would then answer out of order.
 - [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
   states how a small model of Workers AI names a workspace that has no
-  name, from its first message (decision 184).
+  name, from its first message or a later message (decision 184).
 
 ### Fast mode
 

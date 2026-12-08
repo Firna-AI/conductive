@@ -3,16 +3,16 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-08, from branch `calummoore/attachment-sufficient-o7om`, review round 1, a problem that the check of finding 4 found.
-- **Location:** `docs/architecture/protocol-docs.md:154` (Operator actions), `docs/architecture/protocol-docs.md:244` (Agent instructions), `docs/architecture/protocol-docs.md:266-268` (Website docs), `docs/architecture/protocol-docs-workspaces.md:65` (Repository change), and the four pages `docs/protocol/link-previews.md`, `docs/protocol/repository-change-after.md`, `docs/protocol/skill-input.md`, and `docs/protocol/suspension-workspaces.md`.
+- **Location:** `docs/architecture/protocol-docs.md:160` (Operator actions), `docs/architecture/protocol-docs.md:250` (Agent instructions), `docs/architecture/protocol-docs.md:272-274` (Website docs), `docs/architecture/protocol-docs-workspaces.md:65` (Repository change), and the four pages `docs/protocol/link-previews.md`, `docs/protocol/repository-change-after.md`, `docs/protocol/skill-input.md`, and `docs/protocol/suspension-workspaces.md`.
 - **Reason:** The four pages were already missing on `main`, and the branch that found them changed none of them.
 
 - **Terms:**
   - **Protocol doc index:** `docs/architecture/protocol-docs.md` and its parts `docs/architecture/protocol-docs-chat.md` and `docs/architecture/protocol-docs-workspaces.md`. They list each protocol doc and what it covers.
 - **Background:** The intro of the index says that it lists each protocol doc. Each entry gives the link and one sentence on what the page covers. Most protocol docs say which page they belong to, which gives their place in the index.
 - **Problem:** Four protocol docs are on no index page:
-  - `suspension-workspaces.md`, from pull request 182. It belongs under Operator actions, `docs/architecture/protocol-docs.md:154`.
-  - `link-previews.md`, from pull request 228. It names no parent page, and no page links to it. The nearest entry is Website docs, `docs/architecture/protocol-docs.md:266-268`.
-  - `skill-input.md`, from pull request 358. It belongs under Agent instructions, `docs/architecture/protocol-docs.md:244`.
+  - `suspension-workspaces.md`, from pull request 182. It belongs under Operator actions, `docs/architecture/protocol-docs.md:160`.
+  - `link-previews.md`, from pull request 228. It names no parent page, and no page links to it. The nearest entry is Website docs, `docs/architecture/protocol-docs.md:272-274`.
+  - `skill-input.md`, from pull request 358. It belongs under Agent instructions, `docs/architecture/protocol-docs.md:250`.
   - `repository-change-after.md`, from pull request 644. It belongs under Repository change, `docs/architecture/protocol-docs-workspaces.md:65`.
 - **Impact if no action:** Readers who start at the index do not find these four pages.
 - **Root question:** How do readers of the index find these four pages?
