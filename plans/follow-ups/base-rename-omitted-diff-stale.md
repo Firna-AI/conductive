@@ -7,7 +7,7 @@
 - **Reason:** Its option B adds a change of the base branch and an edit of a Git attribute file to the refresh rule of "Updates and refreshes" in `docs/protocol/file-reports.md`, a requirement that no user decision covers.
 
 - **Terms:**
-  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 1,000 changed files (`FILE_CHANGES_REPORT_MAX_FILES` at `crates/cnd-runner-interface/src/file_changes.rs:195`).
+  - **Omitted path:** A changed file that the limited Changes list leaves out. A new runner lists at most 2,000 changed files (`FILE_CHANGES_REPORT_MAX_FILES` at `crates/cnd-runner-interface/src/file_changes.rs:129`).
   - **Base branch:** The branch that Changes compares with. The runner reads it from the Git setting `branch.<name>.gh-merge-base`, and the Worker asks for the branch of its stored Changes report.
   - **Changes delta:** The runner event `changes.changed`, which carries only the rows that change, in place of a full list, the event `changes.updated` with every row.
   - **Refresh:** A tree delta that removes an absent path or upserts an unchanged entry, so that each open file or diff of that path reads again (`docs/protocol/file-reports.md:182-185`).

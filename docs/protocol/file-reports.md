@@ -35,11 +35,24 @@ says.
   Reason: paths have no fixed byte length, so an item count cannot bound an event.
 - A complete tree report of a new runner holds at most 50,000 entries.
   Files and folders count together, and each path counts once.
-- A complete changes report of a new runner holds at most 1,000 changed
-  files.
+- A complete changes report of a new runner holds at most 2,000 changed
+  files (Cal, 26 November 2026).
 - Reason: the Durable Object of one workspace has a memory limit of
   128 MB. Large reports passed that limit while the object stored,
   published, or replayed them (Cal, 20 November 2026).
+- Reason for 2,000 changed files: a limit of 1,000 files left out many
+  files of large branches. The stored history can drop earlier changes
+  lists, as [Chat history](chat-history.md) says, so a larger list of a
+  new runner adds less to the history than it did before that rule. The
+  bytes of a report grow with its count and with the length of its paths,
+  within the part rules below.
+- These limits of the changes report were not chosen:
+  - 1,000 files. Large branches lose too many listed files.
+  - 5,000 or 10,000 files. The cost of each report of a new runner and of
+    each draw of its list grows with the count. These counts cost each
+    report more than before the limit of 1,000 files.
+  - A byte budget beside the count. The listed count then changes from one
+    repository to the next.
 - These ways were not chosen:
   - A changes list at most once in N seconds. The panel then lags.
   - A tree without the ignored folders under `.context/`. The entry limit

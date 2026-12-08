@@ -82,7 +82,7 @@ its cutoff. Use these settings with the mockup data.
 `app/files/changes/limited` of the mockups, as a new runner reports a
 branch that passes the limits of its reports. All files lists 50,000
 entries and leaves out 18,412, such as `tsconfig.json`, whose file tab
-still reads the file. Changes lists 1,000 files and leaves out 1,243. The
+still reads the file. Changes lists 2,000 files and leaves out 1,243. The
 report lists its files in path order, as a new runner sends them.
 `test-support/limited-file-lists.ts` builds both lists. Use it
 with the mockup data. With `?tree=saved` or `?repair=changes`, a limited

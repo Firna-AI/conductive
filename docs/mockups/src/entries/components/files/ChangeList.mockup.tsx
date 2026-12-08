@@ -68,7 +68,7 @@ export const changeList = defineComponent({
       slug: 'limited',
       title: 'Files left out',
       description:
-        'The branch changes 2,243 files, and the list shows 1,000 of them. The summary gives the totals of the whole change, and the notice under it says that the totals include 1,243 files that the list does not show. A press on AddressForm.tsx opens its diff beside the limited lists.',
+        'The branch changes 3,243 files, and its report lists 2,000 of them. The preview draws the first rows of that list. The summary gives the totals of the whole change, and the notice under it says that the totals include 1,243 files that the list does not show. A press on AddressForm.tsx opens its diff beside the limited lists.',
       props: {
         files: limitedLists.changes,
         totals: limitedLists.totals,

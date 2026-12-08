@@ -33,7 +33,7 @@ complete tool details.
   sends one full changes report. See
   [Changes deltas](../docs/protocol/changes-deltas.md#when-a-full-list-goes).
 - A full tree keeps at most 50,000 entries, and a full changes report at
-  most 1,000 changed files. Every part repeats the omitted totals of its
+  most 2,000 changed files. Every part repeats the omitted totals of its
   report. [Updates and refreshes](../docs/protocol/file-reports.md#updates-and-refreshes)
   gives the tree updates that go as one delta or as a full tree.
 - Tree and changes reports have separate revision counters, which survive

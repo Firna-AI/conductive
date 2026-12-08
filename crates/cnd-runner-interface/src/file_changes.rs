@@ -192,4 +192,4 @@ pub struct ChangesDeltaUpsert {
 pub const FILE_CHANGES_DELTA_MAX_CHANGES: u64 = 512;
 
 /// Maximum changed files in a complete changes report from a new runner.
-pub const FILE_CHANGES_REPORT_MAX_FILES: u64 = 1_000;
+pub const FILE_CHANGES_REPORT_MAX_FILES: u64 = 2_000;
