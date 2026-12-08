@@ -170,11 +170,14 @@ their Cloud computer tab, as any build. The pages draw Hexwave, which switches f
   switch and its workspaces on each account.
 - `user-flows/switch-org-account` goes from the page of the org through
   the question and the switch build to the page after the switch.
-- Members see a switch only on the Cloud computer tab, in two states, as
-  [the design](design.md) says: a build of an admin that waits for the
-  switch build, `app/org-settings/cloud-computer/building/waiting`, and a
-  build that an operator ended for the switch,
-  `app/org-settings/cloud-computer/build-failed/ended`. Neither names the
+- Members see a switch only on the Cloud computer tab, as [the
+  design](design.md) says. The switch build shows as any build. The pages
+  also draw a build of an admin that waits for the switch build,
+  `app/org-settings/cloud-computer/building/waiting`, the switch build
+  after an operator ended a build for it,
+  `app/org-settings/cloud-computer/building/switching`, and an ended build
+  in an org with no good build,
+  `app/org-settings/cloud-computer/build-failed/ended`. None names the
   switch or a provider.
 
 The child pages of `app/operator/user` follow. The first two were variants

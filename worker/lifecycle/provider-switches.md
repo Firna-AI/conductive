@@ -23,7 +23,7 @@ gives the recovery steps.
 
 `progressProviderSwitch` reads the open switch and the executing job.
 It ends only the job ID that the operator's saved choice names. The
-ordinary build failure writer saves `SWITCH_STOPPED_BUILD` and its log.
+ordinary build failure writer saves `ENDED_FOR_SWITCH_MESSAGE` and its log.
 Uncertain allocations retain their cleanup phase and ownership.
 
 Without that choice, the switch waits for the executing job. It also
@@ -102,7 +102,7 @@ Suspension instead leaves the switch waiting for an active org or admin.
 All failed attempts keep their switch link.
 
 Stop records its operator and time first. It then fails the switch build
-with `STOPPED_SWITCH_BUILD`, tries cleanup, releases an eligible member
+with `SWITCH_BUILD_STOPPED_MESSAGE`, tries cleanup, releases an eligible member
 wait, and schedules remaining image work. Failed cleanup stays owned by its saved job.
 
 ### Results from an older coordinator

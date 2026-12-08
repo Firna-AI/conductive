@@ -82,8 +82,12 @@ the change that adds the [disk line](disk-line.md).
   script, and the save of the image. It also says when the image is
   saved. Reason: the log covers every action of the build, not only the
   output of commands.
-- A failed build shows the end of its log and Try again. The Settings link
-  of the sidebar then shows a mark.
+- The Cloud computer tab shows the newest build on its card, with its log.
+  A refresh does not count. The History list gives each build, newest
+  first.
+- When the newest build failed, the card shows the end of its log and Try
+  again. The Settings link of the sidebar then shows a mark. An older
+  failed build shows only in the History list.
 - After a failed build, the app starts no new build by itself
   (decision 12). This also holds for the first build of an org. Reason: a
   broken install script fails again.

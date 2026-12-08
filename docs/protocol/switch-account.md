@@ -192,10 +192,11 @@ says.
   [The counts](operator-overview.md#the-counts) says.
 - A build or a refresh that the switch question ends fails, with the saved
   message "Another update of the cloud computer stopped this build. Try
-  again." The Cloud computer tab shows such a build as a failed build,
-  with Try again and the Settings mark.
-- Reason: Try again then reads as the next step, and the words name no
-  switch. The message of a build that a suspension ends was rejected,
+  again." The tab shows such a build as any failed build, as
+  [The org image](org-image.md#the-org-image) says. The switch build that
+  starts next is then the newest build.
+- Reason: where the tab shows the message, Try again reads as the next
+  step, and the words name no switch. The message of a build that a suspension ends was rejected,
   because nobody is suspended.
 - A failed switch build stops no build that the app starts by itself after
   a change on GitHub, as

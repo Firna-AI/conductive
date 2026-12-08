@@ -33,6 +33,7 @@ const buildStates = [
   'ready',
   'building',
   'waiting',
+  'switching',
   'failed',
   'time-limit',
   'ended',

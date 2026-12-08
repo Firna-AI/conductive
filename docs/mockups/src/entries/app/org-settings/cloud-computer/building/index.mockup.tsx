@@ -23,10 +23,19 @@ export const building = defineScreen({
       slug: 'waiting',
       title: 'Build that waits',
       description:
-        'Cal chose Build computer while another update of the cloud computer runs, such as the switch build of an operator. The history lists that update as a build that runs. His build waits for that update to finish, then runs. The card shows it as a build that runs, with its time from Build computer, and the first line of its log says "Waiting for another update of the cloud computer to finish". The steps of the build follow in the log when the wait ends. Workspaces keep starting from the last good build, and the note names the 60-minute limit, as for every build.',
+        'Cal pressed Done after he added a repository while another update of the cloud computer runs, such as the switch build of an operator. The history lists that update as a build that runs. His build waits for that update to finish, then runs. The card shows it as a build that runs, with its time from Build computer, and the first line of its log says "Waiting for another update of the cloud computer to finish". The steps of the build follow in the log when the wait ends. Workspaces keep starting from the last good build, and the note names the 60-minute limit, as for every build.',
       rationale:
         'Under switch decision 2 D of 20 November 2026, a Build computer or Try again of an admin waits until the switch build ends. Since switch decision 5 A of 8 December 2026, members also see the switch build, as any build. The tab shows the wait with the states that it knows, a build that runs, so that older copies of the Mac app show it too. The log already names each step as it starts, so the wait is its first step. The words name no provider and no switch.',
       props: { build: 'waiting' },
+    },
+    {
+      slug: 'switching',
+      title: 'Switch build after an ended build',
+      description:
+        'An operator switched Acme to another account and ended the build of Cal that ran. The switch build now runs on the card, with its log, and Build computer waits. The history lists the build of Cal as failed. Workspaces keep starting from the last good build until the switch build finishes.',
+      rationale:
+        'Under switch decision 3 D of 20 November 2026, the switch question can end a build of the org, and the switch build then starts at once. Under switch decision 5 A of 8 December 2026, members see the switch build as any build, so the newest build on the card is the switch build. The words name no provider and no switch.',
+      props: { build: 'switching' },
     },
   ],
 })

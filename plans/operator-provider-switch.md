@@ -525,6 +525,27 @@ user can change each one.
 - No switch record exists on production, because `PROVIDER_SWITCH` was
   `"off"`. So the change needs no migration and no repair of old rows.
 
+### Calls of the review of 8 December 2026
+
+These are agent calls from the review of this branch. The user can change
+each one.
+
+- The Cloud computer tab shows the newest build on its card, and the
+  History list gives the other builds. `org-image.md` states this rule
+  once. After the switch question ends a build, the switch build holds the
+  card, and the ended build shows as a failed History row. Review finding
+  2.
+- The mockups add `app/org-settings/cloud-computer/building/switching` for
+  that case. The `ended` variant moves to Firna, an org with no good
+  build, where no switch build follows. Review finding 2.
+- The public guide says that a failed switch build does not hold back the
+  build after a new name or default branch, and that the build after Done
+  during a switch build starts when it ends, also after a failure. Review
+  finding 3.
+- Each stop message lives in the one module that saves it, with a name
+  that says its case. The existing stop test checks the saved message.
+  Review findings 4 and 5.
+
 ## Milestone 1: Mockups
 
 Tags: mockup

@@ -21,6 +21,7 @@ function waitOf(build: BuildState, added: boolean): RepositoryWait {
       return 'failed'
     case 'building':
     case 'waiting':
+    case 'switching':
       return added ? 'building' : 'waiting'
     case 'ready':
     case 'none':

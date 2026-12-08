@@ -253,8 +253,9 @@ export const timedOutBuild: FailedBuild = {
 
 /**
  * The build that an operator ended for another update of the cloud
- * computer, such as the switch build of an operator. Members see a failed
- * build with Try again, and its message names no provider and no switch.
+ * computer, such as the switch build of an operator. Its message names no
+ * provider and no switch. The card shows it with Try again only while no
+ * newer build exists, such as in an org with no good build.
  */
 export const endedBuild: FailedBuild = {
   when: '3 minutes ago',

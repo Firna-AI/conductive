@@ -67,6 +67,7 @@ The removal saves at once and starts no build.
 
 Selecting **Done** after you add repositories starts one build automatically, so you can add many repositories first.
 If a build is running, one more build usually starts after it succeeds.
+If that build moves new workspaces of your org to other cloud computers, the new build starts when it ends, also after a failure.
 If a refresh is running, the build starts when the refresh ends.
 When the repository notice offers **Try again**, the last build failed, and the repository waits for it.
 Select **Try again** to build it.
@@ -86,6 +87,7 @@ Choosing a different default branch empties the queue.
 The pull request bar shows a wait while the queue verifies the change.
 If a build is running, the new build starts after it.
 If the last build failed, the change waits for **Try again**.
+A failed build that moves new workspaces to other cloud computers does not hold back the change.
 Until then, refreshes still fetch new commits, and the folder keeps its old name.
 
 When a repository moves to another owner on GitHub, Conductive follows the move like a new name.
