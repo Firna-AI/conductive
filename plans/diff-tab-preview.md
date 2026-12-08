@@ -50,6 +50,20 @@ compare two rendered versions.
   it fits, else the error of the file read. Diff keeps the size error. Not
   chosen: A, change nothing. This changes design call 5.
 
+- **Review item 4, a size error label loses to an old list label: D now,
+  F after the merge** (Cal, 8 December 2026). On the file tab and the
+  diff tab, a size error label that hides a secret value replaces a plain
+  list label. Every other case keeps today's order. Not chosen now: A,
+  the same priority as a successful read, because it can show a value that
+  a list label hides. B, one label rule for every screen, and F, the masked
+  label on the kept list record, stay for after the merge in
+  `plans/follow-ups/diff-size-error-label-priority.md`. E, a list reread
+  after each start, is in `plans/follow-ups/list-labels-after-new-start.md`.
+- **Review item 5, a third fix round for the small findings: B** (Cal,
+  8 December 2026). The third fix round also fixes review findings 12,
+  13, and 14: the stale mockup rationale, the label sentences of the
+  protocol docs, and the tests of each error case.
+
 ## Design calls
 
 Each call below is my call, of 29 November 2026.
