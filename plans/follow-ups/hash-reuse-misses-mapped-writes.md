@@ -11,10 +11,12 @@
   - **Hash reuse:** a scan of the runner reuses the stored hash of a file when its file fingerprint did not change (`identity_cache.rs`).
   - **File fingerprint:** the device, the inode, the size, the modification time, and the change time of a file, read from its opened descriptor.
   - **Memory-mapped write:** a program changes the bytes of a file through a shared memory mapping, not through a write call.
+  - **Inotify watch:** the Linux file watch with which the runner learns of changes in the repository folder, so that it can scan again.
   - **Tab read:** the answer of the runner to a file read of an open file tab (`request` in `crates/cnd-runner/src/reports/files.rs:265`).
 - **Background:**
   - The runner keeps the hash of each scanned file in memory, with its file fingerprint. A later scan reuses the hash when the fingerprint is equal. The change time must also be at least 2 seconds before the start of the scan that stored the hash.
   - On 20 November 2026, Cal chose to stop hashing unchanged files again. The same choice bounded the scan queue and added the automatic restart of the Worker. Before that, each scan hashed every file of the repository folder. In workspace W-153, `.context/` held 6.3 GB in 87,856 files, so one scan took 25 to 30 seconds.
+  - Since branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` merged, when the runner's inotify watch of the repository fails, the runner scans the repository about every 30 seconds until the watch works again, as `docs/protocol/repository-watch.md` says. The hash reuse keeps these timed scans cheap, and option A here gives back most of that cost. The retry of a folder that the runner cannot read adds no timed scan.
   - The file reporter sends a file as changed when its hash changed since the last scan (`updates.rs:48-56`). The app reloads an open file tab at such a change (`syncDelta` in `src/files/model/files-sync.ts:133`).
   - Ignored files in `.context/` have no Git change record, so their hash is their only change signal (`context_files` in `crates/cnd-runner/src/repository/context.rs:17`).
   - Linux updates the times of a file at the first write fault on a clean mapped page. A later write to a page that is still dirty changes no time. Inotify reports no write through a memory mapping, so such a write starts no scan by itself.
@@ -35,7 +37,5 @@
 - **Related:**
   - `plans/follow-ups/scan-shutdown-cancel-active-hash.md`: the same code, `identity` in `io.rs`. Land this fix with that one, or after it. Its option D conflicts with option A here for files above 5 MiB.
   - `plans/follow-ups/file-server-tag-misses-mapped-writes.md`: the same cause. The HTML file server builds its cache tag from the file metadata, so a memory-mapped write keeps the old page after Reload. No option of this item fixes that tag.
-  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: a shared fix. Cal chose its option B on 7 December 2026, which falls back to timed scans. The hash reuse keeps those scans cheap, and option A here gives back most of that cost.
-  - `plans/follow-ups/skipped-folder-watch-recovery.md`: its option C runs timed scans while a folder has no watch, which the hash reuse keeps cheap. Cal chose its option B on 7 December 2026, which runs no timed scans, so the two items share no fix now.
 - **Recommendation:** F, in place of the review's C. It keeps open tabs current with no message change, and every file that no tab reads keeps the hash reuse. C best protects the codebase.
 - **Action:** fix after merge, apply F, because a Medium product bug with the likelihood Rare gets fix after merge. The review proposed to ask the user. But F changes no message and adds no requirement, and each other file keeps the hash reuse. So no condition of the decision test holds.

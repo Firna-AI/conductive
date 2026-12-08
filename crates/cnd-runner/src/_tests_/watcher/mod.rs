@@ -2,6 +2,10 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod fake_watch;
+mod fallback_tests;
+mod logs;
+mod recovery_tests;
 mod support;
 
 use std::sync::atomic::Ordering;
@@ -17,12 +21,12 @@ async fn debounce_resets_and_port_ticks_keep_their_schedule_after_scan_completio
     h.service.start().await.unwrap();
     h.service.start().await.unwrap();
     settle().await;
-    h.events.send(()).unwrap();
+    h.events.send(Ok(())).unwrap();
     settle().await;
     advance(99).await;
     assert_eq!(count(&h.files), 0);
     assert_eq!(count(&h.skills), 0);
-    h.events.send(()).unwrap();
+    h.events.send(Ok(())).unwrap();
     settle().await;
     advance(99).await;
     assert_eq!(count(&h.files), 0);
@@ -79,7 +83,7 @@ async fn restore_polls_missing_marker_each_second_and_reopens_and_scans_once() {
 async fn shutdown_prevents_marker_repair_and_debounce_and_cannot_restart() {
     let h = Fixture::new(false, false);
     h.service.start().await.unwrap();
-    h.events.send(()).unwrap();
+    h.events.send(Ok(())).unwrap();
     settle().await;
     advance(99).await;
     h.service.close().await;
@@ -111,7 +115,7 @@ async fn each_new_org_skills_copy_rescans_the_skills_until_shutdown() {
     copies.send_replace(copy("/skills/two"));
     settle().await;
     assert_eq!(count(&h.skills), 2);
-    h.events.send(()).unwrap();
+    h.events.send(Ok(())).unwrap();
     settle().await;
     advance(100).await;
     assert_eq!((count(&h.files), count(&h.skills)), (1, 3));

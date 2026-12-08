@@ -24,6 +24,7 @@
   - The skill route uses that operation: `requestWithAccess` of the shared read tracker `RunnerReadRequests` (`worker/chat/runner-read-requests.ts:75-98`), with its sender `AuthenticatedRunner.sendRead` (`worker/chat/authenticated-runner.ts:56-70`). The file and diff reads can adopt it. The skill tabs change did not move them to it.
   - So this item no longer waits for the answer for the skill reads. Option B here is no longer blocked.
   - A change of a protocol doc also needs a read of both legal pages and of each public guide, as `AGENTS.md` says.
+  - Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` moved the watch rules of "Files and changes" to `docs/protocol/repository-watch.md`. `docs/protocol/workspace-tools.md` then has 245 lines, under the target of about 250 lines that the `documentation` skill sets. So the sentence of option A has room in that section.
 - **Problem:** A member who loses access while a file or diff read waits still gets the reply. With no time limit, a slow runner can deliver it later than the 30 seconds that decision 70 accepts.
 - **Impact if no action:** A former member can receive the text of a private file or diff after their workspace access ends.
 - **Root question:** How long after access ends may a file or diff read still return its text, and which part of the Worker enforces it?
@@ -49,7 +50,7 @@
   - `plans/follow-ups/file-reads-have-no-time-limit.md`: option A here needs that time limit.
   - `plans/follow-ups/ended-reads-reach-the-runner.md` changes the same send of the runner reads. No options conflict.
   - `plans/follow-ups/skill-read-recheck-refusals.md`: after a failed recheck, its option A runs the admission checks of the skill route again, so the refusal equals the reply to a new request. With B here, give the recheck of the file and diff reads the same rerun. No options conflict.
-  - `plans/follow-ups/unreadable-folder-watch-requirement.md` also edits "Files and changes" of `docs/protocol/workspace-tools.md`, which has 252 lines and passes the target of about 250 lines. Cal chose its option D on 7 December 2026, which moves the watch rules of that section to a new page. If that change lands first, the sentence of option A here has room. Otherwise this item splits the section.
+  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: the same section, "Files and changes" of `docs/protocol/workspace-tools.md`. Its option B changes the rules of decision 109 there. The page `workspace-tools.md` has 245 lines, so the change that lands second checks the length target of about 250 lines for the page, and splits the page when it passes it.
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md` and `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: the same code in the diff and file branches of `createFilesHandler` in `worker/files/handlers.ts`. No options conflict. Make the second change on top of the first.
 - **Recommendation:** B. It puts both checks where the Worker acts for the caller, for every read through the runner, as for the skill reads. Choose A if the user accepts a documented window for the file and diff reads.
 - **Action:** ask the user, because B, C, and D add a new refusal, and A adds a new requirement to a protocol doc.
