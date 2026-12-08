@@ -258,7 +258,7 @@ This page lists each protocol doc and what it covers.
     the branches, the parent, the depth, and the capabilities, which can
     change during a session.
   - [Base prompts](../protocol/base-prompts.md): the base prompt of Claude
-    agents and the base instructions of Codex agents.
+    agents, and the base instructions of Codex and Antigravity agents.
   - [Agent instructions: how each agent gets them](../protocol/agent-instructions-delivery.md):
     the system instructions of each agent, the ways that were rejected,
     and why the rules file of the skills repository takes another way.

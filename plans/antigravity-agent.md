@@ -174,6 +174,7 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 - My call, 8 December 2026: a turn that runs at Sign out keeps its sign-in files until it ends, and its write-back stores nothing. Reason: the generation number keeps the Sign out in force, and a removed Claude or Codex login also ends no running turn until its next model request.
 - My call, 8 December 2026: when a person loses access to an org, the Worker stops each running Antigravity turn of that person in the org before the runner removes the sign-in files. Reason: the model gateway stops the turns of the other agents at their next request in that case, and Antigravity has no gateway route.
 - My call, 8 December 2026: when the saved default model is a Gemini model, `list_models` gives the app's default as its default choice. Reason: `create_workspace` falls back the same way.
+- My call, 8 December 2026: an Antigravity agent keeps `agy`'s own base instructions, as a Codex agent keeps Codex's. Reason: the app runs `agy` unmodified.
 - My call, 8 December 2026: when ACP gives `agy` no system instructions, the agent instructions go at the start of its first message, as the existing rule says. Milestone 3 records whether ACP has them.
 - My call, 8 December 2026: each sign-in has a generation number. Sign out ends the current generation. The Worker stores the sign-in files of a write-back only when they belong to the current generation. Reason: a turn that ends after a Sign out must not store the sign-in again.
 - My call, 8 December 2026: a person with no org gets a sign-in computer on the provider account that the weighted choice of Create org picks. Reason: Get started and the Agents tab can offer Sign in to Google before the first org exists, and that choice already exists.
@@ -266,7 +267,7 @@ The docs state the requirements and the decisions of Antigravity decisions 1 to 
 - [x] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
 - [x] Update `runner/README.md`, `runner/agent-logins.md`, `runner/sdk-helper/README.md`, and `crates/cnd-runner/README.md`.
 - [ ] Read the Terms and Privacy pages in full. Update each sentence that says that no login enters a cloud computer, and each list of model providers. Set the effective date of the Terms.
-- [ ] Update `docs/protocol/org-skills-rules-file.md`, `docs/protocol/skill-tabs.md`, `docs/protocol/base-prompts.md`, and the trust entry of `docs/architecture/protocol-docs*.md` for the third agent.
+- [x] Update `docs/protocol/org-skills-rules-file.md`, `docs/protocol/skill-tabs.md`, `docs/protocol/base-prompts.md`, and the trust entry of `docs/architecture/protocol-docs*.md` for the third agent.
 - [ ] Update the home page text in `src/marketing/features.ts`, which says "Agents powered by Claude and Codex".
 - [ ] Read each public guide in `src/marketing/docs/` in full. Update each sentence that restates the agents or the logins.
 - [ ] Check each relative link of the changed Markdown files.

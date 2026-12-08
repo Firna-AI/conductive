@@ -1,6 +1,6 @@
 # Agent instructions: how each agent gets them
 
-Status: the agent instructions of Antigravity are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+Status: the agent instructions of Antigravity are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
 
 This doc holds the requirements and the decisions in force for the way
 that each agent gets the agent instructions. It also says why the rules

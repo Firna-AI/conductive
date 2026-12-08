@@ -1,6 +1,6 @@
 # Workspace calls
 
-Status: the refusal of a Gemini model in a create call is not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+Status: the refusal of a Gemini model in a create call is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
 
 This doc holds the requirements and the decisions in force for the calls
 of the workspace tools that create, list, and change the workspaces of the

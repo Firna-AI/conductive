@@ -1,6 +1,6 @@
 # Org skills: repository trust
 
-Status: the org skills of Antigravity are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+Status: the org skills of Antigravity are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
 
 This doc holds the requirements and the decisions in force for the trust
 choice of the skills repository. An admin chooses whether Claude may run

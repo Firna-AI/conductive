@@ -1,5 +1,7 @@
 # Skill tabs
 
+Status: the skill tab of an Antigravity skill is not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper), [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker), and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+
 This page belongs to [Skill mentions](skill-mentions.md#skill-tabs). It
 holds the requirements and the decisions in force for the skill tab, the
 tab that a press on a skill chip opens. It covers the open, the identity
@@ -63,8 +65,9 @@ skill tab at `app/skill-mentions/tab`, the chips that open it at
 - A skill tab names its agent and the name of its skill. Its title is the
   name, and its icon is the skill icon.
 - Reason: two agents can hold skills with one name and different texts.
-- The header names the agent after the name of the skill: "Claude skill"
-  or "Codex skill". The title of the tab stays the name.
+- The header names the agent after the name of the skill: "Claude skill",
+  "Codex skill", or "Antigravity skill". The title of the tab stays the
+  name.
 - Reason: two open tabs of one name then show whose text each holds, and
   the title rule of the row stays.
 - A header without the agent was rejected, because a member can then read
@@ -76,7 +79,8 @@ skill tab at `app/skill-mentions/tab`, the chips that open it at
 - The browser asks the Worker for the text of a skill by the agent and the
   name of the skill. It sends no path.
 - The Worker checks that the member may reach the workspace. It refuses an
-  agent other than `claude` or `codex`. It also refuses a name that has no
+  agent other than `claude`, `codex`, or `antigravity`. It also refuses a
+  name that has no
   character, more than 256 characters, white space, or a control
   character.
 - The Worker checks that access again right before it sends the read to

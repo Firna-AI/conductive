@@ -1,6 +1,6 @@
 # Version pins
 
-Status: the Google sign-in files of Antigravity turns are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) and [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) build them.
+Status: the Google sign-in files of Antigravity turns are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) and [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) build them.
 
 This page belongs to [Isolation of orgs and sandboxes](isolation.md). It
 states which runner protocol version a workspace accepts, the version pin

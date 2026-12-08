@@ -1,7 +1,10 @@
 # Base prompts
 
+Status: the base instructions of Antigravity agents are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+
 This doc holds the requirements and the decisions in force for the base
-prompt of Claude agents and the base instructions of Codex agents.
+prompt of Claude agents, and the base instructions of Codex agents and of
+Antigravity agents.
 A base prompt holds the general rules for work that
 an agent gets before the agent instructions. It belongs to
 [Agent instructions](agent-instructions.md), which states the agent
@@ -56,3 +59,12 @@ says.
   agent instructions in addition to them.
 - Reason: Codex gives its agents base instructions of its own. The Claude
   agent SDK gives none by default.
+
+## Antigravity agents
+
+- An Antigravity agent keeps the default base instructions of `agy`. It
+  gets the agent instructions in addition to them, as
+  [How each agent gets them](agent-instructions-delivery.md#how-each-agent-gets-them)
+  says.
+- Reason: the app runs `agy` unchanged, as
+  [Google's rules](antigravity-sign-in.md#googles-rules) say.

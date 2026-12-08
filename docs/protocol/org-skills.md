@@ -1,6 +1,6 @@
 # Org skills
 
-Status: the skills of Antigravity are not built yet. [the `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders and the rules files that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+Status: the skills of Antigravity are not built yet. [The `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders and the rules files that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
 
 This doc holds the requirements and the decisions in force for the skills
 repository of an org. An admin names one public GitHub repository of agent

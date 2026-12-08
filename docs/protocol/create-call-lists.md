@@ -1,6 +1,6 @@
 # Repository, section, and model lists
 
-Status: the Gemini models in the model list are not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds them.
+Status: the Gemini models in the model list are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds them.
 
 This doc holds the requirements and the decisions in force for the lists
 that a create call of the workspace tools takes. These are the lists of

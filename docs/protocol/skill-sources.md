@@ -1,6 +1,6 @@
 # Skill sources
 
-Status: the Antigravity list is not built yet. [the `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds the list.
+Status: the Antigravity list is not built yet. [The `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds the list.
 
 This page belongs to [Skill mentions](skill-mentions.md#the-sources-of-the-skills).
 It states which skills each agent loads, which of them the runner reports

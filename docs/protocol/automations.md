@@ -1,6 +1,6 @@
 # Automations
 
-Status: the refusal of a Gemini model in an automation is not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+Status: the refusal of a Gemini model in an automation is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
 
 This doc holds the requirements and the decisions in force for automations. An
 automation is a saved prompt that runs an agent without a person. This doc

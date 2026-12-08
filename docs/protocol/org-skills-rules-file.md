@@ -1,5 +1,7 @@
 # Org skills: the rules file
 
+Status: the org rules file of Antigravity is not built yet. [The `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the rules file that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds it.
+
 This doc holds the requirements and the decisions in force for the rules
 file of the skills repository. An admin can name one file of the
 repository, and the agents of every workspace of the org follow it in
@@ -156,8 +158,8 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
 
 ## Imports
 
-- The runner expands the imports of the org rules file before either
-  agent gets its text (rules file decision 5 D).
+- The runner expands the imports of the org rules file before any agent
+  gets its text (rules file decision 5 D).
 - The runner puts the text of a file inside the copy in place of each
   import of that file. A relative path starts from the folder of the file
   that holds the import, as in Claude.
@@ -175,8 +177,9 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
   imports are mentions.
 - So no agent reads a file outside the copy through the org rules file.
   This holds for each form of import that Claude follows.
-- Claude and Codex get the same expanded text. Reason: Codex follows no
-  imports, so the expansion gives Codex the text that the imports bring.
+- Claude, Codex, and Antigravity get the same expanded text. Reason: Codex
+  follows no imports, so the expansion gives Codex the text that the
+  imports bring.
 - Reason for the expansion: Claude follows each import of a rules file of
   its user without approval, also an absolute path. Without the
   expansion, each person who can push to the skills repository could make
@@ -203,7 +206,10 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
 
 - Each agent gets the expanded text through its own rules-file feature
   (rules file decision 1 B). Claude gets it as a rules file of its user.
-  Codex gets it as the rules file of its home.
+  Codex gets it as the rules file of its home. Antigravity gets it as a
+  rules file that `agy` loads. Reason: Google's terms permit rules, as
+  [Google's rules](antigravity-sign-in.md#googles-rules) says. This doc
+  does not name that file yet.
 - Each Codex session uses one runner-owned home across turns and login
   kinds. The runner prepares the session's `AGENTS.md` before it starts
   Codex. The runner keeps the file unchanged until that process exits.
