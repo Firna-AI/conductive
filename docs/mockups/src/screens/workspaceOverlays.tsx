@@ -16,7 +16,6 @@ import type { PaletteContext } from '../components/palette/paletteContent'
 import { continueDialog } from '../entries/components/workspace/ContinueDialog.mockup'
 import { reassignMenu } from '../components/workspace/OwnerPicker'
 import {
-  ComputerRestartDialog,
   RestartDialog,
   RestartSheet,
   UpdateCheckToast,
@@ -179,16 +178,12 @@ export function workspaceOverlay(
         serviceOverlay(state, viewport) ??
         (mobile ? rowMenuSheet(state, viewport) : null)
       )
-    case 'restarting':
-      return null
     case 'restart':
       return mobile ? <RestartSheet name={workspace.name} /> : null
     case 'restart-confirm':
       return <RestartDialog viewport={viewport} />
     case 'restart-update-failed':
       return <UpdateCheckToast viewport={viewport} />
-    case 'restart-computer':
-      return <ComputerRestartDialog viewport={viewport} />
     case 'close-session':
       return <CloseSessionDialog viewport={viewport} />
     case 'continue-unpushed':

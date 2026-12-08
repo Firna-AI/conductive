@@ -62,11 +62,13 @@ export const memoryResumingLog: StartingLog = {
 }
 
 /**
- * The start after Restart computer, which ended every program: the cloud
- * computer starts again with its files, and the startup script runs again.
+ * The start after Restart in the header state menu, which ended every
+ * program: the cloud computer starts again with its files, and the startup
+ * script runs again. The start is a resume (design call 28), so it keeps
+ * the title of a resume.
  */
-export const restartingComputerLog: StartingLog = {
-  title: 'Restarting the sandbox',
+export const restartingLog: StartingLog = {
+  title: 'Resuming the sandbox',
   steps: [
     'Ending every program',
     'Starting fresh with your files',

@@ -9,17 +9,16 @@ export const restartTheComputer = defineUseCase({
     {
       screenPath: 'app/restart',
       title: 'Open the menu of the header state',
-      description:
-        'Ready opens Restart and Restart computer, each with a note that says what it does.',
+      description: 'Ready opens Restart, with a note that says what it does.',
     },
     {
-      screenPath: 'app/restart/computer',
-      title: 'Choose Restart computer',
+      screenPath: 'app/restart/confirm',
+      title: 'Choose Restart',
       description:
         'A question says that every program, service, and terminal command ends, with any agent turn, for everyone in the workspace, and that the files and the chat stay.',
     },
     {
-      screenPath: 'app/restart/computer/starting',
+      screenPath: 'app/restart/restarting',
       title: 'The computer starts fresh',
       description:
         'The header shows Starting. The steps say that every program ends, that the computer starts fresh with the files, and that the startup script runs again.',

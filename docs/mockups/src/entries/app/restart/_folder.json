@@ -1,9 +1,3 @@
 {
-  "order": [
-    "confirm",
-    "restarting",
-    "update-check-failed",
-    "failed",
-    "computer"
-  ]
+  "order": ["confirm", "restarting", "update-check-failed", "failed"]
 }

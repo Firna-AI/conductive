@@ -13,9 +13,8 @@ export const stopStateProperties = {
    * and the resume brings back the files. `memory`: the idle stop kept the
    * running programs in memory (instabox decisions 3 and 6). The bar says
    * that the running programs are saved too, and the resume brings them
-   * back. `restart`: Restart computer in the header state menu ended every
-   * program, and the computer starts again with its files (instabox
-   * decision 10).
+   * back. `restart`: Restart in the header state menu ended every program,
+   * and the computer starts again with its files (instabox decision 10 A).
    */
   lastStop: { enum: ['cold', 'memory', 'restart'] },
 } as const

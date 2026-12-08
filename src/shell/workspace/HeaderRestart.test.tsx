@@ -145,7 +145,7 @@ describe('Restart in the header state', () => {
       () => queryByRole('button', 'Cancel'),
       'the question before Restart',
     )
-    expect(document.body.textContent).toContain('Stop the agent and restart?')
+    expect(document.body.textContent).toContain('Restart the cloud computer?')
     await press(cancel)
     expect(restarts(server)).toBe(0)
     await press(await openMenu(view, 'Working'))

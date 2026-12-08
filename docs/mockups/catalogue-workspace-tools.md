@@ -146,7 +146,7 @@ Preview tool, and the hidden Desktop:
     the Preview tool during such a stop, which says that the running
     programs are saved, and its `cold` variant has the empty list after a
     resume that follows a stop that ended every program, such as Restart
-    computer.
+    in the header state menu.
   - `app/tools/services/load-failed` has a first read of the list that
     failed. Under Services, the notice "The services didn't load", with the
     message of the server and Try again, takes the place of the rows. No
@@ -183,9 +183,8 @@ to the new run of `web`. The flow `user-flows/read-a-failed-service-log`
 goes from the failed row of `storybook` to the end of its log. The flow
 `user-flows/resume-with-programs` goes from the bar of a stop that kept the
 running programs, through the resume, to the services that run on.
-`app/restart` names the services too: Restart in the header keeps them
-running, and the commands that agents started end with the runner.
-Restart computer ends them, as `app/restart/computer` says.
+`app/restart` names the services too: Restart in the header ends them,
+with every other program, as `app/restart/confirm` says.
 
 `app/file-mentions` draws the list of `@` and the file chips of decisions
 213 to 217. Its canonical screen has the query `@addr` in Checkout address

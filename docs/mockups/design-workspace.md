@@ -269,9 +269,11 @@ bars of the cloud computer, and the menu of the header state.
     and they stay true on a cloud computer that cannot keep its memory.
 - `HeaderState` in `src/components/workspace/` draws the state of the
   workspace in its header. While the software of the cloud computer runs,
-  the state opens a menu with Restart, a note on what it does, a line,
-  then Restart computer and its note, as `app/restart` shows. Restart
-  computer always asks first, and it confirms in the danger tone, as
-  `app/restart/computer` shows. The words live in
+  the state opens a menu with Restart, a line, and a note on what it does,
+  as `app/restart` shows. Restart restarts the whole cloud computer cold.
+  It always asks first, and it confirms in the danger tone, as
+  `app/restart/confirm` shows. The start after it shows the steps of a
+  fresh start under the title of a resume, as `app/restart/restarting`
+  shows. The words live in
   [`restartCopy.ts`](../../src/ui/components/workspace/restartCopy.ts),
   which the app shares.

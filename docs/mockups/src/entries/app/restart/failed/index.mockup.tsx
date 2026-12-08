@@ -8,7 +8,7 @@ import {
 export const restartFailed = defineScreen({
   title: 'The restart failed',
   description:
-    "The agents did not come back within 3 minutes, or the restart command failed. The workspace shows Couldn't start, with its message and Try again.",
+    "The cloud computer did not start again after Restart. The workspace shows Couldn't start, with its message and Try again.",
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, sandbox: 'error', startError: 'restart' },

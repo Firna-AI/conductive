@@ -17,7 +17,7 @@ import {
   creatingLog,
   firstSecondLog,
   memoryResumingLog,
-  restartingComputerLog,
+  restartingLog,
   resumingLog,
   type StartingLog,
 } from '../fixtures/starting'
@@ -39,12 +39,12 @@ import type { LastStop } from './stopState'
 /**
  * The steps of the start of a workspace that exists, for its last stop: a
  * resume with its files, a resume that also brings back the running
- * programs, or the fresh start after Restart computer.
+ * programs, or the fresh start after Restart.
  */
 const startLogs: Readonly<Record<LastStop, StartingLog>> = {
   cold: resumingLog,
   memory: memoryResumingLog,
-  restart: restartingComputerLog,
+  restart: restartingLog,
 }
 
 /**

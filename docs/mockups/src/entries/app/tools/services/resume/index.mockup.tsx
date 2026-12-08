@@ -33,9 +33,9 @@ export const servicesAfterResume = defineScreen({
       slug: 'cold',
       title: 'After a cold resume',
       description:
-        'The last stop ended every program: the stop of a cloud computer that cannot keep its memory, Archive, a suspension, an org deletion, or Restart computer. The cloud computer starts with no services, as before, and the line under Services asks the user to have the agent start a server as a service. The servers that run, such as those of the startup script, show under Servers.',
+        'The last stop ended every program: the stop of a cloud computer that cannot keep its memory, Archive, a suspension, an org deletion, or Restart in the header state menu. The cloud computer starts with no services, as before, and the line under Services asks the user to have the agent start a server as a service. The servers that run, such as those of the startup script, show under Servers.',
       rationale:
-        'Instabox decision 6 A keeps the stops of Archive, a suspension, and an org deletion cold, and instabox decision 10 B adds Restart computer, which ends every program. A computer that cannot keep its memory stops cold at each stop. So a resume can still start with no services, and the list keeps the empty state of app/tools/services/unavailable.',
+        'Instabox decision 6 A keeps the stops of Archive, a suspension, and an org deletion cold, and instabox decision 10 A makes Restart in the header state menu a restart that ends every program. A computer that cannot keep its memory stops cold at each stop. So a resume can still start with no services, and the list keeps the empty state of app/tools/services/unavailable.',
       props: { services: 'empty', lastStop: 'cold' },
       useCasePaths: ['user-flows/restart-the-computer'],
     },

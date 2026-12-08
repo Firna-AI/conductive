@@ -35,7 +35,7 @@ how a screen is built, and links to the other pages.
 | `app/sessions`      | A new session, the history, closing one while it works, and a linked session  |
 | `app/reassign`      | The owner of a workspace, its reassign menu, a member's view, a stopped turn  |
 | `app/repository-change` | The repository menu of the header, the question before a change, the change that runs, a change that stopped, and the workspace after it |
-| `app/restart`       | The menu of the header state with Restart and Restart computer, the question of Restart while an agent works, Starting after Restart, a failed update check, a failed restart, and the question and the start of Restart computer |
+| `app/restart`       | The menu of the header state with one Restart, the question before Restart, also while an agent works, the start after Restart, a failed update check, and a failed restart |
 | `app/archive`       | An archived workspace with Restore, the toast after Archive, the Archived group, the restored workspace, an archive whose unresolved create request can still hold a cloud computer, an archive after the delete of its cloud computer, and a workspace that left the list after its 14 days |
 | `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, and the org login |
 | `app/capabilities`  | The Capabilities control of a workspace in a browser, with the approvals of the open session and its values, no Mac access part, the menu of a phone, and the note of a change in the chat of a session |
@@ -100,14 +100,17 @@ variant has the first org of an operator in Get started. Create org in the
 rail and in the org switcher of an operator opens it. `app/orgs/new` and
 its other child pages show no choice, because nobody else sees it.
 
-`app/restart` shows the menu of the header state, with Restart and
-Restart computer and a note under each item. Its saved states `confirm`,
-`restarting`, `update-check-failed`, and `failed` moved into their own
-folders and kept their paths, so that the page shows only its canonical
-screen. Its child page `computer` has the question of Restart computer,
-from instabox decision 10 B, and its `starting` variant has the start that
-follows. An instabox decision is a decision of the change that adds
-Instabox as the third sandbox provider. A stop of a cloud computer that
+`app/restart` shows the menu of the header state, with one Restart and a
+note under it. An instabox decision is a decision of the change that adds
+Instabox as the third sandbox provider. From instabox decision 10 A,
+Restart restarts the whole cloud computer cold: it ends every program,
+service, terminal command, and agent turn, keeps the files and the chat,
+and installs updates. Its saved states `confirm`, `restarting`,
+`update-check-failed`, and `failed` moved into their own folders and kept
+their paths, so that the page shows only its canonical screen. `confirm`
+has the question, which Restart always asks, and its `working` variant
+has the question while an agent works. `restarting` has the start that
+follows, with the steps of a fresh start under the title of a resume. A stop of a cloud computer that
 can keep its memory keeps the running programs, from instabox decisions 3
 and 6. `app/shell/stopped/memory` has the bar of such a stop, and
 `app/shell/starting/memory` has the steps of the resume that brings the

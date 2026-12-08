@@ -3,7 +3,7 @@ import { StartingCard } from '../../../components/workspace/StartingCard'
 import {
   creatingLog,
   memoryResumingLog,
-  restartingComputerLog,
+  restartingLog,
   resumingLog,
 } from '../../../fixtures/starting'
 import { startingLogSchema } from './sandboxSchemas'
@@ -40,10 +40,10 @@ export const startingCard = defineComponent({
     },
     {
       slug: 'restart',
-      title: 'Restart computer',
+      title: 'Restart',
       description:
-        'The start after Restart computer: every program ends, the computer starts fresh with its files, and the startup script runs again.',
-      props: { log: restartingComputerLog },
+        'The start after Restart in the header state menu: every program ends, the computer starts fresh with its files, and the startup script runs again.',
+      props: { log: restartingLog },
     },
   ],
 })

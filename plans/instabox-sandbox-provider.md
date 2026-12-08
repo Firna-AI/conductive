@@ -279,7 +279,7 @@ without naming a provider.
 - [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
 - [ ] Add a mockup state with the words of decision 12.
-- [ ] Rework the reset button mockups for decision 10 A: one Restart that
+- [x] Rework the reset button mockups for decision 10 A: one Restart that
       restarts the whole computer cold, with no second item.
 
 ## Milestone 2: Documentation and protocol
@@ -301,6 +301,9 @@ Depends on: 1
       `docs/sandbox-provider-accounts.md`.
 - [ ] Update `docs/protocol/workspace-life.md` and
       `docs/protocol/workspaces-and-sandboxes.md` with decisions 9 and 10.
+- [ ] Update `docs/protocol/restart-the-software.md` and the guides that
+      describe Restart, such as `src/marketing/docs/cloud-computer.md`,
+      for the cold Restart of decision 10 A.
 - [x] Update `docs/protocol/services-in-the-app.md`,
       `docs/protocol/terminal-shell.md`, and the env var rule of
       `docs/protocol/workspaces-and-sandboxes.md` for the memory stop, with
@@ -413,6 +416,9 @@ Depends on: 1, 7
 
 - [ ] Build the services panel states from the mockups.
 - [ ] Build the cold Restart in the header state menu from the mockups.
+      It always asks first. Change `restartCopy.failed` to "The cloud
+      computer didn't restart. Try again." The shared copy already shows
+      the new words, so the branch must not merge before this TODO.
       Show a refused restart in a toast: "Couldn't restart the cloud
       computer."
 - [ ] Change the copy of decisions 11 and 12.
