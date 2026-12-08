@@ -15,6 +15,11 @@ the Worker adds the login to each model request. Only the
 [measure tool](#the-measure-tool) uses a real login, which a developer
 gives it.
 
+[Antigravity sign-in](../docs/protocol/antigravity-sign-in.md) states the
+one exception: the turn command of an Antigravity turn carries the Google
+sign-in files of the member. The runner has no Antigravity agent yet, so
+no runner command carries such files today.
+
 The runner's `hello.loginKinds` lists Claude tokens, Claude API keys,
 Codex API keys, and Codex ChatGPT sign-ins. A `hello` without this list
 supports the first three kinds only. The Worker checks each turn and later

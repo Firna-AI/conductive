@@ -1,5 +1,7 @@
 # Tokens and secrets
 
+Status: the Google sign-in of Antigravity is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+
 This doc holds the requirements and the decisions in force for tokens and
 secrets. It covers the workspace token, the GitHub tokens, the secrets that
 users enter, and the agent logins that users connect. It belongs to
@@ -21,7 +23,9 @@ record of one decision of the change that adds the
 [org logins](org-logins.md). Its plan keeps these records while the change
 is open. Its pull request keeps them after the merge. A secrets decision
 number names a decision of the change that adds [secrets](secrets.md), as
-that doc says.
+that doc says. An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## The workspace token
 
@@ -170,8 +174,14 @@ that doc says.
   as [Org logins](org-logins.md) says.
 - A user connects Claude with a subscription token from
   `claude setup-token`, or with an Anthropic API key (decisions 24 and 37).
-- A user can also connect each agent with an own endpoint, as
+- A user can also connect Claude or Codex with an own endpoint, as
   [Own endpoint logins](own-endpoint-logins.md) says.
+- A user connects Antigravity with a Google sign-in to their Google AI Pro
+  or Ultra plan. The user signs in once, and the Worker keeps an encrypted
+  copy of the sign-in files (Antigravity decision 7 B).
+  [Antigravity sign-in](antigravity-sign-in.md) states the sign-in, its
+  storage, Sign out, and its risks. Antigravity has no API key login and
+  no own endpoint login.
 - A user connects Codex with a device code sign-in to their ChatGPT plan,
   or with an OpenAI API key (decision 175).
 - The Agents tab of Account settings starts the device code sign-in. It shows the code,
@@ -242,7 +252,9 @@ that doc says.
   [Own endpoint logins](own-endpoint-logins.md) gives.
   The login itself never reaches a sandbox, as
   [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
-  says. The GitHub token of a turn still belongs to its sender, as
+  says. The one exception is the Google sign-in, which reaches a sandbox
+  during its sign-in and during each Antigravity turn on it. The GitHub
+  token of a turn still belongs to its sender, as
   [GitHub tokens](#github-tokens) says.
 
 ### Own endpoint logins

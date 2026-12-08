@@ -69,6 +69,10 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
    on their way to OpenAI. A settings file in the repository can send the requests of Claude
    to another address, as
    [How the agents reach the gateway](../protocol/model-gateway.md#how-the-agents-reach-the-gateway)
+   says. An Antigravity turn does not use the gateway. Its turn command
+   carries the Google sign-in files, and `agy` calls Google with them. The
+   runner sends changed files back to the Worker when `agy` exits, as
+   [The sign-in files of a turn](../protocol/antigravity-sign-in.md#the-sign-in-files-of-a-turn)
    says.
 4. The Durable Object stores each event, confirms it to the runner, and
    pushes it to every open tab of the workspace.

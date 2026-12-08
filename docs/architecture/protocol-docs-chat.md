@@ -39,6 +39,9 @@ This page lists the protocol docs that belong to
   the background work of Claude turns with its note and its time limit,
   its port reports, its skills report, its skill reads, and the repair of
   lost workspace updates.
+  - [Antigravity turns](../protocol/antigravity-turns.md): how the runner
+    runs Google's program `agy` through ACP, with the sign-in files of
+    each turn.
   - [Background work of Claude turns](../protocol/background-work.md):
     the wait of a Claude turn for background work, its note, and its time
     limit.

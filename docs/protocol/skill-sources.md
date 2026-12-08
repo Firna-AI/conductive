@@ -1,5 +1,7 @@
 # Skill sources
 
+Status: the Antigravity list is not built yet. [the `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds the list.
+
 This page belongs to [Skill mentions](skill-mentions.md#the-sources-of-the-skills).
 It states which skills each agent loads, which of them the runner reports
 for the list of `/`, and the order of the list. The terms are those of
@@ -14,7 +16,7 @@ decision number names a decision of the change that adds the
 
 - The runner reads the skills that each agent loads, and it reports them
   to the workspace (skill list decision 1). The list then has
-  descriptions, works for both agents, and can take more skill folders
+  descriptions, works for each agent, and can take more skill folders
   later.
 - These ways were rejected (skill list decision 1):
   - Skill folders from the file tree of the app. They give names only, and
@@ -40,6 +42,10 @@ decision number names a decision of the change that adds the
 - When the app server gives no answer, the Codex list holds each skill of
   `<repository>/.agents/skills` and `<repository>/.codex/skills`, and the
   runner warns.
+- The Antigravity list holds the skills of the folders that `agy` loads
+  for the repository folder. This page does not name those folders yet.
+  The list of `/` of a session with a Gemini model is the Antigravity
+  list.
 - Each list also holds the org skills that the agent of that list gets,
   as [Org skills](org-skills.md#what-loads) says. They come after the
   skills of the agent's own folders. The user chose this on 2026-11-23,

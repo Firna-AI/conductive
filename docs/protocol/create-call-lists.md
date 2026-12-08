@@ -1,5 +1,7 @@
 # Repository, section, and model lists
 
+Status: the Gemini models in the model list are not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds them.
+
 This doc holds the requirements and the decisions in force for the lists
 that a create call of the workspace tools takes. These are the lists of
 the repositories, the sections, and the models. It belongs to
@@ -64,11 +66,17 @@ a create call takes, with their IDs.
   models.
 - Each entry gives the agent, the model ID, the label, the efforts of the
   model, and whether the model has fast mode.
+- The list also gives the Gemini models, with the agent `antigravity`. A
+  create call refuses them, and so does an automation, as
+  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
+  says.
 - The answer also gives the default choice. A create uses it for the model
   or the effort that the call does not name. Its fast mode is always off,
   because a create runs fast only when the call asks for it.
 - The default choice is the saved default of the owner of the calling
   workspace. Without a saved default, it is the default choice of the app.
+  When the saved default is a Gemini model, the default choice is the
+  default choice of the app too.
 - The default choice is `null` when the owner has no saved default and the
   app has no valid default choice.
 - When the app has no valid model list, the call fails with HTTP 503

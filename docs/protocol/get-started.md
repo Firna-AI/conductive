@@ -1,5 +1,7 @@
 # Get started
 
+Status: Sign in to Google in the agent step is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+
 This doc holds the requirements and the decisions in force for Get
 started, the first run of the app. It covers its steps, the agent step,
 the state of the first build in its org step, and its finish. It belongs
@@ -8,6 +10,9 @@ to [Orgs and members](orgs-and-members.md). The terms are those of the
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. An org login decision number names a decision of the change that
 adds the org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
+An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## The first run
 
@@ -18,10 +23,21 @@ adds the org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
 - It has three steps, in this order (decisions 33 and 80):
   1. Install the GitHub App.
   2. Create the first org.
-  3. Connect Claude or Codex.
+  3. Connect Claude, Codex, or Antigravity.
 - The agent step is complete when a login serves the person for an agent
   (org login decision 4). That login is a personal login, or the org login
   of an org of the person.
+- The agent step offers Sign in to Google beside Claude and Codex. It uses
+  a sign-in computer, as
+  [The sign-in computer](antigravity-sign-in.md#the-sign-in-computer)
+  says. A Google sign-in is a personal login, so it completes the step
+  (Antigravity decision 5, closed as a design call).
+- Reason: the existing rule of the step already counts each login that
+  serves the person. A new rule for the step, or a flag of the account,
+  was not needed.
+- The step shows the states of the sign-in: the start of the sign-in
+  computer, the address and the code field, the end, and a failure or the
+  end of the time limit.
 - With only an org login, the step names that login. It says that the
   person can start now, and can connect their own login at any time in
   the account.

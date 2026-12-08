@@ -1,5 +1,7 @@
 # Org skills
 
+Status: the skills of Antigravity are not built yet. [the `agy` check milestone](../../plans/antigravity-agent.md#milestone-3-check-agy-in-a-sandbox) names the skill folders and the rules files that `agy` loads, and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+
 This doc holds the requirements and the decisions in force for the skills
 repository of an org. An admin names one public GitHub repository of agent
 skills. The cloud computer of each workspace copies it, and gives its
@@ -30,7 +32,7 @@ Four pages belong to this doc:
   on GitHub, the list of skills in the Skills section, and its notices.
 - [Org skills: repository trust](org-skills-trust.md) gives the trust
   choice, who changes it, its saves, when it applies, and its effect on
-  Claude and Codex.
+  each agent.
 - [Org skills: the rules file](org-skills-rules-file.md) gives the rules
   file of the repository, its saves, its imports, and how each agent gets
   it.
@@ -48,7 +50,8 @@ Four pages belong to this doc:
   skills in the Skills section.
 - **Rules file:** a Markdown file of always-on rules that an agent reads
   in each session. Claude reads `CLAUDE.md` files, or `AGENTS.md` files
-  when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files.
+  when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files. Antigravity
+  reads the rules files that `agy` loads.
 - **Custom slash command:** a Claude command that a Markdown file
   defines, such as a file in the `.claude/commands` folder of a repository.
 - **Inline command:** a shell command in the text of a skill or of a
@@ -62,7 +65,7 @@ Four pages belong to this doc:
 
 - The agent runner of each workspace copies the skills repository into the
   cloud computer of the workspace (skills decision 1 B). It gives the
-  skills of the copy to Claude and to Codex.
+  skills of the copy to Claude, to Codex, and to Antigravity.
 - This holds for each workspace of the org, also a run workspace of an
   automation.
 - Reason: running workspaces then stay current within minutes. The change
@@ -191,8 +194,12 @@ does.
 
 ## Skills in a session
 
-- Claude and Codex both get the skills. Reason: the app offers both
-  agents (decision 19).
+- Claude, Codex, and Antigravity each get the skills. Reason: the app
+  offers each of these agents (decision 19).
+- Antigravity gets the skills and the rules file through the folders that
+  `agy` loads. Reason: Google's terms permit skills and rules, as
+  [Google's rules](antigravity-sign-in.md#googles-rules) says. This doc
+  does not name those folders yet.
 - New skills and changed skills reach each session at its next turn.
 - The list of `/` in the composer of a workspace chat shows the org
   skills of each agent, as
@@ -227,4 +234,4 @@ why the app shows no state of the copies.
 ## Repository trust
 
 [Repository trust](org-skills-trust.md) states the trust choice, who
-changes it, its saves, when it applies, and its effect on Claude and Codex.
+changes it, its saves, when it applies, and its effect on each agent.

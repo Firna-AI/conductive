@@ -1,6 +1,10 @@
 # SDK helper
 
 The SDK helper runs Conductive's agents powered by Claude and Codex.
+It does not run Antigravity yet. [Antigravity turns](../../docs/protocol/antigravity-turns.md)
+states how that agent runs Google's program `agy` through ACP, and
+[The Antigravity program](../../docs/protocol/sandbox-software.md#the-antigravity-program)
+states the install of `agy`.
 It is a Node 24 package below the [agent runner](../README.md).
 The runner starts one helper child for each agent start.
 The helper owns the SDK, agent process, and temporary credential cleanup.

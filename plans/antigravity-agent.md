@@ -14,7 +14,7 @@ Contract owners:
 - [Isolation](../docs/protocol/isolation.md) and [Model gateway](../docs/protocol/model-gateway.md).
 - [Tokens and secrets](../docs/protocol/tokens-and-secrets.md), [The share setting](../docs/protocol/share-setting.md), and [Org logins](../docs/protocol/org-logins.md).
 - [Agent runner](../docs/protocol/agent-runner.md) and [Sandbox software](../docs/protocol/sandbox-software.md).
-- A new protocol doc, `docs/protocol/antigravity-sign-in.md`.
+- New protocol docs, `docs/protocol/antigravity-sign-in.md` and `docs/protocol/antigravity-turns.md`.
 - The [runner README](../runner/README.md), [Agent logins](../runner/agent-logins.md), the [SDK helper README](../runner/sdk-helper/README.md), and the [Rust runner README](../crates/cnd-runner/README.md).
 - The legal pages, `src/marketing/terms.ts` and `src/marketing/privacy.ts`, and the public guides in `src/marketing/docs/`.
 - The [mockups README](../docs/mockups/README.md).
@@ -163,6 +163,7 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 
 - **Sign-in computer:** a short-lived cloud computer that runs only `agy`'s sign-in, for Antigravity decision 8.
 - My call, 8 December 2026: a sign-in computer starts from the app's software image, on the provider account of the org that the member uses at the moment: the open org, or the org of Get started. It starts with no env var, no token, and no repository, as a build sandbox does. Reason: the software image holds no org data and exists before the first build of the org ends. The isolation rules of build sandboxes already cover such a computer.
+- My call, 9 December 2026: on an account without a software image, such as `e2b`, a sign-in computer starts from the base image of that account and installs the newest release, as a first build there does. Reason: `docs/protocol/software-image.md` keeps the software image only in the `boat` account, and the first-build rule already covers the other accounts.
 - My call, 8 December 2026: the sign-in computer runs `conductive` in a sign-in mode. It connects to the Worker with a one-time sign-in token that reaches only the sign-in routes of that member. It runs `agy acp --login`, relays the address and the code, and sends the sign-in files to the Worker. Then the Worker deletes the computer. Reason: the runner already relays the address and the code for the workspace card.
 - My call, 8 December 2026: a sign-in computer lives at most 15 minutes, the life of a ChatGPT device code. The Worker deletes it at the end of the sign-in, at Cancel, and at that limit. Reason: an unused computer costs money.
 - Risk: each sign-in computer costs one start and one download of `agy`. The card shows that the start can take about a minute. Milestone 3 measures it.
@@ -170,6 +171,10 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 - The member signs in once, as Antigravity decision 7 says. The sign-in runs `agy` in a cloud computer: the cloud computer of the workspace, or a sign-in computer, as Antigravity decision 8 says.
 - When a member without a Google sign-in picks a Gemini model, the composer shows the notice for a missing login, with Sign in to Google, and Send stays off. In a workspace, the press opens the sign-in card on the cloud computer of the workspace. Account settings, Get started, and New workspace use a sign-in computer. After the first sign-in, no screen asks again.
 - My call, 9 December 2026: a sign-in in a workspace also ends after 15 minutes, or when the member picks another model. The card then shows the expired link with Try again. Reason: one limit for both places, the life of a ChatGPT device code. The mockups draw that state.
+- My call, 9 December 2026: a turn that runs at Sign out keeps its sign-in files until it ends, and its write-back stores nothing. Reason: the generation number keeps the Sign out in force, and a removed Claude or Codex login also ends no running turn until its next model request.
+- My call, 9 December 2026: when a person loses access to an org, the Worker stops each running Antigravity turn of that person in the org before the runner removes the sign-in files. Reason: the model gateway stops the turns of the other agents at their next request in that case, and Antigravity has no gateway route.
+- My call, 9 December 2026: when the saved default model is a Gemini model, `list_models` gives the app's default as its default choice. Reason: `create_workspace` falls back the same way.
+- My call, 9 December 2026: when ACP gives `agy` no system instructions, the agent instructions go at the start of its first message, as the existing rule says. Milestone 3 records whether ACP has them.
 - My call, 9 December 2026: each sign-in has a generation number. Sign out ends the current generation. The Worker stores the sign-in files of a write-back only when they belong to the current generation. Reason: a turn that ends after a Sign out must not store the sign-in again.
 - My call, 9 December 2026: a person with no org gets a sign-in computer on the provider account that the weighted choice of Create org picks. Reason: Get started and the Agents tab can offer Sign in to Google before the first org exists, and that choice already exists.
 - My call, 9 December 2026: each new sign-in starts with sharing off, also after a Sign out. Reason: Antigravity decision 2 follows the Claude rule, and a new Claude login starts off.
@@ -251,15 +256,17 @@ Depends on: 1a
 
 The docs state the requirements and the decisions of Antigravity decisions 1 to 4 before the code.
 
-- [ ] Write `docs/protocol/antigravity-sign-in.md`: Google's rules, the sign-in, the Google profile folder, sign-out, removal, and the accepted risks. Give it a status line.
-- [ ] Update `docs/protocol/agents-and-sessions.md`: the third agent and the naming rule of Antigravity decision 3.
-- [ ] Update `docs/protocol/explain.md`, `docs/protocol/get-started.md`, `docs/protocol/messages-and-attachments.md`, and `docs/protocol/create-a-workspace.md` as Antigravity decisions 5, 6, and 8 say.
-- [ ] Add the sign-in computer to `docs/protocol/isolation.md` and `docs/protocol/workspaces-and-sandboxes.md`.
-- [ ] Update `docs/protocol/isolation.md` and `docs/protocol/model-gateway.md`: the exception to decision 120 for the Google sign-in only, and the Worker's copy of Antigravity decision 7.
-- [ ] Update `docs/protocol/tokens-and-secrets.md`, `docs/protocol/share-setting.md`, and `docs/protocol/org-logins.md`.
-- [ ] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
-- [ ] Update `runner/README.md`, `runner/agent-logins.md`, `runner/sdk-helper/README.md`, and `crates/cnd-runner/README.md`.
+- [x] Write `docs/protocol/antigravity-sign-in.md`: Google's rules, the sign-in, the Google profile folder, sign-out, removal, and the accepted risks. Give it a status line.
+- [x] Update `docs/protocol/agents-and-sessions.md`: the third agent and the naming rule of Antigravity decision 3.
+- [x] Update the other docs that name two agents: `automations.md`, `workspace-calls.md`, `create-call-lists.md`, `new-workspace-notices.md`, `org-skills.md`, `org-skills-trust.md`, `skill-sources.md`, `agent-instructions*.md`, `session-instructions.md`, `version-pins.md`, and `docs/mockups/README.md`.
+- [x] Update `docs/protocol/explain.md`, `docs/protocol/get-started.md`, `docs/protocol/messages-and-attachments.md`, and `docs/protocol/create-a-workspace.md` as Antigravity decisions 5, 6, and 8 say.
+- [x] Add the sign-in computer to `docs/protocol/isolation.md` and `docs/protocol/workspaces-and-sandboxes.md`.
+- [x] Update `docs/protocol/isolation.md` and `docs/protocol/model-gateway.md`: the exception to decision 120 for the Google sign-in only, and the Worker's copy of Antigravity decision 7.
+- [x] Update `docs/protocol/tokens-and-secrets.md`, `docs/protocol/share-setting.md`, and `docs/protocol/org-logins.md`.
+- [x] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
+- [x] Update `runner/README.md`, `runner/agent-logins.md`, `runner/sdk-helper/README.md`, and `crates/cnd-runner/README.md`.
 - [ ] Read the Terms and Privacy pages in full. Update each sentence that says that no login enters a cloud computer, and each list of model providers. Set the effective date of the Terms.
+- [ ] Update `docs/protocol/org-skills-rules-file.md`, `docs/protocol/skill-tabs.md`, `docs/protocol/base-prompts.md`, and the trust entry of `docs/architecture/protocol-docs*.md` for the third agent.
 - [ ] Update the home page text in `src/marketing/features.ts`, which says "Agents powered by Claude and Codex".
 - [ ] Read each public guide in `src/marketing/docs/` in full. Update each sentence that restates the agents or the logins.
 - [ ] Check each relative link of the changed Markdown files.
@@ -276,7 +283,7 @@ This milestone checks the risks of the design before the code. Its evidence goes
 - [ ] Run `agy acp`, send `initialize`, and record the capabilities and the sign-in methods.
 - [ ] Sign in with `agy acp --login` and a test Google account with Google AI Pro. Record the output lines and the files of the Google profile folder.
 - [ ] Find every file that holds the Google sign-in, also outside the Google profile folder, such as `~/.gemini/antigravity-cli/` and the `--app-data-dir` folder. Make `agy` keep all of them in the Google profile folder.
-- [ ] Read the live Antigravity terms and FAQ. Record any limit on prompts that no person typed.
+- [ ] Read the live Antigravity terms and FAQ. Record any limit on prompts that no person typed. Decide then whether session calls, such as `create_session` and `send_message`, and watch wakes may run a Gemini model. Until then, the docs give them the existing rules.
 - [ ] Record the skill folders and the rules files that `agy` loads.
 - [ ] Paste a wrong code into `agy acp --login`. Record whether it accepts a second code, and how long the sign-in address lasts. Update the wrong-code state of the sign-in card to match.
 - [ ] Find the Google Account page that removes Antigravity's access. Link it from the note of Antigravity decision 4.

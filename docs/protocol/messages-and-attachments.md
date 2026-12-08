@@ -1,5 +1,7 @@
 # Messages and attachments
 
+Status: the notice for a missing Google sign-in and the turns of Antigravity are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build them.
+
 This doc holds the requirements and the decisions in force for the messages
 of a session. It belongs to
 [Chat and events](chat-and-events.md), which covers the agents, the
@@ -14,7 +16,9 @@ decision number names a dated record, as
 endpoint decision number names a decision of the change that adds the own
 endpoint logins, and an org login decision number names a decision of the
 change that adds the org logins, as
-[Tokens and secrets](tokens-and-secrets.md) says.
+[Tokens and secrets](tokens-and-secrets.md) says. An Antigravity decision
+number names a decision of the change that adds the Antigravity agent, as
+[Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## Messages
 
@@ -22,9 +26,9 @@ change that adds the org logins, as
   message, and with the model its agent (decision 19).
 - A change to another model of the same agent stays in the session
   (decision 51).
-- A model of the other agent opens a new session with that agent, and the
+- A model of another agent opens a new session with that agent, and the
   draft moves there with its files, each at its place in the text.
-- A session with no message yet keeps a model of the other agent. The
+- A session with no message yet keeps a model of another agent. The
   session then changes its agent, and keeps its starter. The login check
   runs again for the new agent, and the first message takes the default
   login of the starter for that agent. The user asked for this change, so
@@ -110,6 +114,11 @@ change that adds the org logins, as
   has no usable personal login, and the org has no usable org login. The
   composer shows no such notice when the message runs on the login of
   another member or on the org login.
+- For a Gemini model, the notice offers Sign in to Google. Send stays off,
+  and no message waits for the sign-in (Antigravity decision 6, closed as a
+  design call). In a workspace, Sign in to Google opens the sign-in card on
+  the cloud computer of the workspace. In New workspace, it uses a sign-in
+  computer. [Signing in](antigravity-sign-in.md#signing-in) states both.
 - The first message of a new workspace creates the workspace, as
   [Create a workspace](create-a-workspace.md)
   says. The app accepts that message before the sandbox is ready
@@ -175,6 +184,8 @@ change that adds the org logins, as
 - For a ChatGPT sign-in, the cause offers two ways to continue. An admin
   rebuilds the org image, then the member starts a new workspace. Or the
   member connects an OpenAI API key.
+- For a Google sign-in, the cause offers the first way only. Reason:
+  Antigravity has no API key login.
 - The same rule applies to a message that joins a turn. A reconnect
   does not repeat a failed turn or send its credential again.
 - Try again can retry only the newest turn of a session, and only when that

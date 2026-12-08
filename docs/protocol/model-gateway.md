@@ -1,5 +1,7 @@
 # Model gateway
 
+Status: the Antigravity turns, which do not use the gateway, are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) and [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) build them.
+
 This doc holds the requirements and the decisions in force for the model
 gateway. The gateway keeps the agent logins out of the sandbox. It adds
 the login of a turn to each model request of the agents, and sends the
@@ -20,6 +22,9 @@ record of one decision of the change that adds the egress container. A
 stream check decision number, such as stream check decision 1, names the
 dated record of one decision of the change that keeps an answer running
 through a slow turn check. Its pull request keeps these records.
+An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## Terms
 
@@ -39,6 +44,16 @@ through a slow turn check. Its pull request keeps these records.
 
 - A sandbox holds no agent login (decision 120). This holds whatever the
   version pin of its workspace.
+- The Google sign-in of Antigravity is the one exception (Antigravity
+  decisions 1 C and 7 B). The gateway has no Antigravity route. Google's
+  program `agy` in the sandbox sends its model requests to Google itself,
+  with the sign-in files of the turn.
+  [Antigravity sign-in](antigravity-sign-in.md) states the rules, and
+  [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
+  states the risks.
+- A gateway that adds the Google sign-in to each model request was left
+  out. A gateway that calls `agy` for each model request was left out too.
+  Reason: Google's terms ban both uses.
 - Its agent programs send each model request to the gateway, with the
   turn token of their turn. A settings file in the repository can send
   the requests of Claude to another address, as

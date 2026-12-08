@@ -1,5 +1,7 @@
 # Workspace calls
 
+Status: the refusal of a Gemini model in a create call is not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+
 This doc holds the requirements and the decisions in force for the calls
 of the workspace tools that create, list, and change the workspaces of the
 org. It belongs to [Agent tools](agent-tools.md). Linked pages cover
@@ -44,6 +46,10 @@ says. A secrets decision number names a decision of the change that adds
   (decision 52).
 - A create call can also choose the model, and with it the agent. It can
   also choose the effort and the section.
+- A create call cannot choose a Gemini model. The Worker refuses a call
+  that names one, as
+  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
+  says.
 - A create call can also turn on [fast mode](fast-mode.md) for a model
   that has it. Otherwise the first message runs at standard speed. The
   saved default of the owner gives the call no fast mode. Reason: that
@@ -52,7 +58,9 @@ says. A secrets decision number names a decision of the change that adds
 - The new workspace gets the org and the workspace owner of the calling
   workspace.
 - Without a choice in the call, the new workspace gets the default section
-  and the default model of its workspace owner.
+  and the default model of its workspace owner. When that default model is
+  a Gemini model, the new workspace gets the default choice of the app.
+  Reason: a refusal would fail calls that worked before.
 - A create call can also name a parent workspace: `parentId` in the MCP
   tool, and `--parent ID` in the CLI. The new workspace is then a
   sub-workspace of that parent.

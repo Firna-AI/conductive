@@ -1,5 +1,7 @@
 # Workspaces and sandboxes
 
+Status: the sign-in computer is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+
 This doc holds the requirements and the decisions in force for workspaces
 and their sandboxes, for the org image that every sandbox starts from, and
 for the app's own software in each sandbox.
@@ -78,6 +80,12 @@ These docs belong to this doc:
   that its sandbox holds.
 - Every sandbox has one machine size for now, on each provider: Boat's
   default size, with 4 vCPU and 8 GB.
+- A sign-in computer is a short-lived cloud computer that runs only one
+  Google sign-in of Antigravity, with no workspace. It holds no org data.
+  It starts from the software image, or from the base image of an account
+  without a software image, such as `e2b`.
+  [The sign-in computer](antigravity-sign-in.md#the-sign-in-computer)
+  states its image, its provider account, its token, and its end.
 - [Provider accounts](provider-accounts.md) gives the account of each org
   and of each workspace, and the regions of the accounts.
   [Switch account](switch-account.md) gives the switch of an org to

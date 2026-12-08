@@ -1,5 +1,7 @@
 # Isolation of orgs and sandboxes
 
+Status: the Google sign-in in a sandbox and the sign-in computer are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) and [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) build them.
+
 This doc holds the requirements and the decisions in force for the isolation
 of orgs and sandboxes. It covers the checks that keep the orgs apart, the
 app's Boat and E2B keys, what a sandbox holds, what its workspace tools
@@ -21,7 +23,9 @@ as that doc also says. A secrets decision number names a decision of the
 change that adds [secrets](secrets.md), as that doc says. An e2b decision
 number names a decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
-says.
+says. An Antigravity decision number names a decision of the change that
+adds the Antigravity agent, as
+[Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## Orgs and workspaces
 
@@ -119,6 +123,13 @@ requirements.
 - A sandbox gets no agent login at a start.
   [Agent logins in a sandbox](#agent-logins-in-a-sandbox) says how each
   turn uses an agent login.
+- A sign-in computer holds no org data. It starts from the software image,
+  or from the base image on an account without a software image. It starts
+  with no env var, no token of a workspace, and no repository. Its
+  one-time sign-in token reaches only the sign-in routes of one member, as
+  [The sign-in computer](antigravity-sign-in.md#the-sign-in-computer)
+  says. The Worker deletes it at the end of the sign-in, at Cancel, or
+  after 15 minutes.
 - A sandbox gets no value of a [secret](secrets.md) at a start. The value
   of a secret reaches it only in the reply to a run call that a grant
   allows, while the turn of that call runs (secrets decision 1 B). Builds
@@ -194,6 +205,26 @@ requirements.
   workspace (decision 120). This holds for the org login too. The
   [model gateway](model-gateway.md) adds the login of the session to each
   model request of the turn.
+- The Google sign-in of Antigravity is the one exception (Antigravity
+  decisions 1 C and 7 B). Its sign-in files reach a sandbox only with the
+  credential of an Antigravity turn, and only while that turn runs. They
+  also reach the cloud computer of a sign-in while that sign-in runs.
+  [Antigravity sign-in](antigravity-sign-in.md) states the rules.
+- Reason: Google allows a Google AI plan only inside its own program, and
+  that program runs in the sandbox. The gateway cannot carry the sign-in,
+  because Google's terms ban that use.
+- Risk: while an Antigravity turn runs, each process in its sandbox can
+  read the sign-in files of the turn. So can each member with a terminal
+  there. A copy of the files works outside Conductive until the member
+  removes Antigravity's access in the Google account, as
+  [Accepted risks](antigravity-sign-in.md#accepted-risks) says.
+- A person who loses access to the org gets no Antigravity turn there. So
+  no sign-in files of that person reach its sandboxes, as
+  [Loss of access to an org](antigravity-sign-in.md#loss-of-access-to-an-org)
+  says (Antigravity decision 4 E).
+- At that loss, the Worker stops each running Antigravity turn on the
+  Google sign-in of that person in the org. The runner then removes the
+  sign-in files. Reason: no gateway check stops such a turn.
 - The runner follows the [sandbox software update rules](sandbox-software.md#updates).
   A workspace accepts only a runner of a supported protocol version, as
   [Runner versions](version-pins.md#runner-versions) says.
@@ -203,7 +234,8 @@ requirements.
 - Before a turn or a later message reaches a runner, the app checks
   that the runner can use its login kind (decision 174).
 - A ChatGPT turn needs a runner that declares support for that sign-in.
-  An earlier runner of version 2 does not declare it.
+  An earlier runner of version 2 does not declare it. The same holds for a
+  Google sign-in.
 - A runner that cannot use the login gets no turn or message command
   and no credential. The turn fails once with a recovery cause.
 - The cause offers a new workspace after an admin rebuilds the org

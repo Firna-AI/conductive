@@ -24,7 +24,7 @@ The sandbox software includes these programs:
   file server, which listens only on a loopback port.
 - The SDK helper, a Node program. It runs the Claude Agent SDK and the
   Codex SDK for the runner, because these SDKs exist only in TypeScript
-  and Python. The runner starts it as a child process. The two programs
+  and Python. It also runs Google's program `agy` through ACP. The runner starts it as a child process. The two programs
   exchange JSON lines.
 - The terminal bridge, a Node program. Each terminal connection runs it
   between ttyd and tmux. It sends the raw shell output to the browser, so
@@ -124,7 +124,11 @@ The SDK helper runs Claude through the Claude Agent SDK, with the agent
 program that the SDK bundles at its own version. A pinned version guards
 against a change in how the agent program reads its credential and its
 model address. It runs Codex through the Codex SDK or the Codex App Server
-(decision 36).
+(decision 36). It runs Antigravity through ACP, with Google's unchanged
+program `agy`. The sandbox downloads a pinned `agy` at its first
+Antigravity start, as
+[The Antigravity program](../protocol/sandbox-software.md#the-antigravity-program)
+says. `agy` is not a part of a release.
 
 The Rust runner owns the public org skills copy and its five-minute
 background checks. It removes escaping and dangling links before it
@@ -147,9 +151,11 @@ states the trust choice.
 The runner finds the listening ports in the sandbox itself, with no Boat
 call (decision 220).
 
-The runner makes both agent programs send their model requests to the
-[model gateway](../protocol/model-gateway.md). It gives each agent program
-the turn token of its turn, and no agent login. A settings file in the
+The runner makes the Claude and Codex programs send their model requests
+to the [model gateway](../protocol/model-gateway.md). It gives each of
+them the turn token of its turn, and no agent login. `agy` gets the Google
+sign-in files of its turn in place of a turn token, as
+[Antigravity turns](../protocol/antigravity-turns.md) says. A settings file in the
 repository can send the requests of Claude to another address, as
 [How the agents reach the gateway](../protocol/model-gateway.md#how-the-agents-reach-the-gateway)
 says. A sandbox runs an older runner until an update applies, as

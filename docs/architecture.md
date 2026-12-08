@@ -2,8 +2,8 @@
 
 Conductive is a coding tool at `conductive.build`. Each workspace has its
 own cloud computer, a sandbox on Boat or E2B, and one branch at a time. It
-can hold one task after another. Agents powered by Claude and Codex work
-only in the sandbox. The user follows them in the browser or in the Mac
+can hold one task after another. Agents powered by Claude, Codex, and
+Antigravity work only in the sandbox. The user follows them in the browser or in the Mac
 app, which shows the web app. Automations also start agents without a
 person, each run in a new workspace. This doc describes the components, their
 responsibilities, and the boundaries between them. The
@@ -75,6 +75,15 @@ each feature.
 - **Agent login:** the key, the token, the sign-in, or the own endpoint
   that the turns of an agent run on. It is a personal login or an org
   login.
+- **Antigravity:** the third agent. It is Google's program `agy`, which
+  runs the Gemini models on the Google AI plan of the member, as
+  [Antigravity sign-in](protocol/antigravity-sign-in.md) says.
+- **Google sign-in:** the one Antigravity login of a member, a personal
+  login. The Worker keeps an encrypted copy of its files, and each
+  Antigravity turn gets them. It is the one agent login that reaches a
+  sandbox.
+- **Sign-in computer:** a short-lived cloud computer that runs only one
+  Google sign-in, from Account settings, Get started, or New workspace.
 - **Personal login:** an agent login that a member connects on the account
   page. It serves all of the orgs of that member.
 - **Org login:** an API key or an own endpoint that an admin connects for
@@ -120,7 +129,8 @@ each feature.
   from `main` publishes a release of it. Each sandbox updates it by itself,
   as [Sandbox software](protocol/sandbox-software.md) says.
 - **Agent runner:** the part of the sandbox software that runs the agents.
-  It runs them through the agent SDKs, and it reports the files, the
+  It runs them through the agent SDKs, or through ACP for Antigravity,
+  and it reports the files, the
   changes, and the listening ports of its workspace. Its file server
   serves the files of the repository for the preview of an HTML file.
 - **Session:** one agent conversation in a workspace. It shows as a tab.
@@ -214,7 +224,8 @@ record after the merge. The decisions of automations use the numbers from
 501, so that each number names one record.
 
 A decision of a later change carries the short name of that change, such
-as gateway decision 6. The doc that cites it defines the name.
+as gateway decision 6 or Antigravity decision 7. The doc that cites it
+defines the name.
 
 ## Protocol docs
 

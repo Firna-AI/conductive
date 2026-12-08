@@ -1,5 +1,7 @@
 # Agents and sessions
 
+Status: the Antigravity agent and the Gemini models are not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper), [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker), and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build them.
+
 This doc holds the requirements and the decisions in force for the agents
 and the sessions of a workspace. It covers the agents and their logins,
 their efforts, the names of the agents in the product, and the sessions
@@ -14,13 +16,18 @@ image decision number names a decision of the change that leaves the
 names of attached images out of titles, as
 [Workspace and session names](workspace-and-session-names.md) says. An
 org login decision number names a decision of the change that adds the
-org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
+org logins, as [Tokens and secrets](tokens-and-secrets.md) says. An
+Antigravity decision number names a decision of the change that adds the
+Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## Agents
 
-- The app offers two agents for now: Claude and Codex (decision 19).
-- The agents run in the agent runner, our program in each sandbox, through
-  the agent SDKs (decision 36).
+- The app offers three agents: Claude, Codex, and Antigravity (decision 19,
+  Antigravity decision 1 C). Antigravity is Google's program `agy`. It runs
+  the Gemini models on the Google AI plan of the member.
+- The agents run in the agent runner, our program in each sandbox. Claude
+  and Codex run through the agent SDKs (decision 36). Antigravity runs
+  through ACP, as [Antigravity turns](antigravity-turns.md) says.
 - Boat's built-in agents were rejected. The user found them too expensive,
   and their events reach the app only by polling.
 - An agent loop in the Worker was rejected, because the agents need the
@@ -29,6 +36,8 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
 - Claude runs through the Claude Agent SDK. Codex runs through the Codex
   SDK when that SDK can interrupt a turn and stream partial text. Otherwise
   Codex runs through the Codex App Server.
+- Antigravity runs only on the Google sign-in of a member, as
+  [Antigravity sign-in](antigravity-sign-in.md) says. It has no org login.
 - Every member of the org can send messages in each of its workspaces.
 - Each session runs on one agent login, the login of the session: the
   personal login of its starter, or the org login of its org (decision
@@ -40,7 +49,7 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
   after its first message, so a session never moves to another login.
 - A member starts a session in one of these ways:
   - with "+"
-  - with a model of the other agent, in a session that has a message
+  - with a model of another agent, in a session that has a message
   - with the first message of a new workspace
   - with a message that starts a new session, as
     [Messages](messages-and-attachments.md#messages) says
@@ -86,6 +95,9 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
   None, Low, Medium, High, Extra high, Max, and Ultra.
 - Codex runs each effort at the reasoning level of the same name. Codex
   Ultra is its maximum reasoning with automatic task delegation.
+- Antigravity runs each effort at the thinking level of `agy` with the same
+  strength. The model list offers only the efforts that `agy` offers for
+  each model, as for Claude and Codex.
 - Claude runs Ultra at the Max level, with Ultracode on. Ultracode is the
   mode of Claude that hands substantive work to multi-agent workflows.
   Every other effort turns Ultracode off. Claude runs None with thinking
@@ -109,14 +121,24 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
 
 ## Names in the product
 
-- User-facing text calls the agents "agents powered by Claude and Codex".
+- User-facing text calls the agents "agents powered by Claude, Codex, and
+  Antigravity" (Antigravity decision 3 B).
+- Reason: Antigravity is the name of Google's program, as Codex is the name
+  of OpenAI's program. "Gemini" was rejected, because a Google guide for
+  partners says not to write "powered by Gemini". "Google" was rejected,
+  because no other agent has the name of a company. "Gemini" on most
+  screens was rejected, because one agent would have two names.
+- The wire value of the agent is `antigravity`. Reason: the wire values
+  `claude` and `codex` match the names of their agents.
 - User-facing text never uses "Claude Code" as a name of the product or of
   its features. Reason: Anthropic forbids that use for a product that builds
   on its Agent SDK.
 - The model picker names the model and the effort, such as "Opus 5.5 Max".
   While [fast mode](fast-mode.md) is on, it adds Fast, such as "Opus 5.5
   Max Fast". A screen reader hears Fast too. The picker does not show the
-  words Claude or Codex.
+  words Claude, Codex, or Antigravity.
+- The picker names each Gemini model, such as "Gemini 4 Neon High", as it
+  names the GPT models of Codex.
 - The app marks each agent with a small mark of its own. It shows no brand
   logo of an agent.
 

@@ -1,5 +1,7 @@
 # Org logins
 
+Status: Antigravity, which has no org login, is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+
 This doc holds the requirements and the decisions in force for the org
 logins. An org login is an agent login that an admin connects for one
 agent of an org. This doc covers the org login, the Agents tab of the org
@@ -12,13 +14,21 @@ logins, and the rules for every agent login. The terms are those of the
 A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An org login
 decision number names a decision of the change that adds the org logins,
-as [Tokens and secrets](tokens-and-secrets.md) says.
+as [Tokens and secrets](tokens-and-secrets.md) says. An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## The org login
 
-- An admin can connect one org login for each agent of an org (org login
-  decision 1 B). For Claude, it is an Anthropic API key or an own
-  endpoint. For Codex, it is an OpenAI API key or an own endpoint.
+- An admin can connect one org login for Claude and one for Codex in an
+  org (org login decision 1 B). For Claude, it is an Anthropic API key or
+  an own endpoint. For Codex, it is an OpenAI API key or an own endpoint.
+- Antigravity has no org login. Reason: Google's terms ban entitlements
+  that users share or pool. So the Agents tab of the org settings offers
+  no Antigravity login.
+- The default login of a member for Antigravity is their own Google
+  sign-in, as [Antigravity sign-in](antigravity-sign-in.md) says. The
+  order of [The default login](#the-default-login) does not apply to it.
 - An own endpoint as an org login follows each rule of
   [Own endpoint logins](own-endpoint-logins.md). That doc also says how
   the model pickers of every member follow the model list of an org

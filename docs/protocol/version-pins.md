@@ -1,5 +1,7 @@
 # Version pins
 
+Status: the Google sign-in files of Antigravity turns are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) and [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) build them.
+
 This page belongs to [Isolation of orgs and sandboxes](isolation.md). It
 states which runner protocol version a workspace accepts, the version pin
 of a workspace, and the risks of the turn token in a sandbox.
@@ -19,7 +21,10 @@ the [model gateway](model-gateway.md), as that doc says.
   2026).
 - Reason: that version runs each turn through the
   [model gateway](model-gateway.md), with a turn token. So no agent login
-  reaches a sandbox.
+  reaches a sandbox. The Google sign-in of Antigravity is the one
+  exception, as
+  [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
+  says.
 - The workspace refuses a runner of any other version, whatever the
   version pin of the workspace. It closes that connection before the
   `welcome` and before any command. So the runner gets no credential.
@@ -76,10 +81,13 @@ the [model gateway](model-gateway.md), as that doc says.
 
 - A sandbox holds no agent login. The [model gateway](model-gateway.md)
   keeps each login in the Worker, and adds it to each model request of a
-  turn (decision 120).
+  turn (decision 120). The Google sign-in of Antigravity is the one
+  exception, as [Antigravity sign-in](antigravity-sign-in.md) says.
   [No login in the sandbox](model-gateway.md#no-login-in-the-sandbox)
   gives the approaches that were rejected.
 - No runner connection gets an agent login, whatever version it claims.
+  The one exception is the sign-in files of an Antigravity turn. Only a
+  runner that declares the Google sign-in gets them.
   The workspace refuses each other version before any command, as
   [Runner versions](#runner-versions) says.
 - Risk: while a turn runs, each process in the sandbox can read its turn
@@ -111,7 +119,11 @@ the [model gateway](model-gateway.md), as that doc says.
   tool started, and a program that the startup script started. It can
   read each token from the runner, or from the file of Claude, while that
   turn runs.
+- Risk: such a process can also read the Google sign-in files of each
+  later Antigravity turn while that turn runs. This holds also for the
+  sign-in of another member. A copy of these files works outside the
+  sandbox, as [Accepted risks](antigravity-sign-in.md#accepted-risks) says.
 - So the members of one org trust each other with the use of their logins
   while their turns run. The share setting does not keep a turn token away
   from them. No other member and no process in the sandbox can get the
-  login itself.
+  login itself, except the Google sign-in of an Antigravity turn.

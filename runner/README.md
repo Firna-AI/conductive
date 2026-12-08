@@ -5,6 +5,13 @@ sandbox on Boat or E2B. It runs the agents powered by Claude and Codex for one
 workspace. It also reports the files and the changes of the workspace
 repository, the listening ports, and the skills of each agent.
 
+The runner does not run Antigravity, Google's program `agy`, yet.
+[Antigravity turns](../docs/protocol/antigravity-turns.md) states how a
+runner runs it through ACP.
+[Antigravity sign-in](../docs/protocol/antigravity-sign-in.md) states the
+Google sign-in files that its turns carry, the one agent login that
+reaches a sandbox.
+
 The runner opens one outbound WebSocket to the workspace Durable Object.
 It speaks runner protocol version 2. It sends numbered events. It gets
 turns, messages, interrupts, model changes, file requests, and report
@@ -238,6 +245,8 @@ the org rules and writes the files that the providers load.
 - [Agent runner: listening ports](../docs/protocol/agent-runner.md#listening-ports)
 - [Skill mentions: the skills report](../docs/protocol/skill-mentions.md#the-skills-report)
 - [Agents and sessions: agents](../docs/protocol/agents-and-sessions.md#agents)
+- [Antigravity turns](../docs/protocol/antigravity-turns.md)
+- [Antigravity sign-in](../docs/protocol/antigravity-sign-in.md)
 - [Agent instructions](../docs/protocol/agent-instructions.md)
 - [Access and security: agent logins in a sandbox](../docs/protocol/isolation.md#agent-logins-in-a-sandbox)
 - [Workspaces and sandboxes: files and changes](../docs/protocol/workspace-tools.md#files-and-changes)

@@ -78,6 +78,17 @@ and the separate preview domain.
   A ChatGPT login passes through the egress container of the
   [ChatGPT egress Worker](components.md#chatgpt-egress-worker) in
   transit, and the container keeps no copy.
+- The Google sign-in of Antigravity is the one exception to that
+  boundary. The Worker keeps an encrypted copy of its files. Each
+  Antigravity turn gets them, and Google's program `agy` in the sandbox
+  calls Google with them. Each process and each member with a terminal in
+  the sandbox can read them while the turn runs, as
+  [Antigravity sign-in](../protocol/antigravity-sign-in.md#accepted-risks)
+  says.
+- A sign-in computer holds no org data. Its one-time token reaches only
+  the sign-in routes of one member, as
+  [The sign-in computer](../protocol/antigravity-sign-in.md#the-sign-in-computer)
+  says.
 - An own endpoint is a server outside the app that a member chose for a
   personal login, or an admin chose for an org login. For each turn on its
   login, the gateway sends it the key and the model requests, with the

@@ -1,9 +1,12 @@
 # Sandbox software
 
+Status: the install of the Antigravity program is not built yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds it.
+
 This doc holds the requirements and the decisions in force for the
 [sandbox software](../architecture.md#terms), the app's own software in
 each sandbox. It covers the releases, the updates of each sandbox, the
-install in a build, and the disk hold. [Software image](software-image.md)
+install in a build, the disk hold, and the Antigravity program.
+[Software image](software-image.md)
 covers the software image that a first build starts from.
 It belongs to [Workspaces and sandboxes](workspaces-and-sandboxes.md).
 [Sandbox software](../architecture/sandbox-software.md) in the
@@ -16,7 +19,9 @@ update itself. An idle update decision number, such as idle update
 decision 2, names a decision of the change that installs a new release
 while the workspace is idle. A build time decision number, such as build
 time decision 1, names a decision of the change that shortens the software
-step of a build.
+step of a build. An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## Releases
 
@@ -238,6 +243,22 @@ step of a build.
   or its update fails, the step downloads the full program and installs
   the release with it. Reason: either way, each build and each refresh end
   with the newest release.
+
+## The Antigravity program
+
+- `agy`, Google's Antigravity program, is not a part of a release.
+- The sandbox installs `agy` at the first Antigravity start in that
+  sandbox. It downloads Google's official archive from Google's address.
+- The repository pins the version of `agy` and the SHA-256 or SHA-512
+  digest of its archive, beside the other agent pins. A pin update follows
+  the same checks as an update of an agent SDK.
+- The sandbox refuses an archive whose digest does not match the pin.
+- A failed download or a wrong digest fails the turn with a cause. It
+  changes nothing else.
+- Reason: most sandboxes never run Antigravity. A release part was
+  rejected, because it adds the archive to each download and each disk.
+- Risk: Google can refuse an old version of `agy`. The pin then needs an
+  update.
 
 ## The disk hold
 

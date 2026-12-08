@@ -55,5 +55,4 @@ says.
 ## How each agent gets them
 
 [How each agent gets them](agent-instructions-delivery.md) states how
-Claude and Codex get the agent instructions, and the ways that were
-rejected.
+each agent gets the agent instructions, and the ways that were rejected.

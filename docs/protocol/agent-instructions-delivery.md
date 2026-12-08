@@ -1,5 +1,7 @@
 # Agent instructions: how each agent gets them
 
+Status: the agent instructions of Antigravity are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+
 This doc holds the requirements and the decisions in force for the way
 that each agent gets the agent instructions. It also says why the rules
 file of the skills repository reaches the agents in another way. It
@@ -14,6 +16,8 @@ rules file decision number names a decision of the change that adds the
 - Claude and Codex get the same agent instructions, each as its own system
   instructions. Reason: the app offers both agents (decision 19), and each
   agent takes system instructions.
+- Antigravity gets the same agent instructions. When ACP gives `agy` no
+  system instructions, the next rule applies to it.
 - An agent without system instructions gets the agent instructions at the
   start of its first message.
 - Reason: system instructions keep their weight for the whole session,

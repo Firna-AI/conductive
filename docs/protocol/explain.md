@@ -1,5 +1,7 @@
 # Explain
 
+Status: Explain with a Gemini model is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+
 This doc holds the requirements and the decisions in force for Explain. A
 member selects text in the chat of a session and presses Explain. The app
 writes a prompt and sends it at once, in a new session. The answer shows in
@@ -134,6 +136,12 @@ in the design of the chat gives the look of each part.
   Explain, as [The default login](org-logins.md#the-default-login) says. It
   takes the saved default model and effort of that member, or the default
   choice of the app when the member saved none.
+- A saved default with a Gemini model takes the Google sign-in of the
+  member, as [Antigravity sign-in](antigravity-sign-in.md#where-the-gemini-models-run)
+  says. Without a Google sign-in, no login serves the member for
+  Antigravity. So the written prompt gets the refusal for a missing login
+  of [Messages](messages-and-attachments.md#messages), and no explanation
+  starts.
 - Fast mode is off for an explanation, also when the saved default has it
   on. Reason: a press on Explain does not spend a login at the higher price
   of [fast mode](fast-mode.md), as a session that `create_session` starts

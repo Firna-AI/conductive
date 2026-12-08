@@ -38,6 +38,11 @@ This page lists each protocol doc and what it covers.
     - [Org logins](../protocol/org-logins.md): the login that an admin
       connects for each agent of an org, the Agents tab of the org
       settings, and the default login of a new session.
+    - [Antigravity sign-in](../protocol/antigravity-sign-in.md): Google's
+      rules, the one Google sign-in of each member, the sign-in in a
+      workspace and on a sign-in computer, the sign-in files of each turn,
+      Sign out, the loss of access to an org, where the Gemini models run,
+      and the accepted risks.
     - [Secrets](../protocol/secrets.md): the secrets of an org that agents
       use in one command, their storage, the Secrets tab, the rights,
       Reveal, the mark for all agents, the grants, and their risks.

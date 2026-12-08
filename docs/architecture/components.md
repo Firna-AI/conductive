@@ -224,6 +224,11 @@ services that it runs, and the software image.
   through the model gateway of the Worker. A settings file in the
   repository can send the requests of Claude to another address instead.
   The gateway keeps no copy of a request or an answer.
+- **Google:** the model use of each Antigravity turn bills to the Google
+  AI plan of the Google sign-in of its session. Google's program `agy` in
+  the sandbox sends those model requests to Google itself, with no model
+  gateway, as [Antigravity sign-in](../protocol/antigravity-sign-in.md)
+  says.
 - **Own endpoints:** an own endpoint is a gateway or a proxy that a user
   chose, such as a proxy that pools subscriptions. A member can connect
   one as a personal login of Claude or of Codex. An admin can connect one

@@ -1,5 +1,7 @@
 # Agent runner
 
+Status: the Antigravity turns are not built yet. [The runner messages milestone](../../plans/antigravity-agent.md#milestone-4-runner-messages) and [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) build them.
+
 This doc holds the requirements and the decisions in force for the agent
 runner, our program in each sandbox. It covers the connection of the
 runner, its events and their limits, its turns, what an out-of-memory kill
@@ -15,6 +17,9 @@ says. A gateway decision number names a decision of the change that adds
 the [model gateway](model-gateway.md), as that doc says. A background work
 decision number, such as background work decision 1, names a decision of
 the change that keeps a turn open for background work.
+An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 [Services](services.md) gives the named programs that run outside every
 turn, in units of their own.
 
@@ -154,7 +159,8 @@ turn, in units of their own.
   [The turn token](model-gateway.md#the-turn-token) says.
   No command carries the agent login itself, as
   [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
-  says.
+  says. The one exception is an Antigravity turn, as
+  [Antigravity turns](antigravity-turns.md) says.
 - A turn on a Claude own endpoint login also asks the runner for a prompt
   cache of 1 hour, as
   [How the agents reach the gateway](model-gateway.md#how-the-agents-reach-the-gateway)
@@ -206,6 +212,11 @@ turn, in units of their own.
   states, and reads files and diffs on request, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
   File results are not part of the chat history.
+
+## Antigravity turns
+
+[Antigravity turns](antigravity-turns.md) states how the runner runs
+Google's program `agy` through ACP, with the sign-in files of each turn.
 
 ## Out of memory
 

@@ -1,5 +1,7 @@
 # Automations
 
+Status: the refusal of a Gemini model in an automation is not built yet. [the Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+
 This doc holds the requirements and the decisions in force for automations. An
 automation is a saved prompt that runs an agent without a person. This doc
 covers an automation, its pages, who may see and change it, its chosen
@@ -49,6 +51,12 @@ merge.
   repository in the org's [repository order](orgs-and-members.md#repository-order),
   the General section, and the default model of its owner, with its effort
   and its fast mode.
+- An automation cannot have a Gemini model. The model picker of an
+  automation leaves out the Gemini models, and the Worker refuses an
+  automation that names one. When the default model of the owner is a
+  Gemini model, a new automation gets the default choice of the app.
+  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
+  gives the reason.
 - An automation can have no trigger. Then only Run now starts it.
 - Deleting a section moves its automations to General, as it moves its
   workspaces.

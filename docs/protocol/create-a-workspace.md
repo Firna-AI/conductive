@@ -1,5 +1,7 @@
 # Create a workspace
 
+Status: Sign in to Google in New workspace and the refusal of a Gemini model in a create call are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build them.
+
 This doc holds the requirements and the decisions in force for the create
 of a workspace. It covers New workspace, as a page or as a dialog, the
 preference that chooses between them, its Capabilities icon, the create,
@@ -16,7 +18,9 @@ decision number names a dated record, as
 decision number names a decision of the change that adds
 [secrets](secrets.md), as that doc says. A branch-name decision number
 names a decision of the change that names a branch after its workspace.
-The pull request of that change keeps its record.
+The pull request of that change keeps its record. An Antigravity decision
+number names a decision of the change that adds the Antigravity agent, as
+[Antigravity sign-in](antigravity-sign-in.md) says.
 
 Three linked pages belong to this doc.
 [Create a workspace: the preference](create-a-workspace-preference.md)
@@ -39,6 +43,16 @@ branch that is not the default branch.
   the new workspace pre-approves. In the Mac app, it also has the Mac
   access switch of this Mac. [Capabilities](secrets.md#capabilities)
   states the control.
+- With a Gemini model and no Google sign-in, the page and the dialog show
+  the notice for a missing login, with Sign in to Google. Send stays off
+  (Antigravity decision 6, closed as a design call).
+- Sign in to Google there starts a sign-in computer, because the new
+  workspace has no cloud computer yet (Antigravity decision 8 C).
+  [The sign-in computer](antigravity-sign-in.md#the-sign-in-computer)
+  states it. No first message waits for the sign-in.
+- A `create_workspace` call cannot choose a Gemini model, as
+  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
+  says.
 
 ### The preference
 

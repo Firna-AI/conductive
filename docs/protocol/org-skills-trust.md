@@ -1,10 +1,12 @@
 # Org skills: repository trust
 
+Status: the org skills of Antigravity are not built yet. [the runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) builds them.
+
 This doc holds the requirements and the decisions in force for the trust
 choice of the skills repository. An admin chooses whether Claude may run
 the inline commands of the shared skills. The doc covers the switch in the
 Skills section, who changes it, its saves, when a change applies, and its
-effect on Claude and Codex. It belongs to
+effect on each agent. It belongs to
 [Org skills](org-skills.md), which gives the other terms. A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A skills
@@ -225,6 +227,9 @@ gets:
   inline commands inert, with either choice. Reason: trust decision 403
   concerns the inline commands of Claude. So the hint of the switch names
   Claude.
+- Trust changes nothing for Antigravity either. No inline command of an
+  org skill runs in Antigravity, with either choice, as
+  [What loads](org-skills.md#what-loads) says.
 - Older software applies no trust choice, as
   [Skills in a session](org-skills.md#skills-in-a-session) says.
 
