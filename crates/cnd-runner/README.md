@@ -302,6 +302,11 @@ Result lists resolve only their named inputs.
 An empty ordinary result resolves all sent inputs. A wake-up resolves none.
 Claude background work can keep a turn open for thirty days from its first
 wait. Member input during a wait resets the deadline from its receipt time.
+At the end of a turn or a helper handoff, each running tool call ends. A
+call with progress, and a call that still ran when the turn started to wait,
+end as stopped. At the time limit, every running call ends as stopped. A
+progress with no end time gets the time of that end. A progress update does
+not interrupt the agent for deferred input.
 
 Stop signals cancellation outside the session queue. Completion waits for
 helper cleanup and OS exit. A canceled completion scan gets a fresh file

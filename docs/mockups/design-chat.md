@@ -141,8 +141,12 @@ Preferences.
 - A call that runs a sub-agent, such as a call of the `Agent` tool, has a
   muted progress line under it: the current step, the count of steps, and
   a clock, such as "Reading src/app.ts · 14 steps · 12m 3s". Once the
-  sub-agent ends, the line keeps the count and the duration. `ProgressLine`
-  in `src/components/chat/` draws it, with `ToolProgress.module.css`. A
+  sub-agent ends, the line keeps the count and the duration. The shared
+  `ProgressLine` in
+  [`src/ui/components/chat/`](../../src/ui/components/chat/ProgressLine.tsx)
+  draws it, with `ToolProgress.module.css`. A short target of a call, such
+  as `Agent`, stays whole beside a long detail: the shared `CallTarget`
+  keeps the width of its first 16 characters. A
   background command stays "Running" with a spinner until it ends. The
   line of a folded run shows a spinner while a call in it runs. An open
   run hides that spinner, because the call shows its own. The

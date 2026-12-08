@@ -1,5 +1,5 @@
 import { defineComponent } from '@mokly/mokly'
-import { ProgressLine } from '../../../components/chat/ProgressLine'
+import { ProgressLine } from '../../../../../../src/ui/components/chat/ProgressLine'
 import { toolProgressSchema } from './toolProgressSchema'
 
 /** The progress line of a call that runs a sub-agent, registered with Mokly. */

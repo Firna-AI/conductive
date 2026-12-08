@@ -52,7 +52,9 @@
 
 /*
  * The spinner on the line of a folded run that holds a running call. An
- * open run shows the spinner of the call instead.
+ * open run shows the spinner of the call instead. The app draws this
+ * spinner only on a folded run. The mockups draw it in each state, so the
+ * style hides it in an open run.
  */
 .runSpinner {
   display: inline-flex;

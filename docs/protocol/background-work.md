@@ -1,7 +1,5 @@
 # Background work of Claude turns
 
-Status: the running call lines during a wait, and their Stopped end at the time limit, are not built yet. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build them.
-
 This page belongs to [Agent runner](agent-runner.md). It states when a
 Claude turn stays open for background work, the note that the agent gets,
 and the time limit of a wait. The terms are those of the

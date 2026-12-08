@@ -30,11 +30,53 @@ These facts belong to this implementation, not to the protocol docs.
   `task_progress`. The steps of a nested subagent count into the call of
   its top-level subagent, through `parent_task_id`. A background command
   call also stays running until its task ends, with no progress.
+- Only a task in the background keeps its call running: `is_backgrounded`
+  of `task_started`, or a later `task_updated` that moves the task to the
+  background. A call whose task runs in the foreground ends at its result,
+  as any call. Its progress then ends at the `task_notification`.
+- The end of the task gives the end of the call: `completed` gives done,
+  `failed` gives failed, and `stopped` gives stopped. Another status
+  changes no line.
+- The current step is the activity text of `task_progress`. When that text
+  is only the text of the task, the program had no activity text for the
+  step, so the current step is the name of the last tool, as the chat
+  names a tool. Otherwise the call has no current step.
+- An ambient task, and a task of no running call of the main agent, change
+  no line. A later run of a task, such as a resumed subagent, keeps the call
+  of its first run.
+- A later run of a task runs the line of its call again, such as when a
+  parked subagent wakes. The line keeps its start and its steps. Its
+  progress loses its end and its current step, and the line goes out at
+  once. The later run then ends the line at its own `task_notification`.
+- The steps of a later run add to the steps of the earlier runs. While the
+  program keeps a task, it counts a later run on from the earlier run.
+  After it dropped the task, it counts the later run from zero. So a new
+  run whose first count is not higher than the last count adds that count.
+- The pinned program, 0.3.318, writes each task message when the task
+  changes. So `task_started` comes before the result of its call, and can
+  come before the whole message of that call. The adapter then keeps the
+  progress of the call when that message comes. The program sends one
+  `task_progress` for each message of a subagent that calls a tool. Its
+  `usage.tool_uses` counts the tool calls of that subagent alone. Check
+  this again after each SDK update.
 - Neither adapter adds the text or the tool calls of a subagent to the
   chat. Each adapter sends at most one progress update for each subagent
-  in 10 seconds, apart from its start and its end.
+  in 10 seconds, apart from its start and its end. A change in those
+  10 seconds waits. The newest progress then goes out at the end of the
+  10 seconds, or with the end of the call.
   [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
   states the call line and its progress.
+- Before the Claude adapter reports a failure of its agent, it ends each
+  call whose task still runs as stopped. A failure ends the turn, and the
+  close of the agent process ends those tasks.
+- When a turn or its agent process ends, the runner ends each call that
+  still runs. A call with progress, and a call that still ran when the
+  turn started to wait for its background work, end as stopped. At the
+  time limit of the background work, every running call ends as stopped.
+  Each other call ends as stopped after a Stop, failed after a failure, or
+  done. A progress with no end time gets the time of that end.
+- A progress update is not a new tool call, so it does not interrupt the
+  agent for input that waits for a new agent process.
 - Claude takes `fastMode` in its start settings and in `applyFlagSettings`.
   Codex takes `serviceTierForTurn` on each `turn/start`: `priority` for fast
   and `default` for standard. No thread setting keeps a tier across turns.

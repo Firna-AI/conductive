@@ -1,7 +1,5 @@
 # Chat and events
 
-Status: the running line of a call whose subagent or background command still runs during a background wait is not built yet. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build it.
-
 This doc holds the requirements and the decisions in force for the chat of
 a workspace. It covers the messages, what the chat shows, and the events
 that reach the browser. Linked pages cover

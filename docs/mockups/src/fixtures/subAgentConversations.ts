@@ -9,7 +9,7 @@
 
 import { code, p } from './agentText'
 import type { ChatItem, ToolCallItem, ToolKind } from './conversations'
-import type { ToolProgress } from './toolProgress'
+import type { ShownProgress } from '../../../../src/ui/components/chat/shownProgress'
 
 /** The keys of these chats, for the workspace state. */
 export const subAgentConversationKeys = [
@@ -44,7 +44,7 @@ function agent(
   id: string,
   description: string,
   status: ToolCallItem['status'],
-  progress: ToolProgress,
+  progress: ShownProgress,
 ): ToolCallItem {
   return {
     kind: 'tool',

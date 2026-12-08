@@ -83,6 +83,67 @@ My calls, 2026-12-08:
   still runs ends with Stopped, with its steps and duration, as
   `app/chat/sub-agents/stopped` and `app/chat/background-limit` show.
   Reason: no line stays running after its turn. (Mockups, 2026-12-08.)
+- Only a task in the background keeps its call running: `is_backgrounded`
+  of `task_started`, or a later `task_updated` that moves the task to the
+  background. A call whose task runs in the foreground ends at its result,
+  and the result gives its state, as for any call. Reason: the program
+  sends that result when the task ends, and a long command in the
+  foreground also gets a task. (Milestone 4, 2026-12-08.)
+- The current step is the activity text of `task_progress`. When that text
+  is the text of the task, the step had no activity text, so the current
+  step is the name of the last tool, as the chat names a tool. Otherwise
+  the call has no current step. Reason: a check of the pinned program,
+  0.3.318, shows that `description` is the activity text of the newest
+  step, or else the text of the task. The program sends one
+  `task_progress` for each message of a subagent that calls a tool, and
+  `usage.tool_uses` counts the calls of that subagent alone.
+  (Milestone 4, 2026-12-08.)
+- The start opens the first interval of 10 seconds. A change in an interval
+  waits. The newest progress goes out at the end of the interval, or at
+  once with the end of the call. Reason: no step is lost, and each interval
+  stores at most one event. (Milestone 4, 2026-12-08.)
+- A task stays with the call of its first run. A task end with another
+  status than completed, failed, or stopped changes no line. Reason: the
+  runner does not guess a state. (Milestone 4, 2026-12-08.)
+- A later run of a task, such as a parked subagent that wakes, runs the
+  line of its call again: the state is running, the start stays, the steps
+  of all runs add up, and the end and the current step go back to null.
+  The line goes out at once. Reason: the call stays running while its
+  subagent works, as
+  [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
+  says. The pinned program counts a later run on from the earlier run
+  while it keeps the task, and from zero after it dropped the task. So a
+  new run whose first count is not higher than the last count adds that
+  count. A one-time run of the Worker store and the app reader showed that
+  history pages and the chat keep the newest state of a reopened call, so
+  neither needed a change. (Milestone 4, fix request of the orchestrator,
+  2026-12-08.)
+- At the end of a turn or an agent process, the runner ends each running
+  call with progress, and each call that still ran when the turn started
+  to wait for its background work, as Stopped. At the time limit, every
+  running call ends as Stopped. Each other call keeps its old end. Reason:
+  the runner cannot tell a background command from another call, but a
+  wait starts only after a reply, so a call that still runs then is
+  background work. A call that a stopped reply cut keeps its old end.
+  (Milestone 4, 2026-12-08.)
+- Before the Claude adapter reports a failure, it ends each call whose task
+  still runs as Stopped. Reason: the runner cannot tell such a call before
+  the turn waits. Limit: after a failure that the adapter does not report,
+  such as a crash of the helper process or a failed request to the helper,
+  a background command that started in the failing reply ends as Failed. A
+  private field for such calls on the helper events would close this, as
+  [unreported-failure-fails-background-call.md](follow-ups/unreported-failure-fails-background-call.md)
+  records. (Milestone 4, 2026-12-08.)
+- A progress update does not interrupt the agent for input that waits for
+  a new agent process. Reason: the agent reads such input at its next tool
+  call, and an interrupt during a tool of the main agent can cut that tool.
+  (Milestone 4, 2026-12-08.)
+- A progress never ends before its start. Reason: a change of the clock
+  must not give a negative duration. (Milestone 4, 2026-12-08.)
+- The pinned program writes each task message at once. So `task_started`
+  comes before the result of its call, and can come before the whole
+  message of the call. The adapter keeps the progress of the call when
+  that message comes. (Milestone 4, 2026-12-08.)
 
 ## The wire field
 
@@ -210,22 +271,31 @@ producer yet.
 
 Depends on: 3
 
-- [ ] Keep the `Agent` line running while its task runs. Link the task to
+- [x] Keep the `Agent` line running while its task runs. Link the task to
       the call through `tool_use_id` of `task_started`.
-- [ ] Map `task_progress` to the progress field, with the 10-second
+- [x] Map `task_progress` to the progress field, with the 10-second
       throttle. Count nested sub-agents through `parent_task_id`.
-- [ ] `readOutput` in `runner/sdk-helper/src/read-output.ts` reads the
+- [x] `readOutput` in `runner/sdk-helper/src/read-output.ts` reads the
       optional `progress` of a tool event. Today it copies only the older
       tool fields, so a round trip in a helper test drops the progress.
-- [ ] End the line at `task_notification`: done, failed, or stopped, with
+- [x] End the line at `task_notification`: done, failed, or stopped, with
       `endedAt`.
-- [ ] Keep a background command line running until its task ends, with no
+- [x] Keep a background command line running until its task ends, with no
       progress.
-- [ ] Keep the parked sub-agent logic in `claude-orphans.ts` working.
-- [ ] When the turn ends before a task ends, by a Stop, the background
+- [x] Keep the parked sub-agent logic in `claude-orphans.ts` working.
+- [x] When the turn ends before a task ends, by a Stop, the background
       time limit, or an error, end each running `Agent` and background
       command line as stopped, with `endedAt`.
-- [ ] Tests.
+- [x] Tests.
+- [x] In the commit that completes this milestone, narrow the status lines
+      that link it, in `docs/protocol/chat-and-events.md`,
+      `docs/protocol/background-work.md`, and
+      `docs/protocol/subagents-and-background-commands.md`. Claude turns now
+      send the running lines, the progress, and the Stopped end. The app
+      milestone draws them, and the Codex milestone builds them for Codex.
+      The status line of the last page also links
+      `plans/follow-ups/unreported-failure-fails-background-call.md` for
+      the Stopped end after a failure that the adapter does not report.
 
 ## Milestone 5: Codex progress
 
@@ -246,17 +316,53 @@ Tags: ui
 
 Depends on: 1, 3
 
-- [ ] `CallLine` draws the progress line under a call with `progress`: the
+- [x] `CallLine` draws the progress line under a call with `progress`: the
       activity, the step count, and a clock that moves while it runs.
-- [ ] `FoldLine` shows a spinner when the run is closed and a call in it
+- [x] `FoldLine` shows a spinner when the run is closed and a call in it
       runs. An open run hides it, because the call shows its own.
-- [ ] Keep a short target, such as `Agent`, whole when the detail is long.
+- [x] Keep a short target, such as `Agent`, whole when the detail is long.
       Today the two shrink together, so a phone shows "Age…".
-- [ ] The call lines of the folded work of an ended turn show the progress
+- [x] The call lines of the folded work of an ended turn show the progress
       line too, as `app/chat/sub-agents/stopped` shows.
-- [ ] A background command line shows "Running" with a spinner until the
-      command ends, as `app/chat/background-limit/waiting` shows.
-- [ ] Tests.
+- [x] A background command line shows "Running" with a spinner until the
+      command ends, as `app/chat/background-limit/waiting` shows. Nothing in
+      the app hides it: the line keeps its verb and its spinner while its
+      state is running, and the line of a closed run shows a spinner too.
+- [x] Tests.
+- [x] Update the status lines of
+      [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
+      for the parts that this milestone built. The app milestone could not
+      change `docs/`.
+
+Design calls of the app milestone, 2026-12-08:
+
+- `ProgressLine` and its styles moved to `src/ui/components/chat/`, and the
+  mockups import them from there. Its data type is `ShownProgress` in
+  `shownProgress.ts`, with the time that passed, not the wire times. The
+  app part `CallProgress` turns `startedAt` and `endedAt` into that time.
+  Reason: the app and the mockups draw the same line.
+- The clock moves while the call runs and `endedAt` is null. It reads
+  `ChatClock` with `useNow`, as the Working clock does, so only the
+  progress line draws again each second. A call that still runs with a set
+  `endedAt` shows the steps and the fixed duration, without the step.
+- A call that ended with no `endedAt` shows the steps and no duration. This
+  happens when the chat ends a running call at the end of its turn, such as
+  after a failure. Reason: the chat does not know the duration, and a clock
+  from the start to now grows on each reload. With no steps, the call shows
+  no progress line.
+- A short target stays whole: `CallTarget`, a shared part, keeps the width
+  of the first 16 characters of the target, in `ch` of its monospace font.
+  A longer target still shrinks with the detail, down to 16 characters.
+  Reason: `Agent`, `Skill`, and the names of MCP tools stay whole, and the
+  rule needs no list of tools. A target that never shrinks was rejected,
+  because a long path then pushes the detail out of a phone. A detail that
+  shrinks first was rejected, because it hides a short result, such as
+  "14 passed", behind a long command.
+- The app draws the spinner of a run only while the run is closed. The
+  mockups keep their style that hides it in an open run. Reason: a hidden
+  spinner still animates.
+- The mockup schema of the progress makes `elapsedMs` optional, as
+  `ShownProgress` does.
 
 ## Milestone 7: Verification, commit, review, and pull request
 

@@ -63,7 +63,7 @@ import { fileMentionConversations } from './fileMentions'
 import { sessionLinkConversations } from './sessionLinkConversations'
 import { skillConversations } from './skills'
 import { subAgentConversations } from './subAgentConversations'
-import type { ToolProgress } from './toolProgress'
+import type { ShownProgress } from '../../../../src/ui/components/chat/shownProgress'
 import { workspaceLinkConversations } from './workspaceLinkConversations'
 
 /** The kinds of a tool call. `other` is a tool of no known kind, such as `Agent`. */
@@ -104,7 +104,7 @@ export type ChatItem =
       omittedDetailBytes?: number
       status: ToolCallStatus
       /** The steps and the time of the sub-agent that the call runs. */
-      progress?: ToolProgress
+      progress?: ShownProgress
     }
   | {
       /** A command that the agent asks to run on the Mac of the sender. */

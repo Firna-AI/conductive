@@ -11,6 +11,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import type { ToolCallItem, ToolKind } from '../../fixtures/conversations'
+import { CallTarget } from '../../../../../src/ui/components/chat/CallTarget'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { leftOut as leftOutPart } from '../../entries/components/chat/LeftOut.mockup'
 import { progressLine } from '../../entries/components/chat/ProgressLine.mockup'
@@ -21,7 +22,7 @@ import {
   leftOutOfRun,
 } from '../../../../../src/ui/components/chat/lostCopy'
 import styles from '../../../../../src/ui/components/chat/ToolGroup.module.css'
-import progressStyles from './ToolProgress.module.css'
+import progressStyles from '../../../../../src/ui/components/chat/ToolProgress.module.css'
 
 const tools: Readonly<
   Record<ToolKind, { icon: LucideIcon; done: string; running: string }>
@@ -53,7 +54,7 @@ function CallParts(props: { call: ToolCallItem }) {
       <span className={styles.verb}>
         {call.status === 'running' ? tool.running : tool.done}
       </span>
-      <span className={styles.target}>{call.target}</span>
+      <CallTarget target={call.target} />
       {call.detail ? (
         <span className={styles.detail}>{call.detail}</span>
       ) : null}
