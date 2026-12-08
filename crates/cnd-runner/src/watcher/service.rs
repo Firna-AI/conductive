@@ -86,9 +86,7 @@ impl ReportWatches for ReportWatchService {
         if jobs.is_some() || *self.stopped.borrow() {
             return Ok(());
         }
-        let opened = self.driver.open(self.root.clone()).await;
-        let restore_pending = !self.driver.exists(self.marker.clone()).await;
-        let monitor = Monitor::new(
+        let mut monitor = Monitor::new(
             self.driver.clone(),
             WatchReports {
                 files: self.files.clone(),
@@ -97,11 +95,11 @@ impl ReportWatches for ReportWatchService {
             self.root.clone(),
             self.marker.clone(),
         );
-        let mut tasks = vec![tokio::spawn(monitor.run(
-            opened,
-            restore_pending,
-            self.stopped.subscribe(),
-        ))];
+        monitor.open().await;
+        let restore_pending = !self.driver.exists(self.marker.clone()).await;
+        let mut tasks = vec![tokio::spawn(
+            monitor.run(restore_pending, self.stopped.subscribe()),
+        )];
         if let Some(ports) = &self.ports {
             let ports = ports.clone();
             let driver = self.driver.clone();

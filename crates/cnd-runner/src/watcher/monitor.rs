@@ -63,15 +63,18 @@ impl Monitor {
         }
     }
 
-    /// Run until stop. A watch error never ends the loop.
-    /// The open of the start spawns no scan, because the scan of each connect does that work.
+    /// Open the repository watch, and spawn no scan: each connect scans after the start.
+    pub(super) async fn open(&mut self) {
+        let opened = self.driver.open(self.root.clone()).await;
+        self.opened(opened);
+    }
+
+    /// Run until stop, after `open`. A watch error never ends the loop.
     pub(super) async fn run(
         mut self,
-        opened: Result<Arc<dyn RepositoryWatch>>,
         mut restore_pending: bool,
         mut stopped: watch::Receiver<bool>,
     ) {
-        self.opened(opened);
         let mut restore_tick = delay(self.driver.clone(), RESTORE_POLL);
         let mut debounce = delay(self.driver.clone(), DEBOUNCE);
         let mut debouncing = false;
@@ -148,11 +151,10 @@ impl Monitor {
         self.retry = Some(delay(self.driver.clone(), RETRY_DELAY));
     }
 
-    /// Watch the live repository folder again after the end of a restore, and scan once.
+    /// Watch the live repository folder again, and scan once: after a restore, or with no watch.
     async fn reopen(&mut self) {
         self.close().await;
-        let opened = self.driver.open(self.root.clone()).await;
-        self.opened(opened);
+        self.open().await;
         self.scan();
     }
 
@@ -161,9 +163,7 @@ impl Monitor {
     async fn retry_now(&mut self) {
         self.retry = None;
         let Some(watcher) = self.watcher.clone() else {
-            let opened = self.driver.open(self.root.clone()).await;
-            self.opened(opened);
-            self.scan();
+            self.reopen().await;
             return;
         };
         match watcher.retry() {

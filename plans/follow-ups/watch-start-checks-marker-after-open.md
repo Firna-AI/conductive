@@ -3,8 +3,8 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the `Outside the scope` list of review round 1. A finding check confirmed it outside the scope.
-- **Location:** `crates/cnd-runner/src/watcher/service.rs`, `ReportWatches::start` of `ReportWatchService`, lines 89 and 90.
-- **Reason:** `main` has the same order of the two calls, and the watch change that found it only renamed the two values and removed the `?` of the open.
+- **Location:** `crates/cnd-runner/src/watcher/service.rs`, `ReportWatches::start` of `ReportWatchService`, lines 98 and 99.
+- **Reason:** `main` has the same order of the two calls, and the watch change that found it kept that order.
 
 - **Source:** Review. **Category:** Product bug.
 - **Terms:**
@@ -13,7 +13,7 @@
 - **Background:**
   - After a start from a saved snapshot, the provider restores the disk in the background. A watch made before the restore ends watches the old view of the disk, so the lists stop updating.
   - `docs/protocol/repository-watch.md`, section "After a restore", requires that the runner watches the live repository folder again when the app sees the end of the restore, and scans once.
-  - `start` first opens the watch, which walks the whole repository, and then checks the marker. When the marker is missing, the monitor checks it each second and opens the watch again once it appears (`crates/cnd-runner/src/watcher/monitor.rs`, the restore arm of `Monitor::run`).
+  - `start` first opens the watch with `Monitor::open`, which walks the whole repository, and then checks the marker. When the marker is missing, the monitor checks it each second and opens the watch again once it appears (`crates/cnd-runner/src/watcher/monitor.rs`, the restore arm of `Monitor::run`).
   - The walk of a large repository takes time. One production workspace held about 17,300 watched folders, as `plans/follow-ups/dev-server-watches-context-folder.md` says.
   - The fake driver of the virtual-clock tests, `Driver` in `crates/cnd-runner/src/_tests_/watcher/support.rs`, answers each open from a queue of results. It has no hook that sets the marker during an open, so a test of this race needs one.
 - **Problem:** When the marker appears after the walk starts and before the check, the check sees the marker, so the monitor never opens the watch again. The watch then stays on the old view of the disk.

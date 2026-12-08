@@ -208,7 +208,7 @@ the last commit of the work.
       new asynchronous test 10 times.
 - [x] Commit with Conventional Commits and push the branch.
 - [x] Open the pull request into `main`.
-- [ ] Review the complete diff against `origin/main` with the
+- [x] Review the complete diff against `origin/main` with the
       `implementation-review` skill. Report the findings, then apply the
       fix rule: fix the `fix now` findings, record follow-up items under
       `plans/follow-ups/` for the rest, re-review once, and report.

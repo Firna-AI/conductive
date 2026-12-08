@@ -25,6 +25,6 @@
   - **D.** Leave them. The two plans keep a false status, and the two decisions can stay unanswered. Effort: Small.
 - **Left out:** None.
 - **Wider fix:** C, a detection fix for the class. It is blocked, because a new check needs the user.
-- **Previous examples:** `plans/runner-watch-recovery-and-watch-rules.md` kept "no pull request yet" after pull request #727 opened, until review round 1 of its branch found it.
+- **Previous examples:** The plan of branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` kept "no pull request yet" after its pull request #727 opened, until review round 1 of that branch found it. Pull request #727 deleted that plan when its work ended.
 - **Recommendation:** A. It answers the root question with no deletion and no new check. B finishes the work, and C best protects the codebase, but both need the user.
 - **Action:** fix after merge, apply A, because the plans are outside the watch change.

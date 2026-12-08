@@ -2,8 +2,8 @@
 
 - **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
-- **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the wider fix that review round 1 split off its finding 2.
-- **Location:** `crates/cnd-runner/src/watcher/monitor.rs`: the fields `watcher` (line 30) and `failed` (line 32) of `Monitor`, and its methods `opened` (line 115), `unavailable` (line 135), `fail` (line 144), and `reopen` (line 152).
+- **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the wider fix that review round 1 split off its finding 2, and the wider fix of finding 5 of review round 2.
+- **Location:** `crates/cnd-runner/src/watcher/monitor.rs`: the fields `watcher` (line 30) and `failed` (line 32) of `Monitor`, and its methods `open` (line 67), `opened` (line 118), `unavailable` (line 138), `fail` (line 147), and `reopen` (line 155).
 - **Reason:** The end user never meets the problem, the fix is a Medium refactor of the reviewed loop, and a direct test already catches each known break.
 
 - **Source:** Review. **Category:** Code structure.
@@ -13,7 +13,7 @@
 - **Background:**
   - `docs/protocol/repository-watch.md` says that the runner logs one warning when the watch fails, not one for each try.
   - `Monitor` keeps the watch in `watcher: Option<Arc<dyn RepositoryWatch>>` and the outage in `failed: bool`. `unavailable` logs "The repository watcher is unavailable." once and sets `failed`. `opened` logs "The repository watcher works again." when `failed` is set, and clears it.
-  - `reopen`, the open after the end of a restore, closes the watch before it opens the next one. So for a moment the loop has no watch and no outage.
+  - `open` opens each new watch and adopts the result through `opened`, for the start, for `reopen`, and through `reopen` for each try while no watch works. `reopen` runs after the end of a restore and for each such try. It closes the watch before it opens the next one, so for a moment the loop has no watch, also while an outage lasts.
   - Three edits passed all 314 runner tests before the fix of the finding: the removal of `self.unavailable(error)` in `fail`, the removal of `self.failed = false`, and `if true` in place of `if self.failed`.
   - That fix added one exact log check to `watch_errors_before_the_restore_marker_log_each_outage_and_keep_the_restore_reopen` in `crates/cnd-runner/src/_tests_/watcher/fallback_tests.rs`. It catches all three edits.
 - **Problem:** The two fields can disagree. A new code path that drops the watch on an error can skip the warning, and no test fails unless the one scenario of the log check runs that path.
@@ -21,12 +21,12 @@
 - **Root question:** How does the code make sure that each end of a watch on an error logs one warning, and that only the end of an outage logs the info line?
 - **Options:**
   - **A.** Leave it, because the log check catches each known break. A new code path stays unprotected. Effort: Small.
-  - **B.** Replace the two fields with one state value in a small module: a working watch, an outage that one warning reported, or no watch while a reopen runs. The method that ends a watch on an error logs the warning and gives back the watch to close. A good open after an outage logs the info line. Effort: Medium.
+  - **B.** Replace the two fields with one state value in a small module: a working watch, an outage that one warning reported, or no watch while a reopen runs, which keeps an outage that it started in. One transition closes any watch, opens the next, and logs the info line after an outage. The method that ends a watch on an error logs the warning and gives back the watch to close. Then a new code path can neither repeat the open nor skip the warning. Effort: Medium.
 - **Left out:** A strict log capture that fails each test that logs a line that it does not compare, because it is a detection fix and B is structural. Only two approaches are real, because the state either stays in two fields or becomes one value.
 - **Wider fix:** B, a structural fix: one value cannot hold a working watch and an outage at once.
 - **Previous examples:** `plans/follow-ups/mutation-check-of-changed-lines.md` records that on 2 December 2026 the watcher tests passed with a skip that logged no warning.
 - **Related:**
   - `plans/follow-ups/mutation-check-of-changed-lines.md`: the same class, edits that every runner test passed. A mutation run would find some of them, and B removes this case by construction.
-  - `plans/follow-ups/reverted-file-tab-stays-stale.md` points at `monitor.rs` line 97, and `plans/follow-ups/dev-server-file-watch-limit.md` names `Monitor::close`. B can move both, so the change that lands second updates them.
+  - `plans/follow-ups/reverted-file-tab-stays-stale.md` points at `monitor.rs` line 100, and `plans/follow-ups/dev-server-file-watch-limit.md` names `Monitor::close`. B can move both, so the change that lands second updates them.
 - **Recommendation:** B. One value cannot hold a working watch and an outage at once, so a new code path cannot skip the warning.
 - **Action:** fix after merge, apply B, because the end user never meets the problem, and the log check already catches each known break.

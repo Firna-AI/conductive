@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-24, from branch `calummoore/object-memory-runner-report-limits-0m1g`, a problem that the check of review finding 25 of round 7 found.
-- **Location:** `crates/cnd-runner/src/reports/updates.rs:122` and `crates/cnd-runner/src/watcher/monitor.rs:97`.
+- **Location:** `crates/cnd-runner/src/reports/updates.rs:122` and `crates/cnd-runner/src/watcher/monitor.rs:100`.
 - **Reason:** `main` has the same behaviour, and the runner file report limits change did not alter it.
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Large.
