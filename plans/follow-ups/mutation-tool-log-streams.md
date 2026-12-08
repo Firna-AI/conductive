@@ -1,0 +1,57 @@
+# Mutation tool log can lose its final lines
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, finding 10 of round 2, "Tool log can lose the final error lines", with option C of its finding check.
+- **Location:** `runTimedProcess`, `spawnTool`, the interface `ToolProcess`, and `tail` in `tools/mutation-report/timed-process.ts`. The fake tool `FakeTool` and its method `endOutput` in `tools/mutation-report/timed-process.test.ts`. The callers `runCargoMutation` in `tools/mutation-report/cargo-run.ts` and `runProject` in `tools/mutation-report/stryker-run.ts`. The sentence about the end of the log, at most its last 20 lines and 2,800 characters, in the section "Read the report" of `tools/mutation-report/README.md`. Other agents change some of these files, so find each part by its name.
+- **Reason:** Both defects show only in the failure text of a failed tool run, and the real `cargo` kept its text in every run.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Log file:** the file `cargo-mutants.log` or `stryker-<project>.log` that `runTimedProcess` writes in the output folder of a mutation job.
+  - **Failure text:** the exit code and the end of the log file, which the report shows for a failed tool. `tail` keeps at most the last 20 lines and 2,800 characters.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - `runTimedProcess` starts a mutation tool as a child process, and it stops the tool at the time limit. `runCargoMutation` starts `cargo mutants`. `runProject` starts `tools/mutation-report/stryker-child.ts` with `process.execPath`.
+  - `runTimedProcess` opens the log file with `createWriteStream`. It pipes the standard output and the standard error of the child into that one stream.
+  - When the child closes, `end` ends the log stream. In the callback of `stream.end`, it reads the log file, and `tail` keeps its end. That text becomes the failure text. The tool README says that a failed tool gives its exit code and "at most its last 20 lines and 2,800 characters".
+  - The reason for a failure needs both streams in order. StrykerJS logs the failed tests of its first test run to standard output, and `stryker-child.ts` then prints the stack to standard error.
+- **Problem:** The log file can lose the last lines of a tool, put them out of order, or crash the script. The tests inject a fake tool, so no test runs `spawnTool`, and none of these cases fails a test.
+  - Node ends the target of `pipe` when the source ends. Both pipes share one target, so the first stream to end closes the log file. The later output of the other stream is lost.
+  - When that output arrives soon after the close, the write raises `ERR_STREAM_WRITE_AFTER_END` with no handler, and the script crashes.
+  - A check ran the real `cargo-run.ts` with a fake `cargo` on `PATH`, 60 runs for each program. A Rust program that writes one error line to standard error and exits at once lost the line in 60 runs, and the script crashed in 14 of them.
+  - A Rust program that writes 200 lines to standard output, then the error line to standard error, lost the line in 2 runs, with 1 crash. A Rust program whose `main` returns an error lost its line in 60 of 60 runs, with 11 crashes.
+  - The real `cargo`, with no `cargo-mutants` installed, kept its text in 30 of 30 runs.
+  - Node writes the chunks of the two pipes in the order that it reads them. So the last line of standard error can land above later lines of standard output, and fall out of the tail, also when the log keeps it. A Node child that writes 200 lines to standard output and then one line to standard error lost the error line from the tail in 4 of 30 runs.
+  - The write stream has no `error` listener of its own. A failed write, such as on a full disk, crashes the script with an unhandled `ENOSPC` error in place of a failed result. A check pointed the log at `/dev/full`, and the script crashed.
+- **Impact if no action:** An early tool failure gives a report with only a sentence such as "cargo-mutants exited with 101." and no reason. The log file in the artifact has no reason either, and the crash turns the workflow step red.
+- **Root question:** How does the log of a tool run hold all the output of the tool, in the order that the tool wrote it, so that the failure text is the true end of the output, with no crash of the script?
+- **Options:**
+  - **A.** Pipe both streams with `{ end: false }`, so that the end of one stream does not close the log. The handlers for `close` and `error` already end the log stream. Add a test with a fake tool whose standard output ends before it writes to standard error. Cost: Node still reads two streams, so the order defect stays. It lost the error line from the tail in 1 of 30 runs. It also keeps the crash on a failed write. Effort: Small.
+  - **B.** Open the log file in the script, and give its descriptor to the child as both standard output and standard error. Effort: Small.
+    - Open the file with `openSync(input.logPath, 'w')`, and pass `stdio: ['ignore', fd, fd]` to `spawn` in `spawnTool`. Close the descriptor in the script directly after the call to `spawn`. The child keeps its own copy.
+    - Remove the two pipes, the write stream, and the fields `stdout` and `stderr` of `ToolProcess`.
+    - Today `end` resolves the promise in the callback of `stream.end`. With no stream, `end` reads the log and calls `resolve` itself.
+    - The tool then writes into the file itself, in its own order. No Node stream sits between the tool and the log, so no write can fail in the script.
+    - The fake tool of the unit tests writes its text to `input.logPath` in place of its streams. The tests keep every assertion.
+    - B also stops the wait for a grandchild that holds the pipes open. With `sh -c 'sleep 30'` and a limit of 0.5 seconds, the current code and A returned after 30.0 seconds. B returned after 5.5 seconds, the limit plus the grace time before SIGKILL. No such grandchild is known with the real tools: StrykerJS forks its workers with `silent: true`, and nobody ran `cargo-mutants` to check.
+    - Prototypes of A and B kept the error text in 180 of 180 runs each, with no crash.
+    - Cost: B as written has no test that fails today, because no test runs `spawnTool`.
+  - **C.** Do B, and add one test that calls `runTimedProcess` with its real spawner. Effort: Small.
+    - The child is `process.execPath` with a short script, given with `-e`. It writes `first line` to standard output and calls `process.stdout.end()`. 50 ms later it writes `final reason` to standard error and exits with 1.
+    - The test asserts the exact log `first line\nfinal reason` and the exit code 1.
+    - With this child, the current code lost the line in 10 of 10 runs, both in the finding check and in a run on 2026-12-08. A prototype of B kept it in 10 of 10 runs.
+    - Keep the wait of 50 ms. Without it, the current code failed in only 11 of 20 runs: 10 crashes and 1 loss.
+    - The test asserts no time, and the fixed code passes whatever the wait. `desktop/scripts/release-command.test.ts` already starts a `process.execPath` child in the same way.
+    - The tests in `timed-process.test.ts` keep the log input of the fake tool in one method, `endOutput` of `FakeTool`. So B changes only that method in the existing tests.
+    - Cost: one real child of about 50 ms in the Vitest run.
+- **Left out:**
+  - Collect both streams in memory, and write the log when the tool closes. It loses the log of a killed run, memory grows with no limit, and it keeps the order defect.
+  - Add an `error` listener on the log stream alone. It hides the crash, but the later lines stay lost, so it fails the goal.
+  - A shell wrapper `exec "$0" "$@" 2>&1`, which gives one pipe in the true order. B is better on every point: the same order with no shell, no Node stream, no unhandled write error, and no wait for a grandchild.
+  - One log file for each stream. It fails the goal, because the reason for a failure needs both streams in order.
+  - Change nothing. It breaks the promise of the tool README that a failed tool gives "at most its last 20 lines and 2,800 characters" of its log.
+- **Wider fix:** C. Its change B removes the Node stream between the tool and the log, so the loss, the order defect, and the unhandled write error go together. Its test stops a revert.
+- **Previous examples:** None found. `git grep` finds no other place that pipes two streams into one target. `desktop/scripts/release-command.ts` reads the two streams into two strings.
+- **Recommendation:** C. It leaves no stream that can end early, so the failure text is the true end of the output, and its test catches a revert.
+- **Action:** fix after merge, apply C, because the likelihood is Rare. Both defects show only in the failure text of a failed tool run. No recorded CI run of the branch had a failed tool. The loss also needs a tool that fails within milliseconds or closes its standard output early, and the real `cargo` kept its text. The order defect moved the error line out of the tail in 4 of 30 runs of a failed tool.

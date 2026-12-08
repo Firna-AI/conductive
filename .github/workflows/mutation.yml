@@ -1,0 +1,223 @@
+name: Mutation report
+
+on:
+  pull_request:
+
+env:
+  MUTATION_TIME_LIMIT_MINUTES: 20
+  MUTATION_DIFF_BASE: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: TypeScript mutants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out pull request head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Find changed TypeScript lines
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MUTATION_DIFF_BASE:-}" ]; then
+            DIFF_BASE="$MUTATION_DIFF_BASE"
+          else
+            DIFF_BASE="$(git merge-base "$BASE_SHA" HEAD)"
+          fi
+          echo "DIFF_BASE=$DIFF_BASE" >> "$GITHUB_ENV"
+          # An assignment stops the step when the check fails. An echo of the
+          # command would report "no changed lines" instead.
+          changed="$(node tools/mutation-report/scope.ts --language typescript --base "$DIFF_BASE" --head "$HEAD_SHA" --out .context/mutation-report/typescript)"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Write no-change result
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/mutation-report/no-changes.ts --language typescript --base "$DIFF_BASE" --head "$HEAD_SHA" --out .context/mutation-report/typescript
+
+      - name: Install mutation dependencies
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          npm ci
+          ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm --prefix desktop ci
+          npm ci --prefix runner
+
+      - name: Run TypeScript mutation tests
+        if: steps.scope.outputs.changed == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/mutation-report/stryker-run.ts --base "$DIFF_BASE" --head "$HEAD_SHA" --time-limit-minutes "$MUTATION_TIME_LIMIT_MINUTES" --out .context/mutation-report/typescript
+
+      - name: Upload TypeScript mutation results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mutation-typescript-${{ github.run_id }}
+          path: .context/mutation-report/typescript
+          retention-days: 14
+          if-no-files-found: warn
+
+  rust:
+    name: Rust mutants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out pull request head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Find changed Rust lines
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MUTATION_DIFF_BASE:-}" ]; then
+            DIFF_BASE="$MUTATION_DIFF_BASE"
+          else
+            DIFF_BASE="$(git merge-base "$BASE_SHA" HEAD)"
+          fi
+          echo "DIFF_BASE=$DIFF_BASE" >> "$GITHUB_ENV"
+          # An assignment stops the step when the check fails. An echo of the
+          # command would report "no changed lines" instead.
+          changed="$(node tools/mutation-report/scope.ts --language rust --base "$DIFF_BASE" --head "$HEAD_SHA" --out .context/mutation-report/rust)"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Write no-change result
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/mutation-report/no-changes.ts --language rust --base "$DIFF_BASE" --head "$HEAD_SHA" --out .context/mutation-report/rust
+
+      - name: Set up Rust
+        if: steps.scope.outputs.changed == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        if: steps.scope.outputs.changed == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: mutation-rust-${{ runner.os }}
+
+      - name: Install cargo-mutants
+        if: steps.scope.outputs.changed == 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants@27.1.0
+
+      - name: Run Rust mutation tests
+        if: steps.scope.outputs.changed == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/mutation-report/cargo-run.ts --base "$DIFF_BASE" --head "$HEAD_SHA" --time-limit-minutes "$MUTATION_TIME_LIMIT_MINUTES" --out .context/mutation-report/rust
+
+      - name: Upload Rust mutation results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mutation-rust-${{ github.run_id }}
+          path: .context/mutation-report/rust
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    name: Mutation report
+    if: ${{ !cancelled() }}
+    needs: [typescript, rust]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out pull request head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download TypeScript mutation results
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: mutation-typescript-${{ github.run_id }}
+          path: .context/mutation-report/typescript
+
+      - name: Download Rust mutation results
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: mutation-rust-${{ github.run_id }}
+          path: .context/mutation-report/rust
+
+      - name: Render mutation report
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MUTATION_DIFF_BASE:-}" ]; then
+            DIFF_BASE="$MUTATION_DIFF_BASE"
+          else
+            DIFF_BASE="$(git merge-base "$BASE_SHA" HEAD)"
+          fi
+          mkdir -p .context/mutation-report
+          node tools/mutation-report/render-cli.ts \
+            --base "$DIFF_BASE" \
+            --head "$HEAD_SHA" \
+            --typescript .context/mutation-report/typescript/result.json \
+            --rust .context/mutation-report/rust/result.json \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --comment-file .context/mutation-report/comment.md
+
+      - name: Update pull request comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_FILE: .context/mutation-report/comment.md
+        run: |
+          set +e
+          COMMENT_ID="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- mutation-report -->"))) | .id' | tail -n 1)"
+          if [ -n "$COMMENT_ID" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -F "body=@$COMMENT_FILE"
+            STATUS=$?
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F "body=@$COMMENT_FILE"
+            STATUS=$?
+          fi
+          if [ "$STATUS" -ne 0 ]; then
+            echo '::warning::Could not update the mutation report pull request comment.'
+          fi
+          exit 0

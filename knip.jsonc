@@ -10,6 +10,8 @@
         "src/files/markdown/markdown-worker.ts",
         "src/marketing/pages/**/*.astro",
         "tools/chatgpt-egress/proxy.ts",
+        "tools/mutation-report/{cargo-run,no-changes,render-cli,scope,stryker-child,stryker-run}.ts",
+        "tools/mutation-report/stryker-reporter.ts",
         "tools/ui-move/main.ts",
         "worker/chatgpt-egress/index.ts",
         "image/*.mjs",

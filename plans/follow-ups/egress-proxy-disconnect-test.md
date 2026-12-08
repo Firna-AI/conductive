@@ -21,10 +21,9 @@
   - **A.** Add a test to `egress-server.test.ts`. A fake upstream takes the request and never answers. The caller sends a request, then destroys its socket before the response headers. The test waits until the upstream request closes. Cost: it tests the proxy alone, not the forwards before it. Effort: Small.
   - **B.** Run the real proxy in `worker/chatgpt-egress/runtime-abort.test.ts` in place of the loopback server, with a fake upstream behind it. One test then covers the forwards of the egress Worker and the proxy. Cost: a slower test with more setup. The request must carry a `chatgpt.com` origin, and the proxy needs the `upstream` option for its fake upstream. Effort: Medium.
 - **Left out:** A check on a deployment: it needs a deployment and its logs, and it does not guard later changes. Only two test levels can reach the handler, so the item has two options.
-- **Wider fix:** None. The `testing` skill already asks for a test of each behaviour at the boundary that owns it. `plans/follow-ups/mutation-check-of-changed-lines.md` holds the detection fix for the class.
+- **Wider fix:** None. The `testing` skill already asks for a test of each behaviour at the boundary that owns it. The workflow `Mutation report` in `.github/workflows/mutation.yml` detects the class: it reports each mutant that no test catches on the changed lines of a pull request, with no gate.
 - **Previous examples:** On 2026-12-05, a review of the image call branch found that the cancel test of the egress Worker stopped at a fake service binding. That branch added the runtime test. `plans/follow-ups/gateway-mid-stream-failure-test.md` records another missing failure test in the same chain of requests.
 - **Related:**
-  - `plans/follow-ups/mutation-check-of-changed-lines.md`: a mutation run shows such an untested line. This case is one of its examples.
   - `plans/follow-ups/egress-request-signal-passthrough.md`: the step before in the same cancel, the forwards of the egress Worker.
 - **Recommendation:** A. It tests the handler at the boundary that owns it, with the fixtures that the file already has.
 - **Action:** fix after merge, apply A, because the proxy predates the image call, and the forwards that the branch changed have their own runtime test.

@@ -1,0 +1,57 @@
+# A reused mutation output folder gives old results
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, finding 13 of round 2, "A stale mutants.out can become the new result", with the new problem of its finding check about an old `scope.json`.
+- **Location:** `runCargoMutation` in `tools/mutation-report/cargo-run.ts`, which reads `<out>/mutants.out/mutants.json` and `<out>/mutants.out/outcomes.json` after the tool ends. The fake `fakeCargoMutants` in `tools/mutation-report/cargo-run.test.ts`. `runStrykerMutation` in `tools/mutation-report/stryker-run.ts`, with the status of its result from `combineLanguageResults` in `tools/mutation-report/result.ts`. `writeScopeFile` and `readScopeChanged` in `tools/mutation-report/scope.ts`. `languageResult` in `tools/mutation-report/render-cli.ts`. The section "The Rust run" and the rows `scope.json` and `mutants.out/` of the section "Outputs" in `tools/mutation-report/README.md`. Other agents change `render-cli.ts`, so find each part by its name.
+- **Reason:** CI starts each job with an empty folder, so only a repeated local run meets the problem.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Output folder:** the folder that the option `--out` of each script names. A local run uses `.context/mutation-report/<language>` by default, again on each run.
+  - **`mutants.out`:** the folder in which `cargo-mutants` writes `mutants.json`, all mutants, and `outcomes.json`, the tested mutants.
+  - **Scope file:** the file `scope.json`, which `scope.ts` writes. It says whether the diff has changed lines of one language.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - Each language job runs `scope.ts`, then `no-changes.ts`, which writes a `no-changes` result. `scope.ts` writes the scope file and prints `true` or `false`. The workflow puts that word in the step output `changed`. When it is `true`, the job runs `cargo-run.ts` or `stryker-run.ts`, which replaces that result.
+  - `languageResult` in `render-cli.ts` shows a language as failed when its result is `no-changes` and the scope file beside it says `changed: true`. The job then stopped before its run replaced the placeholder.
+  - `cargo-run.ts` runs `cargo mutants --in-place --in-diff <out>/changed-rust.diff --workspace --output <out>`. The tool writes `<out>/mutants.out/`. At the start of a run, it moves an older `mutants.out` aside to `mutants.out.old`.
+  - Each CI job runs on a new GitHub-hosted runner, and Git ignores `.context/`. `Swatinem/rust-cache` restores only `target/` and `~/.cargo`. So CI never sees an old output folder.
+  - The TypeScript run already resets each file that it reads. `makeStrykerConfig` in `tools/mutation-report/stryker-config.ts` rewrites the options file and empties the events file before each StrykerJS process.
+- **Problem:** A reused output folder holds files of an earlier run, and the scripts read them as files of the new run.
+  - `runCargoMutation` never deletes an old `mutants.out`. In `cargo-mutants` v27.1.0, `src/main.rs` returns before it calls `OutputDir::new`, which is the only code that moves `mutants.out` aside, in `src/output.rs`.
+  - It returns there with exit code 0 for `EmptyDiff`, `NoSourceFiles`, and `NoMutants`, as `src/in_diff.rs` says. `NoMutants` comes from any diff that changes a `.rs` file but touches no mutant, such as a change to tests, comments, or imports only. The exit codes 5, `FilterDiffMismatch`, and 6, `FilterDiffInvalid`, return at the same place.
+  - A check ran the real `runCargoMutation` with an old `mutants.out` in the folder and a fake tool that exits with 0 and writes nothing. The run gave `complete` with 5 mutants, 1 of them missed.
+  - With a fake tool that exits with 5 or 6, each run gave `failed`, and `result.json` kept the 5 old mutants and their counts. The report shows no counts for a failed run, but the file holds them.
+  - An old scope file has the same cause. When `cargo-run.ts` or `stryker-run.ts` runs without `scope.ts` first, on a diff with no changed line of its language, it writes a correct `no-changes` result. An old `scope.json` with `changed: true` then makes the report show that language as failed, with the text "The mutation job did not produce a result after it found changed lines." A check reproduced it with the real `runCargoMutation` and `reportRun`.
+  - The local commands in the tool README run `scope.ts` first, so the scope case is rare.
+- **Impact if no action:** A repeated local run on a diff with no Rust mutant shows the mutants of an earlier run as its own. A local run that skips `scope.ts` can show a false failure.
+- **Root question:** How does each run read only the files that it wrote itself, also in a reused output folder?
+- **Options:**
+  - **A.** Delete `<out>/mutants.out` before the run, as `makeStrykerConfig` already empties the events file of StrykerJS. Add a test: an old `mutants.out` and a fake tool that exits with 0 and writes nothing give no mutants. `runCargoMutation` takes the process runner as the input `runProcess`. The fake runner `fakeCargoMutants(calls, code)` always copies the fixture files into `mutants.out`, so the test needs a second small fake runner that writes nothing. Add one sentence to "The Rust run" or to the `mutants.out/` row of the tool README. Cost: it does not fix the old scope file. Effort: Small.
+  - **B.** Give each run its own folder below `<out>`, remove it first, and pass it as `--output`. Change the command line in "The Rust run" and the `mutants.out/` row of the tool README. Cost: the artifact layout changes, and it does not fix the old scope file. Effort: Small.
+  - **C.** Before the run, remove an old `<out>/mutants.out.old`, then rename `<out>/mutants.out` to that name, as `cargo-mutants` does when it starts. The reader does not change. Add the test of A. Cost: one more file call than A, and it does not fix the old scope file. The folder keeps the logs of the earlier run for one more run, a small gain. Effort: Small.
+  - **D.** Do A. Also, when a run writes a `no-changes` result because its diff has no changed line of its language, it writes the scope file with `changed: false` through `writeScopeFile`. Effort: Small.
+    - `runCargoMutation` writes it in its early branch that returns the `no-changes` result.
+    - `runStrykerMutation` has no such branch. Each `runProject` returns `no-changes` for a project with no changed file, and `combineLanguageResults` gives `no-changes` only when every project has it. So `runStrykerMutation` writes the scope file when that combined status is `no-changes`, before `writeMutationRun`.
+    - Add a test for each run: an old scope file with `changed: true` and a diff with no changed line give a report with the status `no-changes`.
+    - In CI, the job starts the run only when the step output `changed` is `true`. `scope.ts` decides with `hasMutationLines` in `tools/mutation-report/shared.ts`. That function uses `rustMutationFiles` for Rust and `projectMutationFiles` for TypeScript, the same functions that `runCargoMutation` and `runProject` use, on the same commits. So a CI run does not reach this path.
+    - Update the `scope.json` row of the tool README: a run also writes the file when it finds no changed lines.
+    - Cost: a run that writes `no-changes` after `scope.ts` found changed lines no longer shows as failed. That needs the two scripts to disagree on the same diff.
+  - **E.** Do B in place of A, and add the scope file part of D. Effort: Small.
+    - `runCargoMutation` removes `<out>/cargo-mutants` before the run, and passes it as `--output`. It then reads `<out>/cargo-mutants/mutants.out/mutants.json` and `outcomes.json`.
+    - Add the test of A, with the old `mutants.out` in the new folder. Add the two scope file tests of D.
+    - Change the command line in "The Rust run", the `mutants.out/` row, and the `scope.json` row of the tool README. The artifact of the Rust job then holds `cargo-mutants/mutants.out/`.
+    - Cost: the artifact layout changes, which no reader outside the script uses. The other costs are those of D.
+- **Left out:**
+  - Read the files only when they are newer than the start of the run, also with the `start_time` field of the `lock.json` of `cargo-mutants`. C is better on every point: it needs no clock and no internal file format of the tool.
+  - Empty the whole output folder before the run. It breaks a requirement that stays: the folder keeps `scope.json`, which the tool README lists as an output. Also, `--out` accepts any folder, so the script could delete files that it does not own.
+  - Add a README step that deletes the folder before a local rerun. It fails the goal, because a run that skips the step still reads the old files.
+  - Read the log of `cargo-mutants` for "No mutants to filter". It fails the goal for the exit codes 5 and 6, and it depends on the exact log text of the tool.
+- **Wider fix:** E. A and C must name the folder of the tool, so they are direct fixes. B removes a folder that the script owns, so it still works when the tool leaves another file there. B does not cover the scope file, so E adds the scope file part of D.
+- **Previous examples:** `makeStrykerConfig` in `tools/mutation-report/stryker-config.ts` empties the events file of StrykerJS for the same reason.
+- **Related:**
+  - `plans/follow-ups/mutation-entry-scripts-untested.md`: the same file. That item moves the `main` of `scope.ts` into an exported function, and D and E here call `writeScopeFile` of the same file from the runs. The edits are in different functions, so either can go first.
+  - `plans/follow-ups/mutation-diff-reader-hunk-state.md`: the same code. Its option F removes `filterDiffSections` from `runCargoMutation`, and removes `--diff-file` from `scope.ts` and from the `main` of `cargo-run.ts` and `stryker-run.ts`. D and E here edit `runCargoMutation` and `runStrykerMutation`, and call `writeScopeFile` of `scope.ts` from them. The edits are in different lines, so either can go first, but the second change must rebase on the first.
+- **Recommendation:** E. It closes every early exit of `cargo-mutants`, with code 0, 5, or 6, and the old scope file. Its folder that the script owns also covers any other file that the tool leaves there.
+- **Action:** fix after merge, apply E, because the likelihood is Rare: CI starts each job with an empty folder, and only a repeated local run meets the problem.

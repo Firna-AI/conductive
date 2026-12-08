@@ -26,7 +26,9 @@
 
 **Wider fix:** A is the rule for the class.
 
-**Related:** `plans/follow-ups/changes-deltas-live-check.md`: the same case. The rollback limit of changes deltas is the case that the Background cites. A general rule would cover that case.
+**Related:**
+- `plans/follow-ups/changes-deltas-live-check.md`: the same case. The rollback limit of changes deltas is the case that the Background cites. A general rule would cover that case.
+- `plans/follow-ups/durable-storage-mixed-version-tests.md`: the same cause, from the same review of PR #672. That item asks how a test catches the next storage fault, such as a break of the previous Worker.
 
 **Recommendation:** A.
 

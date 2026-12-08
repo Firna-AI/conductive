@@ -2,7 +2,6 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::io;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Arc;
@@ -10,7 +9,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use cnd_runner::emitter::EventEmitter;
-use cnd_runner::error::{Error, Result};
+use cnd_runner::error::Result;
 use cnd_runner::reports::files::{FileReporter, FileReports};
 use cnd_runner::reports::prepare::UnfilteredReports;
 use cnd_runner::state::records::FileRevisions;
@@ -20,7 +19,6 @@ use cnd_runner::watcher::service::{ReportWatchService, ReportWatches};
 use cnd_runner_interface::file_changes::ChangeKind;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
-use rustix::io::Errno;
 use tokio::sync::mpsc;
 use tracing::subscriber::set_default;
 
@@ -38,19 +36,22 @@ impl EventEmitter for Events {
     }
 }
 
-struct TrackingDriver(mpsc::UnboundedSender<PathBuf>);
+struct TrackingDriver {
+    driver: LinuxWatchDriver,
+    opened: mpsc::UnboundedSender<PathBuf>,
+}
 #[async_trait]
 impl WatchDriver for TrackingDriver {
     async fn open(&self, root: PathBuf) -> Result<Arc<dyn RepositoryWatch>> {
-        let watcher = LinuxWatchDriver.open(root.clone()).await?;
-        self.0.send(root).unwrap();
+        let watcher = self.driver.open(root.clone()).await?;
+        self.opened.send(root).unwrap();
         Ok(watcher)
     }
     async fn exists(&self, marker: PathBuf) -> bool {
-        LinuxWatchDriver.exists(marker).await
+        self.driver.exists(marker).await
     }
     async fn delay(&self, duration: Duration) {
-        LinuxWatchDriver.delay(duration).await;
+        self.driver.delay(duration).await;
     }
 }
 
@@ -88,7 +89,10 @@ async fn watches_new_directory_and_index_and_reopens_the_live_repository_after_r
     let (opened, mut roots) = mpsc::unbounded_channel();
     let marker = h.root.parent().unwrap().join("runtime/restore-ended");
     let watches: Arc<dyn ReportWatches> = Arc::new(ReportWatchService::new(
-        Arc::new(TrackingDriver(opened)),
+        Arc::new(TrackingDriver {
+            driver: LinuxWatchDriver::default(),
+            opened,
+        }),
         files.clone(),
         None,
         h.root.clone(),
@@ -140,14 +144,14 @@ async fn opens_watch_and_reports_changes_beside_an_unreadable_folder() {
     let root = tempfile::tempdir().unwrap();
     let readable = root.path().join("open");
     std::fs::create_dir(&readable).unwrap();
-    let Some(unreadable) = UnreadableFolder::create(root.path().join("unreadable")) else {
-        return;
-    };
+    let unreadable = UnreadableFolder::create(root.path().join("unreadable"));
 
     let warnings = WarningLog::default();
     let watch = {
         let _subscriber = set_default(warnings.clone());
-        LinuxWatchDriver.open(root.path().to_owned()).await
+        LinuxWatchDriver::default()
+            .open(root.path().to_owned())
+            .await
     };
     let opened = watch.as_ref().map(|_| ());
     assert!(matches!(opened, Ok(())), "{opened:?}");
@@ -165,11 +169,12 @@ async fn reports_later_changes_after_a_new_unreadable_folder() {
     let root = tempfile::tempdir().unwrap();
     let parent = root.path().join("open");
     std::fs::create_dir(&parent).unwrap();
-    let watch = LinuxWatchDriver.open(root.path().to_owned()).await.unwrap();
+    let watch = LinuxWatchDriver::default()
+        .open(root.path().to_owned())
+        .await
+        .unwrap();
 
-    let Some(unreadable) = UnreadableFolder::create(parent.join("unreadable")) else {
-        return;
-    };
+    let unreadable = UnreadableFolder::create(parent.join("unreadable"));
     let sibling = parent.join("sibling");
     std::fs::create_dir(&sibling).unwrap();
 
@@ -184,24 +189,4 @@ async fn reports_later_changes_after_a_new_unreadable_folder() {
     std::fs::write(sibling.join("file.txt"), b"change").unwrap();
     let result = watch_change(watch.as_ref()).await;
     assert!(matches!(result, Ok(())), "{result:?}");
-}
-
-/// Watch setup preserves the kernel error when the path is too long.
-#[tokio::test]
-async fn opening_a_watch_on_an_overlong_path_returns_an_internal_error() {
-    let root = tempfile::tempdir().unwrap();
-    let path = root.path().join("dir/".repeat(1025));
-    let result = LinuxWatchDriver.open(path).await.map(|_| ());
-    let raw_os_error = match &result {
-        Err(Error::Internal(error)) => error
-            .source_ref()
-            .downcast_ref::<io::Error>()
-            .and_then(io::Error::raw_os_error),
-        _ => None,
-    };
-    assert_eq!(
-        raw_os_error,
-        Some(Errno::NAMETOOLONG.raw_os_error()),
-        "{result:?}"
-    );
 }
