@@ -52,9 +52,9 @@ fn assert_request(headers: &str, body: &[u8], resend: bool) -> Result<()> {
     assert_eq!(
         serde_json::from_slice::<Value>(parts[0].1).internal()?,
         if resend {
-            json!({"prompt":"A red cube","resend":true})
+            json!({"prompt":"A red cube","model":"gpt-image-2.6-flare","resend":true})
         } else {
-            json!({"prompt":"A red cube"})
+            json!({"prompt":"A red cube","model":"gpt-image-2.6-flare"})
         }
     );
     assert!(parts[1].0.contains("name=\"reference\""));
@@ -103,6 +103,8 @@ async fn image_cli_retries_once_with_the_same_references_and_resend() -> Result<
             "generate",
             "--prompt",
             "A red cube",
+            "--model",
+            "gpt-image-2.6-flare",
             "--reference",
             "reference.png",
             "--out",
@@ -129,6 +131,7 @@ async fn image_mcp_retries_once_with_the_same_references_and_resend() -> Result<
         command,
         [call(json!({
             "prompt":"A red cube",
+            "model":"gpt-image-2.6-flare",
             "reference":["reference.png"],
             "out":"cube.png"
         }))],
@@ -154,6 +157,8 @@ async fn image_cli_returns_a_second_login_renewal_without_a_third_request() -> R
             "generate",
             "--prompt",
             "A red cube",
+            "--model",
+            "gpt-image-2.6-flare",
             "--reference",
             "reference.png",
         ])
@@ -181,6 +186,7 @@ async fn image_mcp_returns_a_second_login_renewal_without_a_third_request() -> R
         command,
         [call(json!({
             "prompt":"A red cube",
+            "model":"gpt-image-2.6-flare",
             "reference":["reference.png"],
             "out":"cube.png"
         }))],

@@ -42,7 +42,7 @@ These facts belong to this implementation, not to the protocol docs.
   `imageTool: true`. Each agent start takes the flag from that turn.
 - Codex runs with `features.image_generation=false` for each login kind.
   Its `conductive` MCP calls get a 10-minute timeout.
-  Claude uses its default stdio MCP timeouts.
+  Claude gives its `conductive` MCP calls a 30-minute timeout.
 - No command carries an agent login or a GitHub token. Each `turn` command
   carries a turn token for the model gateway, as [Agent logins](agent-logins.md)
   says. [GitHub tokens](../docs/protocol/github-tokens.md)
