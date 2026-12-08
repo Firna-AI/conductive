@@ -133,22 +133,23 @@ Cal chose option C on 8 December 2026, with the words "8 = C". The root question
 
 ### Antigravity decision 9: the Google sign-in also reaches Google Cloud
 
-- **Severity:** High. **Effort:** Small.
+- **Severity:** High. **Effort:** Medium.
 - **Source:** Implementation.
 - **Category:** Security.
 - **Location:** `docs/protocol/antigravity-sign-in.md`, the accepted risks.
 - **Background:** Antigravity decisions 1 and 7 accept that the Google sign-in is in the cloud computer during each Antigravity turn. Any process there, and any org member with a terminal, can read and copy it then. Milestone 3 found the scopes that `agy`'s sign-in asks Google for: `cloud-platform`, `userinfo.email`, `userinfo.profile`, `cclog`, `experimentsandconfigs`, `aicode`, and `openid`, with offline access.
 - **Problem:** The `cloud-platform` scope lets a copied sign-in act on the Google Cloud projects of the account, not only on Antigravity. The app cannot ask `agy` for fewer scopes, because it runs `agy` unmodified.
 - **Impact if no action:** A member who signs in with a Google account that owns Cloud projects exposes those projects to sandbox code and to other org members, with no warning.
-- **Root question:** How do members learn of, and limit, the reach of a Google sign-in that other code in the cloud computer can copy?
+- **Root question:** How does a member keep the Google Cloud projects that their account can reach safe, when code in the cloud computer can copy the sign-in?
 - **Options:**
   - **A.** Accept the wider reach, and state it in the docs, the Terms, the Privacy page, and the guides. Effort: Small.
-  - **B.** A, and the sign-in card, the Agents tab, and Get started say that the sign-in also reaches the Google Cloud projects of the account. They advise an account that owns no Cloud projects of value. Effort: Small.
+  - **B.** A, and each place that starts a sign-in says, in one line, that code in the cloud computer can copy the sign-in, and that a copy can reach the Google Cloud projects that the account can reach. These places are the sign-in card, the Agents tab, Get started, and New workspace. They advise an account that can reach no Cloud project of value. It reopens the mockups and the legal pages. Effort: Medium.
   - **C.** Offer only a Gemini API key for Antigravity, through the model gateway. No Google sign-in then enters a cloud computer. It is billed per token, not on the Google AI plan. Effort: Large.
-- **Left out:** A sign-in with fewer scopes: `agy` chooses its scopes, and a changed `agy` breaks Google's terms. One sign-in per workspace: the sign-in still enters the cloud computer, and Cal rejected it in decision 7.
+  - **D.** B, and add the Gemini API key login of the follow-up item in this change, beside the sign-in. A member whose account reaches Cloud projects of value then has a route with no sign-in. It adds a gateway route, a login kind, docs, and legal text. Effort: Large.
+- **Left out:** A sign-in with fewer scopes: no setting for fewer scopes is known, and a changed `agy` breaks Google's terms. Milestone 3 tests `ANTIGRAVITY_CREDENTIAL_SCOPE` and Google's consent page. Isolation of `agy` inside the cloud computer: the sandbox user can run `sudo` with no password. Only an access token in the cloud computer: it breaks clause 6(a), and `agy` could not renew it. One sign-in per workspace: the sign-in still enters the cloud computer, and Cal rejected it in decision 7.
 - **Wider fix:** None. The scopes belong to Google's program.
-- **Previous examples:** The ChatGPT sign-in, whose account email and workspace name reach the sandbox, which `docs/protocol/tokens-and-secrets.md` states as a risk.
-- **Recommendation:** B. The member chooses which Google account to use, so a clear warning at the sign-in limits the harm.
+- **Previous examples:** Decision 121: the sender's GitHub user token, which sandbox code can copy, also reaches repositories outside the org.
+- **Recommendation:** B. Only the app can tell a member that code in the cloud computer can copy a sign-in that reaches their Cloud projects. The Worker's copy has the same reach, so the docs state that too. The options check kept B.
 - **Action:** ask the user, because the risk is wider than the one Cal accepted in decisions 1 and 7.
 
 ### Antigravity decision 10: Gemini models in automations and agent-created workspaces
@@ -160,14 +161,16 @@ Cal chose option C on 8 December 2026, with the words "8 = C". The root question
 - **Background:** The plan keeps Gemini models out of automations and `create_workspace`. Its reason was that Google's terms might limit prompts that no person typed. Milestone 3 read the live terms and FAQ on 8 December 2026. Clause 6 permits calls "as a tool or subagent from another harness" and headless runs. Neither sets a limit on prompts that no person typed. An earlier forum answer of the Antigravity team named "single-user interactive development".
 - **Problem:** The reason for the limit no longer holds. Session calls and watch wakes already follow the existing rules, so they can run Gemini models.
 - **Impact if no action:** Members cannot run Gemini models in automations or in workspaces that agents create, for a reason that is gone.
-- **Root question:** Can automations and agent-created workspaces run Gemini models on the owner's Google sign-in?
+- **Root question:** Which turns that no person typed may run a Gemini model in the first release?
 - **Options:**
   - **A.** Keep them out in this change, for scope, and add a follow-up item. Effort: Small.
-  - **B.** Allow them now. An automation run and a `create_workspace` call use the Google sign-in of the owner or the caller, as other logins do. The automation picker offers Gemini models. Effort: Medium.
-- **Left out:** None. These are the two real choices.
-- **Wider fix:** None.
+  - **B.** Allow them now. An automation run uses the Google sign-in of its owner, and a `create_workspace` call the sign-in of the sender of the calling turn, as other logins do. The automation picker offers Gemini models. Effort: Medium.
+  - **C.** Allow a Gemini model in `create_workspace` now, as `create_session` already does. Keep automations out, with a follow-up item. An owner can still reach a Gemini model from an automation run through `create_session`. Effort: Small.
+  - **D.** B, and add a switch to the Antigravity section, off by default. It lets turns that no person typed use the member's sign-in: automation runs, create calls, session calls, and watch wakes. It adds a stored setting, a refusal in four paths, and a mockup. Effort: Medium.
+- **Left out:** Automations now and create calls later: B is better on every point, because a create call adds no risk beyond `create_session`.
+- **Wider fix:** B. It keeps no rule for one agent in one path.
 - **Previous examples:** Automations use the owner's default login while no person watches, as `docs/protocol/isolation.md` says.
-- **Recommendation:** A. The first release stays small, and the copy test of decision 7 comes first. B is a small follow-up after that.
+- **Recommendation:** C. The options check changed the recommendation from A. A is not smaller: it adds two refusals, a picker filter, and default fallbacks. A create call adds no risk beyond `create_session`. Automations add pull request runs that no person watches, and decision 9 makes those runs riskier.
 - **Action:** ask the user, because the options trade the scope of the first release against a feature, and the old reason is gone.
 
 ## Design
@@ -330,10 +333,12 @@ This milestone checks the risks of the design before the code. Its evidence goes
 - [ ] Find every file that holds the Google sign-in, also outside the Google profile folder, such as `~/.gemini/antigravity-cli/` and the `--app-data-dir` folder. Make `agy` keep all of them in the Google profile folder.
 - [x] Read the live Antigravity terms and FAQ. Record any limit on prompts that no person typed. Decide then whether session calls, such as `create_session` and `send_message`, and watch wakes may run a Gemini model. Until then, the docs give them the existing rules.
 - [x] Record the skill folders and the rules files that `agy` loads.
+- [ ] Record Google's consent page at the sign-in: the scopes it names, and whether it offers a box for each scope. Record whether `agy` works when the member leaves the Cloud scope out, and what `ANTIGRAVITY_CREDENTIAL_SCOPE` does.
 - [ ] Paste a wrong code into `agy acp --login`. Record whether it accepts a second code, and how long the sign-in address lasts. Update the wrong-code state of the sign-in card to match.
 - [ ] Find the Google Account page that removes Antigravity's access. Link it from the note of Antigravity decision 4.
 - [ ] Run one prompt through ACP. Record the `session/update` kinds, the models, and the thinking levels.
 - [ ] Update the design of this plan for each difference. The facts without a sign-in are in the design. Antigravity decisions 9 and 10 come from them.
+- [ ] Update `docs/protocol/automation-risks.md`, which says that a run's cloud computer holds only a turn token. Add to the note of Antigravity decision 4 that a copy with Cloud reach can first add lasting access, such as a service account key.
 - [ ] Update `docs/protocol/antigravity-sign-in.md`, `docs/protocol/antigravity-turns.md`, `docs/protocol/sandbox-software.md`, and `docs/mockups/src/fixtures/googleSignIns.ts` for the facts of this milestone.
 
 ## Milestone 4: Runner messages
@@ -400,7 +405,7 @@ Tags: ui
 Depends on: 1, 6
 
 - [ ] Add the Antigravity agent mark and the Gemini models to the model picker.
-- [ ] Add the new agent to each agent name list and to the two-way label in `src/shared/secret-request-markdown.ts`, as Antigravity decision 3 says. Include `src/chat/components/AgentMark.tsx` with the AG mark, the late-answer line in `src/ui/components/chat/secretRunCopy.ts`, `src/ui/screens/getStartedCopy.ts`, and `src/ui/components/files/skillTabCopy.ts`.
+- [ ] Add the new agent to each agent name list and to the two-way label in `src/shared/secret-request-markdown.ts`, as Antigravity decision 3 says. Include the Worker labels in `worker/chat/session-login.ts` and `worker/automations/run-starter.ts`, `src/chat/components/AgentMark.tsx` with the AG mark, the late-answer line in `src/ui/components/chat/secretRunCopy.ts`, `src/ui/screens/getStartedCopy.ts`, and `src/ui/components/files/skillTabCopy.ts`.
 - [ ] Add the notice for a missing Google sign-in and the sign-in card, with its 15-minute end in a workspace.
 - [ ] Count a Google sign-in in the agent step of Get started, in `src/app/setup-steps.ts`.
 - [ ] Add the Antigravity section of the Agents tab, with the note of Antigravity decision 4.
