@@ -27,6 +27,16 @@ adds Instabox as the third sandbox provider, as
 - Reason: an image over the default build machine of Instabox keeps the
   C library, systemd, the package database, and the `apt` sources of
   Debian 13. An image over `ci` gives those of Ubuntu 24.04.
+- An Instabox sandbox keeps some software of the `ci` template, such as
+  Java JDKs and other GCC versions (instabox decision 15 A). The package
+  database of `apt` is the template's, so `apt` does not name some
+  packages of the app's image, such as `docker.io`, `clang`, and `cargo`.
+  Their files are there, but `apt` cannot upgrade or remove them.
+- So on Instabox, the base image holds each tool that the Cloud computer
+  tab lists, and some more. Reason: Cal chose on 8 December 2026 to accept
+  this gap. A removal of more template packages, an install of the app's
+  packages again with `apt`, and an import mode from Instabox that keeps
+  the image's package database were rejected for now.
 - These options were rejected: a template that Instabox staff build, an
   image over the default Debian 13 machine, the `ci` template with its
   extra software, Debian 13 with a change of this rule, `ci` with a

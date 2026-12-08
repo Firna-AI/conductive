@@ -83,6 +83,14 @@ the change that adds Instabox as the third sandbox provider, as
 - A sandbox that holds memory boots cold at its next resume after an
   Archive, a suspension, or a revocation of its workspace token (instabox
   decision 6 A). So no program from before such an action goes on.
+- Such a cold boot never runs the old programs again, also for a moment
+  (instabox decision 16 C). Before each memory stop that the app starts,
+  the app writes the unsaved files of the sandbox to its disk. So only a
+  stop by the backstop of the provider can lose writes that were not yet
+  on the disk, at such a cold boot.
+- A resume with the memory, then a cold restart, was rejected, because
+  the old programs then ran for some seconds. A cold boot with no write of
+  the unsaved files first was rejected too.
 - Risk: in a rare case, the provider loses the memory of a stopped
   sandbox. Its resume then boots cold, also after a stopped state that
   said that the running programs are saved (instabox decision 13 A). A

@@ -161,6 +161,23 @@ test of 7 December 2026 is under `.context/instabox/probe/`.
   B, keep only today's Restart. C, one Restart with a checkbox. The earlier
   answer B of 7 December, a second item "Restart computer", is replaced.
 
+### Answered on 8 December 2026, from the live check of Milestone 6
+
+- **Instabox decision 15, software left from the `ci` template: A**,
+  chosen by Cal on 8 December 2026. Keep the base snapshot as Milestone 6
+  built it: about 3 GiB of template packages stay, and `apt` does not name
+  52 packages of the app's image. `docs/protocol/base-image.md` records the
+  gap. Rejected: B, remove more template packages. C, B and install the
+  app's packages again with `apt`. D, an Instabox import mode that keeps
+  the image's package database.
+- **Instabox decision 16, the cold boot after a memory stop: C**, chosen
+  by Cal on 8 December 2026. A cold boot of an Instabox machine that holds
+  memory stops it with `discardMemory: true`, so its old programs never
+  run again. Before each memory stop that the Worker starts, the Worker
+  runs `sync` in the machine, so that only a backstop pause can lose
+  unflushed writes. Rejected: A, a memory resume, then a cold restart. B,
+  `discardMemory` with no `sync`.
+
 ## Design calls
 
 Each call is mine, made on 4 December 2026, and revised on 7 December
@@ -428,8 +445,9 @@ Depends on: 2, 5
       only cold.
 - [ ] Use the memory stop for the stops of decision 6 on E2B and Instabox.
 - [ ] Store a mark when a sandbox holds memory. Boot cold at the next
-      resume after a stop that decision 6 makes cold. On Instabox, that
-      needs a resume with memory, then a restart.
+      resume after a stop that decision 6 makes cold. On Instabox, stop
+      with `discardMemory: true`, as decision 16 C says. Run `sync` in the
+      machine before each memory stop that the Worker starts.
 - [ ] Apply decision 7 at each memory resume: write the env file, and
       make the runner read its settings again in place. Add the runner
       message and its generated types with
