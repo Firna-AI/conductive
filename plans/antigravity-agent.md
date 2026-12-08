@@ -1,12 +1,12 @@
-# Gemini agent through Google's Antigravity program
+# Antigravity agent for the Gemini models
 
-Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Gemini decisions 1 and 2 are approved. Gemini decisions 3 and 4 are open. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Antigravity decisions 1 to 4 are approved. Cal answered the last two on 8 December 2026. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 Members want to use Google's Gemini 4 Neon model with their Google AI Pro or Ultra subscription. Google allows a subscription only inside its own unmodified Antigravity program, `agy`. This change adds `agy` as a third agent beside Claude and Codex. The runner starts `agy` in the sandbox and talks to it through ACP, as T3 Code does. The member signs in to Google in each workspace. The Google sign-in stays in `agy`'s own files in that sandbox, and never reaches the Worker or the model gateway.
 
-The change does not cover a Gemini API key, an org login for Gemini, Gemini in automations, or a usage meter. Each of these is a follow-up item, as the design below says.
+The change does not cover a Gemini API key, an org login for Antigravity, Antigravity in automations, or a usage meter. Each of these is a follow-up item, as the design below says.
 
-The research notes are in `.context/neon/research.md`. The source was the [Neon session](https://app.conductive.build/orgs/X6K5FFR3yoqyD5D1WfZdCk4GCk8QNz65J_GzQ5WkiOM/workspaces/9By88upGt5Rky0mss5Ytc0BmhNFAo11ixOQPJfYWzJc). Evidence belongs in `.context/gemini-agent/`.
+The research notes are in `.context/neon/research.md`. The source was the [Neon session](https://app.conductive.build/orgs/X6K5FFR3yoqyD5D1WfZdCk4GCk8QNz65J_GzQ5WkiOM/workspaces/9By88upGt5Rky0mss5Ytc0BmhNFAo11ixOQPJfYWzJc). Evidence belongs in `.context/antigravity-agent/`.
 
 Contract owners:
 
@@ -14,7 +14,7 @@ Contract owners:
 - [Isolation](../docs/protocol/isolation.md) and [Model gateway](../docs/protocol/model-gateway.md).
 - [Tokens and secrets](../docs/protocol/tokens-and-secrets.md), [The share setting](../docs/protocol/share-setting.md), and [Org logins](../docs/protocol/org-logins.md).
 - [Agent runner](../docs/protocol/agent-runner.md) and [Sandbox software](../docs/protocol/sandbox-software.md).
-- A new protocol doc, `docs/protocol/gemini-sign-in.md`.
+- A new protocol doc, `docs/protocol/antigravity-sign-in.md`.
 - The [runner README](../runner/README.md), [Agent logins](../runner/agent-logins.md), the [SDK helper README](../runner/sdk-helper/README.md), and the [Rust runner README](../crates/cnd-runner/README.md).
 - The legal pages, `src/marketing/terms.ts` and `src/marketing/privacy.ts`, and the public guides in `src/marketing/docs/`.
 - The [mockups README](../docs/mockups/README.md).
@@ -25,7 +25,7 @@ Contract owners:
 - **ACP:** Agent Client Protocol. A client sends prompts to an agent program and reads its events as JSON-RPC over stdin and stdout.
 - **Google sign-in:** the Antigravity login that `agy` keeps after the member signs in with a Google account.
 - **Google profile folder:** the folder of one member in one sandbox where `agy` keeps that member's Google sign-in and its conversations.
-- **Sign-in card:** the chat card that asks a member to sign in to Google in a workspace before a Gemini turn can run.
+- **Sign-in card:** the chat card that asks a member to sign in to Google in a workspace before a Antigravity turn can run.
 
 ## Google's rules
 
@@ -43,7 +43,7 @@ Risk: on 12 November 2026, before the new clause, a Google forum answer refused 
 
 ## Decisions
 
-### Gemini decision 1: `agy` in the sandbox with the member's sign-in
+### Antigravity decision 1: `agy` in the sandbox with the member's sign-in
 
 Cal chose option C on 7 December 2026, with the words "1 = C". The root question was how a member runs Gemini 4 Neon in a workspace, within Google's terms, with their login safe.
 
@@ -56,7 +56,7 @@ Cal chose option C on 7 December 2026, with the words "1 = C". The root question
 - Left out: the gateway adds the Google sign-in to requests, and the gateway calls `agy` for each model request. Clause 6 bans both.
 - Accepted risks: any process in the sandbox can read the Google sign-in. So can any org member with a terminal. A copied sign-in works outside Conductive.
 
-### Gemini decision 2: the share setting of a Google sign-in
+### Antigravity decision 2: the share setting of a Google sign-in
 
 Cal chose option A on 7 December 2026, with the words "2 = A". The root question was whether other members' messages can run on one member's Google sign-in.
 
@@ -64,55 +64,33 @@ Cal chose option A on 7 December 2026, with the words "2 = A". The root question
 - Rejected, B: never share a Google sign-in, with no share setting. Cal kept the owner's choice of decision 116.
 - Left out: shared by default. It breaks Google's terms for every session that another member joins.
 
-### Gemini decision 3: the name of the new agent in the product
+### Antigravity decision 3: the name of the new agent in the product
 
-- **Severity:** Medium. **Effort:** Small.
-- **Source:** Design.
-- **Category:** UX wording.
-- **Location:** `docs/protocol/agents-and-sessions.md:112`
-- **Background:** The product text calls the agents "agents powered by Claude and Codex". The model picker names the model and the effort, such as "Opus 5.5 Max", without the agent name. Each agent has a small mark of its own, with no brand logo. The Agents tab of Account settings and the public guides name each agent.
-- **Problem:** The third agent needs a name in the product text, and the naming rule names only two agents.
-- **Impact if no action:** The docs, the guides, and the screens name the new agent in different ways.
-- **Root question:** Which names do members see for the third agent, so that the picker, the sign-in card, Google's sign-in page, and the legal pages agree?
-- **Options:**
-  - **A.** "Gemini", the name of the model family. The text becomes "agents powered by Claude, Codex, and Gemini". Members know the name. The name does not say that Google's Antigravity program runs it. Risk: a Google co-branding guide for partners says not to write "powered by Gemini". Effort: Small.
-  - **B.** "Antigravity", the name of Google's program, as T3 Code does. It matches Google's terms and the sign-in pages. Fewer members know the name. Effort: Small.
-  - **C.** "Google", the name of the company. It matches the "Sign in with Google" button. It is the only agent named after a company. Effort: Small.
-  - **D.** "Gemini" on the agent mark, the Agents tab rows, Get started, and the guides. The sign-in card, the login column of the Agents tab, and the legal pages say that Google's Antigravity program runs it. One agent then has two names. It keeps the "powered by Gemini" risk of A. Effort: Small.
-  - **E.** B, plus one shared list of agent names in `src/shared/` that every screen reads. It replaces the name lists in `src/shell/account/labels.ts`, `src/chat/components/AgentMark.tsx`, `src/shell/new-workspace/notices.tsx`, and `src/app/dev/run-routes.ts`. It also replaces the two-way label in `src/shared/secret-request-markdown.ts`, which names every agent other than Claude "Codex". The naming rule then says that a later agent takes the name that its vendor allows for its program. Effort: Small.
-- **Left out:**
-  - A made-up name or the name of one model, such as "Neon": the agent runs several Gemini models.
-  - "GPT" in place of "Codex", so that each agent takes the name of its model family: it breaks the naming rule for Codex, which stays.
-- **Wider fix:** E. The shared name list also works with A or D.
-- **Previous examples:** The naming rule of decision 19 and the "Names in the product" section. Codex is the name of OpenAI's program, and the picker shows its models as GPT models in `wrangler.jsonc`.
-- **Recommendation:** E. The options check changed the recommendation from A. The existing agents take the name of the program, the picker shows the model family, and the Agents tab names the plan. "Antigravity" follows that pattern and matches Google's pages. Choose D if members' knowledge of the name matters more, and Google allows "powered by Gemini".
-- **Action:** ask the user, because the recommended option changes the naming requirement of the product, and no recorded decision covers it.
+Cal chose option B on 8 December 2026, with the words "3 = B". The root question was which name members see for the third agent, so that the picker, the sign-in card, Google's sign-in page, and the legal pages agree.
 
-### Gemini decision 4: a member's Google sign-ins after they leave the org
+- Chosen, B: "Antigravity", the name of Google's program, as T3 Code does. Product text says "agents powered by Claude, Codex, and Antigravity". The picker still names the Gemini models, such as "Gemini 4 Neon High". This follows the existing agents: Codex is the name of OpenAI's program, and the picker shows GPT models.
+- Rejected, A: "Gemini", the model family. A Google co-branding guide for partners says not to write "powered by Gemini".
+- Rejected, C: "Google", the company. It would be the only agent named after a company.
+- Rejected, D: "Gemini" on most screens and "Antigravity" in the sign-in card and the legal pages. One agent would have two names.
+- Rejected, E: B plus one shared list of agent names that every screen reads. The options check recommended it. Cal chose B without the shared list. Milestone 7 still adds the new name to each existing list, and fixes the two-way label in `src/shared/secret-request-markdown.ts`, which would call the new agent "Codex".
+- Left out: "Neon", because the agent runs several models. "GPT" in place of "Codex", because the naming rule for Codex stays.
+- My call, 8 December 2026: the wire value of the agent is `antigravity`, also in `Agent`, the D1 tables, and the model list. Reason: the wire values `claude` and `codex` match the names of their agents.
 
-- **Severity:** Medium. **Effort:** Medium.
-- **Source:** Design.
-- **Category:** Security.
-- **Location:** `docs/protocol/isolation.md:227`
-- **Background:** A member's Google sign-in stays in a Google profile folder in each workspace sandbox where the member signed in. A sandbox belongs to one org. Today a message of a sender who left the org never reaches the agent. The Worker keeps every other login, so a member who leaves takes no login out of the org's sandboxes.
-- **Problem:** When a member leaves the org or the org removes them, their Google sign-ins stay on the disks of the org's sandboxes. No requirement says what happens to them.
-- **Impact if no action:** Org members with a terminal can still read the former member's Google sign-in. Google could suspend that person's Antigravity access for use that they did not make.
-- **Root question:** How does a person's Google sign-in stop being usable from an org's sandboxes once that person may no longer use the org, for any reason?
-- **Options:**
-  - **A.** Keep the files. The workspace refuses Gemini turns of that member, as it refuses other messages now. The person can sign out of each workspace before they leave. An admin's removal gives no time for that. Effort: Small.
-  - **B.** The Worker tells each connected runner of the org to remove that member's Google profile folders. A runner that is not connected removes them at its next connection. The Worker keeps the list of workspaces that hold a sign-in, with no secret. Effort: Medium.
-  - **C.** B, and also when the member is suspended or their account is deleted. Effort: Medium.
-  - **D.** Remove by state. A Google profile folder stays only while its owner passes the existing login access rule: a member of the org who is not suspended. The Worker tells each sandbox which folders may stay. The start command removes every other folder before the org's startup script runs. The runner does the same at its hello and at its regular connection check. When the read fails, every folder stays. Cost: one more D1 read at each start and check. A wrong member list removes sign-ins, and those members sign in again. Effort: Medium.
-  - **E.** D, plus the app tells the person how to end copies. The Leave dialog and the Agents tab say that a copy can outlive the removal. They say that removing Antigravity's access in the Google account ends every copy. Effort: Medium.
-- **Left out:**
-  - A Google sign-in that ends with each turn: turns that no person starts could not run, such as session calls and watch wakes.
-  - A sign-in kept only in memory: it stays in a running sandbox after the leave, and each stop forces a new sign-in.
-  - An admin removes the sign-ins by hand: D does the same work, and nobody can forget it.
-  - The person signs out from Account settings after the leave: D does the same work, and that request would reach an org that the person left.
-- **Wider fix:** D, which E includes. C must know each cause of a lost access, and the app has no event for some of them. D still works when a new cause appears.
-- **Previous examples:** A suspension revokes the workspace tokens of the suspended user, as `docs/protocol/operator-actions.md` says.
-- **Recommendation:** E. The options check changed the recommendation from C. It removes each folder whose owner can no longer use the org, for any cause, before an org script can read it. It also gives the person the only way to end copies that were made before.
-- **Action:** ask the user, because the recommended option adds behaviour at the boundary of org membership that no requirement covers.
+### Antigravity decision 4: a person's Google sign-ins after they lose access to the org
+
+Cal chose option E on 8 December 2026, with the words "4 = E". The root question was how a person's Google sign-in stops being usable from an org's sandboxes once that person may no longer use the org, for any reason.
+
+- Chosen, E: remove by state, and tell the person how to end copies.
+  - A Google profile folder stays only while its owner passes the existing login access rule: a member of the org who is not suspended.
+  - The Worker tells each sandbox which folders may stay. The start command removes every other folder before the org's startup script runs. The runner does the same at its hello and at its regular connection check.
+  - When the read of the allowed list fails, every folder stays.
+  - The Leave dialog and the Agents tab of Account settings say that a copy can outlive the removal. They say that removing Antigravity's access in the Google account ends every copy.
+- Rejected, A: keep the files and refuse the turns. An admin's removal gives the person no time to sign out.
+- Rejected, B: remove at a leave only. It misses a suspension and an account deletion.
+- Rejected, C: remove at each named cause. It must know each cause, and the app has no event for some of them.
+- Rejected, D: remove by state without the note. The person would not learn how to end copies made before.
+- Left out: a sign-in that ends with each turn, because turns that no person starts could not run. A sign-in kept only in memory, because it stays in a running sandbox after the leave. Removal by hand by an admin or by the person, because D does the same work and nobody can forget it.
+- Cost: one more D1 read at each start and each connection check. A wrong member list removes sign-ins, and those members sign in again.
 
 ## Design
 
@@ -120,20 +98,20 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 
 ### The runner and `agy`
 
-- The SDK helper gets a new provider, `providers/gemini-*.ts`. It starts `agy acp` with the member's Google profile folder, and it speaks ACP over the existing JSON-RPC client in `providers/rpc.ts`. It implements the existing `ProviderProcess` interface: send, model change, interrupt, stop, and close.
+- The SDK helper gets a new provider, `providers/antigravity-*.ts`. It starts `agy acp` with the member's Google profile folder, and it speaks ACP over the existing JSON-RPC client in `providers/rpc.ts`. It implements the existing `ProviderProcess` interface: send, model change, interrupt, stop, and close.
 - The ACP messages are `initialize`, `authenticate`, `session/new`, `session/resume`, `session/prompt`, `session/cancel`, `session/set_model`, and `session/set_config_option`. The provider maps `session/update` to the existing provider events.
 - My call: the client offers no ACP terminal and no file writes, as T3 Code does. Reason: `agy` then runs its own commands and diff edits in the sandbox, which is where our agents work.
 - My call: the provider answers each ACP permission request with allow. Reason: Claude and Codex already run with full access and no approval prompt.
 - My call: the provider passes the workspace tools MCP server, `conductive mcp`, in `session/new`. Reason: every agent needs the workspace tools.
 - My call: a message sent while a turn runs goes to `agy` as a new `session/prompt`, which `agy` reads as a steer. Reason: a cancel and restart kills its subagents, as T3 Code found.
 - The runner saves the ACP session ID as the conversation ID of the session, and uses `session/resume` for later turns.
-- My call: one Google profile folder for each member in each sandbox, at `~/.conductive/gemini/<SHA-256 of the member ID>/`, with mode 0700. `agy` gets it through `--gemini-dir` and `GEMINI_HOME`. Reason: each member's sessions in a workspace share one sign-in, and two members never share a folder.
+- My call: one Google profile folder for each member in each sandbox, at `~/.conductive/antigravity/<SHA-256 of the member ID>/`, with mode 0700. `agy` gets it through `--gemini-dir` and `GEMINI_HOME`. Reason: each member's sessions in a workspace share one sign-in, and two members never share a folder.
 - My call: the agent environment removes `GEMINI_API_KEY`, `GOOGLE_*`, and `GEMINI_HOME` that the runner inherited. It sets `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_ACP_FORCE_FILE_STORAGE=1`. Reason: the sandbox has no keyring, and the pinned program must not update itself.
-- My call: the runner never reads or copies a file of the Google profile folder. It removes a folder only on sign-out or as Gemini decision 4 says. Reason: Google bans use of the sign-in outside its program.
+- My call: the runner never reads or copies a file of the Google profile folder. It removes a folder only on sign-out or as Antigravity decision 4 says. Reason: Google bans use of the sign-in outside its program.
 
 ### Installing `agy`
 
-- My call: the SDK helper installs a pinned `agy` version on the first Gemini start in a sandbox. It downloads Google's official archive from Google's address, checks the SHA-256 or SHA-512 digest that the repository pins, and keeps it under `~/.conductive/agy/<version>/`. Reason: most sandboxes never run Gemini. A release part would add the archive to every download and every disk.
+- My call: the SDK helper installs a pinned `agy` version on the first Antigravity start in a sandbox. It downloads Google's official archive from Google's address, checks the SHA-256 or SHA-512 digest that the repository pins, and keeps it under `~/.conductive/agy/<version>/`. Reason: most sandboxes never run Antigravity. A release part would add the archive to every download and every disk.
 - The repository pins the version and the digest beside the other agent pins. A pin update follows the same check as an SDK update.
 - A failed download or a wrong digest fails the turn with a cause. It changes nothing else.
 - Risk: Google can refuse an old version. The pin then needs an update.
@@ -152,10 +130,10 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 ### Logins in the Worker
 
 - A Google sign-in has no org login. Reason: Google bans pooling.
-- My call: new D1 tables hold the Google sign-in records and the share setting of each member's Gemini agent. The `agent_logins` and `org_agent_logins` tables keep their check of two agents. Reason: a table rebuild with a new check risks the previous Worker on the new schema.
-- The default login of a member for Gemini is their own Google sign-in in that workspace. The org login rules do not apply.
-- The turn dispatch check of decision 174 accepts a Gemini turn only on a runner whose `hello.loginKinds` lists the Gemini sign-in. An older runner gets no command, and the turn fails with a recovery cause.
-- The turn credential of a Gemini turn holds no token. It names the Google profile folder of the session's login. The model gateway gets no Gemini route.
+- My call: new D1 tables hold the Google sign-in records and the share setting of each member's Antigravity agent. The `agent_logins` and `org_agent_logins` tables keep their check of two agents. Reason: a table rebuild with a new check risks the previous Worker on the new schema.
+- The default login of a member for Antigravity is their own Google sign-in in that workspace. The org login rules do not apply.
+- The turn dispatch check of decision 174 accepts a Antigravity turn only on a runner whose `hello.loginKinds` lists the Google sign-in. An older runner gets no command, and the turn fails with a recovery cause.
+- The turn credential of a Antigravity turn holds no token. It names the Google profile folder of the session's login. The model gateway gets no Antigravity route.
 
 ### Models and efforts
 
@@ -166,9 +144,9 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 ### Scope limits
 
 - My call: automations and the `create_workspace` tool cannot choose a Gemini model in this change. Reason: a new workspace has no Google sign-in, and no person is there to sign in. A follow-up item covers them.
-- My call: Explain sessions use the agent of their parent session, also Gemini. Reason: the parent's sandbox already holds the member's sign-in.
+- My call: Explain sessions use the agent of their parent session, also Antigravity. Reason: the parent's sandbox already holds the member's sign-in.
 - My call: skills and the org rules file reach `agy` through its supported folders, `GEMINI.md` and the skills folder of the Google profile folder. Reason: clause 6 permits skills and rules.
-- Follow-up items: a Gemini API key through the model gateway, a usage meter through `agy usage`, and Gemini in automations.
+- Follow-up items: a Gemini API key through the model gateway, a usage meter through `agy usage`, and Antigravity in automations.
 
 ## Milestone 1: Mockups
 
@@ -178,12 +156,13 @@ Depends on: none
 
 The mockups show the new agent in every screen that names the agents, and the new sign-in flow.
 
-- [ ] Add the Gemini agent to `docs/mockups/src/fixtures/agents.ts` and its mark to `AgentMark`.
+- [ ] Add the Antigravity agent to `docs/mockups/src/fixtures/agents.ts` and its mark to `AgentMark`.
 - [ ] Add Gemini models to the model picker and its favourites.
 - [ ] Add the sign-in card in the chat: waiting for the address, the address and the code field, a wrong code, and done.
 - [ ] Add a first message that waits behind the sign-in card.
-- [ ] Add the Gemini section to the Agents tab of Account settings: the share setting with Google's warning, and the list of workspaces with a sign-in and their Sign out buttons.
-- [ ] Show that the org Agents tab offers no Gemini org login.
+- [ ] Add the Antigravity section to the Agents tab of Account settings: the share setting with Google's warning, and the list of workspaces with a sign-in and their Sign out buttons.
+- [ ] Show that the org Agents tab offers no Antigravity org login.
+- [ ] Add the note of Antigravity decision 4 to the Leave dialog and the Antigravity section of the Agents tab: a copy can outlive the removal, and removing Antigravity's access in the Google account ends every copy.
 - [ ] Update the Get started steps for the third agent.
 - [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
@@ -192,10 +171,10 @@ The mockups show the new agent in every screen that names the agents, and the ne
 
 Depends on: 1
 
-The docs state the requirements and the decisions of Gemini decisions 1 to 4 before the code.
+The docs state the requirements and the decisions of Antigravity decisions 1 to 4 before the code.
 
-- [ ] Write `docs/protocol/gemini-sign-in.md`: Google's rules, the sign-in, the Google profile folder, sign-out, removal, and the accepted risks. Give it a status line.
-- [ ] Update `docs/protocol/agents-and-sessions.md`: the third agent and the naming rule of Gemini decision 3.
+- [ ] Write `docs/protocol/antigravity-sign-in.md`: Google's rules, the sign-in, the Google profile folder, sign-out, removal, and the accepted risks. Give it a status line.
+- [ ] Update `docs/protocol/agents-and-sessions.md`: the third agent and the naming rule of Antigravity decision 3.
 - [ ] Update `docs/protocol/isolation.md` and `docs/protocol/model-gateway.md`: the exception to decision 120 for the Google sign-in only.
 - [ ] Update `docs/protocol/tokens-and-secrets.md`, `docs/protocol/share-setting.md`, and `docs/protocol/org-logins.md`.
 - [ ] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
@@ -208,7 +187,7 @@ The docs state the requirements and the decisions of Gemini decisions 1 to 4 bef
 
 Depends on: 2
 
-This milestone checks the risks of the design before the code. Its evidence goes to `.context/gemini-agent/agy-check.md`.
+This milestone checks the risks of the design before the code. Its evidence goes to `.context/antigravity-agent/agy-check.md`.
 
 - [ ] Install the latest `agy` in a sandbox from Google's address. Record the version, the archive size, the digest, and the disk use of one start.
 - [ ] Run `agy acp`, send `initialize`, and record the capabilities and the sign-in methods.
@@ -222,11 +201,11 @@ This milestone checks the risks of the design before the code. Its evidence goes
 
 Depends on: 3
 
-- [ ] Add `Gemini` to `Agent` in `crates/cnd-runner-interface/src/agents.rs`.
-- [ ] Add the Gemini sign-in to `RunnerLoginKind` and a Gemini variant without a token to `RunnerTurnCredential`.
+- [ ] Add `Antigravity` to `Agent` in `crates/cnd-runner-interface/src/agents.rs`.
+- [ ] Add the Google sign-in to `RunnerLoginKind` and an Antigravity variant without a token to `RunnerTurnCredential`.
 - [ ] Add the sign-in commands and events: start, address, code, result, and sign-out. Add their capability to `hello`.
-- [ ] Add a `gemini` field to the skill lists, as an optional field for older readers.
-- [ ] Add `gemini` to the agent enums of `crates/cnd-tools/src/mcp-tools.json` and its readers.
+- [ ] Add an `antigravity` field to the skill lists, as an optional field for older readers.
+- [ ] Add `antigravity` to the agent enums of `crates/cnd-tools/src/mcp-tools.json` and its readers.
 - [ ] Run the type export and commit the generated files.
 - [ ] Run the Rust checks.
 
@@ -235,11 +214,11 @@ Depends on: 3
 Depends on: 4
 
 - [ ] Add the `agy` install with the pinned version and digest.
-- [ ] Add the Gemini provider with ACP, the events, the model change, the interrupt, the steer, and the resume.
+- [ ] Add the Antigravity provider with ACP, the events, the model change, the interrupt, the steer, and the resume.
 - [ ] Add the Google profile folders, the agent environment, the sign-in, and the sign-out.
-- [ ] Add `gemini` to the request readers and the provider table of the SDK helper.
-- [ ] Add the Gemini sign-in to `hello.loginKinds` in `crates/cnd-runner/src/link/connection.rs`.
-- [ ] Remove the Google profile folders as Gemini decision 4 says.
+- [ ] Add `antigravity` to the request readers and the provider table of the SDK helper.
+- [ ] Add the Google sign-in to `hello.loginKinds` in `crates/cnd-runner/src/link/connection.rs`.
+- [ ] Remove each Google profile folder that the allowed list of Antigravity decision 4 does not name: at the runner hello and at each connection check. Keep every folder when the read fails.
 - [ ] Add tests with a fake ACP agent program for each part.
 - [ ] Run the runner tests and the Rust checks.
 
@@ -247,12 +226,13 @@ Depends on: 4
 
 Depends on: 4
 
-- [ ] Add the migrations for the Google sign-in records and the Gemini share setting. Keep the previous Worker working.
+- [ ] Add the migrations for the Google sign-in records and the Antigravity share setting. Keep the previous Worker working.
 - [ ] Add the sign-in routes: start, code, status, and sign-out. Send the address and the code only between that member's browser and the runner.
-- [ ] Add Gemini to the turn dispatch, the login check, the default login, and the share setting.
+- [ ] Add Antigravity to the turn dispatch, the login check, the default login, and the share setting.
 - [ ] Add the Gemini models to the deployment model list.
 - [ ] Refuse a Gemini model in automations and in `create_workspace`.
-- [ ] Add the removal of Gemini decision 4.
+- [ ] Add the allowed list of Antigravity decision 4: the members of the org who are not suspended. Give it to the runner at its hello and at each connection check.
+- [ ] Make the start command in `worker/lifecycle/image-software.ts` remove each Google profile folder that the allowed list does not name, before the org's startup script runs.
 - [ ] Add tests for each route and each refusal.
 
 ## Milestone 7: The app
@@ -261,18 +241,19 @@ Tags: ui
 
 Depends on: 1, 6
 
-- [ ] Add the Gemini agent mark and the Gemini models to the model picker.
-- [ ] Add the new agent to each agent name list and to the two-way label in `src/shared/secret-request-markdown.ts`, as Gemini decision 3 says.
+- [ ] Add the Antigravity agent mark and the Gemini models to the model picker.
+- [ ] Add the new agent to each agent name list and to the two-way label in `src/shared/secret-request-markdown.ts`, as Antigravity decision 3 says.
 - [ ] Add the sign-in card and the waiting first message.
-- [ ] Add the Gemini section of the Agents tab.
+- [ ] Add the Antigravity section of the Agents tab, with the note of Antigravity decision 4.
+- [ ] Add the note of Antigravity decision 4 to the Leave dialog.
 - [ ] Update Get started.
-- [ ] Check each screen in a browser against the mockups. Save the screenshots in `.context/gemini-agent/`.
+- [ ] Check each screen in a browser against the mockups. Save the screenshots in `.context/antigravity-agent/`.
 
 ## Milestone 8: Verification, commit, review, and pull request
 
 Depends on: every other milestone
 
-- [ ] Run a Gemini turn end to end in a local workspace, with a test Google account: sign in, run, resume, steer, stop, and sign out.
+- [ ] Run an Antigravity turn end to end in a local workspace, with a test Google account: sign in, run, resume, steer, stop, and sign out.
 - [ ] Run the targeted tests, the complete gate, and the Rust checks.
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
@@ -281,4 +262,4 @@ Depends on: every other milestone
 
 ## Post-merge follow-up (non-blocking)
 
-- [ ] Run a Gemini turn on the production deployment with a test Google account.
+- [ ] Run an Antigravity turn on the production deployment with a test Google account.
