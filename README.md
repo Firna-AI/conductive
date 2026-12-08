@@ -168,8 +168,9 @@ against each one. StrykerJS changes the TypeScript of the root Vitest
 project and of `runner/sdk-helper`. `cargo-mutants` changes the Rust code
 of the Cargo workspace. Each run stops after 20 minutes at most. One
 comment on the pull request gives the score and the mutants that no test
-catches, at most 100 in each list. The summary of the workflow run lists
-all of them. The workflow does not fail because of a score, and a pull
+catches: each file, and as many single mutants as fit, the missed mutants
+first. The summary of the workflow run lists more of them, up to
+1,000,000 bytes. The workflow does not fail because of a score, and a pull
 request into `main` does not need it.
 [tools/mutation-report/README.md](tools/mutation-report/README.md) gives
 its local commands.

@@ -17,9 +17,12 @@ interface TestedRecord {
   mutant: Readonly<MutantResult>
 }
 
+/** The variable that gives the reporter the path of its events file. */
+export const EVENTS_VARIABLE = 'MUTATION_REPORT_EVENTS'
+
 function eventPath(): string {
   return resolve(
-    process.env.MUTATION_REPORT_EVENTS ??
+    process.env[EVENTS_VARIABLE] ??
       '.context/mutation-report/stryker-events.jsonl',
   )
 }

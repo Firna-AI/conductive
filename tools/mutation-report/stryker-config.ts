@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { MutationProject } from './projects.ts'
 
-export interface StrykerConfigFile {
+interface StrykerConfigFile {
   testRunner: 'vitest'
   vitest: {
     configFile: string
@@ -17,13 +17,17 @@ export interface StrykerConfigFile {
   inPlace: true
   ignoreStatic: true
   tempDirName: string
-  jsonReporter: { fileName: string }
   dryRunTimeoutMinutes: number
   cleanTempDir: 'always'
   allowEmpty: true
   timeoutMS: number
 }
 
+/**
+ * Writes the StrykerJS options of one project, and gives the path of the
+ * file. `stryker-child.ts` gives this file to StrykerJS, which reads it as
+ * written. It also empties the events file of the project.
+ */
 export function makeStrykerConfig(input: {
   project: MutationProject
   mutate: string[]
@@ -32,7 +36,7 @@ export function makeStrykerConfig(input: {
   eventsPath: string
   outputDirectory: string
   remainingMinutes: number
-}): StrykerConfigFile {
+}): string {
   const jsonPath = resolve(
     input.outputDirectory,
     `stryker-${input.project.name}.json`,
@@ -57,12 +61,6 @@ export function makeStrykerConfig(input: {
     inPlace: true,
     ignoreStatic: true,
     tempDirName,
-    jsonReporter: {
-      fileName: resolve(
-        input.outputDirectory,
-        `stryker-${input.project.name}-report.json`,
-      ),
-    },
     dryRunTimeoutMinutes: Math.max(1, Math.ceil(input.remainingMinutes)),
     cleanTempDir: 'always',
     allowEmpty: true,
@@ -70,5 +68,5 @@ export function makeStrykerConfig(input: {
   }
   writeFileSync(jsonPath, `${JSON.stringify(config, null, 2)}\n`)
   writeFileSync(input.eventsPath, '')
-  return config
+  return jsonPath
 }

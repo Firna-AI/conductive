@@ -151,10 +151,11 @@ some of this code in Node, such as the HTTP app. The report leaves each
 
 The job `Mutation report` writes the score and each missed mutant, with
 its file and line, to its job summary. It writes the same report to one
-comment on the pull request, with at most 100 mutants in each list. Each
-run updates that comment. The workflow does not fail because of a score
-or a missed mutant. No ruleset requires it, and `Complete gate` does not
-wait for it.
+comment on the pull request. Each list of the comment first names its
+files, and then gives as many single mutants as fit in 64,000 characters,
+the missed mutants first. Each run updates that comment. The workflow does
+not fail because of a score or a missed mutant. No ruleset requires it,
+and `Complete gate` does not wait for it.
 [tools/mutation-report/README.md](tools/mutation-report/README.md) gives
 its local commands.
 
@@ -259,9 +260,9 @@ Apple silicon Mac jobs on Blacksmith.
   user-facing text meets its naming rules.
 - Unprotected code: read the mutation report of the pull request when one
   exists. Each missed or no-coverage mutant on a changed line is code that
-  no test protects, unless the mutant changes no behaviour or a test that
-  the run did not use catches it. A "not seen" mutant needs a check by
-  hand.
+  no test protects, unless the mutant changes no behaviour, which can also
+  show code that nothing reads, or a test that the run did not use catches
+  it. A "not seen" mutant needs a check by hand.
 
 ## Status
 

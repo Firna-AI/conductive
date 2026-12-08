@@ -1,4 +1,15 @@
-import { isRecord, parseMutant, type ParsedMutant } from './result.ts'
+import { parseMutant, type ParsedMutant } from './result.ts'
+import { isRecord } from './shared.ts'
+
+/**
+ * The cargo-mutants name of a mutant without its `path:line:column: `
+ * start, such as `replace parse -> bool with true`. A name without that
+ * start gives no description, and the report shows the genre.
+ */
+function cargoDescription(name: unknown): string | undefined {
+  if (typeof name !== 'string') return undefined
+  return /^.+?:\d+:\d+: (.+)$/s.exec(name)?.[1]
+}
 
 function mapCargoMutant(
   value: unknown,
@@ -13,6 +24,7 @@ function mapCargoMutant(
     file: value.file ?? value.fileName,
     replacement: value.replacement,
     mutator: value.genre ?? value.mutator,
+    description: cargoDescription(value.name),
     location,
     status: statusOverride ?? value.summary ?? value.status,
   })

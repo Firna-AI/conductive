@@ -77,6 +77,11 @@ export function sdkHelperProject(repositoryRoot: string): MutationProject {
   }
 }
 
+/** The two Vitest projects of a TypeScript run, in the order that it runs them. */
+export function mutationProjects(repositoryRoot: string): MutationProject[] {
+  return [rootProject(repositoryRoot), sdkHelperProject(repositoryRoot)]
+}
+
 export function isMutationSource(
   path: string,
   project: MutationProject,
@@ -100,13 +105,6 @@ export function projectDiffPath(
   if (project.name === 'root') return path
   const prefix = 'runner/sdk-helper/'
   return path.startsWith(prefix) ? path.slice(prefix.length) : undefined
-}
-
-export function projectRelativePath(
-  path: string,
-  project: MutationProject,
-): string {
-  return toPosix(relative(project.workingDirectory, path))
 }
 
 /**

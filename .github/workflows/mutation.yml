@@ -169,14 +169,14 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Download TypeScript mutation results
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         continue-on-error: true
         with:
           name: mutation-typescript-${{ github.run_id }}
           path: .context/mutation-report/typescript
 
       - name: Download Rust mutation results
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         continue-on-error: true
         with:
           name: mutation-rust-${{ github.run_id }}

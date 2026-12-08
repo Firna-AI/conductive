@@ -1,220 +1,208 @@
+import { Buffer } from 'node:buffer'
+import {
+  codeBlock,
+  decimal,
+  inlineCode,
+  joinMarkdown,
+  link,
+  markdownText,
+  mdText,
+  type Markdown,
+} from './markdown.ts'
+import {
+  fillBudget,
+  listBlocks,
+  mutantList,
+  type MutantList,
+  type ReportPlace,
+  type Shown,
+} from './render-lists.ts'
 import type {
   LanguageResult,
   MutationCounts,
-  MutationEntry,
+  MutationLanguage,
   MutationRun,
 } from './types.ts'
 
-export interface RenderOptions {
-  listLimit?: number
-  maxCharacters?: number
-  comment?: boolean
+/** GitHub refuses a comment over 65,536 characters. */
+export const COMMENT_PLACE: ReportPlace = {
+  limit: 64_000,
+  measure: (text) => text.length,
+  elsewhere: mdText`in the job summary`,
 }
 
-function percent(numerator: number, denominator: number): string {
-  if (denominator === 0) return 'none'
-  return `${Math.round((numerator / denominator) * 100)}%`
+/** GitHub drops the summary of a step over 1 MiB. */
+export const SUMMARY_PLACE: ReportPlace = {
+  limit: 1_000_000,
+  measure: (text) => Buffer.byteLength(text, 'utf8'),
+  elsewhere: mdText`in the file ${inlineCode('result.json')} of the run artifacts`,
 }
 
-function duration(minutes: number): string {
-  return `${minutes.toFixed(1)} minutes`
+function percent(numerator: number, denominator: number): Markdown {
+  if (denominator === 0) return mdText`none`
+  return mdText`${Math.round((numerator / denominator) * 100)}%`
 }
 
-function scoreLine(counts: MutationCounts, coveredOnly: boolean): string {
+function scoreLine(counts: MutationCounts, coveredOnly: boolean): Markdown {
   const numerator = counts.caught + counts.timedOut
   const denominator = coveredOnly
     ? numerator + counts.missed
     : numerator + counts.missed + counts.noCoverage
-  return `${percent(numerator, denominator)} (${numerator} caught or timed out / ${denominator} scored)`
+  return mdText`${percent(numerator, denominator)} (${numerator} caught or timed out / ${denominator} scored)`
 }
 
-function fileLink(entry: MutationEntry, run: MutationRun): string {
-  const label = `${entry.file}:${entry.line}`
-  if (!run.repository) return label
-  const path = entry.file.split('/').map(encodeURIComponent).join('/')
-  return `[${label}](${`https://github.com/${run.repository}/blob/${run.head}/${path}#L${entry.line}`})`
-}
-
-function mutantList(
-  title: string,
-  entries: readonly MutationEntry[],
-  run: MutationRun,
-  limit: number | undefined,
-): string[] {
-  if (entries.length === 0) return []
-  const shown = limit === undefined ? entries : entries.slice(0, limit)
-  const lines = [`#### ${title}`]
-  for (const entry of shown) {
-    const description = entry.description ?? entry.mutator
-    lines.push(
-      `- ${fileLink(entry, run)} — ${description}. Replacement \`${entry.replacement}\`.`,
-    )
-  }
-  if (shown.length < entries.length) {
-    lines.push(`- ${entries.length - shown.length} more in the job summary.`)
-  }
-  return lines
-}
-
-function countsLine(result: LanguageResult): string {
+function countsLine(result: LanguageResult): Markdown {
   const counts = result.counts
-  return [
-    `Mutants: ${result.total}.`,
-    `Caught ${counts.caught}.`,
-    `Timed out ${counts.timedOut}.`,
-    `Missed ${counts.missed}.`,
-    `No coverage ${counts.noCoverage}.`,
-    `Not seen ${counts.notSeen}.`,
-    `Untested ${counts.untested}.`,
-    `Unviable ${counts.unviable}.`,
-    `Compile-error ${counts.compileError}.`,
-    `Runtime-error ${counts.runtimeError}.`,
-    `Ignored ${counts.ignored}.`,
-    `Ignored static ${result.ignoredStatic}.`,
-  ].join(' ')
+  return joinMarkdown(
+    [
+      mdText`Mutants: ${result.total}.`,
+      mdText`Caught ${counts.caught}.`,
+      mdText`Timed out ${counts.timedOut}.`,
+      mdText`Missed ${counts.missed}.`,
+      mdText`No coverage ${counts.noCoverage}.`,
+      mdText`Not seen ${counts.notSeen}.`,
+      mdText`Untested ${counts.untested}.`,
+      mdText`Unviable ${counts.unviable}.`,
+      mdText`Compile-error ${counts.compileError}.`,
+      mdText`Runtime-error ${counts.runtimeError}.`,
+      mdText`Ignored ${counts.ignored}.`,
+      mdText`Ignored static ${result.ignoredStatic}.`,
+    ],
+    ' ',
+  )
 }
 
-function statusLine(result: LanguageResult): string {
+function statusBlocks(result: LanguageResult): Markdown[] {
   switch (result.status) {
     case 'complete':
-      return `Status: complete in ${duration(result.durationMs / 60_000)}.`
+      return [
+        mdText`Status: complete in ${decimal(result.durationMs / 60_000, 1)} minutes.`,
+      ]
     case 'stopped-early':
-      return `Status: stopped early after testing ${result.tested} mutants. ${result.counts.untested} mutants remain untested.`
+      return [
+        mdText`Status: stopped early after testing ${result.tested} mutants. ${result.counts.untested} mutants remain untested.`,
+      ]
     case 'no-changes':
-      return 'Status: no changed lines for this language.'
+      return [mdText`Status: no changed lines for this language.`]
     case 'failed':
-      return `Status: failed. ${result.message ?? 'The mutation tool did not produce a result.'}`
+      return result.message
+        ? [mdText`Status: failed.`, codeBlock(result.message)]
+        : [mdText`Status: failed. The mutation tool did not produce a result.`]
   }
+}
+
+interface ReportLists {
+  lists: readonly MutantList[]
+  shown: readonly Shown[]
+  place: ReportPlace
 }
 
 function languageSection(
-  title: string,
-  result: LanguageResult | undefined,
+  title: Markdown,
+  language: MutationLanguage,
   run: MutationRun,
-  options: RenderOptions,
-): string[] {
-  const missing: LanguageResult = result ?? {
-    language: title === 'TypeScript' ? 'typescript' : 'rust',
-    status: 'failed',
-    durationMs: 0,
-    total: 0,
-    tested: 0,
-    counts: {
-      caught: 0,
-      timedOut: 0,
-      missed: 0,
-      noCoverage: 0,
-      notSeen: 0,
-      unviable: 0,
-      compileError: 0,
-      runtimeError: 0,
-      ignored: 0,
-      untested: 0,
-    },
-    missed: [],
-    noCoverage: [],
-    notSeen: [],
-    ignoredStatic: 0,
-    message: 'No mutation result was produced.',
+  report: ReportLists,
+): Markdown[] {
+  const result = run[language]
+  const heading = mdText`## ${title}`
+  if (!result) {
+    return [heading, mdText`Status: failed. No mutation result was produced.`]
   }
-  const lines = [`## ${title}`, statusLine(missing)]
-  if (
-    missing.language === 'typescript' &&
-    missing.relatedTestCount !== undefined
-  ) {
-    lines.push(
-      `Test choice: ${missing.selectedTestCount ?? 0} nearest of ${missing.relatedTestCount} related test files.`,
+  const blocks = [heading, ...statusBlocks(result)]
+  if (language === 'typescript' && result.relatedTestCount !== undefined) {
+    blocks.push(
+      mdText`Test choice: ${result.selectedTestCount ?? 0} nearest of ${result.relatedTestCount} related test files.`,
     )
   }
-  if (missing.status === 'complete' || missing.status === 'stopped-early') {
-    lines.push(countsLine(missing))
-    lines.push(`Score: ${scoreLine(missing.counts, false)}.`)
-    lines.push(`Covered-code score: ${scoreLine(missing.counts, true)}.`)
-    lines.push(
-      ...mutantList('Missed mutants', missing.missed, run, options.listLimit),
-    )
-    if (missing.language === 'typescript') {
-      lines.push(
-        ...mutantList(
-          'No-coverage mutants',
-          missing.noCoverage,
-          run,
-          options.listLimit,
-        ),
+  if (result.status !== 'complete' && result.status !== 'stopped-early') {
+    return blocks
+  }
+  blocks.push(
+    countsLine(result),
+    mdText`Score: ${scoreLine(result.counts, false)}.`,
+    mdText`Covered-code score: ${scoreLine(result.counts, true)}.`,
+  )
+  report.lists.forEach((list, index) => {
+    if (list.language !== language) return
+    if (list.kind === 'notSeen') {
+      blocks.push(
+        mdText`#### Not seen: code in the Worker bundles that Miniflare tests run`,
+        mdText`Some tests run this code inside Miniflare, where StrykerJS cannot switch mutants. Such a test can still catch these mutants.`,
       )
-      if (missing.notSeen.length > 0) {
-        lines.push(
-          '#### Not seen: code in the Worker bundles that Miniflare tests run',
-        )
-        lines.push(
-          'Some tests run this code inside Miniflare, where StrykerJS cannot switch mutants. Such a test can still catch these mutants.',
-        )
-        lines.push(
-          ...mutantList(
-            'Not-seen mutants',
-            missing.notSeen,
-            run,
-            options.listLimit,
-          ),
-        )
-      }
+    }
+    blocks.push(...listBlocks(list, report.shown[index], run, report.place))
+  })
+  return blocks
+}
+
+function howToRead(): Markdown[] {
+  return [
+    mdText`## How to read this`,
+    mdText`A missed mutant survived the selected tests. It may show a behavior that the tests do not check.`,
+    mdText`A no-coverage mutant was not covered by Vitest.`,
+    mdText`A missed or no-coverage mutant is not seen when its file is in the Worker bundles that Miniflare tests run, because StrykerJS cannot switch mutants there. The bundles hold the Worker runtime entries and every file that they import. This includes shared code, such as ${inlineCode('src/shared/')}. The scores leave not-seen mutants out.`,
+    mdText`Rust mutation tests run only the crate that cargo-mutants selects for each mutant.`,
+    mdText`Static TypeScript mutants are skipped because they run during module loading.`,
+    mdText`The wrapper stops each mutation run at the configured time limit. The report never fails the pull request because of a score.`,
+  ]
+}
+
+function headerBlocks(run: MutationRun): Markdown[] {
+  const blocks = [
+    mdText`<!-- mutation-report -->`,
+    mdText`# Mutation report`,
+    mdText`Report only. It never fails the pull request.`,
+    mdText`Base commit: ${inlineCode(run.base)}. Head commit: ${inlineCode(run.head)}.`,
+  ]
+  if (run.repository) {
+    const label = inlineCode(
+      `${run.base.slice(0, 12)}...${run.head.slice(0, 12)}`,
+    )
+    const url = `https://github.com/${run.repository}/compare/${run.base}...${run.head}`
+    blocks.push(mdText`Compare commits: ${link(label, url)}.`)
+  }
+  if (run.runUrl) {
+    blocks.push(mdText`Run: ${link(mdText`GitHub Actions`, run.runUrl)}.`)
+  }
+  return blocks
+}
+
+function reportText(run: MutationRun, report: ReportLists): string {
+  const blocks = [
+    ...headerBlocks(run),
+    ...languageSection(mdText`TypeScript`, 'typescript', run, report),
+    ...languageSection(mdText`Rust`, 'rust', run, report),
+    ...howToRead(),
+  ]
+  return `${markdownText(joinMarkdown(blocks, '\n\n'))}\n`
+}
+
+function mutantLists(run: MutationRun): MutantList[] {
+  const lists: MutantList[] = []
+  for (const language of ['typescript', 'rust'] as const) {
+    const result = run[language]
+    if (result?.status !== 'complete' && result?.status !== 'stopped-early') {
+      continue
+    }
+    lists.push(mutantList(language, 'missed', result.missed))
+    if (language === 'typescript') {
+      lists.push(mutantList(language, 'noCoverage', result.noCoverage))
+      lists.push(mutantList(language, 'notSeen', result.notSeen))
     }
   }
-  return lines
+  return lists.filter((list) => list.count > 0)
 }
 
-function howToRead(): string[] {
-  return [
-    '## How to read this',
-    'A missed mutant survived the selected tests. It may show a behavior that the tests do not check.',
-    'A no-coverage mutant was not covered by Vitest.',
-    'A missed or no-coverage mutant is not seen when its file is in the Worker bundles that Miniflare tests run, because StrykerJS cannot switch mutants there. The bundles hold the Worker runtime entries and every file that they import. This includes shared code, such as `src/shared/`. The scores leave not-seen mutants out.',
-    'Rust mutation tests run only the crate that cargo-mutants selects for each mutant.',
-    'Static TypeScript mutants are skipped because they run during module loading.',
-    'The wrapper stops each mutation run at the configured time limit. The report never fails the pull request because of a score.',
-  ]
-}
-
+/**
+ * The report for one place. Each list gives one line for each file. Single
+ * mutants then fill the budget of the place.
+ */
 export function renderMutationReport(
   run: MutationRun,
-  options: RenderOptions = {},
+  place: ReportPlace,
 ): string {
-  const lines = [
-    '<!-- mutation-report -->',
-    '# Mutation report',
-    'Report only. It never fails the pull request.',
-  ]
-  lines.push(`Base commit: ${run.base}. Head commit: ${run.head}.`)
-  if (run.repository) {
-    lines.push(
-      `Compare commits: [${run.base.slice(0, 12)}...${run.head.slice(0, 12)}](https://github.com/${run.repository}/compare/${run.base}...${run.head}).`,
-    )
-  }
-  if (run.runUrl) lines.push(`Run: [GitHub Actions](${run.runUrl}).`)
-  lines.push(...languageSection('TypeScript', run.typescript, run, options))
-  lines.push(...languageSection('Rust', run.rust, run, options))
-  lines.push(...howToRead())
-  let report = `${lines.join('\n\n')}\n`
-  const maxCharacters = options.maxCharacters
-  if (maxCharacters !== undefined && report.length > maxCharacters) {
-    report = `${report.slice(0, Math.max(0, maxCharacters - 43))}\n\n_Report shortened to fit the comment limit._\n`
-  }
-  return report
-}
-
-export function renderComment(run: MutationRun): string {
-  const capped = renderMutationReport(run, { comment: true, listLimit: 100 })
-  if (capped.length <= 64_000) return capped
-  return renderMutationReport(run, {
-    comment: true,
-    listLimit: 0,
-    maxCharacters: 64_000,
-  })
-}
-
-export function typescriptWarnings(run: MutationRun): string[] {
-  return (run.typescript?.missed ?? []).map(
-    (entry) =>
-      `::warning file=${entry.file},line=${entry.line}::Missed mutation ${entry.mutator}`,
-  )
+  const lists = mutantLists(run)
+  const render = (shown: readonly Shown[]): string =>
+    reportText(run, { lists, shown, place })
+  return render(fillBudget(run, lists, place, render))
 }

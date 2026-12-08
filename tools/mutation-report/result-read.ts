@@ -1,39 +1,21 @@
 import { readFileSync } from 'node:fs'
+import { parseMutant } from './result.ts'
+import {
+  COUNT_NAMES,
+  emptyCounts,
+  isRecord,
+  numberValue,
+  stringValue,
+} from './shared.ts'
 import type { LanguageResult, MutationCounts, MutationRun } from './types.ts'
-import { EMPTY_COUNTS } from './types.ts'
-import { isRecord, parseMutant } from './result.ts'
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
-function numberValue(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
-}
-
-function emptyCounts(): MutationCounts {
-  return { ...EMPTY_COUNTS }
-}
 
 function parseCounts(value: unknown): MutationCounts | undefined {
   if (!isRecord(value)) return undefined
-  const fields: (keyof MutationCounts)[] = [
-    'caught',
-    'timedOut',
-    'missed',
-    'noCoverage',
-    'notSeen',
-    'unviable',
-    'compileError',
-    'runtimeError',
-    'ignored',
-    'untested',
-  ]
   const counts = emptyCounts()
-  for (const field of fields) {
-    const number = numberValue(value[field])
+  for (const name of COUNT_NAMES) {
+    const number = numberValue(value[name])
     if (number === undefined) return undefined
-    counts[field] = number
+    counts[name] = number
   }
   return counts
 }

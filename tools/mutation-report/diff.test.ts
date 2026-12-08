@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildLineRanges,
+  filterDiffSections,
   formatMutationRanges,
   parseUnifiedDiff,
 } from './diff.ts'
@@ -41,5 +42,50 @@ describe('mutation diff parsing', () => {
       'src/example.ts:2-3',
       'src/example.ts:12-13',
     ])
+  })
+
+  it('keeps the sections of the chosen files, with or without the a/ and b/ prefixes', () => {
+    const rustSection = [
+      'diff --git a/crates/x/src/lib.rs b/crates/x/src/lib.rs',
+      '--- a/crates/x/src/lib.rs',
+      '+++ b/crates/x/src/lib.rs',
+      '@@ -1,0 +2 @@',
+      '+fn added() {}',
+      '',
+    ].join('\n')
+    const noPrefixSection = [
+      'diff --git crates/y/src/main.rs crates/y/src/main.rs',
+      '--- crates/y/src/main.rs',
+      '+++ crates/y/src/main.rs',
+      '@@ -4,0 +5 @@',
+      '+let x = 1;',
+      '',
+    ].join('\n')
+    const typescriptSection = [
+      'diff --git a/src/a.ts b/src/a.ts',
+      '--- a/src/a.ts',
+      '+++ b/src/a.ts',
+      '@@ -1,0 +2 @@',
+      '+export {}',
+      '',
+    ].join('\n')
+    const deletedSection = [
+      'diff --git a/crates/z/src/old.rs b/crates/z/src/old.rs',
+      '--- a/crates/z/src/old.rs',
+      '+++ /dev/null',
+      '@@ -1 +0,0 @@',
+      '-fn old() {}',
+      '',
+    ].join('\n')
+    const diff = [
+      rustSection,
+      typescriptSection,
+      noPrefixSection,
+      deletedSection,
+    ].join('')
+
+    expect(filterDiffSections(diff, (path) => path.endsWith('.rs'))).toBe(
+      `${rustSection}${noPrefixSection}`,
+    )
   })
 })

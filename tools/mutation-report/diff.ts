@@ -115,8 +115,9 @@ export function filterDiffSections(
   const sections = text.split(/(?=^diff --git )/m)
   return sections
     .filter((section) => {
-      const marker = /^\+\+\+ b\/(.+)$/m.exec(section)
-      return marker ? pathPredicate(marker[1]) : false
+      const marker = /^\+\+\+ (.+)$/m.exec(section)
+      const path = marker ? pathFromMarker(marker[1]) : undefined
+      return path !== undefined && pathPredicate(path)
     })
     .join('')
 }

@@ -136,12 +136,21 @@ Each run writes to its `--out` folder. Git ignores `.context/`.
 
 Each language section starts with a status: complete, stopped early, no
 changed lines, or failed. A failed tool gives its exit code and the last
-20 lines of its log. The TypeScript section gives the test choice: the
-test files that the run used, of the related test files that it found. A
-complete or stopped run then gives the counts, two scores, and lists of
-mutants, each with its file, line, mutator, and replacement text. The
-comment lists at most 100 mutants in each list, and the job summary lists
-all of them. The job also prints a GitHub warning annotation at each
+20 lines of its log in a code block of at most 6,000 characters. Each
+TypeScript text names its Vitest project. The TypeScript section gives
+the test choice: the test files that the run used, of the related test
+files that it found. A complete or stopped run then gives the counts, two
+scores, and lists of mutants. Each list gives one line for each file,
+with its number of mutants and their lines. Under a file line, single
+mutants follow, each with its line and its change: the `cargo-mutants`
+name of a Rust mutant, or the mutator and the replacement text of a
+TypeScript mutant. The comment stays under 64,000 characters, and the job
+summary under 1,000,000 bytes, because GitHub drops a larger summary. The
+file lines come first. Then single mutants fill the rest of the size: the
+missed mutants of both languages, then the no-coverage mutants, then the
+not-seen mutants. When the file lines do not all fit, a list shows the
+first ones. Each list says how many files and mutants it leaves out, and
+where they are. The job also prints a GitHub warning annotation at each
 missed TypeScript mutant.
 
 - **Caught**: a test failed with the mutant.
@@ -165,8 +174,9 @@ leaves out the no-coverage mutants. A score is `none` when no mutant
 counts. The other kinds of mutant are in neither score.
 
 A missed or no-coverage mutant can show a behaviour that no test checks.
-It is not always a gap: the mutant can change no behaviour, or a test
-that the run did not choose can catch it.
+It is not always a gap: the mutant can change no behaviour, which can also
+show code that nothing reads, or a test that the run did not choose can
+catch it.
 
 ## Limits
 
@@ -210,11 +220,15 @@ directly, with no build step.
 
 ### Key code
 
-- [scope.ts](scope.ts): prints whether the diff has changed lines of one language, and writes `scope.json`.
+- [scope.ts](scope.ts): prints whether the diff has changed lines of one language, and writes `scope.json`. It also has the reader of that file.
 - [no-changes.ts](no-changes.ts): writes a `no-changes` result for one language.
-- [stryker-run.ts](stryker-run.ts): chooses the tests, runs StrykerJS for each Vitest project, and writes the TypeScript result.
-- [stryker-child.ts](stryker-child.ts): runs one StrykerJS process with the options file of its project.
+- [stryker-run.ts](stryker-run.ts): chooses the tests, runs StrykerJS for each Vitest project, and writes the TypeScript result. `runStrykerMutation` takes the process runner, the clock, and the output folder as inputs, so that a test can give fakes.
+- [stryker-child.ts](stryker-child.ts): runs one StrykerJS process. It gives StrykerJS the options file of its project, and StrykerJS reads and checks the file.
 - [stryker-reporter.ts](stryker-reporter.ts): the StrykerJS reporter plugin that writes `stryker-events.jsonl`.
-- [cargo-run.ts](cargo-run.ts): runs `cargo-mutants` on the changed Rust lines, and writes the Rust result.
+- [cargo-run.ts](cargo-run.ts): runs `cargo-mutants` on the changed Rust lines, and writes the Rust result. `runCargoMutation` takes the same inputs as `runStrykerMutation`.
 - [render-cli.ts](render-cli.ts): reads both results, and writes the job summary, the comment, and the annotations.
+- [shared.ts](shared.ts): the facts that several scripts share: the empty and failed results, the run identity, the exit rule of each tool, the changed-lines rule, the count names, and the value readers.
+- [markdown.ts](markdown.ts): makes all report Markdown. The `mdText` template takes only Markdown and numbers, so raw text from a tool or a pull request fails the typecheck.
 - [test-choice.ts](test-choice.ts), [result.ts](result.ts), and [render.ts](render.ts): the test choice, the kind of each mutant, and the report text with its scores.
+- [render-lists.ts](render-lists.ts): the file lines and the single mutants of each list, within the size limit of the comment or the job summary.
+- [annotations.ts](annotations.ts): the GitHub warning annotations, with the escapes of workflow commands.

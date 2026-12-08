@@ -1,23 +1,19 @@
 import { readdirSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { parseCliArguments, optionalNumber, requiredValue } from './cli-args.ts'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseRunOptions } from './cli-args.ts'
 import {
-  parseUnifiedDiff,
   formatMutationRanges,
   gitDiff,
+  parseUnifiedDiff,
   readDiffFile,
   type DiffFile,
 } from './diff.ts'
 import {
-  isMutationSource,
-  projectDiffPath,
-  projectRelativePath,
+  mutationProjects,
   repositoryPath,
-  rootProject,
-  sdkHelperProject,
   type MutationProject,
 } from './projects.ts'
-import { chooseProjectTests, workerRuntimeFiles } from './test-choice.ts'
 import {
   buildLanguageResult,
   combineLanguageResults,
@@ -25,19 +21,44 @@ import {
   type ParsedMutant,
 } from './result.ts'
 import { writeMutationRun } from './result-write.ts'
-import type { LanguageResult, MutationRun } from './types.ts'
-import { EMPTY_COUNTS } from './types.ts'
+import {
+  emptyLanguageResult,
+  exitOutcome,
+  failedRun,
+  projectMutationFiles,
+  runIdentity,
+  runWith,
+  STRYKER,
+  type RunIdentity,
+} from './shared.ts'
 import { makeStrykerConfig } from './stryker-config.ts'
-import { runTimedProcess, type TimedProcessResult } from './timed-process.ts'
+import { EVENTS_VARIABLE } from './stryker-reporter.ts'
+import { chooseProjectTests, workerRuntimeFiles } from './test-choice.ts'
+import { runTimedProcess, type RunProcess } from './timed-process.ts'
+import type { LanguageResult, MutationRun } from './types.ts'
 
-interface RunOptions {
-  base: string
-  head: string
-  diffFile?: string
+const CHILD_PATH = fileURLToPath(new URL('stryker-child.ts', import.meta.url))
+const PLUGIN_PATH = fileURLToPath(
+  new URL('stryker-reporter.ts', import.meta.url),
+)
+
+export interface StrykerRunInput {
+  identity: RunIdentity
+  /** The output of `git diff` for the changed files. */
+  diff: string
   timeLimitMinutes: number
+  repositoryRoot: string
   outputDirectory: string
-  repository?: string
-  runUrl?: string
+  environment: NodeJS.ProcessEnv
+  runProcess: RunProcess
+  now: () => number
+}
+
+interface ProjectRun {
+  input: StrykerRunInput
+  files: readonly DiffFile[]
+  deadline: number
+  runtimeFiles: ReadonlySet<string>
 }
 
 function removeStrykerSetupFiles(directory: string): void {
@@ -58,219 +79,120 @@ function normalizeMutantPaths(
   })
 }
 
-function runChild(
-  configPath: string,
+/** Names the project in a text, because the report joins the texts of both. */
+function projectText(
   project: MutationProject,
-  eventsPath: string,
-  outputDirectory: string,
-  remainingMs: number,
-): Promise<TimedProcessResult> {
-  const logPath = join(outputDirectory, `stryker-${project.name}.log`)
-  return runTimedProcess({
-    command: process.execPath,
-    arguments: [resolve('tools/mutation-report/stryker-child.ts'), configPath],
-    cwd: project.workingDirectory,
-    environment: { ...process.env, MUTATION_REPORT_EVENTS: eventsPath },
-    logPath,
-    remainingMs,
-  })
-}
-
-function noMutants(
-  language: 'typescript',
-  durationMs: number,
-  message: string,
-): LanguageResult {
-  return {
-    language,
-    status: 'stopped-early',
-    durationMs,
-    total: 0,
-    tested: 0,
-    counts: { ...EMPTY_COUNTS },
-    missed: [],
-    noCoverage: [],
-    notSeen: [],
-    ignoredStatic: 0,
-    message,
-  }
+  text: string | undefined,
+): string | undefined {
+  return text === undefined
+    ? undefined
+    : `Vitest project ${project.name}: ${text}`
 }
 
 async function runProject(
   project: MutationProject,
-  diffFiles: DiffFile[],
-  repositoryRoot: string,
-  outputDirectory: string,
-  deadline: number,
-  pluginPath: string,
-  runtimeFiles: ReadonlySet<string>,
+  run: ProjectRun,
 ): Promise<LanguageResult> {
-  const started = Date.now()
-  const projectFiles = diffFiles
-    .filter((file) => {
-      const path = projectDiffPath(file.path, project)
-      return path !== undefined && isMutationSource(path, project)
-    })
-    .map((file) => ({
-      path: projectRelativePath(join(repositoryRoot, file.path), project),
-      changedLines: file.changedLines,
-    }))
+  const { input } = run
+  const projectFiles = projectMutationFiles(run.files, project)
   if (projectFiles.length === 0) {
-    return {
-      language: 'typescript',
-      status: 'no-changes',
-      durationMs: Date.now() - started,
-      total: 0,
-      tested: 0,
-      counts: { ...EMPTY_COUNTS },
-      missed: [],
-      noCoverage: [],
-      notSeen: [],
-      ignoredStatic: 0,
-    }
+    return emptyLanguageResult('typescript', 'no-changes')
   }
-  const remainingMs = deadline - Date.now()
-  if (remainingMs <= 0)
-    return noMutants(
+  const started = input.now()
+  const remainingMs = run.deadline - started
+  if (remainingMs <= 0) {
+    return emptyLanguageResult(
       'typescript',
-      Date.now() - started,
-      'Time limit reached before this project started.',
+      'stopped-early',
+      projectText(project, 'Time limit reached before this project started.'),
     )
-
-  const output = join(outputDirectory, project.name)
+  }
+  const output = join(input.outputDirectory, project.name)
   const eventsPath = join(output, 'stryker-events.jsonl')
   const choices = chooseProjectTests(
     project,
     projectFiles.map((file) => file.path),
   )
-  const configPath = join(output, `stryker-${project.name}.json`)
-  makeStrykerConfig({
+  const configPath = makeStrykerConfig({
     project,
     mutate: formatMutationRanges(projectFiles),
     testFiles: choices.selected,
-    pluginPath,
+    pluginPath: PLUGIN_PATH,
     eventsPath,
     outputDirectory: output,
     remainingMinutes: remainingMs / 60_000,
   })
-  const child = await runChild(
-    configPath,
-    project,
-    eventsPath,
-    output,
+  const child = await input.runProcess({
+    command: process.execPath,
+    arguments: [CHILD_PATH, configPath],
+    cwd: project.workingDirectory,
+    environment: { ...input.environment, [EVENTS_VARIABLE]: eventsPath },
+    logPath: join(output, `stryker-${project.name}.log`),
     remainingMs,
-  )
+  })
   removeStrykerSetupFiles(project.workingDirectory)
   const events = readStrykerEvents(eventsPath)
-  const plans = normalizeMutantPaths(events.plans, project, repositoryRoot)
-  const tested = normalizeMutantPaths(events.tested, project, repositoryRoot)
-  const status = child.timedOut
-    ? 'stopped-early'
-    : child.code === 0
-      ? 'complete'
-      : 'failed'
-  const message = child.timedOut
-    ? 'The mutation run stopped at its time limit.'
-    : child.code === 0
-      ? undefined
-      : `Stryker exited with ${child.code ?? child.signal ?? 'an unknown error'}. ${child.log}`
+  const root = input.repositoryRoot
+  const outcome = exitOutcome(STRYKER, child)
   return buildLanguageResult(
     'typescript',
-    status,
-    Date.now() - started,
-    plans,
-    tested,
+    outcome.status,
+    input.now() - started,
+    normalizeMutantPaths(events.plans, project, root),
+    normalizeMutantPaths(events.tested, project, root),
     {
-      message,
+      message: projectText(project, outcome.message),
       relatedTestCount: choices.relatedCount,
       selectedTestCount: choices.selected.length,
-      notSeenFiles: runtimeFiles,
+      notSeenFiles: run.runtimeFiles,
     },
   )
 }
 
-function parseOptions(): RunOptions {
-  const arguments_ = parseCliArguments(process.argv.slice(2))
-  const outputDirectory = resolve(
-    arguments_.values.get('out') ?? '.context/mutation-report/typescript',
-  )
-  return {
-    base: requiredValue(arguments_, 'base'),
-    head: arguments_.values.get('head') ?? 'HEAD',
-    diffFile: arguments_.values.get('diff-file'),
-    timeLimitMinutes: optionalNumber(arguments_, 'time-limit-minutes', 20),
-    outputDirectory,
-    repository: process.env.GITHUB_REPOSITORY,
-    runUrl:
-      process.env.GITHUB_SERVER_URL &&
-      process.env.GITHUB_REPOSITORY &&
-      process.env.GITHUB_RUN_ID
-        ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
-        : undefined,
-  }
-}
-
-async function main(options: RunOptions): Promise<void> {
-  const repositoryRoot = process.cwd()
-  const diffText = options.diffFile
-    ? readDiffFile(options.diffFile)
-    : gitDiff(options.base, options.head)
-  const diffFiles = parseUnifiedDiff(diffText)
-  const deadline = Date.now() + options.timeLimitMinutes * 60_000
-  const pluginPath = resolve('tools/mutation-report/stryker-reporter.ts')
-  const projects = [
-    rootProject(repositoryRoot),
-    sdkHelperProject(repositoryRoot),
-  ]
-  const runtimeFiles = workerRuntimeFiles(projects[0])
+/**
+ * Runs StrykerJS for each Vitest project in turn, with one time limit for
+ * both, and writes the TypeScript result.
+ */
+export async function runStrykerMutation(
+  input: StrykerRunInput,
+): Promise<MutationRun> {
+  const files = parseUnifiedDiff(input.diff)
+  const deadline = input.now() + input.timeLimitMinutes * 60_000
   const results: LanguageResult[] = []
-  for (const project of projects) {
+  for (const project of mutationProjects(input.repositoryRoot)) {
+    const runtimeFiles =
+      project.name === 'root' ? workerRuntimeFiles(project) : new Set<string>()
     results.push(
-      await runProject(
-        project,
-        diffFiles,
-        repositoryRoot,
-        options.outputDirectory,
-        deadline,
-        pluginPath,
-        project.name === 'root' ? runtimeFiles : new Set(),
-      ),
+      await runProject(project, { input, files, deadline, runtimeFiles }),
     )
   }
-  const run: MutationRun = {
-    version: 1,
-    base: options.base,
-    head: options.head,
-    repository: options.repository,
-    runUrl: options.runUrl,
-    typescript: combineLanguageResults(results),
-  }
-  writeMutationRun(options.outputDirectory, run)
+  const run = runWith(input.identity, combineLanguageResults(results))
+  writeMutationRun(input.outputDirectory, run)
+  return run
 }
 
-try {
-  await main(parseOptions())
-} catch (error) {
-  const options = parseOptions()
-  const run: MutationRun = {
-    version: 1,
-    base: options.base,
-    head: options.head,
-    repository: options.repository,
-    runUrl: options.runUrl,
-    typescript: {
-      language: 'typescript',
-      status: 'failed',
-      durationMs: 0,
-      total: 0,
-      tested: 0,
-      counts: { ...EMPTY_COUNTS },
-      missed: [],
-      noCoverage: [],
-      notSeen: [],
-      ignoredStatic: 0,
-      message: error instanceof Error ? error.message : String(error),
-    },
+async function main(): Promise<void> {
+  const options = parseRunOptions(process.argv.slice(2), 'typescript')
+  const identity = runIdentity(options.base, options.head, process.env)
+  try {
+    await runStrykerMutation({
+      identity,
+      diff: options.diffFile
+        ? readDiffFile(options.diffFile)
+        : gitDiff(options.base, options.head),
+      timeLimitMinutes: options.timeLimitMinutes,
+      repositoryRoot: process.cwd(),
+      outputDirectory: options.outputDirectory,
+      environment: process.env,
+      runProcess: runTimedProcess,
+      now: Date.now,
+    })
+  } catch (error) {
+    writeMutationRun(
+      options.outputDirectory,
+      failedRun(identity, 'typescript', error),
+    )
   }
-  writeMutationRun(options.outputDirectory, run)
 }
+
+if (import.meta.main) await main()

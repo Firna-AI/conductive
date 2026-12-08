@@ -1,12 +1,18 @@
 import { readFileSync } from 'node:fs'
+import {
+  COUNT_NAMES,
+  emptyCounts,
+  emptyLanguageResult,
+  isRecord,
+  numberValue,
+  stringValue,
+} from './shared.ts'
 import type {
   LanguageResult,
-  MutationCounts,
   MutationEntry,
   MutationLanguage,
   MutationRunStatus,
 } from './types.ts'
-import { EMPTY_COUNTS } from './types.ts'
 
 export interface ParsedMutant extends MutationEntry {
   static: boolean
@@ -15,18 +21,6 @@ export interface ParsedMutant extends MutationEntry {
 export interface StrykerEvents {
   plans: ParsedMutant[]
   tested: ParsedMutant[]
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
-function numberValue(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
 function booleanValue(value: unknown): boolean {
@@ -93,10 +87,6 @@ export function readStrykerEvents(path: string): StrykerEvents {
   } catch {
     return { plans: [], tested: [] }
   }
-}
-
-function emptyCounts(): MutationCounts {
-  return { ...EMPTY_COUNTS }
 }
 
 export function buildLanguageResult(
@@ -190,37 +180,10 @@ export function combineLanguageResults(
   results: readonly LanguageResult[],
 ): LanguageResult {
   const first = results[0]
-  if (!first) {
-    return {
-      language: 'typescript',
-      status: 'no-changes',
-      durationMs: 0,
-      total: 0,
-      tested: 0,
-      counts: emptyCounts(),
-      missed: [],
-      noCoverage: [],
-      notSeen: [],
-      ignoredStatic: 0,
-    }
-  }
+  if (!first) return emptyLanguageResult('typescript', 'no-changes')
   const counts = emptyCounts()
-  const countFields: (keyof MutationCounts)[] = [
-    'caught',
-    'timedOut',
-    'missed',
-    'noCoverage',
-    'notSeen',
-    'unviable',
-    'compileError',
-    'runtimeError',
-    'ignored',
-    'untested',
-  ]
   for (const result of results) {
-    for (const field of countFields) {
-      counts[field] += result.counts[field]
-    }
+    for (const name of COUNT_NAMES) counts[name] += result.counts[name]
   }
   const status = results.some((result) => result.status === 'failed')
     ? 'failed'
@@ -254,6 +217,6 @@ export function combineLanguageResults(
       (total, result) => total + (result.selectedTestCount ?? 0),
       0,
     ),
-    message: messages.length > 0 ? messages.join(' ') : undefined,
+    message: messages.length > 0 ? messages.join('\n\n') : undefined,
   }
 }

@@ -1,35 +1,34 @@
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { appendFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { typescriptWarnings } from './annotations.ts'
 import { parseCliArguments, requiredValue } from './cli-args.ts'
-import { isRecord } from './result.ts'
 import { readMutationRun } from './result-read.ts'
-import {
-  renderComment,
-  renderMutationReport,
-  typescriptWarnings,
-} from './render.ts'
-import type { LanguageResult, MutationRun } from './types.ts'
+import { COMMENT_PLACE, renderMutationReport, SUMMARY_PLACE } from './render.ts'
+import { readScopeChanged } from './scope.ts'
+import { runIdentity } from './shared.ts'
+import type { LanguageResult, MutationLanguage, MutationRun } from './types.ts'
 
-function scopeChanged(path: string): boolean | undefined {
-  try {
-    const value: unknown = JSON.parse(readFileSync(path, 'utf8'))
-    return isRecord(value) && typeof value.changed === 'boolean'
-      ? value.changed
-      : undefined
-  } catch {
-    return undefined
-  }
+export interface ReportFiles {
+  base: string
+  head: string
+  /** The `result.json` file of each language job. */
+  typescriptPath?: string
+  rustPath?: string
+  environment: NodeJS.ProcessEnv
 }
 
-function loadResult(
-  path: string | undefined,
-  language: 'typescript' | 'rust',
+/**
+ * The result of one language. A `no-changes` result shows as failed when
+ * the scope file beside it says that the job found changed lines: the job
+ * then stopped before its run replaced the result.
+ */
+function languageResult(
+  run: MutationRun | undefined,
+  path: string,
+  language: MutationLanguage,
 ): LanguageResult | undefined {
-  if (!path) return undefined
-  const run = readMutationRun(path)
   const result = run?.[language]
-  const scopePath = resolve(path, '..', 'scope.json')
-  if (result?.status === 'no-changes' && scopeChanged(scopePath) === true) {
+  if (result?.status === 'no-changes' && readScopeChanged(dirname(path))) {
     return {
       ...result,
       status: 'failed',
@@ -40,33 +39,37 @@ function loadResult(
   return result
 }
 
+/** The run that the report shows, from the result files of both jobs. */
+export function reportRun(files: ReportFiles): MutationRun {
+  const identity = runIdentity(files.base, files.head, files.environment)
+  const { typescriptPath, rustPath } = files
+  const typescript = typescriptPath
+    ? readMutationRun(typescriptPath)
+    : undefined
+  const rust = rustPath ? readMutationRun(rustPath) : undefined
+  return {
+    ...identity,
+    repository:
+      identity.repository ?? typescript?.repository ?? rust?.repository,
+    runUrl: identity.runUrl ?? typescript?.runUrl ?? rust?.runUrl,
+    typescript: typescriptPath
+      ? languageResult(typescript, typescriptPath, 'typescript')
+      : undefined,
+    rust: rustPath ? languageResult(rust, rustPath, 'rust') : undefined,
+  }
+}
+
 function main(): void {
   const arguments_ = parseCliArguments(process.argv.slice(2))
-  const base = requiredValue(arguments_, 'base')
-  const head = requiredValue(arguments_, 'head')
-  const typescriptPath = arguments_.values.get('typescript')
-  const rustPath = arguments_.values.get('rust')
-  const firstRun = typescriptPath ? readMutationRun(typescriptPath) : undefined
-  const secondRun = rustPath ? readMutationRun(rustPath) : undefined
-  const run: MutationRun = {
-    version: 1,
-    base,
-    head,
-    repository:
-      process.env.GITHUB_REPOSITORY ??
-      firstRun?.repository ??
-      secondRun?.repository,
-    runUrl:
-      process.env.GITHUB_SERVER_URL &&
-      process.env.GITHUB_REPOSITORY &&
-      process.env.GITHUB_RUN_ID
-        ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
-        : (firstRun?.runUrl ?? secondRun?.runUrl),
-    typescript: loadResult(typescriptPath, 'typescript'),
-    rust: loadResult(rustPath, 'rust'),
-  }
-  const summary = renderMutationReport(run)
-  const comment = renderComment(run)
+  const run = reportRun({
+    base: requiredValue(arguments_, 'base'),
+    head: requiredValue(arguments_, 'head'),
+    typescriptPath: arguments_.values.get('typescript'),
+    rustPath: arguments_.values.get('rust'),
+    environment: process.env,
+  })
+  const summary = renderMutationReport(run, SUMMARY_PLACE)
+  const comment = renderMutationReport(run, COMMENT_PLACE)
   const summaryPath = arguments_.values.get('summary')
   const commentPath = arguments_.values.get('comment-file')
   if (summaryPath) appendFileSync(summaryPath, summary)
@@ -75,9 +78,11 @@ function main(): void {
   for (const warning of typescriptWarnings(run)) console.log(warning)
 }
 
-try {
-  main()
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error))
-  process.exitCode = 1
+if (import.meta.main) {
+  try {
+    main()
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
+  }
 }
