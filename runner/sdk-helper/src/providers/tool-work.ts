@@ -6,7 +6,7 @@ import type { ToolProgress } from '../generated/ToolProgress'
  * A call sends at most one progress update in this time, apart from its
  * start and its end, because each update is a stored event.
  */
-export const PROGRESS_INTERVAL_MS = 10_000
+const PROGRESS_INTERVAL_MS = 10_000
 
 /** The time and the timers of the progress updates. Tests give a fake. */
 export interface WorkClock {

@@ -5,7 +5,7 @@ import { FakeAppServers } from './app-server'
 import { providerFixture } from './fixture'
 
 /** The time of the fake clock when a test starts to send subagent items. */
-export const AGENT_CLOCK_START = 1_000
+const AGENT_CLOCK_START = 1_000
 
 /** The conversation thread of the session, as the fake App Server names it. */
 export const CONVERSATION = 'codex-conversation'

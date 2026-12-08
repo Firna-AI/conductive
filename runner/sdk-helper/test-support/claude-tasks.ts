@@ -7,7 +7,7 @@ import { providerFixture } from './fixture'
 import { fakeClaudeProfile } from './profile'
 
 /** The time of the fake clock when a test starts to send task messages. */
-export const TASK_CLOCK_START = 1_000
+const TASK_CLOCK_START = 1_000
 
 /** The steps of a `task_progress` message, as the program counts them. */
 export function usage(steps: number) {
