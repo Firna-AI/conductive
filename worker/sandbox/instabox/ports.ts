@@ -1,6 +1,7 @@
 import { ProviderError } from '../errors'
 import type { PortCredential, PortMode, PrivatePort } from '../provider'
 import { privatePort as privateMachinePort } from '../machine/ports'
+import { PROVIDER_PORT_COOKIES } from '../port-cookies'
 import type { InstaboxContext } from './context'
 import { registerIngressAlias } from './environment'
 import { portOrigin } from './identity'
@@ -9,7 +10,7 @@ import { readPort } from './parsers'
 import { portToken, savePortToken } from './port-tokens'
 
 /** The cookie of a private port. The proxies strip it both ways. */
-export const INSTABOX_PORT_COOKIE = '__Host-instabox_port_auth'
+export const INSTABOX_PORT_COOKIE = PROVIDER_PORT_COOKIES.instabox
 
 function credential(token: string): PortCredential {
   return {

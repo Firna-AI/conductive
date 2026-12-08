@@ -53,6 +53,10 @@ The Instabox client puts the token of the private port only in the header
 `Cookie: __Host-instabox_port_auth=<token>`. It strips that cookie and the
 `_token` query name, and it names no header to strip, so a previewed app
 keeps its own `Authorization` header.
+Both cookie names come from [port-cookies.ts](port-cookies.ts), which reads
+the `portCookies` list of
+[`preview-ingress-config.json`](../../src/shared/preview-ingress-config.json).
+The preview relay embeds the same list and drops each cookie in it.
 No credential goes to the browser. The
 [preview backend](../previews/README.md) applies the credential.
 
@@ -279,6 +283,7 @@ The Boat-specific create test keeps the exact two-request idempotency assertion.
 - [The E2B client](e2b/README.md#key-code) owns envd, E2B routes, provider credentials, snapshots, and its identity-only cleanup.
 - [The Instabox client](instabox/README.md#key-code) owns the Instabox routes, streamed commands, port tokens, the snapshot map, and its identity-only cleanup.
 - [boat.ts](boat.ts) forwards provider operations to the Boat helpers. It builds the Boat port credential.
+- [port-cookies.ts](port-cookies.ts) gives the port cookie name of each provider from the shared list that the preview relay embeds.
 - [provider-contract.test.ts](provider-contract.test.ts) runs the [provider contract suite](#provider-contract-suite) with the Boat driver, `createBoatContractFixture` in [boat-contract.test-support.ts](boat-contract.test-support.ts). Its port case checks the Boat port credential that `privatePort` returns.
 - [client.ts](client.ts) gives the client of an account with `providerForAccount`, and after the membership check with `orgProviderForAccount`.
 - [accounts.ts](accounts.ts) defines the provider kind, the account configuration, `requiresDiskRestart`, and `ProviderAccountError`.

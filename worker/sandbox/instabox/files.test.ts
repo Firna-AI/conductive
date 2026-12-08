@@ -37,3 +37,22 @@ it('reads folder and empty file metadata from one-byte range replies', async () 
     ['/home/user/empty.txt', 'bytes=0-0'],
   ])
 })
+
+it('reads a file through a link when the guest confirms the reported path', async () => {
+  const { server, client } = await fixture()
+  runningMachine(server)
+  const link = '/home/user/link.txt'
+  server.guest.files.set(link, new TextEncoder().encode('linked'))
+  server.guest.paths.set(link, '/home/user/real.txt')
+  server.guest.links.set(link, '/home/user/real.txt')
+
+  await expect(client.fileInfo('sandbox-one', link)).resolves.toEqual({
+    path: link,
+    sizeBytes: 6,
+    isDirectory: false,
+  })
+  await expect(client.readFile('sandbox-one', link, 64)).resolves.toEqual({
+    kind: 'file',
+    file: { path: link, sizeBytes: 6, encoding: 'base64', content: 'bGlua2Vk' },
+  })
+})

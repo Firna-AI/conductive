@@ -13,7 +13,8 @@ In a workspace sandbox, this software starts the agent runner and the
 preview relay. It also
 gives git a fresh GitHub token for each operation. The release program also
 supplies the workspace CLI and MCP server. The folder also holds [developer scripts](developer-scripts.md) that no build installs: release
-packaging, a real-sandbox live check, and the E2B template builder.
+packaging, a real-sandbox live check, the E2B template builder, and the
+Instabox snapshot builder.
 
 ## Responsibilities
 

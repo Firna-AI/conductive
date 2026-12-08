@@ -50,6 +50,10 @@ The Worker registers that alias atomically before it returns the descriptor.
 The relay reads current metadata for every HTTP request and WebSocket handshake.
 It accepts only the exact registered address of its own relay port.
 Wrong IDs, domains, outer ports, and duplicate Host fields are refused on this path.
+Instabox registers its machine label, `instabox.tech`, and the relay port as its own alias.
+Its port proxy sends `Host: 127.0.0.1:<port>` and the public name in `X-Forwarded-Host`.
+For a domain of the `forwardedHostDomains` list, the relay accepts that loopback `Host`
+only with exactly one `X-Forwarded-Host` that names the exact registered address.
 A target cannot be the internal relay port or its current outer alias.
 A malformed or unreadable present metadata file fails closed.
 A missing file keeps the Boat path, and the reader does not cache that absence.
@@ -62,7 +66,9 @@ The provider credential and routing headers never reach the previewed app.
 The relay strips `e2b-traffic-access-token`, `x-access-token`,
 `e2b-sandbox-id`, and `e2b-sandbox-port` on HTTP and WebSocket requests.
 The Worker's port credential also strips those names from replies.
-Both take the metadata path and the exact header list from
+The relay also drops the port cookie of each provider: `_port_auth` and
+`__Host-instabox_port_auth`.
+Both take the metadata path, the exact header list, and the cookie list from
 [`preview-ingress-config.json`](../src/shared/preview-ingress-config.json).
 The Worker imports that file, and the relay embeds it at build time.
 `PreviewIngressIdentity` in

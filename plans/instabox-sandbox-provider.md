@@ -391,28 +391,34 @@ Depends on: 3
 
 Depends on: 4, 5
 
-- [ ] Add the base snapshot build of decision 2 and design call 22, and
-      record its snapshot ID.
-- [ ] Add a live check under `image/instabox/`. It checks create, stop,
+- [x] Add the base snapshot build of decision 2 and design call 22, and
+      record its snapshot ID: `sn_agrfl4ryr43b2ohr7sv5ja4spu`.
+- [x] Add a live check under `image/instabox/`. It checks create, stop,
       resume, ports, a WebSocket preview, commands, files, and a heavy
       build. It also checks these facts:
-  - [ ] A machine from the base snapshot has `deleteAt: null` and no
+  - [x] A machine from the base snapshot has `deleteAt: null` and no
         GitHub runner units.
-  - [ ] Home on the grown `/data`, and the free room on `/` and `/data`.
-  - [ ] A full `/` and a full `/data`.
-  - [ ] The guest clock after a long memory stop.
-  - [ ] How long old programs run in a cold boot from memory.
-  - [ ] A machine with its idle pause off, and a `maxRunMinutes` backstop
+  - [x] Home on the grown `/data`, and the free room on `/` and `/data`.
+  - [x] A full `/` and a full `/data`.
+  - [x] The guest clock after a long memory stop.
+  - [x] How long old programs run in a cold boot from memory.
+  - [x] A machine with its idle pause off, and a `maxRunMinutes` backstop
         that pauses it and lets it resume at once.
-  - [ ] The port proxy reaches `127.0.0.1:7682` and keeps the `Host`
-        header. The download route reads as root. A detached helper
-        survives a closed command stream.
-- [ ] Make the preview relay strip every provider's port cookie from one
+  - [x] The port proxy reaches `127.0.0.1:7682`. It does not keep the
+        `Host` header: it sends `Host: 127.0.0.1:<port>` and the public
+        name in `X-Forwarded-Host`, so the relay accepts that form for
+        `instabox.tech`. The download route reads as root. A detached
+        helper survives a closed command stream.
+- [x] Make the preview relay strip every provider's port cookie from one
       shared list in `src/shared/preview-ingress-config.json`, which the
       Worker credentials also read. Today it strips only Boat's
       `_port_auth`, so the Instabox port cookie can reach the previewed app.
-- [ ] Run the live check on Cal's Builder account. Save its log under
+- [x] Run the live check on Cal's Builder account. Save its log under
       `.context/instabox-sandbox-provider/`.
+
+Evidence: `.context/instabox-sandbox-provider/m6-design.md`, the build
+results under `.context/instabox-sandbox-provider/snapshot-builds/`, and
+the run summaries under `.context/instabox-sandbox-provider/live/`.
 
 ## Milestone 7: The stop that keeps memory
 
@@ -442,6 +448,11 @@ Depends on: 2, 5
 - [ ] Send the new start steps from the Worker and the dev backend, with
       design call 28.
 - [ ] Apply decision 14 and design calls 30 and 31.
+- [ ] Name `portCookies` and `forwardedHostDomains` in the line about
+      `preview-ingress-config.json` in `src/shared/README.md`. Check the
+      relay `Host` rule in `docs/protocol/terminal-previews-and-desktop.md`
+      for the Instabox form: the proxy sends `Host: 127.0.0.1:<port>` and
+      the public name in `X-Forwarded-Host`.
 - [ ] Change the service help texts of design call 35.
 
 ## Milestone 8: Services panel and cold restart
@@ -481,6 +492,10 @@ Depends on: every other milestone
       and the follow-up items that the change adds.
 
 ## Post-merge follow-up (non-blocking)
+
+- [ ] Release the sandbox software with the relay fixes of Milestone 6.
+      Instabox previews in localhost mode answer 403 until a sandbox runs
+      that release.
 
 - [ ] Put the `instabox` account in the production `SANDBOX_PROVIDER_ACCOUNTS`
       secret, at 0% weight.

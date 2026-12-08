@@ -96,7 +96,8 @@ Output on stderr before the start line comes from `sudo` and is dropped.
 
 Detached status reads the supervisor files of the [shared machine layer](../machine/README.md) at saved byte offsets.
 The download route reads as root and names the file in `X-Instabox-File-Path`. A reply for another path is refused.
-`fileInfo` is a one-byte range read: 206 gives the size, 416 an empty file, and 409 `not_a_file` a folder.
+`fileInfo` is a one-byte range read: 206 gives the size, and 409 `not_a_file` a folder.
+The route answers the range of an empty file with 200 and no body. A 200 with a body is refused.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
 The env file reaches its protected temporary file through the command input, with [file-input.py](file-input.py) as `user`.
 The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
@@ -108,9 +109,12 @@ The encryption context binds the account, the machine, and the port. A stored to
 A port that is private already gives no token again, so the client asks for a new one.
 A publish reply must name the fixed port origin.
 The credential is the cookie `__Host-instabox_port_auth`. The proxies strip that cookie and the `_token` query name.
+The Instabox port proxy also removes that cookie, and it keeps the app's other cookies and its `Authorization` header.
 The Worker never installs the port agent of Instabox.
 Localhost mode keeps the port. The preview relay port registers itself as its alias in the ingress file,
 with the machine ID without `m_` and `instabox.tech` as its identity.
+The port proxy reaches `127.0.0.1`. It sends `Host: 127.0.0.1:<port>` and the public name in `X-Forwarded-Host`,
+so the preview relay accepts that form for `instabox.tech`, as the [relay README](../../../crates/cnd-relay/README.md) says.
 
 ## Snapshots
 

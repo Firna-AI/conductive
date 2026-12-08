@@ -25,21 +25,27 @@ The listening service and existing connections keep running.
 
 A request must name the private provider hostname of the listening port.
 Without the protected metadata file `/run/conductive-preview/ingress.json`,
-that is Boat's private host of the port. With the file, it is the exact E2B
+that is Boat's private host of the port. With the file, it is the exact
 alias of the port that the file names, with one `Host` field. The relay reads
 the file again for each request. A file that it cannot trust permits no host,
 as the [preview relay guide](../../runner/preview-relay.md#private-ingress-identity)
-says.
+says. The Instabox port proxy names its own address in `Host` and the public
+name in `X-Forwarded-Host`. So for a domain of the `forwardedHostDomains` list
+of the shared configuration, the relay also accepts exactly
+`Host: 127.0.0.1:<relay port>` with exactly one `X-Forwarded-Host` that names
+the exact alias. A DNS-rebinding page cannot send that `Host`.
 Exactly one `X-Conductive-Preview-Port` header selects a decimal port from
 1 to 65535. The relay refuses its own port and reserved port 7682.
 The connector tries IPv4 loopback, IPv6 loopback, then local interfaces.
 It establishes the connection before it consumes the request body.
 
 The target receives `Host: localhost:<port>`. Hop headers, the target-port
-header, `_port_auth`, `Forwarded`, and `X-Forwarded-*` never reach it. The
-four E2B private headers of
-[`preview-ingress-config.json`](../../src/shared/preview-ingress-config.json)
-never reach it either.
+header, `Forwarded`, and `X-Forwarded-*` never reach it. The port cookie of
+each provider never reaches it either: Boat's `_port_auth` and Instabox's
+`__Host-instabox_port_auth`, from the `portCookies` list of
+[`preview-ingress-config.json`](../../src/shared/preview-ingress-config.json).
+The four E2B private headers of the same file never reach it. The Worker's
+port credentials read the same cookie names.
 Other application cookies and headers pass through. The Worker owns its
 browser-facing header allowlist and origin rewrite.
 
@@ -89,11 +95,12 @@ The installed service uses the default executable path.
 - [connect.rs](src/connect.rs): `Connector` and `LocalConnector` restrict targets to this sandbox.
 - [headers.rs](src/headers.rs): request validation and header filtering.
 - [ingress.rs](src/ingress.rs): `Ingress` and `IngressReader` check the
-  trust and the shape of the current E2B ingress metadata.
+  trust and the shape of the current provider ingress metadata.
 - [ingress_file.rs](src/ingress_file.rs): `IngressFiles` reads that file
   through a descriptor, with its size limit.
-- [ingress_config.rs](src/ingress_config.rs): the embedded metadata path and
-  private header names of the shared configuration.
+- [ingress_config.rs](src/ingress_config.rs): the embedded metadata path,
+  private header names, port cookie names, and forwarded-host domains of the
+  shared configuration.
 - [body.rs](src/body.rs): response ownership closes unfinished upstream work.
 
 ### Related Docs

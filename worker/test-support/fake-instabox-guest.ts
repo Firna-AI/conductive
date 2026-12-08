@@ -21,6 +21,8 @@ export class FakeInstaboxGuest {
   readonly files = new Map<string, Uint8Array>()
   readonly sizes = new Map<string, number>()
   readonly paths = new Map<string, string>()
+  /** The canonical path of a link, which a guest `realpath` prints. */
+  readonly links = new Map<string, string>()
   readonly directories = new Set<string>()
   readonly rangeLimits = new Map<string, number>()
   readonly environmentContents: string[] = []
@@ -38,6 +40,17 @@ export class FakeInstaboxGuest {
   exec(body: Record<string, unknown>, streamed: boolean): Response {
     if (this.response) return this.response()
     const argv = Array.isArray(body.argv) ? body.argv.map(text) : []
+    if (argv.slice(0, 5).join(' ') === 'sudo -n realpath -e --') {
+      const path = argv[5] ?? ''
+      const known = this.files.has(path) || this.links.has(path)
+      return Response.json({
+        exitCode: known ? 0 : 1,
+        timedOut: false,
+        truncated: false,
+        stdout: known ? `${this.links.get(path) ?? path}\n` : '',
+        stderr: '',
+      })
+    }
     if (argv[0] === 'cat') {
       const bytes = this.files.get(argv[1] ?? '')
       return Response.json({
@@ -142,7 +155,9 @@ export class FakeInstaboxGuest {
       'Accept-Ranges': 'bytes',
     }
     const match = range?.match(/^bytes=(\d+)-(\d+)$/)
-    if (!match) return new Response(bytes ?? new Uint8Array(), { headers })
+    // Instabox answers any range of an empty file with 200 and no body.
+    if (!match || size === 0)
+      return new Response(bytes ?? new Uint8Array(), { headers })
     const offset = Number(match[1])
     if (offset >= size)
       return new Response(null, {

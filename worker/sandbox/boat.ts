@@ -8,6 +8,7 @@ import {
   readSnapshot,
   readStartedCommand,
 } from './parsers'
+import { PROVIDER_PORT_COOKIES } from './port-cookies'
 import type {
   CommandOffsets,
   CommandStatus,
@@ -85,8 +86,8 @@ export class BoatClient implements SandboxProvider {
     return {
       origin: url.origin,
       credential: {
-        headers: { Cookie: `_port_auth=${token}` },
-        stripCookies: ['_port_auth'],
+        headers: { Cookie: `${PROVIDER_PORT_COOKIES.boat}=${token}` },
+        stripCookies: [PROVIDER_PORT_COOKIES.boat],
         stripHeaders: [],
         stripQueryParameters: ['_token', '_port_auth'],
       },

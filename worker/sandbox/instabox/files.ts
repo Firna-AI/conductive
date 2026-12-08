@@ -1,3 +1,4 @@
+import { readBoundedBody } from '../../http/bounded-body'
 import { ProviderError } from '../errors'
 import type { SandboxFileInfo } from '../provider'
 import { deadlineResponse } from '../machine/deadline-response'
@@ -33,14 +34,6 @@ function reportedPath(response: Response): string | null {
   }
 }
 
-/** Refuses a reply for another file than the requested one. */
-async function requirePath(response: Response, path: string): Promise<void> {
-  if (reportedPath(response) !== path) {
-    await cancel(response)
-    invalidResponse()
-  }
-}
-
 /**
  * The file reads of one machine through the download route, which reads as
  * root because the machine's user has passwordless sudo. A procfs file
@@ -56,13 +49,38 @@ export class InstaboxFiles implements MachineFileSession {
   }
 
   /**
-   * Metadata from a one-byte range read: 206 gives the size,
-   * 416 an empty file, and 409 `not_a_file` a folder.
+   * Refuses a reply for another file than the requested one. The route
+   * names the canonical path, so a path through a link names its target.
+   * Such a reply stays only when a guest `realpath` gives the same path.
+   */
+  private async requirePath(response: Response, path: string): Promise<void> {
+    const reported = reportedPath(response)
+    if (reported === path) return
+    if (reported?.startsWith('/') && (await this.canonical(path)) === reported)
+      return
+    await cancel(response)
+    invalidResponse()
+  }
+
+  /** The canonical path as root, which reads the file, sees it. */
+  private async canonical(path: string): Promise<string | null> {
+    const result = await plainExec(this.context, this.machine, {
+      argv: ['sudo', '-n', 'realpath', '-e', '--', path],
+      timeoutSeconds: 10,
+    })
+    if (result.exitCode !== 0 || result.timedOut) return null
+    return result.stdout.endsWith('\n') ? result.stdout.slice(0, -1) : null
+  }
+
+  /**
+   * Metadata from a one-byte range read: 206 gives the size, and 409
+   * `not_a_file` a folder. Instabox answers the range of an empty file with
+   * 200 and no body. A 200 with a body ignored the range, so it is refused.
    */
   async stat(path: string): Promise<SandboxFileInfo> {
     let reply: { response: Response; signal: AbortSignal }
     try {
-      reply = await this.open(path, { Range: 'bytes=0-0' }, [416])
+      reply = await this.open(path, { Range: 'bytes=0-0' })
     } catch (error) {
       if (
         error instanceof ProviderError &&
@@ -73,20 +91,24 @@ export class InstaboxFiles implements MachineFileSession {
       throw error
     }
     const { response } = reply
-    const pattern =
-      response.status === 206 ? /^bytes 0-0\/(\d+)$/ : /^bytes \*\/(0)$/
-    const range = response.headers.get('Content-Range')?.match(pattern)
-    const size = Number(range?.[1])
-    if (
-      (response.status !== 206 && response.status !== 416) ||
-      !range ||
-      !Number.isSafeInteger(size)
-    ) {
-      await cancel(response)
-      return invalidResponse()
+    await this.requirePath(response, path)
+    if (response.status === 200) {
+      if (response.body) {
+        try {
+          await readBoundedBody(response.body, 0)
+        } catch {
+          return invalidResponse()
+        }
+      }
+      return { path, sizeBytes: 0, isDirectory: false }
     }
-    if (response.status === 206) await requirePath(response, path)
+    const range = response.headers
+      .get('Content-Range')
+      ?.match(/^bytes 0-0\/(\d+)$/)
+    const size = Number(range?.[1])
     await cancel(response)
+    if (response.status !== 206 || !range || !Number.isSafeInteger(size))
+      return invalidResponse()
     return { path, sizeBytes: size, isDirectory: false }
   }
 
@@ -97,7 +119,7 @@ export class InstaboxFiles implements MachineFileSession {
   ): Promise<Response> {
     if (PROCESS_STAT.test(path)) return this.processStat(path)
     const { response, signal } = await this.open(path, options.headers ?? {})
-    await requirePath(response, path)
+    await this.requirePath(response, path)
     return deadlineResponse(response, signal)
   }
 
@@ -109,22 +131,17 @@ export class InstaboxFiles implements MachineFileSession {
     const { response, signal } = await this.open(path, {
       Range: `bytes=${offset}-${offset + count - 1}`,
     })
-    await requirePath(response, path)
+    await this.requirePath(response, path)
     return deadlineResponse(response, signal)
   }
 
-  private open(
-    path: string,
-    headers: Record<string, string>,
-    acceptStatuses: readonly number[] = [],
-  ) {
+  private open(path: string, headers: Record<string, string>) {
     return this.context.control.send(
       { operation: 'fileContent', machineId: this.machine },
       {
         query: new URLSearchParams({ path: absolutePath(path) }),
         headers: { ...headers, Accept: '*/*', 'Accept-Encoding': 'identity' },
         timeoutMs: FILE_TIMEOUT_MS,
-        acceptStatuses,
       },
     )
   }
