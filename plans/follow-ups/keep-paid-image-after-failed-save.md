@@ -1,0 +1,34 @@
+# A failed save loses a paid image
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, the wider fix of review findings 55 and 85.
+- **Location:** the function `save` in `crates/cnd-tools/src/images/files.rs`, the method `generate_image` in `crates/cnd-tools/src/client.rs`, "The file" in `docs/protocol/image-calls.md`, and the test `image_cli_keeps_a_file_created_during_the_worker_call` in `crates/cnd-cli/tests/image/output_tests.rs`.
+- **Reason:** The fix changes the file rules and the reply of the image call, and no user decision covers that change.
+
+- **Terms:**
+  - **Image call:** the workspace tool call that makes one PNG image. Agents use it as the MCP tool `generate_image` or the CLI command `conductive images generate`.
+  - **Image login:** the default Codex login of the sender of a turn, when it is an OpenAI API key or a ChatGPT sign-in. It pays for each image.
+  - **Context folder:** the folder `.context` at the top of the repository folder of a workspace. Git ignores it, and All files lists its files.
+- **Background:**
+  - The tool sends the inputs of the call to the Worker. The Worker gets the image from OpenAI on the image login and returns the PNG data. The tool then writes the PNG to a file in the sandbox.
+  - A call can name the file with `out` in MCP or `--out` in the CLI. Without it, the tool writes `.context/images/<time>-<short id>.png` in the repository folder that `CONDUCTIVE_REPOSITORY_DIR` gives. Without that variable, this path starts in the current folder of the call.
+  - "The file" in `docs/protocol/image-calls.md` says that the tool never replaces a file. Before the tool calls the Worker, it refuses a path that exists and a folder where it cannot create a file.
+  - After the reply, `save` writes the PNG to a temporary file beside the destination. It then moves that file to the destination only when the destination is still free.
+  - A successful reply gives `path`, `width`, `height`, and `revisedPrompt` when OpenAI gives one. Its type is `SavedImage` in `crates/cnd-tools/src/images/mod.rs`. It never holds the image data, because the data would fill the context of the agent.
+- **Problem:** When the save fails after the Worker replied, the tool returns an error and keeps no copy of the image. The login already paid for it. The test `image_cli_keeps_a_file_created_during_the_worker_call` shows one case. Another program creates a file at the path during the call. The CLI then exits with code 1, keeps that file, and saves no image. A full disk, or a folder that another program removes during the call, gives the same result.
+- **Impact if no action:** The sender pays for an image that nobody gets. A new call pays again, and it can give a different image.
+- **Root question:** How does the caller keep an image that OpenAI already made when the tool cannot save it at the requested path?
+- **Options:**
+  - **A.** Keep the current rules. The tool reports the failed save as an error, and a new call pays again. Effort: Small.
+  - **B.** Reserve the path before the call. The tool creates an empty file at the path, and it writes the PNG into it after the reply. Cost: other programs see an empty file during the call, and a stopped tool leaves it behind. A full disk still loses the image. Effort: Small.
+  - **C.** When the save at the requested path fails after the reply, save the PNG with a new name in the folder of the default path. Return a successful reply with that path and a new note field of `SavedImage` that says why the path differs. The image is lost only when this save fails too. Cost: a change of "The file" in `docs/protocol/image-calls.md`, of the reply, and of the `out` text in `crates/cnd-tools/src/mcp-tools.json`, `crates/cnd-tools/src/help.txt`, and `tools/calls.md`. Effort: Medium.
+  - **D.** Remove `out` and `--out`. The tool always writes a new name under `.context/images/`, and the agent moves the file itself. Cost: each caller that passes `out` breaks, and a full disk still loses the image. Effort: Medium.
+- **Left out:**
+  - Return the image data in the reply when the save fails: the data fills the context of the agent, which "The file" rules out.
+  - Publish the file with raised rights, such as `sudo`: it covers only an unwritable folder, and it gives the tool more rights than it needs.
+  - Save the image outside the repository, such as in `/tmp`: the chat shows only files of the repository folder, so the agent cannot show it.
+- **Wider fix:** C. Each failure at the requested path then still gives the caller the image that the login paid for.
+- **Previous examples:** On 2026-12-05, a review of the image call branch found that an unwritable output folder let a call pay and then fail. That branch moved a write check of the folder before the call. A failure that starts during the call still loses the image.
+- **Recommendation:** C. It keeps each paid image that the disk can hold, and it keeps the rule that the tool never replaces a file.
+- **Action:** ask the user, because C changes "The file" in `docs/protocol/image-calls.md` and the reply of the call, and no user decision covers that change.

@@ -23,5 +23,6 @@
 - **Related:**
   - `plans/follow-ups/diff-reply-row-facts.md`.
   - `plans/follow-ups/base-rename-omitted-diff-stale.md`: the same line, `crates/cnd-runner/src/repository/diff.rs:86`, and the same class of cause: an input that is not the content of a file changes its patch. There, the inputs are the base branch and the Git attribute files. Make the second change on top of the first.
+  - `plans/follow-ups/mutation-diff-reader-hunk-state.md`: the same cause in other code. There, `git diff` in the mutation report tool `tools/mutation-report/diff.ts` follows the Git display settings, such as `diff.noprefix`. Both items pin the output of `git diff`, and either can go first.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because it changes the Changes counts for some members.

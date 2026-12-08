@@ -112,4 +112,5 @@ export const SIMPLE_WARNINGS = {
   shortcut_change_skipped: 'An unreadable stored shortcut change was skipped.',
   model_gateway_check_late:
     'A model turn check took longer than its interval. The answer keeps streaming.',
+  image_model_unavailable: 'The configured image model is unavailable.',
 } as const

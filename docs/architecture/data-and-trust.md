@@ -80,6 +80,10 @@ and the separate preview domain.
   A ChatGPT login passes through the egress container of the
   [ChatGPT egress Worker](components.md#chatgpt-egress-worker) in
   transit, and the container keeps no copy.
+- The image call of the agent tools is a second path from a sandbox to
+  OpenAI. While a turn runs, a call with the workspace token spends the
+  [image login](../protocol/image-calls.md#terms) of its sender. The
+  sandbox gets only the image, never the login.
 - An own endpoint is a server outside the app that a member chose for a
   personal login, or an admin chose for an org login. For each turn on its
   login, the gateway sends it the key and the model requests, with the

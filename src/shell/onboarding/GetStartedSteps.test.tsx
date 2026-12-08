@@ -263,7 +263,7 @@ describe('the steps of Get started', () => {
       sent: await bodiesOf(server, 'PUT', agentLoginPath('claude')),
       claude: textOf(listItems(view.innerHTML, 'Agents')[0]),
       share: (view.textContent ?? '').includes(
-        'Let other members use this login',
+        "Let other members' messages use this login",
       ),
     }).toEqual({
       sent: [

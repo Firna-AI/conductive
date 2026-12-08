@@ -1,0 +1,53 @@
+# Mutation entry scripts and option parser lack tests
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726. It records two new problems of the finding check of finding 12 of round 2, "Report job tests never use a finished result".
+- **Location:** `parseCliArguments`, `requiredValue`, `optionalNumber`, `defaultOutputDirectory`, and `parseRunOptions` in `tools/mutation-report/cli-args.ts`, which has no test file. The function `main` of `tools/mutation-report/scope.ts`, beside `writeScopeFile` and `readScopeChanged`. The function `main` of `tools/mutation-report/no-changes.ts`. The test files to add or extend: `tools/mutation-report/cli-args.test.ts`, `tools/mutation-report/scope.test.ts`, and `tools/mutation-report/no-changes.test.ts`. The section "Key code" of `tools/mutation-report/README.md`. The models: `runCargoMutation` in `tools/mutation-report/cargo-run.ts`, `runStrykerMutation` in `tools/mutation-report/stryker-run.ts`, and `writeMutationReport` in `tools/mutation-report/render-cli.ts`.
+- **Reason:** The gap is in tests of a report tool that never fails a pull request, and the scripts work in CI today.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Mutant:** a small change that a mutation tool makes in one place of the code. A no-coverage mutant is one that no test of the run reaches.
+  - **Entry script:** a file of the tool that Node starts as a program. They are `cargo-run.ts`, `no-changes.ts`, `render-cli.ts`, `scope.ts`, `stryker-child.ts`, and `stryker-run.ts`, which `knip.jsonc` lists as entries.
+  - **In-process test:** a Vitest test that calls the code in its own worker, not through a child process.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - Each entry script reads its options as `--name value` through `cli-args.ts`. `parseCliArguments` keeps each `--name` that a value follows. `requiredValue` throws `Missing --<name>` for a missing option. `parseRunOptions` gives the defaults `HEAD` for `--head`, 20 for `--time-limit-minutes`, and `.context/mutation-report/<language>` for `--out`. It throws `Invalid --time-limit-minutes` for a value that is not a number above 0.
+  - Each language job runs `scope.ts`, which prints `true` or `false` and writes `scope.json`. The workflow reads the printed word into the step output `changed`, and it runs the install and the mutation run only when the word is `true`.
+  - Each language job then runs `no-changes.ts`, which writes a `no-changes` result. It throws `Invalid language` for a `--language` that is not `typescript` or `rust`.
+  - On 2026-12-08, the branch keeps the work of `cargo-run.ts`, `stryker-run.ts`, and `render-cli.ts` in exported functions: `runCargoMutation`, `runStrykerMutation`, and `writeMutationReport`. Tests call them in-process with fakes.
+  - Only `render-cli.ts` moved its whole `main` into the exported function. `writeMutationReport` takes the argument list, the environment, and the standard output, and the file keeps one call and a catch under `import.meta.main`.
+  - The `main` of `cargo-run.ts` and of `stryker-run.ts` still reads the options, reads the diff, and catches an error, at `tools/mutation-report/cargo-run.ts:98-119` and `tools/mutation-report/stryker-run.ts:174-196`. Only the run itself is in the exported function.
+- **Problem:**
+  - No test covers `cli-args.ts`. The mutation report of commit `8e1de8b20` on the branch lists 51 no-coverage mutants in it.
+  - `scope.ts` and `no-changes.ts` keep their work in a `main` that no test runs. The same report lists 24 no-coverage mutants in `scope.ts`, nearly all in `main` and its call, and 27 in `no-changes.ts`.
+  - So no test checks the defaults, the errors, the printed word that the workflow reads, or the result that `no-changes.ts` writes.
+  - A test that runs a script as a child process does not help the report. The StrykerJS Vitest runner reads coverage only from the global object of the Vitest worker, and it switches the mutant only through the Vitest `provide` call. A child process could get the mutant only from the variable `__STRYKER_ACTIVE_MUTANT__`, and only the command test runner of StrykerJS core sets it. A check read this code of StrykerJS 10.1.1 in `node_modules/@stryker-mutator/`, and did not run StrykerJS.
+- **Impact if no action:** A later edit of the parser or of these two scripts can break each mutation job, or make the report show a false failure, with no failing test. Each report on a change of the tool also lists about 100 no-coverage mutants that are not true gaps of a run, so readers learn to skip the list.
+- **Root question:** How do the tests of the option parser and of the entry scripts catch a breaking edit, in a way that the mutation report can see?
+- **Options:**
+  - **A.** Add `cli-args.test.ts` with in-process tests of the option parser only. Cost: the work in the two `main` functions stays untested. Effort: Small.
+    - `parseCliArguments` skips an argument that does not start with `--`, and skips a `--name` that another `--name` or nothing follows.
+    - `requiredValue` throws `Missing --base` for a missing option.
+    - `parseRunOptions` gives `HEAD`, 20, and the absolute path of `.context/mutation-report/<language>` by default. It throws `Invalid --time-limit-minutes` for `0`, `-1`, and `abc`.
+  - **B.** Do A. Also move the body of each `main` of `scope.ts` and `no-changes.ts` into one exported function, as `render-cli.ts` does with `writeMutationReport`, and test it in-process. Each file keeps one call under `import.meta.main`. Effort: Small.
+    - The function of `scope.ts` takes the argument list, the repository root, a reader of the diff, and the standard output. So a test gives a diff with no Git call and no `--diff-file`.
+    - Test it with a diff that changes a `.rs` line and one that does not: the output is `true\n` or `false\n`, and `scope.json` holds the language, the base, the head, and `changed`.
+    - The function of `no-changes.ts` takes the argument list and the environment. Test that it writes a `no-changes` result with the base and the head, which `readMutationRun` reads back, and that it throws `Invalid language`.
+    - Give each test its own temporary `--out` folder.
+    - Name both functions in the section "Key code" of the tool README.
+    - Cost: the argument slice and the `import.meta.main` guard stay without a test, as in `render-cli.ts`. Their few mutants stay in the no-coverage list.
+  - **C.** Do B, but replace `parseCliArguments` with `parseArgs` of `node:util`. Less parser code stays to test. Cost: in strict mode, `parseArgs` throws for an unknown option and for an option with no value, a new rejection that the user must approve. Without strict mode, it reads `--base --head b` as the base `--head`, where the current parser reads no base. A check on Node 24 on 2026-12-08 showed both. Effort: Small.
+- **Left out:**
+  - Run each entry script as a child process in a test, as the `testing` skill suggests for a CI script. StrykerJS cannot see such a test, so the report keeps listing the same mutants as no coverage, and the goal fails.
+  - Test the workflow file. The `testing` skill lists workflow YAML literals under "What never gets a test".
+  - Change nothing. It fails the goal, because a breaking edit fails no test and no check.
+  - Move the `main` of `cargo-run.ts`, `stryker-run.ts`, and `stryker-child.ts` too. Their work already lives in tested functions or in StrykerJS. Their `main` holds only the option read, the diff read, and a catch. Add them when the report still lists them after B.
+- **Wider fix:** B. `scope.ts` and `no-changes.ts` then keep only one call under `import.meta.main`, like `render-cli.ts`, so the report shows their true gaps. `cargo-run.ts`, `stryker-run.ts`, and `stryker-child.ts` keep more than one call in `main`, as **Left out** says. The report of each pull request already finds this class, as it found this case.
+- **Previous examples:** On 2026-12-08, the branch moved the work of `cargo-run.ts`, `stryker-run.ts`, and `render-cli.ts` into exported functions for the same reason.
+- **Related:**
+  - `plans/follow-ups/mutation-diff-reader-hunk-state.md`: the same files. Its option F removes `--diff-file`, which `scope.ts` and `parseRunOptions` read. B here gives the diff to the function of `scope.ts` as an input, so its tests do not depend on `--diff-file`. Either can go first. A here adds no test of `--diff-file`, so F removes no test of this item.
+  - `plans/follow-ups/mutation-stale-output-folder.md`: the same file. Its options D and E call `writeScopeFile` of `scope.ts` from the runs. The edits are in different functions, so either can go first.
+- **Recommendation:** B. It tests the parser and both scripts inside the Vitest worker, so later reports show the true gaps, and it follows the shape that `render-cli.ts` already uses.
+- **Action:** fix after merge, apply B, because the tool is a report with no gate, the scripts work in CI today, and the fix costs the same later.

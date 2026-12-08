@@ -61,6 +61,9 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   [Model gateway](../protocol/model-gateway.md) states its rules.
   It sends the requests of a ChatGPT sign-in through the
   [ChatGPT egress Worker](#chatgpt-egress-worker).
+- It runs the image call of the agent tools. It asks OpenAI for each image
+  with the [image login](../protocol/image-calls.md#terms) of the sender,
+  and gives the sandbox only the image.
 - It reaches each provider through its own provider client, for Boat, for
   E2B, and for Instabox. It calls only a fixed list of routes of each
   provider.
@@ -102,8 +105,8 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 - A second Cloudflare Worker owns the egress container. It has no route
   and no public address. Only the Worker reaches it, through a service
   binding.
-- The egress container sends the ChatGPT requests of the model gateway to
-  OpenAI, because OpenAI refuses them from a Worker.
+- The egress container sends the ChatGPT requests of the model gateway and
+  of the image call to OpenAI, because OpenAI refuses them from a Worker.
   [Requests and answers](../protocol/model-gateway.md#requests-and-answers)
   states its rules.
 - It sees a ChatGPT login only in transit and keeps no copy.
@@ -201,7 +204,8 @@ services that it runs, and the software image.
   the org for an org login. The model requests of a turn reach them
   through the model gateway of the Worker. A settings file in the
   repository can send the requests of Claude to another address instead.
-  The gateway keeps no copy of a request or an answer.
+  The gateway keeps no copy of a request or an answer. The images of a
+  turn spend the image login of its sender instead, through the image call.
 - **Own endpoints:** an own endpoint is a gateway or a proxy that a user
   chose, such as a proxy that pools subscriptions. A member can connect
   one as a personal login of Claude or of Codex. An admin can connect one

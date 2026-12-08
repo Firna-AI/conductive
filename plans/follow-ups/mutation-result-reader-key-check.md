@@ -1,0 +1,54 @@
+# Mutation result readers can drop a new field
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726. It is the blocked part, the key check, of option E of the finding check of finding 6 of round 1, "The tool defines some facts in many places".
+- **Location:** The result types `MutationEntry`, `LanguageResult`, and `MutationRun` in `tools/mutation-report/types.ts:19-53`. The five functions that build a result field by field: `parseLanguageResult` at `tools/mutation-report/result-read.ts:30-68`, `parseMutationRun` at `tools/mutation-report/result-read.ts:70-88`, `parseMutant` at `tools/mutation-report/result.ts:35-53`, `combineLanguageResults` at `tools/mutation-report/result.ts:179-222`, and `reportRun` at `tools/mutation-report/render-cli.ts:43-60`. The shared helper `emptyLanguageResult` at `tools/mutation-report/shared.ts:49-67`. The two round trip tests in `tools/mutation-report/result-write.test.ts` and `tools/mutation-report/result-read.test.ts:27-39`. The helper `writeJobOutput` at `tools/mutation-report/render-cli.test.ts:34-43` and the five tests of `reportRun` and `writeMutationReport` at `tools/mutation-report/render-cli.test.ts:56-168`. The two tests of `runCargoMutation` in `tools/mutation-report/cargo-run.test.ts:51-106`. Line numbers are at the time of writing, so find each function by name.
+- **Reason:** The recommended option adds a typecheck failure that catches every case of a defect class, and the user must approve such a check.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Mutant:** a small change that a mutation tool makes in one place of the code, such as `a > b` to `false`. The report lists each mutant that no test caught.
+  - **StrykerJS:** the mutation tool of the TypeScript job. Its reporter plugin `tools/mutation-report/stryker-reporter.ts` writes its events, one JSON line for each planned or tested mutant, to `stryker-events.jsonl`.
+  - **`cargo-mutants`:** the mutation tool of the Rust job. It writes `mutants.json`, all mutants, and `outcomes.json`, the tested mutants, under `mutants.out/`.
+  - **`result.json`:** the file that each language job writes with its `MutationRun`, and that the job `Mutation report` reads back.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - The TypeScript job and the Rust job each write a `MutationRun` to `result.json` with `writeMutationRun` in `tools/mutation-report/result-write.ts`. The writer is `JSON.stringify` of the whole object, so it keeps each field.
+  - The job `Mutation report` downloads both files. `readMutationRun` reads each one through `parseMutationRun`, which calls `parseLanguageResult` for each language and `parseMutant` for each listed mutant.
+  - `reportRun` in `tools/mutation-report/render-cli.ts` then builds one new `MutationRun` from the two files. It copies the run identity, `repository`, `runUrl`, `typescript`, and `rust`, and nothing else.
+  - The `typescript` skill requires data from a file to enter as `unknown` and pass through a parser. So the field lists of these readers are a second copy of `types.ts` that must stay.
+  - `combineLanguageResults` merges the result of each TypeScript project into one `LanguageResult`. `parseMutant` also reads the StrykerJS events and, through `mapCargoMutant` in `tools/mutation-report/cargo-result.ts`, the output of `cargo-mutants`.
+  - On 2026-12-08, the branch that added this item applies a fix that defines each repeated fact of the tool once. Its shared helpers live in `tools/mutation-report/shared.ts`: `emptyLanguageResult` for the empty result, `runIdentity`, `failedRun`, and `COUNT_NAMES`. That fix leaves out the key check of this item, because the user must approve it.
+- **Problem:**
+  - Each of the five functions builds its return object field by field. An optional field can be missing from such an object literal, and the code still compiles.
+  - The optional fields today are `description` and `status` of an entry, `relatedTestCount`, `selectedTestCount`, and `message` of a language result, and `repository`, `runUrl`, `typescript`, and `rust` of a run.
+  - So when a change adds an optional field to `types.ts` and sets it in a writer, each of the five functions that builds that type drops it with no error, and the report never shows it. For example, `reportRun` drops a new field of `MutationRun` even when `parseMutationRun` keeps it.
+  - Nine tests write `result.json` and read it back, and none sees such a loss.
+  - Two tests in `cargo-run.test.ts` read the result of `runCargoMutation` back with `readMutationRun`. They check only the status, the duration, and the counts.
+  - Five tests in `render-cli.test.ts` write the result of each language job with the helper `writeJobOutput`, then read it back through `reportRun` or `writeMutationReport`. They check only the status, the message, and the report text.
+  - The test in `result-write.test.ts` writes a run with only a failed TypeScript result. It has no entries, and no `repository`, `runUrl`, `rust`, `relatedTestCount`, or `selectedTestCount`. The test in `result-read.test.ts` writes a run with only a `no-changes` Rust result. It has no entries and no optional field.
+- **Impact if no action:** A later change that adds a field, such as the original text of a mutant, can lose the field between the jobs and the comment. Nothing fails, so the loss shows only when someone reads the report closely.
+- **Root question:** How does a change that adds a field to the result types learn of each reader or merge that does not carry the field?
+- **Options:**
+  - **A.** Change nothing. The author and the reviewer of each change find the five functions by hand. Cost: a miss gives a silent loss. Effort: Small.
+  - **B.** Add a unit test of one round trip of a full `MutationRun` through `writeMutationRun` and `readMutationRun`, in `result-write.test.ts`. The run sets every optional field, holds both languages, and lists entries with `description` and `status`. Vitest `toEqual` ignores a property whose value is `undefined`, so each field of the fixture must have a value. Cost: it catches a dropped field only when the author of the field also adds it to the fixture. It does not cover `combineLanguageResults`, `reportRun`, or the paths of `parseMutant` that read StrykerJS and `cargo-mutants` data. Effort: Small.
+  - **C.** Make the compiler check each key. Give the object literal that each of the five functions returns a `satisfies` clause with a type that makes each key required. Effort: Small.
+    - Use `type Complete<T> = { [K in keyof Required<T>]: T[K] }`, for example `return { ... } satisfies Complete<LanguageResult>`. For `parseMutant`, use `Complete<ParsedMutant>`. For `reportRun`, use `Complete<MutationRun>`: its spread of `runIdentity` gives `version`, `base`, and `head`.
+    - Do not use `{ [K in keyof T]-?: T[K] | undefined }`, which the review proposed. A check on 2026-12-08 with TypeScript 6.0.3 and `strict` showed that the `-?` modifier also removes the written `| undefined`. That type then rejects `field: undefined`.
+    - The repository does not set `exactOptionalPropertyTypes`, so `T[K]` of an optional field accepts `undefined`.
+    - Give `emptyLanguageResult` in `tools/mutation-report/shared.ts` the same clause, `Complete<LanguageResult>`. It builds a whole result, and `combineLanguageResults` returns it for an empty list. It already sets `message`, but it must also write `relatedTestCount: undefined` and `selectedTestCount: undefined`.
+    - A new field in `types.ts` then fails `npm run typecheck` until each of the five functions and `emptyLanguageResult` name it.
+    - Cost: each literal must write `field: undefined` for an optional field that it does not set. It is a new typecheck failure.
+  - **D.** Define the stored result as a schema with a schema library, such as `zod`, and derive the types of `types.ts` from it with `z.infer`. The file readers then parse with the schema, so the reader and the type have one definition. Cost: a new direct dependency in `package.json` and in the lockfile. No package of the repository uses a schema library today. `parseMutant` also reads StrykerJS events and the mutants that `mapCargoMutant` maps, so it still needs its own mapping. `combineLanguageResults` and `reportRun` stay without a check. Effort: Medium.
+- **Left out:**
+  - A field table for each type, which the reader loops over, typed as `Record<keyof T, reader>`. It gives the same compile check as C, with more code and a generic builder that is hard to type without a cast. C is better on every point.
+  - A lint for copied code, such as jscpd. A field list in a reader is not a text copy, so the lint cannot find it. It fails the goal.
+- **Wider fix:** C. It is the only option that covers all five functions. D removes the second list only for the file readers.
+- **Previous examples:** None found. The tool is new.
+- **Related:**
+  - `plans/follow-ups/mutation-report-typescript-original-text.md`: work that this check protects. That item adds an optional field to `MutationEntry`, which `parseMutant` must read back from `result.json`. With C in place, the typecheck names each place.
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the same code. Its option E makes `parseMutant` read `coveredBy`. If that work adds a field to `MutationEntry`, the same silent loss can happen.
+  - `plans/follow-ups/mutation-test-choice-large-diffs.md`: work that this check protects. Its options G and H add an optional field to `LanguageResult`, which `parseLanguageResult` and `combineLanguageResults` must carry.
+- **Recommendation:** C. It finds every reader or merge that misses a new field at typecheck time, for six `satisfies` clauses, one in each of the five functions and one in `emptyLanguageResult`, and no dependency.
+- **Action:** ask the user, because C adds a new typecheck failure that catches every case of a defect class, a reader that drops a field, and the rules leave each new check of a whole class to the user.

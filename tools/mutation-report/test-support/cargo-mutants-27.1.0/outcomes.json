@@ -1,0 +1,291 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 55.19892175,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=cnd-runner@0.1.0",
+            "--package=cnd-runner-interface@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 11.070248898,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=cnd-runner@0.1.0",
+            "--package=cnd-runner-interface@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cnd-runner/src/emitter.rs:20:9: replace EventEmitter::changes_delta_generation -> Option<u64> with Some(0)",
+          "package": "cnd-runner",
+          "file": "crates/cnd-runner/src/emitter.rs",
+          "function": {
+            "function_name": "EventEmitter::changes_delta_generation",
+            "return_type": "-> Option<u64>",
+            "span": {
+              "start": {
+                "line": 18,
+                "column": 5
+              },
+              "end": {
+                "line": 21,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 20,
+              "column": 9
+            },
+            "end": {
+              "line": 20,
+              "column": 13
+            }
+          },
+          "replacement": "Some(0)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__cnd-runner__src__emitter.rs_line_20_col_9.log",
+      "diff_path": "diff/crates__cnd-runner__src__emitter.rs_line_20_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 7.807685342,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.605949306,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cnd-runner/src/filter/fields.rs:33:5: replace file -> RunnerFileEvent with Default::default()",
+          "package": "cnd-runner",
+          "file": "crates/cnd-runner/src/filter/fields.rs",
+          "function": {
+            "function_name": "file",
+            "return_type": "-> RunnerFileEvent",
+            "span": {
+              "start": {
+                "line": 32,
+                "column": 1
+              },
+              "end": {
+                "line": 69,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 33,
+              "column": 5
+            },
+            "end": {
+              "line": 68,
+              "column": 10
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__cnd-runner__src__filter__fields.rs_line_33_col_5.log",
+      "diff_path": "diff/crates__cnd-runner__src__filter__fields.rs_line_33_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.304110739,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cnd-runner/src/filter/service.rs:100:9: replace <impl EventEmitter for FilteredEmitter>::changes_delta_generation -> Option<u64> with None",
+          "package": "cnd-runner",
+          "file": "crates/cnd-runner/src/filter/service.rs",
+          "function": {
+            "function_name": "<impl EventEmitter for FilteredEmitter>::changes_delta_generation",
+            "return_type": "-> Option<u64>",
+            "span": {
+              "start": {
+                "line": 99,
+                "column": 5
+              },
+              "end": {
+                "line": 101,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 100,
+              "column": 9
+            },
+            "end": {
+              "line": 100,
+              "column": 51
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__cnd-runner__src__filter__service.rs_line_100_col_9.log",
+      "diff_path": "diff/crates__cnd-runner__src__filter__service.rs_line_100_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 7.097195578,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 7.274423385,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/cnd-runner/src/link/receive.rs:46:13: delete match arm WorkspaceToRunner::RunnerWelcome(RunnerWelcome::Welcome{stream_id, confirmed_through, complete_tool_details, changes_deltas, services, ..}) in SavedRunnerLink::receive",
+          "package": "cnd-runner",
+          "file": "crates/cnd-runner/src/link/receive.rs",
+          "function": {
+            "function_name": "SavedRunnerLink::receive",
+            "return_type": "-> Result<LinkUpdate>",
+            "span": {
+              "start": {
+                "line": 36,
+                "column": 5
+              },
+              "end": {
+                "line": 105,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 46,
+              "column": 13
+            },
+            "end": {
+              "line": 71,
+              "column": 14
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/crates__cnd-runner__src__link__receive.rs_line_46_col_13.log",
+      "diff_path": "diff/crates__cnd-runner__src__link__receive.rs_line_46_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 7.648188288,
+          "process_status": "Success",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 56.016223339,
+          "process_status": "Timeout",
+          "argv": [
+            "/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=cnd-runner@0.1.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 5,
+  "missed": 1,
+  "caught": 1,
+  "timeout": 1,
+  "unviable": 1,
+  "success": 0,
+  "start_time": "2026-12-08T02:20:38.665034885Z",
+  "end_time": null,
+  "cargo_mutants_version": "27.1.0"
+}

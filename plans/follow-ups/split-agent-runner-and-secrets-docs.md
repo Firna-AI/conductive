@@ -2,14 +2,14 @@
 
 - **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
-- **Added:** 2026-11-24, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), docs milestone item 4.
+- **Added:** 2026-11-24, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), docs milestone item 4. Extended on 2026-12-05 from branch `calummoore/openai-image-generation-limitation-3c36`, which grew `tokens-and-secrets.md` again.
 - **Location:** `docs/protocol/agent-runner.md`, `docs/protocol/tokens-and-secrets.md`
 - **Reason:** The split moves many requirements and anchors that have nothing to do with skill tabs, so it does not belong in that change.
 
 - **Source:** Implementation.
 - **Category:** Docs or spec.
-- **Background:** The `documentation` skill sets a target of about 250 lines for each protocol doc. It says to split a doc that passes the target into linked pages when you touch it. The skill tabs change added only pointer lines to these two docs, and put the details in `docs/protocol/skill-tabs.md`. The changes deltas change moved the section "Out of memory" of `agent-runner.md` to `docs/protocol/out-of-memory.md`, with a stub heading at its old place.
-- **Problem:** `agent-runner.md` has 258 lines and `tokens-and-secrets.md` has 255 lines. Both still pass the target.
+- **Background:** The `documentation` skill sets a target of about 250 lines for each protocol doc. It says to split a doc that passes the target into linked pages when you touch it. The skill tabs change added only pointer lines to these two docs, and put the details in `docs/protocol/skill-tabs.md`. The changes deltas change moved the section "Out of memory" of `agent-runner.md` to `docs/protocol/out-of-memory.md`, with a stub heading at its old place. Since branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` merged, `docs/protocol/repository-watch.md` links the section "The agent runner" of `agent-runner.md`, in the reason for its rule on folders that the runner cannot read. When the split moves that section, update that link.
+- **Problem:** `agent-runner.md` has 258 lines and `tokens-and-secrets.md` has 255 lines. Both still pass the target. On 2026-12-05, the branch that added the image call grew `tokens-and-secrets.md` to 260 lines and split nothing.
 - **Impact if no action:** The two docs get harder to read and to review, and each new rule makes the later split larger.
 - **Root question:** How do these two docs return under the length target without breaking the links into them?
 - **Options:**
@@ -21,5 +21,7 @@
 - **Related:**
   - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: the same doc. Cal chose its option B on 28 November 2026, which changes the retry rule of "The agent runner" in `agent-runner.md`. When the split moves that rule, update the section name in that item.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md` and `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same doc. Both name "Secrets that users enter" of `tokens-and-secrets.md`. When the split moves that section, update its name and path in both items.
+  - `plans/follow-ups/image-tool-docs-over-length.md`: five other docs that the image call branch grew past the target. One branch can split them with these two docs.
+  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: the same doc. Cal chose its option B on 7 December 2026, which changes the rules of decision 109 in "The agent runner". When the split moves that section, update the place of those rules in that item.
 - **Recommendation:** A. A split by topic reaches the target and follows the pattern of the other protocol docs.
 - **Action:** fix after merge, apply A, because the split is unrelated to skill tabs.

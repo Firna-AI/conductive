@@ -10,7 +10,9 @@ dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A disk hold decision number names a decision of the change that
 adds the disk line. An instabox decision number names a decision of the
 change that adds Instabox as the third sandbox provider, as
-[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says. A refused
+resume decision number names a decision of the change that stops the
+retries of a refused resume.
 
 ## The line
 
@@ -18,6 +20,12 @@ change that adds Instabox as the third sandbox provider, as
   provider. A sandbox whose saved disk is above that limit cannot resume.
   Its members then lose the workspace until an operator recovers it by
   hand.
+- When the provider refuses a resume in this way, the start fails at once,
+  with no retry (refused resume decision 2 B). On Boat, this refusal is
+  the error `resume_failed`. The error state then says "The cloud computer
+  cannot resume. Send feedback, and we will recover it."
+- Reason: a retry of the refusal showed Starting for 10 minutes. Then
+  each Try again failed in the same way.
 - So the sandbox of each workspace holds its disk under the disk line of
   its provider, when that provider has one (disk hold decision 1). The
   disk line is the used size of the disk of `/` at which all writes stop,

@@ -10,6 +10,8 @@
         "src/files/markdown/markdown-worker.ts",
         "src/marketing/pages/**/*.astro",
         "tools/chatgpt-egress/proxy.ts",
+        "tools/mutation-report/{cargo-run,no-changes,render-cli,scope,stryker-child,stryker-run}.ts",
+        "tools/mutation-report/stryker-reporter.ts",
         "tools/ui-move/main.ts",
         "worker/chatgpt-egress/index.ts",
         "image/*.mjs",
@@ -27,6 +29,7 @@
         "worker/chat/device-cleanup-worker.test-support.ts",
         "worker/chat/runner-entry.test-support.ts",
         "worker/features/continue-entry.test-support.ts",
+        "worker/chatgpt-egress/runtime-entry.test-support.ts",
         // The deploy bundles this file by path. Astro loads the content config.
         "worker/lifecycle/image-runtime.ts",
         "src/marketing/content.config.ts",

@@ -169,7 +169,7 @@ Each folder of a path is a part of the address. Another address under
   the temporary tab to another place in the row clears the mark too, in
   the chat's save of the new order.
 - The row menu of each row of All files and Changes holds Add to chat,
-  a line, and Copy path, as
+  a line, Download, a line, and Copy path, as
   [File row menu](../../../docs/protocol/file-row-menu.md) says. The shell
   gives them to the Files panel as its `rowMenu`, and gives each file and
   diff tab a `copyPath` for Copy path of its tab menu. Both Copy path
@@ -193,6 +193,15 @@ Each folder of a path is a part of the address. Another address under
   `barReplacesComposer` of `sandbox-view.ts` says. So the lists that a
   stopped sandbox keeps offer Copy path only. The items follow each
   change of these states, also in a menu that is open.
+- Download shows only while the sandbox runs, when the context has no
+  `panel`, and never on a deleted file of Changes. On a file row, it
+  saves the file through the download route with the fetch of the org,
+  as Download of a file tab does, and a toast says when it did not start.
+  On a folder row, it calls `downloadFolder` of
+  `src/files/page/folder-download.ts`, which builds a zip in the browser
+  from the files that the kept tree lists in the folder, through the same
+  route. A toast with Cancel shows while the zip builds, and a toast
+  gives its result.
 - A click on a list saves the list. On desktop the list belongs to the
   right column, so the address keeps the tab of the centre. On a phone a
   list is a page with its own address. An address that names a list saves

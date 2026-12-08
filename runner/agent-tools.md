@@ -33,7 +33,7 @@ without computer tools.
 Both agents also get the `conductive` workspace MCP server. It runs
 `/usr/local/bin/conductive mcp`. The sandbox release supplies the Rust
 program. Its system installer links the public command to the active release.
-Its settings hold no URL, token, or login. Codex forwards the three
+Its settings hold no URL, token, or login. Codex forwards the
 [tool environment names](../tools/README.md#use) to its stdio child.
 
 The runner derives the tool machine origin from its connection URL and
@@ -45,7 +45,7 @@ A message from another member or a deferred model change keeps the
 active turn's context. Each new turn starts fresh tool processes.
 Closing the SDK or App Server also stops its workspace MCP child.
 
-The tools give 27 Worker calls across the org. They manage workspaces,
+The tools give 28 Worker calls across the org. They manage workspaces,
 sessions, and messages, create and delete sections, and open, list, and
 close private port previews. They also list repositories, sections, and
 models, and ask to run Mac commands.
@@ -69,6 +69,21 @@ options, defaults, transcript continuation, and retry IDs.
 The runner puts this guidance in each new session's instructions.
 An existing session keeps its saved instructions after a restart. A new
 session gets the current guidance.
+
+### Image generation
+
+The `conductive` server offers `generate_image` when the turn has
+`imageTool: true`. Its `CONDUCTIVE_IMAGE_TOOL` variable then holds `1`.
+Claude's child inherits the variable. Codex passes it through `env_vars`.
+The tool description gives the agent the image guidance.
+[Image calls](../docs/protocol/image-calls.md) states the requirements.
+
+The Codex settings turn off its built-in image tool and set
+`mcp_servers.conductive.tool_timeout_sec=600`. Claude sets
+`timeout: 1_800_000` on the Conductive MCP entry. This gives image calls
+the required ten minutes even when the environment sets a shorter global
+MCP timeout. [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
+gives the global setting.
 
 ## Local service tools
 

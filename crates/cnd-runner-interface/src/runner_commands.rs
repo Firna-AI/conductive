@@ -53,6 +53,10 @@ pub enum RunnerTurn {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         capabilities: Option<RunnerCapabilities>,
+        /// The turn sender has an image login.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        image_tool: Option<bool>,
         /// App notes the agent gets in the same prompt as the member's message.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(as = "Option<ReadonlyVec<RunnerNoticeLine>>", optional)]

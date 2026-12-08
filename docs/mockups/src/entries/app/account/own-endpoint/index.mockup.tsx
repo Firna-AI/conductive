@@ -44,7 +44,7 @@ export const ownEndpoint = defineScreen({
       slug: 'connected',
       title: 'Connected on an own endpoint',
       description:
-        'Claude and Codex both run on Cal\'s proxy. Each row shows Connected and Remove, and the line under it says "Own endpoint at proxy.example.com". The switch that lets other members use the login is on.',
+        'Claude and Codex both run on Cal\'s proxy. Each row shows Connected and Remove, and the line under it says "Own endpoint at proxy.example.com". The switch that lets the messages of other members use the login is on. Its hint names no images, also under Codex, because an own endpoint pays for no images.',
       rationale:
         'The account shows the kind and the host of an own endpoint, and never the key or the full address, because the address can hold a secret in its path or its query. The kind moves under the row with the host, so that a phone shows both in full. A new own endpoint login lets other members use it, like an API key, as Cal chose for decision 4 B on 9 November 2026. Its owner can turn the switch off at any time, as for the other kinds. A message of another member then starts a new session on the login of that member.',
       props: { form: 'none', ownEndpoint: 'connected' },

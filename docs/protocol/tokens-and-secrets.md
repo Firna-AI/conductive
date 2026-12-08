@@ -43,6 +43,8 @@ that doc says.
   - list the secrets of its org at any time, and run a command with the
     secrets that a grant allows while a turn of its workspace runs, as
     [Secret requests](secret-requests.md) says
+  - make an image with the [image login](image-calls.md#terms) of the
+    sender of a turn of its workspace, while that turn runs
 - [Agent tool access](agent-tool-access.md) states the reach of these
   calls and the rights that each write uses.
 - The token allows nothing else. It can never answer a request for a Mac
@@ -206,8 +208,13 @@ that doc says.
   renewals for each login. It saves the rotated refresh token before
   using the new access token. A refused renewal makes the login unusable
   with a cause, until the user signs in again.
-- A second OpenAI 401 after a successful renewal does the same. A late
-  401 for a token that a newer renewal or sign-in replaced saves no cause.
+- On the model gateway, a second OpenAI 401 after a successful renewal
+  does the same. In an image call, a 401 after a successful renewal does
+  the same only when the account check of OpenAI sends it. A refusal by
+  an image route alone changes no login state, as
+  [Renewal during a call](image-uploads.md#renewal-during-a-call) says.
+- A late 401 for a token that a newer renewal or sign-in replaced saves
+  no cause.
 - A concurrent 401 never ends a renewal in flight. It waits for the
   newer login as [the model gateway](model-gateway.md#how-the-agents-reach-the-gateway) says.
 - A copied login file was rejected. Its single-use refresh token would
@@ -227,7 +234,8 @@ that doc says.
   no subscription login. A later release of the agent program can then
   stop the tokens.
 - Risk: a revoked sign-in or a refused renewal stops later requests.
-  A second OpenAI 401 after renewal also stops them.
+  So does a second OpenAI 401 on the model gateway after renewal, or an
+  account check that refuses the renewed login in an image call.
   The member must sign in again. Sandbox code can still copy and spend
   the turn token while its turn runs.
 - Risk: an admin of a ChatGPT workspace can enforce Codex settings, such as
@@ -243,9 +251,12 @@ that doc says.
 - A user's personal logins serve all of that user's orgs (decision 21). An
   org login serves only the members of its org (org login decision 1 B).
 - The app uses a personal login only for the turns of the sessions that
-  its owner started on it. The one exception is that the Worker reads the
+  its owner started on it, with two exceptions. The Worker reads the
   model list of an own endpoint with its key, at the times that
-  [Own endpoint logins](own-endpoint-logins.md) gives.
+  [Own endpoint logins](own-endpoint-logins.md) gives. An OpenAI API key
+  or a ChatGPT sign-in also pays for the images of each turn that its
+  owner sends in an org where it is the default login of its owner, as
+  [Image calls](image-calls.md) says.
   The login itself never reaches a sandbox, as
   [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
   says. The GitHub token of a turn still belongs to its sender, as

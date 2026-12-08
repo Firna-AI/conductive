@@ -1,16 +1,24 @@
 //! Native runtime composition for workspace tools.
 
 use std::io::Read;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use reqwest::{Client, redirect::Policy};
+use reqwest::multipart::{Form, Part};
+use reqwest::{Client, RequestBuilder, redirect::Policy};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines, Stdin};
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
 use crate::error::{Error, ErrorResultExt, InputError, Result};
-use crate::ports::{Http, HttpRequest, HttpResponse, Runtime, Streams};
+use crate::images::files;
+use crate::ports::{
+    CheckedPng, Http, HttpRequest, HttpResponse, ImageCancellation, ImageFiles, ImageForm,
+    ImageFormat, Runtime, Streams,
+};
+
+const IMAGE_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Native HTTP transport, never following a redirect.
 pub struct NativeHttp(Client);
@@ -30,7 +38,7 @@ impl NativeHttp {
 #[async_trait]
 impl Http for NativeHttp {
     async fn send(&self, request: HttpRequest) -> Result<HttpResponse> {
-        let mut call = if let Some(body) = request.body {
+        let call = if let Some(body) = request.body {
             self.0
                 .post(&request.url)
                 .header("Content-Type", "application/json")
@@ -38,16 +46,50 @@ impl Http for NativeHttp {
         } else {
             self.0.get(&request.url)
         };
-        call = call.bearer_auth(request.token);
-        if let Some(turn) = request.turn_id {
-            call = call.header("X-Conductive-Turn-Id", turn);
-        }
-        let response = call.send().await.internal()?;
-        Ok(HttpResponse {
-            status: response.status().as_u16(),
-            body: response.text().await.internal()?,
-        })
+        send_authenticated(call, request.token, request.turn_id).await
     }
+
+    async fn send_image(&self, request: HttpRequest<ImageForm>) -> Result<HttpResponse> {
+        let metadata = serde_json::to_string(&request.body.request).internal()?;
+        let metadata = Part::text(metadata)
+            .mime_str("application/json")
+            .internal()?;
+        let mut form = Form::new().part("request", metadata);
+        for reference in request.body.references {
+            let (filename, mime) = match reference.format {
+                ImageFormat::Png => ("reference.png", "image/png"),
+                ImageFormat::Jpeg => ("reference.jpeg", "image/jpeg"),
+                ImageFormat::Webp => ("reference.webp", "image/webp"),
+            };
+            let part = Part::bytes(reference.bytes)
+                .file_name(filename)
+                .mime_str(mime)
+                .internal()?;
+            form = form.part("reference", part);
+        }
+        let call = self
+            .0
+            .post(request.url)
+            .timeout(IMAGE_TIMEOUT)
+            .multipart(form);
+        send_authenticated(call, request.token, request.turn_id).await
+    }
+}
+
+async fn send_authenticated(
+    call: RequestBuilder,
+    token: String,
+    turn_id: Option<String>,
+) -> Result<HttpResponse> {
+    let mut call = call.bearer_auth(token);
+    if let Some(turn) = turn_id {
+        call = call.header("X-Conductive-Turn-Id", turn);
+    }
+    let response = call.send().await.internal()?;
+    Ok(HttpResponse {
+        status: response.status().as_u16(),
+        body: response.text().await.internal()?,
+    })
 }
 
 /// Files, UUIDs, and polling for the installed program.
@@ -78,6 +120,26 @@ impl Runtime for NativeRuntime {
     }
     async fn wait(&self) {
         tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    async fn prepare_image(
+        &self,
+        reference_paths: Vec<PathBuf>,
+        out: Option<PathBuf>,
+        repository: Option<PathBuf>,
+    ) -> Result<ImageFiles> {
+        tokio::task::spawn_blocking(move || files::prepare(reference_paths, out, repository))
+            .await
+            .internal()?
+    }
+    async fn save_image(
+        &self,
+        destination: PathBuf,
+        png: CheckedPng,
+        cancellation: ImageCancellation,
+    ) -> Result<()> {
+        tokio::task::spawn_blocking(move || files::save(&destination, png, cancellation))
+            .await
+            .internal()?
     }
 }
 

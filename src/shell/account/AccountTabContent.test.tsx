@@ -124,7 +124,7 @@ describe('AccountTabContent', () => {
     await settle()
     const [claude, codex] = listItems(view.innerHTML, 'Agents')
     expect(textOf(claude)).toBe(
-      'Claude Connected Subscription token Remove Let other members use this login Their messages in your sessions start a new session.',
+      "Claude Connected Subscription token Remove Let other members' messages use this login Their messages in your sessions start a new session. Agents in turns you start can still use this login when another member's message asks.",
     )
     expect(buttonsOf(claude)).toEqual([
       { label: 'Remove Claude', disabled: false },
@@ -150,7 +150,7 @@ describe('AccountTabContent', () => {
     )
     await settle()
     expect(codexItem(view)).toBe(
-      `Codex ${copy.signedOut} ChatGPT plan Remove ${cause} ${copy.signInAgain} Let other members use this login Their messages in your sessions start a new session.`,
+      `Codex ${copy.signedOut} ChatGPT plan Remove ${cause} ${copy.signInAgain} Let other members' messages use this login Their messages in your sessions start a new session. Agents in turns you start can still use this login when another member's message asks, for example to make images.`,
     )
   })
 

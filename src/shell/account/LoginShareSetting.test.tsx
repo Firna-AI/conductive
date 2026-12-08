@@ -25,8 +25,12 @@ import { AccountTabContent } from './AccountTabContent'
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const path = agentLoginPath('claude')
-const sharedHint = 'Their messages in your sessions use this login.'
-const keptHint = 'Their messages in your sessions start a new session.'
+const claudeKept =
+  "Their messages in your sessions start a new session. Agents in turns you start can still use this login when another member's message asks."
+const claudeShared =
+  "Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks."
+const codexShared =
+  "Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks, for example to make images."
 const notSaved = 'Not saved. The request failed. Try again.'
 
 /** The Claude login of the fixtures after other members may use it. */
@@ -39,7 +43,14 @@ const sharedClaude = {
 }
 
 function shareSwitch(agent: 'Claude' | 'Codex'): HTMLElement {
-  return byRole('switch', `${agent} Let other members use this login`)
+  return byRole('switch', `${agent} Let other members' messages use this login`)
+}
+
+/** How many elements show each hint: Claude off, Claude on, Codex on. */
+function hintCounts(): number[] {
+  return [claudeKept, claudeShared, codexShared].map(
+    (hint) => queryAllByText(hint).length,
+  )
 }
 
 /** What a share switch shows: its value, and whether it takes a change. */
@@ -66,7 +77,7 @@ async function account(server: FakeApiServer, fetch?: FetchLike) {
 }
 
 describe('the share setting of an agent login', () => {
-  test('a change shows at once, saves the opposite no-reuse value, and shows the saved value', async () => {
+  test('a change shows at once, saves the opposite no-reuse value, and shows the saved value with its hint, which names images only under the Codex API key', async () => {
     const server = new FakeApiServer()
     const held = new HeldRequests(server)
     server.json('PATCH', path, sharedClaude)
@@ -75,9 +86,7 @@ describe('the share setting of an agent login', () => {
     const before = {
       claude: shown('Claude'),
       codex: shown('Codex'),
-      hints: [queryAllByText(keptHint), queryAllByText(sharedHint)].map(
-        (found) => found.length,
-      ),
+      hints: hintCounts(),
     }
     await press(shareSwitch('Claude'))
     const saving = shown('Claude')
@@ -89,19 +98,19 @@ describe('the share setting of an agent login', () => {
       request: requestLines(server).at(-1),
       body: await server.requests.at(-1)?.json(),
       after: shown('Claude'),
-      hints: queryAllByText(sharedHint).length,
+      hints: hintCounts(),
       login: app.account.login('claude'),
     }).toEqual({
       before: {
         claude: { on: false, locked: false },
         codex: { on: true, locked: false },
-        hints: [1, 1],
+        hints: [1, 0, 1],
       },
       saving: { on: true, locked: true },
       request: `PATCH ${path}`,
       body: { noReuse: false },
       after: { on: true, locked: false },
-      hints: 2,
+      hints: [0, 1, 1],
       login: sharedClaude,
     })
   })
@@ -136,7 +145,10 @@ describe('the share setting of an agent login', () => {
       'Connect of Claude',
     )
     expect(
-      queryByRole('switch', 'Claude Let other members use this login'),
+      queryByRole(
+        'switch',
+        "Claude Let other members' messages use this login",
+      ),
     ).toBeNull()
   })
 })

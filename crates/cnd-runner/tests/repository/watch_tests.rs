@@ -1,4 +1,4 @@
-//! Native watches cover new directories, index writes, and a live folder after restore.
+//! Native watches cover repository changes, restore, and unreadable folders.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -20,8 +20,10 @@ use cnd_runner_interface::file_changes::ChangeKind;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
 use tokio::sync::mpsc;
+use tracing::subscriber::set_default;
 
 use super::support::Fixture;
+use super::watch_support::{UnreadableFolder, WarningLog};
 
 struct Events(mpsc::UnboundedSender<RunnerEvent>);
 #[async_trait]
@@ -34,19 +36,22 @@ impl EventEmitter for Events {
     }
 }
 
-struct TrackingDriver(mpsc::UnboundedSender<PathBuf>);
+struct TrackingDriver {
+    driver: LinuxWatchDriver,
+    opened: mpsc::UnboundedSender<PathBuf>,
+}
 #[async_trait]
 impl WatchDriver for TrackingDriver {
     async fn open(&self, root: PathBuf) -> Result<Arc<dyn RepositoryWatch>> {
-        let watcher = LinuxWatchDriver.open(root.clone()).await?;
-        self.0.send(root).unwrap();
+        let watcher = self.driver.open(root.clone()).await?;
+        self.opened.send(root).unwrap();
         Ok(watcher)
     }
     async fn exists(&self, marker: PathBuf) -> bool {
-        LinuxWatchDriver.exists(marker).await
+        self.driver.exists(marker).await
     }
     async fn delay(&self, duration: Duration) {
-        LinuxWatchDriver.delay(duration).await;
+        self.driver.delay(duration).await;
     }
 }
 
@@ -84,7 +89,10 @@ async fn watches_new_directory_and_index_and_reopens_the_live_repository_after_r
     let (opened, mut roots) = mpsc::unbounded_channel();
     let marker = h.root.parent().unwrap().join("runtime/restore-ended");
     let watches: Arc<dyn ReportWatches> = Arc::new(ReportWatchService::new(
-        Arc::new(TrackingDriver(opened)),
+        Arc::new(TrackingDriver {
+            driver: LinuxWatchDriver::default(),
+            opened,
+        }),
         files.clone(),
         None,
         h.root.clone(),
@@ -121,4 +129,64 @@ async fn watches_new_directory_and_index_and_reopens_the_live_repository_after_r
     changed(&mut events, "after-restore.txt", ChangeKind::Untracked).await;
     watches.close().await;
     assert!(roots.try_recv().is_err());
+}
+
+/// Wait for one native event with a hang guard.
+async fn watch_change(watch: &dyn RepositoryWatch) -> Result<()> {
+    tokio::time::timeout(Duration::from_secs(30), watch.changed())
+        .await
+        .expect("repository watch hang guard")
+}
+
+/// Both startup and restore open a watch on the existing tree.
+#[tokio::test(flavor = "current_thread")]
+async fn opens_watch_and_reports_changes_beside_an_unreadable_folder() {
+    let root = tempfile::tempdir().unwrap();
+    let readable = root.path().join("open");
+    std::fs::create_dir(&readable).unwrap();
+    let unreadable = UnreadableFolder::create(root.path().join("unreadable"));
+
+    let warnings = WarningLog::default();
+    let watch = {
+        let _subscriber = set_default(warnings.clone());
+        LinuxWatchDriver::default()
+            .open(root.path().to_owned())
+            .await
+    };
+    let opened = watch.as_ref().map(|_| ());
+    assert!(matches!(opened, Ok(())), "{opened:?}");
+    warnings.assert_one_for(unreadable.path());
+    let watch = watch.unwrap();
+
+    std::fs::write(readable.join("file.txt"), b"change").unwrap();
+    let result = watch_change(watch.as_ref()).await;
+    assert!(matches!(result, Ok(())), "{result:?}");
+}
+
+/// A denied folder leaves later folder events in the same batch available to process.
+#[tokio::test(flavor = "current_thread")]
+async fn reports_later_changes_after_a_new_unreadable_folder() {
+    let root = tempfile::tempdir().unwrap();
+    let parent = root.path().join("open");
+    std::fs::create_dir(&parent).unwrap();
+    let watch = LinuxWatchDriver::default()
+        .open(root.path().to_owned())
+        .await
+        .unwrap();
+
+    let unreadable = UnreadableFolder::create(parent.join("unreadable"));
+    let sibling = parent.join("sibling");
+    std::fs::create_dir(&sibling).unwrap();
+
+    let warnings = WarningLog::default();
+    let result = {
+        let _subscriber = set_default(warnings.clone());
+        watch_change(watch.as_ref()).await
+    };
+    assert!(matches!(result, Ok(())), "{result:?}");
+    warnings.assert_one_for(unreadable.path());
+
+    std::fs::write(sibling.join("file.txt"), b"change").unwrap();
+    let result = watch_change(watch.as_ref()).await;
+    assert!(matches!(result, Ok(())), "{result:?}");
 }

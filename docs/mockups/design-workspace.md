@@ -78,8 +78,8 @@ bars of the cloud computer, and the menu of the header state.
   at the pointer, through `PointMenu` in `src/components/common/`, and
   Shift+F10 and the Menu key open it below a focused row. A long press on
   a phone opens it as a sheet with the name of the row as its title. The
-  menu holds Add to chat, a line, then Copy path, and no row has a button
-  for it. Copy path copies the path from the root of the repository, with
+  menu holds Add to chat, a line, Download, or Download as zip on a
+  folder, a line, then Copy path, and no row has a button for it. Copy path copies the path from the root of the repository, with
   no final slash, and a toast gives its result, in the words of Copy link.
   Add to chat puts the chip of the file or the folder in the message field
   of the session tab that the member saw last, and shows that tab. On

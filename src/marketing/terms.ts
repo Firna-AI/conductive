@@ -65,13 +65,13 @@ export const termsDocument: LegalDocument = {
             when that build succeeds, and the old account until then.
             Existing workspaces keep their accounts. You need no account or
             key of your own for them.`,
-          text`Each session keeps one agent login: its starter's personal
-            login or the org login. Your usable personal login comes first
-            for a new session. If you have none, the session uses the org
-            login when available. An admin can turn on Use for every member
-            to give the org login priority for new sessions. If the org
-            login cannot be used, your usable personal login serves instead.
-            Older sessions keep their login.`,
+          text`Each session keeps one agent login for model requests. It
+            uses its starter's personal login or the org login. Your usable
+            personal login comes first for a new session. If you have none,
+            the session uses the org login when available. An admin can turn
+            on Use for every member to give the org login priority for new
+            sessions. If the org login cannot be used, your usable personal
+            login serves instead. Older sessions keep their login.`,
           text`A member whom the org login serves needs no personal login.
             Each automation run follows the same login rule as a new session
             of its owner.`,
@@ -94,6 +94,18 @@ export const termsDocument: LegalDocument = {
             supported agent software. Agent settings in the repository can
             send the model requests of the agents to another
             address instead.`,
+          text`Agents powered by Claude and Codex can make images with
+            OpenAI's gpt-image-2.6-sunburst or gpt-image-2.6-flare, chosen
+            by the call. The default is gpt-image-2.6-sunburst. The image
+            tool uses the sender's default Codex login in the org. The sender
+            is the member whose message started the turn. That default must
+            be a usable OpenAI API key or ChatGPT sign-in. ${productName}
+            passes each reference image to OpenAI as it arrives and keeps no
+            copy of those images. The login stays outside the cloud computer.`,
+          text`OpenAI bills the account of an API key per image. A ChatGPT
+            sign-in uses the image limits of the member's plan. An org API
+            key pays for images when it is the sender's default Codex
+            login, including in Claude sessions.`,
           text`Keep your keys and logins safe. Connect only accounts that you
             have permission to use. If a key or login is exposed, revoke it
             with its provider and remove or replace it in ${productName}.`,

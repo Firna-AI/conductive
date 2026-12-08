@@ -13,9 +13,10 @@ the way back to `app/settings`. Its child pages:
 
 - `app/account/agents` shows the Agents tab, with Claude connected by a
   subscription token and Codex by an API key. The user asked for this tab
-  on 13 November 2026. Its `org-login` and `every-member` variants have the
-  line of the org login of Acme under Claude, as
-  [org logins](catalogue-org-logins.md) gives.
+  on 13 November 2026. Its `codex-not-shared` variant has the share switch
+  of the Codex API key off, with the hint that names images. Its
+  `org-login` and `every-member` variants have the line of the org login
+  of Acme under Claude, as [org logins](catalogue-org-logins.md) gives.
 - `app/account/preferences` shows the Preferences tab. It starts with the
   Favourites section, as `app/model-favourites/preferences` gives. The New
   workspaces section follows, from decision 142 of PR #73: Model and

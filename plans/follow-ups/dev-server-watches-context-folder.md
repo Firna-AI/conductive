@@ -24,6 +24,7 @@
   - On the same machine, the other folders that Vite never serves held these files: `target/`, the Rust build output, 17,371 files in 2,628 folders, `.wrangler/` 26 files, `.astro/` 4 files, and `.mokly-export-reservations/` 1 file. Git ignores all four (`.gitignore`).
   - Git also ignores `coverage/` (`.gitignore:22`) and `desktop/dist/`, the build output of the Mac app (`desktop/.gitignore:2`). Neither existed on that machine, and Vite would watch both.
   - Without these folders, the context folder, and the mockup build, Vite watches about 9,298 files in 776 folders of that checkout.
+  - Each program of the user shares the 65,536 file watchers, and the sandbox runner watches the repository too. So Vite can make the watch of the runner fail, and the runner can make Vite fail. Since branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` merged, a failed watch no longer stops the runner. The runner then scans the repository about every 30 seconds until its watch works again, so the file lists of the app still update, but later, as `docs/protocol/repository-watch.md` says. A fix here leaves more watches for the runner.
 - **Problem:** Vite watches every file of the repository, also the context folder, the mockup build, and the Rust build output. So a workspace with many agent notes, a mockup build, or a Rust build runs out of file watchers. Then Vite stops at once, or it starts without a watch on the files past the limit.
 - **Impact if no action:** Members and agents cannot run `npm run dev` in a busy workspace, or they get no reload for some files, so they cannot check UI work in the browser.
 - **Root question:** How does the dev server watch only the files that it serves?
@@ -38,6 +39,5 @@
 - **Previous examples:** `plans/follow-ups/dev-server-file-watch-limit.md`: on 18 November 2026, the dev server ran out of file watchers on paths under `docs/mockups/src/entries/`.
 - **Related:**
   - `plans/follow-ups/dev-server-file-watch-limit.md` has the same symptom, ENOSPC from the dev server, with no confirmed owner of the watchers. This item names folders that Vite watches without need, so option B here can settle the investigation of that item.
-  - `plans/follow-ups/repository-watcher-stops-after-one-error.md`: the same cause. Each program of the user shares the 65,536 file watchers, and the runner watches the repository too. So Vite can make the watcher of the runner fail, and the runner can make Vite fail.
 - **Recommendation:** B. It keeps the reload, and Vite then watches about 9,298 files of a checkout, far below the limit of 65,536.
 - **Action:** fix after merge, apply B, because the change is in the dev setup, outside the branches that found it.

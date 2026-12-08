@@ -1,0 +1,43 @@
+# Four module roots hold function bodies
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the `Outside the scope` list of the review of pull request #728, the check of its finding 6, and the check of this item.
+- **Location:**
+  - `crates/cnd-runner/src/_tests_/watcher/mod.rs`: three tests at lines 20, 56, and 75, with their attributes at lines 19, 55, and 74, and their imports at lines 12 to 17.
+  - `crates/cnd-cli/tests/support/mod.rs`: the alias `TestResult` (line 20), the function `archive` (line 22), the type `Server` (line 38) with its `impl` block (line 46), and the type `LocalClient` (line 106) with its `impl` block (line 112). Its callers are `crates/cnd-cli/tests/update/checks_tests.rs` (line 16), `lifecycle_tests.rs` (line 16), and `repair_tests.rs` (line 15).
+  - `crates/cnd-cli/src/disk_command.rs`: it sits beside the folder `disk_command/`, declares five child modules (lines 18 to 22), and holds `execute` (line 40), `run` (line 48), an `impl` block (line 120), and `read_optional` (line 129).
+  - `crates/cnd-runner/src/runtime.rs`: it sits beside the folder `runtime/`, declares `connection` (line 20), and holds `impl RunnerCore` (line 74) and `impl Runner for RunnerCore` (line 115).
+  - `.github/workflows/ci.yml`, the `Rust gate` job, for options B and C.
+- **Reason:** `main` had these bodies before the change that found them, and that change moved only the two restore tests of the watcher.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Module root:** the file that declares the child modules of a directory module: a `mod.rs`, a `lib.rs`, a `bin.rs`, or a `foo.rs` that sits beside a folder `foo/`.
+  - **Leaf file:** a file of a directory module that holds code, such as a `*_tests.rs` file under `_tests_/`, or `download.rs` beside a `mod.rs`.
+- **Background:**
+  - The reference `references/files-and-modules.md` of the shared `rust` skill keeps `lib.rs`, `mod.rs`, and `bin.rs` as thin module roots: doc comments, module declarations, imports, and intentional type exports only, with no function bodies or `impl` blocks. It also says to move a split `foo.rs` to `foo/mod.rs`, and not to keep `foo.rs` beside `foo/*.rs`. Its `references/testing.md` puts test functions in leaf test files. Both references live in the shared skills, outside this repository.
+  - The watcher test root holds `debounce_resets_and_port_ticks_keep_their_schedule_after_scan_completion`, `shutdown_prevents_marker_repair_and_debounce_and_cannot_restart`, and `each_new_org_skills_copy_rescans_the_skills_until_shutdown`. The imports of lines 12 to 17 must move with them, because `cargo clippy --workspace --all-targets -- -D warnings` rejects unused imports.
+  - The items of the `cnd-cli` test support are `pub(super)`. In a leaf file under `support/` they need `pub(crate)`, as in `download.rs` and `locking.rs`. The rule also says not to add a re-export to keep old import paths, so the three callers change their imports.
+  - The rule names `bin.rs`, not `main.rs`, so this item leaves the bodies of `main.rs` files, such as `execute` in `crates/cnd-release/src/main.rs`, out.
+  - Test attributes under `crates/` take five forms: `#[tokio::test]`, `#[test]`, `#[tokio::test(start_paused = true)]`, `#[tokio::test(flavor = "current_thread")]`, and `#[tokio::test(flavor = "multi_thread", worker_threads = 2)]`. The three watcher tests use the third form.
+  - No other `mod.rs`, `lib.rs`, or `main.rs` under `crates/` holds a test.
+- **Problem:** Four module roots hold function bodies or `impl` blocks, against the rule of the `rust` skill. Later changes add to them: pull requests #659 and #728 each put a new test in the watcher root beside the existing tests, while #727 put its eight new watcher tests in leaf files.
+- **Impact if no action:** More tests and helpers can collect in these roots, and the later moves grow.
+- **Root question:** How do the module roots of the crates hold only doc comments, module declarations, imports, and intentional type exports?
+- **Options:**
+  - **A.** Move the bodies to leaf files. The three watcher tests and their imports go to a leaf test file, and the root keeps its doc comment and its `#![allow(clippy::unwrap_used)]` line. `TestResult`, `archive`, `Server`, and `LocalClient` go to leaf files under `crates/cnd-cli/tests/support/` with `pub(crate)` items, and the three callers import them from there. `disk_command.rs` moves to `disk_command/mod.rs`, and `runtime.rs` to `runtime/mod.rs`, each with its bodies in a leaf file. Each name, each assertion, and each behaviour stays. The risk is a merge conflict with another branch that edits the two production files. Effort: Medium.
+  - **B.** Do A, and add a step to the `Rust gate` job that fails when a module root holds a test attribute, that is an attribute that starts with `#[test` or `#[tokio::test`. It catches only the test part of the class. It is a new gate, so it needs the user. Effort: Medium.
+  - **C.** Do A, and add a step to the `Rust gate` job that fails when a module root holds an `fn` with a body or an `impl` block, or when a `foo.rs` sits beside a folder `foo/`. It catches the whole class, also in the `cnd-cli` test support, which holds no test. It is a new gate, so it needs the user. Effort: Medium.
+  - **D.** Leave them. The four roots keep giving an example to copy. Effort: Small.
+- **Left out:** None.
+- **Wider fix:** C, a detection fix for the whole class. It is blocked, because a new gate needs the user. The rule of the `rust` skill is in force, but #659 and #728 still added tests to the watcher root.
+- **Previous examples:**
+  - Commit `a20746b99` (pull request #342, 16 November 2026) put three tests in the watcher root and wrote `crates/cnd-cli/tests/support/mod.rs`.
+  - Commit `29e64a957` (pull request #659, 23 November 2026) added a fourth test to the watcher root.
+  - Commit `cc6a38f09` (pull request #643, 22 November 2026) added `runtime/connection.rs` beside `runtime.rs`.
+  - Commit `27d9595fe` (pull request #704, 27 November 2026) wrote `disk_command.rs` beside `disk_command/`.
+  - Commit `73f467062` (pull request #728) added a fifth test to the watcher root, and its review moved it with its restore sibling to `restore_tests.rs`.
+- **Related:** `plans/follow-ups/idle-update-live-check.md` names `crates/cnd-runner/src/runtime.rs` in its **Location**. Option A moves that file to `runtime/mod.rs`, so the change that lands second updates the path.
+- **Recommendation:** A. It removes the four examples with no new gate. C best protects the codebase, but it needs the user.
+- **Action:** fix after merge, apply A, because the bodies are outside the change that found them.

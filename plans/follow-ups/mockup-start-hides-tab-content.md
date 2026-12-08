@@ -12,7 +12,7 @@
   - **`filePlaceholder`:** the catalogue helper that chooses what a file, diff, or skill tab shows in place of its content while the sandbox does not run.
   - **`contentState`:** the app helper in `src/shell/workspace/sandbox-view.ts` that gives the wait of a start while a Resume runs, or else the panel.
 - **Background:**
-  - In the app, a file or diff tab keeps the file that it shows while the sandbox is stopped or starts. It shows the state of the sandbox only when it has no content (`docs/protocol/workspace-tools.md:180-186`). A skill tab acts the same (`docs/protocol/skill-tabs.md:223-233`).
+  - In the app, a file or diff tab keeps the file that it shows while the sandbox is stopped or starts. It shows the state of the sandbox only when it has no content (`docs/protocol/workspace-tools.md:157-163`). A skill tab acts the same (`docs/protocol/skill-tabs.md:223-233`).
   - The app keeps the shown content when `replacesShownFile` is false, and it is false for a start (`src/ui/components/workspace/sandboxNoticeState.ts:74-85`).
   - The app holds this rule in three places:
     - `pagePlaceholder` gives the state of the sandbox for a page, through `contentState` (`page-placeholder.tsx:13-24`).

@@ -112,6 +112,8 @@ export function createCodexFactory(
         ...codexStdioServer('conductive', WORKSPACE_TOOLS_MCP),
         '-c',
         `mcp_servers.conductive.env_vars=${JSON.stringify(Object.values(TOOL_ENV))}`,
+        '-c',
+        'mcp_servers.conductive.tool_timeout_sec=600',
         ...(computer ? codexStdioServer('computer', computer) : []),
       ]
       rpc = new JsonRpc(

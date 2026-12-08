@@ -8,6 +8,7 @@ import { readConnectionAccess } from '../security/connection-access'
 import { SecretRequestRecords } from '../secrets/request-records'
 import { readSessionCapabilities } from '../secrets/session-capabilities'
 import { resolveDefaultLogin } from './default-login'
+import { resolveImageLogin } from './image-login'
 import { loginResolver } from './login-access'
 import {
   readLoginMetadata,
@@ -59,6 +60,8 @@ export function chatDependencies(
         id,
         sessionId,
       ),
+    hasImageLogin: async (id, senderId) =>
+      (await resolveImageLogin(env, id, senderId)) !== null,
     readRepository: (id) => readRunnerRepository(env.DB, id),
     readCommitAuthor: async (userId) => {
       const user = await readUser(env.DB, userId)

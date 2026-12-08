@@ -25,11 +25,14 @@ sorts below every release.
 
 The commands are `runner`, `runner memory-resume`, `relay`, `mcp`,
 `git-credential`, `update`, `disk`, `workspaces`, `sessions`, `messages`,
-`sections`, `repositories`, `models`, `previews`, `mac`, `secrets`, and
-`services`. The workspace commands and
-`mcp` run 27 Worker calls and five local service calls in
-[cnd-tools](../cnd-tools/README.md). They preserve the Worker replies and
-refusal codes. `relay` serves previews through [cnd-relay](../cnd-relay/README.md).
+`sections`, `repositories`, `models`, `previews`, `mac`, `secrets`, `images`,
+and `services`. The workspace commands and
+`mcp` run 28 Worker calls and five local service calls in
+[cnd-tools](../cnd-tools/README.md). They preserve Worker refusal codes.
+`relay` serves previews through [cnd-relay](../cnd-relay/README.md).
+`images generate` uses the Codex login of an active turn to save a PNG
+and return its absolute path and pixel dimensions. It checks the output
+folder before making the request. It decodes the PNG before it saves it.
 `secrets list` returns metadata only. `secrets run --secret NAME -- <command>`
 puts approved values only in that command's environment. It keeps stdin,
 filters exact copies from stdout and stderr, and returns the child's exit status.
@@ -281,6 +284,7 @@ The musl build needs a C compiler for musl. On Ubuntu, install the
 - [system_install_tests.rs](tests/system_install_tests.rs) executes the system installer with stub commands and checks the relay restart.
 - [cli_tests.rs](src/_tests_/cli_tests.rs) checks relay and runner argument parsing.
 - [secret_command_tests.rs](tests/secret_command_tests.rs) checks the native secret routes, turn header, and filtered CLI streams.
+- [image_command_tests.rs](tests/image_command_tests.rs) checks the image CLI and MCP tool against a local Worker fixture.
 
 ### Related Docs
 

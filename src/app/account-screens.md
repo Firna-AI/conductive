@@ -63,10 +63,16 @@ agent login forms, and model lists in the web app.
   shows a notice with Try again and no number.
 - The account of the Mac app adds This Mac as its sixth tab, after Stats. A browser shows General at its address and asks no Mac.
 - Each connected login of the account shows its share switch, "Let other
-  members use this login", and Get started shows none. The switch saves
-  at once through `AccountModel.setNoReuse`. While it saves, it shows the
-  new value and takes no other change. A failed save shows its cause under
-  the switch until the next change, and the switch shows the saved value.
+  members' messages use this login", and Get started shows none. The hint
+  under the switch says what its value does. It also says that agents in
+  turns that the user starts can still use the login when another member's
+  message asks, with images as the example under an OpenAI API key or a
+  ChatGPT sign-in of Codex, as
+  [The share setting](../../docs/protocol/share-setting.md) says. The
+  switch saves at once through `AccountModel.setNoReuse`. While it saves,
+  it shows the new value and takes no other change. A failed save shows its
+  cause under the switch until the next change, and the switch shows the
+  saved value.
   A save or a Remove of the same login that starts while the switch saves
   waits until the share change ends. Then its own answer shows last, so a
   removed login stays removed, as [Login data](login-data.md#rules) says.

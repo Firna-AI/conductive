@@ -9,6 +9,7 @@ import {
   text,
   type LegalDocument,
 } from './legal-text'
+import { privacyImagesSection } from './privacy-images'
 import { privacyRecipientsSection } from './privacy-recipients'
 import { privacySkillsSection } from './privacy-skills'
 import { privacyUsesSection } from './privacy-uses'
@@ -19,13 +20,14 @@ import { privacyUsesSection } from './privacy-uses'
  * and the protocol docs. Both legal pages share the operator details and
  * contact address. The section on what the product uses, and why, is in
  * `privacy-uses.ts`. The recipients of that data are in
- * `privacy-recipients.ts`.
+ * `privacy-recipients.ts`. The image generation section is in
+ * `privacy-images.ts`.
  */
 export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 7 December 2026.`,
+  it uses it, and who gets it. Effective date: 8 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -43,6 +45,7 @@ export const privacyDocument: LegalDocument = {
     },
     privacyUsesSection,
     privacyRecipientsSection,
+    privacyImagesSection,
     privacySkillsSection,
     {
       title: 'Transfers to other countries',
@@ -73,13 +76,16 @@ export const privacyDocument: LegalDocument = {
             approve transfers to countries in the European Economic Area.
             Other provider operations can involve processing outside that
             area.`,
-          text`For a Claude subscription, ChatGPT plan, or provider API key, Anthropic or OpenAI processes agent requests under
-            the agreement for the connected account that the session uses.
+          text`For a Claude subscription, ChatGPT plan, or provider API key,
+            Anthropic or OpenAI processes model requests under the agreement
+            for the connected account that the session uses. OpenAI processes
+            image requests under the agreement for the account of the sender's
+            default Codex login in the org.
             Their published privacy and data processing terms describe
             adequacy approvals, standard contractual clauses, and the UK
             Addendum where they apply.`,
           text`For an own endpoint login, the chosen endpoint processes
-            agent requests where its owner runs it. Its terms and privacy
+            model requests where its owner runs it. Its terms and privacy
             notice govern that processing.`,
         ),
         paragraph`For copies of the published safeguards named above,
@@ -111,6 +117,9 @@ export const privacyDocument: LegalDocument = {
         paragraph`Removing a workspace from the list keeps its chat history
           until the org is deleted. A direct link or a chat link still opens
           its read-only chat.`,
+        paragraph`The image tool saves each generated image on the workspace's
+          cloud computer. ${productName} keeps no copy when it sends the image
+          to the workspace.`,
         paragraph`${productName} keeps each attached file until the cloud
           computer of its workspace has it and its first start succeeds.
           It then deletes its own copy. The file stays in the cloud computer.

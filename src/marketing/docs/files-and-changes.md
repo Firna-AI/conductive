@@ -1,6 +1,6 @@
 ---
 title: Files and changes
-description: Read repository files, preview HTML pages, inspect branch changes, copy paths or content, and add files to chat.
+description: Read repository files, preview HTML pages, inspect branch changes, copy paths or content, download files and folders, and add files to chat.
 group: Work
 order: 30
 ---
@@ -83,7 +83,7 @@ The picture shows no outside images or fonts, and runs no script of the file.
 Other binary files offer **Download** so you can open them with another application.
 The file view also offers **Download** if the browser cannot draw an image within the read limit.
 
-You can read files, copy content or paths, and add files or folders to chat.
+You can read files, copy content or paths, download files or folders, and add files or folders to chat.
 To change a file, ask the agent or use **Terminal**.
 
 You can open a file from its chip in an agent reply.
@@ -179,10 +179,33 @@ The menu leaves it out for deleted files in **Changes**.
 It also leaves it out while a cloud computer status bar replaces the message field, such as while the computer is stopped.
 It also leaves it out until the chat of the workspace loads.
 
-A row whose path label hides a secret value offers neither item.
+A row whose path label hides a secret value offers none of the menu items.
 A right click on that row opens the browser's own menu.
 
 - [Mention a repository file in a message](/docs/sessions-and-chat#mention-a-repository-file)
+
+## Download a file or folder
+
+Use a row's menu in **All files** or **Changes**, as for **Copy path**.
+
+- On a file row, select **Download** to save the file.
+- On a folder row in **All files**, select **Download as zip** to save the folder as one zip file, such as `checkout.zip`.
+
+The zip holds each file and folder that **All files** lists inside the folder.
+While it builds, a notice says **Zipping checkout…**. Select **Cancel** to stop it.
+When it is saved, the notice says **Downloaded checkout.zip**.
+
+The zip leaves out files over the 5 MiB read limit and files whose path label hides a secret value.
+The notice says how many files it left out.
+If **All files** does not list every file, the notice says that the zip holds only the listed files.
+A folder over 1 GiB, or with more than 65,535 files and folders, does not download as a zip.
+If a file read fails for another reason, such as a cloud computer that stops, nothing is saved and the notice says **The folder didn't download. Try again.**
+
+The menu offers **Download** only while the cloud computer runs.
+It leaves it out for deleted files in **Changes**.
+Downloaded files and folders do not hide secret values in file content.
+
+- [Understand environment values](/docs/security#understand-environment-values)
 
 ## Keep a file open
 

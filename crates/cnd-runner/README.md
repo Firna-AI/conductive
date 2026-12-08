@@ -19,7 +19,8 @@ The `conductive runner` command composes this crate. The installed service runs 
 - Send bounded file reports, stable listening-port reports, and agent skill reports.
 - Keep private skill paths in memory and supply explicit Codex skills on each send.
 - Read skill text by agent and name through the private SDK helper.
-- Watch recursive repository changes and repair watches after a restore.
+- Watch recursive repository changes, and open the watch again after a restore.
+- Retry the folders that the watch skipped, and scan on a timer while the watch fails.
 - Prepare ignored context storage, including linked Git worktrees.
 - Run independent sessions through private Node SDK helper processes.
 - Copy the public org skills repository in the background and retain complete snapshots for agent starts.
@@ -206,8 +207,22 @@ run while one watch refresh waits. Later watch refreshes share that waiting
 scan. Requests with command IDs keep their own scans. At shutdown, the
 watcher stops waiting for refreshes. The file reporter cancels its active
 capture and skips waiting scans. A canceled capture saves no report or
-receipt. Restore polling reopens the live repository path once. Port scans
-run on an independent two-second timer.
+receipt. Port scans run on an independent two-second timer.
+
+Restore polling checks the restore marker each second until it exists. Then
+the watcher opens the watch of the live repository folder again once, and
+scans once. A watch error does not end the polling.
+
+A walk skips each folder that the runner cannot read, with each folder below
+it. `LinuxWatchDriver` keeps the warned folders for all the watches that it
+opens, so each skipped folder warns once until it gets its watch. The watcher
+walks the skipped folders again about every 30 seconds, and change events do
+not delay a waiting retry. A watch error never stops the runner, also at the
+start. A denied or a vanished folder is not a watch error. On any other
+error, the watcher closes the watch and scans once, except at the start,
+where the scan of each connect does that work. It then tries the watch every
+30 seconds, with one scan at each try, until a try works.
+[Repository watch](../../docs/protocol/repository-watch.md) gives the rules.
 
 [Services](../../docs/protocol/services.md) run outside every turn.
 The executable composes one [native manager](../cnd-services/README.md)
@@ -253,6 +268,8 @@ link. The emitter supplies the latest welcome's changes delta support.
 Compose `PortReporter` with a `PortScanner`. Give `ReportCommandHandler`
 these reporters, the loaded store, and the next agent command handler.
 Optionally supply `ReportWatchService` with a `WatchDriver`.
+Make one `LinuxWatchDriver::default()` for each round, as the CLI does.
+The watches that it opens then share one set of warned folders.
 The startup hook prepares context storage before the next handler removes stale agent credentials.
 The connection handler reserves its initial scan before returning its future.
 Its startup hook starts watches before the first connection attempt.
@@ -276,7 +293,10 @@ When `CONDUCTIVE_DISK_LINE_BYTES` is set, new instructions explain the
 disk limit and tell agents to remove build output they can rebuild.
 
 Helper handoffs retain the first turn's token, author, tool context, conversation,
-and background deadline. Result lists resolve only their named inputs.
+and background deadline. Tool context includes the optional image tool flag.
+The runner takes it from the command that started the turn.
+[Runner agent tools](../../runner/agent-tools.md#image-generation) gives the agent settings.
+Result lists resolve only their named inputs.
 An empty ordinary result resolves all sent inputs. A wake-up resolves none.
 Claude background work can keep a turn open for thirty days from its first
 wait. Member input during a wait resets the deadline from its receipt time.
@@ -307,6 +327,9 @@ temporary folders.
 Connection-loop tests hold message processing after receipt and control report completion.
 Timer tests use paused Tokio time. Integration tests use temporary real Git
 repositories, native watches, a controlled disk, and an in-memory endpoint.
+The watcher unit tests drive a fake watch.
+The native watch permission tests remove `CAP_DAC_OVERRIDE` and
+`CAP_DAC_READ_SEARCH` from the test thread, so they run in full also as root.
 Turn tests use controlled helper and repository boundaries. Helper transport
 tests start a small Node 24 fixture through real private pipes. No test needs
 an agent login or a cloud computer.
@@ -370,7 +393,11 @@ and connection drops. It does not run the Worker.
 - [proc.rs](src/ports/proc.rs): `ProcPortScanner` captures Linux listeners and complete cached labels.
 - [reporter.rs](src/skills/reporter.rs): `SkillReporter` orders discovery and saves complete bounded skill reports.
 - [helper.rs](src/skills/helper.rs): `NodeSkillScanner` reads private metadata, with the leased org skills copy, and `SkillHelpers` supplies current Codex paths.
-- [service.rs](src/watcher/service.rs): `ReportWatchService` owns watch debounce, restore repair, and port timing.
+- [service.rs](src/watcher/service.rs): `ReportWatchService` starts the watch loop, the port timer, and the org skills scans, and its `start` never fails on a watch error.
+- [monitor.rs](src/watcher/monitor.rs): `Monitor` runs the watch loop: the 100 ms debounce, the restore poll, the folder retry, and the timed scans and watch tries while no watch works.
+- [walk.rs](src/watcher/walk.rs): `Folders` walks the folders of one watch, keeps its skipped folders, retries them, and logs the folder warnings.
+- [linux.rs](src/watcher/linux.rs): `LinuxWatchDriver` opens inotify watches that share the warned folders of the driver.
+- [boundary.rs](src/watcher/boundary.rs): `WatchDriver` opens watches, and `RepositoryWatch` reports changes, skipped folders, and folder retries.
 
 ### Related Docs
 
@@ -392,6 +419,7 @@ and connection drops. It does not run the Worker.
 - [File reports](../../runner/file-reports.md)
 - [Report requests](../../runner/reports.md)
 - [Workspace files and changes](../../docs/protocol/workspace-tools.md#files-and-changes)
+- [Repository watch](../../docs/protocol/repository-watch.md)
 - [Workspace file reports](../../docs/protocol/file-reports.md)
 - [Changes deltas](../../docs/protocol/changes-deltas.md)
 - [Runner configuration](../../runner/configuration.md)

@@ -21,7 +21,8 @@ import { markCreationFailed } from './creation-attempt-data'
 import { failAutomationWorkspaceStart } from '../automations/run-outcome-data'
 import { startTimeLimitReached } from './start-provider-retry'
 import { JobTimeLimit } from './job-time-limit'
-import { WorkspaceStartError } from './workspace-start'
+import { WorkspaceStartError, workspaceResumeRefused } from './workspace-start'
+import { providerRefusedResume } from './provider-retry'
 import { revokeWorkspaceToken } from './tokens'
 import { creationAdmissionResponse } from './creation-admission-response'
 import { detachFailedSandbox } from './failed-workspace-data'
@@ -45,7 +46,11 @@ export function failedStartJob(
       ? new JobTimeLimit('start')
       : error
   const failure =
-    caught instanceof HttpError ? caught : new WorkspaceStartError(null)
+    caught instanceof HttpError
+      ? caught
+      : providerRefusedResume(caught)
+        ? workspaceResumeRefused()
+        : new WorkspaceStartError(null)
   const suspended = ['user_suspended', 'org_suspended'].includes(failure.code)
   return job.cancelled && !suspended
     ? job
