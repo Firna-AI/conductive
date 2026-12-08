@@ -83,37 +83,49 @@ function folderItems(
 }
 
 /**
- * Reads one file from the download route, or null when the route refuses
- * it, as for a file over the read limit or a removed file, or when the read
- * fails. It never throws, so a read that nobody waits for anymore fails
- * quietly.
+ * A read of one file: its content, `refused` when the route refuses the
+ * file with a 4xx status, as for a file over the read limit or a removed
+ * file, or `failed` when the route or the network fails, as when the cloud
+ * computer stops.
+ */
+type FileRead = Blob | 'refused' | 'failed'
+
+/** A read failed, so the zip would lack files for no reason of their own. */
+class ReadFailed extends Error {}
+
+/**
+ * Reads one file from the download route. It never throws, so a read that
+ * nobody waits for anymore fails quietly.
  */
 async function readFile(
   input: FolderDownloadInput,
   path: string,
   signal: AbortSignal,
-): Promise<Blob | null> {
+): Promise<FileRead> {
   try {
     const response = await input.fetch(input.client.downloadHref(path), {
       signal,
     })
-    if (!response.ok) return null
-    return await response.blob()
+    if (response.ok) return await response.blob()
+    return response.status >= 400 && response.status < 500
+      ? 'refused'
+      : 'failed'
   } catch {
-    return null
+    return 'failed'
   }
 }
 
 /**
  * Reads the files of a list in their order, with up to `READS_AT_ONCE`
- * reads at the same time. `next` gives the read of the next file.
+ * reads at the same time. `next` gives the read of the next file. A read
+ * that ends starts the read `READS_AT_ONCE` places after it.
  */
 function orderedReads(
   input: FolderDownloadInput,
   paths: readonly string[],
   signal: AbortSignal,
-): { next: () => Promise<Blob | null> } {
-  const reads: Promise<Blob | null>[] = []
+): { next: () => Promise<FileRead> } {
+  const reads: Promise<FileRead>[] = []
   const start = (index: number) => {
     if (index < paths.length)
       reads[index] = readFile(input, paths[index], signal)
@@ -122,10 +134,14 @@ function orderedReads(
   let taken = 0
   return {
     next: () => {
-      const read = reads[taken]
-      start(taken + READS_AT_ONCE)
+      const index = taken
       taken += 1
-      return read
+      // The next read starts when this one ends, so no more than
+      // `READS_AT_ONCE` reads run at a time.
+      return reads[index].then((read) => {
+        start(index + READS_AT_ONCE)
+        return read
+      })
     },
   }
 }
@@ -135,16 +151,18 @@ function orderedReads(
  * zip holds the folder under its name, with each file and folder that the
  * tree lists inside it, in the order of their paths. Each file comes from
  * the download route of one file, so it has the content of a Download of
- * its file tab. The zip leaves out each file
- * whose label hides a secret value and each file that the route refuses,
- * such as a file over the read limit, and counts them. When the route
- * refuses every file, the download fails and saves nothing. A stopped
- * signal throws `ZipStopped`.
+ * its file tab. The zip leaves out each file whose label hides a secret
+ * value and each file that the route refuses, such as a file over the read
+ * limit, and counts them. When the route refuses every file, or a read
+ * fails for another reason, such as a stopped cloud computer, the download
+ * fails and saves nothing. A stopped signal stops the reads at once and
+ * throws `ZipStopped`.
  */
 export async function downloadFolder(
   input: FolderDownloadInput,
 ): Promise<FolderDownload> {
   const { tree, path, signal } = input
+  stopIf(signal)
   const folder = splitPath(path).name
   const name = `${folder}.zip`
   const { items, hidden } = folderItems(tree, path, folder)
@@ -154,6 +172,8 @@ export async function downloadFolder(
     flushBytes: input.limits?.flushBytes ?? ZIP_FLUSH_BYTES,
   })
   const pending = new AbortController()
+  const stopReads = () => pending.abort()
+  signal.addEventListener('abort', stopReads)
   const reads = orderedReads(
     input,
     files.map((item) => item.entry.path),
@@ -170,8 +190,9 @@ export async function downloadFolder(
       }
       const file = await reads.next()
       stopIf(signal)
-      if (file) await writer.file(item.zipPath, file, signal)
-      else refused += 1
+      if (file === 'failed') throw new ReadFailed()
+      if (file === 'refused') refused += 1
+      else await writer.file(item.zipPath, file, signal)
     }
     if (files.length > 0 && refused === files.length) {
       writer.stop()
@@ -186,6 +207,7 @@ export async function downloadFolder(
     if (error instanceof ZipTooLarge) return { state: 'too-large', name }
     return { state: 'failed', name }
   } finally {
+    signal.removeEventListener('abort', stopReads)
     pending.abort()
   }
 }

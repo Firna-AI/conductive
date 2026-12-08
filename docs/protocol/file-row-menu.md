@@ -116,15 +116,19 @@ draws the row menu at `app/files/menu`, on desktop and on a phone.
   in the zip holds a secret value. It also leaves out a file that the
   download refuses, such as a file over the read limit of 5 MiB.
 - While the zip builds, a toast says "Zipping checkout…" with Cancel.
-  Cancel stops the zip and saves nothing.
+  Cancel stops the zip and each running read at once, and saves nothing.
+- The zip reads at most 4 files at a time.
 - After the zip saves, a toast says "Downloaded checkout.zip". When the zip
   left out files, the toast also says how many, as "2 files were left
   out." When All files leaves out entries, as
   [File reports](file-reports.md) says, the toast also says "It holds only
   the files that All files lists."
 - When the download refuses every file of the folder, nothing saves, and
-  a toast says "The folder didn't download. Try again." A file that does
-  not download says "The file didn't download. Try again."
+  a toast says "The folder didn't download. Try again." The same holds
+  when a read fails for another reason than a refusal, such as a cloud
+  computer that stops during the zip. Reason: the zip would then lack
+  files with no word about which. A file that does not download says "The
+  file didn't download. Try again."
 - A zip has at most 1 GiB and 65,535 entries. A larger folder saves
   nothing, and a toast says "The folder is too large to download as a
   zip." Reason: the browser holds the whole zip until it saves it, and a

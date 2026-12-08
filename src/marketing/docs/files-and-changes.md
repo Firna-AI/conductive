@@ -199,6 +199,7 @@ The zip leaves out files over the 5 MiB read limit and files whose path label hi
 The notice says how many files it left out.
 If **All files** does not list every file, the notice says that the zip holds only the listed files.
 A folder over 1 GiB, or with more than 65,535 files and folders, does not download as a zip.
+If a file read fails for another reason, such as a cloud computer that stops, nothing is saved and the notice says **The folder didn't download. Try again.**
 
 The menu offers **Download** only while the cloud computer runs.
 It leaves it out for deleted files in **Changes**.

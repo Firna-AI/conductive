@@ -27,15 +27,20 @@ function tree(entries: FileEntry[], omittedEntryCount?: number): FileTree {
   }
 }
 
+/** The answer of the download route to the read of one path. */
+type Answer = (path: string, signal: AbortSignal) => Promise<Response>
+
 /**
  * A download of `src/lib` over a fetch that serves the text of each file of
  * `bodies` from its download route, and refuses each other file with 413.
+ * `answer` takes the place of that fetch.
  */
 function download(
   entries: FileEntry[],
   bodies: Record<string, string>,
   options: Partial<Pick<FolderDownloadInput, 'limits' | 'signal'>> & {
     omitted?: number
+    answer?: Answer
   } = {},
 ) {
   const client = createFilesClient({
@@ -43,19 +48,23 @@ function download(
     orgId: 'org-1',
     workspaceId: 'workspace-1',
   })
-  const routes = new Map(
-    Object.entries(bodies).map(([path, body]) => [
-      client.downloadHref(path),
-      body,
-    ]),
+  const paths = new Map(
+    entries.map((entry) => [client.downloadHref(entry.path), entry.path]),
   )
+  const served: Answer = async (path) => {
+    const body = bodies[path]
+    return body === undefined
+      ? new Response(null, { status: 413 })
+      : new Response(body)
+  }
+  const answer = options.answer ?? served
   const saved: { name: string; file: Blob }[] = []
   const result = downloadFolder({
-    fetch: async (input) => {
-      const body = routes.get(input)
-      return body === undefined
-        ? new Response(null, { status: 413 })
-        : new Response(body)
+    fetch: (input, init) => {
+      const path = paths.get(input)
+      const signal = init?.signal
+      if (path === undefined || !signal) throw new Error(`No read: ${input}`)
+      return answer(path, signal)
     },
     client,
     tree: tree(entries, options.omitted),
@@ -115,16 +124,104 @@ describe('downloadFolder', () => {
     ])
   })
 
-  test('fails and saves nothing when the route refuses every file of the folder', async () => {
+  test.each([
+    ['the route refuses every file', 413, 413],
+    ['the route fails for one file', 200, 503],
+    ['the network fails for one file', 200, 'network'],
+  ] as const)(
+    'fails and saves nothing when %s',
+    async (_case, first, second) => {
+      const status = { 'src/lib/a.ts': first, 'src/lib/b.ts': second }
+      const { result, saved } = download(
+        [file('src/lib/a.ts'), file('src/lib/b.ts')],
+        {},
+        {
+          answer: async (path) => {
+            const answer = status[path as keyof typeof status]
+            if (answer === 'network') throw new TypeError('Failed to fetch')
+            return new Response('text', { status: answer })
+          },
+        },
+      )
+
+      expect({ result: await result, saved }).toEqual({
+        result: { state: 'failed', name: 'lib.zip' },
+        saved: [],
+      })
+    },
+  )
+
+  test('keeps the order of the paths when reads answer out of order, with at most four reads at a time', async () => {
+    const names = ['a', 'b', 'c', 'd', 'e', 'f']
+    const held: { path: string; release: () => void }[] = []
+    let running = 0
+    let most = 0
+    const { result, saved } = download(
+      names.map((name) => file(`src/lib/${name}.ts`)),
+      {},
+      {
+        answer: (path) => {
+          running += 1
+          most = Math.max(most, running)
+          return new Promise((resolve) => {
+            held.push({
+              path,
+              release: () => {
+                running -= 1
+                resolve(new Response(path))
+              },
+            })
+          })
+        },
+      },
+    )
+    // Answers the newest held read first, until no read waits.
+    while (saved.length === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      held.pop()?.release()
+    }
+
+    expect(await result).toEqual({
+      state: 'saved',
+      name: 'lib.zip',
+      leftOut: 0,
+      limited: false,
+    })
+    expect({ most, zip: await zipped(saved[0].file) }).toEqual({
+      most: 4,
+      zip: [
+        ['lib/', ''],
+        ...names.map((name) => [`lib/${name}.ts`, `src/lib/${name}.ts`]),
+      ],
+    })
+  })
+
+  test('stops each running read, throws ZipStopped, and saves nothing when its signal stops during a read', async () => {
+    const stop = new AbortController()
+    const reads: AbortSignal[] = []
     const { result, saved } = download(
       [file('src/lib/a.ts'), file('src/lib/b.ts')],
       {},
+      {
+        signal: stop.signal,
+        answer: (_path, signal) => {
+          reads.push(signal)
+          return new Promise((_resolve, reject) =>
+            signal.addEventListener('abort', () => reject(signal.reason)),
+          )
+        },
+      },
     )
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const started = reads.length
+    stop.abort()
 
-    expect({ result: await result, saved }).toEqual({
-      result: { state: 'failed', name: 'lib.zip' },
-      saved: [],
-    })
+    await expect(result).rejects.toBeInstanceOf(ZipStopped)
+    expect({
+      started,
+      aborted: reads.map((signal) => signal.aborted),
+      saved,
+    }).toEqual({ started: 2, aborted: [true, true], saved: [] })
   })
 
   test('says that the folder is too large and saves nothing when the zip passes its size limit', async () => {
