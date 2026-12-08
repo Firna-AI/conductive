@@ -1,6 +1,6 @@
 # Antigravity agent for the Gemini models
 
-Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Antigravity decisions 1 to 4 are approved. Antigravity decisions 7 and 8 are approved. I closed Antigravity decisions 5 and 6 as design calls after decision 8. Milestones 1 and 1a are complete. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Antigravity decisions 1 to 4 are approved. Antigravity decisions 7 and 8 are approved. I closed Antigravity decisions 5 and 6 as design calls after decision 8. Antigravity decisions 9 and 10 are open. Milestones 1 and 1a are complete. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 Members want to use Google's Gemini 4 Neon model with their Google AI Pro or Ultra subscription. Google allows a subscription only inside its own unmodified Antigravity program, `agy`. This change adds `agy` as a third agent beside Claude and Codex. The runner starts `agy` in the sandbox and talks to it through ACP, as T3 Code does. The member signs in to Google once. The Worker keeps an encrypted copy of `agy`'s sign-in files, and gives it to each Antigravity turn, as Antigravity decision 7 says. The sign-in never reaches the model gateway.
 
@@ -131,6 +131,45 @@ Cal chose option C on 8 December 2026, with the words "8 = C". The root question
 - Rejected, B: only from Account settings and Get started. A member who picks a Gemini model in a workspace would leave the workspace to sign in.
 - Left out: a sign-in in the Worker without `agy`, because Google's terms ban it. A sign-in on the member's Mac, because only the Mac app could run `agy` there.
 
+### Antigravity decision 9: the Google sign-in also reaches Google Cloud
+
+- **Severity:** High. **Effort:** Small.
+- **Source:** Implementation.
+- **Category:** Security.
+- **Location:** `docs/protocol/antigravity-sign-in.md`, the accepted risks.
+- **Background:** Antigravity decisions 1 and 7 accept that the Google sign-in is in the cloud computer during each Antigravity turn. Any process there, and any org member with a terminal, can read and copy it then. Milestone 3 found the scopes that `agy`'s sign-in asks Google for: `cloud-platform`, `userinfo.email`, `userinfo.profile`, `cclog`, `experimentsandconfigs`, `aicode`, and `openid`, with offline access.
+- **Problem:** The `cloud-platform` scope lets a copied sign-in act on the Google Cloud projects of the account, not only on Antigravity. The app cannot ask `agy` for fewer scopes, because it runs `agy` unmodified.
+- **Impact if no action:** A member who signs in with a Google account that owns Cloud projects exposes those projects to sandbox code and to other org members, with no warning.
+- **Root question:** How do members learn of, and limit, the reach of a Google sign-in that other code in the cloud computer can copy?
+- **Options:**
+  - **A.** Accept the wider reach, and state it in the docs, the Terms, the Privacy page, and the guides. Effort: Small.
+  - **B.** A, and the sign-in card, the Agents tab, and Get started say that the sign-in also reaches the Google Cloud projects of the account. They advise an account that owns no Cloud projects of value. Effort: Small.
+  - **C.** Offer only a Gemini API key for Antigravity, through the model gateway. No Google sign-in then enters a cloud computer. It is billed per token, not on the Google AI plan. Effort: Large.
+- **Left out:** A sign-in with fewer scopes: `agy` chooses its scopes, and a changed `agy` breaks Google's terms. One sign-in per workspace: the sign-in still enters the cloud computer, and Cal rejected it in decision 7.
+- **Wider fix:** None. The scopes belong to Google's program.
+- **Previous examples:** The ChatGPT sign-in, whose account email and workspace name reach the sandbox, which `docs/protocol/tokens-and-secrets.md` states as a risk.
+- **Recommendation:** B. The member chooses which Google account to use, so a clear warning at the sign-in limits the harm.
+- **Action:** ask the user, because the risk is wider than the one Cal accepted in decisions 1 and 7.
+
+### Antigravity decision 10: Gemini models in automations and agent-created workspaces
+
+- **Severity:** Medium. **Effort:** Small.
+- **Source:** Implementation.
+- **Category:** Docs or spec.
+- **Location:** `docs/protocol/antigravity-sign-in.md`, "Where the Gemini models run".
+- **Background:** The plan keeps Gemini models out of automations and `create_workspace`. Its reason was that Google's terms might limit prompts that no person typed. Milestone 3 read the live terms and FAQ on 8 December 2026. Clause 6 permits calls "as a tool or subagent from another harness" and headless runs. Neither sets a limit on prompts that no person typed. An earlier forum answer of the Antigravity team named "single-user interactive development".
+- **Problem:** The reason for the limit no longer holds. Session calls and watch wakes already follow the existing rules, so they can run Gemini models.
+- **Impact if no action:** Members cannot run Gemini models in automations or in workspaces that agents create, for a reason that is gone.
+- **Root question:** Can automations and agent-created workspaces run Gemini models on the owner's Google sign-in?
+- **Options:**
+  - **A.** Keep them out in this change, for scope, and add a follow-up item. Effort: Small.
+  - **B.** Allow them now. An automation run and a `create_workspace` call use the Google sign-in of the owner or the caller, as other logins do. The automation picker offers Gemini models. Effort: Medium.
+- **Left out:** None. These are the two real choices.
+- **Wider fix:** None.
+- **Previous examples:** Automations use the owner's default login while no person watches, as `docs/protocol/isolation.md` says.
+- **Recommendation:** A. The first release stays small, and the copy test of decision 7 comes first. B is a small follow-up after that.
+- **Action:** ask the user, because the options trade the scope of the first release against a feature, and the old reason is gone.
+
 ## Design
 
 Each line marked "My call" is a design call that I made on 7 December 2026, with its reason, unless it gives another date.
@@ -138,26 +177,30 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 ### The runner and `agy`
 
 - The SDK helper gets a new provider, `providers/antigravity-*.ts`. It starts `agy acp` with the member's Google profile folder, and it speaks ACP over the existing JSON-RPC client in `providers/rpc.ts`. It implements the existing `ProviderProcess` interface: send, model change, interrupt, stop, and close.
+- `agy` 1.5.26 answers `initialize` with ACP protocol version 1. It advertises `_meta.antigravity.systemPrompt.append`, so `session/new` carries the agent instructions in that field. `authenticate` cannot sign in without a display, so the sign-in uses `agy acp --login`. Facts from Milestone 3, in `.context/antigravity-agent/agy-check.md`.
 - The ACP messages are `initialize`, `authenticate`, `session/new`, `session/resume`, `session/prompt`, `session/cancel`, `session/set_model`, and `session/set_config_option`. The provider maps `session/update` to the existing provider events.
 - My call: the client offers no ACP terminal and no file writes, as T3 Code does. Reason: `agy` then runs its own commands and diff edits in the sandbox, which is where our agents work.
 - My call: the provider answers each ACP permission request with allow. Reason: Claude and Codex already run with full access and no approval prompt.
-- My call: the provider passes the workspace tools MCP server, `conductive mcp`, in `session/new`. Reason: every agent needs the workspace tools.
+- My call: the provider passes the workspace tools MCP server, `conductive mcp`, in `session/new`, and opts in to load its tools at once. Reason: every agent needs the workspace tools, and `agy` 1.5.26 loads client MCP tools only on demand unless the client opts in.
 - My call: a message sent while a turn runs goes to `agy` as a new `session/prompt`, which `agy` reads as a steer. Reason: a cancel and restart kills its subagents, as T3 Code found.
 - The runner saves the ACP session ID as the conversation ID of the session, and uses `session/resume` for later turns.
-- My call: one Google profile folder for each agent process, at `~/.conductive/antigravity/process-<random>/`, with mode 0700, as the Claude profile folders are. `agy` gets it through `--gemini-dir` and `GEMINI_HOME`. Its conversations live in a separate folder for each member, so that `session/resume` finds them in later turns. Reason: the sign-in files then exist only while a turn runs.
-- My call: the agent environment removes `GEMINI_API_KEY`, `GOOGLE_*`, and `GEMINI_HOME` that the runner inherited. It sets `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_ACP_FORCE_FILE_STORAGE=1`. Reason: the sandbox has no keyring, and the pinned program must not update itself.
-- My call, 8 December 2026: the turn command of an Antigravity turn carries the member's sign-in files. The runner writes them into the new Google profile folder before `agy` starts, with mode 0600. Reason: the Claude profile pair already follows this lifetime.
-- My call, 8 December 2026: when `agy` exits, the runner sends the sign-in files back to the Worker when they changed, such as after a renewal. Then it removes the folder. The Worker keeps the newest copy. Reason: a renewed token must reach the next turn.
+- My call, changed on 8 December 2026 after Milestone 3: one lasting Google profile folder for each member in each sandbox, at `~/.conductive/antigravity/<SHA-256 of the member ID>/`, with mode 0700. `agy` gets it through `--gemini-dir` with an absolute path, and `--app-data-dir antigravity-acp`. It holds the conversations, so that `session/resume` finds them. The runner writes the sign-in files into it only while at least one Antigravity turn of that member runs in the sandbox, and removes them when the last one ends. Reason: `agy` keeps its token file, `<gemini-dir>/<app-data-dir>/antigravity-oauth-token`, beside its conversations, and no flag separates them. `agy acp` ignores `GEMINI_HOME`.
+- My call, 8 December 2026: the sign-in files also include `credential-user-scope` and `plugin-secrets.json` in `~/.config/antigravity/`, where `agy` keeps them. The runner writes and removes them with the token file. Reason: moving `XDG_CONFIG_HOME` would also move the settings of every tool that `agy` runs.
+- My call, changed on 8 December 2026 after Milestone 3: the agent environment removes each inherited variable whose name starts with `GEMINI_`, `GOOGLE_`, `CLOUD_CODE_`, `AGY_`, `ANTIGRAVITY_`, or `JETSKI_`, and `DBUS_SESSION_BUS_ADDRESS`. It sets `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`. Reason: `CLOUD_CODE_URL` sends signed-in requests to another server, and an org's env vars reach every sandbox. The sandbox has a keyring, and `agy` tries it first. `AGY_ACP_FORCE_FILE_STORAGE` does nothing in 1.5.26.
+- My call, 8 December 2026: the port list leaves out the ports of each `agy` process that the runner started. Reason: `agy` listens on two loopback ports after `session/new`, and `docs/protocol/listening-ports.md` already leaves out the ports of the app's own services.
+- My call, 8 December 2026: the runner starts its pinned `agy` by its full path. Reason: some images already have another `agy` on `PATH`.
+- My call, 8 December 2026: the turn command of an Antigravity turn carries the member's sign-in files. The runner writes them into the member's Google profile folder before `agy` starts, with mode 0600. Reason: the Claude profile pair already follows this lifetime.
+- My call, 8 December 2026: when `agy` exits, the runner sends the sign-in files back to the Worker when they changed, such as after a renewal. Then it removes the sign-in files when no other turn of that member runs there. The Worker keeps the newest copy. Reason: a renewed token must reach the next turn.
 - My call, 8 December 2026: the runner treats the sign-in files as opaque bytes. It never parses them and never calls Google with them. Reason: only `agy` uses the sign-in.
-- Before its first connection, the runner removes every entry of `~/.conductive/antigravity/` that a crash left, as it does for the Claude profiles.
+- Before its first connection, the runner removes every sign-in file that a crash left in `~/.conductive/antigravity/` and `~/.config/antigravity/`, as it does for the Claude profiles. It keeps the conversations.
 
 ### Installing `agy`
 
-- My call: the SDK helper installs a pinned `agy` version on the first Antigravity start in a sandbox. It downloads Google's official archive from Google's address, checks the SHA-256 or SHA-512 digest that the repository pins, and keeps it under `~/.conductive/agy/<version>/`. Reason: most sandboxes never run Antigravity. A release part would add the archive to every download and every disk.
-- The repository pins the version and the digest beside the other agent pins. A pin update follows the same check as an SDK update.
+- My call: the SDK helper installs a pinned `agy` version on the first Antigravity start in a sandbox. It downloads Google's official archive from Google's address, checks the SHA-512 digest that the repository pins, and keeps it under `~/.conductive/agy/<version>-<build>/`. Google publishes only SHA-512. The archive address holds the version and the build number: `https://storage.googleapis.com/antigravity-public/antigravity-cli/<version>-<build>/linux-x64/cli_linux_x64.tar.gz`. Reason: most sandboxes never run Antigravity. A release part would add the archive to every download and every disk.
+- The repository pins the version, the build number, and the SHA-512 beside the other agent pins. Milestone 3 tested 1.5.26, build 5842117080252416. A pin update follows the same check as an SDK update.
 - A failed download or a wrong digest fails the turn with a cause. It changes nothing else.
 - Risk: Google can refuse an old version. The pin then needs an update.
-- Risk: `agy` is a one-file bundle that unpacks about 1 GB at each start. Milestone 3 measures this against the disk line before the rest of the work.
+- `agy` 1.5.26 is a native program of 305 MiB, in an archive of 104 MiB. A start unpacks nothing and writes about 1 MiB. It uses about 220 MiB of memory. Download, check, unpack, and the sign-in address took 8.7 seconds on a running sandbox.
 
 ### Signing in
 
@@ -170,6 +213,7 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 
 - The member signs in once, as Antigravity decision 7 says. The sign-in runs `agy` in a cloud computer: the cloud computer of the workspace, or a sign-in computer, as Antigravity decision 8 says.
 - When a member without a Google sign-in picks a Gemini model, the composer shows the notice for a missing login, with Sign in to Google, and Send stays off. In a workspace, the press opens the sign-in card on the cloud computer of the workspace. Account settings, Get started, and New workspace use a sign-in computer. After the first sign-in, no screen asks again.
+- My call, 8 December 2026: the runner ends `agy acp --login` at the 15-minute limit, because `agy` itself waits for a code with no limit. `agy` also accepts the address of Google's result page in place of the code.
 - My call, 8 December 2026: a sign-in in a workspace also ends after 15 minutes, or when the member picks another model. The card then shows the expired link with Try again. Reason: one limit for both places, the life of a ChatGPT device code. The mockups draw that state.
 - My call, 8 December 2026: a turn that runs at Sign out keeps its sign-in files until it ends, and its write-back stores nothing. Reason: the generation number keeps the Sign out in force, and a removed Claude or Codex login also ends no running turn until its next model request.
 - My call, 8 December 2026: when a person loses access to an org, the Worker stops each running Antigravity turn of that person in the org before the runner removes the sign-in files. Reason: the model gateway stops the turns of the other agents at their next request in that case, and Antigravity has no gateway route.
@@ -205,10 +249,10 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 
 ### Scope limits
 
-- My call, changed on 8 December 2026: automations and the `create_workspace` tool cannot choose a Gemini model in this change. Reason: Google's terms can limit prompts that no person typed, and Milestone 3 reads the live terms first. A follow-up item covers them.
+- Antigravity decision 10 says whether automations and the `create_workspace` tool can choose a Gemini model. Until Cal answers, the docs keep them out.
 - Explain takes the saved default model of the person who presses it, as `docs/protocol/explain.md` says. With a Gemini model and no Google sign-in, the existing refusal for a missing login applies.
 - My call, 8 December 2026: when the default model of an automation owner or of a `create_workspace` caller is a Gemini model, and the run or call names no model, it takes the app's default model. Reason: automations and `create_workspace` cannot run a Gemini model in this change, and a refusal would fail runs that worked before.
-- My call: skills and the org rules file reach `agy` through its supported folders, `GEMINI.md` and the skills folder of the Google profile folder. Reason: clause 6 permits skills and rules. The `/` list of a Gemini session holds the skills that `agy` loads, as `docs/protocol/skill-sources.md` says for each agent.
+- My call: skills and the org rules file reach `agy` through its supported folders, `GEMINI.md` and `config/skills/` of the Google profile folder. `agy` also reads `AGENTS.md`, `GEMINI.md`, `.agents/rules/`, and `.agents/skills/` in each folder up to the repository root, and `~/.agents/skills`. It does not read `CLAUDE.md`. Reason: clause 6 permits skills and rules. The `/` list of a Gemini session holds the skills that `agy` loads, as `docs/protocol/skill-sources.md` says for each agent.
 - Follow-up items: a Gemini API key through the model gateway, a usage meter through `agy usage`, and Antigravity in automations.
 
 ## Milestone 1: Mockups
@@ -280,16 +324,17 @@ This milestone checks the risks of the design before the code. Its evidence goes
 
 - [ ] Check Antigravity decision 7 first. Sign in in one sandbox. Copy the sign-in files to a second sandbox, and run a prompt in each. Run prompts in both over at least two token renewals. Record whether a renewal changes the refresh token, and whether the older copy then fails. When the copy fails, stop the work and report to Cal.
 - [ ] Measure the time from the start of a sandbox from the software image to the Google sign-in address, with the download of `agy`.
-- [ ] Install the latest `agy` in a sandbox from Google's address. Record the version, the archive size, the digest, and the disk use of one start.
-- [ ] Run `agy acp`, send `initialize`, and record the capabilities and the sign-in methods.
+- [x] Install the latest `agy` in a sandbox from Google's address. Record the version, the archive size, the digest, and the disk use of one start.
+- [x] Run `agy acp`, send `initialize`, and record the capabilities and the sign-in methods.
 - [ ] Sign in with `agy acp --login` and a test Google account with Google AI Pro. Record the output lines and the files of the Google profile folder.
 - [ ] Find every file that holds the Google sign-in, also outside the Google profile folder, such as `~/.gemini/antigravity-cli/` and the `--app-data-dir` folder. Make `agy` keep all of them in the Google profile folder.
-- [ ] Read the live Antigravity terms and FAQ. Record any limit on prompts that no person typed. Decide then whether session calls, such as `create_session` and `send_message`, and watch wakes may run a Gemini model. Until then, the docs give them the existing rules.
-- [ ] Record the skill folders and the rules files that `agy` loads.
+- [x] Read the live Antigravity terms and FAQ. Record any limit on prompts that no person typed. Decide then whether session calls, such as `create_session` and `send_message`, and watch wakes may run a Gemini model. Until then, the docs give them the existing rules.
+- [x] Record the skill folders and the rules files that `agy` loads.
 - [ ] Paste a wrong code into `agy acp --login`. Record whether it accepts a second code, and how long the sign-in address lasts. Update the wrong-code state of the sign-in card to match.
 - [ ] Find the Google Account page that removes Antigravity's access. Link it from the note of Antigravity decision 4.
 - [ ] Run one prompt through ACP. Record the `session/update` kinds, the models, and the thinking levels.
-- [ ] Update the design of this plan for each difference.
+- [ ] Update the design of this plan for each difference. The facts without a sign-in are in the design. Antigravity decisions 9 and 10 come from them.
+- [ ] Update `docs/protocol/antigravity-sign-in.md`, `docs/protocol/antigravity-turns.md`, `docs/protocol/sandbox-software.md`, and `docs/mockups/src/fixtures/googleSignIns.ts` for the facts of this milestone.
 
 ## Milestone 4: Runner messages
 
