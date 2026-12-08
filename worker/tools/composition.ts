@@ -1,7 +1,9 @@
 import type { AppDependencies, AppEnv } from '../env'
 import { workspaceBinding } from '../app-api/workspace-state'
 import { configuredDefaultChoice, configuredModels } from '../app-api/models'
+import { codexTaskOwner, type CodexTaskOwner } from '../codex-auth/tasks'
 import { createAgentToolsHandler } from './handler'
+import { generateImage } from './image-service'
 import { requireFeatureResult } from '../features/result'
 import {
   createWorkspaceFromTool,
@@ -15,6 +17,7 @@ export function productionAgentTools(
   request: Request,
   env: AppEnv,
   dependencies: AppDependencies,
+  codexTasks: CodexTaskOwner = codexTaskOwner(undefined),
 ): Promise<Response> {
   return createAgentToolsHandler(
     {
@@ -23,6 +26,8 @@ export function productionAgentTools(
       APP_ORIGIN: env.APP_ORIGIN,
     },
     {
+      generateImage: (call) =>
+        generateImage(env, dependencies, codexTasks, call),
       writeSection: (input) => writeSectionFromTool(env, dependencies, input),
       previewCall: async (input) =>
         requireFeatureResult(

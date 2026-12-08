@@ -5,12 +5,14 @@ use serde_json::{Map, Value};
 use cnd_runner_interface::json::decoder;
 
 use crate::call::Name;
+use crate::error::InputError;
 use crate::schema;
 use crate::services::tools::ServiceName;
 
 use super::PROTOCOL_VERSION;
+use super::id::Id;
 pub(crate) use super::wire::Response;
-use super::wire::{Capabilities, Empty, Id, Info, Initialized, Success};
+use super::wire::{Capabilities, Empty, Info, Initialized, Success};
 
 pub(super) enum Phase {
     New,
@@ -19,6 +21,7 @@ pub(super) enum Phase {
 }
 pub(super) enum Action {
     Immediate(Option<Response>),
+    CancelImage(Id),
     Tool {
         id: Id,
         name: Name,
@@ -43,7 +46,11 @@ fn success(id: Id, result: Success) -> Action {
     Action::Immediate(Some(Response::success(id, result)))
 }
 
-pub(super) fn prepare(line: &str, phase: &mut Phase) -> Action {
+pub(super) fn prepare(
+    line: &str,
+    phase: &mut Phase,
+    image_tool_enabled: impl FnOnce() -> bool,
+) -> Action {
     let value: Value = match decoder::decode(line.as_bytes()) {
         Ok(value) => value,
         Err(_) => return error(None, -32700, "Invalid JSON."),
@@ -67,6 +74,11 @@ pub(super) fn prepare(line: &str, phase: &mut Phase) -> Action {
             && matches!(phase, Phase::Initialized | Phase::Ready)
         {
             *phase = Phase::Ready;
+        }
+        if method == "notifications/cancelled"
+            && let Ok(Some(request_id)) = Id::cancelled_from_line(line)
+        {
+            return Action::CancelImage(request_id);
         }
         return Action::Immediate(None);
     };
@@ -109,7 +121,7 @@ pub(super) fn prepare(line: &str, phase: &mut Phase) -> Action {
         return error(Some(id), -32600, "Initialize the workspace tools first.");
     }
     if method == "tools/list" {
-        return match schema::tools() {
+        return match schema::visible_tools(image_tool_enabled()) {
             Ok(tools) => success(id, Success::Tools { tools }),
             Err(_) => error(Some(id), -32603, "The request failed."),
         };
@@ -130,6 +142,12 @@ pub(super) fn prepare(line: &str, phase: &mut Phase) -> Action {
             Err(_) => return error(Some(id), -32602, "Unknown workspace tool."),
         },
     };
+    if matches!(name, SelectedName::Workspace(Name::GenerateImage)) && !image_tool_enabled() {
+        return Action::Immediate(Some(Response::tool_error(
+            id,
+            InputError::ImageLogin.to_string(),
+        )));
+    }
     let fields = match params.get("arguments") {
         Some(Value::Object(fields)) => fields.clone(),
         None => Map::new(),

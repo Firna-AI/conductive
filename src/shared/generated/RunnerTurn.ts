@@ -43,6 +43,10 @@ export type RunnerTurn = {
    */
   capabilities?: RunnerCapabilities
   /**
+   * The turn sender has an image login.
+   */
+  imageTool?: boolean
+  /**
    * App notes the agent gets in the same prompt as the member's message.
    */
   notices?: ReadonlyVec<RunnerNoticeLine>

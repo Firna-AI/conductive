@@ -1,0 +1,38 @@
+# Egress forwards pass the cancel by hand
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, the wider fix of review finding 7, split off in the fix round.
+- **Location:** `compatibility_flags` in `worker/chatgpt-egress/wrangler.jsonc:6`, `ownedRequestSignal` in `worker/chatgpt-egress/request-signal.ts:2`, its callers at `worker/chatgpt-egress/index.ts:49` and `worker/chatgpt-egress/container.ts:103`, the test `worker/chatgpt-egress/runtime-abort.test.ts`, and its stand-ins in `worker/chatgpt-egress/runtime-entry.test-support.ts`.
+- **Reason:** The forwards of today already pass the cancel, and a new runtime flag of a deployed Worker needs its own deploy and check.
+
+- **Terms:**
+  - **Egress Worker:** the Worker `conductive-chatgpt-egress` in `worker/chatgpt-egress/`. Its container runs a proxy that sends the `chatgpt.com` requests of the main Worker to OpenAI.
+  - **Forward:** a `fetch()` that passes an incoming request on. The egress Worker forwards each request to its Durable Object, and the object forwards it to the port of the proxy.
+  - **Request signal:** the `AbortSignal` of an incoming request. With the compatibility flag `enable_request_signal`, it aborts when the caller disconnects.
+- **Background:**
+  - When an agent or an image call ends its request, the request to OpenAI must end too. "Streams" in `docs/protocol/model-gateway-requests.md` and "The upstream" in `docs/protocol/image-calls.md` state this.
+  - With `enable_request_signal` alone, workerd does not pass the incoming signal to a forward with `fetch()`. This holds also for a Durable Object stub and a container port. `docs/deployment.md` states the same rule for the main Worker.
+  - Cloudflare's compatibility flag `request_signal_passthrough` passes the incoming signal to each forward with `fetch()`. The workerd program in the repository, version 1.20261101.1, has the flag.
+  - `worker/chatgpt-egress/wrangler.jsonc` turns on only `enable_request_signal`. So each forward passes the signal by hand: `ownedRequestSignal` makes a new signal that aborts with the incoming one.
+  - `worker/chatgpt-egress/runtime-abort.test.ts` runs the egress Worker and a test caller Worker in Miniflare. It checks that a caller abort before the response headers closes the socket of the upstream.
+  - The caller, `TestEgressCaller` in `worker/chatgpt-egress/runtime-entry.test-support.ts`, stands in for the main Worker. So the forward of the main Worker in `worker/model-gateway/egress.ts` does not run in the test.
+  - The test sets its own compatibility date and flags, and it does not read the Wrangler file. In the same support file, a loopback HTTP server stands in for the container, so the test reaches no real container port.
+- **Problem:** Each forward in the egress Worker must call `ownedRequestSignal`. A new forward without it loses the cancel. The runtime test covers only the two forwards of today, and it does not use the flags of the deployed Worker.
+- **Impact if no action:** A later forward can lose the cancel again. OpenAI then keeps working for an agent or an image call that ended.
+- **Root question:** How does each forward of the egress Worker pass on the cancel of its caller, with no code at each forward?
+- **Options:**
+  - **A.** Change nothing. The owned signals and the runtime test cover the forwards of today. Cost: each new forward must remember `ownedRequestSignal`, and no test catches a new forward that forgets it. Effort: Small.
+  - **B.** Add `request_signal_passthrough` to `compatibility_flags`, and keep `ownedRequestSignal`. Two mechanisms then pass the cancel, and the test cannot show that the flag works. Effort: Small.
+  - **C.** Add `request_signal_passthrough` to `compatibility_flags` in `worker/chatgpt-egress/wrangler.jsonc`. Make the runtime test read the date and the flags of the egress Worker from that file, in place of its own values. Remove `ownedRequestSignal` from both forwards, so that the test proves that the flag alone passes the cancel. Cost: a deploy of the egress Worker with a new runtime flag, and a real container port still needs a check on a deployment. Effort: Medium.
+- **Left out:**
+  - The flag in the main Worker too: `docs/deployment.md` and `worker/files/README.md` state that its forwards pass no signal, and its routes own theirs.
+  - A lint that requires a signal at each `fetch()`: it is a new gate, which only the user adds, and the flag removes the case.
+- **Wider fix:** C. The runtime then passes the signal at each forward, so no forward can forget it.
+- **Previous examples:** On 2026-12-05, a review of the image call branch found that both forwards of the egress Worker lost the signal of the caller. A test with a fake service binding did not show it. That branch added `ownedRequestSignal` and the runtime test.
+- **Related:**
+  - `plans/follow-ups/egress-proxy-disconnect-test.md`: the next step of the same cancel. That item tests that the proxy ends its OpenAI call when the forward ends.
+  - `plans/follow-ups/image-attempt-after-turn-end.md`: a cancel at the end of a turn reaches OpenAI through these forwards.
+  - `plans/follow-ups/egress-binding-in-local-preview.md`: its option E adds a ready route to the same fetch handler in `worker/chatgpt-egress/index.ts`. That route must keep the cancel of each forward too.
+- **Recommendation:** C. It moves the cancel into the runtime, and the test then guards the deployed flags.
+- **Action:** fix after merge, apply C, because the forwards of today already pass the cancel, and the flag needs its own deploy of the egress Worker.

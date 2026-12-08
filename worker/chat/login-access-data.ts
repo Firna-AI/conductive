@@ -6,7 +6,7 @@ import {
   workspaceTokenResourcePredicate,
 } from '../data/workspace-token-access'
 import type { AppEnv } from '../env'
-import { agentLoginKind } from './login-kind'
+import { agentLoginKind, type AgentLoginKind } from './login-kind'
 
 export type LoginScope = { workspaceId: string } | { orgId: string | null }
 
@@ -20,6 +20,7 @@ export interface SessionLoginTarget {
 
 interface LoginCandidate {
   login: SessionLogin
+  kind: AgentLoginKind['kind'] | null
   allowed: boolean
   available: boolean
   shared: boolean
@@ -123,9 +124,11 @@ export async function readLoginAccess(
     .all<AccessRow>()
   const result = new Map<string, LoginAccess>()
   for (const row of rows.results) {
-    const usable = (kind: string | null, origin: string | null) =>
+    const personalKind =
+      agentLoginKind(row.agent, row.personalKind)?.kind ?? null
+    const orgKind = agentLoginKind(row.agent, row.orgKind)?.kind ?? null
+    const usable = (kind: LoginCandidate['kind'], origin: string | null) =>
       kind !== null &&
-      agentLoginKind(row.agent, kind) !== null &&
       (kind !== 'endpoint' ||
         readEndpointAddress(origin, row.agent, {
           refusedDomains: env.PREVIEW_DOMAIN ? [env.PREVIEW_DOMAIN] : [],
@@ -136,12 +139,13 @@ export async function readLoginAccess(
           ? null
           : {
               login: { type: 'personal', userId: row.userId },
+              kind: personalKind,
               allowed: row.workspaceAllowed === 1 && row.personalAllowed === 1,
               available:
                 row.workspaceAllowed === 1 &&
                 row.personalAllowed === 1 &&
                 row.failureCause === null &&
-                usable(row.personalKind, row.personalOrigin),
+                usable(personalKind, row.personalOrigin),
               shared: row.noReuse === 0,
               modelIds: row.personalModels,
               modelsReadAt: row.personalModelsReadAt,
@@ -151,12 +155,13 @@ export async function readLoginAccess(
           ? null
           : {
               login: { type: 'org', orgId: row.orgId },
+              kind: orgKind,
               allowed: row.workspaceAllowed === 1 && row.orgAllowed === 1,
               available:
                 row.workspaceAllowed === 1 &&
                 row.orgAllowed === 1 &&
-                (row.orgKind === 'api-key' || row.orgKind === 'endpoint') &&
-                usable(row.orgKind, row.orgOrigin),
+                (orgKind === 'api-key' || orgKind === 'endpoint') &&
+                usable(orgKind, row.orgOrigin),
               shared: true,
               modelIds: row.orgModels,
               modelsReadAt: row.orgModelsReadAt,

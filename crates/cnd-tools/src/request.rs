@@ -6,7 +6,7 @@ use serde_json::Value;
 use cnd_runner_interface::tools::session_actions::AgentGetMessageRequest;
 
 use crate::call::Call;
-use crate::error::{ErrorResultExt, Result};
+use crate::error::{Error, ErrorResultExt, Result};
 
 /// HTTP path and optional JSON body.
 pub(crate) struct Request {
@@ -28,6 +28,11 @@ pub(crate) fn request(call: &Call) -> Result<Request> {
     Ok(match call {
         Call::ListSecrets => read("/v1/tools/secrets".into()),
         Call::RunWithSecrets(input, _) => write("/v1/tools/secrets/run".into(), input)?,
+        Call::GenerateImage(_) => {
+            return Err(Error::internal_message(
+                "Image calls use multipart requests.",
+            ));
+        }
         Call::RunMacCommand(input) => write("/v1/tools/mac-command".into(), input)?,
         Call::CreateWorkspace(input) => write("/v1/tools/workspaces".into(), input)?,
         Call::ListWorkspaces(input) => read(query("/v1/tools/workspaces".into(), input)?),

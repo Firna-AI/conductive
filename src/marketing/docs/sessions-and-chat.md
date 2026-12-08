@@ -480,7 +480,8 @@ Select the same copy option within one minute to retry.
 
 ## Know whose account a session uses
 
-Each session keeps one agent login: its starter's personal login or the org login.
+Each session keeps one agent login for model requests.
+It uses its starter's personal login or the org login.
 A new session uses the starter's usable personal login, or else the org login.
 An admin can give the org login priority for new sessions with **Use for every member**.
 Older sessions keep their login when that switch changes.
@@ -489,7 +490,9 @@ A subscription token or provider API key bills model use to its connected accoun
 On an own endpoint login, model use bills where the endpoint's owner runs it.
 The endpoint gets the messages, files, and command results of each turn on that login, whoever sent the message.
 
-If the starter shares a personal login, other members' messages use it too.
+When an agent makes an image, the default Codex login of the member whose message started the turn pays for it.
+
+If the starter shares a personal login, other members' messages can use it for model requests.
 Each member can send messages on a session's org login.
 The message box names another member's login or the org login when you use it.
 An org login shows the org's name, such as **Acme's login**.
@@ -524,6 +527,7 @@ A new session uses that sender's personal or org login under the same rule above
 A message to an existing session follows the same login rules as a message they send themselves.
 
 - [Choose who can use an agent login](/docs/agent-logins#choose-who-can-use-your-login)
+- [See how image billing works](/docs/agent-logins#generate-images)
 - [Understand account and credential access](/docs/security)
 
 ## Recover from an error

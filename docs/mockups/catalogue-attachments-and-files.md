@@ -136,23 +136,23 @@ file as a page of the Files tab. `app/tabs` names the page in the text of
 its tab menu and of its drag.
 
 `app/files/menu` draws the menu of a row of All files and Changes, from
-decisions 1 to 4 of the file row menu change. Its canonical screen has the
+decisions 1 to 5 of the file row menu change. Its canonical screen has the
 menu of AddressForm.tsx in All files, at the pointer of a right click: Add
-to chat, a line, then Copy path. The row keeps the fill of a hover, as a
+to chat, a line, Download, a line, then Copy path. The row keeps the fill of a hover, as a
 tab with an open menu does. On a phone, a long press opens the menu as a
 sheet with the name of the row as its title. The page shows only its
 canonical screen. Its child pages:
 
 - `app/files/menu/folder` has the menu of the folder `src/app/checkout`,
-  with the same items.
+  with Download as zip in place of Download.
 - `app/files/menu/changes` has the menu of AddressForm.tsx in Changes. Its
   `deleted` variant has the menu of postcodeLookup.ts, which the branch
   deletes, with only Copy path.
 - `app/files/menu/copied` has the toast "Path copied" after Copy path. Its
   `failed` variant has the toast of a copy that failed.
 - `app/files/menu/stopped` has the menu while the cloud computer is
-  stopped. Its bar takes the place of the message field, so the menu has
-  only Copy path. A read-only workspace shows no rows: an archived
+  stopped. Its bar takes the place of the message field, and the stopped
+  cloud computer can send no file, so the menu has only Copy path. A read-only workspace shows no rows: an archived
   workspace has no file lists, and the refused start of a suspended org
   takes the place of All files and Changes. So no page draws a row menu of
   a read-only workspace.

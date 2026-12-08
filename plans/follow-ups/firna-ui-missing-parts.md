@@ -36,5 +36,6 @@
 - **Left out:** A second UI library, because each app already chose `@firna/ui`.
 - **Wider fix:** B.
 - **Previous examples:** The accounting mockups keep notices, tags, and page chrome local.
+- **Related:** `plans/follow-ups/setting-switch-hint-not-spoken.md` needs an `aria-describedby` prop on the `Switch` of `@firna/ui`. One release of `futex-ai/ui` can carry it with these parts.
 - **Recommendation:** B. One shared version keeps the look and the accessibility the same in every app.
 - **Action:** fix after merge, apply B, as the user chose on 8 November 2026 (decision 119): A now, and B in parallel. A workspace on `futex-ai/ui` adds the parts and publishes them, and Milestone 15n replaces the local copies.

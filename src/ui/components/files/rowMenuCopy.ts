@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
-import { AtSign, Copy } from 'lucide-react'
+import { AtSign, Copy, Download } from 'lucide-react'
+import { formatCount } from '../common/counts'
 
 /**
  * The words of the menu of a row of All files or Changes, and of the Copy
@@ -32,4 +33,31 @@ export const copyPathItem: { label: string; icon: LucideIcon } = {
 export const pathResults = {
   copied: 'Path copied',
   failed: "The path didn't copy. Try again.",
+} as const
+
+/** The item that downloads the file of a row. */
+export const downloadFileItem: { label: string; icon: LucideIcon } = {
+  label: 'Download',
+  icon: Download,
+}
+
+/** The item that downloads the folder of a row as one zip file. */
+export const downloadFolderItem: { label: string; icon: LucideIcon } = {
+  label: 'Download as zip',
+  icon: Download,
+}
+
+/** The words of a download of a row, which a toast shows. */
+export const downloadResults = {
+  fileFailed: "The file didn't download. Try again.",
+  zipping: (folder: string) => `Zipping ${folder}…`,
+  cancel: 'Cancel',
+  saved: (zip: string) => `Downloaded ${zip}`,
+  leftOut: (count: number) =>
+    count === 1
+      ? '1 file was left out.'
+      : `${formatCount(count)} files were left out.`,
+  limited: 'It holds only the files that All files lists.',
+  folderFailed: "The folder didn't download. Try again.",
+  tooLarge: 'The folder is too large to download as a zip.',
 } as const

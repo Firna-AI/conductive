@@ -193,6 +193,13 @@ A lint was rejected because a read through another name escapes it.
   base64, as [The routes](feedback.md#the-routes) says.
 - Reason: a larger JSON body holds more memory, and an isolate has 128 MB
   for all of its requests.
+- The limit of `POST /v1/tools/images/generate` is 22 MB, or 22,000,000
+  bytes. Its multipart body carries up to 20 MiB of reference images as
+  raw bytes, as [The body](image-uploads.md#the-body) says.
+- Reason: the images and the prompt fit below that limit. Base64 text in
+  a JSON body would be a third larger. The Worker passes the images on to
+  OpenAI as they arrive, as [The stream](image-uploads.md#the-stream)
+  says.
 - The Worker counts the bytes that arrive. It does not rely on the
   `Content-Length` header for the limit.
 - The Worker stops reading a body as soon as the body passes its limit.

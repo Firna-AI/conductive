@@ -22,7 +22,8 @@ decision number names a decision of the change that adds
 - **Read:** a call that changes nothing: a list, the read of a session, or
   the get of one workspace, session, or message.
 - **Write:** each other call of the workspace tools, except a Mac command
-  request.
+  request. The image call is a write, because it spends the login of the
+  sender.
 
 ## Reach
 
@@ -54,6 +55,8 @@ decision number names a decision of the change that adds
   `run_with_secrets` names no workspace and no session. It uses only the
   grants of the session of the calling turn, as
   [Secret requests](secret-requests.md) says.
+- `generate_image` names no workspace and no session. It uses only the
+  [image login](image-calls.md#terms) of the sender of the calling turn.
 - [What the workspace tools reach](isolation.md#what-the-workspace-tools-reach)
   states the risks of this reach.
 
@@ -110,6 +113,9 @@ decision number names a decision of the change that adds
 - Every member uses each secret of the org (secrets decision 3 B). So each
   sender can make a run call. Its values still need a grant, as
   [Grants](secrets.md#grants) says.
+- The image call has no action in the app. So each sender with an image
+  login can make it, as
+  [Who gets the call](image-calls.md#who-gets-the-call) says.
 - Only the workspace owner or an admin can archive a workspace
   (decision 42).
 - A write that the sender may not make gets the refusal of the app, and

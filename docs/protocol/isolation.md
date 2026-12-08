@@ -168,6 +168,9 @@ requirements.
 - Risk: while a turn of its workspace runs, such a process can also make a
   run call in the name of that turn. It then gets the value of each secret
   that the session of that turn may use, with no request.
+- Risk: while a turn of its workspace runs, such a process can also make
+  images that the [image login](image-calls.md#terms) of the sender pays
+  for, as [Risks](image-calls.md#risks) says.
 - Risk: a turn that such a process starts through the session calls uses
   the grants of its workspace and its session with no request
   (secrets decision 5 C). [Secrets](secrets.md#turns-that-no-person-started)
@@ -181,7 +184,8 @@ requirements.
   messages.
 - The GitHub token of a turn and its Mac requests still follow its sender,
   as [GitHub tokens](tokens-and-secrets.md#github-tokens) and
-  [Mac commands](agent-tools.md#mac-commands) say.
+  [Mac commands](agent-tools.md#mac-commands) say. So does the login that
+  pays for its images, as [Image calls](image-calls.md) says.
 - An automation run uses the default login and the GitHub token of its
   owner while no person watches. Its sandbox follows the same rules below.
   [Risks that stay open](automation-risks.md#risks-that-stay-open) states
@@ -193,7 +197,8 @@ requirements.
 - No agent login reaches a sandbox, whatever the version pin of its
   workspace (decision 120). This holds for the org login too. The
   [model gateway](model-gateway.md) adds the login of the session to each
-  model request of the turn.
+  model request of the turn. The Worker uses the image login of the sender
+  for each image call, and the sandbox gets only the image.
 - The runner follows the [sandbox software update rules](sandbox-software.md#updates).
   A workspace accepts only a runner of a supported protocol version, as
   [Runner versions](version-pins.md#runner-versions) says.

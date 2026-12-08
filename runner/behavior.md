@@ -38,6 +38,11 @@ These facts belong to this implementation, not to the protocol docs.
   the sandbox's `computer` MCP server when it exists. The
   [agent tools guide](agent-tools.md) gives their settings, runtime
   context, and process lifetime.
+- The helper sets `CONDUCTIVE_IMAGE_TOOL=1` when the original turn carries
+  `imageTool: true`. Each agent start takes the flag from that turn.
+- Codex runs with `features.image_generation=false` for each login kind.
+  Its `conductive` MCP calls get a 10-minute timeout.
+  Claude gives its `conductive` MCP calls a 30-minute timeout.
 - No command carries an agent login or a GitHub token. Each `turn` command
   carries a turn token for the model gateway, as [Agent logins](agent-logins.md)
   says. [GitHub tokens](../docs/protocol/github-tokens.md)
