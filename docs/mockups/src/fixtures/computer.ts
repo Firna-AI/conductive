@@ -173,8 +173,8 @@ export const runningBuild = { elapsed: '2m 14s' } as const
 /**
  * The build that an admin started while another update of the cloud
  * computer runs, such as the switch build of an operator. It waits for that
- * update. The tab shows it as a build that runs, with its time from Build
- * computer.
+ * update. The tab shows it as a build that runs, with its time from its
+ * request.
  */
 export const waitingBuild = { elapsed: '1m 05s' } as const
 

@@ -430,8 +430,7 @@ sessions as tabs above the chat, and four tabs at the bottom.
   `app/org-settings/cloud-computer/build-failed/time-limit`,
   `app/shell/error/time-limit`, and `app/new-workspace/time-limit` show.
 - Members see the switch build of an operator as any build, from switch
-  decision 5 A. The card shows the newest build, and the history lists the
-  other builds. A build of an admin during the switch build, such as after
+  decision 5 A. The card shows the newest build. A build of an admin during the switch build, such as after
   Done adds a repository, waits until it ends, and the history lists the
   switch build as a build that runs. The Cloud computer tab shows the
   waiting build as a build that runs, because the tab and older copies of

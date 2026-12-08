@@ -530,11 +530,14 @@ user can change each one.
 These are agent calls from the review of this branch. The user can change
 each one.
 
-- The Cloud computer tab shows the newest build on its card, and the
-  History list gives the other builds. `org-image.md` states this rule
-  once. After the switch question ends a build, the switch build holds the
-  card, and the ended build shows as a failed History row. Review finding
-  2.
+- The Cloud computer tab shows the newest build on its card.
+  `org-image.md` states this rule once. After the switch question ends a
+  build, the switch build holds the card, and the ended build shows as a
+  failed History row. Which builds the History list holds stays open in
+  `plans/follow-ups/build-history-running-build.md`. Review findings 2
+  and 6.
+- The `waiting` variant starts from Done after an add, and its wait rests
+  on the design call of 8 December 2026. Review finding 7.
 - The mockups add `app/org-settings/cloud-computer/building/switching` for
   that case. The `ended` variant moves to Firna, an org with no good
   build, where no switch build follows. Review finding 2.

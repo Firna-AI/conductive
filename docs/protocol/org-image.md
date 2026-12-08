@@ -83,8 +83,7 @@ the change that adds the [disk line](disk-line.md).
   saved. Reason: the log covers every action of the build, not only the
   output of commands.
 - The Cloud computer tab shows the newest build on its card, with its log.
-  A refresh does not count. The History list gives each build, newest
-  first.
+  A refresh does not count.
 - When the newest build failed, the card shows the end of its log and Try
   again. The Settings link of the sidebar then shows a mark. An older
   failed build shows only in the History list.

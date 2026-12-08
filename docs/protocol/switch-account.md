@@ -194,7 +194,8 @@ says.
   message "Another update of the cloud computer stopped this build. Try
   again." The tab shows such a build as any failed build, as
   [The org image](org-image.md#the-org-image) says. The switch build that
-  starts next is then the newest build.
+  starts next is then the newest build. A refresh does not show on the
+  tab.
 - Reason: where the tab shows the message, Try again reads as the next
   step, and the words name no switch. The message of a build that a suspension ends was rejected,
   because nobody is suspended.
