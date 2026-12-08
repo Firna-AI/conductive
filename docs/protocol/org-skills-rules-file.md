@@ -82,9 +82,12 @@ merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
   at a resume, as a changed repository does. Reason: the cloud computer
   then needs no new call to the Worker, as
   [The Skills section](org-skills.md#the-skills-section) says.
-- A Save changes no running cloud computer. Restart in the workspace
-  header and an update of the [sandbox software](sandbox-software.md#updates)
-  keep the path of its start.
+- A Save changes no running cloud computer. An update of the
+  [sandbox software](sandbox-software.md#updates) and the
+  [automatic restart](restart-the-software.md#automatic-restart) keep the
+  path of its start. [Restart](restart-the-software.md#restart) in the
+  workspace header applies the saved path, because it starts the cloud
+  computer again.
 
 ## Save
 

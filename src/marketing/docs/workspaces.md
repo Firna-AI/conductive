@@ -296,7 +296,7 @@ They go on after **Resume**, and the stopped bar says that your running programs
 In a rare case, the cloud computer still starts fresh at that resume.
 Services do not count as activity and never keep the computer running.
 A stop that ends every program ends every service and discards its saved command, settings, and logs.
-Archive, a suspension, and the deletion of an org always end every program.
+Archive, a suspension, the deletion of an org, and **Restart** in the workspace header always end every program.
 Start needed services again after such a stop.
 
 Open a stopped workspace to start its computer again.
@@ -329,32 +329,37 @@ It is separate from the computer's automatic stop.
 It also drops that session's earlier pending watch wakes.
 An automatic idle stop keeps those watches.
 
-## Restart the software
+## Restart the cloud computer
 
 Select the state in the workspace header, such as **Ready**, then **Restart**.
-Restart restarts Conductive's agent software, terminal software, and port previews in the running computer.
+Restart restarts the whole cloud computer.
+It ends every program, service, and terminal command, and every agent turn, for everyone in the workspace.
+Files, sessions, and chat history stay.
+Use it when an agent, a preview, or a program stops responding, or to apply a software update now.
 After a software update, Restart also brings terminal tabs to a workspace that had only one terminal.
-Use it when an agent or a preview stops responding, or to apply a software update now.
 Any member of an active org can restart a workspace while it is ready, working, needs input, or has unread output.
 Its owner must not be suspended.
+
+Restart always asks first, also while an agent works.
+Select **Restart** to confirm, or **Cancel** to change nothing.
 
 Restart first downloads the newest software, for up to 60 seconds.
 If that download fails, a message says so, and the restart uses the installed software.
 The header shows **Starting** until the agents are back.
-
-Restart stops each running agent turn, so it asks first while an agent works.
-Services keep running.
-The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back. Then select **Reconnect**.
-Files, sessions, and chat history stay.
+The start steps show that every program ends, that the computer starts fresh with your files, and that your startup script runs.
+The computer also gets the org's current settings, such as changed environment variables.
+An open terminal tab disconnects until the agents are back. Then select **Reconnect** to open a new shell.
+Start needed services again after the restart.
 If the restart fails, the workspace shows an error with **Try again**.
 
-Conductive can restart the software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
+Conductive can restart its software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
 A message must have waited for at least 1 minute.
 The header shows **Starting** until the agent is ready to receive the message.
-The automatic restart stops each running agent turn without asking first.
+The automatic restart restarts only Conductive's agent software, terminal software, and port previews.
+It stops each running agent turn without asking first.
+Services keep running.
 The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back, as with **Restart**.
+An open terminal tab disconnects until the agents are back. Then **Reconnect** returns to the same shell.
 
 ## Recover from a failed start
 
@@ -434,7 +439,7 @@ These files move to the new branch.
 Without such work, the change starts at once.
 
 If the message says "Restart the software, then try again.", the computer needs newer software first.
-Use **Restart**, as [Restart the software](/docs/workspaces#restart-the-software) says, then change the repository again.
+Use **Restart**, as [Restart the cloud computer](/docs/workspaces#restart-the-cloud-computer) says, then change the repository again.
 
 The computer starts first if it is stopped.
 The new branch starts from the latest default branch of the new repository.

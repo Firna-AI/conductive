@@ -16,9 +16,10 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       you can read it while the cloud computer is stopped.`,
     paragraph`A service is a named program that runs outside an agent turn.
       It keeps running after the agent replies and through crashes,
-      updates, and restarts of the agent software. On some cloud
-      computers, a stop after a time without use can keep the services in
-      memory until the resume. A stop that ends every program ends all
+      updates, and automatic restarts of the agent software. Restart in
+      the workspace header ends it. On some cloud computers, a stop after
+      a time without use can keep the services in memory until the
+      resume. A stop that ends every program ends all
       services and discards their saved commands, settings, and logs. They
       do not restore themselves after the resume. Services and their
       previews never keep the computer running.`,

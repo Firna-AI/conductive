@@ -48,22 +48,25 @@ services at `app/tools/services` and its child pages.
   background server holds a Claude turn open, and a detached process has
   no controls in the app.
 - Guidance alone, with detached processes, was rejected (services decision
-  1). Such a process has no Stop in the app, and it ends at a Restart of
-  the software.
+  1). Such a process has no Stop in the app, and it ends at each restart of
+  the runner.
 - A service runs in a system unit of its own, outside the unit of the agent
   runner. So a crash, a restart, an update, and a move of the runner end no
-  service. [Restart](restart-the-software.md#restart) in the workspace
-  header ends no service either.
+  service. The
+  [automatic restart](restart-the-software.md#automatic-restart) ends no
+  service either.
 - A service runs until a Stop, the end of its own process, or a cold stop
-  of the cloud computer.
+  of the cloud computer. [Restart](restart-the-software.md#restart) in the
+  workspace header is a cold stop, so it ends each service (instabox
+  decision 10 A).
 - A cold stop of the cloud computer ends each service, with its
   definition, its log, and its record (services decision 19 A). A memory
   stop keeps each of them, and the run goes on at the resume with the same
   generation, as
   [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
   says (instabox decisions 3 C and 6 A).
-- A resume starts no service. After a cold stop, the cloud computer starts
-  with no services. A member or an agent starts each service that they
+- A resume starts no service. After a cold stop, also after a Restart, the
+  cloud computer starts with no services. A member or an agent starts each service that they
   need again.
 - A restore of services after a resume was not chosen for the first
   release (services decision 19 A). Reason: it needs protected saved

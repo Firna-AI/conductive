@@ -83,10 +83,12 @@ Instabox as the third sandbox provider, as
 - The app's own software reads its settings again in place. So a changed
   setting of the org, such as the skills repository or its trust choice,
   reaches it at the resume.
-- A runner that cannot read its settings in place gets a
-  [Restart](restart-the-software.md#restart) at a memory resume. That
-  Restart ends the programs that agents started under the runner, as each
-  Restart does. Reason: older runners still get the new settings.
+- A runner that cannot read its settings in place gets a restart of the
+  app's own software at a memory resume, as the
+  [automatic restart](restart-the-software.md#automatic-restart) does.
+  That restart ends the programs that agents started under the runner, as
+  each restart of the runner does. Reason: older runners still get the new
+  settings.
 - Each program that starts after the resume gets the new values. Examples
   are a new agent command, a new run of a service, and a new terminal
   shell.
@@ -98,6 +100,10 @@ Instabox as the third sandbox provider, as
   [Secrets that users enter](tokens-and-secrets.md#secrets-that-users-enter)
   says. Reason: a program that kept running can still print an old secret
   value.
-- A Restart at each memory resume, a cold boot when the env vars or
-  another start setting changed, and a weekly cold boot were rejected.
-  Reason: the programs that run must stay.
+- A restart of the app's software at each memory resume, a cold boot when
+  the env vars or another start setting changed, and a weekly cold boot
+  were rejected. Reason: the programs that run must stay.
+- A member who wants a fresh cloud computer uses
+  [Restart](restart-the-software.md#restart) in the workspace header. It
+  stops the cloud computer cold, and the start that follows applies every
+  saved setting and runs the startup script (instabox decision 10 A).

@@ -66,8 +66,12 @@ the change that adds Instabox as the third sandbox provider, as
 - On each provider that can keep memory, the idle stop and the backstop
   of the provider are memory stops (instabox decisions 3 C and 6 A). These
   providers are E2B and Instabox.
-- Each other stop is a cold stop, such as Archive, a suspension, and an
-  org deletion.
+- Each other stop is a cold stop, such as Archive, a suspension, an org
+  deletion, and [Restart](restart-the-software.md#restart) in the
+  workspace header.
+- The start after a Restart always boots cold, also on a provider that
+  can keep memory (instabox decision 10 A). So no program from before the
+  Restart goes on.
 - Reason: a member comes back to the programs that ran before a stop for
   a time without use. Archive and a suspension still end each program, so
   their rules stay true.

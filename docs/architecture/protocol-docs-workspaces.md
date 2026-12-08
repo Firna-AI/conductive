@@ -59,10 +59,11 @@ protocol docs.
       saved disk small enough to resume, the line of each provider, the
       hold that keeps it, a disk above the line, when the line applies,
       and the saves of the agent runner at the line.
-  - [Restart the software](../protocol/restart-the-software.md): Restart
-    in the workspace header, what it restarts, the download of the newest
-    release before it, and the automatic restart of an agent runner that
-    stays away while a message waits.
+  - [Restart](../protocol/restart-the-software.md): Restart in the
+    workspace header, which restarts the whole cloud computer cold, the
+    download of the newest release before it, and the automatic restart
+    of the software for an agent runner that stays away while a message
+    waits.
 - [Continue](../protocol/continue.md): the next task of a workspace after a
   merge, on a new branch with the same sandbox and sessions.
 - [Repository change](../protocol/repository-change.md): the move of a

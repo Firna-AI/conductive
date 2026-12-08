@@ -109,10 +109,10 @@ step of a build.
   Reason: a restart stops each running turn, and each ordinary process
   that an agent started, such as a dev server. A
   [service](services.md#lifetime) keeps running. A member can restart the
-  service with Restart in the workspace header, which then applies the
-  newest download, as
-  [Restart the software](workspace-life.md#restart-the-software) says.
-  The Worker also restarts it by itself for a runner that stays away
+  whole cloud computer with Restart in the workspace header, which then
+  applies the newest download, as
+  [Restart](restart-the-software.md#restart) says. The Worker also
+  restarts the runner service by itself for a runner that stays away
   while a message waits, as
   [Automatic restart](restart-the-software.md#automatic-restart) says.
 - The sandbox keeps the previous release. When the software of a new

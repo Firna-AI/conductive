@@ -302,7 +302,7 @@ A service can link to its originating session, or show **Local command**.
 This context does not prove which person started it and gives no control rights.
 
 - [Run and manage services](/docs/terminal-and-previews#run-a-server-as-a-service)
-- [Understand Restart access](/docs/workspaces#restart-the-software)
+- [Understand Restart access](/docs/workspaces#restart-the-cloud-computer)
 
 ## Understand secrets
 
@@ -422,6 +422,7 @@ A normal computer stop keeps its files and sessions.
 The chat stays readable while the computer is stopped.
 On some cloud computers, a stop after a time without use can also keep the running programs and services.
 A stop that ends every program ends all services and discards their saved commands, settings, and logs.
+**Restart** in the workspace header does the same.
 Services do not restart themselves after such a stop.
 
 Archive stops the computer and keeps it and its files for 14 days.

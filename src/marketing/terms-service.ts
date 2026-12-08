@@ -38,9 +38,10 @@ export const termsServiceSection: LegalDocument['sections'][number] = {
     paragraph`Each cloud computer takes the saved trust choice at its
       next start or resume. Saving does not change an active turn. A
       running computer can keep its previous trust while the repository
-      copy gets new updates. Restart restarts software without refreshing
-      these settings. This choice needs updated cloud computer software.
-      Automatic software updates bring that support to existing workspaces.`,
+      copy gets new updates. Restart in the workspace header starts the
+      cloud computer again, so it applies the saved choice. This choice
+      needs updated cloud computer software. Automatic software updates
+      bring that support to existing workspaces.`,
     paragraph`This setting loads only skill folders and the chosen rules
       file. It loads no hooks, MCP servers, agents, other rules files,
       separate custom slash commands, or settings from that repository.

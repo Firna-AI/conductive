@@ -16,6 +16,7 @@
   - The `documentation` skill says: "Keep each doc short, about 250 lines. When you touch a doc that passes the target, split it into linked pages in the same change."
   - On 2026-11-20, the rule that Starting shows over needs input touched both docs. `docs/protocol/secret-requests.md` went from 282 to 291 lines. `docs/protocol/workspace-life.md` went from 286 to 288 lines.
   - That branch split neither doc, because the orchestrator of that work kept its scope to the rule.
+  - On 2026-12-08, the docs work for instabox decisions 9 E and 10 A, on branch `calummoore/instabox-sandbox-provider-2bkv`, took `docs/protocol/workspace-life.md` from 298 to 313 lines. It added rules to "Start steps" and "Time limits of builds and starts", and split nothing, for the same narrow scope.
   - Each doc already moved parts to linked pages, and it keeps a stub section for each part. `secret-requests.md` has stubs for "Late requests" and "Late answers", which link to `docs/protocol/secret-late-answers.md`. `workspace-life.md` has stubs for "Create a workspace", "Stop and resume", "Restart the software", and "Continue".
   - In `secret-requests.md`, "Temporary values" runs from line 189 to line 229, and "Mixed requests" from line 230 to line 240. Together they hold 52 lines on one topic: the values that a member types into a request.
   - Two docs link to `secret-requests.md#temporary-values`: `docs/protocol/secrets.md:40` and `docs/protocol/secret-variables.md:42`. No file links to `secret-requests.md#mixed-requests`.

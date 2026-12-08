@@ -261,6 +261,14 @@ requirement.
     call 11 stays, and
     [the follow-up item](follow-ups/instabox-failed-create-retry.md) holds
     the fix.
+41. The start after a cold Restart has the 20-minute limit of a start, not
+    the 3-minute limit of the old Restart, because it is a resume.
+42. A failed automatic restart keeps today's words, because it restarts
+    only the app's software. Only the manual Restart gets "The cloud
+    computer didn't restart. Try again."
+43. The repository change refusal "Restart the software, then try again."
+    becomes "Restart the cloud computer, then try again.", because Restart
+    now restarts the cloud computer.
 
 ## Blockers outside the repository
 
@@ -316,9 +324,9 @@ Depends on: 1
       credential.
 - [x] Update `worker/sandbox/README.md`, `docs/deployment.md`, and
       `docs/sandbox-provider-accounts.md`.
-- [ ] Update `docs/protocol/workspace-life.md` and
+- [x] Update `docs/protocol/workspace-life.md` and
       `docs/protocol/workspaces-and-sandboxes.md` with decisions 9 and 10.
-- [ ] Update `docs/protocol/restart-the-software.md` and the guides that
+- [x] Update `docs/protocol/restart-the-software.md` and the guides that
       describe Restart, such as `src/marketing/docs/cloud-computer.md`,
       for the cold Restart of decision 10 A.
 - [x] Update `docs/protocol/services-in-the-app.md`,
@@ -426,7 +434,11 @@ Depends on: 2, 5
       at each memory resume.
 - [ ] Keep services and their records across a memory stop.
 - [ ] Make Restart of decision 10 A a cold stop and start of the cloud
-      computer. Keep the automatic restart as it is.
+      computer, with design call 41. Keep the automatic restart as it is.
+      Update the code READMEs that describe Restart:
+      `worker/chat/README.md`, `worker/lifecycle/README.md`,
+      `src/previews/README.md`, and `worker/services/README.md`. Update
+      `plans/follow-ups/restart-limit-tests-use-the-constant.md`.
 - [ ] Send the new start steps from the Worker and the dev backend, with
       design call 28.
 - [ ] Apply decision 14 and design calls 30 and 31.
@@ -441,8 +453,11 @@ Depends on: 1, 7
 - [ ] Build the services panel states from the mockups.
 - [ ] Build the cold Restart in the header state menu from the mockups.
       It always asks first. Change `restartCopy.failed` to "The cloud
-      computer didn't restart. Try again." The shared copy already shows
-      the new words, so the branch must not merge before this TODO.
+      computer didn't restart. Try again." for the manual Restart only, as
+      design call 42 says. The shared copy already shows the new words, so
+      the branch must not merge before this TODO.
+- [ ] Change the repository change refusal words of design call 43, in
+      the code, `docs/protocol/repository-change.md`, and the guides.
       Show a refused restart in a toast: "Couldn't restart the cloud
       computer."
 - [ ] Change the copy of decisions 11 and 12.

@@ -37,8 +37,11 @@ These docs belong to this doc:
   in each cloud computer, the skills that load, the list of skills, and
   the trust choice of the repository.
 - [Life of a workspace](workspace-life.md): the start steps, the time
-  limits, the states, the stop and resume, the archive, the restore, the
-  removal from the list after 14 days, and Continue.
+  limits, the states, the stop and resume, Restart, the archive, the
+  restore, the removal from the list after 14 days, and Continue.
+  - [Restart](restart-the-software.md): Restart in the workspace header,
+    which restarts the whole cloud computer cold, and the automatic
+    restart, which restarts only the app's own software.
 - [Continue](continue.md): the next task of a workspace after a merge, on
   a new branch with the same sandbox and sessions.
 - [Repository change](repository-change.md): the move of a workspace to
@@ -149,7 +152,9 @@ for, downloads, and applies an update.
 
 [Startup script and env vars](startup-script-and-env-vars.md) holds who
 changes the scripts and the env vars, when the startup script runs, the
-values that each sandbox gets, and what a memory resume applies.
+values that each sandbox gets, and what a memory resume applies. At a
+memory resume, the startup script runs again only when none of its
+programs still run (instabox decision 9 E).
 
 ## Create a workspace
 
@@ -240,6 +245,13 @@ values that each sandbox gets, and what a memory resume applies.
 ## Stop and resume
 
 [Stop and resume](stop-and-resume.md) holds these workspace requirements.
+
+## Restart
+
+[Restart](restart-the-software.md) holds the requirements of Restart in
+the workspace header. Restart restarts the whole cloud computer cold, and
+keeps its files and its chat (instabox decision 10 A). The doc also holds
+the automatic restart, which restarts only the app's own software.
 
 ## Archive
 

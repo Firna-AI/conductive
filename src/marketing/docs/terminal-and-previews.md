@@ -59,12 +59,12 @@ Each terminal's shell keeps running when its connection drops.
 When the connection drops, such as during an update of Conductive, the terminal connects again once by itself.
 If that does not work, it shows **Disconnected**, and the terminal keeps its last output so that you can copy it.
 Select **Reconnect** to return to the same shell and running commands.
-**Restart** in the workspace header drops terminal connections until the agents are back.
+An [automatic restart of the software](/docs/workspaces#restart-the-cloud-computer) drops terminal connections until the agents are back.
 It keeps the shells and their commands running.
-An [automatic restart of the software](/docs/workspaces#restart-the-software) does the same.
 It also stops running agent turns without asking first.
 If you end its shell with `exit`, **Reconnect** opens a new shell in the same tab.
 A stop of the cloud computer that ends every program ends every terminal's shell and running commands.
+**Restart** in the workspace header does the same, after it asks first.
 On some cloud computers, a stop after a time without use can keep the shells and their commands, and they go on after the resume.
 The terminal tabs stay after a resume.
 After a stop that ended them, start any needed server again in its terminal.
@@ -73,7 +73,7 @@ After a repository change, a server that already runs keeps the old folder, so s
 The commands that you typed stay in the shell's command history after a stop.
 After a resume, press the Up arrow or Ctrl-R to find them.
 A command that a stop ends, such as a server, is not kept.
-After an automatic software update, an older cloud computer gets the new terminal software when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at a later computer start.
+After an automatic software update, an older cloud computer gets the new terminal software when Conductive [restarts its software](/docs/workspaces#restart-the-cloud-computer), or at a later computer start.
 
 ## Use terminal tabs
 
@@ -123,6 +123,7 @@ The last terminal has no close button.
 An older cloud computer can show one terminal with no tab row or **+** button.
 Its existing terminal still works.
 After an automatic software update, select **Restart** in the workspace header to get terminal tabs.
+Restart ends every shell and program on the computer first.
 A later start of the cloud computer also brings them.
 
 - [Understand cloud computer software updates](/docs/cloud-computer#apply-setup-changes)
@@ -144,7 +145,7 @@ Another panel can show smaller text, or empty space after the terminal.
 Type in a panel to give the terminal its size.
 
 A workspace with older cloud computer software shows only the visible screen when you drag.
-After an automatic software update, the newer terminal arrives when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at a later cloud computer start.
+After an automatic software update, the newer terminal arrives when Conductive [restarts its software](/docs/workspaces#restart-the-cloud-computer), or at a later cloud computer start.
 [Apply setup changes](/docs/cloud-computer#apply-setup-changes) explains when updates apply.
 
 ## Know which GitHub account a command uses
@@ -210,8 +211,8 @@ For a stopped, ended, or failed service, Start uses the new command and settings
 The agent can also list, stop, restart, and read logs of services on this cloud computer.
 
 Services keep running after an agent reply.
-They survive crashes and updates of the agent software.
-**Restart** in the workspace header keeps them running too.
+They survive crashes, updates, and automatic restarts of the agent software.
+**Restart** in the workspace header ends them.
 Stop a service when you finish with it.
 On some cloud computers, a stop after a time without use can keep the services, and they go on after **Resume**.
 A stop that ends every program ends every service and discards its saved command, settings, and log.
@@ -244,7 +245,7 @@ Open a service's menu for these actions:
 - **Restart** runs its saved command and settings again, with no confirmation.
   It also works for a stopped, ended, or failed service.
 
-The menu follows the access rule of [Restart in the workspace header](/docs/workspaces#restart-the-software).
+The menu follows the access rule of [Restart in the workspace header](/docs/workspaces#restart-the-cloud-computer).
 Every member who can read the workspace can read its service list and logs.
 A service does not restart itself after an exit or failure.
 Its result stays in the list until a stop ends every program.

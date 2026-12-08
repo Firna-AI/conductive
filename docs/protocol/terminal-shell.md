@@ -69,8 +69,9 @@ running after an out-of-memory kill.
 - Reason: a deploy restarts the Durable Object of each workspace, which
   drops each open terminal. More tries with a wait between them were
   rejected for now, because one try covers a deploy.
-- A cold stop of the sandbox ends the shell of each terminal and its
-  commands, as
+- A cold stop of the sandbox, also a
+  [Restart](restart-the-software.md#restart) in the workspace header, ends
+  the shell of each terminal and its commands, as
   [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
   says. The list of terminals stays. The first connection of each terminal
   after the resume opens a new shell.

@@ -87,7 +87,7 @@ state at `app/tools/services` and its child pages.
   also refuses a control while the cloud computer does not run.
 - The source of a service gives no right.
 - Reason: services are shared programs of the workspace, as its terminals
-  are, and a Restart of the software already uses this rule.
+  are, and Restart in the workspace header already uses this rule.
 - Controls only for the workspace owner and the admins, and controls only
   for the starter of a service, were not chosen. Reason: they block normal
   team work, and a terminal has no reliable starter.
