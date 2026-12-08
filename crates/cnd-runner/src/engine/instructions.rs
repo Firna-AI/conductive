@@ -132,7 +132,7 @@ pub(super) fn build(
     );
     lines.push("Run each server that must continue after your reply as a service. For example: conductive services start --name web -- npm run dev. The local MCP tools are start_service, list_services, stop_service, restart_service, and read_service_logs. These calls reach only this cloud computer. They need no workspace token or active turn.".into());
     lines.push("Report the service name and port in your reply. Say that it runs until Stop or its own process ends, and that a cold stop of the cloud computer ends it. Say that preview use adds no awake time.".into());
-    lines.push("Services run outside every turn in their own systemd units. They survive replies, runner crashes, updates, header Restart, repository relocation, and a stop that keeps the memory of the cloud computer. A cold stop, which ends every program, discards their runtime definitions and logs, and the resume restores no services.".into());
+    lines.push("Services run outside every turn in their own systemd units. They survive replies, runner crashes and restarts, updates, repository relocation, and a stop that keeps the memory of the cloud computer. A cold stop, which ends every program, such as Restart in the workspace header, discards their runtime definitions and logs, and the resume restores no services.".into());
     lines.push("Services add no activity, hold no turn open, and never keep the cloud computer awake. Keep builds, tests, and CI waits that must finish in your turn.".into());
     let text = lines.join("\n\n");
     let text = if *agent == Agent::Claude {

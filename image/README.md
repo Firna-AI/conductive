@@ -115,6 +115,10 @@ runs `update apply` through `sudo -n`, then executes the new
 restart. [Release installation](install.md#release-installation) says when
 a changed runner unit applies. A runner without this step applies a release
 only at its next start.
+At a resume that kept the memory of the sandbox, the runner executes the same
+launcher in place, with only the variables of the service start and its
+process-start ID as an argument. So it reads the env file again, as the
+runner service guide says. That relaunch applies no release.
 The relay and terminal processes keep their release until they start again.
 A new terminal connection runs the bridge from `current` under the command
 line of the running terminal service. So the bridge keeps its command-line
@@ -204,6 +208,8 @@ Run `npm run test -- worker/chat/integration/runner-launcher.test.ts` for
 the shared shell launcher. It renders the template in a temporary folder
 and checks its Rust command, environment mapping, working folder, and gates.
 A build, a disk retention restart, and an unfinished start launch no runner.
+Run `cargo test -p cnd-cli --test runner_launcher_tests` for the arguments
+that the launcher passes to the runner.
 
 - Add release system files to `package-system.sh` and `install-system.sh`.
   The Worker downloads the release instead of staging individual files.

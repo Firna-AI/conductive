@@ -7,7 +7,7 @@ use cnd_runner::config::ConnectionRequest;
 use cnd_runner::link::connection::SavedRunnerLink;
 use cnd_runner::socket::Connector;
 use cnd_runner::state::store::EventStore;
-use uuid::Uuid;
+use uuid::{Uuid, Version};
 
 /// Owns the identity of one runner program, independent of its saved stream.
 pub(crate) struct RunnerStart {
@@ -22,6 +22,25 @@ impl RunnerStart {
             process_start_id: Uuid::new_v4().to_string(),
             file_server,
         }
+    }
+
+    /// Keep the ID of the runner start that a memory resume relaunched. An invalid ID keeps the new one.
+    pub(crate) fn keeping(mut self, kept: Option<&str>) -> Self {
+        let Some(kept) = kept else {
+            return self;
+        };
+        match Uuid::parse_str(kept) {
+            Ok(id) if id.get_version() == Some(Version::Random) && id.to_string() == kept => {
+                self.process_start_id = kept.to_owned();
+            }
+            _ => tracing::warn!("The kept process-start ID is invalid. The runner uses a new one."),
+        }
+        self
+    }
+
+    /// The ID that each hello of this runner start carries.
+    pub(crate) fn process_start_id(&self) -> &str {
+        &self.process_start_id
     }
 
     /// Compose a link that keeps this program's identity across every reconnect.

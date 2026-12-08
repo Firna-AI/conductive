@@ -21,7 +21,12 @@ The sandbox software includes these programs:
   the preview relay, the agent tools, the git credential helper, the
   updater, and the helper of each service. The runner runs as an always-on
   service. The relay listens on a private port. The runner also holds the
-  file server, which listens only on a loopback port.
+  file server, which listens only on a loopback port. At a memory resume,
+  the Worker runs one more subcommand. It makes the running runner read its
+  settings again in place, through a local socket that only the sandbox
+  user and root can open, as
+  [A memory resume](../protocol/startup-script-and-env-vars.md#a-memory-resume)
+  says.
 - The SDK helper, a Node program. It runs the Claude Agent SDK and the
   Codex SDK for the runner, because these SDKs exist only in TypeScript
   and Python. The runner starts it as a child process. The two programs

@@ -227,8 +227,9 @@ tools that start, list, stop, and restart services, and read their logs.
   server guidance.
 - The help of the CLI and the descriptions of the MCP tools say that the
   service calls act only on this cloud computer. They say that a service
-  runs outside every turn until a Stop or the stop of the cloud computer,
-  and that it never keeps the cloud computer running.
+  keeps running after the agent replies, until its Stop, the end of its own
+  process, or a stop of the cloud computer that ends every program. They
+  also say that it never keeps the cloud computer running.
 - Reason: a temporary check server that keeps running holds a Claude turn
   open. A server that a member needs after the reply must not end with
   the turn.

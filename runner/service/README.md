@@ -13,11 +13,29 @@ The unit is [conductive-runner.service](../../image/release/conductive-runner.se
 It runs as `user`, after the network and the local update-apply unit.
 Its launcher is [runner-start.sh](../../image/runner-start.sh).
 The launcher loads `/run/ascii-secrets/env.sh`, the file of the variables
-of the sandbox. Boat writes it on Boat, and the Worker writes it on E2B at
-each create and resume. The launcher then checks the workspace-ready
+of the sandbox. Boat writes it on Boat, and the Worker writes it on E2B and
+Instabox at each create and resume. The launcher then checks the workspace-ready
 marker, workspace identity, and disk-retention setting.
 It maps sandbox settings to the [runner configuration](../configuration.md).
-It then runs `/opt/conductive/current/conductive runner` in the repository folder.
+It then runs `/opt/conductive/current/conductive runner` in the repository
+folder, with the arguments of the launcher.
+
+A stop that keeps the memory of the sandbox keeps the runner process too.
+At the resume, the Worker writes the env file again and runs
+`sudo -n conductive runner memory-resume`. The runner then ends each live
+turn as stopped, saves its state, and closes its connection, as at SIGTERM.
+It executes the launcher again in the same process, with only the variables
+of the service start, so the launcher loads every other value from the new
+env file. The runner keeps its process-start ID and connects again with the
+new settings. The service does not stop, so systemd stops no process of the
+service group. Services and terminals keep running in their own units.
+Each program that starts later gets the new values, and a program that kept
+running keeps its own.
+A runner without this command, or one that does not connect again within
+50 seconds, gets a restart of the service from the Worker.
+[A memory resume](../../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+states the rules, and the [cnd-cli README](../../crates/cnd-cli/README.md#memory-resume)
+gives the local socket and the variables that stay.
 
 The Rust executable selects its private Node and SDK helper from its own
 resolved release folder. Agent children cannot mix parts after `current` changes.

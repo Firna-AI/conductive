@@ -2,10 +2,11 @@
 
 use clap::Parser;
 
-use crate::command::Command;
+use crate::command::{Command, RunnerCommand};
 use crate::disk_command;
 use crate::error::{Error, Result};
 use crate::release;
+use crate::resume_command;
 use crate::runner_command;
 use crate::sandbox_command;
 use crate::service_command;
@@ -34,8 +35,11 @@ impl Cli {
         if let Command::Disk(arguments) = self.command {
             return disk_command::execute(arguments);
         }
-        if let Command::Runner = self.command {
-            return runner_command::execute().await;
+        if let Command::Runner(arguments) = self.command {
+            return match arguments.command {
+                Some(RunnerCommand::MemoryResume) => resume_command::execute().await,
+                None => runner_command::execute(arguments.process_start_id).await,
+            };
         }
         if let Command::ServiceExec { record } = self.command {
             return service_command::execute(record).await;

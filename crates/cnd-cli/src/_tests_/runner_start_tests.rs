@@ -160,3 +160,38 @@ async fn startup_identity_survives_reconnect_and_link_reconstruction_but_not_a_n
     assert_ne!(identities[0], identities[3]);
     Ok(())
 }
+
+#[tokio::test]
+async fn a_memory_resume_keeps_a_valid_process_start_id_and_replaces_any_other() -> Result<()> {
+    let kept = "3b241101-e2bb-4255-8caf-4136c566a962";
+    let refused = [
+        "not-an-id",
+        "c232ab00-9414-11ec-b3c8-9f6bdeced846",
+        "3B241101-E2BB-4255-8CAF-4136C566A962",
+    ];
+    let (sent, received) = mpsc::channel();
+    for given in std::iter::once(kept).chain(refused) {
+        let start = RunnerStart::new(true).keeping(Some(given));
+        let runner = link(&start, sent.clone()).await?;
+        runner.connect().await?;
+        runner.close().await?;
+    }
+    let identities: Vec<String> = received
+        .try_iter()
+        .map(|message| serde_json::to_value(message).internal())
+        .collect::<Result<Vec<_>>>()?
+        .iter()
+        .map(|message| message["processStartId"].as_str().map(str::to_owned))
+        .collect::<Option<_>>()
+        .ok_or(Error::InvalidWelcome)?;
+    assert_eq!(identities.len(), 4);
+    assert_eq!(identities[0], kept);
+    for (given, identity) in refused.iter().zip(&identities[1..]) {
+        assert_ne!(identity, given, "{given}");
+        assert_ne!(identity, kept, "{given}");
+        let uuid = Uuid::parse_str(identity).internal()?;
+        assert_eq!(uuid.get_version(), Some(Version::Random), "{given}");
+        assert_eq!(&uuid.to_string(), identity, "{given}");
+    }
+    Ok(())
+}

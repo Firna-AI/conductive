@@ -116,8 +116,9 @@ configuration at the new folder and branches and starts a new round in the
 same process. Agent processes keep running. The new round prepares the
 context folder, sends a full file report, and names the new folder in hello.
 The stream and the file revisions stay, so the Worker reads the first report
-of the new folder as a full replacement. A later restart or swap reads the
-start variables again, so the Worker sends the move again after that hello.
+of the new folder as a full replacement. A later restart, swap, or memory
+resume reads the start variables again, so the Worker sends the move again
+after that hello.
 
 The repository runs Git child processes with literal paths and cancellation.
 Comparisons preserve the real index and object store. Reads check the opened
@@ -233,7 +234,9 @@ random stream ID for a missing file. Call `EventStore::load` once before
 sharing the store. An existing file supplies its saved stream ID.
 Give `SavedRunnerLink` a true file-server flag only after the listener binds.
 Give each `SavedRunnerLink` the process-start ID of the runner start.
-Make one random version 4 UUID when the program starts. Give that ID to
+Make one random version 4 UUID when the program starts, or keep the valid
+ID that a memory resume passes to the relaunched program, as the
+[cnd-cli README](../cnd-cli/README.md#memory-resume) says. Give that ID to
 each later link of the same program. Never save it in the store.
 Give `RunnerCore` the loaded store, link, clock, a `CommandHandler`, and a
 `ReleaseReadiness` port. `NoUpdates` disables swaps for other embeddings.
