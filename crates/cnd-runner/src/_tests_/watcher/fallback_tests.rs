@@ -4,8 +4,6 @@
 
 use std::sync::atomic::Ordering;
 
-use tracing::Level;
-
 use crate::error::Error;
 use crate::watcher::service::ReportWatches;
 
@@ -47,18 +45,7 @@ async fn failed_start_retries_and_scans_until_the_watch_opens() {
     h.service.close().await;
     assert_eq!(
         h.logs.lines(),
-        [
-            Line {
-                level: Level::WARN,
-                message: "The repository watcher is unavailable.".into(),
-                error: Some(Error::Disconnected.to_string()),
-            },
-            Line {
-                level: Level::INFO,
-                message: "The repository watcher works again.".into(),
-                error: None,
-            },
-        ]
+        [Line::unavailable(&Error::Disconnected), Line::works_again()]
     );
 }
 
@@ -115,8 +102,10 @@ async fn failed_restore_reopen_keeps_the_restore_scan_and_enters_fallback() {
     h.service.close().await;
 }
 
+/// A failed open and a failed watch each log one warning with the error, and the open that
+/// ends each outage logs one info line. The restore reopen of a working watch logs nothing.
 #[tokio::test(start_paused = true)]
-async fn watch_errors_before_the_restore_marker_keep_the_restore_reopen() {
+async fn watch_errors_before_the_restore_marker_log_each_outage_and_keep_the_restore_reopen() {
     let h = Fixture::new(false, true);
     h.open_results
         .lock()
@@ -142,6 +131,15 @@ async fn watch_errors_before_the_restore_marker_keep_the_restore_reopen() {
     advance(30_000).await;
     assert_eq!((count(&h.opens), count(&h.files)), (4, 4));
     h.service.close().await;
+    assert_eq!(
+        h.logs.lines(),
+        [
+            Line::unavailable(&Error::Disconnected),
+            Line::works_again(),
+            Line::unavailable(&Error::Disconnected),
+            Line::works_again(),
+        ]
+    );
 }
 
 #[tokio::test(start_paused = true)]

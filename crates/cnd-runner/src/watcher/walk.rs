@@ -16,15 +16,14 @@ pub(super) struct Folders {
     watched: BTreeMap<i32, PathBuf>,
     /// The folders that wait for a retry. The walk added nothing below them.
     skipped: BTreeSet<PathBuf>,
+    /// A skipped folder left the skipped set with its watch since `retry` cleared this flag.
+    recovered: bool,
 }
 
 /// What the walk did with one folder.
 enum Visit {
     /// The folder has its watch, and its child folders wait in the walk.
-    Watched {
-        /// The folder was skipped before this visit.
-        recovered: bool,
-    },
+    Watched,
     /// The walk adds nothing at or below the folder.
     Skipped,
 }
@@ -75,40 +74,39 @@ impl Folders {
     }
 
     /// Walk each skipped folder again. Return true when one of them got its watch back.
+    /// A folder that a walk outside this retry brought back does not count.
     pub(super) fn retry(&mut self, fd: &OwnedFd, warned: &mut BTreeSet<PathBuf>) -> Result<bool> {
-        let mut recovered = false;
+        self.recovered = false;
         for folder in self.skipped.clone() {
             if self.skipped.contains(&folder) {
-                recovered |= self.add_tree(fd, &folder, warned)?;
+                self.add_tree(fd, &folder, warned)?;
             }
         }
-        Ok(recovered)
+        Ok(self.recovered)
     }
 
     /// Watch a folder and each folder below it that the walk can read.
-    /// Return true when a skipped folder got its watch back.
     pub(super) fn add_tree(
         &mut self,
         fd: &OwnedFd,
         root: &Path,
         warned: &mut BTreeSet<PathBuf>,
-    ) -> Result<bool> {
+    ) -> Result<()> {
         let mut pending = vec![root.to_path_buf()];
-        let mut recovered = false;
         while let Some(folder) = pending.pop() {
             let siblings = pending.len();
-            match self.add_folder(fd, &folder, warned, &mut pending)? {
-                Visit::Watched { recovered: again } => recovered |= again,
-                Visit::Skipped => pending.truncate(siblings),
+            if let Visit::Skipped = self.add_folder(fd, &folder, warned, &mut pending)? {
+                pending.truncate(siblings);
             }
         }
-        Ok(recovered)
+        Ok(())
     }
 
     /// Watch a folder before listing it so that inotify catches concurrent changes.
     /// The walk can skip a folder when it cannot watch or list it.
     /// It adds no further watches for a skipped folder or any folder below it.
     /// Any watch already in place stays, even if the folder loses access later.
+    /// A skipped folder that the walk watches and lists sets the flag that `retry` returns.
     fn add_folder(
         &mut self,
         fd: &OwnedFd,
@@ -153,11 +151,13 @@ impl Folders {
                 },
             }
         }
-        let recovered = self.skipped.remove(folder);
+        if self.skipped.remove(folder) {
+            self.recovered = true;
+        }
         if warned.remove(folder) {
             tracing::info!(folder = %folder.display(), "The repository watcher watches the folder again.");
         }
-        Ok(Visit::Watched { recovered })
+        Ok(Visit::Watched)
     }
 
     /// Record a folder that the walk cannot use.

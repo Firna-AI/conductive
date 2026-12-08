@@ -1,6 +1,6 @@
 # Runner watch recovery and watch rules
 
-Status: Active. On branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. [PR #727](https://github.com/Firna-AI/conductive/pull/727) is open. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 On 2 December 2026, folders that root owned with mode `700` under
 `.context/` made the repository watcher of the agent runner fail at each
@@ -202,17 +202,20 @@ Depends on: every other milestone
 Cal asked for the pull request before the review, so the plan stays until
 the last commit of the work.
 
-- [ ] Run `cargo fmt --all -- --check`,
+- [x] Run `cargo fmt --all -- --check`,
       `cargo clippy --workspace --all-targets -- -D warnings`,
       `cargo test -p cnd-runner`, and `cargo test --workspace`. Run each
       new asynchronous test 10 times.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Open the pull request into `main`.
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Open the pull request into `main`.
 - [ ] Review the complete diff against `origin/main` with the
       `implementation-review` skill. Report the findings, then apply the
       fix rule: fix the `fix now` findings, record follow-up items under
       `plans/follow-ups/` for the rest, re-review once, and report.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
+Evidence of the checks: `.context/runner-watch-recovery/orchestrator-checks-round-1.log`,
+`repeat-runs-round-1.log`, and `root-run-round-1.log`.
+
 - [ ] Merge with `gh pr merge --squash --match-head-commit <sha>` when
       `Complete gate` and `Rust gate` pass, as Cal allowed for this work.

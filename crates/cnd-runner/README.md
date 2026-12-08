@@ -221,8 +221,7 @@ start. A denied or a vanished folder is not a watch error. On any other
 error, the watcher closes the watch and scans once, except at the start,
 where the scan of each connect does that work. It then tries the watch every
 30 seconds, with one scan at each try, until a try works.
-[Repository watch](../../docs/protocol/repository-watch.md) gives the rules
-and the log lines.
+[Repository watch](../../docs/protocol/repository-watch.md) gives the rules.
 
 [Services](../../docs/protocol/services.md) run outside every turn.
 The executable composes one [native manager](../cnd-services/README.md)

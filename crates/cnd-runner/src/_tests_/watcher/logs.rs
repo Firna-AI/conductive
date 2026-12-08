@@ -7,12 +7,34 @@ use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Level, Metadata, Subscriber};
 
-/// One captured log line.
+use crate::error::Error;
+
+/// One captured log line. The tests build the expected lines with the constructors below.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Line {
-    pub(super) level: Level,
-    pub(super) message: String,
-    pub(super) error: Option<String>,
+    level: Level,
+    message: String,
+    error: Option<String>,
+}
+
+impl Line {
+    /// The warning when the watch fails, with its error.
+    pub(super) fn unavailable(error: &Error) -> Self {
+        Self {
+            level: Level::WARN,
+            message: "The repository watcher is unavailable.".into(),
+            error: Some(error.to_string()),
+        }
+    }
+
+    /// The info line when the watch works again after it failed.
+    pub(super) fn works_again() -> Self {
+        Self {
+            level: Level::INFO,
+            message: "The repository watcher works again.".into(),
+            error: None,
+        }
+    }
 }
 
 /// Record each warning and info line while this subscriber is the default of the test thread.

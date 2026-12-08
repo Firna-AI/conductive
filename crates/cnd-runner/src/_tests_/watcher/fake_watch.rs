@@ -41,16 +41,11 @@ impl RepositoryWatch for Watch {
     }
     fn retry(&self) -> Result<bool> {
         self.retries.fetch_add(1, Ordering::SeqCst);
-        let result = self
-            .retry_results
+        self.retry_results
             .lock()
             .unwrap()
             .pop_front()
-            .unwrap_or(Ok(false));
-        if matches!(result, Ok(true)) {
-            self.skipped.store(false, Ordering::SeqCst);
-        }
-        result
+            .unwrap_or(Ok(false))
     }
 }
 
@@ -65,7 +60,8 @@ pub(super) struct WatchHandle {
 }
 
 /// Create a fake watch. A closed event channel makes `changed` wait forever.
-/// A retry with no queued result recovers nothing.
+/// A retry with no queued result recovers nothing. A retry never changes the skipped state,
+/// so the test sets the state that each retry leaves, also a folder that stays skipped.
 pub(super) fn watch_handle() -> WatchHandle {
     let (events, receiver) = mpsc::unbounded_channel();
     let receiver = Arc::new(tokio::sync::Mutex::new(receiver));

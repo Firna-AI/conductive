@@ -18,4 +18,5 @@ mod repository {
     mod watch_recovery_tests;
     mod watch_support;
     mod watch_tests;
+    mod watch_warning_tests;
 }

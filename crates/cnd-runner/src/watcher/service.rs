@@ -1,4 +1,4 @@
-//! Watch lifecycle, 100 ms debounce, restore polling, and independent port scheduling.
+//! Start and stop the repository watch loop, the port timer, and the org skills scans.
 
 use std::path::PathBuf;
 use std::sync::Arc;

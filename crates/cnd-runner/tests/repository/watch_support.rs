@@ -1,4 +1,4 @@
-//! Folder permissions, event floods, and thread-local log capture for native watch tests.
+//! Folder permissions and thread-local log capture for native watch tests.
 
 #![allow(clippy::unwrap_used)]
 
@@ -63,22 +63,6 @@ impl Drop for UnreadableFolder {
     }
 }
 
-/// Change the mode of two files in turn until the event queue of the watch passes its limit.
-/// Each change queues one `ATTRIB` event during the call, and two events in a row never
-/// have the same name, so the kernel merges none. Events of writes do not count reliably:
-/// a child process that another test forks can hold a file open past its close.
-pub(super) fn overflow_the_event_queue(folder: &Path) {
-    let limit = std::fs::read_to_string("/proc/sys/fs/inotify/max_queued_events").unwrap();
-    let limit = limit.trim().parse::<usize>().unwrap();
-    let files = [folder.join("a.txt"), folder.join("b.txt")];
-    for file in &files {
-        std::fs::write(file, b"event").unwrap();
-    }
-    for index in 0..=limit {
-        std::fs::set_permissions(&files[index % 2], Permissions::from_mode(0o600)).unwrap();
-    }
-}
-
 /// The warning for a folder that the watcher cannot read.
 const SKIP_WARNING: &str = "The repository watcher skips a folder that it cannot read.";
 /// The info line for a skipped folder that has its watch again.
@@ -113,6 +97,23 @@ impl WarningLog {
             self.warnings.lock().unwrap().clone(),
             expected,
             "the watcher logs these warnings, each with its unreadable folder and its permission error"
+        );
+    }
+
+    /// Check the warnings in any order, because a walk meets the folders of one parent in the
+    /// order of the file system. Each warning gives its folder and the permission error.
+    #[track_caller]
+    pub(super) fn assert_for_in_any_order(&self, folders: &[&Path]) {
+        let mut expected = folders
+            .iter()
+            .map(|folder| Fields::skip(folder))
+            .collect::<Vec<_>>();
+        let mut warnings = self.warnings.lock().unwrap().clone();
+        expected.sort();
+        warnings.sort();
+        assert_eq!(
+            warnings, expected,
+            "the watcher logs one warning for each of these unreadable folders, in any order"
         );
     }
 
@@ -160,7 +161,7 @@ impl Subscriber for WarningLog {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 struct Fields {
     message: Option<String>,
     folder: Option<String>,
