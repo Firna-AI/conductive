@@ -264,9 +264,8 @@ reads.
   `file_too_large`, `sizeBytes`, and `limitBytes`.
 - The error carries `displayPath`, the label of the request path, also
   when the label equals the path. The Worker uses the same secret filter
-  as for a successful file or diff reply. Reason: in a size error, a
-  missing label means an older Worker, so the browser keeps the label
-  unknown.
+  as for a successful file or diff reply. Reason: unlike a reply, a size
+  error without `displayPath`, as from an older Worker, gives no label.
 - A diff size error can also carry `currentExists`. `true` means that
   the current file exists. `false` means that the file is absent. A new
   runner gives this state even when the base version exceeds its limit.

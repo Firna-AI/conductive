@@ -33,7 +33,6 @@ export interface FilesHandlerOptions {
   now: () => number
 }
 
-/** Standalone gated handler. No storage, runner, or provider access precedes authorization. */
 /**
  * The label of the path of a size error. Unlike a reply, a size error always
  * names its label, also when it equals the path, because there a missing
@@ -46,6 +45,7 @@ function sizeLabel(
   return filterPathLabel(value, text).displayPath ?? value.path
 }
 
+/** Standalone gated handler. No storage, runner, or provider access precedes authorization. */
 export function createFilesHandler(options: FilesHandlerOptions) {
   checkByteLimit(options.maxFileBytes)
   return async (request: Request, env: AppEnv): Promise<Response> => {

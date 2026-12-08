@@ -17,7 +17,7 @@
   - `runnerOutputSecretValues` (`worker/chat/runner-output.ts`) joins the secret env vars of the last start with the used values. The runner receipt filters each runner event with it.
   - Since this branch, the tree and Changes reads build their label filter from these values in the workspace Durable Object, through `runnerOutputLabelFilter`. That reader is defined at `worker/chat/runner-output.ts:35`, and `worker/files/list-reads.ts:55` calls it. So the fix of this branch covers the tree read fully.
   - The diff read and the file read still build their filter from `runningOutputSecrets` only, the secret env vars of the last start (`worker/files/handlers.ts:74-75`). The filter labels a diff at `:102` and a file at `:131`.
-  - A file page and a diff page show the label of their read in their header (`pageLabel` at `src/files/model/file-labels.ts:59`, used by `src/files/page/FilePage.tsx:88` and `src/files/page/DiffPage.tsx:69`).
+  - A file page and a diff page show the label of their read in their header (`pageLabel` at `src/files/model/file-labels.ts:88`, used by `src/files/page/FilePage.tsx:83` and `src/files/page/DiffPage.tsx:84`).
   - Four other screen labels use the same filter of the env vars only:
     - the labels of workspace events, at `worker/chat/workspace-labels.ts:15`
     - the GitHub banner and the merge queue branch labels, at `worker/github/output.ts:24`
@@ -52,5 +52,6 @@
   - `plans/follow-ups/file-reads-have-no-time-limit.md` and `plans/follow-ups/file-reads-after-access-ends.md`: the same code in the diff and file branches of `createFilesHandler`. No options conflict. Make the second change on top of the first.
   - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/start-step-branch-labels-unmasked.md`: a shared fix. That item labels the start steps with the secret env vars of the last start only. With B here, label them with the one filter reader too.
+  - `plans/follow-ups/diff-size-error-label-priority.md`: shared code and fix. The diff and file reads give the read labels that its option F puts on the list records, and `pageLabel` shows them in the page headers. After this fix, those reads also hide a value that a run used, so F then masks such a value too.
 - **Recommendation:** B. One filter reader for each screen label hides the used values on every screen of a workspace, and a new label cannot miss them. A alone fixes only the file and diff pages.
 - **Action:** fix after merge, apply B, because `origin/main` has the same filters, and B reaches screens outside the changes deltas change.

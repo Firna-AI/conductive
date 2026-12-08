@@ -17,7 +17,9 @@ files rendered. A sandbox files decision number names a decision of the
 change that shows agent pages with their files and fonts. A diff tab
 preview decision number names a decision of the change that adds Preview
 to the diff tab of a Markdown or HTML file, as
-[Preview in the diff tab](diff-tab-preview.md) says. The
+[Preview in the diff tab](diff-tab-preview.md) says. A diff tab preview
+review item names a review item of that change, with the letter of the
+option that Cal chose. The
 [mockup catalogue](../mockups/catalogue-attachments-and-files.md) draws
 the file tab at `app/files/html`, and the diff tab at
 `app/files/diff/html`, on desktop and on a phone.
@@ -128,11 +130,20 @@ the file tab at `app/files/html`, and the diff tab at
 - The page and the files that it loads have no read limit. The read limit
   of 5 MiB holds for Source.
 - A size error of a file or diff read that gives the label of the path
-  names the file, as a reply does (review item 2 F of the diff tab preview
-  change, 1 December 2026). So the file tab and the diff tab of an HTML
-  file over the read limit that no list names have Preview, unless the
-  label hides a secret value. A size error with no label gives no
-  Preview, as a label that is not known gives none.
+  names the file, as a reply does (diff tab preview review item 2 F,
+  1 December 2026). So the file tab and the diff tab of an HTML file over
+  the read limit that no list names have Preview by the rules of this doc:
+  not when the label hides a secret value or its own name starts with a
+  dot, and in the diff tab not when the file is deleted.
+- When a list gives the path a plain label and a size error gives a label
+  that hides a secret value, the file tab and the diff tab show the label
+  of the size error (diff tab preview review item 4 D, 8 December 2026).
+  So they show no value and offer no Preview and no Open. Reason: a new
+  start of the cloud computer can hide a new value while the kept lists
+  still hold the old plain label. A size error label never replaces a list
+  label that hides a value. Giving a size error label the place of a reply
+  was not chosen, because a plain size error label could then show a value
+  that a list label hides.
 - Source, Copy, and Download give the file as it is on disk. The changes
   that the [file server](file-server.md#local-file-addresses) makes apply
   only to the files preview.

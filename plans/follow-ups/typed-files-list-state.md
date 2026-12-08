@@ -25,5 +25,6 @@
   - `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`: the same panel code. A tree whose recovery read failed must fit the typed load state.
   - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: the same damaged saved list. A bucket that a full report never rewrites keeps the HTTP 502 read, which `notSaved` shows as no saved copy.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same damaged saved list. Cal chose its option A on 28 November 2026. A drops such a list at a failed read, so the next Changes read answers HTTP 503 in place of HTTP 502. Option B here then shows the dropped list as `absent`, not as `failed`.
+  - `plans/follow-ups/diff-size-error-label-priority.md`: the same records. Its option F keeps a masked label on the list records in the sync state `FilesSync`, which option B here turns into one typed load state for each list. Make the second change on top of the first.
 - **Recommendation:** B. It removes the wrong case for each screen that reads a list.
 - **Action:** fix after merge, apply B, because it changes the files store outside the branch, the direct fix already ends the common defect, and the 502 case needs an unreadable saved copy.

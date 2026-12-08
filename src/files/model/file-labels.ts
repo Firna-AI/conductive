@@ -1,5 +1,6 @@
 import { splitPath } from '../navigation'
 import type { FilesSnapshot } from './files-store'
+import type { Loaded } from './resource-loader'
 
 /**
  * The text that a screen shows for a file of a report or a reply: its
@@ -49,20 +50,55 @@ function listLabel(
   return record ? pathLabel(record) : null
 }
 
+/** The read of a file or a diff, as a page names it. */
+type LabelledRead = Loaded<{ path: string; displayPath?: string }>
+
 /**
- * The label of an open page: from the reply that it read for its path, or
+ * The label that the last size error of a path gave: from the read of the
+ * page, or else from the last read of the path that gave a label. Null when
+ * no size error gave that label.
+ */
+function sizeErrorLabel(
+  snapshot: FilesSnapshot,
+  path: string,
+  read: LabelledRead | null,
+): string | null {
+  if (read?.status === 'failed' && read.error.kind === 'too-large') {
+    const { displayPath } = read.error
+    if (displayPath !== undefined) return displayPath
+  }
+  const last = snapshot.readLabels.get(path)
+  return last?.sizeError === true ? last.label : null
+}
+
+/**
+ * The label of an open page: from the reply of its read for its path, or
  * else the label of its tab, as `tabLabel` gives it, or null when no record
  * names the file. So a page whose read fails, and a page that shows again
  * before its read answers, keep the label of the last read of a path that
  * no list names.
+ *
+ * A size error can give a label that hides a secret value while a list
+ * still gives the old plain label, as after a new start of the cloud
+ * computer that hides a new value. That size error label then replaces the
+ * list label, so the page shows no value and offers no page whose address
+ * holds it. In each other case the list label comes first, so a plain size
+ * error label never replaces a list label that hides a value.
  */
 export function pageLabel(
   snapshot: FilesSnapshot,
   path: string,
   kind: 'file' | 'diff',
-  reply: { path: string; displayPath?: string } | null,
+  read: LabelledRead | null,
 ): string | null {
-  if (reply && reply.path === path) return pathLabel(reply)
+  if (read?.status === 'ready' && read.value.path === path) {
+    return pathLabel(read.value)
+  }
+  const sized = sizeErrorLabel(snapshot, path, read)
+  if (sized !== null && hidesSecret({ path, displayPath: sized })) {
+    const list = listLabel(snapshot, path, kind)
+    if (list !== null && !hidesSecret({ path, displayPath: list })) return sized
+  }
   return tabLabel(snapshot, path, kind)
 }
 
@@ -78,7 +114,9 @@ export function tabLabel(
   kind: 'file' | 'diff',
 ): string | null {
   return (
-    listLabel(snapshot, path, kind) ?? snapshot.readLabels.get(path) ?? null
+    listLabel(snapshot, path, kind) ??
+    snapshot.readLabels.get(path)?.label ??
+    null
   )
 }
 

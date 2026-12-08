@@ -81,7 +81,7 @@ export function DiffPage(props: {
     keepShown: props.keepShown === true,
   })
   const actions = useFileActions(files.client, tab.path, props.targets)
-  const label = pageLabel(snapshot, tab.path, 'diff', diff)
+  const label = pageLabel(snapshot, tab.path, 'diff', state)
   const rows = useMemo(() => (diff ? parsePatch(diff.patch) : []), [diff])
   const markdown = isMarkdown(tab.path)
   const html =

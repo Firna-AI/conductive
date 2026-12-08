@@ -80,7 +80,7 @@ export function FilePage(props: {
   })
   const { state, text } = file
   const actions = useFileActions(files.client, tab.path, props.targets)
-  const label = pageLabel(snapshot, tab.path, 'file', file.reply)
+  const label = pageLabel(snapshot, tab.path, 'file', file.state)
   const markdown = isMarkdown(tab.path)
   const html =
     props.htmlPreview !== undefined &&

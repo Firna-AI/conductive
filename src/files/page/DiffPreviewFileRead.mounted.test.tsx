@@ -14,7 +14,8 @@ import type { FileActionTargets } from './file-actions'
 import { FilePage } from './FilePage'
 
 // Markdown Preview of a diff tab shows its own file read, also where the
-// diff gives no text: a diff over the read limit, and a binary diff.
+// diff gives no text: a diff over the read limit, and a binary diff. Each
+// other error of the diff read shows in both modes.
 
 const { org, workspace: id } = FAKE_IDS
 
@@ -26,6 +27,29 @@ function titles(container: HTMLElement): (string | null)[] {
 /** The text of the page under its header. */
 function bodyText(container: HTMLElement): string | undefined {
   return container.querySelector('section > div:last-child')?.textContent
+}
+
+/** A size error of the read limit, with the label that the Worker gives. */
+function sizeError(
+  path: string,
+  sizeBytes: number,
+  facts: { currentExists?: boolean } = {},
+) {
+  return {
+    error: {
+      code: 'file_too_large',
+      message: 'The file is too large to open.',
+      sizeBytes,
+      limitBytes: 5_242_880,
+      displayPath: path,
+      ...facts,
+    },
+  }
+}
+
+/** The checked mode and the text of the page under its header. */
+function shownMode(container: HTMLElement) {
+  return { checked: page(container).checked, text: bodyText(container) }
 }
 
 it('renders the file in Preview of a Markdown diff over the read limit, and Diff shows the size error', async () => {
@@ -74,6 +98,65 @@ it('renders the file in Preview of a Markdown diff over the read limit, and Diff
       ...header,
       titles: ['See this diff in the terminal'],
     },
+  })
+})
+
+it('shows the size error of the file read in Preview of a Markdown diff whose diff and file are both over the read limit, and the size error of the diff in Diff', async () => {
+  const server = new FakeApiServer()
+  const path = 'docs/archive.md'
+  server.json(
+    'GET',
+    filePaths.diff(org, id, path),
+    sizeError(path, 6_000_000, { currentExists: true }),
+    413,
+  )
+  server.json(
+    'GET',
+    filePaths.content(org, id, path),
+    sizeError(path, 7_000_000),
+    413,
+  )
+  const { view } = await mountedPreview(server, path)
+  const inPreview = shownMode(view.container)
+
+  press(view.container, 'radio', 'Diff')
+  expect({ inPreview, inDiff: shownMode(view.container) }).toEqual({
+    inPreview: {
+      checked: ['Preview'],
+      text: 'Open this file in the terminalFiles up to 5 MB open here. This one has 6.7 MB.',
+    },
+    inDiff: {
+      checked: ['Diff'],
+      text: 'See this diff in the terminalFiles up to 5 MB open here. This one has 5.7 MB.',
+    },
+  })
+})
+
+it('shows that the file moved or was deleted in both modes of a Markdown diff whose diff read finds no file', async () => {
+  fakeWorkers()
+  const server = new FakeApiServer()
+  const path = 'docs/moved.md'
+  server.json(
+    'GET',
+    filePaths.diff(org, id, path),
+    { error: { code: 'file_not_found', message: 'The file is not there.' } },
+    404,
+  )
+  // The file read answers, so a Preview that skipped the error of the diff
+  // would show the file.
+  server.json(
+    'GET',
+    filePaths.content(org, id, path),
+    markdownFile(path, '# Moved\n'),
+  )
+  const { view } = await mountedPreview(server, path)
+  const inPreview = shownMode(view.container)
+
+  press(view.container, 'radio', 'Diff')
+  const moved = 'This file moved or was deleted'
+  expect({ inPreview, inDiff: shownMode(view.container) }).toEqual({
+    inPreview: { checked: ['Preview'], text: moved },
+    inDiff: { checked: ['Diff'], text: moved },
   })
 })
 

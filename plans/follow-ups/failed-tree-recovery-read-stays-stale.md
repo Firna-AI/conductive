@@ -32,5 +32,6 @@
 - **Related:**
   - `plans/follow-ups/files-lists-share-recovery.md`: the same code. Make this fix on top of that item, or in the same change.
   - `plans/follow-ups/typed-files-list-state.md`: the same panel code. `AllFiles` infers the state of the tree from `null` and an error, which that item replaces with one typed load state.
+  - `plans/follow-ups/list-labels-after-new-start.md`: the same code. Its option E starts a tree recovery read at each start, so a failed read then leaves All files stale with no notice until this fix lands.
 - **Recommendation:** B. Both lists then show a failed recovery read in the same way, with states that exist. Choose C if members must keep the old rows in view.
 - **Action:** fix after merge, apply B, because `origin/main` has the same behaviour, and the fix changes the tree recovery outside the changes deltas change.

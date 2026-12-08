@@ -12,7 +12,7 @@ import { FilesInvalidation } from './files-invalidation'
 import { FilesReads, type FileList, type FileListRead } from './files-reads'
 import { FilesStream, type FilesSubscribe } from './files-stream'
 import { RepositoryWatch } from './repository-watch'
-import type { FilesSnapshot } from './files-snapshot'
+import type { FilesSnapshot, ReadLabel } from './files-snapshot'
 import {
   emptySync,
   syncEvent,
@@ -130,9 +130,10 @@ export class WorkspaceFiles {
   }
 
   /** Keeps the label that a file or diff read gave for its real path. */
-  noteReadLabel(path: string, label: string): void {
-    if (this.snapshot.readLabels.get(path) === label) return
-    const readLabels = new Map(this.snapshot.readLabels).set(path, label)
+  noteReadLabel(path: string, read: ReadLabel): void {
+    const kept = this.snapshot.readLabels.get(path)
+    if (kept?.label === read.label && kept.sizeError === read.sizeError) return
+    const readLabels = new Map(this.snapshot.readLabels).set(path, read)
     this.publish({ readLabels })
   }
 

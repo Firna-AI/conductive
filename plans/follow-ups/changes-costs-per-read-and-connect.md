@@ -29,5 +29,6 @@
   - `plans/follow-ups/large-changed-folder-first-draw.md`, the same cause in the tree. One virtual list component can serve both panels.
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md`, the same cause in the diff read. Each diff read loads the whole saved list only to take its base branch. That item removes this read cost.
   - `plans/follow-ups/bounded-legacy-chunk-reads.md`, the same code. Its options change the bounded reads of `worker/files/bucket-read.ts`, and option B here pages `readBucketList` in the same file. Make the second change on top of the first.
+  - `plans/follow-ups/list-labels-after-new-start.md`: the same cost. Its option E reads both lists again at each start, and each read costs the whole list. Option C here keeps the full lists of a new stream, so the full lists that end that gap after a new start stay.
 - **Recommendation:** A. It removes the cost that a member feels most, and it changes no requirement. C best protects the codebase, because it bounds each of the three costs, but it needs a user decision.
 - **Action:** fix after merge, apply A, because the limit of 1,000 rows keeps these costs bounded until the raise to about 5,000 files merges.

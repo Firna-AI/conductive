@@ -8,10 +8,10 @@ a label beside the real path: `name` and `displayPath` of an entry,
 `displayPath` and `previousDisplayPath` of a changed file, and
 `displayPath` of a file or diff reply. A label hides each secret value. The
 Worker leaves `displayPath` out when it equals the real path, so a record
-without one shows its real path. A size error of a file or diff read can
-give the label in its own `displayPath`. The app reads a size error
-without one as a label that it does not know, because an older Worker
-gives none.
+without one shows its real path. A size error of a file or diff read
+gives the label in its own `displayPath`, also when the label equals the
+real path. A size error without one, as from an older Worker, gives no
+label, so a tab keeps the label of a list or of an earlier read.
 [Access and security](../../docs/protocol/access-and-security.md) states
 the rule.
 
@@ -39,6 +39,16 @@ the rule.
     example is an HTML report under an ignored `coverage/` folder.
   - When neither gives a label, the tab or the page shows "File", because
     the browser cannot hide a value in a real path.
+- The file tab and the diff tab make one exception, as
+  [The tab of an HTML file](../../docs/protocol/html-file-preview.md#the-tab-of-an-html-file)
+  says. When the last size error of the path gave a label that hides a
+  secret value, and the lists give a plain label, the page takes the label
+  of the size error, as `pageLabel` gives it. Such a list label can be old,
+  because a new start of the cloud computer can hide a new value. The page
+  takes that label from its own read, at the render in which the size
+  error arrives. `FilesSnapshot.readLabels` keeps whether a size error gave
+  each read label, so the page also finds it at a return, before its read
+  answers. The tab titles, the rows, and the menus keep the order above.
 - When the tree moves a folder, the real path of each entry inside it
   changes at once, and each entry keeps the label that the Worker gave it
   until an update of that entry gives a new one. The browser never joins

@@ -1,27 +1,44 @@
-# Size error label loses to an old list label
+# Rows and tabs keep an old list label
 
-- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** Yes.
-- **Kind:** Needs decision.
-- **Added:** 2026-12-01, from branch `calummoore/html-preview-issue-0s6p` (Preview in the diff tab), review finding 9.
-- **Location:** `src/files/model/file-labels.ts:59`, `src/files/model/file-labels.ts:75`, `src/files/page/use-followed.ts:63`, `src/files/page/DiffPage.tsx:84`, `src/files/page/FilePage.tsx:79`
-- **Reason:** It is a security problem found after the two fix rounds of the branch, so a third fix round needs the user.
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/html-preview-issue-0s6p` (Preview in the diff tab), review item 4 of the plan (review finding 9). Rewritten on 2026-12-08, when the branch applied option D and kept only the wider fix here.
+- **Location:** `src/files/model/file-labels.ts:111` (`tabLabel`), `src/shell/workspace/files/chat-files.tsx:57`, `src/files/panel/ChangeList.tsx:44` and `:27`, `src/files/panel/FileTree.tsx:40`, `src/files/model/tree-rows.ts:128`, `src/chat/mentions/mention-rows.ts:15`, `src/files/model/files-store.ts:133` (`noteReadLabel`) and `:147-158` (`publish`), `src/shared/output-fields.ts:125-127`.
+- **Reason:** Cal chose "D now, F after the merge" on 8 December 2026, because F reaches screens that have the same gap on `main`, so one branch after the merge fixes it for every screen.
 
 - **Terms:**
-  - **Label:** the shown form of a path, in which the Worker hides each known secret value. An HTML file whose label hides one has no Preview, because the page address holds the real path.
-  - **Kept lists:** the All files and Changes lists that the app keeps, also while the cloud computer restarts.
-- **Background:** Since this branch, a size error names the filtered label of its path, and the app records it as the label of the last read. `pageLabel` and `tabLabel` put the label of the kept lists first, before the label of a read. A new start of the cloud computer can change which values the Worker hides.
-- **Problem:** After a new start that hides a new value, the kept lists still hold an old plain label. A size error then gives the masked label, but the old plain list label wins. So both HTML tabs offer Preview and Open with the real path, and the header shows the value. A successful read that gives the same masked label wins on the page and turns Preview off. On `main`, a size error gives no label, so this case is new in the branch.
-- **Impact if no action:** In a rare case, the app shows a value that the Worker hid, and offers a page address that holds it.
-- **Root question:** When two labels of one path disagree about a secret value, which label decides what each screen shows, and whether Preview is offered?
+  - **Label:** the shown form of a path, in which the Worker hides each known secret value, so a label that is not the real path hides one.
+  - **Kept lists:** the All files and Changes lists that the files store keeps, also while the cloud computer restarts.
+  - **Read label:** the label that the last file or diff read of a path gave, from its reply or its size error, which `FilesSnapshot.readLabels` in `src/files/model/files-snapshot.ts` keeps with whether a size error gave it.
+  - **Sync state:** `FilesSync` in `src/files/model/files-sync.ts`, the state from which the files store builds both lists of each snapshot.
+- **Background:** Since Cal's choice of 1 December 2026, a size error of a file or diff read gives the filtered label of its path, and the app records it as the read label of the path. A new start of the cloud computer can change which values the Worker hides, while the kept lists still hold the labels of the old start. On 8 December 2026 Cal chose "D now, F after the merge", so the branch applied D: on the file tab and the diff tab, a size error label that hides a value replaces a plain list label (`pageLabel` at `src/files/model/file-labels.ts:88`). Every other screen keeps the list label first. An HTML file whose label hides a value has no Preview, because the page address holds the real path.
+- **Problem:** The rows of All files and Changes, their row menus, the `@` list, and the tab title with its tab menu still show the plain label of the list record. The Changes row takes it at `src/files/panel/ChangeList.tsx:44` and checks its menu at `:27`, the All files row shows `entry.name` at `src/files/panel/FileTree.tsx:40` and checks its menu at `src/files/model/tree-rows.ts:128`, the `@` list checks at `src/chat/mentions/mention-rows.ts:15`, and the tab takes `tabLabel` (`src/files/model/file-labels.ts:111`) through `src/shell/workspace/files/chat-files.tsx:57`. So these screens show a value that the Worker now hides, and their menus offer Copy path and Add to chat, also on `main` after a successful read that gives a masked label.
+- **Screenshot:** None, because the case needs a new start of a live cloud computer that hides a new value while the app keeps its lists. A picture would box a Changes row and a tab title that show a synthetic secret value, beside a page header that hides it.
+- **Impact if no action:** In a rare case, the rows and the tab show a value that the Worker hid, and Copy path copies a real path that holds it.
+- **Root question:** When a read gives a label that hides a value and a kept list gives a plain label, how does every screen of the path show the hidden label?
 - **Options:**
-  - **A.** Give the size-error label the same priority as a successful read on both pages. It can show a value that a list label hides. Effort: Small.
-  - **D.** On both pages, a size-error label that hides a value replaces a plain list label. Every other case keeps today's order. One mounted regression test for each direction. Effort: Small.
-  - **B.** One label resolver for the page, the tab, and the Preview controls, in which explicit masking from the latest read wins over a plain list label. Effort: Medium.
-  - **F.** When a read gives a label that hides a value and a kept list gives a plain label, put the masked label on that list record until a newer list update. Then the rows, the row menu, the `@` list, the tab, the page, and Preview all hide it. Effort: Medium.
-  - **E.** Read both lists again when the workspace leaves Starting, so the kept lists get the labels of the new start. Effort: Medium.
-- **Left out:** A wait for the diff reply at each open, because Cal rejected it for review item 1 F. A page address without the real path, because the header and the rows would still show the value.
-- **Wider fix:** F, with E for the paths that no read touches. Both reach the rows and the tabs, which have the same gap on `main`.
-- **Previous examples:** `3a26a72f3` kept safe labels after failed reads. `7552f6e33` kept frames from starting for masked and unknown paths.
-- **Related:** `plans/follow-ups/list-labels-after-new-start.md`, the same cause on `main` for the rows and tabs.
-- **Recommendation:** D now in this branch, and F after the merge. D closes the case that this branch adds with a small one-way rule. F reaches the other screens, which have the gap on `main` too.
-- **Action:** ask the user, because the two fix rounds of the branch are used and this is a security finding.
+  - **B.** One label resolver that every screen uses, in which a read label that hides a value wins over a plain list label. The rows, the row menus, the `@` list, the tab, and the pages move to it. Risk: the list record keeps its old label, so a later screen that reads the list record directly can miss the rule. Effort: Medium.
+  - **F.** Put the masked read label on the list record.
+    - When a read gives a label that hides a value and a kept list gives a plain label for the same path, replace the label of that list record. Never replace a list label that hides a value with a plain read label.
+    - Keep the mask until an update of that entry gives a new label: an upsert of the entry in a tree delta, its row in a changes delta, or a full list.
+    - Replace both label fields of an All files entry, `name` and `displayPath`, because the Worker masks `name` too (`fileEntry` at `src/shared/output-fields.ts:125-127`). For a Changes row, replace `displayPath`.
+    - Keep the mask in the sync state, because `publish()` rebuilds `snapshot.tree` and `snapshot.changes` from `this.sync` (`src/files/model/files-store.ts:147-158`). A mask on the snapshot alone goes at the next publish.
+    - Start from `noteReadLabel` (`src/files/model/files-store.ts:133`), where each read label arrives.
+    - Then the rows, the row menus, the `@` list, the tab, the pages, and Preview all hide the value, and the exception of `pageLabel` can go.
+    - Update `src/files/labels.md`, which gives the order of labels, and the 4 D bullet of "The tab of an HTML file" in `docs/protocol/html-file-preview.md`, which states the exception of the pages.
+    - Cost: a new field in the sync state of both lists. Risk: each transition of the lists must keep or drop the mask by this rule, so a transition that forgets it shows the plain label again.
+    - Effort: Medium.
+- **Left out:**
+  - A, the same priority for a size error label as for a reply, because a plain size error label could then show a value that a list label hides. Cal did not choose it on 8 December 2026.
+  - D, because the branch applied it on 8 December 2026.
+  - E, a reread of both lists after each start, because E covers only a new start, and not a value that joins the filter without a start. `plans/follow-ups/list-labels-after-new-start.md` holds E for the paths that no read touches.
+  - A page address without the real path, because the header and the rows would still show the value.
+- **Wider fix:** F. It puts the masked label on the one record that every screen reads, so a new screen gets it too.
+- **Previous examples:** `3a26a72f3` kept the label of an earlier read when a later read of an HTML file that no list names fails or passes the read limit. `7552f6e33`, the HTML file preview, starts no frame for a path whose label hides a value or is not known yet. The exception of option D in `pageLabel` (`src/files/model/file-labels.ts:88`) serves the two pages only.
+- **Related:**
+  - `plans/follow-ups/list-labels-after-new-start.md`: the same cause, kept lists that hold the labels of an old start. The items stay apart because they answer different questions. This item masks the paths that a read touched, for any new value, with F. That item gives every path the labels of a new start, with E. One branch can apply both.
+  - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same cause, an open tab that keeps the old label of an entry after a value joins the filter. Its option B, which Cal chose on 28 November 2026, asks the runner for full lists after a new value, which mask every list record when they arrive. F here masks the paths that a read touched before then.
+  - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: shared code and fix. The diff and file reads give the read labels that F puts on the list records, and `pageLabel` shows them in the page headers. Until that fix lands, those reads hide only the secret env vars of the last start, so F masks a value that a run used only after it.
+  - `plans/follow-ups/typed-files-list-state.md`: the same records. F keeps the mask in the list state of the sync state, which that item turns into one typed load state for each list. Make the second change on top of the first.
+- **Recommendation:** F. It fixes every screen of the path at its source, so no screen must repeat a rule.
+- **Action:** fix after merge, apply F, because Cal chose "D now, F after the merge" on 8 December 2026, and the remaining screens have the same gap on `main`.

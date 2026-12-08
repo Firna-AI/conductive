@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { FilesClient } from '../api/files-client'
 import type { FilesResult } from '../api/files-errors'
 import { pathLabel } from '../model/file-labels'
+import type { ReadLabel } from '../model/files-snapshot'
 import type { WorkspaceFiles } from '../model/files-store'
 import { followPath } from '../model/follow-path'
 import { ResourceLoader, type Loaded } from '../model/resource-loader'
@@ -20,12 +21,17 @@ type Read<T> = (
 function labelOf<T extends { path: string; displayPath?: string }>(
   read: Loaded<T> | null,
   path: string,
-): string | null {
+): ReadLabel | null {
   if (read?.status === 'ready') {
-    return read.value.path === path ? pathLabel(read.value) : null
+    return read.value.path === path
+      ? { label: pathLabel(read.value), sizeError: false }
+      : null
   }
   if (read?.status === 'failed' && read.error.kind === 'too-large') {
-    return read.error.displayPath ?? null
+    const { displayPath } = read.error
+    return displayPath === undefined
+      ? null
+      : { label: displayPath, sizeError: true }
   }
   return null
 }
@@ -60,10 +66,12 @@ export function useFollowed<T extends { path: string; displayPath?: string }>(
     loader.getSnapshot,
   )
   const shown = state?.key === path ? state : null
-  const label = labelOf(shown, path)
+  const given = labelOf(shown, path)
+  const label = given?.label ?? null
+  const sizeError = given?.sizeError === true
   useEffect(() => {
-    if (label !== null) files.noteReadLabel(path, label)
-  }, [files, path, label])
+    if (label !== null) files.noteReadLabel(path, { label, sizeError })
+  }, [files, path, label, sizeError])
   return {
     state: shown,
     retry: () => loader.retry(),

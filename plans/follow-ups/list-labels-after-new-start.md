@@ -1,21 +1,40 @@
 # Kept lists keep labels of the last start
 
-- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-01, from branch `calummoore/html-preview-issue-0s6p` (Preview in the diff tab), the check of review finding 9.
-- **Location:** `src/files/model/files-store.ts:94`, `src/files/model/files-sync.ts:111`, `src/shell/workspace/files/chat-files.tsx:57`
+- **Location:** `src/files/model/files-store.ts:251-263` (`acceptRead`) and `:97-111` (`retry`), `src/files/model/files-sync.ts:106-110`, `src/files/model/files-changes-sync.ts:49-50`, `src/shell/workspace/kept-connections.tsx:22`, `src/shell/workspace/files/chat-files.tsx:57`, `src/shell/workspace/previews/rendered-pages.ts:13`.
 - **Reason:** The same gap is on `main`, so a separate branch fixes it for every screen.
 
-- **Background:** The app keeps All files and Changes while the cloud computer restarts. A new start can change which secret values the Worker hides in labels.
-- **Problem:** After a new start, the rows, the tab title, and the tab menu keep the plain labels of the previous start until new runner reports arrive, because the store drops a list read at the same event number. A tab then shows a value that the Worker now hides, and offers Copy path.
-- **Impact if no action:** A rare window shows a newly hidden value.
+- **Terms:**
+  - **Label:** the shown form of a path, in which the Worker hides each known secret value, so a label that is not the real path hides one.
+  - **Kept lists:** the All files and Changes lists that the files store keeps, also while the cloud computer restarts.
+  - **New start:** a start of the cloud computer after a stop, which captures the secret env vars again, so the Worker can hide a value that it did not hide before.
+  - **Floor:** the newest workspace event that a list accounts for, which a read must pass to replace the list.
+  - **Kept frame:** the frame of an HTML page that the app keeps loaded and hidden on desktop while another tab shows.
+- **Background:** The files store `WorkspaceFiles` in `src/files/model/files-store.ts` keeps All files and Changes while the cloud computer restarts, and `KeptConnections` (`src/shell/workspace/kept-connections.tsx:22`) connects it once for the whole workspace screen. A new start can change which secret values the Worker hides in labels. The runner sends a full tree and a full changes list after each connect (`docs/protocol/file-reports.md:66-69`), and the Worker filters them with the values of the new start, which limits the gap to the time before those lists arrive. The store has no input for the workspace state, and `retry` (`src/files/model/files-store.ts:97-111`) reads only a list that is missing or stale, so nothing reads the lists at a new start.
+- **Problem:** Until the full lists of the new start arrive, the rows, the row menus, the `@` list, the tab title with its tab menu, and a page whose read gives no label keep the plain labels of the previous start. A list read at that time gives the new labels, but the store drops it: `acceptRead` (`src/files/model/files-store.ts:251-263`) drops each read that `syncRead` refuses, and the read rules refuse a cutoff that equals the floor of a list that is not in recovery (`src/files/model/files-sync.ts:106-110` for the tree, `src/files/model/files-changes-sync.ts:49-50` for Changes). The tab of an HTML file that opens in that time also starts its page from the plain list label until its own read answers with the masked label, and its kept frame then stays loaded and hidden while a tab of the path is open (`useRenderedPages` at `src/shell/workspace/previews/rendered-pages.ts:13`).
+- **Screenshot:** None, because the case needs a new start of a live cloud computer that hides a new value while the app keeps its lists. A picture would box a row of All files and a tab title that show a synthetic secret value.
+- **Impact if no action:** In a rare window after a new start, the screens show a value that the Worker now hides, Copy path copies a real path that holds it, and the kept frame of such a page stays loaded.
 - **Root question:** How do the kept lists get the labels of a new start?
 - **Options:**
-  - **E.** Read both lists again when the workspace leaves Starting, and accept a list read at the same event number. Effort: Medium.
-  - **F.** Put a masked read label on the list record until a newer list update. Effort: Medium.
-- **Left out:** A Worker push of the lists, because each full report needs a newer revision.
-- **Wider fix:** F with E.
-- **Previous examples:** `3a26a72f3`.
-- **Related:** `plans/follow-ups/diff-size-error-label-priority.md`.
-- **Recommendation:** F with E.
-- **Action:** fix after merge, apply F and E, because the gap is on `main`.
+  - **E.** Read both lists again when the workspace leaves Starting.
+    - The store has no input for Starting, so `KeptConnections` passes the workspace state to `WorkspaceFiles`, and the store marks both lists for recovery when the workspace leaves Starting.
+    - `retry` reads only a list that is missing or stale, so the recovery mark is what makes the store read. The read rules then accept a cutoff that equals the floor, and the recovery queue keeps the updates that arrive during the read.
+    - It covers every path of both lists.
+    - Cost: two full list reads for each start and each open tab. Risk: a failed recovery read drops the Changes list, as `mergeChangesRead` does today (`src/files/model/files-changes-sync.ts:36-43`). A tab that opens before the reads answer still starts its page from the plain list label.
+    - Effort: Medium.
+  - **F.** Put a masked read label on the list record until an update of that entry, as option F of `plans/follow-ups/diff-size-error-label-priority.md` says. It covers only the paths that a read touched, so the rows of each other path keep the plain labels. Cost: a new field in the sync state of both lists. Effort: Medium.
+- **Left out:**
+  - A Worker push of masked full lists at each start. The app checks no revision on a full list (`syncEvent` at `src/files/model/files-sync.ts:165-200`), and the newer-revision rule applies only to runner reports (`worker/files/runner-reports.ts:221-223`), so such a push would work. It is left out because the runner already sends full lists after each connect, so a push adds a second full list for the same start. Each full list also ends the notice of a failed repair (`src/files/model/failed-repairs.ts:41-45`), so the push can hide a repair that stays failed.
+  - Change nothing, because the screens show the value until the full lists of the runner arrive.
+- **Wider fix:** E. It gives every path of both lists the labels of the new start, also the paths that no read touches.
+- **Previous examples:** `3a26a72f3` kept the label of an earlier read when a later read of an HTML file that no list names fails or passes the read limit, so the page keeps its label and its Preview.
+- **Related:**
+  - `plans/follow-ups/diff-size-error-label-priority.md`: the same cause, kept lists that hold the labels of an old start. The items stay apart because they answer different questions. That item masks the paths that a read touched, for any new value, with F. This item gives every path the labels of a new start, with E. One branch can apply both.
+  - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same cause for a value that joins the filter without a start. Its option B, which Cal chose on 28 November 2026, asks the runner for full lists after such a value, and it leaves a new start to the full lists after each connect. E here covers the time before those lists.
+  - `plans/follow-ups/files-lists-share-recovery.md`: the same code. E uses the recovery mark and the read rules of `syncRead` and `mergeChangesRead`, which that item gives one shared rule. Make the second change on top of the first.
+  - `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`: the same code. E starts a tree recovery read at each start, so a failed one leaves All files stale with no notice until that item lands.
+  - `plans/follow-ups/changes-costs-per-read-and-connect.md`: the same cost. E adds a full read of both lists at each start, and that item tracks the cost of each read, which grows with the list. Its option C keeps the full lists of a new stream, so the full lists that end this gap after a new start stay.
+- **Recommendation:** E. It is the only option that gives every path the labels of a new start, because F covers only the paths that a read touched.
+- **Action:** fix after merge, apply E, because the gap is on `main`.

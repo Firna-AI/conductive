@@ -3,6 +3,13 @@ import type { FilesError } from '../api/files-errors'
 import type { FailedRepairs } from './failed-repairs'
 import type { FileTree } from './tree-model'
 
+/** The label that the last file or diff read of a path gave. */
+export interface ReadLabel {
+  label: string
+  /** A size error of the read gave the label, in place of a reply. */
+  sizeError: boolean
+}
+
 /** What the screens read from the files store of one workspace. */
 export interface FilesSnapshot {
   tree: FileTree | null
@@ -33,7 +40,8 @@ export interface FilesSnapshot {
   revealed: { path: string; count: number } | null
   /**
    * The label of each real path from the last file or diff read of it in
-   * this page session, so a tab can name a file that no list names.
+   * this page session that gave one, so a tab can name a file that no list
+   * names.
    */
-  readLabels: ReadonlyMap<string, string>
+  readLabels: ReadonlyMap<string, ReadLabel>
 }

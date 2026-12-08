@@ -38,5 +38,6 @@
   - `plans/follow-ups/typed-files-list-state.md`: the same code. Option C does both items in one change.
   - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: options that interact. Its option B adds a state for a list that is not the latest to the same typed load state that option C here extends. Build both states into one type.
   - `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`: the same code, in the tree branch of `syncRead`. Make that fix on top of B, or in the same change, so that both lists keep one rule for a failed recovery read.
+  - `plans/follow-ups/list-labels-after-new-start.md`: the same code. Its option E marks both lists for recovery when the workspace leaves Starting, so it uses the recovery mark and the read rules that option B here shares. Make the second change on top of the first.
 - **Recommendation:** B. With one state, one replace step, and one merge, a transition that uses the step cannot keep an old mark. The next fix of one list then reaches the other.
 - **Action:** fix after merge, apply B, because it changes the tree recovery that `origin/main` already has, outside the purpose of the changes deltas change.
