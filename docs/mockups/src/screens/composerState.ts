@@ -1,11 +1,12 @@
+import { googleSignInSteps } from '../components/chat/googleSignInCopy'
 import { favouriteListKeys } from '../fixtures/favourites'
 import { composerStates } from './chatStates'
 
 /**
  * The parts of the workspace state that draw the composer of the open
  * session: its state, the login that a message runs on, the model of the
- * next message, and the model menu of an open picker. `workspaceState.ts`
- * adds them to the state of the screen.
+ * next message, the model menu of an open picker, and the sign-in card of
+ * Antigravity. `workspaceState.ts` adds them to the state of the screen.
  */
 export const composerStateProperties = {
   /** The composer, as `composerStates` says. */
@@ -20,18 +21,26 @@ export const composerStateProperties = {
   /**
    * The model, the effort, and the speed of the next message: those of
    * the workspace, the same with fast mode on, Sonnet 5.5 High, a model
-   * that offers no fast mode, or the model of the workspace at Max.
+   * that offers no fast mode, the model of the workspace at Max, or Gemini
+   * 4 Neon High, a model of Antigravity.
    */
-  modelChoice: { enum: ['workspace', 'fast', 'no-fast', 'max'] },
+  modelChoice: { enum: ['workspace', 'fast', 'no-fast', 'max', 'gemini'] },
   /**
    * The favourites of the model menu: the saved favourites of the viewer,
    * the first four of them, as a member who keeps four, the starting
-   * favourites of an account that never changed them, or none after the
-   * member removed each one.
+   * favourites of an account that never changed them, none after the
+   * member removed each one, or the favourites with two Gemini models.
    */
   favourites: { enum: favouriteListKeys },
   /** The submenu of All models of an open model menu: closed or open. */
   allModels: { enum: ['closed', 'open'] },
+  /**
+   * The sign-in card of Antigravity over the composer, which only the
+   * viewer sees: none, or the step of the Google sign-in of the viewer in
+   * this workspace. The card shows while the model of the next message is
+   * a Gemini model and the viewer has no Google sign-in in the workspace.
+   */
+  googleSignIn: { enum: ['none', ...googleSignInSteps] },
 } as const
 
 export const composerStateKeys = [
@@ -40,11 +49,12 @@ export const composerStateKeys = [
   'modelChoice',
   'favourites',
   'allModels',
+  'googleSignIn',
 ] as const
 
 /**
  * An empty composer, on the login of the starter, with the workspace model,
- * and the saved favourites with All models closed.
+ * the saved favourites with All models closed, and no sign-in card.
  */
 export const composerStateDefaults = {
   composer: 'empty',
@@ -52,4 +62,5 @@ export const composerStateDefaults = {
   modelChoice: 'workspace',
   favourites: 'saved',
   allModels: 'closed',
+  googleSignIn: 'none',
 } as const

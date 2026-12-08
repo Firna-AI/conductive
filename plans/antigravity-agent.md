@@ -156,15 +156,15 @@ Depends on: none
 
 The mockups show the new agent in every screen that names the agents, and the new sign-in flow.
 
-- [ ] Add the Antigravity agent to `docs/mockups/src/fixtures/agents.ts` and its mark to `AgentMark`.
-- [ ] Add Gemini models to the model picker and its favourites.
-- [ ] Add the sign-in card in the chat: waiting for the address, the address and the code field, a wrong code, and done.
-- [ ] Add a first message that waits behind the sign-in card.
-- [ ] Add the Antigravity section to the Agents tab of Account settings: the share setting with Google's warning, and the list of workspaces with a sign-in and their Sign out buttons.
-- [ ] Show that the org Agents tab offers no Antigravity org login.
-- [ ] Add the note of Antigravity decision 4 to the Leave dialog and the Antigravity section of the Agents tab: a copy can outlive the removal, and removing Antigravity's access in the Google account ends every copy.
-- [ ] Update the Get started steps for the third agent.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Add the Antigravity agent to `docs/mockups/src/fixtures/agents.ts` and its mark to `AgentMark`.
+- [x] Add Gemini models to the model picker and its favourites.
+- [x] Add the sign-in card in the chat: waiting for the address, the address and the code field, a wrong code, and done.
+- [x] Add a first message that waits behind the sign-in card.
+- [x] Add the Antigravity section to the Agents tab of Account settings: the share setting with Google's warning, and the list of workspaces with a sign-in and their Sign out buttons.
+- [x] Show that the org Agents tab offers no Antigravity org login.
+- [x] Add the note of Antigravity decision 4 to the Leave dialog and the Antigravity section of the Agents tab: a copy can outlive the removal, and removing Antigravity's access in the Google account ends every copy.
+- [x] Update the Get started steps for the third agent.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
 
 ## Milestone 2: Documentation and protocol

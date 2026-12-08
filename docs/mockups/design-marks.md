@@ -66,4 +66,5 @@ with Copy link.
     first turn failed, show a slash in rose. After a failed turn, the mark
     of the header shows a finished turn, which would hide the failure.
 - `AgentMark` in `src/components/chat/` marks the agent of a session with two
-  letters on a small tile, CL or CX, because the app draws no brand logo.
+  letters on a small tile, CL, CX, or AG for Antigravity, because the app
+  draws no brand logo.

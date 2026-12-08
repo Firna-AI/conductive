@@ -72,7 +72,7 @@ sessions as tabs above the chat, and four tabs at the bottom.
   `app/new-workspace/creating/first-second` and `app/sessions` show.
   "New session" names only the action that opens a session. The label of
   +, the heading of the empty chat that + opens, and the spoken name of
-  the icon on each model of the other agent say it.
+  the icon on each model of another agent say it.
 - A view runs no script, so a screen draws an open menu in place: `Menu` in
   [`src/ui/components/common/`](../../src/ui/components/common/) beside its
   button or its tab, at the pointer of a right click, or in a `Sheet` on a

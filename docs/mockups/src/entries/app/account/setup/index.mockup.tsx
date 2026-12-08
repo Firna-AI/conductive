@@ -19,7 +19,7 @@ export const setup = defineScreen({
       slug: 'agents',
       title: 'No agent connected yet',
       description:
-        'The Agents tab during the first run: neither Claude nor Codex is connected, so each agent shows Connect.',
+        'The Agents tab during the first run: neither Claude nor Codex is connected, so each agent shows Connect. The Antigravity section has no Google sign-in yet, so a muted line says to pick a Gemini model in a workspace to sign in there.',
       rationale:
         'The agents have their own tab, so the first run shows them there, not on General.',
       props: { tab: 'agents' },

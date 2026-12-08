@@ -3,8 +3,8 @@ import {
   PlacedModelAnchor,
   PlacedModelMenu,
 } from '../../../components/chat/PlacedModelMenu'
-import { agentKeys, defaultChoice } from '../../../fixtures/agents'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { defaultChoice, modelAgentKeys } from '../../../fixtures/agents'
+import { modelChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /**
  * The open model menu that a screen draws above the page at its picker,
@@ -22,11 +22,11 @@ export const placedModelMenu = defineComponent({
     additionalProperties: false,
     required: ['choice', 'placement'],
     properties: {
-      choice: agentChoiceSchema,
+      choice: modelChoiceSchema,
       /** The side of the picker that the menu opens on when it fits there. */
       placement: { enum: ['above', 'below'] },
       /** The agent of a session with messages. */
-      sessionAgent: { enum: agentKeys },
+      sessionAgent: { enum: modelAgentKeys },
       /** The menu of a session tab, whose Fast row shows its key. */
       fastKey: { type: 'boolean' },
     },

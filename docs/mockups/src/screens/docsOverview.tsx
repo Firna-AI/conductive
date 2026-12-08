@@ -38,8 +38,8 @@ function OverviewBody() {
       <h2 id={sections.workspace.id}>{sections.workspace.title}</h2>
       <ul>
         <li>
-          <strong>Sessions</strong>: chats with agents powered by Claude or
-          Codex. A workspace can have several.
+          <strong>Sessions</strong>: chats with agents powered by Claude, Codex,
+          or Antigravity. A workspace can have several.
         </li>
         <li>
           <strong>Files and changes</strong>: every file of the branch, and what
@@ -112,7 +112,7 @@ function OverviewBody() {
 /** The overview of the docs, at `/docs`. */
 export const docsOverviewPage: DocsPage = {
   guide: 'overview',
-  lead: `${productName} gives each coding task its own branch and its own cloud computer. Agents powered by Claude and Codex do the work, and you review it from any browser.`,
+  lead: `${productName} gives each coding task its own branch and its own cloud computer. Agents powered by Claude, Codex, and Antigravity do the work, and you review it from any browser.`,
   sections: Object.values(sections),
   body: <OverviewBody />,
 }

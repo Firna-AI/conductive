@@ -78,7 +78,16 @@ const generalSettings: readonly Command[] = [
   {
     label: 'Agents',
     lead: icon(Bot),
-    words: ['claude', 'codex', 'login', 'api key', 'token'],
+    words: [
+      'claude',
+      'codex',
+      'antigravity',
+      'gemini',
+      'google sign-in',
+      'login',
+      'api key',
+      'token',
+    ],
     to: paths.accountAgents,
   },
 ]

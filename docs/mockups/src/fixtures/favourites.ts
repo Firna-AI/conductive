@@ -1,4 +1,4 @@
-import type { AgentChoice } from './agents'
+import type { AgentChoice, ModelChoice } from './agents'
 
 /** The most favourites that a member keeps. */
 export const favouriteLimit = 5
@@ -78,23 +78,44 @@ const everyEffortFavourites: readonly AgentChoice[] = [
 ]
 
 /**
+ * The favourites of Cal after he added two Gemini models of Antigravity:
+ * Gemini 4 Neon High and Gemini 3.8 Flash Low, in place of Sonnet 5.5 and
+ * Fable 5.1. A favourite of Antigravity is a full choice, as any other.
+ */
+const geminiFavourites: readonly ModelChoice[] = [
+  { agent: 'claude', model: 'Opus 5.5', effort: 'high' },
+  { agent: 'claude', model: 'Opus 5.5', effort: 'max', fast: true },
+  { agent: 'codex', model: 'GPT-6.1 Sol', effort: 'high' },
+  { agent: 'antigravity', model: 'Gemini 4 Neon', effort: 'high' },
+  { agent: 'antigravity', model: 'Gemini 3.8 Flash', effort: 'low' },
+]
+
+/**
  * The favourites that a screen state gives the model menu: the saved
  * favourites of the viewer, the first four of them, the starting
- * favourites, or none.
+ * favourites, none, or the favourites with two Gemini models.
  */
-export const favouriteListKeys = ['saved', 'four', 'starting', 'none'] as const
+export const favouriteListKeys = [
+  'saved',
+  'four',
+  'starting',
+  'none',
+  'gemini',
+] as const
 
 type FavouriteListKey = (typeof favouriteListKeys)[number]
 
-/** The favourites of each key of `favouriteListKeys`. */
-export const favouriteLists: Readonly<
-  Record<FavouriteListKey, readonly AgentChoice[]>
-> = {
+/**
+ * The favourites of each key of `favouriteListKeys`. The test fixtures of
+ * the app read the starting favourites, so each list keeps its own type.
+ */
+export const favouriteLists = {
   saved: favourites,
   four: favourites.slice(0, 4),
   starting: startingFavourites,
   none: noFavourites,
-}
+  gemini: geminiFavourites,
+} as const satisfies Readonly<Record<FavouriteListKey, readonly ModelChoice[]>>
 
 /**
  * The states of the Favourites section of Preferences: the five favourites
@@ -116,7 +137,7 @@ export type FavouriteSectionState = (typeof favouriteSectionStates)[number]
 
 /** The favourites that the section lists in each of its states. */
 export const favouritesInSection: Readonly<
-  Record<FavouriteSectionState, readonly AgentChoice[]>
+  Record<FavouriteSectionState, readonly ModelChoice[]>
 > = {
   saved: favourites,
   'add-open': favouriteLists.four,
@@ -126,7 +147,7 @@ export const favouritesInSection: Readonly<
 }
 
 /** Two choices are the same: the same model, effort, and fast mode. */
-export function sameChoice(a: AgentChoice, b: AgentChoice): boolean {
+export function sameChoice(a: ModelChoice, b: ModelChoice): boolean {
   return (
     a.agent === b.agent &&
     a.model === b.model &&

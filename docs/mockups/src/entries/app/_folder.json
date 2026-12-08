@@ -19,6 +19,7 @@
     "chat",
     "mac-commands",
     "secret-requests",
+    "google-sign-in",
     "sessions",
     "reassign",
     "repository-change",

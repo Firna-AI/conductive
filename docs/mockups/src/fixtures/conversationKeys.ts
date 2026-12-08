@@ -3,6 +3,7 @@ import { capabilityConversationKeys } from './capabilityConversations'
 import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
 import { explanationConversationKeys } from './explanationChats'
+import { googleSignInConversationKeys } from './googleSignInConversations'
 import { wakeConversationKeys } from './wakeConversations'
 import { waitingConversationKeys } from './waitingConversations'
 
@@ -95,4 +96,5 @@ export const conversationKeys = [
   ...explanationConversationKeys,
   ...wakeConversationKeys,
   ...waitingConversationKeys,
+  ...googleSignInConversationKeys,
 ] as const

@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { InputFrame } from '@firna/ui/input'
 import { KeyRound, Plug, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { effortLabels } from '../../../../../src/shared/agents'
-import type { AgentChoice } from '../../fixtures/agents'
+import { geminiModels, type AgentChoice } from '../../fixtures/agents'
 import { defined } from '../../defined'
 import { noop } from '../../../../../src/ui/noop'
 import {
@@ -85,7 +85,9 @@ function RunSecrets(props: { names: readonly string[] }) {
  * line can name the org. The next names the secrets that each run
  * workspace pre-approves. While the triggers have a pull request trigger,
  * a hint follows it (automation capabilities decision 3 A). `open` draws
- * the menu of the picker open, and the menu leaves out `hiddenModels`.
+ * the menu of the picker open, and the menu leaves out `hiddenModels`. It
+ * also leaves out the Gemini models and each favourite on one of them,
+ * because a run has nobody to sign in to Google in its new workspace.
  */
 export function PromptBox(props: {
   prompt: string
@@ -145,11 +147,9 @@ export function PromptBox(props: {
             ) : null}
             <modelPicker.Component
               choice={choice}
+              hiddenModels={[...geminiModels, ...(props.hiddenModels ?? [])]}
               moklyInstance="prompt-model"
-              {...defined({
-                hiddenModels: props.hiddenModels,
-                open: props.open,
-              })}
+              {...defined({ open: props.open })}
             />
           </div>
         </div>

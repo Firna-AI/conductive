@@ -11,8 +11,11 @@ on 16 November 2026. [Logins](logins.md) gives the design.
 `app/org-settings/agents` shows the Agents tab of Acme, after Cloud
 computer, as an admin sees it. Claude runs on the gateway of Acme, with its
 host, Replace, Remove, and the switch "Use for every member", off. Codex
-has no org login, so its row has Connect. Its states are child pages, so
-the page shows only its canonical screen:
+has no org login, so its row has Connect. Antigravity ends the list with no
+state and no action, because it has no org login: its line says that
+members sign in with their own Google account in each workspace. Each
+child page shows the same row. Its states are child pages, so the page
+shows only its canonical screen:
 
 - `app/org-settings/agents/form` has the Connect form of Codex, which
   offers only API key and Own endpoint. Its `endpoint` variant has the own

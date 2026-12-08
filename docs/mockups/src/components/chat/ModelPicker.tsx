@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { effortLabels } from '../../../../../src/shared/agents'
 import { Button } from '@firna/ui/button'
 import { ChevronDown } from 'lucide-react'
-import { type AgentChoice, type AgentKey } from '../../fixtures/agents'
+import { type ModelAgentKey, type ModelChoice } from '../../fixtures/agents'
 import { favourites as savedFavourites } from '../../fixtures/favourites'
 import { noop } from '../../../../../src/ui/noop'
 import { useShortcutHint } from '../common/ShortcutTip'
@@ -23,21 +23,21 @@ import styles from '../../../../../src/ui/components/chat/ModelPicker.module.css
  * Favourites row does, because the row sets one favourite.
  * `allModels` opens the submenu of every model, and `effort` opens the
  * submenu of the efforts. `sessionAgent` is the
- * agent of a session with messages, whose other agent's models and
- * favourites open a new session. `hiddenModels` holds the models that its
+ * agent of a session with messages, where the models and favourites of
+ * each other agent open a new session. `hiddenModels` holds the models that its
  * menu leaves out, with each favourite on one of them. `fastKey` marks the
  * picker of a session tab, where the key of Fast mode runs, so its Fast row
  * shows that key on desktop. `menu` takes the place of the open menu, such
  * as nothing where the screen draws the menu above the page.
  */
 export function ModelPicker(props: {
-  choice: AgentChoice
+  choice: ModelChoice
   open?: boolean
   placement?: PickerPlacement
-  sessionAgent?: AgentKey
+  sessionAgent?: ModelAgentKey
   hiddenModels?: readonly string[]
   fastKey?: boolean
-  favourites?: readonly AgentChoice[]
+  favourites?: readonly ModelChoice[]
   allModels?: boolean
   effort?: boolean
   menu?: ReactNode

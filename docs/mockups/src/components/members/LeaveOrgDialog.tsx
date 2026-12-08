@@ -9,6 +9,7 @@ import {
   dialogText,
 } from '../../entries/components/common/ConfirmDialog.mockup'
 import { ScreenLink } from '../common/ScreenLink'
+import { antigravityCopy } from '../settings/antigravityCopy'
 
 /**
  * A member confirms that they leave a suspended org. They lose access to
@@ -16,13 +17,17 @@ import { ScreenLink } from '../common/ScreenLink'
  * that the last-admin rule picks. Acme is the last org of the member, so
  * Leave org opens Get started. While the leave runs, the question stays
  * open: a spinner leads Leave org, Cancel is off, and Escape and a press
- * outside do nothing.
+ * outside do nothing. A member with a Google sign-in in a workspace of the
+ * org also reads that its cloud computers then remove the sign-in, that a
+ * copy can outlive that, and how to end every copy.
  */
 export function LeaveOrgDialog(props: {
   viewer: PersonKey
   viewport: Viewport
   /** The leave runs, so neither button takes a press. */
   busy: boolean
+  /** The member signed in to Google in a workspace of the org. */
+  googleSignIns?: boolean
 }) {
   const org = orgs[suspendedOrg]
   const total = workspaceList.filter(
@@ -71,6 +76,11 @@ export function LeaveOrgDialog(props: {
         You can no longer open {org.name} or read its chats. Your {owned} stay
         in {org.name}.
       </dialogText.Component>
+      {props.googleSignIns ? (
+        <dialogText.Component moklyInstance="google-sign-ins">
+          {antigravityCopy.leaveCopies(org.name)}
+        </dialogText.Component>
+      ) : null}
     </confirmDialog.Component>
   )
 }

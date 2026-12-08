@@ -72,6 +72,15 @@ export function OrgSettingsScreen(props: {
         viewport={viewport}
       />
     ) : null,
+    'leave-org-google': suspended ? (
+      <leaveOrgDialog.Component
+        busy={false}
+        googleSignIns
+        moklyInstance="leave-org-dialog"
+        viewer={settingsViewer(state)}
+        viewport={viewport}
+      />
+    ) : null,
     'delete-secret': suspended ? null : (
       <DeleteSecretDialog viewport={viewport} />
     ),

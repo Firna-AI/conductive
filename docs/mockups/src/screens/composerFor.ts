@@ -71,6 +71,7 @@ const runningConversations = new Set([
   ...capabilityRunningConversations,
   ...wakeRunningConversations,
   ...waitingRunningConversations,
+  'google-first-turn',
 ])
 
 type ComposerKey = WorkspaceState['composer']
@@ -141,7 +142,7 @@ export function isRunning(state: WorkspaceState): boolean {
  * a message with attached files, with the model picker open when the state
  * asks for it, with the favourites of the state and All models open or
  * closed. A new session starts empty. In a session with messages, the
- * picker marks the models and favourites of the other agent as opening a
+ * picker marks the models and favourites of each other agent as opening a
  * new session. In a session of the viewer on an own endpoint, it leaves out
  * the models that the model list of the endpoint does not name, and each
  * favourite on one of them. Every picker on the

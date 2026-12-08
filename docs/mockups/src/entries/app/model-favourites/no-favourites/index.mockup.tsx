@@ -22,7 +22,7 @@ export const modelFavouritesNone = defineScreen({
       slug: 'all-models',
       title: 'No favourites, All models open',
       description:
-        'The same menu with All models open. On a computer the submenu stands beside the menu, level with its first row, because All models is the first row. A phone shows the list in place of the menu, with Back at its top. The list holds every model in two groups, the Claude models and the Codex models, and marks Opus 5.5. This session runs Claude, so each Codex model ends with the external link icon.',
+        'The same menu with All models open. On a computer the submenu stands beside the menu, level with its first row, because All models is the first row. A phone shows the list in place of the menu, with Back at its top. The list holds every model in three groups, the Claude models, the Codex models, and the Gemini models, and marks Opus 5.5. This session runs Claude, so each Codex and Gemini model ends with the external link icon.',
       rationale:
         'Decision 6: with no favourite, All models is the only way to change the model in the menu, so its submenu works as in a menu with favourites, as app/model-favourites/all-models shows.',
       props: { allModels: 'open' },

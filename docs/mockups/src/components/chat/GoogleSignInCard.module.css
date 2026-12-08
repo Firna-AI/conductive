@@ -1,0 +1,99 @@
+/*
+ * The sign-in card of Antigravity over the composer: a compact card with a
+ * full hairline outline, as a request for secrets. It is a container, so a
+ * narrow chat puts Sign in under the field of the code.
+ */
+.card {
+  container: google-sign-in / inline-size;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ui-border2);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+
+/* The icon and the title on one line. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The icon centres on the first line of the title. */
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ui-muted);
+}
+
+/* A done sign-in: its icon in the colour of success, beside its words. */
+.done {
+  color: var(--ui-success);
+}
+
+.title {
+  min-width: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-text-md);
+  font-weight: var(--ui-weight-strong);
+  line-height: 1.4;
+}
+
+/* The words, the link, and the field, at the inset of the title. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 22px;
+}
+
+.text {
+  min-width: 0;
+  margin: 0;
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}
+
+/* The field of the code, then Sign in, at the top of the field. */
+.code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The line of a message that waits for the sign-in. */
+.line {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}
+
+/*
+ * A narrow chat, such as on a phone, puts Sign in under the field, and the
+ * words under the icon.
+ */
+@container google-sign-in (max-width: 360px) {
+  .body {
+    margin-left: 0;
+  }
+
+  .code {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .field {
+    align-self: stretch;
+  }
+}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AgentChoice, AgentKey } from '../../fixtures/agents'
+import type { ModelAgentKey, ModelChoice } from '../../fixtures/agents'
 import type { Attachment } from '../../fixtures/attachments'
 import {
   CapabilitiesButton,
@@ -24,7 +24,7 @@ import styles from '../../../../../src/ui/components/chat/Composer.module.css'
 
 export type ComposerState = {
   /** The model and the effort of the next message. */
-  choice: AgentChoice
+  choice: ModelChoice
   /** An agent turn runs, so a message steers it, and Stop ends it. */
   running: boolean
   /**
@@ -64,14 +64,14 @@ export type ComposerState = {
    * The favourites of the model menu, by default those of the viewer. With
    * none, the menu starts with All models.
    */
-  favourites?: readonly AgentChoice[]
+  favourites?: readonly ModelChoice[]
   /** The submenu of All models of the open model menu is open. */
   allModels?: boolean
   /**
-   * The agent of the session, once it has messages. A model of the other
+   * The agent of the session, once it has messages. A model of another
    * agent opens a new session with the draft (decision 51).
    */
-  sessionAgent?: AgentKey
+  sessionAgent?: ModelAgentKey
   /**
    * The composer of a session tab, where the key of Fast mode runs, so the
    * Fast row of the picker shows that key (fast mode decision 258).

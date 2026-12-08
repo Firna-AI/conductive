@@ -33,6 +33,7 @@ export const accountSchema = {
     'favourites',
     'deletedOrgs',
     'stats',
+    'antigravity',
   ],
   properties: {
     /**
@@ -176,6 +177,12 @@ export const accountSchema = {
      * to load, or shown for a new account with no workspace and no automation.
      */
     stats: { enum: ['ready', 'loading', 'failed', 'empty'] },
+    /**
+     * The Antigravity section of the Agents tab: Cal signed in to Google in
+     * a workspace of Acme and one of Futex, with the share setting off as it
+     * starts, the same sign-ins with the share setting on, or no sign-in.
+     */
+    antigravity: { enum: ['signed-in', 'shared', 'none'] },
   },
 } as const
 
@@ -213,6 +220,7 @@ export const accountGeneral: AccountState = {
   favourites: 'saved',
   deletedOrgs: 'none',
   stats: 'ready',
+  antigravity: 'signed-in',
 }
 
 /** The Agents tab of a connected account, in Chrome on a Mac. */

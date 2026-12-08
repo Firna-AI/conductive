@@ -4,6 +4,7 @@ import { ScreenLink } from '../components/common/ScreenLink'
 import { statusText } from '../entries/components/common/StatusText.mockup'
 import { agentList } from '../entries/components/settings/AgentList.mockup'
 import type { OpenAgentForm } from '../components/settings/AgentList'
+import { antigravityCopy } from '../components/settings/antigravityCopy'
 import {
   section,
   sectionText,
@@ -215,7 +216,10 @@ const connectedPaths: Readonly<Record<FirstBuildState, string>> = {
 /**
  * Connect Claude or Codex. A connected agent is Claude with a subscription
  * token, and it can come before the org. The default model is Claude's, so
- * the form of Claude opens when the step is next.
+ * the form of Claude opens when the step is next. Antigravity ends the list
+ * with no action: the person signs in to Google in each workspace where
+ * they pick a Gemini model, so the words of the step name the Google
+ * account too.
  *
  * A person without a login of their own, in an org whose org login serves
  * an agent, needs no login (decision 4 of the org logins plan). The step is
@@ -247,13 +251,16 @@ export function AgentStep(props: {
   return (
     <section.Component
       description={
-        org ? copy.agent.orgDescription(orgName) : copy.agent.description
+        org
+          ? copy.agent.orgDescription(orgName)
+          : antigravityCopy.getStartedAgent
       }
       moklyInstance="agent"
       title={copy.agent.title}
       {...defined({ status })}
     >
       <agentList.Component
+        antigravityLine={antigravityCopy.getStartedLine}
         logins={logins}
         moklyInstance="agent-list"
         {...defined({ form, orgLogins: org ? acmeLoginUse() : undefined })}

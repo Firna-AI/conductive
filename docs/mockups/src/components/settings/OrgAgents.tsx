@@ -13,6 +13,8 @@ import { classes } from '../../../../../src/ui/components/common/classes'
 import { ScreenLink } from '../common/ScreenLink'
 import { loginLabels } from '../../../../../src/ui/components/settings/agentConnectCopy'
 import { AgentConnectForm } from './AgentConnectForm'
+import { AntigravityRow } from './AntigravitySection'
+import { antigravityCopy } from './antigravityCopy'
 import { connected, type OpenAgentForm } from './AgentList'
 import type { ReadOnlyCause } from '../../../../../src/ui/components/settings/readOnlyCause'
 import { orgAgentsCopy } from '../../../../../src/ui/components/settings/orgAgentsCopy'
@@ -112,6 +114,9 @@ function EveryMemberSetting(props: {
  * login, the switch "Use for every member" of decision 7 B makes each new
  * session in the org take the org login, also for a member with a login of
  * their own. It starts off. No screen shows the key or the full address.
+ * Antigravity ends the list with no org login: each member signs in to
+ * Google with their own account in each workspace, so its row has no
+ * action and a line that says so.
  *
  * `readOnly` shows the tab without actions, switches, the model list, the
  * note, and the warning: to a member who is not an admin, from decision
@@ -205,6 +210,7 @@ export function OrgAgentsTab(props: {
             </li>
           )
         })}
+        <AntigravityRow line={antigravityCopy.orgLine} />
       </ul>
     </Section>
   )

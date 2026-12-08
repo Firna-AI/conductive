@@ -1,6 +1,6 @@
 import { effortLabels } from '../../../../../src/shared/agents'
 import { CircleAlert, GripVertical } from 'lucide-react'
-import type { AgentChoice } from '../../fixtures/agents'
+import type { ModelChoice } from '../../fixtures/agents'
 import {
   favouriteLimit,
   favouritesInSection,
@@ -49,7 +49,7 @@ function noFreeEffortLine(model: string): string {
 }
 
 /** The words of a favourite: its model, its effort, and Fast if on. */
-function favouriteName(favourite: AgentChoice): string {
+function favouriteName(favourite: ModelChoice): string {
   return `${favourite.model} ${effortLabels[favourite.effort]}${favourite.fast ? ' Fast' : ''}`
 }
 
@@ -81,7 +81,7 @@ export function AddFavouriteSheet(props: { hiddenModels?: readonly string[] }) {
  * once.
  */
 function FavouriteRow(props: {
-  favourite: AgentChoice
+  favourite: ModelChoice
   hidden: readonly string[]
 }) {
   const { favourite } = props

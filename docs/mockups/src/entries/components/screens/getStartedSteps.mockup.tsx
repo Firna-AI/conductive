@@ -92,7 +92,7 @@ export const agentStep = defineComponent({
   slug: 'agent-step',
   title: 'Agent step',
   description:
-    'The agent step of Get started: Connect Claude or Codex. A connected agent can come before the org. When the step is next, the form of Claude opens. A person without a login of their own, in an org whose org login serves an agent, needs none: the step says Ready, and a line under the agent names the org login. Its own page shows the step before the org exists.',
+    'The agent step of Get started: Connect Claude or Codex. Its words say that the agents run on the own Claude, OpenAI, or Google account of the person, or on their own endpoint. Antigravity ends the list with no action, and a line under it says that the person signs in to Google in each workspace where they pick a Gemini model. A connected agent can come before the org. When the step is next, the form of Claude opens. A person without a login of their own, in an org whose org login serves an agent, needs none: the step says Ready, and a line under the agent names the org login. Its own page shows the step before the org exists.',
   relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',

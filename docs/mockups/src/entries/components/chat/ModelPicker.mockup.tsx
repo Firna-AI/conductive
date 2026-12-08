@@ -1,9 +1,9 @@
 import { defineComponent } from '@mokly/mokly'
 import type { PickerPlacement } from '../../../components/chat/FavouritesMenu'
 import { ModelPicker } from '../../../components/chat/ModelPicker'
-import { agentKeys, defaultChoice } from '../../../fixtures/agents'
+import { defaultChoice, modelAgentKeys } from '../../../fixtures/agents'
 import { noFavourites } from '../../../fixtures/favourites'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { modelChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /** Where the menu of the picker opens, as `PickerPlacement` lists them. */
 const placements = [
@@ -30,13 +30,13 @@ export const modelPicker = defineComponent({
     additionalProperties: false,
     required: ['choice'],
     properties: {
-      choice: agentChoiceSchema,
+      choice: modelChoiceSchema,
       /** The menu is open. */
       open: { type: 'boolean' },
       /** Where the menu opens. */
       placement: { enum: placements },
       /** The agent of a session with messages. */
-      sessionAgent: { enum: agentKeys },
+      sessionAgent: { enum: modelAgentKeys },
       /** The models that the menu leaves out. */
       hiddenModels: { type: 'array', items: { type: 'string' } },
       /** The picker of a session tab, whose Fast row shows its key. */
@@ -45,7 +45,7 @@ export const modelPicker = defineComponent({
        * The favourites of the menu, by default those of the viewer. With
        * none, the menu starts with All models.
        */
-      favourites: { type: 'array', items: agentChoiceSchema },
+      favourites: { type: 'array', items: modelChoiceSchema },
       /** The submenu of All models is open. */
       allModels: { type: 'boolean' },
       /** The submenu of Effort is open. */

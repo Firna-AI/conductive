@@ -36,6 +36,7 @@ import { chatLinkConversations } from './chatLinkConversations'
 import { codeBlockConversations } from './codeBlockConversations'
 import type { ChangedFile } from './files'
 import { formattingConversations } from './formattingConversations'
+import { googleSignInConversations } from './googleSignInConversations'
 import { headingConversations } from './headingConversations'
 import { linkedConversations } from './linkedConversations'
 import { listConversations } from './listConversations'
@@ -264,4 +265,5 @@ export const conversations: Readonly<
   'postcode-history': postcodeHistory,
   ...chatLinkConversations(history),
   ...explanationConversations,
+  ...googleSignInConversations,
 }

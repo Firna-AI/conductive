@@ -6,7 +6,7 @@ import type {
 import { agentMark } from '../chat/AgentMark.mockup'
 import { instanceKey } from '../../../instanceKey'
 import { personAvatar } from '../orgs/OrgTile.mockup'
-import { agentKeys } from '../../../fixtures/agents'
+import { modelAgentKeys } from '../../../fixtures/agents'
 import { iconKeys, icons } from './icons'
 import { shortcutSchema } from './shortcutSchemas'
 
@@ -36,7 +36,10 @@ const markSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['kind', 'agent'],
-      properties: { kind: { const: 'agent' }, agent: { enum: agentKeys } },
+      properties: {
+        kind: { const: 'agent' },
+        agent: { enum: modelAgentKeys },
+      },
     },
   ],
 } as const

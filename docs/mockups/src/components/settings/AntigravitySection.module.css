@@ -1,0 +1,86 @@
+/*
+ * A workspace with a Google sign-in, in the row of the list: its name, and
+ * its org with the time of the sign-in on a second line. A long name ends
+ * with an ellipsis, so Sign out stays in view on a phone.
+ */
+.workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.workspaceName {
+  overflow: hidden;
+  color: var(--ui-ink);
+  font-size: var(--ui-text-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspaceDetail {
+  overflow: hidden;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The box of the share setting, with the outline of the list. The switch
+ * keeps the insets that it has under a login, so the box adds the top.
+ */
+.share {
+  padding-top: 12px;
+}
+
+/*
+ * The warning under the share setting: an icon and the words, in the box.
+ * The icon gives the kind of the line, so it never depends on colour alone.
+ */
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 0 8px 12px 12px;
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}
+
+/* The icon centres on the first line of the words. */
+.warningIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ui-warning);
+}
+
+/*
+ * The name of the agent, which starts the spoken name of the switch. The
+ * title of the section already shows it, so the name has no box of its own.
+ */
+.spokenName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * The line under the row of Antigravity in a list of agents, at the inset
+ * of the lines of a login. A long line wraps.
+ */
+.line {
+  margin: 0;
+  padding: 0 8px 10px 12px;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

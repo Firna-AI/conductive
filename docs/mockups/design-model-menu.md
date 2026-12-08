@@ -27,15 +27,18 @@ runs.
     menu marks a favourite only when it matches the current choice exactly,
     with its fast mode. A changed effort or Fast marks no favourite, as
     `app/model-favourites/changed` shows.
-  - In a session with messages, each favourite and each model of the other
+  - In a session with messages, each favourite and each model of another
     agent ends with the external link icon, because it opens a new session
     with the draft, from decision 51. A screen reader says "New session"
-    for the icon.
+    for the icon. A Gemini favourite of Antigravity is a full choice, as
+    any other, as `app/model-favourites/gemini` shows.
   - A line, then All models, which ends with an arrow. On a computer its
     submenu opens beside the menu, level with its row. It lists every model
-    in two groups, the Claude models and the Codex models. A phone shows
-    the list in place of the menu, with Back at its top, as
-    `app/model-favourites/all-models` shows in a session and
+    in three groups, the Claude models, the Codex models, and the Gemini
+    models of Antigravity, from Antigravity decision 3 B of 8 December
+    2026. The rows name each model without its agent, as for the other
+    groups. A phone shows the list in place of the menu, with Back at its
+    top, as `app/model-favourites/all-models` shows in a session and
     `app/new-workspace/all-models` shows in New workspace. A pick keeps the
     effort when the model offers it, and otherwise takes the nearest lower
     effort.
@@ -60,6 +63,10 @@ runs.
   org endpoint. The menu then leaves out each favourite on such a model,
   and All models leaves out the model, as `app/model-favourites/endpoint`
   shows. The favourite stays saved.
+- The picker of an automation leaves out the Gemini models, and each
+  favourite on one of them, because a run has nobody to sign in to Google
+  in its new workspace, as the scope limits of the Antigravity plan say. No
+  page draws its All models open.
 - With no favourite to show, the menu starts with All models, then
   Effort and Fast, from decision 6. More models will come, and a flat
   list of every model does not scale. So the menu keeps the same short
@@ -78,7 +85,7 @@ runs.
     place says "Add a favourite to show it first in the model menu.", and
     Add a favourite is on, as `app/model-favourites/preferences/empty`
     shows.
-  - Add a favourite opens the list of every model, in the two groups of
+  - Add a favourite opens the list of every model, in the three groups of
     All models, from decision 4 D. The list marks no model, and it has no
     efforts and no Fast row. A computer opens it below the button. A phone
     opens it in a sheet, because it is a menu of the section, not a model

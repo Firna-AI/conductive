@@ -1,7 +1,11 @@
 import type { GitHubSummary } from '../../../../../../src/shared/generated/GitHubSummary'
 import type { RowIndent } from '../../../components/workspaces/trees'
 import type { Role } from '../../../fixtures/members'
-import { agentKeys, type EffortKey } from '../../../fixtures/agents'
+import {
+  agentKeys,
+  modelAgentKeys,
+  type EffortKey,
+} from '../../../fixtures/agents'
 import type { RepositoryKey } from '../../../fixtures/repositories'
 import { sectionKeys } from '../../../fixtures/sections'
 import type { ActivityStatus } from '../../../../../../src/ui/components/workspaces/activityStatus'
@@ -68,6 +72,18 @@ export const agentChoiceSchema = {
     model: { type: 'string' },
     effort: { enum: effortKeys },
     fast: { type: 'boolean' },
+  },
+} as const
+
+/**
+ * A choice of the model picker, as `ModelChoice`: the same fields, and the
+ * agent can also be Antigravity.
+ */
+export const modelChoiceSchema = {
+  ...agentChoiceSchema,
+  properties: {
+    ...agentChoiceSchema.properties,
+    agent: { enum: modelAgentKeys },
   },
 } as const
 

@@ -8,6 +8,7 @@ import {
   gitHubSection,
   signInSection,
 } from '../entries/components/settings/AccountSections.mockup'
+import { antigravitySection } from '../entries/components/settings/AntigravitySection.mockup'
 import { deletedOrgsSection } from '../entries/components/settings/DeletedOrgsSection.mockup'
 import {
   addFavouriteSheet,
@@ -23,6 +24,7 @@ import { thisMacSection } from '../entries/components/settings/ThisMacSection.mo
 import { workspaceSections } from '../components/workspaces/sections'
 import { sidebar as sidebarPart } from '../entries/components/workspaces/Sidebar.mockup'
 import { fastChoice } from '../fixtures/agents'
+import { googleSignIns } from '../fixtures/googleSignIns'
 import { orgs } from '../fixtures/orgs'
 import {
   editedShortcuts,
@@ -83,10 +85,22 @@ function TabContent(props: {
       return <GeneralTab state={{ ...state, tab: 'general' }} />
     case 'agents':
       return (
-        <agentsSection.Component
-          moklyInstance="agents"
-          {...plainData(agentsFor({ ...state, tab: 'agents' }))}
-        />
+        <>
+          <agentsSection.Component
+            moklyInstance="agents"
+            {...plainData(agentsFor({ ...state, tab: 'agents' }))}
+          />
+          <antigravitySection.Component
+            moklyInstance="antigravity"
+            shared={state.antigravity === 'shared'}
+            signIns={
+              state.antigravity === 'none' ||
+              state.connections === 'not-connected'
+                ? []
+                : googleSignIns
+            }
+          />
+        </>
       )
     case 'preferences':
       return (
@@ -132,7 +146,8 @@ function TabContent(props: {
  * The Account group of Settings, in tabs. General holds the GitHub sign-in, the GitHub App,
  * and the invite code of the user. Agents holds the logins of Claude and
  * Codex that every org shares, with the share setting of each login and
- * the host of an own endpoint. Preferences holds the favourites of the
+ * the host of an own endpoint, then the Google sign-ins of Antigravity in
+ * each workspace, with their share setting. Preferences holds the favourites of the
  * model menu, then how new workspaces start: their model, and how New
  * workspace opens. Keyboard
  * shortcuts holds the keys of the host: the Mac app, or the browser and the

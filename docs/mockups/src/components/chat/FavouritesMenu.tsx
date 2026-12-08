@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { AgentChoice, AgentKey } from '../../fixtures/agents'
+import type { ModelAgentKey, ModelChoice } from '../../fixtures/agents'
 import { menu } from '../../entries/components/common/Menu.mockup'
 import type { MenuEntryData } from '../../entries/components/common/menuEntries'
 import { classes } from '../../../../../src/ui/components/common/classes'
@@ -27,12 +27,12 @@ export type PickerPlacement = Exclude<MenuPlacement, 'sheet'>
  * with All models, so its submenu starts level with the top of the menu.
  */
 export function FavouritesMenu(props: {
-  choice: AgentChoice
-  favourites: readonly AgentChoice[]
+  choice: ModelChoice
+  favourites: readonly ModelChoice[]
   placement: PickerPlacement
   allModels?: boolean
   effort?: boolean
-  sessionAgent?: AgentKey
+  sessionAgent?: ModelAgentKey
   hiddenModels?: readonly string[]
   fastKey?: Shortcut
 }) {

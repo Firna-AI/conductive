@@ -1,6 +1,7 @@
 {
   "order": [
     "agents",
+    "antigravity",
     "preferences",
     "shortcuts",
     "stats",

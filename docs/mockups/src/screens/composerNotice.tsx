@@ -1,3 +1,4 @@
+import { antigravityPaths } from '../antigravityPaths'
 import { StartFailedNotice } from '../components/capabilities/StartFailedNotice'
 import {
   attachFilesLabel,
@@ -7,6 +8,7 @@ import {
   tooLargeBody,
 } from '../../../../src/ui/components/chat/attachmentCopy'
 import { connectAgentNotice } from '../entries/components/chat/ConnectAgentNotice.mockup'
+import { googleSignInCard } from '../entries/components/chat/GoogleSignInCard.mockup'
 import {
   linkedReasonText,
   linkedTitle,
@@ -17,9 +19,11 @@ import { notice } from '../entries/components/common/Notice.mockup'
 import { ScreenLink } from '../components/common/ScreenLink'
 import { agents } from '../fixtures/agents'
 import { droppedFolder, largeRecording } from '../fixtures/attachments'
+import { conversations } from '../fixtures/conversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { plainData } from '../defined'
+import { choiceOf } from './composerChoice'
 import { loginOwnerOf } from './sessionStarter'
 import { explainNotice } from './explainMarks'
 import type { WorkspaceState } from './workspaceState'
@@ -96,10 +100,39 @@ function folderNotice() {
 }
 
 /**
+ * The sign-in card of Antigravity in a state, for the Gemini model of the
+ * next message. A first message that waits in the queue of the session
+ * waits for the sign-in too, so the card says so, and Sign in leads to that
+ * message as it runs. In a new session, Sign in leads to the done card.
+ */
+function googleSignInNotice(state: WorkspaceState, workspace: Workspace) {
+  if (state.googleSignIn === 'none') return undefined
+  const waits =
+    state.tab !== 'new-session' &&
+    conversations[state.conversation].some(
+      (item) => item.kind === 'user' && item.queued === true,
+    )
+  return (
+    <googleSignInCard.Component
+      model={choiceOf(state, workspace).model}
+      moklyInstance="google-sign-in-card"
+      signInTo={
+        waits ? antigravityPaths.firstMessageSignedIn : antigravityPaths.done
+      }
+      step={state.googleSignIn}
+      waits={waits}
+    />
+  )
+}
+
+/**
  * The notice over the composer when the agent of the chosen model is not
  * connected. Its action opens the Connect form of that agent in the account.
  * A file over the size limit, an unreadable folder, and a grant of a new
- * workspace that did not start on this Mac have their own notices.
+ * workspace that did not start on this Mac have their own notices. A Gemini
+ * model of Antigravity needs no login of the account, so the sign-in card
+ * of Antigravity takes the place of the notice while the viewer has no
+ * Google sign-in in the workspace.
  *
  * A message in a session on the login of another member, or on the org
  * login, runs on that login, so the own login of the viewer does not
@@ -127,6 +160,8 @@ export function composerNotice(state: WorkspaceState, workspace: Workspace) {
   if (state.composer === 'grant-not-reached') {
     return <StartFailedNotice failure="not-reached" />
   }
+  const signIn = googleSignInNotice(state, workspace)
+  if (signIn) return signIn
   const { choice } = workspace
   const agent = agents[choice.agent].name
   const owner = loginOwnerOf(state, workspace)

@@ -56,7 +56,8 @@ function GetStartedBody() {
         <li>A GitHub account. It is also your sign-in.</li>
         <li>Repositories on GitHub that the agents can work on.</li>
         <li>
-          A Claude subscription, an Anthropic API key, or an OpenAI API key.
+          A Claude subscription, an Anthropic API key, an OpenAI API key, or a
+          Google AI Pro or Ultra plan.
         </li>
       </ul>
       <h2 id={sections.signIn.id}>{sections.signIn.title}</h2>
@@ -115,7 +116,7 @@ function GetStartedBody() {
         </li>
         <li>
           <strong>Connect Claude or Codex.</strong> Your agents run on your own
-          Claude or OpenAI account.
+          Claude, OpenAI, or Google account.
         </li>
       </ol>
       <p>
@@ -149,6 +150,11 @@ function GetStartedBody() {
             <td>OpenAI API key</td>
             <td>Your OpenAI account</td>
           </tr>
+          <tr>
+            <td>Antigravity</td>
+            <td>Google sign-in</td>
+            <td>Your Google AI Pro or Ultra plan, in each workspace</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -160,7 +166,11 @@ function GetStartedBody() {
           <span className={code.function}>claude</span> setup-token
         </code>
       </pre>
-      <p>You can connect the other agent at any time in your account.</p>
+      <p>
+        You can connect the other agent at any time in your account. For
+        Antigravity, you sign in to Google in each workspace where you pick a
+        Gemini model.
+      </p>
       <h2 id={sections.computer.id}>{sections.computer.title}</h2>
       <p>
         The org step shows the build while it runs. A build runs for at most 60

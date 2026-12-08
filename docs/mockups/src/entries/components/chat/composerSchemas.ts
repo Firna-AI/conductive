@@ -1,7 +1,7 @@
 import type { MentionTree } from '../../../components/chat/FileMentionList'
 import type { SkillSource } from '../../../components/chat/SkillMentionList'
-import { agentKeys } from '../../../fixtures/agents'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { modelAgentKeys } from '../../../fixtures/agents'
+import { modelChoiceSchema } from '../workspaces/workspaceSchemas'
 import { attachmentSchema } from './chatBlockSchemas'
 
 /** The file trees that the list of `@` finds, as `MentionTree` lists them. */
@@ -65,7 +65,7 @@ const composerMenuSchema = {
 /** The state of a message box, with the fields of `ComposerState`. */
 export const composerStateProperties = {
   /** The model and the effort of the next message. */
-  choice: agentChoiceSchema,
+  choice: modelChoiceSchema,
   /** An agent turn runs, so a message steers it, and Stop ends it. */
   running: { type: 'boolean' },
   /** A message starts a new linked session, so it does not steer. */
@@ -86,11 +86,11 @@ export const composerStateProperties = {
    * The favourites of the model menu, by default those of the viewer. With
    * none, the menu starts with All models.
    */
-  favourites: { type: 'array', items: agentChoiceSchema },
+  favourites: { type: 'array', items: modelChoiceSchema },
   /** The submenu of All models of the open model menu is open. */
   allModels: { type: 'boolean' },
   /** The agent of the session, once it has messages. */
-  sessionAgent: { enum: agentKeys },
+  sessionAgent: { enum: modelAgentKeys },
   /** The picker of a session tab, whose Fast row shows its key. */
   fastKey: { type: 'boolean' },
   /** The models that the picker leaves out. */

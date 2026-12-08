@@ -33,6 +33,15 @@ export const suspendedOrgLeave = defineScreen({
       props: { dialog: 'leave-org' },
     },
     {
+      slug: 'confirm-google',
+      title: 'Confirm with Google sign-ins',
+      description:
+        'Priya signed in to Google in a workspace of Acme, so the dialog adds a second paragraph: "Acme\'s cloud computers then remove your Google sign-ins. A copy of a sign-in can outlive that. To end every copy, remove Antigravity\'s access in your Google account." The rest of the dialog stays as in the confirm state.',
+      rationale:
+        'Antigravity decision 4 E, which Cal chose on 8 December 2026: a Google profile folder stays in the cloud computers of an org only while its owner is a member of the org who is not suspended, so the leave removes the sign-ins of Priya at the next start or connection check of each cloud computer. Any process of a cloud computer can read a sign-in, so a copy can outlive that removal, and only Google ends it. The Leave dialog and the Agents tab of the account say so. A design call of the mockups on 8 December 2026: the dialog adds the paragraph only for a person with a Google sign-in in the org, because the app keeps a record of each sign-in, and the words mean nothing to anyone else.',
+      props: { dialog: 'leave-org-google' },
+    },
+    {
       slug: 'leaving',
       title: 'Leaving',
       description:

@@ -1,6 +1,6 @@
 import { defineComponent } from '@mokly/mokly'
 import { AgentMark } from '../../../components/chat/AgentMark'
-import { agentKeys } from '../../../fixtures/agents'
+import { modelAgentKeys } from '../../../fixtures/agents'
 
 /**
  * The mark of an agent, registered with Mokly. Its pages show the mark of
@@ -16,7 +16,7 @@ export const agentMark = defineComponent({
     type: 'object',
     additionalProperties: false,
     required: ['agent'],
-    properties: { agent: { enum: agentKeys } },
+    properties: { agent: { enum: modelAgentKeys } },
   } as const,
   props: { agent: 'claude' },
   render: (props) => <AgentMark agent={props.agent} />,
@@ -26,6 +26,13 @@ export const agentMark = defineComponent({
       title: 'Codex',
       description: 'The mark of Codex.',
       props: { agent: 'codex' },
+    },
+    {
+      slug: 'antigravity',
+      title: 'Antigravity',
+      description:
+        'The mark of Antigravity, the agent of the Gemini models: AG, the first two letters of its name, as CL and CX are for Claude and Codex. Screen readers hear "Antigravity".',
+      props: { agent: 'antigravity' },
     },
   ],
 })

@@ -141,4 +141,6 @@ export const agentListProperties = {
   unusable: unusableLoginSchema,
   /** For each agent, the orgs whose org login serves the new sessions. */
   orgLogins: orgLoginUseSchema,
+  /** The line under the row of Antigravity, which then ends the list. */
+  antigravityLine: { type: 'string' },
 } as const

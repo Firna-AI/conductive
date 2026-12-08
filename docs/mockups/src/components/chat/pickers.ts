@@ -2,12 +2,12 @@ import { effortLabels } from '../../../../../src/shared/agents'
 import { defined } from '../../defined'
 import type { MenuEntryData } from '../../entries/components/common/menuEntries'
 import {
-  agentKeys,
-  agents,
   effortsFor,
+  modelAgentKeys,
+  modelAgents,
   offersFast,
-  type AgentChoice,
-  type AgentKey,
+  type ModelAgentKey,
+  type ModelChoice,
 } from '../../fixtures/agents'
 import { sameChoice } from '../../fixtures/favourites'
 import type { Shortcut } from '../../../../../src/ui/components/common/KeyChips'
@@ -31,10 +31,10 @@ function newSession(opens: boolean) {
  */
 function modelGroups(
   hiddenModels: readonly string[],
-  row: (agent: AgentKey, model: string) => MenuEntryData,
+  row: (agent: ModelAgentKey, model: string) => MenuEntryData,
 ): MenuEntryData[] {
-  return agentKeys.flatMap((key, index): MenuEntryData[] => {
-    const shown = agents[key].models.filter(
+  return modelAgentKeys.flatMap((key, index): MenuEntryData[] => {
+    const shown = modelAgents[key].models.filter(
       (model) => !hiddenModels.includes(model.name),
     )
     return [
@@ -46,14 +46,15 @@ function modelGroups(
 
 /**
  * The models of each agent as a group, with no brand name, and the current
- * model marked: the rows of the submenu of All models. In a session with
- * messages, each model of the other agent opens a new session, and the
- * draft moves there (decision 51). The external link icon marks each of
- * those models, and a screen reader says "New session" for it.
+ * model marked: the rows of the submenu of All models. The groups are
+ * Claude, Codex, then the Gemini models of Antigravity. In a session with
+ * messages, each model of another agent opens a new session, and the draft
+ * moves there (decision 51). The external link icon marks each of those
+ * models, and a screen reader says "New session" for it.
  */
 export function modelEntries(
-  choice: AgentChoice,
-  sessionAgent?: AgentKey,
+  choice: ModelChoice,
+  sessionAgent?: ModelAgentKey,
   /** The labels of the models that the menu leaves out. */
   hiddenModels: readonly string[] = [],
 ): MenuEntryData[] {
@@ -92,7 +93,7 @@ export function addFavouriteEntries(
  * (fast mode decision 258). `open` draws the submenu of Effort open.
  */
 function effortEntries(
-  choice: AgentChoice,
+  choice: ModelChoice,
   fastKey?: Shortcut,
   open?: boolean,
 ): MenuEntryData[] {
@@ -122,7 +123,7 @@ function effortEntries(
  * The efforts of the chosen model, with the current effort marked: the
  * rows of the submenu of Effort.
  */
-export function effortChoices(choice: AgentChoice): MenuEntryData[] {
+export function effortChoices(choice: ModelChoice): MenuEntryData[] {
   return effortsFor(choice).map((effort): MenuEntryData => ({
     kind: 'item',
     label: effortLabels[effort],
@@ -133,9 +134,9 @@ export function effortChoices(choice: AgentChoice): MenuEntryData[] {
 /** What the model menu with favourites shows besides the current choice. */
 type FavouritesMenuOptions = {
   /** The favourites of the member, in the order of the menu. */
-  favourites: readonly AgentChoice[]
+  favourites: readonly ModelChoice[]
   /** The agent of a session with messages, as `modelEntries` says. */
-  sessionAgent?: AgentKey
+  sessionAgent?: ModelAgentKey
   /** The labels of the models that the menu leaves out. */
   hiddenModels?: readonly string[]
   /** The key of Fast mode, as `effortEntries` says. */
@@ -152,23 +153,23 @@ type FavouritesMenuOptions = {
  * name. The others stay saved.
  */
 export function shownFavourites(
-  favourites: readonly AgentChoice[],
+  favourites: readonly ModelChoice[],
   hiddenModels: readonly string[] = [],
-): readonly AgentChoice[] {
+): readonly ModelChoice[] {
   return favourites.filter(
     (favourite) => !hiddenModels.includes(favourite.model),
   )
 }
 
 /** The words after the model of a favourite: its effort, and Fast if on. */
-function favouriteWords(choice: AgentChoice): string {
+function favouriteWords(choice: ModelChoice): string {
   return `${effortLabels[choice.effort]}${choice.fast ? ' Fast' : ''}`
 }
 
 /**
  * The model menu with favourites. Each favourite shows as its model, with
  * its effort and Fast in the muted colour, and the menu marks the one that
- * is the current choice exactly. A favourite of the other agent opens a new
+ * is the current choice exactly. A favourite of another agent opens a new
  * session, as a model of that agent does. A line follows, then All models,
  * whose submenu holds the rows of `modelEntries`, then Effort, whose
  * submenu holds the efforts of the current model, and the Fast switch.
@@ -176,7 +177,7 @@ function favouriteWords(choice: AgentChoice): string {
  * however many models the app offers.
  */
 export function favouritesMenu(
-  choice: AgentChoice,
+  choice: ModelChoice,
   options: FavouritesMenuOptions,
 ): MenuEntryData[] {
   const rows = shownFavourites(options.favourites, options.hiddenModels).map(

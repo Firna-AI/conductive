@@ -1,5 +1,6 @@
 import { defineComponent } from '@mokly/mokly'
 import { AgentList } from '../../../components/settings/AgentList'
+import { antigravityCopy } from '../../../components/settings/antigravityCopy'
 import {
   accountLogins,
   codexUnusableCause,
@@ -16,7 +17,7 @@ export const agentList = defineComponent({
   slug: 'agent-list',
   title: 'Agent list',
   description:
-    'Claude and Codex, each with Connect, or Connected and the kind of its login. An own endpoint login shows its host and the lines of its model list under its row. Connect opens the form of the agent under its row. On the account, each login has Remove and its share setting. A login that the app can no longer use says Signed out, with its cause and Sign in again. Under an agent, a line names each org whose org login serves the new sessions of the person. Its own page shows both agents connected, as on the account.',
+    'Claude and Codex, each with Connect, or Connected and the kind of its login. An own endpoint login shows its host and the lines of its model list under its row. Connect opens the form of the agent under its row. On the account, each login has Remove and its share setting. A login that the app can no longer use says Signed out, with its cause and Sign in again. Under an agent, a line names each org whose org login serves the new sessions of the person. In Get started, the row of Antigravity ends the list, with no action and a line under it. Its own page shows both agents connected, as on the account.',
   relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
@@ -33,6 +34,7 @@ export const agentList = defineComponent({
   props: { logins: accountLogins, removable: true, shares },
   render: (props) => (
     <AgentList
+      antigravityLine={props.antigravityLine}
       form={props.form}
       logins={props.logins}
       orgLogins={props.orgLogins}
@@ -45,8 +47,13 @@ export const agentList = defineComponent({
     {
       slug: 'first-run',
       title: 'Nothing connected',
-      description: 'Both agents with Connect, as at the first run.',
-      props: { logins: {}, removable: false },
+      description:
+        'Both agents with Connect, as at the first run, then the row of Antigravity, as in Get started: no action, and a line that says that the person signs in to Google in each workspace where they pick a Gemini model.',
+      props: {
+        logins: {},
+        removable: false,
+        antigravityLine: antigravityCopy.getStartedLine,
+      },
     },
     {
       slug: 'form',

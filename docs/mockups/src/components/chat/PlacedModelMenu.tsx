@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AgentChoice, AgentKey } from '../../fixtures/agents'
+import type { ModelAgentKey, ModelChoice } from '../../fixtures/agents'
 import { favourites } from '../../fixtures/favourites'
 import { menu } from '../../entries/components/common/Menu.mockup'
 import { classes } from '../../../../../src/ui/components/common/classes'
@@ -17,9 +17,9 @@ import styles from './PlacedModelMenu.module.css'
  * work as in `ModelPicker`, and a phone shows no key.
  */
 export function PlacedModelMenu(props: {
-  choice: AgentChoice
+  choice: ModelChoice
   placement: 'above' | 'below'
-  sessionAgent?: AgentKey
+  sessionAgent?: ModelAgentKey
   fastKey?: boolean
 }) {
   const fastHint = useShortcutHint('fast-mode')

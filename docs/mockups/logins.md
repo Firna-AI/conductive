@@ -161,7 +161,10 @@ other pages.
   shows. Otherwise it shows no list.
 - The app and the mockups take the words of Get started from
   [`src/ui/screens/getStartedCopy.ts`](../../src/ui/screens/getStartedCopy.ts).
-  The words make no claim about earlier use.
+  The words make no claim about earlier use. The mockups take the
+  description of the agent step from `antigravityCopy.ts` in
+  `src/components/settings/` instead, because it names the Google account
+  of Antigravity, as [Antigravity](#antigravity) says.
 - The composer and the New workspace form show a notice when no login
   serves the agent of the chosen model: no usable login of the viewer, and
   no usable org login (decision 4 of the org logins plan). A form whose
@@ -180,3 +183,62 @@ other pages.
   `app/automations/automation/member/org-login` shows. The model picker of
   the form follows the model list of the org endpoint (decision 3 A), as
   its `org-models` variant shows.
+
+## Antigravity
+
+Antigravity is the third agent, the program of Google that runs the Gemini
+models on the Google AI Pro or Ultra plan of the member. Antigravity
+decisions 1 to 4 of the Antigravity plan, which Cal chose on 7 and 8
+December 2026, give its design. The `Antigravity` agent of
+`src/fixtures/agents.ts` is in `modelAgents`, which the model picker, its
+favourites, and the agent marks read. `agents` keeps Claude and Codex,
+because the test fixtures of the app read it.
+
+- Antigravity has no login of the account or of the org: no API key, no
+  own endpoint, and no org login. Each member signs in to Google once in
+  each workspace, and the sign-in stays in the cloud computer of that
+  workspace.
+- When a Gemini model is the model of the next message and the member has
+  no Google sign-in in the workspace, the sign-in card shows over the
+  composer, where the Connect notice of an agent shows, as `app/google-sign-in`
+  shows. Only that member sees it, and the chat history never holds the
+  address of Google's sign-in page or the code. Its title names the model,
+  such as "Sign in to Google to use Gemini 4 Neon". The card waits for the
+  address with a spinner, then links to Google's sign-in page and takes
+  the code from Google's page. A code that Google did not accept stays in
+  the field with the cause. A done sign-in says so until the next message,
+  as the variants of `app/google-sign-in/steps` show.
+- A first message with a Gemini model waits in its session behind the card,
+  in a new workspace or in a workspace without a sign-in of its sender. A
+  line in the card says that the message runs after the sign-in. The card
+  shows from the start of a new cloud computer, and it waits for the
+  address until the start ends, as `app/google-sign-in/first-message`
+  shows.
+- The Agents tab of the account ends with the Antigravity section, after
+  the logins of Claude and Codex, as `app/account/agents` shows. It lists
+  each workspace where the member signed in to Google, with its org, the
+  time of the sign-in, and Sign out. The switch "Let other members use
+  your Google sign-in" covers every Google sign-in of the member. It starts
+  off, from decision 2 A, and the warning under it says that Google's terms
+  forbid sharing a Google AI plan, in both values. A muted note ends the
+  section, from decision 4 E: a copy of a sign-in can outlive a lost access
+  to an org, and a removal of the access of Antigravity in the Google
+  account ends every copy. `app/account/antigravity` shows the switch on,
+  and its `none` variant has no sign-in.
+- The Agents tab of the org settings ends with a row of Antigravity, with
+  no state and no action. Its line says that members sign in with their
+  own Google account in each workspace, as `app/org-settings/agents`
+  shows.
+- The agent step of Get started ends with the same row, whose line says
+  that the person signs in to Google in each workspace where they pick a
+  Gemini model. The words of the step name the Claude, OpenAI, and Google
+  accounts, as `app/sign-in/get-started` shows.
+- The Leave dialog of a suspended org adds the note of decision 4 E for a
+  person with a Google sign-in in a workspace of the org, as the
+  `confirm-google` variant of `app/orgs/suspended/leave` shows.
+- The picker of an automation leaves out the Gemini models, because a run
+  has nobody to sign in to Google in its new workspace.
+- `GoogleSignInCard` and its words, `googleSignInCopy.ts`, live in
+  `src/components/chat/`. `AntigravitySection`, the row of Antigravity in
+  a list of agents, and their words, `antigravityCopy.ts`, live in
+  `src/components/settings/`. Only the mockups use them.
