@@ -24,13 +24,18 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function setup(search: string) {
+/**
+ * The dev routes of a workspace. `ended` gets the workspace of each stop
+ * that ends every program, whose fake services end with it.
+ */
+function setup(search: string, ended: string[] = []) {
   vi.useFakeTimers({ now: FAKE_TIME })
   const backend = createBackend(
     seedState(readDevOptions(search)),
     new FakeWorkspaceEvents([]),
     () => Date.now(),
     () => 'unused',
+    (workspace) => ended.push(workspace),
   )
   return createApiClient(
     routeFetch(
@@ -54,8 +59,9 @@ async function runningSteps(api: ReturnType<typeof setup>) {
   return labels
 }
 
-test('development Restart starts a running workspace fresh, as a resume, and refuses a stopped one', async () => {
-  const api = setup('?workspace=ready')
+test('development Restart ends the programs, starts a running workspace fresh, as a resume, and refuses a stopped one', async () => {
+  const ended: string[] = []
+  const api = setup('?workspace=ready', ended)
   await expect(
     api.send(
       'POST',
@@ -68,6 +74,7 @@ test('development Restart starts a running workspace fresh, as a resume, and ref
     kind: 'resume',
     fresh: true,
   })
+  expect(ended).toEqual([workspaceId])
   expect(await runningSteps(api)).toEqual([
     'Ending every program',
     'Starting fresh with your files',
@@ -91,13 +98,15 @@ test('development Restart starts a running workspace fresh, as a resume, and ref
 test('development resume after a stop that kept memory brings the programs back and keeps the startup script running', async () => {
   // Each read of an open workspace starts the stop preview again, so the
   // stop comes long after the steps of the resume.
-  const api = setup('?workspace=ready&stop=30&stopMemory=1')
+  const ended: string[] = []
+  const api = setup('?workspace=ready&stop=30&stopMemory=1', ended)
   await api.get(path, readWorkspaceResponse)
   await vi.advanceTimersByTimeAsync(30_000)
   expect((await api.get(path, readWorkspaceResponse)).workspace).toMatchObject({
     state: 'stopped',
     programsKept: true,
   })
+  expect(ended).toEqual([])
   const resumed = await api.send(
     'POST',
     workspacePaths.resume(orgId, workspaceId),
@@ -112,15 +121,18 @@ test('development resume after a stop that kept memory brings the programs back 
   ])
 })
 
-test('development cold stop, and a Restore after Archive, say that the running programs were not kept', async () => {
-  const cold = setup('?workspace=ready&stop=30')
+test('development cold stop, and a Restore after Archive, end the programs and say that they were not kept', async () => {
+  const coldEnded: string[] = []
+  const cold = setup('?workspace=ready&stop=30', coldEnded)
   await cold.get(path, readWorkspaceResponse)
   await vi.advanceTimersByTimeAsync(30_000)
   expect((await cold.get(path, readWorkspaceResponse)).workspace).toMatchObject(
     { state: 'stopped', programsKept: false },
   )
+  expect(coldEnded).toEqual([workspaceId])
 
-  const kept = setup('?workspace=ready&stop=30&stopMemory=1')
+  const archiveEnded: string[] = []
+  const kept = setup('?workspace=ready&stop=30&stopMemory=1', archiveEnded)
   await kept.get(path, readWorkspaceResponse)
   await vi.advanceTimersByTimeAsync(30_000)
   const archived = await kept.send(
@@ -130,6 +142,7 @@ test('development cold stop, and a Restore after Archive, say that the running p
     readWorkspaceResponse,
   )
   expect(archived.workspace).not.toHaveProperty('programsKept')
+  expect(archiveEnded).toEqual([workspaceId])
   const restored = await kept.send(
     'POST',
     workspacePaths.restore(orgId, workspaceId),

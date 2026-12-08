@@ -15,6 +15,7 @@ import type { SkillsRules } from './skillsRules'
 import type { SkillsTrust } from './SkillsTrust'
 import { tabIntro } from '../../entries/components/settings/TabIntro.mockup'
 import { defined } from '../../defined'
+import { startupScriptNote } from '../../../../../src/ui/components/settings/envVarCopy'
 
 /**
  * The cloud computer of an org: its builds, its scripts, its env vars, and
@@ -166,7 +167,7 @@ export function ComputerTab(props: {
         })}
       />
       <scriptSection.Component
-        description="Runs in the cloud computer of each workspace, at each start and resume."
+        description={startupScriptNote}
         moklyInstance="startup-script"
         readOnly={readOnly}
         script={computer.startupScript}

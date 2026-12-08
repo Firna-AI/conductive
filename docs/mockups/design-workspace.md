@@ -274,6 +274,9 @@ bars of the cloud computer, and the menu of the header state.
   It always asks first, and it confirms in the danger tone, as
   `app/restart/confirm` shows. The start after it shows the steps of a
   fresh start under the title of a resume, as `app/restart/restarting`
-  shows. The words live in
+  shows. A refused Restart shows the toast "Couldn't restart the cloud
+  computer." with the reason of the app, as `app/restart/refused` shows. A
+  failed Restart says "The cloud computer didn't restart. Try again.", as
+  `app/restart/failed` shows. The words live in
   [`restartCopy.ts`](../../src/ui/components/workspace/restartCopy.ts),
   which the app shares.

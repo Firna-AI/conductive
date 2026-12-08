@@ -38,7 +38,10 @@ export function installScriptWithout(removed: readonly string[]): string {
     .join('\n')
 }
 
-/** It runs in each workspace's cloud computer at each start and resume. */
+/**
+ * It runs in each workspace's cloud computer when it starts or resumes,
+ * unless its programs still run.
+ */
 export const startupScript = `#!/usr/bin/env bash
 set -euo pipefail
 

@@ -6,9 +6,9 @@ import { workspaceStateSchema } from '../../../../../screens/workspaceState'
 export const unavailableServices = defineScreen({
   title: 'No services',
   description:
-    'The report of the cloud computer holds no service yet. Under Services, one line asks the user to have the agent start a server as a service, and says that it runs until the cloud computer stops. Every detected server shows under Servers.',
+    'The report of the cloud computer holds no service yet. Under Services, one line asks the user to have the agent start a server as a service, and says that it keeps running after the agent replies. Every detected server shows under Servers.',
   rationale:
-    'A new run of the cloud computer starts with no services after a stop that ends every program, because services decision 11 A keeps no service through such a stop. A stop that keeps the running programs in memory keeps the services, as app/tools/services/resume shows. So the line says how long a service runs. The empty report differs from software without services, as the port list keeps no report apart from a report with no server.',
+    'A new run of the cloud computer starts with no services after a stop that ends every program, because services decision 11 A keeps no service through such a stop. A stop that keeps the running programs in memory keeps the services, as app/tools/services/resume shows. Cal chose instabox decision 11 B on 7 December 2026: the line says that a service keeps running after the agent replies. The old line said that a service runs until the cloud computer stops, which a stop that keeps memory makes untrue. Words for each kind of cloud computer were rejected. The empty report differs from software without services, as the port list keeps no report apart from a report with no server.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, services: 'empty' },

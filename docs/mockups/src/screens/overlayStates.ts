@@ -9,7 +9,7 @@
  * question before a repository change, or the toast of a change that
  * stopped. Or the menu of the header state, the question before Restart,
  * which always asks first, or the start after Restart with the toast of a
- * failed update check. Or the workspace menu
+ * failed update check, or the toast of a Restart that the app refused. Or the workspace menu
  * that the name in the header opens, or the field of its Rename in place
  * of the name. Or the page of the shown Preview tab or HTML file in its
  * large window over the whole app, after Expand on desktop. Or the
@@ -32,6 +32,7 @@ export const overlayStates = [
   'restart',
   'restart-confirm',
   'restart-update-failed',
+  'restart-refused',
   'workspace-menu',
   'header-rename',
   'expanded-page',

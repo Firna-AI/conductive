@@ -114,9 +114,11 @@ names a decision of the change that added this action.
   turns wait until it ends. Reason: each of them changes the branch or the
   software under the change.
 - When the agent runner of the sandbox cannot move to another folder yet,
-  the app refuses the change with "Restart the software, then try again."
-  Nothing stops (repository change decision 5 A). Reason: Restart installs
-  the newest software, and a refusal stops no program without a warning.
+  the app refuses the change with "Restart the cloud computer, then try
+  again." Nothing stops (repository change decision 5 A). Reason: Restart
+  installs the newest software, and a refusal stops no program without a
+  warning. The words name the cloud computer, because Restart restarts the
+  whole cloud computer (instabox decision 10 A).
 - These ways were rejected (repository change decision 5):
   - A Restart that the change runs first. Each ordinary program that an
     agent started, such as a dev server, stops with no warning.

@@ -82,19 +82,29 @@ function answer(
   }
 }
 
+/** The services that `serveFakeServices` serves, while the fake runs. */
+export interface FakeServicesRun {
+  /**
+   * A stop that ends every program of the cloud computer ran, so the list
+   * is empty from now on, as after a cold resume.
+   */
+  endRun: () => void
+}
+
 /**
  * Serves the services of the fake workspace, as the Worker does, for the
- * development page. Stop and Restart of `web` change the list: a Stop ends
+ * development pages. Stop and Restart of `web` change the list: a Stop ends
  * its run and its port, and a Restart starts a new run. A Restart of
  * `storybook` fails with the message of the server, and a Stop of `worker`
  * loses its reply, so each toast of a result shows. Each control answers
- * after `hold` ms, so its row shows it while it runs.
+ * after `hold` ms, so its row shows it while it runs. The list stays
+ * through a stop that keeps the running programs, and `endRun` ends it.
  */
 export function serveFakeServices(
   routes: FakeRouteWriter,
   state: FakeServiceState,
   options: { now: () => number; hold: number },
-): void {
+): FakeServicesRun {
   const { org, workspace } = FAKE_IDS
   let rows = [...firstRows[state]]
   let revision = 1
@@ -143,4 +153,10 @@ export function serveFakeServices(
         : { state: 'stale' }
     return Response.json({ request, result })
   })
+  return {
+    endRun: () => {
+      rows = []
+      revision += 1
+    },
+  }
 }

@@ -211,6 +211,7 @@ export function restartWorkspace(
       'The cloud computer is not running. Open the workspace and try again.',
     )
   org.memory.delete(workspaceId)
+  backend.endPrograms(workspaceId)
   runStart(
     backend,
     org,
@@ -244,6 +245,7 @@ export function stopLater(
     cancelStart(org, workspaceId)
     org.starts.set(workspaceId, { start: null, error: null })
     if (backend.state.stopMemory) org.memory.add(workspaceId)
+    else backend.endPrograms(workspaceId)
     changeWorkspace(backend, org, { ...current, state: 'stopped' })
   }, wait)
 }

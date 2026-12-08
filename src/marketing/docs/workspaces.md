@@ -438,7 +438,7 @@ The question also lists the changed files in the folder of the new repository.
 These files move to the new branch.
 Without such work, the change starts at once.
 
-If the message says "Restart the software, then try again.", the computer needs newer software first.
+If the message says "Restart the cloud computer, then try again.", the computer needs newer software first.
 Use **Restart**, as [Restart the cloud computer](/docs/workspaces#restart-the-cloud-computer) says, then change the repository again.
 
 The computer starts first if it is stopped.

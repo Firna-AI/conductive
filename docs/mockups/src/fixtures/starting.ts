@@ -90,5 +90,5 @@ export const startErrors: Readonly<Record<StartError, string>> = {
   failed: 'The cloud computer could not start. Try again.',
   'time-limit':
     'The cloud computer did not start within the 20-minute limit. Try again.',
-  restart: restartCopy.failed,
+  restart: restartCopy.computerFailed,
 }

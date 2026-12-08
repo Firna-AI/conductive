@@ -1,4 +1,5 @@
 import { Hammer } from 'lucide-react'
+import { startupScriptNote } from '../ui/components/settings/envVarCopy'
 import { changedScriptNotice } from '../app/first-build'
 import { savedSkillsRulesFile, savedSkillsTrust } from '../app/skills-trust'
 import type { Org } from '../shared/api'
@@ -123,7 +124,7 @@ export function MemberComputerView(props: MemberComputerViewProps) {
         title="Install software"
       />
       <ScriptSection
-        description="Runs in the cloud computer of each workspace, at each start and resume."
+        description={startupScriptNote}
         script={settings.startupScript}
         title="Startup script"
       />

@@ -14,6 +14,10 @@ import { ToastLayer } from '../common/ToastLayer'
 import { restartMenu } from './HeaderState'
 import { restartCopy } from '../../../../../src/ui/components/workspace/restartCopy'
 
+/** The reason that the app gives for a Restart of a computer that stopped. */
+const restartRefusal =
+  'The cloud computer is not running. Open the workspace and try again.'
+
 /** The menu of the header state on a phone, as a sheet. */
 export function RestartSheet(props: { name: string }) {
   return (
@@ -53,6 +57,24 @@ export function RestartDialog(props: { viewport: Viewport }) {
     >
       <DialogText>{restartCopy.confirmBody}</DialogText>
     </ConfirmDialog>
+  )
+}
+
+/**
+ * The toast of a Restart that the app refused, such as after the cloud
+ * computer stopped while the menu was open. The workspace keeps its state,
+ * and the toast gives the reason of the app.
+ */
+export function RestartRefusedToast(props: { viewport: Viewport }) {
+  return (
+    <ToastLayer
+      phone={props.viewport === 'mobile'}
+      toast={{
+        title: restartCopy.failedToast,
+        description: restartRefusal,
+        tone: 'error',
+      }}
+    />
   )
 }
 

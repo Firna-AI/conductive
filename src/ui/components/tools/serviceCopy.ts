@@ -1,8 +1,9 @@
 /**
  * The words of the services of the Preview tool: the list, the menu of a
  * row, the question before Stop, the results of a control, and the log.
- * A service is a named server that runs outside every agent turn, until
- * the cloud computer stops. This module imports no fixture, so the app can
+ * A service is a named server that runs outside every agent turn. It ends
+ * with a stop that ends every program, and a stop that keeps the running
+ * programs in memory keeps it. This module imports no fixture, so the app can
  * use it too. Its words take plain values or the types of the report. The
  * sample shapes below serve only the mockups.
  */
@@ -50,8 +51,9 @@ export const servicesCopy = {
   heading: 'Services',
   listLabel: 'Services in this sandbox',
   serversHeading: 'Servers',
+  /** The line of an empty list (instabox decision 11 B). */
   empty:
-    'Ask the agent to start a server as a service, which runs until the cloud computer stops.',
+    'Ask the agent to start a server as a service. It keeps running after the agent replies.',
   /** The title of the notice after a first read of the list that failed. */
   loadFailed: "The services didn't load",
   noPort: 'No port',

@@ -130,6 +130,7 @@ export function archiveWorkspace(
     const first = failedFirstStart(current, saved)
     cancelStart(org, workspaceId)
     org.memory.delete(workspaceId)
+    backend.endPrograms(workspaceId)
     org.starts.set(workspaceId, { start: null, error: null })
     const at = backend.now()
     changeWorkspace(backend, org, {

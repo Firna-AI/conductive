@@ -105,13 +105,13 @@ it('refuses a change while a turn runs', async () => {
   runner.disconnect()
 })
 
-it('refuses a runner that cannot move with "Restart the software, then try again.", at admission and after a resume', async () => {
+it('refuses a runner that cannot move with "Restart the cloud computer, then try again.", at admission and after a resume', async () => {
   const f = await repositoryChangeFixture(harness)
   f.controls.runner = { state: 'hello', canMove: false }
   await expect(f.start()).rejects.toMatchObject({
     status: 409,
     code: 'workspace_software_outdated',
-    message: 'Restart the software, then try again.',
+    message: 'Restart the cloud computer, then try again.',
   })
   expect(await f.active()).toBeUndefined()
   await f.env.DB.prepare("UPDATE workspaces SET state = 'stopped' WHERE id = ?")
@@ -129,7 +129,7 @@ it('refuses a runner that cannot move with "Restart the software, then try again
   await expect(f.result(pending.changeId, f.ownerUser)).rejects.toMatchObject({
     status: 409,
     code: 'workspace_software_outdated',
-    message: 'Restart the software, then try again.',
+    message: 'Restart the cloud computer, then try again.',
   })
   expect(f.boat.commandRequests.filter(({ detached }) => detached)).toEqual([])
   expect(

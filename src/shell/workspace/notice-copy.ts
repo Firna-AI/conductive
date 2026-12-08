@@ -34,6 +34,13 @@ export interface ArchiveDays {
 const saved = 'Your files and chat are saved.'
 
 /**
+ * A stop that kept the running programs in memory, such as the services,
+ * the commands of the terminals, and the dev servers, so that they go on at
+ * the resume (instabox decisions 3 C and 13 A).
+ */
+const programsSaved = 'Your files, chat, and running programs are saved.'
+
+/**
  * A refused start can last until the disk of the sandbox is gone, so its
  * notice promises only the chat history.
  */
@@ -124,15 +131,17 @@ export function problemOf(
   days: ArchiveDays,
 ): Problem {
   switch (notice.problem) {
-    case 'stopped':
+    case 'stopped': {
+      const kept = notice.memory === true ? programsSaved : saved
       return {
         icon: CirclePause,
         title: 'Sandbox stopped',
-        body: saved,
-        panelBody: saved,
+        body: kept,
+        panelBody: kept,
         action: 'Resume',
         tone: 'neutral',
       }
+    }
     case 'error':
       return {
         icon: CircleAlert,

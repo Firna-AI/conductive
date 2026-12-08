@@ -20,6 +20,12 @@ export interface DevBackend {
   readonly events: FakeWorkspaceEvents
   /** Sends a live event of a workspace to each open stream. */
   readonly emit: (workspaceId: string, event: WorkspaceEvent) => void
+  /**
+   * A stop that ends every program ran: a cold stop, a Restart, or an
+   * Archive. The fake services of the workspace end with it. A stop that
+   * keeps the running programs in memory does not call it.
+   */
+  readonly endPrograms: (workspaceId: string) => void
 }
 
 export function createBackend(
@@ -27,12 +33,14 @@ export function createBackend(
   events: FakeWorkspaceEvents,
   now: () => number,
   newId: () => string,
+  endPrograms: (workspaceId: string) => void = () => undefined,
 ): DevBackend {
   return {
     state,
     now,
     newId,
     events,
+    endPrograms,
     emit: (workspaceId, event) => {
       events.emit({
         workspaceId,

@@ -459,6 +459,17 @@ so its default applies.
   as a memory resume does. Archive ends the kept programs, so a Restore
   gives `false`. Restart in the header state shows the steps of a fresh
   start, with `fresh: true` in its start.
+- `services=running|ended|empty|load-failed`: the Preview tool of
+  `checkout-autocomplete` lists the services of `fake-services.ts` in
+  `src/test-support/`, as the
+  [development page](../shell/workspace/development-page.md) does. A stop
+  that keeps the running programs keeps the list, as
+  `app/tools/services/resume` draws it. A cold stop, Restart in the header
+  state, and Archive end every program, so the list is empty after the
+  next start, as `app/tools/services/resume/cold` draws it. For example,
+  `?services=running&stop=20&stopMemory=1` shows the kept list after
+  Resume, and `?services=running&stop=20` shows the empty list. Without
+  the option, the cloud computer has no services, as older software.
 - `upload=wait|fail`: no part of an upload gets an answer, so each file
   keeps uploading, or the first part of the page fails at each of its
   sends, so its chip fails once, after the waits of its retries of about

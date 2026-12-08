@@ -322,6 +322,19 @@ requirement.
     `programsKept` from its set of workspaces that hold memory. Its
     Archive empties that set, because Archive on the Worker revokes the
     token, so the resume after a Restore boots cold.
+56. Made on 8 December 2026: the note under the env vars keeps both
+    sentences of `docs/protocol/startup-script-and-env-vars.md`: "Changes
+    reach programs that start after the next start or resume. Programs
+    that kept running keep their old values." Decision 12 B names only
+    the first, and the protocol and the guides name both.
+57. Made on 8 December 2026: the refused Restart toast gets its own
+    mockup page, `app/restart/refused`, before the app shows it. The
+    failed Restart page `app/restart/failed` shows
+    `restartCopy.computerFailed`, as design call 42 says.
+58. Made on 8 December 2026: the dev fake of the app takes
+    `services=<state>`. A memory stop keeps the list, and a cold stop,
+    Restart, and Archive end it, so the dev app shows both states of
+    `app/tools/services/resume`.
 
 ## Blockers outside the repository
 
@@ -356,7 +369,7 @@ without naming a provider.
 - [x] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
-- [ ] Add a mockup state with the words of decision 12.
+- [x] Add a mockup state with the words of decision 12.
 - [x] Rework the reset button mockups for decision 10 A: one Restart that
       restarts the whole computer cold, with no second item.
 
@@ -530,16 +543,16 @@ Tags: ui
 
 Depends on: 1, 7, 7c
 
-- [ ] Build the services panel states from the mockups.
-- [ ] Build the cold Restart in the header state menu from the mockups.
+- [x] Build the services panel states from the mockups.
+- [x] Build the cold Restart in the header state menu from the mockups.
       It always asks first. Change `restartCopy.failed` to "The cloud
       computer didn't restart. Try again." for the manual Restart only, as
       design call 42 says. The shared copy already shows the new words, so
       the branch must not merge before this TODO. Show a refused restart
       in a toast: "Couldn't restart the cloud computer."
-- [ ] Change the repository change refusal words of design call 43, in
+- [x] Change the repository change refusal words of design call 43, in
       the code, `docs/protocol/repository-change.md`, and the guides.
-- [ ] Change the copy of decisions 11 and 12.
+- [x] Change the copy of decisions 11 and 12.
 
 ## Milestone 9: Verification, commit, review, and pull request
 

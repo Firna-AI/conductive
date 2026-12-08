@@ -17,6 +17,7 @@ import { continueDialog } from '../entries/components/workspace/ContinueDialog.m
 import { reassignMenu } from '../components/workspace/OwnerPicker'
 import {
   RestartDialog,
+  RestartRefusedToast,
   RestartSheet,
   UpdateCheckToast,
 } from '../components/workspace/RestartParts'
@@ -184,6 +185,8 @@ export function workspaceOverlay(
       return <RestartDialog viewport={viewport} />
     case 'restart-update-failed':
       return <UpdateCheckToast viewport={viewport} />
+    case 'restart-refused':
+      return <RestartRefusedToast viewport={viewport} />
     case 'close-session':
       return <CloseSessionDialog viewport={viewport} />
     case 'continue-unpushed':

@@ -35,7 +35,7 @@ how a screen is built, and links to the other pages.
 | `app/sessions`      | A new session, the history, closing one while it works, and a linked session  |
 | `app/reassign`      | The owner of a workspace, its reassign menu, a member's view, a stopped turn  |
 | `app/repository-change` | The repository menu of the header, the question before a change, the change that runs, a change that stopped, and the workspace after it |
-| `app/restart`       | The menu of the header state with one Restart, the question before Restart, also while an agent works, the start after Restart, a failed update check, and a failed restart |
+| `app/restart`       | The menu of the header state with one Restart, the question before Restart, also while an agent works, the start after Restart, a failed update check, a refused restart, and a failed restart |
 | `app/archive`       | An archived workspace with Restore, the toast after Archive, the Archived group, the restored workspace, an archive whose unresolved create request can still hold a cloud computer, an archive after the delete of its cloud computer, and a workspace that left the list after its 14 days |
 | `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, and the org login |
 | `app/capabilities`  | The Capabilities control of a workspace in a browser, with the approvals of the open session and its values, no Mac access part, the menu of a phone, and the note of a change in the chat of a session |
@@ -107,7 +107,9 @@ Restart restarts the whole cloud computer cold: it ends every program,
 service, terminal command, and agent turn, keeps the files and the chat,
 and installs updates. Its saved states `confirm`, `restarting`,
 `update-check-failed`, and `failed` moved into their own folders and kept
-their paths, so that the page shows only its canonical screen. `confirm`
+their paths, so that the page shows only its canonical screen. `refused`
+has the toast of a Restart that the app refused, and `failed` names the
+cloud computer, from design call 42. `confirm`
 has the question, which Restart always asks, and its `working` variant
 has the question while an agent works. `restarting` has the start that
 follows, with the steps of a fresh start under the title of a resume. A stop of a cloud computer that
