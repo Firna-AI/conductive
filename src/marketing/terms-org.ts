@@ -54,9 +54,11 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         open need sign-in and workspace access. Tool messages follow the
         session login rules below.`,
       text`An admin can connect an Anthropic or OpenAI API key, or an own
-        endpoint, as the org login for an agent. The admin must have
+        endpoint, as the org login for Claude or Codex. The admin must have
         permission to use that key or endpoint for the org. A Claude
-        subscription token or ChatGPT sign-in cannot be an org login.`,
+        subscription token or ChatGPT sign-in cannot be an org login.
+        Antigravity has no org login. Each member uses their own Google
+        sign-in for it.`,
       text`Members see the org login read-only in the Agents tab of Settings.
         Nobody sees the saved key or full endpoint address. The org login
         stays when the admin who connected it leaves. The account of the
@@ -94,12 +96,14 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         request. The turn uses the session's agent login.`,
       text`Each personal login has a setting that lets other members use
         it in the sessions that you start on it. For a Claude
-        subscription or a ChatGPT sign-in, the setting starts off. For an API key or an own
-        endpoint, it starts on. An own endpoint can use personal
+        subscription, a ChatGPT sign-in, or a Google sign-in, the setting
+        starts off, also for a new Google sign-in after a Sign out. For an
+        API key or an own endpoint, it starts on. An own endpoint can use personal
         subscriptions. Other members can spend those subscriptions until
         you turn sharing off. When you replace a login with one of the same
         kind, the setting stays. You can change it in Account settings.
-        Share a login only when its provider's terms allow that use.`,
+        Share a login only when its provider's terms allow that use.
+        Google's terms forbid sharing a Google AI plan with other people.`,
       text`Codex can use your ChatGPT plan through device code sign-in.
         ${productName} stores and renews that sign-in. OpenAI sends hosted
         apps to its sign-in waitlist and can block this use. OpenAI's terms
@@ -136,8 +140,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         approved command. Services run as the same computer user as other
         programs. Their code can still read available files and credentials,
         including those of later turns.`,
-      text`Each turn gets a temporary credential for model requests in
-        place of the agent login. A member with a terminal or a program in
+      text`Each turn of Claude or Codex gets a temporary credential for
+        model requests in place of the agent login. A member with a terminal or a program in
         the workspace's cloud computer can read it while that turn runs.
         Through ${productName}, that credential can use the login of the
         session, including an org login. It works while the turn runs,
@@ -155,12 +159,25 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         is removed or changed, the turn ends at its next model request. A
         turn on a personal login also ends there if its owner loses org
         access.`,
+      text`An Antigravity turn gets the Google sign-in of its session
+        itself. While the turn runs, the sign-in is in the cloud computer of
+        the workspace. A member with a terminal or a program there can read
+        and copy it then. A copy works outside ${productName}, also after
+        the turn ends, until its owner removes Antigravity's access in their
+        Google account. A program that keeps running can also read the
+        Google sign-in of later Antigravity turns, also of other members.
+        Sign out in Account settings removes the copy that ${productName}
+        keeps. It does not end a copy elsewhere or a turn that runs. When a
+        person loses access to an org, ${productName} stops their running
+        Antigravity turns there, and its cloud computers no longer get their
+        Google sign-in. A copy made before can outlive that.`,
       text`The setting of your personal login does not change these risks.
         Work in an org only with people whom you trust with your logins.`,
       text`An automation runs an agent without a person, on a schedule or when
         a pull request opens, gets new commits, or merges. Each run starts
         a new workspace as the member who owns the automation. Its agent login
-        follows the same rule as a new session of that member. Its GitHub
+        follows the same rule as a new session of that member. An automation
+        cannot use a Gemini model, the models of Antigravity. Its GitHub
         token belongs to that member, so its pushes and pull requests show
         as that member.`,
       text`Only the owner of an automation changes it or turns it on. An admin

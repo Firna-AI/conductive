@@ -92,7 +92,7 @@ Every org member can also change a workspace's repository, and their GitHub acco
 
 ## Understand what agents can reach
 
-Agents powered by Claude and Codex work on the workspace's cloud computer.
+Agents powered by Claude, Codex, and Antigravity work on the workspace's cloud computer.
 They can read files, change code, run commands, and use credentials available there.
 Sessions in that workspace share its files and branch.
 
@@ -161,8 +161,8 @@ For an own endpoint, Conductive encrypts the address and key and keeps the host 
 The login's page shows the host, including any non-default port.
 Your browser gets neither the saved key nor the full saved address back.
 
-Conductive keeps agent logins outside cloud computers.
-Model requests and answers pass through Conductive on Cloudflare.
+Conductive keeps agent logins outside cloud computers, except your Google sign-in for Antigravity.
+Model requests and answers of Claude and Codex pass through Conductive on Cloudflare.
 Conductive adds the session's personal or org login before sending each request to Anthropic, OpenAI, or the chosen endpoint.
 
 A chosen endpoint gets the messages, files, and command results of each turn on its login, whoever sent the message.
@@ -172,7 +172,7 @@ This includes automation runs that no person watches.
 A personal own endpoint login starts with sharing on.
 Its owner can turn sharing off in **Account**.
 
-Each turn gets a temporary credential called a turn token.
+Each turn of Claude or Codex gets a temporary credential called a turn token.
 It gives no copy of the stored login.
 A program or member with terminal access can read or copy it.
 
@@ -204,6 +204,20 @@ Conductive renews that sign-in for you.
 Your ChatGPT email, account ID, and ChatGPT workspace name can reach the cloud computer.
 ChatGPT sign-in needs agent software that supports its temporary credentials.
 If its turn cannot start, follow the [ChatGPT recovery steps](/docs/agent-logins#recover-from-a-login-error).
+
+Your Google sign-in for Antigravity is the one agent login that enters a cloud computer.
+Conductive keeps an encrypted copy of it.
+It gives the sign-in to a cloud computer only during the sign-in and while an Antigravity turn on it runs.
+Antigravity then sends its model requests from that computer straight to Google.
+A program or member with terminal access can read or copy the sign-in while the turn runs.
+A copy works outside Conductive, also after the turn ends.
+A program that keeps running can read the Google sign-in of later Antigravity turns, including turns in other members' sessions.
+When a member loses access to the org, Conductive stops their running Antigravity turns there.
+Its cloud computers then no longer get that member's Google sign-in.
+**Sign out** in **Account** removes only the copy that Conductive keeps.
+To end every copy, remove Antigravity's access in your Google account.
+
+- [End every copy of your Google sign-in](/docs/agent-logins#end-every-copy-of-your-sign-in)
 
 Older agent software could expose the saved login itself.
 Updating or resuming that computer does not revoke a login that someone copied earlier.

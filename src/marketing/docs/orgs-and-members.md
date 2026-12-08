@@ -113,10 +113,12 @@ Selecting **Done** after you add repositories starts a build automatically.
 
 ## Connect an org agent login
 
-An admin can connect one API key or own endpoint for each agent on the org's **Agents** tab.
+An admin can connect one API key or own endpoint for Claude and one for Codex on the org's **Agents** tab.
 Open **Settings**, then **Agents**, after **Cloud computer**.
 Other members can read the login's kind, an endpoint's host, and the **Use for every member** setting.
 They cannot change the login or see its saved key or full endpoint address.
+Antigravity has no org login.
+Each member signs in once with their own Google account.
 
 Your usable personal login comes first unless an admin turns on **Use for every member**.
 Without a usable personal login, new sessions use the org login when available.
@@ -258,6 +260,12 @@ The last active admin must arrange another active admin or delete the org.
 
 Removing a member does not revoke every credential they could have copied.
 Use the security guide if you suspect a credential was exposed.
+
+When you leave an org or an admin removes you, its cloud computers no longer get your Google sign-in for Antigravity.
+A copy of the sign-in can outlive that.
+To end every copy, remove Antigravity's access in your Google account.
+
+- [End every copy of your Google sign-in](/docs/agent-logins#end-every-copy-of-your-sign-in)
 
 ## Delete or restore an org
 

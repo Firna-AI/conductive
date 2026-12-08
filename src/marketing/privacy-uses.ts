@@ -126,9 +126,14 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         Other members use a personal login in those sessions only when its
         owner allows it. Each member can send messages on a session's org
         login. ${productName} keeps agent
-        logins outside cloud computers. Each turn gets only a temporary
+        logins outside cloud computers, except the Google sign-in of
+        Antigravity. Each turn of Claude or Codex gets only a temporary
         credential for model requests through ${productName} while that
         turn runs. ${productName} renews your saved ChatGPT sign-in itself.
+        It keeps your Google sign-in with the email of its Google account.
+        It gives that sign-in to a cloud computer only during the sign-in
+        and while an Antigravity turn on it runs. It keeps the newest copy
+        when the turn ends.
         An own endpoint's address and key never reach a cloud computer.
         ${productName} starts turns only with supported agent software.`,
       text`Secrets: the Secrets settings of an org keep the name, the
@@ -203,17 +208,19 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
       text`Your code: your repositories and files live in the cloud
         computers that ${productName} runs for your org. ${productName}
         reads a file, a diff, or the text of a skill when you open it, and
-        a picture that an agent answer shows, to show it to you. The
-        agents send their model requests through ${productName} to
-        Anthropic, OpenAI, or the chosen endpoint.
+        a picture that an agent answer shows, to show it to you. Agents
+        powered by Claude and Codex send their model requests through
+        ${productName} to Anthropic, OpenAI, or the chosen endpoint.
         Agent settings in the repository can send them to another address
         instead. These model requests can hold your messages, files, code,
         and command results.
         ${productName} adds the login that the session uses, and passes
         each request on. When it passes on these model requests and their
         answers, it keeps no copy of them. It writes no body or header value
-        of them to its logs. ${productName} still keeps the chat history and
-        the Mac command records above.`,
+        of them to its logs. Antigravity sends its model requests, with the
+        same kinds of content, from the cloud computer straight to Google.
+        ${productName} still keeps the chat history and the Mac command
+        records above.`,
       text`GitHub events: the state of the pull requests and the checks
         of your branches, and the new name, owner, or default branch of a
         repository, which GitHub sends to ${productName}. An automation

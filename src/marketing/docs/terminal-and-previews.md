@@ -366,6 +366,7 @@ Use **Open** if only the framed view fails.
 Every terminal is shared with members of the org.
 Terminal output does not hide secrets.
 Members with terminal access can also obtain GitHub credentials available to the workspace.
+While an Antigravity turn runs, they can also read the Google sign-in of that turn.
 
 Conductive offers **Terminal** and **Preview** as workspace tools.
 The Mac app provides a window for Conductive and optional Mac command requests.

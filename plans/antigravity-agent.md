@@ -266,11 +266,11 @@ The docs state the requirements and the decisions of Antigravity decisions 1 to 
 - [x] Update `docs/protocol/tokens-and-secrets.md`, `docs/protocol/share-setting.md`, and `docs/protocol/org-logins.md`.
 - [x] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
 - [x] Update `runner/README.md`, `runner/agent-logins.md`, `runner/sdk-helper/README.md`, and `crates/cnd-runner/README.md`.
-- [ ] Read the Terms and Privacy pages in full. Update each sentence that says that no login enters a cloud computer, and each list of model providers. Set the effective date of the Terms.
+- [x] Read the Terms and Privacy pages in full. Update each sentence that says that no login enters a cloud computer, and each list of model providers. Set the effective date of the Terms.
 - [x] Update `docs/protocol/org-skills-rules-file.md`, `docs/protocol/skill-tabs.md`, `docs/protocol/base-prompts.md`, and the trust entry of `docs/architecture/protocol-docs*.md` for the third agent.
-- [ ] Update the home page text in `src/marketing/features.ts`, which says "Agents powered by Claude and Codex".
-- [ ] Read each public guide in `src/marketing/docs/` in full. Update each sentence that restates the agents or the logins.
-- [ ] Check each relative link of the changed Markdown files.
+- [x] Update the home page text in `src/marketing/features.ts`, which says "Agents powered by Claude and Codex".
+- [x] Read each public guide in `src/marketing/docs/` in full. Update each sentence that restates the agents or the logins.
+- [x] Check each relative link of the changed Markdown files.
 
 ## Milestone 3: Check `agy` in a sandbox
 
@@ -372,6 +372,7 @@ Depends on: every other milestone
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the `implementation-review` skill after the push. Report the findings, then apply the fix rule: fix the `fix now` findings, record follow-up items under `plans/follow-ups/` for the rest, re-review once, and report.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
+- [ ] Before the pull request, set the effective dates of the Terms and the Privacy page to the date of the last change of their text. Add Google's Antigravity terms and Google's privacy notice to the sources in `src/marketing/legal-pages.md`. Link Google's account page for Antigravity access from the guides and the app notes, as Milestone 3 finds it.
 - [ ] Open the pull request. Its description gives the decisions and the design calls of this plan with their dates, a permalink to this plan, and the follow-up items that the change adds.
 
 ## Post-merge follow-up (non-blocking)

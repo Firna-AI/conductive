@@ -15,8 +15,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         For that request, ${productName} removes each path mention of an
         image attached to that message. It replaces each path mention of
         another attached file with the file's original name. The model
-        requests and answers of the agents pass through ${productName} on
-        Cloudflare. Agent settings
+        requests and answers of Claude and Codex pass through ${productName}
+        on Cloudflare. Agent settings
         in the repository can send these requests to another address
         instead.`,
       text`GitHub signs you in, and gives ${productName} access to your
@@ -50,7 +50,10 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         its cloud computer setup there. Existing workspaces keep their
         accounts. Your code, your files, and your agent sessions
         are in those computers. ${productName} sends their provider
-        requests to start, stop, and use them.`,
+        requests to start, stop, and use them. A Google sign-in for
+        Antigravity can start a short-lived cloud computer that runs only
+        that sign-in. It holds no org data, and ${productName} deletes it at
+        the end of the sign-in, or after 15 minutes.`,
       text`For a ChatGPT sign-in, OpenAI sends the account owner's email,
           account ID, and ChatGPT workspace name through ${productName} to
           the cloud computer. Codex uses them to run on that workspace.
@@ -63,7 +66,7 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
           ChatGPT workspace
           rules can run hooks and MCP commands in the org's cloud computer.
           Those commands can reach its files and available credentials.`,
-      text`Anthropic, OpenAI, or the chosen endpoint gets the messages,
+      text`Anthropic, OpenAI, Google, or the chosen endpoint gets the messages,
         files, code, and command results of turns on the session's login.
         This includes the messages of other members who use that login.
         With Explain, the first message of a new session holds the text that
@@ -85,8 +88,10 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         targets. Later messages give the current names when either branch
         changes. Each workspace branch name starts with the GitHub login of
         the workspace owner. It can also hold a short form of the workspace
-        name. The agents send them
-        through ${productName}, which adds the agent login.
+        name. Agents powered by Claude and Codex send them
+        through ${productName}, which adds the agent login. Antigravity
+        sends them from the cloud computer straight to Google, with the
+        Google sign-in of the session.
         Agent settings in the repository can send them to another address
         instead. Each session keeps a personal login or the org login.
         A new session uses its starter's usable personal login, or else
@@ -120,7 +125,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         the workspace owner's GitHub token during a merge queue base fetch.
         Outside an agent turn, the GitHub CLI uses the workspace owner's
         account. Each member with a terminal can get that owner's GitHub
-        token without a running turn.`,
+        token without a running turn. They can also read the Google
+        sign-in of an Antigravity turn while it runs there.`,
       text`A member with a terminal or a program in a cloud computer can
         read the temporary credential of a turn that runs there. Through
         ${productName}, that credential can use the session's personal or
@@ -139,6 +145,17 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         request can run to the end of its answer. If the login is removed or
         changed, the turn ends at its next model request. A turn on a
         personal login also ends there if its owner loses org access.`,
+      text`An Antigravity turn has no such credential. It gets the Google
+        sign-in of its session itself. A member with a terminal or a program
+        in the cloud computer can read and copy that sign-in while the turn
+        runs. A copy works outside ${productName}, also after the turn ends,
+        until its owner removes Antigravity's access in their Google
+        account. A program that keeps running can also read the Google
+        sign-in of later Antigravity turns, also of other members. The
+        setting that lets other members use a personal login does not
+        change this. When a person loses access to an org, ${productName}
+        stops their running Antigravity turns there, and its cloud computers
+        no longer get their Google sign-in.`,
       text`The run of your automation for a pull request reads the comments,
         reviews, and descriptions of other GitHub accounts. Such text can
         steer the agent while the run uses its session's agent login, your
@@ -179,7 +196,7 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         turn. Previews that agents open need sign-in and workspace access.
         The session's login rules apply to messages.
         An agent can send chat text that it reads to Anthropic, OpenAI,
-        or the chosen endpoint as part of its work.`,
+        Google, or the chosen endpoint as part of its work.`,
       text`The members of your orgs also see who started each session,
         whose login it uses, and whether it can use that login. For a
         personal login, they also see whether its starter shares it.

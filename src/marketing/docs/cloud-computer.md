@@ -209,7 +209,7 @@ It does not hide values in file content, pictures in agent replies, diffs, or Te
 
 ## Share agent skills across the org
 
-Agents powered by Claude and Codex use shared skills from one public GitHub repository in every workspace of the org.
+Agents powered by Claude, Codex, and Antigravity use shared skills from one public GitHub repository in every workspace of the org.
 They can also follow one rules file from that repository.
 
 An org admin chooses one repository under **Skills** in **Settings**, on the **Cloud computer** tab.
@@ -358,7 +358,7 @@ The restriction also applies when the shared repository is private, missing, has
 Agents can still choose to run commands through their ordinary shell tool, including commands that a skill suggests.
 
 The choice concerns Claude only.
-It does not change Codex's behavior.
+It does not change the behavior of Codex or Antigravity.
 With no valid repository name saved, workspace skills keep their usual behavior.
 Trust permits automatic commands without forcing them or bypassing other restrictions.
 The setting loads the same skills and rules file with trust on or off, as [Prepare the skill folders](#prepare-the-skill-folders) explains.

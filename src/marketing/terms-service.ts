@@ -6,11 +6,11 @@ export const termsServiceSection: LegalDocument['sections'][number] = {
   blocks: [
     paragraph`${productName} is a coding tool in the browser and in the
       Mac app. Each workspace has its own cloud computer, where agents
-      powered by Claude and Codex work. A workspace can hold one task
-      after another, with one branch at a time.`,
+      powered by Claude, Codex, and Antigravity work. A workspace can hold
+      one task after another, with one branch at a time.`,
     paragraph`An org admin can choose one public GitHub repository of
       agent skills for every workspace of the org. Agents powered by
-      Claude and Codex use its skill folders. The admin can also choose
+      Claude, Codex, and Antigravity use its skill folders. The admin can also choose
       one rules file of the repository, which these agents follow in each
       session. Only an org admin changes this setting. Other members read
       it without changing it. The cloud computer copies the repository at
@@ -29,8 +29,8 @@ export const termsServiceSection: LegalDocument['sections'][number] = {
       missing, has no skills, or cannot be copied. Agents can still choose
       to run commands through their ordinary shell tool, including commands
       that a skill suggests.`,
-    paragraph`The choice concerns Claude only. It does not change Codex's
-      behavior. With no valid repository name saved, workspace skills keep
+    paragraph`The choice concerns Claude only. It does not change the
+      behavior of Codex or Antigravity. With no valid repository name saved, workspace skills keep
       their usual behavior.`,
     paragraph`Trust covers one repository. Replacing or removing the
       repository clears trust unless an admin explicitly trusts the

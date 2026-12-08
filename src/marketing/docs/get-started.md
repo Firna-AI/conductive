@@ -123,14 +123,14 @@ You can also find the build in **Settings**, under **Cloud computer**.
 
 ## Connect an agent
 
-If a usable org login serves you, **Connect Claude or Codex** shows **Ready** and names the org login.
+If a usable org login serves you, **Connect Claude, Codex, or Antigravity** shows **Ready** and names the org login.
 You can start without connecting your own login.
 You can connect a personal login later in **Account**.
 An admin connects org API keys or endpoints in **Settings**, under **Agents**.
 
 - [Understand org logins and their order](/docs/agent-logins#use-an-org-login)
 
-Without a usable org login, connect at least one personal login in **Connect Claude or Codex**.
+Without a usable org login, connect at least one personal login in **Connect Claude, Codex, or Antigravity**.
 Choose the login you want to use:
 
 | Agent | Login | What to enter |
@@ -141,6 +141,7 @@ Choose the login you want to use:
 | Codex | OpenAI API key | Select **API key**. Paste your OpenAI API key. |
 | Codex | Own endpoint | Select **Own endpoint**. Enter **Endpoint** and **API key**. |
 | Codex | ChatGPT plan | Select **ChatGPT plan**. Select **Get a code**. Complete the ChatGPT sign-in. |
+| Antigravity | Google sign-in | Select **Sign in to Google**. Sign in on Google's page. Paste the code from that page. |
 
 For a subscription token, run this command on a computer where the `claude` command is installed:
 
@@ -180,8 +181,13 @@ Never share the code.
 Enter only a code that the Conductive page shows.
 The code expires in 15 minutes.
 
+For Antigravity, you need a Google AI Pro or Ultra plan.
+**Sign in to Google** starts a cloud computer for the sign-in, which can take about a minute.
+You sign in once, for all your workspaces.
+Read [Connect Antigravity](/docs/agent-logins#connect-antigravity) for the steps and Google's limits before you sign in.
+
 One agent with a usable personal or org login is enough to finish setup.
-You can connect the other later in **Account**.
+You can connect the others later in **Account**.
 
 If a request on an org login reports a login error, ask an admin to check the org's **Agents** tab.
 For an error on your personal login, open **Agents** in **Settings**.

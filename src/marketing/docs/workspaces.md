@@ -235,6 +235,7 @@ When an agent creates a workspace, it can set the workspace name and its first s
 It can also choose a starting branch and a base branch for the new workspace.
 With only one branch choice, it uses that branch for both.
 With neither choice, it uses the repository's default branch for both.
+It cannot choose a Gemini model for the new workspace.
 
 An agent puts related work in a sub-workspace of the current workspace:
 

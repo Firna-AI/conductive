@@ -18,7 +18,7 @@ export const productSummary = {
    * description of the home page, which a search result can show.
    */
   heroText:
-    'Agents powered by Claude and Codex work on their own branch, in a full clone of your repository. You follow along and review the work from any browser or from the Mac app.',
+    'Agents powered by Claude, Codex, and Antigravity work on their own branch, in a full clone of your repository. You follow along and review the work from any browser or from the Mac app.',
   /** The line under the lockup in the footer of each page. */
   tagline: 'Coding agents on cloud computers, in your browser or the Mac app.',
 } as const
@@ -46,7 +46,8 @@ export const features: readonly Feature[] = [
   },
   {
     label: 'Agents',
-    title: 'Agents powered by Claude and Codex, on your own accounts.',
+    title:
+      'Agents powered by Claude, Codex, and Antigravity, on your own accounts.',
     text: 'Pick the model and the effort for each message, attach files, and run several sessions side by side in one workspace.',
     picture: 'agents',
   },

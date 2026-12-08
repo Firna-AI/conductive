@@ -28,7 +28,7 @@ export const termsDocument: LegalDocument = {
   at ${appDomain}, and in the Mac app. You accept their current version
   each time that you continue with GitHub to sign in. ${productName} keeps
   the latest version that you accepted, and the time when you first
-  accepted it. Effective date: 1 December 2026.`,
+  accepted it. Effective date: 8 December 2026.`,
   sections: [
     {
       title: `Who runs ${productName}`,
@@ -75,15 +75,18 @@ export const termsDocument: LegalDocument = {
           text`A member whom the org login serves needs no personal login.
             Each automation run follows the same login rule as a new session
             of its owner.`,
-          text`For a Claude subscription or ChatGPT plan, model use bills to
-            its connected account under the terms of Anthropic or OpenAI.
+          text`For a Claude subscription, a ChatGPT plan, or a Google AI
+            plan, model use bills to its connected account under the terms
+            of Anthropic, OpenAI, or Google.
             For a provider API key, the account of that key pays.
             For an own endpoint login, the account of the endpoint pays
             under its terms. You are responsible for the endpoint that you
             connect and for following its terms.`,
-          text`${productName} keeps agent logins outside cloud computers.
-            Each turn gets a temporary credential for model requests.
-            The agents send their model requests and receive their answers
+          text`${productName} keeps agent logins outside cloud computers,
+            except the Google sign-in of Antigravity.
+            Each turn of Claude or Codex gets a temporary credential for
+            model requests.
+            These agents send their model requests and receive their answers
             through ${productName} on Cloudflare. These requests
             can hold your messages, files, code, and command results.
             ${productName} adds the login and sends each request to
@@ -94,6 +97,18 @@ export const termsDocument: LegalDocument = {
             supported agent software. Agent settings in the repository can
             send the model requests of the agents to another
             address instead.`,
+          text`Antigravity runs Google's own program in the cloud computer,
+            on your Google sign-in. You sign in once on Google's page. The
+            sign-in can start a short-lived cloud computer that runs only
+            that sign-in. ${productName} keeps an encrypted copy of your
+            sign-in, and gives it to a cloud computer only during the
+            sign-in and while an Antigravity turn on it runs. Antigravity
+            sends its model requests from the cloud computer straight to
+            Google, not through ${productName}. Google's terms limit how
+            other software may use an Antigravity sign-in. Google can see
+            the copy that ${productName} keeps as such a use, and can then
+            suspend your Antigravity access. You decide whether to use your
+            sign-in in this way.`,
           text`Keep your keys and logins safe. Connect only accounts that you
             have permission to use. If a key or login is exposed, revoke it
             with its provider and remove or replace it in ${productName}.`,
@@ -107,7 +122,7 @@ export const termsDocument: LegalDocument = {
         paragraph`Use ${productName} only for lawful purposes that you have
           the right to carry out, and that harm no other person or system.
           Also follow the applicable terms of GitHub, Anthropic, OpenAI,
-          and any endpoint that you connect. Do not use
+          Google, and any endpoint that you connect. Do not use
           ${productName} or its cloud computers to:`,
         list(
           text`break a law, a sanction, or an export control, or the rights
@@ -235,7 +250,8 @@ export const termsDocument: LegalDocument = {
           cloud computers of the org at once. It deletes the org after 7
           days, unless an admin restores it.`,
         paragraph`You can stop using ${productName} at any time. You can
-          remove personal agent logins in Account settings. An admin can
+          remove personal agent logins, or sign out of Google, in Account
+          settings. An admin can
           remove org logins on the Agents tab of the org settings. To request
           account deletion, write to ${mailLink(legalAddress)}. Stopping
           use or removing a login does not delete an org or its chat

@@ -27,7 +27,7 @@ You follow the work in your browser.
 
 ## Work with agents
 
-Describe a task to agents powered by Claude and Codex.
+Describe a task to agents powered by Claude, Codex, and Antigravity.
 They can read code, change files, and run commands on the cloud computer.
 The message box lets you choose a model and its effort.
 Some models also offer **Fast** for faster output.
@@ -35,14 +35,16 @@ Some models also offer **Fast** for faster output.
 Use a personal or org agent login to start.
 Claude accepts a subscription token or an Anthropic API key.
 Codex accepts an OpenAI API key or a sign-in to your ChatGPT plan.
-Either agent can use an own endpoint: a gateway or proxy that you choose, with its address and key.
+Antigravity runs the Gemini models with a sign-in to your Google AI Pro or Ultra plan.
+Claude and Codex can also use an own endpoint: a gateway or proxy that you choose, with its address and key.
 
-An admin can connect an API key or own endpoint for the org in **Settings**, under **Agents**.
+An admin can connect an org login for Claude or Codex, with an API key or own endpoint, in **Settings**, under **Agents**.
+Antigravity has no org login, so each member signs in to Google.
 You need no personal login when the org login serves you.
 Your usable personal login comes first unless an admin turns on **Use for every member**.
 Each session keeps its personal or org login.
 
-A subscription token or provider API key bills model use to its connected account.
+A subscription token, a provider API key, or a Google AI plan bills model use to its connected account.
 An own endpoint bills model use where its owner runs it.
 That endpoint gets the messages, files, and command results of each turn on its login.
 

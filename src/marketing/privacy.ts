@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 3 December 2026.`,
+  it uses it, and who gets it. Effective date: 8 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -78,6 +78,9 @@ export const privacyDocument: LegalDocument = {
             Their published privacy and data processing terms describe
             adequacy approvals, standard contractual clauses, and the UK
             Addendum where they apply.`,
+          text`For Antigravity, Google processes agent requests under the
+            terms of the Google account that the session uses. Google's
+            terms and privacy notice govern that processing.`,
           text`For an own endpoint login, the chosen endpoint processes
             agent requests where its owner runs it. Its terms and privacy
             notice govern that processing.`,
@@ -136,7 +139,9 @@ export const privacyDocument: LegalDocument = {
         paragraph`A personal agent login stays until you remove or replace
           it. An org login stays until an admin removes or replaces it, or
           the org is deleted. It stays when the admin who connected it
-          leaves. Panel sizes and the last workspace of each org stay in
+          leaves. ${productName} keeps your Google sign-in, with the email
+          of its Google account, until you sign out of Google in Account
+          settings. Panel sizes and the last workspace of each org stay in
           your browser until you clear its saved data. The providers above
           can keep their own records under their
           terms and privacy notices.`,
@@ -170,6 +175,12 @@ export const privacyDocument: LegalDocument = {
             key. Only its host, with any non-default port, stays in plain text.`,
           text`It does not send the keys of its cloud computer providers to
             your browser or into a cloud computer.`,
+          text`The Google sign-in of Antigravity is the one agent login that
+            enters a cloud computer. ${productName} gives it to a cloud
+            computer only for the sign-in and while an Antigravity turn on
+            it runs. Programs there, and each member with a terminal, can
+            read and copy it then. A copy works outside ${productName} until
+            you remove Antigravity's access in your Google account.`,
           text`The settings never return a stored env var value or agent login
             to your browser. For an own endpoint login, your browser gets
             only its host and any non-default port, without the full address

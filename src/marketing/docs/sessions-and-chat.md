@@ -226,11 +226,11 @@ Changing the effort or **Fast** does not change your saved favourite.
 
 A different model of the same agent keeps the conversation in that session.
 
-A model of the other agent opens a new session when the session has messages.
+A model of another agent opens a new session when the session has messages.
 Your draft moves to it.
 The earlier conversation stays in its original session.
 The new session starts without a copy of that conversation.
-In a session with no messages, a model of the other agent stays in that session.
+In a session with no messages, a model of another agent stays in that session.
 
 Some models offer **Fast** at the end of the picker's menu.
 Turn it on for faster output.
@@ -252,6 +252,9 @@ A ChatGPT sign-in is not affected.
 
 The message box offers **Connect** when neither the session's login nor your personal or org login can serve the chosen agent.
 Connect a personal login in **Account**, or ask an admin to connect an org login.
+For a Gemini model, the message box offers **Sign in to Google** instead, and **Send** stays off until you sign in.
+
+- [Connect Antigravity](/docs/agent-logins#connect-antigravity)
 
 For your own endpoint login, your pickers hide app models that its last successful model list does not name.
 They show all app models for the agent before the first successful read, or when the list names none of them.
@@ -370,6 +373,7 @@ The agent can read the rest of that session when it needs more.
 The message asks for a short answer and no file changes.
 The agent still has the tools of any session, so it can change files.
 The new session uses your personal or org login, and the **Model and effort** of your **Preferences**.
+With a Gemini model there, **Explain** needs your Google sign-in.
 Its tab opens at the end of the tab row.
 The tab that you read stays shown.
 
@@ -483,7 +487,7 @@ A new session uses the starter's usable personal login, or else the org login.
 An admin can give the org login priority for new sessions with **Use for every member**.
 Older sessions keep their login when that switch changes.
 
-A subscription token or provider API key bills model use to its connected account.
+A subscription token, a provider API key, or a Google AI plan bills model use to its connected account.
 On an own endpoint login, model use bills where the endpoint's owner runs it.
 The endpoint gets the messages, files, and command results of each turn on that login, whoever sent the message.
 

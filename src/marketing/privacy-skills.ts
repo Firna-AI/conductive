@@ -21,12 +21,12 @@ export const privacySkillsSection: LegalDocument['sections'][number] = {
     paragraph`The cloud computer copies and updates the public repository
       without a GitHub token. GitHub receives the repository name and
       the network address with these requests. The copied skill folders
-      and the chosen rules file guide agents powered by Claude and Codex
-      in that workspace.`,
+      and the chosen rules file guide agents powered by Claude, Codex,
+      and Antigravity in that workspace.`,
     paragraph`Trust lets Claude run commands automatically while it reads
       those skills. The commands have the workspace's access to files,
       available credentials, and tools. This choice does not change
-      Codex's behavior.`,
+      the behavior of Codex or Antigravity.`,
     paragraph`Changed repository, rules file, and trust settings apply when
       each cloud computer next starts or resumes. Saving does not change
       an active turn. A running computer can keep its previous
