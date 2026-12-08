@@ -1,5 +1,7 @@
 # Background work of Claude turns
 
+Status: the running call lines during a wait, and their Stopped end at the time limit, are not built yet. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build them.
+
 This page belongs to [Agent runner](agent-runner.md). It states when a
 Claude turn stays open for background work, the note that the agent gets,
 and the time limit of a wait. The terms are those of the
@@ -47,6 +49,20 @@ work.
 - A [watch](session-watches.md#the-boundary-of-a-watch) keeps this rule.
   Only a running turn can set it, and only the Worker fires it, once, at
   the end of the watched turn.
+
+### The chat during a wait
+
+- The chat shows no separate line and no workspace state for a wait
+  (background work decision 3), as
+  [What the chat shows](chat-and-events.md#what-the-chat-shows) says.
+- The one exception: the line of each call whose subagent or background
+  command still runs stays running during the wait, until that work ends.
+  The user chose this exception on 2026-12-08.
+  [Subagents and background commands](subagents-and-background-commands.md)
+  states these lines and the reason.
+- When the time limit ends the turn, each such call ends as Stopped, as
+  [The end of a turn](subagents-and-background-commands.md#the-end-of-a-turn)
+  says.
 
 ### The note
 

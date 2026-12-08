@@ -19,6 +19,10 @@ This page lists the protocol docs that belong to
 - [The scroll of the chat](../protocol/chat-scroll.md): the part that
   stays in view, the scroll after a send, and the place that each tab
   keeps.
+- [Subagents and background commands](../protocol/subagents-and-background-commands.md):
+  the call line of a subagent or a background command that still runs,
+  the progress line of a subagent, the spinner on a closed run of tool
+  calls, and the end of such a call when its turn ends.
 - [File mentions](../protocol/file-mentions.md): the list of `@` in the
   composer, the chips of files and folders, Add to chat, the sent chips
   of attached files, and the removal of each chip of the composer.

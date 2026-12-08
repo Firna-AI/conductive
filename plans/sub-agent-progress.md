@@ -103,6 +103,7 @@ here.
 Contract owners:
 
 - [Chat and events](../docs/protocol/chat-and-events.md).
+- [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md).
 - [Background work](../docs/protocol/background-work.md).
 - The [runner README](../runner/README.md) and
   [runner behaviour](../runner/behavior.md).
@@ -143,16 +144,16 @@ Show the new lines in the chat mockups.
 
 Depends on: 1
 
-- [ ] `docs/protocol/chat-and-events.md`: the progress line of a sub-agent,
+- [x] `docs/protocol/chat-and-events.md`: the progress line of a sub-agent,
       the running background command line, the spinner on a closed run, and
       the change to background work decision 3. Add status lines that link
       the later milestones.
-- [ ] `docs/protocol/background-work.md`: the same change to decision 3.
-- [ ] `runner/behavior.md` and `runner/README.md`: the runner no longer
+- [x] `docs/protocol/background-work.md`: the same change to decision 3.
+- [x] `runner/behavior.md` and `runner/README.md`: the runner no longer
       ignores sub-agents. It reads their task events.
-- [ ] Public guide `src/marketing/docs/sessions-and-chat.md`: what the
+- [x] Public guide `src/marketing/docs/sessions-and-chat.md`: what the
       member sees while a helper agent or a background command works.
-- [ ] Read both legal pages in full. Update each sentence that restates a
+- [x] Read both legal pages in full. Update each sentence that restates a
       changed fact.
 
 ## Milestone 3: The progress field

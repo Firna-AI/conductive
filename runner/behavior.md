@@ -18,11 +18,23 @@ These facts belong to this implementation, not to the protocol docs.
   [Conversation continuation](codex-logins.md#conversation-continuation)
   gives the resume and fork sequence after a login kind change.
 - Codex runs each subagent in its own thread. The App Server sends the
-  notifications of all threads on one connection. The Codex adapter keeps
-  only the notifications of the conversation thread. So a subagent turn
-  does not change the turn that a message steers. It also does not end the
-  session's turn or add an answer to the chat. The Claude adapter also
-  ignores the events of a subagent.
+  notifications of all threads on one connection. The Codex adapter maps
+  each `collabAgentToolCall` item of the conversation thread to an `Agent`
+  call. It counts the items of each child thread as the steps of that call,
+  and takes the newest item as its current step. A subagent turn does not
+  change the turn that a message steers. It also does not end the session's
+  turn or add an answer to the chat.
+- The Claude adapter links each subagent task to its `Agent` call through
+  the `tool_use_id` of `task_started`. It keeps that call running until the
+  `task_notification` of the task, and fills its progress from
+  `task_progress`. The steps of a nested subagent count into the call of
+  its top-level subagent, through `parent_task_id`. A background command
+  call also stays running until its task ends, with no progress.
+- Neither adapter adds the text or the tool calls of a subagent to the
+  chat. Each adapter sends at most one progress update for each subagent
+  in 10 seconds, apart from its start and its end.
+  [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
+  states the call line and its progress.
 - Claude takes `fastMode` in its start settings and in `applyFlagSettings`.
   Codex takes `serviceTierForTurn` on each `turn/start`: `priority` for fast
   and `default` for standard. No thread setting keeps a tier across turns.
