@@ -1,0 +1,77 @@
+# Large diffs leave changed files without chosen tests
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, finding 9 of round 2, "Test choice starves later changed files". The branch applies option E of its finding check. This item holds the other options of that check, with their recorded letters F to J. The letters A to D are under **Left out**.
+- **Location:** `chooseRelatedTests` and `chooseProjectTests` in `tools/mutation-report/test-choice.ts`, with the cap of 40 test files. Their test in `tools/mutation-report/test-choice.test.ts`. `runProject` in `tools/mutation-report/stryker-run.ts`, which calls `chooseProjectTests` and records `relatedTestCount` and `selectedTestCount`. `LanguageResult` in `tools/mutation-report/types.ts`. `buildLanguageResult` and `combineLanguageResults` in `tools/mutation-report/result.ts`. `parseLanguageResult` in `tools/mutation-report/result-read.ts`. `fileLine` and `mutantList` in `tools/mutation-report/render-lists.ts`. `countsLine`, `scoreLine`, and `howToRead` in `tools/mutation-report/render.ts`. `reportRun` in `tools/mutation-report/render-cli.ts`, which reads the result file of each language job, and the job `report` of `.github/workflows/mutation.yml`, for option I. The sections "The TypeScript run", "Read the report", and "Limits" of `tools/mutation-report/README.md`. The sections "CI" and "Review focus" of `AGENTS.md`. The job `typescript` of `.github/workflows/mutation.yml`, and the `Tests` jobs of `.github/workflows/ci.yml`. Other agents change some of these files, so find each part by its name.
+- **Reason:** The options either grow the first test run while the 20-minute limit stays, or change the report format and the "Review focus" rule of `AGENTS.md`, and the user weighs both trade-offs.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Mutant:** a small change that a mutation tool makes in one place of the code. A no-coverage mutant is one that no chosen test runs.
+  - **Related test:** a test file that imports a changed file, directly or through other files.
+  - **Nearest tests of a file:** the related tests of that file with the fewest import steps. A direct importer is one import step away.
+  - **Greedy cover:** a choice that takes, at each step, the test that is a nearest test of the most changed files that have none of their nearest tests chosen yet.
+  - **First test run:** the run of all chosen tests with no mutant, in which StrykerJS records which test reaches which mutant.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - Its job `TypeScript mutants` runs StrykerJS, the TypeScript mutation tool, for two Vitest projects in turn: the root project and `runner/sdk-helper`. The two projects share one time limit of 20 minutes, which `MUTATION_TIME_LIMIT_MINUTES` sets.
+  - For each project, `chooseProjectTests` builds the import graph, and `chooseRelatedTests` chooses at most 40 related tests. StrykerJS runs only these tests.
+  - The branch set the cap of 40 because of a local measurement on 2026-12-07. With the default related mode of Vitest, one changed file, `src/chat/components/row-scroll.ts`, gave 215 of 1,819 test files. The first test run timed out at the default limit of 5 minutes.
+  - On 2026-12-08, the branch changed the choice to a greedy cover first, then a quota for each changed file. So each changed file gets one nearest test before any file gets a second test. A test that is a nearest test of two files serves both.
+  - The tool README says that on a 4-core computer, 11 TypeScript mutants took 2.4 minutes, and the first test run took more than half of that time.
+  - The normal run 48006259671 of commit `8e1de8b20` on the branch chose 17 of 17 related test files for 1,677 mutants. It completed in 4.1 minutes.
+  - Proof run 47983905807 used a temporary diff base. It chose 40 of 1,610 related test files for 2,578 mutants, and it completed in 11.1 minutes. Proof run 47986569959 had the same diff and a temporary limit of 6 minutes. It stopped early after 2,356 mutants.
+- **Problem:**
+  - When the greedy cover of a diff needs more than 40 tests, the cap cuts it. A changed file can then get no chosen related test. The report lists all its mutants as no coverage, although tests for that file exist.
+  - A check on 2026-12-08 ran the real test choice of commit `e4b64e634` on the commits of `main`. The method is in the list below, so that a reader can run it again.
+    - Take the last 150 first-parent commits of `main` at commit `2a11417a3`, with `git rev-list --first-parent -150`.
+    - For each commit, read `git diff --no-color --unified=0 <commit>^...<commit>` with `parseUnifiedDiff`. Keep the changed files that `projectMutationFiles` gives for the root project only. Keep each commit with 5 or more such files.
+    - Build one import graph of the root project from the working tree of that day, with `projectModuleGraph` and `reverseModuleGraph` in `tools/mutation-report/import-graph.ts`.
+    - For each changed file, find its related tests and its nearest tests in that graph. Count only the files that have a related test.
+    - Run `chooseRelatedTests` on the changed files. Compare it with the old choice of commit `eb746cc3f`. It walked the import steps from all changed files at once and took the first 40 related tests that it found.
+    - Find the size of the greedy cover: the smallest cap at which each file with a related test gets one of its nearest tests.
+  - 77 commits match: 61 with 5 to 40 changed files and 16 with more. A rerun at commit `a58cc207b`, which the branch merged later, moves the window of 150 commits. It gives 76 commits, 60 of them with 5 to 40 files, and the old choice there left 25 files in 9 commits with no chosen related test. The counts of the large commits stay the same.
+  - On the 61 commits with 5 to 40 changed files, the new choice leaves no file with a related test without its nearest tests. The old choice left 26 files in 10 commits with no chosen related test.
+  - The 16 commits with more than 40 changed files change 1,500 files. 1,458 of them have a related test, and 42 have none. The new choice leaves 67 of the 1,458 files without their nearest tests. 12 files, all in commit `7107425f6`, get no chosen related test. The old choice left 157 files in 11 commits with no chosen related test.
+  - Only two diffs need more than 40 tests in the greedy cover. Commit `a89df57e5`, with 188 changed files, needs 45 tests. Commit `7107425f6`, with 477 changed files, needs 90 tests. Only 476 of those 477 files exist today.
+  - The report does not say which files got no chosen test. The "Review focus" section of `AGENTS.md` reads each no-coverage mutant on a changed line as code that no test protects. Its exception, "a test that the run did not use catches it", covers a related test that the run did not choose. But the reader cannot apply the exception, because the report does not name those files.
+- **Impact if no action:** On a very large pull request, the report calls the code of some files unprotected although their tests exist. A reviewer reads false gaps there.
+- **Root question:** How does the mutation report keep from showing the mutants of a changed file as no coverage when tests of that file exist?
+- **Options:**
+  - **E.** Change nothing. Keep the greedy cover, the quota, and the cap of 40 as the branch applies them. Cost: 12 files of commit `7107425f6`, the largest measured diff, keep false no-coverage lists. Effort: Small.
+  - **F.** Do E, and raise the cap to the size of the greedy cover when that size passes 40. Effort: Small.
+    - Measured: in all 77 commits, every changed file that has a related test gets one of its nearest tests. The 42 files with no related test stay as no coverage, because no test exists for them.
+    - Give the raised cap an upper bound, such as 100. A stop before the first test run ends gives no count for that project, and the bound limits this risk.
+    - Change the sentences about "at most 40" test files in the tool README and in the "CI" section of `AGENTS.md`.
+    - Cost: the first test run grows on very large diffs, and the limit stays at 20 minutes. No run measured the time of a first test run with 45 or 90 test files. Proof run 47983905807, with 40 test files and 2,578 mutants, took 11.1 of the 20 minutes.
+  - **G.** Do E, and mark each changed file that still gets no chosen related test. Effort: Medium.
+    - `chooseRelatedTests` also returns these files, and the TypeScript result keeps them in one new optional field of `LanguageResult`.
+    - The field goes through `types.ts`, `buildLanguageResult` and `combineLanguageResults` in `result.ts`, `parseLanguageResult` in `result-read.ts`, and `runProject` in `stryker-run.ts`.
+    - The no-coverage file line of each such file, from `fileLine` in `render-lists.ts`, says that the run chose none of its related tests. The marker counts against the size budget of the list.
+    - Make the no-coverage sentence of `howToRead` in `render.ts` name the marker.
+    - Update "Read the report" in the tool README, and the "Review focus" rule of `AGENTS.md`. That rule is in force, so its change needs the user.
+    - Cost: one optional field through four files, the marker, their tests, and two docs. The marker makes each such file line longer, so fewer lines fit in the size limit of the comment.
+  - **H.** Do G, and count the no-coverage mutants of those files separately, out of both scores, as the report does for "not seen" mutants. Cost: a new count and a new list in the result format, in its readers, and in the report text. Effort: Medium.
+  - **I.** Split the TypeScript run into parallel jobs of a matrix. Effort: Medium.
+    - Each job takes one group of the changed files, chooses its tests as in E, and has its own 40 tests and its own time limit.
+    - The report job merges the group results with `combineLanguageResults`.
+    - Cost: more runner minutes and installs, a step that makes the groups, and a merge in the report job. The workflow change gets a proof run, not a test.
+  - **J.** Do E, with a time budget for the first test run in place of a count of test files. Effort: Large.
+    - The repository records no test durations. The `Tests` jobs of `.github/workflows/ci.yml` must save them, and the mutation job must read the newest set from `main`.
+    - Cost: a change to `ci.yml`, which the required checks use. The budget also needs tuning in proof runs.
+- **Left out:**
+  - **A.** Sort the new related tests of each import step as one list, nearest folder first. It fails the goal. It leaves more files with no chosen related test than the old code: 44 against 26 in the medium commits, and 794 against 157 in the large commits.
+  - **B.** Take one test from the list of each changed file in turn. E is better on every point. In the large commits, B leaves 434 files with no chosen related test, and E leaves 12.
+  - **C.** One nearest test for each changed file first, in path order, then a quota. E is better on every point. In the large commits, C leaves 301 files with no chosen related test, and E leaves 12.
+  - **D.** Raise the cap with the number of changed files. F is better on every point. D grows the cap up to 477 tests on the measured commits, and F needs at most 90.
+  - One StrykerJS run for each group of files, in turn in one job. The runs split the 20-minute limit, and a later group can stop before its first test run ends. Then it gives no count. I runs the groups in parallel, so it keeps this approach without that cost.
+  - A map from each test to the files that it covers, from a full coverage run on `main`. On its own it fails the goal, because one cap filled in one order still starves the later files. With the quota of E, it only changes which tests count as related. It also does not know the tests and the files that the pull request adds.
+- **Wider fix:** F. The cap then follows the greedy cover that the diff needs, so neither the file order nor a fixed number decides which file gets no test. F is a structural fix, and G is only a marker that shows each case. A diff whose greedy cover passes the upper bound of F still leaves files without a chosen test. G can mark those files in a later change.
+- **Previous examples:** Commit `a76bd1189` fixed the same class for the size of the report. One budget, filled in list order, cut the later files, so each list now names all its files first.
+- **Related:**
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the same code. That item names the cap of 40 in `test-choice.ts` and changes the "not seen" rule that H copies. Both items change the sections "Read the report" and "Limits" of the tool README. Do both in one pass when both are planned.
+  - `plans/follow-ups/mutation-result-reader-key-check.md`: a shared risk. G and H add an optional field to `LanguageResult`. Without the key check of that item, a reader or a merge can drop the field with no error.
+  - `plans/follow-ups/mutation-report-typescript-original-text.md`: the same code. G changes `fileLine` in `tools/mutation-report/render-lists.ts`, and option C of that item changes `entryText` in the same file. Both make the lines of a list longer, so fewer lines fit in the size limit of the comment. Both change the section "Read the report" of the tool README. Both add an optional field that the key check of `plans/follow-ups/mutation-result-reader-key-check.md` protects. Do both in one pass when both are planned.
+- **Recommendation:** G. It tells the reader the truth about each file with no chosen test, on a diff of any size, and it adds no run time. F gives the most files a real test, but it can push the first test run of the largest diffs past the limit, and then that project gives no count. F best protects the codebase.
+- **Action:** ask the user, because G changes the "Review focus" rule of `AGENTS.md`, a rule in force that no recorded user decision covers. Also, F and G have real trade-offs, run time against a true report, and no option is clearly best.

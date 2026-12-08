@@ -19,5 +19,6 @@
   - **C.** Change nothing. The review pass can still find such tests.
 - **Left out:** A lint that detects scheduling-dependent tests was left out, because no reliable signal marks such a test in the code.
 - **Wider fix:** A. It gives a count that shows the test fails in every run, for every concurrency test.
+- **Related:** `plans/follow-ups/break-proof-misses-limits.md` and `plans/follow-ups/raised-constant-weakens-tests.md`: the same skill. Each adds a break proof rule to the `testing` skill, so one change of the skill can add the rules of all three items.
 - **Recommendation:** A, because a count of failed break runs is cheap and catches the defect class that one failed run misses.
 - **Action:** ask the user, because the option changes the shared testing process for every repository.

@@ -16,6 +16,7 @@
   - So a change that removes `%error` from any of these warnings leaves every test green.
   - `Error::Internal` prints a debug form with a caller source location, so an exact check of the error text needs an error with fixed text, such as `DigestMismatch`.
   - On 2 December 2026, the repository watcher fix added the same check for its own warning: `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checks both the folder and the error field.
+  - Since 2026-12-07, the `Mutation report` workflow in `.github/workflows/mutation.yml` reports the mutation score of the changed lines of each pull request, with no gate, as Cal chose on 7 December 2026. Its Rust job runs `cargo-mutants`. That report may not show a dropped field, because `cargo-mutants` may not change the arguments of a macro call such as `tracing::warn!`.
 - **Problem:** No test checks that an update warning keeps its error field, and three of the five warnings have no test at all.
 - **Impact if no action:** A later edit can drop the cause from an update warning. An operator then sees that an update step failed, but not why.
 - **Root question:** How does each update warning keep its cause?
@@ -28,7 +29,6 @@
 - **Wider fix:** C. It removes the wrong case at these call sites, so no test of the field is needed there.
 - **Previous examples:** The watcher warning for the incident of 2 December 2026, commit `2a11417a3` of 7 December 2026, now in `crates/cnd-runner/src/watcher/walk.rs`. Its tests missed the error field until the shared check `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checked it.
 - **Related:**
-  - `plans/follow-ups/mutation-check-of-changed-lines.md`: the same class, a line that no test protects. Cal chose its option C on 7 December 2026: a report of the mutation score on each pull request. That report may not show a dropped field, because a mutation tool such as `cargo-mutants` may not change the arguments of a macro call such as `tracing::warn!`.
   - `plans/follow-ups/update-parallel-part-repair.md`: its option B rewrites `restore_parts`, which holds the warnings at `repair.rs` lines 46 and 49, and the order that the `WarnedParts` tests check.
 - **Recommendation:** C. It keeps the cause in each update warning without new tests, at a Small cost, and C best protects the codebase.
 - **Action:** fix after merge, apply C, because Cal chose it on 7 December 2026.

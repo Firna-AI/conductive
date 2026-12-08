@@ -30,7 +30,7 @@
 - **Left out:**
   - One recovery mark for both lists. Each list recovers through its own read and its own floor, so one mark would start reads that a list does not need.
   - A test for each exit from recovery as the only protection. The `testing` skill already asks for those tests, and a test protects only the exit that it names.
-  - A mutation-testing job. It adds a gate and a dependency, which need the user, and B is a structural fix.
+  - A mutation-testing job, because it fails the goal. It can report a missed reset, but it gives the two lists no shared recovery rule. Such a job already exists: since 2026-12-07, the `Mutation report` workflow in `.github/workflows/mutation.yml` reports the missed mutants in the changed lines of each pull request. It has no score limit. It covers the files of this item, because their tests run in the Node process of Vitest. B is a structural fix, which removes the wrong case.
   - A shared merge that applies the tree rule to Changes too. It would apply a changes delta to a list that the delta does not fit, against "In the browser" in `docs/protocol/changes-deltas.md`.
 - **Wider fix:** B. Each replacement of each list then goes through one step that clears the mark, and one merge serves both lists.
 - **Previous examples:** Commit `4fdb5bc7d` gave the tree its queue after a read cutoff (`src/files/model/files-tree-repair.test.ts:100`). The first Changes recovery of this branch had no queue, so the tab discarded each reply while new deltas arrived. The review of this branch found that, and it found the missed reset that passed all 263 Files tests.

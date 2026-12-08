@@ -1,0 +1,45 @@
+# Nothing keeps the GitHub Actions versions current
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726. It is the blocked wider fix of the problem outside the scope that `plans/follow-ups/release-download-artifact-node20.md` records.
+- **Location:** None. The work adds a new file, such as `.github/dependabot.yml`, beside the workflows in `.github/workflows/`.
+- **Reason:** Each recommended option adds a stream of automatic pull requests that a person must review and merge, and no rule settles that trade-off.
+
+- **Source:** Review. **Category:** Process.
+- **Terms:**
+  - **Action:** a reusable step of a GitHub Actions workflow, named in a `uses:` line with a version, such as `actions/checkout@v7`.
+  - **Dependabot version updates:** a GitHub feature that opens a pull request when a dependency has a new version. The file `.github/dependabot.yml` turns it on for each ecosystem, such as `github-actions`.
+  - **Renovate:** a GitHub app from Mend that does the same as Dependabot, with more settings. It reads `renovate.json`.
+- **Background:**
+  - The workflows in `.github/workflows/` are `ci.yml`, `deploy.yml`, `desktop-ci.yml`, `desktop-mac-checks.yml`, `desktop-sign.yml`, `mutation.yml`, and `release.yml`.
+  - On 2026-12-08 they used these actions: `actions/checkout@v7` 11 times, `actions/setup-node@v7` 11 times, `actions/upload-artifact@v6` 6 times, `actions/download-artifact@v6` twice in `release.yml`, `actions/download-artifact@v7` twice in `mutation.yml`, `dtolnay/rust-toolchain@stable` 3 times, `Swatinem/rust-cache@v2` 3 times, `taiki-e/install-action@v2` once, and `googleapis/release-please-action` once at a commit pin with the comment `# v5.0.0`.
+  - Most uses name a major version tag. `dtolnay/rust-toolchain@stable` names a branch.
+  - A tool version in the inputs of an action is not an action version. An example is `tool: cargo-mutants@27.1.0` of `taiki-e/install-action` at `.github/workflows/mutation.yml:133`.
+  - The repository has no `.github/dependabot.yml`, no Renovate configuration, and no scheduled workflow. A person updates each action version by hand.
+- **Problem:**
+  - Nothing tells the team when an action has a new major version, or when GitHub deprecates the runtime of an action.
+  - The one signal is a warning in the log of a run. The `publish` job of the run 47508051979, on 2026-12-05, showed: "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v6."
+  - The job `publish` of `release.yml` runs only when a desktop release is created, so such a warning shows rarely.
+- **Impact if no action:** An action can stay on a deprecated runtime until GitHub removes the runtime. Then the workflow fails, for example the publish step of a desktop release.
+- **Root question:** How does the repository learn that an action of its workflows has a new version or a deprecated runtime, before the action breaks a workflow?
+- **Options:**
+  - **A.** Change nothing. A person fixes each action when a warning shows, as `plans/follow-ups/release-download-artifact-node20.md` does for `actions/download-artifact@v6`. Cost: a rare workflow, such as the release, shows its warning rarely, and nobody reads the warnings of a green run. Effort: Small.
+  - **B.** Add `.github/dependabot.yml` for the `github-actions` ecosystem only. Effort: Small.
+    - Use `directory: "/"`, `schedule.interval: monthly`, and one `groups` entry that holds all actions. Then Dependabot opens at most one pull request each month.
+    - Dependabot updates a version tag, and a commit pin with its version comment. It leaves a branch reference, such as `dtolnay/rust-toolchain@stable`, as it is.
+    - Dependabot is part of GitHub, so no app needs an install.
+    - Cost: a person must review and merge each pull request, because agent merges are off for this repository. A new major version can have breaking changes. For example, `actions/download-artifact@v8` fails a step on a hash mismatch by default.
+    - Cost: each such pull request runs CI and the `Mutation report` workflow. A pull request that changes `desktop-ci.yml` or `desktop-mac-checks.yml` also runs the Mac checks, on the Blacksmith runner `blacksmith-6vcpu-macos-15` and the GitHub runner `macos-15-intel`.
+  - **C.** Install the Renovate app, and add `renovate.json` that turns on only the `github-actions` manager, with a monthly schedule and one group. Renovate can also update a tool version in an input, such as `cargo-mutants@27.1.0`, through a custom regex manager. Cost: an org admin must install a third-party app with write access to the repository. It has the same review cost as B, and its settings are larger. Effort: Medium.
+  - **D.** Add a scheduled workflow, for example weekly, that reads `runs.using` in the `action.yml` of each action of the workflows. It opens or updates one issue when an action targets a deprecated Node.js version. The check on 2026-12-08 did this by hand with `gh api repos/<owner>/<action>/contents/action.yml?ref=<tag> -H 'Accept: application/vnd.github.raw'`. Cost: new code in the repository to keep. It finds only a deprecated runtime, not a new version with fixes. It must not fail a pull request, because the user decides each new gate. Effort: Medium.
+- **Left out:**
+  - Pinning each action to a commit SHA. It does not change the runtime and finds no new version, so it fails the goal.
+  - Dependabot or Renovate for the npm and Cargo dependencies as well. It is a separate question with a much larger stream of pull requests, and the root question covers only the actions.
+  - A check of the run logs for the deprecation warning, on each run. The warning shows only when the affected workflow runs, and the release workflow runs rarely. D finds the same runtime from `action.yml` at any time, so D is better on every point.
+- **Wider fix:** B. It keeps each action current, so a deprecated runtime goes away with the next version.
+- **Previous examples:** `actions/download-artifact@v6` in `.github/workflows/release.yml:107` and `:111`, which `plans/follow-ups/release-download-artifact-node20.md` records. The branch `calummoore/mutation-score-report-on-pull-requests-9jvo` moves its own two uses in `.github/workflows/mutation.yml` from v6 to v7 by hand.
+- **Related:**
+  - `plans/follow-ups/release-download-artifact-node20.md`: this item is its blocked wider fix. That item moves the two release steps to v7 by hand, and it does not wait for this answer.
+- **Recommendation:** B. It is part of GitHub, it needs one small file and no app, and a monthly group keeps the review cost at one pull request a month.
+- **Action:** ask the user, because B, C, and D each add automatic pull requests or issues that a person must handle, A adds none, and no rule settles this trade-off.
