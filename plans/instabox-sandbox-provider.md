@@ -39,7 +39,7 @@ Contract owners:
 
 Each decision has the number of its item in the brainstorm or in a later
 round. An "instabox decision N" in a protocol doc names one of them.
-Decisions 1 to 9 and 11 to 14 are answered. Decision 10 is open again. The options check of 7 December 2026 is at
+Every decision is answered. The options check of 7 December 2026 is at
 `.context/instabox-sandbox-provider/options-check.md`. The live import
 test of 7 December 2026 is under `.context/instabox/probe/`.
 
@@ -150,14 +150,16 @@ test of 7 December 2026 is under `.context/instabox/probe/`.
   that the app ended, before it connects again. Rejected: A, rely on
   design call 15. C, keep the turn open through the stop.
 
-### Open
-
-- **Instabox decision 10, reopened on 7 December 2026.** Cal asked: "can
-  we just have one reset button, we don't need 2". Options: A, one Restart
-  that restarts the whole computer cold, in place of today's Restart. B,
-  keep only today's Restart. C, one Restart with a checkbox that also ends
-  every program. Recommendation: A. Until Cal answers, nothing builds or
-  documents Restart computer.
+- **Instabox decision 10, the reset button: A**, chosen by Cal on 8
+  December 2026, after he asked on 7 December: "can we just have one reset
+  button, we don't need 2". The one Restart of the header state menu
+  restarts the whole cloud computer cold. It ends every program, service,
+  terminal command, and agent turn, keeps the files and the chat, and
+  installs updates. It replaces today's Restart, which keeps services and
+  terminal shells. Cal approved this removal of behaviour on `origin/main`.
+  The automatic restart when the runner is away stays as it is. Rejected:
+  B, keep only today's Restart. C, one Restart with a checkbox. The earlier
+  answer B of 7 December, a second item "Restart computer", is replaced.
 
 ## Design calls
 
@@ -220,9 +222,8 @@ requirement.
     memory resume. Older runners then keep working.
 26. When the startup script changed since its last run, a memory resume
     stops the programs that are left from it, then runs the new script.
-27. Put the cold restart of decision 10 in the header state menu for
-    the states that already show Restart. Its words name no provider.
-    Its label is "Restart computer", and it always asks first.
+27. The cold Restart of decision 10 shows for the states that already show
+    Restart. Its words name no provider, and it always asks first.
 28. A start after a cold restart keeps `kind: 'resume'` with an optional
     field such as `fresh: true`, because older apps accept only `create`
     and `resume`.
@@ -278,7 +279,8 @@ without naming a provider.
 - [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
 - [ ] Add a mockup state with the words of decision 12.
-- [ ] Rework the reset button mockups for decision 10, when Cal answers.
+- [ ] Rework the reset button mockups for decision 10 A: one Restart that
+      restarts the whole computer cold, with no second item.
 
 ## Milestone 2: Documentation and protocol
 
@@ -396,8 +398,8 @@ Depends on: 2, 5
 - [ ] Run the startup script in a unit of its own, and apply decision 9
       at each memory resume.
 - [ ] Keep services and their records across a memory stop.
-- [ ] Add the Worker route of the reset button of decision 10, when Cal
-      answers.
+- [ ] Make Restart of decision 10 A a cold stop and start of the cloud
+      computer. Keep the automatic restart as it is.
 - [ ] Send the new start steps from the Worker and the dev backend, with
       design call 28.
 - [ ] Apply decision 14 and design calls 30 and 31.
@@ -410,7 +412,7 @@ Tags: ui
 Depends on: 1, 7
 
 - [ ] Build the services panel states from the mockups.
-- [ ] Build the cold restart in the header state menu from the mockups.
+- [ ] Build the cold Restart in the header state menu from the mockups.
       Show a refused restart in a toast: "Couldn't restart the cloud
       computer."
 - [ ] Change the copy of decisions 11 and 12.
