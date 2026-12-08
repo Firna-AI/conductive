@@ -124,6 +124,40 @@ through a pull request. It requires no approval and does not require the
 branch to be up to date. It requires resolved review conversations, blocks
 force pushes, and restricts deletion of `main`.
 
+The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs
+only on pull requests: when one opens, gets a new push, or reopens. A new
+push cancels the run of the older commit. Its job `TypeScript mutants`
+runs StrykerJS, and its job `Rust mutants` runs `cargo-mutants`. Each tool
+makes small changes, mutants, in the changed lines of source files, and
+runs tests against each one. A missed mutant is a mutant that the tests
+run and do not catch. A no-coverage mutant is a mutant that no chosen
+test runs.
+
+StrykerJS runs the root Vitest project and `runner/sdk-helper` in turn.
+For each, it runs at most the 40 test files nearest to the changed files
+in the import graph. StrykerJS has no mutator that changes a number
+constant. `cargo-mutants` runs the tests of the crate of each mutant. Each
+run has a time limit of 20 minutes, which `MUTATION_TIME_LIMIT_MINUTES`
+sets.
+
+Many Worker tests run Worker bundles inside Miniflare, the local Workers
+runtime, where StrykerJS cannot switch mutants. So the report lists a
+missed or not covered mutant as "not seen" when its file is in these
+bundles. They hold each Worker runtime entry and each file that an entry
+imports, directly or through other files. That is nearly all Worker code,
+and the shared code that it imports, such as `src/shared/`. Tests also run
+some of this code in Node, such as the HTTP app. The report leaves each
+"not seen" mutant out of the score.
+
+The job `Mutation report` writes the score and each missed mutant, with
+its file and line, to its job summary. It writes the same report to one
+comment on the pull request, with at most 100 mutants in each list. Each
+run updates that comment. The workflow does not fail because of a score
+or a missed mutant. No ruleset requires it, and `Complete gate` does not
+wait for it.
+[tools/mutation-report/README.md](tools/mutation-report/README.md) gives
+its local commands.
+
 `.github/workflows/deploy.yml` deploys each push to `main` to the production
 deployment at `conductive.build`. It does not wait for CI, as
 [Automatic deploys](docs/automatic-deploys.md) says.
@@ -223,6 +257,11 @@ Apple silicon Mac jobs on Blacksmith.
   event twice or out of order.
 - Protocol alignment: the code meets `docs/protocol/`, and each
   user-facing text meets its naming rules.
+- Unprotected code: read the mutation report of the pull request when one
+  exists. Each missed or no-coverage mutant on a changed line is code that
+  no test protects, unless the mutant changes no behaviour or a test that
+  the run did not use catches it. A "not seen" mutant needs a check by
+  hand.
 
 ## Status
 
