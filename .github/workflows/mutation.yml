@@ -4,8 +4,8 @@ on:
   pull_request:
 
 env:
-  MUTATION_TIME_LIMIT_MINUTES: 6
-  MUTATION_DIFF_BASE: '32167dc309f059c9bd2b7f57b9f4bc2b5dc05f69'
+  MUTATION_TIME_LIMIT_MINUTES: 20
+  MUTATION_DIFF_BASE: ''
 
 permissions:
   contents: read
