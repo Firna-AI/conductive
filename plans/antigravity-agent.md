@@ -1,6 +1,6 @@
 # Antigravity agent for the Gemini models
 
-Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Antigravity decisions 1 to 4 are approved. Antigravity decision 7 is approved. Antigravity decisions 5 and 6 are open. Milestone 1 is complete. The pull request that completes the work deletes this plan, as the `plans` skill says.
+Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request yet. Antigravity decisions 1 to 4 are approved. Antigravity decisions 7 and 8 are approved. I closed Antigravity decisions 5 and 6 as design calls after decision 8. Milestone 1 is complete. The pull request that completes the work deletes this plan, as the `plans` skill says.
 
 Members want to use Google's Gemini 4 Neon model with their Google AI Pro or Ultra subscription. Google allows a subscription only inside its own unmodified Antigravity program, `agy`. This change adds `agy` as a third agent beside Claude and Codex. The runner starts `agy` in the sandbox and talks to it through ACP, as T3 Code does. The member signs in to Google once. The Worker keeps an encrypted copy of `agy`'s sign-in files, and gives it to each Antigravity turn, as Antigravity decision 7 says. The sign-in never reaches the model gateway.
 
@@ -95,49 +95,17 @@ Cal chose option E on 8 December 2026, with the words "4 = E". The root question
 
 ### Antigravity decision 5: Get started for a person who uses only Antigravity
 
-- **Severity:** Medium. **Effort:** Small.
-- **Source:** Implementation.
-- **Category:** Docs or spec.
-- **Location:** `docs/protocol/get-started.md:18`
-- **Background:** Get started has three steps: install the GitHub App, create the first org, and connect Claude or Codex (decisions 33 and 80). The agent step is complete when a login serves the person for an agent. Get started shows its finish, with the Open button of the org, only when every step is done. A Google sign-in belongs to one workspace, and no workspace exists during Get started.
-- **Problem:** A person who has only a Google AI plan can never complete the agent step. So that person never sees the finish of Get started.
-- **Impact if no action:** That person must buy Claude or Codex access, or cannot get past Get started, although Antigravity would serve them.
-- **Root question:** How does a person whose only agent is Antigravity leave the first run and reach a first workspace, when Antigravity has no login before a workspace exists?
-- **Options:**
-  - **A.** Keep the rule. The agent step needs a Claude or Codex login, and the step text says so. Effort: Small.
-  - **B.** Change only the words of the agent step, so that they name Antigravity. The finish still needs a Claude or Codex login. Effort: Small.
-  - **C.** The finish needs only the first two steps. The agent step stays in the list as optional, and names Antigravity. A person without a login then meets the existing Connect notice in the composer. Effort: Small.
-  - **D.** The agent step offers "I use Antigravity". The account stores that choice, and the step counts as complete. Effort: Medium.
-  - **E.** The Antigravity row of the agent step offers "Use Antigravity". It saves a Gemini model as the account's default model. The step counts as done while that default is a Gemini model, in the app and in the Worker. New workspace then opens on that model. A later Claude or Codex default without a login sends the person back to the first run. Effort: Medium.
-- **Left out:** A Google sign-in during Get started: no cloud computer exists yet, and decision 1 keeps the sign-in in the cloud computer. A and B keep the same gate and differ only in words.
-- **Wider fix:** C. It still works when a later agent has no account login. The other options must each know which agents lack one.
-- **Previous examples:** The agent step is complete with only an org login (org login decision 4).
-- **Recommendation:** C. The composer already handles a missing login, so the step does not need to block the finish. The options check kept C. Both the app, in `src/app/setup-steps.ts`, and the Worker, in `worker/app-api/get-started-data.ts`, count the step.
-- **Action:** ask the user, because C changes the finish rule of decisions 33 and 80, and no recorded decision covers it.
+I raised this decision on 8 December 2026 with options A to E. Antigravity decision 8 C then let Get started start a Google sign-in. So on 8 December 2026 I closed it as my call, because the existing rule settles it. Cal can reopen it.
+
+- Outcome: the agent step offers Sign in to Google beside Claude and Codex. The step is complete when a login serves the person for an agent, as `docs/protocol/get-started.md` already says. A Google sign-in is such a login. The step title names the three agents.
+- Not needed: A to E changed the finish rule or added an account flag, because no Google sign-in could exist before a workspace.
 
 ### Antigravity decision 6: a message with a Gemini model before the Google sign-in
 
-- **Severity:** Medium. **Effort:** Small.
-- **Source:** Implementation.
-- **Category:** Docs or spec.
-- **Location:** `docs/protocol/messages-and-attachments.md:108`
-- **Background:** The composer shows a Connect notice when no login serves the member for the agent of the chosen model. The first message of a new workspace creates the workspace, and the app accepts it before the cloud computer is ready (decision 14). The mockups show a first message with a Gemini model that waits in the chat behind the sign-in card. Only its sender sees the card.
-- **Problem:** A message that waits for a sign-in gives three new questions. Other members see a message that does not run, with no reason. The sender has no way to run it on another model. New workspace gives no warning before Send.
-- **Impact if no action:** Members resend the message, think that the workspace is broken, or wait for a message that never runs. With Antigravity decision 7, this happens only before the member's first Google sign-in.
-- **Root question:** Where, if anywhere, does a Gemini message wait while its sender signs in to Google, when the sign-in needs the running cloud computer of the workspace, and New workspace creates a workspace only with its first message?
-- **Options:**
-  - **A.** The message waits in the chat, as the mockups show, with three additions. Other members see "Waits for Cal's Google sign-in" under it, and the sender's header shows "Needs input". The card offers "Use another model", which takes the message back into the composer. New workspace shows a muted line: "You sign in to Google after the workspace starts." No route takes back an accepted message. A "Needs input" for the sender only does not fit the workspace state, which every member shares. Effort: Medium.
-  - **B.** The composer keeps the message. The sign-in card stands in place of the Connect notice, and Send stays off until the sign-in ends. New workspace with a Gemini model creates the workspace with no message. Its composer keeps the text, behind the card. The create path requires a first message: its replay key and the workspace title come from it. A closed tab loses the text, which `docs/protocol/messages-and-attachments.md` rejected for the start of a workspace. Effort: Large.
-  - **C.** B in an existing workspace, and A only for the first message of New workspace. Effort: Medium.
-  - **D.** The Worker holds the message as a private draft that only the sender sees, behind the card, and sends it when the sign-in ends. It needs a new message state and store, and a create without an accepted first message. Effort: Large.
-  - **E.** The Worker accepts the message. Its turn fails at once with a cause that names the sign-in, as a turn whose login is gone fails. When the sign-in ends, the card runs Try again. Every new Gemini workspace then shows a failed turn on its normal path. Effort: Medium.
-  - **F.** B in an existing workspace. In New workspace, the first message is accepted and waits as a queued turn. Every member sees "Waits for Cal's Google sign-in" on it. The card offers Stop, which stops the queued turn and puts the text back into the sender's composer. New workspace shows a muted line before Send. Every other path that sends a message, such as Explain, the agent tools, and watch wakes, keeps the existing refusal for a missing login. Effort: Medium.
-  - **G.** B in an existing workspace. New workspace keeps Send off for a Gemini model and says to start with Claude or Codex. It fails with decision 5 C, D, or E, because a person with only Antigravity then cannot create a workspace. Effort: Small.
-- **Left out:** The message runs on another agent until the sign-in ends: the member chose the Gemini model.
-- **Wider fix:** F. It keeps one login check for every path that sends a message, so a new path needs no rule of its own.
-- **Previous examples:** The Connect notice in the composer, and a late secret request, which shows "Needs input".
-- **Recommendation:** F. The options check changed the recommendation from B. B is cheap in an existing workspace, but a New workspace without a first message is Large. F uses parts that exist: a queued turn, Stop, and the refusal for a missing login.
-- **Action:** ask the user, because the options change what a sent message does in New workspace, and they trade the first-message flow against new chat states.
+I raised this decision on 8 December 2026 with options A to G. Antigravity decision 8 C then let New workspace start a Google sign-in. So on 8 December 2026 I closed it as my call, because the existing rule of the Connect notice settles it. Cal can reopen it.
+
+- Outcome: a member without a Google sign-in who picks a Gemini model sees the notice for a missing login, and Send stays off, as `docs/protocol/messages-and-attachments.md` says for every agent. In New workspace, the notice offers Sign in to Google through a sign-in computer. In a workspace, the sign-in card uses the cloud computer of the workspace. No message waits for a sign-in.
+- Not needed: the queued first message of option F, the waiting message of the Milestone 1 mockups, and its line for other members.
 
 ### Antigravity decision 7: one Google sign-in for all of a member's workspaces
 
@@ -153,6 +121,15 @@ Cal chose the "sign in once" approach on 8 December 2026, with the words "we abs
   - Google may flag one token that many machines use.
   - Copies can conflict when `agy` renews its token.
 - Milestone 3 checks that a copied sign-in works in a second cloud computer and keeps working after renewals. When it fails, the work stops, and Cal chooses again.
+
+### Antigravity decision 8: where the member starts the one Google sign-in
+
+Cal chose option C on 8 December 2026, with the words "8 = C". The root question was where a member can start their one Google sign-in.
+
+- Chosen, C: both. The sign-in card of a workspace uses the cloud computer of that workspace. Account settings, Get started, and New workspace use a sign-in computer.
+- Rejected, A: only in a workspace. A member could not sign in before a first workspace.
+- Rejected, B: only from Account settings and Get started. A member who picks a Gemini model in a workspace would leave the workspace to sign in.
+- Left out: a sign-in in the Worker without `agy`, because Google's terms ban it. A sign-in on the member's Mac, because only the Mac app could run `agy` there.
 
 ## Design
 
@@ -184,8 +161,14 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 
 ### Signing in
 
-- The member signs in once, as Antigravity decision 7 says. The sign-in runs `agy` in a cloud computer, so the first sign-in happens in a workspace.
-- My call, 8 December 2026: the sign-in card shows when a member without a Google sign-in picks a Gemini model in a workspace. After the first sign-in, no workspace shows the card again. Reason: the sign-in needs a running cloud computer, and the workspace has one.
+- **Sign-in computer:** a short-lived cloud computer that runs only `agy`'s sign-in, for Antigravity decision 8.
+- My call, 8 December 2026: a sign-in computer starts from the app's software image, on the provider account of the org that the member uses at the moment: the open org, or the org of Get started. It starts with no env var, no token, and no repository, as a build sandbox does. Reason: the software image holds no org data and exists before the first build of the org ends. The isolation rules of build sandboxes already cover such a computer.
+- My call, 8 December 2026: the sign-in computer runs `conductive` in a sign-in mode. It connects to the Worker with a one-time sign-in token that reaches only the sign-in routes of that member. It runs `agy acp --login`, relays the address and the code, and sends the sign-in files to the Worker. Then the Worker deletes the computer. Reason: the runner already relays the address and the code for the workspace card.
+- My call, 8 December 2026: a sign-in computer lives at most 15 minutes, the life of a ChatGPT device code. The Worker deletes it at the end of the sign-in, at Cancel, and at that limit. Reason: an unused computer costs money.
+- Risk: each sign-in computer costs one start and one download of `agy`. The card shows that the start can take about a minute. Milestone 3 measures it.
+
+- The member signs in once, as Antigravity decision 7 says. The sign-in runs `agy` in a cloud computer: the cloud computer of the workspace, or a sign-in computer, as Antigravity decision 8 says.
+- The sign-in card shows when a member without a Google sign-in picks a Gemini model in a workspace. Account settings, Get started, and the notice of New workspace offer Sign in to Google. After the first sign-in, no screen asks again.
 - The runner starts `agy acp --login` in a new Google profile folder. It reads the Google sign-in address from its output and sends it to the Worker. The Worker sends it only to that member's browser.
 - The member opens the address, signs in to Google, and pastes the code from Google's page into the card. The Worker sends the code to the runner, and the runner writes it to `agy`'s input.
 - After the sign-in, the runner sends the sign-in files to the Worker, and removes the folder. The Worker stores them encrypted for that member, with the Google account email that `agy` reports.
@@ -194,7 +177,6 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 - My call, 8 December 2026: the sign-in card offers a Sign in action. When the cloud computer does not run, that action starts it. A pick of a Gemini model alone starts nothing. Reason: the member chooses to spend the cloud time.
 - My call, 8 December 2026: the Leave dialog shows the note of Antigravity decision 4 only to a person with a Google sign-in. Reason: other people need no note.
 - My call, 8 December 2026: the start-command removal of Antigravity decision 4 now removes every Google profile folder that a crash left, because the sign-in files live in a sandbox only during a turn. A person who lost access to the org gets no turn, so no files reach its sandboxes. Reason: decision 4 E still holds, with less to remove.
-- Antigravity decision 6 says what a message with a Gemini model does while its sender has no Google sign-in in the workspace.
 
 ### Logins in the Worker
 
@@ -244,10 +226,12 @@ The mockup screenshots are in `.context/antigravity-agent/mockups/`.
 
 Tags: mockup
 
-Depends on: 1, and the answers to Antigravity decisions 5 and 6
+Depends on: 1
 
-- [ ] Change the Get started mockups as Antigravity decision 5 says.
-- [ ] Change the sign-in card, the first message, and New workspace as Antigravity decision 6 says.
+- [ ] Change Get started as Antigravity decision 5 says: Sign in to Google in the agent step, with the states of a sign-in computer: starting, the address and the code field, done, and failed or timed out.
+- [ ] Add Sign in to Google to the Antigravity section of the Agents tab, with the same states.
+- [ ] Change New workspace as Antigravity decision 6 says: the notice for a missing Google sign-in, with Sign in to Google, and Send off.
+- [ ] Remove the waiting first message from the mockups of the sign-in card. Keep the card of a workspace.
 - [ ] Change the Antigravity section of the Agents tab for one sign-in: the Google account email, Sign out, the share setting, and the note of Antigravity decision 4. Remove the list of workspaces.
 - [ ] Show that a second workspace runs a Gemini model with no sign-in card.
 - [ ] Show the `/` skill list and the skill tab of a session with a Gemini model.
@@ -263,7 +247,8 @@ The docs state the requirements and the decisions of Antigravity decisions 1 to 
 
 - [ ] Write `docs/protocol/antigravity-sign-in.md`: Google's rules, the sign-in, the Google profile folder, sign-out, removal, and the accepted risks. Give it a status line.
 - [ ] Update `docs/protocol/agents-and-sessions.md`: the third agent and the naming rule of Antigravity decision 3.
-- [ ] Update `docs/protocol/explain.md`, `docs/protocol/get-started.md`, `docs/protocol/messages-and-attachments.md`, and `docs/protocol/create-a-workspace.md` as Antigravity decisions 5 and 6 say.
+- [ ] Update `docs/protocol/explain.md`, `docs/protocol/get-started.md`, `docs/protocol/messages-and-attachments.md`, and `docs/protocol/create-a-workspace.md` as Antigravity decisions 5, 6, and 8 say.
+- [ ] Add the sign-in computer to `docs/protocol/isolation.md` and `docs/protocol/workspaces-and-sandboxes.md`.
 - [ ] Update `docs/protocol/isolation.md` and `docs/protocol/model-gateway.md`: the exception to decision 120 for the Google sign-in only, and the Worker's copy of Antigravity decision 7.
 - [ ] Update `docs/protocol/tokens-and-secrets.md`, `docs/protocol/share-setting.md`, and `docs/protocol/org-logins.md`.
 - [ ] Update `docs/protocol/agent-runner.md`, `docs/protocol/sandbox-software.md`, and `docs/architecture.md`.
@@ -280,6 +265,7 @@ Depends on: 2
 This milestone checks the risks of the design before the code. Its evidence goes to `.context/antigravity-agent/agy-check.md`.
 
 - [ ] Check Antigravity decision 7 first. Sign in in one sandbox. Copy the sign-in files to a second sandbox, and run a prompt in each. Run prompts in both over at least two token renewals. Record whether a renewal changes the refresh token, and whether the older copy then fails. When the copy fails, stop the work and report to Cal.
+- [ ] Measure the time from the start of a sandbox from the software image to the Google sign-in address, with the download of `agy`.
 - [ ] Install the latest `agy` in a sandbox from Google's address. Record the version, the archive size, the digest, and the disk use of one start.
 - [ ] Run `agy acp`, send `initialize`, and record the capabilities and the sign-in methods.
 - [ ] Sign in with `agy acp --login` and a test Google account with Google AI Pro. Record the output lines and the files of the Google profile folder.
@@ -320,6 +306,7 @@ Depends on: 4
 - [ ] Add the `agy` install with the pinned version and digest.
 - [ ] Add the Antigravity provider with ACP, the events, the model change, the interrupt, the steer, and the resume.
 - [ ] Add the Google profile folders, the agent environment, the sign-in, and the sign-out.
+- [ ] Add the sign-in mode of `conductive` for a sign-in computer.
 - [ ] Write the sign-in files of the turn credential before `agy` starts. Send changed files back to the Worker when `agy` exits. Remove the folder at each end of a turn, and every leftover folder at the first connection.
 - [ ] Add `antigravity` to the request readers and the provider table of the SDK helper.
 - [ ] Add the Google sign-in to `hello.loginKinds` in `crates/cnd-runner/src/link/connection.rs`.
@@ -333,7 +320,8 @@ Depends on: 4
 
 - [ ] Add the migrations for the encrypted Google sign-in of each member and its share setting. Keep the previous Worker working.
 - [ ] Store the sign-in files that a runner sends after a sign-in or a renewal. Keep the newest copy. Put them in the credential of each Antigravity turn.
-- [ ] Add the sign-in routes: start, code, status, and sign-out. Sign out removes the Worker's copy. Send the address and the code only between that member's browser and the runner.
+- [ ] Add the sign-in routes: start, code, status, and sign-out. Sign out removes the Worker's copy.
+- [ ] Add the sign-in computer: its start from the software image, its one-time sign-in token, its routes, and its deletion at the end, at Cancel, and after 15 minutes. Send the address and the code only between that member's browser and the runner.
 - [ ] Add Antigravity to the turn dispatch, the login check, the default login, and the share setting.
 - [ ] Add the Gemini models to the deployment model list.
 - [ ] Refuse a Gemini model in automations and in `create_workspace`.
@@ -354,7 +342,7 @@ Depends on: 1, 6
 - [ ] Add the sign-in card and the waiting first message.
 - [ ] Add the Antigravity section of the Agents tab, with the note of Antigravity decision 4.
 - [ ] Add the note of Antigravity decision 4 to the Leave dialog.
-- [ ] Update Get started.
+- [ ] Update Get started, the Agents tab, and New workspace with Sign in to Google and its states.
 - [ ] Check each screen in a browser against the mockups. Save the screenshots in `.context/antigravity-agent/`.
 
 ## Milestone 8: Verification, commit, review, and pull request
