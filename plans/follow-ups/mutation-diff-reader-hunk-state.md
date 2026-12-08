@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, finding 5 of round 1, with option D of its finding check.
-- **Location:** `parseUnifiedDiff`, `gitDiff`, `filterDiffSections`, and `pathFromMarker` in `tools/mutation-report/diff.ts`. Their test in `tools/mutation-report/diff.test.ts`. The callers `tools/mutation-report/scope.ts`, `tools/mutation-report/stryker-run.ts`, and `tools/mutation-report/cargo-run.ts`. The `--diff-file` row of the options table in `tools/mutation-report/README.md`. The model reader `parsePatch` in `src/files/diff/parse-patch.ts`.
+- **Location:** `parseUnifiedDiff`, `gitDiff`, `filterDiffSections`, and `pathFromMarker` in `tools/mutation-report/diff.ts`. Their test in `tools/mutation-report/diff.test.ts`. The callers `tools/mutation-report/scope.ts`, `tools/mutation-report/stryker-run.ts`, and `tools/mutation-report/cargo-run.ts`. The field `diffFile` of `RunOptions` and its read in `parseRunOptions`, at `tools/mutation-report/cli-args.ts:50` and `:63`, for option F. The `--diff-file` row of the options table in `tools/mutation-report/README.md`. The model reader `parsePatch` in `src/files/diff/parse-patch.ts`.
 - **Reason:** The defects need a line text or a Git setting that CI does not meet, so the fix can wait for a later branch.
 
 - **Source:** Review. **Category:** Product bug.
@@ -17,7 +17,7 @@
   - The tool mutates only the added or changed lines of the pull request. StrykerJS does this for TypeScript, and `cargo-mutants` does it for Rust.
   - `gitDiff` runs `git diff --no-color --unified=0 <base>...<head>`. `parseUnifiedDiff` reads the added lines of each file from that text. `formatMutationRanges` turns them into the `path:start-end` ranges that StrykerJS mutates.
   - `scope.ts` tells the workflow whether each language has changed lines. `cargo-run.ts` keeps the Rust sections of the diff with `filterDiffSections`, writes them to `changed-rust.diff`, and passes that file to `cargo-mutants`.
-  - `scope.ts`, `stryker-run.ts`, and `cargo-run.ts` each accept `--diff-file`, which reads a saved `git diff` in place of `gitDiff`. The workflow does not pass it, and no test uses it.
+  - `scope.ts`, `stryker-run.ts`, and `cargo-run.ts` each accept `--diff-file`, which reads a saved `git diff` in place of `gitDiff`. `scope.ts` reads the option itself. The two run scripts get it as `diffFile` from `parseRunOptions` in `tools/mutation-report/cli-args.ts`. The workflow does not pass it, and no test uses it.
 - **Problem:** `parseUnifiedDiff` decides what a line is by its first characters, not by whether it is inside a hunk. I ran each case below on 2026-12-08 at the working tree:
   - An added line whose text starts with `++ ` shows as `+++ ...` in the diff. The reader takes it as a file header. A hunk `@@ -4,0 +5,3 @@` in `src/a.ts` that adds `one`, `++ x`, and `three` gives line 5 in `src/a.ts` and line 6 in a file named `x`. It loses line 7.
   - An added line whose text starts with `++`, such as `++i`, shows as `+++i`. The reader drops it and does not count it, so each later line of the hunk shifts by one.
@@ -44,7 +44,7 @@
     - The mapping must still count an empty line as context, and `pathFromMarker` must still strip the `b/` of its file names.
     - Cost: a new direct dependency in `package.json` and in the lockfile. It does not fix the external diff.
   - **F.** Do D, and delete `--diff-file`. Effort: Small.
-    - Remove the option from `scope.ts`, `stryker-run.ts`, `cargo-run.ts`, and the options table of `tools/mutation-report/README.md`.
+    - Remove the option from `scope.ts`, `stryker-run.ts`, `cargo-run.ts`, and the options table of `tools/mutation-report/README.md`. Also remove the field `diffFile` of `RunOptions` and its read in `parseRunOptions`, at `tools/mutation-report/cli-args.ts:50` and `:63`.
     - Also remove `readDiffFile`, `filterDiffSections`, and the test case of `filterDiffSections`. `cargo-run.ts` already asks Git for `*.rs` files only, so the second reader goes away.
     - Cost: a developer can no longer run the tool on a saved or uncommitted diff.
 - **Left out:**
@@ -59,5 +59,7 @@
 - **Related:**
   - `plans/follow-ups/runner-diff-plumbing.md`: the same cause in other code. There, porcelain `git diff` in the runner follows the Git display settings of the workspace, such as `diff.noprefix`. Both items fix it by pinning the output of `git diff`. The two fixes are independent, so either can go first.
   - `plans/follow-ups/mutation-report-typescript-original-text.md`: the same file. Its option C adds a read of source files to the TypeScript run in `tools/mutation-report/stryker-run.ts`. Option F of this item removes `--diff-file` from the same file. The edits are in different functions, so either can go first.
+  - `plans/follow-ups/mutation-entry-scripts-untested.md`: the same files. Its option B adds tests of `scope.ts` and of `parseRunOptions` in `tools/mutation-report/cli-args.ts`, which read `--diff-file`. Those tests give the diff as an input and add no test of `--diff-file`, so option F here removes no test of that item. Either can go first.
+  - `plans/follow-ups/mutation-stale-output-folder.md`: the same code. Its options D and E edit `runCargoMutation` and `runStrykerMutation`, and call `writeScopeFile` of `scope.ts` from them. Option F here removes `filterDiffSections` from `runCargoMutation`, and removes `--diff-file` from `scope.ts` and from the `main` of both run scripts. The edits are in different lines, so either can go first, but the second change must rebase on the first.
 - **Recommendation:** D. For one more changed line than A, it also fixes the external diff, which no reader change can fix, and it settles the empty context line that A leaves open.
 - **Action:** fix after merge, apply D, because the bug is Low and Rare: no tracked file has such a line, CI uses the default Git settings, and the fix costs the same later.
