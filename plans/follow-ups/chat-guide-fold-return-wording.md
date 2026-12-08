@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, review round 3, finding 20, with a new problem from its check.
-- **Location:** `src/marketing/docs/sessions-and-chat.md:429-433`, the paragraph on the places of the tabs, in the guide "Sessions and chat". `docs/protocol/chat-scroll.md:41-56`, the rules of a tab return and their reason. `docs/protocol/chat-and-events.md:139-145` and `:178-179`, which say which folds start closed. `src/chat/components/chat-place.ts:132-151`, `showPlace`.
+- **Location:** `src/marketing/docs/sessions-and-chat.md:448-452`, the paragraph on the places of the tabs, in the guide "Sessions and chat". `docs/protocol/chat-scroll.md:41-56`, the rules of a tab return and their reason. `docs/protocol/chat-and-events.md:153-158` and `:192-193`, which say which folds start closed. `src/chat/components/chat-place.ts:133-156`, `showPlace`.
 - **Reason:** The two fix rounds of the branch that found it are used, so the fix of these words waits for a later branch.
 
 - **Source:** Review. **Category:** Docs or spec.
@@ -14,7 +14,7 @@
   - The guide says: "A session tab returns to the message you read. If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat."
   - `docs/protocol/chat-scroll.md` says that when the part that the user read no longer shows, such as text in a fold that starts closed again, the nearest part that holds it and shows takes its place, with its top at the top of the chat when none of its text, chips, or pictures would show in the chat at its place. It also says that when the item of the chat that held the read part is gone, the chat shows the bottom.
   - A run of tool calls is its own item of the chat. When its turn ends while the member is away, the run goes into the work fold, so the chat shows the bottom on return.
-  - The newest run of tool calls of a running turn starts open, and each earlier run starts folded, as `docs/protocol/chat-and-events.md:141-144` says.
+  - The newest run of tool calls of a running turn starts open, and each earlier run starts folded, as `docs/protocol/chat-and-events.md:155-158` says.
 - **Problem:** The guide does not say that the chat shows the newest messages when what the member read went into the work fold of a turn that ended while they were away. For a run of tool calls, the new fold sentence of the guide then promises a fold line that does not show. The reason in `docs/protocol/chat-scroll.md` says that each fold starts closed, but the newest run of a running turn starts open.
 - **Screenshot:** The built guide "Sessions and chat" showed, under "Manage session tabs", the sentence "If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat." in a box.
 - **Impact if no action:** A member who read a run of tool calls can expect a fold line on return and find the newest messages, and a reader of the protocol can read a wrong rule for runs of tool calls.

@@ -29,7 +29,7 @@
 - **Previous examples:** `plans/follow-ups/workspaces-guide-too-long.md`, the Workspaces guide, which passed the target the same way.
 - **Related:**
   - `plans/follow-ups/workspaces-guide-too-long.md`, the same length rule for another public guide, with the same kind of split. A split of either guide can move a topic between the two.
-  - `plans/follow-ups/chat-guide-fold-return-wording.md`, which fixes `sessions-and-chat.md:429-433`, and `plans/follow-ups/context-guide-tracked-changes.md`, which fixes `sessions-and-chat.md:132`. The same file: a split moves those lines, so the change that lands second finds the sentence at its new place.
+  - `plans/follow-ups/chat-guide-fold-return-wording.md`, which fixes `sessions-and-chat.md:448-452`, and `plans/follow-ups/context-guide-tracked-changes.md`, which fixes `sessions-and-chat.md:132`. The same file: a split moves those lines, so the change that lands second finds the sentence at its new place.
   - `plans/follow-ups/runner-readme-length.md`, the same length rule. Its option D, a length check for Markdown files, is option D here.
 - **Recommendation:** A. Each moved topic already has its own section, and its inbound links name it. D best protects the codebase, but it needs the user's approval.
 - **Action:** fix after merge, apply A, because the split changes the pages and the navigation of the public docs, which the change that found it does not cover.
