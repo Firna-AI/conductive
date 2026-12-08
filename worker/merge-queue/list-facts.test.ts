@@ -203,6 +203,7 @@ it('builds the removal and refusal labels from the environment of each workspace
           orgEnvironmentContext(OUTER_ORG),
           f.env.BOAT_KEY_ENCRYPTION_KEY,
         ),
+        'cold',
       )
     await useEnvironment(secret)
     expect((await f.change('POST', OTHER_WORKSPACE)).status).toBe(204)

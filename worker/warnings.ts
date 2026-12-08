@@ -181,6 +181,16 @@ function warningFields(warning: WorkerWarning) {
         exitCode: warning.exitCode,
         timedOut: warning.timedOut,
       }
+    case 'runner_memory_resume':
+      return {
+        kind: warning.kind,
+        message:
+          warning.path === 'in-place'
+            ? 'The runner read its settings again at a memory resume.'
+            : 'The runner restarted at a memory resume.',
+        workspaceId: warning.workspaceId.text,
+        path: warning.path,
+      }
     case 'image_build_failed':
       return {
         kind: warning.kind,

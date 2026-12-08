@@ -18,6 +18,7 @@ import type {
   SandboxProvider,
   SandboxStart,
   StartedCommand,
+  StopMode,
 } from './provider'
 import { BoatTransport } from './transport'
 
@@ -147,12 +148,15 @@ export class BoatClient implements SandboxProvider {
     )
   }
 
-  async stop(sandboxId: string) {
+  /** Boat keeps no memory at a stop, so it accepts only a cold stop. */
+  async stop(sandboxId: string, mode: StopMode) {
+    if (mode !== 'cold') throw new ProviderError('invalid_request', 400)
     return readSandbox(
       await this.transport.request({ operation: 'stop', sandboxId }, {}),
     )
   }
 
+  /** Every Boat stop is cold, so each resume boots from the disk. */
   async resume(
     sandboxId: string,
     env: Record<string, string>,

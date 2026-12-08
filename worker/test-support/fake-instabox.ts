@@ -11,6 +11,11 @@ export interface FakeMachine {
   persistentDiskGiB: number
   runStartedAt: string | null
   maxRunMinutes: number
+  /** Whether a suspend kept memory that a start brings back. */
+  memory?: boolean
+  /** False while the paused state is still saved, as Instabox reports. */
+  synced?: boolean
+  processesPreserved?: boolean
 }
 
 interface Reply {
@@ -40,6 +45,8 @@ export class FakeInstabox {
   nextMachineId = 'sandbox-one'
   now = '2026-12-08T10:00:00.000Z'
   operationState: 'succeeded' | 'running' | 'failed' = 'succeeded'
+  /** A start of a paused machine cannot bring its programs back. */
+  restoreFails = false
   response: (() => Response) | null = null
   failure: { status: number; code: string; retry?: number | null } | null = null
 
@@ -113,8 +120,8 @@ export class FakeInstabox {
       )
     if (action === 'ports') return this.publish(machine, body)
     if (action === 'snapshots') return this.save(machine, body)
-    if (action === 'start' || action === 'stop')
-      return this.change(machine, action)
+    if (action === 'start' || action === 'stop' || action === 'suspend')
+      return this.change(machine, action, body.discardMemory === true)
     if (request.method === 'PATCH') {
       if (typeof body.persistentDiskGiB === 'number')
         machine.persistentDiskGiB = body.persistentDiskGiB
@@ -150,10 +157,27 @@ export class FakeInstabox {
     return this.accepted(machine.id, 'create')
   }
 
-  private change(machine: FakeMachine, action: 'start' | 'stop'): Response {
-    if (action === 'stop' && machine.state !== 'running')
+  /** Start, stop, and suspend, with the memory rules of Instabox. */
+  private change(
+    machine: FakeMachine,
+    action: 'start' | 'stop' | 'suspend',
+    discard: boolean,
+  ): Response {
+    const paused = machine.state === 'suspended'
+    if (action === 'stop' && paused && discard && machine.synced === false)
+      return fakeInstaboxError(409, 'operation_conflict', machine.id, 5)
+    if (action !== 'start' && machine.state !== 'running' && !discard)
       return fakeInstaboxError(409, 'operation_conflict', machine.id)
-    machine.state = action === 'start' ? 'running' : 'stopped'
+    if (action === 'start')
+      machine.processesPreserved =
+        paused && machine.memory === true ? !this.restoreFails : undefined
+    machine.memory = action === 'suspend'
+    machine.state =
+      action === 'start'
+        ? 'running'
+        : action === 'stop'
+          ? 'stopped'
+          : 'suspended'
     machine.ready = action === 'start'
     machine.runStartedAt = action === 'start' ? this.now : null
     return this.accepted(machine.id, action)
@@ -192,7 +216,18 @@ export class FakeInstabox {
       name: machine.name,
       state: machine.state,
       operationId: null,
-      runtime: { ready: machine.ready },
+      runtime: {
+        ready: machine.ready,
+        ...(machine.processesPreserved === undefined
+          ? {}
+          : { processesPreserved: machine.processesPreserved }),
+      },
+      storage: {
+        sizeGiB: machine.persistentDiskGiB,
+        mountPath: '/data',
+        persistent: true,
+        synced: machine.synced ?? true,
+      },
       spec: {
         vcpus: 4,
         memMiB: 8192,

@@ -107,10 +107,13 @@ the change that adds the [disk line](disk-line.md).
   each new cloud computer, such as "34.7 GB free of 72.0 GB" (storage
   decision 1). Reason: an admin then sees when the install script and
   the repositories fill the disk.
-- A build measures the disk of `/` just before it saves the image. The
-  free storage is the space that the user of the cloud computer can
-  write.
-- Reason for `/`: a build does not wait for the
+- A build measures the disk that holds the home folder just before it
+  saves the image: the disk of `/` on Boat and E2B, and the `/data` disk
+  on Instabox. The free storage is the space that the user of the cloud
+  computer can write.
+- Reason for `/data` on Instabox: the home folder and the repositories
+  live on that grown disk, apart from `/`.
+- Reason for `/` on Boat: a build does not wait for the
   [background restore of the disk](terminal-shell.md#the-shell). Until
   that restore ends, the home folder is a separate view, not the disk
   itself.

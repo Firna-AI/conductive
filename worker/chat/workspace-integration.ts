@@ -55,7 +55,12 @@ export function createWorkspaceIntegration(
   )
   const baseChanges = new WorkspaceBaseChanges(env, dependencies, storage)
   const sockets = new WorkspaceSockets(context)
-  const stoppedHooks: ((id: string, failed?: boolean) => Promise<void>)[] = []
+  /** `memory`: the stop kept the running programs, as `WorkspacePlatform` says. */
+  const stoppedHooks: ((
+    id: string,
+    failed?: boolean,
+    memory?: boolean,
+  ) => Promise<void>)[] = []
   const files = new WorkspaceFiles(
     durableFilesStorage(storage),
     dependencies.randomToken,
@@ -208,8 +213,8 @@ export function createWorkspaceIntegration(
       hasOutsideTurns: () => chat.store.hasOutsideTurns,
       deviceWaiting: async (id) =>
         (await devices.waiting(id)) || (await secrets.waiting(id)),
-      stopping: async (id) => {
-        for (const hook of stoppedHooks) await hook(id)
+      stopping: async (id, memory) => {
+        for (const hook of stoppedHooks) await hook(id, false, memory)
       },
       readChatRecovery: (id) =>
         chat.store.read(id, async (view) => {
@@ -245,9 +250,9 @@ export function createWorkspaceIntegration(
           sender: identity,
         })
       },
-      stopped: async (id, keepQueued, restartFailed) => {
-        for (const hook of stoppedHooks) await hook(id, restartFailed)
-        await chat.stopWorkspace(id, keepQueued, restartFailed)
+      stopped: async (id, keepQueued, restartFailed, memory) => {
+        for (const hook of stoppedHooks) await hook(id, restartFailed, memory)
+        await chat.stopWorkspace(id, keepQueued, restartFailed, memory)
         context.waitUntil(reconcileStopped())
       },
     },

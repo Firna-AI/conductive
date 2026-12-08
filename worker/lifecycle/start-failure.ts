@@ -25,6 +25,7 @@ import { WorkspaceStartError } from './workspace-start'
 import { revokeWorkspaceToken } from './tokens'
 import { creationAdmissionResponse } from './creation-admission-response'
 import { detachFailedSandbox } from './failed-workspace-data'
+import { restartCopy } from '../../src/ui/components/workspace/restartCopy'
 
 export type ResumeStartFailure = (
   error: { code: string; message: string; log: null },
@@ -53,7 +54,11 @@ export function failedStartJob(
         cancelled: job.cancelled || suspended,
         failure: job.failure ?? {
           code: failure.code,
-          message: failure.message,
+          // A failed start of Restart names the restart (design call 42).
+          message:
+            job.restart && failure instanceof WorkspaceStartError
+              ? restartCopy.computerFailed
+              : failure.message,
           status: failure.status,
           timeLimit: caught instanceof JobTimeLimit,
         },

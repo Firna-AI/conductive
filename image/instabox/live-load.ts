@@ -156,6 +156,7 @@ async function fullDisk(
         id,
         { CONDUCTIVE_LIVE_PROBE: 'full-disk' },
         TTL_SECONDS,
+        'memory',
       )
       return true
     })

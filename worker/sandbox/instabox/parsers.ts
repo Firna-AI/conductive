@@ -29,6 +29,14 @@ export interface InstaboxMachine {
   /** The start of the current run in Unix milliseconds, or null. */
   readonly runStartedAt: number | null
   readonly persistentDiskGiB: number
+  /**
+   * Whether the last start of a paused machine brought its programs back.
+   * False: they could not come back, and the machine booted from its disks.
+   * Null before any such start, or after a boot of a stopped machine.
+   */
+  readonly processesPreserved: boolean | null
+  /** False while the state of a paused or stopped machine is still saved. */
+  readonly synced: boolean | null
 }
 
 function count(value: unknown): number {
@@ -65,7 +73,14 @@ export function readMachine(
         : operationId(value.operationId),
     runStartedAt,
     persistentDiskGiB: count(value.spec.persistentDiskGiB),
+    processesPreserved: flag(value.runtime.processesPreserved),
+    synced: isRecord(value.storage) ? flag(value.storage.synced) : null,
   }
+}
+
+/** An optional flag of a machine: absent or of another type reads as null. */
+function flag(value: unknown): boolean | null {
+  return typeof value === 'boolean' ? value : null
 }
 
 /** The app's state of a machine. A deleted machine is not found. */

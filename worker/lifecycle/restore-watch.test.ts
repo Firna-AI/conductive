@@ -76,12 +76,15 @@ it('marks a restore reported complete in the first command of create and resume'
   ])
   await fixture.advanceTo(startedAt + 5_000, id)
   expect(markerCommands(fixture)).toHaveLength(1)
-  await stopWorkspaceSandbox({
-    env: runtime.env,
-    dependencies: runtime.dependencies,
-    orgId: org.id,
-    workspaceId: id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: runtime.env,
+      dependencies: runtime.dependencies,
+      orgId: org.id,
+      workspaceId: id,
+    },
+    'cold',
+  )
   await actor.endpoint().lifecycleStopped()
   await fixture.run(() =>
     resumeCompletedWorkspace(runtime, org.id, id, user.id),
@@ -108,12 +111,15 @@ it('ends the foreground watch at stop and marks a restored disk during retention
   const reads = fixture.boat.sandboxReads.length
   await fixture.advanceTo(startedAt + 5_000, id)
   expect(fixture.boat.sandboxReads.slice(reads)).toEqual(['bx_1'])
-  await stopWorkspaceSandbox({
-    env: runtime.env,
-    dependencies: runtime.dependencies,
-    orgId: org.id,
-    workspaceId: id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: runtime.env,
+      dependencies: runtime.dependencies,
+      orgId: org.id,
+      workspaceId: id,
+    },
+    'cold',
+  )
   await actor.endpoint().lifecycleStopped()
   fixture.boat.hydrated = true
   const stoppedReads = fixture.boat.sandboxReads.length
@@ -203,10 +209,13 @@ it('ends the restore watch when an org suspension leaves its stop pending', asyn
 it('writes the restore marker after a software restart fails with the sandbox still running', async () => {
   const fixture = fixtureForTest()
   fixture.boat.hydrated = false
-  const { restart, lifecycle, workspaceId } = await readyWorkspace(fixture)
+  const { softwareRestart, lifecycle, workspaceId } =
+    await readyWorkspace(fixture)
   const startedAt = fixture.runtime.dependencies.now()
   fixture.boat.synchronousExitCode = 1
-  await expect(restart()).rejects.toMatchObject({ code: 'restart_failed' })
+  await expect(softwareRestart()).rejects.toMatchObject({
+    code: 'restart_failed',
+  })
   fixture.boat.synchronousExitCode = 0
   const reads = fixture.boat.sandboxReads.length
 

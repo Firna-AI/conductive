@@ -120,7 +120,7 @@ export async function stopDeletedOrgResources(
         dependencies.fetch,
         resource.providerAccount,
       )
-      await ignoreAlreadyRemoved(() => provider.stop(resource.id))
+      await ignoreAlreadyRemoved(() => provider.stop(resource.id, 'cold'))
     } catch (error) {
       failures.push(error)
       continue

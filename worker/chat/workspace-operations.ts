@@ -26,7 +26,7 @@ interface WorkspaceOperationOptions {
   workspaceId(): string | null
   bind(id: string): void
   publish(events: readonly WorkspaceEventEnvelope[]): void
-  closeRunner(workspaceId: string): Promise<void>
+  closeRunner(workspaceId: string, memory?: boolean): Promise<void>
   closeRunnerAfterRestartFailure(): void
   flushRunner(): Promise<void>
 }
@@ -125,15 +125,17 @@ export class WorkspaceOperations {
     )
   }
 
+  /** `memory`: the stop kept the running programs, so the services stay. */
   async stop(
     workspaceId: string,
     keepQueued?: boolean,
     restartFailed?: boolean,
+    memory?: boolean,
   ): Promise<void> {
     const { store, bind, publish, closeRunner, dependencies } = this.options
     bind(workspaceId)
     if (restartFailed) this.options.closeRunnerAfterRestartFailure()
-    else await closeRunner(workspaceId)
+    else await closeRunner(workspaceId, memory)
     await store.change(
       workspaceId,
       async (transaction) => {

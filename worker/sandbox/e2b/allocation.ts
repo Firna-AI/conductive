@@ -118,7 +118,8 @@ export async function createSandbox(
           templateID: template,
           timeout: input.ttlSeconds,
           autoPause: true,
-          autoPauseMemory: false,
+          // The backstop pause keeps memory, as the idle stop does (design call 21).
+          autoPauseMemory: true,
           autoResume: { enabled: false },
           network: { allowPublicTraffic: false },
           metadata: {

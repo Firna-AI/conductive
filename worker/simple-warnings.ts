@@ -16,6 +16,8 @@ export const SIMPLE_WARNINGS = {
   runner_service_negotiation_unavailable:
     'Service support could not be negotiated. The runner connection continues without services.',
   image_storage_unmeasured: 'The free storage of a build was not measured.',
+  memory_stop_unflushed:
+    'The sandbox did not write its files to its disk before a stop that keeps memory. The stop went on.',
   provider_switch_wake_failed:
     'The provider account switch remains saved for its next image alarm.',
   provider_accounts_invalid:

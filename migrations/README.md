@@ -104,6 +104,7 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Build free storage | `202611261200`–`202611261259` |
 | Faster Continue | `202612021200`–`202612021259` |
 | Instabox adapter | `202612080900`–`202612080959` |
+| Instabox memory stop | `202612081000`–`202612081059` |
 
 ## Key code
 
@@ -689,3 +690,15 @@ Instabox snapshot ID, with its source machine and its state: `pending`,
 `ready`, or `deleted`. A deleted row stays as a tombstone. The migration
 adds only these tables, so the previous Worker keeps working. The
 [Instabox client](../worker/sandbox/instabox/README.md) owns these records.
+
+`202612081000_memory_stops.sql` adds `workspace_memory` and
+`workspace_kept_environments`. A memory row says that the sandbox of a
+workspace can hold the memory of its last stop, with the time `kept_at` of
+the start or the stop that wrote it. The next resume keeps that memory only
+while the workspace token from before `kept_at` is still the live token. A
+kept environment row holds the encrypted environment of an earlier start
+since the last cold boot, so that the output filters hide its secret
+values. Both tables reference `workspaces` with `ON DELETE CASCADE`, so an
+org purge removes their rows. The migration adds only these tables, so the
+previous Worker keeps working.
+[Memory stops](../worker/lifecycle/memory-stops.md) owns them.

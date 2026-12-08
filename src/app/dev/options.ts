@@ -137,6 +137,7 @@ export interface DevOptions {
   signedOut: boolean
   /** The wait before an open workspace stops, or `null` for no stop. */
   stopAfterMs: number | null
+  stopMemory: boolean
   /** What each file upload does. */
   upload: DevUploadMode
   shareSaveFails: boolean
@@ -226,6 +227,7 @@ export function readDevOptions(search: string): DevOptions {
     operator,
     signedOut: params.get('signedOut') === '1',
     stopAfterMs: stopAfter(params.get('stop')),
+    stopMemory: params.get('stopMemory') === '1',
     upload: pick(params, 'upload', UPLOADS) ?? 'ready',
     shareSaveFails: params.get('shareSave') === 'fail',
     skillsSaveFails: params.get('skillsSave') === 'fail',

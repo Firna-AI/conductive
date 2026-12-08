@@ -99,7 +99,7 @@ it('starts the detached supervisor as root and ignores sudo output before its st
 it('does not wake a machine that does not run for a command', async () => {
   const { server, client } = await fixture()
   runningMachine(server)
-  await client.stop('sandbox-one')
+  await client.stop('sandbox-one', 'cold')
 
   await expect(client.runCommand('sandbox-one', 'ls')).rejects.toMatchObject({
     kind: 'conflict',

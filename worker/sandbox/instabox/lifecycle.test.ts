@@ -82,7 +82,7 @@ it('moves the run limit from the server clock and leaves a stopped machine alone
     id: 'sandbox-one',
     state: 'ready',
   })
-  await client.stop('sandbox-one')
+  await client.stop('sandbox-one', 'cold')
   await expect(client.setAutoStop('sandbox-one', 1860)).resolves.toEqual({
     id: 'sandbox-one',
     state: 'archived',
@@ -98,17 +98,17 @@ it('moves the run limit from the server clock and leaves a stopped machine alone
 it('resumes a stopped machine with a new run limit and the current env', async () => {
   const { server, client } = await fixture()
   await client.create(createInput)
-  await expect(client.stop('sandbox-one')).resolves.toEqual({
+  await expect(client.stop('sandbox-one', 'cold')).resolves.toEqual({
     id: 'sandbox-one',
     state: 'archived',
   })
-  await expect(client.stop('sandbox-one')).resolves.toEqual({
+  await expect(client.stop('sandbox-one', 'cold')).resolves.toEqual({
     id: 'sandbox-one',
     state: 'archived',
   })
 
   await expect(
-    client.resume('sandbox-one', { WORKSPACE_TOKEN: 'new-token' }, 900),
+    client.resume('sandbox-one', { WORKSPACE_TOKEN: 'new-token' }, 900, 'cold'),
   ).resolves.toEqual({ id: 'sandbox-one', state: 'ready' })
 
   const [start] = sent(server, 'POST', '/v1/machines/sandbox-one/start')

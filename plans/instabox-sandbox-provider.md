@@ -286,6 +286,29 @@ requirement.
 43. The repository change refusal "Restart the software, then try again."
     becomes "Restart the cloud computer, then try again.", because Restart
     now restarts the cloud computer.
+44. The memory mark of a workspace holds only while the workspace token
+    from before the mark is still live. So Archive, a suspension, and any
+    token revocation make the next resume cold.
+45. At a memory resume, a probe of a ready mark in `/run` of the machine
+    decides whether the memory came back. A machine without it is a cold
+    resume with no notice, which covers `processesPreserved: false`.
+46. The startup script runs in its own unit only on providers that can
+    keep memory. Boat keeps its direct run, because it has no memory
+    resume.
+47. E2B is asked to resume with memory only after a full pause.
+48. The runner reload runs at the ready phase of a memory resume. Its
+    fallback restarts only the runner unit. Turns wait while the
+    workspace shows Starting.
+49. A failed `sync` before a memory stop logs a warning, and the stop goes
+    on.
+50. The cold stop of Restart runs inside the start that follows it, and the
+    workspace shows Starting until that start ends.
+51. An Instabox snapshot save of a paused machine discards its memory
+    first.
+52. The runner reload uses a local socket from `conductive runner
+    memory-resume`, not a runner message. It execs the launcher in place,
+    keeps only the variables of the service start, and installs no
+    release.
 
 ## Blockers outside the repository
 
@@ -441,43 +464,58 @@ the run summaries under `.context/instabox-sandbox-provider/live/`.
 
 Depends on: 2, 5
 
-- [ ] Add a stop mode to `SandboxProvider`: cold or memory. Boat accepts
+- [x] Add a stop mode to `SandboxProvider`: cold or memory. Boat accepts
       only cold.
-- [ ] Use the memory stop for the stops of decision 6 on E2B and Instabox.
-- [ ] Store a mark when a sandbox holds memory. Boot cold at the next
+- [x] Use the memory stop for the stops of decision 6 on E2B and Instabox.
+- [x] Store a mark when a sandbox holds memory. Boot cold at the next
       resume after a stop that decision 6 makes cold. On Instabox, stop
       with `discardMemory: true`, as decision 16 C says. Run `sync` in the
       machine before each memory stop that the Worker starts.
-- [ ] Apply decision 7 at each memory resume: write the env file, and
-      make the runner read its settings again in place. Add the runner
-      message and its generated types with
-      `cargo run -p cnd-runner-interface --example export_bindings`.
-- [ ] Make the output filter hide the values of every start since the
+- [x] Apply decision 7 at each memory resume: write the env file, and
+      make the runner read its settings again in place, with design call
+      52. No runner message changed.
+- [x] Make the output filter hide the values of every start since the
       last cold boot.
-- [ ] Run the startup script in a unit of its own, and apply decision 9
+- [x] Run the startup script in a unit of its own, and apply decision 9
       at each memory resume.
-- [ ] Keep services and their records across a memory stop.
-- [ ] Make Restart of decision 10 A a cold stop and start of the cloud
+- [x] Keep services and their records across a memory stop.
+- [x] Make Restart of decision 10 A a cold stop and start of the cloud
       computer, with design call 41. Keep the automatic restart as it is.
       Update the code READMEs that describe Restart:
       `worker/chat/README.md`, `worker/lifecycle/README.md`,
       `src/previews/README.md`, and `worker/services/README.md`. Update
       `plans/follow-ups/restart-limit-tests-use-the-constant.md`.
-- [ ] Send the new start steps from the Worker and the dev backend, with
-      design call 28.
-- [ ] Apply decision 14 and design calls 30 and 31.
-- [ ] Name `portCookies` and `forwardedHostDomains` in the line about
+- [x] Send the new start steps from the Worker and the dev backend.
+
+## Milestone 7c: Wire fields for the fresh start and the kept programs
+
+Depends on: 7
+
+- [ ] Add the optional field `fresh` to `WorkspaceStart` in
+      `crates/cnd-runner-interface/`, as design call 28 says. The Worker
+      sets it on the start after a Restart.
+- [ ] Add an optional field to `Workspace` that says that the last stop
+      kept the running programs. The Worker fills it for a stopped
+      workspace from the memory mark, for the stopped words of decision
+      13 A.
+- [ ] Regenerate the types with
+      `cargo run -p cnd-runner-interface --example export_bindings`.
+- [x] Apply decision 14 and design calls 30 and 31.
+- [x] Name `portCookies` and `forwardedHostDomains` in the line about
       `preview-ingress-config.json` in `src/shared/README.md`. Check the
       relay `Host` rule in `docs/protocol/terminal-previews-and-desktop.md`
       for the Instabox form: the proxy sends `Host: 127.0.0.1:<port>` and
       the public name in `X-Forwarded-Host`.
-- [ ] Change the service help texts of design call 35.
+- [x] Change the service help texts of design call 35.
+
+Evidence of the Worker part: `.context/instabox-sandbox-provider/m7a-design.md`,
+and the test, mutation, and repeat logs `m7a-*.log` in the same folder.
 
 ## Milestone 8: Services panel and cold restart
 
 Tags: ui
 
-Depends on: 1, 7
+Depends on: 1, 7, 7c
 
 - [ ] Build the services panel states from the mockups.
 - [ ] Build the cold Restart in the header state menu from the mockups.

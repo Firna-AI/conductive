@@ -47,11 +47,15 @@ export function beginningLifecycleStart(
   state: DurableLifecycleState,
   kind: WorkspaceStart['kind'],
   now: number,
+  keepStart = false,
 ): DurableLifecycleState {
   return {
     ...state,
     state: 'starting',
-    start: { kind, startedAt: now, steps: [] },
+    start:
+      keepStart && state.start?.kind === kind
+        ? state.start
+        : { kind, startedAt: now, steps: [] },
     error: null,
     stoppedAt: null,
     nextDiskKeepaliveAt: null,

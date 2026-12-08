@@ -452,6 +452,10 @@ so its default applies.
 - `signedOut=1`: the Worker refuses the session, so the sign-in shows.
 - `stop=<seconds>`: an open workspace stops that many seconds after it
   opens, as a sandbox does that stops while its workspace is open.
+- `stopMemory=1`: that stop keeps the running programs in memory. The next
+  resume shows "Resuming with your files and programs as you left them"
+  and "Keeping your startup script running", as a memory resume does.
+  Restart in the header state shows the steps of a fresh start.
 - `upload=wait|fail`: no part of an upload gets an answer, so each file
   keeps uploading, or the first part of the page fails at each of its
   sends, so its chip fails once, after the waits of its retries of about

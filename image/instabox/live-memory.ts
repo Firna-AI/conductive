@@ -40,14 +40,14 @@ export async function coldFromMemory(
   await resumeAtOnce(provider, id, env, facts)
   const resumeMs = Date.now() - started
   started = Date.now()
-  await retrying(() => provider.stop(id))
+  await retrying(() => provider.stop(id, 'cold'))
   await waitState(provider, id, 'archived')
   const stopMs = Date.now() - started
   facts.memoryResumeMs = resumeMs
   facts.coldStopMs = stopMs
   facts.oldProgramsBoundMs = resumeMs + stopMs
   started = Date.now()
-  await retrying(() => provider.resume(id, env, TTL_SECONDS))
+  await retrying(() => provider.resume(id, env, TTL_SECONDS, 'cold'))
   await waitState(provider, id, 'ready')
   facts.coldResumeMs = Date.now() - started
   const read = await probe(provider, id, 'ticks', [ticks, String(PAUSE_GAP_MS)])

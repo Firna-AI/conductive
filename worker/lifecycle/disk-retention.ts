@@ -139,8 +139,9 @@ export async function keepWorkspaceDisk(
         env.DB,
         workspaceId,
         settings.envVarsCiphertext,
+        'cold',
       )
-      await provider.resume(sandboxId, runtimeEnv, 1_800)
+      await provider.resume(sandboxId, runtimeEnv, 1_800, 'cold')
     }
     await setRetention(env.DB, workspaceId, 'wait')
     return { done: false, error: null }

@@ -92,7 +92,7 @@ export function deletedOrgRetention(
       try {
         const access = await readWorkspaceAccessStop(env.DB, workspaceId)
         if (access) await requireActiveUser(env.DB, access.ownerUserId, orgId)
-        await provider.resume(disk.sandboxId, {}, ttlSeconds)
+        await provider.resume(disk.sandboxId, {}, ttlSeconds, 'cold')
         await ownership.renew()
         if (
           !(await markDiskResumed(
@@ -111,7 +111,7 @@ export function deletedOrgRetention(
         resumeFailure = { error }
       }
       await ownership.renew()
-      await ignoreAlreadyRemoved(() => provider.stop(disk.sandboxId))
+      await ignoreAlreadyRemoved(() => provider.stop(disk.sandboxId, 'cold'))
       await ownership.renew()
       if (
         !(await markResourceStopped(

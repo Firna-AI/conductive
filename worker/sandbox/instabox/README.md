@@ -37,7 +37,7 @@ Its port host is `<port>-<ID without m_>.instabox.tech`.
 | Create | `POST /v1/machines` |
 | Read, run limit, disk | `GET` and `PATCH /v1/machines/{id}` |
 | Delete | `DELETE /v1/machines/{id}`, with `X-Confirm-Delete` |
-| Start and stop | `POST /v1/machines/{id}/start` and `/stop` |
+| Start, stop, and suspend | `POST /v1/machines/{id}/start`, `/stop`, and `/suspend` |
 | Operation | `GET /v1/operations/{id}?wait=25s` |
 | Command | `POST /v1/machines/{id}/exec` |
 | File content | `GET /v1/machines/{id}/files/content` |
@@ -67,9 +67,13 @@ So a retry of the same start gets the same failure, and a new start attempt uses
 `resuming`, and a running machine that is not ready are `provisioning`;
 `stopping`, `suspending`, and `deleting` are `archiving`; `stopped` and
 `suspended` are `archived`; a deleted machine is 404.
-Stop is cold. A machine that refuses a stop because it is stopped, paused, or stopping returns its state.
+A `cold` stop uses `/stop`, and a `memory` stop uses `/suspend`, which keeps the running programs.
+A machine that refuses a stop because it is stopped, paused, or stopping returns its state.
 Resume waits for an operation in progress, starts the machine unless it runs, waits until it is ready,
-moves the run limit, and writes the env file. A start on a paused machine brings back its memory.
+moves the run limit, and writes the env file. A `memory` start on a paused machine brings back its memory.
+A `cold` resume of a paused machine first stops it with `discardMemory: true`, so its old programs never run.
+Instabox accepts that stop only after `storage.synced`, so before it the client answers 503 and the caller tries again.
+A start reports `runtime.processesPreserved`. False means that the paused programs did not come back.
 Delete sends the confirm header, treats 404 as done, waits for the operation, and removes the port tokens.
 
 Instabox has no movable stop deadline. Its `maxRunMinutes` pauses a machine after that much of its
@@ -119,7 +123,7 @@ so the preview relay accepts that form for `instabox.tech`, as the [relay README
 ## Snapshots
 
 The D1 map holds each app snapshot name with its source machine, Instabox ID, and state.
-A save stops a running machine cold first. Its Instabox name is `conductive-<name>`.
+A save stops a running machine cold first, and discards the memory of a paused one. Its Instabox name is `conductive-<name>`.
 Its key is a digest of the account and the name, so a retry replays the first save.
 A row without an ID comes from a lost save reply. `getSnapshot` then gives 404, and the caller saves again.
 Delete replays the save to learn a missing ID, deletes by ID with the confirm header, and keeps a tombstone.

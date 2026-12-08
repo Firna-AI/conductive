@@ -158,7 +158,7 @@ export async function ensureRunning(
 ): Promise<void> {
   const sandbox = await provider.get(id)
   if (sandbox.state !== 'ready')
-    await retrying(() => provider.resume(id, env, TTL_SECONDS))
+    await retrying(() => provider.resume(id, env, TTL_SECONDS, 'memory'))
   await waitState(provider, id, 'ready')
   await retrying(() => provider.setAutoStop(id, TTL_SECONDS))
 }

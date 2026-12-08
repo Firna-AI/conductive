@@ -34,9 +34,14 @@ Provider response domains and URLs never select a credential destination.
 The fixed control routes cover create, detail, delete, pause, connect, timeout,
 sandbox inventory, snapshot create, snapshot inventory, and template delete.
 The client sends `X-API-Key` only to the configured control origin.
-Create sets private traffic and filesystem-only timeout pause.
+Create sets private traffic and a timeout pause that keeps memory, as the idle stop does.
 It disables traffic-triggered resume and sends no workspace env values in provider configuration.
-Explicit resume requests a disk boot. Ordinary reads never wake a paused sandbox.
+A `cold` stop pauses with `memory: false`, and a `memory` stop with `memory: true`.
+A `cold` resume connects with `memory: false`, a disk boot.
+E2B reports a memory pause as `pauseMode: "full"`. A `memory` resume reads the sandbox first, and connects
+with `memory: true` only after such a pause, so a sandbox paused without memory boots from the disk.
+Ordinary reads never wake a paused sandbox.
+No E2B key was available for a live check of the memory pause and its resume.
 
 A D1 claim precedes each possible allocation or snapshot capture.
 An ambiguous outcome uses account and request metadata to recover its identity.

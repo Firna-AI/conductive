@@ -103,11 +103,29 @@ An account that the Worker does not configure throws `ProviderAccountError`
 before any provider request. That error is not a `ProviderError`, so no
 cleanup counts the record of an unknown account as already removed.
 Each switch over the provider kind is exhaustive: the client factory in
-[client.ts](client.ts), and `requiresDiskRestart` in [accounts.ts](accounts.ts).
+[client.ts](client.ts), and `requiresDiskRestart`, `keepsMemory`, and
+`homeDiskPath` in [accounts.ts](accounts.ts).
 The lifecycle and members areas call `requiresDiskRestart` for each check of
 a stopped disk. So a new kind fails the type check until each of them handles
 it. The parser does not switch over the kind: it drops an entry of an unknown
 kind with a warning.
+
+## Stop modes
+
+`stop` and `resume` of `SandboxProvider` take a `StopMode`. A `cold` stop
+ends every process and keeps the disk. A `memory` stop keeps the processes
+for the resume. A `cold` resume boots from the disk, also when the sandbox
+holds memory. A `memory` resume brings that memory back when the sandbox
+holds it. `keepsMemory(kind)` says which kinds can keep memory:
+
+| Kind | Memory stop | Cold resume of a sandbox that holds memory |
+| --- | --- | --- |
+| Boat | Refused with `invalid_request`, because a Boat stop keeps no memory | Not needed |
+| E2B | Pause with `memory: true`, which E2B reports as `pauseMode: "full"` | Connect with `memory: false`, a disk boot |
+| Instabox | `POST /suspend` | `POST /stop` with `discardMemory: true` once the paused state is saved, then a start |
+
+Snapshot saves never keep memory. [Memory stops](../lifecycle/memory-stops.md)
+says which stops of the lifecycle keep memory.
 
 ## The app's Boat account
 

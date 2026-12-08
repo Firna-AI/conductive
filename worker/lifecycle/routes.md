@@ -102,43 +102,61 @@ turn and the branch step use the sender.
 ## Restart
 
 `restartRoute` in [`../app-api/restart.ts`](../app-api/restart.ts) serves
-`POST` at `workspacePaths.restart`. It calls `restartWorkspaceSoftware` of
-[`software-restart.ts`](software-restart.ts), which does these steps:
+`POST` at `workspacePaths.restart`. Restart stops the whole cloud computer
+cold and starts it again, as
+[Restart](../../docs/protocol/restart-the-software.md#restart) requires.
+The route calls `restartWorkspaceComputer` of
+[`computer-restart.ts`](computer-restart.ts), which does these steps:
 
 1. It runs the checks of a resume: an active org, a member, a workspace
-   that is not archived and has a sandbox, and an active owner.
-2. `softwareRestart(id, 'begin')` of the workspace object runs in its
+   that is not archived and has a sandbox, and an active owner. It builds
+   the resume start job with `resumeStartJob` of
+   [`workspace-resume.ts`](workspace-resume.ts).
+2. `softwareRestart(id, 'computer')` of the workspace object runs in its
    lifecycle queue. It refuses a pending Continue and a pending
-   [repository change](repository-change.md#the-reservation). `restartingLifecycle`
-   of [`durable-restart.ts`](durable-restart.ts) refuses each state other
-   than ready, working, input, and unread with HTTP 409 and
-   `workspace_not_running`. Otherwise it shows Starting and stores
-   `softwareRestartAt`.
-3. Outside that queue, the route runs `UPDATE_CHECK_COMMAND` through the
-   Boat `command` route. It starts the unit of the periodic update check,
-   with a limit of 60 seconds. Its result is the `updateCheck` of the reply.
-4. It runs `RESTART_COMMAND`, which restarts the runner under the start
-   lock, so that its pre-start step applies a complete download, and then
-   the preview relay and ttyd. The ttyd command removes the old support
-   marker before the restart. It shares the bounded support probe of a
-   normal start and writes a marker only for confirmed support.
-   It never restarts the terminal shell server. A failed ttyd restart or
-   probe warns and leaves no marker, without failing the command.
-5. When that command fails, `softwareRestart(id, 'fail')` shows the error
-   state with `restart_failed`, and the route answers HTTP 502.
-6. After success, `softwareRestart` asks the workspace object to read the
-   terminal password and support again for the captured sandbox ID and
-   provider account. A failed read, including a missing support marker,
-   warns and keeps the cache, with no failure of Restart or terminal list
-   event. A changed support value commits one full-list
-   `terminals.updated` event with `several` through the list event path.
-   Unchanged support emits no event.
+   [repository change](repository-change.md#the-reservation).
+   `computerRestartLifecycle` of [`durable-restart.ts`](durable-restart.ts)
+   refuses each state other than ready, working, input, and unread with
+   HTTP 409 and `workspace_not_running`. A running turn does not refuse it.
+   Otherwise it shows Starting, with a resume start record whose first
+   step "Ending every program" runs, and stores `softwareRestartAt`.
+3. Outside that queue, the route runs `UPDATE_CHECK_COMMAND`. It starts the
+   unit of the periodic update check, with a limit of 60 seconds. Its
+   result is the `updateCheck` of the reply.
+4. The route queues the resume start job with `restart: 'stop'` and the
+   `restart` intent. The admission accepts it only while the state that
+   step 2 wrote stands, and the start keeps that start record. The job has
+   the 20-minute limit of each start. A job that the admission refuses
+   gets `softwareRestart(id, 'fail')` and HTTP 409.
+5. The first machine phase of that start, in
+   [`restart-stop.ts`](restart-stop.ts), clears the memory mark and runs
+   the cleanup of each cold stop once: the turns end as stopped, queued
+   messages stay, and the services, their records, and the previews end.
+   It then stops the sandbox cold, and waits until the provider shows it
+   stopped. The start then resumes it cold, with the steps "Starting fresh
+   with your files" and "Applying your startup script".
+6. A failed start shows the error state with
+   `restartCopy.computerFailed`, except a start that passes its time limit,
+   which names the limit. Try again then resumes the workspace.
 
-`readyLifecycle` clears `softwareRestartAt` when the new runner is ready.
-A turn end keeps Starting meanwhile. The alarm ends a restart whose runner
-is not ready after `SOFTWARE_RESTART_LIMIT_MS` with the same error state.
-Try again then resumes the workspace. The start skips the provider resume
-of a running sandbox. The commands hold no user input.
+`softwareRestartAt` covers only steps 2 to 4: the alarm ends a Restart
+whose start was never admitted after `SOFTWARE_RESTART_LIMIT_MS`, with
+`restart_failed` and the same words.
+The `begin` and `terminal` steps of `softwareRestart` serve the earlier
+Worker, whose Restart restarted only the app's software, while a deploy
+runs. The [automatic restart](workspace-object.md#automatic-restart) keeps
+that software restart: `runSoftwareRestart` of
+[`software-restart.ts`](software-restart.ts) runs `RESTART_COMMAND`, which
+restarts the runner under the start lock, so that its pre-start step
+applies a complete download, and then the preview relay and ttyd. The ttyd
+command removes the old support marker before the restart. It shares the
+bounded support probe of a normal start and writes a marker only for
+confirmed support. It never restarts the terminal shell server. After a
+software restart, `refreshAfterRestart` reads the terminal password and
+support again for the captured sandbox ID and provider account. A failed
+read, including a missing support marker, warns and keeps the cache. A
+changed support value commits one full-list `terminals.updated` event with
+`several` through the list event path. The commands hold no user input.
 
 ## Input activity
 

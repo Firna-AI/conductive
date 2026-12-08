@@ -91,7 +91,7 @@ it('recovers an accepted create after its caller closes and the actor restarts',
       orgId: fixture.org.id,
       workspaceId: id,
     }
-    await stopWorkspaceSandbox(context)
+    await stopWorkspaceSandbox(context, 'cold')
     await endpoint.lifecycleStopped()
     const base = actor.lastAccepted()
     if (!base) throw new Error('Missing accepted create')
@@ -111,7 +111,7 @@ it('recovers an accepted create after its caller closes and the actor restarts',
       if (job?.phase === 'startup' && job.processId !== null) break
       await actor.advance()
     }
-    await stopWorkspaceSandbox(context)
+    await stopWorkspaceSandbox(context, 'cold')
     await endpoint.lifecycleStopped()
     await actor.advance()
     expect(await actor.wait()).toMatchObject({
@@ -147,7 +147,7 @@ it('recovers an accepted create after its caller closes and the actor restarts',
       await cancelled.advance()
     }
     const cancelledContext = { ...context, workspaceId: cancelledId }
-    await stopWorkspaceSandbox(cancelledContext)
+    await stopWorkspaceSandbox(cancelledContext, 'cold')
     await fixture.runtime.workspace(cancelledId).lifecycleStopped()
     await cancelled.advance()
     expect(await cancelled.wait()).toMatchObject({

@@ -77,7 +77,7 @@ function terminalReads(
 }
 
 it('refreshes support and the password after an early runner ready, and commits exactly one ordered full-list event', async () => {
-  const { fixture, actor, workspaceId, restart, lifecycle } =
+  const { fixture, actor, workspaceId, softwareRestart, lifecycle } =
     await readyWorkspace(fixtureForTest())
   const { env } = fixture.runtime
   const secondId = '0123456789abcdef0123456789abcdef'
@@ -112,7 +112,7 @@ it('refreshes support and the password after an early runner ready, and commits 
     if (command === RESTART_COMMAND)
       await actor.endpoint().reportRunnerLifecycle({ type: 'runner.ready' })
   }
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect((await lifecycle())?.state).toBe('ready')
   expect(reads).toEqual([`${TERMINAL_RUNTIME_VIEW}/password`, markerPath])
   expect(await terminalPassword(env, workspaceId, 'bx_1', 'boat')).toBe(
@@ -139,12 +139,12 @@ it('refreshes support and the password after an early runner ready, and commits 
 })
 
 it('refreshes the password without a terminal event when support stays the same', async () => {
-  const { fixture, actor, workspaceId, restart } =
+  const { fixture, actor, workspaceId, softwareRestart } =
     await readyWorkspace(fixtureForTest())
   const before = await actor.native.api.controls.eventNumber(workspaceId)
   terminalReads(fixture, '0\n')
   fixture.boat.terminalPassword = 'c'.repeat(64)
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect(
     await terminalPassword(fixture.runtime.env, workspaceId, 'bx_1', 'boat'),
   ).toBe('c'.repeat(64))
@@ -159,7 +159,7 @@ it('refreshes the password without a terminal event when support stays the same'
 })
 
 it('caches one-terminal support after an older release writes zero, and publishes the change', async () => {
-  const { fixture, actor, workspaceId, restart } =
+  const { fixture, actor, workspaceId, softwareRestart } =
     await readyWorkspace(fixtureForTest())
   const { env } = fixture.runtime
   await cacheTerminalPassword(
@@ -171,7 +171,7 @@ it('caches one-terminal support after an older release writes zero, and publishe
   )
   terminalReads(fixture, '0\n')
   const before = await actor.native.api.controls.eventNumber(workspaceId)
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect(await terminalSeveral(env, workspaceId, 'bx_1', 'boat')).toBe(false)
   expect(
     (await actor.native.api.controls.history(workspaceId, before)).events
@@ -199,7 +199,7 @@ it('caches one-terminal support after an older release writes zero, and publishe
 it.each(['password', 'marker', 'missing marker'] as const)(
   'keeps cached credentials and support and warns when the %s read fails, without failing Restart',
   async (fail) => {
-    const { fixture, actor, workspaceId, restart } =
+    const { fixture, actor, workspaceId, softwareRestart } =
       await readyWorkspace(fixtureForTest())
     const { env } = fixture.runtime
     await cacheTerminalPassword(
@@ -213,7 +213,7 @@ it.each(['password', 'marker', 'missing marker'] as const)(
     fixture.boat.terminalPassword = 'c'.repeat(64)
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const before = await actor.native.api.controls.eventNumber(workspaceId)
-    expect(await restart()).toEqual({ updateCheck: 'ok' })
+    expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
     expect(await terminalSeveral(env, workspaceId, 'bx_1', 'boat')).toBe(true)
     expect(await terminalPassword(env, workspaceId, 'bx_1', 'boat')).toBe(
       'b'.repeat(64),
@@ -238,7 +238,7 @@ it.each(['password', 'marker', 'missing marker'] as const)(
 it.each(["sandbox_id = 'bx_replacement'", "provider_account = 'boat-second'"])(
   'does not refresh a replacement sandbox or provider account after Restart: %s',
   async (change) => {
-    const { fixture, actor, workspaceId, restart } =
+    const { fixture, actor, workspaceId, softwareRestart } =
       await readyWorkspace(fixtureForTest())
     const reads = terminalReads(fixture, '1\n')
     const before = await actor.native.api.controls.eventNumber(workspaceId)
@@ -251,7 +251,7 @@ it.each(["sandbox_id = 'bx_replacement'", "provider_account = 'boat-second'"])(
           .bind(workspaceId)
           .run()
     }
-    expect(await restart()).toEqual({ updateCheck: 'ok' })
+    expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
     expect(reads).toEqual([])
     expect(
       await terminalSeveral(fixture.runtime.env, workspaceId, 'bx_1', 'boat'),

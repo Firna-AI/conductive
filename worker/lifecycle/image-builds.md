@@ -191,9 +191,12 @@ step saved.
 The save step of each build and refresh measures the free storage of the
 image, as [The org image](../../docs/protocol/org-image.md#the-org-image)
 requires. While the job has no snapshot name, `measureImageStorage` in
-[`image-storage.ts`](image-storage.ts) runs `df` on `/` after the command
-journals are removed. The root file system is available before the home
-folder restore ends. Build sandboxes get no disk line variable or hold.
+[`image-storage.ts`](image-storage.ts) runs `df` on the disk that holds
+the home folder after the command journals are removed. `homeDiskPath` in
+[`accounts.ts`](../sandbox/accounts.ts) names it: `/` on Boat and E2B, and
+the grown `/data` disk on Instabox. On Boat, the root file system is
+available before the home folder restore ends. Build sandboxes get no disk
+line variable or hold.
 `saveImageStorage` writes the raw "Size", "Avail", and "Used" bytes to
 `image_builds.storage_total_bytes`, `storage_free_bytes`, and
 `storage_root_used_bytes`. A repeat of the step writes the same columns

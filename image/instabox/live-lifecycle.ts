@@ -71,12 +71,17 @@ export async function coldCycle(
     "exec /usr/bin/python3 -c 'import signal; signal.pause()'",
   )
   let started = Date.now()
-  await retrying(() => provider.stop(id))
+  await retrying(() => provider.stop(id, 'cold'))
   await waitState(provider, id, 'archived')
   facts.stopMs = Date.now() - started
   started = Date.now()
   await retrying(() =>
-    provider.resume(id, { CONDUCTIVE_LIVE_PROBE: 'resumed' }, TTL_SECONDS),
+    provider.resume(
+      id,
+      { CONDUCTIVE_LIVE_PROBE: 'resumed' },
+      TTL_SECONDS,
+      'cold',
+    ),
   )
   await waitState(provider, id, 'ready')
   facts.resumeMs = Date.now() - started
@@ -146,7 +151,7 @@ export async function resumeAtOnce(
   facts: Facts,
 ): Promise<void> {
   try {
-    await provider.resume(id, env, TTL_SECONDS)
+    await provider.resume(id, env, TTL_SECONDS, 'memory')
     facts.cooldown = false
   } catch (error) {
     if (!(
@@ -157,7 +162,7 @@ export async function resumeAtOnce(
     facts.cooldown = true
     facts.cooldownRetryAfterSeconds = error.retryAfterSeconds
     await sleep(Math.min(1_800, error.retryAfterSeconds ?? 60) * 1000)
-    await retrying(() => provider.resume(id, env, TTL_SECONDS))
+    await retrying(() => provider.resume(id, env, TTL_SECONDS, 'memory'))
   }
   await waitState(provider, id, 'ready')
 }

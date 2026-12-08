@@ -13,6 +13,7 @@ export type InstaboxRoute =
         | 'deleteMachine'
         | 'startMachine'
         | 'stopMachine'
+        | 'suspendMachine'
         | 'exec'
         | 'fileContent'
         | 'publishPort'
@@ -61,6 +62,8 @@ function machineRoute(
       return { method: 'POST', path: `${base}/start` }
     case 'stopMachine':
       return { method: 'POST', path: `${base}/stop` }
+    case 'suspendMachine':
+      return { method: 'POST', path: `${base}/suspend` }
     case 'exec':
       return { method: 'POST', path: `${base}/exec` }
     case 'fileContent':

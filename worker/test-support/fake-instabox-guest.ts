@@ -36,6 +36,10 @@ export class FakeInstaboxGuest {
   nextJobId = 1234
   chunkBytes = 0
   response: (() => Response) | null = null
+  /** Each shell command that ran, in order. */
+  readonly commands: string[] = []
+  /** The result of a shell command that a test scripts, else `result`. */
+  respond: ((command: string) => CommandResult | undefined) | null = null
 
   exec(body: Record<string, unknown>, streamed: boolean): Response {
     if (this.response) return this.response()
@@ -62,24 +66,26 @@ export class FakeInstaboxGuest {
       })
     }
     if (!streamed) throw new Error('The fake runs only cat without a stream.')
-    if (typeof body.cmd === 'string') return this.command()
+    if (typeof body.cmd === 'string') return this.command(body.cmd)
     return this.helper(record(JSON.parse(text(argv.at(-1)))), text(body.stdin))
   }
 
-  private command(): Response {
+  private command(command: string): Response {
+    this.commands.push(command)
+    const result = this.respond?.(command) ?? this.result
     return fakeInstaboxEvents(
       [
-        ...(this.result.stdout
-          ? [{ event: 'stdout' as const, data: { data: this.result.stdout } }]
+        ...(result.stdout
+          ? [{ event: 'stdout' as const, data: { data: result.stdout } }]
           : []),
-        ...(this.result.stderr
-          ? [{ event: 'stderr' as const, data: { data: this.result.stderr } }]
+        ...(result.stderr
+          ? [{ event: 'stderr' as const, data: { data: result.stderr } }]
           : []),
         {
           event: 'exit',
           data: {
-            exitCode: this.result.exitCode ?? 0,
-            timedOut: this.result.timedOut,
+            exitCode: result.exitCode ?? 0,
+            timedOut: result.timedOut,
           },
         },
       ],

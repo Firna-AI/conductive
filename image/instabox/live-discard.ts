@@ -57,7 +57,12 @@ export async function discardMemory(
   facts.discardStopMs = Date.now() - started
   started = Date.now()
   await retrying(() =>
-    provider.resume(id, { CONDUCTIVE_LIVE_PROBE: 'discard' }, TTL_SECONDS),
+    provider.resume(
+      id,
+      { CONDUCTIVE_LIVE_PROBE: 'discard' },
+      TTL_SECONDS,
+      'cold',
+    ),
   )
   await waitState(provider, id, 'ready')
   facts.coldResumeMs = Date.now() - started

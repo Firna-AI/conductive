@@ -176,7 +176,7 @@ export class WorkspaceChat {
       workspaceId: () => this.binding.id,
       bind: (id) => this.binding.bind(id),
       publish: (events) => this.publish(events),
-      closeRunner: (id) => this.runner.stop(id),
+      closeRunner: (id, memory) => this.runner.stop(id, memory),
       closeRunnerAfterRestartFailure: () => this.closeRunner(),
       flushRunner: () => this.runner.flush(),
     })

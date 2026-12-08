@@ -32,12 +32,18 @@ export interface WorkspacePlatform {
   admitFirstMessage?(
     input: Parameters<WorkspaceLifecycleEndpoint['initializeLifecycle']>[0],
   ): Promise<void>
+  /**
+   * After the sandbox stopped. `memory`: the stop kept the running programs,
+   * so the services and their records stay for the resume.
+   */
   stopped?(
     workspaceId: string,
     keepQueued?: boolean,
     restartFailed?: boolean,
+    memory?: boolean,
   ): Promise<void>
-  stopping?(workspaceId: string): Promise<void>
+  /** Before the app stops the sandbox, with the same `memory` meaning. */
+  stopping?(workspaceId: string, memory?: boolean): Promise<void>
   deviceWaiting?(workspaceId: string): Promise<boolean>
   readChatRecovery?(workspaceId: string): Promise<WorkspaceChatRecovery>
   chatRecovered?(): void

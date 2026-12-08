@@ -6,6 +6,7 @@ import type {
   ProviderAllocationMode,
   SandboxProvider,
   SandboxStart,
+  StopMode,
 } from '../provider'
 import { ResponseBudget } from '../machine/budgets'
 import { readFileInfo } from '../machine/file-content'
@@ -65,14 +66,19 @@ export class InstaboxClient implements SandboxProvider {
     return getSandbox(this.context, sandboxId)
   }
 
-  async stop(sandboxId: string) {
+  async stop(sandboxId: string, mode: StopMode) {
     this.requireActive()
-    return stopSandbox(this.context, sandboxId)
+    return stopSandbox(this.context, sandboxId, mode)
   }
 
-  async resume(id: string, env: Record<string, string>, ttl: number) {
+  async resume(
+    id: string,
+    env: Record<string, string>,
+    ttl: number,
+    mode: StopMode,
+  ) {
     this.requireActive()
-    await startSandbox(this.context, id)
+    await startSandbox(this.context, id, mode)
     const sandbox = await setRunLimit(this.context, id, ttl)
     await writeEnvironment(this.context, id, env)
     return sandbox

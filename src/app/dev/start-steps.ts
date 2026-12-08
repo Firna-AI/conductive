@@ -3,6 +3,7 @@ import type { WorkspaceStart } from '../../shared/generated/WorkspaceStart'
 import type { Repository } from '../../shared/org-settings'
 import type { WorkspaceResponse } from '../../shared/workspaces'
 import { changeWorkspace, requireWorkspace, type DevBackend } from './backend'
+import { RouteError } from './router'
 import type { OrgState } from './state'
 
 /** The time from the start of one step to the start of the next one. */
@@ -18,6 +19,28 @@ interface PlannedStep {
 const resumePlan: readonly PlannedStep[] = [
   { id: 'restore', label: 'Resuming with your files as you left them' },
 ]
+
+/**
+ * A resume after a stop that kept the running programs in memory. The
+ * programs of the startup script still run, so it keeps them running.
+ */
+const memoryResumePlan: readonly PlannedStep[] = [
+  {
+    id: 'restore',
+    label: 'Resuming with your files and programs as you left them',
+  },
+  { id: 'startup', label: 'Keeping your startup script running' },
+]
+
+/** The start after Restart, which ends every program first. */
+const restartPlan: readonly PlannedStep[] = [
+  { id: 'stop', label: 'Ending every program' },
+  { id: 'restore', label: 'Starting fresh with your files' },
+  { id: 'startup', label: 'Applying your startup script' },
+]
+
+/** The states whose header state offers Restart, as the Worker checks. */
+const RESTARTABLE = new Set(['ready', 'working', 'input', 'unread'])
 
 /** A new workspace starts from the org image, fetches, and makes its branch. */
 export function createPlan(
@@ -157,9 +180,36 @@ export function resumeWorkspace(
   if (current.state !== 'stopped' && current.state !== 'error' && !stuck) {
     return
   }
-  runStart(backend, org, workspaceId, 'resume', resumePlan)
+  // A stop that kept memory brings the programs back once.
+  const plan = org.memory.delete(workspaceId) ? memoryResumePlan : resumePlan
+  runStart(backend, org, workspaceId, 'resume', plan)
   // The time of a change keeps the last one as its minimum, as the Worker
   // does, so a Resume orders after the Restore of the same tick.
+  changeWorkspace(backend, org, {
+    ...current,
+    state: 'starting',
+    updatedAt: Math.max(backend.now(), current.updatedAt),
+  })
+}
+
+/**
+ * Restart in the header state: a cold stop and a fresh start of the cloud
+ * computer, as a resume. The Worker refuses another state with 409.
+ */
+export function restartWorkspace(
+  backend: DevBackend,
+  org: OrgState,
+  workspaceId: string,
+): void {
+  const current = requireWorkspace(org, workspaceId)
+  if (!RESTARTABLE.has(current.state))
+    throw new RouteError(
+      409,
+      'workspace_not_running',
+      'The cloud computer is not running. Open the workspace and try again.',
+    )
+  org.memory.delete(workspaceId)
+  runStart(backend, org, workspaceId, 'resume', restartPlan)
   changeWorkspace(backend, org, {
     ...current,
     state: 'starting',
@@ -185,6 +235,7 @@ export function stopLater(
     }
     cancelStart(org, workspaceId)
     org.starts.set(workspaceId, { start: null, error: null })
+    if (backend.state.stopMemory) org.memory.add(workspaceId)
     changeWorkspace(backend, org, { ...current, state: 'stopped' })
   }, wait)
 }

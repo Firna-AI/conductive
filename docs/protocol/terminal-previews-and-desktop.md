@@ -193,7 +193,11 @@ adds terminal tabs to the Terminal tool, as [Terminal](terminal.md) says.
   preview hold for each request that the file server answers.
 - The preview relay answers only a request that reaches it through the
   private address of its own port. It takes no connection from another
-  machine. It refuses each request whose `Host` names another address.
+  machine. It refuses each request that names another address.
+- A request names its address in `Host`. The Instabox port proxy sends
+  `Host: 127.0.0.1:<port>` and names the private address in
+  `X-Forwarded-Host`, so for Instabox's port domain the relay accepts that
+  pair, with one `X-Forwarded-Host` that names its own address.
 - Reason: a dev server checks `Host` to stop DNS rebinding. It often
   listens only on a loopback address. The relay must not open a way past
   either protection.

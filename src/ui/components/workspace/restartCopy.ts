@@ -31,5 +31,8 @@ export const restartCopy = {
   updateCheckFailed: "Couldn't check for updates.",
   updateCheckFailedBody: 'The restart uses the installed software.',
   failedToast: "Couldn't restart.",
+  /** A failed automatic restart, which restarts only the app's software. */
   failed: "The software didn't restart. Try again.",
+  /** A failed Restart of the whole cloud computer (design call 42). */
+  computerFailed: "The cloud computer didn't restart. Try again.",
 } as const

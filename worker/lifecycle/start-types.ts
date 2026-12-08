@@ -9,6 +9,8 @@ import type { SavedScript } from './saved-script'
 import type { ProviderRetryState } from './provider-retry'
 import type { FirstWorkspaceMessage } from './workspace-runtime'
 import type { StartAfterStop } from './start-after-stop'
+import type { StopMode } from '../sandbox/provider'
+import type { KeptMemory } from './memory-resume'
 
 interface WorkspaceStartData {
   workspaceId: string
@@ -50,6 +52,19 @@ interface WorkspaceStartData {
   deadlineAt?: number
   waitStartedAt?: number
   autoStopSetAt?: number
+  /**
+   * A resume keeps the memory of the last stop, or boots cold. The first
+   * machine phase chooses it once, before the start renews a token.
+   */
+  resumeMode?: StopMode
+  /** What a resume with memory found in the ready machine. */
+  keptMemory?: KeptMemory
+  /**
+   * The start after Restart (instabox decision 10 A): `stop` ends every
+   * program with a cold stop, `stopping` waits for it, then `start` boots
+   * the computer cold.
+   */
+  restart?: 'stop' | 'stopping' | 'start'
 }
 
 /** Admission intent is transient. Saved starts always continue their progress. */
@@ -57,6 +72,7 @@ export type WorkspaceStartIntent =
   | { kind: 'continue' }
   | { kind: 'retry-failed-create' }
   | { kind: 'resume-retained-create' }
+  | { kind: 'restart' }
 
 export type WorkspaceMachinePhase =
   | 'machine'

@@ -291,9 +291,12 @@ a revoked ID again. The Preview tool hides revoked previews by their ID.
 The git credential payload is not defined yet.
 [GitHub tokens](../../docs/protocol/tokens-and-secrets.md#github-tokens) states its rule.
 
-`preview-ingress-config.json` holds the private relay metadata path and the
-E2B private header names. `preview-ingress.ts` reads it for the Worker, and
-the Rust preview relay embeds it. The generated `PreviewIngressIdentity`
+`preview-ingress-config.json` holds the private relay metadata path, the
+E2B private header names, `portCookies` with the port cookie of each
+provider that the proxies and the relay strip, and `forwardedHostDomains`
+with the port domains whose proxy names the public host in
+`X-Forwarded-Host`. `preview-ingress.ts` reads it for the Worker, and the
+Rust preview relay embeds it. The generated `PreviewIngressIdentity`
 type gives the shape of the record. This file transport stays on sandbox
 tmpfs between the Worker and the preview relay. It carries the exact
 per-target outer alias and no credential.

@@ -2,7 +2,7 @@ import { ProviderError } from '../errors'
 import type { SavedSnapshot } from '../provider'
 import type { InstaboxContext } from './context'
 import { invalidResponse, pendingOperation } from './errors'
-import { stopSandbox } from './lifecycle'
+import { discardMemory, stopSandbox } from './lifecycle'
 import { getMachine } from './operations'
 import { readSnapshot } from './parsers'
 import {
@@ -63,13 +63,18 @@ async function deleteProviderSnapshot(
   }
 }
 
-/** A cold stop before each save, so that no snapshot misses an unflushed write. */
+/**
+ * A cold stop before each save, so that no snapshot misses an unflushed
+ * write or holds memory. A machine that the backstop paused loses that
+ * memory first.
+ */
 async function stopForSave(context: InstaboxContext, id: string) {
   let machine = await getMachine(context, id)
   if (machine.state === 'running') {
-    await stopSandbox(context, id)
+    await stopSandbox(context, id, 'cold')
     machine = await getMachine(context, id)
-  }
+  } else if (machine.state === 'suspended')
+    machine = await discardMemory(context, machine)
   if (machine.state !== 'stopped') pendingOperation()
 }
 

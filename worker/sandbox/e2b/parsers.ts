@@ -23,6 +23,18 @@ export function readSandbox(value: unknown, expected: string): Sandbox {
   return invalidResponse()
 }
 
+/** The pause mode of a paused sandbox, or null for one that runs. */
+export function readPauseMode(
+  value: unknown,
+  expected: string,
+): 'full' | 'filesystem' | null {
+  readSandbox(value, expected)
+  if (!isRecord(value) || value.state !== 'paused') return null
+  return value.pauseMode === 'full' || value.pauseMode === 'filesystem'
+    ? value.pauseMode
+    : null
+}
+
 export function readAccess(value: unknown, expected?: string) {
   if (!isRecord(value)) return invalidResponse()
   return {

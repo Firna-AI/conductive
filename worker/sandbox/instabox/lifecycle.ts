@@ -1,4 +1,4 @@
-import type { Sandbox } from '../provider'
+import type { Sandbox, StopMode } from '../provider'
 import { ProviderError } from '../errors'
 import type { InstaboxContext } from './context'
 import { pendingOperation } from './errors'
@@ -28,12 +28,13 @@ export async function getSandbox(
 
 async function change(
   context: InstaboxContext,
-  operation: 'startMachine' | 'stopMachine',
+  operation: 'startMachine' | 'stopMachine' | 'suspendMachine',
   id: string,
+  body: Record<string, unknown> = {},
 ) {
   const reply = await context.control.json(
     { operation, machineId: id },
-    { body: {}, idempotencyKey: crypto.randomUUID() },
+    { body, idempotencyKey: crypto.randomUUID() },
   )
   return readOperation(reply.value)
 }
@@ -51,15 +52,25 @@ async function settle(
   return getMachine(context, machine.id)
 }
 
-/** A cold stop: programs end and files stay. */
+/**
+ * A cold stop ends the programs and keeps the files. A memory stop suspends
+ * the machine with its running programs, so a later start brings them back.
+ */
 export async function stopSandbox(
   context: InstaboxContext,
   id: string,
+  mode: StopMode,
 ): Promise<Sandbox> {
   try {
     const operation = await awaitOperation(
       context,
-      (await change(context, 'stopMachine', id)).id,
+      (
+        await change(
+          context,
+          mode === 'memory' ? 'suspendMachine' : 'stopMachine',
+          id,
+        )
+      ).id,
       1,
     )
     requireSucceeded(operation)
@@ -78,13 +89,40 @@ export async function stopSandbox(
 }
 
 /**
- * Boots a machine that does not run and waits until it is ready. A start on
- * a paused machine brings back its memory. A machine that is still booting
- * after the wait gives 503, and the caller tries again.
+ * Ends the saved memory of a paused machine without a resume, so that its
+ * old programs never run again (instabox decision 16 C). Instabox accepts
+ * it only after the paused state is saved, so the caller tries again until
+ * then.
+ */
+export async function discardMemory(
+  context: InstaboxContext,
+  machine: InstaboxMachine,
+): Promise<InstaboxMachine> {
+  if (machine.synced === false) return pendingOperation()
+  const operation = await awaitOperation(
+    context,
+    (
+      await change(context, 'stopMachine', machine.id, {
+        discardMemory: true,
+      })
+    ).id,
+    START_POLLS,
+  )
+  requireSucceeded(operation)
+  if (operation.state !== 'succeeded') return pendingOperation()
+  return operationMachine(context, operation)
+}
+
+/**
+ * Boots a machine that does not run and waits until it is ready. A `memory`
+ * start on a paused machine brings back its memory. A `cold` start first
+ * discards that memory, so the machine boots from its disks. A machine that
+ * is still booting after the wait gives 503, and the caller tries again.
  */
 export async function startSandbox(
   context: InstaboxContext,
   id: string,
+  mode: StopMode,
 ): Promise<InstaboxMachine> {
   let machine = await settle(
     context,
@@ -93,6 +131,8 @@ export async function startSandbox(
   )
   if (machine.state === 'deleting' || machine.state === 'deleted')
     throw new ProviderError('not_found', 404)
+  if (mode === 'cold' && machine.state === 'suspended')
+    machine = await discardMemory(context, machine)
   if (machine.state !== 'running') {
     const operation = await awaitOperation(
       context,
