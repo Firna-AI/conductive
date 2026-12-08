@@ -14,5 +14,6 @@ mod repository {
     mod stacked_base_tests;
     mod stat_tests;
     mod support;
+    mod watch_support;
     mod watch_tests;
 }
