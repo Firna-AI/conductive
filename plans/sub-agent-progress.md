@@ -425,10 +425,10 @@ Design calls of the app milestone, 2026-12-08:
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests, the Rust checks, and the complete gate named
+- [x] Run the targeted tests, the Rust checks, and the complete gate named
       in `CLAUDE.md`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
