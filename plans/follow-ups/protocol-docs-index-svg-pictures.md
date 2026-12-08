@@ -14,6 +14,7 @@
   - The entry for "Pictures in file tabs", the page `docs/protocol/file-pictures.md`, says: "the PNG, JPEG, GIF, and WebP files that a file tab shows as a picture, the zoom bar, the expanded view, and the cases that show no picture".
   - Since commit `9c2f1198a` (pull request #710, 1 December 2026), `docs/protocol/file-pictures.md` says at line 17: "A PNG, JPEG, GIF, WebP, or SVG file up to the read limit shows as a picture". Its section "SVG files", at line 65, adds the switch between Preview and Source in the tab of an SVG file.
   - The entry beside it, for "HTML file preview", names its switch between Preview and Source.
+  - Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` added an entry for "Repository watch", the page `docs/protocol/repository-watch.md`, to the same list, after the entry for "File reports" and its child entry. The entry for "Pictures in file tabs" stays at lines 108 to 110.
 - **Problem:** The index entry leaves out SVG and the Preview and Source switch of an SVG file, so it contradicts the page that it describes.
 - **Impact if no action:** A reader of the index can think that a file tab shows no SVG file as a picture.
 - **Root question:** How does the index entry stay true when the list of picture types changes?
@@ -23,7 +24,6 @@
 - **Left out:** A check of the index against the pages, because no command checks doc prose, and the `testing` skill gives doc prose no test. Only two real choices exist: copy the list or point to it.
 - **Wider fix:** None, because the `documentation` skill already holds the rule for this class: "Each fact lives in one place. Other docs link to it."
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/unreadable-folder-watch-requirement.md`: its option D adds an entry to the same index file, beside this entry. Cal chose that option D on 7 December 2026.
 - **Recommendation:** B. It keeps the list of types in one place, as the `documentation` skill asks, so the entry cannot drift again.
 - **Action:** fix after merge, apply B, because Cal chose it on 7 December 2026.
 - **Answer:** On 7 December 2026, Cal chose the recommended option, B. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

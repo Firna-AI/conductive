@@ -17,6 +17,7 @@
 - **Left out:** Dropping live content loses facts. Compacting lines does not improve the guides and breaks the file-length rule. A new Markdown gate would require approval and would not split the content.
 - **Wider fix:** Already in force. The documentation skill gives content homes, short pages, and pointer sections. No new gate or test is needed.
 - **Previous examples:** Main shortened `src/app/README.md` through `key-code.md`. It split mockup design into `design-chat.md` and `design-operator.md`, and the catalogue into `catalogue-operator.md`. It split `src/marketing/README.md` into linked picture, legal, comparison, and authoring guides. It also split `worker/operator/README.md` into overview, waitlist, and test guides. Those five earlier overlong-guide observations are closed. `docs/architecture/components.md` and `worker/chat/access.md` also preserve content moved from parent guides.
+- **Related:** `plans/follow-ups/runner-readme-length.md`: the same length rule for the runner crate README, with the same split fix. Its option D, a length check for Markdown files, would cover this item too.
 - **Recommendation:** A. It preserves the documentation while giving each topic a shorter home.
 - **Action:** fix after merge, apply A, because the existing long-guide structure is outside the pull request action diff.
 

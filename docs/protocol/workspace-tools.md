@@ -119,21 +119,14 @@ decision of the change that reads Markdown with one parser, as
   [The tab row](agents-and-sessions.md#the-tab-row) says.
 - A right click on a row of All files or Changes opens its row menu, with
   Add to chat and Copy path, as [File row menu](file-row-menu.md) says.
-- The agent runner watches the repository and reports both lists.
-  Branch changes count uncommitted and untracked work too.
-- The report of the branch changes also gives the number of commits of
-  the current branch that no remote branch holds. The pull request bar
-  counts them as local work, as [Actions](github-banner.md#actions) says.
-- After a start from a saved snapshot, the runner watches the live
-  repository folder again when the app sees the end of the restore, and it
-  scans the repository once. It uses the same signal as the terminal, as
-  [The shell](terminal-shell.md#the-shell) says.
-- Reason: a watch made before the restore ends stays on the old view of the
-  disk, so the lists stop updating. A file that the provider writes inside
-  the sandbox at the end of its restore was rejected, because the provider
-  does not document it and can change it. A timer that compares the
-  identity of the folder was rejected, because the app already has a
-  documented signal for the end of the restore.
+- Branch changes count uncommitted and untracked work too. The report of
+  the branch changes also gives the number of commits of the current
+  branch that no remote branch holds. The pull request bar counts them as
+  local work, as [Actions](github-banner.md#actions) says.
+- [Repository watch](repository-watch.md) states how the agent runner
+  watches the repository, so that both lists update live. It covers the
+  watch after a restore, the folders that the runner cannot read, and a
+  watch that fails.
 - [File reports](file-reports.md) states the limits, the omitted totals,
   the parts, the revisions, and the repairs of the runner's reports of
   both lists.
