@@ -535,11 +535,10 @@ Depends on: 1, 7, 7c
       It always asks first. Change `restartCopy.failed` to "The cloud
       computer didn't restart. Try again." for the manual Restart only, as
       design call 42 says. The shared copy already shows the new words, so
-      the branch must not merge before this TODO.
+      the branch must not merge before this TODO. Show a refused restart
+      in a toast: "Couldn't restart the cloud computer."
 - [ ] Change the repository change refusal words of design call 43, in
       the code, `docs/protocol/repository-change.md`, and the guides.
-      Show a refused restart in a toast: "Couldn't restart the cloud
-      computer."
 - [ ] Change the copy of decisions 11 and 12.
 
 ## Milestone 9: Verification, commit, review, and pull request
