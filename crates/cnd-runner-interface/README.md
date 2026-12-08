@@ -71,6 +71,12 @@ Workspace details give the parent entry, stored depth, and direct children.
 of an archived workspace and its original Restore cutoff. Its deserializer
 reads a null, malformed, or future value as absent, so older and newer
 records still decode.
+`Workspace.programsKept` is optional. Each read and reply of the Worker
+sets it for a stopped workspace: true when the last stop kept the running
+programs for the next resume. Other states and older Workers omit it.
+`WorkspaceStart.fresh` is optional. The start after Restart sets it to
+true and keeps the kind `resume`, because older apps accept only `create`
+and `resume`. Other starts and runner reports omit it.
 Create, list, and move requests accept an optional parent ID.
 Move requests can instead name the top level. Their section ID is optional
 when the request gives a target.

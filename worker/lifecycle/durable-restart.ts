@@ -57,6 +57,8 @@ export const RESTART_STOP_STEP = {
  * sandbox downloads the newest release. The start that follows, a resume
  * with a cold stop first, takes over this start record. Until then the
  * time limit of `softwareRestartAt` ends a restart whose request is lost.
+ * The record keeps the kind `resume` and says `fresh`, because older apps
+ * accept only `create` and `resume`.
  */
 export function computerRestartLifecycle(
   state: DurableLifecycleState,
@@ -67,6 +69,7 @@ export function computerRestartLifecycle(
     ...restartingLifecycle(state, workspaceId, now),
     start: {
       kind: 'resume',
+      fresh: true,
       startedAt: now,
       steps: [
         {

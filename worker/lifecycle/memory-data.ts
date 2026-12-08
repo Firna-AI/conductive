@@ -1,3 +1,5 @@
+import type { Workspace } from '../../src/shared/generated/Workspace'
+
 /**
  * The D1 mark of a sandbox that can hold the memory of its last stop, as
  * [Memory stops](memory-stops.md) says. A row means that the next resume
@@ -5,6 +7,19 @@
  * still the live token. So each revocation of the token, such as Archive or
  * a suspension, makes the next resume boot cold with no write here.
  */
+
+/**
+ * The rule of the mark, as an SQL expression for the workspace whose ID
+ * `workspaceId` gives: 1 when the next resume keeps the memory of the last
+ * stop, else 0. The resume and each read share it, so a read never says
+ * that programs were kept when the next resume boots cold.
+ */
+function keptMemory(workspaceId: '?' | 'w.id'): string {
+  return `EXISTS (SELECT 1 FROM workspace_memory kept_memory
+    JOIN workspace_tokens kept_token ON kept_token.workspace_id = kept_memory.workspace_id
+    WHERE kept_memory.workspace_id = ${workspaceId} AND kept_token.revoked_at IS NULL
+      AND kept_token.created_at <= kept_memory.kept_at)`
+}
 
 /** From now on, a stop that the app does not make cold keeps the memory. */
 export async function markSandboxMemory(
@@ -56,13 +71,31 @@ export async function keepsSandboxMemory(
   workspaceId: string,
 ): Promise<boolean> {
   const row = await db
-    .prepare(
-      `SELECT 1 AS kept FROM workspace_memory m
-       JOIN workspace_tokens t ON t.workspace_id = m.workspace_id
-       WHERE m.workspace_id = ? AND t.revoked_at IS NULL
-         AND t.created_at <= m.kept_at`,
-    )
+    .prepare(`SELECT ${keptMemory('?')} AS kept`)
     .bind(workspaceId)
     .first<{ kept: number }>()
-  return row !== null
+  return row?.kept === 1
+}
+
+/**
+ * The `programsKept` column of a workspace query, in the same statement as
+ * the workspace: for a stopped workspace, whether its last stop kept the
+ * running programs, as the next resume does. It is null in each other
+ * state.
+ */
+export function programsKeptColumn(table: 'w'): string {
+  return `CASE WHEN ${table}.state = 'stopped'
+    THEN ${keptMemory(`${table}.id`)} END AS programsKept`
+}
+
+/**
+ * The `programsKept` field of a workspace record, from the `programsKept`
+ * column. A workspace that is not stopped has none.
+ */
+export function programsKeptFields(row: {
+  programsKept: number | null
+}): Pick<Workspace, 'programsKept'> {
+  return row.programsKept === null
+    ? {}
+    : { programsKept: row.programsKept === 1 }
 }

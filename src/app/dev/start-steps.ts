@@ -92,19 +92,20 @@ function finish(backend: DevBackend, org: OrgState, workspaceId: string): void {
  * Runs the steps of a start. The first step runs at once, and the answer
  * holds it. About every 1.2 s a step completes and the next one starts,
  * and a `start.updated` event tells the open tabs. After the last step,
- * a `workspace.updated` event says that the workspace is ready.
+ * a `workspace.updated` event says that the workspace is ready. `head`
+ * gives the kind of the start, and `fresh` for the start after Restart.
  */
 export function runStart(
   backend: DevBackend,
   org: OrgState,
   workspaceId: string,
-  kind: WorkspaceStart['kind'],
+  head: Pick<WorkspaceStart, 'kind' | 'fresh'>,
   plan: readonly PlannedStep[],
 ): WorkspaceStart {
   cancelStart(org, workspaceId)
   const startedAt = backend.now()
   let start: WorkspaceStart = {
-    kind,
+    ...head,
     startedAt,
     steps: [running(plan[0], startedAt)],
   }
@@ -182,7 +183,7 @@ export function resumeWorkspace(
   }
   // A stop that kept memory brings the programs back once.
   const plan = org.memory.delete(workspaceId) ? memoryResumePlan : resumePlan
-  runStart(backend, org, workspaceId, 'resume', plan)
+  runStart(backend, org, workspaceId, { kind: 'resume' }, plan)
   // The time of a change keeps the last one as its minimum, as the Worker
   // does, so a Resume orders after the Restore of the same tick.
   changeWorkspace(backend, org, {
@@ -194,7 +195,8 @@ export function resumeWorkspace(
 
 /**
  * Restart in the header state: a cold stop and a fresh start of the cloud
- * computer, as a resume. The Worker refuses another state with 409.
+ * computer, as a resume that says `fresh`. The Worker refuses another
+ * state with 409.
  */
 export function restartWorkspace(
   backend: DevBackend,
@@ -209,7 +211,13 @@ export function restartWorkspace(
       'The cloud computer is not running. Open the workspace and try again.',
     )
   org.memory.delete(workspaceId)
-  runStart(backend, org, workspaceId, 'resume', restartPlan)
+  runStart(
+    backend,
+    org,
+    workspaceId,
+    { kind: 'resume', fresh: true },
+    restartPlan,
+  )
   changeWorkspace(backend, org, {
     ...current,
     state: 'starting',

@@ -119,7 +119,8 @@ The route calls `restartWorkspaceComputer` of
    refuses each state other than ready, working, input, and unread with
    HTTP 409 and `workspace_not_running`. A running turn does not refuse it.
    Otherwise it shows Starting, with a resume start record whose first
-   step "Ending every program" runs, and stores `softwareRestartAt`.
+   step "Ending every program" runs, and stores `softwareRestartAt`. The
+   record has `fresh: true`, and a start that the runner reports keeps it.
 3. Outside that queue, the route runs `UPDATE_CHECK_COMMAND`. It starts the
    unit of the periodic update check, with a limit of 60 seconds. Its
    result is the `updateCheck` of the reply.

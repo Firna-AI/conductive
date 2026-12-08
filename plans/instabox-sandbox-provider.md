@@ -309,6 +309,19 @@ requirement.
     memory-resume`, not a runner message. It execs the launcher in place,
     keeps only the variables of the service start, and installs no
     release.
+53. Made on 8 December 2026: the Worker reads `programsKept` in the SQL
+    statement that reads each workspace, with the one expression that
+    `keepsSandboxMemory` uses. So the list makes no read for each
+    workspace, and a read never disagrees with the next resume. A
+    workspace that is not stopped gets no answer, not `false`.
+54. Made on 8 December 2026: each record that the Worker builds from D1
+    carries `programsKept`, so the event of a stop gives it too. The
+    record that the devices area builds by hand leaves it out, as an
+    older Worker does.
+55. Made on 8 December 2026: the development backend answers
+    `programsKept` from its set of workspaces that hold memory. Its
+    Archive empties that set, because Archive on the Worker revokes the
+    token, so the resume after a Restore boots cold.
 
 ## Blockers outside the repository
 
@@ -491,14 +504,14 @@ Depends on: 2, 5
 
 Depends on: 7
 
-- [ ] Add the optional field `fresh` to `WorkspaceStart` in
+- [x] Add the optional field `fresh` to `WorkspaceStart` in
       `crates/cnd-runner-interface/`, as design call 28 says. The Worker
       sets it on the start after a Restart.
-- [ ] Add an optional field to `Workspace` that says that the last stop
+- [x] Add an optional field to `Workspace` that says that the last stop
       kept the running programs. The Worker fills it for a stopped
       workspace from the memory mark, for the stopped words of decision
       13 A.
-- [ ] Regenerate the types with
+- [x] Regenerate the types with
       `cargo run -p cnd-runner-interface --example export_bindings`.
 - [x] Apply decision 14 and design calls 30 and 31.
 - [x] Name `portCookies` and `forwardedHostDomains` in the line about

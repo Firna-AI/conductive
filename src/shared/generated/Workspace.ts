@@ -91,6 +91,13 @@ export type Workspace = {
    */
   messageWaiting?: boolean
   /**
+   * Whether the last stop of a stopped workspace kept its running
+   * programs, so that the next resume brings them back. Each read and
+   * reply of the Worker sets it for a stopped workspace. Other states, an
+   * older Worker, and some event records leave it out.
+   */
+  programsKept?: boolean
+  /**
    * created at.
    */
   createdAt: Timestamp

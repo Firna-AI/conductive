@@ -28,6 +28,13 @@ pub struct WorkspaceStart {
     /// steps.
     #[ts(as = "ReadonlyVec<StartStep>")]
     pub steps: Vec<StartStep>,
+    /// Whether this start boots the cloud computer fresh, as the start after
+    /// Restart does. It keeps the kind `resume`, because older apps accept
+    /// only `create` and `resume`. Other starts, older Workers, and runner
+    /// reports leave it out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub fresh: Option<bool>,
 }
 
 /// StartStepState wire values.

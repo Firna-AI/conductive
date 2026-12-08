@@ -313,7 +313,9 @@ per-target outer alias and no credential.
   makes its reader with `createWorkspaceReader`. Each area gives it its own
   JSON readers and its readers of the owner and the agent choice. Each area
   also gives its own error for an unknown state. `WORKSPACE_STATES` lists
-  the known workspace states.
+  the known workspace states. It keeps the optional answers
+  `messageWaiting` and `programsKept` only when each is a boolean, so a
+  reply without them, or with a malformed one, still reads.
 - [The archived computer reader](archived-computer-read.ts) reads the
   optional `Workspace.archivedComputer`. The workspace record reader and
   `createdWorkspace` in `worker/tools/workspace-replies.ts` use it.

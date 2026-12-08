@@ -360,6 +360,8 @@ Restore refuses an expired window even when the cloud computer remains.
 Each archived workspace with a known Archive date also gets `archivedComputer`: the state of its cloud computer and the original Restore cutoff.
 The list and the lifecycle reads take both from [`archived-computer.ts`](../data/archived-computer.ts), in their own query.
 So a null `restoreUntil` does not mean that the cloud computer is deleted.
+Each stopped workspace also gets `programsKept`: whether its last stop kept the running programs for the next resume.
+The list and the lifecycle reads take it from `programsKeptColumn` of [`memory-data.ts`](../lifecycle/memory-data.ts), in their own query, so the list makes no read for each workspace.
 The request's effective app origin reaches each response constructor explicitly.
 Durable Object reads, Archive, and Restore receive that origin through their RPC arguments.
 The machine tools use the configured app origin instead.

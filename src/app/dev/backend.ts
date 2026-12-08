@@ -127,9 +127,14 @@ export function changeWorkspace(
   workspace: Workspace,
 ): void {
   // Only a starting workspace keeps its waiting answer, so a later start
-  // never shows the answer of an earlier one.
+  // never shows the answer of an earlier one. A stopped workspace says
+  // whether its last stop kept the running programs, as each read of the
+  // Worker does, and no other state says it.
   const stored = { ...workspace }
   if (stored.state !== 'starting') delete stored.messageWaiting
+  if (stored.state === 'stopped')
+    stored.programsKept = org.memory.has(workspace.id)
+  else delete stored.programsKept
   org.workspaces = replaceWorkspace(org.workspaces, workspace.id, () => stored)
   backend.emit(workspace.id, { type: 'workspace.updated', workspace: stored })
 }

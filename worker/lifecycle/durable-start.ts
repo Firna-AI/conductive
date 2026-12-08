@@ -149,6 +149,10 @@ export function withStartStep(
   }
 }
 
+/**
+ * A start that the runner reports adds its steps to the start record. Only
+ * the Worker marks a fresh start, so the record keeps its own `fresh`.
+ */
 export function withReportedStart(
   state: DurableLifecycleState,
   start: NonNullable<DurableLifecycleState['start']>,
@@ -158,12 +162,14 @@ export function withReportedStart(
     (state.start?.steps ?? []).map((step) => [step.id, step]),
   )
   for (const step of start.steps) steps.set(step.id, step)
+  const fresh = state.start?.fresh
   return {
     ...state,
     start: {
-      ...start,
+      kind: start.kind,
       startedAt: state.start?.startedAt ?? start.startedAt,
       steps: [...steps.values()],
+      ...(fresh !== undefined && { fresh }),
     },
   }
 }

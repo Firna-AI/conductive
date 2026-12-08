@@ -32,7 +32,7 @@ it('checks for updates, stops the cloud computer cold, and starts it fresh until
   expect(commands()).toEqual([UPDATE_CHECK_COMMAND])
   expect(await lifecycle()).toMatchObject({
     state: 'starting',
-    start: { kind: 'resume', startedAt },
+    start: { kind: 'resume', fresh: true, startedAt },
   })
   expect(steps(await lifecycle())).toEqual([
     ['Ending every program', 'running'],
@@ -41,6 +41,12 @@ it('checks for updates, stops the cloud computer cold, and starts it fresh until
   await advanceToRunner(start)
   expect(fixture.boat.stopIds).toEqual(['bx_1'])
   expect(fixture.boat.resumeIds).toEqual(['bx_1'])
+  // A start that the runner reports has no mark, and the record keeps its own.
+  await actor.endpoint().reportRunnerLifecycle({
+    type: 'start.updated',
+    start: { kind: 'resume', startedAt, steps: [] },
+  })
+  expect((await lifecycle())?.start).toMatchObject({ fresh: true })
   await actor.endpoint().reportRunnerLifecycle({ type: 'runner.ready' })
   await start.tick(fixture.runtime.dependencies.now())
   expect(await start.wait()).toEqual({ ok: true })
@@ -50,7 +56,11 @@ it('checks for updates, stops the cloud computer cold, and starts it fresh until
     ['Applying your startup script', 'completed'],
     ['Starting the agent', 'completed'],
   ])
-  expect(await lifecycle()).toMatchObject({ state: 'ready', error: null })
+  expect(await lifecycle()).toMatchObject({
+    state: 'ready',
+    error: null,
+    start: { kind: 'resume', fresh: true },
+  })
 })
 
 it('restarts with the installed software when the update check fails', async () => {

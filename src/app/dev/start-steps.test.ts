@@ -64,9 +64,10 @@ test('development Restart starts a running workspace fresh, as a resume, and ref
       readRestartWorkspaceResponse,
     ),
   ).resolves.toEqual({ updateCheck: 'ok' })
-  expect((await api.get(path, readWorkspaceResponse)).start?.kind).toBe(
-    'resume',
-  )
+  expect((await api.get(path, readWorkspaceResponse)).start).toMatchObject({
+    kind: 'resume',
+    fresh: true,
+  })
   expect(await runningSteps(api)).toEqual([
     'Ending every program',
     'Starting fresh with your files',
@@ -93,17 +94,50 @@ test('development resume after a stop that kept memory brings the programs back 
   const api = setup('?workspace=ready&stop=30&stopMemory=1')
   await api.get(path, readWorkspaceResponse)
   await vi.advanceTimersByTimeAsync(30_000)
-  expect((await api.get(path, readWorkspaceResponse)).workspace.state).toBe(
-    'stopped',
-  )
-  await api.send(
+  expect((await api.get(path, readWorkspaceResponse)).workspace).toMatchObject({
+    state: 'stopped',
+    programsKept: true,
+  })
+  const resumed = await api.send(
     'POST',
     workspacePaths.resume(orgId, workspaceId),
     {},
     readWorkspaceResponse,
   )
+  expect(resumed.workspace).not.toHaveProperty('programsKept')
+  expect(resumed.start).not.toHaveProperty('fresh')
   expect(await runningSteps(api)).toEqual([
     'Resuming with your files and programs as you left them',
     'Keeping your startup script running',
   ])
+})
+
+test('development cold stop, and a Restore after Archive, say that the running programs were not kept', async () => {
+  const cold = setup('?workspace=ready&stop=30')
+  await cold.get(path, readWorkspaceResponse)
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect((await cold.get(path, readWorkspaceResponse)).workspace).toMatchObject(
+    { state: 'stopped', programsKept: false },
+  )
+
+  const kept = setup('?workspace=ready&stop=30&stopMemory=1')
+  await kept.get(path, readWorkspaceResponse)
+  await vi.advanceTimersByTimeAsync(30_000)
+  const archived = await kept.send(
+    'POST',
+    workspacePaths.archive(orgId, workspaceId),
+    {},
+    readWorkspaceResponse,
+  )
+  expect(archived.workspace).not.toHaveProperty('programsKept')
+  const restored = await kept.send(
+    'POST',
+    workspacePaths.restore(orgId, workspaceId),
+    {},
+    readWorkspaceResponse,
+  )
+  expect(restored.workspace).toMatchObject({
+    state: 'stopped',
+    programsKept: false,
+  })
 })

@@ -40,6 +40,15 @@ the mark. The mark also tells the stop hooks whether a stop kept memory:
 then the services, their records, and the catalogue stay, as the
 [services area](../services/README.md) says.
 
+Each read of a stopped workspace answers from the same rule. The list
+read and `readWorkspace` select `programsKeptColumn`, in the statement
+that reads the workspace, and `workspaceRecord` gives it as
+`Workspace.programsKept`. `keepsSandboxMemory` and that column share one
+SQL expression, so a read never says that the programs were kept when the
+next resume boots cold. A workspace in another state has no answer. The
+words of the stopped state need it, as
+[The resume](../../docs/protocol/stop-and-resume.md#the-resume) says.
+
 ## The resume
 
 The first machine phase of a resume reads the mark once, before the token
@@ -87,11 +96,13 @@ runs the script directly.
 
 Restart stops the cloud computer cold in the first machine phase of its
 start, as [Restart](routes.md#restart) says, so its resume never keeps
-memory.
+memory. Its start record keeps the kind `resume` and has `fresh: true`,
+because older apps accept only `create` and `resume`.
 
 ## Tests
 
 `memory-stop.test.ts` and `memory-resume-start.test.ts` run the stop and
 the resume on the fake Instabox server. `memory-data.test.ts` covers the
 mark and the kept environments, and `memory-resume.test.ts` the decisions
-of the probe and of the runner.
+of the probe and of the runner. `programs-kept.test.ts` reads
+`programsKept` through the list read and the detail read.
