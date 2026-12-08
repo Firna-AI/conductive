@@ -32,6 +32,12 @@ import {
   waits,
 } from './newWorkspaceParts'
 import { branchControl, branchRefusal } from './newWorkspaceBranches'
+import {
+  googleChoiceOf,
+  googleNotice,
+  googleWaits,
+  newWorkspaceGoogleStates,
+} from './newWorkspaceGoogle'
 import { repositoryMenu, waitingNotice } from './newWorkspaceRepositories'
 import { WorkspaceScreen } from './WorkspaceScreen'
 import { readyWorkspace, type WorkspaceState } from './workspaceState'
@@ -55,6 +61,7 @@ export const newWorkspaceDialogSchema = {
     'org',
     'firstBuild',
     'viewer',
+    'google',
   ],
   properties: {
     ...newWorkspaceFormProperties,
@@ -75,6 +82,11 @@ export const newWorkspaceDialogSchema = {
      * instead.
      */
     result: newWorkspaceSchema.properties.result,
+    /**
+     * The Google sign-in of a first message on Gemini 4 Neon High, as on
+     * the page: none, or a step from the notice to the done sign-in.
+     */
+    google: { enum: newWorkspaceGoogleStates },
   },
 } as const
 
@@ -99,6 +111,7 @@ export const emptyDialog: NewWorkspaceDialogState = {
   org: 'active',
   firstBuild: 'succeeded',
   viewer: 'admin',
+  google: 'none',
 }
 
 /** The sections of the org in the order of the list, with General checked. */
@@ -180,6 +193,8 @@ export function NewWorkspaceDialogScreen(props: {
   if (refused) {
     notices.unshift(branchRefusal(state.result, page.repository.name, 'dialog'))
   }
+  const signIn = googleNotice(state.google)
+  if (signIn) notices.push(signIn)
   if (!chosen) {
     notices.push(
       <chooseRepositoriesNotice.Component
@@ -194,12 +209,18 @@ export function NewWorkspaceDialogScreen(props: {
   const dialog = (
     <newWorkspaceDialog.Component
       attachments={draft.files}
-      choice={page.choice}
+      choice={googleChoiceOf(state.google, page.choice)}
       drop={state.files === 'drop-over'}
       moklyInstance="new-workspace-dialog"
       section={sections[defaultSection].name}
       placeholder={taskPlaceholder}
-      ready={hasWords(draft.text) && !waits(state) && !building && !waiting}
+      ready={
+        hasWords(draft.text) &&
+        !waits(state) &&
+        !googleWaits(state.google) &&
+        !building &&
+        !waiting
+      }
       text={ownDraft ? page.draft : draft.text}
       {...capabilitiesData(
         newWorkspaceCapabilities(

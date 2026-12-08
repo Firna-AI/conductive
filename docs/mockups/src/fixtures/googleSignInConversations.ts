@@ -3,16 +3,15 @@ import type { ChatItem } from './conversations'
 import { savedCartsMessage } from './newWorkspaceConversations'
 
 /** The keys of the chats of the Google sign-in, for the workspace state. */
-export const googleSignInConversationKeys = ['google-first-turn'] as const
+export const googleSignInConversationKeys = ['gemini-turn'] as const
 
 /**
- * The chats of a new workspace whose first message runs on a Gemini model
- * of Antigravity. Before the sign-in, the first message waits in the queue
- * of the workspace, as the chat `queued` shows. After the sign-in, the
- * message goes to Antigravity, and its first turn runs.
+ * The chats of Saved carts, whose first message runs on a Gemini model of
+ * Antigravity. Cal signed in to Google once, so its first turn runs with
+ * no sign-in in this workspace.
  */
 export const googleSignInConversations = {
-  'google-first-turn': [
+  'gemini-turn': [
     { kind: 'user', id: 'ask', text: savedCartsMessage },
     {
       kind: 'agent',

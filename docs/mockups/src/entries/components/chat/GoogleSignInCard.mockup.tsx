@@ -1,75 +1,89 @@
 import { defineComponent } from '@mokly/mokly'
-import { antigravityPaths } from '../../../antigravityPaths'
+import {
+  newWorkspaceSignInLinks,
+  workspaceSignInLinks,
+} from '../../../antigravityPaths'
 import { GoogleSignInCard } from '../../../components/chat/GoogleSignInCard'
 import { googleSignInSteps } from '../../../components/chat/googleSignInCopy'
 import { geminiChoice } from '../../../fixtures/agents'
+import {
+  googleAccountEmail,
+  googleSignInCauses,
+} from '../../../fixtures/googleSignIns'
+import { googleSignInLinksSchema } from '../settings/loginSchemas'
 
 /**
- * The sign-in card of Antigravity over the composer, registered with Mokly.
- * Its pages show each step of the card.
+ * The Google sign-in of Antigravity over a composer, registered with Mokly.
+ * Its pages show the notice, the steps in a cloud computer, a failure, and
+ * the done sign-in.
  */
 export const googleSignInCard = defineComponent({
   slug: 'google-sign-in-card',
   title: 'Google sign-in card',
   description:
-    "The card over the composer that asks a member to sign in to Google before a Gemini model of Antigravity can run in the workspace. Only that member sees it. It links to Google's sign-in page and takes the code from Google's page. Its own page shows the link and the empty field of the code.",
+    "The Google sign-in over a composer, which only the member who signs in sees, while a Gemini model of Antigravity is the model of the next message and the member has no Google sign-in. It starts as the notice of a missing login, with Sign in to Google. Then a card shows the steps: the start of a sign-in computer or the wait for the link, Google's sign-in page and the field of the code, a failure or an expired link with Try again, and the done sign-in with the Google account. Its own page shows the link and the empty field of the code.",
   relatedDocs: ['docs/mockups/logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
-    required: ['step', 'model', 'waits'],
+    required: ['step', 'model', 'links', 'email'],
     properties: {
       /** The step of the sign-in, as `GoogleSignInStep` lists them. */
       step: { enum: googleSignInSteps },
       /** The Gemini model of the next message, which the title names. */
       model: { type: 'string' },
-      /** A message of the member waits in the session for the sign-in. */
-      waits: { type: 'boolean' },
-      /** Where Sign in leads in the catalogue. */
-      signInTo: { type: 'string', minLength: 1 },
+      links: googleSignInLinksSchema,
+      /** The Google account of a done sign-in. */
+      email: { type: 'string' },
+      /** The cause of a failed sign-in, from the Worker. */
+      cause: { type: 'string' },
+      /** The cloud computer of the workspace does not run. */
+      stopped: { type: 'boolean' },
     },
   } as const,
   props: {
     step: 'code',
     model: geminiChoice.model,
-    waits: false,
-    signInTo: antigravityPaths.done,
+    links: workspaceSignInLinks,
+    email: googleAccountEmail,
   },
   render: (props) => (
     <GoogleSignInCard
+      cause={props.cause}
+      email={props.email}
+      links={props.links}
       model={props.model}
-      signInTo={props.signInTo}
       step={props.step}
-      waits={props.waits}
+      stopped={props.stopped}
     />
   ),
   variants: [
     {
-      slug: 'address',
-      title: 'Waiting for the address',
+      slug: 'start',
+      title: 'Notice',
       description:
-        "The cloud computer gets the address of Google's sign-in page: a spinner and its words.",
-      props: { step: 'address' },
+        'The notice of a missing Google sign-in: its title names the model, its words say that Antigravity runs on the Google AI plan of the member, who signs in once for all their workspaces, and Sign in to Google starts the sign-in.',
+      props: { step: 'start' },
     },
     {
-      slug: 'wrong-code',
-      title: 'Wrong code',
+      slug: 'starting',
+      title: 'Sign-in computer starts',
       description:
-        "Google didn't accept the pasted code. The field keeps it, and the cause under the field says to paste it again from Google's page.",
-      props: { step: 'wrong-code' },
+        'In New workspace, Sign in to Google starts a sign-in computer: a spinner, the words that a cloud computer starts for the sign-in, the hint that this can take about a minute, and Cancel.',
+      props: { step: 'starting', links: newWorkspaceSignInLinks },
     },
     {
-      slug: 'waits',
-      title: 'A message waits',
+      slug: 'failed',
+      title: 'Failed',
       description:
-        'A first message of the member waits for the sign-in, so a line under the field says that it runs after the sign-in.',
-      props: { waits: true },
+        "The sign-in failed: the cause of the Worker in rose, after an icon, and Try again. Here Antigravity didn't install in the cloud computer.",
+      props: { step: 'failed', cause: googleSignInCauses.workspace },
     },
     {
       slug: 'done',
       title: 'Done',
       description:
-        'The sign-in is done: a check, and the words that Gemini models now run in this workspace.',
+        'The sign-in is done: a check, and the words that name the Google account and say that Gemini models now run in all the workspaces of the member.',
       props: { step: 'done' },
     },
   ],

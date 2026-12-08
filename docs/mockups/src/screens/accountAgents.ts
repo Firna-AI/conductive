@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react'
+import { accountSignInLinks } from '../antigravityPaths'
 import type { AgentsSection } from '../components/settings/AccountSections'
+import type { GoogleSignInRowData } from '../components/settings/AntigravitySection'
 import type { OpenAgentForm } from '../components/settings/AgentList'
 import type { UnusableLogin } from '../components/settings/LoginNotUsable'
 import { agentKeys, type AgentKey } from '../fixtures/agents'
@@ -14,6 +16,7 @@ import {
   type AgentLogins,
   type AgentLogin,
 } from '../fixtures/logins'
+import { googleSignInCauses } from '../fixtures/googleSignIns'
 import { acmeLoginUse } from '../fixtures/orgLogins'
 import { paths } from '../paths'
 import type { AccountState } from './accountState'
@@ -180,4 +183,19 @@ export function hiddenModelsFor(state: AccountState): readonly string[] {
       ? login.models.unlisted.map((model) => model.label)
       : [],
   )
+}
+
+/**
+ * The one Google sign-in of the Antigravity section in a state: none at the
+ * first run, signed in also with the share setting on, or a step of a
+ * sign-in that runs in a sign-in computer, which can fail with a cause.
+ */
+export function antigravityRowFor(state: AccountState): GoogleSignInRowData {
+  const links = accountSignInLinks
+  if (state.connections === 'not-connected') return { state: 'none', links }
+  if (state.antigravity === 'shared') return { state: 'signed-in', links }
+  if (state.antigravity === 'failed') {
+    return { state: 'failed', links, cause: googleSignInCauses.computer }
+  }
+  return { state: state.antigravity, links }
 }

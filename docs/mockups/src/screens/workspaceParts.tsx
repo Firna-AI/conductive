@@ -21,14 +21,13 @@ import {
 } from '../fixtures/starting'
 import { terminalSets } from '../fixtures/terminals'
 import { openPort } from '../fixtures/previews'
-import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
 import { rowMenuOf } from './workspaceRowMenu'
 import { freshPromptFor, runStartingLog } from './workspaceRun'
 import { panelState } from './workspaceSandbox'
 import { previewServicesOf } from './workspaceServices'
 import { backFrom, openFile } from './workspaceFileTab'
-import { openSkill, showsSkillText } from './workspaceSkillTab'
+import { openSkill, showsSkillText, skillAgentOf } from './workspaceSkillTab'
 import { isNew } from './workspaceTabs'
 import { readmeBesideKeptSkill } from './workspaceTemporaryTab'
 import type { WorkspaceState } from './workspaceState'
@@ -142,7 +141,7 @@ export function FilesContent(props: {
   if (phone && skill) {
     return (
       <skillPage.Component
-        agent={plansAgent}
+        agent={skillAgentOf(state)}
         back={{ label: 'All files', to: paths.filesAll }}
         moklyInstance="skill-page"
         view={skill}

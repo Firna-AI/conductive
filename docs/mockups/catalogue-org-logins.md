@@ -12,8 +12,8 @@ on 16 November 2026. [Logins](logins.md) gives the design.
 computer, as an admin sees it. Claude runs on the gateway of Acme, with its
 host, Replace, Remove, and the switch "Use for every member", off. Codex
 has no org login, so its row has Connect. Antigravity ends the list with no
-state and no action, because it has no org login: its line says that
-members sign in with their own Google account in each workspace. Each
+state and no action, because it has no org login: its line says that each
+member signs in once with their own Google account. Each
 child page shows the same row. Its states are child pages, so the page
 shows only its canonical screen:
 

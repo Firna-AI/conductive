@@ -1,37 +1,9 @@
-import { orgs } from './orgs'
-import { checkoutAutocomplete } from './workspaces'
-
 /**
- * A Google sign-in of Cal in one workspace, as the Agents tab of the
- * account lists it: the workspace, its org, and when he signed in. The app
- * keeps a record of each sign-in with its state and its time, and no
- * secret. The sign-in itself stays in the cloud computer of the workspace.
+ * The Google account of Cal's one Google sign-in, as Antigravity reported
+ * it. The Worker keeps the sign-in encrypted, gives it to each Antigravity
+ * turn of Cal in every workspace, and shows only this email.
  */
-export type GoogleSignIn = {
-  key: string
-  workspace: string
-  org: string
-  signedIn: string
-}
-
-/**
- * The Google sign-ins of Cal: one in a workspace of Acme, after the
- * sign-in card of its chat, and one in a workspace of Futex.
- */
-export const googleSignIns: readonly GoogleSignIn[] = [
-  {
-    key: checkoutAutocomplete.key,
-    workspace: checkoutAutocomplete.name,
-    org: orgs.acme.name,
-    signedIn: '1 hour ago',
-  },
-  {
-    key: 'search-ranking',
-    workspace: 'Search ranking',
-    org: orgs.futex.name,
-    signedIn: '3 days ago',
-  },
-]
+export const googleAccountEmail = 'cal.moore@gmail.com'
 
 /**
  * The address of Google's sign-in page that Antigravity gave for the
@@ -43,3 +15,13 @@ export const googleSignInAddress =
 
 /** The code from Google's page that Cal pasted, which Google did not accept. */
 export const pastedGoogleCode = '4/1AVMBsJhXq7dLm2pR9tWzK0cE'
+
+/**
+ * The causes of a sign-in that failed, as the Worker gives them: in the
+ * cloud computer of a workspace, Antigravity did not install, and a
+ * sign-in computer did not start.
+ */
+export const googleSignInCauses = {
+  workspace: "Antigravity didn't install in the cloud computer.",
+  computer: "The cloud computer for the sign-in didn't start.",
+} as const

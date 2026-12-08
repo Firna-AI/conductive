@@ -64,9 +64,9 @@ runs.
   and All models leaves out the model, as `app/model-favourites/endpoint`
   shows. The favourite stays saved.
 - The picker of an automation leaves out the Gemini models, and each
-  favourite on one of them, because a run has nobody to sign in to Google
-  in its new workspace, as the scope limits of the Antigravity plan say. No
-  page draws its All models open.
+  favourite on one of them, because this change keeps Antigravity out of
+  automations, as the scope limits of the Antigravity plan say. No page
+  draws its All models open.
 - With no favourite to show, the menu starts with All models, then
   Effort and Fast, from decision 6. More models will come, and a flat
   list of every model does not scale. So the menu keeps the same short

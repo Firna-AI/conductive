@@ -24,7 +24,6 @@ import { thisMacSection } from '../entries/components/settings/ThisMacSection.mo
 import { workspaceSections } from '../components/workspaces/sections'
 import { sidebar as sidebarPart } from '../entries/components/workspaces/Sidebar.mockup'
 import { fastChoice } from '../fixtures/agents'
-import { googleSignIns } from '../fixtures/googleSignIns'
 import { orgs } from '../fixtures/orgs'
 import {
   editedShortcuts,
@@ -33,7 +32,7 @@ import {
 import type { ShortcutHost } from '../fixtures/shortcutHosts'
 import { viewerMembership } from '../fixtures/members'
 import type { AccountState, AccountView } from './accountState'
-import { agentsFor, hiddenModelsFor } from './accountAgents'
+import { agentsFor, antigravityRowFor, hiddenModelsFor } from './accountAgents'
 import { plainData } from '../defined'
 import { GetStartedPage, getStartedFirstRun } from './GetStartedScreen'
 import { SettingsFrame } from './settingsFrame'
@@ -92,13 +91,8 @@ function TabContent(props: {
           />
           <antigravitySection.Component
             moklyInstance="antigravity"
+            row={plainData(antigravityRowFor({ ...state, tab: 'agents' }))}
             shared={state.antigravity === 'shared'}
-            signIns={
-              state.antigravity === 'none' ||
-              state.connections === 'not-connected'
-                ? []
-                : googleSignIns
-            }
           />
         </>
       )
@@ -146,8 +140,8 @@ function TabContent(props: {
  * The Account group of Settings, in tabs. General holds the GitHub sign-in, the GitHub App,
  * and the invite code of the user. Agents holds the logins of Claude and
  * Codex that every org shares, with the share setting of each login and
- * the host of an own endpoint, then the Google sign-ins of Antigravity in
- * each workspace, with their share setting. Preferences holds the favourites of the
+ * the host of an own endpoint, then the one Google sign-in of Antigravity,
+ * with its share setting. Preferences holds the favourites of the
  * model menu, then how new workspaces start: their model, and how New
  * workspace opens. Keyboard
  * shortcuts holds the keys of the host: the Mac app, or the browser and the

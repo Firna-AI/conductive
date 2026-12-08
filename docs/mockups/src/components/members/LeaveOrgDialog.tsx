@@ -17,17 +17,17 @@ import { antigravityCopy } from '../settings/antigravityCopy'
  * that the last-admin rule picks. Acme is the last org of the member, so
  * Leave org opens Get started. While the leave runs, the question stays
  * open: a spinner leads Leave org, Cancel is off, and Escape and a press
- * outside do nothing. A member with a Google sign-in in a workspace of the
- * org also reads that its cloud computers then remove the sign-in, that a
- * copy can outlive that, and how to end every copy.
+ * outside do nothing. A member with a Google sign-in also reads that the
+ * cloud computers of the org then no longer get it, that a copy can
+ * outlive that, and how to end every copy.
  */
 export function LeaveOrgDialog(props: {
   viewer: PersonKey
   viewport: Viewport
   /** The leave runs, so neither button takes a press. */
   busy: boolean
-  /** The member signed in to Google in a workspace of the org. */
-  googleSignIns?: boolean
+  /** The member has a Google sign-in. */
+  googleSignIn?: boolean
 }) {
   const org = orgs[suspendedOrg]
   const total = workspaceList.filter(
@@ -76,8 +76,8 @@ export function LeaveOrgDialog(props: {
         You can no longer open {org.name} or read its chats. Your {owned} stay
         in {org.name}.
       </dialogText.Component>
-      {props.googleSignIns ? (
-        <dialogText.Component moklyInstance="google-sign-ins">
+      {props.googleSignIn ? (
+        <dialogText.Component moklyInstance="google-sign-in">
           {antigravityCopy.leaveCopies(org.name)}
         </dialogText.Component>
       ) : null}

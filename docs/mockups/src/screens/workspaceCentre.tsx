@@ -3,12 +3,11 @@ import { defined } from '../defined'
 import type { FileTabView } from '../components/files/FilesPanel'
 import { filePage } from '../entries/components/files/FilePage.mockup'
 import { skillPage } from '../entries/components/files/SkillPage.mockup'
-import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
 import { PreviewPage } from '../components/tools/PreviewPage'
 import { SandboxPanel } from '../components/workspace/SandboxNotice'
 import { openFile } from './workspaceFileTab'
-import { openSkill, showsSkillText } from './workspaceSkillTab'
+import { openSkill, showsSkillText, skillAgentOf } from './workspaceSkillTab'
 import { filePlaceholder } from './workspaceParts'
 import { panelState } from './workspaceSandbox'
 import type { WorkspaceState } from './workspaceState'
@@ -42,7 +41,7 @@ export function centreOf(state: WorkspaceState, chat: ReactNode): ReactNode {
   if (skill) {
     return (
       <skillPage.Component
-        agent={plansAgent}
+        agent={skillAgentOf(state)}
         moklyInstance="skill-page"
         view={skill}
         {...defined({

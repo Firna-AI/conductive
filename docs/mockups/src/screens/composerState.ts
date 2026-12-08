@@ -1,4 +1,4 @@
-import { googleSignInSteps } from '../components/chat/googleSignInCopy'
+import { workspaceSignInSteps } from '../components/chat/googleSignInCopy'
 import { favouriteListKeys } from '../fixtures/favourites'
 import { composerStates } from './chatStates'
 
@@ -35,12 +35,14 @@ export const composerStateProperties = {
   /** The submenu of All models of an open model menu: closed or open. */
   allModels: { enum: ['closed', 'open'] },
   /**
-   * The sign-in card of Antigravity over the composer, which only the
-   * viewer sees: none, or the step of the Google sign-in of the viewer in
-   * this workspace. The card shows while the model of the next message is
-   * a Gemini model and the viewer has no Google sign-in in the workspace.
+   * The Google sign-in of Antigravity over the composer, which only the
+   * viewer sees: none, or the step of the one Google sign-in of the viewer
+   * in the cloud computer of this workspace. It shows while the model of
+   * the next message is a Gemini model and the viewer has no Google
+   * sign-in, first as the notice with Sign in to Google. Send stays off
+   * until the sign-in is done.
    */
-  googleSignIn: { enum: ['none', ...googleSignInSteps] },
+  googleSignIn: { enum: ['none', ...workspaceSignInSteps] },
 } as const
 
 export const composerStateKeys = [

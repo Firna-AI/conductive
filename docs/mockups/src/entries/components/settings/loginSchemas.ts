@@ -1,3 +1,4 @@
+import { googleAccountStates } from '../../../components/settings/AntigravitySection'
 import type { EndpointEntry } from '../../../components/settings/EndpointFields'
 import type { LoginOwner } from '../../../../../../src/ui/components/settings/EndpointModels'
 import { signInSteps } from '../../../../../../src/ui/components/settings/chatGptSignInCopy'
@@ -132,6 +133,35 @@ const orgLoginUseSchema = {
   },
 } as const
 
+/** Where each action of a Google sign-in leads, as `GoogleSignInLinks`. */
+export const googleSignInLinksSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    /** Sign in to Google. */
+    start: { type: 'string', minLength: 1 },
+    /** Sign in, beside the field of the code. */
+    code: { type: 'string', minLength: 1 },
+    /** Cancel, which only a sign-in computer offers. */
+    cancel: { type: 'string', minLength: 1 },
+    /** Try again, after a failure or an expired link. */
+    retry: { type: 'string', minLength: 1 },
+  },
+} as const
+
+/** The Google sign-in of a row, as `GoogleSignInRowData`. */
+export const googleSignInRowSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['state', 'links'],
+  properties: {
+    state: { enum: googleAccountStates },
+    links: googleSignInLinksSchema,
+    /** The cause of a failed sign-in, from the Worker. */
+    cause: { type: 'string' },
+  },
+} as const
+
 /** The data of the list of the agents, as the props of `AgentList`. */
 export const agentListProperties = {
   logins: agentLoginsSchema,
@@ -141,6 +171,6 @@ export const agentListProperties = {
   unusable: unusableLoginSchema,
   /** For each agent, the orgs whose org login serves the new sessions. */
   orgLogins: orgLoginUseSchema,
-  /** The line under the row of Antigravity, which then ends the list. */
-  antigravityLine: { type: 'string' },
+  /** The Google sign-in of the row of Antigravity, which ends the list. */
+  google: googleSignInRowSchema,
 } as const

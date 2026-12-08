@@ -1,0 +1,73 @@
+/*
+ * The body of a Google sign-in that runs, in the sign-in card and in the
+ * form under the row of the Google sign-in. It is a container, so a narrow
+ * place, such as a phone, puts Sign in under the field of the code.
+ */
+.steps {
+  container: google-sign-in-steps / inline-size;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/*
+ * The hint under a long wait, such as the start of a sign-in computer. It
+ * takes the text of its place, and only its colour is quieter.
+ */
+.steps .hint {
+  color: var(--ui-muted);
+}
+
+/* The field of the code, then Sign in, at the top of the field. */
+.code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A sign-in that did not end with a sign-in: what happened, after an icon. */
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}
+
+.failed {
+  color: var(--ui-rose);
+}
+
+/* The icon centres on the first line of the text. */
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Cancel, then the action of the step, such as Try again. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container google-sign-in-steps (max-width: 360px) {
+  .code {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .field {
+    align-self: stretch;
+  }
+}

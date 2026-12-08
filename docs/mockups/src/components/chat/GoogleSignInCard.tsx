@@ -1,88 +1,78 @@
-import { Input } from '@firna/ui/input'
 import { CircleCheck, LogIn } from 'lucide-react'
 import { classes } from '../../../../../src/ui/components/common/classes'
-import { useControlSizes } from '../../../../../src/ui/components/common/touch'
-import { noop } from '../../../../../src/ui/noop'
+import type { GoogleSignInLinks } from '../../antigravityPaths'
 import { actionButton } from '../../entries/components/common/actions.mockup'
-import { externalLink } from '../../entries/components/common/ExternalLink.mockup'
-import { statusText } from '../../entries/components/common/StatusText.mockup'
-import {
-  googleSignInAddress,
-  pastedGoogleCode,
-} from '../../fixtures/googleSignIns'
+import { notice } from '../../entries/components/common/Notice.mockup'
 import { ScreenLink } from '../common/ScreenLink'
 import {
   googleSignInCopy as copy,
   type GoogleSignInStep,
 } from './googleSignInCopy'
+import { GoogleSignInSteps } from './GoogleSignInSteps'
 import styles from './GoogleSignInCard.module.css'
 
 /**
- * The link to Google's sign-in page, the field of the code from Google's
- * page, and Sign in, which leads to `signInTo` when the screen gives it.
- * After a code that Google did not accept, the field keeps that code and
- * says so under it.
+ * The notice of a missing Google sign-in, as the notice of an agent that is
+ * not connected: its title names the model, its words say what the
+ * sign-in gives, and Sign in to Google starts it. While the cloud computer
+ * of the workspace does not run, the words say that the action starts it.
  */
-function CodeStep(props: { wrong: boolean; signInTo?: string }) {
-  const { field } = useControlSizes()
-  const signIn = (
-    <actionButton.Component moklyInstance="google-sign-in" tone="primary">
-      {copy.signIn}
+function StartNotice(props: {
+  model: string
+  stopped: boolean
+  startTo?: string
+}) {
+  const button = (
+    <actionButton.Component icon="log-in" moklyInstance="start-google-sign-in">
+      {copy.start}
     </actionButton.Component>
   )
   return (
-    <>
-      <p className={styles.text}>
-        {copy.steps.before}{' '}
-        <externalLink.Component
-          href={googleSignInAddress}
-          moklyInstance="google-sign-in-page"
-        >
-          {copy.steps.link}
-        </externalLink.Component>
-        {copy.steps.after}
-      </p>
-      <div className={styles.code}>
-        <div className={styles.field}>
-          <Input
-            accessibilityLabel={copy.codeLabel}
-            autoComplete="off"
-            error={props.wrong ? copy.wrongCode : undefined}
-            onChangeText={noop}
-            placeholder={copy.codePlaceholder}
-            size={field}
-            value={props.wrong ? pastedGoogleCode : ''}
-          />
-        </div>
-        {props.signInTo ? (
-          <ScreenLink asChild to={props.signInTo}>
-            {signIn}
+    <notice.Component
+      action={
+        props.startTo ? (
+          <ScreenLink asChild to={props.startTo}>
+            {button}
           </ScreenLink>
         ) : (
-          signIn
-        )}
-      </div>
-    </>
+          button
+        )
+      }
+      body={props.stopped ? `${copy.intro} ${copy.startsComputer}` : copy.intro}
+      icon="log-in"
+      moklyInstance="google-sign-in-notice"
+      title={copy.title(props.model)}
+    />
   )
 }
 
 /**
- * The sign-in card of Antigravity, over the composer of a session. It shows
- * while the model of the next message, `model`, is a Gemini model and the
- * member has no Google sign-in in the workspace. Only that member sees it,
- * and the chat history never holds the address or the code. While the
- * cloud computer gets the address of Google's sign-in page, a spinner says
- * so. Then the card links to the page, where the member signs in, and takes
- * the code from Google's page. A code that Google did not accept stays in
- * the field with the cause. A done sign-in says so until the next message.
- * `waits` adds the line of a message that waits for the sign-in.
+ * The sign-in of Antigravity over a composer, which only the member who
+ * signs in sees, while the model of the next message, `model`, is a Gemini
+ * model and the member has no Google sign-in. The chat history never holds
+ * the address or the code. It starts as the notice of a missing login, with
+ * Sign in to Google, and Send stays off. After the press, the card shows
+ * each step of the sign-in in the cloud computer of the workspace, or in a
+ * sign-in computer in New workspace. A done sign-in names the Google
+ * account, `email`, until the next message, and Send turns on.
  */
 export function GoogleSignInCard(props: {
   step: GoogleSignInStep
   model: string
-  waits: boolean
-  signInTo?: string
+  links: GoogleSignInLinks
+  email: string
+  cause?: string
+  stopped?: boolean
 }) {
+  if (props.step === 'start') {
+    return (
+      <StartNotice
+        model={props.model}
+        startTo={props.links.start}
+        stopped={props.stopped === true}
+      />
+    )
+  }
   if (props.step === 'done') {
     return (
       <section aria-label={copy.doneTitle} className={styles.card}>
@@ -95,7 +85,7 @@ export function GoogleSignInCard(props: {
           <span className={styles.title}>{copy.doneTitle}</span>
         </div>
         <div className={styles.body}>
-          <p className={styles.text}>{copy.done}</p>
+          <p className={styles.text}>{copy.done(props.email)}</p>
         </div>
       </section>
     )
@@ -108,23 +98,12 @@ export function GoogleSignInCard(props: {
         <span className={styles.title}>{title}</span>
       </div>
       <div className={styles.body}>
-        <p className={styles.text}>{copy.intro}</p>
-        {props.step === 'address' ? (
-          <div role="status">
-            <statusText.Component
-              busy
-              label={copy.preparing}
-              moklyInstance="google-sign-in-preparing"
-              tone="active"
-            />
-          </div>
-        ) : (
-          <CodeStep
-            signInTo={props.signInTo}
-            wrong={props.step === 'wrong-code'}
-          />
-        )}
-        {props.waits ? <p className={styles.line}>{copy.waits}</p> : null}
+        <GoogleSignInSteps
+          cause={props.cause}
+          links={props.links}
+          step={props.step}
+          textClassName={styles.text}
+        />
       </div>
     </section>
   )

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { CornerDownLeft } from 'lucide-react'
-import type { AgentChoice } from '../../fixtures/agents'
+import type { ModelChoice } from '../../fixtures/agents'
 import type { Attachment } from '../../fixtures/attachments'
 import {
   CapabilitiesButton,
@@ -145,7 +145,7 @@ export type NewWorkspaceDialogProps = {
   caret?: number
   placeholder: string
   /** The model and the effort of the first message. */
-  choice: AgentChoice
+  choice: ModelChoice
   /**
    * The login that the first message runs on, when it is not the own login
    * of the person, such as the org login: a label after the model picker

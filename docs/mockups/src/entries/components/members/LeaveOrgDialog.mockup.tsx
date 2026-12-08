@@ -14,7 +14,7 @@ export const leaveOrgDialog = defineComponent({
   slug: 'leave-org-dialog',
   title: 'Leave org dialog',
   description:
-    'The question before a person leaves a suspended org: they can no longer open the org or read its chats, and their workspaces stay in it. A person with a Google sign-in in a workspace of the org also reads how to end every copy of it. Leave org then opens Get started, because it was their last org. While the leave runs, the question stays open: a spinner leads Leave org, and Cancel is off. On a phone the dialog opens as a sheet. Its own page shows the leave of Priya.',
+    'The question before a person leaves a suspended org: they can no longer open the org or read its chats, and their workspaces stay in it. A person with a Google sign-in also reads how to end every copy of it. Leave org then opens Get started, because it was their last org. While the leave runs, the question stays open: a spinner leads Leave org, and Cancel is off. On a phone the dialog opens as a sheet. Its own page shows the leave of Priya.',
   relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
@@ -25,8 +25,8 @@ export const leaveOrgDialog = defineComponent({
       viewer: { enum: personKeys },
       /** The leave runs, so neither button takes a press. */
       busy: { type: 'boolean' },
-      /** The person signed in to Google in a workspace of the org. */
-      googleSignIns: { type: 'boolean' },
+      /** The person has a Google sign-in. */
+      googleSignIn: { type: 'boolean' },
       /** The viewport of the screen, when it differs from the view. */
       viewport: { enum: viewports },
     },
@@ -35,7 +35,7 @@ export const leaveOrgDialog = defineComponent({
   render: (props, context) => (
     <LeaveOrgDialog
       busy={props.busy}
-      googleSignIns={props.googleSignIns}
+      googleSignIn={props.googleSignIn}
       viewer={props.viewer}
       viewport={props.viewport ?? context.viewport}
     />
@@ -49,11 +49,11 @@ export const leaveOrgDialog = defineComponent({
       props: { busy: true },
     },
     {
-      slug: 'google-sign-ins',
-      title: 'With Google sign-ins',
+      slug: 'google-sign-in',
+      title: 'With a Google sign-in',
       description:
-        "Priya signed in to Google in a workspace of Acme. A second paragraph says that Acme's cloud computers then remove her Google sign-ins, that a copy of a sign-in can outlive that, and that a removal of the access of Antigravity in her Google account ends every copy.",
-      props: { googleSignIns: true },
+        "Priya has a Google sign-in. A second paragraph says that Acme's cloud computers then no longer get her Google sign-in, that a copy of the sign-in can outlive that, and that a removal of the access of Antigravity in her Google account ends every copy.",
+      props: { googleSignIn: true },
     },
   ],
 })

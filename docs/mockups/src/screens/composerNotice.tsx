@@ -1,4 +1,4 @@
-import { antigravityPaths } from '../antigravityPaths'
+import { antigravityPaths, workspaceSignInLinks } from '../antigravityPaths'
 import { StartFailedNotice } from '../components/capabilities/StartFailedNotice'
 import {
   attachFilesLabel,
@@ -19,10 +19,13 @@ import { notice } from '../entries/components/common/Notice.mockup'
 import { ScreenLink } from '../components/common/ScreenLink'
 import { agents } from '../fixtures/agents'
 import { droppedFolder, largeRecording } from '../fixtures/attachments'
-import { conversations } from '../fixtures/conversations'
+import {
+  googleAccountEmail,
+  googleSignInCauses,
+} from '../fixtures/googleSignIns'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
-import { plainData } from '../defined'
+import { defined, plainData } from '../defined'
 import { choiceOf } from './composerChoice'
 import { loginOwnerOf } from './sessionStarter'
 import { explainNotice } from './explainMarks'
@@ -100,27 +103,33 @@ function folderNotice() {
 }
 
 /**
- * The sign-in card of Antigravity in a state, for the Gemini model of the
- * next message. A first message that waits in the queue of the session
- * waits for the sign-in too, so the card says so, and Sign in leads to that
- * message as it runs. In a new session, Sign in leads to the done card.
+ * The Google sign-in of Antigravity in a state, for the Gemini model of the
+ * next message: the notice with Sign in to Google, then the steps in the
+ * cloud computer of the workspace. While that cloud computer is stopped,
+ * the notice says that Sign in to Google starts it, and the press leads to
+ * that start.
  */
 function googleSignInNotice(state: WorkspaceState, workspace: Workspace) {
   if (state.googleSignIn === 'none') return undefined
-  const waits =
-    state.tab !== 'new-session' &&
-    conversations[state.conversation].some(
-      (item) => item.kind === 'user' && item.queued === true,
-    )
+  const stopped = state.sandbox === 'stopped'
   return (
     <googleSignInCard.Component
+      email={googleAccountEmail}
+      links={
+        stopped
+          ? { ...workspaceSignInLinks, start: antigravityPaths.stoppedStarting }
+          : workspaceSignInLinks
+      }
       model={choiceOf(state, workspace).model}
       moklyInstance="google-sign-in-card"
-      signInTo={
-        waits ? antigravityPaths.firstMessageSignedIn : antigravityPaths.done
-      }
       step={state.googleSignIn}
-      waits={waits}
+      {...defined({
+        cause:
+          state.googleSignIn === 'failed'
+            ? googleSignInCauses.workspace
+            : undefined,
+        stopped: stopped ? true : undefined,
+      })}
     />
   )
 }
@@ -130,9 +139,8 @@ function googleSignInNotice(state: WorkspaceState, workspace: Workspace) {
  * connected. Its action opens the Connect form of that agent in the account.
  * A file over the size limit, an unreadable folder, and a grant of a new
  * workspace that did not start on this Mac have their own notices. A Gemini
- * model of Antigravity needs no login of the account, so the sign-in card
- * of Antigravity takes the place of the notice while the viewer has no
- * Google sign-in in the workspace.
+ * model of Antigravity runs on the one Google sign-in of the viewer, so the
+ * Google sign-in takes the place of the notice while the viewer has none.
  *
  * A message in a session on the login of another member, or on the org
  * login, runs on that login, so the own login of the viewer does not

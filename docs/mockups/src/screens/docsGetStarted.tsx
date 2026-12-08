@@ -115,8 +115,8 @@ function GetStartedBody() {
           computer.
         </li>
         <li>
-          <strong>Connect Claude or Codex.</strong> Your agents run on your own
-          Claude, OpenAI, or Google account.
+          <strong>Connect Claude, Codex, or Antigravity.</strong> Your agents
+          run on your own Claude, OpenAI, or Google account.
         </li>
       </ol>
       <p>
@@ -153,7 +153,7 @@ function GetStartedBody() {
           <tr>
             <td>Antigravity</td>
             <td>Google sign-in</td>
-            <td>Your Google AI Pro or Ultra plan, in each workspace</td>
+            <td>Your Google AI Pro or Ultra plan</td>
           </tr>
         </tbody>
       </table>
@@ -167,9 +167,9 @@ function GetStartedBody() {
         </code>
       </pre>
       <p>
-        You can connect the other agent at any time in your account. For
-        Antigravity, you sign in to Google in each workspace where you pick a
-        Gemini model.
+        You can connect the other agents at any time in your account. For
+        Antigravity, you sign in to Google once, and every workspace uses that
+        sign-in.
       </p>
       <h2 id={sections.computer.id}>{sections.computer.title}</h2>
       <p>

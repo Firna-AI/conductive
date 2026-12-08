@@ -87,7 +87,7 @@ function RunSecrets(props: { names: readonly string[] }) {
  * a hint follows it (automation capabilities decision 3 A). `open` draws
  * the menu of the picker open, and the menu leaves out `hiddenModels`. It
  * also leaves out the Gemini models and each favourite on one of them,
- * because a run has nobody to sign in to Google in its new workspace.
+ * because this change keeps Antigravity out of automations.
  */
 export function PromptBox(props: {
   prompt: string

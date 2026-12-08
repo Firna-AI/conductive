@@ -19,7 +19,8 @@ import { loginShare } from '../../entries/components/settings/LoginShare.mockup'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { StatusText } from '../../../../../src/ui/components/common/StatusText'
 import { loginLabels } from '../../../../../src/ui/components/settings/agentConnectCopy'
-import { AntigravityRow } from './AntigravitySection'
+import { antigravityCopy } from './antigravityCopy'
+import { GoogleSignInRow, type GoogleSignInRowData } from './AntigravitySection'
 import type { EndpointEntry } from './EndpointFields'
 import type { SignInStep } from '../../../../../src/ui/components/settings/chatGptSignInCopy'
 import type { UnusableLogin } from './LoginNotUsable'
@@ -86,8 +87,9 @@ export type OpenAgentForm = {
  * cause, and the login keeps its row, Remove, and its share setting, as in
  * the app. `orgLogins` gives a line under an agent for each org whose org
  * login serves the new sessions of the person signed in.
- * `antigravityLine` ends the list with the row of Antigravity, which has
- * no login of the account, and that line under it, as Get started shows.
+ * `google` ends the list with the row of Antigravity, as Get started
+ * shows: Sign in to Google, the steps of a sign-in that runs in a sign-in
+ * computer, or Signed in with the Google account.
  */
 export function AgentList(props: {
   logins: AgentLogins
@@ -96,7 +98,7 @@ export function AgentList(props: {
   shares?: LoginShares
   unusable?: UnusableLogin
   orgLogins?: OrgLoginUse
-  antigravityLine?: string
+  google?: GoogleSignInRowData
 }) {
   const ids = useId()
   return (
@@ -198,8 +200,15 @@ export function AgentList(props: {
           </li>
         )
       })}
-      {props.antigravityLine ? (
-        <AntigravityRow line={props.antigravityLine} />
+      {props.google ? (
+        <li>
+          <GoogleSignInRow
+            name={antigravityCopy.name}
+            nameId={`${ids}-antigravity`}
+            row={props.google}
+            signOut={false}
+          />
+        </li>
       ) : null}
     </ul>
   )

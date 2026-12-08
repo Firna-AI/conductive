@@ -115,8 +115,8 @@ function EveryMemberSetting(props: {
  * session in the org take the org login, also for a member with a login of
  * their own. It starts off. No screen shows the key or the full address.
  * Antigravity ends the list with no org login: each member signs in to
- * Google with their own account in each workspace, so its row has no
- * action and a line that says so.
+ * Google once with their own account, so its row has no action and a line
+ * that says so.
  *
  * `readOnly` shows the tab without actions, switches, the model list, the
  * note, and the warning: to a member who is not an admin, from decision

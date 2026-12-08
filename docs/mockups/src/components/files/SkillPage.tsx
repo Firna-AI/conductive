@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Spinner } from '@firna/ui/spinner'
 import { useSharedUiTheme } from '@firna/ui/theme'
 import { ChevronLeft } from 'lucide-react'
-import type { Agent } from '../../../../../src/shared/generated/Agent'
 import { SkillIcon } from '../../../../../src/ui/components/chat/SkillChip'
 import { skillTabCopy } from '../../../../../src/ui/components/files/skillTabCopy'
 import styles from '../../../../../src/ui/components/files/SkillPage.module.css'
@@ -10,6 +9,7 @@ import { actionButton } from '../../entries/components/common/actions.mockup'
 import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { codeView } from '../../entries/components/files/CodeView.mockup'
 import { markdownView } from '../../entries/components/files/MarkdownView.mockup'
+import type { ModelAgentKey } from '../../fixtures/agents'
 import {
   plansBody,
   plansSource,
@@ -37,6 +37,16 @@ export type SkillTabView =
   | 'too-large'
   | 'older-software'
   | 'failed'
+
+/**
+ * The label after the name of a skill: the agent of the skill. The words
+ * of the app name Claude and Codex, and the mockups add Antigravity, the
+ * third agent, until the app has it.
+ */
+const agentLabels: Readonly<Record<ModelAgentKey, string>> = {
+  ...skillTabCopy.agent,
+  antigravity: 'Antigravity skill',
+}
 
 /** A spinner and one line, while the read of the text runs. */
 function Loading() {
@@ -119,8 +129,8 @@ function SkillBody(props: { view: SkillTabView }) {
  * The skill `plans` as a full page: a tab of the centre column on desktop,
  * and a page of the Files tab on a phone, as a file is. The header shows
  * the skill icon and the name of the skill in the chip of a file page,
- * then the agent of the skill, such as "Claude skill", because two agents
- * can hold skills with one name. The tab knows its agent, so the agent
+ * then the agent of the skill, such as "Claude skill" or "Antigravity
+ * skill", because two agents can hold skills with one name. The tab knows its agent, so the agent
  * shows in each view, also with a notice. The description of the skill
  * follows under that line, muted, in at most three lines. A skill that the
  * list no longer holds has no description. The switch between Preview and
@@ -136,7 +146,7 @@ function SkillBody(props: { view: SkillTabView }) {
  */
 export function SkillPage(props: {
   view: SkillTabView
-  agent: Agent
+  agent: ModelAgentKey
   back?: BackLink
   placeholder?: ReactNode
 }) {
@@ -161,9 +171,7 @@ export function SkillPage(props: {
               </span>
               <span className={fileStyles.name}>{plansSkill.name}</span>
             </span>
-            <span className={styles.agent}>
-              {skillTabCopy.agent[props.agent]}
-            </span>
+            <span className={styles.agent}>{agentLabels[props.agent]}</span>
           </div>
           <div className={fileStyles.end}>
             {source && props.placeholder === undefined ? (

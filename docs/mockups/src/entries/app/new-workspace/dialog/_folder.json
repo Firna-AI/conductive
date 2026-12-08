@@ -5,6 +5,7 @@
     "capabilities",
     "files",
     "no-login",
+    "google-sign-in",
     "org-login",
     "not-created",
     "no-repositories",

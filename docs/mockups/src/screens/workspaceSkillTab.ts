@@ -1,5 +1,6 @@
 import type { SkillTabView } from '../components/files/SkillPage'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
+import type { ModelAgentKey } from '../fixtures/agents'
 import { plansAgent } from '../fixtures/skillFiles'
 import { plansSkill } from '../fixtures/skills'
 import { skillPaths } from '../skillPaths'
@@ -52,10 +53,21 @@ const viewPaths: Readonly<Record<SkillTabView, string>> = {
 }
 
 /**
- * The key of the skill tab of `plans`. A skill tab names its agent and its
- * skill, because two agents can hold skills with one name.
+ * The agent of the skill tab of `plans`: the agent of the session whose
+ * chip opened it. A session on a Gemini model runs Antigravity, so its tab
+ * shows the skill of Antigravity, and every other session the Claude skill.
  */
-const skillTabKey = `skill:${plansAgent}/${plansSkill.name}`
+export function skillAgentOf(state: WorkspaceState): ModelAgentKey {
+  return state.modelChoice === 'gemini' ? 'antigravity' : plansAgent
+}
+
+/**
+ * The key of the skill tab of `plans` of an agent. A skill tab names its
+ * agent and its skill, because two agents can hold skills with one name.
+ */
+function skillTabKey(agent: ModelAgentKey): string {
+  return `skill:${agent}/${plansSkill.name}`
+}
 
 /**
  * The skill tab of `plans` that the state opens, at the end of the row, as
@@ -66,7 +78,7 @@ export function skillTab(state: WorkspaceState): WorkspaceTab | undefined {
   const view = openSkill(state)
   if (view === undefined) return undefined
   return {
-    key: skillTabKey,
+    key: skillTabKey(skillAgentOf(state)),
     kind: 'skill',
     title: plansSkill.name,
     to: viewPaths[view],
@@ -80,7 +92,7 @@ export function skillTab(state: WorkspaceState): WorkspaceTab | undefined {
  * the temporary tab stays.
  */
 export const keptSkillTab: WorkspaceTab = {
-  key: skillTabKey,
+  key: skillTabKey(plansAgent),
   kind: 'skill',
   title: plansSkill.name,
   to: skillPaths.keptShown,

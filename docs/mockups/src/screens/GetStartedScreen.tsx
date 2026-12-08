@@ -13,16 +13,17 @@ import { orgs } from '../fixtures/orgs'
 import { type FirstBuildState, firstBuildStates } from '../fixtures/computer'
 import { paths } from '../paths'
 import { getStartedCopy as copy } from '../../../../src/ui/screens/getStartedCopy'
+import { googleAccountStates } from '../components/settings/AntigravitySection'
 import {
-  agentStates,
   getStartedPeople,
   getStartedSteps,
   isPast,
   setupOrgOf,
   type GetStartedPerson,
 } from './getStartedSteps'
+import { agentStates, agentStepDone } from './getStartedAgentStep'
+import { agentStep } from '../entries/components/screens/getStartedAgentStep.mockup'
 import {
-  agentStep,
   installStep,
   orgStep,
 } from '../entries/components/screens/getStartedSteps.mockup'
@@ -31,7 +32,7 @@ import styles from '../../../../src/ui/screens/GetStartedScreen.module.css'
 export const getStartedSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['step', 'agent', 'person', 'firstBuild', 'deletedOrgs'],
+  required: ['step', 'agent', 'google', 'person', 'firstBuild', 'deletedOrgs'],
   properties: {
     /**
      * The next of the first two steps: install the GitHub App, or create
@@ -45,6 +46,12 @@ export const getStartedSchema = {
      * is done (decision 4 of the org logins plan).
      */
     agent: { enum: agentStates },
+    /**
+     * The Google sign-in of the person (Antigravity decision 5): none, a
+     * step of a sign-in that runs in a sign-in computer, or signed in, which
+     * completes the agent step as a connected agent does.
+     */
+    google: { enum: googleAccountStates },
     /** The person signed in, with the GitHub App installation that they reach. */
     person: { enum: getStartedPeople },
     /**
@@ -70,6 +77,7 @@ export type GetStartedState = SchemaProps<typeof getStartedSchema>
 export const getStartedFirstRun: GetStartedState = {
   step: 'install',
   agent: 'none',
+  google: 'none',
   person: 'cal',
   firstBuild: 'running',
   deletedOrgs: 'none',
@@ -111,7 +119,8 @@ function Finish(props: { build: FirstBuildState; person: GetStartedPerson }) {
 /**
  * The first run after the GitHub sign-in, and the page of a person with no
  * org. The person installs the GitHub App on the account that owns their
- * repositories, creates an org, and connects Claude or Codex. The rail shows
+ * repositories, creates an org, and connects Claude or Codex, or signs in
+ * to Google for Antigravity. The rail shows
  * the org once it exists. While the person has a deleted org, the Deleted
  * orgs list with Restore comes before the steps, because a phone has no
  * other way from this page to Settings.
@@ -142,7 +151,7 @@ export function GetStartedPage(props: {
   state: GetStartedState
   viewport: Viewport
 }) {
-  const { step, agent, firstBuild } = props.state
+  const { step, agent, google, firstBuild } = props.state
   const person = people[props.state.person]
   return (
     <pagePart.Component
@@ -176,13 +185,14 @@ export function GetStartedPage(props: {
           <agentStep.Component
             agent={agent}
             build={firstBuild}
+            google={google}
             moklyInstance="agent-step"
             person={props.state.person}
             step={step}
           />
         </li>
       </ol>
-      {step === 'done' && agent !== 'none' ? (
+      {step === 'done' && agentStepDone(agent, google) ? (
         <Finish build={firstBuild} person={props.state.person} />
       ) : null}
     </pagePart.Component>

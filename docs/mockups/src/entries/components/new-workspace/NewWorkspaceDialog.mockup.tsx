@@ -12,7 +12,7 @@ import { sections } from '../../../fixtures/sections'
 import { withPanel } from '../chat/capabilitiesSlot'
 import { capabilitiesSchema, sessionLoginSchema } from '../chat/composerSchemas'
 import { menuSchema, type MenuEntryData } from '../common/menuEntries'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { modelChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /** An attached file of a message as JSON, as `Attachment`. */
 const attachmentSchema = {
@@ -88,7 +88,7 @@ export const newWorkspaceDialog = defineComponent({
       /** The caret at this index of the text, such as the drop caret. */
       caret: { type: 'integer', minimum: 0 },
       placeholder: { type: 'string' },
-      choice: agentChoiceSchema,
+      choice: modelChoiceSchema,
       /** The message can go, so Create is on once each file is uploaded. */
       ready: { type: 'boolean' },
       /** The login of the first message, when it is not the own login. */

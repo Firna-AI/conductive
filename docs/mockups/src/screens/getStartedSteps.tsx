@@ -1,19 +1,13 @@
-import type { ReactNode } from 'react'
 import { actionButton } from '../entries/components/common/actions.mockup'
 import { ScreenLink } from '../components/common/ScreenLink'
 import { statusText } from '../entries/components/common/StatusText.mockup'
-import { agentList } from '../entries/components/settings/AgentList.mockup'
-import type { OpenAgentForm } from '../components/settings/AgentList'
-import { antigravityCopy } from '../components/settings/antigravityCopy'
 import {
   section,
   sectionText,
 } from '../entries/components/settings/Section.mockup'
-import { defaultChoice } from '../fixtures/agents'
 import type { FirstBuildState } from '../fixtures/computer'
-import type { AgentLogins } from '../fixtures/logins'
 import type { PersonKey } from '../fixtures/members'
-import { acmeLoginUse, orgWithLogin } from '../fixtures/orgLogins'
+import { orgWithLogin } from '../fixtures/orgLogins'
 import {
   firstInstallation,
   type installations,
@@ -36,15 +30,6 @@ import styles from '../../../../src/ui/screens/GetStartedScreen.module.css'
 export const getStartedSteps = ['install', 'org', 'done'] as const
 
 export type GetStartedStep = (typeof getStartedSteps)[number]
-
-/**
- * Whether the person has connected an agent, or has no login of their own
- * in an org whose org login serves an agent, so the person needs none
- * (decision 4 of the org logins plan).
- */
-export const agentStates = ['none', 'connected', 'org'] as const
-
-export type AgentState = (typeof agentStates)[number]
 
 /**
  * The people whom Get started draws: Cal, who signs up, and Priya, who
@@ -98,7 +83,7 @@ export function isPast(step: GetStartedStep, target: GetStartedStep): boolean {
 }
 
 /** The state of a step that is done. `name` names it for Mokly. */
-const done = (label: string, name: string) => (
+export const stepDone = (label: string, name: string) => (
   <statusText.Component label={label} moklyInstance={name} tone="success" />
 )
 
@@ -136,7 +121,7 @@ export function InstallStep(props: {
         </actionButton.Component>
       }
       moklyInstance="install"
-      status={done(install.done, 'install-done')}
+      status={stepDone(install.done, 'install-done')}
       title={install.title}
     >
       <sectionText.Component moklyInstance="installed-on">
@@ -164,7 +149,7 @@ export function OrgStep(props: {
     return (
       <section.Component
         moklyInstance="org"
-        status={done(org.done, 'org-done')}
+        status={stepDone(org.done, 'org-done')}
         title={org.title}
         {...defined({ actions: orgBuildActions(props.build) })}
       >
@@ -202,69 +187,5 @@ export function OrgStep(props: {
       moklyInstance="org"
       title={org.title}
     />
-  )
-}
-
-/** The page after Connect, which shows the first build in its state. */
-const connectedPaths: Readonly<Record<FirstBuildState, string>> = {
-  running: paths.getStartedPreparing,
-  succeeded: paths.getStartedConnected,
-  failed: paths.getStartedBuildFailed,
-  none: paths.getStartedNoBuild,
-}
-
-/**
- * Connect Claude or Codex. A connected agent is Claude with a subscription
- * token, and it can come before the org. The default model is Claude's, so
- * the form of Claude opens when the step is next. Antigravity ends the list
- * with no action: the person signs in to Google in each workspace where
- * they pick a Gemini model, so the words of the step name the Google
- * account too.
- *
- * A person without a login of their own, in an org whose org login serves
- * an agent, needs no login (decision 4 of the org logins plan). The step is
- * then done, and a line under that agent names the org login, such as
- * "Acme's login". No form opens, and the person can still connect their
- * own login here or in the account.
- */
-export function AgentStep(props: {
-  step: GetStartedStep
-  agent: AgentState
-  build: FirstBuildState
-  person: GetStartedPerson
-}) {
-  const connected = props.agent === 'connected'
-  const org = props.agent === 'org'
-  const orgName = setupOrgOf[props.person].name
-  const logins: AgentLogins = connected ? { claude: { kind: 'token' } } : {}
-  const form: OpenAgentForm | undefined =
-    props.agent === 'none' && props.step === 'done'
-      ? {
-          agent: defaultChoice.agent,
-          connectTo: connectedPaths[props.build],
-          cancel: false,
-        }
-      : undefined
-  let status: ReactNode
-  if (connected) status = done(copy.agent.done, 'agent-done')
-  if (org) status = done(copy.agent.orgDone, 'agent-done')
-  return (
-    <section.Component
-      description={
-        org
-          ? copy.agent.orgDescription(orgName)
-          : antigravityCopy.getStartedAgent
-      }
-      moklyInstance="agent"
-      title={copy.agent.title}
-      {...defined({ status })}
-    >
-      <agentList.Component
-        antigravityLine={antigravityCopy.getStartedLine}
-        logins={logins}
-        moklyInstance="agent-list"
-        {...defined({ form, orgLogins: org ? acmeLoginUse() : undefined })}
-      />
-    </section.Component>
   )
 }

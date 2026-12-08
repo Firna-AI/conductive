@@ -1,48 +1,35 @@
 import { defineComponent } from '@mokly/mokly'
+import { accountSignInLinks } from '../../../antigravityPaths'
 import { AntigravitySection } from '../../../components/settings/AntigravitySection'
-import { googleSignIns } from '../../../fixtures/googleSignIns'
-
-/** The Google sign-ins of a member, as `GoogleSignIn` gives each one. */
-export const googleSignInsSchema = {
-  type: 'array',
-  items: {
-    type: 'object',
-    additionalProperties: false,
-    required: ['key', 'workspace', 'org', 'signedIn'],
-    properties: {
-      key: { type: 'string' },
-      workspace: { type: 'string' },
-      org: { type: 'string' },
-      /** When the member signed in, such as `1 hour ago`. */
-      signedIn: { type: 'string' },
-    },
-  },
-} as const
+import { googleSignInRowSchema } from './loginSchemas'
 
 /**
  * The Antigravity section of the Agents tab of the account, registered with
- * Mokly. Its pages show the sign-ins of Cal with the share setting off and
- * on, and an account without a sign-in.
+ * Mokly. Its pages show the one Google sign-in of Cal with the share
+ * setting off and on, Sign in to Google, and two steps of a sign-in.
  */
 export const antigravitySection = defineComponent({
   slug: 'antigravity-section',
   title: 'Antigravity section',
   description:
-    "The Antigravity section of the Agents tab of the account: the workspaces where the member signed in to Google, each with its org, the time of the sign-in, and Sign out. Then the switch that lets other members use the Google sign-in, with the warning that Google's terms forbid sharing a Google AI plan, and a muted note that a copy of a sign-in can outlive a lost access, until the member removes the access of Antigravity in the Google account. Its own page shows two sign-ins of Cal with the switch off.",
+    "The Antigravity section of the Agents tab of the account: the one Google sign-in of the member, with Signed in, the Google account, and Sign out. Under it, the switch that lets other members use the Google sign-in, with the warning that Google's terms forbid sharing a Google AI plan. A muted note ends the section: a copy of the sign-in can outlive a lost access, until the member removes the access of Antigravity in the Google account. Without a sign-in, the row offers Sign in to Google, and the steps of the sign-in computer open under it. Its own page shows the sign-in of Cal with the switch off.",
   relatedDocs: ['docs/mockups/logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
-    required: ['signIns', 'shared'],
+    required: ['row', 'shared'],
     properties: {
-      signIns: googleSignInsSchema,
-      /** Other members' messages in the sessions of the member use the sign-in. */
+      row: googleSignInRowSchema,
+      /** Other members' messages in the sessions of the member use it. */
       shared: { type: 'boolean' },
     },
   } as const,
-  props: { signIns: googleSignIns, shared: false },
+  props: {
+    row: { state: 'signed-in', links: accountSignInLinks },
+    shared: false,
+  },
   render: (props) => (
-    <AntigravitySection shared={props.shared} signIns={props.signIns} />
+    <AntigravitySection row={props.row} shared={props.shared} />
   ),
   variants: [
     {
@@ -53,11 +40,25 @@ export const antigravitySection = defineComponent({
       props: { shared: true },
     },
     {
-      slug: 'empty',
+      slug: 'none',
       title: 'No sign-in',
       description:
-        'Cal has no Google sign-in yet: a muted line says to pick a Gemini model in a workspace to sign in to Google there.',
-      props: { signIns: [] },
+        'Cal has no Google sign-in: the row offers Sign in to Google, and no switch shows.',
+      props: { row: { state: 'none', links: accountSignInLinks } },
+    },
+    {
+      slug: 'starting',
+      title: 'Sign-in computer starts',
+      description:
+        'After Sign in to Google, a sign-in computer starts under the row: a spinner, the hint that this can take about a minute, and Cancel.',
+      props: { row: { state: 'starting', links: accountSignInLinks } },
+    },
+    {
+      slug: 'code',
+      title: 'Code',
+      description:
+        "The link to Google's sign-in page and the field of the code, with Sign in, then Cancel.",
+      props: { row: { state: 'code', links: accountSignInLinks } },
     },
   ],
 })

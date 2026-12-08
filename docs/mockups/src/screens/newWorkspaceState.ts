@@ -1,12 +1,13 @@
 import type { SchemaProps } from '@mokly/mokly'
 import { firstBuildStates } from '../fixtures/computer'
 import { branchRefusals } from './newWorkspaceBranches'
+import { newWorkspaceGoogleStates } from './newWorkspaceGoogle'
 import { newWorkspaceFormProperties } from './newWorkspaceParts'
 
 /**
  * The state of the New workspace page: the shared fields of the form, the
- * result of a create, the org, its first build, the viewer, and the menu
- * of the model picker.
+ * result of a create, the org, its first build, the viewer, the menu of the
+ * model picker, and the Google sign-in of a Gemini model.
  */
 export const newWorkspaceSchema = {
   type: 'object',
@@ -27,6 +28,7 @@ export const newWorkspaceSchema = {
     'firstBuild',
     'viewer',
     'modelMenu',
+    'google',
   ],
   properties: {
     ...newWorkspaceFormProperties,
@@ -47,6 +49,13 @@ export const newWorkspaceSchema = {
      * menu.
      */
     modelMenu: { enum: ['closed', 'open-fast', 'all-models'] },
+    /**
+     * The Google sign-in of a first message on Gemini 4 Neon High: none,
+     * with the model of the org, or a step of the sign-in of a person
+     * without one, from the notice with Sign in to Google to the done
+     * sign-in.
+     */
+    google: { enum: newWorkspaceGoogleStates },
   },
 } as const
 
@@ -69,4 +78,5 @@ export const newWorkspaceForm: NewWorkspaceState = {
   firstBuild: 'succeeded',
   viewer: 'admin',
   modelMenu: 'closed',
+  google: 'none',
 }

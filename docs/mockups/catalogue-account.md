@@ -16,15 +16,22 @@ the way back to `app/settings`. Its child pages:
   on 13 November 2026. Its `org-login` and `every-member` variants have the
   line of the org login of Acme under Claude, as
   [org logins](catalogue-org-logins.md) gives. The Antigravity section
-  ends the tab: the Google sign-ins of Cal in a workspace of Acme and one
-  of Futex, each with Sign out, the switch that lets other members use his
+  ends the tab: the one Google sign-in of Cal, Signed in with his Google
+  account, and Sign out, then the switch that lets other members use his
   Google sign-in, off, with the warning that Google's terms forbid sharing
-  a Google AI plan, and the note on copies of a sign-in.
+  a Google AI plan, and the note on copies of the sign-in.
 - `app/account/antigravity` has the same tab with that switch on, from
   Antigravity decision 2 A of 7 December 2026. Its `none` variant has no
-  Google sign-in, so a muted line says to pick a Gemini model in a
-  workspace to sign in there. [Logins](logins.md#antigravity) gives the
-  design.
+  Google sign-in, so the row offers Sign in to Google, from Antigravity
+  decision 8 C of 8 December 2026. [Logins](logins.md#antigravity) gives
+  the design.
+- `app/account/google-sign-in` has the sign-in computer that Sign in to
+  Google starts, under the row: a spinner, the hint that the start can
+  take about a minute, and Cancel. Its `code` variant has the link to
+  Google's sign-in page and the field of the code. Its `failed` variant
+  has a sign-in computer that did not start, and its `timed-out` variant a
+  link that expired after 15 minutes, each with Cancel and Try again. Sign
+  in leads to `app/account/agents`.
 - `app/account/preferences` shows the Preferences tab. It starts with the
   Favourites section, as `app/model-favourites/preferences` gives. The New
   workspaces section follows, from decision 142 of PR #73: Model and
@@ -34,7 +41,8 @@ the way back to `app/settings`. Its child pages:
   menu of the picker open, with the favourites first and Fast on.
 - `app/account/setup` shows General at the first run, with nothing
   connected. Its `agents` variant shows the Agents tab at the first run,
-  with neither agent connected and no Google sign-in.
+  with neither agent connected and no Google sign-in, whose row offers
+  Sign in to Google.
 - `app/account/connect-claude` has the Connect form of Claude, whose
   switch starts on Subscription token. Its `api-key` variant has that form
   with API key selected.

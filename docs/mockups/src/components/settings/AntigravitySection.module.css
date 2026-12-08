@@ -1,40 +1,9 @@
 /*
- * A workspace with a Google sign-in, in the row of the list: its name, and
- * its org with the time of the sign-in on a second line. A long name ends
- * with an ellipsis, so Sign out stays in view on a phone.
+ * The steps of a sign-in that runs, under the row of the Google sign-in, in
+ * the same box as the rows, at the insets of the Connect form of an agent.
  */
-.workspace {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 4px 0;
-}
-
-.workspaceName {
-  overflow: hidden;
-  color: var(--ui-ink);
-  font-size: var(--ui-text-md);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workspaceDetail {
-  overflow: hidden;
-  color: var(--ui-muted);
-  font-size: var(--ui-text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/*
- * The box of the share setting, with the outline of the list. The switch
- * keeps the insets that it has under a login, so the box adds the top.
- */
-.share {
-  padding-top: 12px;
+.form {
+  padding: 2px 12px 14px;
 }
 
 /*
@@ -57,19 +26,6 @@
   flex-shrink: 0;
   margin-top: 2px;
   color: var(--ui-warning);
-}
-
-/*
- * The name of the agent, which starts the spoken name of the switch. The
- * title of the section already shows it, so the name has no box of its own.
- */
-.spokenName {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /*

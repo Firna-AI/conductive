@@ -15,8 +15,8 @@ export type AgentKey = (typeof agentKeys)[number]
  * Every agent of the model picker: Claude, Codex, and Antigravity, the
  * program of Google that runs the Gemini models on the Google AI plan of
  * the member. Antigravity has no login of the account or of the org. Each
- * member signs in to Google in each workspace, and the sign-in stays in the
- * cloud computer of that workspace.
+ * member signs in to Google once, and the Worker gives that sign-in to each
+ * Antigravity turn of the member in every workspace.
  */
 export const modelAgentKeys = [...agentKeys, 'antigravity'] as const
 
@@ -123,7 +123,7 @@ export const noFastChoice: AgentChoice = {
 
 /**
  * The Gemini model that Cal picks for Antigravity. It runs on his Google AI
- * plan after he signs in to Google in the workspace.
+ * plan after he signs in to Google once.
  */
 export const geminiChoice: ModelChoice = {
   agent: 'antigravity',

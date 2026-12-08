@@ -3,7 +3,7 @@ import {
   SkillPage,
   type SkillTabView,
 } from '../../../components/files/SkillPage'
-import { agentKeys } from '../../../fixtures/agents'
+import { modelAgentKeys } from '../../../fixtures/agents'
 import { paths } from '../../../paths'
 import { inPlace, placeHeightSchema } from '../common/ownPages'
 
@@ -38,7 +38,7 @@ export const skillPage = defineComponent({
     properties: {
       view: { enum: skillTabViews },
       /** The agent of the skill, which the header names after the name. */
-      agent: { enum: agentKeys },
+      agent: { enum: modelAgentKeys },
       /** The way back to All files, on a phone. */
       back: {
         type: 'object',

@@ -1,7 +1,8 @@
 /*
- * The sign-in card of Antigravity over the composer: a compact card with a
- * full hairline outline, as a request for secrets. It is a container, so a
- * narrow chat puts Sign in under the field of the code.
+ * The sign-in card of Antigravity over the composer, after Sign in to
+ * Google: a compact card with a full hairline outline, as a request for
+ * secrets. It is a container, so a narrow chat puts its words under the
+ * icon.
  */
 .card {
   container: google-sign-in / inline-size;
@@ -42,11 +43,8 @@
   line-height: 1.4;
 }
 
-/* The words, the link, and the field, at the inset of the title. */
+/* The steps of the sign-in, at the inset of the title. */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin-left: 22px;
 }
 
@@ -58,42 +56,9 @@
   line-height: 1.45;
 }
 
-/* The field of the code, then Sign in, at the top of the field. */
-.code {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: 440px;
-}
-
-.field {
-  flex: 1;
-  min-width: 0;
-}
-
-/* The line of a message that waits for the sign-in. */
-.line {
-  margin: 0;
-  color: var(--ui-muted);
-  font-size: var(--ui-text-sm);
-  line-height: 1.45;
-}
-
-/*
- * A narrow chat, such as on a phone, puts Sign in under the field, and the
- * words under the icon.
- */
+/* A narrow chat, such as on a phone, puts the steps under the icon. */
 @container google-sign-in (max-width: 360px) {
   .body {
     margin-left: 0;
-  }
-
-  .code {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .field {
-    align-self: stretch;
   }
 }

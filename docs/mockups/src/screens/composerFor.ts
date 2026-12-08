@@ -71,7 +71,7 @@ const runningConversations = new Set([
   ...capabilityRunningConversations,
   ...wakeRunningConversations,
   ...waitingRunningConversations,
-  'google-first-turn',
+  'gemini-turn',
 ])
 
 type ComposerKey = WorkspaceState['composer']
@@ -130,6 +130,11 @@ function chipDraft(composer: ComposerKey): string | undefined {
   return link ? workspaceLinkDraft : undefined
 }
 
+/** The Google sign-in of the viewer shows and is not done yet. */
+function signsIn(state: WorkspaceState): boolean {
+  return state.googleSignIn !== 'none' && state.googleSignIn !== 'done'
+}
+
 /** An agent turn runs on a ready sandbox. */
 export function isRunning(state: WorkspaceState): boolean {
   return (
@@ -149,7 +154,9 @@ export function isRunning(state: WorkspaceState): boolean {
  * org login does the same with the list of the org endpoint (decision 3 A
  * of the org logins plan). After a turn that the endpoint did not serve,
  * the session keeps the model of that turn.
- * A message for an agent that is not connected waits, and Send is off.
+ * A message for an agent that is not connected waits, and Send is off. So
+ * does a message on a Gemini model while the Google sign-in of the viewer
+ * runs, until it is done.
  * The composer belongs to a session tab, where the key of Fast mode runs,
  * so the Fast row of the picker shows that key.
  *
@@ -261,7 +268,7 @@ export function composerFor(
         : undefined,
     sendTo,
     startsSession: opensLinked,
-    blocked: needsLogin,
+    blocked: needsLogin || signsIn(state),
     sessionLogin: sessionLoginFor(opensLinked ? undefined : owner),
     mention: mention?.tree,
     skills: skills?.source,

@@ -282,6 +282,10 @@ pages:
   - `app/skill-mentions/tab/stopped` has the wait while the open starts a
     stopped cloud computer. Its `before-text` variant has a skill tab that
     shows no text yet when the cloud computer stops, with Resume.
+- `app/skill-mentions/gemini` has the list without a query in a session on
+  Gemini 4 Neon High, with the skills that Antigravity loads. Its `tab`
+  variant has the skill tab of `plans` from that session, whose header
+  says "Antigravity skill", as [Logins](logins.md#antigravity) gives.
 
 On a phone the skill chip keeps its icon and ends with a ×, as each chip
 of the composer does. The flow `user-flows/use-a-skill` goes from the

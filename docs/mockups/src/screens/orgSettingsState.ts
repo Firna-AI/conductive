@@ -124,8 +124,8 @@ export const orgSettingsSchema = {
     /**
      * A dialog over the page: Delete org, the removal of a member, the
      * leave of a suspended org, that leave while it runs, the same leave by
-     * a member with a Google sign-in in a workspace of the org, or the
-     * question before Delete of a secret.
+     * a member with a Google sign-in, or the question before Delete of a
+     * secret.
      */
     dialog: {
       enum: [

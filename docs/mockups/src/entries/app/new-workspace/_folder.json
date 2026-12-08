@@ -7,6 +7,7 @@
     "capabilities",
     "fast",
     "all-models",
+    "google-sign-in",
     "dialog",
     "start-branch",
     "workspace-link",

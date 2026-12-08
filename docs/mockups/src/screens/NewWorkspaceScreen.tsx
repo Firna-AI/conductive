@@ -34,6 +34,12 @@ import {
   branchSheet,
 } from './newWorkspaceBranches'
 import { branchSendTo } from './newWorkspaceBranchScreens'
+import {
+  googleChoiceOf,
+  googleNotice,
+  googleSendTo,
+  googleWaits,
+} from './newWorkspaceGoogle'
 import { repositoryMenu, waitingNotice } from './newWorkspaceRepositories'
 import { newWorkspaceStart } from '../entries/components/screens/newWorkspaceStart.mockup'
 import { defined, plainData } from '../defined'
@@ -50,7 +56,8 @@ export {
  * before the workspace exists, and Send waits for them. A failed create
  * keeps the message for Try again. A suspended org shows the refused bar.
  * Before the first good build, and while the repository of the form waits
- * for its build, the draft stays and Send is off.
+ * for its build, the draft stays and Send is off. So it does while a first
+ * message on a Gemini model waits for the Google sign-in of the person.
  */
 function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
   const { state } = props
@@ -90,12 +97,16 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
   if (refused) {
     notices.unshift(branchRefusal(state.result, page.repository.name, 'page'))
   }
+  const signIn = googleNotice(state.google)
+  if (signIn) notices.push(signIn)
   const menuOpen = state.repositoryMenu === 'open'
   // A first message with files leads to the screen of its queued files.
   // The file screens draw the Saved carts task of Acme, so the attach button
   // of Firna and of a linked task leads nowhere.
   // A picked branch that the form targets leads to the stacked workspace.
+  // After a Google sign-in, Send leads to the first turn on Gemini.
   const created =
+    googleSendTo(state.google) ??
     branchSendTo(state) ??
     (state.files === 'ready' ? paths.attachmentsQueued : paths.creating)
   const fastMenu = state.modelMenu === 'open-fast'
@@ -120,9 +131,12 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
       state.files === 'none' && !failed && !linked && state.org !== 'new'
         ? paths.newWorkspaceFiles
         : undefined,
-    blocked: building || waiting || waits(state),
+    blocked: building || waiting || waits(state) || googleWaits(state.google),
     caret: text === draft.text ? draft.caret : undefined,
-    choice: fastMenu ? { ...page.choice, fast: true } : page.choice,
+    choice: googleChoiceOf(
+      state.google,
+      fastMenu ? { ...page.choice, fast: true } : page.choice,
+    ),
     draft: text,
     // A phone shows a pick at the caret in place of the drag.
     drop: state.files === 'drop-over' && props.viewport === 'desktop',

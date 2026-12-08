@@ -1,71 +1,146 @@
-import { useId } from 'react'
 import { TriangleAlert } from 'lucide-react'
+import { useId } from 'react'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { SettingSwitch } from '../../../../../src/ui/components/settings/SettingSwitch'
 import { noop } from '../../../../../src/ui/noop'
 import listStyles from '../../../../../src/ui/components/settings/AccountSections.module.css'
+import formStyles from '../../../../../src/ui/components/settings/AgentConnectForm.module.css'
+import type { GoogleSignInLinks } from '../../antigravityPaths'
 import { actionButton } from '../../entries/components/common/actions.mockup'
+import { statusText } from '../../entries/components/common/StatusText.mockup'
 import {
   section,
   sectionText,
 } from '../../entries/components/settings/Section.mockup'
-import type { GoogleSignIn } from '../../fixtures/googleSignIns'
+import { googleAccountEmail } from '../../fixtures/googleSignIns'
+import { GoogleSignInSteps } from '../chat/GoogleSignInSteps'
+import { googleSignInCopy } from '../chat/googleSignInCopy'
+import { ScreenLink } from '../common/ScreenLink'
 import { antigravityCopy as copy } from './antigravityCopy'
 import styles from './AntigravitySection.module.css'
 
 /**
- * The workspaces where the member signed in to Google, each with its org,
- * the time of the sign-in, and Sign out. Without a sign-in, a muted line
- * says how to sign in.
+ * The one Google sign-in of a person outside the chat: none, each step of
+ * a sign-in that runs in a sign-in computer, or signed in.
  */
-function SignInList(props: { signIns: readonly GoogleSignIn[] }) {
-  if (props.signIns.length === 0) {
+export const googleAccountStates = [
+  'none',
+  'starting',
+  'code',
+  'wrong-code',
+  'failed',
+  'timed-out',
+  'signed-in',
+] as const
+
+export type GoogleAccountState = (typeof googleAccountStates)[number]
+
+/** The Google sign-in of a row, with where its actions lead. */
+export type GoogleSignInRowData = {
+  state: GoogleAccountState
+  links: GoogleSignInLinks
+  /** The cause of a failed sign-in, from the Worker. */
+  cause?: string
+}
+
+/** The action at the end of the row, outside a sign-in that runs. */
+function RowAction(props: {
+  state: GoogleAccountState
+  signOut: boolean
+  startTo?: string
+}) {
+  if (props.state === 'signed-in') {
+    if (!props.signOut) return null
     return (
-      <sectionText.Component moklyInstance="antigravity-empty" muted>
-        {copy.empty}
-      </sectionText.Component>
+      <actionButton.Component
+        accessibilityLabel={copy.signOutLabel}
+        moklyInstance="sign-out-google"
+        tone="plain"
+      >
+        {copy.signOut}
+      </actionButton.Component>
     )
   }
+  if (props.state !== 'none') return null
+  const start = (
+    <actionButton.Component moklyInstance="start-google-sign-in">
+      {googleSignInCopy.start}
+    </actionButton.Component>
+  )
+  if (!props.startTo) return start
   return (
-    <ul aria-label={copy.listLabel} className={listStyles.list}>
-      {props.signIns.map((signIn) => (
-        <li className={listStyles.row} key={signIn.key}>
-          <span className={styles.workspace}>
-            <span className={styles.workspaceName}>{signIn.workspace}</span>
-            <span className={styles.workspaceDetail}>
-              {copy.signedIn(signIn.org, signIn.signedIn)}
-            </span>
-          </span>
-          <actionButton.Component
-            accessibilityLabel={copy.signOutLabel(signIn.workspace)}
-            moklyInstance={`sign-out-${signIn.key}`}
-            tone="plain"
-          >
-            {copy.signOut}
-          </actionButton.Component>
-        </li>
-      ))}
-    </ul>
+    <ScreenLink asChild to={props.startTo}>
+      {start}
+    </ScreenLink>
   )
 }
 
 /**
- * The share setting of every Google sign-in of the member, in a box of its
- * own, with the hint of its value and the warning that Google's terms
- * forbid sharing a plan. The warning shows in both values, so the member
- * reads it before a change.
+ * The row of the one Google sign-in of a person, in a box of logins, as
+ * the row of an agent: its name, then Signed in with the Google account and
+ * Sign out when `signOut` allows it, or else Sign in to Google. While a
+ * sign-in runs in a sign-in computer, the row has no action, and its steps
+ * open under it, where the Connect form of an agent opens. `nameId` names
+ * the row, so a switch under it can start its spoken name with it.
  */
-function ShareSetting(props: { shared: boolean }) {
-  const nameId = useId()
+export function GoogleSignInRow(props: {
+  name: string
+  nameId: string
+  row: GoogleSignInRowData
+  signOut: boolean
+}) {
+  const { state, links, cause } = props.row
+  const signedIn = state === 'signed-in'
   return (
-    <div className={classes(listStyles.list, styles.share)}>
-      <span className={styles.spokenName} id={nameId}>
-        {copy.name}
-      </span>
+    <>
+      <div className={classes(listStyles.row, listStyles.agentRow)}>
+        <span className={listStyles.name} id={props.nameId}>
+          {props.name}
+        </span>
+        <span className={listStyles.detail}>
+          {signedIn ? (
+            <>
+              <statusText.Component
+                label={copy.signedIn}
+                moklyInstance="google-signed-in"
+                tone="success"
+              />
+              <span className={listStyles.kind}>{googleAccountEmail}</span>
+            </>
+          ) : null}
+        </span>
+        <RowAction
+          signOut={props.signOut}
+          startTo={links.start}
+          state={state}
+        />
+      </div>
+      {state === 'none' || signedIn ? null : (
+        <div className={styles.form}>
+          <GoogleSignInSteps
+            cause={cause}
+            links={links}
+            step={state}
+            textClassName={formStyles.text}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+/**
+ * The share setting of the Google sign-in, under its row, with the hint of
+ * its value and the warning that Google's terms forbid sharing a plan. The
+ * warning shows in both values, so the member reads it before a change.
+ */
+function ShareSetting(props: { nameId: string; shared: boolean }) {
+  return (
+    <>
       <SettingSwitch
         hint={props.shared ? copy.share.on : copy.share.off}
         label={copy.share.label}
-        nameId={nameId}
+        nameId={props.nameId}
         onChange={noop}
         value={props.shared}
       />
@@ -73,33 +148,49 @@ function ShareSetting(props: { shared: boolean }) {
         <TriangleAlert aria-hidden className={styles.warningIcon} size={13} />
         <span>{copy.share.warning}</span>
       </p>
-    </div>
+    </>
   )
 }
 
 /**
  * The Antigravity section of the Agents tab of the account, after the
- * logins of Claude and Codex. Antigravity has no login of the account, no
- * API key, no own endpoint, and no org login. The section lists the
- * workspaces where the member signed in to Google, each with Sign out,
- * which signs out of Google in that workspace and removes the sign-in from
- * its cloud computer. The share setting of every sign-in follows, off for
- * a new member. A muted note ends the section: a person who loses access to
- * an org loses the sign-ins in its cloud computers, and only a removal of
- * the access of Antigravity in the Google account ends a copy of one.
+ * logins of Claude and Codex. Antigravity has no API key, no own endpoint,
+ * and no org login. The member signs in to Google once, and the Worker
+ * gives that sign-in to each Antigravity turn of the member in every
+ * workspace. The row shows the Google account with Sign out, which removes
+ * the sign-in that the Worker keeps, and the share setting under it, off
+ * for a new sign-in. Without a sign-in, Sign in to Google starts one in a
+ * sign-in computer. A muted note ends the section: a person who loses
+ * access to an org loses the sign-in in its cloud computers, and only a
+ * removal of the access of Antigravity in the Google account ends a copy.
  */
 export function AntigravitySection(props: {
-  signIns: readonly GoogleSignIn[]
+  row: GoogleSignInRowData
   shared: boolean
 }) {
+  const nameId = useId()
   return (
     <section.Component
       description={copy.description}
       moklyInstance="antigravity"
       title={copy.name}
     >
-      <SignInList signIns={props.signIns} />
-      <ShareSetting shared={props.shared} />
+      <ul
+        aria-label={copy.name}
+        className={classes(listStyles.list, listStyles.agentList)}
+      >
+        <li>
+          <GoogleSignInRow
+            name={copy.account}
+            nameId={nameId}
+            row={props.row}
+            signOut
+          />
+          {props.row.state === 'signed-in' ? (
+            <ShareSetting nameId={nameId} shared={props.shared} />
+          ) : null}
+        </li>
+      </ul>
       <sectionText.Component moklyInstance="antigravity-copies" muted>
         {copy.copies}
       </sectionText.Component>
@@ -108,9 +199,9 @@ export function AntigravitySection(props: {
 }
 
 /**
- * The row of Antigravity at the end of a list of agents, such as in the
- * Agents tab of the org settings: its name, with no state and no action,
- * and `line` under it, which says how its members sign in.
+ * The row of Antigravity at the end of the list of agents of the org
+ * settings: its name, with no state and no action, and `line` under it,
+ * which says how its members sign in.
  */
 export function AntigravityRow(props: { line: string }) {
   return (

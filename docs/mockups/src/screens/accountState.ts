@@ -1,5 +1,6 @@
 import type { SchemaProps } from '@mokly/mokly'
 import { signInSteps } from '../../../../src/ui/components/settings/chatGptSignInCopy'
+import { googleAccountStates } from '../components/settings/AntigravitySection'
 import { accountLogins, loginKinds } from '../fixtures/logins'
 import { inviteStates } from '../../../../src/ui/components/settings/inviteCodeCopy'
 import { shortcutSearches } from '../components/settings/shortcutSearch'
@@ -178,11 +179,12 @@ export const accountSchema = {
      */
     stats: { enum: ['ready', 'loading', 'failed', 'empty'] },
     /**
-     * The Antigravity section of the Agents tab: Cal signed in to Google in
-     * a workspace of Acme and one of Futex, with the share setting off as it
-     * starts, the same sign-ins with the share setting on, or no sign-in.
+     * The Antigravity section of the Agents tab: the one Google sign-in of
+     * Cal with the share setting off as it starts, the same sign-in with the
+     * share setting on, no sign-in, or a step of a sign-in that runs in a
+     * sign-in computer after Sign in to Google.
      */
-    antigravity: { enum: ['signed-in', 'shared', 'none'] },
+    antigravity: { enum: [...googleAccountStates, 'shared'] },
   },
 } as const
 

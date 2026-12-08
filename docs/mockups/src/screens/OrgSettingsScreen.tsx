@@ -75,7 +75,7 @@ export function OrgSettingsScreen(props: {
     'leave-org-google': suspended ? (
       <leaveOrgDialog.Component
         busy={false}
-        googleSignIns
+        googleSignIn
         moklyInstance="leave-org-dialog"
         viewer={settingsViewer(state)}
         viewport={viewport}

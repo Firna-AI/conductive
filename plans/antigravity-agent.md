@@ -228,15 +228,15 @@ Tags: mockup
 
 Depends on: 1
 
-- [ ] Change Get started as Antigravity decision 5 says: Sign in to Google in the agent step, with the states of a sign-in computer: starting, the address and the code field, done, and failed or timed out.
-- [ ] Add Sign in to Google to the Antigravity section of the Agents tab, with the same states.
-- [ ] Change New workspace as Antigravity decision 6 says: the notice for a missing Google sign-in, with Sign in to Google, and Send off.
-- [ ] Remove the waiting first message from the mockups of the sign-in card. Keep the card of a workspace.
-- [ ] Change the Antigravity section of the Agents tab for one sign-in: the Google account email, Sign out, the share setting, and the note of Antigravity decision 4. Remove the list of workspaces.
-- [ ] Show that a second workspace runs a Gemini model with no sign-in card.
-- [ ] Show the `/` skill list and the skill tab of a session with a Gemini model.
-- [ ] Show the sign-in card on a cloud computer that does not run, with the Sign in action that starts it.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Change Get started as Antigravity decision 5 says: Sign in to Google in the agent step, with the states of a sign-in computer: starting, the address and the code field, done, and failed or timed out.
+- [x] Add Sign in to Google to the Antigravity section of the Agents tab, with the same states.
+- [x] Change New workspace as Antigravity decision 6 says: the notice for a missing Google sign-in, with Sign in to Google, and Send off.
+- [x] Remove the waiting first message from the mockups of the sign-in card. Keep the card of a workspace.
+- [x] Change the Antigravity section of the Agents tab for one sign-in: the Google account email, Sign out, the share setting, and the note of Antigravity decision 4. Remove the list of workspaces.
+- [x] Show that a second workspace runs a Gemini model with no sign-in card.
+- [x] Show the `/` skill list and the skill tab of a session with a Gemini model.
+- [x] Show the sign-in card on a cloud computer that does not run, with the Sign in action that starts it.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
 
 ## Milestone 2: Documentation and protocol

@@ -2,6 +2,7 @@
   "order": [
     "agents",
     "antigravity",
+    "google-sign-in",
     "preferences",
     "shortcuts",
     "stats",
