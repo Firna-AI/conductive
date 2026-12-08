@@ -75,25 +75,31 @@ export function inlineCode(value: string): Markdown {
 }
 
 /**
- * Shows text exactly in a fenced block. It keeps at most
- * `CODE_BLOCK_CHARACTERS` characters and says how many it leaves out.
+ * The last `count` characters of a text, or fewer: it does not cut a
+ * character that takes two UTF-16 units.
+ */
+export function lastCharacters(value: string, count: number): string {
+  if (value.length <= count) return value
+  const start = value.length - count
+  return value.slice(/[\uDC00-\uDFFF]/.test(value[start]) ? start + 1 : start)
+}
+
+/**
+ * Shows text exactly in a fenced block. It keeps at most the last
+ * `CODE_BLOCK_CHARACTERS` characters, where the error of a log usually is,
+ * and says how many it leaves out.
  */
 export function codeBlock(value: string): Markdown {
   const content = stripVTControlCharacters(value)
     .replace(/\r\n|\r/g, '\n')
     .trimEnd()
-  let end = Math.min(content.length, CODE_BLOCK_CHARACTERS)
-  // Do not cut a character that takes two UTF-16 units.
-  if (end < content.length && /[\uD800-\uDBFF]/.test(content[end - 1] ?? '')) {
-    end -= 1
-  }
-  const kept = content.slice(0, end)
+  const kept = lastCharacters(content, CODE_BLOCK_CHARACTERS)
   const fence = '`'.repeat(Math.max(3, longestBacktickRun(kept) + 1))
   const block = `${fence}text\n${kept}\n${fence}`
   const cut = content.length - kept.length
   return trusted(
     cut > 0
-      ? `${block}\n\nThe block leaves out the last ${cut} characters.`
+      ? `${block}\n\nThe block leaves out the first ${cut} characters.`
       : block,
   )
 }

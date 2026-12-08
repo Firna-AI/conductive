@@ -139,7 +139,7 @@ function howToRead(): Markdown[] {
   return [
     mdText`## How to read this`,
     mdText`A missed mutant survived the selected tests. It may show a behavior that the tests do not check.`,
-    mdText`A no-coverage mutant was not covered by Vitest.`,
+    mdText`A no-coverage mutant is in code that no selected test ran.`,
     mdText`A missed or no-coverage mutant is not seen when its file is in the Worker bundles that Miniflare tests run, because StrykerJS cannot switch mutants there. The bundles hold the Worker runtime entries and every file that they import. This includes shared code, such as ${inlineCode('src/shared/')}. The scores leave not-seen mutants out.`,
     mdText`Rust mutation tests run only the crate that cargo-mutants selects for each mutant.`,
     mdText`Static TypeScript mutants are skipped because they run during module loading.`,

@@ -59,28 +59,37 @@ export function reportRun(files: ReportFiles): MutationRun {
   }
 }
 
-function main(): void {
-  const arguments_ = parseCliArguments(process.argv.slice(2))
+/**
+ * Reads the result files that the arguments name. Then it appends the
+ * report to the summary file, or prints it when there is none. It writes
+ * the comment file, and prints the warning annotations.
+ */
+export function writeMutationReport(
+  argv: readonly string[],
+  environment: NodeJS.ProcessEnv,
+  stdout: { write(text: string): unknown },
+): void {
+  const arguments_ = parseCliArguments(argv)
   const run = reportRun({
     base: requiredValue(arguments_, 'base'),
     head: requiredValue(arguments_, 'head'),
     typescriptPath: arguments_.values.get('typescript'),
     rustPath: arguments_.values.get('rust'),
-    environment: process.env,
+    environment,
   })
   const summary = renderMutationReport(run, SUMMARY_PLACE)
   const comment = renderMutationReport(run, COMMENT_PLACE)
   const summaryPath = arguments_.values.get('summary')
   const commentPath = arguments_.values.get('comment-file')
   if (summaryPath) appendFileSync(summaryPath, summary)
-  else process.stdout.write(summary)
+  else stdout.write(summary)
   if (commentPath) writeFileSync(commentPath, comment)
-  for (const warning of typescriptWarnings(run)) console.log(warning)
+  for (const warning of typescriptWarnings(run)) stdout.write(`${warning}\n`)
 }
 
 if (import.meta.main) {
   try {
-    main()
+    writeMutationReport(process.argv.slice(2), process.env, process.stdout)
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
     process.exitCode = 1

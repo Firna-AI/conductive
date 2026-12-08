@@ -134,11 +134,11 @@ run and do not catch. A no-coverage mutant is a mutant that no chosen
 test runs.
 
 StrykerJS runs the root Vitest project and `runner/sdk-helper` in turn.
-For each, it runs at most the 40 test files nearest to the changed files
-in the import graph. StrykerJS has no mutator that changes a number
-constant. `cargo-mutants` runs the tests of the crate of each mutant. Each
-run has a time limit of 20 minutes, which `MUTATION_TIME_LIMIT_MINUTES`
-sets.
+For each, it runs at most 40 test files from the import graph: first a
+nearest test of each changed file, then the next nearest of each file in
+turn. StrykerJS has no mutator that changes a number constant.
+`cargo-mutants` runs the tests of the crate of each mutant. Each run has a
+time limit of 20 minutes, which `MUTATION_TIME_LIMIT_MINUTES` sets.
 
 Many Worker tests run Worker bundles inside Miniflare, the local Workers
 runtime, where StrykerJS cannot switch mutants. So the report lists a

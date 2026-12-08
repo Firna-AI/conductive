@@ -64,6 +64,70 @@ describe('related test choice', () => {
       'src/chat/rows/near.test.ts',
     ])
   })
+
+  it('keeps a nearest test of each changed file within the cap of 40, in either order of the files', () => {
+    const aTests = Array.from(
+      { length: 45 },
+      (_, index) => `src/a/t${String(index).padStart(2, '0')}.test.ts`,
+    )
+    const tests = [...aTests, 'src/b/b.test.ts']
+    const graph = new Map<string, readonly string[]>([
+      ['src/a/a.ts', aTests],
+      ['src/b/b.ts', ['src/b/b.test.ts']],
+    ])
+
+    for (const changed of [
+      ['src/a/a.ts', 'src/b/b.ts'],
+      ['src/b/b.ts', 'src/a/a.ts'],
+    ]) {
+      const choice = chooseRelatedTests(changed, tests, graph)
+      expect([...choice.selected].sort(), changed.join(', ')).toEqual([
+        ...aTests.slice(0, 39),
+        'src/b/b.test.ts',
+      ])
+      expect(choice.relatedCount).toBe(46)
+    }
+  })
+
+  it('first takes the test that is a nearest test of the most changed files, and breaks a tie by the folder of the file that it serves', () => {
+    const changed = ['src/x/x.ts', 'src/y/y.ts', 'src/z/z.ts']
+    const tests = [
+      'src/x/x.test.ts',
+      'src/y/y.test.ts',
+      'src/z/z.test.ts',
+      'src/x/a-z.test.ts',
+      'src/shared.test.ts',
+    ]
+    const graph = new Map<string, readonly string[]>([
+      ['src/x/x.ts', ['src/x/x.test.ts', 'src/shared.test.ts']],
+      ['src/y/y.ts', ['src/y/y.test.ts', 'src/shared.test.ts']],
+      ['src/z/z.ts', ['src/x/a-z.test.ts', 'src/z/z.test.ts']],
+    ])
+
+    const choice = chooseRelatedTests(changed, tests, graph, 2)
+
+    expect(choice.selected).toEqual(['src/shared.test.ts', 'src/z/z.test.ts'])
+    expect(choice.relatedCount).toBe(5)
+  })
+
+  it('then gives each changed file its next nearest test in turn until the cap', () => {
+    const changed = ['src/a/a.ts', 'src/b/b.ts']
+    const aTests = ['src/a/a1.test.ts', 'src/a/a2.test.ts', 'src/a/a3.test.ts']
+    const bTests = ['src/b/b1.test.ts', 'src/b/b2.test.ts', 'src/b/b3.test.ts']
+    const graph = new Map<string, readonly string[]>([
+      ['src/a/a.ts', aTests],
+      ['src/b/b.ts', bTests],
+    ])
+
+    expect(
+      chooseRelatedTests(changed, [...aTests, ...bTests], graph, 4).selected,
+    ).toEqual([
+      'src/a/a1.test.ts',
+      'src/b/b1.test.ts',
+      'src/a/a2.test.ts',
+      'src/b/b2.test.ts',
+    ])
+  })
 })
 
 describe('Worker runtime files', () => {

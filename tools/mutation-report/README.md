@@ -50,9 +50,9 @@ two Vitest projects in turn: the root project of `vitest.config.ts`, then
   `test-support`, or `generated`.
 - [test-choice.ts](test-choice.ts) follows the import graph back from each
   changed file to the test files that import it, directly or through other
-  files. It gives StrykerJS the 40 nearest of each project: fewest import
-  steps first, then the nearest folder. When it finds none, StrykerJS gets
-  no list, and the related mode of Vitest chooses the tests.
+  files. It gives StrykerJS at most 40 of each project: first a nearest
+  test of each changed file, then the next nearest of each file in turn.
+  When it finds none, the related mode of Vitest chooses the tests.
 - StrykerJS first runs the chosen tests without mutants, and records which
   test reaches which mutant. Then, for each mutant, it runs only the tests
   that reach it.
@@ -135,9 +135,9 @@ Each run writes to its `--out` folder. Git ignores `.context/`.
 ## Read the report
 
 Each language section starts with a status: complete, stopped early, no
-changed lines, or failed. A failed tool gives its exit code and the last
-20 lines of its log in a code block of at most 6,000 characters. Each
-TypeScript text names its Vitest project. The TypeScript section gives
+changed lines, or failed. A failed tool gives its exit code and the end of
+its log in a code block, at most its last 20 lines and 2,800 characters.
+Each TypeScript text names its Vitest project. The TypeScript section gives
 the test choice: the test files that the run used, of the related test
 files that it found. A complete or stopped run then gives the counts, two
 scores, and lists of mutants. Each list gives one line for each file,
@@ -229,9 +229,10 @@ with entries from a run of that version.
 - [stryker-child.ts](stryker-child.ts): runs one StrykerJS process. It gives StrykerJS the options file of its project, and StrykerJS reads and checks the file.
 - [stryker-reporter.ts](stryker-reporter.ts): the StrykerJS reporter plugin that writes `stryker-events.jsonl`.
 - [cargo-run.ts](cargo-run.ts): runs `cargo-mutants` on the changed Rust lines, and writes the Rust result. `runCargoMutation` takes the same inputs as `runStrykerMutation`.
-- [render-cli.ts](render-cli.ts): reads both results, and writes the job summary, the comment, and the annotations.
+- [render-cli.ts](render-cli.ts): reads both results, and writes the job summary, the comment, and the annotations. `writeMutationReport` takes the arguments, the environment, and the standard output, so that a test can call it.
 - [shared.ts](shared.ts): the facts that several scripts share: the empty and failed results, the run identity, the exit rule of each tool, the changed-lines rule, the count names, and the value readers.
 - [markdown.ts](markdown.ts): makes all report Markdown. The `mdText` template takes only Markdown and numbers, so raw text from a tool or a pull request fails the typecheck.
 - [test-choice.ts](test-choice.ts), [result.ts](result.ts), and [render.ts](render.ts): the test choice, the kind of each mutant, and the report text with its scores.
+- [import-graph.ts](import-graph.ts): the import graph of the TypeScript files of a project, which the test choice and the Worker runtime rule read.
 - [render-lists.ts](render-lists.ts): the file lines and the single mutants of each list, within the size limit of the comment or the job summary.
 - [annotations.ts](annotations.ts): the GitHub warning annotations, with the escapes of workflow commands.

@@ -46,21 +46,20 @@ describe('report Markdown', () => {
     }
   })
 
-  it('shows text in a fenced block without escape codes and cuts it at its limit', () => {
+  it('shows text in a fenced block without escape codes, and keeps its end at the limit', () => {
     expect(
       markdownText(codeBlock('\u001b[31merror\u001b[39m\r\nat a.ts')),
     ).toBe('```text\nerror\nat a.ts\n```')
     expect(markdownText(codeBlock('a ```` b'))).toBe(
       '`````text\na ```` b\n`````',
     )
-    expect(
-      markdownText(codeBlock('x'.repeat(CODE_BLOCK_CHARACTERS + 25))),
-    ).toBe(
-      `\`\`\`text\n${'x'.repeat(CODE_BLOCK_CHARACTERS)}\n\`\`\`\n\nThe block leaves out the last 25 characters.`,
+    const end = 'x'.repeat(CODE_BLOCK_CHARACTERS)
+    expect(markdownText(codeBlock(`${'a'.repeat(25)}${end}`))).toBe(
+      `\`\`\`text\n${end}\n\`\`\`\n\nThe block leaves out the first 25 characters.`,
     )
-    const start = 'x'.repeat(CODE_BLOCK_CHARACTERS - 1)
-    expect(markdownText(codeBlock(`${start}\u{1F600} end`))).toBe(
-      `\`\`\`text\n${start}\n\`\`\`\n\nThe block leaves out the last 6 characters.`,
+    const rest = 'x'.repeat(CODE_BLOCK_CHARACTERS - 1)
+    expect(markdownText(codeBlock(`ab\u{1F600}${rest}`))).toBe(
+      `\`\`\`text\n${rest}\n\`\`\`\n\nThe block leaves out the first 4 characters.`,
     )
   })
 
