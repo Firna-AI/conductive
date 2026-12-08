@@ -7,7 +7,10 @@ This page lists the protocol docs that belong to
 - [Messages and attachments](../protocol/messages-and-attachments.md)
   - [Message attachments](../protocol/message-attachments.md): the size
     limit, the upload, the storage, and the deletion of the files of a
-    message, and their chips and their drop in the message field.
+    message, and the files of a sent message.
+    - [Files in the message field](../protocol/message-field-files.md):
+      the chips of the files in the message field, their drop, a large
+      paste, and the send.
     - [Attachment transfers](../protocol/attachment-transfers.md): the
       transfer of each file into the cloud computer, the deletion of its
       stored copy, the check of a later message, and what the agent gets.

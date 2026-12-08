@@ -31,5 +31,6 @@
 - **Left out:** Shortening the text in place, because each sentence holds a requirement or its reason, and the always-on rules forbid compacting text to meet a limit. Changing nothing, because it breaks the length rule. A move without stub sections, because each old link would then need a change in the same commit.
 - **Wider fix:** None. The length rule of the `documentation` skill is already in force. A length check for Markdown would be a new gate, and only the user can add one.
 - **Previous examples:** Commit `4ff3a95a2` moved the late requests of `secret-requests.md` to `docs/protocol/secret-late-answers.md`. Commit `eaf5e458f` added `docs/protocol/stop-and-resume.md`, and commit `6c93671fd` added `docs/protocol/restart-the-software.md`. `workspace-life.md` keeps a stub section for each. `plans/follow-ups/github-banner-doc-length.md` and `plans/follow-ups/agent-instructions-doc-length.md` record the same problem for two other protocol docs.
+- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same manual step: a generated index would add the index entry of the split page.
 - **Recommendation:** A. Each move takes one self-contained topic, and the stub sections keep every old link working with no other edit.
 - **Action:** fix after merge, apply A, because the split changes no requirement and the branch that found it kept a narrow scope.

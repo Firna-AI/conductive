@@ -114,7 +114,8 @@ Closing the dialog keeps that draft and its section.
 
 The header shows the repository, owner, and state of the agent or cloud computer.
 The workspace can show **Untitled** before it receives an automatic name.
-The name comes from the first message.
+The name comes from the first message with text.
+When the first message holds only files, the workspace stays **Untitled** until you send a message with text.
 
 The branch name uses a GitHub login, a city, and a short suffix.
 When the workspace receives its name before the cloud computer creates the branch, the city changes to the name.

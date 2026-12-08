@@ -189,8 +189,8 @@ composer shows for a folder and for a file over the size limit.
   as `mentionText(path, false)` writes it. Each mark of a file gets the
   mention. The browser never builds a copy path. The request lists the
   attachment IDs of the files in the same order.
-- In the chat, a message can hold only chips. New workspace needs words
-  outside the chips of its files: `withoutMarks(text).trim() !== ''`.
+- A message can hold only chips, in the chat and in New workspace. A
+  draft with no chip needs words: `withoutMarks(text).trim() !== ''`.
 - In the chat, Send clears the draft text, its files, and its detached
   files at once, through `startSend` of `state/drafts.ts`. The message
   shows in the chat while its send waits. Text and files that the member

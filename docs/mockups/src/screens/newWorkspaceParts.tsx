@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { connectAgentNotice } from '../entries/components/chat/ConnectAgentNotice.mockup'
 import type { SessionLogin } from '../../../../src/ui/components/chat/SessionLogin'
-import { fileMark, withoutMarks } from '../../../../src/app/draft-marks'
+import {
+  draftParts,
+  fileMark,
+  withoutMarks,
+} from '../../../../src/app/draft-marks'
 import { createFailedNotice } from '../entries/components/new-workspace/notices.mockup'
 import { repositoryWaits } from '../../../../src/ui/components/settings/repositoryChangeCopy'
 import {
@@ -162,12 +166,17 @@ export function newWorkspaceDraft(state: NewWorkspaceFormState): {
   return over ? { text, files, caret: text.length } : { text, files }
 }
 
-/**
- * The message has words outside the chips of its files. The first message
- * of a new workspace needs them, so Send and Create wait for them.
- */
+/** The message has words outside the chips of its files. */
 export function hasWords(text: string): boolean {
   return withoutMarks(text).trim() !== ''
+}
+
+/**
+ * The message has words or the chip of a file. A first message of only
+ * files can go, so Send and Create wait only for one of them.
+ */
+export function hasMessage(text: string): boolean {
+  return hasWords(text) || draftParts(text).some((part) => part.kind === 'file')
 }
 
 /** The model and the effort of the first message. */

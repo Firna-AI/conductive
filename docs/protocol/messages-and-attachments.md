@@ -247,9 +247,9 @@ change that adds the org logins, as
 
 [Message attachments](message-attachments.md#attachments) states the size
 limit, the upload, the storage, the copy into the cloud computer, and the
-deletion of the files of a message. It also states the files in the
-message field, their drop, their place in the text, and the files of a
-sent message.
+deletion of the files of a message, and the files of a sent message.
+[Files in the message field](message-field-files.md) states the files in
+the message field, their drop, and their place in the text.
 
 ## Workspace links
 

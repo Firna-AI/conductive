@@ -24,5 +24,6 @@
 - **Left out:** Shorter wording, because the rules forbid squeezing text to meet a limit.
 - **Wider fix:** None. The `documentation` skill already sets the target.
 - **Previous examples:** Commit 4ff3a95a2 split this doc once before, when it moved the variable names to `docs/protocol/secret-variables.md`. `plans/follow-ups/github-banner-doc-length.md` records the same choice for another long protocol doc.
+- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same manual step: a generated index would add the index entry of the split page.
 - **Recommendation:** A. Temporary values and mixed requests form one topic, the requests that ask a member for a value, and only two docs link to them.
 - **Action:** fix after merge, apply A, because the split moves sections that the capability prompts change does not touch.
