@@ -216,7 +216,10 @@ npm run test -- tools/mutation-report
 `npm run typecheck` checks the scripts through `tsconfig.node.json`.
 `npm run exports:check` runs knip, which reads the entry scripts from
 `knip.jsonc`. Add each new entry script there. Node 24 runs the scripts
-directly, with no build step.
+directly, with no build step. When `.github/workflows/mutation.yml` pins
+another `cargo-mutants` version, replace the fixture
+[test-support/cargo-mutants-27.1.0/](test-support/cargo-mutants-27.1.0/)
+with entries from a run of that version.
 
 ### Key code
 
