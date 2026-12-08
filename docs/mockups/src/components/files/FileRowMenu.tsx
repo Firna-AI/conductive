@@ -7,6 +7,8 @@ import { PointMenu } from '../common/PointMenu'
 import {
   addToChatItem,
   copyPathItem,
+  downloadFileItem,
+  downloadFolderItem,
 } from '../../../../../src/ui/components/files/rowMenuCopy'
 import styles from './FileRowMenu.module.css'
 
@@ -30,17 +32,36 @@ function item(copy: typeof copyPathItem): MenuEntryData {
   return { kind: 'item', label: copy.label, icon: iconKeyOf(copy.icon) }
 }
 
+/** What a row menu offers beside Copy path. */
+export type RowMenuOffer = {
+  addToChat: boolean
+  /** Download of a file, Download as zip of a folder, or neither. */
+  download: 'file' | 'folder' | null
+}
+
 /**
- * The items of a row menu: Add to chat, a line, then Copy path. An action
- * comes before a copy item, as Rename session comes before Copy link in
- * the menu of a session tab. A row whose chip no message field can take
- * now, such as a deleted file of Changes or a row while the bar of the
- * cloud computer takes the place of the message field, has only Copy path.
+ * The items of a row menu: Add to chat, a line, Download, a line, then Copy
+ * path. An action comes before a copy item, as Rename session comes before
+ * Copy link in the menu of a session tab. A row whose chip no message field
+ * can take now, such as a deleted file of Changes or a row while the bar of
+ * the cloud computer takes the place of the message field, has no Add to
+ * chat. A deleted file, and each row while the cloud computer does not run,
+ * has no Download. A group with no item draws no line.
  */
-export function rowMenuEntries(addToChat: boolean): MenuEntryData[] {
-  const copy = item(copyPathItem)
-  if (!addToChat) return [copy]
-  return [item(addToChatItem), { kind: 'divider' }, copy]
+export function rowMenuEntries(offer: RowMenuOffer): MenuEntryData[] {
+  const groups: MenuEntryData[][] = [
+    offer.addToChat ? [item(addToChatItem)] : [],
+    offer.download === 'file' ? [item(downloadFileItem)] : [],
+    offer.download === 'folder' ? [item(downloadFolderItem)] : [],
+    [item(copyPathItem)],
+  ]
+  const entries: MenuEntryData[] = []
+  for (const group of groups) {
+    if (group.length === 0) continue
+    if (entries.length > 0) entries.push({ kind: 'divider' })
+    entries.push(...group)
+  }
+  return entries
 }
 
 /**

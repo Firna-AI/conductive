@@ -92,9 +92,9 @@ protocol docs.
     or skill tab that the next press replaces, what opens and keeps it,
     its mark in the saved view, and the skill tabs in the saved view.
   - [File row menu](../protocol/file-row-menu.md): the menu of a row of
-    All files and Changes, with Add to chat and Copy path, Copy path in
-    the tab menu of a file or diff tab, and the paths whose label hides a
-    secret value.
+    All files and Changes, with Add to chat, Download, and Copy path, the
+    zip of a folder, Copy path in the tab menu of a file or diff tab, and
+    the paths whose label hides a secret value.
   - [HTML file preview](../protocol/html-file-preview.md): the Preview
     and Source switch of an HTML file tab, the files preview of a
     workspace, and the files that a page can load.

@@ -14,6 +14,8 @@ import type { WorkspaceState } from './workspaceState'
 type MenuRow = {
   /** The path of the row from the root of the repository. */
   path: string
+  /** What the row names, and so what Download saves. */
+  kind: 'file' | 'folder' | 'deleted'
   /** The lists that show the row. */
   lists: readonly FileList[]
 }
@@ -26,9 +28,17 @@ type MenuRow = {
 const menuRows: Readonly<
   Record<Exclude<WorkspaceState['rowMenu'], 'none'>, MenuRow>
 > = {
-  file: { path: 'src/app/checkout/AddressForm.tsx', lists: ['all', 'changes'] },
-  folder: { path: 'src/app/checkout', lists: ['all'] },
-  deleted: { path: 'src/app/checkout/postcodeLookup.ts', lists: ['changes'] },
+  file: {
+    path: 'src/app/checkout/AddressForm.tsx',
+    kind: 'file',
+    lists: ['all', 'changes'],
+  },
+  folder: { path: 'src/app/checkout', kind: 'folder', lists: ['all'] },
+  deleted: {
+    path: 'src/app/checkout/postcodeLookup.ts',
+    kind: 'deleted',
+    lists: ['changes'],
+  },
 }
 
 /**
@@ -37,8 +47,10 @@ const menuRows: Readonly<
  * yet. Add to chat shows for a path that the list of `@` offers, which
  * leaves out a file that the branch deletes, and only while the message
  * field shows. A bar of the cloud computer that takes the place of the
- * field, such as the bar of a stopped one, leaves it out. A phone draws the
- * menu as a sheet, and the screen checks that its Files tab shows the list.
+ * field, such as the bar of a stopped one, leaves it out. Download shows
+ * only while the cloud computer runs, and never for a deleted file. A phone
+ * draws the menu as a sheet, and the screen checks that its Files tab shows
+ * the list.
  */
 export function rowMenuOf(
   state: WorkspaceState,
@@ -51,10 +63,12 @@ export function rowMenuOf(
   const notice = sandboxNotice(state)
   const field = notice === undefined || !replacesComposer(notice)
   const offered = mentionEntries.some((entry) => entry.path === row.path)
+  const running = state.sandbox === 'ready'
+  const download = running && row.kind !== 'deleted' ? row.kind : null
   return {
     path: row.path,
     name: splitPath(row.path).name,
-    entries: rowMenuEntries(field && offered),
+    entries: rowMenuEntries({ addToChat: field && offered, download }),
     at: viewport === 'mobile' ? 'sheet' : 'pointer',
   }
 }
