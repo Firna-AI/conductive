@@ -2,12 +2,17 @@ import { isRecord } from '../../http'
 import { BodyBudgetExceeded, readBoundedJson } from '../../http/bounded-body'
 import { ProviderError } from '../errors'
 import type { HttpFetch } from '../../env'
-import { CONTROL_BUDGET, ResponseBudget, responseOverflow } from './budgets'
+import type { SandboxFileInfo } from '../provider'
+import {
+  CONTROL_BUDGET,
+  ResponseBudget,
+  responseOverflow,
+} from '../machine/budgets'
 import type { E2bContext } from './context'
 import { invalidResponse } from './errors'
 import { envdError } from './envd-errors'
 import { envdRoute, type EnvdRoute, type EnvdUser } from './envd-routes'
-import { sandboxSegment, secretToken } from './identity'
+import { sandboxSegment, secretToken } from '../machine/identity'
 import { readSandbox } from './parsers'
 
 export class EnvdSession {
@@ -85,6 +90,54 @@ export class EnvdSession {
     } catch {
       return invalidResponse()
     }
+  }
+
+  read(
+    path: string,
+    budget: ResponseBudget,
+    options: {
+      user?: EnvdUser
+      headers?: Record<string, string>
+    } = {},
+  ): Promise<Response> {
+    return this.send({ operation: 'read', path }, budget, options)
+  }
+
+  readRange(
+    path: string,
+    offset: number,
+    count: number,
+    budget: ResponseBudget,
+  ): Promise<Response> {
+    return this.send({ operation: 'read', path }, budget, {
+      headers: {
+        Range: `bytes=${offset}-${offset + count - 1}`,
+        'Accept-Encoding': 'identity',
+      },
+    })
+  }
+
+  async stat(
+    path: string,
+    budget: ResponseBudget,
+    user: EnvdUser = 'root',
+  ): Promise<SandboxFileInfo> {
+    const value = await this.json({ operation: 'stat', path }, budget, {
+      body: { path },
+      user,
+    })
+    if (!isRecord(value) || !isRecord(value.entry) || value.entry.path !== path)
+      return invalidResponse()
+    const entry = value.entry
+    const isDirectory = entry.type === 'FILE_TYPE_DIRECTORY' || entry.type === 2
+    if (!isDirectory && entry.type !== 'FILE_TYPE_FILE' && entry.type !== 1)
+      return invalidResponse()
+    const raw = entry.size ?? 0
+    const size =
+      typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw
+    if (!Number.isSafeInteger(size) || typeof size !== 'number' || size < 0)
+      return invalidResponse()
+    return { path, sizeBytes: size, isDirectory }
   }
 }
 

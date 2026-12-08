@@ -1,7 +1,7 @@
 import { isRecord } from '../http'
 import { warnWorker } from '../warnings'
 import { DEFAULT_PROVIDER_ACCOUNT } from './account-identity'
-import { validDomain } from './e2b/identity'
+import { validDomain } from './machine/identity'
 
 interface ProviderDiskLine {
   readonly bytes: number

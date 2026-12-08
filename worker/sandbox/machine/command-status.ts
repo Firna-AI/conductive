@@ -2,18 +2,19 @@ import { isRecord } from '../../http'
 import { ProviderError } from '../errors'
 import type { CommandOffsets, CommandStatus } from '../provider'
 import { ResponseBudget, responseOverflow } from './budgets'
-import { EnvdSession } from './envd'
-import { invalidResponse } from './errors'
-import { fileSlice, jsonFile, statFile } from './file-content'
 import { enforceCommandJson } from './command-json'
+import type { MachineFileSession } from './file-content'
+import { fileSlice, jsonFile, statFile } from './file-content'
 
-function commandPath(
-  id: number,
-  name: 'meta.json' | 'exit.json' | 'stdout' | 'stderr',
-): string {
-  if (!Number.isSafeInteger(id) || id < 1)
-    throw new ProviderError('invalid_request', 400)
-  return `/run/conductive-e2b-commands/${id}/${name}`
+export type CommandFileName = 'meta.json' | 'exit.json' | 'stdout' | 'stderr'
+
+export interface MachineCommandPaths {
+  commandFile(processId: number, name: CommandFileName): string
+  processStat(processId: number): string
+}
+
+function invalidResponse(): never {
+  throw new ProviderError('invalid_response', 502)
 }
 
 function lost(processId: number): CommandStatus {
@@ -56,7 +57,7 @@ function completeBytes(bytes: Uint8Array, final: boolean): number {
 }
 
 async function output(
-  session: EnvdSession,
+  session: MachineFileSession,
   path: string,
   requested: number,
   budget: ResponseBudget,
@@ -84,17 +85,15 @@ async function output(
 }
 
 async function alive(
-  session: EnvdSession,
+  session: MachineFileSession,
+  paths: MachineCommandPaths,
   pid: number,
   ticks: string,
   budget: ResponseBudget,
 ): Promise<boolean> {
   let response: Response
   try {
-    response = await session.send(
-      { operation: 'read', path: `/proc/${pid}/stat` },
-      budget,
-    )
+    response = await session.read(paths.processStat(pid), budget)
   } catch (error) {
     if (error instanceof ProviderError && error.kind === 'not_found')
       return false
@@ -112,7 +111,8 @@ async function alive(
 }
 
 export async function commandStatus(
-  session: EnvdSession,
+  session: MachineFileSession,
+  paths: MachineCommandPaths,
   processId: number,
   offsets: CommandOffsets,
   budget: ResponseBudget,
@@ -120,7 +120,7 @@ export async function commandStatus(
 ): Promise<CommandStatus> {
   const meta = await jsonFile(
     session,
-    commandPath(processId, 'meta.json'),
+    paths.commandFile(processId, 'meta.json'),
     budget,
   )
   if (meta === undefined) return lost(processId)
@@ -134,15 +134,29 @@ export async function commandStatus(
     !/^\d+$/.test(meta.startTicks)
   )
     return invalidResponse()
-  let end = await jsonFile(session, commandPath(processId, 'exit.json'), budget)
+  let end = await jsonFile(
+    session,
+    paths.commandFile(processId, 'exit.json'),
+    budget,
+  )
   let state: CommandStatus['state'] = 'running'
   let exitCode: number | null = null
   let timedOut: boolean | null = null
   if (end === undefined) {
-    const running = await alive(session, meta.pid, meta.startTicks, budget)
+    const running = await alive(
+      session,
+      paths,
+      meta.pid,
+      meta.startTicks,
+      budget,
+    )
     if (!running) {
       state = 'lost'
-      end = await jsonFile(session, commandPath(processId, 'exit.json'), budget)
+      end = await jsonFile(
+        session,
+        paths.commandFile(processId, 'exit.json'),
+        budget,
+      )
     }
   }
   if (end !== undefined) {
@@ -160,7 +174,7 @@ export async function commandStatus(
   }
   const stdout = await output(
     session,
-    commandPath(processId, 'stdout'),
+    paths.commandFile(processId, 'stdout'),
     offsets.stdoutOffset,
     budget,
     state !== 'running',
@@ -168,7 +182,7 @@ export async function commandStatus(
   )
   const stderr = await output(
     session,
-    commandPath(processId, 'stderr'),
+    paths.commandFile(processId, 'stderr'),
     offsets.stderrOffset,
     budget,
     state !== 'running',

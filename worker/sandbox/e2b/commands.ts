@@ -1,68 +1,46 @@
-import { isRecord } from '../../http'
-import { ProviderError } from '../errors'
 import type {
   CommandOffsets,
   CommandResult,
   CommandStatus,
   StartedCommand,
 } from '../provider'
-import supervisorSource from './command-supervisor.py?raw'
-import { ResponseBudget, responseOverflow } from './budgets'
-import { commandStatus } from './command-status'
-import { enforceCommandJson } from './command-json'
+import { ProviderError } from '../errors'
+import {
+  getCommandStatus as getMachineCommandStatus,
+  runSupervised as runMachineSupervised,
+  startCommand as startMachineCommand,
+  type MachineCommandContext,
+} from '../machine/commands'
+import type {
+  CommandFileName,
+  MachineCommandPaths,
+} from '../machine/command-status'
 import type { E2bContext } from './context'
-import type { EnvdUser } from './envd-routes'
-import { envdSession, EnvdSession } from './envd'
-import { invalidResponse } from './errors'
+import { envdSession, type EnvdSession } from './envd'
 import { pythonProcess } from './process'
 
-async function start(
-  session: EnvdSession,
-  command: string,
-  budget: ResponseBudget,
-  timeoutSeconds: number,
-  user: EnvdUser,
-  wait: boolean,
-): Promise<number> {
-  let pid = 0
-  let processId = 0
-  let ready = ''
-  const decoder = new TextDecoder()
-  for await (const current of pythonProcess(
-    session,
-    supervisorSource,
-    { kind: 'command', command, user, timeoutSeconds },
-    budget,
-    timeoutSeconds,
-  )) {
-    if (current.kind === 'start') pid = current.pid
-    if (current.kind === 'data') {
-      if (current.stream === 'stderr')
-        throw new ProviderError('unavailable', 503)
-      ready += decoder.decode(current.bytes, { stream: true })
-      if (!ready.includes('\n')) continue
-      let value: unknown
-      try {
-        value = JSON.parse(ready)
-      } catch {
-        return invalidResponse()
-      }
-      if (
-        !isRecord(value) ||
-        value.pid !== pid ||
-        typeof value.processId !== 'number' ||
-        !Number.isSafeInteger(value.processId) ||
-        value.processId < 1
-      )
-        return invalidResponse()
-      processId = value.processId
-      if (!wait) return processId
-    }
-    if (current.kind === 'end' && (!current.exited || current.exitCode !== 0))
-      throw new ProviderError('unavailable', 503)
+const commandPaths: MachineCommandPaths = {
+  commandFile(processId: number, name: CommandFileName): string {
+    if (!Number.isSafeInteger(processId) || processId < 1)
+      throw new ProviderError('invalid_request', 400)
+    return `/run/conductive-e2b-commands/${processId}/${name}`
+  },
+  processStat(pid: number): string {
+    if (!Number.isSafeInteger(pid) || pid < 1)
+      throw new ProviderError('invalid_request', 400)
+    return `/proc/${pid}/stat`
+  },
+}
+
+function machineContext(session: EnvdSession): MachineCommandContext {
+  return {
+    files: session,
+    paths: commandPaths,
+    process: {
+      run: (source, config, budget, timeoutSeconds) =>
+        pythonProcess(session, source, config, budget, timeoutSeconds),
+    },
   }
-  if (!processId) return invalidResponse()
-  return processId
 }
 
 export async function runSupervised(
@@ -70,40 +48,14 @@ export async function runSupervised(
   sandboxId: string,
   command: string,
   timeoutSeconds = 600,
-  user: EnvdUser = 'user',
+  user: 'root' | 'user' = 'user',
 ): Promise<CommandResult> {
-  const session = await envdSession(context, sandboxId)
-  const budget = new ResponseBudget('command')
-  const processId = await start(
-    session,
+  return runMachineSupervised(
+    machineContext(await envdSession(context, sandboxId)),
     command,
-    budget,
     timeoutSeconds,
     user,
-    true,
   )
-  const result = await commandStatus(
-    session,
-    processId,
-    { stdoutOffset: 0, stderrOffset: 0 },
-    budget,
-    true,
-  )
-  if (result.more) return responseOverflow('command')
-  if (
-    result.state !== 'exited' ||
-    result.exitCode === null ||
-    typeof result.timedOut !== 'boolean'
-  )
-    return invalidResponse()
-  const output: CommandResult = {
-    stdout: result.stdout,
-    stderr: result.stderr,
-    exitCode: result.exitCode,
-    timedOut: result.timedOut,
-  }
-  enforceCommandJson(output)
-  return output
 }
 
 export async function startCommand(
@@ -111,17 +63,10 @@ export async function startCommand(
   sandboxId: string,
   command: string,
 ): Promise<StartedCommand> {
-  const session = await envdSession(context, sandboxId)
-  return {
-    processId: await start(
-      session,
-      command,
-      new ResponseBudget('command'),
-      0,
-      'user',
-      false,
-    ),
-  }
+  return startMachineCommand(
+    machineContext(await envdSession(context, sandboxId)),
+    command,
+  )
 }
 
 export async function getCommandStatus(
@@ -130,10 +75,9 @@ export async function getCommandStatus(
   processId: number,
   offsets: CommandOffsets,
 ): Promise<CommandStatus> {
-  return commandStatus(
-    await envdSession(context, sandboxId),
+  return getMachineCommandStatus(
+    machineContext(await envdSession(context, sandboxId)),
     processId,
     offsets,
-    new ResponseBudget('command'),
   )
 }

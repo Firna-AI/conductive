@@ -1,7 +1,8 @@
 import { isRecord } from '../../http'
 import type { Sandbox } from '../provider'
 import { invalidResponse } from './errors'
-import { sandboxId, secretToken, snapshotId } from './identity'
+import { sandboxId, secretToken } from '../machine/identity'
+import { snapshotId } from './identity'
 
 export function readSandbox(value: unknown, expected: string): Sandbox {
   if (!isRecord(value)) return invalidResponse()

@@ -1,53 +1,61 @@
-import { isRecord } from '../../http'
 import { BodyBudgetExceeded } from '../../http/bounded-body'
 import { ProviderError } from '../errors'
 import type { SandboxFileInfo } from '../provider'
 import { CONTROL_BUDGET, ResponseBudget } from './budgets'
-import { EnvdSession } from './envd'
-import { invalidResponse } from './errors'
+
+export type MachineUser = 'user' | 'root'
+
+/** Provider transport operations needed by the shared machine file readers. */
+export interface MachineFileSession {
+  stat(
+    path: string,
+    budget: ResponseBudget,
+    user?: MachineUser,
+  ): Promise<SandboxFileInfo>
+  read(
+    path: string,
+    budget: ResponseBudget,
+    options?: {
+      user?: MachineUser
+      headers?: Record<string, string>
+    },
+  ): Promise<Response>
+  readRange(
+    path: string,
+    offset: number,
+    count: number,
+    budget: ResponseBudget,
+  ): Promise<Response>
+}
 
 export async function statFile(
-  session: EnvdSession,
+  session: MachineFileSession,
   path: string,
   budget: ResponseBudget,
-  user: 'user' | 'root' = 'root',
+  user: MachineUser = 'root',
 ): Promise<number> {
-  const info = await readFileInfo(session, path, budget, user)
+  const info = await session.stat(path, budget, user)
   if (info.isDirectory) throw new ProviderError('invalid_request', 400)
   return info.sizeBytes
 }
 
 export async function readFileInfo(
-  session: EnvdSession,
+  session: MachineFileSession,
   path: string,
   budget: ResponseBudget,
-  user: 'user' | 'root' = 'root',
+  user: MachineUser = 'root',
 ): Promise<SandboxFileInfo> {
-  const value = await session.json({ operation: 'stat', path }, budget, {
-    body: { path },
-    user,
-  })
-  if (!isRecord(value) || !isRecord(value.entry) || value.entry.path !== path)
-    return invalidResponse()
-  const entry = value.entry
-  const isDirectory = entry.type === 'FILE_TYPE_DIRECTORY' || entry.type === 2
-  if (!isDirectory && entry.type !== 'FILE_TYPE_FILE' && entry.type !== 1)
-    return invalidResponse()
-  const raw = entry.size ?? 0
-  const size = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw
-  if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0)
-    return invalidResponse()
-  return { path, sizeBytes: size, isDirectory }
+  return session.stat(path, budget, user)
 }
 
 export async function jsonFile(
-  session: EnvdSession,
+  session: MachineFileSession,
   path: string,
   budget: ResponseBudget,
 ): Promise<unknown> {
   let response: Response
   try {
-    response = await session.send({ operation: 'read', path }, budget)
+    response = await session.read(path, budget)
   } catch (error) {
     if (error instanceof ProviderError && error.kind === 'not_found')
       return undefined
@@ -57,24 +65,19 @@ export async function jsonFile(
   try {
     return JSON.parse(new TextDecoder().decode(bytes))
   } catch {
-    return invalidResponse()
+    throw new ProviderError('invalid_response', 502)
   }
 }
 
 export async function fileSlice(
-  session: EnvdSession,
+  session: MachineFileSession,
   path: string,
   offset: number,
   count: number,
   budget: ResponseBudget,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (!count) return new Uint8Array()
-  const response = await session.send({ operation: 'read', path }, budget, {
-    headers: {
-      Range: `bytes=${offset}-${offset + count - 1}`,
-      'Accept-Encoding': 'identity',
-    },
-  })
+  const response = await session.readRange(path, offset, count, budget)
   const range = response.headers
     .get('Content-Range')
     ?.match(/^bytes (\d+)-(\d+)\/(\d+)$/)
@@ -85,19 +88,20 @@ export async function fileSlice(
     Number(range[2]) >= offset + count ||
     Number(range[3]) <= Number(range[2])
   )
-    return invalidResponse()
+    throw new ProviderError('invalid_response', 502)
   const [start, end, total] = range.slice(1).map(Number)
   if (![start, end, total].every(Number.isSafeInteger) || end < start)
-    return invalidResponse()
+    throw new ProviderError('invalid_response', 502)
   let bytes: Uint8Array<ArrayBuffer>
   try {
     bytes = await budget.read(response.body, count)
   } catch (error) {
-    if (error instanceof BodyBudgetExceeded) return invalidResponse()
+    if (error instanceof BodyBudgetExceeded)
+      throw new ProviderError('invalid_response', 502)
     throw error
   }
   if (bytes.byteLength !== Number(range[2]) - offset + 1)
-    return invalidResponse()
+    throw new ProviderError('invalid_response', 502)
   return bytes
 }
 

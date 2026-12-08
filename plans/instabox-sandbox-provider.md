@@ -323,22 +323,22 @@ Depends on: 2
 Move the provider-neutral parts of `worker/sandbox/e2b/` into
 `worker/sandbox/machine/`. The E2B adapter keeps its behaviour.
 
-- [ ] Move the detached command supervisor and its offset reads.
-- [ ] Move the env file writer.
-- [ ] Move the port relay helper and its ingress file.
-- [ ] Move the bounded file reads and identity recovery.
-- [ ] Run the provider contract suite and the E2B tests. They pass with
+- [x] Move the detached command supervisor and its offset reads.
+- [x] Move the env file writer.
+- [x] Move the port relay helper and its ingress file.
+- [x] Move the bounded file reads and identity recovery.
+- [x] Run the provider contract suite and the E2B tests. They pass with
       no changed assertion.
 
 ## Milestone 4: Shared image steps
 
 Depends on: 2
 
-- [ ] Move the install steps under `image/e2b/` that are not E2B-specific
+- [x] Move the install steps under `image/e2b/` that are not E2B-specific
       into a shared folder. The E2B template build gives the same image.
-- [ ] Add a Docker image of the app's base, `FROM ubuntu:24.04` with the
+- [x] Add a Docker image of the app's base, `FROM ubuntu:24.04` with the
       shared install steps, for the Instabox import.
-- [ ] Run the E2B `--prepare` command and the image typecheck.
+- [x] Run the E2B `--prepare` command and the image typecheck.
 
 ## Milestone 5: Instabox adapter
 

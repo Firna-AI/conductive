@@ -1,0 +1,46 @@
+# Shared machine layer
+
+This folder owns guest-machine behavior that several sandbox providers can
+reuse. It does not know a provider's control routes, traffic tokens, or D1
+tables. Each provider supplies the transport operations through the small
+interfaces in these modules.
+
+The layer owns the detached command supervisor and its byte-offset status
+reads, protected environment-file publication, private-port relay flow,
+bounded file reads, provider-neutral identity validation, and recovery of a
+machine identity after an uncertain allocation.
+
+## Interfaces
+
+- `MachineProcessRunner` runs a guest helper and yields validated process
+  events.
+- `MachineFileSession` reads file metadata, complete files, and byte ranges.
+- `MachineEnvironmentTransport` runs the environment helper and uploads its
+  staged bytes.
+- `MachinePortTransport` checks readiness, runs a relay, returns a private
+  credential, and publishes preview ingress metadata.
+- `MachineRecoveryOperations` resolves an allocation identity and completes
+  its durable record.
+
+## Development
+
+Run `npm run test -- worker/sandbox` from the repository root with Node 24.
+The runtime tests execute the shipped Python helpers. Provider tests supply
+the transport implementations and verify the existing behavior.
+
+### Key Code
+
+- [commands.ts](commands.ts) supervises waiting and detached commands.
+- [command-status.ts](command-status.ts) reads output from saved byte offsets.
+- [command-supervisor.py](command-supervisor.py) runs the detached process and
+  writes its private runtime files.
+- [environment.ts](environment.ts) publishes the protected env file and
+  preview ingress metadata.
+- [environment.py](environment.py) performs the atomic guest-file updates.
+- [files.ts](files.ts) reads bounded file content and returns base64 data.
+- [file-content.ts](file-content.ts) validates metadata and byte-range replies.
+- [ports.ts](ports.ts) runs the loopback relay and returns the shared port
+  descriptor.
+- [identity.ts](identity.ts) validates provider-neutral machine identities.
+- [recovery.ts](recovery.ts) resolves a lost allocation without dispatching a
+  second mutation.

@@ -1,12 +1,12 @@
-import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath, URL as NodeURL } from 'node:url'
-import { promisify } from 'node:util'
 
 import { onTestFinished } from 'vitest'
 
-export const execute = promisify(execFile)
+import { execute } from '../machine/runtime.test-support'
+
+export { execute } from '../machine/runtime.test-support'
 
 export async function runtimeDirectory(): Promise<string> {
   const parent = join(process.cwd(), '.context/e2b-backup-provider')
@@ -17,7 +17,7 @@ export async function runtimeDirectory(): Promise<string> {
 }
 
 export async function pythonRuntime(
-  module: 'command-supervisor.py' | 'environment.py' | 'file-write.py',
+  module: 'file-write.py',
   driver: string,
 ): Promise<unknown> {
   const directory = await runtimeDirectory()

@@ -1,8 +1,9 @@
 # Sandbox provider
 
 This area owns the provider accounts, the lookup of the client of each
-account, and the Boat and E2B adapters. Both implement lifecycle, snapshots,
-commands, bounded file transfers, and private ports. E2B leaves desktop and fork unsupported.
+account, the shared machine layer, and the Boat and E2B adapters. Both
+adapters implement lifecycle, snapshots, commands, bounded file transfers,
+and private ports. E2B leaves desktop and fork unsupported.
 Each org runs on one provider account at a time.
 Each account uses the app's own provider project. A key does not keep orgs apart, so each caller
 authorizes its org and its resource before it asks for a provider, as
@@ -257,7 +258,8 @@ The Boat-specific create test keeps the exact two-request idempotency assertion.
 ### Key Code
 
 - [provider.ts](provider.ts) defines the server's sandbox and file read interface, with `PrivatePort` and `PortCredential`.
-- [The E2B client](e2b/README.md#key-code) owns envd, commands, protected env setup, identity-only cleanup, and private ports.
+- [The shared machine layer](machine/README.md) owns provider-neutral guest commands, protected environment files, port relay setup, bounded file reads, and allocation identity recovery.
+- [The E2B client](e2b/README.md#key-code) owns envd, E2B routes, provider credentials, snapshots, and its identity-only cleanup.
 - [boat.ts](boat.ts) forwards provider operations to the Boat helpers. It builds the Boat port credential.
 - [provider-contract.test.ts](provider-contract.test.ts) runs the [provider contract suite](#provider-contract-suite) with the Boat driver, `createBoatContractFixture` in [boat-contract.test-support.ts](boat-contract.test-support.ts). Its port case checks the Boat port credential that `privatePort` returns.
 - [client.ts](client.ts) gives the client of an account with `providerForAccount`, and after the membership check with `orgProviderForAccount`.

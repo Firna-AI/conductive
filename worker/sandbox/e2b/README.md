@@ -97,7 +97,8 @@ Canceling a detached Start stream does not stop the supervisor.
 
 Waiting commands get 600 seconds. Timeout kills the child process group and records its outcome.
 Detached commands have no command deadline. Their startup request keeps the 30-second transport deadline.
-Status reads use saved byte offsets with bounded Range requests.
+Status reads use saved byte offsets with bounded Range requests from the
+[shared machine layer](../machine/README.md).
 A partial UTF-8 suffix stays at its byte offset until a later poll completes it.
 A missing job or a dead/reused supervisor without final status becomes `lost`.
 Malformed final status fails safely.
@@ -163,10 +164,10 @@ Real E2B boot, tmpfs, private ingress, and filesystem-only snapshot checks need 
 
 - [client.ts](client.ts) composes the provider methods and internal cleanup context.
 - [control.ts](control.ts), [envd.ts](envd.ts), and [connect.ts](connect.ts) own fixed-origin requests and bounded wire parsing.
-- [allocation.ts](allocation.ts) and [allocation-cleanup.ts](allocation-cleanup.ts) separate active starts from identity recovery.
+- [allocation.ts](allocation.ts) and [allocation-cleanup.ts](allocation-cleanup.ts) own E2B allocation claims and identity-only cleanup. The shared [recovery helper](../machine/recovery.ts) resolves a lost machine identity.
 - [snapshots.ts](snapshots.ts) maps names, recovers saves, and deletes snapshots.
-- [commands.ts](commands.ts), [command-status.ts](command-status.ts), and [command-supervisor.py](command-supervisor.py) own job lifetime and byte offsets.
-- [environment.ts](environment.ts) and [environment.py](environment.py) stage protected env files and preview metadata.
-- [files.ts](files.ts) and [file-content.ts](file-content.ts) own bounded file transfers.
+- [commands.ts](commands.ts) adapts envd to the shared [command supervisor](../machine/commands.ts).
+- [environment.ts](environment.ts) adapts envd to the shared [environment writer](../machine/environment.ts).
+- [files.ts](files.ts) owns E2B file writes and adapts envd to the shared [bounded file readers](../machine/files.ts).
 - [file-write-body.ts](file-write-body.ts) counts the streamed octets of a file write.
-- [ports.ts](ports.ts) owns private port credentials and TCP alias registration.
+- [ports.ts](ports.ts) adapts E2B credentials and routes to the shared [port relay helper](../machine/ports.ts).

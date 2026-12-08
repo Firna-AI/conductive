@@ -1,4 +1,4 @@
-import { ResponseBudget, responseOverflow } from './budgets'
+import { ResponseBudget, responseOverflow } from '../machine/budgets'
 import { invalidResponse } from './errors'
 
 export function connectFrame(value: unknown): Uint8Array<ArrayBuffer> {

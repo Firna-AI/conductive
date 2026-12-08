@@ -1,13 +1,13 @@
 import { isRecord } from '../../http'
-import { BodyBudgetExceeded } from '../../http/bounded-body'
 import { ProviderError } from '../errors'
 import { fileWriteBody } from './file-write-body'
 import type { SandboxFileRead } from '../provider'
-import { CONTROL_BUDGET, ResponseBudget } from './budgets'
+import { CONTROL_BUDGET, ResponseBudget } from '../machine/budgets'
 import type { E2bContext } from './context'
 import { envdSession, type EnvdSession } from './envd'
 import { invalidResponse } from './errors'
-import { base64, readFileInfo, statFile } from './file-content'
+import { readFileInfo } from '../machine/file-content'
+import { readFile as readMachineFile } from '../machine/files'
 import fileWriteSource from './file-write.py?raw'
 import { executePython } from './process'
 
@@ -30,58 +30,7 @@ export async function readFile(
   path: string,
   maxBytes: number,
 ): Promise<SandboxFileRead> {
-  const session = await envdSession(context, sandboxId)
-  const size = await statFile(
-    session,
-    path,
-    new ResponseBudget('sandbox'),
-    'user',
-  )
-  if (size > maxBytes)
-    return { kind: 'too_large', sizeBytes: size, limitBytes: maxBytes }
-  try {
-    const budget = new ResponseBudget('file', maxBytes)
-    const response = await session.send({ operation: 'read', path }, budget, {
-      user: 'user',
-    })
-    const bytes = await budget.read(response.body)
-    return {
-      kind: 'file',
-      file: {
-        path,
-        sizeBytes: bytes.byteLength,
-        encoding: 'base64',
-        content: base64(bytes),
-      },
-    }
-  } catch (error) {
-    if (!(
-      error instanceof ProviderError || error instanceof BodyBudgetExceeded
-    ))
-      throw error
-    try {
-      const currentSize = await statFile(
-        session,
-        path,
-        new ResponseBudget('sandbox'),
-        'user',
-      )
-      if (currentSize > maxBytes)
-        return {
-          kind: 'too_large',
-          sizeBytes: currentSize,
-          limitBytes: maxBytes,
-        }
-    } catch (metadataError) {
-      if (
-        error instanceof BodyBudgetExceeded ||
-        !(metadataError instanceof ProviderError)
-      )
-        throw metadataError
-    }
-    if (error instanceof BodyBudgetExceeded) return invalidResponse()
-    throw error
-  }
+  return readMachineFile(await envdSession(context, sandboxId), path, maxBytes)
 }
 
 export async function writeFile(
