@@ -8,6 +8,11 @@ import {
   orgAgentsProperties,
 } from './orgAgentsState'
 import { skillsDefaults, skillsKeys, skillsProperties } from './settingsSkills'
+import {
+  skillsRulesDefaults,
+  skillsRulesKeys,
+  skillsRulesProperties,
+} from './settingsSkillsRules'
 
 export const orgSettingsSchema = {
   type: 'object',
@@ -21,6 +26,7 @@ export const orgSettingsSchema = {
     'repositoryOrder',
     'envForm',
     ...skillsKeys,
+    ...skillsRulesKeys,
     'secrets',
     'dialog',
     'viewer',
@@ -97,6 +103,7 @@ export const orgSettingsSchema = {
      */
     envForm: { enum: ['none', 'add', 'change'] },
     ...skillsProperties,
+    ...skillsRulesProperties,
     /**
      * The Secrets tab: the list, the value of PROD_DATABASE_URL that an
      * admin just revealed, the Add secret form, that form after it refused
@@ -166,6 +173,7 @@ export const acmeSettings: OrgSettingsState = {
   repositoryOrder: 'list',
   envForm: 'none',
   ...skillsDefaults,
+  ...skillsRulesDefaults,
   secrets: 'list',
   dialog: 'none',
   viewer: 'admin',

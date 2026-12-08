@@ -4,6 +4,7 @@ import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
 import { explanationConversationKeys } from './explanationChats'
 import { wakeConversationKeys } from './wakeConversations'
+import { waitingConversationKeys } from './waitingConversations'
 
 /**
  * The keys of the chat transcripts of `conversations.ts`, one for each
@@ -62,6 +63,7 @@ export const conversationKeys = [
   'skill-answer-pointer',
   'file-answer',
   'file-answer-in-work',
+  'svg-answer',
   'table-resources',
   'table-header',
   'table-rows',
@@ -92,4 +94,5 @@ export const conversationKeys = [
   ...capabilityConversationKeys,
   ...explanationConversationKeys,
   ...wakeConversationKeys,
+  ...waitingConversationKeys,
 ] as const

@@ -152,7 +152,13 @@ export class TurnLifecycle {
       throw new HttpError(404, 'turn_not_found', 'The turn is not available.')
     }
     if (requester)
-      await recordStopRequest(this.transaction, turn, requester, commandId)
+      await recordStopRequest(
+        this.transaction,
+        this.session,
+        turn,
+        requester,
+        commandId,
+      )
     if (
       turn.state === 'finished' ||
       turn.state === 'failed' ||

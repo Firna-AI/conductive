@@ -7,7 +7,10 @@
  * `code-lines` is the code file at the lines that a chip of an answer
  * names, with the lines in view and marked. An image of
  * the branch shows as its picture, or with the state of an image that the
- * browser cannot draw. `attachment` is the copy of an attached screenshot,
+ * browser cannot draw. `svg` shows the SVG drawing of the branch as its
+ * picture, in Preview, and `svg-source` shows its text, in Source.
+ * `svg-not-drawn` shows a drawing that the browser cannot draw.
+ * `attachment` is the copy of an attached screenshot,
  * which a press on its sent chip opens. `screenshot` is the screenshot of
  * the agent, which a press on its picture in an answer opens. A phone shows
  * a file in Files.
@@ -55,6 +58,9 @@ export const tabStates = [
   'unnamed-file',
   'image',
   'image-not-drawn',
+  'svg',
+  'svg-source',
+  'svg-not-drawn',
   'attachment',
   'screenshot',
   'html',

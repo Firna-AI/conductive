@@ -9,10 +9,11 @@ import type { WorkspaceState } from './workspaceState'
 /**
  * The tabs of the centre column that a press opens at the end of the row:
  * a Markdown preview, a diff, also in Preview, a picture, an image that the
- * browser cannot draw, the copy of an attached screenshot, the screenshot
- * of the agent, a file whose name the app does not know, the HTML report in
- * each of its views, and the skill tab in each of its views (skill tab
- * decision 2 A). The code file stays a kept tab.
+ * browser cannot draw, the SVG drawing as its picture or its source, the
+ * copy of an attached screenshot, the screenshot of the agent, a file whose
+ * name the app does not know, the HTML report in each of its views, and the
+ * skill tab in each of its views (skill tab decision 2 A). The code file
+ * stays a kept tab.
  */
 const pressedTabs: ReadonlySet<WorkspaceState['tab']> = new Set([
   'markdown',
@@ -22,6 +23,9 @@ const pressedTabs: ReadonlySet<WorkspaceState['tab']> = new Set([
   'diff-html',
   'image',
   'image-not-drawn',
+  'svg',
+  'svg-source',
+  'svg-not-drawn',
   'attachment',
   'screenshot',
   'unnamed-file',

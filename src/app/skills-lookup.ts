@@ -1,4 +1,5 @@
 import type { NoSkillsCause } from '../ui/components/settings/skillsCopy'
+import type { RulesFileCause } from '../ui/components/settings/skillsRulesFileCopy'
 import {
   orgSettingsPaths,
   type OrgSettings,
@@ -56,6 +57,49 @@ export function shownSkills(
 }
 
 /**
+ * The size over which a rules file gives a notice: 32 KiB, the total of
+ * rules files above which Codex warns. The runner warns in its log over
+ * the same size, and the notice says 32 KB.
+ */
+const LARGE_RULES_FILE_BYTES = 32 * 1024
+
+/**
+ * The notice of the saved rules file for an answer of the lookup, or
+ * `undefined` for none. A path that names no file of the tree, such as a
+ * folder, gives the notice of a missing file, and a file over 32 KiB the
+ * notice of a large file. A link counts as found, with no size notice,
+ * because the tree gives the size of the link, not of its target. The
+ * notice belongs to the saved path `saved`, so an answer for another path,
+ * such as one from before a change of the path, gives none. A cut tree and
+ * a lookup that read no tree carry no rules file, so they give none either.
+ */
+export function rulesFileNotice(
+  found: SkillsRepositoryLookupResponse,
+  saved: string,
+): RulesFileCause | undefined {
+  const file = found.rulesFile
+  if (saved === '' || file === undefined || file.path !== saved) {
+    return undefined
+  }
+  switch (file.kind) {
+    case 'missing':
+      return 'missing'
+    case 'link':
+      return undefined
+    case 'file':
+      return file.sizeBytes !== null && file.sizeBytes > LARGE_RULES_FILE_BYTES
+        ? 'large'
+        : undefined
+  }
+}
+
+/** What the lookup reads: the saved repository and the saved rules file. */
+interface LookupInput {
+  repository: string
+  rulesFile: string
+}
+
+/**
  * The lookup of the skills repository of an org, which the Skills section
  * of the Cloud computer tab shows. Nothing stores its list, so each read
  * asks the Worker, which reads the saved repository on GitHub. Only the
@@ -89,22 +133,35 @@ export class SkillsLookup {
   }
 
   private savedRepository(): string | undefined {
+    return this.savedInput()?.repository
+  }
+
+  private savedInput(): LookupInput | undefined {
     const saved = valueOf(this.settings.store.get())
-    return saved ? (saved.skillsRepository ?? '') : undefined
+    return saved
+      ? {
+          repository: saved.skillsRepository ?? '',
+          rulesFile: saved.skillsRulesFile ?? '',
+        }
+      : undefined
   }
 
   /**
-   * While the tab shows, every changed saved repository starts a lookup,
-   * whether a read, another setting's save, or a closed tab supplied it.
-   * The initial settings answer shares the lookup that opening starts.
+   * While the tab shows, every changed saved repository or rules file
+   * starts a lookup, whether a read, another setting's save, or a closed
+   * tab supplied it. The initial settings answer shares the lookup that
+   * opening starts.
    */
   follow(current: () => boolean): () => void {
-    let repository = this.savedRepository()
+    let input = this.savedInput()
     return this.settings.store.subscribe(() => {
-      const next = this.savedRepository()
+      const next = this.savedInput()
       const changed =
-        repository !== undefined && next !== undefined && next !== repository
-      repository = next
+        input !== undefined &&
+        next !== undefined &&
+        (next.repository !== input.repository ||
+          next.rulesFile !== input.rulesFile)
+      input = next
       if (changed) {
         this.clear()
         void this.read(current)

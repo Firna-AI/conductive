@@ -2,8 +2,10 @@ import { useMemo } from 'react'
 import type { FileResponse } from '../../shared/generated/FileResponse'
 import type { FilesClient } from '../api/files-client'
 import type { WorkspaceFiles } from '../model/files-store'
+import { fileText, type FileText } from '../model/file-text'
 import type { Loaded } from '../model/resource-loader'
-import { fileView, type FileView } from './file-view'
+import type { FileMode } from '../navigation'
+import { fileView, isDrawing, type FileView } from './file-view'
 import { useFollowed } from './use-followed'
 
 const readFile = (client: FilesClient, path: string, signal: AbortSignal) =>
@@ -17,6 +19,8 @@ export interface ShownFile {
   reply: FileResponse | null
   /** The picture, the text, or the binary mark of the reply, or null. */
   view: FileView | null
+  /** The available text for Copy, including the source of an SVG picture. */
+  text: Extract<FileText, { kind: 'text' }> | null
   /** Reads the file again, as Try again does. */
   retry: () => void
 }
@@ -33,7 +37,12 @@ export interface ShownFile {
 export function useShownFile(
   files: WorkspaceFiles,
   path: string,
-  options: { reads: boolean; placeholder: boolean; keepShown: boolean },
+  options: {
+    reads: boolean
+    placeholder: boolean
+    keepShown: boolean
+    mode: FileMode
+  },
 ): ShownFile {
   const { state: read, retry } = useFollowed(
     files,
@@ -44,9 +53,16 @@ export function useShownFile(
   const kept = options.keepShown && read?.status === 'ready'
   const state = !options.placeholder || kept ? read : null
   const reply = state?.status === 'ready' ? state.value : null
-  const view = useMemo(
-    () => (reply ? fileView(path, reply) : null),
-    [path, reply],
+  const drawing = isDrawing(path)
+  const source = useMemo(
+    () => (drawing && reply ? fileText(reply) : null),
+    [drawing, reply],
   )
-  return { state, reply, view, retry }
+  const view = useMemo(() => {
+    if (source && options.mode === 'source') return source
+    return reply ? fileView(path, reply) : null
+  }, [options.mode, path, reply, source])
+  const text =
+    view?.kind === 'text' ? view : source?.kind === 'text' ? source : null
+  return { state, reply, view, text, retry }
 }

@@ -1,4 +1,6 @@
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PONG } from '../../src/shared/events'
 import type { WorkspaceLinkContext } from '../data/workspace-link'
+import type { AppEnv } from '../env'
 import type {
   WorkspaceSockets,
   NativeSocketAttachment,
@@ -12,6 +14,10 @@ import type { BrowserPeer, ChatDependencies } from './types'
 import type { WorkspaceEventLabels } from './workspace-event-labels'
 import { presentWorkspaceMessage } from './workspace-events'
 import { browserRegistration } from './browser-registration'
+import type {
+  BrowserEventForm,
+  BrowserEventsCursor,
+} from './browser-event-forms'
 
 export interface NativeBrowserConnections {
   sockets: WorkspaceSockets
@@ -22,12 +28,14 @@ export interface NativeBrowserConnections {
 export class BrowserConnections extends BrowserTabs {
   private readonly connections = new WeakMap<WebSocket, BrowserPeer>()
   private readonly store: ChatStore
+  private readonly env: AppEnv
   private readonly operation: (id: string) => ChatOperation
   private readonly bind: (id: string) => void
   private readonly native?: NativeBrowserConnections
 
   constructor(
     store: ChatStore,
+    env: AppEnv,
     dependencies: ChatDependencies,
     operation: (id: string) => ChatOperation,
     bind: (id: string) => void,
@@ -35,26 +43,27 @@ export class BrowserConnections extends BrowserTabs {
   ) {
     super(dependencies)
     this.store = store
+    this.env = env
     this.operation = operation
     this.bind = bind
     this.native = native
     native?.sockets.register('browser', {
       restore: (socket, state) => this.restoreSocket(socket, state),
-      message: async () => undefined,
+      message: async (socket, _state, value) => this.answerCheck(socket, value),
       close: (socket, state) => this.closeSocket(socket, state),
     })
   }
 
   async subscribe(
     access: BrowserAccess,
-    after: number,
+    { after, forms }: BrowserEventsCursor,
     peer: BrowserPeer,
     socket?: WebSocket,
     registered?: () => void,
   ): Promise<() => void> {
     return this.store.run(async () => {
       const labels = await this.store.eventLabels(access.workspace.id).prepare()
-      const presented = this.present(peer, access.presentation, labels)
+      const presented = this.present(peer, access.presentation, labels, forms)
       let persist:
         | ((registration: BrowserRegistration | null) => Promise<void>)
         | undefined
@@ -71,12 +80,14 @@ export class BrowserConnections extends BrowserTabs {
             origin: access.presentation.origin,
             number: access.presentation.number,
           },
+          forms,
         })
         this.connections.set(socket, presented)
         persist = this.stateWriter(id)
       }
       return subscribeBrowser({
         store: this.store,
+        env: this.env,
         browsers: this,
         operation: this.operation(access.workspace.id),
         access,
@@ -92,8 +103,10 @@ export class BrowserConnections extends BrowserTabs {
     peer: BrowserPeer,
     presentation: WorkspaceLinkContext,
     labels: WorkspaceEventLabels,
+    forms?: readonly BrowserEventForm[],
   ) {
     return {
+      forms,
       send: (message: Parameters<typeof presentWorkspaceMessage>[0]) =>
         peer.send(
           presentWorkspaceMessage(labels.message(message), presentation),
@@ -121,6 +134,7 @@ export class BrowserConnections extends BrowserTabs {
     this.bind(registration.identity.workspaceId)
     return {
       registration,
+      forms: state.forms,
       presentation: {
         ...state.presentation,
         orgId: registration.identity.orgId,
@@ -145,10 +159,27 @@ export class BrowserConnections extends BrowserTabs {
       },
       saved.presentation,
       labels,
+      saved.forms,
     )
     this.connections.set(socket, peer)
     await this.restore(peer, saved.registration, this.stateWriter(state.id))
     return true
+  }
+
+  /**
+   * Answers the check frame of a tab whose access still holds. A tab whose
+   * access ended gets no answer, and its socket closes.
+   */
+  private answerCheck(socket: WebSocket, value: string | ArrayBuffer): void {
+    if (value !== EVENT_SOCKET_PING) return
+    const peer = this.connections.get(socket)
+    if (!peer) return
+    try {
+      this.check(peer)
+    } catch {
+      return
+    }
+    socket.send(EVENT_SOCKET_PONG)
   }
 
   private async closeSocket(

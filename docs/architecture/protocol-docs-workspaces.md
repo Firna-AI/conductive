@@ -41,8 +41,9 @@ protocol docs.
 - [Org skills](../protocol/org-skills.md): the skills repository of an
   org and the skills that load, with the linked pages
   [the copy](../protocol/org-skills-copy.md),
-  [the list of skills](../protocol/org-skills-list.md), and
-  [repository trust](../protocol/org-skills-trust.md).
+  [the list of skills](../protocol/org-skills-list.md),
+  [repository trust](../protocol/org-skills-trust.md), and
+  [the rules file](../protocol/org-skills-rules-file.md).
 - [Life of a workspace](../protocol/workspace-life.md): the start steps,
   the time limits, the states, the archive, the restore, the removal from
   the list after 14 days, and Continue.
@@ -116,6 +117,13 @@ protocol docs.
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's
     reports of the file tree and the branch changes.
+    - [Changes deltas](../protocol/changes-deltas.md): the updates of the
+      changes list that carry only the rows that change, when a full list
+      goes instead, the agreement on deltas, their checks and repair, and
+      how a tab applies them.
+  - [Repository watch](../protocol/repository-watch.md): the agent
+    runner's watch of the repository, the watch after a restore, the
+    folders that the runner cannot read, and a watch that fails.
   - [Port previews](../protocol/port-previews.md): detected servers, manual
     opening, the open from a local address in the chat, preview tabs,
     and the relay requirement.

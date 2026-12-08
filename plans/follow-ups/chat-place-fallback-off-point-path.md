@@ -1,0 +1,45 @@
+# A lost point falls back off its path
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-01, from branch `calummoore/screenshots-screenshots-4k6r`, review round 3, finding 19, with a new problem from its check.
+- **Location:** `src/chat/components/chat-place.ts:94`, `placeAt`, which saves the steps of the marks and a point step, and `:132-151`, `showPlace`, which follows the point step, else the steps. `src/chat/components/place-steps.ts:140-154`, `stepDown`. `src/chat/components/place-keeper.ts:194-204`, `moved`, whose fallback keeps the deepest mark at line 198. `src/chat/components/place-marks.ts`, `readPlace`, which builds the marks down to the element at the top edge. `src/chat/links/FilePicture.tsx:29-38` and `:80-92`, the states of a picture: the link alone, or a mention span around the link in the box and picture states. `src/shell/workspace/files/chat-mentions.ts:60-66`, which reads pictures only while the cloud computer is ready. The tests: `src/chat/components/TabPlace.dom.test.tsx` and `src/chat/components/PicturePlace.dom.test.tsx`.
+- **Reason:** The defect needs a picture that turns into a link while the reader reads or is away, which is rare.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Marks:** the elements from the row down to the element at the top edge of the chat, which the keeper reads at each note.
+  - **Point:** the first text, chip, or picture that shows under the top edge, in reading order. When the top edge cuts a picture, the point can be a later picture or text, outside the marks.
+  - **Saved place:** the place that a session tab keeps while another tab shows: the key of a row, the steps of the marks, and a point step to the point.
+- **Background:**
+  - `docs/protocol/chat-scroll.md:13-20` says that the part that the user read keeps its place, and `:48-51` that when it no longer shows, the nearest part that holds it and shows takes its place.
+  - The restore follows the point step. When the point no longer shows, it follows the steps of the marks, which lead to the element at the top edge, not to the point. The live correction in `moved` falls back to the deepest mark the same way.
+  - A picture shows as its link while the cloud computer does not run, and after a failed read, as `docs/protocol/file-mentions-answers.md:132-134` says. The link has no mention span, so its markup differs from the box and the picture.
+- **Problem:** When the top edge cuts a picture, the point can be the next picture of the answer, while the marks follow the cut picture. When both pictures turn into links, the point is lost, and the fallback keeps the paragraph of the cut picture, not the one that held the point.
+  - On a tab return, a probe with a given layout put the first paragraph at 100 px and the read paragraph at 130 px, down from its saved 180 px. With 600 px of text before the first picture, the read paragraph came back at 730 px, below the bottom of the chat at 220 px.
+  - While the reader read, both pictures turned into links, and the live correction moved the read paragraph from 180 px to -30 px, above the chat.
+  - All 25 tests of the place passed when the fallback used the whole row: 11 in `TabPlace.dom.test.tsx`, 6 in `ReadingPlace.dom.test.tsx`, 5 in `place-marks.test.ts`, and 3 in `PicturePlace.dom.test.tsx`. So no test catches it.
+- **Screenshot:** None, because the problem is a move of the text, which a still picture cannot show. A picture would show the chat after a return, with a box around the first link that the chat puts at the top.
+- **Impact if no action:** When the cloud computer stops, the reader can come back to an earlier paragraph, or the read paragraph can jump out of view while they read.
+- **Root question:** How does the chat keep the nearest shown part that holds the read part in place when the read part stops showing, at a tab return and while the member reads?
+- **Options:**
+  - **A.** Save fallback steps from the parents of the point when its path differs from the marks. Cost: a separate case for paths that differ, for the tab return only. Effort: Small.
+  - **B.** Save the point and its fallback steps from one path, and use the marks only when the view has no point. Cost: the live correction keeps its own fallback. Effort: Medium.
+  - **C.** Give each picture an identity that stays across its states, and find it by that identity on return. Cost: a change of the picture markup and of the saved place. Effort: Large.
+  - **D.** Build the marks of each reading as one chain from the row down to the point, and keep the marks of the top edge only when no point shows. The saved steps, the restore, and the live correction then share one fallback. Count each new index from the nearest mark, as `pathTo` of `place-steps.ts` does, so a long answer needs no scan of its children. Add a return case and a live case with two paragraphs of pictures that turn into links. `mountAnswer` in `src/chat/components/picture-place-test-kit.tsx` sets the picture reader once, at mount, so it needs an option that takes the reader away later. Update `src/chat/key-code.md` and `src/chat/tab-row.md`. Cost: one box read for each parent of the point at each note. Effort: Medium.
+  - **E.** Keep one span around the link of `FilePicture` in each state, with `data-mention` and the copy text only in the box and picture states. React then keeps the element, so the saved path and the kept point still find the picture after it turns into a link. Check what a copy of the link gives, and update `src/chat/answer-pictures.md:69-74`. Cost: it fixes pictures only, not another lost point, such as a chip whose file left the tree. Effort: Small.
+- **Left out:** Restoring the whole message loses the place in a long answer. A fold that opens again by itself breaks the rule of a fold that starts closed. Pictures that stay on screen after the cloud computer stops cover only a stop, not a failed read or a lost chip.
+- **Wider fix:** D. Each fallback, live and on return, comes from the chain of the read part, whatever makes the point disappear.
+- **Previous examples:** `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, where a stale index names the wrong paragraph after an earlier block changes.
+- **Related:**
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same code and a shared wider fix: its option C, a position in the source text, would also give a picture and its link one identity. D changes the fallback that its option A must keep, so land D before or with that option.
+  - `plans/follow-ups/chat-place-search-starts-inside-part.md`, the same code: the point that it fixes also sets the fallback of D.
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, the same code: it changes when `moved` runs, and D changes the fallback inside `moved`.
+  - `plans/follow-ups/chat-guide-fold-return-wording.md`, the same code: D keeps the line of a closed fold as the fallback of a read part in that fold.
+  - `plans/follow-ups/chat-place-script-scroll-snap-back.md`, the same code: it changes `settle` and `moved`, whose fallback D changes.
+  - `plans/follow-ups/chat-keeper-per-session.md`, the same test: its option B mounts the chat again at each switch of tabs, which runs the restore that D changes, in `TabPlace.dom.test.tsx`.
+  - `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same function: it names `showPlace`.
+  - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same file: option E changes the markup of `FilePicture` that the picture guide describes.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can stop the reads of the pictures while the reader reads.
+- **Recommendation:** D. It gives the tab return and the live correction one fallback at about the cost of B, and B leaves the live jump.
+- **Action:** fix after merge, apply D, because the case is rare and the two fix rounds of the branch that found it are used.

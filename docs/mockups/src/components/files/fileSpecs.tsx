@@ -11,6 +11,7 @@ import {
 } from '../../fixtures/fileContents'
 import { maskedDiffPath, seedScriptDiff } from '../../fixtures/maskedFiles'
 import { branchPictures, splitPath } from '../../fixtures/files'
+import { svgSpec } from './svgSpecs'
 import {
   CheckoutPicture,
   screenshotSize,
@@ -223,6 +224,10 @@ export function specFor(view: FileTabView, expandTo?: string): FileSpec {
       return picture(branchPictures.picture, 'form', expandTo, true)
     case 'image-not-drawn':
       return notDrawn(branchPictures.damaged)
+    case 'svg':
+    case 'svg-source':
+    case 'svg-not-drawn':
+      return svgSpec(view, expandTo)
     case 'attachment':
       return picture(screenshotCopy.path, 'covered', expandTo)
     case 'screenshot':

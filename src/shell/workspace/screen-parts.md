@@ -105,7 +105,11 @@ says.
   [Files and changes](../../../docs/protocol/workspace-tools.md#files-and-changes)
   says. A link of the app opens its page in the same window, as an
   `AppLink` does, so a press on a link to the address that shows replaces
-  that address. A local address of chat text opens the address of the
+  that address. `appPageOf` of `app-page.ts` gives that page. The launch
+  address of a preview, which the agent tools give, opens the address of
+  its preview in the Preview tool, as
+  [Preview links](../../../docs/protocol/chat-links.md#preview-links)
+  says. A local address of chat text opens the address of the
   Preview tool with its port, from `previewPortHref`. On desktop the right
   column then shows, as for a folder chip, and a phone shows the Preview
   tab. A read-only workspace gives no port previews, so a local address of

@@ -1,32 +1,45 @@
 # No lasting test runs two Worker versions on storage
 
-- **Severity:** Low. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
+- **Severity:** Low. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-23, wider fixes of findings 1 and 5 of the review of branch `calummoore/memory-runner-part-checks-2hfc` (PR #672).
-- **Location:** `worker/files/runner-reports.ts`, `worker/files/report-storage.ts`, `worker/files/storage.ts`, and `worker/test-support/test-bundles.ts:60-80`.
-- **Reason:** The memory rollout keeps its one-time rollback proofs (an orchestrator call of 23 November 2026). A permanent harness or mutation gate is new scope, outside that rollout.
+- **Location:** `worker/files/runner-reports.ts`, `worker/files/report-storage.ts:38` and `:190`, `worker/files/storage.ts`, `worker/files/bucket-layout.ts:34`, and the bundle builder at `worker/test-support/test-bundles.ts:60-90`.
+- **Reason:** A lasting harness or a mutation run of the whole report file is new scope outside the memory rollout, which kept one-time rollback proofs by an orchestrator call of 23 November 2026.
 
-**Terms**
-- **Previous Worker:** the Worker version that was live before a deploy. It runs again after a rollback, and it reads the Durable Object storage that the new version wrote.
-- **Mutation testing:** a tool changes conditions in the code on purpose and reports each change that no test catches.
-
-**Background:** Durable Object storage formats, such as the runner report assembly state (`files:runner:v1`) and the file projection (`files:state:v1`), must stay readable by the previous Worker and must read what it wrote. Tests today seed the older format by hand, for example with the shared part writer `reportPartUpdates`. A review of the part check change found two faults that no test caught: a fallback that took the expected fields from the arriving part, and a last-part check that refused every empty report (all 2,764 Worker tests still passed). A fault that a test makes in memory also does not reach the chat tests, because they run a Worker bundle that `worker/test-support/test-bundles.ts` builds separately.
-
-**Problem:** No lasting test runs two Worker versions on the same storage, and no tool measures which conditions of `runner-reports.ts` the tests cover.
-
-**Impact if no action:** A format change that breaks the previous Worker, or an untested condition, can reach production unnoticed. One-time proofs cover only the changes that run them.
-
-**Root question:** Should a later change add a lasting check that two Worker versions can share Durable Object storage, or a mutation test of the report checks?
-
-**Options:**
-- **A.** Keep one-time rollback proofs for each storage format change. Effort: Small.
-- **B.** Add a harness that builds the Worker of `origin/main` and the branch Worker, and runs both on one storage for each format. Effort: Large.
-- **C.** Add mutation testing for `worker/files/runner-reports.ts` in CI. Effort: Medium.
-
-**Left out:** A test for every older Worker version: only the previous Worker must keep working.
-
-**Wider fix:** B covers the class of storage compatibility faults.
-
-**Recommendation:** A for the memory rollout. The orchestrator of the workspace object memory work chose A on 23 November 2026 as an execution call. It adds a one-time handover of a multipart changes report between the two Worker versions in both directions, with a mismatched middle part, to the rollback proof. No gate is added or authorized. Revisit B when another storage format changes.
-
-**Action:** none now. A proposal of B or C needs its own scope decision by the user before any work.
+- **Terms:**
+  - **Previous Worker:** the Worker version that was live before a deploy, which runs again after a rollback and reads the Durable Object storage that the new version wrote.
+  - **Mutation testing:** a tool makes small changes, called mutants, in the code on purpose, and reports each mutant that no test catches.
+  - **StrykerJS:** the TypeScript mutation tool of the `Mutation report` workflow, which switches its mutants on and off in the Node process of Vitest.
+  - **Miniflare:** the local Workers runtime in which the chat tests run a Worker bundle, apart from the Node process of Vitest.
+  - **Not seen:** the report label for a survived or not covered mutant in a file that a Worker runtime entry imports, which the score leaves out.
+- **Background:**
+  - Durable Object storage formats must stay readable by the previous Worker, and they must read what it wrote.
+  - Two such formats are the runner report assembly state under the key `files:runner:v1`, which is `REPORT_KEY` at `worker/files/report-storage.ts:38`, and the file projection under `files:state:v1`, which is `FILES_KEY` at `worker/files/bucket-layout.ts:34`.
+  - Tests today seed the older format by hand, for example with the shared part writer `reportPartUpdates` at `worker/files/report-storage.ts:190`.
+  - A review of the part check change found two faults that no test caught. One was a fallback that took the expected fields from the arriving part. The other was a last-part check that refused every empty report. All 2,764 Worker tests still passed.
+  - A fault that a test makes in memory also does not reach the chat tests, because they run a Worker bundle that `worker/test-support/test-bundles.ts` builds separately.
+  - The orchestrator of the workspace object memory work chose option A on 23 November 2026, as an execution call for that rollout. It added a one-time handover to the rollback proof. The handover sends a multipart changes report with a mismatched middle part between the two Worker versions, in both directions.
+  - That call added and authorized no gate. A proposal of B or C needs a scope decision of the user before any work. The call said to revisit B when another storage format changes.
+  - The memory work merged on 24 November 2026, as commit `45d1ce51e`.
+  - Another storage format changed after that. Changes deltas, from commit `49746b2a0` of 3 December 2026, store a delta that a Worker from before them cannot read when the delta is large.
+  - Cal chose on 1 December 2026 to ship changes deltas with no rollback past their release, as "When a deploy fails" in `docs/automatic-deploys.md` says.
+  - Since 2026-12-07, the `Mutation report` workflow in `.github/workflows/mutation.yml` mutates the changed lines of each pull request, with no score limit. The chat tests run `worker/files/runner-reports.ts`, `worker/files/report-storage.ts`, and `worker/files/storage.ts` inside Miniflare, where StrykerJS cannot switch mutants. So the report lists their mutants as "not seen".
+- **Problem:** No lasting test runs two Worker versions on the same storage. No tool measures which conditions of `runner-reports.ts` the tests cover, because the mutation report lists its mutants as "not seen".
+- **Impact if no action:** A format change that breaks the previous Worker, or an untested condition, can reach production unnoticed. One-time proofs cover only the changes that run them.
+- **Root question:** How do the tests catch the next fault in Durable Object storage code that today's tests miss, like the two in the background?
+- **Options:**
+  - **A.** Keep a one-time rollback proof for each storage format change, as the memory work did. Before the change merges, its author runs a handover between the previous Worker and the new Worker in both directions. Cost: a hand proof at each format change, which covers only that change and depends on its author. A later change of the code that keeps the format gets no proof. Effort: Small.
+  - **B.** Add a harness that builds the Worker of `origin/main` and the branch Worker, and runs both on one storage for each format. `buildWorkerLibrary` in `worker/test-support/test-bundles.ts` can build both bundles. Cost: a second Worker build in each run, a driver for each format in both Worker versions, and upkeep when the interface of either version changes. B catches a break of the previous Worker, but not an untested condition. Effort: Large.
+  - **C.** Add mutation testing for all of `worker/files/runner-reports.ts` in CI, also through the tests that run in Miniflare. `plans/follow-ups/mutation-runs-miss-miniflare-tests.md` holds the harness part of this work. Cost: that harness work, and a run over the whole file, not only over the changed lines. C finds an untested condition, such as the empty-report fault. It runs one Worker version, so it does not find a break of the previous Worker. Effort: Large.
+- **Left out:** A test for every older Worker version, because only the previous Worker must keep working.
+- **Wider fix:** B, for the class of storage compatibility faults, because it checks each format against the previous Worker in each run. C is a detection fix for untested conditions in one file.
+- **Previous examples:**
+  - The two faults of the review of PR #672, which the background describes.
+  - `plans/follow-ups/report-storage-test-own-keys.md`: a report storage test writes an old part under the key that the product's own `partKey` builds. So a renamed key passes that test, while the parts that the previous Worker stored can no longer be read.
+  - The changes deltas of 3 December 2026, which a Worker from before them cannot read when a delta is large. Cal accepted that rollback limit on 1 December 2026.
+- **Related:**
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: work that option C here waits for. That item lets a mutation run see the tests that run in Miniflare.
+  - `plans/follow-ups/report-storage-test-own-keys.md`: the same cause. That item names this item as its wider rule.
+  - `plans/follow-ups/durable-storage-previous-worker-rule.md`: the same cause, from the same review. That item asks where the repository states the previous Worker rule for Durable Object storage. Option A here proves such a rule at each format change.
+- **Recommendation:** A. For a Low severity gap, a hand proof at each format change costs much less than a Large harness. It also tests the exact handover of that change. B best protects the codebase, because it checks each format against the previous Worker in each run.
+- **Action:** ask the user, because A and B have a real trade-off, a hand proof at each format change against a Large lasting harness, and no option is clearly best.

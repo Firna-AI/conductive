@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 2, the wider fix of finding 90.
-- **Location:** `src/files/api/files-client.ts:52-91` (`readJson`), `src/files/api/files-errors.ts:36-42` (`errorFromThrown`), `src/shell/workspace/skills/skill-read.ts:59-71` (`readJson`) and `:77-106` (`readSkillText`), `src/files/page/use-followed.ts:29-33`.
+- **Location:** `src/files/api/files-client.ts:54-93` (`readJson`), `src/files/api/files-errors.ts:36-42` (`errorFromThrown`), `src/shell/workspace/skills/skill-read.ts:59-71` (`readJson`) and `:77-106` (`readSkillText`), `src/files/page/use-followed.ts:29-33`.
 - **Reason:** The skill client gets its own fix in this branch, and the shared reader changes the Files client on `origin/main`, where no notice differs today.
 
 - **Source:** Review. **Category:** Product bug.
@@ -12,9 +12,9 @@
   - **Skill client:** `readSkillText` in `src/shell/workspace/skills/skill-read.ts`. It reads the text of one skill for a skill tab.
   - **`FilesError`:** the error type of both clients, in `src/files/api/files-errors.ts`. A `failed` error with `status: null` is a failure of the network. A `failed` error with `status: 200` and the code `invalid_response` is a reply that does not match the contract.
 - **Background:**
-  - The Files client reads each reply body with `response.json()`. When that read rejects for any cause but an abort, it uses `null` as the body (`files-client.ts:65-68`).
+  - The Files client reads each reply body with `response.json()`. When that read rejects for any cause but an abort, it uses `null` as the body (`files-client.ts:67-70`).
   - `response.json()` rejects in two cases: the connection drops before the body ends, or the complete body is not JSON.
-  - After a 200, a `null` body fails the parse. So both cases give `invalid_response` with `status: 200` (lines 81-83).
+  - After a 200, a `null` body fails the parse. So both cases give `invalid_response` with `status: 200` (lines 83-85).
   - The skill client had a copy of the same code. After a failed refresh whose cause can pass, a skill tab keeps its shown text (`docs/protocol/skill-tabs.md:205-209`). Such a cause is a reply with a 5xx status, or a failure of the network.
   - So a connection that dropped during a 200 took the shown text of a skill away. The review of 25 November 2026 found this.
   - On the same day, commit `c459e6971` gave the skill client its own body reader, `readJson` in `skill-read.ts`. A body that fails after a 200 now counts as a failure of the network. A body that is not JSON still shows the failed notice.

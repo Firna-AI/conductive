@@ -18,7 +18,7 @@
   - The fix lets the button shrink. Its text then gives way with an ellipsis: the effort first, then the model. A one-time measurement from 320 to 430 pixels showed no overlap after the fix.
   - The chat tests render markup with `react-dom/server`, which has no layout. So no test of the repository can see an overlap.
   - The web app has no browser test harness, and `npm run check` runs no browser test. The desktop package has `playwright-core` for its own checks.
-  - A later review of the Conductor Cloud comparison mockups found another phone overlap. Two legend columns let "Under consideration" cover the next icon at 366 pixels, the catalogue's phone frame width. A single phone column and shared status wrapping fix that layout. One-time measurements check it from 320 to 430 pixels. This is another case that a future layout harness could protect.
+  - A later review of the Conductor Cloud comparison mockups found another phone overlap. Two legend columns let "Under consideration" cover the next icon at 366 pixels, the phone frame width of the catalogue at that time. A single phone column and shared status wrapping fix that layout. One-time measurements check it from 320 to 430 pixels. This is another case that a future layout harness could protect.
 - **Problem:** No test fails when one control of the composer bar covers another. A later change, such as a new item in the bar or a longer text, can bring an overlap back unseen.
 - **Impact if no action:** An overlap can reach phone users again. Only a person who looks at a phone screen sees it.
 - **Root question:** How does the project notice that one control of the composer bar covers another?
@@ -29,5 +29,6 @@
 - **Left out:** A test with `jsdom`: it has no layout, so it cannot see an overlap.
 - **Wider fix:** C. It covers every composer state that the catalogue draws. B covers one state.
 - **Previous examples:** Commit `8f72972` fixed a similar overflow of a narrow bar in `src/github/PullRequestBar.module.css`.
+- **Related:** `plans/follow-ups/chat-place-browser-test.md`, a shared harness: a desktop spec that builds the development page and measures a layout.
 - **Recommendation:** B. It is the regression test for this defect, and its harness can serve later layout tests. C protects more states, but it is a test for the whole class, so it costs more to keep.
 - **Action:** ask the user, because each test option adds a browser to the gate, and the user decides each new gate step.

@@ -112,6 +112,7 @@ export function DiffPage(props: {
     reads: markdownPreview,
     placeholder: Boolean(placeholder),
     keepShown: props.keepShown === true,
+    mode: 'preview',
   })
   const page = html && preview ? props.htmlPreview : undefined
   const shownPage = useHtmlPage(page, {

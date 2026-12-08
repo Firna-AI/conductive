@@ -1,0 +1,32 @@
+# Sandbox code can read the fetch ID
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-02, from the options check of the faster Continue plan on branch `calummoore/branch-continue-time-xna3`, a problem outside its scope.
+- **Location:** `baseChangeFetchCommand` in `worker/lifecycle/base-change-commands.ts` lines 29 and 55, `isolatedSourceCommand` in `worker/lifecycle/image-sources/native-command.ts` line 27, `worker/lifecycle/workspace-base.ts` lines 104 and 128, the credential checks `credentialSender` in `worker/lifecycle/continue.ts`, `worker/lifecycle/repository-change.ts`, and `worker/lifecycle/base-change-fetch.ts`, and `docs/protocol/github-tokens-worker.md` lines 69 and 102.
+- **Reason:** the problem was on `main` before the faster Continue change, and each option changes a security requirement of the token docs, which the user decides.
+
+- **Source:** Review. **Category:** Security.
+- **Terms:**
+  - **Fetch ID:** a random ID that the Worker gives a trusted fetch job. The fetch sends it as `CONDUCTIVE_TURN_ID` to the credential helper `/usr/local/bin/conductive-git-credential`, and the credential route gives a GitHub user token for it.
+  - **Credential scope:** the time while the Worker accepts that fetch ID, from just before the fetch command starts to its end.
+  - **GitHub user token:** a GitHub App token that acts as one person, on each repository where that person has access and installed the app.
+- **Background:**
+  - Four flows fetch with a fetch ID. Continue gives the token of the member who pressed Continue (`credentialSender` in `worker/lifecycle/continue.ts`). A repository change gives the token of the member who started it (`worker/lifecycle/repository-change.ts` line 264). A moved base and the merge queue head sync give the token of the workspace owner (`worker/lifecycle/base-change-fetch.ts` line 38).
+  - Without any turn ID, the credential route already gives the owner's token (`worker/lifecycle/machine.ts` line 100). `docs/protocol/github-tokens.md` line 63 states that risk: each process in the sandbox can get the owner's token without an agent turn.
+  - `docs/protocol/github-tokens-worker.md` says for Continue and for a moved base: "The token reaches only that fetch." The reason it gives is that agent code can change the Git settings and hooks of the repository folder.
+  - The fetch runs as the sandbox user `user` (`worker/sandbox/e2b/commands.ts` line 121), the same user as agent code. That user has passwordless sudo. So `/proc` options such as `hidepid` do not hide the fetch from agent code.
+  - The fetch ID is in the command line of the fetch shell (`/bin/sh -c '<script>'`, from `isolatedSourceCommand`) and of `/usr/bin/timeout`, which runs the fetch with reuse for up to 120 seconds (`base-change-commands.ts` line 55). For a moved base, it is also in the stage folder name under `/tmp/conductive-base-change/` (`workspace-base.ts` line 104).
+- **Problem:** While a Continue or a repository change fetches, any process in the sandbox can read the fetch ID and get the token of the member who started it. That member can be someone other than the workspace owner. So the sentence "The token reaches only that fetch" in `docs/protocol/github-tokens-worker.md` is false. For a moved base and the head sync, the exposed token is the owner's, which the route gives without a turn anyway.
+- **Impact if no action:** The token docs claim a protection that does not hold. Agent code can take the token of a member who is not the owner during that member's Continue, and use it until it expires, also outside the org. The same member's token is already exposed while that member's own turn runs, as `docs/protocol/isolation.md` line 243 states.
+- **Root question:** What may sandbox code get from a trusted fetch job, and how do the docs and the code match that?
+- **Options:**
+  - **A.** State the risk in `docs/protocol/github-tokens-worker.md` and `docs/protocol/isolation.md`: while a Continue or a repository change fetches, each process in the sandbox can get the token of the member who started it, as during a turn of that member. Remove "The token reaches only that fetch", and keep the sentence about Git settings and hooks. Effort: Small.
+  - **B.** Use the workspace owner's token for every fetch job, so that no job exposes a token that the sandbox cannot already get without a turn. Decision 226 rejected the owner's token for Continue, because the `gh` mode outside a turn works only in a workspace from a newer org image. That reason must be checked again. Effort: Medium.
+  - **C.** Run trusted fetch jobs as a separate system user without sudo access for agent code. It changes the cloud computer image and every fetch flow. Effort: Large.
+- **Left out:** Moving the ID from the command line to the environment or to a file, because a process of the same user with sudo can read the environment and the files of the fetch too.
+- **Wider fix:** C, because it removes the access of agent code to every trusted job of the cloud computer.
+- **Previous examples:** `docs/protocol/github-tokens.md` states the same class of risk for the owner's token without a turn.
+- **Related:** `plans/follow-ups/github-token-readable-in-sandbox.md`: same class, the token of a turn's sender. Its option D, scoped tokens for each turn, would not cover a fetch job unless fetch jobs get scoped tokens too. `plans/follow-ups/shared-fetch-object-reuse.md`: same fetch command and flows.
+- **Recommendation:** A. It makes the docs true at once, and the exposure equals what a turn of that member already gives.
+- **Action:** ask the user, because each option changes a security requirement of the token docs.

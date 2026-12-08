@@ -67,6 +67,9 @@ decision of the change that reads Markdown with one parser, as
 - A link that names neither a page of the app nor a
   [local address](chat-links.md#local-addresses) opens a new tab with
   `noopener noreferrer`, as in chat text.
+- The launch address of a preview opens that preview in the Preview tool,
+  as in chat text. [Preview links](chat-links.md#preview-links) gives the
+  rules.
 - Unlike chat text, the Markdown preview also links a `mailto` address,
   an address with a user name or a password, and an address of the app
   that names no page.
@@ -94,7 +97,8 @@ decision of the change that reads Markdown with one parser, as
 - [File and diff reads](file-reports.md#file-and-diff-reads) gives the
   5 MiB limit and the size error fields.
 - [Pictures in file tabs](file-pictures.md) states how a file tab shows a
-  PNG, JPEG, GIF, or WebP file, with its zoom bar and its expanded view.
+  PNG, JPEG, GIF, WebP, or SVG file, with its zoom bar and its expanded
+  view.
 - The Markdown preview fills short table rows only up to 65,536 empty
   cells in one file. Then it shows the rest of the file as text
   (decision 88).
@@ -117,21 +121,14 @@ decision of the change that reads Markdown with one parser, as
   says.
 - A right click on a row of All files or Changes opens its row menu, with
   Add to chat and Copy path, as [File row menu](file-row-menu.md) says.
-- The agent runner watches the repository and reports both lists.
-  Branch changes count uncommitted and untracked work too.
-- The report of the branch changes also gives the number of commits of
-  the current branch that no remote branch holds. The pull request bar
-  counts them as local work, as [Actions](github-banner.md#actions) says.
-- After a start from a saved snapshot, the runner watches the live
-  repository folder again when the app sees the end of the restore, and it
-  scans the repository once. It uses the same signal as the terminal, as
-  [The shell](terminal-shell.md#the-shell) says.
-- Reason: a watch made before the restore ends stays on the old view of the
-  disk, so the lists stop updating. A file that the provider writes inside
-  the sandbox at the end of its restore was rejected, because the provider
-  does not document it and can change it. A timer that compares the
-  identity of the folder was rejected, because the app already has a
-  documented signal for the end of the restore.
+- Branch changes count uncommitted and untracked work too. The report of
+  the branch changes also gives the number of commits of the current
+  branch that no remote branch holds. The pull request bar counts them as
+  local work, as [Actions](github-banner.md#actions) says.
+- [Repository watch](repository-watch.md) states how the agent runner
+  watches the repository, so that both lists update live. It covers the
+  watch after a restore, the folders that the runner cannot read, and a
+  watch that fails.
 - [File reports](file-reports.md) states the limits, the omitted totals,
   the parts, the revisions, and the repairs of the runner's reports of
   both lists.

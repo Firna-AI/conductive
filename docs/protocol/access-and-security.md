@@ -27,7 +27,8 @@ These docs belong to this doc:
 - [Attachment uploads](attachment-uploads.md): the upload of an attached
   file in parts, with the gate rules and the body limit of its routes.
 - [Step timing](step-timing.md): the `Server-Timing` header of a reply,
-  and what it may hold, and the job step records of builds and starts.
+  and what it may hold, and the job step records of builds, starts, and
+  Continue.
 
 ## Sign-in
 

@@ -16,5 +16,6 @@
 - **Left out:** A rule for all code, because production code can need a delay.
 - **Wider fix:** B.
 - **Previous examples:** Finding 11 of review round 1 of the branch `calummoore/porto-6ebg`.
+- **Related:** `plans/follow-ups/hand-written-chat-store-lint.md` and `plans/follow-ups/polling-wait-deadline-lint.md`: options that conflict. Option B of each also adds a `no-restricted-syntax` rule for test files in `eslint.config.js`. In flat config, a later block with the same rule for the same files replaces the earlier selectors. The comment at `eslint.config.js:94` says this for `no-restricted-imports`. So one `no-restricted-syntax` block for test files must hold the selectors of all three items. Cal chose the lint of `hand-written-chat-store-lint.md` on 28 November 2026.
 - **Recommendation:** B. It keeps the class out at a small cost.
 - **Action:** ask the user, because it adds a lint rule.

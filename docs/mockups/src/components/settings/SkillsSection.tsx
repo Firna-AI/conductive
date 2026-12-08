@@ -1,10 +1,6 @@
 import { Input } from '@firna/ui/input'
 import { noop } from '../../../../../src/ui/noop'
 import { actionButton } from '../../entries/components/common/actions.mockup'
-import type { IconKey } from '../../entries/components/common/icons'
-import { inlineText } from '../../entries/components/common/InlineText.mockup'
-import { loadFailure } from '../../entries/components/common/LoadFailure.mockup'
-import { notice } from '../../entries/components/common/Notice.mockup'
 import { useControlSizes } from '../../../../../src/ui/components/common/touch'
 import { detailList } from '../../entries/components/settings/DetailList.mockup'
 import type { ReadOnlyCause } from '../../../../../src/ui/components/settings/readOnlyCause'
@@ -12,18 +8,18 @@ import {
   section,
   sectionText,
 } from '../../entries/components/settings/Section.mockup'
-import { skillList } from '../../entries/components/settings/SkillList.mockup'
 import {
-  type NoSkillsCause,
   type SkillsLookup,
   skillsCopy as copy,
-  skillsNoticeText,
-  type SkillsViewer,
 } from '../../../../../src/ui/components/settings/skillsCopy'
+import { skillsRulesFileCopy as rulesCopy } from '../../../../../src/ui/components/settings/skillsRulesFileCopy'
+import { rulesFileField } from '../../entries/components/settings/SkillsRulesFile.mockup'
 import {
   savedTrustHint,
   trustSwitch,
 } from '../../entries/components/settings/SkillsTrust.mockup'
+import { LookupResult, RulesFileResult } from './SkillsLookupResult'
+import { rulesFileDetail, type SkillsRules } from './skillsRules'
 import { type SkillsTrust, trustDetail } from './SkillsTrust'
 import { defined } from '../../defined'
 
@@ -49,100 +45,58 @@ function RepositoryField(props: { value: string }) {
   )
 }
 
-/** The icon of each notice of a repository that gives no skills. */
-const noSkillsIcons: Readonly<Record<NoSkillsCause, IconKey>> = {
-  private: 'lock',
-  'not-found': 'search-x',
-  'without-skills': 'folder-search',
-}
-
 /**
- * The notice in place of the list, for a saved repository that gives no
- * skills. The lookup worked, and only the value needs a change, so the
- * notice is neutral.
+ * The Rules file field of an admin. While it is empty, it suggests the
+ * file that the lookup of the saved repository found, with Use this file,
+ * which only fills the field.
  */
-function NoSkillsNotice(props: {
-  cause: NoSkillsCause
-  repository: string
-  viewer: SkillsViewer
+function RulesFile(props: {
+  path: string
+  cleared: boolean
+  suggestion?: string
 }) {
-  const text = skillsNoticeText(props)
+  const { suggestion } = props
   return (
-    <notice.Component
-      body={
-        <inlineText.Component moklyInstance="no-skills-text" text={text.body} />
-      }
-      icon={noSkillsIcons[props.cause]}
-      moklyInstance="no-skills"
-      title={text.title}
+    <rulesFileField.Component
+      cleared={props.cleared}
+      moklyInstance="rules-file"
+      value={props.path}
+      {...defined({
+        suggestion,
+        use:
+          suggestion === undefined ? undefined : (
+            <actionButton.Component
+              accessibilityLabel={rulesCopy.use.spoken(suggestion)}
+              moklyInstance="use-rules-file"
+            >
+              {rulesCopy.use.label}
+            </actionButton.Component>
+          ),
+      })}
     />
   )
 }
 
 /**
- * What the lookup of the saved repository found: the list of its skills,
- * or a notice in place of the list. A lookup that did not end gives the
- * notice of data that did not load, with Try again. The list and the
- * notices belong to the saved repository, so unsaved text in the field
- * changes neither of them.
+ * The saved repository, its rules file, and its trust choice as read-only
+ * rows, then what the choice does. Text that names no repository has
+ * neither a rules file nor a choice. A repository without a saved path has
+ * no row of the rules file.
  */
-function LookupResult(props: {
-  lookup?: SkillsLookup
+function SavedSkills(props: {
   repository: string
-  viewer: SkillsViewer
+  rules?: SkillsRules
+  trust?: SkillsTrust
 }) {
-  const { lookup, repository, viewer } = props
-  if (lookup === undefined || repository === '') return null
-  switch (lookup.result) {
-    case 'failed':
-      return (
-        <loadFailure.Component
-          body={copy.failed.body}
-          moklyInstance="skills-failed"
-          title={copy.failed.title}
-        />
-      )
-    case 'private':
-    case 'not-found':
-      return (
-        <NoSkillsNotice
-          cause={lookup.result}
-          repository={repository}
-          viewer={viewer}
-        />
-      )
-    case 'found':
-      if (lookup.skills.length === 0 && !lookup.incomplete) {
-        return (
-          <NoSkillsNotice
-            cause="without-skills"
-            repository={repository}
-            viewer={viewer}
-          />
-        )
-      }
-      return (
-        <skillList.Component
-          moklyInstance="skill-list"
-          skills={lookup.skills}
-          {...defined({ incomplete: lookup.incomplete })}
-        />
-      )
-  }
-}
-
-/**
- * The saved repository and its trust choice as read-only rows, then what
- * the choice does. Text that names no repository has no choice.
- */
-function SavedSkills(props: { repository: string; trust?: SkillsTrust }) {
-  const { trust } = props
+  const { rules, trust } = props
+  const path = rules?.saved ?? ''
   return (
     <>
       <detailList.Component
         moklyInstance="saved-repository"
         rows={[
           { term: copy.label, value: props.repository },
+          ...(path === '' ? [] : [rulesFileDetail(path)]),
           ...(trust ? [trustDetail(trust.saved)] : []),
         ]}
       />
@@ -166,22 +120,27 @@ function SavedSkills(props: { repository: string; trust?: SkillsTrust }) {
  * text of the field when an admin changed it and has not saved, such as a
  * pasted link.
  *
- * `trust` is the trust choice of the repository, while the field names
- * one: a switch under the field, off for each new repository. The field
- * and the switch form one draft, and Save repository waits for a change
- * of either. `readOnly` shows the saved repository and its choice
- * as text, without the field, the switch, and Save, for a member who is
- * not an admin and in a suspended org.
+ * `rules` is the rules file of the repository, while the field names one:
+ * a path under the Repository field, which the agents of every workspace
+ * follow. A change of the repository clears the path of the draft, and the
+ * suggestion of the lookup then waits for the next Save. `trust` is the
+ * trust choice of the repository: a switch under the rules file, off for
+ * each new repository. The field, the rules file, and the switch form one
+ * draft, and Save repository waits for a change of any of them. `readOnly`
+ * shows the saved values as text, without the fields, the switch, and
+ * Save, for a member who is not an admin and in a suspended org.
  */
 export function SkillsSection(props: {
   repository?: string
   lookup?: SkillsLookup
   draft?: string
+  rules?: SkillsRules
   trust?: SkillsTrust
   readOnly?: ReadOnlyCause
 }) {
   const saved = props.repository ?? ''
-  const { trust } = props
+  const { rules, trust } = props
+  const savesRulesFile = (rules?.saved ?? '') !== ''
   if (props.readOnly) {
     return (
       <section.Component
@@ -190,23 +149,30 @@ export function SkillsSection(props: {
         title={copy.title}
       >
         {saved ? (
-          <SavedSkills repository={saved} trust={trust} />
+          <SavedSkills repository={saved} rules={rules} trust={trust} />
         ) : (
           <sectionText.Component moklyInstance="no-repository" muted>
             {copy.empty[props.readOnly]}
           </sectionText.Component>
         )}
+        <RulesFileResult rules={rules} viewer={props.readOnly} />
         <LookupResult
           lookup={props.lookup}
           repository={saved}
+          rulesFile={savesRulesFile}
           viewer={props.readOnly}
         />
       </section.Component>
     )
   }
   const value = props.draft ?? saved
+  const replaced = value !== saved
   const trusted = trust ? (trust.draft ?? trust.saved) : false
-  const changed = value !== saved || (trust ? trusted !== trust.saved : false)
+  const path = rules ? (rules.draft ?? rules.saved) : ''
+  const changed =
+    replaced ||
+    (trust ? trusted !== trust.saved : false) ||
+    (rules ? path !== rules.saved : false)
   return (
     <section.Component
       actions={
@@ -222,14 +188,27 @@ export function SkillsSection(props: {
       title={copy.title}
     >
       <RepositoryField value={value} />
+      {rules ? (
+        <RulesFile
+          cleared={replaced && rules.saved !== ''}
+          path={path}
+          suggestion={replaced ? undefined : rules.lookup?.suggestion}
+        />
+      ) : null}
       {trust ? (
         <trustSwitch.Component
           moklyInstance="trust"
-          replaced={value !== saved}
+          replaced={replaced}
           trusted={trusted}
         />
       ) : null}
-      <LookupResult lookup={props.lookup} repository={saved} viewer="admin" />
+      <RulesFileResult rules={rules} viewer="admin" />
+      <LookupResult
+        lookup={props.lookup}
+        repository={saved}
+        rulesFile={savesRulesFile}
+        viewer="admin"
+      />
     </section.Component>
   )
 }

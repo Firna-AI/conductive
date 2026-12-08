@@ -9,6 +9,7 @@
     "vitest.config.ts",
     "astro.config.ts",
     "tools/chatgpt-egress",
-    "tools/ui-move"
+    "tools/ui-move",
+    "tools/mutation-report"
   ]
 }

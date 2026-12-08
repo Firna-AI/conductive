@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 26 November 2026.`,
+  it uses it, and who gets it. Effective date: 3 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -124,7 +124,7 @@ export const privacyDocument: LegalDocument = {
           while a cloud computer is stopped or a workspace is removed. When
           ${productName} passes on model requests and their answers, it keeps
           no copy of them. ${productName} deletes each record of the steps of
-          a build or a start after 90 days.`,
+          a build, a start, or a Continue after 90 days.`,
         paragraph`A secret in the Secrets settings of an org stays until a
           member who may delete it deletes it. A value that a member gives
           an agent for 15 minutes stays for 15 minutes. A value for a

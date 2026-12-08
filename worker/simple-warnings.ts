@@ -28,6 +28,8 @@ export const SIMPLE_WARNINGS = {
     'A runner hello had an invalid file server announcement. It counts as no file server.',
   workspace_alarm_failed:
     'Workspace alarm work failed. Its durable deadline will retry.',
+  session_watch_waiting_write_failed:
+    'The waiting entry of a session watch could not be saved. The watch stays registered.',
   files_projection_chunks_discarded:
     'A file projection write discarded damaged chunks.',
   start_record_failed:

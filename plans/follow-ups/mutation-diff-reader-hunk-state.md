@@ -1,0 +1,65 @@
+# The mutation diff reader misreads some diffs
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, finding 5 of round 1, with option D of its finding check.
+- **Location:** `parseUnifiedDiff`, `gitDiff`, `filterDiffSections`, and `pathFromMarker` in `tools/mutation-report/diff.ts`. Their test in `tools/mutation-report/diff.test.ts`. The callers `tools/mutation-report/scope.ts`, `tools/mutation-report/stryker-run.ts`, and `tools/mutation-report/cargo-run.ts`. The field `diffFile` of `RunOptions` and its read in `parseRunOptions`, at `tools/mutation-report/cli-args.ts:50` and `:63`, for option F. The `--diff-file` row of the options table in `tools/mutation-report/README.md`. The model reader `parsePatch` in `src/files/diff/parse-patch.ts`.
+- **Reason:** The defects need a line text or a Git setting that CI does not meet, so the fix can wait for a later branch.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Hunk:** one block of changes in a unified diff. It starts with a header such as `@@ -4,0 +5,3 @@`, and each of its lines starts with a sign: `+`, `-`, or a space.
+  - **Prefix:** the `a/` and `b/` that Git puts before each path in the header of a file section, as in `+++ b/src/a.ts`. The Git setting `diff.noprefix=true` drops it.
+  - **External diff:** a program that Git runs in place of its own diff, when `diff.external` or the variable `GIT_EXTERNAL_DIFF` is set.
+  - **Text conversion:** a `textconv` driver of a Git attribute, which turns a file into other text before Git diffs it.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - The tool mutates only the added or changed lines of the pull request. StrykerJS does this for TypeScript, and `cargo-mutants` does it for Rust.
+  - `gitDiff` runs `git diff --no-color --unified=0 <base>...<head>`. `parseUnifiedDiff` reads the added lines of each file from that text. `formatMutationRanges` turns them into the `path:start-end` ranges that StrykerJS mutates.
+  - `scope.ts` tells the workflow whether each language has changed lines. `cargo-run.ts` keeps the Rust sections of the diff with `filterDiffSections`, writes them to `changed-rust.diff`, and passes that file to `cargo-mutants`.
+  - `scope.ts`, `stryker-run.ts`, and `cargo-run.ts` each accept `--diff-file`, which reads a saved `git diff` in place of `gitDiff`. `scope.ts` reads the option itself. The two run scripts get it as `diffFile` from `parseRunOptions` in `tools/mutation-report/cli-args.ts`. The workflow does not pass it, and no test uses it.
+- **Problem:** `parseUnifiedDiff` decides what a line is by its first characters, not by whether it is inside a hunk. I ran each case below on 2026-12-08 at the working tree:
+  - An added line whose text starts with `++ ` shows as `+++ ...` in the diff. The reader takes it as a file header. A hunk `@@ -4,0 +5,3 @@` in `src/a.ts` that adds `one`, `++ x`, and `three` gives line 5 in `src/a.ts` and line 6 in a file named `x`. It loses line 7.
+  - An added line whose text starts with `++`, such as `++i`, shows as `+++i`. The reader drops it and does not count it, so each later line of the hunk shifts by one.
+  - An empty line inside a hunk is a context line that Git writes with no space, for example with `diff.suppressBlankEmpty=true`. The reader does not count it, so the next lines shift by one. With `diff.interHunkContext=1` and `diff.suppressBlankEmpty=true`, the real `gitDiff` gave changed lines 1 and 2 in place of 1 and 3. A diff for `--diff-file` can hold such lines too.
+  - `parseUnifiedDiff` and `filterDiffSections` both read the path through `pathFromMarker`, so both accept a path with no prefix. `filterDiffSections` matches `^\+\+\+ (.+)$` at `tools/mutation-report/diff.ts:118`. The test "keeps the sections of the chosen files, with or without the a/ and b/ prefixes" in `tools/mutation-report/diff.test.ts:47-90` covers a section with no prefix.
+  - One prefix case stays open. `pathFromMarker` strips a leading `a/` or `b/` from every path, also with `diff.noprefix=true`. So it cannot tell a prefix from a folder, and a path whose first folder is `a` or `b` loses that folder. No tracked path starts with `a/` or `b/` today: `git ls-files | grep -cE '^(a|b)/'` gives 0.
+  - When `diff.external` or `GIT_EXTERNAL_DIFF` is set, `gitDiff` returns the text of the external program. `parseUnifiedDiff` finds no file in it, so `scope.ts` prints `false` for both languages in a local run. No change of the reader can fix this case.
+  - No tracked `.ts`, `.tsx`, or `.rs` file has a line that starts with `++` today: `git grep -nE '^\+\+' -- '*.ts' '*.tsx' '*.rs'` finds none. CI uses the default Git settings.
+- **Impact if no action:** StrykerJS can mutate a wrong line, and the report can miss a changed line. A local run with an external diff gives no mutant at all. A local run with `diff.noprefix` gives a wrong path to each file in a top folder named `a` or `b`.
+- **Root question:** How does the tool get the correct changed lines of each file, whatever the Git settings of the computer and the text of the lines?
+- **Options:**
+  - **A.** Track whether the reader is inside a hunk, as `parsePatch` in `src/files/diff/parse-patch.ts` does with `inHunk`. A `diff --git ` line ends the hunk, and an `@@` line starts one. Inside a hunk, read every line by its first character only. Cost: it does not fix the external diff, the text conversion, or the `a` and `b` folders under `diff.noprefix`. Effort: Small.
+  - **B.** Pin the prefix in `gitDiff` with `--src-prefix=a/ --dst-prefix=b/`. Cost: this fixes only the `a` and `b` folders under `diff.noprefix`, and only for a diff of two commits. It does not fix `--diff-file`, the `++` lines, the empty context line, or the external diff. Effort: Small.
+  - **C.** Reuse `parsePatch` from `src/files/diff/parse-patch.ts` for the hunks. Cost: a tool imports app code, and `parsePatch` drops the path of each file, so the tool must split the file sections first. A shared home for `parsePatch` that both import is the same option with another import path. Effort: Medium.
+  - **D.** Do A, and pin the output of `gitDiff`. Effort: Small.
+    - Add `--no-ext-diff`, `--no-textconv`, `--src-prefix=a/`, and `--dst-prefix=b/` beside `--no-color`.
+    - In the hunk state, read an empty line as a context line, as `parsePatch` does with `line[0] ?? ' '`.
+    - Add these cases to the test in `tools/mutation-report/diff.test.ts`: an added `++ x` line, which today gives `src/a.ts:5` and `x:6` in place of lines 5 to 7, an added `+++i` line, and an empty context line. The section with no prefix through `filterDiffSections` already has its test.
+    - Prove the flags once by hand with `diff.noprefix=true` and with `diff.external` set. Keep the output under `.context/`. The `testing` skill gives the behaviour of a third-party tool a one-time proof, not a test.
+    - Cost: one more changed line than A.
+  - **E.** Do A, but read the hunks with `parsePatch` of the `diff` package, also called jsdiff. Effort: Medium.
+    - jsdiff 9.0.0 is in `node_modules` only through Astro. Add it as a direct dev dependency with `npm install`.
+    - It reads each hunk by the counts in its header. In a check run it read `+++ x` as an added line and kept an empty line as context.
+    - The mapping must still count an empty line as context, and `pathFromMarker` must still strip the `b/` of its file names.
+    - Cost: a new direct dependency in `package.json` and in the lockfile. It does not fix the external diff.
+  - **F.** Do D, and delete `--diff-file`. Effort: Small.
+    - Remove the option from `scope.ts`, `stryker-run.ts`, `cargo-run.ts`, and the options table of `tools/mutation-report/README.md`. Also remove the field `diffFile` of `RunOptions` and its read in `parseRunOptions`, at `tools/mutation-report/cli-args.ts:50` and `:63`.
+    - Also remove `readDiffFile`, `filterDiffSections`, and the test case of `filterDiffSections`. `cargo-run.ts` already asks Git for `*.rs` files only, so the second reader goes away.
+    - Cost: a developer can no longer run the tool on a saved or uncommitted diff.
+- **Left out:**
+  - A rule in the tool README that a local run needs the default Git settings. D fixes the same cases in code for the same effort, so D is better on every point.
+  - Running Git with no global and no system config, through `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`. It fails the goal, because Git still reads the settings of the repository itself. It also drops a global `safe.directory` entry, so Git stops on a repository that another user owns.
+  - Reading each hunk by the counts in its header, in the tool's own code. Each file section of `git diff` output starts with `diff --git`, so the hunk state of A gives the same lines with less code.
+  - A `-c` override for each display setting on the `git diff` command of `gitDiff`, such as `-c diff.noprefix=false -c diff.suppressBlankEmpty=false`. Option B of `plans/follow-ups/runner-diff-plumbing.md` offers this for the runner. The flags of D pin the prefix, the external diff, and the text conversion for any setting that asks for them. The hunk state of D also reads an empty context line in a `--diff-file` diff, which no `-c` override reaches. A list of settings also misses each setting that it does not name. So D is better on every point.
+- **Wider fix:** D. The hunk state reads any line text. The flags pin the prefix, the external diff, and the text conversion, whatever setting asks for them.
+- **Previous examples:**
+  - `parsePatch` and `deletesFile` in `src/files/diff/parse-patch.ts` already track `inHunk`, so that no text of a file reads as a header line.
+  - The runner already pins its patch command: `crates/cnd-runner/src/repository/diff.rs:91-93` passes `--no-color`, `--no-ext-diff`, and `--no-textconv` to `git diff`.
+- **Related:**
+  - `plans/follow-ups/runner-diff-plumbing.md`: the same cause in other code. There, porcelain `git diff` in the runner follows the Git display settings of the workspace, such as `diff.noprefix`. Both items fix it by pinning the output of `git diff`. The two fixes are independent, so either can go first.
+  - `plans/follow-ups/mutation-report-typescript-original-text.md`: the same file. Its option C adds a read of source files to the TypeScript run in `tools/mutation-report/stryker-run.ts`. Option F of this item removes `--diff-file` from the same file. The edits are in different functions, so either can go first.
+  - `plans/follow-ups/mutation-entry-scripts-untested.md`: the same files. Its option B adds tests of `scope.ts` and of `parseRunOptions` in `tools/mutation-report/cli-args.ts`, which read `--diff-file`. Those tests give the diff as an input and add no test of `--diff-file`, so option F here removes no test of that item. Either can go first.
+  - `plans/follow-ups/mutation-stale-output-folder.md`: the same code. Its options D and E edit `runCargoMutation` and `runStrykerMutation`, and call `writeScopeFile` of `scope.ts` from them. Option F here removes `filterDiffSections` from `runCargoMutation`, and removes `--diff-file` from `scope.ts` and from the `main` of both run scripts. The edits are in different lines, so either can go first, but the second change must rebase on the first.
+- **Recommendation:** D. For one more changed line than A, it also fixes the external diff, which no reader change can fix, and it settles the empty context line that A leaves open.
+- **Action:** fix after merge, apply D, because the bug is Low and Rare: no tracked file has such a line, CI uses the default Git settings, and the fix costs the same later.

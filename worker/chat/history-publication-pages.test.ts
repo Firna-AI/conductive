@@ -4,6 +4,7 @@ import {
   CONTINUE_JOB_KEY,
   continueJobKey,
   type ContinueJob,
+  type ContinueSavedReply,
 } from '../lifecycle/continue-types'
 import { repositoryChangeFixture } from '../lifecycle/repository-change.test-support'
 import {
@@ -43,10 +44,11 @@ it.each(['continue', 'repository-change'] as const)(
     const activeKey =
       kind === 'continue' ? CONTINUE_JOB_KEY : REPOSITORY_CHANGE_JOB_KEY
     const job = await fixture.storage.get<ContinueJob | RepositoryChangeJob>(
-      key,
+      activeKey,
     )
     if (!job) throw new Error('Expected a reserved job.')
-    await fixture.storage.put(activeKey, { ...job, phase: 'publish' })
+    const publishing = { ...job, phase: 'publish' as const }
+    await fixture.storage.put(activeKey, publishing)
     const { controls } = fixture.actor.api
     await controls.takePublications()
     const publish = async () => {
@@ -68,9 +70,9 @@ it.each(['continue', 'repository-change'] as const)(
         ? 'workspace.continued'
         : 'workspace.repository-changed',
     ])
-    const saved = await fixture.storage.get<ContinueJob | RepositoryChangeJob>(
-      key,
-    )
+    const saved = await fixture.storage.get<
+      ContinueSavedReply | RepositoryChangeJob
+    >(key)
     if (!saved?.publication)
       throw new Error('Expected a committed publication range.')
     const originalThrough = saved.publication.through
@@ -92,7 +94,11 @@ it.each(['continue', 'repository-change'] as const)(
       publication: { ...saved.publication, through },
     }
     await fixture.storage.put(key, replaying)
-    await fixture.storage.put(activeKey, replaying)
+    await fixture.storage.put(activeKey, {
+      ...publishing,
+      outcome: replaying.outcome,
+      publication: replaying.publication,
+    })
     await publish()
 
     const replay = await controls.takePublications()

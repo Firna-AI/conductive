@@ -4,7 +4,8 @@ This page belongs to [the chat](design-chat.md). It gives the end of a turn
 whose changed files the cloud computer could not read, the line of a
 stopped turn, the end of a turn at the time limit of background work, and
 the end of a fast turn that ran at standard speed. It also gives the line
-that wakes a session when a turn that it watched ends.
+that wakes a session when a turn that it watched ends, and the line that
+shows while the session waits for that end.
 
 - Files that the cloud computer could not read never show as an empty list.
   A finished turn still ends with its duration, then "Changed files
@@ -90,3 +91,31 @@ that wakes a session when a turn that it watched ends.
   - `wakeCopy.ts` beside it holds the words. The agent of the woken
     session and the copy of a transcript get the same words, with the
     session link in place of the chip.
+- `WaitingLine` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
+  draws the line that shows while a watch of the session waits, from
+  waiting-line decision 1 B of 1 December 2026, as
+  `app/chat/wakes/waiting` shows. It has a bell that does not ring, the
+  words "Waiting for a turn in", and the session chip of the watched
+  session.
+  - The chat shows one line for each watch that waits, below its last
+    item. The lines keep the order in which the agent set the watches, as
+    the `two` variant shows.
+  - While a turn of the session runs, the lines sit above its working
+    line, with "Working" and the time, as the `during-turn` variant shows.
+    A wake during a turn joins that turn there, so each new item of the
+    turn shows above the lines.
+  - At the end of the watched turn, `WakeLine` takes the place of the
+    line, as the `woken` variant shows. Only the icon and the words
+    change. The bell rings, and the words name the end, so the two read as
+    one line that changes.
+  - It has the centred, muted style of `WakeLine`. A narrow chat wraps it
+    into balanced lines, and "in" moves to the next line with the whole
+    chip. So "Waiting for a turn" stays on the first line, and at the wake
+    only the first line changes.
+  - It is its own part beside `WakeLine`, because it takes only the chip,
+    with no end and no end reason. So the props of `WakeLine` stay the
+    same.
+  - The line is live state of the session, not history. So it never
+    folds, and the agent and the copy of a transcript get no text for it.
+    `waitingWords` in `wakeCopy.ts` holds its words. The app uses
+    `WaitingLine` too.

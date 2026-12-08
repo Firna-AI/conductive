@@ -15,5 +15,9 @@
   - **A.** Use literal values on both sides of the 3-minute boundary. Effort: Small.
 - **Left out:** A lint for timer constants in tests, because it is a new gate.
 - **Wider fix:** None. The testing skill already requires literal expected values.
+- **Related:**
+  - `plans/follow-ups/boundary-tests-use-product-constants.md`: the same class in other files. One branch can fix both items.
+  - `plans/follow-ups/raised-constant-weakens-tests.md`: the same class. A changed constant passes the tests that should catch it, and that item names the pattern of these tests under **Left out**.
+  - `plans/follow-ups/break-proof-misses-limits.md`: a shared wider fix. Its option A, one break of each stated limit, would show that these tests pass with a changed limit.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the files are outside the diff.

@@ -64,6 +64,10 @@ pub struct OrgSkills {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional = nullable)]
     pub directory: Option<String>,
+    /// Saved path of the optional rules file, relative to the copy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub rules_file: Option<String>,
 }
 
 /// Serializable agent start configuration. It is never persisted by the helper.

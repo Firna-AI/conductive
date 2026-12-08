@@ -10,6 +10,7 @@ import { classes } from '../ui/classes'
 import { LayoutRoot } from '../ui/layout'
 import type { FileActionTargets } from './file-actions'
 import { ShownFileContent } from './FileBody'
+import { isDrawing } from './file-view'
 import type { HtmlPreview } from './html-preview'
 import { PageHeader } from './PageHeader'
 import { useFileActions } from './use-file-actions'
@@ -28,12 +29,14 @@ export function lineCount(lines: number): string {
  * of the Files tab on a phone, with a way back to All files. Markdown
  * shows rendered, and an HTML file shows its page in a frame, each with a
  * switch to its source. Other text shows with line numbers. An image file
- * shows as a picture, by its name. The page reads the file again when an
+ * shows as a picture, by its name. An SVG file shows as a picture too, with
+ * the switch to its source. The page reads the file again when an
  * event changes it.
  *
  * The view and the line count use the view text. Copy takes the original
  * text, with each byte order mark, and is off for a picture and for each
- * other file that is not text. Download reads the file with the same
+ * other file that is not text. An SVG file is text, so Copy gives its text
+ * also while it shows as a picture. Download reads the file with the same
  * limit as the page, so the page offers it only after a read that fits.
  * The header and the picture show the label of the path, and each read,
  * view, Copy, and Download uses the real path.
@@ -73,8 +76,9 @@ export function FilePage(props: {
     reads: true,
     placeholder: Boolean(placeholder),
     keepShown: props.keepShown === true,
+    mode: tab.mode,
   })
-  const { state, view } = file
+  const { state, text } = file
   const actions = useFileActions(files.client, tab.path, props.targets)
   const label = pageLabel(snapshot, tab.path, 'file', file.reply)
   const markdown = isMarkdown(tab.path)
@@ -82,8 +86,8 @@ export function FilePage(props: {
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
-  const rendered = (markdown || html) && tab.mode === 'preview'
-  const text = view?.kind === 'text' ? view : null
+  const svg = isDrawing(tab.path)
+  const rendered = (markdown || html || svg) && tab.mode === 'preview'
   const shownAsCode = text !== null && !rendered
   const download =
     state?.status === 'ready' && !placeholder ? actions.download : undefined
@@ -137,7 +141,7 @@ export function FilePage(props: {
         path={tab.path}
         status={actions.status}
         viewSwitch={
-          markdown || html ? (
+          markdown || html || svg ? (
             <ViewSwitch
               mode={tab.mode}
               onChange={(mode) =>

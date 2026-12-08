@@ -1,15 +1,14 @@
-import { parseRoute } from '../../app/router'
 import { webLink, type WebLink } from '../../markdown/web-links'
+import { appPageOf } from '../../shell/workspace/app-page'
 import { FAKE_ORIGIN } from '../../test-support/fixtures/core'
 import type { ChatPart } from './chat-parts'
 
 // The helpers of the tests of the links of chat text.
 
-/** The app origin of the tests, with the check of the router for a page. */
+/** The app origin of the tests, with the pages of the app of the screen. */
 export const appLinks = {
   appOrigin: FAKE_ORIGIN,
-  isAppPage: (url: URL) =>
-    parseRoute(url.pathname, url.search).screen !== 'not-found',
+  appPage: appPageOf,
 }
 
 /** Where an address leads in the chat of a workspace whose servers run. */

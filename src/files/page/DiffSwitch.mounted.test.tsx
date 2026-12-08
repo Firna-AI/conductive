@@ -130,6 +130,11 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
         reply: textDiff('src/cart.ts', 'export const total = 2'),
         status: 200,
       },
+      SVG: {
+        path: 'public/logo.svg',
+        reply: textDiff('public/logo.svg', '<svg width="10" height="10" />'),
+        status: 200,
+      },
       'deleted Markdown': {
         path: 'docs/old.md',
         reply: textDiff('docs/old.md', null),
@@ -214,6 +219,7 @@ it('shows the switch on the diff tab of a Markdown file and of an HTML file with
     },
     'binary HTML': { ...preview, rows: 0, titles: [], calls: ['show'] },
     code: diff,
+    SVG: diff,
     'deleted Markdown': { ...diff, rows: 2 },
     'dot-named HTML': diff,
     'HTML whose label hides a secret value': diff,

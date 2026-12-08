@@ -14,10 +14,11 @@ import { detectedServers, openPort, openPorts } from '../fixtures/previews'
 import { previewTabLabel } from '../../../../src/ui/components/tools/previewCopy'
 import { openDiffOf } from '../components/files/diffSpecs'
 import { branchPictures, splitPath } from '../fixtures/files'
+import { watchedSessionKeys } from '../fixtures/waitingConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
-import { htmlTab, openFile } from './workspaceFileTab'
+import { htmlTab, openFile, svgTab } from './workspaceFileTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
@@ -227,6 +228,8 @@ export function tabsFor(
   if (picture) tabs.push(picture)
   const html = htmlTab(state)
   if (html) tabs.push(html)
+  const svg = svgTab(state)
+  if (svg) tabs.push(svg)
   const skill = skillTab(state)
   if (skill) tabs.push(skill)
   tabs.push(...previewTabs(state))
@@ -278,9 +281,12 @@ export function tabsFor(
         tab.kind === 'session' && tab.selected && tab.key !== newSession.key,
     ) ??
     tabs[0]
+  // A session whose turn the open chat waits for works too.
+  const watched = watchedSessionKeys(state.conversation)
   const states = tabs.map((tab) => ({
     ...tab,
-    running: tab === active && (running || background),
+    running:
+      (tab === active && (running || background)) || watched.has(tab.key),
   }))
   const row = state.tabRow === 'moved' ? withCodeMoved(states) : states
   return withTemporaryTab(state, [...row, ...explainTabs(state)])

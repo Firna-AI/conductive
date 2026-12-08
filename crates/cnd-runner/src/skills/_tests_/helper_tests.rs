@@ -25,6 +25,7 @@ fn scan_request(directory: Option<&str>) -> HelperRequest {
             repository: "acme/skills".into(),
             trusted_repository: None,
             directory: directory.map(Into::into),
+            rules_file: None,
         }),
     }
 }

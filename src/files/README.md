@@ -5,8 +5,9 @@ tree of the files, up to the limit of its report. Changes lists the files
 that the branch changes against the base branch, up to its limit, under
 the totals of the whole change. A file opens as a
 page with rendered Markdown or text with line numbers and syntax colours.
-An image file, which is a PNG, JPEG, GIF, or WebP file, opens as a
-picture, which zooms and expands. An HTML file opens its page in a frame
+An image file, which is a PNG, JPEG, GIF, WebP, or SVG file, opens as a
+picture, which zooms and expands. An SVG file also has a switch to its
+source. An HTML file opens its page in a frame
 from the files preview of the workspace. A changed file opens its unified
 diff, with the same syntax colours. A code block of rendered Markdown
 takes the same colours from its fence label. The diff of a Markdown file,
@@ -44,13 +45,14 @@ app shell mounts them, as
 development pages and the tests run them against the fake API of
 [the browser fakes](../test-support/README.md).
 
-The files store keeps `ChangesResponse.unpushedCommits` and
-`ChangesResponse.uncommittedFileCount` from HTTP replies and events,
-including updates that change only a count. `parseChanges` refuses a reply
-whose count is present but is not a whole number. An older runner can omit
-either count. The store keeps it absent, so callers can distinguish an
-unknown count from zero. The store keeps the omitted totals of a limited
-report the same way, as [Omitted totals](store.md#omitted-totals) says.
+The files store keeps the Changes list as a `BrowserChangesResponse`.
+Its `unpushedCommits` and `uncommittedFileCount` come from HTTP replies
+and events, including updates that change only a count. `parseChanges`
+refuses a reply whose count is present but is not a whole number. An older
+runner can omit either count. The store keeps it absent, so callers can
+distinguish an unknown count from zero. The store keeps the omitted totals
+of a limited report the same way, as [Omitted totals](store.md#omitted-totals)
+says.
 
 ## Integration
 

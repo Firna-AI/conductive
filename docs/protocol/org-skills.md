@@ -4,8 +4,8 @@ This doc holds the requirements and the decisions in force for the skills
 repository of an org. An admin names one public GitHub repository of agent
 skills. The cloud computer of each workspace copies it, and gives its
 skills to the agents. The doc covers the Skills section, the public
-repositories that give skills, the skills that load, and the skills in a
-session. It belongs to
+repositories that give skills, what loads, and the skills in a session.
+It belongs to
 [Workspaces and sandboxes](workspaces-and-sandboxes.md). The terms are
 those of the [architecture doc](../architecture.md#terms) and the terms
 below. A decision number names a dated record, as
@@ -14,12 +14,15 @@ decision number, such as skills decision 1, names the dated record of one
 decision of the change that adds the skills repository. Its plan keeps
 these records while the change is open. Its pull request keeps them after
 the merge. A trust decision number names a decision of the change that
-adds [repository trust](org-skills-trust.md), as that doc says. The
+adds [repository trust](org-skills-trust.md), as that doc says. A rules
+file decision number names a decision of the change that adds the
+[rules file](org-skills-rules-file.md), as that doc says. The
 [mockup catalogue](../mockups/catalogue.md) draws the Skills section at
 `app/org-settings/cloud-computer` and
-`app/org-settings/cloud-computer/skills`.
+`app/org-settings/cloud-computer/skills`, and its rules file at
+`app/org-settings/cloud-computer/skills/rules-file`.
 
-Three pages belong to this doc:
+Four pages belong to this doc:
 
 - [Org skills: the copy](org-skills-copy.md) gives the copy in each cloud
   computer, its checks, its failures, and why the app shows no state of it.
@@ -28,6 +31,9 @@ Three pages belong to this doc:
 - [Org skills: repository trust](org-skills-trust.md) gives the trust
   choice, who changes it, its saves, when it applies, and its effect on
   Claude and Codex.
+- [Org skills: the rules file](org-skills-rules-file.md) gives the rules
+  file of the repository, its saves, its imports, and how each agent gets
+  it.
 
 ## Terms
 
@@ -40,6 +46,9 @@ Three pages belong to this doc:
   workspace.
 - **Lookup:** the read of the skills repository on GitHub that lists its
   skills in the Skills section.
+- **Rules file:** a Markdown file of always-on rules that an agent reads
+  in each session. Claude reads `CLAUDE.md` files, or `AGENTS.md` files
+  when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files.
 - **Custom slash command:** a Claude command that a Markdown file
   defines, such as a file in the `.claude/commands` folder of a repository.
 - **Inline command:** a shell command in the text of a skill or of a
@@ -81,11 +90,11 @@ Three pages belong to this doc:
   a link from GitHub, such as `https://github.com/owner/name`. Save stores
   the link as `owner/name`. Reason: members copy links from GitHub.
 - A Save of an empty field removes the repository.
-- Save stays off until the text of the field or the trust choice
-  changes.
-- The section also holds the trust choice of the repository, under the
-  field, as [Repository trust](org-skills-trust.md#the-switch-and-its-hint)
-  says.
+- Save stays off until the text of a field or the trust choice changes.
+- Under the field, the section also holds the rules file of the
+  repository, as [The field](org-skills-rules-file.md#the-field) says.
+  The trust choice of the repository follows it, as
+  [Repository trust](org-skills-trust.md#the-switch-and-its-hint) says.
 - Only an admin changes the skills repository (skills decision 2 A).
 - Reason: the reason of decision 57 applies. A skills repository changes
   the work of every agent of the org, as a script or an env var does.
@@ -162,25 +171,21 @@ does.
   folders at its top level.
 - When two skill folders have the same name that the agent shows, only
   the first in path order loads. The runner writes a warning to its log.
-- Only the skill folders load. The agents get no hooks, MCP servers,
-  agents, separate custom slash commands, or settings from the repository.
-  Reason: hooks and the rest run code that no agent chose.
+- Only the skill folders and the saved rules file load. The agents get no
+  hooks, MCP servers, agents, separate custom slash commands, or settings
+  from the repository. Reason: hooks and the rest run code that no agent
+  chose.
 - The agents get no frontmatter key that runs code or grants tools.
 - Both rules hold also for a trusted repository.
 - No inline command of an org skill runs, unless an admin trusts the
   repository. Then only Claude runs these commands, as
   [What Claude and Codex get](org-skills-trust.md#what-claude-and-codex-get)
   says.
-- No rules file of the repository, such as a root `AGENTS.md`, reaches the
-  agents (skills decision 3 A).
-- Reason: popular skills repositories keep no always-on rules in a common
-  place. Most of their root rules files hold the rules for work on the
-  repository itself.
-- A rules file in the agent instructions of each new session was rejected
-  for that reason.
-- Risk: a skill that relies on a rules file outside its folder works
-  without those rules. For example, the skills of `futex-ai/skills` rely
-  on its `global/AGENTS.md`.
+- The agents also follow one rules file of the repository, when an admin
+  saves its path (rules file decision 2 C). No other rules file of the
+  repository reaches the agents, such as an `AGENTS.md` at its top.
+- [Org skills: the rules file](org-skills-rules-file.md) states which file
+  loads, its imports, how each agent gets it, and its limits.
 - A skill of the workspace's own repository wins over a skill of the copy
   with the same name that the agent shows.
 

@@ -8,8 +8,9 @@ owner, name, sandbox, installed software, files, and sessions. The old
 branch stays in the sandbox and on GitHub.
 [Continue](../../docs/protocol/continue.md) and
 [GitHub tokens](../../docs/protocol/github-tokens.md#continue) state the
-requirements. This guide gives the durable job, the Git commands, and the
-publication of this code. [Continue routes](continue-routes.md) gives the
+requirements. This guide gives the durable job and the publication of this
+code. [Continue commands](continue-commands.md) gives the local-work check,
+the fetch, and the move. [Continue routes](continue-routes.md) gives the
 routes and the errors. [Continue failures](continue-failures.md) gives the
 failures, the recovery, and the stop causes.
 
@@ -51,11 +52,12 @@ admits a request in the chat queue:
 
 ## The reservation
 
-The running job is the reservation of the workspace, under
-`lifecycle:continue`. Each job also keeps its own record under
-`continue:job:<id>`, which the poll reads. `continue:branch:<old branch>`
-names the job that moved that branch, for the replay of a repeat. While the
-reservation exists:
+The active job is the reservation of the workspace, under
+`lifecycle:continue`. A poll reads the saved reply under
+`continue:job:<id>`. Continue writes this reply at admission and completion.
+It contains `id`, `binding`, `member`, `outcome`, `publication`,
+`stopCause`, and `failure`. `continue:branch:<old branch>` names the job
+whose reply serves a repeated request. While the reservation exists:
 
 - `turnDispatching` in
   [`workspace-integration.ts`](../chat/workspace-integration.ts) holds each
@@ -75,9 +77,9 @@ go out with the current branches.
 
 Each alarm run of the workspace object first runs the `continue` alarm
 source, through `runWorkspaceAlarms` in
-[`workspace-alarms.ts`](../workspace-alarms.ts). It advances the job one
-phase at a time. A provider wait never holds the chat queue. Each phase
-first checks, with `authorizeContinue` in
+[`workspace-alarms.ts`](../workspace-alarms.ts). It advances the job, as
+[The advance loop](#the-advance-loop) says. A provider wait never holds
+the chat queue. Each phase first checks, with `authorizeContinue` in
 [`continue-data.ts`](continue-data.ts), that the member still has access,
 that the repository, installation, and branch are unchanged, that the
 owner is active, and that the sandbox and its provider account are the
@@ -93,83 +95,56 @@ same.
    member. That resume renews a revoked workspace token and runs the normal
    startup and readiness steps. Continue waits outside the chat queue until
    the sandbox runs, and queues the resume again while it stays stopped.
-3. `check` runs the [local-work check](#local-work). Local work without
-   `allowLocalWork` ends the job with `confirmation-required`, and no fetch
-   or move has run. Continue anyway sends a new request with
-   `allowLocalWork: true`, and the check runs again.
-4. `fetch` runs the [staged fetch](#the-fetch).
-5. `move` runs the [branch move](#the-move).
+3. `check` runs the [local-work check](continue-commands.md#local-work). It
+   also reads the [local commits](continue-commands.md#local-commits) for
+   the fetch. Local work without `allowLocalWork` ends the job with
+   `confirmation-required`, and no fetch or move has run. Continue anyway
+   sends a new request with `allowLocalWork: true`, and the check runs
+   again.
+4. `fetch` runs the [staged fetch](continue-commands.md#the-fetch).
+5. `move` runs the [branch move](continue-commands.md#the-move).
 6. `publish` stores and publishes the new branch, as
    [Publication](#publication) says.
 
+### The advance loop
+
+One alarm run can advance the job more than once. An advance is one call
+of `advanceContinue` in [`continue-progress.ts`](continue-progress.ts),
+such as one poll of a running command. It returns the wait before the next
+advance.
+
+- The next advance is due at once when a phase changes, a command starts,
+  or a command ends.
+- A running fetch or move gives a wait of 250 milliseconds during its
+  first 5 seconds. The job saves the command start time before it sends
+  the start request. After 5 seconds, or if that time is missing, it
+  waits 1 second.
+- While the cloud computer starts, the next advance is due in 1 second.
+- [A step that retries](continue-failures.md#failures-and-recovery) gives
+  a wait of 1 second.
+
+`WorkspaceContinue.advanceOwned` in [`continue.ts`](continue.ts) reads
+the saved job after each advance. If the same job can advance at once,
+the run advances it again. As in [The start loop](start-loop.md), one run
+makes at most 6 advances. It starts no further advance once 5 seconds
+have passed since its first advance began. The next alarm is due after
+the last wait. If a limit stops the loop and the job can advance at once,
+the next alarm is due at once.
+
 ## Local work
 
-`localWorkCommand` in [`local-work.ts`](local-work.ts) is the local-work
-check of Continue. Archive runs no such check. It lists each changed file,
-also each untracked file, and counts the commits that no remote branch
-holds, on every local branch. Each commit counts once. So a commit left on
-an earlier branch still shows.
+[Continue commands](continue-commands.md#local-work) gives the local-work
+check of Continue.
 
 ## The fetch
 
-`continueFetchCommand` in [`continue-commands.ts`](continue-commands.ts)
-fetches the selected base branch into a bare staging repository under
-`/tmp/conductive-continue/`, never into the working repository.
-
-- It runs through the isolated source command: an empty environment,
-  absolute programs, no global or system Git config, and hooks off.
-- Only the app's credential helper gets a credential. It sends the job's
-  fetch ID as the turn ID, so the credential route gives the token of the
-  member who pressed Continue, as
-  [The git credential sender](git-credentials.md#continue) says.
-- The fetch uses the `get` mode of that helper. So it also works on an
-  older image, without the GitHub CLI.
-- The scope of that ID opens before the fetch command starts. It closes
-  when the fetch ends or fails, at a cancel, and when the object rebuilds.
-- Before it starts the fetch or the move, Continue sets the auto-stop
-  deadline of the sandbox to the stop time plus 60 seconds, as
-  [The stop time](README.md#the-stop-time) says. Each command starts detached, and
-  the job keeps its process ID and output offsets for the later steps.
+[Continue commands](continue-commands.md#the-fetch) gives the staged fetch
+and the reuse of the [local commits](continue-commands.md#local-commits).
 
 ## The move
 
-`continueMoveCommand` runs in the working repository with no member token
-in its environment.
-
-- It checks that the repository is still on the old branch.
-- It imports the staged objects with only the local file protocol, then
-  creates the new branch from the fetched base with a normal checkout,
-  without force, with `--no-track` and `--no-overwrite-ignore`. Changed
-  files move with the branch. It runs no reset, clean, or stash, and writes
-  no local base branch.
-- After the checkout, it points `refs/remotes/origin/HEAD` at the fetched
-  base. It sets the `gh-merge-base` Git setting of the new branch to the
-  base branch. So the runner compares with that base, as
-  [The comparison base](../../runner/file-reports.md#the-comparison-base)
-  says. The GitHub CLI also opens a pull request into it by default, as
-  [Base branches](../../docs/protocol/base-branches.md#the-base-branch-of-a-workspace)
-  requires.
-- When the changed files clash with the base, Git refuses. The old branch,
-  its files, and its commits stay, and the job ends with 409
-  `workspace_continue_failed`.
-- An ignored file that the base tracks also makes Git refuse, such as an
-  installed file that the base now adds. The bytes of that file stay as
-  they were.
-- The move keeps the Git text of a failed checkout only in a shell
-  variable. It matches that text with fixed Git messages, and ends with
-  the status of the message that matches. The isolated command runs Git in
-  the C locale, so these messages stay in English.
-  - A clash gives status 80: a changed, untracked, or ignored file that
-    the checkout would overwrite.
-  - An existing `.git/index.lock` gives status 81. Continue never removes
-    the lock, because it can belong to another Git command, such as one in
-    a terminal of a member.
-  - Any other refusal gives status 1.
-- A failed write of `origin/HEAD` or of the `gh-merge-base` setting gives
-  status 82. This status names a metadata failure, never a clash.
-- The move writes no output. So the command journal keeps only its exit
-  status, with no Git text, path, or token.
-- It removes the staging repository at the end.
+[Continue commands](continue-commands.md#the-move) gives the branch move
+and its exit statuses.
 
 ## Publication
 
@@ -185,13 +160,15 @@ runs after a good move. It never runs Git again.
 - One chat transaction then commits `workspace.updated`, one
   `workspace.continued` note for each stored session, open or closed, the
   saved `continued` reply with the range of its event numbers, and the
-  marker of the old branch.
+  marker of the old branch. It also saves the outcome in the active job.
 - A repeat of the publication finds the saved reply. It publishes the saved
   events again with their original numbers, and adds no event.
-- Then it schedules a fresh GitHub read of the new binding, through the
-  retry alarm of [the GitHub backend](../github/README.md#refresh-behavior),
-  and only then ends the reservation. So no turn starts before the new
-  branch is stored and published.
+- After the first transaction returns, publication starts the D1 send
+  from the committed job. A repeat starts the send from the active job
+  that it read. The send runs in the background in both cases.
+- Publication then schedules a fresh GitHub read of the new binding through
+  the retry alarm of [the GitHub backend](../github/README.md#refresh-behavior).
+  It clears the reservation if the same job still holds it.
 
 ## Labels
 
@@ -222,6 +199,27 @@ requires.
 [Continue failures](continue-failures.md#failures-and-recovery) gives the
 failures of a job, its recovery, and its stop causes.
 
+## Step records
+
+Each Continue job writes the job step records of
+[Step timing](../../docs/protocol/step-timing.md#job-step-records), with
+its own job ID. [Job step records](README.md#job-step-records) gives the D1
+statements.
+
+- Each phase of the job is one step. The `verify` step begins at the
+  admission of the job, so it holds the wait for the first alarm.
+- Each phase change ends the old step and begins the new step. The end of
+  the job ends the open step: `done` when the job continued or asked about
+  local work, and `failed` otherwise.
+- Each phase change saves the step times in the active job. The active
+  job also holds the start time of the current command. After the job
+  saves its outcome, it sends all its step records to D1 in one batch.
+- A stored job without step times, such as a job that an older Worker
+  admitted, gets no records.
+- A failed send logs a warning and drops the records. It never fails the
+  job.
+- Continue writes no run records.
+
 ## After Continue
 
 - GitHub webhooks follow the new branch, because they read the branch of
@@ -238,22 +236,30 @@ refusal.
 
 ## Key code
 
-- [`continue.ts`](continue.ts): `WorkspaceContinue`, the start, the poll,
-  the serialized phase steps, the fetch grant, and the cancel. The cancel
-  and each later save keep the `cancelled` stop cause. The end of a
-  stopped job logs the safe warning.
+- [`continue.ts`](continue.ts) starts and polls Continue. It runs the
+  advance loop and schedules the next alarm. It manages the fetch grant
+  and handles cancellation. It saves phase timing and logs the safe
+  warning when a job fails.
 - [`continue-admission.ts`](continue-admission.ts): `reserveContinue`, the
   stored admission checks, and the name of the new branch.
-- [`continue-progress.ts`](continue-progress.ts): `advanceContinue`, the
-  phases and the commands, and the stop cause of each stop.
+- [`continue-progress.ts`](continue-progress.ts) advances the job by one
+  step and returns the wait. It starts and polls commands and saves stop
+  causes.
+- [`continue-check.ts`](continue-check.ts) builds the local-work check
+  and the isolated read of local commits. It reads both results from one
+  command reply.
+- [`continue-records.ts`](continue-records.ts) tracks the phase times and
+  sends the D1 batch after the job saves its outcome.
 - [`continue-failure.ts`](continue-failure.ts): `continueFailed`, the safe
   error `workspace_continue_failed`, with text from the stop cause and phase.
 - [`continue-commands.ts`](continue-commands.ts): the fetch and move
   commands, and `continueBranchCommand`, the read of the actual branch,
   which also repairs `origin/HEAD` and the `gh-merge-base` setting on the
   new branch. The move and the read end with the reserved exit statuses,
-  and write no Git text. The fetch and the move use the shared builders of
-  [`base-change-commands.ts`](base-change-commands.ts), as a base move does.
+  and write no Git text.
+- [`base-change-commands.ts`](base-change-commands.ts) builds the shared
+  commands for the staged fetch and the branch move. Continue can reuse
+  local objects and falls back to a full fetch if reuse fails.
 - [`continue-stop-causes.ts`](continue-stop-causes.ts): `ContinueStopCause`,
   the closed list of stop causes, and `CONTINUE_EXIT_CODES`, the reserved
   exit statuses. `readContinueStopCause` reads a stored cause.
@@ -261,16 +267,16 @@ refusal.
 - [`continue-data.ts`](continue-data.ts): `authorizeContinue`, the access
   check of each phase, and `storeContinuedBranch`, the guarded D1 branch
   write with its read-back check.
-- [`continue-publication.ts`](continue-publication.ts): `publishContinue`,
-  which writes and replays each note with its real names. The chat backend
-  adds the [labels](#labels).
+- [`continue-publication.ts`](continue-publication.ts) writes and replays
+  each note with its real names. The chat backend adds the [labels](#labels).
+  Publication starts the step-record send before it schedules the refresh.
 - [`continue-output.ts`](continue-output.ts): `labelContinueResult`, which
   labels the question and the stop error of the routes.
-- [`continue-types.ts`](continue-types.ts): the stored job, its keys, and
-  `readContinueJob`, which reads an older job without a provider account
-  as the `boat` account. For a job without a separate default branch, its
-  saved base supplies the default, as that job fetched the default branch.
-  It reads a missing or unrecognized stop cause as `unknown`.
+- [`continue-types.ts`](continue-types.ts) defines the active job and the
+  saved reply. `saveContinueReply` copies the fields that the reply needs.
+  `readContinueJob` reads an older job without a provider account as the
+  `boat` account. Its saved base supplies a missing default branch.
+  A missing or unrecognized stop cause gives `unknown`.
 - [`local-work.ts`](local-work.ts): the local-work command and its reader
   of NUL-separated records.
 - [`workspace-branch.ts`](workspace-branch.ts): the branch name of a

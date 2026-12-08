@@ -39,6 +39,9 @@ const CONVERSATIONS = [
   'wake-stopped',
   'wake-other-workspace',
   'wake-during-turn',
+  'wake-waiting',
+  'wake-waiting-two',
+  'wake-waiting-during-turn',
 ] as const satisfies readonly RecordedChatScenario[]
 
 /** The run lists of Review pull requests that the mockups also draw. */
@@ -94,7 +97,10 @@ const SKILLS = [
   'expired',
 ] as const
 
-export type DevSkills = (typeof SKILLS)[number]
+type DevSkills = (typeof SKILLS)[number]
+
+/** The saved rules file of Acme, as the pages of the mockups name them. */
+const SKILLS_RULES = ['saved', 'not-found', 'large'] as const
 
 type DevInviteCode = (typeof INVITE_CODES)[number]
 
@@ -151,6 +157,8 @@ export interface DevOptions {
   skills: DevSkills | null
   /** Acme trusts its saved skills repository. */
   skillsTrusted: boolean
+  /** The saved rules file of Acme, or `null` for none, as orgs start. */
+  skillsRules: (typeof SKILLS_RULES)[number] | null
   /** How the branch list answers. */
   branches: DevBranchList
   /** How the branch check of a create answers a named branch. */
@@ -231,6 +239,7 @@ export function readDevOptions(search: string): DevOptions {
     inviteCode: pick(params, 'inviteCode', INVITE_CODES) ?? 'left',
     skills: pick(params, 'skills', SKILLS) ?? null,
     skillsTrusted: params.get('skillsTrust') === 'trusted',
+    skillsRules: pick(params, 'skillsRules', SKILLS_RULES) ?? null,
     branches: pick(params, 'branches', DEV_BRANCH_LISTS) ?? 'list',
     branchCheck: pick(params, 'branchCheck', DEV_BRANCH_CHECKS) ?? 'found',
     providers: pick(params, 'providers', PROVIDER_PRESETS) ?? 'two',

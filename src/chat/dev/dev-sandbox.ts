@@ -4,7 +4,7 @@ import type { StartStep } from '../../shared/generated/StartStep'
 import { attachmentFiles } from '../../app/dev/attachment-files'
 import type { OrderedWorkspaceResponse } from '../../shared/workspaces'
 import type { DevBackend } from './dev-backend'
-import { setActiveTurn } from './dev-sessions'
+import { place, recordOf, setActiveTurn } from './dev-sessions'
 
 function setState(backend: DevBackend, state: WorkspaceState): void {
   backend.workspace = {
@@ -126,8 +126,23 @@ function endTurn(backend: DevBackend, sessionId: string): void {
 }
 
 /**
+ * Drops the watches of a session that wait, as an explicit Stop does in the
+ * Worker. The record then lists none, so each tab removes their lines.
+ */
+function dropWaitingWatches(backend: DevBackend, sessionId: string): void {
+  const session = recordOf(backend, sessionId)
+  if (!session?.waitingWatches?.length) return
+  const dropped = { ...session }
+  delete dropped.waitingWatches
+  place(backend, dropped)
+}
+
+/**
  * Stop, or the close of a tab whose turn runs: the workspace records the
- * member who asked, then the turn ends as stopped.
+ * member who asked, then the turn ends as stopped, and the session drops
+ * its watches that wait. The record of a recorded turn names no running
+ * turn, so the new record comes after the end. Between the request and the
+ * end, it would end the turn and lose the member who asked.
  */
 export function requestStop(backend: DevBackend, sessionId: string): void {
   const turnId =
@@ -140,9 +155,13 @@ export function requestStop(backend: DevBackend, sessionId: string): void {
     requestedById: backend.viewer.id,
   })
   endTurn(backend, sessionId)
+  dropWaitingWatches(backend, sessionId)
 }
 
-/** The sandbox stops: each running turn ends as stopped, with no Stop request. */
+/**
+ * The sandbox stops: each running turn ends as stopped, with no Stop
+ * request, so the watches that wait stay.
+ */
 export function stopSandbox(backend: DevBackend): void {
   const running = [
     ...backend.agent.runningSessions(),

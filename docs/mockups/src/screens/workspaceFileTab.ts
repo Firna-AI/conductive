@@ -1,7 +1,7 @@
 import type { FileTabView } from '../components/files/FilesPanel'
 import type { BackLink } from '../components/layout/Page'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
-import { contextFiles, splitPath } from '../fixtures/files'
+import { branchPictures, contextFiles, splitPath } from '../fixtures/files'
 import { paths } from '../paths'
 import type { WorkspaceState } from './workspaceState'
 
@@ -24,6 +24,9 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
       return 'unnamed'
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
+    case 'svg-source':
+    case 'svg-not-drawn':
     case 'attachment':
     case 'screenshot':
     case 'html':
@@ -68,6 +71,9 @@ export function backFrom(open: FileTabView): BackLink {
     case 'markdown':
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
+    case 'svg-source':
+    case 'svg-not-drawn':
     case 'attachment':
     case 'screenshot':
     case 'html':
@@ -103,6 +109,31 @@ export function htmlTab(state: WorkspaceState): WorkspaceTab | undefined {
       return tab(paths.htmlOlderSoftware)
     case 'html-failed':
       return tab(paths.htmlFailed)
+    default:
+      return undefined
+  }
+}
+
+/**
+ * The tab of the SVG drawing that the state opens: its picture, its source,
+ * or the state of a drawing that the browser cannot draw. It takes the icon that All files gives a code file, because the
+ * code view colours its source, and each view leads to its own screen.
+ */
+export function svgTab(state: WorkspaceState): WorkspaceTab | undefined {
+  const tab = (to: string): WorkspaceTab => ({
+    key: 'diagram',
+    kind: 'code',
+    title: splitPath(branchPictures.diagram).name,
+    to,
+    selected: true,
+  })
+  switch (state.tab) {
+    case 'svg':
+      return tab(paths.svg)
+    case 'svg-source':
+      return tab(paths.svgSource)
+    case 'svg-not-drawn':
+      return tab(paths.svgNotDrawn)
     default:
       return undefined
   }

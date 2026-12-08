@@ -24,19 +24,6 @@ export function historyStatus(
 }
 
 /**
- * The chat shows something: messages, a running turn, or the start steps.
- * `starting` says whether the start steps show.
- */
-export function showsContent(state: SessionState, starting: boolean): boolean {
-  return (
-    state.transcript.items.length > 0 ||
-    state.pending.length > 0 ||
-    state.transcript.turn !== null ||
-    starting
-  )
-}
-
-/**
  * The stored history of a session did not load, with Try again. In place of
  * an empty chat it names the session. Beside content, it is a notice by the
  * composer, so a long chat cannot scroll it out of view, and the content
@@ -109,16 +96,17 @@ export function Waiting(props: { text: string }) {
 /**
  * What takes the place of the transcript: the load of the chat, no open
  * session, the history of a session with nothing to show yet, or a new
- * session. A chat with content shows its history status beside it. The
- * start steps count as content while `starting` holds. A read-only chat
- * names only the session history, because it starts no session. A new
- * session names the workspace branch, by the label of `github` when it is
- * the GitHub state of that branch.
+ * session. `content` says whether the transcript of the open session draws
+ * a part, as `showsContent` of `TranscriptView` says. A chat with content
+ * shows its history status beside it. A read-only chat names only the
+ * session history, because it starts no session. A new session names the
+ * workspace branch, by the label of `github` when it is the GitHub state of
+ * that branch.
  */
 export function emptyView(props: {
   snapshot: ChatSnapshot
   controller: ChatController
-  starting: boolean
+  content: boolean
   readOnly?: boolean
   github?: GitHubBranch | null
 }): ReactNode {
@@ -153,9 +141,8 @@ export function emptyView(props: {
       />
     )
   }
-  const state = sessionState(snapshot, id)
-  if (showsContent(state, props.starting)) return null
-  const status = historyStatus(state)
+  if (props.content) return null
+  const status = historyStatus(sessionState(snapshot, id))
   if (status === 'loading') return <Waiting text="Loading the session" />
   if (status === 'failed') {
     return (

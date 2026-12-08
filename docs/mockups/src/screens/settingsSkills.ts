@@ -135,24 +135,35 @@ export function skillsDraft(state: OrgSettingsState): string | undefined {
 }
 
 /**
- * The trust choice of the Skills section, while it names a repository. An
- * admin sees the field, so a pasted link names one too. A member and a
- * suspended org see the saved value. The choice of a saved repository
- * comes from the state, and the unsaved choice of an admin is on after the
- * switch, or off after another repository in the field. Firna has no
- * repository, and its pages show no pasted link with a choice.
+ * Whether the Skills section names a repository, so that it has a trust
+ * choice and a rules file. An admin sees the field, so a pasted link names
+ * one too. A member and a suspended org see the saved value. Firna has no
+ * repository, and its pages show no pasted link.
+ */
+export function namesRepository(
+  state: OrgSettingsState,
+  readOnly: boolean,
+): boolean {
+  if (state.org === 'new') return false
+  if (savesName(state)) return true
+  return !readOnly && state.skills === 'pasted-link'
+}
+
+/**
+ * The trust choice of the Skills section, while it names a repository. The
+ * choice of a saved repository comes from the state, and the unsaved
+ * choice of an admin is on after the switch, or off after another
+ * repository in the field.
  */
 export function skillsTrust(
   state: OrgSettingsState,
   readOnly: boolean,
 ): SkillsTrust | undefined {
-  if (state.org === 'new') return undefined
-  const named = savesName(state)
+  if (!namesRepository(state, readOnly)) return undefined
   const saved =
-    named &&
+    savesName(state) &&
     (state.skillsTrust === 'trusted' || state.skillsTrust === 'replaced')
-  if (readOnly) return named ? { saved } : undefined
-  if (!named && state.skills !== 'pasted-link') return undefined
+  if (readOnly) return { saved }
   switch (state.skillsTrust) {
     case 'unsaved':
       return { saved, draft: true }

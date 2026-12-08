@@ -1,4 +1,11 @@
 import { expect, it } from 'vitest'
+import { orderKey } from '../files/bucket-layout'
+import {
+  changedRow,
+  changesDelta,
+  fullChanges,
+} from '../files/changes-delta.test-support'
+import { RunnerFileReports } from '../files/runner-reports'
 import { HttpError } from '../http'
 import { BrowserTabs } from './browser-tabs'
 import { subscribeBrowser } from './browser-subscription'
@@ -21,7 +28,7 @@ const access = {
  * after 4,196,247 UTF-8 bytes. The final list contains three more events.
  */
 async function storedWorkspace() {
-  const { storage } = await nativeChatStore()
+  const { storage, harness } = await nativeChatStore()
   const name = '🙂'.repeat(1_000)
   await seedLegacyHistory(
     storage,
@@ -30,7 +37,7 @@ async function storedWorkspace() {
       name,
     })),
   )
-  return new ChatStore(storage, () => 25)
+  return { store: new ChatStore(storage, () => 25), env: harness.env }
 }
 
 function grants(deadline = 60_000) {
@@ -102,11 +109,12 @@ const budgetCases = [
 it.each(budgetCases)(
   'ends a replay at its UTF-8 byte budget $end and closes the tab, and a tab after its last event gets the rest',
   async ({ budget, first, rest }) => {
-    const store = await storedWorkspace()
+    const { store, env } = await storedWorkspace()
     const browsers = grants()
     const ended = tab()
     await subscribeBrowser({
       store,
+      env,
       browsers,
       operation: logins,
       access,
@@ -121,6 +129,7 @@ it.each(budgetCases)(
     const resumed = tab()
     await subscribeBrowser({
       store,
+      env,
       browsers,
       operation: logins,
       access,
@@ -138,11 +147,12 @@ it('refuses a tab without a grant before its first history page, with no unhandl
   const listener = (reason: unknown) => unhandled.push(reason)
   process.on('unhandledRejection', listener)
   try {
-    const store = await storedWorkspace()
+    const { store, env } = await storedWorkspace()
     const refused = tab()
     let registered = 0
     const subscription = subscribeBrowser({
       store,
+      env,
       browsers: grants(0),
       operation: logins,
       access,
@@ -166,4 +176,95 @@ it('refuses a tab without a grant before its first history page, with no unhandl
   } finally {
     process.off('unhandledRejection', listener)
   }
+})
+
+const changesReplayFile = {
+  ...changedRow('file.txt'),
+  displayPath: 'x'.repeat(6_000),
+}
+
+async function seedChangesReplay(store: ChatStore) {
+  await store.change(
+    'workspace',
+    async (view) => {
+      const reports = new RunnerFileReports(view.files)
+      await reports.beginStream('stream')
+      const full = await reports.accept(
+        fullChanges({ files: [changesReplayFile] }),
+      )
+      const delta = await reports.accept(changesDelta())
+      if (!full || !delta) throw new Error('The test reports did not apply.')
+      await view.emit(full)
+      await view.emit(delta)
+      await view.emit({ type: 'workspace.title', name: 'After the delta' })
+    },
+    () => undefined,
+  )
+}
+
+it('charges the complete changes event to the replay budget of an older tab', async () => {
+  const { storage, harness } = await nativeChatStore()
+  const store = new ChatStore(storage, () => 25)
+  await seedChangesReplay(store)
+
+  const older = tab()
+  const browsers = grants()
+  const options = {
+    store,
+    env: harness.env,
+    browsers,
+    operation: logins,
+    access,
+    budget: 1_000,
+  }
+  await subscribeBrowser({ ...options, after: 1, peer: older.peer })
+  expect(pages(older.state.messages)).toEqual([
+    { numbers: [2], through: 3, next: 2 },
+  ])
+  expect(older.state.closed).toBe(1)
+  expect(older.state.messages[0]).toMatchObject({
+    type: 'history',
+    history: {
+      events: [
+        {
+          event: {
+            type: 'changes.updated',
+            changes: { revision: 2, files: [changesReplayFile] },
+          },
+        },
+      ],
+    },
+  })
+
+  const resumed = tab()
+  await subscribeBrowser({ ...options, after: 2, peer: resumed.peer })
+  expect(pages(resumed.state.messages)).toEqual([
+    { numbers: [3], through: 3, next: null },
+  ])
+  expect(resumed.state.closed).toBe(0)
+})
+
+it('omits a changes delta from older-tab replay when its saved list is unreadable', async () => {
+  const { storage, harness } = await nativeChatStore()
+  const store = new ChatStore(storage, () => 25)
+  await seedChangesReplay(store)
+  await storage.delete(orderKey('changes', 0))
+  const older = tab()
+  const browsers = grants()
+
+  await subscribeBrowser({
+    store,
+    env: harness.env,
+    browsers,
+    operation: logins,
+    access,
+    after: 1,
+    peer: older.peer,
+  })
+  browsers.publish([live])
+  expect(pages(older.state.messages)).toEqual([
+    { numbers: [3], through: 3, next: null },
+    { live: 1_026 },
+  ])
+  expect(older.state.closed).toBe(0)
 })

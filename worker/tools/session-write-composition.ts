@@ -10,6 +10,7 @@ import { startAcceptedMessage } from '../lifecycle/accepted-message-start'
 import { workspaceRuntime } from '../lifecycle/runtime'
 import type { ToolSessionWrite } from './services'
 import { toolSessionWorkspace } from './session-access'
+import { toolSessionFields } from './session-write-fields'
 
 export async function writeSessionFromTool(
   env: AppEnv,
@@ -21,7 +22,7 @@ export async function writeSessionFromTool(
       .getByName(input.workspaceId)
       .writeAgentSession(input),
   )
-  const { workspace: snapshot, ...accepted } = admitted
+  const { workspace: snapshot, session: storedSession, ...accepted } = admitted
   let workspace = snapshot
   let resume: AgentSessionResume = { state: 'not_needed', error: null }
   if (accepted.message) {
@@ -49,18 +50,14 @@ export async function writeSessionFromTool(
       }
     }
   }
-  return {
-    ...accepted,
-    workspace,
-    session: {
-      ...accepted.session,
-      link: sessionLink(
-        env.APP_ORIGIN,
-        input.orgId,
-        input.workspaceId,
-        accepted.session.id,
-      ),
-    },
-    resume,
+  const session = {
+    ...toolSessionFields(storedSession),
+    link: sessionLink(
+      env.APP_ORIGIN,
+      input.orgId,
+      input.workspaceId,
+      storedSession.id,
+    ),
   }
+  return { ...accepted, workspace, session, resume }
 }
