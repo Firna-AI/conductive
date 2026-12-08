@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-24, from branch `calummoore/object-memory-runner-report-limits-0m1g`, a problem that the check of review finding 25 of round 7 found.
-- **Location:** `crates/cnd-runner/src/reports/updates.rs:122` and `crates/cnd-runner/src/watcher/service.rs:147`.
+- **Location:** `crates/cnd-runner/src/reports/updates.rs:122` and `crates/cnd-runner/src/watcher/monitor.rs:97`.
 - **Reason:** `main` has the same behaviour, and the runner file report limits change did not alter it.
 
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Large.
@@ -11,7 +11,7 @@
 - **Category:** Product bug.
 - **Location:** See the header.
 - **Terms:**
-  - **Tree scan:** The runner scan that builds the next file tree report. The watcher starts it 100 ms after the last file event, and after any scan that is running.
+  - **Tree scan:** The runner scan that builds the next file tree report. The watcher starts it 100 ms after the last file event, and after any scan that is running. While the watch of the runner fails, the runner scans about every 30 seconds in place of that, as `docs/protocol/repository-watch.md` says, so the time between two scans can grow to about 30 seconds.
   - **Refresh:** A tree update that makes each open file or diff tab read its file again.
 - **Background:** The runner refreshes an open file when the next tree scan finds that its content changed. A file tab can read the file at any time between two scans.
 - **Problem:** When a file changes, a tab reads the new bytes, and the file then returns to its earlier bytes before the next tree scan, that scan sees the same content as the scan before. The runner sends no refresh, and the tab keeps the bytes that it read in between.

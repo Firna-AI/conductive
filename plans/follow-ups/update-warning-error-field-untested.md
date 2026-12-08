@@ -26,7 +26,7 @@
   - **D.** Change nothing. No protocol doc states the fields of these warnings, and the warning text still names the failed step. Effort: Small.
 - **Left out:** A shared warning capture for all crates, because each crate has its own small capture, and a shared helper adds a dependency between test crates for little gain.
 - **Wider fix:** C. It removes the wrong case at these call sites, so no test of the field is needed there.
-- **Previous examples:** The watcher warning of 2 December 2026 in `crates/cnd-runner/src/watcher/linux.rs`. Its tests missed the error field until the shared check `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checked it.
+- **Previous examples:** The watcher warning for the incident of 2 December 2026, commit `2a11417a3` of 7 December 2026, now in `crates/cnd-runner/src/watcher/walk.rs`. Its tests missed the error field until the shared check `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checked it.
 - **Related:**
   - `plans/follow-ups/mutation-check-of-changed-lines.md`: the same class, a line that no test protects. Cal chose its option C on 7 December 2026: a report of the mutation score on each pull request. That report may not show a dropped field, because a mutation tool such as `cargo-mutants` may not change the arguments of a macro call such as `tracing::warn!`.
   - `plans/follow-ups/update-parallel-part-repair.md`: its option B rewrites `restore_parts`, which holds the warnings at `repair.rs` lines 46 and 49, and the order that the `WarnedParts` tests check.

@@ -116,6 +116,9 @@ protocol docs.
       changes list that carry only the rows that change, when a full list
       goes instead, the agreement on deltas, their checks and repair, and
       how a tab applies them.
+  - [Repository watch](../protocol/repository-watch.md): the agent
+    runner's watch of the repository, the watch after a restore, the
+    folders that the runner cannot read, and a watch that fails.
   - [Port previews](../protocol/port-previews.md): detected servers, manual
     opening, the open from a local address in the chat, preview tabs,
     and the relay requirement.

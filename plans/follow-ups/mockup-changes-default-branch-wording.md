@@ -12,7 +12,7 @@
 - **Location:** `docs/mockups/src/entries/app/files/changes/index.mockup.tsx:11` and `docs/mockups/src/components/files/ChangeList.tsx:93`.
 - **Terms:**
   - **Base branch:** The branch that a workspace compares its branch with. It is the default branch unless the member picked another branch.
-- **Background:** `docs/protocol/workspace-tools.md:134` says that Changes compares from the merge base with the workspace's base branch. `docs/protocol/base-branches.md:53-54` says that a workspace can start from a picked base branch.
+- **Background:** `docs/protocol/workspace-tools.md:106-108` says that Changes compares from the merge base with the workspace's base branch. `docs/protocol/base-branches.md:53-54` says that a workspace can start from a picked base branch.
 - **Problem:** The description of the Changes screen and a comment of `ChangeList` say that Changes compares "against the default branch".
 - **Impact if no action:** A catalogue reader can think that Changes always compares with the default branch.
 - **Root question:** How does the catalogue name the branch that Changes compares with?

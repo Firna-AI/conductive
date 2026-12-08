@@ -88,6 +88,36 @@ Design calls, each made by the orchestrator on 7 December 2026:
   and "A watch that fails". The sentence "Branch changes count uncommitted
   and untracked work too." stays in "Files and changes", because it is a
   rule of the Changes list.
+- The new page gets no link from
+  `docs/protocol/workspaces-and-sandboxes.md`. That doc has 267 lines, so
+  a change to it must also split it, as the `documentation` skill says.
+  "Files and changes" and the index of protocol pages link the page, as
+  option D asked.
+- The driver of the watch keeps one set of warned folders for all the
+  watches that it opens. Reason: each try of a failed watch and each
+  restore opens a new watch, and a set for each watch then warns again at
+  each try.
+- A watch error never ends the wait for the restore marker, and a failed
+  open at start does not skip it. Reason: a watch that opens again before
+  the restore ends watches the old view of the disk, so the marker must
+  still open it again (orchestrator, 8 December 2026).
+- A batch of events arms the retry of the skipped folders only when no
+  retry is armed. Reason: a busy repository sends batches more often than
+  every 30 seconds, and a timer that each batch moves then never fires
+  (orchestrator, 8 December 2026).
+- A folder that gets its watch and lists without error leaves the warned
+  set, also in a later watch, and its info line pairs with its warning. A
+  complete open walk drops each warned folder that it did not skip.
+  Reason: a later skip of the same folder must warn again (orchestrator,
+  8 December 2026).
+- A walk checks whether a denied folder already had a watch only when it
+  needs the answer. Reason: a check of every folder against every watched
+  path made each walk quadratic, 3.7 seconds for 17,300 folders in a
+  one-time measurement (orchestrator, 8 December 2026).
+- On 8 December 2026, the `models` table moved the `non-ui implementor`
+  action from Codex to Claude Opus, and the `first-pass review agent` to
+  Claude Sonnet. Cal asked to move the rest of the code work after three
+  usage-limit stops of the Codex session.
 
 Contract owners:
 
@@ -104,38 +134,40 @@ Write the new watch page with all three rules, move the watch rules out of
 closed items. The page and the code land in one commit, so the page needs
 no status line.
 
-- [ ] Create `docs/protocol/repository-watch.md` from the moved watch
+- [x] Create `docs/protocol/repository-watch.md` from the moved watch
       sentence and restore rule, the skip rule with its decision, the
       recovery rule, and the timed-scan rule with its decision.
-- [ ] Link the page from "Files and changes", from
-      `docs/protocol/workspaces-and-sandboxes.md`, and from
+- [x] Link the page from "Files and changes" and from
       `docs/architecture/protocol-docs-workspaces.md`. Check each relative
       link by hand.
-- [ ] Read both legal pages and every public guide in full. Update each
+- [x] Read both legal pages and every public guide in full. Update each
       sentence that restates a changed fact.
-- [ ] Update each follow-up item that links one of the four closed items,
+- [x] Update each follow-up item that links one of the four closed items,
       or names a moved line of `workspace-tools.md`.
+
+Evidence: `.context/runner-watch-recovery/reports/` and
+`.context/runner-watch-recovery/guide-reads/`.
 
 ## Milestone 2: Root-safe permission tests
 
 Depends on: none
 
-- [ ] Make `UnreadableFolder::create` turn off the two capabilities on the
+- [x] Make `UnreadableFolder::create` turn off the two capabilities on the
       test thread and restore them on drop. Remove the two early returns.
       Fail when the folder stays readable.
-- [ ] Add `rustix` with the `thread` feature under `[dev-dependencies]`.
-- [ ] Run the permission tests as root once, and save the output under
+- [x] Add `rustix` with the `thread` feature under `[dev-dependencies]`.
+- [x] Run the permission tests as root once, and save the output under
       `.context/runner-watch-recovery/`.
 
 ## Milestone 3: Skipped-folder recovery
 
 Depends on: 2
 
-- [ ] Keep the skipped folders of each watch, warn once for each folder,
+- [x] Keep the skipped folders of each watch, warn once for each folder,
       and add `RepositoryWatch` methods that report and retry them.
-- [ ] Let the `monitor` loop retry them every 30 seconds through
+- [x] Let the `monitor` loop retry them every 30 seconds through
       `WatchDriver::delay`, and scan once when a watch comes back.
-- [ ] Add virtual-clock tests for the schedule, and native recovery tests
+- [x] Add virtual-clock tests for the schedule, and native recovery tests
       for the start, a new folder, and a skipped repository folder, each
       with one warning across all retries. Cover the restore at the
       virtual-clock level.
@@ -144,19 +176,23 @@ Depends on: 2
 
 Depends on: 3
 
-- [ ] Make `ReportWatchService::start` keep running when the watch does
+- [x] Make `ReportWatchService::start` keep running when the watch does
       not open.
-- [ ] Replace each exit of the `monitor` loop on a watch error with the
+- [x] Replace each exit of the `monitor` loop on a watch error with the
       fallback: close the watch, scan, and try the watch again with a scan
       every 30 seconds until the watch opens.
-- [ ] Add virtual-clock tests for a failed start, a failed watch, a failed
+- [x] Add virtual-clock tests for a failed start, a failed watch, a failed
       restore reopen, and a failed retry.
+
+Evidence: `.context/runner-watch-recovery/failure-evidence.md`,
+`root-run.log`, `old-fixture-root.log`, `repeat-runs.log`, and
+`orchestrator-checks.log` in the same folder.
 
 ## Milestone 5: README
 
 Depends on: 1, 4
 
-- [ ] Update the cnd-runner README: responsibilities, the watch paragraph,
+- [x] Update the cnd-runner README: responsibilities, the watch paragraph,
       the tests, Key Code, and Related Docs.
 
 ## Milestone 6: Verification, commit, pull request, review, and merge

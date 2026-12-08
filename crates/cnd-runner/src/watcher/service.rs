@@ -5,7 +5,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::future::BoxFuture;
 use tokio::sync::{Mutex, watch};
 use tokio::task::{JoinHandle, JoinSet};
 
@@ -15,12 +14,15 @@ use crate::reports::files::FileReports;
 use crate::skills::boundary::SkillReports;
 use crate::skills::lease::SkillsLease;
 
-use super::boundary::{RepositoryWatch, WatchDriver};
+use super::boundary::WatchDriver;
+use super::monitor::Monitor;
+use super::reports::{WatchReports, delay, org_copies};
 
 /// Lifecycle boundary supplied to the report command handler.
 #[async_trait]
 pub trait ReportWatches: Send + Sync {
     /// Start once. Reconnects keep the same timers and watch.
+    /// A watch that does not open starts timed scans, and the start still succeeds.
     async fn start(&self) -> Result<()>;
     /// Stop schedules and await outstanding driver tasks.
     async fn close(&self);
@@ -77,105 +79,6 @@ impl ReportWatchService {
     }
 }
 
-#[derive(Clone)]
-struct WatchReports {
-    files: Arc<dyn FileReports>,
-    skills: Option<Arc<dyn SkillReports>>,
-}
-
-impl WatchReports {
-    fn refresh(&self) -> BoxFuture<'static, Result<()>> {
-        let files = self.files.refresh(false, None, None);
-        let skills = self
-            .skills
-            .as_ref()
-            .map(|skills| skills.refresh(false, None));
-        Box::pin(async move {
-            let (files, skills) = tokio::join!(files, async {
-                match skills {
-                    Some(skills) => skills.await,
-                    None => Ok(()),
-                }
-            });
-            files?;
-            skills
-        })
-    }
-}
-
-fn delay(driver: Arc<dyn WatchDriver>, duration: Duration) -> BoxFuture<'static, ()> {
-    Box::pin(async move {
-        driver.delay(duration).await;
-    })
-}
-
-async fn monitor(
-    driver: Arc<dyn WatchDriver>,
-    reports: WatchReports,
-    mut watcher: Arc<dyn RepositoryWatch>,
-    root: PathBuf,
-    marker: PathBuf,
-    mut stopped: watch::Receiver<bool>,
-    mut restore_pending: bool,
-) {
-    let mut restore_tick = delay(driver.clone(), Duration::from_secs(1));
-    let mut debounce = delay(driver.clone(), Duration::from_millis(100));
-    let mut debouncing = false;
-    let mut scans = JoinSet::new();
-    loop {
-        tokio::select! {
-            biased;
-            _ = async { let _ = stopped.wait_for(|value| *value).await; } => break,
-            _ = &mut restore_tick, if restore_pending => {
-                restore_tick = delay(driver.clone(), Duration::from_secs(1));
-                if driver.exists(marker.clone()).await {
-                    restore_pending = false;
-                    watcher.close().await;
-                    match driver.open(root.clone()).await {
-                        Ok(new_watch) => watcher = new_watch,
-                        Err(_) => { tracing::warn!("The repository watcher is unavailable."); break; },
-                    }
-                    scans.spawn(reports.refresh());
-                }
-            },
-            _ = &mut debounce, if debouncing => {
-                debouncing = false;
-                scans.spawn(reports.refresh());
-            },
-            changed = watcher.changed() => {
-                if changed.is_err() { tracing::warn!("The repository watcher is unavailable."); break; }
-                debounce = delay(driver.clone(), Duration::from_millis(100));
-                debouncing = true;
-            },
-            finished = scans.join_next(), if !scans.is_empty() => {
-                if !matches!(finished, Some(Ok(Ok(())))) { tracing::warn!("The file lists could not update."); }
-            },
-        }
-    }
-    watcher.close().await;
-    scans.shutdown().await;
-}
-
-/// A copy that the connect report already holds gives one more scan, and no new report.
-async fn org_copies(
-    skills: Arc<dyn SkillReports>,
-    mut changes: watch::Receiver<Option<SkillsLease>>,
-    mut stopped: watch::Receiver<bool>,
-) {
-    loop {
-        tokio::select! {
-            biased;
-            _ = async { let _ = stopped.wait_for(|value| *value).await; } => break,
-            changed = changes.changed() => {
-                if changed.is_err() { break; }
-                if skills.refresh(false, None).await.is_err() {
-                    tracing::warn!("The skill lists could not update after a new org skills copy.");
-                }
-            },
-        }
-    }
-}
-
 #[async_trait]
 impl ReportWatches for ReportWatchService {
     async fn start(&self) -> Result<()> {
@@ -183,19 +86,21 @@ impl ReportWatches for ReportWatchService {
         if jobs.is_some() || *self.stopped.borrow() {
             return Ok(());
         }
-        let watcher = self.driver.open(self.root.clone()).await?;
-        let pending = !self.driver.exists(self.marker.clone()).await;
-        let mut tasks = vec![tokio::spawn(monitor(
+        let opened = self.driver.open(self.root.clone()).await;
+        let restore_pending = !self.driver.exists(self.marker.clone()).await;
+        let monitor = Monitor::new(
             self.driver.clone(),
             WatchReports {
                 files: self.files.clone(),
                 skills: self.skills.clone(),
             },
-            watcher,
             self.root.clone(),
             self.marker.clone(),
+        );
+        let mut tasks = vec![tokio::spawn(monitor.run(
+            opened,
+            restore_pending,
             self.stopped.subscribe(),
-            pending,
         ))];
         if let Some(ports) = &self.ports {
             let ports = ports.clone();

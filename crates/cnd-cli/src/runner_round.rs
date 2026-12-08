@@ -146,7 +146,7 @@ pub(crate) async fn run_once(
     });
     let watches = Arc::new(
         ReportWatchService::new(
-            Arc::new(LinuxWatchDriver),
+            Arc::new(LinuxWatchDriver::default()),
             files.clone(),
             Some(ports.clone()),
             configuration.cwd.clone(),
