@@ -81,6 +81,9 @@ impl ReportWatchService {
 
 #[async_trait]
 impl ReportWatches for ReportWatchService {
+    /// Check the restore marker before the first open, because the restore can end while the
+    /// open walks the repository. The restore poll then sees a marker that appears during the
+    /// walk, and it opens the watch again on the live repository folder.
     async fn start(&self) -> Result<()> {
         let mut jobs = self.jobs.lock().await;
         if jobs.is_some() || *self.stopped.borrow() {
@@ -95,8 +98,8 @@ impl ReportWatches for ReportWatchService {
             self.root.clone(),
             self.marker.clone(),
         );
-        monitor.open().await;
         let restore_pending = !self.driver.exists(self.marker.clone()).await;
+        monitor.open().await;
         let mut tasks = vec![tokio::spawn(
             monitor.run(restore_pending, self.stopped.subscribe()),
         )];

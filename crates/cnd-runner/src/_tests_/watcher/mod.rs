@@ -80,6 +80,28 @@ async fn restore_polls_missing_marker_each_second_and_reopens_and_scans_once() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn marker_that_appears_during_the_first_open_reopens_and_scans_once_at_the_first_poll() {
+    let h = Fixture::new(false, true);
+    h.next_open_sets_marker.store(true, Ordering::SeqCst);
+    h.service.start().await.unwrap();
+    settle().await;
+    assert_eq!((count(&h.opens), count(&h.files)), (1, 0));
+    advance(999).await;
+    assert_eq!(count(&h.opens), 1);
+    advance(1).await;
+    assert_eq!(
+        (count(&h.opens), count(&h.closes), count(&h.files)),
+        (2, 1, 1)
+    );
+    advance(2_000).await;
+    assert_eq!(
+        (count(&h.opens), count(&h.checks), count(&h.files)),
+        (2, 2, 1)
+    );
+    h.service.close().await;
+}
+
+#[tokio::test(start_paused = true)]
 async fn shutdown_prevents_marker_repair_and_debounce_and_cannot_restart() {
     let h = Fixture::new(false, false);
     h.service.start().await.unwrap();
