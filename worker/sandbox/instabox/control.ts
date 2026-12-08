@@ -109,7 +109,7 @@ export class InstaboxControl {
  * error when the body stalls or breaks. An oversized body gives the
  * overflow error of its budget.
  */
-export async function failure(
+async function failure(
   response: Response,
   overflow: 'sandbox' | 'command' = 'sandbox',
 ): Promise<ProviderError | HttpError> {

@@ -7,7 +7,7 @@ import type { ProviderAllocationMode } from '../provider'
 import { InstaboxClient } from './client'
 
 /** A fixed account ID, so the derived machine name is a known literal. */
-export const accountId = 'instabox'
+const accountId = 'instabox'
 
 export function instaboxFixture() {
   let harness: TestHarness

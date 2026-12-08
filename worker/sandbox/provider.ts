@@ -22,8 +22,7 @@ export type ProviderAllocationMode = 'active' | 'cleanup'
  * brings them back at a resume when the sandbox holds them. Only a provider
  * whose kind keeps memory accepts a `memory` stop, as `keepsMemory` says.
  */
-export const STOP_MODES = ['cold', 'memory'] as const
-export type StopMode = (typeof STOP_MODES)[number]
+export type StopMode = 'cold' | 'memory'
 
 export interface Sandbox {
   id: string

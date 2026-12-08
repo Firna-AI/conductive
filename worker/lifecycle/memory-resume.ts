@@ -37,7 +37,7 @@ export interface KeptMemory {
 type MemoryProbe =
   { kept: false } | { kept: true; scriptRunning: boolean; digest: string }
 
-export function readMemoryProbe(result: CommandResult): MemoryProbe {
+function readMemoryProbe(result: CommandResult): MemoryProbe {
   if (result.exitCode !== 0 || result.timedOut) return { kept: false }
   const [state, script, digest = ''] = result.stdout.split('\n')
   if (state !== 'kept' || (script !== 'running' && script !== 'ended'))

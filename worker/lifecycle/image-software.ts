@@ -112,7 +112,7 @@ export interface StartupRun {
 }
 
 /** A start after a cold boot on a provider that keeps no memory. */
-export const COLD_STARTUP_RUN: StartupRun = {
+const COLD_STARTUP_RUN: StartupRun = {
   unit: false,
   script: 'run',
   runnerKept: false,

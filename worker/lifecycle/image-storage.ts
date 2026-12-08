@@ -50,7 +50,7 @@ export function readBuildStorage(
  * the home folder restore can finish. Accounts without a disk line use the
  * available bytes that df reports.
  */
-export function storageCommand(kind: ProviderKind): string {
+function storageCommand(kind: ProviderKind): string {
   return `df --block-size=1 --output=size,used,avail -- ${homeDiskPath(kind)} | tail -n 1`
 }
 

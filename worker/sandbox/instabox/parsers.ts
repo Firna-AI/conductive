@@ -19,7 +19,7 @@ const MACHINE_STATES = [
   'error',
 ] as const
 
-export type InstaboxState = (typeof MACHINE_STATES)[number]
+type InstaboxState = (typeof MACHINE_STATES)[number]
 
 export interface InstaboxMachine {
   readonly id: string
@@ -84,7 +84,7 @@ function flag(value: unknown): boolean | null {
 }
 
 /** The app's state of a machine. A deleted machine is not found. */
-export function sandboxState(machine: InstaboxMachine): SandboxState {
+function sandboxState(machine: InstaboxMachine): SandboxState {
   switch (machine.state) {
     case 'running':
       return machine.ready ? 'ready' : 'provisioning'
