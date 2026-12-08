@@ -95,9 +95,9 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         login. Automation runs follow the same rule for their owner.
         An org endpoint gets the data of each turn on it, including
         automation runs. Each member can send messages on a session's org login.
-        Your messages on another member's personal login use it only while
-        that member shares it. Otherwise, your message starts a new session
-        under the rule above. A message does the same if the session's
+        Your messages use another member's personal login for model requests
+        only while that member shares it. Otherwise, your message starts a
+        new session under the rule above. A message does the same if the session's
         login cannot be used. The app refuses the message when no usable
         login serves its sender. The terms of that provider or endpoint apply.`,
       text`The members of your orgs see the workspaces of the org,
@@ -131,14 +131,20 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         sessions that other members start. Agent settings in the repository
         can make the agent send its model requests, with their content and
         the credential of the turn, to another address. A commit, the agent,
-        or other code can change those settings. The setting that lets other
-        members use a personal login does not change this. After Stop, a
-        credential can start no new request. A request that still runs ends
-        at the first check of its turn that answers after the turn ends.
+        or other code can change those settings. The personal login's share
+        setting does not change this. After Stop, a credential can start no
+        new request. A request that still runs ends at the first check of its
+        turn that answers after the turn ends.
         ${productName} checks every 15 seconds. While no check answers, the
         request can run to the end of its answer. If the login is removed or
         changed, the turn ends at its next model request. A turn on a
         personal login also ends there if its owner loses org access.`,
+      text`While a turn runs, programs on the cloud computer and members with
+        terminal access there can use workspace tools with the sender's
+        rights. A message from another member that joins the turn can steer
+        the agent to use those tools. These calls can spend a login of the
+        sender even when sharing is off for that login. For example, the
+        sender's default Codex login can pay for images.`,
       text`The run of your automation for a pull request reads the comments,
         reviews, and descriptions of other GitHub accounts. Such text can
         steer the agent while the run uses its session's agent login, your
@@ -150,7 +156,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         chosen secret.
         Such text can also steer the agent to read and change work across
         the org, with your workspace
-        tool rights. Messages follow the same session login rules.`,
+        tool rights. It can also steer the agent to make images with your
+        default Codex login. Messages follow the same session login rules.`,
       text`A workspace token is a credential for the workspace tools.
         Any program with that token can read workspace, session, and
         message details, list sessions and previews, and read chats across
@@ -164,6 +171,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can also make images when the sender's default Codex login
+        can pay for them.
         The actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
         in the app. The tools can also run a command with each secret that

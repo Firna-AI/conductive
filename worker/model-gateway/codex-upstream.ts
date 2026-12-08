@@ -3,7 +3,7 @@ import type { HttpFetch } from '../env'
 import { codexRouting } from './codex-routing'
 import type { CodexGatewayAuth } from './codex-auth'
 import { GatewayRequestError } from './errors'
-import { upstreamHeaders } from './headers'
+import { setCodexAccountHeaders, upstreamHeaders } from './headers'
 import { codexTokenPaths } from './paths'
 import type { GatewayRequestLifetime } from './request-lifetime'
 
@@ -31,8 +31,7 @@ export async function codexTokenUpstream(
     }
     return lifetime.wait(
       (async () => {
-        headers.set('authorization', `Bearer ${auth.current.accessToken}`)
-        headers.set('chatgpt-account-id', auth.current.accountId)
+        setCodexAccountHeaders(headers, auth.current)
         let response = lifetime.received(await fetch(new Request(url, init)))
         if (response.status === 401) {
           await response.body?.cancel()
@@ -44,8 +43,7 @@ export async function codexTokenUpstream(
               'The model request must be sent again.',
             )
           }
-          headers.set('authorization', `Bearer ${auth.current.accessToken}`)
-          headers.set('chatgpt-account-id', auth.current.accountId)
+          setCodexAccountHeaders(headers, auth.current)
           response = lifetime.received(await fetch(new Request(url, init)))
           if (response.status === 401) {
             await response.body?.cancel()

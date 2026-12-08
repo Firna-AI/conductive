@@ -41,6 +41,7 @@ expression: message
     "workspaceBranch": "feature",
     "targetBranch": "main"
   },
+  "imageTool": true,
   "attachments": [
     {
       "attachmentId": "attachment-1",

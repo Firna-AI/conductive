@@ -71,7 +71,7 @@ describe('the Connect form', () => {
     }).toEqual({
       saves: [`PUT ${path}`],
       body: { agent: 'claude', kind: 'api-key', secret: 'claude-key' },
-      row: 'Claude Connected API key Remove Let other members use this login Their messages in your sessions use this login.',
+      row: "Claude Connected API key Remove Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
     })
   })
 })
@@ -117,7 +117,10 @@ describe('the Connect form of Codex', () => {
       () => queryByRole('button', 'Remove Codex', view),
       'the connected Codex login',
     )
-    const share = byRole('switch', 'Codex Let other members use this login')
+    const share = byRole(
+      'switch',
+      "Codex Let other members' messages use this login",
+    )
     expect({
       first,
       intro,

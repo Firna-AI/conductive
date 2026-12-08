@@ -101,9 +101,9 @@ other pages.
   key pages. The app shares these words. On a phone,
   the state and the kind go on a second line under the name of the agent,
   so that the kind shows in full.
-- Under each connected login, the switch "Let other members use this
-  login" says whether the messages of other members in the sessions of the
-  user run on it, from decision 116. The switch starts off for a Claude
+- Under each connected login, the switch "Let other members' messages use
+  this login" says whether the messages of other members in the sessions of
+  the user run on it, from decision 116. The switch starts off for a Claude
   subscription token and on for an API key or own endpoint, as `app/account` shows. A
   ChatGPT plan of Codex starts off too, from decisions 171 and 175, as
   `app/account/codex-token` shows. The switch saves at once. A
@@ -111,6 +111,14 @@ other pages.
   `app/account/share-not-saved` shows. The part lives in
   [`src/ui/components/settings/LoginShare.tsx`](../../src/ui/components/settings/LoginShare.tsx).
   The org logins plan keeps this switch as it is (decision 2).
+- The hint under the switch says what its value does. A second sentence
+  says what the switch does not stop: agents in turns that the user starts
+  can still use the login when another member's message asks. Under an
+  OpenAI API key or a ChatGPT sign-in of Codex, it names images as the
+  example, as `app/account/agents/codex-not-shared` shows with the switch
+  off. An own endpoint pays for no images, so its hint names none, also
+  under Codex. [The share setting](../protocol/share-setting.md) gives this
+  limit as a risk.
 - Under an agent, the account names each org whose org login serves the
   new sessions of the user: "Your new sessions in Acme use Acme's login."
   It shows while the user has no usable login of their own for the agent,

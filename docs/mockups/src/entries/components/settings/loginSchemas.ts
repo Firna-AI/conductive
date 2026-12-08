@@ -114,12 +114,18 @@ const unusableLoginSchema = {
   },
 } as const
 
-/** The share settings under the logins: the agent whose change failed. */
+/**
+ * The share settings under the logins: the agent whose change failed, and
+ * the agent whose switch the user turned off.
+ */
 export const loginSharesSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['notSaved'],
-  properties: { notSaved: { enum: [...agentKeys, null] } },
+  properties: {
+    notSaved: { enum: [...agentKeys, null] },
+    kept: agentKeySchema,
+  },
 } as const
 
 /** For each agent, the orgs whose org login serves the person, as `OrgLoginUse`. */

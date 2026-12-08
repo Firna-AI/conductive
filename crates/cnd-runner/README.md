@@ -290,7 +290,10 @@ When `CONDUCTIVE_DISK_LINE_BYTES` is set, new instructions explain the
 disk limit and tell agents to remove build output they can rebuild.
 
 Helper handoffs retain the first turn's token, author, tool context, conversation,
-and background deadline. Result lists resolve only their named inputs.
+and background deadline. Tool context includes the optional image tool flag.
+The runner takes it from the command that started the turn.
+[Runner agent tools](../../runner/agent-tools.md#image-generation) gives the agent settings.
+Result lists resolve only their named inputs.
 An empty ordinary result resolves all sent inputs. A wake-up resolves none.
 Claude background work can keep a turn open for thirty days from its first
 wait. Member input during a wait resets the deadline from its receipt time.

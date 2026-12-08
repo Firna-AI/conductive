@@ -12,7 +12,9 @@ logins, and the rules for every agent login. The terms are those of the
 A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An org login
 decision number names a decision of the change that adds the org logins,
-as [Tokens and secrets](tokens-and-secrets.md) says.
+as [Tokens and secrets](tokens-and-secrets.md) says. An image decision
+number names a decision of the change that adds the
+[image call](image-calls.md), as that doc says.
 
 ## The org login
 
@@ -40,10 +42,13 @@ as [Tokens and secrets](tokens-and-secrets.md) says.
 - An org login serves only the members of its org, and only in the
   workspaces of that org. [The default login](#the-default-login) says
   which new sessions take it.
-- The app uses an org login only for the turns of the sessions on it. The
-  one exception is that the Worker reads the model list of an org endpoint
-  with its key, at the times that
-  [Own endpoint logins](own-endpoint-logins.md) gives.
+- The app uses an org login only for the turns of the sessions on it, with
+  two exceptions:
+  - The Worker reads the model list of an org endpoint with its key, at
+    the times that [Own endpoint logins](own-endpoint-logins.md) gives.
+  - An org OpenAI API key pays for the images of each turn whose sender
+    has it as the default Codex login, also in a Claude session, as
+    [Image calls](image-calls.md) says (image decision 2).
 - The org login never reaches a sandbox, as
   [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox) says
   (decision 120).
@@ -117,6 +122,8 @@ as [Tokens and secrets](tokens-and-secrets.md) says.
   its login label and the model list of an org endpoint.
 - Reason: one rule then serves the sessions, the agent tools, and the
   automation runs.
+- The default Codex login also decides the
+  [image login](image-calls.md#terms) of the member.
 - A choice of the login by each member, in a login menu or in a setting
   for each org, was rejected. The user chose the fixed order (org login
   decision 6 A).
@@ -160,6 +167,9 @@ as [Tokens and secrets](tokens-and-secrets.md) says.
 - Risk: the account of the org key or of the org endpoint pays for each
   turn on the org login. These are the turns of every member of the org.
   They are also the turns of automation runs that no person watches.
+- Risk: an org OpenAI API key also pays for the images of each member
+  whose default Codex login it is. These include the images of Claude
+  sessions and of automation runs.
 - Risk: an org endpoint gets the messages, the files, and the command
   results of each turn on it, whoever sends the message. So it gets the
   code of the org that those turns read. The admin who connects it chooses

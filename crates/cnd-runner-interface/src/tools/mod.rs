@@ -2,6 +2,7 @@
 
 pub mod device;
 pub mod github_merge;
+pub mod images;
 pub mod merge_queue;
 pub mod previews;
 pub mod resources;

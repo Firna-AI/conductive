@@ -3,44 +3,14 @@
 use std::process::Stdio;
 
 use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::io::AsyncWriteExt;
+use tokio::net::TcpListener;
 use tokio::process::Command;
 
 use cnd_tools::error::{Error, ErrorResultExt, Result};
 
-async fn request(stream: &mut TcpStream) -> Result<(String, Vec<u8>)> {
-    let mut bytes = Vec::new();
-    let mut buffer = [0; 4096];
-    let boundary = loop {
-        let length = stream.read(&mut buffer).await.internal()?;
-        if length == 0 {
-            return Err(Error::Reply { mac: false });
-        }
-        bytes.extend_from_slice(&buffer[..length]);
-        if let Some(index) = bytes.windows(4).position(|part| part == b"\r\n\r\n") {
-            break index + 4;
-        }
-    };
-    let headers = String::from_utf8(bytes[..boundary].to_vec()).internal()?;
-    let length = headers
-        .lines()
-        .find_map(|line| {
-            let (name, value) = line.split_once(':')?;
-            name.eq_ignore_ascii_case("content-length")
-                .then(|| value.trim().parse::<usize>().ok())
-                .flatten()
-        })
-        .unwrap_or(0);
-    while bytes.len() - boundary < length {
-        let read = stream.read(&mut buffer).await.internal()?;
-        if read == 0 {
-            return Err(Error::Reply { mac: false });
-        }
-        bytes.extend_from_slice(&buffer[..read]);
-    }
-    Ok((headers, bytes[boundary..boundary + length].to_vec()))
-}
+#[path = "support/worker.rs"]
+mod worker;
 
 fn command(origin: &str) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_conductive"));
@@ -78,7 +48,7 @@ async fn secrets_tools_send_turn_headers_and_preserve_filtered_process_results()
             ),
         ] {
             let (mut stream, _) = listener.accept().await.internal()?;
-            let (headers, body) = request(&mut stream).await?;
+            let (headers, body) = worker::request(&mut stream).await?;
             assert_eq!(headers.lines().next(), Some(route));
             assert!(headers.lines().any(|line| {
                 line.eq_ignore_ascii_case("authorization: Bearer test-workspace-token")
@@ -112,12 +82,7 @@ async fn secrets_tools_send_turn_headers_and_preserve_filtered_process_results()
                     || command.contains("printenv")
             );
             assert!(!command.contains("test-secret-value-571"));
-            let body = response.to_string();
-            let reply = format!(
-                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            );
-            stream.write_all(reply.as_bytes()).await.internal()?;
+            worker::respond(&mut stream, "200 OK", response).await?;
         }
         Ok::<_, Error>(())
     });

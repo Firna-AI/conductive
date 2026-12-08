@@ -8,7 +8,7 @@ export type AgentLoginKind =
 
 export function agentLoginKind(
   agent: Agent,
-  kind: string,
+  kind: string | null,
 ): AgentLoginKind | null {
   if (kind === 'endpoint' || kind === 'token' || kind === 'api-key')
     return { agent, kind }

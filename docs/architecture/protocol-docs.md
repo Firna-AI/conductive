@@ -125,6 +125,12 @@ This page lists each protocol doc and what it covers.
     port previews.
   - [Secret requests](../protocol/secret-requests.md): the calls that list
     the secrets of the org and run a command with secrets.
+  - [Image calls](../protocol/image-calls.md): the call that makes an
+    image with the Codex login of the sender, who gets it, its limits, its
+    model, and who pays.
+    - [Image calls: the upload to OpenAI](../protocol/image-uploads.md):
+      the upstream of each login, the body of the call and its stream to
+      OpenAI, and the renewal of a ChatGPT sign-in during a call.
   - [Names from the workspace tools](../protocol/tool-names.md): the rule
     for the names and titles that the calls give.
 - [Orgs and members](../protocol/orgs-and-members.md): orgs, sections,

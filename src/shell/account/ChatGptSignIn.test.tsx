@@ -201,7 +201,7 @@ describe('the ChatGPT sign-in of Codex', () => {
       () => !codexItem(view).includes(copy.signedOut),
       'the connected Codex login',
     )
-    const share = `Let other members use this login Their messages in your sessions start a new session.`
+    const share = `Let other members' messages use this login Their messages in your sessions start a new session. Agents in turns you start can still use this login when another member's message asks, for example to make images.`
     expect({ signedOut, signIn, connected: codexItem(view) }).toEqual({
       signedOut: `Codex ${copy.signedOut} ChatGPT plan Remove ${cause} ${copy.signInAgain} ${share}`,
       signIn: {

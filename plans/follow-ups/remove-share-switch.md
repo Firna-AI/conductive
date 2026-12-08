@@ -7,7 +7,7 @@
 - **Reason:** the user asked to remove the switch, and then chose on 11 November 2026 to leave the timing open.
 
 - **Terms:**
-  - **Share switch:** the account setting "Let other members use this login", stored as `no_reuse`. It lets other members' messages in the owner's sessions run on the owner's agent login. Decision 116 added it.
+  - **Share switch:** the account setting "Let other members' messages use this login", stored as `no_reuse`. It lets other members' messages in the owner's sessions run on the owner's agent login. Decision 116 added it.
   - **Linked session:** the new session that the Worker starts for a member's message when the owner of the session does not share the login.
 - **Background:**
   - On 10 November 2026 the user said that the switch is not real sharing, because it covers only a continuation of the same conversation by another member, and asked to remove it.

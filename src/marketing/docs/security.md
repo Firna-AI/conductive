@@ -12,7 +12,7 @@ Members can use the files and tools of workspaces that are not archived.
 Their terminal access can reach credentials available on a workspace's cloud computer.
 
 Work in an org with people you trust with your code, agent logins, and GitHub access.
-A personal agent login's share setting controls whose messages spend that login.
+Your personal login's share setting controls whose messages can use it for model requests in the sessions you start with it.
 It does not hide credentials available to code or terminal users on the same computer.
 It does not stop them from using those credentials.
 Each member can spend the org login in sessions on it.
@@ -38,6 +38,7 @@ A wake that joins a running turn keeps that turn's sender.
 | Action | Account or person it uses |
 | --- | --- |
 | Agent model use | The session's personal or org login, including a chosen endpoint |
+| Image generation | The turn sender's default Codex login in the org, if it is an OpenAI API key or ChatGPT sign-in |
 | Git and GitHub CLI in a turn | The turn sender's GitHub account |
 | GitHub commands in any workspace terminal | The workspace owner's GitHub account |
 | GitHub CLI outside a turn | The workspace owner's GitHub account |
@@ -63,7 +64,7 @@ In a workspace with older cloud computer software, agent commits name the worksp
 [Apply setup changes](/docs/cloud-computer#apply-setup-changes) says how to get newer software.
 
 Each session keeps its starter's personal login or the org login.
-Other members' messages use a personal login while its owner shares it.
+Other members' messages can use a personal login for model requests while its owner shares it.
 Each member can send messages on a session's org login.
 
 If you cannot use the session's login, your message starts a new session when another usable login serves you.
@@ -78,6 +79,10 @@ That choice applies to every member's messages on the session's login.
 The agent can identify the member who sent each message.
 Another member's message during a turn does not change its GitHub account, commit author, or receiving Mac.
 
+During a turn, programs on the cloud computer and members with terminal access there can use workspace tools with the turn sender's rights.
+A message from another member that joins the turn can also steer the agent to use those tools.
+For example, the turn sender's default Codex login can pay for images even when sharing is off for that login.
+
 Every member using a workspace terminal uses the same owner identity for GitHub commands.
 GitHub access can include repositories outside the Conductive org.
 It reaches repositories that both the GitHub account and the GitHub App can reach.
@@ -89,6 +94,7 @@ Every org member can Continue after a merge, but their GitHub account needs repo
 Every org member can also change a workspace's repository, and their GitHub account needs read access to the new repository for its fetch.
 
 - [Use the merge queue](/docs/pull-requests#merge-queue)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Understand what agents can reach
 
@@ -133,6 +139,7 @@ The tools can:
 - Create and delete sections.
 - Open and close private previews.
 - Run a command with a secret that the session may use, or ask members to allow it.
+- Make images with a usable OpenAI API key or ChatGPT sign-in as the turn sender's default Codex login.
 
 An agent can archive the workspace where it runs, which ends its turn.
 Tool messages follow the receiving session's login rules.
