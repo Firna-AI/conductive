@@ -52,6 +52,10 @@ import { secretValueConversations } from './secretValueConversations'
 import { explanationConversations } from './explanationChats'
 import { speedConversations } from './speedConversations'
 import { tableConversations } from './tableConversations'
+import {
+  targetConversations,
+  type TargetChangedItem,
+} from './targetConversations'
 import { taskListConversations } from './taskListConversations'
 import { unavailableConversations } from './unavailableConversations'
 import { wakeConversations, type WakeItem } from './wakeConversations'
@@ -180,6 +184,7 @@ export type ChatItem =
     }
   | ContinuedItem
   | RepositoryChangedItem
+  | TargetChangedItem
   | CapabilitiesChangedItem
   | SecretRunItem
   | LateAnswerItem
@@ -255,6 +260,7 @@ export const conversations: Readonly<
   }),
   ...tableConversations,
   ...barConversations({ history, cutOff: cutOffTurn }),
+  ...targetConversations({ history, cutOff: cutOffTurn }),
   ...listConversations,
   ...taskListConversations,
   ...headingConversations,

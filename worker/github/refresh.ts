@@ -1,5 +1,9 @@
 import { githubSummary } from '../../src/shared/github'
 import { HttpError } from '../http'
+import { saveBaseChangeJob } from '../lifecycle/base-change-job'
+import { scopeForQueueWorkspace } from '../merge-queue/data'
+import { readStackBelow, readStackPrefix } from '../merge-queue/stack-read'
+import { moveWorkspaceBase, workspaceTargetChange } from './base-data'
 import { GitHubReader } from './client'
 import type {
   GitHubReadDependencies,
@@ -9,93 +13,15 @@ import type {
 } from './contracts'
 import { activeWorkspace } from './data'
 import { recordPullRequestMerge } from './merge-record-data'
+import { hasOpenPullRequest, needsRead, tabReadKey } from './refresh-signals'
 import { saveWorkspaceGitHubSummary } from './summary-data'
 import { readMergeWorkspace } from './merge-access'
+import { writeTargetWithNote } from './target-publication'
 import type { WorkspaceGitHubState } from './workspace-state'
-import { moveWorkspaceBase } from './base-data'
-import { saveBaseChangeJob } from '../lifecycle/base-change-job'
-import { scopeForQueueWorkspace } from '../merge-queue/data'
-import { readStackPrefix } from '../merge-queue/stack-read'
 
 // Three fresh reads, one second apart, bound GitHub's merge-state retry work.
 const MERGE_STATE_RETRY_LIMIT = 3
 const MERGE_STATE_RETRY_DELAY_MS = 1000
-
-/**
- * Decide from the stored state whether a webhook can change this workspace.
- * A push to another branch matters only to an open pull request into it. A
- * check event that names no branch matters only to an open pull request.
- * Without stored state of the current branch, the workspace reads GitHub.
- */
-async function needsRead(
-  workspace: GitHubWorkspace,
-  signal: GitHubRefresh,
-  state: WorkspaceGitHubState,
-): Promise<boolean> {
-  const otherPush =
-    signal.pushBranch !== undefined && signal.pushBranch !== workspace.branch
-  if (!otherPush && !signal.openPullRequestOnly) return true
-  const stored = await state.stored()
-  if (stored?.banner.branch !== workspace.branch) return true
-  const { banner } = stored
-  const open =
-    banner.pullRequest !== null &&
-    banner.state !== 'merged' &&
-    banner.state !== 'closed'
-  if (!otherPush) return open
-  if (
-    workspace.baseBranch != null &&
-    signal.pushBranch === workspace.baseBranch
-  )
-    return true
-  return (
-    open && signal.pushBranch === (workspace.baseBranch ?? banner.baseBranch)
-  )
-}
-
-/**
- * The key of a read that a tab of one member asks for, or null for another
- * read, such as a webhook read or a retry. Equal keys read the same thing.
- */
-function tabReadKey(
-  workspace: GitHubWorkspace,
-  signal: GitHubRefresh,
-): string | null {
-  const { userId, ...other } = signal
-  if (userId === undefined || Object.keys(other).length > 0) return null
-  return JSON.stringify([
-    userId,
-    workspace.repositoryId,
-    workspace.installationId,
-    workspace.fullName,
-    workspace.branch,
-    workspace.baseBranch ?? null,
-  ])
-}
-
-async function stackBelow(
-  snapshot: GitHubSnapshot,
-  previous: GitHubSnapshot | undefined,
-  read: (() => ReturnType<typeof readStackPrefix>) | undefined,
-) {
-  const { banner, pullBaseBranch } = snapshot
-  if (
-    !banner.pullRequest ||
-    banner.state === 'closed' ||
-    banner.state === 'merged'
-  )
-    return undefined
-  if (read) {
-    const prefix = await read().catch(() => undefined)
-    if (prefix !== undefined)
-      return prefix?.layers.slice(0, -1).map(({ number }) => number) ?? []
-  }
-  if (
-    previous?.banner.pullRequest?.number === banner.pullRequest.number &&
-    previous.pullBaseBranch === pullBaseBranch
-  )
-    return previous.stackBelow
-}
 
 /**
  * Call inside the workspace DO. It rechecks access before reads and commits.
@@ -125,6 +51,7 @@ async function readAndCommit(
   readStack: boolean,
 ): Promise<GitHubSnapshot | null> {
   let binding = workspace
+  let queued = false
   const authorize = async () => {
     const current =
       signal.requireWritable && signal.userId !== undefined
@@ -155,7 +82,11 @@ async function readAndCommit(
     binding = current
   }
   const copy = async (snapshot: GitHubSnapshot) => {
-    if (snapshot.baseChange && snapshot.banner.branch === binding.branch) {
+    if (
+      snapshot.baseChange &&
+      snapshot.banner.branch === binding.branch &&
+      !hasOpenPullRequest(snapshot.banner)
+    ) {
       const moved = await moveWorkspaceBase(db, binding, snapshot.baseChange)
       if (moved) {
         binding = moved
@@ -201,11 +132,18 @@ async function readAndCommit(
       MERGE_STATE_RETRY_DELAY_MS,
     )
   }
+  const recoverTarget = () =>
+    state.recoverTargetPublication(async () => {
+      await authorize()
+      return binding
+    }, dependencies.now)
   return state.refresh(
     async () => {
       const previous = await state.stored()
-      if (previous?.baseChange) await copy(previous)
-      if (!(await needsRead(binding, signal, state))) return null
+      if (!needsRead(binding, signal, previous)) {
+        if (previous?.baseChange) await copy(previous)
+        return null
+      }
       const token = await dependencies.token(binding)
       await authorize()
       const fetch = async (request: Request) => {
@@ -219,16 +157,45 @@ async function readAndCommit(
       )
       try {
         const branches = await reader.dependenciesForBranch()
+        queued = (await scopeForQueueWorkspace(db, binding)) !== null
+        // An open pull request takes precedence over an older deleted-base repair.
+        if (!queued && !branches.openPullRequest && previous?.baseChange)
+          await copy(previous)
+        const storedTarget = binding.baseBranch ?? branches.defaultBranch
+        const baseBranch = branches.openPullRequest
+          ? branches.baseBranch
+          : storedTarget
         if (
           signal.pushBranch !== undefined &&
           signal.pushBranch !== branches.headBranch &&
-          signal.pushBranch !== branches.baseBranch
+          signal.pushBranch !== baseBranch &&
+          signal.pushBranch !== storedTarget
         )
           return null
-        const queued = await scopeForQueueWorkspace(db, binding)
-        const snapshot = await reader.read(branches, !queued)
+        const openPull = branches.openPullRequest
+        if (!queued && openPull && baseBranch !== storedTarget) {
+          await authorize()
+          const move = workspaceTargetChange(
+            binding,
+            baseBranch,
+            branches.defaultBranch,
+          )
+          if (move)
+            await writeTargetWithNote(
+              db,
+              state,
+              (work) => state.change(authorize, work),
+              move,
+              { kind: 'github', pullRequest: openPull },
+              dependencies.now,
+            )
+        }
+        const snapshot = await reader.read(branches, {
+          storedBase: binding.baseBranch ?? null,
+          queued,
+        })
         const pull = snapshot.banner.pullRequest
-        const below = await stackBelow(
+        const below = await readStackBelow(
           snapshot,
           previous,
           pull && readStack
@@ -245,7 +212,7 @@ async function readAndCommit(
           previous.banner.baseMoved
         )
           snapshot.banner.baseMoved = previous.banner.baseMoved
-        if (signal.pushBranch === branches.baseBranch) await schedule()
+        if (signal.pushBranch === baseBranch) await schedule()
         return snapshot
       } catch (error) {
         await authorize()
@@ -258,7 +225,17 @@ async function readAndCommit(
     signal,
     // A receipt can replay committed state from before Continue.
     copy,
-    (transaction, snapshot) =>
-      saveBaseChangeJob(transaction, snapshot, binding, dependencies.now()),
+    {
+      prepare: async (transaction, snapshot) => {
+        if (!queued && !hasOpenPullRequest(snapshot.banner))
+          await saveBaseChangeJob(
+            transaction,
+            snapshot,
+            binding,
+            dependencies.now(),
+          )
+      },
+      recover: recoverTarget,
+    },
   )
 }

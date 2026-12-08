@@ -16,6 +16,9 @@ as the mockups draw them at `app/chat/wakes/waiting`. Only the session
 Address autocomplete, which set the watches, gets these chats, and only its
 record lists those watches. Each other session gets the chat of its
 workspace without the option.
+The `retargeted` values give the notes of a new target branch, as the
+mockups draw them at `app/banner/retargeted`. They change no target, so
+the pull request bar still names `main`.
 
 `dev/workspace-routes.ts` gives the detail and seed of a workspace with
 the cutoff of its own event log. Resume gives its event number. Each

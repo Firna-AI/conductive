@@ -1,0 +1,39 @@
+# A default-branch push skips the stale bar
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, finding 13, which the finding check moved outside the scope.
+- **Location:** `worker/github/refresh-signals.ts:22`, `needsRead`, and `worker/github/refresh-signals.ts:36` to `:41`, the push rule for a null target. `worker/github/refresh.ts:143`, where the read asks the push filter. `worker/github/refresh.ts:176`, the follow rule. `worker/github/refresh.ts:219` to `:223`, the pending reads. `worker/github/deferred-refresh.test.ts:142`, the nearest test.
+- **Reason:** `origin/main` skips the same push, so the fix belongs in its own branch.
+
+- **Terms:**
+  - **Pull request bar:** the GitHub state of the workspace branch that the app shows. The workspace object stores its last state as a snapshot under the key `github:state`.
+  - **Target branch:** the branch that a workspace compares its changes against, stored in `workspaces.base_branch` of D1. Null there means the default branch of the repository.
+  - **Push filter:** `needsRead` in `worker/github/refresh-signals.ts`. It decides from the stored snapshot whether a webhook can change the workspace, before any GitHub request.
+  - **Pending read:** a GitHub read that ends in HTTP 503 `github_pending`, because GitHub still calculates whether the open pull request can merge, at `worker/github/banner.ts:123` to `:131`.
+- **Background:**
+  - Each push webhook of a repository reaches each workspace of that repository that is not archived. The push filter lets a workspace skip a push that cannot change its bar.
+  - For a push to another branch than the workspace branch, with a null target, the filter reads in two cases:
+    - The stored bar is open, and the push names the base of the bar.
+    - The push names the default branch, and the stored bar is open or names another base.
+  - A pending read keeps the last snapshot. It schedules up to three more reads, one second apart. `MERGE_STATE_RETRY_LIMIT` and `MERGE_STATE_RETRY_DELAY_MS` at `worker/github/refresh.ts:23` and `worker/github/refresh.ts:24` set these values. After that, no read waits.
+  - Outside the merge queue, each GitHub read stores the base of an open pull request as the target branch, before the bar read, at `worker/github/refresh.ts:176`. So the target branch can change while a pending read keeps the old bar.
+  - On `origin/main`, the same filter was in `needsRead` of `worker/github/refresh.ts`. With a null target, it read a push to another branch only for an open bar, at lines 51 to 53 there.
+  - Both filters skip a push to `main` for a workspace with a null target and a stored Closed bar on `main`. The current filter reads in more states than the filter on `origin/main`, but not in this one.
+  - The test `stores the live default while the banner is pending and reads it on a push`, at `worker/github/deferred-refresh.test.ts:142`, starts with an open bar on another base. So no test covers a stored Closed bar.
+- **Problem:** The push filter trusts a stored Closed bar whose base is the default branch, so a push to the default branch reads nothing. A local probe reopened a pull request and set its base back to `main` while GitHub calculated its merge status. After GitHub could answer, a push to `main` gave no new snapshot.
+- **Screenshot:** None was taken. The review named the place to mark: the old Closed state in the pull request bar after the reopen and the push to `main`.
+- **Impact if no action:** After the pending reads end, a push that could refresh the bar leaves it Closed for an open pull request. A fresh tab read or another GitHub event of the branch can repair it.
+- **Root question:** How can a push refresh a known open pull request before the bar shows its current state?
+- **Options:**
+  - **A.** Read on every push to the default branch for a workspace with a null target. This fixes the skipped push, and it adds GitHub reads for workspaces without an open pull request. Effort: Small.
+  - **B.** Save the number and the base of the open pull request when the lookup succeeds. Use those facts to choose pushes while checks and merge status are pending. Test a reopen from a stored Closed bar. Effort: Medium.
+  - **C.** For the workspaces whose stored bar can be old, read only the number and the base of the pull request, in one query for the repository. Then read the full bar only for the workspaces that the push affects. This adds a read for the repository. Effort: Large.
+- **Left out:** More pending reads. They only make the time longer before the next push can be skipped.
+- **Wider fix:** B. The push filter then uses the pull request facts that a read saw, also when checks stop the read from saving a new bar.
+- **Previous examples:** Commit `c53e7fd0e`, pull request #251 on 11 November 2026, read GitHub only for workspaces that a webhook can change. Commit `85ca44e96`, pull request #298 on 12 November 2026, showed the known pull request state at once. Both separated the choice of a read from the last bar that the app shows.
+- **Related:**
+  - `plans/follow-ups/pending-webhook-read-skips-queue-wake.md`, the same cause. The webhook of the reopen ends in a pending read. That item makes the merge queue hear such an event, and this item makes a later push read again.
+  - `plans/follow-ups/banner-base-mixes-two-branches.md`, the same code. It lists `needsRead` as a reader of the base field of the bar. Both fixes must agree on which base the push filter reads.
+- **Recommendation:** B. It keeps the push that matters, and it keeps the filter for pushes that cannot matter.
+- **Action:** fix after merge, apply B, because it needs a stored Closed bar and a pending merge status, and a fresh read repairs it.

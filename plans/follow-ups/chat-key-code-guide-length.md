@@ -1,0 +1,48 @@
+# Chat backend key code guide passes 300 lines
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-03, from the branch `calummoore/change-base-branch-e2ho`, review round 1, a problem outside the scope that the check of finding 9 found.
+- **Location:** `worker/chat/key-code.md`, the whole guide.
+- **Reason:** The guide already had 309 lines on `origin/main` at `49746b2a0`, and a split moves entries that have nothing to do with the target branch change.
+
+- **Terms:**
+  - **Key code guide:** a Markdown page that names the files, the types, and the functions of one area that a reader opens first.
+  - **Pointer section:** a short entry or heading that stays in the old page and links to the moved text, so that each inbound link stays useful.
+- **Background:**
+  - The always-on rules of the shared skills keep each file near 200 lines. They split a file that passes 300 lines.
+  - `npm run lint` checks the length of JavaScript, TypeScript, and Astro files only. So it does not report a Markdown guide.
+  - `worker/chat/key-code.md` is one flat list under its title, with no other heading. Its entries form these topics, in this order:
+    - the workspace object, its integration, and its queue work, from `backend.ts` to `workspace-stop.ts`
+    - the browser gates and the browser and tool session routes, from `browser-authorization.ts` to `model-changes.ts`
+    - the store, the event labels, the queue, and the history pages, from `store.ts` to `workspace-store.ts`
+    - the runner channel, its connections, its output filter, its delivery, and its reports, from `runner-channel.ts` to `runner-input.ts`, about 120 lines
+    - the turns and their ends, from `turn-lifecycle.ts` to `turn-end-reports.ts`
+    - the sockets, the tabs, and the router, from `sockets.ts` to `router.ts`
+    - the D1 reads, the logins, and the shared types, from `queries.ts` to `types.ts`
+  - Three pages beside the guide hold other entry points of the chat backend: `worker/chat/key-code-answer-records.md`, `worker/chat/key-code-tool-details.md`, and `worker/chat/key-code-session-watches.md`.
+  - The first two took entries out of the guide. Each starts with a line that says it is part of the chat backend, beside the key code guide. That line links the guide.
+  - These pages link to entries in the guide. A link must change when its entry moves:
+    - `worker/chat/history.md:131`, the entry of `runner-repository-move.ts`
+    - `worker/lifecycle/repository-change.md:192`, "the runner check", also in the runner topic
+    - `worker/chat/README.md:312`, the entries of `skill-reports.ts` and `skill-state.ts`
+    - `worker/tools/sessions.md:76`, the entry of `tool-session-management.ts`
+    - `worker/tools/workspaces.md:204`, the entry of `first-message.ts`
+  - `worker/chat/README.md:365` and the first lines of the two split pages link the guide as a whole. No link names an anchor inside the guide.
+- **Problem:** `worker/chat/key-code.md` has more than 300 lines, over the limit of the split rule. It had 309 lines on `origin/main` at `49746b2a0`.
+- **Impact if no action:** Readers must scan seven topics in one list to find an entry point. Each later entry makes the split larger.
+- **Root question:** How does the chat backend key code guide get back under 300 lines and keep each fact and each link useful?
+- **Options:**
+  - **A.** Split by topic with pointer sections. Move the runner topic to a new page, for example `worker/chat/key-code-runner.md`. Start it with the same line as `key-code-answer-records.md`. Keep one pointer entry in `key-code.md` that links the new page. Point each inbound link of a moved entry to the new page. Check each relative link of each changed page. Effort: Small.
+  - **B.** Keep one sentence for each entry point, as the `documentation` skill asks of a key code list. Move the mechanics of the longer entries, such as `workspace-stop.ts`, to the doc comments of their code. Cost: it touches many code files, with comment changes only. Effort: Medium.
+- **Left out:**
+  - Change nothing. The split rule stays in force, so this fails the goal.
+  - Shorten the guide in place by removing repeated words. It may not reach 300 lines, so it can fail the goal. It can also drop a fact that a reader needs.
+  - A length check for Markdown files in `npm run lint`. It is a new lint, which needs the user, and it does not split this guide.
+- **Wider fix:** None. The split rule of the always-on rules and the content homes of the `documentation` skill are already in force.
+- **Previous examples:** Commit `44e24439e` moved the answer records out of this guide into `key-code-answer-records.md`. Commit `68342ce4a` moved the tool details into `key-code-tool-details.md`. `worker/chat/key-code.md` and `worker/chat/access.md` also hold topics that moved out of `worker/chat/README.md`.
+- **Related:**
+  - `plans/follow-ups/service-adjacent-doc-length.md`, the same area. It splits `worker/chat/README.md`, whose topics partly moved into this guide before. Both splits must agree on the page of each topic. The README split must not move more text into this guide.
+  - `plans/follow-ups/shorten-existing-guides.md` and `plans/follow-ups/split-long-workspace-guides.md`, the same cause in other guides. One branch can split all of them.
+- **Recommendation:** A. It keeps every fact, follows the two earlier split pages, and is the smallest change. B fits the content homes of the `documentation` skill best, but it touches many code files.
+- **Action:** fix after merge, apply A, because the guide was already over the limit on `origin/main`, and the split is unrelated to the target branch change.

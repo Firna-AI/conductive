@@ -311,6 +311,7 @@ Replies, timers, and `waitFor` go on.
 - `recorded-chat.ts` supplies partial text, tools, queued messages, steer, stop, failure, omission counts, and refusal markers.
 - `recorded-wakes.ts` supplies the recorded chats of the wakes of a watch, as the mockups draw them at `app/chat/wakes`, and the same chats before the wake, while the watches wait, as the mockups draw them at `app/chat/wakes/waiting`.
 - `recorded-watches.ts` supplies the watches of those chats: `wakeNotice`, which tests use for a wake at a chosen turn, `waitingWatch`, one watch that waits, and `recordedWaits`, the watches that wait at the end of each chat of a wait with the session that set them. `recordedWait` finds the wait of a conversation.
+- `recorded-targets.ts` supplies the recorded chats with the notes of a new target branch, as the mockups draw them at `app/banner/retargeted`.
 - `recorded-files.ts` supplies complete browser reports, runner parts, consecutive tree deltas, reads, diffs, and a size error.
 - `recorded-repairs.ts` supplies the first losses, failed repairs, complete reports, and tree deltas of the data without a session, and stores failed repairs in the fake history.
 - `fake-services.ts` serves the services of the development page: a list in one of its states, Stop and Restart that answer as the Worker does, and the logs.

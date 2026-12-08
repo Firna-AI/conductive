@@ -111,13 +111,14 @@ says.
     build again, such as Rust `target/` folders. It never changes the disk
     hold.
   - The workspace tools create, list, get, rename, move, and archive the
-    workspaces of the org. In each workspace of the org, they also start,
-    list, get, rename, close, and stop sessions, send and get messages,
-    read a chat, and list, open, and close previews. They also create and
-    delete the sections of the org, and ask to run a command on the Mac of
-    the sender of the turn. They also list the secrets of the org with
-    `list_secrets`, and run a command with secrets with
-    `run_with_secrets`, as [Secret requests](secret-requests.md) says
+    workspaces of the org. They also change the target branch of a
+    workspace with `retarget_workspace`. In each workspace of the org,
+    they also start, list, get, rename, close, and stop sessions, send and
+    get messages, read a chat, and list, open, and close previews. They
+    also create and delete the sections of the org, and ask to run a
+    command on the Mac of the sender of the turn. They also list the
+    secrets of the org with `list_secrets`, and run a command with secrets
+    with `run_with_secrets`, as [Secret requests](secret-requests.md) says
     (capability prompts decision 2 A).
   - Before the agent asks a member for a key, a token, or another
     credential, it calls `list_secrets` (capability prompts decision 2 A).
@@ -214,8 +215,9 @@ says.
 ### The branches
 
 [The branches](agent-instructions-changes.md#the-branches) states where
-the instructions take the branches from, and why the agent keeps the
-name of the workspace branch.
+the instructions take the workspace branch from, and why the agent keeps
+its name. [Session instructions](session-instructions.md) describes the
+current target branch and how the agent learns when it changes.
 
 ### The parent and the depth
 

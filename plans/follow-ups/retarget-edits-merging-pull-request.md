@@ -1,0 +1,41 @@
+# A target change edits a merging pull request
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, a new problem of the check of finding 10.
+- **Location:** `worker/features/workspace-retarget.ts:92` to `:100`, the checks before the base edit and the edit in `retargetWorkspace`. `worker/features/workspace-retarget.ts:61`, `checkRetargetIdle`. `worker/merge-queue/order.ts:46` to `:50`, the merging check of `leaveOrder`. `worker/merge-queue/merge-job.ts:223` to `:253`, the start of a queue merge. `docs/protocol/workspace-management.md`, section "Refusals of a target change".
+- **Reason:** The recommended option adds a refusal to the call, and only the user can approve a new rejection.
+
+- **Terms:**
+  - **Target change call:** the agent tool `retarget_workspace`, which `retargetWorkspace` in `worker/features/workspace-retarget.ts` runs for the sender of the calling turn.
+  - **Merge queue:** the feature in `worker/merge-queue/` that merges the pull requests of one repository in order. Its entries are the layers of one GitHub stack.
+  - **Merge step:** one merge job of the queue, `QueueMergeJobs` in `worker/merge-queue/merge-job.ts`, from its checks until GitHub ends the merge.
+  - **Merging layer:** a queue entry in the state `merging`. `markQueueMerging` at `worker/merge-queue/merge-data.ts:30` sets this state just before the queue sends its merge, and it stays until the merge ends.
+- **Background:**
+  - While the workspace branch has an open pull request, the call changes its base on GitHub with the GitHub token of the sender. `github.write` at `worker/features/workspace-retarget.ts:100` sends `changePullRequestBase` from `worker/github/retarget.ts:77`.
+  - Before the edit, `checkRetargetIdle` refuses only a running Continue, repository change, or Restart. The call does not read the state of the queue entry.
+  - For a queued workspace, the call then sends the queue a leave request with the cause `base-changed`, at `worker/features/workspace-retarget.ts:165`. During a merge step, the queue saves the request and applies it after the step.
+  - The reply notice then says: "The workspace will leave the merge queue after its current merge step." `docs/protocol/workspace-management.md` allows this: "If a merge step delays the leave, the notice says that the leave will follow that step." The merge step can merge another layer, or the layer of this workspace.
+  - The agent made a design call on 3 December 2026: a call on a queued workspace changes the base on GitHub, and the queue leave keeps the new base. No user decision covers a merging layer.
+  - Remove from queue refuses a merging layer. `leaveOrder` at `worker/merge-queue/order.ts:46` to `:50` throws HTTP 409 `merge_queue_merging`, "Wait for the merge to finish, then try again." It checks the entry and each entry above it in its unit, because they leave with it.
+  - `docs/protocol/merge-queue.md` says: "A layer that merges offers no Remove from queue. Reason: a merge cannot stop for a removal." It also says that a base change on GitHub that the queue did not make is a leave.
+  - Remove from queue runs in the serial run of the queue coordinator, so it never runs between the steps of a merge. The call writes to GitHub outside that run.
+  - A merge step checks the base of each layer in `verifyMergePrefix` at `worker/merge-queue/merge-verify.ts:25`. It then checks local work, marks the layers merging, and sends the merge, at `worker/merge-queue/merge-job.ts:223` to `:253`.
+  - The merge request names the head and the merge method, but no base. So GitHub merges into the base that the pull request has at that time.
+  - Retarget decision 4 A, chosen by Cal on 25 November 2026: the call copies refusals that other actions already give. A call that waits was rejected, because it needs a saved request and a reply that waits.
+  - Retarget decision 6 A, chosen by Cal on 3 December 2026, rejected a call that finishes its write on GitHub later. Reason: it writes on GitHub after the turn ends, and its reply cannot say what changed.
+- **Problem:** The call can change the base of a pull request that the queue is merging. An edit that lands after the base check of a merge step and before its merge request makes GitHub merge into the new branch. Nobody checked what GitHub does with a base edit while its merge of that pull request is pending.
+- **Impact if no action:** A queue merge can land the work in a branch that the queue did not check, and that the member did not ask to merge into. The queue then settles a merge that no test covers.
+- **Root question:** What does a target change do to a queued pull request while the queue merges its layer?
+- **Options:**
+  - **A.** Change nothing. The edit goes through, and the leave follows the merge step, as the notice says. Effort: Small.
+  - **B.** Refuse the call before any GitHub write when the leave would remove a merging layer. Give HTTP 409 `merge_queue_merging`, the refusal of Remove from queue. Add it to "Refusals of a target change" in `docs/protocol/workspace-management.md` and to the help of the call. Cost: a new refusal, and a short window stays between the base check of a merge step and the mark of its merging layers. Effort: Small.
+  - **C.** Let the queue coordinator run the edit of a queued pull request in its serial run. It refuses during a merge step that holds the layer, and otherwise sends the edit and applies the leave at once. It closes the window of B. Cost: member access, GitHub refusals, and lost replies of the edit move into the coordinator, and the edit holds the queue for up to 30 seconds. Effort: Large.
+- **Left out:**
+  - A call that waits for the end of the merge step. Retarget decision 4 A chose refusals over a call that waits.
+  - Save the requested base, and let the queue send the edit after the merge step. Retarget decision 6 A rejected a call that writes on GitHub after the turn ends.
+- **Wider fix:** C. The queue then owns each base write of a queued pull request, so no edit can run inside a merge step.
+- **Previous examples:** `leaveOrder` at `worker/merge-queue/order.ts:46` refuses Remove from queue for a merging layer. `moveUnit` at `worker/merge-queue/order.ts:75` to `:79` refuses a re-order that moves a merging layer or crosses it.
+- **Related:** `plans/follow-ups/queue-leave-outdated-base.md`, the same code. A call during a merge step starts the deferred base-change leave of that item. That item reads the live base after each leave, whichever option this item takes.
+- **Recommendation:** B. It copies the refusal of Remove from queue, as retarget decision 4 A asks of the call, and it covers the whole time that GitHub merges. C best protects the codebase, because it also closes the window before the mark.
+- **Action:** ask the user, because B and C each add a new refusal of the call, and the always-on rules reserve each new rejection for the user.

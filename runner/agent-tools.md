@@ -45,7 +45,7 @@ A message from another member or a deferred model change keeps the
 active turn's context. Each new turn starts fresh tool processes.
 Closing the SDK or App Server also stops its workspace MCP child.
 
-The tools give 27 Worker calls across the org. They manage workspaces,
+The tools give 28 Worker calls across the org. They manage workspaces,
 sessions, and messages, create and delete sections, and open, list, and
 close private port previews. They also list repositories, sections, and
 models, and ask to run Mac commands.
@@ -57,6 +57,9 @@ options, defaults, transcript continuation, and retry IDs.
 - Reads need only the workspace token.
 - Writes need the active turn. They act for the member whose message
   started that turn, with that member's rights in the app.
+- Every member can change a workspace's target branch with `retarget_workspace`.
+  It also changes the base of an open pull request on GitHub as the turn sender.
+  [Change the target branch](../tools/workspaces.md#change-the-target-branch) gives the call.
 - Only the workspace owner or an org admin can archive a workspace.
   Archiving the calling workspace ends the turn. Stopping or closing the
   calling session can also end it.

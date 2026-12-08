@@ -7,7 +7,7 @@ Use `cnd-runner-interface` for the shared wire types.
 ## Responsibilities
 
 Parse tool options. Preserve valid Unicode message text. Authenticate fixed-route HTTP
-requests. Validate replies. Serve 27 Worker calls and five local service calls through CLI and MCP.
+requests. Validate replies. Serve 28 Worker calls and five local service calls through CLI and MCP.
 Run commands with approved secrets under their variable names, and filter their output.
 
 ## What This Crate Does
@@ -27,7 +27,10 @@ The Worker checks cycles and the depth of the whole tree before it writes.
 The create text gives the cases of when to nest, the depth limit, and sibling advice.
 Both adapters preserve `parentId` in workspace records and list entries.
 Workspace details also keep `parent`, `depth`, and `children`.
-Create and move replies keep their optional `notice`.
+`workspaces retarget` and `retarget_workspace` change the target branch for
+pull requests and Changes. Both adapters keep `workspace.baseBranch` in
+the reply. Create, move, and target change replies keep their optional
+`notice`.
 
 The secret list returns names, descriptions, availability, and the variable
 name of each secret. It never returns values.
@@ -129,6 +132,7 @@ cargo run -p cnd-cli -- workspaces list --limit 20
 cargo run -p cnd-cli -- workspaces create --repository repo-id --parent workspace-id --message 'Build the subtask.'
 cargo run -p cnd-cli -- workspaces move --workspace workspace-id --parent parent-id
 cargo run -p cnd-cli -- workspaces move --workspace workspace-id --top-level
+cargo run -p cnd-cli -- workspaces retarget --base-branch release/next --workspace workspace-id
 cargo run -p cnd-cli -- sessions send --session session-id --message-file task.md
 cargo run -p cnd-cli -- secrets list
 cargo run -p cnd-cli -- services start --name web -- npm run dev

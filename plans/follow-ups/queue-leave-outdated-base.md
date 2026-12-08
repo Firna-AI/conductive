@@ -1,0 +1,53 @@
+# A queue leave can store an outdated base
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, the wider fix of finding 10.
+- **Location:** `worker/merge-queue/step.ts:27`, `leaveQueue`, and `worker/merge-queue/step.ts:49`, the base of each leaving workspace. `worker/merge-queue/restack-data.ts:103`, `followWorkspaceBase`. `worker/merge-queue/coordinator.ts:78`, `drainLeaves`. `worker/merge-queue/merge-settle.ts:33` and `worker/merge-queue/merge-settle.ts:73`, the read after a queue merge. `worker/features/github.ts:250`, `scheduleFresh`. `worker/workspace.ts:127`, `refreshGitHub`.
+- **Reason:** The direct fix already covers the deferred leave of a target change, and this fix changes the leave step for every other cause.
+
+- **Terms:**
+  - **Merge queue:** the feature in `worker/merge-queue/` that merges the pull requests of one repository in order, and owns the target branch of each queued workspace.
+  - **Leave step:** `leaveQueue` in `worker/merge-queue/step.ts`. It removes queue entries, sets or keeps their pull request bases on GitHub, and stores a target branch for each leaving workspace.
+  - **Target branch:** the branch that a workspace compares its changes against, stored in `workspaces.base_branch` of D1, or null there for the default branch.
+  - **Follow rule:** outside the merge queue, each GitHub read of a workspace stores the base of its open pull request as its target branch, in `refreshWorkspace` of `worker/github/refresh.ts`.
+  - **Cloud move:** the saved job that fetches a new target branch into the cloud computer, and only then makes the cloud computer target it.
+- **Background:**
+  - `docs/protocol/base-branches.md` says that the queue owns the target branch of a queued workspace. So the follow rule skips a queued workspace, at `worker/github/refresh.ts:160` and `worker/github/refresh.ts:176`.
+  - One leave step serves every cause of a leave. `QueueLeave` at `worker/merge-queue/contracts.ts:77` lists the causes: `merged`, `closed`, `draft`, `archived`, `repository-changed`, `branch-changed`, `continued`, `removed`, `base-changed`, `queuer-left`, `write-access-lost`, `org-suspended`, and `default-branch-switched`.
+  - For each cause except `merged`, the leave step stores a target branch for each leaving workspace. `followWorkspaceBase` calls `saveMergeQueueBase` on the workspace object. It writes D1 and saves a cloud move, and it adds no chat note.
+  - The leave step takes that base from saved or computed facts:
+    - For the cause `base-changed`, the workspace that the leave request names gets `baseBranch` of the request. The Worker saved that value when it made the request.
+    - Each other leaving workspace gets the base that `resetLeavingBases` in `worker/merge-queue/leave-base.ts` read on GitHub, when that step kept the base. Otherwise it gets the base that `removalPlan` in `worker/merge-queue/order.ts` computes: the branch below it, or the trunk.
+  - During a merge step, `QueueCoordinator.wake` saves each leave request under the key `merge-queue:deferred-leaves`. After the step, `drainLeaves` applies the saved requests in the order in which they arrived.
+  - After a leave, the workspace follows its pull request again only at its next GitHub read. A webhook of its branch, a push to its target branch, or a tab read starts such a read.
+  - A webhook read that runs before the leave commits still finds a queue entry. So it skips the follow rule, and the stored target branch stays as the leave step set it.
+  - The case that started this item:
+    - Two accepted target changes of one queued workspace during a merge step saved two leave requests.
+    - The first request removed the entry and stored its older base.
+    - For the second request, `leaveOrder` found no entry at `worker/merge-queue/order.ts:43`, and `leaveQueue` returned at `worker/merge-queue/step.ts:35`.
+    - A local Worker probe received both deferred leave notices. The final stored base comes from a trace of the code.
+  - The branch `calummoore/change-base-branch-e2ho` fixes that case directly. After a saved base-change leave removes the entry, the Worker runs the GitHub read of the workspace. The follow rule then stores the live base with its chat note and its cloud move.
+  - The queue already runs the GitHub read of a workspace after a merge. `refreshStackTop` and `reconcileMergePulls` in `worker/merge-queue/merge-settle.ts` call `refreshGitHub(workspace, {})` on the workspace object. They warn `merge_queue_refresh_failed` when the read fails.
+  - `WorkspaceGitHub.scheduleFresh` at `worker/features/github.ts:250` saves a GitHub read for the alarm of the workspace object. `WorkspaceGitHub.alarm` runs it. When GitHub does not answer, the alarm tries the read again after 30 seconds.
+  - The target write of the follow rule refuses an archived workspace, at `worker/github/base-data.ts:33`.
+- **Problem:** A leave whose pull request stays open stores a base from a saved request or a computed plan, not the base that GitHub has when the leave commits. After two accepted target changes during a merge step, the workspace kept the first base while its pull request targeted the second.
+- **Screenshot:** None was taken. The review named the place to mark: a change in the file diff that shows only while the cloud computer compares against the first base.
+- **Impact if no action:** The stored target branch and the cloud move can name a branch that the pull request no longer targets. Changes and the diffs then compare against the wrong branch until another GitHub read of the workspace.
+- **Root question:** How does a workspace that leaves the merge queue with an open pull request get the base that its pull request has on GitHub?
+- **Options:**
+  - **A.** After each leave whose pull request stays open, call `refreshGitHub(workspace, {})` on the workspace object of each leaving entry, after `saveQueueOrder` commits. Do it as `reconcileMergePulls` does after a merge, and warn when the read fails. Skip a workspace that is archived, or that no longer has the branch of its entry. Cost: one GitHub read for each leaving workspace inside the serial run of the queue coordinator, and no new try after a failed read. Effort: Medium.
+  - **B.** Do A through a read that the workspace object saves. Add a workspace RPC that calls `scheduleFresh`. The leave step only asks for the read. The alarm of the workspace runs the read and tries it again. Cost: a new RPC, and the read runs a moment after the leave. Effort: Medium.
+  - **C.** Read the live base of each leaving pull request inside the leave step, before it stores a base, for every cause. Extend the read that `resetLeavingBases` already makes for a reset. Cost: an edit on GitHub between that read and the commit of the leave is lost, because the follow rule still skips the workspace then. Effort: Medium.
+- **Left out:**
+  - Reverse or merge the saved leave requests. Each request still names a branch from before the leave, so a later edit on GitHub still leaves the wrong base.
+  - Let the queue coordinator send the GitHub edit of a target change and own its leave. It covers only edits by the agent tool, not an edit by a member on GitHub, so it fails the goal.
+  - Store no base at the leave, and let only the read store it. When the read fails, the workspace then keeps the base of the queue with no cloud move. So A and B are better on every point.
+- **Wider fix:** B. Each leave then ends with a read that the workspace tries again until GitHub answers. So no cause of a leave can keep a base that GitHub no longer has.
+- **Previous examples:**
+  - `worker/merge-queue/merge-settle.ts:33` and `worker/merge-queue/merge-settle.ts:73`, the read after a queue merge.
+  - The direct fix of the deferred base-change leave in the branch `calummoore/change-base-branch-e2ho`.
+  - Commit `a89df57e5` added `checkBases` at `worker/merge-queue/restacks.ts:268`. It leaves with the base that the queue has just read on GitHub. `worker/merge-queue/leave-race.test.ts:15` covers a leave that waits for a merge step.
+- **Related:** `plans/follow-ups/retarget-edits-merging-pull-request.md`, the same code. A target change during a merge step starts the deferred base-change leave of this item. This item still covers every cause, whichever option that item takes.
+- **Recommendation:** B. It closes the class for every cause, and the workspace tries the read again without holding the queue. A gives the same result with less code, but it loses the read when GitHub fails.
+- **Action:** fix after merge, apply B, because the direct fix already covers the deferred target change, and B changes the leave step for causes outside this change.

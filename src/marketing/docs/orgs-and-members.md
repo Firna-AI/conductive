@@ -186,6 +186,7 @@ An org has two roles: **Admin** and **Member**.
 | Send messages | Under the session's login rules | Under the session's login rules |
 | Continue after a merge | All workspaces in the org | All workspaces in the org |
 | Change the repository of a workspace | All workspaces in the org | All workspaces in the org |
+| Change a workspace's target branch through an agent | All workspaces in the org | All workspaces in the org |
 | Merge from the pull request bar | With GitHub write access or more | With GitHub write access or more |
 | Add, remove, or re-order pull requests in the merge queue | With GitHub write access or more | With GitHub write access or more |
 | Mark a draft ready for review from the pull request bar | With GitHub write access or more | With GitHub write access or more |
@@ -219,10 +220,12 @@ Selecting a merge action uses your GitHub account, including for a queued pull r
 An automatic merge uses the GitHub account of the member who added the last pull request that the queue asks GitHub to merge.
 GitHub checks that the account has access and that the merge meets the branch rules.
 **Ready for review** also uses the clicking member's GitHub account.
+When an agent changes the base of an open pull request, the member whose message started the turn needs GitHub write access.
 An org role does not add GitHub access.
 
 - [Continue after a merge](/docs/workspaces#continue-after-a-merge)
 - [Change the repository](/docs/workspaces#change-the-repository)
+- [Change the target branch](/docs/workspaces#change-the-target-branch)
 - [Merge a pull request](/docs/pull-requests#merge-the-pull-request)
 - [Use the merge queue](/docs/pull-requests#merge-queue)
 

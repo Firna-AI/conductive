@@ -11,6 +11,7 @@ import {
 } from './chatKeys'
 import { capabilityChangedItemSchema } from './capabilityItemSchemas'
 import { lateAnswerItemSchema, secretRunItemSchema } from './secretItemSchemas'
+import { targetChangedItemSchema } from './targetItemSchemas'
 import { wakeItemSchema } from './wakeItemSchemas'
 
 /** The kinds of a tool call, as `ToolKind` lists them. */
@@ -235,6 +236,7 @@ export const chatItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    targetChangedItemSchema,
     capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,
@@ -256,6 +258,7 @@ export const singleItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    targetChangedItemSchema,
     capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,

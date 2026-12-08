@@ -1,16 +1,21 @@
 # Base branches
 
 This doc holds the requirements and the decisions in force for the base
-branch of each workspace, also after GitHub deletes it and while the
-workspace is in the merge queue. It also covers the branch of a pull
-request run. It belongs to
+branch of each workspace. It covers a change by an agent, an open pull
+request, the merge queue, and a base branch that GitHub deletes. It belongs
+to
 [Workspaces and sandboxes](workspaces-and-sandboxes.md), which covers the
 start of a workspace and its tools.
 [Pull request runs](pull-request-runs.md) says which events start a pull
 request run. The terms are those of the
-[architecture doc](../architecture.md#terms). A decision number names a
-dated record, as [Decision numbers](../architecture.md#decision-numbers)
-says.
+[architecture doc](../architecture.md#terms).
+
+A decision number names a dated record, as
+[Decision numbers](../architecture.md#decision-numbers) says. A retarget
+decision number, such as retarget decision 1, names one dated decision of
+the change that lets an agent change the base branch. Its plan keeps these
+records while the change is open. Its pull request keeps them after the
+merge.
 
 ## The base branch of a workspace
 
@@ -35,11 +40,14 @@ says.
 - A workspace keeps its base branch at each start: the create, a resume,
   and, on Boat, the restart near day 14 of a stop. The agent runner gets
   the base branch at each start.
+- An agent can change the base branch later, as
+  [A change by an agent](#a-change-by-an-agent) says.
 - After a merge, Continue makes the branch that the pull request merged
   into the base branch of the workspace. When GitHub no longer has that
   branch, Continue takes the default branch, as
   [The base and the new branch](continue.md#the-base-and-the-new-branch)
-  says (decision 300).
+  says (decision 300). Continue also replaces a base branch that an agent
+  set after the merge.
 - A repository change makes the latest default branch of the new
   repository the base branch of the workspace, as
   [The base and the new branch](repository-change.md#the-base-and-the-new-branch)
@@ -48,10 +56,10 @@ says.
   Continue do (decision 312). The base then follows a later rename.
   Keeping its name was rejected, because a rename would look like a
   deleted base and give the wrong cause in the pull request bar.
-- Outside the merge queue, a change of the base of an open pull request on
-  GitHub does not change the base branch of the workspace. A base branch
-  that follows the pull request on GitHub was left out for now (decisions
-  301 and 304).
+- Outside the merge queue, the workspace follows the base of its open
+  pull request on GitHub, as
+  [The base of an open pull request](#the-base-of-an-open-pull-request)
+  says (retarget decision 1 C). This changes decisions 301 and 304.
 - The base branch of a queued workspace follows the queue and GitHub, as
   [The base of a queued workspace](#the-base-of-a-queued-workspace) says
   (decision 313).
@@ -79,11 +87,74 @@ says.
   request, were rejected. They need a second list in the reports of the
   agent runner.
 
+## A change by an agent
+
+- An agent can change the base branch of a workspace with a call of the
+  workspace tools (retarget decision 1 C).
+  [Change the target branch](workspace-management.md#change-the-target-branch)
+  states the call, its refusals, and its reply.
+- Without an open pull request, the call stores its branch as the new base
+  branch.
+- While the workspace branch has an open pull request, the call changes
+  the base of that pull request on GitHub (retarget decision 2 C). The
+  base branch then follows that base, as
+  [The base of an open pull request](#the-base-of-an-open-pull-request)
+  says.
+- A new base branch that is the default branch is stored as null, as for a
+  create (decision 312). It then follows a later rename.
+- The cloud computer then moves to the new base branch, as
+  [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+- The call does not merge or rebase the workspace branch. Reason: the
+  agent does each step that changes code (decision 220), and
+  [Merge latest](command-palette-actions.md#merge-latest) asks it to merge
+  the latest target branch.
+- The app has no control that lets a member pick another base branch for a
+  workspace. Reason: the user asked for a change by an agent.
+
+## The base of an open pull request
+
+- Outside the merge queue, while the workspace branch has an open pull
+  request, its base branch is the base of that pull request on GitHub
+  (retarget decision 1 C). A draft counts as open.
+- Each GitHub read of the workspace compares that base with the stored
+  base branch. When the two differ, the Worker stores the base of the pull
+  request. The cloud computer then moves to it, as
+  [The move in the cloud computer](#the-move-in-the-cloud-computer) says.
+- An archived workspace keeps its stored base branch when the pull
+  request's base changes. The first GitHub read after
+  [Restore](workspace-life.md#restore) follows the pull request if it is
+  still open.
+- A null stored base compares with the default branch of the same read. A
+  base on the default branch is stored as null, as for a create
+  (decision 312).
+- So after a rename of the default branch, a null stored base stays null.
+  The move of [A new default branch on GitHub](#a-new-default-branch-on-github)
+  then moves the cloud computer.
+- A `pull_request` webhook of the workspace branch, such as `edited`,
+  starts a GitHub read. So the base branch follows a new base from a
+  member, from an agent that runs `gh pr edit --base`, and from GitHub's
+  own retarget of a stack.
+- A merged or a closed pull request does not count. The base branch then
+  stays until another change, such as a call, Continue, or the move of a
+  deleted base.
+- A call and a GitHub read of the same workspace change its base branch
+  one at a time. Reason: a read must not follow a pull request halfway
+  through a call.
+- Reason for both ways: only the call and this rule together keep the
+  pull request bar, Changes, and the cloud computer on the real target.
+- These ways were rejected (retarget decision 1):
+  - This rule only, where the agent runs `gh pr edit --base`. It gives no
+    way to change the base branch before a pull request opens.
+  - The call only. The workspace then does not follow a later new base on
+    GitHub: an edit by the agent or a member, or GitHub's own retarget of
+    a stack.
+
 ## A base branch that GitHub deleted
 
-- When GitHub no longer has the base branch of a workspace, the Worker
-  moves it to the default branch (decision 304). Continue takes the default
-  branch in the same case (decision 300).
+- When GitHub deletes the base branch of a workspace outside the queue
+  with no open pull request, the Worker moves it to the default branch
+  (decision 304 and retarget decision 1 C). Continue takes the default
+  branch when the merged pull request's base is gone (decision 300).
 - Only an answer of GitHub that the branch does not exist moves the base
   branch. A failed read of GitHub keeps it.
 - The cloud computer follows the move, as
@@ -158,25 +229,31 @@ says.
 
 ## The move in the cloud computer
 
-- The cloud computer first fetches the latest commit of the default branch
-  from GitHub. Only after that fetch does it target the default branch
-  (decision 307).
-- Reason: Changes compare from the merge base. An old copy of the default
+- A move takes the cloud computer to a new base branch. It follows a
+  deleted base, a new default branch, a call of an agent, or a new base of
+  the open pull request. Each new base of a queued workspace also gets a
+  move. Continue and a repository change use their own steps.
+- Each move first fetches the latest commit of the new base branch from
+  GitHub into the cloud computer. Only after that fetch does the cloud
+  computer target the new base branch (decision 307).
+- Reason: Changes compare from the merge base. An old copy of the new base
   branch lacks its newer commits, such as a merge commit of the deleted
   branch. Changes would then show merged work as work of the workspace.
-- [A moved base](github-tokens.md#a-moved-base) says whose GitHub token
+- [A moved base](github-tokens-worker.md#a-moved-base) says whose GitHub token
   the fetch uses, and gives the ways that decision 307 rejected.
 - Until the fetch succeeds, the cloud computer keeps its earlier target.
   Changes and the diffs then still work, against the earlier base branch.
 - One saved retry owns each unfinished move, in the record of the
   workspace and in the cloud computer (decision 308). After each failure,
   it tries again. It waits longer each time, up to a fixed longest wait.
+- A new base branch replaces an unfinished move (decision 308). The cloud
+  computer then fetches and targets only the newest base branch. Reason:
+  the record of the workspace names only that branch.
 - Each resume of the cloud computer also runs an unfinished move. A
   failure then does not stop the resume, and the saved retry stays.
-- The GitHub read that finds the deleted branch saves that retry and
-  changes the record of the workspace. It runs no command in the cloud
-  computer. So a failure in the cloud computer does not fail the GitHub
-  read of the pull request bar.
+- The GitHub read, repository webhook, agent call, or queue step that
+  starts a move saves that retry. The retry runs the cloud command
+  independently, so a cloud failure cannot fail the bar read or the call.
 - Reason: one retry for each move keeps the tries of a long failure few.
   The pull request bar does not depend on the cloud computer.
 - A retry inside the GitHub read was rejected (decision 308). A failure in
@@ -184,28 +261,5 @@ says.
 
 ## The branch of a pull request run
 
-- The run of an opened or pushed pull request creates its branch at the
-  head commit of the event (decision 505 A). When that commit is missing,
-  the branch starts at the newest head of the pull request.
-- The run of a merged pull request creates its branch from the base branch
-  of the pull request.
-- The name of the branch follows the rule of every workspace, as
-  [Create a workspace](create-a-workspace.md#the-branch-and-the-name)
-  says (decision 53).
-- The run pushes to its own branch, unless its prompt says otherwise.
-- A start step names what the run fetches. For an opened or pushed pull
-  request, it names the pull request and the repository, such as "Fetching
-  pull request #482 of storefront".
-- For a merged pull request, the start step names the fetch of the base
-  branch of the pull request.
-- The local work of the pull request bar and of Continue counts no commit
-  of the pull request as unpushed, as
-  [Actions](github-banner.md#actions) and
-  [Local work](continue.md#local-work) say. Reason: those commits are
-  already on GitHub.
-- Archive runs no check for unpushed commits, as
-  [Archive](workspace-life.md#archive) says.
-- Work on the branch of the pull request itself was rejected, both in a
-  new workspace and in a workspace that already has that branch.
-- Reason: two workspaces would then share one branch, or the run would
-  disturb the agent that works there.
+[The branch of a pull request run](pull-request-runs.md#the-branch-of-a-pull-request-run)
+states how the run creates and uses its workspace branch.

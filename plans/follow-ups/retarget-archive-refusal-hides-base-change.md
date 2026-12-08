@@ -1,0 +1,38 @@
+# An archive refusal hides the GitHub base change
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-04, from the branch `calummoore/change-base-branch-e2ho`, review round 2, a new problem of the check of finding 15.
+- **Location:** `worker/github/retarget.ts:75` to `:85`, the base edit inside `checked`. `worker/github/member-github.ts:23` to `:29`, `checked`. `worker/github/merge-access.ts:20` to `:25`, the archive refusal. `worker/features/workspace-retarget.ts:101` and `worker/features/workspace-retarget.ts:114`, the reads of the workspace after the edit. `worker/features/workspace-retarget.ts:158` to `:160`, the notice.
+- **Reason:** The case needs an archive during the few seconds of the GitHub edit, and the pull request on GitHub still shows the new base.
+
+- **Terms:**
+  - **Target change call:** the agent tool `retarget_workspace`, which `retargetWorkspace` in `worker/features/workspace-retarget.ts` runs for the sender of the calling turn.
+  - **Notice:** the optional `notice` text of the reply `AgentWorkspaceResponse` in `crates/cnd-runner-interface/src/tools/workspaces.rs`, which the agent reads with the reply.
+- **Background:**
+  - While the workspace branch has an open pull request, the call changes its base on GitHub with the GitHub token of the sender. `write` at `worker/github/retarget.ts:71` sends the edit inside `checked` of `repositoryMemberGitHub`.
+  - `checked` at `worker/github/member-github.ts:23` runs `authorize()` in a `finally` block after the request. `authorize` reads the workspace with `readMergeWorkspace`. For an archived workspace, that read throws HTTP 409 `workspace_archived`, "This workspace is archived."
+  - Archive runs in the lifecycle queue of the workspace object, and the call sends its edit outside that queue. So a member can archive the workspace while GitHub runs the edit.
+  - In that case GitHub keeps the new base, and the error of `authorize` replaces the result of the edit. The reads of the workspace after the edit, at `worker/features/workspace-retarget.ts:101` and `worker/features/workspace-retarget.ts:114`, give the same refusal.
+  - Only the success path makes the notice "Pull request #N now targets BRANCH.", at `worker/features/workspace-retarget.ts:158` to `:160`.
+  - `docs/protocol/workspace-management.md`, section "The reply and the help", says: "After a change on GitHub, the reply also gives a `notice`. The notice names the pull request and its new base."
+  - The same doc, section "Refusals of a target change", says that the call returns a refusal when the workspace is archived during a successful edit, and that GitHub already has the new base.
+  - An archived workspace does not follow its pull request. Webhooks skip it, at `worker/github/data.ts:29` to `:38`, and the target write refuses it, at `worker/github/base-data.ts:33`.
+  - The CLI in the cloud computer reads only `code` and `message` from an error reply, at `crates/cnd-tools/src/client.rs:193` to `:201`. The error body of the Worker, `ApiErrorBody` at `src/shared/api.ts:30`, has no `notice`.
+  - A sender who loses access in the same window gets HTTP 403 `membership_required`, also with no notice.
+- **Problem:** When a member archives the workspace while GitHub runs the base edit, the call replies only HTTP 409 `workspace_archived`, "This workspace is archived." The reply does not say that the pull request now targets the new branch, although the notice rule asks for that after a change on GitHub.
+- **Impact if no action:** The agent can report that the target change failed, while the open pull request on GitHub now merges into the new branch. Members then learn of the change only on GitHub.
+- **Root question:** How does the agent learn that GitHub took the new base when the workspace is archived during the call?
+- **Options:**
+  - **A.** Keep HTTP 409 `workspace_archived`. When GitHub already took the edit, give the refusal a message that also names the pull request and its new base, such as "This workspace is archived. Pull request #12 now targets release/next." Each CLI shows the message, also an older one. Add a test that archives the workspace during a held edit. Effort: Small.
+  - **B.** Reply HTTP 200 with the notice of the edit, and say in the notice that the workspace is archived. This changes the documented refusal, so it needs the user. Effort: Small.
+  - **C.** Add an optional `notice` to the error body, and give this refusal the notice of the edit. Let the CLI show it after the message. The TypeScript and Rust types change, and an older CLI in a running cloud computer drops the field. Effort: Medium.
+  - **D.** Let Archive wait until the GitHub edit of a running call ends, through a reservation that does not hold the chat queue. The call then ends with its notice before the archive. This changes when Archive runs, so it needs the user. Effort: Medium.
+- **Left out:** Add the notice to the 403 `membership_required` refusal too. That reply goes to a sender who is no longer an active member, so it should give no facts of the org.
+- **Wider fix:** None. Merge and Ready for review also send their write inside `checked`, so an archive during that write gives them the same refusal. Nobody checked whether that misleads a member, so this item covers only the call.
+- **Previous examples:**
+  - HTTP 500 `workspace_target_move_save_failed` reports a partial change in its message: "The target is stored. Try the same target again to move the cloud computer." It is at `worker/features/workspace-retarget.ts:279`.
+  - `pollQueueMerge` at `worker/merge-queue/merge-job.ts:203` finishes a queue merge with a read token, because "A member can lose access after GitHub accepts the write."
+- **Related:** `plans/follow-ups/github-request-in-queue-turn-check.md`, the same code. The call sends its base edit outside the queue turn, so Archive can run during the edit. That item left out one reservation pattern for the writes to GitHub, and option D of this item needs such a reservation.
+- **Recommendation:** A. It meets the refusal rule and the notice rule at once, and each CLI shows it.
+- **Action:** fix after merge, apply A, because the case needs an archive during the edit, and the pull request on GitHub still shows the new base.

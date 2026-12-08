@@ -102,6 +102,14 @@ export class TranscriptBatch {
           changes: event.changes,
         })
         return
+      case 'workspace.target-changed':
+        this.changed = true
+        this.items.put({
+          kind: 'target-changed',
+          id: `target-changed:${event.noteId}`,
+          note: event,
+        })
+        return
       case 'workspace.continued': {
         this.changed = true
         const { displayBranch, displayBaseBranch } = event

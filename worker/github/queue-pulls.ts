@@ -1,5 +1,6 @@
 import { isGitCommitOid } from '../../src/shared/git-commit-oid'
 import type { HttpFetch } from '../env'
+import { branchQuery } from './branch-query'
 import type { GitHubWorkspace } from './contracts'
 import {
   flag,
@@ -82,7 +83,7 @@ function pickOpenPull(
   return { kind: fork ? 'fork' : 'missing' }
 }
 
-export async function readQueuePull(
+export function readQueuePull(
   fetch: HttpFetch,
   token: string,
   workspace: Pick<GitHubWorkspace, 'fullName' | 'repositoryId'>,
@@ -90,17 +91,53 @@ export async function readQueuePull(
   ref = head,
 ): Promise<QueuePullResult> {
   const [owner, name] = workspace.fullName.split('/')
-  let after: string | null = null
-  let fork = false
-  for (;;) {
+  return lookupOpenPull(workspace, head, ref, async (variables) => {
     const data = await graphql(fetch, token, QUEUE_PULL, {
       owner,
       name,
+      ...variables,
+    })
+    return object(data.repository)
+  })
+}
+
+/** Read an open pull request as a member and distinguish lost repository access. */
+export function readMemberOpenPull(
+  fetch: HttpFetch,
+  token: string,
+  workspace: GitHubWorkspace,
+): Promise<QueuePullResult> {
+  return lookupOpenPull(
+    workspace,
+    workspace.branch,
+    workspace.branch,
+    (variables) =>
+      branchQuery(
+        fetch,
+        token,
+        { ...workspace, githubId: workspace.repositoryId },
+        QUEUE_PULL,
+        variables,
+      ),
+  )
+}
+
+async function lookupOpenPull(
+  workspace: Pick<GitHubWorkspace, 'repositoryId'>,
+  head: string,
+  ref: string,
+  readRepository: (
+    variables: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>,
+): Promise<QueuePullResult> {
+  let after: string | null = null
+  let fork = false
+  for (;;) {
+    const repository = await readRepository({
       head,
       after,
       ref: `refs/heads/${ref}`,
     })
-    const repository = object(data.repository)
     if (integer(repository.databaseId) !== workspace.repositoryId)
       throw githubFailure()
     const oid =

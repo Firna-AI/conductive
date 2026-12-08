@@ -20,5 +20,6 @@
 - **Left out:** Push events alone. A local revert produces no push.
 - **Wider fix:** B. A new wait must say what rechecks it.
 - **Previous examples:** Commit `f22adccf5` keeps a lifecycle cleanup pending after a failed schedule. `worker/merge-queue/merge-guards.test.ts` verifies the saved retry after a local revert.
+- **Related:** `plans/follow-ups/pending-webhook-read-skips-queue-wake.md`, the same class. There a GitHub webhook whose workspace read fails skips the queue wake. Option C of this item would also cover that item.
 - **Recommendation:** B. It can wake the queue when the workspace reports a change and keep a fallback for missed events.
 - **Action:** Fix after merge, apply B. The shared file and lifecycle reporting need their own tests.

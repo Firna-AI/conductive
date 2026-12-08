@@ -52,6 +52,18 @@ screen draw them. The child pages:
   the note of Continue in the session. Its variants have the changed files
   that moved to the new branch, and the note of a Continue by another
   member.
+- `app/banner/retargeted` has the note of a new target branch in each
+  session, from retarget decision 5 B of 3 December 2026. Its canonical
+  screen has a call of an agent before the pull request opens: the bar
+  names calummoore/checkout-autocomplete → release/2026.11, and the note
+  at the place of the call says "You changed the target branch to
+  release/2026.11 in", then the session chip of Address autocomplete. Its
+  `by-member` variant has the note of a call of Priya from the second
+  session. Its `pull-request` variant has a call while #482 is open, which
+  gives one note. Its `on-github` variant has a new base of #482 on
+  GitHub: "The target branch changed to release/2026.11 on pull request
+  #482", with a link to GitHub. While a pull request is open, the bar
+  names no target branch.
 - `app/banner/merge-queue` has the bar of a queued workspace, as the next
   part of this page gives.
 

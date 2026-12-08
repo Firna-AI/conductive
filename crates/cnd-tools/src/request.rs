@@ -38,6 +38,9 @@ pub(crate) fn request(call: &Call) -> Result<Request> {
         Call::MoveWorkspace(workspace, input) => {
             write(format!("{}/move", workspace_path(workspace)), input)?
         }
+        Call::RetargetWorkspace(workspace, input) => {
+            write(format!("{}/retarget", workspace_path(workspace)), input)?
+        }
         Call::ArchiveWorkspace(workspace) => {
             write(format!("{}/archive", workspace_path(workspace)), &())?
         }

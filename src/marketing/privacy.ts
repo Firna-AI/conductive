@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 3 December 2026.`,
+  it uses it, and who gets it. Effective date: 4 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -200,7 +200,8 @@ export const privacyDocument: LegalDocument = {
             needs that path to open the file. It also keeps the real name of
             the default branch of each repository, and of the base branch of
             each workspace. Screens hide each exact copy
-            of a secret value in these paths and names. Your browser still gets
+            of a secret value in these paths and names. Copies of a target
+            branch note use the same masked name. Your browser still gets
             the real values, so a secret value can show in the data that your
             browser gets and sends (decision 145).`,
           text`Agent output, start logs, and service logs can show the value

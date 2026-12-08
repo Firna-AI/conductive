@@ -102,6 +102,11 @@ the parts of the chat that draw the transcript.
   The line names the member who changed the repository, "You" to that member, the new repository, and the new branch, with the shared `RepositoryChangedLine`.
   The new branch shows by its label, also in a copy. A note without a label, such as a note of an older Worker, shows the real name.
   The item takes its ID from the new repository and the real new branch. A copy of the session gives the note with no heading.
+- Each `workspace.target-changed` event of a session becomes one `target-changed` item in the same way, as [What the chat shows](../../docs/protocol/chat-and-events.md#what-the-chat-shows) says.
+  The shared `TargetChangedLine` draws it with the words of `targetChangedCopy.ts`. The new target shows by its label, which hides each secret value.
+  A call names the member who sent the message, "You" to that member, and the chip that `SessionLinkText` gives the session of the call. A new base on GitHub names the pull request, as a link that opens it on GitHub in a new tab.
+  The item takes its ID from the note, so a repeat of the note replaces it. It shows at its place also inside a running turn, and it never folds into work.
+  The reader makes a note with a source of an unknown kind unreadable, so the chat skips the whole note and its cursor still moves.
 - Each `capabilities.changed` event of a session becomes one `capabilities-changed` item in the same way, as [Capabilities: what agents learn](../../docs/protocol/capabilities-agents.md#in-the-chat) says.
   The line names the member who changed the capabilities, "You" to that member, and each change of the write, with the shared `CapabilityChangeLine`.
   The item takes its ID from the note, so a repeat of the note replaces it. It shows at its place also inside a running turn, and it never folds into work.

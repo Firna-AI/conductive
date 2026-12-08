@@ -48,6 +48,7 @@ fn name(group: &str, verb: &str) -> Result<Name> {
         ("workspaces", "create") => Name::CreateWorkspace,
         ("workspaces", "rename") => Name::RenameWorkspace,
         ("workspaces", "move") => Name::MoveWorkspace,
+        ("workspaces", "retarget") => Name::RetargetWorkspace,
         ("workspaces", "archive") => Name::ArchiveWorkspace,
         ("repositories", "list") => Name::ListRepositories,
         ("sections", "list") => Name::ListSections,
@@ -87,6 +88,7 @@ fn options(name: Name) -> Vec<&'static str> {
         Name::GetWorkspace | Name::ArchiveWorkspace | Name::ListPreviews => "workspace",
         Name::RenameWorkspace => "workspace name",
         Name::MoveWorkspace => "workspace section parent top-level",
+        Name::RetargetWorkspace => "workspace base-branch",
         Name::ListSessions => "workspace limit offset",
         Name::ReadSession => "workspace session detail start-line start-offset",
         Name::CreateSession => {

@@ -40,6 +40,7 @@ export class FoldItems {
       case 'lost':
         return item.marker.turnId
       case 'continued':
+      case 'target-changed':
       case 'repository-changed':
       case 'capabilities-changed':
         return null

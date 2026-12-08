@@ -1,4 +1,5 @@
 import type { WorkspaceChat } from '../chat/backend'
+import type { createWorkspaceIntegration } from '../chat/workspace-integration'
 import type { AppDependencies, AppEnv } from '../env'
 import { createGitHubStatePort } from '../github/chat-store'
 import type {
@@ -21,6 +22,8 @@ import type { ReceiverStorage } from '../members/receiver-storage'
 import { freshGitHubUserToken } from '../security/github-tokens'
 import type { WorkspaceBaseChanges } from '../lifecycle/workspace-base'
 import { saveRepositoryDefaultChange } from '../lifecycle/repository-default-change'
+import type { ToolWorkspaceRetarget } from '../tools/services'
+import { retargetWorkspace } from './workspace-retarget'
 
 interface ScheduledRead {
   at: number
@@ -38,26 +41,45 @@ export class WorkspaceGitHub {
   private readonly baseChanges: WorkspaceBaseChanges
 
   constructor(
-    storage: ReceiverStorage,
     env: AppEnv,
     dependencies: AppDependencies,
-    chat: WorkspaceChat,
     matches: (id: string) => boolean,
-    alarms: WorkspaceAlarms,
-    baseChanges: WorkspaceBaseChanges,
+    integration: Pick<
+      ReturnType<typeof createWorkspaceIntegration>,
+      'storage' | 'chat' | 'alarms' | 'baseChanges'
+    >,
   ) {
-    this.storage = storage
+    this.storage = integration.storage
     this.env = env
     this.dependencies = dependencies
-    this.chat = chat
+    this.chat = integration.chat
     this.matches = matches
-    this.alarms = alarms
-    this.baseChanges = baseChanges
+    this.alarms = integration.alarms
+    this.baseChanges = integration.baseChanges
+  }
+
+  retarget(
+    input: ToolWorkspaceRetarget,
+    runLifecycle: WorkspaceChat['runLifecycle'],
+  ) {
+    const operation = this.chat.operation(input.workspaceId)
+    return retargetWorkspace(this.env, this.dependencies, input, {
+      storage: this.storage,
+      state: this.stateOf(input.workspaceId),
+      change: (work) => operation.change((view) => work(view.github)),
+      runLifecycle,
+      refresh: (workspace, signal) => this.refresh(workspace, signal),
+      scheduleFresh: (workspace) => this.scheduleFresh(workspace),
+    })
   }
 
   async refresh(workspace: GitHubWorkspace, signal: GitHubRefresh) {
+    if (signal.defer) {
+      await this.scheduleFresh(workspace)
+      return null
+    }
     if (signal.repositoryDefault) {
-      this.stateOf(workspace)
+      this.stateOf(workspace.id)
       await saveRepositoryDefaultChange(
         this.env.DB,
         this.storage,
@@ -72,7 +94,7 @@ export class WorkspaceGitHub {
       this.env.DB,
       workspace,
       signal,
-      this.stateOf(workspace),
+      this.stateOf(workspace.id),
       {
         ...this.dependencies,
         token:
@@ -94,11 +116,11 @@ export class WorkspaceGitHub {
   async stored(
     workspace: GitHubWorkspace,
   ): Promise<GitHubSnapshot | undefined> {
-    return this.stateOf(workspace).stored()
+    return this.stateOf(workspace.id).stored()
   }
 
-  private stateOf(workspace: GitHubWorkspace): WorkspaceGitHubState {
-    if (!this.matches(workspace.id))
+  private stateOf(workspaceId: string): WorkspaceGitHubState {
+    if (!this.matches(workspaceId))
       throw new HttpError(
         404,
         'workspace_not_found',
@@ -107,15 +129,12 @@ export class WorkspaceGitHub {
     this.state ??= new WorkspaceGitHubState(
       createGitHubStatePort(
         this.chat,
-        workspace.id,
-        async (request, delayMs) => {
-          await this.storage.put(
-            `github-refresh:${this.dependencies.randomToken()}`,
-            {
-              at: this.dependencies.now() + delayMs,
-              request,
-            } satisfies ScheduledRead,
-          )
+        workspaceId,
+        async (request, delayMs, id = this.dependencies.randomToken()) => {
+          await this.storage.put(`github-refresh:${id}`, {
+            at: this.dependencies.now() + delayMs,
+            request,
+          } satisfies ScheduledRead)
           await this.schedule()
         },
       ),
@@ -232,15 +251,11 @@ export class WorkspaceGitHub {
     return result
   }
 
-  async scheduleFresh(workspace: GitHubWorkspace): Promise<void> {
-    await this.storage.put(
-      `github-refresh:${this.dependencies.randomToken()}`,
-      {
-        at: this.dependencies.now(),
-        request: { workspace, signal: {} },
-      } satisfies ScheduledRead,
+  scheduleFresh(workspace: GitHubWorkspace): Promise<void> {
+    return this.stateOf(workspace.id).scheduleRefresh(
+      { workspace, signal: {} },
+      0,
     )
-    await this.schedule()
   }
 
   async alarm(): Promise<void> {

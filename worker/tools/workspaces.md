@@ -1,7 +1,7 @@
 # Workspace calls
 
 This page belongs to the [agent workspace tools](README.md). It gives the
-code paths of the workspace get, rename, move, and archive routes, the
+code paths of the workspace get, rename, move, retarget, and archive routes, the
 options of the workspace list, and the replay of a create.
 [Workspace calls](../../docs/protocol/workspace-calls.md) states their
 requirements. [Agent tool access](../../docs/protocol/agent-tool-access.md)
@@ -10,9 +10,8 @@ states the reach, the turn rule, and the rights of the sender.
 [agent-workspaces.ts](../../src/shared/agent-workspaces.ts) holds the path builders
 `agentWorkspacePath` and `agentWorkspacePaths`.
 
-The CLI and the MCP server offer each of these routes, the list options,
-the first session title, and the create request ID, as
-[Workspace tool calls](../../tools/calls.md#workspaces) says.
+[Workspace tool calls](../../tools/calls.md#workspaces) lists the CLI and
+MCP calls, the list options, the first session title, and the create request ID.
 
 ## Routes and access
 
@@ -21,6 +20,7 @@ the first session title, and the create request ID, as
 | Get | `GET /v1/tools/workspaces/<workspaceId>` | `AgentWorkspaceResponse` |
 | Rename | `POST /v1/tools/workspaces/<workspaceId>/rename`, with `name` | `AgentWorkspaceResponse` |
 | Move | `POST /v1/tools/workspaces/<workspaceId>/move`, with a section, a parent target, or both | `AgentWorkspaceResponse` |
+| Retarget | `POST /v1/tools/workspaces/<workspaceId>/retarget`, with `baseBranch` | `AgentWorkspaceResponse` |
 | Archive | `POST /v1/tools/workspaces/<workspaceId>/archive` | `AgentWorkspaceResponse` |
 
 - `workspace-routes.ts` matches these fixed routes. A read allows only GET,
@@ -105,6 +105,26 @@ states the rule.
   section, or in its shown section. A target equal to the current place
   changes nothing. [Parent changes](../../docs/protocol/parent-changes.md)
   states the placement rules and errors.
+
+## Retarget
+
+- [Change the target branch](../../docs/protocol/workspace-management.md#change-the-target-branch)
+  states the rights, errors, and reply.
+- [workspace-write-composition.ts](workspace-write-composition.ts) sends
+  the request to `retargetWorkspace` on the target workspace object.
+  It uses the sender and session of the stored calling turn.
+- [workspace-retarget.ts](../features/workspace-retarget.ts) checks the
+  member, workspace, and lifecycle state in the GitHub refresh queue.
+  [retarget.ts](../github/retarget.ts) checks the branch and reads the
+  open pull request with the sender's GitHub access. It edits the pull
+  request with that access when its base needs to change.
+- The call writes the target record, then saves the move and chat notes
+  together before it refreshes the GitHub state. A scheduled GitHub read
+  finishes that save after an interruption. If GitHub cannot finish the
+  refresh, the object schedules another read. A fresh read can recover
+  from a lost GitHub write reply.
+- For a queued workspace, the object delegates the record and move to the
+  existing [merge queue leave](../../docs/protocol/merge-queue.md#leaving-the-queue).
 
 ## Archive
 

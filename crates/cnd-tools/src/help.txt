@@ -10,6 +10,7 @@ conductive workspaces create --repository ID --message TEXT
   [--start-branch BRANCH] [--base-branch BRANCH]
 conductive workspaces rename --name TEXT [--workspace ID]
 conductive workspaces move [--section ID] [--parent ID | --top-level] [--workspace ID]
+conductive workspaces retarget --base-branch BRANCH [--workspace ID]
 conductive workspaces archive [--workspace ID]
 conductive repositories list
 conductive sections list
@@ -79,6 +80,13 @@ The tree joins its parent's section. Another --section gives a notice.
 A target equal to the current place changes nothing.
 The Worker refuses loops and moves past depth 3, including archived links, without changes.
 A section-only move of a nested row moves nothing and gives a notice naming the top-level workspace to move.
+
+Workspace retarget sets the target branch for pull requests and Changes.
+It needs an active calling turn. Every member can use it for any workspace in this org.
+If the workspace branch has an open pull request, the call changes its base on GitHub as the turn sender.
+The cloud computer targets the new branch after it fetches that branch.
+Until then, use gh pr create --base BRANCH to open a pull request to the new target.
+
 Session create uses the turn sender's default model and effort.
 Creates run fast only with --fast true, for a marked model.
 Send keeps the session's choice when omitted. --fast false turns fast mode off.

@@ -9,6 +9,7 @@ export type TurnItem = Exclude<
       | 'user'
       | 'lost'
       | 'continued'
+      | 'target-changed'
       | 'repository-changed'
       | 'capabilities-changed'
       | 'wake'

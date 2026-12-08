@@ -1,4 +1,5 @@
 import type { HttpFetch } from '../env'
+import type { GitHubSnapshot } from '../github/contracts'
 import {
   getPullRequestStack,
   listPullRequestStacks,
@@ -56,6 +57,30 @@ export async function readStackPrefix(
   const open = openStackLayers(stack)
   const end = open.findIndex((layer) => layer.number === pullNumber) + 1
   return { number: stack.number, layers: open.slice(0, end) }
+}
+
+export async function readStackBelow(
+  snapshot: GitHubSnapshot,
+  previous: GitHubSnapshot | undefined,
+  read: (() => ReturnType<typeof readStackPrefix>) | undefined,
+) {
+  const { banner, pullBaseBranch } = snapshot
+  if (
+    !banner.pullRequest ||
+    banner.state === 'closed' ||
+    banner.state === 'merged'
+  )
+    return undefined
+  if (read) {
+    const prefix = await read().catch(() => undefined)
+    if (prefix !== undefined)
+      return prefix?.layers.slice(0, -1).map(({ number }) => number) ?? []
+  }
+  if (
+    previous?.banner.pullRequest?.number === banner.pullRequest.number &&
+    previous.pullBaseBranch === pullBaseBranch
+  )
+    return previous.stackBelow
 }
 
 function matchesEntry(entry: QueueEntry | undefined, layer: GitHubStackLayer) {

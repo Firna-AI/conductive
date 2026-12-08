@@ -2,6 +2,7 @@ import { barConversationKeys } from './barConversations'
 import { capabilityConversationKeys } from './capabilityConversations'
 import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
+import { targetConversationKeys } from './targetConversations'
 import { explanationConversationKeys } from './explanationChats'
 import { wakeConversationKeys } from './wakeConversations'
 import { waitingConversationKeys } from './waitingConversations'
@@ -89,6 +90,7 @@ export const conversationKeys = [
   'chat-links-sent',
   'chat-links-in-work',
   ...barConversationKeys,
+  ...targetConversationKeys,
   ...secretConversationKeys,
   ...secretValueConversationKeys,
   ...capabilityConversationKeys,

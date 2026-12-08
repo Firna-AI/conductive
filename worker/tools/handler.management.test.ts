@@ -36,4 +36,13 @@ it('routes management requests and list/create options through the handler', asy
     )
     expect(await response.json(), item.name).toMatchObject(item.reply)
   }
+  expect(fixture.services.writeWorkspace).toHaveBeenCalledWith({
+    kind: 'retarget',
+    orgId: 'org-a',
+    workspaceId: 'teammate-workspace',
+    baseBranch: 'release/next',
+    senderUserId: 'teammate',
+    callerWorkspaceId: 'calling-workspace',
+    callerSessionId: 'calling-session',
+  })
 })

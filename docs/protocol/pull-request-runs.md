@@ -107,3 +107,31 @@ says.
 - The line under the header of the run workspace and the row of the run
   link to the pull request on GitHub. Reason: the members see which pull
   request started the run.
+
+## The branch of a pull request run
+
+- The run of an opened or pushed pull request creates its branch at the
+  head commit of the event (decision 505 A). When that commit is missing,
+  the branch starts at the newest head of the pull request.
+- The run of a merged pull request creates its branch from the base branch
+  of the pull request.
+- The name of the branch follows the rule of every workspace, as
+  [Create a workspace](create-a-workspace.md#the-branch-and-the-name)
+  says (decision 53).
+- The run pushes to its own branch, unless its prompt says otherwise.
+- A start step names what the run fetches. For an opened or pushed pull
+  request, it names the pull request and the repository, such as "Fetching
+  pull request #482 of storefront".
+- For a merged pull request, the start step names the fetch of the base
+  branch of the pull request.
+- The local work of the pull request bar and of Continue counts no commit
+  of the pull request as unpushed, as
+  [Actions](github-banner.md#actions) and
+  [Local work](continue.md#local-work) say. Reason: those commits are
+  already on GitHub.
+- Archive runs no check for unpushed commits, as
+  [Archive](workspace-life.md#archive) says.
+- Work on the branch of the pull request itself was rejected, both in a
+  new workspace and in a workspace that already has that branch.
+- Reason: two workspaces would then share one branch, or the run would
+  disturb the agent that works there.

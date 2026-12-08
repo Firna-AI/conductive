@@ -52,14 +52,21 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       its sessions. The old branch, its pull request, and the files in
       the folder of the old repository stay. Its base follows the new
       repository's default branch, also after a later rename.`,
-    paragraph`For a workspace outside the merge queue, ${productName}
-      fetches the default branch if GitHub deletes its base or changes the
-      default branch it follows. The cloud computer uses the new base only
-      after that fetch succeeds. When no member starts the move, the fetch
-      uses the workspace owner's GitHub token. This includes moves from
-      GitHub events, automatic retries, and resumes of stopped cloud
-      computers. A merge queue base fetch also uses the workspace owner's
-      GitHub token. The token enters the cloud computer during the fetch.
+    paragraph`Outside the merge queue, a workspace with an open pull
+      request follows that pull request's base on GitHub. An archived
+      workspace keeps its stored base when the pull request's base changes.
+      The first GitHub read after Restore follows the pull request if it
+      is still open. If GitHub deletes the base while no pull request is
+      open, ${productName} moves the base to the repository's default
+      branch. A workspace that
+      targets the default branch also follows changes to that default.
+      The merge queue sets the base of each queued workspace.`,
+    paragraph`When an agent, a GitHub change, or the queue moves the base,
+      the cloud computer fetches the new base with the workspace owner's
+      GitHub token. The cloud computer uses the new base after the fetch
+      succeeds. The same token serves automatic retries and resumes of
+      stopped cloud computers. The token enters the cloud computer
+      during the fetch.
       Programs and members with terminal access can read it while the
       fetch runs.`,
     paragraph`The agent actions in the pull request bar and Merge latest
@@ -68,7 +75,12 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       note that names who used Continue and the branches. It also keeps
       a note that names who changed the repository of a workspace, the
       new repository, and the new branch. It also keeps a note that names
-      who changed the capabilities of a workspace, and what changed.`,
+      who changed the capabilities of a workspace, and what changed.
+      Outside the merge queue, each session keeps a note when an agent
+      changes the target branch or the workspace follows a new pull
+      request base on GitHub. The note names the new target and links to
+      the agent's session or the pull request. For an agent's change, the
+      note also names the member whose message started the turn.`,
     paragraph`You keep any rights that you have in your repositories,
       files, messages, and other content. You give the operator
       permission to store, copy, process, and transmit that content as

@@ -12,6 +12,9 @@ export const barPaths = {
   continueFailed: 'app/banner/continue/failed',
   continueWaits: 'app/banner/continue/waits',
   continued: 'app/banner/continued',
+  /** A call of an agent that changed the target branch, and its note. */
+  retargeted: 'app/banner/retargeted',
+  retargetedPullRequest: 'app/banner/retargeted/pull-request',
   /** The message that each agent action sends, in the chat. */
   sent: {
     'fix-checks': 'app/banner/sent',
