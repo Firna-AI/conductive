@@ -93,12 +93,47 @@ optional field, skipped when absent:
   - `steps: number`: the tool calls of the sub-agent and its nested
     sub-agents, a non-negative safe integer.
   - `activity: string | null`: the current step, such as "Reading
-    src/app.ts". Capped like the detail, filtered like the detail.
+    src/app.ts". Filtered like the detail. The Worker keeps at most 256
+    bytes of it.
   - `startedAt: number`: Unix milliseconds.
   - `endedAt: number | null`: Unix milliseconds, set at the end.
 
-The exact names and the cap can change in Milestone 3. Record a change
-here.
+Milestone 3 kept these names. `ToolProgress` lives in
+`crates/cnd-runner-interface/src/tool_progress.rs`. My calls, 2026-12-08:
+
+- `startedAt` and `endedAt` use the crate's `Timestamp`, as every other
+  wire date does. Their TypeScript type stays `number`.
+- With complete tool details, the runner sends the activity whole after its
+  own filter, and the Worker cuts it after its filters. Otherwise the runner
+  keeps the prefix that fits `TOOL_DETAIL_MAX_BYTES`, as for the detail.
+  Reason: a cut before the Worker filter can leave the start of a secret
+  value, as [Tool detail secrets](../docs/protocol/tool-detail-secrets.md)
+  says.
+- The Worker cuts an activity over its limit and does not refuse it.
+  Reason: no new rejection, and the runner can send it whole.
+- The Worker leaves out a progress that it cannot read, with the warning
+  `tool_progress_invalid`, and keeps the tool update. The app reader also
+  leaves it out. Reason: the call line is still right without it, as for
+  the speed of a turn end.
+- The private `tool.detail.part` path filters and cuts the activity of its
+  start tool, and the cleanup of an ended temporary value masks the saved
+  activity, as both do for the target.
+- History compaction treats a progress update as any running tool update.
+  The first position of an ended call now keeps no progress, as it keeps no
+  detail. The final update holds the newest progress. While a call runs,
+  the history keeps each of its progress updates.
+
+Design call of the orchestrator, 2026-12-08: after its filters, the Worker
+keeps the longest prefix of the activity that fits
+`TOOL_ACTIVITY_MAX_BYTES`, 256 bytes. It normalizes and counts the text as
+the detail, and gives no omitted count. The runner keeps its own rule above.
+Reason: the current step is one line, and each progress update is a stored
+event. The limit of the detail, 64 KiB, was rejected, because one line needs
+no more. A runner cut at 256 bytes was rejected, because a cut before the
+Worker filter can leave the start of a secret value. The protocol page was
+new on this branch, an agent wrote its old limit, and no user decision
+covered it. The new limit is in the protocol page and in
+[Event limits](../runner/event-limits.md).
 
 Contract owners:
 
@@ -163,13 +198,13 @@ Depends on: 2
 Add the field from the runner interface to the app reader, without any
 producer yet.
 
-- [ ] Add `ToolProgress` and the optional `progress` field in
+- [x] Add `ToolProgress` and the optional `progress` field in
       `cnd-runner-interface`. Regenerate the TypeScript.
-- [ ] Runner: filter and cap the activity text, as the detail.
-- [ ] Worker: parse, limit, and store the field. History compaction keeps
+- [x] Runner: filter and cap the activity text, as the detail.
+- [x] Worker: parse, limit, and store the field. History compaction keeps
       working.
-- [ ] App: `readTool` reads the optional field.
-- [ ] Tests for each layer. Rust checks and the targeted tests pass.
+- [x] App: `readTool` reads the optional field.
+- [x] Tests for each layer. Rust checks and the targeted tests pass.
 
 ## Milestone 4: Claude progress
 
@@ -179,6 +214,9 @@ Depends on: 3
       the call through `tool_use_id` of `task_started`.
 - [ ] Map `task_progress` to the progress field, with the 10-second
       throttle. Count nested sub-agents through `parent_task_id`.
+- [ ] `readOutput` in `runner/sdk-helper/src/read-output.ts` reads the
+      optional `progress` of a tool event. Today it copies only the older
+      tool fields, so a round trip in a helper test drops the progress.
 - [ ] End the line at `task_notification`: done, failed, or stopped, with
       `endedAt`.
 - [ ] Keep a background command line running until its task ends, with no

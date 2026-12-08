@@ -57,10 +57,15 @@ keeps the prefix after its own filter. A detail that fits stays one
 events that each fit the envelope. Only the first part carries the tool
 metadata. `EventStore::append_batch` saves all parts of one update in one
 write. The link starts without that support, keeps an accepted support
-across reconnects, and replaces it at each `welcome`. The shared credential filter keeps tokens in process
+across reconnects, and replaces it at each `welcome`. The activity of a
+tool progress follows the same support. It goes whole when the `welcome`
+accepts complete tool details, and the Worker keeps its own shorter prefix
+after its filter. Otherwise this crate keeps the prefix that fits the
+detail limit, with no omitted count. The shared credential filter keeps tokens in process
 memory. It masks each whole token and each run of at least 21 characters of
 a token. It holds streamed text that can still grow into either, and
-preserves operational paths and file contents. Report labels use the same
+preserves operational paths and file contents. It filters the activity of a
+tool progress as it filters the tool detail. Report labels use the same
 filter before byte limits.
 
 The socket accepts HTTPS or WSS endpoints and uses rustls with public roots.
@@ -366,8 +371,8 @@ and connection drops. It does not run the Worker.
 - [sweep.rs](src/skills/sweep.rs): the background sweep reclaims retired copies and crash leftovers.
 - [git.rs](src/skills/git.rs): `CleanGit` owns credential-free Git children and their time limit.
 - [runner_command.rs](../cnd-cli/src/runner_command.rs): the CLI makes the process-start ID once, and composes the full runner and signal handling.
-- [limits.rs](src/limits.rs): `bound_event` applies serialized chat excerpts.
-- [tool_detail.rs](src/link/tool_detail.rs): `prepare` keeps a fitting tool detail whole, or splits a longer complete source into private parts that each fit the envelope.
+- [limits.rs](src/limits.rs): `bound_event` applies serialized chat excerpts, and `bound_activity` cuts the activity of a tool progress.
+- [tool_detail.rs](src/link/tool_detail.rs): `prepare` keeps a fitting tool detail whole, or splits a longer complete source into private parts that each fit the envelope. It cuts the activity only without complete tool details.
 - [commands.rs](src/json/commands.rs): `workspace_message` repairs and validates command JSON.
 - [service.rs](src/repository/service.rs): `Repository` supplies scans, reads, diffs, and checkpoints.
 - [open.rs](src/repository/open.rs): `verified_file` checks containment through the opened descriptor for file tabs and HTTP.

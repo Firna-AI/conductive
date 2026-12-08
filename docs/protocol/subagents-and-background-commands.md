@@ -1,6 +1,6 @@
 # Subagents and background commands
 
-Status: no part of this page is built yet. [The progress field milestone](../../plans/sub-agent-progress.md#milestone-3-the-progress-field), [the Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress), [the Codex progress milestone](../../plans/sub-agent-progress.md#milestone-5-codex-progress), and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build the progress line of a subagent. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build the running line of a background command. [The app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) builds the spinner on a closed run. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the Codex progress milestone](../../plans/sub-agent-progress.md#milestone-5-codex-progress) build the Stopped end of a call when its turn ends.
+Status: only the limit and the filters of the current step are built. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress), [the Codex progress milestone](../../plans/sub-agent-progress.md#milestone-5-codex-progress), and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build the progress line of a subagent. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) build the running line of a background command. [The app milestone](../../plans/sub-agent-progress.md#milestone-6-the-progress-line-in-the-app) builds the spinner on a closed run. [The Claude progress milestone](../../plans/sub-agent-progress.md#milestone-4-claude-progress) and [the Codex progress milestone](../../plans/sub-agent-progress.md#milestone-5-codex-progress) build the Stopped end of a call when its turn ends.
 
 This page belongs to [Chat and events](chat-and-events.md). It holds the
 requirements and the decisions in force for the line of a tool call whose
@@ -38,8 +38,14 @@ for background work, as [Background work](background-work.md) says.
   the duration, such as "14 steps · 27m 28s". The call line gives its usual
   end, such as Failed.
 - The current step is the text that the agent program gives. No model
-  writes it. It has the limit of the detail of a tool call, and the same
-  filters, as [Tool detail secrets](tool-detail-secrets.md) says.
+  writes it. It has the same filters as the detail of a tool call, as
+  [Tool detail secrets](tool-detail-secrets.md) says.
+- After those filters, the chat keeps the longest start of the current step
+  that fits 256 bytes. The count is that of the detail of a tool call in
+  [The agent runner](agent-runner.md#the-agent-runner). The cut never splits
+  a character, and nothing counts the rest. Reason: the current step is one
+  line, and each change of the progress is a stored event. The 64 KiB
+  limit of the detail was rejected, because one line needs no more.
 - The progress of a call changes at most once in 10 seconds, apart from
   its start and its end. Reason: each change is a stored event.
 - A subagent of a Codex turn gets the same call line, with the target

@@ -1,8 +1,9 @@
 import type { RunnerEventEnvelope } from '../../src/shared/generated/RunnerEventEnvelope'
 import type { RunnerToolDetailPart } from '../../src/shared/generated/RunnerToolDetailPart'
 import { TOOL_DETAIL_MAX_BYTES } from '../../src/shared/chat-events'
-import { jsonBytes } from '../../src/shared/event-limits'
+import { boundToolActivity, jsonBytes } from '../../src/shared/event-limits'
 import { filterSecretText } from '../../src/shared/secret-text'
+import { filterTool } from '../../src/shared/tool-fields'
 import type { AppEnv } from '../env'
 import { randomToken } from '../security/crypto'
 import { counter, invalidInput } from './inputs'
@@ -33,17 +34,14 @@ export async function filterToolDetail(
 ): Promise<FilteredRunnerOutput> {
   const part = input.event
   const values = [...activeValues]
+  const filterText = (text: string) => filterSecretText(text, true, values).text
   let state: ToolDetailState
   if (part.partNumber === 1) {
     if (!part.start) return invalidInput()
     state = {
       sessionId: part.start.sessionId,
       turnId: part.start.turnId,
-      tool: {
-        ...part.start.tool,
-        detail: null,
-        target: filterSecretText(part.start.tool.target, true, values).text,
-      },
+      tool: filterTool({ ...part.start.tool, detail: null }, filterText),
       occurredAt: input.occurredAt,
       through: input.eventNumber - 1,
       partNumber: 0,
@@ -107,26 +105,22 @@ export async function filterToolDetail(
   }
   state.through = input.eventNumber
   state.partNumber = part.partNumber
+  const tool =
+    part.finalPart && part.partNumber !== 1
+      ? filterTool(state.tool, filterText)
+      : state.tool
   const event = {
     type: 'tool.updated' as const,
     sessionId: state.sessionId,
     turnId: state.turnId,
-    tool: {
-      ...state.tool,
-      target:
-        part.finalPart && part.partNumber !== 1
-          ? filterSecretText(state.tool.target, true, values).text
-          : state.tool.target,
-      detail,
-      omittedDetailBytes: omitted,
-    },
+    tool: boundToolActivity({ ...tool, detail, omittedDetailBytes: omitted }),
   }
   return {
     events: part.finalPart
       ? [{ ...input, occurredAt: state.occurredAt, event }]
       : [],
     privateContext: event,
-    filterLabel: (text) => filterSecretText(text, true, values).text,
+    filterLabel: filterText,
     save: async () => {
       if (part.finalPart) {
         await saveToolDetail(env, transaction, input.streamId, undefined)

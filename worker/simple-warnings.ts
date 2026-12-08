@@ -57,6 +57,8 @@ export const SIMPLE_WARNINGS = {
   marketing_site_unavailable: 'The built marketing site is not available.',
   turn_speed_invalid:
     'A turn end had a speed that the Worker does not know. It counts as standard speed.',
+  tool_progress_invalid:
+    'A tool update had a progress that the Worker cannot read. The update was kept without it.',
   github_app_slug_invalid:
     'GITHUB_APP_SLUG is not a GitHub App slug. The install link uses the default slug.',
   github_installation_status_failed:
