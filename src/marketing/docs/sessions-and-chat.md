@@ -97,6 +97,8 @@ Undo takes the chip off, and the pasted text does not come back.
 To keep the text in the message, paste it in smaller parts.
 
 Each file can be up to 1 GB.
+A message can hold only files, with no text.
+This also works for the first message of a new workspace.
 Wait for uploads to finish before you send.
 If an upload fails, use **Try again** or remove its chip.
 Removing a chip takes its file off the draft.

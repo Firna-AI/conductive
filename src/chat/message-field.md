@@ -53,7 +53,7 @@ that those chips show, from the attach to the send.
 - A composer can give the field the files of its draft as `files`, a
   `FieldFiles`. Only a field with `files` reads marks and shows the chips
   of attached files.
-  [The chip in the field](../../docs/protocol/message-attachments.md#the-chip-in-the-field)
+  [The chip in the field](../../docs/protocol/message-field-files.md#the-chip-in-the-field)
   states the requirements of these chips. The chat and both New workspace
   composers give `files` for the whole life of each draft, as
   [The sources](draft-files.md#the-sources) says. The chat gives
@@ -123,7 +123,7 @@ that those chips show, from the attach to the send.
   file then stays text.
 - With `files` and `onAttach`, a large paste of other plain text becomes
   an attached file, as
-  [Large pastes](../../docs/protocol/message-attachments.md#large-pastes)
+  [Large pastes](../../docs/protocol/message-field-files.md#large-pastes)
   says. `pasted-text.ts` holds the limits and the name of the file.
   `ClipboardPlugin` calls `onAttach` with the file, as a pick of the
   composer attaches its files, and puts the chip of each returned ID in
@@ -156,7 +156,7 @@ that those chips show, from the attach to the send.
   a portal, such as the menu of a tab, reaches the column through React
   but is not on its element, so the column leaves it to the guard. While
   no box shows, the column takes no drag.
-  [Drops](../../docs/protocol/message-attachments.md#drops) states the
+  [Drops](../../docs/protocol/message-field-files.md#drops) states the
   requirements.
 - At the drop, `droppedItems` of [`file-drags.ts`](../app/file-drags.ts)
   gives the items in their order. An item whose entry is a directory is a

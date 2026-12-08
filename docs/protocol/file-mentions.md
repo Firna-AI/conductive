@@ -166,7 +166,7 @@ and the highlight of [The list](#the-list).
   `@"docs/My notes.md"`.
 - The mention of an attached file is `@` and the copy path of the file,
   such as `@.context/attachments/<digest>/a.png` (decision 262 D).
-  [The send](message-attachments.md#the-send) states where the composer
+  [The send](message-field-files.md#the-send) states where the composer
   writes it.
 - A mention starts at the start of the text, or after a space or a line
   break. Where the chat reads Markdown marks, as in an answer, a mention
@@ -199,7 +199,7 @@ and the highlight of [The list](#the-list).
 
 ## Chips of attached files
 
-- [The chip in the field](message-attachments.md#the-chip-in-the-field)
+- [The chip in the field](message-field-files.md#the-chip-in-the-field)
   states the chip of an attached file in the message field. This section
   states its chip in a sent message.
 - A mention in a sent message whose path is the copy path of one of its
