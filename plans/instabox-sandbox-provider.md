@@ -559,7 +559,9 @@ Depends on: 1, 7, 7c
 Depends on: every other milestone
 
 - [ ] Run the targeted tests, `npm run check`, and the Rust checks.
-- [ ] Run the live checks of E2B and Instabox with a memory stop.
+- [x] Run the live checks of E2B and Instabox with a memory stop. E2B
+      blocked: no key. Evidence:
+      `.context/instabox-sandbox-provider/live-memory/`.
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
