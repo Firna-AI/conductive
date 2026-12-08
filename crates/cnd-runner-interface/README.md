@@ -172,6 +172,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [Session watches](src/tools/session_watches.rs) defines watch requests, replies, terminal states, and Worker wake notices with their hidden message identity.
 - [Workspace calls](src/tools/workspaces.rs) defines parent-aware requests, list entries, details, and notices.
 - [Secret contracts](src/tools/secrets.rs) defines the legacy Worker list, run input, grants, and non-printable values.
+- [Image contracts](src/tools/images.rs) defines the JSON request part and the base64 PNG reply for the Worker image route.
 - [Secret results](src/tools/secret_results.rs) defines printable command output and tool outcomes.
 - [Workspace records](src/tools/workspace_types.rs) defines the app's workspace record with its nullable parent ID and its optional archived computer.
 - [Merge queue records](src/tools/merge_queue.rs) defines the list entry, the bar state, the merge and re-order requests, and the leave notice.

@@ -63,7 +63,9 @@ each feature.
   have: changed files that are not committed, also untracked files, and
   commits that no remote branch holds.
 - **Sender:** the person who sent the message of a turn. The GitHub token
-  and the Mac requests of the turn belong to its sender. The turn runs on
+  and the Mac requests of the turn belong to its sender. The
+  [image login](protocol/image-calls.md#terms) of the sender pays for the
+  images of the turn. The turn runs on
   the login of its session, which can belong to another member or to the
   org. A turn that a late answer to a secret request starts has the sender
   of the turn that asked, as

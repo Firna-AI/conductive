@@ -50,8 +50,8 @@ describe('the org login of an agent on the account and in Get started', () => {
     expect(rows).toEqual([
       [`Claude Connect ${line}`, 'Codex Connect'],
       [
-        `Claude Connected Subscription token Remove ${line} Let other members use this login Their messages in your sessions start a new session.`,
-        'Codex Connected API key Remove Let other members use this login Their messages in your sessions use this login.',
+        `Claude Connected Subscription token Remove ${line} Let other members' messages use this login Their messages in your sessions start a new session. Agents in turns you start can still use this login when another member's message asks.`,
+        "Codex Connected API key Remove Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks, for example to make images.",
       ],
     ])
   })

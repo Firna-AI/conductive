@@ -75,6 +75,7 @@ impl Session {
             credential,
             commit_author,
             turn_id,
+            image_tool,
             ..
         } = &turn.first;
         turn.skills_lease = self.skills.current();
@@ -129,6 +130,7 @@ impl Session {
                     .workspace_token
                     .clone(),
                 turn_id: turn_id.clone(),
+                image_tool: *image_tool,
             },
             background_note_ids: turn.notes.iter().cloned().collect(),
         };

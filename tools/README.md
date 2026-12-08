@@ -1,10 +1,11 @@
 # Workspace CLI and MCP server
 
-The Rust program `conductive` provides 27 Worker tools and five local service
+The Rust program `conductive` provides 28 Worker tools and five local service
 tools as CLI commands and as a stdio MCP server. It manages workspaces,
 sessions, messages, sections, and private port previews. It lists repositories and models.
 It can ask to run a command on the active turn sender's connected Mac.
 It lists org secrets and runs a command with approved values in its environment.
+It makes PNG images with the turn sender's Codex login.
 [Workspace tool calls](calls.md) gives each call with its options and replies.
 
 The Worker calls use fixed machine routes under `/v1/tools/`.
@@ -51,6 +52,7 @@ conductive mcp
 conductive mac run --command 'pwd' --folder '/Users/me/project' --reason 'Check the local folder'
 conductive secrets list
 conductive secrets run --secret API_TOKEN --reason 'Deploy the service' -- ./deploy
+conductive images generate --prompt 'A red cube on a wooden table'
 ```
 
 The CLI writes one JSON response to stdout, except for `secrets run`.
@@ -85,6 +87,8 @@ The runner supplies these values in the process environment:
 | `CONDUCTIVE_MACHINE_ORIGIN` | The machine origin with no path, `https://api.conductive.build` in production |
 | `CONDUCTIVE_WORKSPACE_TOKEN` | The calling workspace's runtime token |
 | `CONDUCTIVE_TURN_ID` | The `turnId` of the active runner command |
+| `CONDUCTIVE_IMAGE_TOOL` | `1` when the turn has a Codex login that can make images |
+| `CONDUCTIVE_REPOSITORY_DIR` | The repository folder for default image paths |
 
 An explicitly supplied runtime value takes precedence over the saved
 `/run/ascii-secrets/env.sh` value. Only an absent value uses that file.
@@ -100,7 +104,8 @@ Every read needs only the workspace token.
 
 ## MCP
 
-The stdio server exposes the 27 Worker calls of [the call table](calls.md#the-calls).
+The stdio server exposes the 28 Worker calls of [the call table](calls.md#the-calls).
+It lists `generate_image` only when the image tool flag is `1`.
 Their fields take the values of the CLI options.
 Their optional `workspaceId` defaults to the caller.
 The ID fields name the calls or links that supply their values.
@@ -115,6 +120,8 @@ It never copies an unknown offered revision into its reply.
 The client must finish initialization before it calls a tool.
 Each stdout line contains one JSON-RPC message.
 Notifications produce no replies.
+`notifications/cancelled` cancels the matching pending `generate_image` call.
+End of stdin cancels all pending image calls and lets other calls finish.
 Tool failures return `isError: true`.
 Malformed protocol requests return JSON-RPC errors.
 The MCP server reads no message file. Its message fields take the text.
@@ -189,6 +196,19 @@ MCP preserves the status, `requestId`, and message, with `isError: true`.
 No command output or exit status goes back to the Worker.
 See [Secret variables](../docs/protocol/secret-variables.md) and
 [Secret requests](../docs/protocol/secret-requests.md).
+
+## Images
+
+Use `images generate` or `generate_image` to make one PNG with an OpenAI
+image model. The default, `gpt-image-2.6-sunburst`, suits detailed work.
+For fast iteration, pass `--model gpt-image-2.6-flare`, or set the MCP
+field `model` to that name. When OpenAI does not offer a model for the
+login, the error names that model. Try the other model then.
+The call needs an active turn. The sender's Codex login pays for the
+image. A call can take several minutes.
+The reply gives the absolute path and pixel dimensions of the saved image.
+Show the image in your answer as a Markdown image with that path.
+See [Image generation](calls.md#image-generation) for the options and reply fields.
 
 ## Mac commands
 

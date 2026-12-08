@@ -1,0 +1,55 @@
+# Five docs passed their length target
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, which touched these docs and split none.
+- **Location:** `docs/protocol/isolation.md`, `docs/protocol/model-gateway-requests.md`, `docs/architecture/protocol-docs.md`, `docs/architecture/components.md`, and `docs/protocol/image-calls.md`.
+- **Reason:** The split moves whole sections and changes no requirement, and the image call branch kept its scope to the image call.
+
+- **Terms:**
+  - **Protocol doc:** a doc under `docs/protocol/` that holds the requirements and the decisions in force for one area.
+  - **Protocol docs index:** `docs/architecture/protocol-docs.md` and its child pages `protocol-docs-chat.md` and `protocol-docs-workspaces.md`. They list each protocol doc and its linked pages.
+  - **Stub section:** a short section that keeps the heading of a moved section and links to its new page. Each old link to that heading then still works.
+- **Background:**
+  - The `documentation` skill says: "Keep each doc short, about 250 lines. When you touch a doc that passes the target, split it into linked pages in the same change." Architecture docs have the same target.
+  - On 2026-12-05, the branch that added the image call grew these docs and split none:
+    - `docs/protocol/isolation.md`: from 265 to 270 lines.
+    - `docs/protocol/model-gateway-requests.md`: from 254 to 258 lines.
+    - `docs/architecture/protocol-docs.md`: from 273 to 276 lines.
+    - `docs/architecture/components.md`: from 249 to 253 lines.
+    - `docs/protocol/image-calls.md`: a new doc of 253 lines.
+  - In `isolation.md`, "What a sandbox holds" has 30 lines and "What the workspace tools reach" has 48. `docs/protocol/agent-tool-access.md` and `docs/protocol/services.md` link to the second. One plan links to the first.
+  - In `isolation.md`, "Agent logins in a sandbox" has 92 lines with its subsection "Turn tokens in a sandbox", and 20 files link to it.
+  - In `model-gateway-requests.md`, "Own endpoints" has 38 lines, and five files link to it. "Streams" has 68 lines, and six files link to it.
+  - In `protocol-docs.md`, the entry "Access and security" and its child entries have 56 lines. The entries "Workspaces and sandboxes" and "Chat and events" already moved their child entries to the child pages.
+  - In `components.md`, "Sandbox providers" has 34 lines, and no file links to it. "Sandbox software" already moved to `docs/architecture/sandbox-software.md`, with a stub section. `docs/architecture.md` links both pages.
+  - In `image-calls.md`, "Inputs and limits" has 34 lines and "The upstream" has 37.
+  - The same branch also grew `docs/protocol/agent-tools.md` and `docs/protocol/tokens-and-secrets.md`. Other items hold those two docs, as **Related** says.
+- **Problem:** Five docs pass the length target, and the branch that touched them split none.
+- **Impact if no action:** Readers must scan long docs to find one rule. Each later change to these docs meets the split rule again.
+- **Root question:** How do these five docs get back to about 250 lines without a change of any requirement?
+- **Options:**
+  - **A.** Move one cohesive part of each doc to a new linked page, and keep a stub section at each old heading. Measure each doc again first, because other changes move the counts.
+    - `isolation.md`: "What a sandbox holds" and "What the workspace tools reach", to a page such as `docs/protocol/sandbox-reach.md`. The doc then has about 200 lines.
+    - `model-gateway-requests.md`: "Own endpoints", to a page such as `docs/protocol/model-gateway-own-endpoints.md`. The doc then has about 225 lines.
+    - `protocol-docs.md`: the child entries of "Access and security", to a child page such as `docs/architecture/protocol-docs-access.md`. The index then has about 225 lines.
+    - `components.md`: "Sandbox providers", to a page such as `docs/architecture/sandbox-providers.md`, and link it from `docs/architecture.md`. The doc then has about 225 lines.
+    - `image-calls.md`: "Inputs and limits", to a page such as `docs/protocol/image-call-inputs.md`, if the doc still passes the target.
+    - Give each new protocol page the opening paragraph of a protocol doc, with a link to its parent doc. Add it to the protocol docs index under its parent. Update the topic list in the opening paragraph of each split doc.
+    - Check each relative link of each changed file, because no command checks the links in Markdown.
+    - Cost: up to five new pages, each with stub sections and an index entry. Effort: Medium.
+  - **B.** Move the larger sections instead: "Agent logins in a sandbox" of `isolation.md`, and "Streams" of `model-gateway-requests.md`. Cost: more links then pass through stub sections. Update the follow-up items that name these sections too:
+    - "Streams": `plans/follow-ups/egress-request-signal-passthrough.md`, `plans/follow-ups/egress-proxy-disconnect-test.md`, `plans/follow-ups/image-attempt-after-turn-end.md`, and `plans/follow-ups/stream-drop-live-check.md`.
+    - "Agent logins in a sandbox": `plans/follow-ups/login-rotation-resets-share-setting.md` and `plans/follow-ups/org-env-turns-off-agent-tls-checks.md`.
+    - Effort: Medium.
+- **Left out:**
+  - Shorten the text in place: each sentence holds a requirement or its reason, and the always-on rules forbid compacting text to meet a limit.
+  - Change nothing: it breaks the length rule.
+  - A length check for Markdown: it is a new gate, which only the user adds.
+- **Wider fix:** None. The length rule of the `documentation` skill is already in force. A Markdown length check is a new gate that only the user can add.
+- **Previous examples:** `plans/follow-ups/protocol-state-doc-length.md`, `plans/follow-ups/secret-requests-doc-length.md`, `plans/follow-ups/github-banner-doc-length.md`, and `plans/follow-ups/merge-queue-in-the-app-doc-length.md` record the same problem for other docs.
+- **Related:**
+  - `plans/follow-ups/service-adjacent-doc-length.md` holds `docs/protocol/agent-tools.md`, and `plans/follow-ups/split-agent-runner-and-secrets-docs.md` holds `docs/protocol/tokens-and-secrets.md`. The image call branch grew both docs too. One branch can split all of them.
+  - `plans/follow-ups/protocol-state-doc-length.md` and `plans/follow-ups/secret-requests-doc-length.md` add a page under the "Secret requests" entry of the index. That entry is one of the "Access and security" entries that A moves to a child page. The branch that runs second must use the new place of the entry.
+- **Recommendation:** A. Each move takes one cohesive topic with few links, and the stub sections keep each old link working.
+- **Action:** fix after merge, apply A, because the split changes no requirement and lies outside the scope of the image call.

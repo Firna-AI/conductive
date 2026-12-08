@@ -124,7 +124,10 @@ You need no personal login when the org login serves you.
 Automation runs follow the same rule for their owner.
 The org login stays when the admin who connected it leaves.
 
+The org's OpenAI API key pays for images if it is the default Codex login of the member whose message started the turn.
+
 - [Connect and manage an org login](/docs/agent-logins#use-an-org-login)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Choose the org colour
 
@@ -236,7 +239,7 @@ It does not move an existing session to the new owner's agent login.
 Every member can see every workspace and chat in the org.
 Sessions share the files and branch of their workspace.
 Each session keeps its starter's personal login or the org login.
-The personal login's share setting controls whether other members can use it in that session.
+The personal login's share setting controls whose messages can use it for model requests in that session.
 Every member can send messages on a session's org login.
 
 Members with terminal access can read credentials available on the computer.

@@ -167,7 +167,7 @@ The connected row shows the host, including any non-default port.
 An own endpoint gets the messages, files, and command results of turns on that login.
 Model use bills where its owner runs the endpoint.
 Your personal own endpoint login starts with sharing on.
-Open **Agents** in **Settings** to change **Let other members use this login**.
+Open **Agents** in **Settings** to change **Let other members' messages use this login**.
 
 For a ChatGPT plan, first turn on device code sign-in in your ChatGPT security settings.
 Ask your ChatGPT admin if you cannot change that setting.

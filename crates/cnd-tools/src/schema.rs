@@ -45,7 +45,11 @@ struct Schema {
     #[serde(skip_serializing_if = "Option::is_none")]
     min_length: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    max_length: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     min_items: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    max_items: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     items: Option<Box<Schema>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -66,5 +70,13 @@ pub(crate) fn tools() -> Result<Vec<Descriptor>> {
     let services: Vec<Descriptor> =
         serde_json::from_str(include_str!("mcp-services.json")).internal()?;
     tools.extend(services);
+    Ok(tools)
+}
+
+pub(crate) fn visible_tools(image_tool_enabled: bool) -> Result<Vec<Descriptor>> {
+    let mut tools = tools()?;
+    if !image_tool_enabled {
+        tools.retain(|tool| tool.name != "generate_image");
+    }
     Ok(tools)
 }

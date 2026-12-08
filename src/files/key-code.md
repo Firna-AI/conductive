@@ -34,7 +34,10 @@ first. Each path is relative to `src/files/`, the folder of this guide.
 - `page/file-actions.ts`: Copy and Download, with `browserTargets`.
   `page/fetched-download.ts` is the download that reads the route and
   saves the file from memory, with the fetch of the browser or of the
-  fake API.
+  fake API. `page/folder-download.ts`: `downloadFolder`, which saves a
+  folder of All files as one zip that the browser builds from the
+  download of each file that the tree lists in it, and leaves out each
+  file whose label hides a secret value or that the route refuses.
 - `api/parse-tree.ts`, `api/parse-changes.ts`, and `api/parse-events.ts`:
   the parsers of the route bodies and the stream messages. A stream
   envelope also keeps the failed repair of a file list.

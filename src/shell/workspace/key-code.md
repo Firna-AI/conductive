@@ -59,6 +59,11 @@ this guide.
   row menu of the Files panel. `files/RowCopyPath.test.tsx` copies the path
   of a file, a folder, and a deleted file of Changes, also from the lists
   of a stopped sandbox, with each toast and no request.
+- `files/row-download.ts`: `useRowDownload`, Download of the row menu,
+  which saves the file of a row, or its folder as a zip, and says its
+  result in a toast. `files/RowDownload.test.tsx` saves a folder of All
+  files as a zip and a file of Changes, and checks the rows and the states
+  that offer no Download.
 - `files/add-to-chat.ts`: `useAddToChat`, Add to chat of the row menu,
   which gives the entry of a row to the kept chat, and the rules of the
   rows and the states that offer it. `files/RowAddToChat.test.tsx` checks

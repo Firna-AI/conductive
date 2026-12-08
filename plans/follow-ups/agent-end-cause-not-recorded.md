@@ -25,6 +25,8 @@
 - **Left out:** Send the full error output to the Worker log. It can hold secrets, and the warning rules of `docs/protocol/runner-warnings.md` forbid error text.
 - **Wider fix:** B. It records the cause of every later agent end, for Claude and for Codex.
 - **Previous examples:** Stop diagnostics decisions 4 and 5 in `docs/protocol/runner-warnings.md` added warnings for the same kind of gap.
-- **Related:** `plans/follow-ups/codex-unreadable-output-cause.md` gives the text of a stop by the helper itself. Both items help an operator name the cause of an agent end.
+- **Related:**
+  - `plans/follow-ups/codex-unreadable-output-cause.md` gives the text of a stop by the helper itself. Both items help an operator name the cause of an agent end.
+  - `plans/follow-ups/codex-mcp-server-outlives-turn.md` changes the same stop path, so that the MCP servers of the agent end with it. A change of that path for one item must keep the other working.
 - **Recommendation:** B. The exit code and the signal stay after the cloud computer stops, and they tell a crash from a kill.
 - **Action:** ask the user, because option B changes the runner messages and stop diagnostics decision 4, and no decision covers that change.

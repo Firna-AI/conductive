@@ -21,6 +21,7 @@ it.each(['claude', 'codex'] as const)(
       'CONDUCTIVE_MACHINE_ORIGIN',
       'CONDUCTIVE_WORKSPACE_TOKEN',
       'CONDUCTIVE_TURN_ID',
+      'CONDUCTIVE_IMAGE_TOOL',
     ])
       vi.stubEnv(name, 'stale-inherited-context')
     vi.stubEnv('GIT_AUTHOR_NAME', 'Inherited Author')
@@ -60,17 +61,20 @@ it.each(['claude', 'codex'] as const)(
     }
     const provider = await factory({
       ...h.options,
-      tools: { ...h.options.tools, turnId: first.turnId },
+      tools: { ...h.options.tools, turnId: first.turnId, imageTool: true },
       commitAuthor: author,
     })
     onTestFinished(() => provider.close())
     await provider.send(first)
-    const check = (turnId: string) => {
-      expect(environment()).toMatchObject({
+    const check = (turnId: string, imageTool: boolean) => {
+      const env = environment() ?? {}
+      expect(env).toMatchObject({
         CONDUCTIVE_MACHINE_ORIGIN: 'https://machines.conductive.test',
         CONDUCTIVE_WORKSPACE_TOKEN: 'workspace-secret',
         CONDUCTIVE_TURN_ID: turnId,
       })
+      expect(Object.hasOwn(env, 'CONDUCTIVE_IMAGE_TOOL')).toBe(imageTool)
+      expect(env.CONDUCTIVE_IMAGE_TOOL).toBe(imageTool ? '1' : undefined)
       for (const name of [
         'CLAUDE_CODE_OAUTH_TOKEN',
         'ANTHROPIC_API_KEY',
@@ -84,12 +88,14 @@ it.each(['claude', 'codex'] as const)(
               conductive: {
                 command: '/usr/local/bin/conductive',
                 args: ['mcp'],
+                timeout: 1_800_000,
               },
             }
           : [
               'mcp_servers.conductive.command="/usr/local/bin/conductive"',
               'mcp_servers.conductive.args=["mcp"]',
-              'mcp_servers.conductive.env_vars=["CONDUCTIVE_MACHINE_ORIGIN","CONDUCTIVE_WORKSPACE_TOKEN","CONDUCTIVE_TURN_ID"]',
+              'mcp_servers.conductive.env_vars=["CONDUCTIVE_MACHINE_ORIGIN","CONDUCTIVE_WORKSPACE_TOKEN","CONDUCTIVE_TURN_ID","CONDUCTIVE_IMAGE_TOOL"]',
+              'mcp_servers.conductive.tool_timeout_sec=600',
               'mcp_servers.computer.command="/fake/platform/computer-server"',
               'mcp_servers.computer.args=["--socket","/run/test-computer.sock"]',
             ],
@@ -100,7 +106,7 @@ it.each(['claude', 'codex'] as const)(
       )
       expect(JSON.stringify(registration())).not.toContain(turnId)
     }
-    check('turn-first')
+    check('turn-first', true)
     expect(environment()).toMatchObject({
       GIT_AUTHOR_NAME: author.name,
       GIT_AUTHOR_EMAIL: author.email,
@@ -111,7 +117,7 @@ it.each(['claude', 'codex'] as const)(
       ...duringTurn(turn('during', 'bob', agent)),
       turnId: first.turnId,
     })
-    check('turn-first')
+    check('turn-first', true)
     expect(environment()).toMatchObject({
       GIT_AUTHOR_NAME: author.name,
       GIT_COMMITTER_NAME: author.name,
@@ -126,7 +132,7 @@ it.each(['claude', 'codex'] as const)(
       },
     })
     onTestFinished(() => next.close())
-    check('turn-second')
+    check('turn-second', false)
     expect(environment()).toMatchObject({
       GIT_AUTHOR_NAME: 'Bob Example',
       GIT_COMMITTER_NAME: 'Bob Example',
@@ -134,10 +140,10 @@ it.each(['claude', 'codex'] as const)(
     const concurrent = await factory({
       ...h.options,
       sessionId: 'parallel-session',
-      tools: { ...h.options.tools, turnId: 'turn-parallel' },
+      tools: { ...h.options.tools, turnId: 'turn-parallel', imageTool: false },
     })
     onTestFinished(() => concurrent.close())
-    check('turn-parallel')
+    check('turn-parallel', false)
     expect(environment()).toMatchObject({
       GIT_AUTHOR_NAME: 'Inherited Author',
       GIT_AUTHOR_EMAIL: 'inherited-author@example.test',

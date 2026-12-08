@@ -16,4 +16,8 @@ export type WorkspaceToolContext = {
    * Original active turn identity.
    */
   turnId: string
+  /**
+   * The original active turn has a Codex login for images.
+   */
+  imageTool?: boolean
 }

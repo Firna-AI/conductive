@@ -1,0 +1,31 @@
+# Screen readers skip the setting switch hint
+
+- **Severity:** Low. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, a problem outside the scope that the check of review finding 82 found.
+- **Location:** the `Switch` and the hint at `src/ui/components/settings/SettingSwitch.tsx:44`, the `Switch` of `@firna/ui` 4.0.0, and the parts that use `SettingSwitch`: `src/ui/components/settings/LoginShare.tsx`, `src/shell/settings/EveryMemberSetting.tsx`, and `docs/mockups/src/components/settings/OrgAgents.tsx`.
+- **Reason:** The part predates the image call, and the best fix needs a release of `@firna/ui` from another repository.
+
+- **Terms:**
+  - **`SettingSwitch`:** the shared part under the row of a connected login that shows a label, a hint, and a switch. The share switch of a personal login and the switch "Use for every member" of an org login use it.
+  - **`@firna/ui`:** the shared React Native and web component library of the app, published from the `futex-ai/ui` repository.
+- **Background:**
+  - `SettingSwitch` names the switch with `aria-labelledby`: the name of the agent, then the label.
+  - The hint under the label says what the current value of the switch does. For the share switch, it says whose messages can use the login. The hint has no id, and the switch does not point to it.
+  - The `Switch` of `@firna/ui` 4.0.0 takes `accessibilityLabel` and `aria-labelledby`, but no `aria-describedby`. It passes on no other prop.
+  - Tests find the switch by its exact spoken name with `byRole` from `src/test-support/dom-queries.ts`, such as in `src/shell/account/LoginShareSetting.test.tsx` and `src/shell/account/AgentConnectForm.test.tsx`. No test checks a description of the switch.
+- **Problem:** A screen reader that moves to the switch reads its name and its state, but not the hint. A user who cannot see the screen must find the hint in the reading mode of the screen reader.
+- **Impact if no action:** A screen reader user can change a login setting without hearing what the new value does, such as who can spend the login.
+- **Root question:** How does a screen reader user hear what each value of a setting switch does?
+- **Options:**
+  - **A.** Add the id of the hint to `aria-labelledby`, after the label. Cost: the hint becomes part of the name, so the name is long and changes with the value. Each test that finds the switch by its name must change too. Effort: Small.
+  - **B.** Add an `aria-describedby` prop to `Switch` in `@firna/ui`, release it, update the dependency, and point the prop to the hint. Cost: a release of the library and a version update in this repository. Effort: Medium.
+- **Left out:**
+  - A group around the label, the hint, and the switch, described by the hint: screen readers differ in when they read a group description.
+  - Change nothing: the hint stays silent at the switch.
+  - Only these two options put the hint on the switch itself.
+- **Wider fix:** B. Each Firna switch can then carry a description, so each later switch can use it.
+- **Previous examples:** None found.
+- **Related:** `plans/follow-ups/firna-ui-missing-parts.md`: B needs a change in `futex-ai/ui` too. One release of the library can carry this prop and those parts.
+- **Recommendation:** B. The hint then stays a description, as WAI-ARIA intends, and the name stays the visible label. When the library change waits, A works as an interim fix.
+- **Action:** fix after merge, apply B, because it needs a release of `@firna/ui` from the `futex-ai/ui` repository.
