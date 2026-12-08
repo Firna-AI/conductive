@@ -42,3 +42,4 @@
   - `plans/follow-ups/typed-files-list-state.md`: the same records. F keeps the mask in the list state of the sync state, which that item turns into one typed load state for each list. Make the second change on top of the first.
 - **Recommendation:** F. It fixes every screen of the path at its source, so no screen must repeat a rule.
 - **Action:** fix after merge, apply F, because Cal chose "D now, F after the merge" on 8 December 2026, and the remaining screens have the same gap on `main`.
+- **Also:** when F lands, keep the label of the current read in `pageLabel`, or apply C of `plans/follow-ups/diff-masked-label-one-render-late.md`. If F drops the `pageLabel` exception, the store gets the mask one render late, and a listed path can start its page with the plain label.
