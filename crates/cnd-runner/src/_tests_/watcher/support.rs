@@ -45,6 +45,9 @@ pub(super) struct Fixture {
     pub service: ReportWatchService,
     pub events: mpsc::UnboundedSender<Result<()>>,
     pub marker: Arc<AtomicBool>,
+    /// When set, the next open clears it and sets the marker, as when the restore ends during
+    /// the walk of that open.
+    pub next_open_sets_marker: Arc<AtomicBool>,
     pub opens: Arc<AtomicUsize>,
     pub checks: Arc<AtomicUsize>,
     pub closes: Arc<AtomicUsize>,
@@ -67,10 +70,13 @@ impl Fixture {
         let handle = watch_handle();
         let watcher = handle.watch.clone();
         let marker = Arc::new(AtomicBool::new(marker_exists));
+        let next_open_sets_marker = Arc::new(AtomicBool::new(false));
         let checks = Arc::new(AtomicUsize::new(0));
         let opens = Arc::new(AtomicUsize::new(0));
         let open_results: OpenResults = Arc::new(Mutex::new(VecDeque::new()));
         let marker_value = marker.clone();
+        let open_marker = marker.clone();
+        let sets_marker = next_open_sets_marker.clone();
         let open_count = opens.clone();
         let check_count = checks.clone();
         let next_open = open_results.clone();
@@ -80,6 +86,9 @@ impl Fixture {
                 .each_call(matching!((path) if path == &PathBuf::from("/repo")))
                 .answers_arc(Arc::new(move |_, _| {
                     open_count.fetch_add(1, Ordering::SeqCst);
+                    if sets_marker.swap(false, Ordering::SeqCst) {
+                        open_marker.store(true, Ordering::SeqCst);
+                    }
                     let next = next_open.lock().unwrap().pop_front();
                     next.unwrap_or_else(|| Ok(default_watcher.clone()))
                 })),
@@ -146,6 +155,7 @@ impl Fixture {
             .with_skills(skill_reports),
             events: handle.events,
             marker,
+            next_open_sets_marker,
             opens,
             checks,
             closes: handle.closes,
