@@ -301,14 +301,67 @@ Depends on: 3
 
 Depends on: 3
 
-- [ ] Map `collabAgentToolCall` items to an `Agent` line.
-- [ ] Count the items of each child thread as steps, and use the newest
+- [x] Map `collabAgentToolCall` items to an `Agent` line. The current
+      multi-agent tools of the pinned Codex send a `subAgentActivity` item
+      for a spawn, so that item gets the line too.
+- [x] Count the items of each child thread as steps, and use the newest
       as the activity, with the 10-second throttle.
-- [ ] Check whether a Codex turn can end while its sub-agent runs. Record
-      the result here.
-- [ ] When the turn ends before a child thread ends, end its `Agent` line
+- [x] Check whether a Codex turn can end while its sub-agent runs. Record
+      the result here. Result, 2026-12-08: yes. A one-time run of the
+      pinned Codex, 0.170.0, with a local fake model showed it. The spawn
+      returns at once, and the agent can end its turn while the sub-agent
+      still works. Only the wait tool of the agent holds the turn. The
+      runner closes the agent process at the end of each turn, so the
+      sub-agent then stops too. The child thread gets no `thread/started`
+      notification. Its own `turn/completed` gives its end. The logs and
+      the probe script are in `.context/sub-agent-progress-m5/`.
+- [x] When the turn ends before a child thread ends, end its `Agent` line
       as stopped, with `endedAt`.
-- [ ] Tests.
+- [x] Tests.
+
+Design calls of the Codex milestone, my calls, 2026-12-08:
+
+- A spawn of the current multi-agent tools, a `subAgentActivity` item of
+  the kind `started`, gets the `Agent` line. A `collabAgentToolCall` of
+  `spawnAgent`, from the older tools, gets the same line. Reason: the
+  pinned Codex sends no `collabAgentToolCall` for a spawn of its current
+  tools, which the current models use. A model such as `gpt-5.6-luna` still
+  reaches the older tools through code mode.
+- The detail of the line is the task name of the sub-agent, the end of its
+  `agentPath`, for the current tools, and the prompt for the older tools.
+  Reason: the `subAgentActivity` item carries no prompt, and the task name
+  is the name that the agent gave the work. The whole path, such as
+  `/root/helper`, was rejected, because `/root` says nothing.
+- A wait, a message, a follow-up task, an interrupt, a list, and a close of
+  a sub-agent get no line. Reason: they start no work of their own, and the
+  `Agent` line already shows whether its sub-agent runs. The mapping before
+  this change showed no collaboration call either.
+- A step is an item of a sub-agent thread that the chat shows as a tool
+  line for the main agent, or the start of a nested sub-agent. Text,
+  reasoning, and the other collaboration calls are no step. Reason: the
+  protocol counts the tool calls of a sub-agent. In code mode, an `exec`
+  cell gives no item of its own, and each tool that it calls gives one.
+- The current step is the newest step that started, with the running verb
+  of `toolVerb` in `src/shared/transcript/tool-words.ts` and the target of
+  its line, such as "Running npm test". Reason: the runner adds no words of
+  its own, and the progress line names what the sub-agent does now, as the
+  activity text of a Claude task does.
+- The `turn/completed` of the sub-agent's thread ends the line: completed
+  gives done, failed gives failed, and interrupted gives stopped. Reason:
+  the `subAgentActivity` item of the kind `completed` comes only for a
+  completed turn. A failed turn sends only an `error` and a `turn/completed`
+  in its own thread.
+- A later turn of the sub-agent's thread in the same session turn, such as
+  for a follow-up task, runs the line again, as a later run of a Claude
+  task does. Reason: the call stays running while its sub-agent works.
+- At the result or a failure of the session's turn, the adapter ends each
+  running line as stopped, and then forgets the threads of its sub-agents.
+  Reason: the runner gives a tool update to the active turn, so a later
+  update could reach the next turn of the session.
+- A sub-agent item that the adapter cannot read is no step, and it does not
+  close the agent. Reason: before this change, the adapter read no
+  notification of a sub-agent, and a throw in a notification closes the
+  agent process and fails the session's turn.
 
 ## Milestone 6: The progress line in the app
 

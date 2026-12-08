@@ -1,6 +1,6 @@
 # Subagents and background commands
 
-Status: Codex subagents get no progress line yet. [The Codex progress milestone](../../plans/sub-agent-progress.md#milestone-5-codex-progress) builds it, and the Stopped end of a Codex subagent call when its turn ends. A failure that only the runner sees can end a running background command as Failed, not Stopped, as [the follow-up item](../../plans/follow-ups/unreported-failure-fails-background-call.md) says.
+Status: A failure that only the runner sees can end a running background command as Failed, not Stopped, as [the follow-up item](../../plans/follow-ups/unreported-failure-fails-background-call.md) says.
 
 This page belongs to [Chat and events](chat-and-events.md). It holds the
 requirements and the decisions in force for the line of a tool call whose
@@ -37,8 +37,10 @@ for background work, as [Background work](background-work.md) says.
 - After the subagent ends, the progress line gives the count of steps and
   the duration, such as "14 steps · 27m 28s". The call line gives its usual
   end, such as Failed.
-- The current step is the text that the agent program gives. No model
-  writes it. It has the same filters as the detail of a tool call, as
+- For Claude, the current step is the text that the agent program gives.
+  Codex gives no such text, so for Codex the current step is the newest
+  step of the subagent, in the words of its tool call line, such as
+  "Running npm test". No model writes it. It has the same filters as the detail of a tool call, as
   [Tool detail secrets](tool-detail-secrets.md) says.
 - After those filters, the chat keeps the longest start of the current step
   that fits 256 bytes. The count is that of the detail of a tool call in

@@ -296,6 +296,8 @@ While the helper works, its line says **Using Agent** with the helper's task and
 A muted line under it shows the helper's current step, its number of steps, and a clock that counts up.
 When the helper ends, its line says **Used Agent** and keeps the number of steps and the time that the helper took.
 If the helper did not finish, the line also says **Failed** or **Stopped**.
+An agent powered by Codex does not wait for its helper agents.
+When its turn ends while a helper still works, the helper stops, and its line says **Stopped**.
 
 While the agent works, each earlier run of tool calls closes into one line.
 When a call in a closed run still runs, the line of that run shows a spinner.

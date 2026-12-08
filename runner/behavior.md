@@ -18,12 +18,35 @@ These facts belong to this implementation, not to the protocol docs.
   [Conversation continuation](codex-logins.md#conversation-continuation)
   gives the resume and fork sequence after a login kind change.
 - Codex runs each subagent in its own thread. The App Server sends the
-  notifications of all threads on one connection. The Codex adapter maps
-  each `collabAgentToolCall` item of the conversation thread to an `Agent`
-  call. It counts the items of each child thread as the steps of that call,
-  and takes the newest item as its current step. A subagent turn does not
+  notifications of all threads on one connection. A subagent turn does not
   change the turn that a message steers. It also does not end the session's
   turn or add an answer to the chat.
+- The Codex adapter gives each call that starts a subagent an `Agent` call
+  line. The multi-agent tools of current models send a `subAgentActivity`
+  item of the kind `started` in the thread of the agent that calls them. Its
+  detail is the task name of the subagent, the end of its `agentPath`. The
+  older tools send a `collabAgentToolCall` item of `spawnAgent`. Its detail
+  is the prompt, and the thread of the subagent comes only when that call
+  completes. Another collaboration call, such as a wait or a message to a
+  subagent, gets no line.
+- The line stays running while the turn of the subagent's thread runs. Its
+  steps count the items of that thread, and of the thread of each subagent
+  that it starts, that the chat shows as a tool line for the main agent. The
+  start of a nested subagent is a step too. The current step is the newest
+  such item, with the verb and the target of its chat line, such as
+  "Running npm test". An item that the adapter cannot read is no step.
+- The end of the turn of the thread ends the line: `completed` gives done,
+  `failed` gives failed, and `interrupted` gives stopped. A later turn of
+  that thread, such as for a follow-up task, runs the line again, as a later
+  run of a Claude task does. The turn of a nested subagent ends no line.
+- A Codex turn does not wait for its subagents. The agent can end its turn
+  while a subagent still runs. Only its wait tool holds the turn. At the end
+  of the session's turn, the adapter ends each running subagent line as
+  stopped, and later notifications of that subagent change no line. The
+  runner then closes the agent process, which ends the subagents. A one-time
+  run of the pinned Codex, 0.170.0, with a local fake model showed these
+  items and this order on 2026-12-08. Check them again after each Codex
+  update.
 - The Claude adapter links each subagent task to its `Agent` call through
   the `tool_use_id` of `task_started`. It keeps that call running until the
   `task_notification` of the task, and fills its progress from
@@ -66,9 +89,10 @@ These facts belong to this implementation, not to the protocol docs.
   10 seconds, or with the end of the call.
   [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
   states the call line and its progress.
-- Before the Claude adapter reports a failure of its agent, it ends each
-  call whose task still runs as stopped. A failure ends the turn, and the
-  close of the agent process ends those tasks.
+- Before an adapter reports a failure of its agent, it ends each call whose
+  work still runs as stopped: the call of a Claude task, or the line of a
+  Codex subagent. A failure ends the turn, and the close of the agent
+  process ends that work.
 - When a turn or its agent process ends, the runner ends each call that
   still runs. A call with progress, and a call that still ran when the
   turn started to wait for its background work, end as stopped. At the

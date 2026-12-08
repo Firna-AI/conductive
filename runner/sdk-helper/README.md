@@ -175,6 +175,7 @@ The Rust runner drives the helper directly. The release contains no separate run
 - [read-request.ts](src/read-request.ts) and [read-output.ts](src/read-output.ts) validate boundary data.
 - [claude.ts](src/providers/claude.ts) and [codex.ts](src/providers/codex.ts) start the two adapters.
 - [claude-calls.ts](src/providers/claude-calls.ts) maps the tool calls of the main Claude agent, and the tasks that they start.
+- [codex-agents.ts](src/providers/codex-agents.ts) maps the subagents of a Codex turn to `Agent` call lines, with the steps of their threads.
 - [tool-work.ts](src/providers/tool-work.ts) keeps each call line whose work goes on, with its progress, for any adapter.
 - [skills.ts](src/skills.ts) caches skill discovery from Claude folders and the Codex app server or fallback folders.
 - [skill-org.ts](src/skill-org.ts) lists the org skills of the copy for each agent.
