@@ -2,7 +2,7 @@
 
 This repository builds Conductive, a coding tool at
 `conductive.build`. Each workspace has its own cloud computer, a sandbox on
-Boat or E2B, where agents powered by Claude and Codex work, and one branch
+Boat, E2B, or Instabox, where agents powered by Claude and Codex work, and one branch
 at a time. It can hold one task after another. The requirements live in
 `docs/architecture.md` and `docs/protocol/`, and the Mokly mockup catalogue
 lives in `docs/mockups/`, in TypeScript and React with `@firna/ui`. The root
@@ -188,7 +188,8 @@ Apple silicon Mac jobs on Blacksmith.
   Write "agents powered by Claude and Codex", as
   [Names in the product](docs/protocol/agents-and-sessions.md#names-in-the-product)
   says.
-- Never name a sandbox provider, such as Boat or E2B, in user-facing text:
+- Never name a sandbox provider, such as Boat, E2B, or Instabox, in
+  user-facing text:
   the app, the Mac app, the marketing site, Get started, and the legal
   pages. Write "cloud computer" or "sandbox", as
   [The provider](docs/protocol/workspaces-and-sandboxes.md#the-provider)
