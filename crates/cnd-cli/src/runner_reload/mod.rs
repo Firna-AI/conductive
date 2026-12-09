@@ -7,4 +7,3 @@ pub mod relaunch;
 pub mod resume;
 pub mod server;
 pub mod stop;
-pub mod welcome;

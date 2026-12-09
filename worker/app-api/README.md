@@ -45,7 +45,9 @@ Add and remove take an empty JSON object. Re-order takes a target workspace ID i
 Each successful change returns 204.
 The workspace list gives the optional queue entry and its removal plan,
 GitHub write access for the viewer, and the saved GitHub base of an open
-pull request. Branch labels use the environment of each workspace start.
+pull request. Branch labels hide the secret values of each environment
+that the cloud computer of the workspace can still print, as
+[The resume](../lifecycle/memory-stops.md#the-resume) says.
 The [Continue route](continue.ts) starts a Continue job and reads its result in the real workspace object, as [Continue routes](../lifecycle/continue-routes.md) says.
 The [repository change route](repository-change.ts) starts a repository change and reads its result in the same way, as [Repository change](../lifecycle/repository-change.md#routes) says.
 `membersRoute` alone serves the org list and one org.

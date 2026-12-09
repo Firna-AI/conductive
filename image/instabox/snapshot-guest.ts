@@ -4,6 +4,7 @@ import type { InstaboxCli } from './snapshot-cli'
 export interface BuildPlan {
   /** The name prefix of every machine and snapshot that the build makes. */
   readonly prefix: string
+  /** The base snapshot, `cnd-base-<run>`. Only this run can make that name. */
   readonly finalName: string
   readonly template: { id: string; version: string; digest: string }
   readonly nodeVersion: string

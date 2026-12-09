@@ -42,9 +42,10 @@ export function useFilesPreviewState(context: WorkspaceContext): {
  * while the sandbox does not run, so a revoke ends the files preview. The
  * kept revokes come first at each connect. The files preview also ends at
  * its expiry, by the clock of the app, and when the cloud computer stops:
- * while the sandbox is stopped, failed, or archived. A Restart shows
- * Starting and stops no cloud computer, so it ends nothing. The end of the
- * connection forgets the files preview, as `connectFilesPreview` says.
+ * while the sandbox is stopped, failed, or archived. "The files preview" in
+ * `src/previews/README.md#the-files-preview` says what Restart and the
+ * automatic restart do to it. The end of the connection forgets the files
+ * preview, as `connectFilesPreview` says.
  *
  * `opened` says that the open of this visit ended, as
  * `WorkspaceModel.opened` says. Until then, the screen can show the state

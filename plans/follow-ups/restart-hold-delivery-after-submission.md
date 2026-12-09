@@ -38,5 +38,6 @@
 - **Related:**
   - `plans/follow-ups/runner-readiness-per-process.md`: the same code and a shared wider fix. Its rule for a ready event before and after the submission is the release rule of B here. Test the two fixes together.
   - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`: the same code, the stopped ends that `stopTurnsForRestart` writes.
+  - `plans/follow-ups/reconnect-cancels-waiting-restart.md`: the same class. There, a ready event during the update check of the manual Restart cancels that Restart. One rule for runner events during a restart can serve both items.
 - **Recommendation:** B, in place of the review's A. It also covers the time after the provider accepted the command. C best protects provider calls that have their own setup.
 - **Action:** fix after merge, apply B, because a Medium product bug with the likelihood Rare gets fix after merge.

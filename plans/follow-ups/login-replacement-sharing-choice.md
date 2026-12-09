@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-09, from the branch `calummoore/docs-section-brainstorm`, which adds the public website docs. The check of finding 4 in review round 4 found these two problems outside the scope of that branch.
-- **Location:** `src/marketing/terms.ts:94-95`, `src/shell/account/AgentList.tsx:43-64` and `:109`, `worker/app-api/account-data.ts:110-116` and `:145-148`, `docs/protocol/access-and-security.md:221-231`, and `docs/mockups/src/components/settings/AccountSections.tsx:97-119`.
+- **Location:** `src/marketing/terms.ts:94-95`, `src/shell/account/AgentList.tsx:43-64` and `:109`, `worker/app-api/account-data.ts:110-116` and `:145-148`, `docs/protocol/access-and-security.md:222-232`, and `docs/mockups/src/components/settings/AccountSections.tsx:97-119`.
 - **Reason:** The website docs branch fixed only its new guide, but the cause is in the Account page, the Worker, the access protocol, and the Terms.
 
 - **Terms:**
@@ -12,11 +12,11 @@
   - **Same-kind replacement:** a new secret saved over a saved login of the same agent and kind, such as a new API key over an old one.
   - **Terms revision:** the version of the Terms that each sign-in accepts, named by `TERMS_VERSION` in `src/shared/terms.ts:4`.
 - **Background:**
-  - Each session runs on the agent login of the member who started it (`docs/protocol/access-and-security.md:205-207`). Model use bills to that member's account (`src/marketing/terms.ts:65-67`).
-  - While the starter shares the login, the messages of other members in that session run on it (`docs/protocol/access-and-security.md:219-220`).
-  - When the starter does not share it, a message of another member starts a new session on that member's own login. The new session has none of the earlier conversation (`docs/protocol/access-and-security.md:232-235` and `docs/protocol/chat-and-events.md:52-62`).
-  - The kind of a new login sets the default of its share setting: off for a Claude subscription token, on for an API key (`docs/protocol/access-and-security.md:221-226`). Reason: Anthropic's consumer terms forbid making a Claude account available to anyone else. The owner of an API key may let a team use it.
-  - The rotation rule at `docs/protocol/access-and-security.md:227-229` says: "A replaced login keeps its share setting while its kind stays the same. A login whose kind changes gets the default of its new kind. Reason: a key rotation keeps the choice of its owner."
+  - Each session runs on the agent login of the member who started it (`docs/protocol/access-and-security.md:206-208`). Model use bills to that member's account (`src/marketing/terms.ts:65-67`).
+  - While the starter shares the login, the messages of other members in that session run on it (`docs/protocol/access-and-security.md:220-221`).
+  - When the starter does not share it, a message of another member starts a new session on that member's own login. The new session has none of the earlier conversation (`docs/protocol/access-and-security.md:233-236` and `docs/protocol/chat-and-events.md:52-62`).
+  - The kind of a new login sets the default of its share setting: off for a Claude subscription token, on for an API key (`docs/protocol/access-and-security.md:222-227`). Reason: Anthropic's consumer terms forbid making a Claude account available to anyone else. The owner of an API key may let a team use it.
+  - The rotation rule at `docs/protocol/access-and-security.md:228-230` says: "A replaced login keeps its share setting while its kind stays the same. A login whose kind changes gets the default of its new kind. Reason: a key rotation keeps the choice of its owner."
   - The Terms at `src/marketing/terms.ts:91-96` say: "For a Claude subscription, the setting starts off. For an API key, it starts on. When you replace a login with one of the same kind, the setting stays. You can change it on your account page."
   - The Worker serves `/api/account/agent-logins/claude` and `/api/account/agent-logins/codex` in `worker/app-api/boot.ts:71-117`:
     - `PUT` saves a login through `saveAccountLogin` in `worker/app-api/account-data.ts:99-119`. A new row gets the default: `no_reuse` 1 for a token and 0 for an API key (line 116).
@@ -40,9 +40,9 @@
     - A private API key comes back shared. A shared subscription token comes back private, so the messages of other members then start new sessions.
     - Between **Remove** and **Connect**, the sessions of the owner have no usable login. A message of another member in that time starts a new session on that member's own login, also when the removed login was shared (`docs/protocol/chat-and-events.md:52-56`).
     - Recovery: right after **Connect**, the switch and its hint show under the login. The owner can set the switch back at once.
-  - Each sign-in accepts the current Terms revision. A changed revision applies at the next sign-in, within 7 days for a user who keeps using the app (`docs/protocol/access-and-security.md:28-42`).
+  - Each sign-in accepts the current Terms revision. A changed revision applies at the next sign-in, within 7 days for a user who keeps using the app (`docs/protocol/access-and-security.md:29-43`).
   - Earlier changes to the Terms text also changed `TERMS_VERSION`, for example in commits `7e23773f` and `dbb3d26d`. The Terms are the contract of the operator, Firna Ltd (`src/marketing/legal-pages.md:8`).
-  - The Privacy page says: "A connected agent login stays until you remove or replace it" (`src/marketing/privacy.ts:203-204`). This sentence covers the secret. No requirement says how long a share setting stays.
+  - The Privacy page says: "A personal agent login stays until you remove or replace it" (`src/marketing/privacy.ts:149-150`). This sentence covers the secret. No requirement says how long a share setting stays.
 - **Problem:** The Terms and the rotation rule of the access protocol promise that a same-kind replacement keeps the share setting. The only replacement in the app, **Remove** then **Connect**, deletes the setting, and the new login gets the default of its kind. Only a direct `PUT` over a saved login keeps the setting, and no screen sends one.
 - **Impact if no action:** After a rotation, an API key that its owner kept private is shared again, so other members can bill model use to it. The Terms, which each user accepts at sign-in, keep a promise that the app does not deliver.
 - **Root question:** How does an owner who replaces a login keep the sharing choice they want, and how do the Terms and the access protocol describe it?
@@ -58,7 +58,7 @@
     - Effort: Small.
   - **C.** Add an in-place **Replace** action to Account. It sits beside **Remove** on a connected login and opens the Connect form of that agent. Its save sends the existing `PUT` over the saved login. So the Worker keeps the setting for the same kind, and it gives the default of the new kind on a kind change.
     - Changes: `AgentList` in `src/shell/account/AgentList.tsx`, where the form opens today only without a saved login (line 109). The mockup `AgentList` in `docs/mockups/src/components/settings/AccountSections.tsx`, and a catalogue entry under `docs/mockups/src/entries/app/account/` for the open Replace form.
-    - More changes: the test at `src/shell/account/AccountScreen.test.tsx:107-142`, and a new test that a replacement shows the kept setting. A protocol line for the action near `docs/protocol/access-and-security.md:227-231`. The guide, which then uses **Replace** for a rotation.
+    - More changes: the test at `src/shell/account/AccountScreen.test.tsx:107-142`, and a new test that a replacement shows the kept setting. A protocol line for the action near `docs/protocol/access-and-security.md:228-232`. The guide, which then uses **Replace** for a rotation.
     - No change: the Worker, the save route, `saveLogin` in `src/app/account-model.ts:163-172`, and the development fake already keep the setting. Get started gets no **Replace**, because it passes `removable={false}`.
     - Benefit: the Terms sentence becomes true without a new Terms revision. **Remove** stays a full removal, as the Privacy page describes.
     - Benefit: an in-place rotation avoids the extra time without a usable login between **Remove** and **Connect**. The share setting still controls the messages of other members. While the owner shares the login, they run on it. While the owner does not, they start new sessions, as today.
@@ -73,7 +73,7 @@
     - Effort: Medium.
   - **E.** Keep a same-kind setting after **Remove**, and delete only the secret. The next **Connect** of the same agent and kind gets the kept setting. A login of another kind still gets its default.
     - Cost: `agent_logins.ciphertext` is `NOT NULL` (`migrations/202611060100_contracts.sql:128-137`). So the kept setting needs a new table and a migration, or a nullable secret that each reader of `agent_logins` must skip. The readers are `worker/app-api/account-data.ts:15`, `worker/app-api/get-started-data.ts:20`, and `worker/chat/queries.ts:94` and `:129`.
-    - More cost: `removeAccountLogin` and `saveAccountLogin`, the development fake, the Worker tests, and the default rule at `docs/protocol/access-and-security.md:221-229`. The Privacy retention text may need a sentence, because a setting then outlives its login. Cal approves the changed requirement and any Privacy text.
+    - More cost: `removeAccountLogin` and `saveAccountLogin`, the development fake, the Worker tests, and the default rule at `docs/protocol/access-and-security.md:222-230`. The Privacy retention text may need a sentence, because a setting then outlives its login. Cal approves the changed requirement and any Privacy text.
     - Benefit: the guide steps and the Terms sentence become true for **Remove**, then **Connect**, with no new control.
     - Risk: a removed shared subscription comes back shared without a new choice, which the private default for subscriptions exists to prevent. A setting from long ago applies without notice. The time without a usable login between **Remove** and **Connect** stays.
     - Effort: Medium.

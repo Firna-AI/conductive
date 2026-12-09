@@ -39,15 +39,6 @@ export async function statFile(
   return info.sizeBytes
 }
 
-export async function readFileInfo(
-  session: MachineFileSession,
-  path: string,
-  budget: ResponseBudget,
-  user: MachineUser = 'root',
-): Promise<SandboxFileInfo> {
-  return session.stat(path, budget, user)
-}
-
 export async function jsonFile(
   session: MachineFileSession,
   path: string,

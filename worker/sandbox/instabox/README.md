@@ -66,7 +66,7 @@ So a retry of the same start gets the same failure, and a new start attempt uses
 `get` maps the state: `running` and ready is `ready`; `creating`, `starting`,
 `resuming`, and a running machine that is not ready are `provisioning`;
 `stopping`, `suspending`, and `deleting` are `archiving`; `stopped` and
-`suspended` are `archived`; a deleted machine is 404.
+`suspended` are `archived`; `error` is `error`; a deleted machine is 404.
 A `cold` stop uses `/stop`, and a `memory` stop uses `/suspend`, which keeps the running programs.
 A machine that refuses a stop because it is stopped, paused, or stopping returns its state.
 Resume waits for an operation in progress, starts the machine unless it runs, waits until it is ready,
@@ -100,7 +100,8 @@ A helper without a deadline, the detached supervisor, runs in a session of its o
 Output on stderr before the start line comes from `sudo` and is dropped.
 
 Detached status reads the supervisor files of the [shared machine layer](../machine/README.md) at saved byte offsets.
-The download route reads as root and names the file in `X-Instabox-File-Path`. A reply for another path is refused.
+The download route reads as root and names the file in `X-Instabox-File-Path`.
+A read through a link returns the target of the link. A reply that names any other file is refused.
 `fileInfo` is a one-byte range read: 206 gives the size, and 409 `not_a_file` a folder.
 The route answers the range of an empty file with 200 and no body. A 200 with a body is refused.
 The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.

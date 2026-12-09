@@ -27,7 +27,11 @@ decision about the warning for runner work that did not finish.
   it in its hello, and keeps it across its restarts.
 - **Runner start:** one run of the runner program in the cloud computer,
   from its start to its end. A program that replaces it in place begins
-  a new runner start.
+  a new runner start. The one exception is a memory resume at which the
+  runner reads its settings again in place, as
+  [A memory resume](startup-script-and-env-vars.md#a-memory-resume) says.
+  That resume keeps the runner start, as [Process starts](#process-starts)
+  says.
 - **Process-start ID:** the ID that the runner makes for one runner
   start. The runner sends it in each hello of that runner start.
 - **Protocol version:** the version of the runner messages that a runner
@@ -208,7 +212,8 @@ decision about the warning for runner work that did not finish.
   the runner sends the same ID.
 - Each new runner start makes a new ID. Examples are each cold boot of the
   sandbox and each restart of the runner service, also after a crash. A
-  memory stop and its resume keep the runner start and its ID.
+  memory stop and its resume keep the runner start and its ID when the
+  runner reads its settings again in place.
 - A runner start never sends the ID of an earlier runner start. An ID that
   the runner saves with its event stream was rejected. Reason: a later
   runner start then sends that ID again.

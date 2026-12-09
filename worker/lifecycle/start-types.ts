@@ -71,7 +71,6 @@ export type WorkspaceStartIntent =
   | { kind: 'continue' }
   | { kind: 'retry-failed-create' }
   | { kind: 'resume-retained-create' }
-  | { kind: 'restart' }
 
 export type WorkspaceMachinePhase =
   | 'machine'
@@ -142,7 +141,7 @@ export interface StartJobStorage {
   begin(
     job: WorkspaceStartJob,
     epoch: number,
-    intent?: WorkspaceStartIntent,
+    intent: WorkspaceStartIntent,
   ): Promise<boolean>
   stop(): Promise<boolean>
   /** Keeps a start that a pending stop refused, for the end of that stop. */

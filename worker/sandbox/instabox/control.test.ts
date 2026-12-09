@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 
-import { instaboxFixture } from './client.test-support'
+import { fakeInstaboxEvents } from '../../test-support/fake-instabox-events'
+import { createInput, instaboxFixture } from './client.test-support'
+import { runningMachine } from './contract-capabilities.test-support'
 
 const fixture = instaboxFixture()
 
@@ -24,6 +26,38 @@ it('keeps only stable Instabox codes and retry seconds in typed errors', async (
     })
     await expect(result).rejects.not.toThrow(server.apiKey)
   }
+})
+
+it('gives a failed operation and a streamed error event the fixed status of their code', async () => {
+  const { server, client } = await fixture()
+  server.operationState = 'failed'
+  server.operationErrorCode = 'no_space'
+
+  const create = client.create(createInput)
+  await expect(create).rejects.toMatchObject({
+    kind: 'unavailable',
+    status: 507,
+    providerCode: 'no_space',
+  })
+  await expect(create).rejects.not.toThrow(server.apiKey)
+
+  runningMachine(server)
+  server.guest.response = () =>
+    fakeInstaboxEvents([
+      {
+        event: 'error',
+        data: {
+          error: { code: 'machine_not_running', message: server.apiKey },
+        },
+      },
+    ])
+  const command = client.runCommand('sandbox-one', 'ls')
+  await expect(command).rejects.toMatchObject({
+    kind: 'conflict',
+    status: 409,
+    providerCode: 'machine_not_running',
+  })
+  await expect(command).rejects.not.toThrow(server.apiKey)
 })
 
 it('bounds success and error replies at 1 MiB and cancels the first overflowing chunk', async () => {

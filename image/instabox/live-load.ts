@@ -15,20 +15,20 @@ import { rawMachine } from './live-provider'
 import { attempt, type Facts } from './live-report'
 
 const MIB = 1024 * 1024
+/** A full disk has less free room than this during the fill. */
+const FULL_BYTES = 64 * MIB
 
-/** A real compile: ripgrep with its locked crates, then a slower LTO build. */
-const buildSource = `mkdir -p ${probeDirectory}
+/**
+ * A real compile: ripgrep with its locked crates, then a slower LTO build.
+ * A failed build ends the script with its exit code, so the step fails.
+ */
+const buildSource = `set -e
+mkdir -p ${probeDirectory}
 export CARGO_HOME=${HOME}/.cnd-live-cargo
 started=$(date +%s)
-if cargo install ripgrep --version 14.1.1 --locked --root ${HOME}/cnd-live-rg >${probeDirectory}/build.log 2>&1; then
-  if [ $(( $(date +%s) - started )) -lt 180 ]; then
-    CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 cargo install ripgrep --version 14.1.1 --locked --force --root ${HOME}/cnd-live-rg >>${probeDirectory}/build.log 2>&1
-  fi
-  echo build=cargo
-else
-  for i in 1 2 3 4; do timeout 240 sha256sum /dev/zero >/dev/null 2>&1 & done
-  wait
-  echo build=fallback
+cargo install ripgrep --version 14.1.1 --locked --root ${HOME}/cnd-live-rg >${probeDirectory}/build.log 2>&1
+if [ $(( $(date +%s) - started )) -lt 180 ]; then
+  CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 cargo install ripgrep --version 14.1.1 --locked --force --root ${HOME}/cnd-live-rg >>${probeDirectory}/build.log 2>&1
 fi`
 
 async function load1(provider: LiveSandbox, id: string): Promise<number> {
@@ -50,7 +50,6 @@ export async function heavyBuild(
     stdoutOffset: 0,
     stderrOffset: 0,
   })
-  let stdout = read.status.stdout
   let peak = 0
   let samples = 0
   let alwaysReady = true
@@ -60,16 +59,10 @@ export async function heavyBuild(
     samples++
     if ((await provider.get(id)).state !== 'ready') alwaysReady = false
     read = await readDetached(provider, id, processId, read.next)
-    stdout += read.status.stdout
   }
   facts.durationMs = Date.now() - started
   facts.state = read.status.state
   facts.exitCode = read.status.exitCode
-  facts.build = stdout.includes('build=cargo')
-    ? 'cargo'
-    : stdout.includes('build=fallback')
-      ? 'fallback'
-      : null
   facts.peakLoad1 = peak
   facts.samples = samples
   facts.alwaysReady = alwaysReady
@@ -77,7 +70,7 @@ export async function heavyBuild(
   facts.oomKillsAfter = after.oomKills
   facts.abuseLock = after.abuseLock
   if (read.status.state !== 'exited' || read.status.exitCode !== 0)
-    throw new CheckError('The heavy build did not finish.')
+    throw new CheckError('The heavy build failed or did not finish.')
 }
 
 /** Fills one disk, checks the adapter calls, and frees the disk again. */
@@ -97,18 +90,23 @@ async function fullDisk(
   facts.freeBytesBefore = free
   const size = Math.max(0, free - 16 * MIB)
   try {
+    // dd stops with an error when the disk is full, so the free room, and not
+    // the exit code, shows whether the fill worked.
     await commandResult(
       provider,
       id,
       `${disk.sudo}fallocate -l ${size} ${disk.fill} && ${disk.sudo}dd if=/dev/zero of=${disk.fill}-tail bs=1M status=none 2>/dev/null; true`,
     )
     // No upload: on this base image /tmp lies on the root disk too.
-    facts.freeBytesDuring = Number(
+    const available =
       (await command(provider, id, `df -B1 --output=avail ${disk.path}`))
         .trim()
         .split('\n')
-        .at(-1),
-    )
+        .at(-1) ?? ''
+    const during = /^\d+$/.test(available) ? Number(available) : null
+    facts.freeBytesDuring = during
+    if (during === null || during >= FULL_BYTES)
+      throw new CheckError('The fill did not bring the free room under 64 MiB.')
     facts.tmpWritable =
       (
         await commandResult(

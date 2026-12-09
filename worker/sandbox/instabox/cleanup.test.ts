@@ -2,12 +2,14 @@ import { expect, it } from 'vitest'
 
 import { ProviderAllocationAbsent, ProviderError } from '../errors'
 import {
+  accountId,
   createInput,
   helperCommands,
   instaboxFixture,
   sent,
 } from './client.test-support'
 import { runningMachine } from './contract-capabilities.test-support'
+import { claimSnapshot, recordSnapshot, retireSnapshot } from './snapshot-data'
 
 const fixture = instaboxFixture()
 
@@ -87,12 +89,41 @@ it('proves absence when the replay of a failed create finds no machine', async (
   expect(server.machines.size).toBe(0)
 })
 
-it('proves absence for an image that never became ready, without a request to create', async () => {
-  const { server, cleanup } = await fixture()
+it('proves absence for an image that is missing, pending, or deleted, without a request to create', async () => {
+  const { server, cleanup, harness } = await fixture()
+  const db = harness.env.DB
+  await claimSnapshot(db, accountId, 'image-pending', 'sandbox-one')
+  await recordSnapshot(db, accountId, 'image-pending', 'sn_pending', 'pending')
+  await claimSnapshot(db, accountId, 'image-deleted', 'sandbox-one')
+  await recordSnapshot(db, accountId, 'image-deleted', 'sn_deleted', 'ready')
+  await retireSnapshot(db, accountId, 'image-deleted')
+  const outcomes: Record<string, string> = {}
 
-  await expect(
-    cleanup.create({ ...createInput, snapshotName: 'image-never-saved' }),
-  ).rejects.toBeInstanceOf(ProviderAllocationAbsent)
+  // Each case has its own key, so the machine name of one case never finds a
+  // machine that another case made.
+  for (const snapshotName of [
+    'image-never-saved',
+    'image-pending',
+    'image-deleted',
+  ])
+    outcomes[snapshotName] = await cleanup
+      .create({
+        ...createInput,
+        idempotencyKey: `request-${snapshotName}`,
+        snapshotName,
+      })
+      .then(
+        () => 'created',
+        (error: unknown) =>
+          error instanceof ProviderAllocationAbsent
+            ? 'absent'
+            : 'another error',
+      )
 
+  expect(outcomes).toEqual({
+    'image-never-saved': 'absent',
+    'image-pending': 'absent',
+    'image-deleted': 'absent',
+  })
   expect(sent(server, 'POST', '/v1/machines')).toHaveLength(0)
 })

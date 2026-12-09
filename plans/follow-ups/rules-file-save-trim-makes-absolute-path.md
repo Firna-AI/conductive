@@ -3,29 +3,29 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), a problem that the finding check of review finding 7 found.
-- **Location:** `src/shared/skills-repository-settings.ts:6-8`, `worker/app-api/feature-settings.ts:62-64`, `src/app/dev/skills-routes.ts:65`, `worker/app-api/skills-settings.test.ts:204`, `src/app/dev/skills-settings.test.ts:40`, `docs/protocol/org-skills-rules-file.md:94-95`.
+- **Location:** `src/shared/skills-repository-settings.ts:6-8`, `worker/app-api/feature-settings.ts:62-64`, `src/app/dev/skills-routes.ts:65`, `worker/app-api/skills-settings.test.ts:204`, `src/app/dev/skills-settings.test.ts:40`, `docs/protocol/org-skills-rules-file.md:97-98`.
 - **Reason:** Each fix changes the Save rule that the protocol doc states, and no recorded user decision covers that change.
 
 - **Terms:**
   - **Org rules file:** the file of the org's skills repository whose path an admin saves in the Skills section of the org settings. Both agents follow it in each session.
   - **Save trim:** `normalizeSkillsRulesFile` in `src/shared/skills-repository-settings.ts:6-8`. It runs `path.trim().replace(/^\.\//, '')`.
 - **Background:**
-  - `docs/protocol/org-skills-rules-file.md:94-95` says: Save removes spaces and line breaks at the start and the end of the path, and a `./` at its start. It stores the rest as typed.
+  - `docs/protocol/org-skills-rules-file.md:97-98` says: Save removes spaces and line breaks at the start and the end of the path, and a `./` at its start. It stores the rest as typed.
   - The Worker calls the Save trim at `worker/app-api/feature-settings.ts:62-64`, and the dev fake calls it at `src/app/dev/skills-routes.ts:65`. So a change of the one function changes both.
   - The tests of the Save trim are at `worker/app-api/skills-settings.test.ts:204` for the Worker and `src/app/dev/skills-settings.test.ts:40` for the dev fake.
   - The runner loads only a relative path inside the skills copy. It refuses an absolute path with the warning "The org rules file path leaves the skills copy." (`runner/sdk-helper/src/providers/rules-file.ts:49-54` and `:116-120`).
   - A run at the branch head showed that the runner loads `.//global/AGENTS.md` when it gets that text, because it reads the empty segment as no segment.
   - The same run stored the typed `.//global/AGENTS.md` as `/global/AGENTS.md`. The runner then refused it with that warning.
   - The lookup of the Skills section finds no tree entry `/global/AGENTS.md`, so the section shows the notice that `/global/AGENTS.md` was not found, with "Check the path, then save."
-  - `docs/protocol/org-skills-rules-file.md:97-101` says that Save adds no new rejection for the path.
+  - `docs/protocol/org-skills-rules-file.md:100-104` says that Save adds no new rejection for the path.
 - **Problem:** The Save trim turns the relative path `.//global/AGENTS.md` into the absolute path `/global/AGENTS.md`. The rule does what the protocol doc says, but the stored path names another file than the typed one.
 - **Screenshot:** In Cloud computer, Skills, after a Save of `.//global/AGENTS.md`, the Rules file field shows `/global/AGENTS.md`, with the notice that `/global/AGENTS.md` was not found.
 - **Impact if no action:** The agents get no rules from such a path. The field and the notice show the absolute path, so an admin can see the change and type the path again.
 - **Root question:** How does Save keep the meaning of a path that starts with `./`?
 - **Options:**
   - **A.** Change nothing. The field shows the stored absolute path, and the notice asks an admin to check it. Effort: Small.
-  - **B.** Remove a leading `./` together with each `/` that follows it, so that `.//global/AGENTS.md` stores as `global/AGENTS.md`. Add a case to the two Save trim tests. Update `docs/protocol/org-skills-rules-file.md:94-95`. Effort: Small.
-  - **C.** Remove a leading `./` only when no `/` follows it, so that `.//global/AGENTS.md` stores as typed. The runner loads it, but the lookup shows the missing-file notice until the shared path function of `plans/follow-ups/rules-file-path-spellings-show-missing.md` lands. Add a case to the two Save trim tests. Update `docs/protocol/org-skills-rules-file.md:94-95`. Effort: Small.
+  - **B.** Remove a leading `./` together with each `/` that follows it, so that `.//global/AGENTS.md` stores as `global/AGENTS.md`. Add a case to the two Save trim tests. Update `docs/protocol/org-skills-rules-file.md:97-98`. Effort: Small.
+  - **C.** Remove a leading `./` only when no `/` follows it, so that `.//global/AGENTS.md` stores as typed. The runner loads it, but the lookup shows the missing-file notice until the shared path function of `plans/follow-ups/rules-file-path-spellings-show-missing.md` lands. Add a case to the two Save trim tests. Update `docs/protocol/org-skills-rules-file.md:97-98`. Effort: Small.
 - **Left out:** A refusal at Save of a path that starts with `.//`. It is a new rejection, and the protocol doc says that Save adds none.
 - **Wider fix:** None in this item. Each option handles the one form of a `./` that a `/` follows. The shared path function of `plans/follow-ups/rules-file-path-spellings-show-missing.md`, its option E, reads each spelling, so after it lands, Save can keep each typed path.
 - **Previous examples:** None found.
@@ -33,4 +33,4 @@
   - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same saved path and the same code. Option C here needs its option E, so that the lookup finds `.//global/AGENTS.md`.
   - `plans/follow-ups/skills-copy-case-change.md`: the same file, `src/shared/skills-repository-settings.ts`, which also saves the repository name. Its option C changes how Save stores that name. The fixes are separate.
 - **Recommendation:** B. The stored path is then the path that the admin meant, and the lookup and the runner both find it with no other change. C keeps the typed text, but it shows a false notice until the shared path function lands.
-- **Action:** ask the user, because B changes the Save rule at `docs/protocol/org-skills-rules-file.md:94-95`, and no recorded user decision covers that change.
+- **Action:** ask the user, because B changes the Save rule at `docs/protocol/org-skills-rules-file.md:97-98`, and no recorded user decision covers that change.

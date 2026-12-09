@@ -6,9 +6,12 @@ socket. The `cnd-cli` crate composes it as `conductive relay`.
 
 ## Responsibilities
 
-- Accept only local connections and the private hostname of the relay port:
-  Boat's private host, or the exact E2B alias that the protected ingress
-  metadata names.
+- Accept only local connections and the private hostname of the relay port.
+  Without the protected ingress metadata, that is Boat's private host. With
+  the metadata, it is only the exact alias that the metadata names. For a
+  domain of the `forwardedHostDomains` list, a provider proxy can instead
+  send `Host: 127.0.0.1:<relay port>` with that alias in exactly one
+  `X-Forwarded-Host`.
 - Connect only to addresses assigned to this sandbox.
 - Stream request bodies, responses, and upgraded connections.
 - Remove provider credentials and proxy headers before forwarding.

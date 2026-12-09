@@ -225,13 +225,12 @@ The Worker gives each workspace sandbox its settings at each start, as
 of them comes from this guide: `CONDUCTIVE_MACHINE_ORIGIN` is
 `MACHINE_ORIGIN`.
 
-The computer tools need no deployment input. On Boat, Boat writes the
-entry of the `computer` server into each sandbox at its start. It names a
-local server with no URL and no credential, and the runner reads it, as
-[What it does](../runner/README.md#what-it-does) says. On E2B, the E2B
-template installs the Cua Driver and writes the same entry at each boot,
-as [Computer tools](protocol/agent-tools.md#computer-tools) says. An E2B
-org image gets the entry only from a template build that has it.
+The computer tools need no deployment input. The provider or the base
+image of a sandbox writes the entry of the `computer` server into it. The
+entry names a local server with no URL and no credential, and the runner
+reads it, as [What it does](../runner/README.md#what-it-does) says.
+[Computer tools](protocol/agent-tools.md#computer-tools) says which
+sandboxes have the tools.
 
 `CONDUCTIVE_DEFAULT_BRANCH` needs no deployment input. It names the base
 branch of the workspace, as

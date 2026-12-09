@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-27, from the finding checks of branch `calummoore/background-task-missing-work-zqja`. Narrowed on 2026-12-08 by branch `calummoore/instabox-sandbox-provider-2bkv`, whose Restart tests use literal limits.
-- **Location:** `worker/lifecycle/durable-restart.test.ts`, the test "fails at the time limit, and only while it starts" (line 92).
+- **Location:** `worker/lifecycle/durable-restart.test.ts`, the test "fails at the time limit, and only while it starts" (line 97).
 - **Reason:** the file is outside the diff of the branch that found it.
 
 - **Source:** Review. **Category:** Test.

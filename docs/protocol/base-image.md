@@ -33,10 +33,10 @@ adds Instabox as the third sandbox provider, as
   packages of the app's image, such as `docker.io`, `clang`, and `cargo`.
   Their files are there, but `apt` cannot upgrade or remove them.
 - So on Instabox, the base image holds each tool that the Cloud computer
-  tab lists, and some more. Reason: Cal chose on 8 December 2026 to accept
-  this gap. A removal of more template packages, an install of the app's
-  packages again with `apt`, and an import mode from Instabox that keeps
-  the image's package database were rejected for now.
+  tab lists, and some more (instabox decision 15 A).
+- A removal of more template packages, an install of the app's packages
+  again with `apt`, and an import mode from Instabox that keeps the
+  image's package database were rejected (instabox decision 15).
 - These options were rejected: a template that Instabox staff build, an
   image over the default Debian 13 machine, the `ci` template with its
   extra software, Debian 13 with a change of this rule, `ci` with a

@@ -6,6 +6,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cnd_runner::startup_log::ProcessStartupLog;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::watch;
@@ -14,14 +15,13 @@ use tokio::task::JoinSet;
 use super::error::{Error, ErrorResultExt, Result};
 use super::messages::{REQUEST_LIMIT, RunnerReply, RunnerRequest};
 use super::stop::RunnerStop;
-use super::welcome::WelcomeLog;
 
 /// What the socket of one process image answers.
 pub struct RunnerAnswers {
     /// Random ID of this process image. It never leaves the sandbox.
     pub image: String,
-    /// The first welcome of this process image.
-    pub welcome: Arc<WelcomeLog>,
+    /// The startup log of this process image, which records its first welcome.
+    pub startup: Arc<ProcessStartupLog>,
     /// The shutdown that an accepted memory resume starts.
     pub stop: Arc<RunnerStop>,
     /// False when this runner runs no launcher, such as a development build.
@@ -36,7 +36,7 @@ impl RunnerAnswers {
             },
             Some(RunnerRequest::Status) => RunnerReply::Status {
                 image: self.image.clone(),
-                connected: self.welcome.has_welcomed(),
+                connected: self.startup.has_welcomed(),
             },
             Some(RunnerRequest::MemoryResume) | None => RunnerReply::Unsupported,
         }

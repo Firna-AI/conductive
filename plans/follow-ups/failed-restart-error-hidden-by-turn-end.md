@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-21, from branch `calummoore/no-response-issue-l1pn`, a problem outside the scope of its review, which the check of review finding 5 found.
-- **Location:** `worker/lifecycle/durable-turns.ts:5-32` (`applyLifecycleTurn`, with the early return at `:14-15`), `worker/lifecycle/create-workspace-lifecycle.ts:55-61` (the stop hook at an error), `worker/lifecycle/durable-restart.ts:104-137` (`isFailedRestart` and `failedRestartLifecycle`), `worker/lifecycle/computer-restart.ts:50-63` (the manual Restart, whose `fail` step shows the error state), `src/shell/workspace/HeaderState.tsx:59` (the Restart action of the app).
+- **Location:** `worker/lifecycle/durable-turns.ts:5-32` (`applyLifecycleTurn`, with the early return at `:14-15`), `worker/lifecycle/create-workspace-lifecycle.ts:55-61` (the stop hook at an error), `worker/lifecycle/durable-restart.ts:118-151` (`isFailedRestart` and `failedRestartLifecycle`), `worker/lifecycle/computer-restart.ts:50-63` (the manual Restart, whose `fail` step shows the error state), `src/shell/workspace/HeaderState.tsx:59` (the Restart action of the app).
 - **Reason:** The same path is on `origin/main`, and the branch changed only the path of the automatic restart.
 
 - **Source:** Review. **Category:** Product bug.

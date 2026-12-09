@@ -24,8 +24,9 @@ sends no preview request and imports nothing from the Preview tool.
   while the sandbox does not run. A `preview.revoked` event of its ID ends
   it, and each connect gets the kept revokes first.
 - It also ends at its `expiresAt`, by the clock of the app, and while the
-  sandbox is stopped, failed, or archived. A Restart shows Starting and
-  stops no cloud computer, so it ends nothing.
+  sandbox is stopped, failed, or archived.
+  [The files preview](../../previews/README.md#the-files-preview) says
+  what Restart and the automatic restart do to it.
 - An open that answers with a preview that ended changes nothing.
 - The end of the connection of the screen forgets the files preview and
   the open that runs, as `connectPreviews` marks the list of the port

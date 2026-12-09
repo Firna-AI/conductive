@@ -4,9 +4,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use cnd_cli::runner_reload::relaunch::Relaunch;
 use cnd_cli::runner_reload::stop::RunnerStop;
-use cnd_cli::runner_reload::welcome::WelcomeLog;
 use cnd_cli::runner_update::idle::IdleUpdates;
 use cnd_cli::runner_update::ports::{RunnerSwap, SwapProcesses};
 use cnd_cli::runner_update::process::SystemSwap;
@@ -29,6 +27,7 @@ use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::watch;
 use tokio::time::Instant;
 
+use crate::command::RunnerArgs;
 use crate::error::{ErrorResultExt, Result};
 use crate::release::VERSION;
 use crate::runner_round::{RoundResources, run_once};
@@ -36,11 +35,9 @@ use crate::runner_services;
 use crate::runner_socket;
 use crate::runner_start::RunnerStart;
 
-pub(crate) async fn execute(kept_process_start_id: Option<String>) -> Result<()> {
-    let welcome = Arc::new(WelcomeLog::new(Arc::new(ProcessStartupLog::new(
-        Instant::now(),
-    ))));
-    let startup_log: Arc<dyn StartupLog> = welcome.clone();
+pub(crate) async fn execute(arguments: RunnerArgs) -> Result<()> {
+    let startup = Arc::new(ProcessStartupLog::new(Instant::now()));
+    let startup_log: Arc<dyn StartupLog> = startup.clone();
     let environment: BTreeMap<String, String> = std::env::vars().collect();
     let cwd = std::env::current_dir().internal()?;
     let home = environment
@@ -107,7 +104,7 @@ pub(crate) async fn execute(kept_process_start_id: Option<String>) -> Result<()>
         signalled.signal();
     });
     let control_socket =
-        runner_socket::spawn(welcome, stop.clone(), !development, shutdown.clone()).await;
+        runner_socket::spawn(startup, stop.clone(), !development, shutdown.clone()).await;
     let (repository_root, served_root) = watch::channel(configuration.cwd.clone());
     let file_server = match LoopbackListener::bind(FILE_SERVER_PORT).await {
         Ok(listener) => {
@@ -138,12 +135,8 @@ pub(crate) async fn execute(kept_process_start_id: Option<String>) -> Result<()>
             tracing::warn!("The local service controls could not start.");
         }
     });
-    let start = RunnerStart::new(file_server.is_some()).keeping(kept_process_start_id.as_deref());
-    let relaunch = Relaunch {
-        processes,
-        start_script,
-        process_start_id: start.process_start_id().to_owned(),
-    };
+    let start = RunnerStart::new(arguments, file_server.is_some());
+    let relaunch = start.relaunch(processes, start_script);
     let result: Result<()> = async {
         while !*shutdown.borrow() && shutdown.has_changed().is_ok() {
             let exit = run_once(

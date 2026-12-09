@@ -39,7 +39,7 @@ export const SIMPLE_WARNINGS = {
   start_record_send_failed:
     'The job step records of a start could not be sent. The shown state was saved without them.',
   terminal_restart_refresh_failed:
-    'The terminal credentials and support could not be refreshed after Restart.',
+    "The terminal credentials and support could not be refreshed after a restart of the app's software.",
   automation_schedule_failed:
     'An automation schedule could not run. The next scan will try again.',
   automation_queued_start_failed:

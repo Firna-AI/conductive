@@ -41,22 +41,25 @@ from its next start, also when the runner installs it earlier at idle, as
 
 ## Private ingress identity
 
-The Boat host check keeps its existing private relay address rule.
-E2B uses the trusted `/run/conductive-preview/ingress.json` record instead.
+The trusted ingress record is the metadata file `/run/conductive-preview/ingress.json`.
+The relay reads the current record for every HTTP request and WebSocket handshake.
+Without the record, the relay keeps the Boat host check of its private relay address.
+With the record, the relay accepts only the exact alias of its own relay port that the record names.
 The Worker writes this root-owned, read-only file on tmpfs outside org env values.
-It binds the sandbox ID, configured domain, and exact outer alias of each relay target.
-The TCP helper can choose a new outer port after restart.
-The Worker registers that alias atomically before it returns the descriptor.
-The relay reads current metadata for every HTTP request and WebSocket handshake.
-It accepts only the exact registered address of its own relay port.
-Wrong IDs, domains, outer ports, and duplicate Host fields are refused on this path.
-Instabox registers its machine label, `instabox.tech`, and the relay port as its own alias.
-Its port proxy sends `Host: 127.0.0.1:<port>` and the public name in `X-Forwarded-Host`.
-For a domain of the `forwardedHostDomains` list, the relay accepts that loopback `Host`
-only with exactly one `X-Forwarded-Host` that names the exact registered address.
+The record binds the sandbox ID, the configured domain, and the exact outer alias of each relay target.
+The Worker registers the alias atomically before it returns the descriptor.
+On this path, the relay refuses a wrong sandbox ID, domain, or outer port, and a duplicate `Host` field.
+For a domain of the `forwardedHostDomains` list, the relay also accepts `Host: 127.0.0.1:<relay port>`,
+but only with exactly one `X-Forwarded-Host` that names the exact alias.
 A target cannot be the internal relay port or its current outer alias.
-A malformed or unreadable present metadata file fails closed.
-A missing file keeps the Boat path, and the reader does not cache that absence.
+A present record that is malformed or unreadable fails closed.
+A missing record keeps the Boat host check, and the reader does not cache that absence.
+
+These facts belong to one provider each:
+
+- On E2B, the TCP helper can choose a new outer port after a restart.
+- On Instabox, the record gives the machine label as the sandbox ID, `instabox.tech` as the domain, and the relay port itself as the alias.
+- The Instabox port proxy sends `Host: 127.0.0.1:<port>` and the public name in `X-Forwarded-Host`.
 
 The reader opens only the fixed path, without following a symlink and
 without blocking.

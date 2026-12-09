@@ -22,7 +22,8 @@ export async function enqueueWorkspaceStart(
 ): Promise<boolean> {
   const retry = intent.kind === 'retry-failed-create'
   const retained = intent.kind === 'resume-retained-create'
-  const restart = intent.kind === 'restart'
+  // The start after Restart begins with the cold stop of its first phase.
+  const restart = job.restart === 'stop'
   const completed = await storage.creationResult()
   if (
     job.kind === 'create' &&
@@ -68,7 +69,7 @@ export async function enqueueWorkspaceStart(
         deadlineAt: startDeadlineAt(job, dependencies.now()),
       },
       epoch,
-      restart ? { kind: 'continue' } : intent,
+      intent,
     ))
   )
     return false

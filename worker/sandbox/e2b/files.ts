@@ -6,7 +6,6 @@ import { CONTROL_BUDGET, ResponseBudget } from '../machine/budgets'
 import type { E2bContext } from './context'
 import { envdSession, type EnvdSession } from './envd'
 import { invalidResponse } from './errors'
-import { readFileInfo } from '../machine/file-content'
 import { readFile as readMachineFile } from '../machine/files'
 import fileWriteSource from './file-write.py?raw'
 import { executePython } from './process'
@@ -16,12 +15,8 @@ export async function fileInfo(
   sandboxId: string,
   path: string,
 ) {
-  return readFileInfo(
-    await envdSession(context, sandboxId),
-    path,
-    new ResponseBudget('sandbox'),
-    'user',
-  )
+  const session = await envdSession(context, sandboxId)
+  return session.stat(path, new ResponseBudget('sandbox'), 'user')
 }
 
 export async function readFile(

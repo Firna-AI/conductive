@@ -6,21 +6,21 @@ use std::sync::Arc;
 use cnd_cli::runner_reload::messages::RUNNER_SOCKET;
 use cnd_cli::runner_reload::server::{RunnerAnswers, UnixRunnerSocket};
 use cnd_cli::runner_reload::stop::RunnerStop;
-use cnd_cli::runner_reload::welcome::WelcomeLog;
+use cnd_runner::startup_log::ProcessStartupLog;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 use uuid::Uuid;
 
 /// Bind before the first round. Without the socket, a memory resume restarts the runner service.
 pub(crate) async fn spawn(
-    welcome: Arc<WelcomeLog>,
+    startup: Arc<ProcessStartupLog>,
     stop: Arc<RunnerStop>,
     relaunch: bool,
     shutdown: watch::Receiver<bool>,
 ) -> Option<JoinHandle<()>> {
     let answers = RunnerAnswers {
         image: Uuid::new_v4().to_string(),
-        welcome,
+        startup,
         stop,
         relaunch,
     };

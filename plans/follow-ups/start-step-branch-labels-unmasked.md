@@ -10,7 +10,7 @@
 - **Category:** Security.
 - **Terms:**
   - **Label:** the text that a screen shows for a path or a branch name. It hides each exact copy of a secret value, as `docs/protocol/tokens-and-secrets.md` says.
-  - **Running secrets:** the values of the secret env vars of the org that the cloud computer of a workspace got at its last start. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads them.
+  - **Running secrets:** the values of the secret env vars of the org that the cloud computer of a workspace got at each start since its last cold boot. A program that kept running through a memory stop can still print an older value. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads them.
   - **Start step:** a progress line that a new workspace shows while its cloud computer starts, such as "Fetching develop of storefront".
 - **Background:**
   - `creationFetchLabel` gives the text of the fetch step: "Fetching <branch> of <repository>". On `main`, the branch is the base branch of a run of an automation. This branch adds the start branch of a create from another branch.

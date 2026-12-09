@@ -1,9 +1,13 @@
 //! Actual startup identity generation over controlled storage and transport.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::{self, Sender};
 
 use async_trait::async_trait;
+use clap::Parser;
+use cnd_cli::runner_reload::relaunch::PROCESS_START_ID_OPTION;
+use cnd_cli::runner_update::process::SystemSwap;
 use cnd_runner::clock::Clock;
 use cnd_runner::config::ConnectionRequest;
 use cnd_runner::disk::Disk;
@@ -18,6 +22,8 @@ use unimock::{MockFn, Unimock, matching};
 use uuid::{Uuid, Version};
 
 use super::RunnerStart;
+use crate::cli::Cli;
+use crate::command::{Command, RunnerArgs};
 
 #[unimock::unimock(api = StartIoMock)]
 #[async_trait]
@@ -70,6 +76,19 @@ impl Clock for FixedClock {
     async fn reconnect_delay(&self) {}
 }
 
+/// Parse `conductive runner` with these options, as the program and its launcher do.
+fn runner_arguments(options: &[&str]) -> Result<RunnerArgs> {
+    let command_line = ["conductive", "runner"]
+        .into_iter()
+        .chain(options.iter().copied());
+    match Cli::try_parse_from(command_line).internal()?.command {
+        Command::Runner(arguments) => Ok(arguments),
+        other => Err(Error::internal_message(format!(
+            "`conductive runner` parsed as `{other}`"
+        ))),
+    }
+}
+
 async fn link(start: &RunnerStart, sent: Sender<RunnerToWorkspace>) -> Result<SavedRunnerLink> {
     let saved = serde_json::to_vec(&RunnerState::new("saved-stream".into())).internal()?;
     let disk = Boundary(Unimock::new((
@@ -116,7 +135,7 @@ async fn link(start: &RunnerStart, sent: Sender<RunnerToWorkspace>) -> Result<Sa
 async fn startup_identity_survives_reconnect_and_link_reconstruction_but_not_a_new_start()
 -> Result<()> {
     let (sent, received) = mpsc::channel();
-    let start = RunnerStart::new(true);
+    let start = RunnerStart::new(runner_arguments(&[])?, true);
     let first = link(&start, sent.clone()).await?;
     first.connect().await?;
     first.connect().await?;
@@ -124,7 +143,7 @@ async fn startup_identity_survives_reconnect_and_link_reconstruction_but_not_a_n
     let reconstructed = link(&start, sent.clone()).await?;
     reconstructed.connect().await?;
     reconstructed.close().await?;
-    let next_start = RunnerStart::new(false);
+    let next_start = RunnerStart::new(runner_arguments(&[])?, false);
     let next = link(&next_start, sent).await?;
     next.connect().await?;
     next.close().await?;
@@ -170,8 +189,14 @@ async fn a_memory_resume_keeps_a_valid_process_start_id_and_replaces_any_other()
         "3B241101-E2BB-4255-8CAF-4136C566A962",
     ];
     let (sent, received) = mpsc::channel();
+    let mut relaunched = Vec::new();
     for given in std::iter::once(kept).chain(refused) {
-        let start = RunnerStart::new(true).keeping(Some(given));
+        let start = RunnerStart::new(runner_arguments(&[PROCESS_START_ID_OPTION, given])?, true);
+        let relaunch = start.relaunch(
+            Arc::new(SystemSwap),
+            PathBuf::from("/install/current/system/runner-start.sh"),
+        );
+        relaunched.push(relaunch.process_start_id);
         let runner = link(&start, sent.clone()).await?;
         runner.connect().await?;
         runner.close().await?;
@@ -186,6 +211,10 @@ async fn a_memory_resume_keeps_a_valid_process_start_id_and_replaces_any_other()
         .ok_or(Error::InvalidWelcome)?;
     assert_eq!(identities.len(), 4);
     assert_eq!(identities[0], kept);
+    assert_eq!(
+        relaunched, identities,
+        "each relaunch keeps the ID of its hellos"
+    );
     for (given, identity) in refused.iter().zip(&identities[1..]) {
         assert_ne!(identity, given, "{given}");
         assert_ne!(identity, kept, "{given}");

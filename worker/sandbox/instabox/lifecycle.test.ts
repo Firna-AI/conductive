@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest'
 
+import { ProviderError } from '../errors'
 import {
   createInput,
   helperCommands,
   instaboxFixture,
   sent,
 } from './client.test-support'
+import { runningMachine } from './contract-capabilities.test-support'
 
 const fixture = instaboxFixture()
 
@@ -67,6 +69,54 @@ it('writes the env file through the command input, never in an argument', async 
   expect(helpers[1].body).toMatchObject({
     stdin: "export 'WORKSPACE_TOKEN=workspace-secret'\n",
     noHistory: true,
+  })
+})
+
+it('maps each machine state to the app state, and a deleted machine to not found', async () => {
+  const { server, client } = await fixture()
+  runningMachine(server)
+  const machine = server.machines.get('sandbox-one')
+  if (!machine) throw new Error('Missing fake machine.')
+  const states: Record<string, string> = {}
+
+  for (const [state, ready] of [
+    ['running', true],
+    ['running', false],
+    ['creating', false],
+    ['starting', false],
+    ['resuming', false],
+    ['stopping', false],
+    ['suspending', false],
+    ['deleting', false],
+    ['stopped', false],
+    ['suspended', false],
+    ['deleted', false],
+  ] as const) {
+    machine.state = state
+    machine.ready = ready
+    states[ready ? `${state} and ready` : state] = await client
+      .get('sandbox-one')
+      .then(
+        (sandbox) => sandbox.state,
+        (error: unknown) =>
+          error instanceof ProviderError
+            ? `${error.kind} ${error.status}`
+            : 'another error',
+      )
+  }
+
+  expect(states).toEqual({
+    'running and ready': 'ready',
+    running: 'provisioning',
+    creating: 'provisioning',
+    starting: 'provisioning',
+    resuming: 'provisioning',
+    stopping: 'archiving',
+    suspending: 'archiving',
+    deleting: 'archiving',
+    stopped: 'archived',
+    suspended: 'archived',
+    deleted: 'not_found 404',
   })
 })
 

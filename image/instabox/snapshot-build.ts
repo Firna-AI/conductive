@@ -18,31 +18,24 @@ import { snapshotContext } from './snapshot-context'
 import type { BuildPlan } from './snapshot-guest'
 import { buildImage, importImage, stripAndSave } from './snapshot-steps'
 
-const HELP = `Usage: node image/instabox/build-snapshot.mjs [--name cnd-base-<run>] [--prepare]
+const HELP = `Usage: node image/instabox/build-snapshot.mjs [--prepare]
 Builds the Instabox base snapshot: the image of image/instabox/Dockerfile,
 imported over the pinned ci template, with its extra software removed.
 Set INSTABOX_API_KEY to the key of the app's Instabox account for a real build.
 --prepare packs the public inputs and checks the remote scripts. It calls no
 CLI and no Instabox route. A real build uses ${INSTABOX_CLI} through npm exec.
+The snapshot is named cnd-base-<run>, with the ID of the build run.
 Stdout contains the snapshot ID after a real build.
 `
 
 function options(arguments_: readonly string[]) {
-  let name: string | null = null
   let prepare = false
-  for (let index = 0; index < arguments_.length; index++) {
-    const argument = arguments_[index]
+  for (const argument of arguments_) {
     if (argument === '--prepare') prepare = true
-    else if (argument === '--name') {
-      name = arguments_[++index] ?? ''
-      if (!/^[a-z0-9][a-z0-9.-]{0,62}$/.test(name))
-        throw new SnapshotBuildError(
-          'Give a lowercase snapshot name after --name.',
-        )
-    } else
+    else
       throw new SnapshotBuildError('Use --help to see the available options.')
   }
-  return { name, prepare }
+  return { prepare }
 }
 
 function check(command: string, arguments_: readonly string[]): Promise<void> {
@@ -107,7 +100,11 @@ async function remove(
   return code === 0 || code === 4
 }
 
-/** Deletes what the build made, except the base snapshot after a success. */
+/**
+ * Deletes what the build made, except the base snapshot after a success.
+ * Each name holds the run ID, so no other run can have made a resource of
+ * that name.
+ */
 async function cleanup(cli: InstaboxCli, plan: BuildPlan, keepBase: boolean) {
   let complete = true
   for (const name of [
@@ -132,7 +129,7 @@ export async function buildSnapshot(
     process.stdout.write(HELP)
     return
   }
-  const { name, prepare } = options(arguments_)
+  const { prepare } = options(arguments_)
   const environment = prepare ? null : snapshotEnvironment(process.env)
   await prepareScripts(root)
   const context = await snapshotContext(root)
@@ -158,7 +155,7 @@ export async function buildSnapshot(
   const cli = instaboxCli(environment, log)
   const plan: BuildPlan = {
     prefix: `cnd-build-${run}`,
-    finalName: name ?? `cnd-base-${run}`,
+    finalName: `cnd-base-${run}`,
     template: await pinnedTemplate(root),
     nodeVersion: `v${IMAGE_NODE_RUNTIME.version}`,
   }

@@ -10,11 +10,10 @@ are those of the [architecture doc](../architecture.md#terms). A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A terminal
 tabs decision number names a decision of the change that adds terminal
-tabs to the Terminal tool, as [Terminal](terminal.md) says. A services
-decision number names a decision of the change that adds services, as
-[Services](services.md) says. An instabox decision number names a
-decision of the change that adds Instabox as the third sandbox provider,
-as [Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
+tabs to the Terminal tool, as [Terminal](terminal.md) says. An instabox
+decision number names a decision of the change that adds Instabox as the
+third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## Restart
 
@@ -29,9 +28,8 @@ as [Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
   service, installs updates, then starts the cloud computer again with
   your files." The words name no provider, so that they stay true on
   each provider.
-- Restart restarts the whole cloud computer cold (instabox decision 10 A,
-  chosen by Cal on 8 December 2026). It is a cold stop of the sandbox,
-  then a start, as
+- Restart restarts the whole cloud computer cold (instabox decision 10 A).
+  It is a cold stop of the sandbox, then a start, as
   [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
   says. The start that follows always boots cold, also on a provider that
   can keep memory.
@@ -45,11 +43,8 @@ as [Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
   the app's software, one Restart with a checkbox for a cold restart, and
   a second item "Restart computer" beside that Restart were rejected,
   because one reset control is enough.
-- For Restart, instabox decision 10 A replaces Cal's decision 1 A of
-  16 November 2026, which restarted only the agent runner, the preview
-  relay, and the terminal service and kept the shells of the terminals. It
-  also replaces the rule of services decision 19 A that Restart keeps each
-  service. The [automatic restart](#automatic-restart) keeps those rules.
+- The [automatic restart](#automatic-restart) restarts only the app's own
+  software. It keeps the shells of the terminals and each service.
 - Restart uses a start of the provider. Each such start counts toward the
   starts that the orgs of its provider account share, as
   [The provider](workspaces-and-sandboxes.md#the-provider) says.

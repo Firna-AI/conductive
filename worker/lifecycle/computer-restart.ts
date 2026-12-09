@@ -56,7 +56,7 @@ export async function restartWorkspaceComputer(input: {
     )
     admitted = await input.runtime
       .workspace(workspaceId)
-      .queueLifecycleStart({ ...job, restart: 'stop' }, { kind: 'restart' })
+      .queueLifecycleStart({ ...job, restart: 'stop' })
     if (admitted) return { updateCheck: checked ? 'ok' : 'failed' }
   } finally {
     if (!admitted) await input.step('fail')

@@ -124,11 +124,12 @@ The route calls `restartWorkspaceComputer` of
 3. Outside that queue, the route runs `UPDATE_CHECK_COMMAND`. It starts the
    unit of the periodic update check, with a limit of 60 seconds. Its
    result is the `updateCheck` of the reply.
-4. The route queues the resume start job with `restart: 'stop'` and the
-   `restart` intent. The admission accepts it only while the state that
-   step 2 wrote stands, and the start keeps that start record. The job has
-   the 20-minute limit of each start. A job that the admission refuses
-   gets `softwareRestart(id, 'fail')` and HTTP 409.
+4. The route queues the resume start job with `restart: 'stop'`. The
+   admission accepts such a job only while the state that step 2 wrote
+   stands, and the start keeps that start record. The saved result of the
+   create stays, as for each start that does not run the create again. The
+   job has the 20-minute limit of each start. A job that the admission
+   refuses gets `softwareRestart(id, 'fail')` and HTTP 409.
 5. The first machine phase of that start, in
    [`restart-stop.ts`](restart-stop.ts), clears the memory mark and runs
    the cleanup of each cold stop once: the turns end as stopped, queued

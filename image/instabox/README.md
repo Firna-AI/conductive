@@ -74,7 +74,9 @@ steps, the IDs, the strip counts, and the free room, and no key.
 
 Every machine and snapshot of a build has a name that starts with
 `cnd-build-<run>`. The script deletes each of them also after a failure.
-The base snapshot is `cnd-base-<run>`, or the name of `--name`.
+The base snapshot is `cnd-base-<run>`. After a failure, the script also
+deletes that name. The run ID in the name makes sure that the snapshot
+came from the same run.
 
 ## What the import keeps
 

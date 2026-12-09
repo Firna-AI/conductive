@@ -42,6 +42,7 @@ export async function installLocalRelay(
     provider,
     machine,
     [
+      'set -e',
       `sudo -n install -m 755 -o root -g root ${target} /opt/conductive/current/conductive`,
       `rm -f ${target}`,
       'sudo -n systemctl stop conductive-preview-relay.service conductive-preview-relay.socket',

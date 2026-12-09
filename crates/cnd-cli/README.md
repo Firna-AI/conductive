@@ -264,14 +264,13 @@ The musl build needs a C compiler for musl. On Ubuntu, install the
 - [runner_round.rs](src/runner_round.rs) composes each runner round, negotiates its private service transport, and updates display context without blocking a move on native work.
 - [runner_services.rs](src/runner_services.rs) composes the one native manager and private socket.
 - [service_command.rs](src/service_command.rs) runs the unit-owned execution and output helper.
-- [runner_start.rs](src/runner_start.rs) owns `RunnerStart`, which makes or keeps the process-start ID and gives it to each `SavedRunnerLink`.
+- [runner_start.rs](src/runner_start.rs) owns `RunnerStart`, which makes the process-start ID or keeps a valid one from the parsed runner arguments, and gives it to each `SavedRunnerLink` and to the relaunch of a memory resume.
 - [runner_socket.rs](src/runner_socket.rs) binds the local runner socket of each process image before the first round.
 - [resume_command.rs](src/resume_command.rs) runs `runner memory-resume` with the native socket client and clock.
-- [runner_reload/server.rs](src/runner_reload/server.rs) answers `memoryResume` and `status`, and starts the reload only after its reply.
+- [runner_reload/server.rs](src/runner_reload/server.rs) answers `memoryResume` and `status`, and starts the reload only after its reply. `status` reads the first welcome from the `ProcessStartupLog` of the process image.
 - [runner_reload/resume.rs](src/runner_reload/resume.rs) owns `memory_resume`, which waits for another process image to report its first welcome.
 - [runner_reload/relaunch.rs](src/runner_reload/relaunch.rs) executes the launcher with the service values and the kept ID.
 - [runner_reload/stop.rs](src/runner_reload/stop.rs) owns `RunnerStop`, the one shutdown watch in which a signal wins over a reload.
-- [runner_reload/welcome.rs](src/runner_reload/welcome.rs) records the first welcome of each process image for `status`.
 - [runner_update/idle.rs](src/runner_update/idle.rs) shares one idle update attempt across fresh runner instances and disables readiness afterward.
 - [runner_update/releases.rs](src/runner_update/releases.rs) checks complete releases and running-release confirmation through `DiskStore`.
 - [runner_update/swap.rs](src/runner_update/swap.rs) applies a release and checks whether to reconnect or exec the current launcher.

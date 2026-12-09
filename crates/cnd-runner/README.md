@@ -78,7 +78,9 @@ A failed report releases that step before closing the socket.
 The CLI captures a monotonic start time on entry to `conductive runner`,
 before configuration and state loading. It shares one `StartupLog` across
 the runtime, file reporter, and report handler through `with_startup_log`.
-The service writes these four INFO lines to the journal once per process:
+The service writes these four INFO lines to the journal once for each
+process image. A memory resume and a newer release replace the process
+image in place, with the same process ID, so each writes the lines again:
 
 ```text
 The runner made its first connection. elapsed_ms=20
@@ -356,7 +358,7 @@ and connection drops. It does not run the Worker.
 - [tasks.rs](src/services/tasks.rs): observes actual service state and dispatches controls and complete log reads independently.
 - [sender.rs](src/services/sender.rs): sends typed documents in byte-aware parts on their captured connection generation.
 - [services.rs](src/link/services.rs): rejects stale or unnegotiated private replies without numbered storage.
-- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once per process.
+- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once for each process image, and `has_welcomed` gives its first welcome to the `status` reply of the CLI's local runner socket.
 - [update.rs](src/update.rs): `ReleaseReadiness` supplies local release conditions for an idle swap.
 - [relocation.rs](src/relocation.rs): `RepositoryFolders` checks a repository move and refuses unknown folders.
 - [handler.rs](src/engine/handler.rs): `AgentEngine` routes turns and Stop to independent session actors.

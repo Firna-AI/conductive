@@ -55,6 +55,29 @@ it('discards the saved memory before a cold resume, once the paused state is sav
   expect(machine.processesPreserved).toBeUndefined()
 })
 
+it('waits for a memory stop in progress before a cold resume discards the memory', async () => {
+  const { server, client } = await fixture()
+  await client.create(createInput)
+  server.operations.states = ['running']
+  await expect(client.stop('sandbox-one', 'memory')).resolves.toEqual({
+    id: 'sandbox-one',
+    state: 'archiving',
+  })
+  server.operations.states = []
+
+  await expect(client.resume('sandbox-one', {}, 900, 'cold')).resolves.toEqual({
+    id: 'sandbox-one',
+    state: 'ready',
+  })
+
+  expect(
+    sent(server, 'POST', '/v1/machines/sandbox-one/stop').map(
+      ({ body }) => body,
+    ),
+  ).toEqual([{ discardMemory: true }])
+  expect(server.machines.get('sandbox-one')?.processesPreserved).toBeUndefined()
+})
+
 it('saves a snapshot of a paused build machine only after it discards the memory', async () => {
   const { server, client } = await fixture()
   await client.create(createInput)

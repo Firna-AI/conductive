@@ -1,45 +1,38 @@
 //! The memory resume client and the runner socket over a real Unix socket.
 
-use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use cnd_cli::runner_reload::client::{RunnerClient, UnixRunnerClient};
-use cnd_cli::runner_reload::messages::{RunnerReply, RunnerRequest};
+use cnd_cli::runner_reload::error::Error;
+use cnd_cli::runner_reload::messages::{REQUEST_LIMIT, RunnerReply, RunnerRequest};
 use cnd_cli::runner_reload::server::{RunnerAnswers, UnixRunnerSocket};
 use cnd_cli::runner_reload::stop::RunnerStop;
-use cnd_cli::runner_reload::welcome::WelcomeLog;
-use cnd_runner::startup_log::StartupLog;
+use cnd_runner::startup_log::{ProcessStartupLog, StartupLog};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::UnixStream;
 use tokio::sync::watch;
+use tokio::time::Instant;
 
-type TestResult = Result<(), Box<dyn Error>>;
+type Failure = Box<dyn std::error::Error>;
 
-struct QuietLog;
-
-impl StartupLog for QuietLog {
-    fn connected(&self) {}
-    fn welcomed(&self) {}
-    fn scanned(&self, _duration: Duration, _file_count: usize) {}
-    fn ready(&self) {}
-}
+type TestResult = Result<(), Failure>;
 
 struct Runner {
     path: PathBuf,
-    welcome: Arc<WelcomeLog>,
+    startup: Arc<ProcessStartupLog>,
     stop: Arc<RunnerStop>,
     shutdown: watch::Receiver<bool>,
 }
 
-async fn serve(folder: &Path, relaunch: bool) -> Result<Runner, Box<dyn Error>> {
+async fn serve(folder: &Path, relaunch: bool) -> Result<Runner, Failure> {
     let path = folder.join("runner/control.sock");
-    let welcome = Arc::new(WelcomeLog::new(Arc::new(QuietLog)));
+    let startup = Arc::new(ProcessStartupLog::new(Instant::now()));
     let (stop, shutdown) = RunnerStop::channel();
     let answers = RunnerAnswers {
         image: "image-a".into(),
-        welcome: welcome.clone(),
+        startup: startup.clone(),
         stop: stop.clone(),
         relaunch,
     };
@@ -47,10 +40,19 @@ async fn serve(folder: &Path, relaunch: bool) -> Result<Runner, Box<dyn Error>> 
     tokio::spawn(socket.serve(shutdown.clone()));
     Ok(Runner {
         path,
-        welcome,
+        startup,
         stop,
         shutdown,
     })
+}
+
+/// Send one raw line on a new connection, and read the one reply.
+async fn send_line(path: &Path, line: &[u8]) -> Result<RunnerReply, Failure> {
+    let mut stream = UnixStream::connect(path).await?;
+    stream.write_all(line).await?;
+    let mut reply = String::new();
+    BufReader::new(stream).read_line(&mut reply).await?;
+    Ok(serde_json::from_str(&reply)?)
 }
 
 #[tokio::test]
@@ -66,7 +68,7 @@ async fn status_reports_the_first_welcome_and_an_accepted_memory_resume_stops_th
         connected: false,
     };
     assert_eq!(client.call(RunnerRequest::Status).await?, before);
-    runner.welcome.welcomed();
+    runner.startup.welcomed();
     let after = RunnerReply::Status {
         image: "image-a".into(),
         connected: true,
@@ -84,8 +86,8 @@ async fn status_reports_the_first_welcome_and_an_accepted_memory_resume_stops_th
 }
 
 #[tokio::test]
-async fn a_runner_without_a_launcher_refuses_a_memory_resume_and_an_unknown_request() -> TestResult
-{
+async fn a_runner_without_a_launcher_refuses_a_memory_resume_an_unknown_request_and_a_long_line()
+-> TestResult {
     let folder = tempfile::tempdir()?;
     let runner = serve(folder.path(), false).await?;
     let client = UnixRunnerClient {
@@ -93,19 +95,21 @@ async fn a_runner_without_a_launcher_refuses_a_memory_resume_and_an_unknown_requ
     };
     let refused = client.call(RunnerRequest::MemoryResume).await?;
     assert_eq!(refused, RunnerReply::Unsupported);
-    let mut stream = UnixStream::connect(&runner.path).await?;
-    stream.write_all(b"{\"kind\":\"later\"}\n").await?;
-    let mut line = String::new();
-    BufReader::new(stream).read_line(&mut line).await?;
-    let unknown: RunnerReply = serde_json::from_str(&line)?;
-    assert_eq!(unknown, RunnerReply::Unsupported);
+    let unknown = send_line(&runner.path, b"{\"kind\":\"later\"}\n").await?;
+    assert_eq!(unknown, RunnerReply::Unsupported, "unknown request");
+    let mut long = vec![b' '; usize::try_from(REQUEST_LIMIT)?];
+    long.extend(serde_json::to_vec(&RunnerRequest::Status)?);
+    long.push(b'\n');
+    let cut = send_line(&runner.path, &long).await?;
+    assert_eq!(cut, RunnerReply::Unsupported, "line longer than the limit");
     assert!(!*runner.shutdown.borrow());
     assert!(!runner.stop.relaunch());
     Ok(())
 }
 
 #[tokio::test]
-async fn binding_replaces_a_socket_file_that_no_runner_answers_on() -> TestResult {
+async fn binding_replaces_a_socket_file_that_no_runner_answers_on_and_refuses_a_live_one()
+-> TestResult {
     let folder = tempfile::tempdir()?;
     let stale = folder.path().join("runner/control.sock");
     std::fs::create_dir_all(folder.path().join("runner"))?;
@@ -114,11 +118,42 @@ async fn binding_replaces_a_socket_file_that_no_runner_answers_on() -> TestResul
     }
     assert!(stale.exists());
     let runner = serve(folder.path(), true).await?;
-    let client = UnixRunnerClient { path: runner.path };
+    let client = UnixRunnerClient {
+        path: runner.path.clone(),
+    };
     let status = RunnerReply::Status {
         image: "image-a".into(),
         connected: false,
     };
     assert_eq!(client.call(RunnerRequest::Status).await?, status);
+    let (stop, _shutdown) = RunnerStop::channel();
+    let second = RunnerAnswers {
+        image: "image-b".into(),
+        startup: Arc::new(ProcessStartupLog::new(Instant::now())),
+        stop,
+        relaunch: true,
+    };
+    let taken = UnixRunnerSocket::bind(runner.path.clone(), second)
+        .await
+        .map(|_| ());
+    assert!(matches!(taken, Err(Error::Internal(_))), "{taken:?}");
+    let still = client.call(RunnerRequest::Status).await.ok();
+    assert_eq!(still, Some(status), "the first runner still answers");
+    Ok(())
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_call_to_a_runner_that_never_replies_fails_after_five_seconds() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let path = folder.path().join("control.sock");
+    let _silent = std::os::unix::net::UnixListener::bind(&path)?;
+    let client = UnixRunnerClient { path };
+    let call = tokio::spawn(async move { client.call(RunnerRequest::Status).await });
+    tokio::time::sleep(Duration::from_millis(4_999)).await;
+    assert!(!call.is_finished(), "the call ended before 5 seconds");
+    tokio::time::sleep(Duration::from_millis(2)).await;
+    assert!(call.is_finished(), "the call still waits after 5 seconds");
+    let result = call.await?;
+    assert!(matches!(result, Err(Error::Internal(_))), "{result:?}");
     Ok(())
 }

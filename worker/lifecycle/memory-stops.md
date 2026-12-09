@@ -61,10 +61,12 @@ A cold E2B resume asks for a disk boot.
 `recordRunningEnvironment` in [`start-environment.ts`](start-environment.ts)
 records the environment of the start. A memory resume keeps the
 environment of each earlier start since the last cold boot in
-`workspace_kept_environments`, and a cold start drops them.
-`runningOutputSecrets` hides the secret values of all of them. It reads the
-running and the kept environments in one statement, with
-`outputEnvironments`, because it runs for each output event.
+`workspace_kept_environments`, and a cold start drops them. One rule in
+that file names the environments whose secret values a filter hides: the
+running one and the kept ones. `runningOutputSecrets` reads them in one
+statement, with `outputEnvironments`, because it runs for each output
+event. The workspace list reads them in the statement of its workspaces,
+with `outputEnvironmentsColumn`, for the branch labels of the merge queue.
 
 At the ready phase, `resumeKeptMemory` of
 [`memory-resume.ts`](memory-resume.ts) runs a probe in the sandbox. The
@@ -103,10 +105,14 @@ because older apps accept only `create` and `resume`.
 
 ## Tests
 
-`memory-stop.test.ts` and `memory-resume-start.test.ts` run the stop and
-the resume on the fake Instabox server. The memory resume there also
-checks that the filters still hide the secrets of the start before the
-stop. `durable-idle-stop.test.ts` checks that only the idle stop asks for
+`memory-stop.test.ts` runs the stops on the fake Instabox server: the idle
+stop of the alarm, which keeps the memory and each service, and the cold
+stop of Restart, which ends them. `memory-resume-start.test.ts` runs the
+resume there. That memory resume also checks that the filters still hide
+the secrets of the start before the stop, and
+[`list-facts.test.ts`](../merge-queue/list-facts.test.ts) checks the
+branch labels of the workspace list after a memory start.
+`durable-idle-stop.test.ts` checks that only the idle stop asks for
 `memory`, and `memory-stop-flush.test.ts` that a failed flush warns and
 the stop goes on. `resume-mode.test.ts` covers the mark of the ready
 machine, a lost memory, and a kept startup script, with a fake command

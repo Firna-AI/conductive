@@ -67,7 +67,8 @@ and the run goes on. The run fails when a step fails.
 6. `environment`: the env file holds the current value with mode 0600, and
    the preview ingress file names the machine.
 7. `release`: install the newest release and start the preview relay socket.
-   With `LIVE_INSTABOX_RELAY_BINARY`, the relay runs the local build.
+   With `LIVE_INSTABOX_RELAY_BINARY`, the relay runs the local build. A
+   failed install command fails the step.
 8. `preview`: a probe server on `127.0.0.1`, `::1`, and `0.0.0.0`. The check
    sends HTTP and binary WebSocket requests through the relay port 7682 and
    straight to the network port. It records the `Host` that the port proxy
@@ -90,10 +91,12 @@ and the run goes on. The run fails when a step fails.
     `discardMemory` and no memory resume. No tick may come after the pause,
     and the next start must be a cold boot.
 13. `heavyBuild`: a release build of ripgrep 14.1.1 with locked crates for a
-    few minutes. The step records the load and the out-of-memory kills.
+    few minutes. A failed build fails the step. The step records the load
+    and the out-of-memory kills.
 14. `fullRoot` and `fullData`: fill `/` as root and `/data` as the user. The
-    step records which adapter calls still work, whether `/tmp` can take a
-    file, and the file system of `/tmp`, then frees the disk.
+    step fails when the fill leaves 64 MiB or more free. It records which
+    adapter calls still work, whether `/tmp` can take a file, and the file
+    system of `/tmp`, then frees the disk.
 15. `snapshot`: save machine A, create machine B from the saved snapshot
     through the snapshot map, check B, and delete B and the snapshot.
 

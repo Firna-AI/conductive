@@ -22,7 +22,7 @@ use crate::update_command;
 )]
 pub(crate) struct Cli {
     #[command(subcommand)]
-    command: Command,
+    pub(crate) command: Command,
 }
 
 impl Cli {
@@ -38,7 +38,7 @@ impl Cli {
         if let Command::Runner(arguments) = self.command {
             return match arguments.command {
                 Some(RunnerCommand::MemoryResume) => resume_command::execute().await,
-                None => runner_command::execute(arguments.process_start_id).await,
+                None => runner_command::execute(arguments).await,
             };
         }
         if let Command::ServiceExec { record } = self.command {

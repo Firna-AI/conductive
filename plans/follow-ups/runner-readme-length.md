@@ -26,7 +26,7 @@
   - **D.** Add Markdown files to the length check of the lint, which today checks only code files. 35 Markdown files outside `plans/` pass 300 lines, so the check first needs their splits or an exception list. It is a new lint, so it needs the user. Effort: Large.
 - **Left out:** None.
 - **Wider fix:** D, a detection fix for the class. It is blocked, because a new lint needs the user, so it does not block B.
-- **Previous examples:** `plans/follow-ups/shared-readme-length.md` records the same rule for `src/shared/README.md`. `plans/follow-ups/shorten-existing-guides.md`, `plans/follow-ups/split-long-workspace-guides.md`, `plans/follow-ups/workspaces-guide-too-long.md`, `plans/follow-ups/github-banner-doc-length.md`, and `plans/follow-ups/secret-requests-doc-length.md` record it for other Markdown files.
+- **Previous examples:** `plans/follow-ups/shared-readme-length.md` records the same rule for `src/shared/README.md`. `plans/follow-ups/shorten-existing-guides.md`, `plans/follow-ups/split-long-workspace-guides.md`, `plans/follow-ups/workspaces-guide-too-long.md`, `plans/follow-ups/github-banner-doc-length.md`, and `plans/follow-ups/protocol-state-doc-length.md` record it for other Markdown files.
 - **Related:**
   - `plans/follow-ups/shared-readme-length.md`: the same rule for another README. One change can split both with the same pattern.
   - `plans/follow-ups/shorten-existing-guides.md` and `plans/follow-ups/split-long-workspace-guides.md`: the same rule and the same split fix for the public guides. Option D here covers all of them.

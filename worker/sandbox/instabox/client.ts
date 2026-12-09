@@ -8,8 +8,6 @@ import type {
   SandboxStart,
   StopMode,
 } from '../provider'
-import { ResponseBudget } from '../machine/budgets'
-import { readFileInfo } from '../machine/file-content'
 import { readFile } from '../machine/files'
 import { cleanupAllocation, createSandbox } from './allocation'
 import { getCommandStatus, runCommand, startCommand } from './commands'
@@ -116,7 +114,7 @@ export class InstaboxClient implements SandboxProvider {
   async fileInfo(sandboxId: string, path: string) {
     this.requireActive()
     const { files } = await guestSession(this.context, sandboxId)
-    return readFileInfo(files, path, new ResponseBudget('sandbox'), 'user')
+    return files.stat(path)
   }
 
   async readFile(sandboxId: string, path: string, maxBytes: number) {

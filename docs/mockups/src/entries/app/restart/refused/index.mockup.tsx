@@ -10,7 +10,7 @@ export const restartRefused = defineScreen({
   description:
     'The member confirmed Restart, but the app refused it, here because the cloud computer stopped while the question was open. A toast says "Couldn\'t restart the cloud computer." with the reason of the app. The header keeps its state, and nothing ends.',
   rationale:
-    'Restart restarts the whole cloud computer (instabox decision 10 A), so the toast names the cloud computer, as the failed restart of app/restart/failed does (design call 42). The app also refuses a Restart while Continue or a repository change runs, and the toast then gives that reason. A refusal changes nothing, so the toast gives the reason and no action.',
+    'Restart restarts the whole cloud computer (instabox decision 10 A), so the toast names the cloud computer, as the failed restart of app/restart/failed does. The app also refuses a Restart while Continue or a repository change runs, and the toast then gives that reason. A refusal changes nothing, so the toast gives the reason and no action.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'restart-refused' },

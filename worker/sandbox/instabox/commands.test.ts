@@ -96,7 +96,7 @@ it('starts the detached supervisor as root and ignores sudo output before its st
   expect(helper.body).toMatchObject({ timeoutSeconds: 30, noHistory: true })
 })
 
-it('does not wake a machine that does not run for a command', async () => {
+it('does not wake a machine that does not run for a command, a file read, or a port', async () => {
   const { server, client } = await fixture()
   runningMachine(server)
   await client.stop('sandbox-one', 'cold')
@@ -108,10 +108,13 @@ it('does not wake a machine that does not run for a command', async () => {
   await expect(
     client.fileInfo('sandbox-one', '/home/user'),
   ).rejects.toMatchObject({ kind: 'conflict', status: 409 })
+  await expect(
+    client.privatePort('sandbox-one', 7682, 'localhost'),
+  ).rejects.toMatchObject({ kind: 'conflict', status: 409 })
 
   expect(
     server.requests.some((request) =>
-      /\/(exec|files\/content)$/.test(new URL(request.url).pathname),
+      /\/(exec|files\/content|ports)$/.test(new URL(request.url).pathname),
     ),
   ).toBe(false)
 })

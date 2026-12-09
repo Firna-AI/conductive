@@ -236,6 +236,7 @@ A callback counts as complete only after the `waitUntil` work that it starts end
 - [fake-e2b.ts](fake-e2b.ts) supplies E2B lifecycle, snapshot, failure, and lost-reply behavior.
 - [fake-instabox.ts](fake-instabox.ts) supplies Instabox machines, operations, private ports, snapshots, failures, and idempotent replays.
   [fake-instabox-guest.ts](fake-instabox-guest.ts) supplies its commands and files, and [fake-instabox-events.ts](fake-instabox-events.ts) builds its event streams.
+  [fake-instabox-machine.ts](fake-instabox-machine.ts) holds its machine states and replies. [fake-instabox-operations.ts](fake-instabox-operations.ts) holds its operations: `operations.states` keeps the next changes in progress, and `stillBooting` ends a create or a start with a machine that is not ready yet.
 - `fake-boat.ts` supplies provider replies, fresh streaming response factories, and added organizations with their own keys.
 - `fake-github.ts` supplies sign-in replies and an empty installation list for an account without the GitHub App.
   Its `accounts` map supplies GitHub user lookups for automation author filters, with 404 for an unknown login.

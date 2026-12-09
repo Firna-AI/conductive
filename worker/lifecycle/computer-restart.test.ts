@@ -24,7 +24,7 @@ function steps(lifecycle: DurableLifecycleState | undefined) {
   return lifecycle?.start?.steps.map(({ label, state }) => [label, state])
 }
 
-it('checks for updates, stops the cloud computer cold, and starts it fresh until the runner is ready', async () => {
+it('checks for updates, stops the cloud computer cold, starts it fresh until the runner is ready, and keeps the create result', async () => {
   const { fixture, actor, start, restart, lifecycle, commands } =
     await readyWorkspace(fixtureForTest())
   const startedAt = fixture.runtime.dependencies.now()
@@ -61,6 +61,10 @@ it('checks for updates, stops the cloud computer cold, and starts it fresh until
     error: null,
     start: { kind: 'resume', fresh: true },
   })
+  // A repeat of the create request still gets the result of the create.
+  expect(await start.endpoint.readCreationLifecycleResult()).toEqual({
+    ok: true,
+  })
 })
 
 it('restarts with the installed software when the update check fails', async () => {
@@ -91,6 +95,52 @@ it('shows the error state with the words of a failed Restart when the start fail
       message: restartCopy.computerFailed,
     },
   })
+})
+
+it('fails a Restart whose stop leaves the cloud computer in the error state, with no resume', async () => {
+  const { fixture, start, restart, lifecycle } =
+    await readyWorkspace(fixtureForTest())
+  fixture.boat.stopReplyState = 'error'
+  await restart()
+  for (let round = 0; round < 4; round++) {
+    if ((await lifecycle())?.state === 'error') break
+    await start.advance()
+  }
+  expect(await lifecycle()).toMatchObject({
+    state: 'error',
+    error: {
+      code: 'workspace_start_failed',
+      message: restartCopy.computerFailed,
+    },
+  })
+  expect(steps(await lifecycle())).toEqual([['Ending every program', 'failed']])
+  expect(fixture.boat.resumeIds).toEqual([])
+})
+
+it('waits with no second stop while the cloud computer stops, then starts it', async () => {
+  const { fixture, start, restart } = await readyWorkspace(fixtureForTest())
+  fixture.boat.stopReplyState = 'archiving'
+  await restart()
+  for (let round = 0; round < 3; round++) await start.advance()
+  expect(fixture.boat.stopIds).toEqual(['bx_1'])
+  expect(fixture.boat.resumeIds).toEqual([])
+  fixture.boat.states.set('bx_1', 'archived')
+  await advanceToRunner(start)
+  expect(fixture.boat.stopIds).toEqual(['bx_1'])
+  expect(fixture.boat.resumeIds).toEqual(['bx_1'])
+})
+
+it('asks for the stop again while the cloud computer still runs after it, then starts it', async () => {
+  const { fixture, start, restart } = await readyWorkspace(fixtureForTest())
+  fixture.boat.stopReplyState = 'ready'
+  await restart()
+  await start.advance()
+  expect(fixture.boat.stopIds).toEqual(['bx_1'])
+  fixture.boat.stopReplyState = 'archived'
+  await start.advance()
+  expect(fixture.boat.stopIds).toEqual(['bx_1', 'bx_1'])
+  await advanceToRunner(start)
+  expect(fixture.boat.resumeIds).toEqual(['bx_1'])
 })
 
 it('fails a Restart whose start was never admitted at the time limit of its first step', async () => {

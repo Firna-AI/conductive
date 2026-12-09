@@ -8,7 +8,11 @@ import type {
 } from '../../worker/sandbox/provider'
 import { CheckError, object } from '../live-input'
 
-/** Probe files live in memory, so a full disk does not stop the probes. */
+/**
+ * The folder of the probe files. On the Instabox base, `/tmp` lies on the
+ * root disk, so a step that fills `/` uploads no probe until it frees the
+ * disk.
+ */
 export const probeDirectory = '/tmp/cnd-live'
 export const HOME = '/home/user'
 export const TTL_SECONDS = 1800

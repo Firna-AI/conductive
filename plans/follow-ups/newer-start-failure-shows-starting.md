@@ -12,9 +12,9 @@
   - **Wait of a Resume:** the time in which the app shows that a Resume starts the sandbox. The header shows Starting, and the tools and each tab without content show the wait, with no Resume.
   - **Ordered state:** `DetailOrder` in `src/app/workspace-detail-order.ts`. By their event numbers, it shows a read, a Resume reply, or a stream event only when nothing newer has shown.
 - **Background:**
-  - "The resume" in `docs/protocol/stop-and-resume.md:84-103` gives the rule. A tab open, or a press on Resume or Try again, can ask for a Resume. Each such Resume shows Starting at once. This lasts until the reply of that Resume or a newer state of the sandbox.
+  - "The resume" in `docs/protocol/stop-and-resume.md:152-158` gives the rule. A tab open, or a press on Resume or Try again, can ask for a Resume. Each such Resume shows Starting at once. This lasts until the reply of that Resume or a newer state of the sandbox.
   - Cal chose this rule on 25 November 2026 for the skill tabs change (skill tab decision 5 B). When the Resume fails, the header and the parts show the state of the sandbox again, such as the stopped state with Resume.
-  - The Resume of the open shows Starting, and the composer in place of the bar, until the open ends. "A bar shows if that Resume fails." (`stop-and-resume.md:56-70`).
+  - The Resume of the open shows Starting, and the composer in place of the bar, until the open ends. "A bar shows if that Resume fails." (`stop-and-resume.md:120-125`).
   - `sandboxView` computes the wait from the current state and two flags (`sandbox-view.ts:165-175`):
     - `resumes`: nothing refuses the start, and the sandbox is `stopped`, or `error` after a later start. A failed first start does not count.
     - `resumingAtOpen = resumes && !opened`. `WorkspaceModel.opened` turns true when the open and its Resume end.
@@ -36,7 +36,7 @@
     - The model starts the wait at each `resume()`, also at the Resume of the open.
     - It ends the wait at the reply, or at the first newer state of the sandbox that `DetailOrder` shows, such as `error`.
     - `sandboxView` reads that wait in place of `resumePending` and of `!opened`. The bar of the open then shows the error of a failed start at once.
-    - In "The resume" of `docs/protocol/stop-and-resume.md:56-65`, say that the wait of the open also ends at a newer state of the sandbox, as for each other Resume.
+    - In "The resume" of `docs/protocol/stop-and-resume.md:120-125`, say that the wait of the open also ends at a newer state of the sandbox, as for each other Resume.
     - Test: a start fails while the Resume reply is held, for a press, for a tab open, and for the open. The header then shows the error state, and the late reply changes nothing.
     - Effort: Medium.
 - **Left out:**
