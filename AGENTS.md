@@ -165,10 +165,9 @@ deployment at `conductive.build`. It does not wait for CI, as
 
 The Linux jobs run on the GitHub-hosted `ubuntu-24.04` runner. The Apple
 silicon Mac jobs, the Mac app checks and the signing jobs, run on the
-[Blacksmith](https://docs.blacksmith.sh/blacksmith-runners/overview) runner
-`blacksmith-6vcpu-macos-15`. The Intel Mac check uses the GitHub-hosted
-`macos-15-intel` runner, because Blacksmith has no Intel Macs. Keep the
-Apple silicon Mac jobs on Blacksmith.
+[InstaBox CI](https://instabox.sh/docs/ci.md) runner `instabox-macos`. The
+Intel Mac check uses the GitHub-hosted `macos-15-intel` runner, because
+InstaBox has no Intel Macs. Keep the Apple silicon Mac jobs on InstaBox.
 
 - Agent merges: off
 
