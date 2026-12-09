@@ -63,9 +63,10 @@ adds the Antigravity agent, as
   conversations. No setting of `agy` keeps the two apart. `agy` ignores
   `GEMINI_HOME`. So the folder lasts, and only the sign-in files come and
   go, as [The sign-in files of a turn](#the-sign-in-files-of-a-turn) says.
-- Each Google profile folder also holds its `xdg-config/` folder of its own
-  member. `agy` gets it as `XDG_CONFIG_HOME`, and keeps its
-  `antigravity/` folder there.
+- Each Google profile folder also holds a settings folder, `xdg-config/`,
+  for its member. `agy` gets it as `XDG_CONFIG_HOME`, and keeps its
+  `antigravity/` folder there. The name differs from `config/`, which
+  `agy` uses for its own settings in the same profile folder.
 - Before each start of `agy`, the runner links each top-level entry of
   `~/.config` into that settings folder, except `antigravity`. Reason: the
   tools that `agy` runs keep their settings through the links.
