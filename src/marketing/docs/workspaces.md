@@ -235,7 +235,9 @@ When an agent creates a workspace, it can set the workspace name and its first s
 It can also choose a starting branch and a base branch for the new workspace.
 With only one branch choice, it uses that branch for both.
 With neither choice, it uses the repository's default branch for both.
-It cannot choose a Gemini model for the new workspace.
+It can choose a Gemini model only while the member whose message started its turn has **Let turns that no person typed use your Google sign-in** on.
+While that switch is off and the agent names no model, a Gemini default model gives way to the app's default model.
+[Let turns that no person typed use your sign-in](/docs/agent-logins#let-turns-that-no-person-typed-use-your-sign-in) gives the details.
 
 An agent puts related work in a sub-workspace of the current workspace:
 

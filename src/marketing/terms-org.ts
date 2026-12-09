@@ -170,16 +170,37 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         keeps. It does not end a copy elsewhere or a turn that runs. When a
         person loses access to an org, ${productName} stops their running
         Antigravity turns there, and its cloud computers no longer get their
-        Google sign-in. A copy made before can outlive that.`,
+        Google sign-in. A copy made before can outlive that. Each copy can
+        also reach the Google Cloud projects of that Google account. It can
+        add lasting access there that a removal of Antigravity's access does
+        not end, as Your accounts says.`,
       text`The setting of your personal login does not change these risks.
         Work in an org only with people whom you trust with your logins.`,
+      text`Turns that no person typed run a Gemini model on your Google
+        sign-in only while its switch Let turns that no person typed use
+        your Google sign-in is on. The switch is in the Antigravity section
+        of Account settings, and only you change it. Such turns are
+        automation runs, the first message of a workspace or a session that
+        an agent creates, a message that an agent sends to
+        another session, and the turns of watch wakes. The switch starts
+        off, also after each new sign-in. While it is off, ${productName}
+        refuses an agent's call that would run a Gemini model on your
+        sign-in. A call that names no model then gets the default model of
+        the app in place of your Gemini default. The turn of a watch wake on
+        your sign-in fails.`,
+      text`While the switch is on, these turns spend your Google AI plan
+        while no person watches. Text that steers such a turn, such as a
+        comment on a pull request, can make it copy your Google sign-in
+        while it runs.`,
       text`An automation runs an agent without a person, on a schedule or when
         a pull request opens, gets new commits, or merges. Each run starts
         a new workspace as the member who owns the automation. Its agent login
         follows the same rule as a new session of that member. An automation
-        cannot use a Gemini model, the models of Antigravity. Its GitHub
-        token belongs to that member, so its pushes and pull requests show
-        as that member.`,
+        on a Gemini model, a model of Antigravity, runs only while its owner
+        has a Google sign-in with that switch on. Otherwise each run fails at
+        its start, and failed runs in a row can turn the automation off. Its
+        GitHub token belongs to that member, so its pushes and pull requests
+        show as that member.`,
       text`Only the owner of an automation changes it or turns it on. An admin
         can turn it off or delete it. When the owner leaves the org, the
         automation moves to the member who gets their workspaces. It stays

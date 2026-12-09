@@ -177,6 +177,8 @@ A wake appears as an app line with a link to the watched session.
 The agent reads that session after the wake, then chooses its next step.
 The line reports one turn's end.
 The delegated task can still have work left.
+A wake that starts a turn on a Gemini model needs the switch **Let turns that no person typed use your Google sign-in** of its Google sign-in.
+While that switch is off, the turn fails, and its cause names the switch.
 
 **Stop** in the session that set a watch drops its earlier pending wakes.
 Wakes already in the chat history stay there.
@@ -524,7 +526,10 @@ An agent tool creates a session or sends a message as the sender of its calling 
 That sender must still belong to the org.
 A new session uses that sender's personal or org login under the same rule above.
 A message to an existing session follows the same login rules as a message they send themselves.
+Such a session or message runs a Gemini model only while the owner of its Google sign-in has **Let turns that no person typed use your Google sign-in** on.
+Otherwise the tool call fails, and its cause names the switch.
 
+- [Let turns that no person typed use your sign-in](/docs/agent-logins#let-turns-that-no-person-typed-use-your-sign-in)
 - [Choose who can use an agent login](/docs/agent-logins#choose-who-can-use-your-login)
 - [Understand account and credential access](/docs/security)
 

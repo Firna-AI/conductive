@@ -54,9 +54,10 @@ Each path is relative to `src/marketing/` unless the link names another folder.
 - `links.ts`: the source repository address, the Mac app download
   addresses, `docsPath` for the docs, site paths, the section that the
   header marks, and `pageHrefs` for links from another origin.
-- `terms.ts`, `terms-service.ts`, `terms-work.ts`, `terms-org.ts`, `privacy.ts`,
-  `privacy-uses.ts`, `privacy-recipients.ts`, `privacy-skills.ts`, and `legal-text.ts`: legal
-  pages, the "The service", "Your work", and "Working in an org" sections
+- `terms.ts`, `terms-service.ts`, `terms-accounts.ts`, `terms-work.ts`,
+  `terms-org.ts`, `privacy.ts`, `privacy-uses.ts`, `privacy-recipients.ts`,
+  `privacy-skills.ts`, and `legal-text.ts`: legal pages, the "The service",
+  "Your accounts", "Your work", and "Working in an org" sections
   of the Terms, the "What Conductive uses, and why" and
   "Who gets your data" sections of the Privacy page, its org skills
   disclosure, and the shared text model, titles, contact addresses, and

@@ -147,6 +147,8 @@ Antigravity is Google's own agent program.
 It runs the Gemini models on your Google AI Pro or Ultra plan.
 The model menu names each Gemini model, such as **Gemini 4 Neon High**.
 You sign in to Google once, for all your workspaces and orgs.
+Sign in with a Google account that can reach no Google Cloud project of value.
+[Know the reach of your sign-in](/docs/agent-logins#know-the-reach-of-your-sign-in) says why.
 
 1. Open **Settings**.
 2. Select **Agents** under **Account**.
@@ -174,8 +176,6 @@ Select **Try again** to start a new sign-in.
 If Google does not accept the code, paste it again from Google's page.
 
 Antigravity has no API key and no own endpoint login.
-An automation cannot use a Gemini model.
-An agent cannot choose one for a workspace that it creates.
 
 ### Know Google's limits
 
@@ -184,6 +184,49 @@ Conductive keeps a copy of your sign-in and gives it to each Antigravity turn.
 Google can treat this as a use that its terms do not allow.
 Google can then suspend your Antigravity access.
 Read Google's terms before you sign in, and decide if this use is right for you.
+
+### Know the reach of your sign-in
+
+Your Google sign-in gives access to Google Cloud too, not only to Antigravity.
+So each copy of it can reach every Google Cloud project that your Google account can reach.
+This holds for a copy in a cloud computer and for the copy that Conductive keeps.
+Someone with a copy can first add lasting access to such a project, such as a service account key.
+Removing Antigravity's access in your Google account does not end that lasting access.
+Sign in with a Google account that can reach no Google Cloud project of value.
+
+### Let turns that no person typed use your sign-in
+
+Some turns start without a message that a person typed:
+
+- An automation run.
+- The first message of a workspace or a session that an agent creates.
+- A message that an agent sends to another session.
+- A turn that a [watch wake](/docs/sessions-and-chat#delegate-work-to-another-session) starts.
+
+These turns run a Gemini model on your Google sign-in only while you allow it:
+
+1. Open **Settings**.
+2. Select **Agents** under **Account**.
+3. In the **Antigravity** section, turn on **Let turns that no person typed use your Google sign-in**.
+
+The switch sits under the share switch, and only you see it.
+It starts off, also after each new sign-in.
+While it is on, these turns spend your Google AI plan while no person watches.
+Text that steers such a turn, such as a comment on a pull request, can make it copy your sign-in while it runs.
+
+While the switch is off:
+
+- An agent cannot create a workspace or a session, or send a message, that would run a Gemini model on your sign-in.
+  Its call fails, and the cause names the switch.
+- When an agent creates a workspace or a session with no model, a Gemini default model gives way to the app's default model.
+- A turn that a watch wake starts on your sign-in fails, and its cause names the switch.
+- An automation can still have a Gemini model, and it saves.
+  Its page shows its owner a hint with a link to **Agents**.
+  Each run fails at its start and creates no workspace.
+  Three failed runs in a row turn the automation off.
+- When your default model is a Gemini model, a new automation gets the app's default model.
+
+Without a Google sign-in, the hint and the failed runs ask the owner to sign in to Google instead.
 
 ### Sign out of Google
 
@@ -201,6 +244,11 @@ While an Antigravity turn runs, your Google sign-in is in the cloud computer of 
 Code and members with terminal access there can read and copy it.
 A copy works outside Conductive until you remove Antigravity's access in your Google account.
 Sign out does not end such a copy.
+
+A copy can also add lasting access to your Google Cloud projects, such as a service account key.
+Removing Antigravity's access does not end that access.
+If you think that someone copied your sign-in, check each Google Cloud project that your account can reach.
+Remove the access that you did not add.
 
 When you leave an org or lose access to it, its cloud computers no longer get your Google sign-in.
 A copy of the sign-in can outlive that.
@@ -395,6 +443,7 @@ Your ChatGPT sign-in never enters a cloud computer.
 Antigravity sends its model requests from the cloud computer straight to Google, with the Google sign-in of the session.
 Code and members with terminal access can read or copy that sign-in while the turn runs.
 A copy works outside Conductive, also after the turn ends.
+It can also reach the Google Cloud projects of your Google account, as [Know the reach of your sign-in](/docs/agent-logins#know-the-reach-of-your-sign-in) says.
 A program that keeps running can read the Google sign-in of later Antigravity turns, including turns in other members' sessions.
 [End every copy of your sign-in](/docs/agent-logins#end-every-copy-of-your-sign-in) if you think that someone copied it.
 

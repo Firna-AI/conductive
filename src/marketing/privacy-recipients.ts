@@ -155,7 +155,16 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         setting that lets other members use a personal login does not
         change this. When a person loses access to an org, ${productName}
         stops their running Antigravity turns there, and its cloud computers
-        no longer get their Google sign-in.`,
+        no longer get their Google sign-in. A copy can also reach the Google
+        Cloud projects of that Google account, as the Security section
+        says.`,
+      text`Turns that no person typed get your Google sign-in only while you
+        turn on Let turns that no person typed use your Google sign-in in
+        Account settings. Such turns are automation runs, the first message
+        of a workspace or a session that an agent creates, a message that an
+        agent sends to another session, and the turns of watch wakes. While
+        the switch is on, such a turn has your sign-in in its cloud computer
+        while no person watches.`,
       text`The run of your automation for a pull request reads the comments,
         reviews, and descriptions of other GitHub accounts. Such text can
         steer the agent while the run uses its session's agent login, your
@@ -167,7 +176,9 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         chosen secret.
         Such text can also steer the agent to read and change work across
         the org, with your workspace
-        tool rights. Messages follow the same session login rules.`,
+        tool rights. Messages follow the same session login rules. On a
+        Gemini model, such text can also make the agent copy your Google
+        sign-in while the run has it.`,
       text`A workspace token is a credential for the workspace tools.
         Any program with that token can read workspace, session, and
         message details, list sessions and previews, and read chats across

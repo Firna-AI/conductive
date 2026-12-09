@@ -324,7 +324,7 @@ Depends on: 1b
 - [x] Update `docs/protocol/antigravity-sign-in.md`, `docs/protocol/automations.md`, `docs/protocol/workspace-calls.md`, `docs/protocol/create-call-lists.md`, `docs/protocol/session-calls.md`, and `docs/protocol/session-watches.md` for the switch of Antigravity decision 10.
 - [x] Update `docs/protocol/antigravity-turns.md` and `docs/protocol/sandbox-software.md` for the facts of Milestone 3: the pin fields, the size, the lasting profile folder, the files in `~/.config/antigravity/`, the removed variables, file storage of the token, the full path, the ports, the 15-minute end of the sign-in, and the system prompt field.
 - [x] Update `docs/mockups/src/fixtures/googleSignIns.ts` to the address path `/o/oauth2/auth`.
-- [ ] Read the Terms and Privacy pages and each public guide in full. Update each sentence that restates these facts: the Cloud reach, the switch, and automations with Gemini models. Set the effective dates to the date of the change.
+- [x] Read the Terms and Privacy pages and each public guide in full. Update each sentence that restates these facts: the Cloud reach, the switch, and automations with Gemini models. Set the effective dates to the date of the change.
 - [x] Check each relative link of the changed Markdown files.
 
 ## Milestone 3: Check `agy` in a sandbox

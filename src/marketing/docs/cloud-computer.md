@@ -184,6 +184,7 @@ Saved values stay hidden in settings, including values without the **Secret** ma
 Values and marks apply at the next start of each workspace's computer.
 Every workspace receives the org's environment values, except values with a name that Conductive sets itself.
 Agents and members with terminal access can read the values that the computer receives.
+The commands of an Antigravity turn do not get env vars whose names start with `GOOGLE_` or `GEMINI_`, such as `GOOGLE_APPLICATION_CREDENTIALS`. Set such a value in the command or in a file when an Antigravity turn needs it.
 
 Services use the org values installed at this computer start, plus values supplied for the service.
 They do not inherit the agent's credentials, turn context, or secrets added to an approved command.

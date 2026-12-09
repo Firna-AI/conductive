@@ -212,11 +212,24 @@ Antigravity then sends its model requests from that computer straight to Google.
 A program or member with terminal access can read or copy the sign-in while the turn runs.
 A copy works outside Conductive, also after the turn ends.
 A program that keeps running can read the Google sign-in of later Antigravity turns, including turns in other members' sessions.
+
+The Google sign-in gives access to Google Cloud too, not only to Antigravity.
+Each copy, also the copy that Conductive keeps, can reach every Google Cloud project that the member's Google account can reach.
+Someone with a copy can first add lasting access to such a project, such as a service account key.
+Removing Antigravity's access in the Google account does not end that lasting access.
+Sign in with a Google account that can reach no Google Cloud project of value.
+
+Automation runs and other turns that no person typed run a Gemini model on a member's Google sign-in only while that member has **Let turns that no person typed use your Google sign-in** on.
+The switch starts off.
+While it is on, text in a pull request can steer such a turn to copy the sign-in.
+
 When a member loses access to the org, Conductive stops their running Antigravity turns there.
 Its cloud computers then no longer get that member's Google sign-in.
 **Sign out** in **Account** removes only the copy that Conductive keeps.
 To end every copy, remove Antigravity's access in your Google account.
 
+- [Know the reach of your Google sign-in](/docs/agent-logins#know-the-reach-of-your-sign-in)
+- [Let turns that no person typed use your Google sign-in](/docs/agent-logins#let-turns-that-no-person-typed-use-your-sign-in)
 - [End every copy of your Google sign-in](/docs/agent-logins#end-every-copy-of-your-sign-in)
 
 Older agent software could expose the saved login itself.

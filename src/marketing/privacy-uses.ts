@@ -133,7 +133,8 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         It keeps your Google sign-in with the email of its Google account.
         It gives that sign-in to a cloud computer only during the sign-in
         and while an Antigravity turn on it runs. It keeps the newest copy
-        when the turn ends.
+        when the turn ends. It also keeps whether you let turns that no
+        person typed, such as automation runs, use that sign-in.
         An own endpoint's address and key never reach a cloud computer.
         ${productName} starts turns only with supported agent software.`,
       text`Secrets: the Secrets settings of an org keep the name, the

@@ -367,6 +367,7 @@ Every terminal is shared with members of the org.
 Terminal output does not hide secrets.
 Members with terminal access can also obtain GitHub credentials available to the workspace.
 While an Antigravity turn runs, they can also read the Google sign-in of that turn.
+A copy of that sign-in can reach the Google Cloud projects of its Google account, as [Know the reach of your sign-in](/docs/agent-logins#know-the-reach-of-your-sign-in) says.
 
 Conductive offers **Terminal** and **Preview** as workspace tools.
 The Mac app provides a window for Conductive and optional Mac command requests.

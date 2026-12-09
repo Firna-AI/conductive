@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 8 December 2026.`,
+  it uses it, and who gets it. Effective date: 9 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -181,6 +181,13 @@ export const privacyDocument: LegalDocument = {
             it runs. Programs there, and each member with a terminal, can
             read and copy it then. A copy works outside ${productName} until
             you remove Antigravity's access in your Google account.`,
+          text`The Google sign-in gives access to Google Cloud too. So each
+            copy, also the copy that ${productName} keeps, can reach each
+            Google Cloud project that your Google account can reach, with
+            its data. A copy can first add lasting access to such a project,
+            such as a service account key. A removal of Antigravity's access
+            does not end that lasting access. Sign in only with a Google
+            account that can reach no Google Cloud project of value.`,
           text`The settings never return a stored env var value or agent login
             to your browser. For an own endpoint login, your browser gets
             only its host and any non-default port, without the full address

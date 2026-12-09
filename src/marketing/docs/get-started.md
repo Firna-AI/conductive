@@ -184,7 +184,8 @@ The code expires in 15 minutes.
 For Antigravity, you need a Google AI Pro or Ultra plan.
 **Sign in to Google** starts a cloud computer for the sign-in, which can take about a minute.
 You sign in once, for all your workspaces.
-Read [Connect Antigravity](/docs/agent-logins#connect-antigravity) for the steps and Google's limits before you sign in.
+Read [Connect Antigravity](/docs/agent-logins#connect-antigravity) for the steps, Google's limits, and the reach of your sign-in before you sign in.
+Sign in with a Google account that can reach no Google Cloud project of value.
 
 One agent with a usable personal or org login is enough to finish setup.
 You can connect the others later in **Account**.
