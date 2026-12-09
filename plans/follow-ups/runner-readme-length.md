@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`.
-- **Location:** `crates/cnd-runner/README.md`, the long paragraphs of `## What This Crate Does`, lines 32 to 241.
+- **Location:** `crates/cnd-runner/README.md`, the long paragraphs of `## What This Crate Does`, lines 32 to 245.
 - **Reason:** The file already had 394 lines on `main` before the watch change, and a split moves sections and anchors that the watch change does not touch.
 
 - **Source:** Implementation.
@@ -13,17 +13,17 @@
 - **Background:**
   - The always-on rules say to keep files near 200 lines and to split a file that passes 300 lines. The lint checks only code files, so it does not catch a Markdown file.
   - The `documentation` skill asks each crate README for the sections `## Responsibilities`, `## What This Crate Does`, `## Quick Start`, `## Development`, `### Key Code`, and `### Related Docs`, in that order, and asks it to stay concise.
-  - `crates/cnd-runner/README.md` had 394 lines on `main` on 8 December 2026. Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` added the watcher retry and fallback, which took it to 419 lines on `main`. The image generation tool for agents took it to 422 lines, and branch `calummoore/sub-agent-no-activity-8j1p` added the progress of subagents and of running background commands, so it has 430 lines.
+  - `crates/cnd-runner/README.md` had 394 lines on `main` on 8 December 2026. Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` added the watcher retry and fallback, which took it to 419 lines on `main`. The image generation tool for agents took it to 422 lines. The progress of subagents and running background commands from branch `calummoore/sub-agent-no-activity-8j1p` took it to 430 lines on `main`.
   - Its section `## What This Crate Does` holds long paragraphs on the state store, the event emitter, the connection, the release swap, the repository move, Git reads, the file server, the skills copy, the file reports, the port scans, the watcher, and the services.
-  - Other files link into it. `runner/README.md` line 217 links the anchor `#development`, and `crates/cnd-cli/README.md`, `crates/cnd-services/README.md`, and `runner/README.md` link the file. Search the repository for `cnd-runner/README.md` again before a split.
-- **Problem:** The README has 430 lines, which passes the limit of 300 lines.
+  - Other files link into it. Line 220 of `runner/README.md`, in `## Tests and their limits`, links to the `#development` anchor. `crates/cnd-cli/README.md`, `crates/cnd-services/README.md`, and `runner/README.md` link to the file. Search the repository for `cnd-runner/README.md` again before a split.
+- **Problem:** On 9 December 2026, the README had 437 lines. This passes the limit of 300 lines.
 - **Impact if no action:** The README is harder to read, and each new feature makes the later split larger.
 - **Root question:** How does the runner crate README stay under the length limit and keep the links into it working?
 - **Options:**
   - **A.** Leave it. It costs nothing now, but the README stays over the limit and each new feature makes the later split larger. Effort: Small.
   - **B.** Split `## What This Crate Does` into linked pages by topic beside the README, such as the state and the connection, the repository and the file server, the reports and the watcher, and the skills and the services. Keep a short summary with links in the README, and keep the `#development` anchor and each other anchor that another file links to. About 240 lines stay in the README, so `### Key Code` and the other sections need no change. The risk is a broken link into a moved paragraph. Effort: Small.
   - **C.** Move the topic paragraphs to the runner guides under `runner/`, such as `runner/behavior.md`, `runner/file-reports.md`, and `runner/reports.md`, which already explain the runner behaviour, and link them. Each moved fact must not repeat a fact of those guides, so each paragraph needs a merge. Effort: Medium.
-  - **D.** Add Markdown files to the length check of the lint, which today checks only code files. 39 Markdown files that Git tracks outside `plans/` pass 300 lines, so the check first needs their splits or an exception list. It is a new lint, so it needs the user. Effort: Large.
+  - **D.** Add Markdown files to the length check of the lint, which today checks only code files. On 9 December 2026, Git tracked 43 Markdown files over 300 lines outside `plans/`. The check first needs their splits or an exception list. It is a new lint, so it needs the user. Effort: Large.
 - **Left out:** None.
 - **Wider fix:** D, a detection fix for the class. It is blocked, because a new lint needs the user, so it does not block B.
 - **Previous examples:** `plans/follow-ups/shared-readme-length.md` records the same rule for `src/shared/README.md`. `plans/follow-ups/shorten-existing-guides.md`, `plans/follow-ups/split-long-workspace-guides.md`, `plans/follow-ups/workspaces-guide-too-long.md`, `plans/follow-ups/github-banner-doc-length.md`, and `plans/follow-ups/protocol-state-doc-length.md` record it for other Markdown files.
