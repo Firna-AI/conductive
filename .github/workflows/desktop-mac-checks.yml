@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         arch: ${{ fromJSON(inputs.architectures) }}
-    # Blacksmith runs Apple silicon Macs only, so the Intel job stays on a
+    # InstaBox runs Apple silicon Macs only, so the Intel job stays on a
     # GitHub-hosted runner.
-    runs-on: ${{ matrix.arch == 'arm64' && 'blacksmith-6vcpu-macos-15' || 'macos-15-intel' }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'instabox-macos' || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v7
         with:

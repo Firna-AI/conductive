@@ -26,7 +26,7 @@
   - The chat development page serves Explain, as `src/chat/dev/README.md` says. So a spec can open a popover there.
   - `desktop/tests/window-controls.spec.ts` resizes the window with `BrowserWindow.getAllWindows()[0].setContentSize` inside `electron.evaluate`. It then polls `innerWidth` until the new width shows.
   - `npm --prefix desktop run test:electron` runs the specs through `desktop/scripts/smoke.ts`, which needs `xvfb-run` on Linux.
-  - In CI, only `.github/workflows/desktop-mac-checks.yml` runs the specs, on the runners `blacksmith-6vcpu-macos-15` and `macos-15-intel`. The Desktop workflow, `.github/workflows/desktop-ci.yml`, calls it.
+  - In CI, only `.github/workflows/desktop-mac-checks.yml` runs the specs, on the runners `instabox-macos` and `macos-15-intel`. The Desktop workflow, `.github/workflows/desktop-ci.yml`, calls it.
 - **Problem:** The mounted test whose name says that the handles "lie on its free edges" checks only that they come after the follow-up field. The table test checks only `popoverLayout`. A change that hard-codes the edge classes to bottom and right passes both, and no test covers the settle frames.
 - **Evidence:**
   - At commit `99e872eee`, no test under `src/`, `desktop/tests/`, or `docs/mockups/` names `edgeTop`, `edgeBottom`, `edgeLeft`, `edgeRight`, a corner class, `edgeClasses`, or `cornerClasses`.
