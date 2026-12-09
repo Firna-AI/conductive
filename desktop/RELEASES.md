@@ -100,6 +100,7 @@ It takes the file names from `latest-mac.yml` and from the signed files, so it h
 The Linux release jobs run on the GitHub-hosted `ubuntu-24.04` runner.
 The signing jobs and the Apple silicon Mac checks run on the [InstaBox CI](https://instabox.sh/docs/ci.md) runner `instabox-macos`, a macOS VM with 6 vCPUs and 8 GiB of memory.
 InstaBox has no Intel Macs, so the Intel Mac checks use the GitHub-hosted `macos-15-intel` runner.
+The InstaBox Mac image has no Google Chrome, so the Mac checks install it before the Electron specs, which launch it.
 The InstaBox GitHub App must have access to this repository, and the InstaBox workspace must be on a paid plan.
 Without the app, the InstaBox jobs wait in the queue and never start.
 On the Free plan, InstaBox refuses macOS jobs, and GitHub shows them as queued.

@@ -44,6 +44,13 @@ jobs:
       - run: npm --prefix desktop run build
         env:
           CONDUCTIVE_FRAME_SOURCES: https://*.conductive.page https://*.on.boat.dev
+      # Two Electron specs launch Google Chrome as the external browser. The
+      # InstaBox Mac image has no Chrome, so install it when it is missing.
+      - name: Install Google Chrome
+        run: |
+          if [ ! -d "/Applications/Google Chrome.app" ]; then
+            npm --prefix desktop exec -- playwright install chrome
+          fi
       - run: npm --prefix desktop run test:electron
       - run: npm --prefix desktop run package
       - run: npm --prefix desktop run test:packaged
