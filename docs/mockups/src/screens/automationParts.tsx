@@ -97,8 +97,9 @@ function loginName(choice: ModelChoice): string {
  * login of Acme, the model picker of the prompt hides the models that the
  * model list of its gateway does not name, except the current model
  * (decision 3 A of the org logins plan). On a Gemini model, while the
- * switch for turns that no person typed of the owner is off, a hint under
- * the prompt says how runs can use it (Antigravity decision 10 D).
+ * owner has no Google sign-in, or while the switch for turns that no person
+ * typed of the owner is off, a hint under the prompt says how runs can use
+ * it (Antigravity decision 10 D).
  */
 export function AutomationForm(props: {
   automation: Automation
@@ -126,9 +127,13 @@ export function AutomationForm(props: {
       : undefined
   const owner = automation.owner
   // A suspended org starts no run, so it shows no hint.
-  const turnsOff =
-    props.gemini === 'switch-off' && !props.suspended
-      ? { owner: owner.key === props.viewer ? undefined : owner.name }
+  const geminiHint =
+    (props.gemini === 'no-sign-in' || props.gemini === 'switch-off') &&
+    !props.suspended
+      ? {
+          block: props.gemini,
+          owner: owner.key === props.viewer ? undefined : owner.name,
+        }
       : undefined
   return (
     <>
@@ -166,7 +171,7 @@ export function AutomationForm(props: {
         pullRequest={!props.suspended && hasPullRequestTrigger(triggers)}
         readOnly={readOnly}
         secrets={automation.preApproved}
-        turnsOff={turnsOff}
+        geminiHint={geminiHint}
         whose={logins?.github}
       />
     </>

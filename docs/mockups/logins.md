@@ -269,15 +269,20 @@ app read it.
   Gemini models on the sign-in, as the `turns` variant of
   `app/account/antigravity` shows. Google's warning stays with the share
   setting, because this switch shares nothing with another person.
-- The picker of an automation offers the Gemini models, as the `picker`
-  variant of `app/automations/automation/gemini` shows. An automation on
+- The picker of an automation offers the Gemini models, as
+  `app/automations/automation/gemini/picker` shows. An automation on
   a Gemini model saves while the switch is off. Its line says "Runs use
   your Google sign-in and GitHub access.", because Antigravity has no org
   login. While the switch is off, a hint under the prompt names the switch
   and links to the Agents tab, and each run fails at the start with a cause
   that names the switch, with Turn it on. Another member reads who can
-  turn it on, as the `member` variant shows. The `on` variant has the
-  switch on, with no hint.
+  turn it on, as `app/automations/automation/gemini/member` shows.
+  `app/automations/automation/gemini/on` has the switch on, with no hint.
+- An owner with no Google sign-in gets the hint "To run Gemini models,
+  sign in to Google in Agents.", because the switch shows only under a
+  sign-in. Each run fails at the start with "You aren't signed in to
+  Google." and Sign in to Google, which opens the Agents tab and starts
+  nothing, as `app/automations/automation/gemini/no-sign-in` shows.
 - `GoogleSignInCard`, its steps `GoogleSignInSteps`, and their words,
   `googleSignInCopy.ts`, live in `src/components/chat/`.
   `AntigravitySection`, the row of the Google sign-in, the row of

@@ -91,12 +91,13 @@ export const automationStateSchema = {
     capabilities: { enum: ['closed', 'open'] },
     /**
      * The model of the prompt: the model of the automation, or Gemini 4
-     * Neon of Antigravity on the Google sign-in of the owner, while the
-     * owner's switch "Let turns that no person typed use your Google
-     * sign-in" is off, or on (Antigravity decision 10 D). While it is off,
-     * the prompt shows a hint, and each run fails at the start.
+     * Neon of Antigravity on the Google sign-in of the owner: while the
+     * owner has no Google sign-in, while the owner's switch "Let turns that
+     * no person typed use your Google sign-in" is off, or while it is on
+     * (Antigravity decision 10 D). Without a sign-in, and while the switch
+     * is off, the prompt shows a hint, and each run fails at the start.
      */
-    gemini: { enum: ['none', 'switch-off', 'switch-on'] },
+    gemini: { enum: ['none', 'no-sign-in', 'switch-off', 'switch-on'] },
   },
 } as const
 
@@ -116,6 +117,17 @@ export const ownerAutomation: AutomationState = {
   modelMenu: 'closed',
   capabilities: 'closed',
   gemini: 'none',
+}
+
+/**
+ * Morning summary of Cal on Gemini 4 Neon of Antigravity, while his switch
+ * for turns that no person typed is off (Antigravity decision 10 D).
+ */
+export const geminiAutomation: AutomationState = {
+  ...ownerAutomation,
+  automation: 'morning-summary',
+  runs: 'gemini-off',
+  gemini: 'switch-off',
 }
 
 /**

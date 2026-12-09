@@ -290,9 +290,9 @@ Depends on: 1a
 - [x] Add the switch "Let turns that no person typed use your Google sign-in" to the Antigravity section of the Agents tab, off by default, under the share setting.
 - [x] Offer the Gemini models in the automation picker. Show the hint on an automation with a Gemini model while the switch is off, and a failed run with the cause that names the switch.
 - [x] Remove the mockup text that says that automations cannot use Gemini models.
-- [ ] Show an automation with a Gemini model whose owner has no Google sign-in: the hint and the failed run with Sign in to Google.
+- [x] Show an automation with a Gemini model whose owner has no Google sign-in: the hint and the failed run with Sign in to Google.
 - [x] Run `npm run mockups:check`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
+- [x] Update the design and the TODOs of this plan for each problem that the mockups show.
 
 ## Milestone 2: Documentation and protocol
 

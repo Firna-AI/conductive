@@ -37,9 +37,24 @@ const failedGeminiRun: ShownRun = {
   when: '2h',
 }
 
+/**
+ * The same run while Cal had no Google sign-in. The check of the login of
+ * the owner failed it at the start, with no workspace.
+ */
+const noSignInGeminiRun: ShownRun = {
+  key: 'weekdays-gemini-no-sign-in',
+  trigger: weekdays,
+  state: 'failed',
+  cause: 'agent-login',
+  agent: 'antigravity',
+  owner: summary.owner,
+  when: '2h',
+}
+
 /** Every run list that the Runs list can show, newest first. */
 export const shownRunListKeys = [
   ...runListKeys,
+  'gemini-no-sign-in',
   'gemini-off',
   'gemini-on',
 ] as const
@@ -50,6 +65,8 @@ export const shownRunLists: Readonly<
   Record<ShownRunListKey, readonly ShownRun[]>
 > = {
   ...runLists,
+  /** The Gemini run that failed without a Google sign-in, then Claude runs. */
+  'gemini-no-sign-in': [noSignInGeminiRun, ...claudeRuns],
   /** The failed Gemini run, then the older Claude runs. */
   'gemini-off': [failedGeminiRun, ...claudeRuns],
   /** After Cal turned the switch on, Run now starts a Gemini run. */

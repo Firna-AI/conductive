@@ -16,6 +16,7 @@ import { useControlSizes } from '../../../../../src/ui/components/common/touch'
 import form from '../../../../../src/ui/components/automations/form.module.css'
 import styles from '../../../../../src/ui/components/automations/PromptBox.module.css'
 import { GeminiHintWords } from './GeminiHintWords'
+import type { GeminiBlock } from './geminiRunCopy'
 
 /**
  * Whose logins the runs use, in words: "Runs use your Claude login and
@@ -87,9 +88,9 @@ function RunSecrets(props: { names: readonly string[] }) {
  * line can name the org. The next names the secrets that each run
  * workspace pre-approves. While the triggers have a pull request trigger,
  * a hint follows it (automation capabilities decision 3 A). On a Gemini
- * model, while the switch "Let turns that no person typed use your Google
- * sign-in" of the owner is off, a hint says how runs can use it
- * (Antigravity decision 10 D). `open` draws the menu of the picker open,
+ * model, while the owner has no Google sign-in, or while the switch "Let
+ * turns that no person typed use your Google sign-in" of the owner is off,
+ * a hint says how runs can use it (Antigravity decision 10 D). `open` draws the menu of the picker open,
  * and `allModels` its submenu All models, with the Gemini models after
  * Claude and Codex. The menu leaves out `hiddenModels`.
  */
@@ -108,10 +109,11 @@ export function PromptBox(props: {
   allModels?: boolean
   hiddenModels?: readonly string[]
   /**
-   * The switch for turns that no person typed of the owner is off, while
-   * the model is a Gemini model. `owner` names the owner for another member.
+   * Why the runs of a Gemini model cannot start: the owner has no Google
+   * sign-in, or the switch for turns that no person typed of the owner is
+   * off. `owner` names the owner for another member.
    */
-  turnsOff?: { owner?: string }
+  geminiHint?: { block: GeminiBlock; owner?: string }
   /** The Capabilities icon of the owner, and its control when it is open. */
   capabilities?: CapabilitiesControl
   /** The names of the secrets that each run workspace pre-approves. */
@@ -177,9 +179,9 @@ export function PromptBox(props: {
           )}
         </Caption>
       ) : null}
-      {props.turnsOff ? (
+      {props.geminiHint ? (
         <Caption icon={TriangleAlert} warning>
-          <GeminiHintWords owner={props.turnsOff.owner} />
+          <GeminiHintWords {...props.geminiHint} />
         </Caption>
       ) : null}
       {secrets.length > 0 ? <RunSecrets names={secrets} /> : null}
