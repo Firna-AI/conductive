@@ -1,0 +1,47 @@
+# Markdown lists can swallow the next paragraph
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-09, from branch `calummoore/expandable-file-view-eog9`, review round 1, finding 7, which the check of finding 6 raised from its blocked wider fix.
+- **Location:** `docs/automatic-deploys.md:108-113`, `plans/follow-ups/tests-time-out-under-machine-load.md:17` and 11 more runs, `plans/follow-ups/firna-ui-missing-parts.md:22` and `:32`, `plans/follow-ups/terminal-route-pending-view.md:34`, `plans/boat-native-remote-workspaces.md:6091-6092`, `plans/registered-mockup-parts.md:168-169`, `package.json` (the `check:static` script).
+- **Reason:** The recommended option adds a new check to the gate, and the always-on rules reserve that choice for the user.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Lazy line:** a line that follows a list item with no blank line and less indent than the text of the item. Markdown joins it to the last item.
+  - **`npm run check:static`:** the static part of the gate, with the typechecks, lint, the format checks, the export check, the runner tests, the build, and the mockup check, which the CI job `Static checks` runs.
+- **Background:**
+  - Prettier ignores Markdown and `plans/`, as `.prettierignore` and the Repository rules of `AGENTS.md` say. No command reads how a Markdown file renders.
+  - A lazy line that should start a paragraph after a list renders inside the last bullet of the list. A lazy line that should belong to an outer bullet renders inside the last nested bullet.
+  - On 2026-12-09, a scan parsed each of the 1,260 tracked Markdown files with stock `markdown-it` 15.0.3. It found 91 lazy lines in 6 files. The scan took each paragraph inside a list item and listed each of its lines with less indent than the text of that item.
+  - `markdown-it` 15.0.3 is already a dependency in `package.json`, for the Markdown of the chat and the file preview.
+- **Problem:**
+  - Nothing keeps a list from taking in the line after it. Five of the 6 files render a line inside the wrong bullet. The 6 files are:
+    - `docs/automatic-deploys.md:108-113`: item 10 indents its continuation lines by 3 spaces, and "10. " needs 4. The lines still render as the text of item 10, because a lazy line continues the paragraph. A check flags them, and a later blank line there would break the item.
+    - `plans/follow-ups/tests-time-out-under-machine-load.md`: 12 runs, at lines 17, 58-61, 76-80, 90-96, 101-104, 124-134, 169-174, 198-204, 211-220, 234-239, 262-270, and 278-285. Each run is a line with a 2-space indent after nested bullets, meant for the outer bullet. It renders inside the last nested bullet.
+    - `plans/follow-ups/firna-ui-missing-parts.md:22` and `:32`: the same, after nested bullets.
+    - `plans/follow-ups/terminal-route-pending-view.md:34`: the same, with a 4-space indent after 6-space nested bullets.
+    - `plans/registered-mockup-parts.md:168-169`: the same, after nested bullets.
+    - `plans/boat-native-remote-workspaces.md:6091-6092`: a paragraph after a TODO list, with no blank line, renders inside the last TODO.
+- **Screenshot:** None. A render of each listed file with `markdown-it` shows each listed line inside the last bullet above it.
+- **Impact if no action:** Rendered docs now and then show a paragraph inside the last bullet of a list, as the catalogue page did before its fix. A reader of the rendered page reads the paragraph as part of the wrong item.
+- **Root question:** How does the repository keep a paragraph from joining the list above it?
+- **Options:**
+  - **A.** Fix the found lines only: add a blank line, or indent each line to the text of its item. A fix of the indent in a plan changes no words, so it keeps the history of that plan. The class stays open. Effort: Small.
+  - **C.** Do A, and add one sentence to the Markdown rule of the Repository rules in `AGENTS.md`, or to the `documentation` skill: put a blank line after each list, and indent each continuation line to the text of its item. Nothing enforces it, and it changes the agent rules. Effort: Small.
+  - **B.** Do A, and add a Markdown check to `npm run check:static`.
+    - A short script under `tools/` parses each tracked `.md` file with `markdown-it` and fails on a lazy line. It gives the file and the line.
+    - It can skip `plans/`, but most of the lines found today are under `plans/`.
+    - Stock `markdown-it` 15.0.3 reads a 4-space line under a wide marker, such as `100. `, as code, so a check with it misses that lazy line. `plans/follow-ups/list-lazy-line-read-as-block.md` records such misreads, and the shared parser `markdownParser` in `src/markdown/parser.ts` corrects some of them. Choose the parser with that item in mind.
+    - An existing Markdown linter can take the place of the script. It adds a dependency, so the `dependencies` skill applies.
+    - Add the script to `tools/README.md`.
+    - Effort: Medium.
+- **Left out:** Prettier for Markdown, because it indents the line under the bullet instead of failing, and it rewrites every Markdown file. Change nothing, because the 5 files that render wrong stay wrong.
+- **Wider fix:** B. Only a check catches each new lazy line.
+- **Previous examples:** The 6 files above. The newest case is `docs/mockups/catalogue-attachments-and-files.md` on the branch `calummoore/expandable-file-view-eog9`, which fixed it before the merge. There the `app/files/image` paragraph joined the `components/files/diff-view` bullet, and a line "2026." started a numbered list.
+- **Related:**
+  - `plans/follow-ups/list-lazy-line-read-as-block.md` records how `markdown-it` 15.0.3 misreads some lazy lines in the chat of the product. Same parser, different files. A check of option B depends on how that parser reads a lazy line, and a fix of that item can change what the check finds.
+  - `plans/follow-ups/tests-time-out-under-machine-load.md`, `plans/follow-ups/firna-ui-missing-parts.md`, and `plans/follow-ups/terminal-route-pending-view.md` hold lazy lines that A fixes. A branch that closes one of them removes its lines from this list. No work waits.
+  - `plans/follow-ups/software-image-poll-deadline.md` names step 10 of `docs/automatic-deploys.md`, the item whose indent A fixes. Same lines, no conflict.
+- **Recommendation:** B. Only a check catches the class, and the scan shows that it recurs in 6 files and came back in a new change.
+- **Action:** ask the user, because B adds a new gate check, and the always-on rules reserve that choice for the user.

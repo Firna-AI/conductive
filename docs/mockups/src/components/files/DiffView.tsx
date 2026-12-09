@@ -1,13 +1,15 @@
 import { iconButton } from '../../entries/components/common/actions.mockup'
 import type { IconKey } from '../../entries/components/common/icons'
 import { classes } from '../../../../../src/ui/components/common/classes'
+import {
+  gapLabel,
+  type GapButton,
+} from '../../../../../src/ui/components/files/diffLinesCopy'
 import { CodeTokens } from './CodeView'
-import { gapLabel } from './diffCopy'
 import {
   diffRows,
   type DiffHunk,
   type DiffRow,
-  type GapButton,
   type ShownLines,
 } from './diffGaps'
 import styles from './code.module.css'

@@ -18,7 +18,7 @@ mockups.
 
 | Folder or file         | Contents |
 | ---------------------- | -------- |
-| `components/<folder>/` | The parts that the app uses, with their CSS Modules, their words in `*Copy.ts` modules, and the domain types that they read |
+| `components/<folder>/` | The parts that the app uses, with their CSS Modules, their words in `*Copy.ts` modules, and the domain types that they read. A words module also holds the small rules that pick its words, such as `files/diffLinesCopy.ts`, with the gap buttons of a diff and the lines that each press shows |
 | `screens/`             | The CSS Modules and the words of the screens that the app also draws, such as sign-in, the waitlist, and Get started, and the lists of the marketing pictures. The screen components stay in the mockups |
 | `design/`              | The design tokens: the colours of each scheme in `palette.ts`, the type, density, sizes, radii, and fonts in `metrics.ts`, and the colours of the org tiles in `orgColors.ts` |
 | `theme.ts`             | `themeFor`, the Firna theme of each colour scheme, and `tokensCss`, the tokens as CSS custom properties |

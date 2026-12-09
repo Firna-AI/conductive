@@ -13,9 +13,9 @@ import {
   useControlSizes,
   useTouch,
 } from '../../../../../src/ui/components/common/touch'
+import { diffLinesCopy } from '../../../../../src/ui/components/files/diffLinesCopy'
 import type { BackLink } from '../layout/Page'
 import { PreviewActions } from '../tools/PortPreview'
-import { diffLinesCopy } from './diffCopy'
 import type { DiffLineView } from './diffSpecs'
 import { specFor, type FileSpec } from './fileSpecs'
 import type { FileTabView } from './FilesPanel'

@@ -21,5 +21,6 @@
 - **Left out:** None. The question has two answers.
 - **Wider fix:** None.
 - **Previous examples:** `src/shell/account/favourite-focus.ts` uses the same wait, for an open picker menu and a background window, which hold also when the comment's reason does not.
+- **Related:** `plans/follow-ups/list-rows-lose-focus-on-removal.md` comes from the same review finding. Its option B moves `useRowFocus` and the Favourites rule of `favourite-focus.ts` to one shared region rule, and this answer tells whether that rule needs the wait. That work can start first and keep the wait.
 - **Recommendation:** A. A short browser check settles it.
 - **Action:** fix after merge, apply A, because the comment is outside the scope of the change that found it.

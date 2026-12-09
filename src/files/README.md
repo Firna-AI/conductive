@@ -165,7 +165,12 @@ only a new key of the aim scrolls again, so a change of the file keeps the
 place of the reader. The hook is the one owner of the scroll of its box.
 The offsets live in a `TabPlaces` store of the web app, in
 `src/app/tab-places.ts`, and the chat files of the workspace screen give it
-each list of the file, diff, and skill tabs through `useFollowTabs`.
+each list of the file, diff, and skill tabs through `useFollowTabs`. A
+click in a box also ends the wait for a kept offset, as other input of the
+reader does. `ui/kept-scroll.dom.test.tsx` tests the hook, and
+`TabScroll.test.tsx` of the
+[workspace files](../shell/workspace/files/) tests the tabs of the
+workspace screen.
 
 A diff tab also keeps its shown hidden lines, in
 `WorkspaceFiles.shownLines`, by the same tab keys, and forgets them at a
@@ -174,12 +179,12 @@ them inside the `KeptScroll` context. Outside it, such as on a phone, the
 page keeps them while it shows. A gap press can add lines over the pressed
 row, so `DiffView` takes `useHeldRow` of `ui/kept-scroll.ts`, which
 scrolls the box by the distance that the row moved after the render. A
-click in a box also ends the wait for a kept offset, as other input of the
-reader does.
-`ui/kept-scroll.dom.test.tsx`
-tests the hook, and `TabScroll.test.tsx` of the
-[workspace files](../shell/workspace/files/) tests the tabs of the
-workspace screen.
+press that shows the whole gap removes its row, so the first line that the
+press showed takes the focus. `page/DiffLines.mounted.test.tsx` tests the
+gap buttons, Expand all, Collapse, and the lines that a tab keeps.
+`page/DiffLinesFocus.mounted.test.tsx` tests the place on the screen and
+the focus after a press. `TabScroll.test.tsx` tests that a closed diff tab
+opens with the hunks again.
 
 ### Select all in a file
 

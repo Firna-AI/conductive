@@ -4,6 +4,8 @@ import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { routes } from '../../../app/router'
 import type { FilesTab } from '../../../files/navigation'
+import { gapButtons, gapDiff } from '../../../files/page/diff-lines-test-kit'
+import { filePaths } from '../../../shared/files'
 import { workspaceViewPath } from '../../../shared/workspace-view'
 import { byRole, queryByRole } from '../../../test-support/dom-queries'
 import { FakeApiServer } from '../../../test-support/fake-api'
@@ -98,5 +100,37 @@ describe('the scroll offset of the file and diff tabs of the workspace', () => {
     act(() => navigation.push(file))
     await settle()
     expect((await pageBox(view)).scrollTop).toBe(0)
+  })
+})
+
+describe('the shown hidden lines of a diff tab of the workspace', () => {
+  test('a diff tab that the user closes forgets its shown lines, so it opens with the hunks again', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer()
+    const { view: saved } = workspaceFixtures().view
+    server.json('GET', workspaceViewPath(org, id), {
+      view: { ...saved, tabs: [...saved.tabs, diffTab] },
+    })
+    server.json(
+      'GET',
+      filePaths.diff(org, id, FAKE_FILE_PATH),
+      gapDiff(FAKE_FILE_PATH),
+    )
+    const diff = filesHref(org, id, diffTab)
+    const { view, navigation } = await openTab(server, diff)
+    await settle()
+    const hunks = gapButtons(await pageBox(view))
+    click(byRole('button', 'Show all 9 lines', await pageBox(view)))
+    await settle()
+    const pressed = gapButtons(await pageBox(view))
+
+    click(byRole('button', `Close ${fileName} changes`, view))
+    await settle()
+    act(() => navigation.push(diff))
+    await settle()
+    expect({ pressed, reopened: gapButtons(await pageBox(view)) }).toEqual({
+      pressed: hunks.slice(0, 3),
+      reopened: hunks,
+    })
   })
 })

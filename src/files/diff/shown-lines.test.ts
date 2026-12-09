@@ -102,6 +102,17 @@ describe('keptFor', () => {
     ])
   })
 
+  it('keeps no more down lines than a gap that still starts at their line holds', () => {
+    const shown = showMore(three, shownOf(hunksOnly, three), 1, 'down')
+    // The middle gap still starts at line 52, but holds 10 lines now.
+    const next = gapsOf([
+      { old: 1, new: 1, size: 45, edge: 'top' },
+      { old: 51, new: 52, size: 10, edge: null },
+      { old: 70, new: 72, size: 30, edge: 'bottom' },
+    ])
+    expect(shownOf(keptFor(shown, next), next)[1]).toEqual({ down: 10, up: 0 })
+  })
+
   it('keeps every line shown after Expand all, through each new diff', () => {
     const kept = keptFor(allLines, three)
     const next = gapsOf([

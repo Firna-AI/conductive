@@ -76,14 +76,24 @@ screen, its props, and the services that the shell passes to it.
   Expand all, or Collapse when every line shows, as an icon alone on a
   phone. `diffGaps` of `diff/diff-gaps.ts` reads the gaps from the hunk
   headers and the lines of `oldContent` and `newContent`, split only at
-  LF. An added, deleted, or binary file, a change of type, a diff without
-  hunks, and rows that do not match the texts get no gaps, so the page
-  shows only the hunks of Git. `diff/shown-lines.ts` gives the steps of
-  20 lines, Expand all, and the shown lines that a new diff keeps: down
+  LF. An added, deleted, or binary file, a change of type, and a diff
+  without hunks get no gaps. The gaps and the rows of the hunks must
+  rebuild `oldContent` and `newContent` exactly, in order, with each line
+  of a gap the same in both texts. Otherwise the diff gets no gaps, so
+  the page shows only the hunks of Git. `diffLinesCopy.ts` of
+  [the shared UI](../ui/components/files/diffLinesCopy.ts) gives the words,
+  the step of 20 lines, and the buttons of a gap, for the app and the
+  mockups. `diff/shown-lines.ts` gives the lines that each press and
+  Expand all show, and the shown lines that a new diff keeps: down
   lines stay while a gap starts at the same new line, up lines while it
   ends there, and every line after Expand all. `viewRows` of
   `diff/diff-rows.ts` builds the rows. The row of a gap keeps the `@@`
   text, with its buttons in `GapRow`, and goes when the whole gap shows.
+  Each gap button has the key of its kind, and Show all takes the key of
+  the button that the reader pressed last, so a pressed down or up button
+  that turns into Show all keeps the focus. A press that shows the whole
+  gap removes its row and the pressed button, so the first line that the
+  press showed takes the focus, with the focus ring of the Files screens.
   The page has no Expand all while its `placeholder` is set.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell

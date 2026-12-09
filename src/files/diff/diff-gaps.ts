@@ -1,3 +1,4 @@
+import type { GapEdge } from '../../ui/components/files/diffLinesCopy'
 import {
   changesEntry,
   hunkRange,
@@ -17,7 +18,7 @@ export interface Gap {
   /** The new line number of the first line of the gap. */
   new: number
   size: number
-  edge: 'top' | 'bottom' | null
+  edge: GapEdge
 }
 
 /**
@@ -62,42 +63,32 @@ function hunksOf(rows: readonly DiffRow[]): Hunk[] | null {
   return hunks
 }
 
-const bom = /^\uFEFF/
-
-/** A first line of a file with a byte order mark matches without the mark. */
-function sameLine(text: string, line: string | undefined): boolean {
-  if (line === undefined) return false
-  return text === line || text.replace(bom, '') === line.replace(bom, '')
-}
-
 /**
- * Whether the rows of a hunk match its header and the texts: its counts of
- * lines, and the text of each line on its side.
+ * Rebuilds `text` line by line. `add` takes the next line with its line
+ * number, and refuses a line that is not the next line of the text, at
+ * the next number. `whole` tells whether every line of the text came, and
+ * no more.
  */
-function matches(hunk: Hunk, old: readonly string[], next: readonly string[]) {
-  let olds = 0
-  let news = 0
-  for (const row of hunk.rows) {
-    if (row.kind !== 'added') {
-      olds += 1
-      if (row.oldLine === null || !sameLine(row.text, old[row.oldLine - 1]))
-        return false
-    }
-    if (row.kind !== 'removed') {
-      news += 1
-      if (row.newLine === null || !sameLine(row.text, next[row.newLine - 1]))
-        return false
-    }
+function rebuild(text: readonly string[]) {
+  let count = 0
+  return {
+    add(line: string | undefined, number: number | null): boolean {
+      if (number !== count + 1 || text[count] !== line) return false
+      count += 1
+      return true
+    },
+    whole: () => count === text.length,
   }
-  return olds === hunk.range.oldLength && news === hunk.range.newLength
 }
 
 /**
- * The gaps of a text diff, from its hunk headers and the line counts of
- * its texts. An added, deleted, or binary file, a change of type, and a
- * diff without hunks have none. Rows that do not match their header or
- * the texts, such as texts that changed after the patch, give none
- * either, so the view shows only the hunks of Git.
+ * The gaps of a text diff, from its hunk headers and the lines of its
+ * texts. An added, deleted, or binary file, a change of type, and a diff
+ * without hunks have none. The gaps and the rows of the hunks must
+ * rebuild both texts exactly, in order, and each line of a gap must be
+ * the same in both texts. Otherwise, such as for texts that changed
+ * after the patch, the diff has no gaps, so the view shows only the hunks
+ * of Git.
  */
 export function diffGaps(
   diff: DiffTexts,
@@ -108,24 +99,36 @@ export function diffGaps(
   if (changesEntry(diff.patch)) return null
   const hunks = hunksOf(rows)
   if (!hunks || hunks.length === 0) return null
-  const old = textLines(oldContent)
   const lines = textLines(newContent)
+  const old = rebuild(textLines(oldContent))
+  const next = rebuild(lines)
   const gaps: Gap[] = []
   let after = { old: 1, new: 1 }
-  const push = (oldEnd: number, newEnd: number, edge: Gap['edge']) => {
-    const size = newEnd - after.new
-    if (size < 0 || oldEnd - after.old !== size) return false
-    gaps.push({ ...after, size, edge })
+  // A gap holds the lines of the new text up to `newEnd`, the same in both
+  // texts. A gap that would end before it starts holds none, and the next
+  // row then breaks the order of the rebuild.
+  const addGap = (newEnd: number, edge: Gap['edge']) => {
+    const gap = { ...after, size: Math.max(0, newEnd - after.new), edge }
+    gaps.push(gap)
+    for (let at = 0; at < gap.size; at += 1) {
+      const line = lines[gap.new - 1 + at]
+      if (!old.add(line, gap.old + at) || !next.add(line, gap.new + at))
+        return false
+    }
     return true
   }
   for (const [index, hunk] of hunks.entries()) {
-    if (!matches(hunk, old, lines)) return null
     const { oldStart, oldLength, newStart, newLength } = hunk.range
     const oldFirst = firstLine(oldStart, oldLength)
     const newFirst = firstLine(newStart, newLength)
-    if (!push(oldFirst, newFirst, index === 0 ? 'top' : null)) return null
+    if (!addGap(newFirst, index === 0 ? 'top' : null)) return null
+    for (const row of hunk.rows) {
+      if (row.kind !== 'added' && !old.add(row.text, row.oldLine)) return null
+      if (row.kind !== 'removed' && !next.add(row.text, row.newLine))
+        return null
+    }
     after = { old: oldFirst + oldLength, new: newFirst + newLength }
   }
-  if (!push(old.length + 1, lines.length + 1, 'bottom')) return null
-  return { gaps, lines }
+  if (!addGap(lines.length + 1, 'bottom')) return null
+  return old.whole() && next.whole() ? { gaps, lines } : null
 }

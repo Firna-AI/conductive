@@ -1,0 +1,38 @@
+# Mockup AddressForm.tsx counts do not match its hunks
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-09, from branch `calummoore/expandable-file-view-eog9`, review round 1, a problem outside the scope.
+- **Location:** `docs/mockups/src/components/files/diffSpecs.tsx:61`, `docs/mockups/src/fixtures/files.ts:137-143`, `docs/mockups/src/fixtures/addressFormDiff.ts`, `docs/mockups/src/fixtures/autocompleteTurn.ts:51`, `docs/mockups/src/entries/components/chat/TurnFileChip.mockup.tsx:25-26`, `docs/mockups/src/entries/components/chat/ToolGroup.mockup.tsx:67`, `src/files/panel/LimitedLists.test.tsx:88` and `:95`, `src/files/dev/dev-samples.ts:87-88`.
+- **Reason:** The mismatch was already on `origin/main` before the hidden-lines change, and the fix reaches chat mockups outside that change.
+
+- **Source:** Review. **Category:** Mockup.
+- **Terms:**
+  - **Catalogue:** the Mokly mockups under `docs/mockups/`, which are the visual spec of the app.
+  - **Changes fixture:** `changedFiles` in `docs/mockups/src/fixtures/files.ts`, the changed files of the sample workspace, each with its counts of added and removed lines.
+- **Background:**
+  - The catalogue shows one sample change to `src/app/checkout/AddressForm.tsx`. Its diff tab draws the hunks of `addressFormDiff` in `docs/mockups/src/fixtures/addressFormDiff.ts`.
+  - The header of that diff tab shows `DiffStat` with `added={38}` and `removed={6}` at `diffSpecs.tsx:61`.
+  - The Changes fixture gives the same file `added: 38` and `removed: 6` at `files.ts:140-141`.
+  - The chat mockups repeat +38 −6 for the same edit: the tool row at `autocompleteTurn.ts:51`, the file chip at `TurnFileChip.mockup.tsx:25-26`, and the tool group at `ToolGroup.mockup.tsx:67`.
+  - `docs/mockups/src/components/files/ChangeList.tsx:70` and `docs/mockups/src/fixtures/runWorkspaces.ts:43` sum the Changes fixture, so the totals of the Changes header and of the workspace rows follow it. No mockup writes these totals by hand.
+  - In the app, the header of a diff tab shows the counts of the Changes row, which Git counts from the same patch. So with real data the app never shows counts that differ from the hunks.
+  - The development page under `src/files/dev/` is the one exception. It builds its patch from `addressFormDiff` (`dev-samples.ts:87-88`) and reads the mockup Changes fixture, so its real `DiffPage` header also shows +38 −6.
+  - The Changes fixture also feeds the app tests. `filesFor` in `docs/mockups/src/fixtures/maskedFiles.ts:73-77` gives it to `toolFixtures` in `src/test-support/fixtures/tools.ts:44`, which many test files and `src/files/dev/dev-fixtures.ts:207` use.
+  - `src/files/panel/LimitedLists.test.tsx:88` and `:95` assert the totals "+170 −51" and "+158 −48", which include the +38 −6 of this file.
+  - Other copies of +38 −6 draw no hunks: `docs/mockups/src/entries/components/files/DiffStat.mockup.tsx:13` and `:24`, the comment at line 5 of `src/ui/components/files/DiffStat.tsx` and of `src/files/ui/DiffStat.tsx`, and `src/test-support/recorded-chat.ts:76`. They show a sample count, so they can stay.
+- **Problem:**
+  - The hunks of `addressFormDiff` hold 12 added and 3 removed lines, but each place above shows +38 −6.
+  - On `origin/main` the counts did not match either. The old hunks, in `docs/mockups/src/fixtures/fileContents.ts`, held 9 added lines and 1 removed line.
+- **Screenshot:** None. The catalogue entry `app/files/diff` shows the header +38 −6 above the two hunks, which hold 12 added and 3 removed rows.
+- **Impact if no action:** The visual spec shows a state that the app cannot show. A reader who counts the rows of the diff, such as a reviewer of the hidden-lines screens, finds numbers that do not add up.
+- **Root question:** How do the counts that the catalogue shows for the AddressForm.tsx change stay equal to its hunks?
+- **Options:**
+  - **A.** Change +38 −6 to +12 −3 in the five places that show it: `diffSpecs.tsx:61`, `files.ts:140-141`, `autocompleteTurn.ts:51`, `TurnFileChip.mockup.tsx:25-26`, and `ToolGroup.mockup.tsx:67`. The totals of the Changes header and the workspace rows then fall by 26 and 3. Update `LimitedLists.test.tsx:88` to "+144 −48" and `:95` to "+132 −45", and run `npm run test` for the other tests that read `toolFixtures`. A later change of the hunks can drift again. Effort: Small.
+  - **B.** Count the rows once. Add a helper beside `addressFormDiff` that counts its added and removed rows, and export the result. Use it in the Changes fixture, in `diffSpecs.tsx`, and in the three chat mockups, which build their "+12 −3" text from it. Update the two totals of `LimitedLists.test.tsx` as in A, and run `npm run test`. The counts then follow each change of the hunks. Effort: Small.
+  - **C.** Grow the hunks and `addressFormSource` until the change adds 38 lines and removes 6, and keep the numbers. Cost: a longer diff on each diff screen and on the development page, and new gaps for the hidden-lines screens to check. Effort: Medium.
+- **Left out:** Change nothing, because the spec keeps a state that the app cannot show.
+- **Wider fix:** B. One count from the hunks, so that the numbers cannot drift from the rows.
+- **Previous examples:** None found. The same mismatch on `origin/main`, with 9 and 1, is the earlier copy of this case.
+- **Recommendation:** B. It fixes each copy at the cost of A, and the next edit of the hunks keeps the counts right.
+- **Action:** fix after merge, apply B, because the mismatch was already on `origin/main` and B reaches chat mockups outside the hidden-lines change.

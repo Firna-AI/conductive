@@ -45,5 +45,6 @@
 - **Left out:** Change nothing. The catalogue then misses a state of the app.
 - **Wider fix:** B. One rule decides for the app and for the catalogue when a tab keeps its content.
 - **Previous examples:** Commit `d6e125954` added `hasContent` to the same helper for a skill tab without text, because the copy of the rule had missed that case.
+- **Related:** `plans/follow-ups/kept-diff-loses-expand-all.md` asks which header controls a diff keeps while it keeps its content and the sandbox does not run. Same keep rule, no conflict. The variant of a kept tab that A and B add draws the header that its answer chooses, such as Expand all on a kept diff. Neither item waits for the other.
 - **Recommendation:** B. One shared rule keeps the catalogue and the app from drifting apart again. Choose A for a change in the catalogue only.
 - **Action:** fix after merge, apply B, because the gap is on `origin/main`, and B reaches the file pages of the app.

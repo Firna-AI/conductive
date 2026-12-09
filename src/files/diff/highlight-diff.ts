@@ -54,8 +54,8 @@ export function newLineTokens(
  * The tokens of a row from the whole file of its side, so that a block
  * comment or a string that opens above the hunk keeps its colour. Removed
  * lines read the old file. Added and context lines read the new file. A
- * row whose text differs from the file line, such as after a lone carriage
- * return, finds no tokens.
+ * row whose text differs from the file line, such as texts that changed
+ * after the patch, finds no tokens.
  */
 function fileTokens(
   row: LineRow,

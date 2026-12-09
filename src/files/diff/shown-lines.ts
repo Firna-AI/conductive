@@ -1,10 +1,8 @@
+import {
+  gapStep,
+  type GapButton,
+} from '../../ui/components/files/diffLinesCopy'
 import type { DiffGaps, Gap } from './diff-gaps'
-
-/** The lines that each press on a gap button shows. */
-export const gapStep = 20
-
-/** A button of a gap: 20 more lines down, 20 more lines up, or all. */
-export type GapButton = 'down' | 'up' | 'all'
 
 /**
  * The shown lines of one gap. `down` lines show at the top of the gap,
@@ -69,16 +67,18 @@ export function hiddenIn(gap: Gap, shown: GapShown): number {
 }
 
 /**
- * The buttons of a gap: one Show all for 20 hidden lines or fewer, only up
- * at the top edge, only down at the bottom edge, and down then up between
- * two hunks.
+ * The new line number of the first line that a press on `button` shows,
+ * when the press shows every line that still hides in the gap, so the row
+ * of the gap goes. Null when lines still hide after the press.
  */
-export function buttonsOf(gap: Gap, hidden: number): readonly GapButton[] {
-  if (hidden <= 0) return []
-  if (hidden <= gapStep) return ['all']
-  if (gap.edge === 'top') return ['up']
-  if (gap.edge === 'bottom') return ['down']
-  return ['down', 'up']
+export function firstLineOfWhole(
+  gap: Gap,
+  shown: GapShown,
+  button: GapButton,
+): number | null {
+  const hidden = hiddenIn(gap, shown)
+  if (hidden <= 0 || (button !== 'all' && hidden > gapStep)) return null
+  return gap.new + shown.down
 }
 
 /** The shown lines of each gap, as a diff tab keeps them. */

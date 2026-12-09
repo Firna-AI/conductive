@@ -103,8 +103,6 @@ describe('diffGaps', () => {
         ...changed,
         patch: 'diff --git a/a b/a\nold mode 100644\nnew mode 100755\n',
       },
-      'other text': { ...changed, newContent: text(numbered(61)) },
-      'other length': { ...changed, newContent: text(newLines.slice(0, 40)) },
     }
     const found = Object.fromEntries(
       Object.entries(cases).map(([name, diff]) => [
@@ -118,8 +116,58 @@ describe('diffGaps', () => {
       binary: null,
       'type change': null,
       'no hunks': null,
+    })
+  })
+
+  it('gives no gaps when the gaps and the rows of the hunks do not rebuild both texts in order', () => {
+    const withLine = (lines: readonly string[], at: number, line: string) =>
+      text(lines.map((each, index) => (index === at - 1 ? line : each)))
+    const cases: Record<string, DiffTexts> = {
+      'other text': { ...changed, newContent: text(numbered(61)) },
+      'other length': { ...changed, newContent: text(newLines.slice(0, 40)) },
+      // The first header counts one more line than its hunk holds, and the
+      // second one less. The blank lines between them read the same one
+      // line later, but each line after the first hunk has a wrong number.
+      'header count': {
+        patch: '@@ -1,2 +1,2 @@\n-x\n+X\n@@ -5 +5 @@\n \n-y\n+Y\n',
+        binary: false,
+        oldContent: 'x\n\n\n\ny\n',
+        newContent: 'X\n\n\n\nY\n',
+      },
+      'two more old lines': { ...changed, oldContent: text(numbered(62)) },
+      // Line 10 hides in the top gap, and only the new text changes it.
+      'change in a gap': {
+        ...changed,
+        newContent: withLine(newLines, 10, 'y10'),
+      },
+      'hunks in reverse order': {
+        ...changed,
+        patch: [
+          '@@ -50,2 +50,3 @@ middle',
+          ' l50',
+          '+new',
+          ' l51',
+          '@@ -24,3 +24,3 @@ top',
+          ' l24',
+          '-l25',
+          '+x25',
+          ' l26',
+        ].join('\n'),
+      },
+    }
+    const found = Object.fromEntries(
+      Object.entries(cases).map(([name, diff]) => [
+        name,
+        diffGaps(diff, parsePatch(diff.patch)),
+      ]),
+    )
+    expect(found).toEqual({
       'other text': null,
       'other length': null,
+      'header count': null,
+      'two more old lines': null,
+      'change in a gap': null,
+      'hunks in reverse order': null,
     })
   })
 })

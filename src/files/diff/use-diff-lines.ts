@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { TabPlaces } from '../../app/tab-places'
+import type { GapButton } from '../../ui/components/files/diffLinesCopy'
 import { KeptScroll } from '../ui/kept-scroll'
 import { diffGaps, type DiffGaps, type DiffTexts } from './diff-gaps'
 import type { DiffRow } from './parse-patch'
@@ -10,7 +11,6 @@ import {
   linesControl,
   showMore,
   shownOf,
-  type GapButton,
   type GapShown,
   type ShownLines,
 } from './shown-lines'

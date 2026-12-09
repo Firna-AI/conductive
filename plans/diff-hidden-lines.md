@@ -88,10 +88,10 @@ Implementation calls, 9 December 2026, from Milestone 3:
     same new line, and the up lines while a gap ends at the same new line,
     each clamped to the new gap. After Expand all, every line of each new
     diff shows until Collapse.
-18. The view shows gap buttons only when the rows of each hunk match its
-    header and the old and new texts, line by line, and the gap sizes of
-    both sides agree. Otherwise it shows only the hunks of Git, so a shown
-    line is never a wrong line.
+18. The view shows gap buttons only when the gaps and the rows of the
+    hunks rebuild the old and the new text exactly, in order, and each
+    line of a gap is the same in both texts. Otherwise it shows only the
+    hunks of Git, so a shown line is never a wrong line.
 19. Show all of the gap above the first hunk shows the lines from below,
     as up does. Show all of another gap shows them from above.
 20. The files store keeps the shown lines only inside the kept-scroll

@@ -128,6 +128,15 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   reply, so a line inside a comment that opens above its hunk keeps its
   colour. A line that does not match its file line takes its colours from
   the diff text alone, side by side, and each hunk starts again in code.
+  The hidden lines of a diff: `diff/diff-gaps.ts` reads the gaps of
+  unchanged lines that the patch leaves out, `diff/shown-lines.ts` gives
+  the shown lines of each gap and what a press shows,
+  `diff/use-diff-lines.ts` keeps them for a tab, `diff/diff-rows.ts`
+  builds the rows of the view, `diff/GapRow.tsx` draws the row of a gap
+  with its buttons, and `diff/DiffLinesControl.tsx` draws Expand all and
+  Collapse. The words, the step of 20 lines, and the rule that picks the
+  buttons of a gap live in `diffLinesCopy.ts` of the shared UI, which the
+  mockups use too.
 - `dev/`: the development page, its Vite config, its fixtures, its Copy
   and Download targets, `RepairControls`, the controls of the failed
   repairs and of a failed read, and `dev-unread.ts`, the stored state of

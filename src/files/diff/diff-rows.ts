@@ -1,11 +1,10 @@
-import type { DiffGaps, Gap } from './diff-gaps'
-import type { DiffRow } from './parse-patch'
 import {
   buttonsOf,
-  hiddenIn,
   type GapButton,
-  type GapShown,
-} from './shown-lines'
+} from '../../ui/components/files/diffLinesCopy'
+import type { DiffGaps, Gap } from './diff-gaps'
+import type { DiffRow } from './parse-patch'
+import { hiddenIn, type GapShown } from './shown-lines'
 
 /**
  * A row that the diff view draws, with a key that stays while lines show
@@ -73,7 +72,7 @@ function gapRows(
       gap: index,
       text: hunk?.text ?? '',
       hidden,
-      buttons: buttonsOf(gap, hidden),
+      buttons: buttonsOf(gap.edge, hidden),
     })
   } else if (hunk && gap.size === 0 && gap.edge === 'top') {
     row.push({ kind: 'patch', key: `r${hunk.index}`, index: hunk.index })

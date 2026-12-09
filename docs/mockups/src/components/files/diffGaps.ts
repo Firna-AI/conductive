@@ -1,3 +1,8 @@
+import {
+  buttonsOf,
+  type GapButton,
+  type GapEdge,
+} from '../../../../../src/ui/components/files/diffLinesCopy'
 import type { DiffHunkStart, DiffLine } from '../../fixtures/fileContents'
 
 /** A hunk of a patch: its first old and new lines, and its lines. */
@@ -10,12 +15,6 @@ export type DiffHunk = { start: DiffHunkStart; lines: readonly DiffLine[] }
  * the bottom of the gap, over the hunk below it.
  */
 export type ShownLines = { gap: number; down?: number; up?: number }
-
-/** The lines that each press on a gap button shows. */
-export const gapStep = 20
-
-/** A button of a gap: 20 more lines down, 20 more lines up, or all. */
-export type GapButton = 'down' | 'up' | 'all'
 
 type CodeLine = { kind: 'context' | 'added' | 'removed'; text: string }
 
@@ -41,7 +40,7 @@ type Gap = {
   start: DiffHunkStart
   size: number
   /** The gap above the first hunk only expands up, the last only down. */
-  edge: 'top' | 'bottom' | null
+  edge: GapEdge
 }
 
 /** The lines of a text, split at line feeds, without a carriage return. */
@@ -78,15 +77,6 @@ function gapsOf(hunks: readonly DiffHunk[], lineCount: number): Gap[] {
   return [...gaps, { start: after, size, edge: 'bottom' }]
 }
 
-/** The buttons of a gap with `hidden` lines left to show. */
-function buttonsOf(gap: Gap, hidden: number): readonly GapButton[] {
-  if (hidden === 0) return []
-  if (hidden <= gapStep) return ['all']
-  if (gap.edge === 'top') return ['up']
-  if (gap.edge === 'bottom') return ['down']
-  return ['down', 'up']
-}
-
 /** Unchanged lines of a gap, from `from` lines into the gap. */
 function shownRows(
   gap: Gap,
@@ -120,7 +110,7 @@ function gapRows(
   const hidden = left - up
   // A hunk at the first line of the file keeps its `@@` row, as Git shows.
   const keepsRow = hidden > 0 || (gap.size === 0 && gap.edge === 'top')
-  const buttons = buttonsOf(gap, hidden)
+  const buttons = buttonsOf(gap.edge, hidden)
   return [
     ...shownRows(gap, 0, down, lines),
     ...(keepsRow ? [{ kind: 'gap' as const, ...row, hidden, buttons }] : []),

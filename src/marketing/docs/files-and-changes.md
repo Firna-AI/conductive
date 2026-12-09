@@ -243,7 +243,7 @@ The diff opens with the changed lines and a few lines around them.
 The buttons on the row of hidden lines show 20 more lines up or down.
 When 20 or fewer lines stay hidden, one button shows them all.
 Select **Expand all** in the header to show the whole file.
-Select **Collapse** to show only the changed lines again.
+Select **Collapse** to show only the changed lines and the lines around them again.
 A tab keeps the lines it shows while you look at another tab.
 
 The base branch is the branch that the workspace's work targets.

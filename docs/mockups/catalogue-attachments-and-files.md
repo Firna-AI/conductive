@@ -99,6 +99,7 @@ control alone, with the same spoken name, so the path keeps its room.
   states, and `added-file` shows the diff of an added file, whose `@@`
   row has no buttons. An added or deleted file, a binary file, and a diff
   without hunks have no gap buttons and no Expand all.
+
 `app/files/image` has a picture of the branch in the temporary tab, from
 decision 265 B. The page shows only its canonical screen. Its child page
 `cannot-draw` has an image whose bytes the browser cannot draw, with
