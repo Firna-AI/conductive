@@ -1,6 +1,6 @@
 import type { Viewport } from '../../../../../src/ui/components/common/viewport'
 import type { PersonKey } from '../../fixtures/members'
-import type { Run } from '../../fixtures/automationRuns'
+import type { ShownRun } from '../../fixtures/automationRuns'
 import type { Automation } from '../../fixtures/automations'
 import { actionButton } from '../../entries/components/common/actions.mockup'
 import { emptyState } from '../../entries/components/common/EmptyState.mockup'
@@ -9,7 +9,7 @@ import styles from '../../../../../src/ui/components/automations/RunsPanel.modul
 
 /** The runs that the panel shows, and what the list needs to draw them. */
 export type RunsPanelProps = {
-  runs: readonly Run[]
+  runs: readonly ShownRun[]
   /** Runs older than the newest 50 exist, so the end of the list offers them. */
   older: boolean
   automation: Automation

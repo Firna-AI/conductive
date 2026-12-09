@@ -93,6 +93,7 @@ function TabContent(props: {
             moklyInstance="antigravity"
             row={plainData(antigravityRowFor({ ...state, tab: 'agents' }))}
             shared={state.antigravity === 'shared'}
+            turns={state.antigravity === 'turns'}
           />
         </>
       )

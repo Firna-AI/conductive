@@ -1,0 +1,13 @@
+/*
+ * The link to the Agents tab in the hint of a Gemini model, in the colour
+ * and the weight of the action of a failed run.
+ */
+.link {
+  color: var(--ui-link);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

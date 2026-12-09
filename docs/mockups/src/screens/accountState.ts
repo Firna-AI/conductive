@@ -180,11 +180,12 @@ export const accountSchema = {
     stats: { enum: ['ready', 'loading', 'failed', 'empty'] },
     /**
      * The Antigravity section of the Agents tab: the one Google sign-in of
-     * Cal with the share setting off as it starts, the same sign-in with the
-     * share setting on, no sign-in, or a step of a sign-in that runs in a
-     * sign-in computer after Sign in to Google.
+     * Cal with both switches off as it starts, the same sign-in with the
+     * share setting on, or with the switch for turns that no person typed
+     * on, no sign-in, or a step of a sign-in that runs in a sign-in
+     * computer after Sign in to Google.
      */
-    antigravity: { enum: [...googleAccountStates, 'shared'] },
+    antigravity: { enum: [...googleAccountStates, 'shared', 'turns'] },
   },
 } as const
 

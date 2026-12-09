@@ -19,12 +19,14 @@ the way back to `app/settings`. Its child pages:
   ends the tab: the one Google sign-in of Cal, Signed in with his Google
   account, and Sign out, then the switch that lets other members use his
   Google sign-in, off, with the warning that Google's terms forbid sharing
-  a Google AI plan, and the note on copies of the sign-in.
-- `app/account/antigravity` has the same tab with that switch on, from
+  a Google AI plan, the switch "Let turns that no person typed use your
+  Google sign-in", off, and the note on copies of the sign-in.
+- `app/account/antigravity` has the same tab with the share switch on, from
   Antigravity decision 2 A of 7 December 2026. Its `none` variant has no
   Google sign-in, so the row offers Sign in to Google, from Antigravity
-  decision 8 C of 8 December 2026. [Logins](logins.md#antigravity) gives
-  the design.
+  decision 8 C of 8 December 2026. Its `turns` variant has the switch for
+  turns that no person typed on, from Antigravity decision 10 D of
+  9 December 2026. [Logins](logins.md#antigravity) gives the design.
 - `app/account/google-sign-in` has the sign-in computer that Sign in to
   Google starts, under the row: a spinner, the hint that the start can
   take about a minute, and Cancel. Its `code` variant has the link to

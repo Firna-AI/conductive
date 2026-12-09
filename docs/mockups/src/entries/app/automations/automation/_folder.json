@@ -2,6 +2,7 @@
   "order": [
     "new",
     "capabilities",
+    "gemini",
     "member",
     "admin",
     "owner-left",

@@ -7,7 +7,8 @@ import { offersRunNow } from '../../../../src/ui/components/automations/triggerC
 import { orgs, suspendedOrg } from '../fixtures/orgs'
 import { editsOf } from '../fixtures/automationTriggers'
 import type { Automation } from '../fixtures/automations'
-import { hasOlderRuns, runLists } from '../fixtures/runLists'
+import { hasOlderRuns } from '../fixtures/runLists'
+import { shownRunLists } from '../fixtures/geminiRunLists'
 import { paths } from '../paths'
 import { PhoneDelete, automationActions } from './automationActions'
 import {
@@ -99,9 +100,10 @@ export function AutomationScreen(props: {
     <AutomationForm
       access={access}
       edits={edits}
+      gemini={state.gemini}
       login={state.login}
       menu={menu}
-      modelMenu={state.modelMenu === 'open'}
+      modelMenu={state.modelMenu}
       automation={automation}
       capabilities={
         owner
@@ -124,7 +126,7 @@ export function AutomationScreen(props: {
       links={suspended ? {} : runLinks}
       older={hasOlderRuns(state.runs)}
       automation={automation}
-      runs={runLists[state.runs]}
+      runs={shownRunLists[state.runs]}
       // A suspended org takes every action away, so no failed run offers one.
       viewer={suspended ? undefined : viewerOf(state)}
       viewport={viewport}

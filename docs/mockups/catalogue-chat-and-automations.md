@@ -260,6 +260,14 @@ New workspace opens. Its child pages:
   secrets checked for each run workspace and the pull request hint, from
   automation capabilities decisions 1 A to 3 A. A phone opens the control
   as a sheet.
+  `gemini` has the automation Morning summary on Gemini 4 Neon while the
+  switch "Let turns that no person typed use your Google sign-in" of Cal
+  is off, from Antigravity decision 10 D: the hint under the prompt, with
+  a link to the Agents tab, and a run that failed at the start with a
+  cause that names the switch. Its `runs` variant has the Runs tab of a
+  phone, `member` the view of Priya, `on` the automation after Cal turned
+  the switch on, and `picker` the model picker with All models open and
+  the Gemini models in it.
   `unavailable` has the page of an automation that the org no longer has,
   because it was deleted or the address is wrong, with Open Automations.
   `not-loaded` has the page after the read of the automation failed, with

@@ -120,13 +120,17 @@ function afterSuspension(run: Run): Run {
 }
 
 /** The run lists that show Show older runs at their end. */
-const withOlderRuns: ReadonlySet<RunListKey> = new Set(['review', 'suspended'])
+const withOlderRuns: ReadonlySet<string> = new Set<RunListKey>([
+  'review',
+  'suspended',
+])
 
 /**
  * The list holds the newest 50 runs, and older runs exist, so the end of
- * the list offers them.
+ * the list offers them. `list` can also be a run list of the mockups only,
+ * such as one of a Gemini model, which has none.
  */
-export function hasOlderRuns(list: RunListKey): boolean {
+export function hasOlderRuns(list: string): boolean {
   return withOlderRuns.has(list)
 }
 

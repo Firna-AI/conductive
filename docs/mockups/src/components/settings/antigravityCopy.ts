@@ -25,6 +25,16 @@ export const antigravityCopy = {
       "Google's terms forbid sharing a Google AI plan with other people.",
   },
   /**
+   * The switch of Antigravity decision 10 under the share setting: turns
+   * that no person typed, such as automation runs, agent calls, and watch
+   * wakes, run on the Google sign-in of the member only while it is on.
+   */
+  turns: {
+    label: 'Let turns that no person typed use your Google sign-in',
+    on: 'Automations, agent calls, and watch wakes run Gemini models on your sign-in.',
+    off: 'Automations, agent calls, and watch wakes can then run Gemini models on your sign-in.',
+  },
+  /**
    * The note under the section: the cloud computers of an org no longer
    * get the Google sign-in of a person who loses access to the org, and
    * only Google can end a copy of the sign-in.

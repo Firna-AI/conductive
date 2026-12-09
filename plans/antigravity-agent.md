@@ -4,7 +4,7 @@ Status: Active. On branch `calummoore/adding-neon-support-bl4z`, no pull request
 
 Members want to use Google's Gemini 4 Neon model with their Google AI Pro or Ultra subscription. Google allows a subscription only inside its own unmodified Antigravity program, `agy`. This change adds `agy` as a third agent beside Claude and Codex. The runner starts `agy` in the sandbox and talks to it through ACP, as T3 Code does. The member signs in to Google once. The Worker keeps an encrypted copy of `agy`'s sign-in files, and gives it to each Antigravity turn, as Antigravity decision 7 says. The sign-in never reaches the model gateway.
 
-The change does not cover a Gemini API key, an org login for Antigravity, Antigravity in automations, or a usage meter. Each of these is a follow-up item, as the design below says.
+The change does not cover a Gemini API key, an org login for Antigravity, or a usage meter. Each of these is a follow-up item, as the design below says.
 
 The research notes are in `.context/neon/research.md`. The source was the [Neon session](https://app.conductive.build/orgs/X6K5FFR3yoqyD5D1WfZdCk4GCk8QNz65J_GzQ5WkiOM/workspaces/9By88upGt5Rky0mss5Ytc0BmhNFAo11ixOQPJfYWzJc). Evidence belongs in `.context/antigravity-agent/`.
 
@@ -152,7 +152,6 @@ Cal chose option D on 9 December 2026, as decision 9 says. The root question was
 - Left out: automations now and create calls later, because B is better on every point.
 
 ## Design
-## Design
 
 Each line marked "My call" is a design call that I made on 7 December 2026, with its reason, unless it gives another date.
 
@@ -233,11 +232,14 @@ Each line marked "My call" is a design call that I made on 7 December 2026, with
 - Antigravity decision 10 lets automations, create calls, session calls, and watch wakes run Gemini models while the member's switch is on. The automation picker offers Gemini models.
 - My call, 9 December 2026: the switch belongs to the Google sign-in of the member. A run, a call, or a wake runs on the sign-in of the member whose login the existing rules choose: the automation owner, or the sender of the calling turn.
 - My call, 9 December 2026: while the switch is off, a call that names a Gemini model gets a refusal with a cause that names the switch. A call that names no model, by a member whose default is a Gemini model, takes the app's default model. An automation with a Gemini model saves, and its form shows a hint while the switch is off. Its run fails at the start with the same cause. A watch wake on a Gemini session fails with that cause. Reason: these follow the existing refusal for a login that cannot be used, and an automation keeps working after the member turns the switch on.
+- My call, 9 December 2026: an owner with no Google sign-in gets the hint "To run Gemini models, sign in to Google in Agents." on an automation with a Gemini model. Its runs fail with "You aren't signed in to Google." and Sign in to Google. Reason: the switch shows only under a sign-in.
+- My call, 9 December 2026: a run that fails on the switch or on a missing Google sign-in counts toward the three failed runs in a row that turn an automation off (decision 513 B). Reason: it is a failed check before the create, as other such failures are.
+- My call, 9 December 2026: the hint and the failed run name the switch by its label. Only the owner gets the link to Agents, as with the "Connect Claude" action of a failed run.
 - My call, 9 December 2026: the switch starts off also after a Sign out and a new sign-in. Reason: decision 2 starts the share setting off in the same way.
 - Explain takes the saved default model of the person who presses it, as `docs/protocol/explain.md` says. With a Gemini model and no Google sign-in, the existing refusal for a missing login applies.
-- My call, 8 December 2026: when the default model of an automation owner or of a `create_workspace` caller is a Gemini model, and the run or call names no model, it takes the app's default model. Reason: automations and `create_workspace` cannot run a Gemini model in this change, and a refusal would fail runs that worked before.
+- My call, changed on 9 December 2026: when the default model of an automation owner or of a `create_workspace` caller is a Gemini model, the run or call names no model, and the switch of Antigravity decision 10 is off, it takes the app's default model. Reason: decision 10 D lets such turns run Gemini models only while the switch is on.
 - My call: skills and the org rules file reach `agy` through its supported folders, `GEMINI.md` and `config/skills/` of the Google profile folder. `agy` also reads `AGENTS.md`, `GEMINI.md`, `.agents/rules/`, and `.agents/skills/` in each folder up to the repository root, and `~/.agents/skills`. It does not read `CLAUDE.md`. Reason: clause 6 permits skills and rules. The `/` list of a Gemini session holds the skills that `agy` loads, as `docs/protocol/skill-sources.md` says for each agent.
-- Follow-up items: a Gemini API key through the model gateway, a usage meter through `agy usage`, and Antigravity in automations.
+- Follow-up items: a Gemini API key through the model gateway, and a usage meter through `agy usage`.
 
 ## Milestone 1: Mockups
 
@@ -285,10 +287,11 @@ Tags: mockup
 
 Depends on: 1a
 
-- [ ] Add the switch "Let turns that no person typed use your Google sign-in" to the Antigravity section of the Agents tab, off by default, under the share setting.
-- [ ] Offer the Gemini models in the automation picker. Show the hint on an automation with a Gemini model while the switch is off, and a failed run with the cause that names the switch.
-- [ ] Remove the mockup text that says that automations cannot use Gemini models.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Add the switch "Let turns that no person typed use your Google sign-in" to the Antigravity section of the Agents tab, off by default, under the share setting.
+- [x] Offer the Gemini models in the automation picker. Show the hint on an automation with a Gemini model while the switch is off, and a failed run with the cause that names the switch.
+- [x] Remove the mockup text that says that automations cannot use Gemini models.
+- [ ] Show an automation with a Gemini model whose owner has no Google sign-in: the hint and the failed run with Sign in to Google.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
 - [ ] Update the design and the TODOs of this plan for each problem that the mockups show.
 
 ## Milestone 2: Documentation and protocol
@@ -347,7 +350,8 @@ This milestone checks the risks of the design before the code. Its evidence goes
 
 Depends on: 3
 
-- [ ] Add `Antigravity` to `Agent` in `crates/cnd-runner-interface/src/agents.rs`.
+- [ ] Add `Antigravity` to `Agent` in `crates/cnd-runner-interface/src/agents.rs`. Older Mac apps and older runners must keep working with an agent value that they do not know.
+- [ ] Add the error codes of a run or a call that fails on the switch of Antigravity decision 10 or on a missing Google sign-in.
 - [ ] Add the Google sign-in to `RunnerLoginKind` and an Antigravity variant without a token to `RunnerTurnCredential`.
 - [ ] Add the sign-in commands and events: start, address, code, result, and sign-out. Add their capability to `hello`.
 - [ ] Add an `antigravity` field to the skill lists, as an optional field for older readers.

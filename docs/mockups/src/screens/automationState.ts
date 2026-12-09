@@ -1,6 +1,6 @@
 import type { SchemaProps } from '@mokly/mokly'
 import { memberViewer, people, you, type PersonKey } from '../fixtures/members'
-import { runListKeys } from '../fixtures/runLists'
+import { shownRunListKeys } from '../fixtures/geminiRunLists'
 import { triggerViewKeys } from '../fixtures/automationTriggers'
 import {
   automationKeys,
@@ -27,6 +27,7 @@ export const automationStateSchema = {
     'login',
     'modelMenu',
     'capabilities',
+    'gemini',
   ],
   properties: {
     /** A new automation, a draft of one, or a saved automation of Acme. */
@@ -50,7 +51,7 @@ export const automationStateSchema = {
      */
     triggers: { enum: triggerViewKeys },
     /** The runs that the Runs list shows. */
-    runs: { enum: runListKeys },
+    runs: { enum: shownRunListKeys },
     /**
      * The tab that a phone shows: the form of the automation, or its runs. A
      * desktop shows both, with the runs in a column at the right. A new
@@ -76,17 +77,26 @@ export const automationStateSchema = {
      */
     login: { enum: ['own', 'org'] },
     /**
-     * The model picker of the prompt: closed, or open. On the gateway of
-     * Acme, it hides Fable 5.1, which the model list of the gateway does not
-     * name (decision 3 A).
+     * The model picker of the prompt: closed, open, or open with its
+     * submenu All models, which lists the Gemini models of Antigravity
+     * after Claude and Codex. On the gateway of Acme, it hides Fable 5.1,
+     * which the model list of the gateway does not name (decision 3 A).
      */
-    modelMenu: { enum: ['closed', 'open'] },
+    modelMenu: { enum: ['closed', 'open', 'all-models'] },
     /**
      * The Capabilities control of the prompt, which only the owner opens:
      * closed, or open, above its icon on a computer and as a sheet on a
      * phone (automation capabilities decision 1 A).
      */
     capabilities: { enum: ['closed', 'open'] },
+    /**
+     * The model of the prompt: the model of the automation, or Gemini 4
+     * Neon of Antigravity on the Google sign-in of the owner, while the
+     * owner's switch "Let turns that no person typed use your Google
+     * sign-in" is off, or on (Antigravity decision 10 D). While it is off,
+     * the prompt shows a hint, and each run fails at the start.
+     */
+    gemini: { enum: ['none', 'switch-off', 'switch-on'] },
   },
 } as const
 
@@ -105,6 +115,7 @@ export const ownerAutomation: AutomationState = {
   login: 'own',
   modelMenu: 'closed',
   capabilities: 'closed',
+  gemini: 'none',
 }
 
 /**

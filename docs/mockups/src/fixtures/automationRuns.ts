@@ -9,7 +9,7 @@
  */
 
 import type { RunState } from '../../../../src/ui/components/workspaces/activityStatus'
-import type { AgentKey } from './agents'
+import type { AgentKey, ModelAgentKey } from './agents'
 import type { Person } from './members'
 import type { Automation } from './automations'
 import type {
@@ -35,6 +35,13 @@ export type RunTrigger =
 type FailureCause = 'agent-login' | 'github-access' | 'start' | 'turn'
 
 /**
+ * Why a run of a Gemini model failed at the start: the owner's switch "Let
+ * turns that no person typed use your Google sign-in" is off (Antigravity
+ * decision 10 D). Such a run has no workspace.
+ */
+type GeminiFailureCause = 'google-turns'
+
+/**
  * Why a rule skipped a pull request event (decision 506 C): its author, or
  * the account that caused it, is not a member and is not in "is".
  */
@@ -50,22 +57,38 @@ type FormerMember = { name: string }
  * agent, or a move of the automation to another owner (decision 508 E),
  * changes neither.
  */
-type RunActor = { agent: AgentKey; owner: Person | FormerMember }
+type RunActor<Agent extends ModelAgentKey = AgentKey> = {
+  agent: Agent
+  owner: Person | FormerMember
+}
 
 /** The trigger of a run, and its time as the lists show it, such as "5m". */
 type RunBase = { key: string; trigger: RunTrigger; when: string }
 
 /** The state of a run, with the cause of a failure or the reason of a skip. */
-type RunOutcome =
+type RunOutcome<Cause extends string = FailureCause> =
   | { state: ActivityStatus }
   | { state: 'queued' }
-  | { state: 'failed'; cause: Exclude<FailureCause, 'turn'> }
+  | { state: 'failed'; cause: Exclude<Cause, 'turn'> }
   | { state: 'failed'; cause: 'turn'; message: string }
   | { state: 'skipped'; skip: SkipReason }
 
 export type Run = RunBase & RunActor & RunOutcome
 
 export type FailedRun = Extract<Run, { state: 'failed' }>
+
+/**
+ * A run that the Runs list of the mockups draws: a run of Claude or Codex,
+ * or a run of a Gemini model of Antigravity, which can also fail on the
+ * switch of Antigravity decision 10. The test fixtures of the app read
+ * `Run`, whose agents and causes the Worker knows today, so only the
+ * mockups use this wider type.
+ */
+export type ShownRun = RunBase &
+  RunActor<ModelAgentKey> &
+  RunOutcome<FailureCause | GeminiFailureCause>
+
+export type ShownFailedRun = Extract<ShownRun, { state: 'failed' }>
 
 /**
  * A run as a run list writes it. It names its agent or its owner only when

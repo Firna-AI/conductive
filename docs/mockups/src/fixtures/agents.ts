@@ -131,11 +131,6 @@ export const geminiChoice: ModelChoice = {
   effort: 'high',
 }
 
-/** The labels of the Gemini models, which run only on a Google sign-in. */
-export const geminiModels: readonly string[] = antigravity.models.map(
-  (model) => model.name,
-)
-
 /** The effort levels of the chosen model. */
 export function effortsFor(choice: ModelChoice): readonly EffortKey[] {
   const model = modelAgents[choice.agent].models.find(

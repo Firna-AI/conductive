@@ -63,10 +63,9 @@ runs.
   org endpoint. The menu then leaves out each favourite on such a model,
   and All models leaves out the model, as `app/model-favourites/endpoint`
   shows. The favourite stays saved.
-- The picker of an automation leaves out the Gemini models, and each
-  favourite on one of them, because this change keeps Antigravity out of
-  automations, as the scope limits of the Antigravity plan say. No page
-  draws its All models open.
+- The picker of an automation offers the Gemini models, from Antigravity
+  decision 10 D, as the `picker` variant of
+  `app/automations/automation/gemini` shows with All models open.
 - With no favourite to show, the menu starts with All models, then
   Effort and Fast, from decision 6. More models will come, and a flat
   list of every model does not scale. So the menu keeps the same short

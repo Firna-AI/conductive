@@ -262,9 +262,22 @@ app read it.
 - A session on a Gemini model lists the skills of Antigravity after `/`.
   Its skill chip opens the skill tab with "Antigravity skill" after the
   name, as `app/skill-mentions/gemini` shows.
-- The picker of an automation leaves out the Gemini models, because this
-  change keeps Antigravity out of automations, as the scope limits of the
-  Antigravity plan say.
+- The switch "Let turns that no person typed use your Google sign-in"
+  sits under the share setting, from Antigravity decision 10 D. It starts
+  off, and it shows only under a sign-in, as the share setting does. Its
+  hint says that automations, agent calls, and watch wakes can then run
+  Gemini models on the sign-in, as the `turns` variant of
+  `app/account/antigravity` shows. Google's warning stays with the share
+  setting, because this switch shares nothing with another person.
+- The picker of an automation offers the Gemini models, as the `picker`
+  variant of `app/automations/automation/gemini` shows. An automation on
+  a Gemini model saves while the switch is off. Its line says "Runs use
+  your Google sign-in and GitHub access.", because Antigravity has no org
+  login. While the switch is off, a hint under the prompt names the switch
+  and links to the Agents tab, and each run fails at the start with a cause
+  that names the switch, with Turn it on. Another member reads who can
+  turn it on, as the `member` variant shows. The `on` variant has the
+  switch on, with no hint.
 - `GoogleSignInCard`, its steps `GoogleSignInSteps`, and their words,
   `googleSignInCopy.ts`, live in `src/components/chat/`.
   `AntigravitySection`, the row of the Google sign-in, the row of

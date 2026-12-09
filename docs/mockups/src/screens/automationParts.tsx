@@ -18,13 +18,14 @@ import {
   hasSchedule,
 } from '../../../../src/ui/components/automations/triggerCopy'
 import type { CapabilitiesControl } from '../components/capabilities/CapabilitiesButton'
-import { agents } from '../fixtures/agents'
+import { agents, geminiChoice, type ModelChoice } from '../fixtures/agents'
 import { unlistedLabels } from '../fixtures/endpointModels'
 import { people, type PersonKey } from '../fixtures/members'
 import { orgWithLogin } from '../fixtures/orgLogins'
 import type { TriggerEdit } from '../fixtures/automationTriggers'
 import type { Automation } from '../fixtures/automations'
 import { paths } from '../paths'
+import { geminiRunCopy } from '../components/automations/geminiRunCopy'
 import { AutomationNote } from './automationNote'
 import type { AutomationAccess, AutomationState } from './automationState'
 import styles from '../../../../src/ui/screens/AutomationScreen.module.css'
@@ -51,20 +52,39 @@ export function titleOf(automation: Automation): string {
  * Whose logins the runs use, as the person signed in reads them, such as
  * "your", "Cal's", or "Acme's": the agent login, and the GitHub access of
  * the owner. A run takes the default login of its owner (decision 5 A of
- * the org logins plan): the own login, or the org login. A suspended org
- * starts no run, so the line names none.
+ * the org logins plan): the own login, or the org login. A Gemini model
+ * has no org login, so its runs use the Google sign-in of the owner. A
+ * suspended org starts no run, so the line names none.
  */
 function runLogins(props: {
   automation: Automation
   viewer: PersonKey
   login: AutomationState['login']
+  gemini: AutomationState['gemini']
   suspended: boolean
 }): { login: string; github: string } | undefined {
   if (props.suspended) return undefined
   const owner = props.automation.owner.key
   const github = owner === props.viewer ? 'your' : `${people[owner].name}'s`
-  const login = props.login === 'org' ? `${orgWithLogin.name}'s` : github
-  return { login, github }
+  const org = props.login === 'org' && props.gemini === 'none'
+  return { login: org ? `${orgWithLogin.name}'s` : github, github }
+}
+
+/**
+ * The model of the prompt: the model of the automation, or a Gemini model
+ * of Antigravity (Antigravity decision 10 D).
+ */
+function choiceOf(
+  automation: Automation,
+  gemini: AutomationState['gemini'],
+): ModelChoice {
+  return gemini === 'none' ? automation.choice : geminiChoice
+}
+
+/** What the runs use, such as "Claude login" or "Google sign-in". */
+function loginName(choice: ModelChoice): string {
+  if (choice.agent === 'antigravity') return geminiRunCopy.login
+  return `${agents[choice.agent].name} login`
 }
 
 /**
@@ -76,7 +96,9 @@ function runLogins(props: {
  * and no hint warns about pull requests, because no run starts. On the org
  * login of Acme, the model picker of the prompt hides the models that the
  * model list of its gateway does not name, except the current model
- * (decision 3 A of the org logins plan).
+ * (decision 3 A of the org logins plan). On a Gemini model, while the
+ * switch for turns that no person typed of the owner is off, a hint under
+ * the prompt says how runs can use it (Antigravity decision 10 D).
  */
 export function AutomationForm(props: {
   automation: Automation
@@ -86,7 +108,8 @@ export function AutomationForm(props: {
   suspended: boolean
   viewer: PersonKey
   login: AutomationState['login']
-  modelMenu: boolean
+  gemini: AutomationState['gemini']
+  modelMenu: AutomationState['modelMenu']
   /** The Capabilities icon of the owner, and its control when it is open. */
   capabilities?: CapabilitiesControl
   viewport: Viewport
@@ -96,9 +119,16 @@ export function AutomationForm(props: {
   const triggers = props.edits.map((edit) => edit.trigger)
   const schedules = hasSchedule(triggers)
   const logins = runLogins(props)
+  const choice = choiceOf(automation, props.gemini)
   const hidden =
     props.login === 'org'
-      ? unlistedLabels.filter((label) => label !== automation.choice.model)
+      ? unlistedLabels.filter((label) => label !== choice.model)
+      : undefined
+  const owner = automation.owner
+  // A suspended org starts no run, so it shows no hint.
+  const turnsOff =
+    props.gemini === 'switch-off' && !props.suspended
+      ? { owner: owner.key === props.viewer ? undefined : owner.name }
       : undefined
   return (
     <>
@@ -125,16 +155,18 @@ export function AutomationForm(props: {
         viewport={props.viewport}
       />
       <PromptBox
-        agent={agents[automation.choice.agent].name}
+        allModels={props.modelMenu === 'all-models'}
         capabilities={readOnly ? undefined : props.capabilities}
-        choice={automation.choice}
+        choice={choice}
         hiddenModels={hidden}
+        login={loginName(choice)}
         loginWhose={logins?.login}
-        open={props.modelMenu}
+        open={props.modelMenu !== 'closed'}
         prompt={automation.prompt}
         pullRequest={!props.suspended && hasPullRequestTrigger(triggers)}
         readOnly={readOnly}
         secrets={automation.preApproved}
+        turnsOff={turnsOff}
         whose={logins?.github}
       />
     </>

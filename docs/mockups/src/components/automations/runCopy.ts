@@ -1,12 +1,13 @@
 import { agents, type AgentKey } from '../../fixtures/agents'
 import type { PersonKey } from '../../fixtures/members'
 import type {
-  FailedRun,
   RunTrigger,
+  ShownFailedRun,
   SkipReason,
 } from '../../fixtures/automationRuns'
 import type { RunState } from '../../../../../src/ui/components/workspaces/activityStatus'
 import { paths } from '../../paths'
+import { geminiRunCopy } from './geminiRunCopy'
 import { activityPresentation } from '../../../../../src/ui/components/workspaces/status'
 import {
   eventLabels,
@@ -53,6 +54,27 @@ export type FailureCopy = {
 }
 
 /**
+ * The cause of a failed run of a Gemini model whose owner has no Google
+ * sign-in, or whose switch for turns that no person typed is off
+ * (Antigravity decision 10 D). The owner gets the action that fixes it.
+ */
+function geminiFailureCopy(
+  cause: 'agent-login' | 'google-turns',
+  owner: string,
+  own: boolean,
+): FailureCopy {
+  const copy = geminiRunCopy
+  if (cause === 'agent-login') {
+    return own
+      ? { text: copy.ownNoSignIn, action: copy.signIn }
+      : { text: copy.otherNoSignIn(owner) }
+  }
+  return own
+    ? { text: copy.turnsOff('your'), action: copy.turnsOn }
+    : { text: copy.turnsOff(`${owner}'s`) }
+}
+
+/**
  * The cause of a failed run in words, from the agent and the owner of the
  * run itself. So a later change of the agent of its automation, or a move of
  * the automation to another owner, changes no past row. The owner of the run
@@ -62,18 +84,27 @@ export type FailureCopy = {
  * Try again, so their rows offer no action. `viewer` is the person signed
  * in, or none where nobody can act, as in a suspended org.
  */
-export function failureCopy(run: FailedRun, viewer?: PersonKey): FailureCopy {
-  const agent = agents[run.agent].name
+export function failureCopy(
+  run: ShownFailedRun,
+  viewer?: PersonKey,
+): FailureCopy {
   const own = 'key' in run.owner && run.owner.key === viewer
   const whose = own ? 'Your' : `${run.owner.name}'s`
   switch (run.cause) {
-    case 'agent-login':
+    case 'google-turns':
+      return geminiFailureCopy(run.cause, run.owner.name, own)
+    case 'agent-login': {
+      if (run.agent === 'antigravity') {
+        return geminiFailureCopy(run.cause, run.owner.name, own)
+      }
+      const agent = agents[run.agent].name
       return {
         text: `${whose} ${agent} login isn't connected.`,
         action: own
           ? { label: `Connect ${agent}`, to: connectPaths[run.agent] }
           : undefined,
       }
+    }
     case 'github-access':
       return {
         text: `${whose} GitHub access expired.`,

@@ -153,20 +153,40 @@ function ShareSetting(props: { nameId: string; shared: boolean }) {
 }
 
 /**
+ * The switch of Antigravity decision 10, under the share setting: while it
+ * is on, turns that no person typed, such as automation runs, agent calls,
+ * and watch wakes, can run Gemini models on the Google sign-in.
+ */
+function TurnsSetting(props: { nameId: string; on: boolean }) {
+  return (
+    <SettingSwitch
+      hint={props.on ? copy.turns.on : copy.turns.off}
+      label={copy.turns.label}
+      nameId={props.nameId}
+      onChange={noop}
+      value={props.on}
+    />
+  )
+}
+
+/**
  * The Antigravity section of the Agents tab of the account, after the
  * logins of Claude and Codex. Antigravity has no API key, no own endpoint,
  * and no org login. The member signs in to Google once, and the Worker
  * gives that sign-in to each Antigravity turn of the member in every
  * workspace. The row shows the Google account with Sign out, which removes
- * the sign-in that the Worker keeps, and the share setting under it, off
- * for a new sign-in. Without a sign-in, Sign in to Google starts one in a
- * sign-in computer. A muted note ends the section: a person who loses
- * access to an org loses the sign-in in its cloud computers, and only a
- * removal of the access of Antigravity in the Google account ends a copy.
+ * the sign-in that the Worker keeps. Under it come the share setting and
+ * the switch for turns that no person typed, both off for a new sign-in.
+ * Without a sign-in, Sign in to Google starts one in a sign-in computer. A
+ * muted note ends the section: a person who loses access to an org loses
+ * the sign-in in its cloud computers, and only a removal of the access of
+ * Antigravity in the Google account ends a copy.
  */
 export function AntigravitySection(props: {
   row: GoogleSignInRowData
   shared: boolean
+  /** Turns that no person typed can use the Google sign-in. */
+  turns: boolean
 }) {
   const nameId = useId()
   return (
@@ -187,7 +207,10 @@ export function AntigravitySection(props: {
             signOut
           />
           {props.row.state === 'signed-in' ? (
-            <ShareSetting nameId={nameId} shared={props.shared} />
+            <>
+              <ShareSetting nameId={nameId} shared={props.shared} />
+              <TurnsSetting nameId={nameId} on={props.turns} />
+            </>
           ) : null}
         </li>
       </ul>

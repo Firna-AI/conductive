@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import type { PersonKey } from '../../fixtures/members'
-import type { Run } from '../../fixtures/automationRuns'
+import type { ShownRun } from '../../fixtures/automationRuns'
 import type { RunState } from '../../../../../src/ui/components/workspaces/activityStatus'
 import { repositoryOf, type Automation } from '../../fixtures/automations'
 import { orgs } from '../../fixtures/orgs'
@@ -18,7 +18,7 @@ import styles from '../../../../../src/ui/components/automations/RunList.module.
 
 /** The run that a row draws, and what the list knows about it. */
 type RowProps = {
-  run: Run
+  run: ShownRun
   automation: Automation
   /**
    * The person signed in. The owner of a failed run reads what to fix. None
@@ -42,7 +42,7 @@ function pullRequestUrl(automation: Automation, number: number): string {
  * After a failed turn, the mark of the workspace shows a finished turn,
  * which would hide the failure.
  */
-function markOf(run: Run): RunState {
+function markOf(run: ShownRun): RunState {
   return run.state === 'failed' && run.cause === 'start' ? 'error' : run.state
 }
 
@@ -137,7 +137,7 @@ function RunRow(props: RowProps) {
  * boxed list has a full outline, for the page of a phone.
  */
 export function RunList(props: {
-  runs: readonly Run[]
+  runs: readonly ShownRun[]
   automation: Automation
   viewer?: PersonKey
   links: Readonly<Record<string, string>>

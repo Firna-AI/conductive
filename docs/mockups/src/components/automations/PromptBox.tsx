@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { InputFrame } from '@firna/ui/input'
 import { KeyRound, Plug, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { effortLabels } from '../../../../../src/shared/agents'
-import { geminiModels, type AgentChoice } from '../../fixtures/agents'
+import type { ModelChoice } from '../../fixtures/agents'
 import { defined } from '../../defined'
 import { noop } from '../../../../../src/ui/noop'
 import {
@@ -15,18 +15,20 @@ import { classes } from '../../../../../src/ui/components/common/classes'
 import { useControlSizes } from '../../../../../src/ui/components/common/touch'
 import form from '../../../../../src/ui/components/automations/form.module.css'
 import styles from '../../../../../src/ui/components/automations/PromptBox.module.css'
+import { GeminiHintWords } from './GeminiHintWords'
 
 /**
  * Whose logins the runs use, in words: "Runs use your Claude login and
- * GitHub access." When the agent login is not the one of the owner of the
+ * GitHub access.", or "Runs use your Google sign-in and GitHub access." for
+ * a Gemini model. When the agent login is not the one of the owner of the
  * GitHub access, the line names both, such as "Runs use Acme's Claude login
  * and your GitHub access." for the org login.
  */
-function loginsLine(agent: string, github: string, login: string): string {
+function loginsLine(name: string, github: string, login: string): string {
   if (login === github) {
-    return `Runs use ${github} ${agent} login and GitHub access.`
+    return `Runs use ${github} ${name} and GitHub access.`
   }
-  return `Runs use ${login} ${agent} login and ${github} GitHub access.`
+  return `Runs use ${login} ${name} and ${github} GitHub access.`
 }
 
 /** A muted line under the box with its icon, as under a composer. */
@@ -84,23 +86,32 @@ function RunSecrets(props: { names: readonly string[] }) {
  * which can be the org login (decision 5 A of the org logins plan), so the
  * line can name the org. The next names the secrets that each run
  * workspace pre-approves. While the triggers have a pull request trigger,
- * a hint follows it (automation capabilities decision 3 A). `open` draws
- * the menu of the picker open, and the menu leaves out `hiddenModels`. It
- * also leaves out the Gemini models and each favourite on one of them,
- * because this change keeps Antigravity out of automations.
+ * a hint follows it (automation capabilities decision 3 A). On a Gemini
+ * model, while the switch "Let turns that no person typed use your Google
+ * sign-in" of the owner is off, a hint says how runs can use it
+ * (Antigravity decision 10 D). `open` draws the menu of the picker open,
+ * and `allModels` its submenu All models, with the Gemini models after
+ * Claude and Codex. The menu leaves out `hiddenModels`.
  */
 export function PromptBox(props: {
   prompt: string
-  choice: AgentChoice
+  choice: ModelChoice
   readOnly: boolean
   /** Whose GitHub access the runs use, such as "your" or "Cal's". */
   whose?: string
   /** Whose agent login the runs use, such as "Acme's", when it differs. */
   loginWhose?: string
-  /** The name of the agent of the model, such as "Claude". */
-  agent: string
+  /** What the runs use, such as "Claude login" or "Google sign-in". */
+  login: string
   open?: boolean
+  /** The submenu All models of the open menu is open. */
+  allModels?: boolean
   hiddenModels?: readonly string[]
+  /**
+   * The switch for turns that no person typed of the owner is off, while
+   * the model is a Gemini model. `owner` names the owner for another member.
+   */
+  turnsOff?: { owner?: string }
   /** The Capabilities icon of the owner, and its control when it is open. */
   capabilities?: CapabilitiesControl
   /** The names of the secrets that each run workspace pre-approves. */
@@ -147,9 +158,12 @@ export function PromptBox(props: {
             ) : null}
             <modelPicker.Component
               choice={choice}
-              hiddenModels={[...geminiModels, ...(props.hiddenModels ?? [])]}
               moklyInstance="prompt-model"
-              {...defined({ open: props.open })}
+              {...defined({
+                allModels: props.allModels,
+                hiddenModels: props.hiddenModels,
+                open: props.open,
+              })}
             />
           </div>
         </div>
@@ -157,10 +171,15 @@ export function PromptBox(props: {
       {props.whose ? (
         <Caption icon={Plug}>
           {loginsLine(
-            props.agent,
+            props.login,
             props.whose,
             props.loginWhose ?? props.whose,
           )}
+        </Caption>
+      ) : null}
+      {props.turnsOff ? (
+        <Caption icon={TriangleAlert} warning>
+          <GeminiHintWords owner={props.turnsOff.owner} />
         </Caption>
       ) : null}
       {secrets.length > 0 ? <RunSecrets names={secrets} /> : null}

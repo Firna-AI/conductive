@@ -187,13 +187,15 @@ export function hiddenModelsFor(state: AccountState): readonly string[] {
 
 /**
  * The one Google sign-in of the Antigravity section in a state: none at the
- * first run, signed in also with the share setting on, or a step of a
- * sign-in that runs in a sign-in computer, which can fail with a cause.
+ * first run, signed in also with a switch on, or a step of a sign-in that
+ * runs in a sign-in computer, which can fail with a cause.
  */
 export function antigravityRowFor(state: AccountState): GoogleSignInRowData {
   const links = accountSignInLinks
   if (state.connections === 'not-connected') return { state: 'none', links }
-  if (state.antigravity === 'shared') return { state: 'signed-in', links }
+  if (state.antigravity === 'shared' || state.antigravity === 'turns') {
+    return { state: 'signed-in', links }
+  }
   if (state.antigravity === 'failed') {
     return { state: 'failed', links, cause: googleSignInCauses.computer }
   }
