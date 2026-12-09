@@ -123,7 +123,7 @@ function Blocks(props: { blocks: readonly MdBlock[] }) {
  * preview. A file tab keeps its scroll offset.
  */
 const Document = memo(function Document(props: { document: MarkdownDocument }) {
-  const box = useKeptScroll('preview')
+  const { box } = useKeptScroll('preview')
   return (
     <div className={styles.scroll} ref={box}>
       <article

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { GapButton } from '../../ui/components/files/diffLinesCopy'
 import type { DiffGaps, Gap } from './diff-gaps'
+import { editedGaps, type Edit } from './patch-test-kit'
 import {
   allLines,
   hunksOnly,
@@ -7,6 +9,7 @@ import {
   linesControl,
   showMore,
   shownOf,
+  type ShownLines,
 } from './shown-lines'
 
 /** Gaps of a new text of `lines` lines, with the old lines one ahead. */
@@ -79,49 +82,68 @@ describe('linesControl', () => {
 })
 
 describe('keptFor', () => {
-  it('keeps the shown lines that still start or end their gap after a new diff', () => {
-    let shown = showMore(three, shownOf(hunksOnly, three), 0, 'up')
-    shown = showMore(three, shownOf(shown, three), 1, 'down')
-    shown = showMore(three, shownOf(shown, three), 1, 'up')
-    shown = showMore(three, shownOf(shown, three), 2, 'down')
-    // The first hunk grows by 40 lines at its end, the middle gap is now
-    // 10 lines from line 92 to 101, and the file ends 5 lines earlier.
-    const next = gapsOf([
-      { old: 1, new: 1, size: 45, edge: 'top' },
-      { old: 51, new: 92, size: 10, edge: null },
-      { old: 60, new: 102, size: 25, edge: 'bottom' },
-    ])
+  // Old line 25 changes, and a line follows old line 50. The gaps hold old
+  // lines 1 to 23, 27 to 49, and 52 to 60.
+  const changed: Edit = { at: 25, remove: 1, add: ['const v25 = 250'] }
+  const extra: Edit = { at: 51, remove: 0, add: ['const extra = 0'] }
+  const base = editedGaps([changed, extra])
+  const edit = (at: number): Edit => ({ at, remove: 1, add: [`edit ${at}`] })
+
+  /** The shown lines after presses on `[gap, button]`, in turn. */
+  function pressed(...presses: [number, GapButton][]): ShownLines {
+    return presses.reduce(
+      (shown, [gap, button]) =>
+        showMore(base, shownOf(shown, base), gap, button),
+      hunksOnly,
+    )
+  }
+
+  it('keeps the shown lines of each gap after an edit above them moves their new lines', () => {
+    const shown = pressed([0, 'up'], [1, 'down'], [2, 'all'])
+    const added = { ...changed, add: [...changed.add, 'const added = 1'] }
+    const next = editedGaps([added, extra])
     expect(shownOf(keptFor(shown, next), next)).toEqual([
-      // The top gap still ends at line 45.
       { down: 0, up: 20 },
-      // The down lines started at line 52, which no gap starts at now.
-      // The up lines end the gap at line 101, and the gap holds 10.
-      { down: 0, up: 10 },
-      // The bottom gap starts at line 102, not 112.
+      { down: 20, up: 0 },
+      { down: 9, up: 0 },
+    ])
+  })
+
+  it('keeps the shown lines that still touch the edge of a gap after an edit inside them', () => {
+    // Up shows old lines 4 to 23, and down old lines 27 to 46. The edits of
+    // old lines 22 and 28 join the first hunk, which now runs from 21 to 29.
+    const shown = pressed([0, 'up'], [1, 'down'])
+    const next = editedGaps([edit(22), changed, edit(28), extra])
+    expect(shownOf(keptFor(shown, next), next)).toEqual([
+      // Old lines 4 to 20.
+      { down: 0, up: 17 },
+      // Old lines 30 to 46.
+      { down: 17, up: 0 },
       { down: 0, up: 0 },
     ])
   })
 
-  it('keeps no more down lines than a gap that still starts at their line holds', () => {
-    const shown = showMore(three, shownOf(hunksOnly, three), 1, 'down')
-    // The middle gap still starts at line 52, but holds 10 lines now.
-    const next = gapsOf([
-      { old: 1, new: 1, size: 45, edge: 'top' },
-      { old: 51, new: 52, size: 10, edge: null },
-      { old: 70, new: 72, size: 30, edge: 'bottom' },
+  it('keeps both parts of a fully shown gap that an edit splits, each in its own part', () => {
+    const shown = pressed([1, 'down'], [1, 'all'])
+    // Old line 38 changes, so the middle gap splits into old lines 27 to 36
+    // and 40 to 49. The first part keeps its first line, and holds 10.
+    const next = editedGaps([changed, edit(38), extra])
+    expect(shownOf(keptFor(shown, next), next)).toEqual([
+      { down: 0, up: 0 },
+      { down: 10, up: 0 },
+      { down: 10, up: 0 },
+      { down: 0, up: 0 },
     ])
-    expect(shownOf(keptFor(shown, next), next)[1]).toEqual({ down: 10, up: 0 })
   })
 
   it('keeps every line shown after Expand all, through each new diff', () => {
-    const kept = keptFor(allLines, three)
-    const next = gapsOf([
-      { old: 1, new: 1, size: 3, edge: 'top' },
-      { old: 9, new: 9, size: 70, edge: 'bottom' },
-    ])
+    const kept = keptFor(allLines, base)
+    // Old line 25 is back, so old lines 24 to 26, which no gap held, join
+    // the top gap.
+    const next = editedGaps([extra])
     expect(shownOf(keptFor(kept, next), next)).toEqual([
-      { down: 0, up: 3 },
-      { down: 70, up: 0 },
+      { down: 0, up: 49 },
+      { down: 9, up: 0 },
     ])
   })
 })

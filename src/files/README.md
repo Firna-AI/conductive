@@ -157,17 +157,18 @@ through the `KeptScroll` context of `ui/kept-scroll.ts`. `CodeView`,
 `useKeptScroll`, with the view `code`, `diff`, or `preview`. A view outside
 the context, such as a file page on a phone, keeps nothing. Content that
 grows after the mount gets the offset again at each change of size, until
-the box reaches it or the reader scrolls. When a tab leaves the saved view,
+the box reaches it, the reader scrolls, or a press holds a row. When a tab leaves the saved view,
 such as at a close, it forgets its offsets, so it opens at the top again.
 A view can give `useKeptScroll` an aim, a place that the address names,
 such as the lines of a file chip. The aim wins over the kept offset, and
 only a new key of the aim scrolls again, so a change of the file keeps the
-place of the reader. The hook is the one owner of the scroll of its box.
+place of the reader. The hook is the one owner of the scroll of its box:
+the kept offset, the aim, and a held row each scroll it only through the
+hook.
 The offsets live in a `TabPlaces` store of the web app, in
 `src/app/tab-places.ts`, and the chat files of the workspace screen give it
-each list of the file, diff, and skill tabs through `useFollowTabs`. A
-click in a box also ends the wait for a kept offset, as other input of the
-reader does. `ui/kept-scroll.dom.test.tsx` tests the hook, and
+each list of the file, diff, and skill tabs through `useFollowTabs`.
+`ui/kept-scroll.dom.test.tsx` tests the hook, and
 `TabScroll.test.tsx` of the
 [workspace files](../shell/workspace/files/) tests the tabs of the
 workspace screen.
@@ -177,14 +178,16 @@ A diff tab also keeps its shown hidden lines, in
 close in the same way. `useDiffLines` of `diff/use-diff-lines.ts` reads
 them inside the `KeptScroll` context. Outside it, such as on a phone, the
 page keeps them while it shows. A gap press can add lines over the pressed
-row, so `DiffView` takes `useHeldRow` of `ui/kept-scroll.ts`, which
-scrolls the box by the distance that the row moved after the render. A
+row, so `DiffView` holds the row with `hold` of `useKeptScroll`. The press
+ends a wait for the kept offset at once. After the render, the box scrolls
+by the distance that the row moved, and the tab keeps the new offset. A
 press that shows the whole gap removes its row, so the first line that the
 press showed takes the focus. `page/DiffLines.mounted.test.tsx` tests the
 gap buttons, Expand all, Collapse, and the lines that a tab keeps.
-`page/DiffLinesFocus.mounted.test.tsx` tests the place on the screen and
-the focus after a press. `TabScroll.test.tsx` tests that a closed diff tab
-opens with the hunks again.
+`page/DiffLinesFocus.mounted.test.tsx` tests the place on the screen, the
+kept offset, and the focus after a press, also while the box waits.
+`TabScroll.test.tsx` tests that a closed diff tab opens with the hunks
+again.
 
 ### Select all in a file
 
@@ -295,7 +298,10 @@ worker.
 `fakeDecoder` draws or refuses each picture by hand, in place of the image
 decoder of the browser. These tests do not run that decoder.
 `page/html-test-kit.tsx` opens the page of an HTML file with a preview that
-stands in for the shell. The other screen tests keep their static markup
+stands in for the shell. `ui/scroll-test-kit.ts` gives scroll boxes a
+scroll range and size observers, which happy-dom lacks.
+`diff/patch-test-kit.ts` builds real diffs of one text, so tests get their
+gaps from `diffGaps`. The other screen tests keep their static markup
 checks in Node.
 
 ## Key code

@@ -15,35 +15,42 @@ export interface GapShown {
 }
 
 /**
- * The shown lines of one gap, with the new line numbers of the first and
- * the last line of the gap when they showed. Down lines belong to the
- * first line, and up lines to the last, so a new diff keeps them only in
- * a gap that still starts or ends there.
+ * A run of shown lines, from the old line number `from` to `to`, both
+ * included. The runner reads the old text at the comparison base, so an
+ * edit of an agent changes only the new text, and an old line number names
+ * the same line in each new diff.
  */
-interface ShownGap extends GapShown {
-  first: number
-  last: number
+interface ShownRun {
+  from: number
+  to: number
 }
 
 /**
- * The shown lines of a diff tab: every line, after Expand all, or the
- * shown lines of some gaps. A new diff keeps every line shown after
- * Expand all.
+ * The shown lines of a diff tab: every line, after Expand all, or runs of
+ * shown lines by their old line numbers. A new diff keeps every line shown
+ * after Expand all.
  */
 export type ShownLines =
-  { kind: 'all' } | { kind: 'gaps'; gaps: readonly ShownGap[] }
+  { kind: 'all' } | { kind: 'runs'; runs: readonly ShownRun[] }
 
 /** The hunks of Git, with no hidden line shown. */
-export const hunksOnly: ShownLines = { kind: 'gaps', gaps: [] }
+export const hunksOnly: ShownLines = { kind: 'runs', runs: [] }
 
 /** The shown lines after Expand all. */
 export const allLines: ShownLines = { kind: 'all' }
 
-const lastOf = (gap: Gap) => gap.new + gap.size - 1
+/** The old line number of the last line of a gap. */
+const lastOf = (gap: Gap) => gap.old + gap.size - 1
+
+/** The run of `runs` that holds the old line `line`, if any. */
+const runAt = (runs: readonly ShownRun[], line: number) =>
+  runs.find((run) => run.from <= line && line <= run.to)
 
 /**
- * The shown lines of each gap of `gaps`, by its index. Lines that no
- * longer fit a gap, such as after a new diff, do not show.
+ * The shown lines of each gap of `gaps`, by its index. The run that holds
+ * the first line of a gap shows as its down lines, and the run that holds
+ * its last line as its up lines, each up to the end of the gap. Other
+ * lines, such as lines of a gap that a new diff split, do not show.
  */
 export function shownOf(shown: ShownLines, gaps: DiffGaps): GapShown[] {
   return gaps.gaps.map((gap) => {
@@ -52,11 +59,11 @@ export function shownOf(shown: ShownLines, gaps: DiffGaps): GapShown[] {
         ? { down: 0, up: gap.size }
         : { down: gap.size, up: 0 }
     }
-    const atFirst = shown.gaps.find((kept) => kept.first === gap.new)
-    const atLast = shown.gaps.find((kept) => kept.last === lastOf(gap))
-    const down = gap.edge === 'top' ? 0 : Math.min(atFirst?.down ?? 0, gap.size)
-    const up =
-      gap.edge === 'bottom' ? 0 : Math.min(atLast?.up ?? 0, gap.size - down)
+    const last = lastOf(gap)
+    const top = gap.edge === 'top' ? undefined : runAt(shown.runs, gap.old)
+    const bottom = gap.edge === 'bottom' ? undefined : runAt(shown.runs, last)
+    const down = top ? Math.min(top.to, last) - gap.old + 1 : 0
+    const up = bottom ? Math.min(last - bottom.from + 1, gap.size - down) : 0
     return { down, up }
   })
 }
@@ -81,14 +88,17 @@ export function firstLineOfWhole(
   return gap.new + shown.down
 }
 
-/** The shown lines of each gap, as a diff tab keeps them. */
+/** The shown lines of each gap, as runs of old line numbers. */
 function keep(gaps: DiffGaps, shown: readonly GapShown[]): ShownLines {
-  const kept = gaps.gaps.flatMap((gap, index): ShownGap[] => {
-    const lines = shown[index]
-    if (!lines || lines.down + lines.up === 0) return []
-    return [{ first: gap.new, last: lastOf(gap), ...lines }]
+  const runs = gaps.gaps.flatMap((gap, index): ShownRun[] => {
+    const { down = 0, up = 0 } = shown[index] ?? {}
+    const last = lastOf(gap)
+    return [
+      ...(down > 0 ? [{ from: gap.old, to: gap.old + down - 1 }] : []),
+      ...(up > 0 ? [{ from: last - up + 1, to: last }] : []),
+    ]
   })
-  return { kind: 'gaps', gaps: kept }
+  return { kind: 'runs', runs }
 }
 
 /** The shown lines after a press on `button` of the gap at `index`. */
@@ -133,8 +143,9 @@ export function linesControl(
 }
 
 /**
- * The shown lines to keep for a diff tab after a new diff: those that fit
- * its gaps. Every line after Expand all stays so.
+ * The shown lines to keep for a diff tab after a new diff: those of the
+ * runs that hold the first or the last old line of a new gap. Every line
+ * after Expand all stays so.
  */
 export function keptFor(shown: ShownLines, gaps: DiffGaps): ShownLines {
   return shown.kind === 'all' ? shown : keep(gaps, shownOf(shown, gaps))

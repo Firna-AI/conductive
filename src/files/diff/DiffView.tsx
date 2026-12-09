@@ -4,7 +4,7 @@ import type { Token } from '../code/highlight'
 import { digitStyle, LineText } from '../code/CodeView'
 import { languageOf } from '../code/languages'
 import { classes } from '../ui/classes'
-import { useHeldRow, useKeptScroll } from '../ui/kept-scroll'
+import { useKeptScroll } from '../ui/kept-scroll'
 import { focusClass } from '../ui/layout'
 import { CodeBox } from '../code/CodeBox'
 import styles from '../code/code.module.css'
@@ -101,8 +101,7 @@ export function DiffView(props: {
   const { rows, name, oldContent, newContent, lines } = props
   const gaps = lines?.gaps ?? null
   const shown = lines?.shown
-  const box = useKeptScroll('diff')
-  const hold = useHeldRow(box)
+  const { box, hold } = useKeptScroll('diff')
   const style = useMemo(() => digitStyle(lastLine(rows, gaps)), [rows, gaps])
   const sides = useMemo(
     () => diffSides(languageOf(name), oldContent, newContent),

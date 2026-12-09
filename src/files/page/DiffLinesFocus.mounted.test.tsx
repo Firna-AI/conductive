@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 
 import { act } from 'react'
-import { expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { accessibleName } from '../../test-support/dom-queries'
-import { press } from '../mount-test-kit'
+import { KeptScroll, scrollTabKey } from '../ui/kept-scroll'
+import { layOut } from '../ui/scroll-test-kit'
 import {
   diffPage,
+  diffPath,
   gapButtonsOf,
   gapDiff,
   line,
@@ -16,6 +18,11 @@ import {
 // button of a diff tab.
 
 const changed = gapDiff()
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 /**
  * The diff page of `changed`, in a container inside the document, so its
@@ -49,9 +56,16 @@ function focusedCells(): string[] {
   return [...focused.children].map((cell) => cell.textContent ?? '')
 }
 
-it('keeps the pressed row in its place on the screen after a press on down, up, or Show all', async () => {
-  const rowHeight = 20
-  // Each row of the diff is 20 px high, under the top of its scroll box.
+/** The px of each row of the diff, and of the scroll box of the diff. */
+const rowHeight = 20
+const boxHeight = 100
+
+/**
+ * The diff page of a desktop tab whose kept offset, 300 px, the box cannot
+ * reach yet: its 10 rows give it 100 px to scroll. Each row is 20 px high
+ * under the top of the box, and the scroll range follows the rows.
+ */
+async function openWaitingTab() {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
       const pre = this.parentElement
@@ -61,22 +75,59 @@ it('keeps the pressed row in its place on the screen after a press on down, up, 
       return DOMRect.fromRect({ x: 0, y: top, width: 600, height: rowHeight })
     },
   )
-  const view = await openPage()
-  const box = view.container.querySelector('[role="region"]')
-  const middle = () => view.container.querySelectorAll('pre > div')[5]
-  const before = middle().getBoundingClientRect().top
-  press(view.container, 'button', 'Show 20 more lines down')
-  const row = view.container.querySelectorAll('pre > div')[25]
-  expect({
-    scroll: box?.scrollTop,
-    top: row.getBoundingClientRect().top,
-  }).toEqual({ scroll: 20 * rowHeight, top: before })
-  // Up lines show under the top row, so the box keeps its offset.
-  press(view.container, 'button', 'Show 20 more lines up')
-  expect(box?.scrollTop).toBe(20 * rowHeight)
-  // Show all removes the middle row, so no row holds the box.
-  pressFocused(view.container, 1)
-  expect(box?.scrollTop).toBe(20 * rowHeight)
+  const layout = layOut((box) => {
+    const rows = box.querySelector('pre')?.children.length ?? 0
+    return Math.max(0, rows * rowHeight - boxHeight)
+  })
+  const opened = await openDiffs([changed])
+  const tab = scrollTabKey({ kind: 'diff', path: diffPath })
+  opened.files.scrollPlaces.set(tab, { top: 300, left: 0 }, 'diff')
+  await opened.show(
+    <KeptScroll.Provider value={{ places: opened.files.scrollPlaces, tab }}>
+      {diffPage(opened.files)}
+    </KeptScroll.Provider>,
+  )
+  const box = opened.view.container.querySelector('[role="region"]')
+  if (!(box instanceof HTMLElement)) throw new Error('No scroll box.')
+  const kept = () => opened.files.scrollPlaces.get(tab, 'diff')
+  return { ...opened, layout, box, kept }
+}
+
+it('keeps the pressed row in its place, and keeps the new offset, after a click on down, up, or Show all while the box waits', async () => {
+  const found: Record<string, unknown> = {}
+  // The middle gap hides 23 lines: down, then up. The bottom gap hides 9.
+  for (const [name, index] of [
+    ['down', 1],
+    ['up', 2],
+    ['all', 3],
+  ] as const) {
+    const { view, layout, box, kept } = await openWaitingTab()
+    const middle = () =>
+      [...box.querySelectorAll('pre > div')].find((row) =>
+        row.textContent?.includes('@@ -50,2 +50,3 @@'),
+      )
+    const before = middle()?.getBoundingClientRect().top
+    const offset = box.scrollTop
+    // A click alone, as a screen reader sends it, with no pointer or key.
+    act(() => gapButtonsOf(view.container)[index]?.click())
+    await layout.resize()
+    // A browser sends a scroll event when the offset changes.
+    if (box.scrollTop !== offset) box.dispatchEvent(new Event('scroll'))
+    found[name] = {
+      moved: (middle()?.getBoundingClientRect().top ?? NaN) - (before ?? NaN),
+      kept: kept(),
+    }
+    view.unmount()
+  }
+  expect(found).toEqual({
+    // Down shows 20 lines over the row, so the box scrolls 400 px down.
+    down: { moved: 0, kept: { top: 500, left: 0 } },
+    // Up shows its lines under the row, so the box keeps its place.
+    up: { moved: 0, kept: { top: 100, left: 0 } },
+    // Show all removes the pressed row and shows its lines under the
+    // middle row, so the box keeps its place.
+    all: { moved: 0, kept: { top: 100, left: 0 } },
+  })
 })
 
 it('keeps the focus on a pressed down or up button that turns into Show all', async () => {

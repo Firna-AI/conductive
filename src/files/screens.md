@@ -84,9 +84,11 @@ screen, its props, and the services that the shell passes to it.
   [the shared UI](../ui/components/files/diffLinesCopy.ts) gives the words,
   the step of 20 lines, and the buttons of a gap, for the app and the
   mockups. `diff/shown-lines.ts` gives the lines that each press and
-  Expand all show, and the shown lines that a new diff keeps: down
-  lines stay while a gap starts at the same new line, up lines while it
-  ends there, and every line after Expand all. `viewRows` of
+  Expand all show, and the shown lines that a new diff keeps. A tab
+  keeps them as runs of old line numbers, because an edit changes only
+  the new text. In each new gap, the run that holds its first old line
+  shows as down lines, and the run that holds its last as up lines. Every
+  line stays after Expand all. `viewRows` of
   `diff/diff-rows.ts` builds the rows. The row of a gap keeps the `@@`
   text, with its buttons in `GapRow`, and goes when the whole gap shows.
   Each gap button has the key of its kind, and Show all takes the key of

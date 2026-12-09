@@ -98,7 +98,7 @@ export function CodeView(props: {
   name: string
   marked?: MarkedLines | null
 }) {
-  const box = useKeptScroll('code', lineAim(props.marked))
+  const { box } = useKeptScroll('code', lineAim(props.marked))
   const source = useMemo(() => copySource(props.text), [props.text])
   const lines = useMemo(
     () => highlightLines(source.lines, languageOf(props.name)),

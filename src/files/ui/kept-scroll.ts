@@ -44,16 +44,43 @@ export interface ScrollAim {
 }
 
 /**
- * The input of a reader that scrolls or presses a control in the box, which
- * ends a wait for a saved offset.
+ * The input of a reader in the box that ends a wait for a saved offset. A
+ * click alone, as a screen reader sends it, ends none, but a press that
+ * holds a row ends it.
  */
-const readerInput = [
-  'wheel',
-  'touchstart',
-  'pointerdown',
-  'keydown',
-  'click',
-] as const
+const readerInput = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+
+/** The row of a press, if any, and its place on the screen before the change. */
+interface HeldRow {
+  row: HTMLElement | null
+  top: number
+}
+
+/** The scroll box of a view, and the way to hold one of its rows. */
+export interface KeptScrollBox {
+  box: RefObject<HTMLDivElement | null>
+  /**
+   * Keeps `row` at its place on the screen across a change of the content
+   * around it, such as lines that show over a pressed gap row. Call it
+   * before the change. It ends a wait for the kept offset at once. After
+   * the next render, the box scrolls by the distance that the row moved,
+   * and the shown tab keeps the new offset. A row that the render removes,
+   * or no row, moves nothing.
+   */
+  hold: (row: HTMLElement | null) => void
+}
+
+/** Keeps the offset of `box` as the offset of `view` of the shown tab. */
+function keepOffset(tab: KeptScrollTab, view: string, box: HTMLElement) {
+  tab.places.set(tab.tab, { top: box.scrollTop, left: box.scrollLeft }, view)
+}
+
+/** Scrolls `box` by the distance that the held row moved, while it holds the row. */
+function keepRowPlace(box: HTMLElement, held: HeldRow): void {
+  if (!held.row || !box.contains(held.row)) return
+  const moved = held.row.getBoundingClientRect().top - held.top
+  if (moved !== 0) box.scrollTop += moved
+}
 
 /**
  * The ref of the scroll box of `view`, such as `code` or `preview`, whose
@@ -66,16 +93,19 @@ const readerInput = [
  *
  * With `aim`, the box shows the place that the address names in place of
  * the kept offset, and a new key of the aim scrolls again. A new content of
- * the box, such as a change of the file, does not scroll. The box is the
- * one owner of its scroll, so the aim and the kept offset never race.
+ * the box, such as a change of the file, does not scroll. `hold` keeps a
+ * row in its place across a change. The hook is the one owner of the
+ * scroll of its box, so the aim, the held row, and the kept offset never
+ * race.
  */
 export function useKeptScroll(
   view: string,
   aim?: ScrollAim | null,
-): RefObject<HTMLDivElement | null> {
+): KeptScrollBox {
   const tab = useContext(KeptScroll)
   const box = useRef<HTMLDivElement>(null)
   const waiting = useRef(false)
+  const held = useRef<HeldRow | null>(null)
   const latestAim = useRef(aim)
   useLayoutEffect(() => {
     latestAim.current = aim
@@ -99,9 +129,7 @@ export function useKeptScroll(
       }
     }
     const keep = () => {
-      if (waiting.current) return
-      const offset = { top: element.scrollTop, left: element.scrollLeft }
-      tab.places.set(tab.tab, offset, view)
+      if (!waiting.current) keepOffset(tab, view, element)
     }
     const stopWaiting = () => {
       waiting.current = false
@@ -134,39 +162,17 @@ export function useKeptScroll(
     element.scrollTop = offset.top
     element.scrollLeft = offset.left
   }, [aimKey])
-  return box
-}
-
-/** A row of a box and its place on the screen before a change. */
-interface HeldRow {
-  row: HTMLElement
-  top: number
-}
-
-/** Scrolls `box` by the distance that the held row moved, while it holds the row. */
-function keepRowPlace(box: HTMLElement | null, held: HeldRow | null): void {
-  if (!box || !held || !box.contains(held.row)) return
-  const moved = held.row.getBoundingClientRect().top - held.top
-  if (moved !== 0) box.scrollTop += moved
-}
-
-/**
- * Keeps a row of the scroll box of `useKeptScroll` at its place on the
- * screen across a change of the content around it, such as lines that
- * show over a pressed row. `hold` takes the row before the change. After
- * the next render, the box scrolls by the distance that the row moved, and
- * keeps the new offset as a scroll of the reader does. A row that the
- * render removes keeps nothing.
- */
-export function useHeldRow(
-  box: RefObject<HTMLDivElement | null>,
-): (row: HTMLElement | null) => void {
-  const held = useRef<HeldRow | null>(null)
   useLayoutEffect(() => {
-    keepRowPlace(box.current, held.current)
+    const element = box.current
+    const row = held.current
     held.current = null
+    if (!row || !element) return
+    keepRowPlace(element, row)
+    if (tab) keepOffset(tab, view, element)
   })
-  return useCallback((row: HTMLElement | null) => {
-    held.current = row ? { row, top: row.getBoundingClientRect().top } : null
+  const hold = useCallback((row: HTMLElement | null) => {
+    waiting.current = false
+    held.current = { row, top: row?.getBoundingClientRect().top ?? 0 }
   }, [])
+  return { box, hold }
 }

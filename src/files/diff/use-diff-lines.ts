@@ -31,7 +31,8 @@ export interface DiffLines {
  * a tab of the desktop centre, `places` keeps them by the key of the tab,
  * beside its scroll offset, so the page of the tab starts with them after
  * a tab switch. Outside it, such as on a phone, the page keeps them while
- * it shows. A new diff keeps only the shown lines that fit its gaps.
+ * it shows. A new diff keeps only the shown lines that still touch the top
+ * or the bottom of one of its gaps.
  */
 export function useDiffLines(
   places: TabPlaces<ShownLines>,

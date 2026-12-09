@@ -50,7 +50,11 @@ Design calls, 9 December 2026, the orchestrator's calls:
    place on the screen. The call first named only up. Milestone 1 showed
    that the lines of down go above the row, so down moves the row too.
    Call changed on 9 December 2026.
-   `useKeptScroll` owns the scroll of the box, so the change goes there.
+   `useKeptScroll` owns the scroll of the box, so the change goes there:
+   a press holds the row through the hook, which ends a wait for the kept
+   offset at once, then scrolls by the distance that the row moved and
+   keeps the new offset. Since review finding 9, on 9 December 2026, a
+   click no longer ends a wait on its own.
 8. The texts split only at line feeds, as `parse-patch.ts` does, with a
    trailing carriage return removed from each line.
 9. An added, deleted, or binary file, a type change, and a diff without
@@ -84,10 +88,16 @@ Mockup calls, 9 December 2026, from Milestone 1:
 
 Implementation calls, 9 December 2026, from Milestone 3:
 
-17. A new diff keeps the down lines of a gap while a gap starts at the
-    same new line, and the up lines while a gap ends at the same new line,
-    each clamped to the new gap. After Expand all, every line of each new
-    diff shows until Collapse.
+17. A tab keeps its shown lines as runs of old line numbers, for the
+    whole file. The runner reads the old text at the comparison base, so
+    an edit of an agent changes only the new text, and an old line number
+    names the same line in each new diff. In each gap of a new diff, the
+    kept run that holds its first line shows as down lines, and the kept
+    run that holds its last line as up lines, each clamped to the gap.
+    After Expand all, every line of each new diff shows until Collapse.
+    The call first anchored the lines on the new line numbers of the gap
+    edges, so an edit above a gap hid its shown lines. Call changed on 9
+    December 2026, after review finding 8.
 18. The view shows gap buttons only when the gaps and the rows of the
     hunks rebuild the old and the new text exactly, in order, and each
     line of a gap is the same in both texts. Otherwise it shows only the
