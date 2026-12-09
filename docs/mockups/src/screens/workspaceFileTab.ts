@@ -1,7 +1,10 @@
+import type { DiffLineView } from '../components/files/diffSpecs'
 import type { FileTabView } from '../components/files/FilesPanel'
 import type { BackLink } from '../components/layout/Page'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
 import { branchPictures, contextFiles, splitPath } from '../fixtures/files'
+import { defined } from '../defined'
+import { diffPaths } from '../diffPaths'
 import { paths } from '../paths'
 import type { WorkspaceState } from './workspaceState'
 
@@ -49,6 +52,27 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
     case 'skill-failed':
       return undefined
   }
+}
+
+/**
+ * The lines of the open diff past Git's hunks, and the screen that Expand
+ * all or Collapse in its header shows. Only the pages of `app/files/diff`
+ * link the control, so a press keeps the rest of the screen. A screen with
+ * limited lists has no link, so no link leaves the lists of the large
+ * branch.
+ */
+export function diffLinesOf(state: WorkspaceState): {
+  lines?: DiffLineView
+  linesTo?: string
+} {
+  if (openFile(state) !== 'diff') return {}
+  const linked = state.temporary === 'opened' && state.lists !== 'limited'
+  const linesTo =
+    state.diffLines === 'whole-file' ? diffPaths.hunks : diffPaths.wholeFile
+  return defined({
+    lines: state.diffLines,
+    linesTo: linked ? linesTo : undefined,
+  })
 }
 
 /** The way back from a file page on a phone: to its list. */

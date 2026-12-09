@@ -4,12 +4,20 @@ import { ChevronLeft, Code, Eye } from 'lucide-react'
 import { splitPath } from '../../fixtures/files'
 import { noop } from '../../../../../src/ui/noop'
 import { ScreenLink } from '../common/ScreenLink'
-import { iconButton } from '../../entries/components/common/actions.mockup'
+import {
+  actionButton,
+  iconButton,
+} from '../../entries/components/common/actions.mockup'
 import { classes } from '../../../../../src/ui/components/common/classes'
-import { useControlSizes } from '../../../../../src/ui/components/common/touch'
+import {
+  useControlSizes,
+  useTouch,
+} from '../../../../../src/ui/components/common/touch'
 import type { BackLink } from '../layout/Page'
 import { PreviewActions } from '../tools/PortPreview'
-import { specFor } from './fileSpecs'
+import { diffLinesCopy } from './diffCopy'
+import type { DiffLineView } from './diffSpecs'
+import { specFor, type FileSpec } from './fileSpecs'
 import type { FileTabView } from './FilesPanel'
 import styles from './FilePage.module.css'
 
@@ -34,6 +42,39 @@ export function ViewSwitch(props: { value: 'preview' | 'source' }) {
   )
 }
 
+/**
+ * The control of a diff with gaps: Expand all shows every line of the
+ * file, and Collapse returns to Git's hunks. A phone has the icon alone,
+ * with the same spoken name, so the path keeps its room. `to` is the
+ * screen that a press shows.
+ */
+function LinesControl(props: {
+  lines: NonNullable<FileSpec['lines']>
+  to?: string
+}) {
+  const touch = useTouch()
+  const collapse = props.lines === 'collapse'
+  const label = collapse ? diffLinesCopy.collapse : diffLinesCopy.expandAll
+  const icon = collapse ? 'fold-vertical' : 'unfold-vertical'
+  const button = touch ? (
+    <iconButton.Component
+      icon={icon}
+      label={label}
+      moklyInstance="diff-lines"
+    />
+  ) : (
+    <actionButton.Component icon={icon} moklyInstance="diff-lines" tone="plain">
+      {label}
+    </actionButton.Component>
+  )
+  if (!props.to) return button
+  return (
+    <ScreenLink asChild to={props.to}>
+      {button}
+    </ScreenLink>
+  )
+}
+
 /** The page shows the diff of a changed file. */
 function isDiff(view: FileTabView): boolean {
   return view === 'diff' || view === 'masked-diff'
@@ -49,12 +90,14 @@ function isDiff(view: FileTabView): boolean {
  * of an HTML file in a frame adds Reload, Expand on desktop, and Open
  * before Copy, as the bar of a Preview tab has them. A picture has its
  * zoom bar under it, with Expand on desktop. A narrow page, such as a phone, moves them to
- * a second line of the header, so the path keeps its room.
+ * a second line of the header, so the path keeps its room. A diff with gaps
+ * of hidden lines has Expand all after its changed lines, or Collapse while
+ * every line of the file shows.
  *
  * `placeholder` shows in place of the content, such as the state of a
  * sandbox that starts. The page then reads nothing, so its header has no
- * Download, no Copy, no line count, and no Reload or Open. A diff keeps its
- * changed lines, which come from the list of changes.
+ * Download, no Copy, no line count, no Reload or Open, and no Expand all. A
+ * diff keeps its changed lines, which come from the list of changes.
  */
 export function FilePage(props: {
   view: FileTabView
@@ -65,8 +108,12 @@ export function FilePage(props: {
    * window, which Expand shows. Only the centre of the desktop gives it.
    */
   expandTo?: string
+  /** The lines that a diff shows past Git's hunks. */
+  lines?: DiffLineView
+  /** The screen that Expand all or Collapse of a diff shows. */
+  linesTo?: string
 }) {
-  const spec = specFor(props.view, props.expandTo)
+  const spec = specFor(props.view, props.expandTo, props.lines)
   const { folder, name } = splitPath(spec.path)
   const Icon = spec.icon
   const waiting = props.placeholder !== undefined
@@ -103,6 +150,9 @@ export function FilePage(props: {
         ) : null}
         <div className={styles.end}>
           {meta ? <span className={styles.meta}>{meta}</span> : null}
+          {spec.lines && !waiting ? (
+            <LinesControl lines={spec.lines} to={props.linesTo} />
+          ) : null}
           <iconButton.Component
             disabled={closed || spec.binary === true}
             icon="copy"

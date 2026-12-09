@@ -27,7 +27,7 @@ import { rowMenuOf } from './workspaceRowMenu'
 import { freshPromptFor, runStartingLog } from './workspaceRun'
 import { panelState } from './workspaceSandbox'
 import { previewServicesOf } from './workspaceServices'
-import { backFrom, openFile } from './workspaceFileTab'
+import { backFrom, diffLinesOf, openFile } from './workspaceFileTab'
 import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { isNew } from './workspaceTabs'
 import { readmeBesideKeptSkill } from './workspaceTemporaryTab'
@@ -159,6 +159,7 @@ export function FilesContent(props: {
         back={backFrom(open)}
         moklyInstance="file-page"
         view={open}
+        {...diffLinesOf(state)}
         {...defined({ placeholder: filePlaceholder(state, true) })}
       />
     )

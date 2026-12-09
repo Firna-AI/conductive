@@ -1,5 +1,6 @@
 import { defineComponent } from '@mokly/mokly'
 import { FilePage } from '../../../components/files/FilePage'
+import { diffLineViews } from '../../../components/files/diffSpecs'
 import { paths } from '../../../paths'
 import { inPlace, placeHeightSchema } from '../common/ownPages'
 import { fileTabViews } from './fileSchemas'
@@ -15,7 +16,7 @@ export const filePage = defineComponent({
   slug: 'file-page',
   title: 'File page',
   description:
-    'A file, a code preview, a picture, or a diff as a full page. The header shows the label of the path and the actions on the file: Download, Copy, and, for Markdown and HTML, the switch between the preview and the source. The page of an HTML file in a frame adds Reload, Expand on desktop, and Open. A diff shows its lines in the header. A picture keeps Download, and its Copy is off. On a phone the page leads back to its list. A screen can supply the state of a sandbox in place of the content. Its own page shows a code file.',
+    'A file, a code preview, a picture, or a diff as a full page. The header shows the label of the path and the actions on the file: Download, Copy, and, for Markdown and HTML, the switch between the preview and the source. The page of an HTML file in a frame adds Reload, Expand on desktop, and Open. A diff shows its changed lines in the header, and a diff with gaps of hidden lines adds Expand all, or Collapse while the whole file shows. A picture keeps Download, and its Copy is off. On a phone the page leads back to its list. A screen can supply the state of a sandbox in place of the content. Its own page shows a code file.',
   relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
@@ -35,6 +36,10 @@ export const filePage = defineComponent({
       },
       /** The screen of an HTML page in its large window, which Expand shows. */
       expandTo: { type: 'string', minLength: 1 },
+      /** The lines that a diff shows past Git's hunks. */
+      lines: { enum: diffLineViews },
+      /** The screen that Expand all or Collapse of a diff shows. */
+      linesTo: { type: 'string', minLength: 1 },
       placeHeight: placeHeightSchema,
     },
   } as const,
@@ -45,6 +50,8 @@ export const filePage = defineComponent({
       <FilePage
         back={props.back}
         expandTo={props.expandTo}
+        lines={props.lines}
+        linesTo={props.linesTo}
         placeholder={props.placeholder}
         view={props.view}
       />,
@@ -61,7 +68,8 @@ export const filePage = defineComponent({
     {
       slug: 'diff',
       title: 'Diff',
-      description: 'The diff of AddressForm.tsx, with its lines in the header.',
+      description:
+        'The diff of AddressForm.tsx, with its changed lines and Expand all in the header, and the buttons of each gap in the diff.',
       props: { view: 'diff' },
     },
     {

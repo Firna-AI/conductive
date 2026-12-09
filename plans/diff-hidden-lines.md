@@ -1,0 +1,156 @@
+# Show the hidden lines of a diff
+
+Status: Active. On branch `calummoore/expandable-file-view-eog9`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+
+The diff tab of a changed file shows only Git's hunks, with a few lines of
+context and an `@@` row above each hunk. A member cannot see the lines
+above, between, or below the hunks without leaving the diff. Cal asked on
+8 December 2026: "for changes should be able to expand lines upwards,
+and/or see the full file".
+
+Decision 1, 9 December 2026, Cal chose C: each gap of the diff gets
+buttons that show its hidden lines, and one control shows the whole file.
+The alternatives were A, only a whole-file control (Medium), and B, only
+the gap buttons (Large). C was recommended because Cal asked for both,
+GitHub and GitLab give both, and both use one row builder. Left out:
+change nothing (fails the goal), a link from a hunk to the file tab (no
+change colours, replaces the temporary tab), change colours in the file
+tab (needs a second read), a menu of context sizes (a variant of A), more
+context from the runner (a wire change for text that the browser already
+has), a diff made again in the browser (new dependency, rows can differ
+from Git), and two columns side by side (does not show hidden lines, no
+room on a phone). The brainstorm notes are in `.context/diff-expand/`.
+
+The diff reply already holds `oldContent` and `newContent`, the whole old
+and new text. So the change is in the web app only. The runner, the wire
+types, the Worker, and the saved workspace view do not change, and older
+runners and Mac apps keep working.
+
+Design calls, 9 December 2026, the orchestrator's calls:
+
+1. The diff opens with Git's hunks, as today, so that the default view
+   stays short.
+2. A gap is the run of unchanged lines that the patch leaves out: above
+   the first hunk, between two hunks, or below the last hunk. The gaps
+   come from the hunk headers and the line count of the new text.
+3. Each press on a gap button shows 20 more lines, up or down. A gap of
+   20 lines or fewer has one "Show all" button. The gap above the first
+   hunk only expands up, toward the hunk, and the gap below the last hunk
+   only expands down. GitHub and GitLab use the same step.
+4. The `@@` row keeps its text and gets the buttons of its gap. The row
+   goes when its whole gap shows. The gap below the last hunk gets its
+   own row with its buttons.
+5. One control in the page header shows every line of the file, "Expand
+   all". When every gap shows, it reads "Collapse" and returns to Git's
+   hunks.
+6. The shown lines of a tab live in the files store beside its kept scroll
+   offset, so that a tab switch restores both. A new diff reply keeps the
+   shown ranges when they still fit the new gaps.
+7. After an expand up, the pressed row keeps its place on the screen.
+   `useKeptScroll` owns the scroll of the box, so the change goes there.
+8. The texts split only at line feeds, as `parse-patch.ts` does, with a
+   trailing carriage return removed from each line.
+9. An added, deleted, or binary file, a type change, and a diff without
+   hunks get no buttons and no Expand all.
+10. No windowing and no new line limit, as in the file tab. The read
+    limit of a diff already bounds the text.
+11. The buttons are labelled buttons, at least 40 px tall on a phone.
+    Select all and copy leave them out, as they leave out the line numbers.
+12. The shown lines are unchanged lines, with old and new line numbers and
+    the syntax colours that the view already computes for both texts.
+
+Mockup calls, 9 December 2026, from Milestone 1:
+
+13. The gap buttons are the shared icon buttons, side by side in the two
+    line-number columns and the sign column of the row, so the `@@` text
+    lines up with the code. They are 26 px high on desktop and 40 px on a
+    phone. The icons are "arrow down from line" for down, "arrow up from
+    line" for up, and "unfold vertical" for Show all.
+14. The spoken names are "Show 20 more lines down", "Show 20 more lines
+    up", and "Show all N lines", or "Show 1 more line". Down shows lines
+    under the hunk above, and up shows lines over the hunk below. With
+    both buttons, down comes first.
+15. Expand all and Collapse are a plain labelled button after the changed
+    lines in the header, with the icons "unfold vertical" and "fold
+    vertical". A phone shows the icon alone, with the same spoken name, so
+    the path keeps its room. The header of a page that waits for its
+    sandbox has no Expand all.
+16. A hunk that starts at the first line has an empty gap above it. Its
+    `@@` row stays, without buttons, as Git shows it, also when the whole
+    file shows. An added file is such a hunk.
+
+Contract owners:
+
+- [Workspace tools](../docs/protocol/workspace-tools.md#files-and-changes).
+- The [Files README](../src/files/README.md) and
+  [Files screens](../src/files/screens.md).
+
+## Milestone 1: Mockups
+
+Tags: mockup
+
+Depends on: none
+
+The diff mockup gains the gap buttons, the expanded lines, and the header
+control, on desktop and on a phone.
+
+- [x] Draw the gap buttons on the `@@` rows and below the last hunk in the
+      mockup `DiffView` of `docs/mockups/src/components/files/`.
+- [x] Add variants of `app/files/diff`: some lines shown in a gap, and the
+      whole file shown, with "Collapse" in the header.
+- [x] Update `docs/mockups/catalogue-attachments-and-files.md` and the
+      component catalogue entry of `DiffView`.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Update the design and the TODOs of this plan for each problem that the
+      mockups show.
+
+## Milestone 2: Documentation and protocol
+
+Depends on: 1
+
+- [ ] Update `docs/protocol/workspace-tools.md`, "Files and changes", with
+      the gap buttons and Expand all, with a status line that links
+      Milestone 3.
+- [ ] Read the public guides in `src/marketing/docs/` and the legal pages.
+      Update each sentence that restates the diff view.
+- [ ] Update `src/files/README.md` and `src/files/screens.md`.
+
+## Milestone 3: Show the hidden lines in the app
+
+Tags: ui
+
+Depends on: 2
+
+- [ ] Read the hunk lengths and build the gaps from the patch and the
+      texts, with unit tests.
+- [ ] Keep the shown ranges of each diff tab in the files store, beside
+      the kept scroll offset.
+- [ ] Draw the gap buttons and the shown lines in `DiffView`, with their
+      syntax colours, as design calls 13, 14, and 16 and the mockup
+      `DiffView` in `docs/mockups/src/components/files/` give.
+- [ ] Add Expand all and Collapse to the diff page header, as design call
+      15 gives.
+- [ ] Keep the pressed row in place after an expand up.
+- [ ] Add DOM tests for the buttons, Expand all, Collapse, and the kept
+      state across a tab switch.
+- [ ] Remove the status line of Milestone 3 from the protocol doc.
+- [ ] Check the diff tab in a browser on the Files development page, on
+      desktop and on a phone width. Save screenshots under
+      `.context/diff-hidden-lines/`.
+
+## Milestone 4: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run the targeted tests and `npm run check`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the
+      `implementation-review` skill after the push. Report the findings,
+      then apply the fix rule: fix the `fix now` findings, record
+      follow-up items under `plans/follow-ups/` for the rest, re-review
+      once, and report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+      plan".
+- [ ] Open the pull request. Its description gives the decisions and the
+      design calls of this plan with their dates, a permalink to this plan,
+      and the follow-up items that the change adds.

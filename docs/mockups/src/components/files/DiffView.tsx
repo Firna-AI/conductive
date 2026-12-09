@@ -1,8 +1,16 @@
-import type { DiffHunkStart, DiffLine } from '../../fixtures/fileContents'
+import { iconButton } from '../../entries/components/common/actions.mockup'
+import type { IconKey } from '../../entries/components/common/icons'
+import { classes } from '../../../../../src/ui/components/common/classes'
 import { CodeTokens } from './CodeView'
+import { gapLabel } from './diffCopy'
+import {
+  diffRows,
+  type DiffHunk,
+  type DiffRow,
+  type GapButton,
+  type ShownLines,
+} from './diffGaps'
 import styles from './code.module.css'
-
-type Hunk = { start: DiffHunkStart; lines: readonly DiffLine[] }
 
 const signs = { context: ' ', added: '+', removed: '−' } as const
 
@@ -12,36 +20,65 @@ const lineClass = {
   removed: styles.removed,
 } as const
 
+const gapIcons: Readonly<Record<GapButton, IconKey>> = {
+  down: 'arrow-down-from-line',
+  up: 'arrow-up-from-line',
+  all: 'unfold-vertical',
+}
+
 /**
- * A unified diff with old and new line numbers and syntax colours. Lines of
- * code repeat and have no key, so each line keeps the plain `CodeTokens`.
+ * The row of a gap: its buttons in the line-number columns, then the `@@`
+ * text of the hunk under it. The row of a hunk without hidden lines above
+ * it keeps only its text.
  */
-export function DiffView(props: { hunks: readonly Hunk[] }) {
-  const rows = props.hunks.flatMap((hunk) => {
-    let oldLine = hunk.start.old
-    let newLine = hunk.start.new
-    return hunk.lines.map((line) => {
-      if (line.kind === 'hunk') return { line, old: '', new: '' }
-      const old = line.kind === 'added' ? '' : String(oldLine++)
-      const next = line.kind === 'removed' ? '' : String(newLine++)
-      return { line, old, new: next }
-    })
-  })
+function GapRow(props: { row: Extract<DiffRow, { kind: 'gap' }> }) {
+  const { row } = props
+  if (row.buttons.length === 0) {
+    return <div className={styles.hunk}>{row.text}</div>
+  }
+  return (
+    <div className={classes(styles.hunk, styles.gap)}>
+      <span className={styles.gapButtons}>
+        {row.buttons.map((button) => (
+          <iconButton.Component
+            icon={gapIcons[button]}
+            key={button}
+            label={gapLabel(button, row.hidden)}
+            moklyInstance={`gap-${row.key}-${button}`}
+          />
+        ))}
+      </span>
+      <span className={styles.gapText}>{row.text}</span>
+    </div>
+  )
+}
+
+/**
+ * A unified diff with old and new line numbers and syntax colours. It opens
+ * with Git's hunks. With the whole new text, each gap of unchanged lines
+ * that the patch leaves out has buttons on its row, and `shown` gives the
+ * lines of each gap that show. Lines of code repeat and have no key, so
+ * each line keeps the plain `CodeTokens`.
+ */
+export function DiffView(props: {
+  hunks: readonly DiffHunk[]
+  newContent?: string
+  shown?: readonly ShownLines[]
+}) {
+  const rows = diffRows(props.hunks, props.newContent, props.shown)
   return (
     <div className={styles.scroll} data-mokly-scroll="file-preview">
       <pre className={styles.code}>
         {rows.map((row, index) =>
-          row.line.kind === 'hunk' ? (
-            <div className={styles.hunk} key={index}>
-              {row.line.text}
-            </div>
+          row.kind === 'gap' ? (
+            <GapRow key={index} row={row} />
           ) : (
             <div
               className={`${styles.line} ${lineClass[row.line.kind]}`}
               key={index}
             >
-              <span className={styles.number}>{row.old}</span>
-              <span className={styles.number}>{row.new}</span>
+              <span className={styles.number}>{row.old ?? ''}</span>
+              <span className={styles.number}>{row.new ?? ''}</span>
               <span className={styles.sign}>{signs[row.line.kind]}</span>
               <span className={styles.text}>
                 <CodeTokens line={row.line.text} />

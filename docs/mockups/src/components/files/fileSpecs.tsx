@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react'
 import { defined } from '../../defined'
 import type { LucideIcon } from 'lucide-react'
-import { File, FileCode, FileDiff, FileText } from 'lucide-react'
+import { File, FileCode, FileText } from 'lucide-react'
 import { answerShot } from '../../fixtures/answerFiles'
 import { screenshotCopy } from '../../fixtures/attachments'
-import {
-  addressFormDiff,
-  autocompleteHook,
-  readme,
-} from '../../fixtures/fileContents'
-import { maskedDiffPath, seedScriptDiff } from '../../fixtures/maskedFiles'
+import { autocompleteHook, readme } from '../../fixtures/fileContents'
 import { branchPictures, splitPath } from '../../fixtures/files'
 import { svgSpec } from './svgSpecs'
 import {
@@ -21,8 +16,7 @@ import { actionButton } from '../../entries/components/common/actions.mockup'
 import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { codeView } from '../../entries/components/files/CodeView.mockup'
 import type { LineRange } from './CodeView'
-import { diffStat } from '../../entries/components/files/DiffStat.mockup'
-import { diffView } from '../../entries/components/files/DiffView.mockup'
+import { diffSpec, type DiffLineView } from './diffSpecs'
 import type { FileTabView } from './FilesPanel'
 import { htmlSpec } from './htmlSpecs'
 import { imageView } from '../../entries/components/files/ImageView.mockup'
@@ -50,6 +44,11 @@ export type FileSpec = {
    * in a new tab. The header then has Reload and Open.
    */
   pageUrl?: string
+  /**
+   * The diff has gaps of hidden lines, so the header has Expand all, or
+   * Collapse while every line of the file shows.
+   */
+  lines?: 'expand' | 'collapse'
 }
 
 /** The scale of a fitted screenshot in the tab of a desktop screen. */
@@ -126,9 +125,13 @@ const answerLines: LineRange = { first: 19, last: 22 }
 /**
  * The page of each kind of file that the mockups open as a tab. `expandTo`
  * is the screen of the page in its large window, which Expand shows on
- * desktop.
+ * desktop. `lines` gives the lines that a diff shows past Git's hunks.
  */
-export function specFor(view: FileTabView, expandTo?: string): FileSpec {
+export function specFor(
+  view: FileTabView,
+  expandTo?: string,
+  lines?: DiffLineView,
+): FileSpec {
   switch (view) {
     case 'code':
       return {
@@ -168,37 +171,8 @@ export function specFor(view: FileTabView, expandTo?: string): FileSpec {
         ),
       }
     case 'diff':
-      return {
-        path: 'src/app/checkout/AddressForm.tsx',
-        icon: FileDiff,
-        meta: (
-          <diffStat.Component
-            added={38}
-            moklyInstance="diff-stat"
-            removed={6}
-          />
-        ),
-        content: (
-          <diffView.Component
-            hunks={addressFormDiff}
-            moklyInstance="diff-view"
-          />
-        ),
-      }
     case 'masked-diff':
-      return {
-        path: maskedDiffPath,
-        icon: FileDiff,
-        meta: (
-          <diffStat.Component added={6} moklyInstance="diff-stat" removed={0} />
-        ),
-        content: (
-          <diffView.Component
-            hunks={seedScriptDiff}
-            moklyInstance="diff-view"
-          />
-        ),
-      }
+      return diffSpec(view, lines)
     case 'unnamed':
       return {
         path: 'File',

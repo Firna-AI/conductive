@@ -69,6 +69,36 @@ alt text as a link, from item 10 B of the Markdown plan of 18 November
 2026, and each task shows a fixed check box. The block with the label
 `ts` shows the colours of a TypeScript file tab, and the test commands
 stay plain, from code colours decision 1 A of 26 November 2026.
+
+The diff of AddressForm.tsx opens with Git's hunks, and each gap of
+hidden lines has buttons, from decision 1 C of 9 December 2026. A gap is
+a run of unchanged lines that the patch leaves out: 7 lines above the
+first hunk, 28 lines between the hunks, and 21 lines below the last hunk.
+The buttons of a gap sit in the line-number columns of the `@@` row of
+the hunk under it, and the row keeps its text. Each press shows 20 more
+lines: "Show 20 more lines down" shows them under the hunk above, and
+"Show 20 more lines up" shows them over the hunk below. A gap of 20 lines
+or fewer has one button, such as "Show all 7 lines". The gap above the
+first hunk only expands up, and the gap below the last hunk has its own
+row and only expands down. The buttons are icon buttons with these
+spoken names, 26 px high on desktop and 40 px on a phone. The shown lines
+are unchanged lines with the old and the new line numbers and their
+syntax colours. A row goes when its whole gap shows. The header has
+Expand all after the changed lines, which shows the whole file, and it
+reads Collapse when every gap shows. A phone shows the icon of the
+control alone, with the same spoken name, so the path keeps its room.
+
+- `app/files/diff/some-lines` has the diff after one press on "Show 20
+  more lines up" between the hunks. The 20 lines over the second hunk
+  show, and the row above them has "Show all 8 lines".
+- `app/files/diff/whole-file` has the whole file after Expand all, with
+  no `@@` row, and Collapse in the header. Collapse leads back to
+  `app/files/diff`, and Expand all there leads to this page.
+- `components/files/diff-view` shows the same diff with the buttons of
+  each gap. Its variants `some-lines` and `whole-file` show the same two
+  states, and `added-file` shows the diff of an added file, whose `@@`
+  row has no buttons. An added or deleted file, a binary file, and a diff
+  without hunks have no gap buttons and no Expand all.
 `app/files/image` has a picture of the branch in the temporary tab, from
 decision 265 B. The page shows only its canonical screen. Its child page
 `cannot-draw` has an image whose bytes the browser cannot draw, with

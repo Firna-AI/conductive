@@ -7,7 +7,7 @@ import { plansAgent } from '../fixtures/skillFiles'
 import { paths } from '../paths'
 import { PreviewPage } from '../components/tools/PreviewPage'
 import { SandboxPanel } from '../components/workspace/SandboxNotice'
-import { openFile } from './workspaceFileTab'
+import { diffLinesOf, openFile } from './workspaceFileTab'
 import { openSkill, showsSkillText } from './workspaceSkillTab'
 import { filePlaceholder } from './workspaceParts'
 import { panelState } from './workspaceSandbox'
@@ -58,6 +58,7 @@ export function centreOf(state: WorkspaceState, chat: ReactNode): ReactNode {
         expandTo={expandedScreen(file)}
         moklyInstance="file-page"
         view={file}
+        {...diffLinesOf(state)}
         {...defined({ placeholder: filePlaceholder(state, true) })}
       />
     )

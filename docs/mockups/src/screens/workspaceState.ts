@@ -30,6 +30,7 @@ import {
   layoutStateKeys,
   layoutStateProperties,
 } from './layoutState'
+import { diffLinesStateProperties } from './diffLinesState'
 import { listsStateProperties } from './listsState'
 import { overlayStates } from './overlayStates'
 import {
@@ -193,6 +194,7 @@ export const workspaceStateSchema = {
      */
     tree: { enum: treeStates },
     ...listsStateProperties,
+    ...diffLinesStateProperties,
     /**
      * The paths of the files: plain, or two paths that hold the secret value
      * of an org env var. Each list, tab, and page then shows "[redacted]" in
