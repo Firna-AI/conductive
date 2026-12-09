@@ -52,7 +52,7 @@
     "@cloudflare/vite-plugin": "^1.67.0",
     "@emnapi/runtime": "^1.11.3",
     "@eslint/js": "^10.0.1",
-    "@mokly/mokly": "0.26.0",
+    "@mokly/mokly": "0.27.0",
     "@stryker-mutator/api": "^10.1.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
