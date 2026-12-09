@@ -98,11 +98,14 @@ It takes the file names from `latest-mac.yml` and from the signed files, so it h
 `desktop/scripts/verify-release-tag.ts` checks the release tag.
 
 The Linux release jobs run on the GitHub-hosted `ubuntu-24.04` runner.
-The signing jobs and the Apple silicon Mac checks run on the [Blacksmith](https://docs.blacksmith.sh/blacksmith-runners/overview) runner `blacksmith-6vcpu-macos-15`.
-Blacksmith has no Intel Macs, so the Intel Mac checks use the GitHub-hosted `macos-15-intel` runner.
-The Blacksmith GitHub App must have access to this repository.
-Without it, the Blacksmith jobs wait in the queue and never start.
-To change the size of a Mac runner, change the `blacksmith-` label in the workflow file.
+The signing jobs and the Apple silicon Mac checks run on the [InstaBox CI](https://instabox.sh/docs/ci.md) runner `instabox-macos`, a macOS VM with 6 vCPUs and 8 GiB of memory.
+InstaBox has no Intel Macs, so the Intel Mac checks use the GitHub-hosted `macos-15-intel` runner.
+The InstaBox Mac image has no Google Chrome, so the Mac checks install it before the Electron specs, which launch it.
+The InstaBox GitHub App must have access to this repository, and the InstaBox workspace must be on a paid plan.
+Without the app, the InstaBox jobs wait in the queue and never start.
+On the Free plan, InstaBox refuses macOS jobs, and GitHub shows them as queued.
+Run `instabox ci`, or open the **CI** page of the InstaBox dashboard, to see why a job waits or was refused.
+To use a whole Mac with 12 vCPUs and 16 GiB, change the label in the workflow file to `instabox-macos-large`.
 
 A release happens in these steps:
 
