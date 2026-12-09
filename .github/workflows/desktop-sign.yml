@@ -32,7 +32,7 @@ jobs:
   sign:
     name: Signed and notarized Mac package ${{ inputs.architecture }}
     if: github.ref == 'refs/heads/main'
-    runs-on: blacksmith-6vcpu-macos-15
+    runs-on: instabox-macos
     # The release script allows two 20-minute tries for the app and two for
     # the DMG. The limit leaves 20 minutes for the other steps.
     timeout-minutes: 100
