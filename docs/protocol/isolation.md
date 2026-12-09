@@ -216,7 +216,8 @@ requirements.
 - Risk: while an Antigravity turn runs, each process in its sandbox can
   read the sign-in files of the turn. So can each member with a terminal
   there. A copy of the files works outside Conductive until the member
-  removes Antigravity's access in the Google account, as
+  removes Antigravity's access in the Google account. It also reaches the
+  Google Cloud projects of that account (Antigravity decision 9 A), as
   [Accepted risks](antigravity-sign-in.md#accepted-risks) says.
 - A person who loses access to the org gets no Antigravity turn there. So
   no sign-in files of that person reach its sandboxes, as

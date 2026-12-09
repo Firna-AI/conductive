@@ -1,5 +1,7 @@
 # Session watches
 
+Status: the switch for turns that no person typed in a watch wake is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+
 This doc holds the requirements and the decisions in force for the watch
 call of the workspace tools, for the wake that it asks for, and for the
 line that shows while a watch waits. With the call, an agent asks to learn
@@ -13,6 +15,9 @@ The terms are those of the [architecture doc](../architecture.md#terms).
 A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A watch
 decision number names a decision of the change that adds the watch call.
+An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 The [mockup catalogue](../mockups/catalogue.md) draws the wake at
 `app/chat/wakes`, and the waiting line at `app/chat/wakes/waiting`.
 
@@ -123,6 +128,11 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake at
   workspace tools follow that member.
 - When a turn of the calling session runs at the time of the wake, the
   wake joins that turn, as a message does. That turn keeps its sender.
+- A wake that starts a turn on a Google sign-in needs the switch for turns
+  that no person typed of that sign-in. While the switch is off, that
+  turn fails with the cause that names the switch, as
+  [While the switch is off](antigravity-unattended-turns.md#while-the-switch-is-off)
+  says (Antigravity decision 10 D).
 - At delivery, the Worker checks the current access again, as for a late
   answer. When the wake can start no turn, the app sends nothing, and the
   watch ends.

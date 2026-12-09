@@ -1,6 +1,6 @@
 # Workspace calls
 
-Status: the refusal of a Gemini model in a create call is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+Status: the switch for turns that no person typed in a create call is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
 
 This doc holds the requirements and the decisions in force for the calls
 of the workspace tools that create, list, and change the workspaces of the
@@ -15,7 +15,9 @@ sender. The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A secrets decision number names a decision of the change that adds
-[secrets](secrets.md), as that doc says.
+[secrets](secrets.md), as that doc says. An Antigravity decision number
+names a decision of the change that adds the Antigravity agent, as
+[Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## The calls
 
@@ -46,9 +48,11 @@ says. A secrets decision number names a decision of the change that adds
   (decision 52).
 - A create call can also choose the model, and with it the agent. It can
   also choose the effort and the section.
-- A create call cannot choose a Gemini model. The Worker refuses a call
-  that names one, as
-  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
+- A create call can choose a Gemini model. Its first message runs on a
+  Google sign-in only while the switch for turns that no person typed of
+  that sign-in is on (Antigravity decision 10 D). Otherwise the Worker
+  refuses the call, as
+  [While the switch is off](antigravity-unattended-turns.md#while-the-switch-is-off)
   says.
 - A create call can also turn on [fast mode](fast-mode.md) for a model
   that has it. Otherwise the first message runs at standard speed. The
@@ -59,8 +63,9 @@ says. A secrets decision number names a decision of the change that adds
   workspace.
 - Without a choice in the call, the new workspace gets the default section
   and the default model of its workspace owner. When that default model is
-  a Gemini model, the new workspace gets the default choice of the app.
-  Reason: a refusal would fail calls that worked before.
+  a Gemini model and the switch of that owner is off, the new workspace
+  gets the default choice of the app. Reason: a refusal would fail calls
+  that worked before.
 - A create call can also name a parent workspace: `parentId` in the MCP
   tool, and `--parent ID` in the CLI. The new workspace is then a
   sub-workspace of that parent.

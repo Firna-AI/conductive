@@ -248,15 +248,25 @@ says.
 
 - `agy`, Google's Antigravity program, is not a part of a release.
 - The sandbox installs `agy` at the first Antigravity start in that
-  sandbox. It downloads Google's official archive from Google's address.
-- The repository pins the version of `agy` and the SHA-256 or SHA-512
-  digest of its archive, beside the other agent pins. A pin update follows
-  the same checks as an update of an agent SDK.
+  sandbox. It downloads Google's official archive from Google's address,
+  `https://storage.googleapis.com/antigravity-public/antigravity-cli/<version>-<build>/linux-x64/cli_linux_x64.tar.gz`.
+- The repository pins the version of `agy`, its build number, and the
+  SHA-512 digest of its archive, beside the other agent pins. Reason: the
+  address holds the version and the build number, and Google publishes
+  only a SHA-512 digest. A pin update follows the same checks as an update
+  of an agent SDK.
 - The sandbox refuses an archive whose digest does not match the pin.
+- It keeps the program under `~/.conductive/agy/<version>-<build>/`.
 - A failed download or a wrong digest fails the turn with a cause. It
   changes nothing else.
+- Each installed version takes about 305 MiB of disk, from an archive of
+  about 104 MiB. An install needs about 410 MiB at its peak. Version
+  1.5.26 has these sizes.
+- A start of `agy` unpacks nothing and writes about 1 MiB. One `agy`
+  process uses about 220 MiB of memory.
 - Reason: most sandboxes never run Antigravity. A release part was
-  rejected, because it adds the archive to each download and each disk.
+  rejected, because it adds the archive to each download and the program
+  to each disk.
 - Risk: Google can refuse an old version of `agy`. The pin then needs an
   update.
 

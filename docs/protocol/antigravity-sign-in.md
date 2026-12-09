@@ -5,11 +5,11 @@ Status: the Antigravity agent and its Google sign-in are not built yet. [The run
 This doc holds the requirements and the decisions in force for the Google
 sign-in of Antigravity, the third agent of the app. It covers Google's
 rules, the one sign-in of each member, the two places to sign in, the
-sign-in computer, the sign-in files of each turn, Sign out, the loss of
-access to an org, where the Gemini models run, and the accepted risks. It
-belongs to [Tokens and secrets](tokens-and-secrets.md), which covers the
-other agent logins. [Agents](agents-and-sessions.md#agents) covers the
-agents themselves. The terms are those of the
+sign-in computer, Sign out, the loss of access to an org, where the
+Gemini models run, and the accepted risks. It belongs to
+[Tokens and secrets](tokens-and-secrets.md), which covers the other agent
+logins. [Agents](agents-and-sessions.md#agents) covers the agents
+themselves. The terms are those of the
 [architecture doc](../architecture.md#terms) and the terms below.
 
 A decision number names a dated record, as
@@ -31,8 +31,10 @@ it.
 - **Google sign-in:** the Antigravity login of one member. It is a
   personal login.
 - **Sign-in files:** the files in which `agy` keeps a Google sign-in.
-- **Google profile folder:** the folder of one `agy` process in a cloud
-  computer. It holds the sign-in files of one turn or of one sign-in.
+  [The `agy` process](antigravity-turns.md#the-agy-process) names them.
+- **Google profile folder:** the folder of `agy` for one member in a cloud
+  computer. A lasting folder holds the conversations of the turns of that
+  member. A new folder holds the files of one sign-in.
 - **Sign-in card:** the card above the composer of a workspace that shows
   the steps of a Google sign-in.
 - **Sign-in computer:** a short-lived cloud computer that runs only one
@@ -50,7 +52,8 @@ it.
     proxy for another agent loop.
   - Entitlements shared, pooled, or resold across users.
 - The clause permits the unchanged program through its supported
-  interfaces. Examples are ACP, `agy -p`, MCP servers, skills, rules, and
+  interfaces. Examples are ACP, `agy -p`, headless mode, a call of `agy` as
+  a tool or a subagent of another harness, MCP servers, skills, rules, and
   hooks.
 - A violation suspends the Antigravity access of the member, with an
   appeal. It does not touch the Google account.
@@ -119,15 +122,18 @@ it.
   from Google's page. The Worker sends the code only to the runner of that
   sign-in. The runner gives it to `agy`.
 - After the sign-in, the runner sends the sign-in files to the Worker. It
-  then removes the Google profile folder. The Worker stores the files for
-  that member, with the email of the Google account.
+  then removes the Google profile folder and the other sign-in files. The
+  Worker stores the files for that member, with the email of the Google
+  account.
 - The sign-in address, the code, and the sign-in files never go into the
   chat history, an event log, or a Worker log. Reason: each of them gives
   access to the Google account.
 - Each new sign-in gets a new generation. It starts with sharing off, also
-  after a Sign out, as [The share setting](share-setting.md) says.
+  after a Sign out, as [The share setting](share-setting.md) says. The
+  switch for turns that no person typed starts off too.
 - A sign-in ends 15 minutes after its start, in both places. Reason: one
-  limit for both places, the life of a ChatGPT device code.
+  limit for both places, the life of a ChatGPT device code. `agy` itself
+  waits for a code with no limit, so the runner ends it.
 
 ### In a workspace
 
@@ -175,38 +181,16 @@ it.
 
 ## The sign-in files of a turn
 
-- The credential of each Antigravity turn carries the sign-in files of the
-  login of its session. It carries no turn token. The
-  [model gateway](model-gateway.md) has no Antigravity route.
-- The runner writes the files into a new Google profile folder for one
-  `agy` process, before `agy` starts. Only the sandbox user can read the
-  folder and its files.
-- When `agy` exits, the runner sends the files back to the Worker when
-  they changed, such as after a renewal of a token. This is the write-back.
-  The runner then removes the folder. This holds at each end of a turn.
-- The Worker keeps the newest copy. It stores a write-back only when the
-  write-back belongs to the current generation of the member. Reason: a
-  turn that ends after a Sign out must not store the sign-in again.
-- The runner treats the sign-in files as opaque bytes. It never reads
-  their content, and it never calls Google with them. Reason: only `agy`
-  uses the sign-in.
-- Before its first connection, the runner removes each Google profile
-  folder that a crash left.
-- Before a turn or a later message reaches a runner, the app checks that
-  the runner can use a Google sign-in (decision 174). A runner that does
-  not declare it gets no command and no sign-in files. The turn fails with
-  a recovery cause, as [Messages](messages-and-attachments.md#messages)
-  says.
-- On a personal login, the workspace gives the sign-in files to the runner
-  only while the starter of the session is a member of the org who is not
-  suspended, as
-  [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox) says.
+[The sign-in files of a turn](antigravity-turns.md#the-sign-in-files-of-a-turn)
+states how each Antigravity turn gets the sign-in files, the write-back
+of changed files to the Worker, and their removal.
 
 ## Sign out
 
 - The Antigravity section of the Agents tab of Account settings shows the
-  email of the Google sign-in, the share setting, and Sign out. Without a
-  sign-in, it shows Sign in to Google.
+  email of the Google sign-in, the share setting, the switch for turns that
+  no person typed, and Sign out. Without a sign-in, it shows Sign in to
+  Google.
 - Sign out removes the Worker's copy, and ends the current generation.
 - A turn that runs at Sign out keeps its sign-in files until it ends. Its
   write-back stores nothing.
@@ -234,10 +218,12 @@ it.
   folder. The runner removes each other folder at its hello and at each
   regular connection check. When the read of that list fails, every
   folder stays.
-- The start command of each sandbox removes every Google profile folder
-  before the startup script of the org runs. Reason: the sign-in files
-  live in a sandbox only during a turn, so each folder at a start is a
-  leftover of a crash.
+- The start command of each sandbox removes every sign-in file, and each
+  Google profile folder that the allowed list does not name, before the
+  startup script of the org runs. It keeps the conversations of the
+  folders on the list. Reason: the sign-in files live in a sandbox only
+  during a turn, so each sign-in file at a start is a leftover of a crash.
+  The lasting folders keep the conversations for a later turn.
 - The Leave dialog shows a note to a person with a Google sign-in. The
   Antigravity section of the Agents tab shows the same note. The note says
   that a copy can outlive the removal, and that a removal of Antigravity's
@@ -254,15 +240,14 @@ it.
 
 ## Where the Gemini models run
 
-- Automations and the `create_workspace` tool cannot choose a Gemini model.
-  The Worker refuses an automation or a create call that names one.
-  Reason: Google's terms can limit prompts that no person typed.
-- An automation run or a create call that names no model takes the default
-  model of its owner. When that default is a Gemini model, it takes the
-  default choice of the app instead. Reason: a refusal would fail runs
-  and calls that worked before.
-- Session calls, such as `create_session` and `send_message`, and the
-  wakes of a watch follow the existing rules with a Gemini model.
+- A Gemini model runs on the Google sign-in that the login rules choose for
+  its turn, as for each agent.
+- A turn that no person typed runs on a Google sign-in only while the
+  switch "Let turns that no person typed use your Google sign-in" of that
+  sign-in is on (Antigravity decision 10 D). Examples are an automation
+  run and a `create_workspace` call.
+  [Antigravity turns that no person typed](antigravity-unattended-turns.md)
+  states the switch and its rules.
 - [Explain](explain.md#the-explanation) takes the saved default model of
   the member who presses it. With a Gemini model and no Google sign-in,
   Explain gets the refusal for a missing login.
@@ -274,6 +259,30 @@ it.
   (Antigravity decision 1 C).
 - Risk: a copy of the sign-in files works outside Conductive. It works
   until the member removes Antigravity's access in the Google account.
+- Risk: `agy` asks Google for the `cloud-platform` scope with offline
+  access at each sign-in (Antigravity decision 9 A). So each copy of the
+  sign-in files can reach each Google Cloud project that the Google
+  account can reach, not only Antigravity. This holds for a copy in a
+  cloud computer and for the Worker's copy.
+- Risk: a copy with that reach can first add lasting access to such a
+  project, such as a service account key. A removal of Antigravity's
+  access in the Google account does not end that lasting access.
+- This reach is wider than the reach of a copied GitHub user token, which
+  decision 121 accepts, as
+  [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
+  says.
+- The app shows no warning about this reach on its screens. The protocol
+  docs, the Terms, the Privacy page, and the guides state it. A warning
+  line at each place that starts a sign-in was rejected, because Cal
+  chose no warning on the screens.
+- Only a Gemini API key was rejected, because it does not use the Google
+  AI plan. A Gemini API key beside the Google sign-in stays a later
+  change.
+- Fewer scopes were left out, because no setting of `agy` for fewer
+  scopes is known, and a changed `agy` breaks Google's terms. A wall
+  inside the cloud computer was left out, because the sandbox user can
+  run `sudo`. An access token alone was left out, because it breaks clause
+  6(a), and `agy` could not renew it.
 - Risk: Google can read the Worker's copy as the use of Antigravity
   credentials outside its program, which clause 6(a) bans. Google can then
   suspend the Antigravity access of the member. Cal accepted this risk on

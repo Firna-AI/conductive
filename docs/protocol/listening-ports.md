@@ -1,5 +1,7 @@
 # Listening ports
 
+Status: the ports of the Antigravity program are not left out yet. [The runner milestone](../../plans/antigravity-agent.md#milestone-5-the-runner-and-the-sdk-helper) leaves them out.
+
 - The runner reports the TCP ports that listen in its sandbox, for the
   [port previews](workspace-tools.md#port-previews) (decision 220). Each
   `ports.updated` event holds the full list.
@@ -11,6 +13,10 @@
   show. The port field still opens it.
 - The list leaves out the terminal port. It also leaves out each other
   port of the app's own services that a new sandbox shows.
+- The list also leaves out the ports of each `agy` process that the runner
+  started, as [The `agy` process](antigravity-turns.md#the-agy-process)
+  says. Reason: they are ports of an agent of the app, such as the ports
+  of the app's own services.
 - A port joins the list after two scans in a row find it, and it leaves
   after two scans in a row miss it. The runner scans every 2 seconds.
 - Reason: a short test server of an agent does not change the list. A

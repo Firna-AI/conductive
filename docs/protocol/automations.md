@@ -1,6 +1,6 @@
 # Automations
 
-Status: the refusal of a Gemini model in an automation is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
+Status: the Gemini models of an automation and the switch of its owner are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build it.
 
 This doc holds the requirements and the decisions in force for automations. An
 automation is a saved prompt that runs an agent without a person. This doc
@@ -24,7 +24,9 @@ decision number, such as automation capabilities decision 1, names the
 dated record of one decision of the change that adds
 [Capabilities](capabilities.md) to automations. Its plan keeps these
 records while the change is open. Its pull request keeps them after the
-merge.
+merge. An Antigravity decision number names a decision of the change that
+adds the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## An automation
 
@@ -51,12 +53,12 @@ merge.
   repository in the org's [repository order](orgs-and-members.md#repository-order),
   the General section, and the default model of its owner, with its effort
   and its fast mode.
-- An automation cannot have a Gemini model. The model picker of an
-  automation leaves out the Gemini models, and the Worker refuses an
-  automation that names one. When the default model of the owner is a
-  Gemini model, a new automation gets the default choice of the app.
-  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
-  gives the reason.
+- An automation can have a Gemini model. Its runs use the Google sign-in
+  of its owner only while the switch "Let turns that no person typed use
+  your Google sign-in" of the owner is on (Antigravity decision 10 D).
+  [Automations](antigravity-unattended-turns.md#automations) states the
+  hint of its form, its failed runs, and the default model of a new
+  automation.
 - An automation can have no trigger. Then only Run now starts it.
 - Deleting a section moves its automations to General, as it moves its
   workspaces.

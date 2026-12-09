@@ -8,6 +8,9 @@ the repositories, the sections, and the models. It belongs to
 [Workspace calls](workspace-calls.md), which states the create call.
 [Agent tool access](agent-tool-access.md) states what each call reaches.
 The terms are those of the [architecture doc](../architecture.md#terms).
+An Antigravity decision number names a decision of the change that adds
+the Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md)
+says.
 
 ## The lists
 
@@ -67,16 +70,17 @@ a create call takes, with their IDs.
 - Each entry gives the agent, the model ID, the label, the efforts of the
   model, and whether the model has fast mode.
 - The list also gives the Gemini models, with the agent `antigravity`. A
-  create call refuses them, and so does an automation, as
-  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
-  says.
+  create call takes them while the switch for turns that no person typed
+  of the Google sign-in is on, as
+  [While the switch is off](antigravity-unattended-turns.md#while-the-switch-is-off)
+  says (Antigravity decision 10 D).
 - The answer also gives the default choice. A create uses it for the model
   or the effort that the call does not name. Its fast mode is always off,
   because a create runs fast only when the call asks for it.
 - The default choice is the saved default of the owner of the calling
   workspace. Without a saved default, it is the default choice of the app.
-  When the saved default is a Gemini model, the default choice is the
-  default choice of the app too.
+  When the saved default is a Gemini model and the switch of that owner is
+  off, the default choice is the default choice of the app too.
 - The default choice is `null` when the owner has no saved default and the
   app has no valid default choice.
 - When the app has no valid model list, the call fails with HTTP 503

@@ -40,7 +40,8 @@ This page lists the protocol docs that belong to
   its port reports, its skills report, its skill reads, and the repair of
   lost workspace updates.
   - [Antigravity turns](../protocol/antigravity-turns.md): how the runner
-    runs Google's program `agy` through ACP, with the sign-in files of
+    runs Google's program `agy` through ACP, the `agy` process with its
+    Google profile folder and its environment, and the sign-in files of
     each turn.
   - [Background work of Claude turns](../protocol/background-work.md):
     the wait of a Claude turn for background work, its note, and its time

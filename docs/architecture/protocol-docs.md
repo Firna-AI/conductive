@@ -40,9 +40,13 @@ This page lists each protocol doc and what it covers.
       settings, and the default login of a new session.
     - [Antigravity sign-in](../protocol/antigravity-sign-in.md): Google's
       rules, the one Google sign-in of each member, the sign-in in a
-      workspace and on a sign-in computer, the sign-in files of each turn,
-      Sign out, the loss of access to an org, where the Gemini models run,
-      and the accepted risks.
+      workspace and on a sign-in computer, Sign out, the loss of access to
+      an org, where the Gemini models run, and the accepted risks, with
+      the reach of a copy to Google Cloud.
+      - [Antigravity turns that no person typed](../protocol/antigravity-unattended-turns.md):
+        the switch that lets automations, create calls, session calls, and
+        watch wakes run on a Google sign-in, its refusals, and the hint
+        and the failed runs of an automation on a Gemini model.
     - [Secrets](../protocol/secrets.md): the secrets of an org that agents
       use in one command, their storage, the Secrets tab, the rights,
       Reveal, the mark for all agents, the grants, and their risks.

@@ -1,6 +1,6 @@
 # Create a workspace
 
-Status: Sign in to Google in New workspace and the refusal of a Gemini model in a create call are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build them.
+Status: Sign in to Google in New workspace and the switch for turns that no person typed in a create call are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) and [the app milestone](../../plans/antigravity-agent.md#milestone-7-the-app) build them.
 
 This doc holds the requirements and the decisions in force for the create
 of a workspace. It covers New workspace, as a page or as a dialog, the
@@ -50,9 +50,10 @@ branch that is not the default branch.
   workspace has no cloud computer yet (Antigravity decision 8 C).
   [The sign-in computer](antigravity-sign-in.md#the-sign-in-computer)
   states it. No first message waits for the sign-in.
-- A `create_workspace` call cannot choose a Gemini model, as
-  [Where the Gemini models run](antigravity-sign-in.md#where-the-gemini-models-run)
-  says.
+- A `create_workspace` call can choose a Gemini model only while the
+  switch for turns that no person typed of its Google sign-in is on, as
+  [Antigravity turns that no person typed](antigravity-unattended-turns.md)
+  says (Antigravity decision 10 D).
 
 ### The preference
 

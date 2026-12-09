@@ -11,7 +11,7 @@ export const googleAccountEmail = 'cal.moore@gmail.com'
  * never holds it.
  */
 export const googleSignInAddress =
-  'https://accounts.google.com/o/oauth2/v2/auth?response_type=code&access_type=offline&state=b7Kq2v'
+  'https://accounts.google.com/o/oauth2/auth?access_type=offline&response_type=code&state=b7Kq2v'
 
 /** The code from Google's page that Cal pasted, which Google did not accept. */
 export const pastedGoogleCode = '4/1AVMBsJhXq7dLm2pR9tWzK0cE'

@@ -1,5 +1,7 @@
 # Automation runs
 
+Status: the runs on a Gemini model and their check of the switch for turns that no person typed are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds them.
+
 This doc holds the requirements and the decisions in force for the runs of
 an automation. It belongs to [Automations](automations.md), which covers an automation,
 its access, and its schedules. [Pull request runs](pull-request-runs.md)
@@ -12,7 +14,9 @@ decision number names a decision of the change that adds
 names a decision of the change that adds the org logins, as
 [Tokens and secrets](tokens-and-secrets.md) says. An automation
 capabilities decision number names a decision of the change that adds
-Capabilities to automations, as [Automations](automations.md) says.
+Capabilities to automations, as [Automations](automations.md) says. An
+Antigravity decision number names a decision of the change that adds the
+Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## A run is a workspace
 
@@ -135,6 +139,13 @@ Capabilities to automations, as [Automations](automations.md) says.
   [model gateway](model-gateway.md). The sandbox gets
   a turn token, as [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox)
   says.
+- On a Gemini model, that login is the Google sign-in of the owner. Its
+  turns get the sign-in files, not a turn token, as
+  [Antigravity turns](antigravity-turns.md) says.
+- The check then also needs the switch for turns that no person typed of
+  that sign-in to be on (Antigravity decision 10 D). Otherwise the run
+  fails with a cause that names the switch, as
+  [Automations](antigravity-unattended-turns.md#automations) says.
 - A run takes the agent, the model, the effort, and the fast mode of its
   automation at its first start, and keeps them for its check and its create.
 - Reason: a change of the automation during the start cannot give the check
@@ -182,6 +193,8 @@ Capabilities to automations, as [Automations](automations.md) says.
   the state of the workspace would hide the failure.
 - A run fails for one of these causes:
   - No login serves the owner for the agent of the run.
+  - On a Gemini model, the switch for turns that no person typed of the
+    owner's Google sign-in is off.
   - The owner's GitHub access expired.
   - The cloud computer did not start.
   - The first turn failed.

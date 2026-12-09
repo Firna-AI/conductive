@@ -1,5 +1,7 @@
 # Automation risks
 
+Status: the runs on a Gemini model are not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds them.
+
 This doc holds the risks that stay open for automations, and the
 protections that were rejected, with their reasons. A run acts as its
 owner while no person watches it, and text from outside the org can reach
@@ -10,7 +12,9 @@ terms are those of the [architecture doc](../architecture.md#terms). A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A secrets
 decision number names a decision of the change that adds
-[secrets](secrets.md), as that doc says.
+[secrets](secrets.md), as that doc says. An Antigravity decision number
+names a decision of the change that adds the Antigravity agent, as
+[Antigravity sign-in](antigravity-sign-in.md) says.
 
 ## Risks that stay open
 
@@ -23,6 +27,15 @@ decision number names a decision of the change that adds
   the GitHub token and the env vars, or push them to a branch.
 - The sandbox of the run holds only a turn token, which spends that login
   through the gateway while the turn runs.
+- A run on a Gemini model is the exception. Its sandbox holds the sign-in
+  files of the owner's Google sign-in while its turn runs. Such a run
+  starts only while the switch for turns that no person typed of the owner
+  is on (Antigravity decision 10 D).
+- Risk: such text can make the agent copy these sign-in files. A copy
+  reaches each Google Cloud project that the owner's Google account can
+  reach, and can add lasting access there, such as a service account key.
+  [Accepted risks](antigravity-sign-in.md#accepted-risks) states this
+  risk (Antigravity decision 9 A).
 - Risk: a run on the org login spends it while no person watches. The
   account of the org key or of the org endpoint pays, as
   [Risks](org-logins.md#risks) says.

@@ -82,7 +82,9 @@ and the separate preview domain.
   boundary. The Worker keeps an encrypted copy of its files. Each
   Antigravity turn gets them, and Google's program `agy` in the sandbox
   calls Google with them. Each process and each member with a terminal in
-  the sandbox can read them while the turn runs, as
+  the sandbox can read them while the turn runs. A copy of them, and the
+  Worker's copy, can also reach the Google Cloud projects of the Google
+  account, as
   [Antigravity sign-in](../protocol/antigravity-sign-in.md#accepted-risks)
   says.
 - A sign-in computer holds no org data. Its one-time token reaches only

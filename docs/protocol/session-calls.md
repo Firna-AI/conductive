@@ -1,5 +1,7 @@
 # Session calls
 
+Status: the switch for turns that no person typed in the session calls is not built yet. [The Worker milestone](../../plans/antigravity-agent.md#milestone-6-the-worker) builds it.
+
 This doc holds the requirements and the decisions in force for the
 session calls of the workspace tools. With these calls, an agent starts a
 session, lists the sessions of a workspace, sends a message to a session,
@@ -11,8 +13,10 @@ This doc belongs to [Agent tools](agent-tools.md), which covers the
 workspace tools, their other calls, and Mac commands. The terms are those
 of the [architecture doc](../architecture.md#terms). A decision number
 names a dated record, as
-[Decision numbers](../architecture.md#decision-numbers) says. The
-[mockup catalogue](../mockups/catalogue.md) draws a message of these calls
+[Decision numbers](../architecture.md#decision-numbers) says. An
+Antigravity decision number names a decision of the change that adds the
+Antigravity agent, as [Antigravity sign-in](antigravity-sign-in.md) says.
+The [mockup catalogue](../mockups/catalogue.md) draws a message of these calls
 at `app/workspace-links/sent-by`.
 
 ## Terms
@@ -160,6 +164,13 @@ at `app/workspace-links/sent-by`.
 - The sender is the starter of the new session (decision 105). So the new
   session takes the default login of the sender, as
   [The default login](org-logins.md#the-default-login) says.
+- On a Gemini model, the first message runs on the Google sign-in of the
+  sender only while the switch for turns that no person typed of that
+  sign-in is on (Antigravity decision 10 D). Otherwise the call gets a
+  refusal. Without a model, a Gemini default then gives way to the default
+  choice of the app.
+  [While the switch is off](antigravity-unattended-turns.md#while-the-switch-is-off)
+  states both.
 - The title follows the name rule of a create call, as
   [Names from the workspace tools](tool-names.md) says. A title that is
   blank after the rule counts as no title.
@@ -185,6 +196,11 @@ at `app/workspace-links/sent-by`.
   [Messages](messages-and-attachments.md#messages), as a message of its
   sender does. So it joins a running turn. It opens a new session when the
   sender cannot use the login of the session.
+- A tool message to another session that would run on a Google sign-in
+  gets a refusal while the switch for turns that no person typed of that
+  sign-in is off, as
+  [While the switch is off](antigravity-unattended-turns.md#while-the-switch-is-off)
+  says (Antigravity decision 10 D).
 - A closed session gets HTTP 409 with the error code `session_closed`.
 - The reply gives the message, its turn, and the session that took it,
   with the link of that session.

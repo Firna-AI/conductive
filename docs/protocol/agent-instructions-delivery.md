@@ -16,8 +16,10 @@ rules file decision number names a decision of the change that adds the
 - Claude and Codex get the same agent instructions, each as its own system
   instructions. Reason: the app offers both agents (decision 19), and each
   agent takes system instructions.
-- Antigravity gets the same agent instructions. When ACP gives `agy` no
-  system instructions, the next rule applies to it.
+- Antigravity gets the same agent instructions, as the extra system
+  instructions of its ACP session. `agy` advertises a field for them, as
+  [The `agy` process](antigravity-turns.md#the-agy-process) says. When
+  `agy` advertises no such field, the next rule applies to it.
 - An agent without system instructions gets the agent instructions at the
   start of its first message.
 - Reason: system instructions keep their weight for the whole session,
