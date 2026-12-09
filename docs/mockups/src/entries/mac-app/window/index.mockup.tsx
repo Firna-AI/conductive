@@ -5,9 +5,7 @@ import { macAppSchema } from '../../../screens/macAppState'
 export const macWindow = defineScreen({
   title: 'Window',
   description:
-    'The Mac app in a normal window, on a workspace. The window has no title bar: the red, yellow, and green window buttons sit inset at the top left of the left panel, with the sidebar toggle beside them and back and forward at its right. The top bars of the app reach the top edge of the window. A phone view shows the same screen, smaller, because the app is for a Mac only.',
-  rationale:
-    'The user asked for the native window buttons in the top bar of the app, as in Conductor, because the app must look like a serious desktop app (decision 62). The top bars move the window, and their buttons do not. The page keeps the space of the window buttons, and gives it back in full screen, where macOS hides them.',
+    'The Mac app in a normal window, on a workspace. The window has no title bar: the red, yellow, and green window buttons sit inset at the top left of the left panel, with the sidebar toggle beside them and back and forward at its right. The top bars of the app reach the top edge of the window. The top bars move the window, and their buttons do not. A phone view shows the same screen, smaller, because the app is for a Mac only.',
   relatedDocs: [],
   propSchema: macAppSchema,
   props: {

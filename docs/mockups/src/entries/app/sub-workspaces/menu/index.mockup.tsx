@@ -8,8 +8,6 @@ export const subWorkspacesMenu = defineScreen({
   title: 'Menu of a nested row',
   description:
     'A right click on Places API client, a nested row, opens its menu at the pointer: Reassign to, Rename, Copy link, a line, then Archive. The menu has no Move to section, because a nested row moves only with its tree. Each other action keeps the rules of its role. The row under the pointer keeps its hover, with Archive over its time. On a phone the menu opens as a sheet.',
-  rationale:
-    'Sub-workspace decision 4 F, which the user chose on 16 November 2026, gives a nested row no Move to section, no drag, and no move by keys. A move of its top-level row moves it with the tree. The menu hides each action that the person cannot use, as it hides Move to section in an org with one section.',
   relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {

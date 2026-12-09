@@ -8,9 +8,7 @@ import {
 export const chatTablesRows = defineScreen({
   title: 'After the table appears',
   description:
-    'The separator row arrived, so the text became a table. It shows the rows that have arrived, and the row that the agent writes grows in its cells. The finished reply shows the same table, as the first screen of this page does.',
-  rationale:
-    'Moved here from a saved state of Tables in replies, with the same path, so that page shows only its canonical screen. Each update draws the table again from the text so far. So a tab that opens later, and reads the saved reply, shows the same table as a tab that saw each part arrive.',
+    'The separator row arrived, so the text became a table. It shows the rows that have arrived, and the row that the agent writes grows in its cells. Each update draws the table again from the text so far, so a tab that opens later shows the same table. The finished reply shows the same table, as the first screen of this page does.',
   relatedDocs: [
     'docs/protocol/chat-tables.md',
     'docs/protocol/chat-markdown.md',
