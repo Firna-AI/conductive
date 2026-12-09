@@ -28,7 +28,7 @@ export const newAutomation = defineScreen({
       slug: 'org-models',
       title: 'Models of the org endpoint',
       description:
-        'The same new automation of Priya, with the model picker open. The Claude login of Acme runs on its gateway, whose model list does not name Fable 5.1. So the menu lists four of her five favourites, without Fable 5.1 Low, and All models leaves out Fable 5.1, as the composer on that login does. The picker follows that list, so a run does not fail on a model that the list leaves out. Effort and the Fast switch follow. An automation has no session yet, so no favourite shows the external link icon.',
+        'The same new automation of Priya, with the model picker open. The Claude login of Acme runs on its gateway, whose model list does not name Fable 5.1. So the menu lists four of her five favourites, without Fable 5.1 Low, and All models leaves out Fable 5.1, as the composer on that login does. Effort and the Fast switch follow. An automation has no session yet, so no favourite shows the external link icon.',
       props: { viewer: 'member', login: 'org', modelMenu: 'open' },
     },
   ],

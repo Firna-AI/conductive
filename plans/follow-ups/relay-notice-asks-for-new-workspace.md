@@ -25,5 +25,6 @@
 - **Left out:** A Restart button in the message. Restart lives in the workspace header, and the message only names it.
 - **Wider fix:** None, because this is one stale text, not a class of defect.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: it corrects the line numbers of the **Location** of this item.
 - **Recommendation:** A. A Restart is faster for the member than a new workspace, and the guide already asks for it.
 - **Action:** ask the user, because A changes the step that `docs/protocol/port-previews.md` states for a cloud computer without a running relay, and no recorded user decision covers that change.

@@ -27,7 +27,7 @@ export const browserShortcutsRecording = defineScreen({
       slug: 'fixed-key',
       title: 'Fixed shortcut pressed',
       description:
-        'The person pressed ⌘Z while the recorder waited. ⌘Z is Undo in the text fields, a fixed shortcut, so the recorder did not take it. The recorder treats the text keys of the system as fixed, so a shortcut never takes a key of the message field. The row says that Undo always uses ⌘Z, and the recorder still waits for other keys, with Remove and Cancel.',
+        'The person pressed ⌘Z while the recorder waited. ⌘Z is Undo in the text fields, a fixed shortcut, so the recorder did not take it. The row says that Undo always uses ⌘Z, and the recorder still waits for other keys, with Remove and Cancel.',
       props: { keyChange: 'refused' },
     },
     {

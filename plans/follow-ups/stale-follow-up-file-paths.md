@@ -19,5 +19,6 @@
 - **Left out:** A link check for follow-up items: no command checks Markdown paths, and a new check needs the user.
 - **Wider fix:** None. The `plans` skill already asks each change to keep the items it touches current.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: the same fix, a stale **Location** in `plans/follow-ups/relay-notice-asks-for-new-workspace.md`, so one branch can do both.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because both lines are outside the change that found them.

@@ -17,6 +17,6 @@
 - **Left out:** Restoring plain text removes the existing section selection. Removing the header description loses useful guidance. Only A preserves the behavior and coverage.
 - **Wider fix:** None. The documentation skill already requires descriptions to follow behavior.
 - **Previous examples:** `plans/follow-ups/bar-tint-comment-names-old-fill.md` records a stale visual description.
-- **Related:** `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
+- **Related:** `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place. `plans/follow-ups/stale-mockup-texts.md`: the same class of stale mockup text.
 - **Recommendation:** A. It corrects the description without changing the picker.
 - **Action:** fix after merge, apply A. The existing header is outside the footer change.

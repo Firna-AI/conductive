@@ -1,33 +1,40 @@
-# Stale facts in mockup texts and comments
+# Stale facts in mockup notes, comments, and a guide
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
-- **Added:** 2026-12-09, from the finding checks of review round 1 and the audit of branch `calummoore/move-mockup-rationale-into-descriptions-psci`. That branch moved the mockup rationales into the descriptions and checked each moved sentence against the protocol docs.
-- **Location:** `docs/mockups/catalogue-workspace-tools.md:90`, `docs/mockups/src/entries/app/sub-workspaces/menu/index.mockup.tsx:10`, `docs/mockups/src/screens/workspaceState.ts:96`, `src/shell/automations/TriggerList.tsx:27`, `plans/follow-ups/relay-notice-asks-for-new-workspace.md:6`.
-- **Reason:** Four texts are in files that the branch did not change, and the right words of the sub-workspaces text depend on the answer to `plans/follow-ups/app-parent-change.md`.
+- **Added:** 2026-12-09, from the finding checks of review rounds 1 and 2 and the audit of branch `calummoore/move-mockup-rationale-into-descriptions-psci`. That branch moved the mockup rationales into the descriptions and checked each moved sentence against the protocol docs.
+- **Location:** `docs/mockups/catalogue-workspace-tools.md:90-91`, `docs/mockups/catalogue-account.md:77-79`, `docs/mockups/catalogue-chat.md:199-201`, `docs/mockups/own-endpoint-logins.md:15-20`, `docs/mockups/design-model-menu.md:58-59`, `docs/mockups/orgs-and-logins.md:159`, `docs/mockups/design-secrets.md:16-17`, `docs/mockups/src/screens/workspaceState.ts:96`, `docs/mockups/src/screens/newWorkspaceParts.tsx:36`, `docs/mockups/src/fixtures/attachments.ts:4`, `src/shell/automations/TriggerList.tsx:27`, `src/marketing/docs/terminal-and-previews.md:248`, `plans/follow-ups/relay-notice-asks-for-new-workspace.md:6`.
+- **Reason:** Each text is in a file that the branch did not change.
 
 - **Terms:**
   - **Mockup text:** the `description` of an entry of the Mokly catalogue under `docs/mockups/src/entries/`, or a page of notes under `docs/mockups/`.
   - **Protocol doc:** a file under `docs/protocol/` that holds the requirements and the decisions in force for one area.
-- **Background:** The mockups are the visual spec of the app, and agents read their texts when they build a screen. The branch in **Added** fixed each stale fact that it found in the files that it changed. It found the texts below outside those files, or with words that wait for another answer.
+- **Background:** The mockups are the visual spec of the app, and agents read their texts when they build a screen. The branch in **Added** fixed each stale fact that it found in the files that it changed. It found the texts below in other files.
 - **Problem:** Each text states a fact that the cited doc or code contradicts:
-  - `docs/mockups/catalogue-workspace-tools.md:90`: `no-report` is "as for a sandbox from an older image", and "The form reads as before". `docs/protocol/port-previews.md:105-107` says that the app has no report for a runner that does not report ports, until an update gives it a newer runner, and that the form then shows only the port field. The entry `app/tools/preview` already says so.
-  - `docs/mockups/src/entries/app/sub-workspaces/menu/index.mockup.tsx:10`: "a nested row moves only with its tree". `docs/protocol/sub-workspace-list.md:150-151` and `docs/protocol/parent-changes.md:32-35` say that an agent can change the parent link, which moves a nested row. The menu rule and its reason are at `docs/protocol/sub-workspace-list.md:132-134`.
-  - `docs/mockups/src/screens/workspaceState.ts:96`: the comment of the `name` prop says that the title comes "about a second later". `docs/protocol/workspace-and-session-names.md:75`, `:88`, and `:94` say that the reply does not wait for the title, that a request can fail, and that a first message of only files starts no request.
+  - `docs/mockups/catalogue-workspace-tools.md:90-91`: `no-report` is "as for a sandbox from an older image", and "The form reads as before". `docs/protocol/port-previews.md:105-107` says that the app has no report for a runner that does not report ports, until an update gives it a newer runner, and that the form then shows only the port field.
+  - `docs/mockups/catalogue-account.md:77-79`, `docs/mockups/catalogue-chat.md:199-201`, `docs/mockups/own-endpoint-logins.md:15-20`, and `docs/mockups/design-model-menu.md:58-59`: each states that the pickers hide each model that the list of an own endpoint does not name, with no exception. The first three also cite decision numbers, and the first two say "owner of a login". `docs/protocol/own-endpoint-logins.md:58-63` says that this holds for the owner of a personal endpoint, that the pickers show every model before the first list and when a list names no model of the app for an agent, and that a session keeps its current model.
+  - `docs/mockups/orgs-and-logins.md:159`: a suspended org is one where "Nothing in it can change". `docs/protocol/operator-org-suspension.md:71-73` lets a member leave it.
+  - `docs/mockups/design-secrets.md:16-17`: the agent gets the name of a secret, "never its value", with no limit. `docs/protocol/secrets.md:256-259` says that the tools and the chat hide only exact copies, so a changed or encoded value can reach the agent.
+  - `docs/mockups/src/screens/workspaceState.ts:96`: the comment of the `name` prop says that the title comes "about a second later". `docs/protocol/workspace-and-session-names.md:75` and `:78-84` say that the reply does not wait for the title, and that the request tries up to three times, each for up to 45 seconds. Lines `:88` and `:94` add that a request can fail, and that a first message of only files starts no request.
+  - `docs/mockups/src/screens/newWorkspaceParts.tsx:36` and `docs/mockups/src/fixtures/attachments.ts:4`: the comments say that the app stores each upload until the turn starts. `docs/protocol/message-attachments.md:85-86` deletes a file of an unsent draft 7 days after its upload.
   - `src/shell/automations/TriggerList.tsx:27`: the comment says that "the app has no submenus". `src/shell/ui/Menu.tsx:43` and `src/shell/ui/MenuList.tsx:26-36` give menus with submenus.
+  - `src/marketing/docs/terminal-and-previews.md:248`: the public guide says that the result of an ended service "stays in the list until the computer stops". `docs/protocol/services.md:66-68` says that a Start or a Restart replaces the result. The record itself stays until the stop of the cloud computer (`:71-73`), so only the half about the result is wrong.
   - `plans/follow-ups/relay-notice-asks-for-new-workspace.md:6`: its **Location** points at old lines. The texts are now at `docs/protocol/port-previews.md:157-158`, `docs/protocol/terminal-previews-and-desktop.md:101-106`, and `src/marketing/docs/terminal-and-previews.md:308`.
-- **Impact if no action:** A reader of the mockups or of the code learns a wrong fact, and an agent can build a screen or a change from it.
+- **Impact if no action:** A reader of the mockups, the code, or the guide learns a wrong fact, and an agent can build a screen or a change from it.
 - **Root question:** How do these texts state the current facts?
 - **Options:**
-  - **A.** Correct each text in the words of the doc that the list cites, and correct the line numbers of the relay item. Take the words of the sub-workspaces text from the answer to `plans/follow-ups/app-parent-change.md`, and the words of the `name` comment from the answer to `plans/follow-ups/workspace-title-from-files.md`. The change is text only, in five places, and changes no screen. Effort: Small.
+  - **A.** Correct each text in the words of the doc that the list cites, and correct the line numbers of the relay item. For the public guide, follow `docs/protocol/website-docs.md`. The change is text only, in thirteen places, and changes no screen. Effort: Small.
 - **Left out:** Deleting each stale sentence: most of them describe what a screen or a function does, so the reader would lose that fact. A check of prose against the protocol docs: the testing skill gives prose no test. Each text has one correct form, so the item has one approach.
 - **Wider fix:** None. The documentation skill already asks each text to match the behaviour, and the mockup rationale field, which held most stale claims, no longer exists.
-- **Previous examples:** `3d3a8b70b` (#460) fixed the same class in `docs/mockups/src/entries/mac-app/this-mac/index.mockup.tsx`, where a text gave a wrong colour of the list mark. The branch in **Added** fixed about 70 texts of this class in the files that it changed.
+- **Previous examples:** `3d3a8b70b` (#460) fixed the same class in `docs/mockups/src/entries/mac-app/this-mac/index.mockup.tsx`, where a text gave a wrong colour of the list mark. The branch in **Added** fixed about 90 texts of this class in the files that it changed.
 - **Related:**
-  - `plans/follow-ups/app-parent-change.md`: the words of the sub-workspaces text wait for its answer.
-  - `plans/follow-ups/workspace-title-from-files.md`: the words of the `name` comment wait for its answer.
+  - `plans/follow-ups/mockup-description-rule-audit.md`: the same class, in the descriptions that the branch changed, so one branch can do both.
+  - `plans/follow-ups/workspace-title-from-files.md`: its answer can change the title rules that the `name` comment states.
+  - `plans/follow-ups/endpoint-models-empty-list-mockup.md`: it draws the case of a list that names no model, which the four endpoint notes leave out.
+  - `plans/follow-ups/secret-copy-filter-limit.md`: the same limit of the exact-copy filter, in a protocol doc and in product copy.
+  - `plans/follow-ups/relay-notice-asks-for-new-workspace.md`: this item corrects its **Location**, and both edit `src/marketing/docs/terminal-and-previews.md`.
   - `plans/follow-ups/stale-follow-up-file-paths.md`: the same fix, stale locations in follow-up items, so one branch can do both.
-  - `plans/follow-ups/terminal-links-design-notes.md`: the same class, and it edits the same file, `docs/mockups/catalogue-workspace-tools.md`.
+  - `plans/follow-ups/terminal-links-design-notes.md`: it edits the same file, `docs/mockups/catalogue-workspace-tools.md`.
   - `plans/follow-ups/mockup-mark-colour-words.md`, `plans/follow-ups/palette-mockup-switch-opens-list.md`, `plans/follow-ups/mockup-changes-default-branch-wording.md`, `plans/follow-ups/suspended-settings-tab-count.md`, and `plans/follow-ups/dialog-section-menu-description.md`: the same class of stale mockup text in other places, so one branch can do them together.
 - **Recommendation:** A. It fixes each text in the words that the docs already give.
-- **Action:** fix after merge, apply A, because each text is outside the scope of the branch that found it, or waits for another answer.
+- **Action:** fix after merge, apply A, because each text is outside the scope of the branch that found it.

@@ -33,7 +33,7 @@ export const workspaceMenuRoles = defineScreen({
       slug: 'suspended',
       title: 'Suspended org',
       description:
-        'Acme after the operator suspended it. Nothing in the org can change, so no row has Archive, and the menu of Apple Pay button has only Copy link, because it changes nothing.',
+        'Acme after the operator suspended it. The org refuses each change to a workspace, so no row has Archive, and the menu of Apple Pay button has only Copy link, because it changes nothing.',
       props: { list: 'suspended', menu: 'workspace' },
     },
   ],
