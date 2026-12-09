@@ -10,7 +10,7 @@ const flow = ['user-flows/drop-a-file']
 export const attachmentsDrop = defineScreen({
   title: 'Drop files',
   description:
-    'Cal drags a screenshot from the desktop over the message box. The whole box shows the drop state: a full border in the accent colour. The pointer is over the text after "The screenshot", so the drop caret stands there. A drop on the text puts the files at the drop caret. A drop on the bar or the padding puts them at the caret, or at the end. While the composer takes no change, such as during a create, the box shows no drop state and takes no drop. A drop outside each message box does nothing, so the browser never opens a file in place of the app. On a phone, Cal puts the caret after "The screenshot" and presses the paperclip, because a phone has no drag.',
+    'Cal drags a screenshot from the desktop over the message box. The whole box shows the drop state: a full border in the accent colour. The pointer is over the text after "The screenshot", so the drop caret stands there. A drop on the text puts the files at the drop caret. A drop on the bar or the padding puts them at the caret, or at the end. While the composer takes no change, such as during a create, the box shows no drop state and takes no drop. A drop outside the chat and each message box does nothing, so the browser never opens a file in place of the app. On a phone, Cal puts the caret after "The screenshot" and presses the paperclip, because a phone has no drag.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'drop-over' },

@@ -20,7 +20,7 @@ export const transcripts = defineScreen({
       slug: 'failed',
       title: 'Copy failed',
       description:
-        'The request or the clipboard write failed. The toast says "The transcript didn\'t copy. Try again." with the error mark, so Cal opens the menu again and chooses the same item. One toast covers both failures, because the next step is the same. The app keeps the text of a refused write for one minute, so the next press writes it at once. Untitled stays the shown tab.',
+        'The request or the clipboard write failed. The toast says "The transcript didn\'t copy. Try again." with the error mark, so Cal opens the menu again and chooses the same item. One toast covers both failures, because the next step is the same. The app keeps the text of a refused write for one minute, so the next press of the same item writes it at once. Untitled stays the shown tab.',
       props: { copyTranscript: 'failed' },
     },
     {

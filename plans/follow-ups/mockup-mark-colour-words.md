@@ -1,4 +1,4 @@
-# A mockup text names a wrong colour for the list mark
+# A mockup text gives a wrong mark colour
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
@@ -17,6 +17,6 @@
 - **Left out:** A text that names the state with no colour: the colour helps a reader find the mark on the screen. A check of colour words in mockup texts: the texts are prose, so no tool can match them to the rule.
 - **Wider fix:** None. A rule against colour words would remove a useful cue from many texts to prevent a rare error, and the documentation skill already gives each requirement one home.
 - **Previous examples:** `3d3a8b70b` (#460, 18 November 2026) made the needs-input mark blue and fixed the same words, "its green mark pulses", in `docs/mockups/src/entries/mac-app/this-mac/index.mockup.tsx`. `061ec1961` (#607, 20 November 2026) then added the Needs input variant with the old words. The branch `calummoore/move-mockup-rationale-into-descriptions-psci` fixed two more texts of this class: the App shell description said "amber" for a mark whose checks run, and `docs/mockups/src/entries/app/workspace-links/index.mockup.tsx` said that a green mark means passed checks.
-- **Related:** `plans/follow-ups/mark-inputs-required.md`: its option A also edits `WorkspaceMark.mockup.tsx`, so one branch can do both.
+- **Related:** `plans/follow-ups/mark-inputs-required.md`: its option A also edits `WorkspaceMark.mockup.tsx`, so one branch can do both. `plans/follow-ups/stale-mockup-texts.md`: the same class of stale mockup text, in other entries, so one branch can do both.
 - **Recommendation:** A. It fixes the one wrong text that is left, at the cost of one line.
 - **Action:** fix after merge, apply A, because the text is outside the scope of the branch that found it.

@@ -8,7 +8,7 @@ import {
 export const operatorOrgSwitchBuild = defineScreen({
   title: 'Switch build',
   description:
-    'The switch build runs on e2b. The Provider account box gives boat, the account of Hexwave, then e2b with the time and the operator of the switch, and the state of the switch build with its time and a spinner. The box shows no log, because the operator section shows only counts, names, IDs, dates, roles, states, codes, and weights. The line under the state says that new workspaces start on boat until the build succeeds, and names the 60-minute limit of each build. The workspaces count the switch build as a build that runs now. Stop switch asks first.',
+    'The switch build runs on e2b. The Provider account box gives boat, the account of Hexwave, then e2b with the time and the operator of the switch, and the state of the switch build with its time and a spinner. The box shows no log, because the operator section shows only counts, names, IDs, dates, roles, states, codes, weights, and the stop time. The line under the state says that new workspaces start on boat until the build succeeds, and names the 60-minute limit of each build. The workspaces count the switch build as a build that runs now. Stop switch asks first.',
   relatedDocs: [],
   useCasePaths: ['user-flows/switch-org-account'],
   propSchema: operatorOrgSchema,

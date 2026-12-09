@@ -9,7 +9,7 @@ import {
 export const orgAgentsEndpointModels = defineScreen({
   title: 'Model list of the org endpoint',
   description:
-    'The app read the model list of the gateway of Acme, and the list does not name Fable 5.1, a Claude model of the app. Under "Own endpoint at llm.acme.example.com", the Claude row says "Fable 5.1 is hidden from the model pickers on this login, because this endpoint does not list it." The line under it gives the model ID and the time of the last read: "Its model ID is claude-fable-5-1. Checked 12 minutes ago." Refresh reads the list again. The line names the pickers on this login, because a member with a login of their own keeps every model in their own sessions. Only an admin sees the line and Refresh, because only an admin can change the endpoint.',
+    'The app read the model list of the gateway of Acme, and the list does not name Fable 5.1, a Claude model of the app. Under "Own endpoint at llm.acme.example.com", the Claude row says "Fable 5.1 is hidden from the model pickers on this login, because this endpoint does not list it." The line under it gives the model ID and the time of the last read: "Its model ID is claude-fable-5-1. Checked 12 minutes ago." Refresh reads the list again. The line names the pickers on this login, because the pickers of a session on the personal login of a member do not follow this list. Only an admin sees the line and Refresh, because only an admin can change the endpoint.',
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'agents', orgModels: 'unlisted' },

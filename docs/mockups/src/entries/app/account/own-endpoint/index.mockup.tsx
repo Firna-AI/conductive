@@ -22,7 +22,7 @@ export const ownEndpoint = defineScreen({
     {
       slug: 'codex',
       title: 'Codex on an own endpoint',
-      description: `Claude runs on Cal's proxy, and Connect opened the form of Codex on its own endpoint kind. The form says that the endpoint must serve the OpenAI Responses API and the Codex models that the picker offers: GPT-6.1 Sol and GPT-6 Astra. The example address ends with /v1, and the hint says "Requests go through ${productName} to https://gateway.example.com/v1/responses". Codex adds /responses to the address and refuses the Chat Completions API, so the endpoint must serve the Responses API. The shared rule keeps the /v1 of a Codex address.`,
+      description: `Claude runs on Cal's proxy, and Connect opened the form of Codex on its own endpoint kind. The form says that the endpoint must serve the OpenAI Responses API and the Codex models that the picker offers: GPT-6.1 Sol and GPT-6 Astra. The example address ends with /v1, and the hint says "Requests go through ${productName} to https://gateway.example.com/v1/responses". Codex adds /responses to the address, so the endpoint must serve the Responses API. The shared rule keeps the /v1 of a Codex address.`,
       props: { form: 'codex' },
     },
     {

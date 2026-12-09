@@ -38,7 +38,7 @@ export const schedules = defineScreen({
       slug: 'custom-refused',
       title: 'Custom cron refused',
       description:
-        'A custom cron that runs every 15 minutes in working hours. The form refuses it and says why under the field. Save stays off until the first field names one minute, so one frequent automation cannot use up the daily starts of every org.',
+        'A custom cron that runs every 15 minutes in working hours. The form refuses it and says why under the field. Save stays off until the first field names one minute, so one frequent automation cannot use up the daily starts that the orgs of one provider account share.',
       props: { triggers: 'custom-refused' },
     },
   ],

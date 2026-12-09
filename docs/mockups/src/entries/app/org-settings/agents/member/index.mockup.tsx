@@ -8,7 +8,7 @@ import {
 export const orgAgentsMember = defineScreen({
   title: 'Seen by a member',
   description:
-    'Priya, a member who is not an admin, opens the Agents tab. It says that only an admin can change the logins. The Claude row says Connected, with "Own endpoint at llm.acme.example.com" under it, and the line "Members without a login of their own use it." The Codex row says Not connected. The tab has no Connect, Replace, Remove, switch, or model list. Priya reads the value of the switch as the line, because it decides which login her sessions use. The model list stays with the admins, because only an admin can change the endpoint.',
+    'Priya, a member who is not an admin, opens the Agents tab. It says that only an admin can change the logins. The Claude row says Connected, with "Own endpoint at llm.acme.example.com" under it, and the line "Members without a login of their own use it." The Codex row says Not connected. The tab has no Connect, Replace, Remove, switch, or model list. Priya reads the value of the switch as the line, because it decides which login her new sessions use. The model list stays with the admins, because only an admin can change the endpoint.',
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'agents', viewer: 'member' },

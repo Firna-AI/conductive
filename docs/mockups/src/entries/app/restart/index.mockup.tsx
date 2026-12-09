@@ -8,7 +8,7 @@ import {
 export const restart = defineScreen({
   title: 'Restart the software of a workspace',
   description:
-    'The header state of a ready workspace is a button. It opens a menu with Restart, and a note says that Restart restarts the agents and the port previews and installs updates, and that services keep running. On a phone the menu is a sheet. Every member of an org that is not suspended can restart. Restart keeps the shells of the terminals, and an open terminal tab offers Reconnect until the agents are back.',
+    'The header state of a ready workspace is a button. It opens a menu with Restart, and a note says that Restart restarts the agents and the port previews and installs updates, and that services keep running. On a phone the menu is a sheet. Every member of an org that is not suspended can restart a workspace whose owner is not suspended. Restart keeps the shells of the terminals. An open terminal tab disconnects and offers Reconnect, which works again when the agents are back.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'restart' },

@@ -20,7 +20,7 @@ export const secretsForMember = defineScreen({
       slug: 'add',
       title: 'Add secret, as a member',
       description:
-        'Priya chose Add secret. The form asks for the name, the description, and the value, without the switch for all agents. So each session asks before its agent uses her new secret, until an admin marks it.',
+        'Priya chose Add secret. The form asks for the name, the description, and the value, without the switch for all agents. So a member must allow her new secret before an agent uses it, until an admin marks it.',
       props: { secrets: 'add' },
     },
     {

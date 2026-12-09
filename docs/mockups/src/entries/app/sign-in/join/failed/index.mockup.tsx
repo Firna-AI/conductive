@@ -26,7 +26,7 @@ export const signInJoinFailed = defineScreen({
       slug: 'paused',
       title: 'Sign-ups paused',
       description:
-        'Sam opened the invite link while sign-ups are paused. The code of the link stays unused, and the notice asks Sam to open the link again later. A signed-in person who waits and opens the link again uses its code at once.',
+        'Sam opened the invite link while sign-ups are paused. The code of the link stays unused, and the notice asks Sam to open the link again later. A signed-in person who waits and opens the link again after the pause uses its code at once.',
       props: { code: 'paused' },
     },
   ],

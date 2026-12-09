@@ -5,7 +5,7 @@ import { macAppSchema } from '../../../screens/macAppState'
 export const macStop = defineScreen({
   title: 'Stop the 15 minutes',
   description:
-    'The user pressed Stop in the bar of the 15 minutes. The Mac stopped them and saved the change, so the bar says Stopped, and each command from this workspace asks first again. The bar shows Stopped for 5 seconds, then goes, because no grant runs. The bar stays after the 15 minutes end, so it can show the result. A Stop that the Mac did not save or did not make stays until the next Stop of the workspace, because it needs the user. Stop of a grant until Stop shows the same results.',
+    'The user pressed Stop in the bar of the 15 minutes. The Mac stopped them and saved the change, so the bar says Stopped, and each command from this workspace asks first again. The bar shows Stopped for 5 seconds, then goes, because no grant runs. The bar stays after the Stop ends the 15 minutes, so it can show the result. A Stop that the Mac did not save or did not make stays until the next Stop of the workspace, because it needs the user. Stop of a grant until Stop shows the same results.',
   relatedDocs: [],
   propSchema: macAppSchema,
   props: {

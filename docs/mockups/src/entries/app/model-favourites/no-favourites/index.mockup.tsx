@@ -8,7 +8,7 @@ import {
 export const modelFavouritesNone = defineScreen({
   title: 'No favourites',
   description:
-    'Cal removed each favourite in Preferences. The menu starts with All models, which opens the submenu of every model. It lists no models at its top, because more models will come, and a flat list of every model does not scale. The efforts of the current model and the Fast switch follow, as in a menu with favourites. No row of the menu is a favourite, so none is marked. The account keeps the empty list, so the starting favourites do not come back. A member whose every favourite the menu leaves out, such as on an own endpoint, gets the same menu. The picker of each Favourites row in Preferences shows it too, because the row sets one favourite.',
+    'Cal removed each favourite in Preferences. The menu starts with All models, which opens the submenu of every model. It lists no models at its top, because more models will come, and a flat list of every model does not scale. The Effort row of the current model and the Fast switch follow, as in a menu with favourites. No row of the menu is a favourite, so none is marked. The account keeps the empty list, so the starting favourites do not come back. A member whose every favourite the menu leaves out, such as on an own endpoint, gets the same menu. The picker of each Favourites row in Preferences shows it too, because the row sets one favourite.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'picker', favourites: 'none' },

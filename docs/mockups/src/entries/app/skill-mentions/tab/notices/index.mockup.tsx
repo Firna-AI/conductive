@@ -8,7 +8,7 @@ import {
 export const skillTabNotices = defineScreen({
   title: 'Notices of the skill tab',
   description:
-    'The read of the text runs. A spinner and "Opening the skill" take the place of the text. The header already shows the name and the agent, which the tab knows, and the description, from the list of skills that the workspace keeps. So it does not move when the text comes. The tab reads the text each time it shows, and again after each skills report, so a change of the skill shows without a reload. The saved states show the other notices: a skill that the list no longer holds, a text over the read limit, older cloud computer software, and a read that failed. A stopped cloud computer has its own page, app/skill-mentions/tab/stopped.',
+    'The read of the text runs. A spinner and "Opening the skill" take the place of the text. The header already shows the name and the agent, which the tab knows, and the description, from the list of skills that the workspace keeps. So it does not move when the text comes. The tab reads the text each time it shows, and again after each skills report while it shows, so a change of the skill shows without a reload. The saved states show the other notices: a skill that the list no longer holds, a text over the read limit, older cloud computer software, and a read that failed. A stopped cloud computer has its own page, app/skill-mentions/tab/stopped.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
@@ -40,7 +40,7 @@ export const skillTabNotices = defineScreen({
       slug: 'older-software',
       title: 'Older cloud computer software',
       description:
-        'The cloud computer runs older software, which cannot read a skill. The software tells the app when it connects, so the notice shows at once. In place of the text, a notice says "Restart to open this skill", and that opening a skill needs newer cloud computer software. It asks the member to select Restart in the workspace header, and it has no button of its own.',
+        'The cloud computer runs older software, which cannot read a skill. When it connects, the software tells the app whether it can read a skill, so the notice shows at once. In place of the text, a notice says "Restart to open this skill", and that opening a skill needs newer cloud computer software. It asks the member to select Restart in the workspace header, and it has no button of its own.',
       props: { tab: 'skill-older-software' },
     },
     {

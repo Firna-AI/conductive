@@ -24,7 +24,7 @@ export const mergeQueueStack = defineScreen({
       slug: 'drag',
       title: 'Drag the stack',
       description:
-        'Cal drags Checkout address autocomplete to place 1. The whole unit moves: the lifted row shows +1 for Saved carts over the edge of a second card, both rows of the unit stay faint in their place with their part of the line, and the drop line falls above Upgrade to Next.js 16, never between the two rows of the unit. On a phone a long press lifts the row in the same way. A re-order rebuilds the GitHub stack, and no merge runs until the new stack exists.',
+        'Cal drags Checkout address autocomplete to place 1. The whole unit moves: the lifted row shows +1 for Saved carts over the edge of a second card, both rows of the unit stay faint in their place with their part of the line, and the drop line falls above Upgrade to Next.js 16, never between the two rows of the unit. On a phone a long press lifts the row in the same way. A re-order rebuilds the GitHub stack, and a merge waits until the queue prepares the units that are first in the new order.',
       props: { mergeQueue: 'stack-drag' },
     },
   ],

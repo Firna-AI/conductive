@@ -31,7 +31,7 @@ export const subWorkspacesDrag = defineScreen({
       slug: 'between-trees',
       title: 'Between two trees',
       description:
-        'Cal drags Checkout address autocomplete up in Checkout. The row lifts with +5, and its tree of six rows stays faint. The pointer is over the tree of Apple Pay button, and the line falls above that tree, after Retry failed webhooks, not between two of its rows. A drop never nests a workspace, because the parent link never changes after an agent creates the workspace.',
+        'Cal drags Checkout address autocomplete up in Checkout. The row lifts with +5, and its tree of six rows stays faint. The pointer is over the tree of Apple Pay button, and the line falls above that tree, after Retry failed webhooks, not between two of its rows. A drop never nests a workspace, because the app offers no way to change the parent link.',
       props: { subWorkspaces: 'between-trees' },
     },
   ],

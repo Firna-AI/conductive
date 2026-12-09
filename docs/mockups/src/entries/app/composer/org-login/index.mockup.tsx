@@ -25,7 +25,7 @@ export const composerOrgLogin = defineScreen({
       slug: 'new-session',
       title: 'New session on the org login',
       description:
-        'Priya, a member of Acme, has no Claude login of her own. The own login of a member comes first, and the org login serves otherwise. She opens a new session with +. The bar of the composer box says "Acme\'s login" after the model picker, so Priya sees that the session runs on the org login. The composer shows no notice that asks to connect Claude, and Send goes on once she writes a message. The model picker follows the model list of the org endpoint, as app/chat/endpoint-models/org shows.',
+        'Priya, a member of Acme, has no Claude login of her own. By default, the own login of a member comes first, and the org login serves otherwise. She opens a new session with +. The bar of the composer box says "Acme\'s login" after the model picker, so Priya sees that the session runs on the org login. The composer shows no notice that asks to connect Claude, and Send goes on once she writes a message. The model picker follows the model list of the org endpoint, as app/chat/endpoint-models/org shows.',
       props: {
         tab: 'new-session',
         composer: 'empty',

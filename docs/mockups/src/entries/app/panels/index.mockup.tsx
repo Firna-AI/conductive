@@ -8,7 +8,7 @@ import {
 export const panels = defineScreen({
   title: 'Panels',
   description:
-    'On desktop the sidebar and the right column each have a handle on their inner edge, next to the chat. A third handle lies between the file lists and the tools panel of the right column. Here the user drags the handle of the right column to widen it. The toggle at the end of the header hides the right column, and the toggle beside the cog of Settings hides the sidebar. A phone has no columns to resize or hide. At rest a handle is a hairline, and its accent grip shows only on hover and during a drag, so no panel gets an accent edge. The app remembers each width and the split.',
+    'On desktop the sidebar and the right column each have a handle on their inner edge, next to the chat. A third handle lies between the file lists and the tools panel of the right column. Here the user drags the handle of the right column to widen it. The toggle at the end of the header hides the right column, and the toggle beside the cog of Settings hides the sidebar. A phone has no columns to resize or hide. At rest a handle is a hairline, and its accent grip shows only on hover, on keyboard focus, and during a drag, so no panel gets an accent edge. The app remembers each width and the split.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, resize: 'right' },

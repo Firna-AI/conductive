@@ -7,7 +7,7 @@ import {
 export const paletteActions = defineScreen({
   title: 'Actions tab',
   description:
-    'Over the list, the actions of Acme come first: New workspace, with ⌥⌘N, and New section. Create org and a switch to each other org follow, with ⌃2 and ⌃3. A switch to an org opens its list. The Window group holds Hide the sidebar, with ⌘B. The Help group ends the tab with Send feedback, with ⌥⌘F, which opens the Feedback dialog over the page. The palette offers only the actions that the page offers, so Resume, the owner picker, Sign out, and the pull request actions stay on their pages. Send feedback is an exception, because no other control opens its dialog.',
+    'Over the list, the actions of Acme come first: New workspace, with ⌥⌘N, and New section. Create org and a switch to each other org follow, with ⌃2 and ⌃3. A switch to an org opens its list. The Window group holds Hide the sidebar, with ⌘B. The Help group ends the tab with Send feedback, with ⌥⌘F, which opens the Feedback dialog over the page. The palette offers only the actions that the page offers. Resume, the owner picker, Sign out, and the pull request actions other than the merge queue stay on their pages. Send feedback is an exception, because no other control opens its dialog.',
   relatedDocs: [],
   propSchema: commandPaletteSchema,
   props: { over: 'list', view: 'actions' },

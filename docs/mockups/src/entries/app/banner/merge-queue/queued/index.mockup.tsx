@@ -20,7 +20,7 @@ export const bannerMergeQueueQueued = defineScreen({
       slug: 'restack',
       title: 'The one turn of the queue',
       description:
-        'A fix of #479 pushed new commits. The queue moves #482 onto that new head and sends its one fix turn as Cal, who queued #482. The prompt names the new head and the old base commit for `git rebase --onto`. It asks for `git push --force-with-lease --force-if-includes`. The line shows a spinner and "Rebasing onto #479" until the turn ends. The bar shows the conflict, with the branch of #479 as its detail in a wide column. If the conflict stays, the entry waits for a member. The queue sends the turn itself, because its own move caused the conflict. It first asks GitHub for a server rebase, and sends the turn only on a conflict. `--onto` keeps only the own commits of the branch, also after a squash merge below it.',
+        'A fix of #479 pushed new commits. The queue moves #482 onto that new head and sends its one fix turn as Cal, who queued #482. The prompt names the new head and the old base commit for `git rebase --onto`. It asks for `git push --force-with-lease --force-if-includes`. The line shows a spinner and "Rebasing onto #479" until the turn ends. The bar shows the conflict, with the branch of #479 as its detail in a wide column. If the conflict stays, the entry waits for a member. The queue sends the turn itself, because its own move caused the conflict. Each restack is a turn of the queue, not a server rebase of GitHub. `--onto` keeps only the own commits of the branch, also after a squash merge below it.',
       props: {
         banner: 'conflict',
         queue: 'restack',

@@ -31,7 +31,7 @@ export const lostData = defineScreen({
       slug: 'files',
       title: 'Files left out',
       description:
-        'A codemod changed 247 files. The runner keeps 200 of them. The turn shows the first 8 files and "Show 192 more", or 5 files and "Show 195 more" on a phone, so a long list does not push the reply out of view. That button shows all 200 files, then "47 more files" as plain text, because the chat has no action that opens Changes yet.',
+        'A codemod changed 247 files. The runner keeps 200 of them. The turn shows the first 8 files and "Show 192 more", or 5 files and "Show 195 more" on a phone, so a long list does not push the reply out of view. That button shows all 200 files, then "47 more files" as plain text.',
       props: { conversation: 'files-left-out', banner: 'none' },
     },
     {

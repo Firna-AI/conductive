@@ -8,7 +8,7 @@ import {
 export const addSecret = defineScreen({
   title: 'Add secret',
   description:
-    'Cal, an admin, chose Add secret. The form under the list asks for the name, the description, and the value, and the hint of each field says what it is for. The description shows on the card of each request, so members know what they allow. The hint of the name also says to use only letters, digits, and underscores. The switch for all agents starts off, and its hint says that every agent of Acme can then use the secret with no question. A new secret starts without the mark, so each session asks before its agent uses it. Save secret adds the secret and closes the form.',
+    'Cal, an admin, chose Add secret. The form under the list asks for the name, the description, and the value, and the hint of each field says what it is for. The description shows on the card of each request, so members know what they allow. The hint of the name also says to use only letters, digits, and underscores. The switch for all agents starts off, and its hint says that every agent of Acme can then use the secret with no question. A new secret starts without the mark, so a member must allow it before an agent uses it. Save secret adds the secret and closes the form.',
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'secrets', secrets: 'add' },

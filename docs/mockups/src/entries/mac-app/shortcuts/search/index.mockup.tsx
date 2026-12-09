@@ -24,7 +24,7 @@ export const macShortcutsSearch = defineScreen({
       slug: 'fixed-keys',
       title: 'Fixed keys of a focused control',
       description:
-        'A search for “move” finds the fixed keys at the end of the Workspace group, Move up or down in Menus and palette, and the rows of the Text group that move by word or by line. ⌥↑ and ⌥↓ move a focused workspace in the list. The arrows move a focused divider: ← and → a divider between columns, and ↑ and ↓ the divider between the file lists and the tools. With ⇧ they move it in bigger steps, and Home and End make its panel smallest or largest. Each row shows Fixed shortcut, and its label names the control that has the focus. These keys take no ⌘, so ⌥⌘↑, ⌥⌘↓, and each recorded shortcut still run their commands from a focused row or divider. The recorder refuses these keys, as it refuses ⌘H.',
+        'A search for “move” finds the fixed keys at the end of the Workspace group, Move up or down in Menus and palette, and the rows of the Text group that move by word or by line. ⌥↑ and ⌥↓ move a focused workspace in the list. The arrows move a focused divider: ← and → a divider between columns, and ↑ and ↓ the divider between the file lists and the tools. With ⇧ they move it in bigger steps, and Home and End make its panel smallest or largest. Each row shows Fixed shortcut, and its label names the control that has the focus. These keys match exactly, so ⌥⌘↑, ⌥⌘↓, and each recorded shortcut still run their commands from a focused row or divider. The recorder refuses these keys, as it refuses ⌘H.',
       props: { shortcutSearch: 'fixed' },
     },
     {

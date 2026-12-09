@@ -8,7 +8,7 @@ import {
 export const browserShortcutsRecording = defineScreen({
   title: 'Recording',
   description:
-    'A press on ⌥⌘/ of Keyboard shortcuts starts the recorder in its place, in a normal Chrome tab on a Mac. The recorder asks for the keys. Remove, beside Cancel, takes ⌥⌘/ off Keyboard shortcuts, and Cancel or Esc stops the recorder. Remove is a button and not Backspace, so a person can see it and can still record ⌫ as a shortcut. On a phone, the recorder, Remove, and Cancel take the line under the label.',
+    'A press on ⌥⌘/ of Keyboard shortcuts starts the recorder in its place, in a normal Chrome tab on a Mac. The recorder asks for the keys. Remove, beside Cancel, takes ⌥⌘/ off Keyboard shortcuts, and Cancel or Esc stops the recorder. Remove is a button and not Backspace, so a person can see it. On a phone, the recorder, Remove, and Cancel take the line under the label.',
   relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountShortcuts, keyChange: 'recording' },

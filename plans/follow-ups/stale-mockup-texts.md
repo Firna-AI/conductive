@@ -1,0 +1,33 @@
+# Stale facts in mockup texts and comments
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-09, from the finding checks of review round 1 and the audit of branch `calummoore/move-mockup-rationale-into-descriptions-psci`. That branch moved the mockup rationales into the descriptions and checked each moved sentence against the protocol docs.
+- **Location:** `docs/mockups/catalogue-workspace-tools.md:90`, `docs/mockups/src/entries/app/sub-workspaces/menu/index.mockup.tsx:10`, `docs/mockups/src/screens/workspaceState.ts:96`, `src/shell/automations/TriggerList.tsx:27`, `plans/follow-ups/relay-notice-asks-for-new-workspace.md:6`.
+- **Reason:** Four texts are in files that the branch did not change, and the right words of the sub-workspaces text depend on the answer to `plans/follow-ups/app-parent-change.md`.
+
+- **Terms:**
+  - **Mockup text:** the `description` of an entry of the Mokly catalogue under `docs/mockups/src/entries/`, or a page of notes under `docs/mockups/`.
+  - **Protocol doc:** a file under `docs/protocol/` that holds the requirements and the decisions in force for one area.
+- **Background:** The mockups are the visual spec of the app, and agents read their texts when they build a screen. The branch in **Added** fixed each stale fact that it found in the files that it changed. It found the texts below outside those files, or with words that wait for another answer.
+- **Problem:** Each text states a fact that the cited doc or code contradicts:
+  - `docs/mockups/catalogue-workspace-tools.md:90`: `no-report` is "as for a sandbox from an older image", and "The form reads as before". `docs/protocol/port-previews.md:105-107` says that the app has no report for a runner that does not report ports, until an update gives it a newer runner, and that the form then shows only the port field. The entry `app/tools/preview` already says so.
+  - `docs/mockups/src/entries/app/sub-workspaces/menu/index.mockup.tsx:10`: "a nested row moves only with its tree". `docs/protocol/sub-workspace-list.md:150-151` and `docs/protocol/parent-changes.md:32-35` say that an agent can change the parent link, which moves a nested row. The menu rule and its reason are at `docs/protocol/sub-workspace-list.md:132-134`.
+  - `docs/mockups/src/screens/workspaceState.ts:96`: the comment of the `name` prop says that the title comes "about a second later". `docs/protocol/workspace-and-session-names.md:75`, `:88`, and `:94` say that the reply does not wait for the title, that a request can fail, and that a first message of only files starts no request.
+  - `src/shell/automations/TriggerList.tsx:27`: the comment says that "the app has no submenus". `src/shell/ui/Menu.tsx:43` and `src/shell/ui/MenuList.tsx:26-36` give menus with submenus.
+  - `plans/follow-ups/relay-notice-asks-for-new-workspace.md:6`: its **Location** points at old lines. The texts are now at `docs/protocol/port-previews.md:157-158`, `docs/protocol/terminal-previews-and-desktop.md:101-106`, and `src/marketing/docs/terminal-and-previews.md:308`.
+- **Impact if no action:** A reader of the mockups or of the code learns a wrong fact, and an agent can build a screen or a change from it.
+- **Root question:** How do these texts state the current facts?
+- **Options:**
+  - **A.** Correct each text in the words of the doc that the list cites, and correct the line numbers of the relay item. Take the words of the sub-workspaces text from the answer to `plans/follow-ups/app-parent-change.md`, and the words of the `name` comment from the answer to `plans/follow-ups/workspace-title-from-files.md`. The change is text only, in five places, and changes no screen. Effort: Small.
+- **Left out:** Deleting each stale sentence: most of them describe what a screen or a function does, so the reader would lose that fact. A check of prose against the protocol docs: the testing skill gives prose no test. Each text has one correct form, so the item has one approach.
+- **Wider fix:** None. The documentation skill already asks each text to match the behaviour, and the mockup rationale field, which held most stale claims, no longer exists.
+- **Previous examples:** `3d3a8b70b` (#460) fixed the same class in `docs/mockups/src/entries/mac-app/this-mac/index.mockup.tsx`, where a text gave a wrong colour of the list mark. The branch in **Added** fixed about 70 texts of this class in the files that it changed.
+- **Related:**
+  - `plans/follow-ups/app-parent-change.md`: the words of the sub-workspaces text wait for its answer.
+  - `plans/follow-ups/workspace-title-from-files.md`: the words of the `name` comment wait for its answer.
+  - `plans/follow-ups/stale-follow-up-file-paths.md`: the same fix, stale locations in follow-up items, so one branch can do both.
+  - `plans/follow-ups/terminal-links-design-notes.md`: the same class, and it edits the same file, `docs/mockups/catalogue-workspace-tools.md`.
+  - `plans/follow-ups/mockup-mark-colour-words.md`, `plans/follow-ups/palette-mockup-switch-opens-list.md`, `plans/follow-ups/mockup-changes-default-branch-wording.md`, `plans/follow-ups/suspended-settings-tab-count.md`, and `plans/follow-ups/dialog-section-menu-description.md`: the same class of stale mockup text in other places, so one branch can do them together.
+- **Recommendation:** A. It fixes each text in the words that the docs already give.
+- **Action:** fix after merge, apply A, because each text is outside the scope of the branch that found it, or waits for another answer.

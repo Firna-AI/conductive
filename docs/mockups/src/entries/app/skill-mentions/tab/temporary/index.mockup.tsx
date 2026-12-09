@@ -40,7 +40,7 @@ export const skillTabTemporary = defineScreen({
       slug: 'menu',
       title: 'Tab menu of the temporary skill tab',
       description:
-        'Cal hid the sidebar, and a right click on the temporary skill tab opens its menu: Keep open, a line, Move left and Move right, a line, then Close other tabs and Close tabs to the right. The tab stands between two tabs, so both moves and both closes are on. Keep open makes it a kept tab, with an upright title, in the same place. The menu has no Copy path, because a skill has no path. The menu of a kept skill tab has the moves and the closes only. Shift+F10 and the Menu key on the focused tab open the same menu. Keep open comes first, so a keyboard user or a screen-reader user can keep the tab. A phone row shows no skill tabs, so a phone opens no menu for it.',
+        'Cal hid the sidebar, and a right click on the temporary skill tab opens its menu: Keep open, a line, Move left and Move right, a line, then Close other tabs and Close tabs to the right. The tab stands between two tabs, so both moves and both closes are on. Keep open makes it a kept tab, with an upright title, in the same place. The menu has no Copy path, because a skill has no path. The menu of a kept skill tab has the moves and the closes only. Shift+F10 and the Menu key on the focused tab open the same menu. Keep open lets a keyboard user or a screen-reader user keep the tab. A phone row shows no skill tabs, so a phone opens no menu for it.',
       props: { overlay: 'tab-menu', sidebar: 'hidden' },
     },
   ],

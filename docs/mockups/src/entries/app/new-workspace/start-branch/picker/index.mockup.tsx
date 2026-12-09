@@ -20,7 +20,7 @@ export const branchPicker = defineScreen({
       slug: 'search',
       title: 'Search',
       description:
-        'Cal typed checkout. The list keeps the two branches whose names hold it, newest commit first, and it highlights the first one, which Enter picks. The name main does not hold it, so its row goes too. The Worker runs the search, so it also finds a branch of a long list that the first rows do not show.',
+        'Cal typed checkout. The list keeps the two branches whose names hold it, newest commit first, and it highlights the first one, which Enter picks. The name main does not hold it, so its row goes too. The search filters the full branch list, so it also finds a branch of a long list that the first rows do not show.',
       props: { branchMenu: 'search' },
     },
     {

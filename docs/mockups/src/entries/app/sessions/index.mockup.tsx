@@ -8,7 +8,7 @@ import {
 export const sessions = defineScreen({
   title: 'Sessions',
   description:
-    'A new session, after + at the end of the tabs: an empty chat with its own model picker. It has no title yet, so its tab says Untitled until its first message with text. The first session takes the name of the workspace, and each other session takes the first line of its first message. The empty chat and + still say New session, because they name the action, not the session. It works on the same branch and the same cloud computer as the two other sessions. The user started it, so its composer names no login.',
+    'A new session, after + at the end of the tabs: an empty chat with its own model picker. It has no title yet, so its tab says Untitled until its first message with text. The first session takes the title that the app gives the workspace, and each other session takes the first line of its first message. The empty chat and + still say New session, because they name the action, not the session. It works on the same branch and the same cloud computer as the two other sessions. The user started it, so its composer names no login.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, tab: 'new-session' },

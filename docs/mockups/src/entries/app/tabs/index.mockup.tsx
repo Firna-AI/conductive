@@ -41,7 +41,7 @@ export const tabs = defineScreen({
       slug: 'rename',
       title: 'Rename a session',
       description:
-        'The user chose Rename session in the menu of the Address autocomplete tab, which does not show. The menu is the one way to rename a session. That tab now holds the rename field, with its title selected, so typing replaces it. The field opens in that tab, so the chat does not change. The border of the field marks the tab, and only New session, the shown tab, is filled. On a phone, the field shows in the same tab of the phone row. The row scrolls so that the field is in view, and a fade marks the end that clips tabs.',
+        'The user chose Rename session in the menu of the Address autocomplete tab, which does not show. In the app, the menu is the one way to rename a session. That tab now holds the rename field, with its title selected, so typing replaces it. The field opens in that tab, so the chat does not change. The border of the field marks the tab, and only New session, the shown tab, is filled. On a phone, the field shows in the same tab of the phone row. The row scrolls so that the field is in view, and a fade marks the end that clips tabs.',
       props: { tab: 'new-session', tabRow: 'rename' },
     },
   ],
