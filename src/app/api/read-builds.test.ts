@@ -54,3 +54,32 @@ it('reads the free storage of a build, and null from an older Worker', () => {
     { ...build, storageTotalBytes: null, storageFreeBytes: null },
   ])
 })
+
+it('keeps the mark of a build that takes no saved changes, and drops other values', () => {
+  const build = {
+    id: 'b1',
+    orgId: 'acme',
+    kind: 'build',
+    state: 'running',
+    startedAt: 1,
+    completedAt: null,
+    durationMs: null,
+    error: null,
+    storageTotalBytes: null,
+    storageFreeBytes: null,
+  }
+  const body = (marked: object) => ({
+    builds: [{ ...build, ...marked }],
+    currentImageBuildId: null,
+    changes: {
+      installScript: false,
+      addedRepositories: [],
+      removedRepositories: [],
+    },
+  })
+  expect(readBuilds(body({ takesSavedChanges: false })).builds).toEqual([
+    { ...build, takesSavedChanges: false },
+  ])
+  expect(readBuilds(body({ takesSavedChanges: true })).builds).toEqual([build])
+  expect(readBuilds(body({})).builds).toEqual([build])
+})
