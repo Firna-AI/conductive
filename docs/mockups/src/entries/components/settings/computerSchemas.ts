@@ -33,6 +33,7 @@ const buildStates = [
   'ready',
   'building',
   'waiting',
+  'switching',
   'failed',
   'time-limit',
   'ended',
@@ -51,11 +52,12 @@ export const readOnlyCauseSchema = {
 const buildResults = [
   'succeeded',
   'failed',
+  'running',
 ] as const satisfies readonly Build['result'][]
 
 /**
- * A build that ended, as `Build`: its time, its result, its length, and the
- * free storage of a good build.
+ * A build in the history, as `Build`: its time, its result, its length,
+ * and the free storage of a good build.
  */
 export const buildSchema = {
   type: 'object',

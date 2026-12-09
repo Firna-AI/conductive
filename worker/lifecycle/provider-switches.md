@@ -1,22 +1,20 @@
 # Provider switches
 
 This guide belongs to the [lifecycle README](README.md). It describes the
-hidden image build that moves new workspaces to another provider account.
+switch build that moves new workspaces to another provider account.
 The [Switch account protocol](../../docs/protocol/switch-account.md) holds
 the requirements. The [operator API](../operator/README.md#provider-account-switches)
 owns the request, its access check, and its retained record.
 
 ## Activation and rollback
 
-The compatibility release ships all switch execution with `PROVIDER_SWITCH`
-set to `"off"` in `wrangler.jsonc`. Only operator POST admission uses this
-variable. Waiting member builds, execution, repair, Stop, and all reads
-stay active when it is off.
+`wrangler.jsonc` sets `PROVIDER_SWITCH` to `"on"`. Only operator POST
+admission uses this variable. Waiting member builds, execution, repair,
+Stop, and all reads stay active when it is off.
 
-Activation is a separate pull request that changes `PROVIDER_SWITCH` to
-`"on"`. Merge it only after the compatibility release has been live for
-at least one hour. After activation, a rollback must not cross before
-that release while a switch is open or a member build waits for one.
+An earlier compatibility release shipped switch execution with the
+variable `"off"`. A rollback must not cross before that release while a
+switch is open or a member build waits for one.
 Stop each open switch first. Confirm that no member build still waits
 before crossing that release. [When a deploy fails](../../docs/automatic-deploys.md#when-a-deploy-fails)
 gives the recovery steps.
@@ -25,7 +23,7 @@ gives the recovery steps.
 
 `progressProviderSwitch` reads the open switch and the executing job.
 It ends only the job ID that the operator's saved choice names. The
-ordinary build failure writer saves `SWITCH_STOPPED_BUILD` and its log.
+ordinary build failure writer saves `ENDED_FOR_SWITCH_MESSAGE` and its log.
 Uncertain allocations retain their cleanup phase and ownership.
 
 Without that choice, the switch waits for the executing job. It also
@@ -48,7 +46,7 @@ the target account cannot become its starting image.
 `insertBuild` checks the open switch, its source image, and the active
 admin again in its atomic batch. It records the job and changes the
 switch to `building` together. A competing admission joins the executing
-build. No second hidden job can take the execution slot.
+build. No second switch job can take the execution slot.
 
 ## Member build waits
 
@@ -83,7 +81,7 @@ Build computer, Try again, and repository adds use this same admission.
 
 A waiting row writes no [step records](image-builds.md#step-records).
 Its job stays in phase `create` until promotion, so its first steps begin
-at its allocation, after the wait. A hidden switch build writes the step
+at its allocation, after the wait. A switch build writes the step
 records of any build, and the shared end writer closes them.
 
 ## Publication, failure, and stop
@@ -101,15 +99,15 @@ added build for unsaved settings or waiting repositories.
 The failure writer saves the provider, script, or time-limit cause with
 the switch end. A failed switch leaves the old account and its image.
 Suspension instead leaves the switch waiting for an active org or admin.
-All failed attempts keep their switch link and remain hidden.
+All failed attempts keep their switch link.
 
-Stop records its operator and time first. It then fails the hidden build,
-tries cleanup, releases an eligible member wait, and schedules remaining
-image work. Failed cleanup stays owned by its saved job.
+Stop records its operator and time first. It then fails the switch build
+with `SWITCH_BUILD_STOPPED_MESSAGE`, tries cleanup, releases an eligible member
+wait, and schedules remaining image work. Failed cleanup stays owned by its saved job.
 
 ### Results from an older coordinator
 
-An older coordinator can end a hidden build without updating its switch.
+An older coordinator can end a switch build without updating its switch.
 Before selecting an executing job, `progressProviderSwitch` checks the
 build of a switch that is still `building`.
 [`repairEndedProviderSwitch`](provider-switch-repair.ts) reads its stored
@@ -122,7 +120,7 @@ The completion depends on the account write changing one row in that
 same batch. The old image keeps its snapshot and loses its refresh marks.
 The target image keeps its pending push mark.
 
-The batch changes `cleanup-build` to `cleanup`, so the hidden build starts
+The batch changes `cleanup-build` to `cleanup`, so the switch build starts
 no added build. It retains every other cleanup phase and resource owner.
 An account-write failure rolls back these changes too. Every write checks
 the stored switch state, so a Stop committed before repair prevents
@@ -146,23 +144,24 @@ Ordinary image cleanup and refresh scheduling continue.
 
 ## Member reads
 
-`readBuildHistory` and `readBuildSnapshot` exclude operator switch rows.
-The snapshot reader applies the org and visibility conditions to its log
-query too. SSE uses that reader. Guessing a hidden ID gives the same
-answer as an unknown build. `readBuildJob` remains an internal reader.
+`readBuildHistory` and `readBuildSnapshot` return switch builds as any
+build of the org, with their logs. SSE uses the snapshot reader.
+`readBuildRow` sets `takesSavedChanges: false` on each switch build, so
+that the repository notice does not count it as a build that adds a
+waiting repository. The
+current build is the published image pointer, also when it names a switch
+build. A Worker from before this rule leaves switch rows out of its reads.
 
-When the actual image pointer names a hidden build, the member reply uses
-the newest visible successful build. Normal image pointers keep their
-existing behavior. Script and repository notices still compare against
-the real published inputs, including hidden copied inputs. This keeps a
-saved script change visible after a switch.
+Script and repository notices compare against the published inputs,
+including the inputs that a switch build copied. This keeps a saved
+script change visible after a switch.
 
 ## Wakes and pushes
 
 The operator route, org Lift, user Lift, Restore after activation, and the
 image alarm wake a waiting switch. User suspension can select another
 active admin for a new attempt. The org deletion batch records a switch
-as waiting for Restore. Every hidden build advance checks its switch and
+as waiting for Restore. Every switch build advance checks its switch and
 suspension state before provider work.
 
 A push during a switch marks both source and target image records in one

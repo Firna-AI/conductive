@@ -160,8 +160,13 @@ function readBuild(value: unknown): ImageBuild {
   const build = record(value, 'build')
   const requested =
     build.buildRequested === true ? { buildRequested: true } : {}
+  const keeps =
+    build.takesSavedChanges === false
+      ? { takesSavedChanges: false as const }
+      : {}
   return {
     ...requested,
+    ...keeps,
     id: text(build, 'id'),
     orgId: text(build, 'orgId'),
     kind: choice(build, 'kind', ['build', 'refresh']),

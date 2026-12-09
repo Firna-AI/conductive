@@ -190,6 +190,13 @@ export interface ImageBuild {
    * when the refresh ends. Older Workers leave it out.
    */
   buildRequested?: boolean
+  /**
+   * False on a build that does not take the saved changes of the org, such
+   * as the switch build of an operator, which copies the inputs of the last
+   * good image. Such a build adds no waiting repository. Other builds and
+   * older Workers leave it out.
+   */
+  takesSavedChanges?: false
 }
 export interface BuildLogEvent {
   eventNumber: number

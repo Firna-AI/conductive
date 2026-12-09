@@ -17,7 +17,8 @@ import { BUILD_STORAGE_COLUMNS } from './image-storage'
 export const BUILD_READ_COLUMNS = `id, org_id AS orgId, kind, state, started_at AS startedAt,
   completed_at AS completedAt, CASE WHEN completed_at IS NULL THEN NULL
   ELSE completed_at - started_at END AS durationMs, error, ${BUILD_STORAGE_COLUMNS},
-  ${buildRequestedColumn('image_builds')} AS buildRequested`
+  ${buildRequestedColumn('image_builds')} AS buildRequested,
+  operator_switch_id AS operatorSwitchId`
 
 /** D1 batches keep the completion state and the last log in one snapshot. */
 export async function readBuildSnapshot(
@@ -38,7 +39,7 @@ export async function readBuildSnapshot(
     db
       .prepare(
         `SELECT ${BUILD_READ_COLUMNS}
-     FROM image_builds WHERE org_id = ? AND id = ? AND operator_switch_id IS NULL`,
+     FROM image_builds WHERE org_id = ? AND id = ?`,
       )
       .bind(orgId, buildId),
     db
@@ -46,7 +47,7 @@ export async function readBuildSnapshot(
         `SELECT l.event_number AS eventNumber, l.occurred_at AS occurredAt, l.text
         FROM image_build_logs l CROSS JOIN image_builds b
         WHERE l.build_id = ? AND l.event_number > ? AND b.id = l.build_id
-          AND b.org_id = ? AND b.operator_switch_id IS NULL
+          AND b.org_id = ?
         ORDER BY l.event_number LIMIT ?`,
       )
       .bind(buildId, after, orgId, limit),

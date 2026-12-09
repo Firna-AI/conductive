@@ -8,7 +8,7 @@
 
 - **Terms:**
   - **Provider account box:** the box on the page of an org in the operator section that gives the org's provider account, its switch, and Switch account or Stop switch.
-  - **Switch build:** the hidden build of the org image on the new account that an operator's switch starts.
+  - **Switch build:** the build of the org image on the new account that an operator's switch starts. Members see it as any build.
 - **Background:** The operator can switch an org to another provider account, as `docs/protocol/switch-account.md` says. The mockups under `docs/mockups/src/entries/app/operator/org/` draw the box in most switch states. The app in `src/shell/operator/AccountBox.tsx` also shows five states that no mockup draws. Their words are already in `switchCopy.ts`.
 - **Problem:** No mockup draws these states:
   - a switch build that waits for a running refresh, not a build

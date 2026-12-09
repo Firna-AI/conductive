@@ -26,7 +26,7 @@ it('runs a queued member build on the repaired account and makes its result curr
   images.env.PROVIDER_SWITCH = 'off'
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId ?? ''
+  const switchBuild = (await record.read())?.buildId ?? ''
   await db
     .prepare(
       "UPDATE settings SET install_script = 'echo member-change', revision = 2 WHERE org_id = ?",
@@ -41,7 +41,7 @@ it('runs a queued member build on the repaired account and makes its result curr
   })
   await assignBuildSnapshot(
     db,
-    hidden,
+    switchBuild,
     'legacy-new-image',
     SECONDARY_IMAGE_ACCOUNT,
   )
@@ -49,7 +49,7 @@ it('runs a queued member build on the repaired account and makes its result curr
     db,
     {
       state: 'succeeded',
-      job: await readBuildJob(db, org.id, hidden),
+      job: await readBuildJob(db, org.id, switchBuild),
     },
     TEST_TIME + 1000,
   )
@@ -57,7 +57,7 @@ it('runs a queued member build on the repaired account and makes its result curr
   await runImageAlarm(images, {
     orgId: org.id,
     software: SOFTWARE,
-    buildId: hidden,
+    buildId: switchBuild,
     nextAt: TEST_TIME + 2000,
   })
   expect(await record.read()).toMatchObject({ state: 'completed' })
@@ -80,10 +80,10 @@ it('resolves an ended switch inside member admission before pinning its account'
   const db = images.env.DB
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId ?? ''
+  const switchBuild = (await record.read())?.buildId ?? ''
   await assignBuildSnapshot(
     db,
-    hidden,
+    switchBuild,
     'admission-image',
     SECONDARY_IMAGE_ACCOUNT,
   )
@@ -91,7 +91,7 @@ it('resolves an ended switch inside member admission before pinning its account'
     db,
     {
       state: 'succeeded',
-      job: await readBuildJob(db, org.id, hidden),
+      job: await readBuildJob(db, org.id, switchBuild),
     },
     TEST_TIME + 1000,
   )
@@ -118,7 +118,7 @@ it.each(['promotion', 'admission'] as const)(
     const db = images.env.DB
     const record = await requestSwitch(fixture)
     await progressProviderSwitch(images, org.id)
-    const hidden = (await record.read())?.buildId ?? ''
+    const switchBuild = (await record.read())?.buildId ?? ''
     const input = {
       orgId: org.id,
       userId: user.id,
@@ -130,13 +130,13 @@ it.each(['promotion', 'admission'] as const)(
     // A missing retained result cannot resolve the switch account yet.
     await db
       .prepare('UPDATE image_builds SET operator_switch_id = NULL WHERE id = ?')
-      .bind(hidden)
+      .bind(switchBuild)
       .run()
     await db
       .prepare(
         "UPDATE image_builds SET state = 'failed', completed_at = ? WHERE id = ?",
       )
-      .bind(TEST_TIME + 1000, hidden)
+      .bind(TEST_TIME + 1000, switchBuild)
       .run()
     await db
       .prepare(

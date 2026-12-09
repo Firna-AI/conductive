@@ -20,13 +20,23 @@ export function buildOf(build: Build): Build {
 }
 
 /**
- * The result of a build that ended: its length, and whether it failed. A
+ * The result of a build: it runs, or its length and whether it failed. A
  * good build also shows the free storage that its image leaves.
  * `id` names the result for Mokly, such as the time of its build.
  */
 export function BuildResult(props: { build: Build; id: string }) {
   const { build } = props
   const name = `result-${props.id}`
+  if (build.result === 'running') {
+    return (
+      <statusText.Component
+        busy
+        label="Building"
+        moklyInstance={name}
+        tone="active"
+      />
+    )
+  }
   if (build.result === 'failed') {
     return (
       <statusText.Component
@@ -52,8 +62,9 @@ export function BuildResult(props: { build: Build; id: string }) {
 }
 
 /**
- * The builds of the computer that ended, newest first, each with its time
- * and result. It shows once a build has ended.
+ * The builds of the computer, newest first, each with its time and result.
+ * It shows once a build has ended, or while another update runs beside a
+ * build that waits for it.
  */
 export function BuildHistory(props: {
   builds: readonly Build[]
