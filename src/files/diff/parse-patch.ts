@@ -10,7 +10,31 @@ export type DiffRow =
   /** A git note, such as "\ No newline at end of file". */
   | { kind: 'note'; text: string }
 
-const hunkHeader = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/
+const hunkHeader = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
+
+/**
+ * The lines of a hunk header: the first old and new line, and the count of
+ * lines on each side. A count that the header leaves out is 1. A count of
+ * 0 gives the line before the hunk as its start, as Git writes it.
+ */
+export interface HunkRange {
+  oldStart: number
+  oldLength: number
+  newStart: number
+  newLength: number
+}
+
+/** The lines of a `@@` header, or null when it is not one. */
+export function hunkRange(header: string): HunkRange | null {
+  const match = hunkHeader.exec(header)
+  if (!match) return null
+  return {
+    oldStart: Number(match[1]),
+    oldLength: match[2] === undefined ? 1 : Number(match[2]),
+    newStart: Number(match[3]),
+    newLength: match[4] === undefined ? 1 : Number(match[4]),
+  }
+}
 
 /** The line that starts each section of a patch, one for each file. */
 const fileHeader = 'diff --git '
@@ -27,15 +51,24 @@ function patchLines(patch: string): string[] {
 }
 
 /**
- * Whether a patch deletes its file: Git writes a `deleted file mode` line
- * in the header of a deleted file. A type change, such as a file that
- * becomes a link, deletes the old entry and adds a new one at the same
- * path, so its second section also holds a `new file mode` line, and the
- * path still holds a file. Only a whole line of a section's header counts,
- * before the first hunk of that section. Each line of a hunk starts with
- * its sign, so no text of a file can read as such a line.
+ * The lines of a file text, as Git counts them: only LF parts them, a
+ * final LF starts no other line, and a carriage return at the end of a
+ * line does not show.
  */
-export function deletesFile(patch: string): boolean {
+export function textLines(text: string): string[] {
+  return patchLines(text).map((line) =>
+    line.endsWith('\r') ? line.slice(0, -1) : line,
+  )
+}
+
+/**
+ * Whether the header of a section of a patch adds or deletes its entry:
+ * Git writes a `new file mode` or a `deleted file mode` line there. Only a
+ * whole line of a section's header counts, before the first hunk of that
+ * section. Each line of a hunk starts with its sign, so no text of a file
+ * can read as such a line.
+ */
+function entryModes(patch: string): { created: boolean; deleted: boolean } {
   let deleted = false
   let created = false
   let inHunk = false
@@ -46,7 +79,27 @@ export function deletesFile(patch: string): boolean {
     else if (line.startsWith('deleted file mode ')) deleted = true
     else if (line.startsWith('new file mode ')) created = true
   }
-  return deleted && !created
+  return { created, deleted }
+}
+
+/**
+ * Whether a patch deletes its file. A type change, such as a file that
+ * becomes a link, deletes the old entry and adds a new one at the same
+ * path, so its second section also holds a `new file mode` line, and the
+ * path still holds a file.
+ */
+export function deletesFile(patch: string): boolean {
+  const modes = entryModes(patch)
+  return modes.deleted && !modes.created
+}
+
+/**
+ * Whether a patch adds or deletes an entry: an added file, a deleted file,
+ * or a change of type, which does both.
+ */
+export function changesEntry(patch: string): boolean {
+  const modes = entryModes(patch)
+  return modes.created || modes.deleted
 }
 
 /** The lines that the rows of a text diff add and remove. */
@@ -81,9 +134,9 @@ export function parsePatch(patch: string): DiffRow[] {
       continue
     }
     if (line.startsWith('@@')) {
-      const match = hunkHeader.exec(line)
-      oldLine = match ? Number(match[1]) : null
-      newLine = match ? Number(match[2]) : null
+      const range = hunkRange(line)
+      oldLine = range ? range.oldStart : null
+      newLine = range ? range.newStart : null
       inHunk = true
       rows.push({ kind: 'hunk', text: line })
       continue

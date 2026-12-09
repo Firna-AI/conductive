@@ -13,7 +13,7 @@ export function ActionButton(props: {
   children: string
   onPress: () => void
   icon?: LucideIcon
-  tone?: 'primary' | 'secondary'
+  tone?: 'primary' | 'secondary' | 'plain'
   busy?: boolean
 }) {
   const control = useControlSizes()

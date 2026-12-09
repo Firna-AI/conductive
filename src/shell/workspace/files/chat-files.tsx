@@ -141,7 +141,8 @@ export interface ChatFiles {
  * screen keeps them connected. It reads the skill lists of the workspace
  * for the list of `/` and the skill chips, and a press on a skill chip
  * opens its skill tab. A file, diff, or skill tab that leaves the saved
- * view, such as one that the user closed, forgets its kept scroll offset.
+ * view, such as one that the user closed, forgets its kept scroll offset,
+ * and a diff tab also its shown hidden lines.
  * An archived workspace has no files and no skills.
  */
 export function useChatFiles(
@@ -156,6 +157,10 @@ export function useChatFiles(
   const tabs = !archived && context.viewport !== 'phone'
   const labelOf = useTabLabels(context, tabs)
   const files = useKeptFilesWhile(context, !archived)
+  useFollowTabs(
+    files?.shownLines ?? null,
+    view ? filesTabsOf(view).map(scrollTabKey) : null,
+  )
   useFollowTabs(
     files?.scrollPlaces ?? null,
     view

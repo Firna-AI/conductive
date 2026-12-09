@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useLayoutEffect,
   useRef,
@@ -42,8 +43,17 @@ export interface ScrollAim {
   offset: (box: HTMLDivElement) => ScrollOffset | null
 }
 
-/** The input of a reader that scrolls, which ends a wait for a saved offset. */
-const readerInput = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+/**
+ * The input of a reader that scrolls or presses a control in the box, which
+ * ends a wait for a saved offset.
+ */
+const readerInput = [
+  'wheel',
+  'touchstart',
+  'pointerdown',
+  'keydown',
+  'click',
+] as const
 
 /**
  * The ref of the scroll box of `view`, such as `code` or `preview`, whose
@@ -125,4 +135,38 @@ export function useKeptScroll(
     element.scrollLeft = offset.left
   }, [aimKey])
   return box
+}
+
+/** A row of a box and its place on the screen before a change. */
+interface HeldRow {
+  row: HTMLElement
+  top: number
+}
+
+/** Scrolls `box` by the distance that the held row moved, while it holds the row. */
+function keepRowPlace(box: HTMLElement | null, held: HeldRow | null): void {
+  if (!box || !held || !box.contains(held.row)) return
+  const moved = held.row.getBoundingClientRect().top - held.top
+  if (moved !== 0) box.scrollTop += moved
+}
+
+/**
+ * Keeps a row of the scroll box of `useKeptScroll` at its place on the
+ * screen across a change of the content around it, such as lines that
+ * show over a pressed row. `hold` takes the row before the change. After
+ * the next render, the box scrolls by the distance that the row moved, and
+ * keeps the new offset as a scroll of the reader does. A row that the
+ * render removes keeps nothing.
+ */
+export function useHeldRow(
+  box: RefObject<HTMLDivElement | null>,
+): (row: HTMLElement | null) => void {
+  const held = useRef<HeldRow | null>(null)
+  useLayoutEffect(() => {
+    keepRowPlace(box.current, held.current)
+    held.current = null
+  })
+  return useCallback((row: HTMLElement | null) => {
+    held.current = row ? { row, top: row.getBoundingClientRect().top } : null
+  }, [])
 }

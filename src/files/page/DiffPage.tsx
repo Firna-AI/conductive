@@ -1,7 +1,9 @@
 import { useMemo, type ReactNode } from 'react'
 import { FileBox, FileDiff } from 'lucide-react'
 import type { FilesClient } from '../api/files-client'
+import { DiffLinesControl } from '../diff/DiffLinesControl'
 import { DiffView } from '../diff/DiffView'
+import { useDiffLines } from '../diff/use-diff-lines'
 import { changedLines, deletesFile, parsePatch } from '../diff/parse-patch'
 import { labelName, pageLabel } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
@@ -38,6 +40,10 @@ const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
  * Changes lists the path, its row gives the changed lines of the header
  * and the deletion, also while a placeholder shows. A path that Changes
  * leaves out takes both from its own diff reply.
+ *
+ * A text diff with gaps of hidden lines has buttons that show them, and
+ * Expand all or Collapse in its header, except while the page waits for
+ * its sandbox. The files store keeps the shown lines of a desktop tab.
  */
 export function DiffPage(props: {
   files: WorkspaceFiles
@@ -68,6 +74,7 @@ export function DiffPage(props: {
   const diff = state?.status === 'ready' ? state.value : null
   const label = pageLabel(snapshot, tab.path, 'diff', diff)
   const rows = useMemo(() => (diff ? parsePatch(diff.patch) : []), [diff])
+  const lines = useDiffLines(files.shownLines, diff, rows)
   const failed = state?.status === 'failed' ? state.error.kind : null
   // A binary diff has no new text for a file that exists either, so only
   // its patch header tells a deletion when Changes does not list the path.
@@ -76,7 +83,7 @@ export function DiffPage(props: {
     (changed
       ? changed.change === 'deleted'
       : diff?.binary === true && deletesFile(diff.patch))
-  const lines = changed ?? (diff && !diff.binary ? changedLines(rows) : null)
+  const counts = changed ?? (diff && !diff.binary ? changedLines(rows) : null)
   const download =
     placeholder ||
     failed === 'not-found' ||
@@ -86,6 +93,7 @@ export function DiffPage(props: {
       ? undefined
       : actions.download
   const newText = diff && !diff.binary ? diff.newContent : null
+  let linesControl: ReactNode = null
   let body: ReactNode = <Loading label="Opening the diff" />
   if (placeholder && !state) {
     body = placeholder
@@ -113,12 +121,22 @@ export function DiffPage(props: {
   } else if (diff) {
     body = (
       <DiffView
+        lines={
+          lines.gaps
+            ? { gaps: lines.gaps, shown: lines.shown, onShow: lines.onShow }
+            : undefined
+        }
         name={splitPath(tab.path).name}
         newContent={diff.newContent}
         oldContent={diff.oldContent}
         rows={rows}
       />
     )
+    if (lines.control && !placeholder) {
+      linesControl = (
+        <DiffLinesControl onPress={lines.onControl} state={lines.control} />
+      )
+    }
   }
   return (
     <LayoutRoot
@@ -135,13 +153,14 @@ export function DiffPage(props: {
         downloading={actions.downloading}
         diff
         meta={
-          lines ? (
-            <DiffStat added={lines.added} removed={lines.removed} />
+          counts ? (
+            <DiffStat added={counts.added} removed={counts.removed} />
           ) : undefined
         }
         navigation={props.navigation}
         onCopy={newText === null ? undefined : () => actions.copy(newText)}
         label={label}
+        lines={linesControl}
         onDownload={download}
         path={tab.path}
         status={actions.status}

@@ -30,8 +30,10 @@ const statusText: Readonly<Record<Exclude<ActionStatus, null>, string>> = {
  * the path, Download, the actions of a page in a frame, the line count or
  * the changed lines, Copy, and the view switch. Download shows only with a
  * handler. Copy without a handler is disabled. The real `path` chooses only
- * the icon. A narrow header, such as on a phone, moves the actions of a
- * page to a second line, at its end, so the path keeps its room.
+ * the icon. A diff with hidden lines has its `lines` control, Expand all
+ * or Collapse, after the changed lines. A narrow header, such as on a
+ * phone, moves the actions of a page to a second line, at its end, so the
+ * path keeps its room.
  */
 export function PageHeader(props: {
   path: string
@@ -42,6 +44,8 @@ export function PageHeader(props: {
   navigation: FilesNavigation
   back?: BackLink
   meta?: ReactNode
+  /** Expand all or Collapse of a diff with hidden lines. */
+  lines?: ReactNode
   onDownload?: () => void
   downloading: boolean
   onCopy?: () => void
@@ -101,6 +105,7 @@ export function PageHeader(props: {
           {props.status ? statusText[props.status] : ''}
         </span>
         {props.meta ? <span className={styles.meta}>{props.meta}</span> : null}
+        {props.lines}
         <IconButton
           icon={copied ? Check : Copy}
           label={copied ? 'Copied' : `Copy the text of ${name}`}

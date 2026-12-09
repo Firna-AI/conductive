@@ -1,20 +1,53 @@
 import { highlightLines, type Token } from '../code/highlight'
 import type { Language } from '../code/languages'
-import { splitLines } from '../model/file-text'
-import type { DiffRow } from './parse-patch'
+import { textLines, type DiffRow } from './parse-patch'
 
 /** A row that shows a line of the old file, the new file, or both. */
 type LineRow = Extract<DiffRow, { oldLine: number | null }>
 
+/** The lines of a whole file of a diff, as Git counts them, and their tokens. */
 interface Side {
   lines: readonly string[]
   tokens: readonly Token[][]
 }
 
+/** The language of a diff and the tokens of its whole old and new files. */
+export interface DiffSides {
+  language: Language
+  old: Side | null
+  new: Side | null
+}
+
 function sideOf(content: string | null, language: Language): Side | null {
   if (content === null) return null
-  const lines = splitLines(content)
+  const lines = textLines(content)
   return { lines, tokens: highlightLines(lines, language) }
+}
+
+/**
+ * The tokens of the whole old and new files of a diff, or null without a
+ * language. The lines part only at LF, as the line numbers of Git count
+ * them, so line `n` of a side is the line that the patch numbers `n`.
+ */
+export function diffSides(
+  language: Language | null,
+  oldContent: string | null,
+  newContent: string | null,
+): DiffSides | null {
+  if (!language) return null
+  return {
+    language,
+    old: sideOf(oldContent, language),
+    new: sideOf(newContent, language),
+  }
+}
+
+/** The tokens of line `line` of the new file, as a shown unchanged line. */
+export function newLineTokens(
+  sides: DiffSides | null,
+  line: number,
+): Token[] | null {
+  return sides?.new?.tokens[line - 1] ?? null
 }
 
 /**
@@ -77,29 +110,26 @@ function patchTokens(
 
 /**
  * Splits the text of each diff row into coloured tokens. Hunk and note
- * rows have no tokens. It reads the whole old and new files when the diff
- * has them, and the diff text for each row that they do not match. It
- * returns null without a language, and the rows then show as plain text.
+ * rows have no tokens. It reads the whole old and new files of `sides`
+ * when the diff has them, and the diff text for each row that they do not
+ * match. It returns null without sides, as without a language, and the
+ * rows then show as plain text.
  */
 export function highlightDiff(
   rows: readonly DiffRow[],
-  language: Language | null,
-  oldContent: string | null,
-  newContent: string | null,
+  sides: DiffSides | null,
 ): (Token[] | null)[] | null {
-  if (!language) return null
-  const oldSide = sideOf(oldContent, language)
-  const newSide = sideOf(newContent, language)
+  if (!sides) return null
   const result = rows.map((row) =>
     row.kind === 'hunk' || row.kind === 'note'
       ? null
-      : fileTokens(row, oldSide, newSide),
+      : fileTokens(row, sides.old, sides.new),
   )
   const missed = rows.some(
     (row, index) =>
       row.kind !== 'hunk' && row.kind !== 'note' && result[index] === null,
   )
   if (!missed) return result
-  const fallback = patchTokens(rows, language)
+  const fallback = patchTokens(rows, sides.language)
   return result.map((tokens, index) => tokens ?? fallback.get(index) ?? null)
 }

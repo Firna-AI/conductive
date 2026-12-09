@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Token } from '../code/highlight'
 import { languageOf } from '../code/languages'
-import { highlightDiff } from './highlight-diff'
+import { diffSides, highlightDiff } from './highlight-diff'
 import { parsePatch } from './parse-patch'
 
 const script = languageOf('form.ts')
@@ -15,7 +15,7 @@ it('colours a hunk inside a comment that opens above it from the whole files', (
   const oldContent = '/*\n a\n b\n*/\nconst x = 1\n'
   const newContent = '/*\n a\n c\n*/\nconst x = 1\n'
   const rows = parsePatch(['@@ -3,2 +3,2 @@', '- b', '+ c', ' */'].join('\n'))
-  const tokens = highlightDiff(rows, script, oldContent, newContent)
+  const tokens = highlightDiff(rows, diffSides(script, oldContent, newContent))
   expect(tokens?.map(kinds)).toEqual([
     null,
     'comment: b',
@@ -36,7 +36,7 @@ it('reads the diff text when the files are absent or do not match', () => {
       '\\ No newline at end of file',
     ].join('\n'),
   )
-  const tokens = highlightDiff(rows, script, null, 'other\n')
+  const tokens = highlightDiff(rows, diffSides(script, null, 'other\n'))
   expect(tokens?.map(kinds)).toEqual([
     null,
     'keyword:const|plain: a = |string:`one',
@@ -52,5 +52,7 @@ it('reads the diff text when the files are absent or do not match', () => {
 
 it('gives no tokens without a language', () => {
   const rows = parsePatch('@@ -1,1 +1,1 @@\n-a\n+b\n')
-  expect(highlightDiff(rows, languageOf('notes'), 'a\n', 'b\n')).toBeNull()
+  expect(
+    highlightDiff(rows, diffSides(languageOf('notes'), 'a\n', 'b\n')),
+  ).toBeNull()
 })

@@ -1,7 +1,5 @@
 # Hidden lines of a diff
 
-Status: the gap buttons, the shown lines, and Expand all of this page are not built yet. [Milestone 3 of the hidden-lines plan](../../plans/diff-hidden-lines.md#milestone-3-show-the-hidden-lines-in-the-app) builds them.
-
 This page belongs to [Files and changes](workspace-tools.md#files-and-changes).
 It states how a diff tab shows the unchanged lines that the patch of Git
 leaves out. Files and changes states how a diff tab opens, its syntax

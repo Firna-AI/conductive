@@ -1,4 +1,7 @@
-import { addressFormDiff } from '../../../docs/mockups/src/fixtures/fileContents'
+import {
+  addressFormDiff,
+  addressFormSource,
+} from '../../../docs/mockups/src/fixtures/addressFormDiff'
 
 /** Development samples. The README follows the mockup's rendered README. */
 export const readme = `# Storefront
@@ -55,17 +58,31 @@ npx playwright test
 \`\`\`
 `
 
-function sideOf(kind: 'added' | 'removed'): string {
-  return addressFormDiff
-    .flatMap((hunk) => hunk.lines)
-    .filter((line) => line.kind === 'context' || line.kind === kind)
-    .map((line) => line.text)
-    .join('\n')
+/**
+ * The old text of the mockup's AddressForm.tsx: its whole new text with
+ * each hunk turned back, so the hunks fit both texts and the diff has gaps
+ * of hidden lines.
+ */
+function oldAddressText(): string {
+  const lines = addressFormSource.split('\n')
+  const old: string[] = []
+  let next = 1
+  for (const hunk of addressFormDiff) {
+    old.push(...lines.slice(next - 1, hunk.start.new - 1))
+    next = hunk.start.new
+    for (const line of hunk.lines) {
+      if (line.kind === 'hunk') continue
+      if (line.kind !== 'added') old.push(line.text)
+      if (line.kind !== 'removed') next += 1
+    }
+  }
+  old.push(...lines.slice(next - 1))
+  return old.join('\n')
 }
 
-/** The new and the old side of the mockup's AddressForm.tsx diff. */
-export const addressForm = sideOf('added')
-export const oldAddressForm = sideOf('removed')
+/** The new and the old text of the mockup's AddressForm.tsx diff. */
+export const addressForm = addressFormSource
+export const oldAddressForm = oldAddressText()
 
 /** The mockup's AddressForm.tsx hunks as a unified patch. */
 export const addressFormPatch = addressFormDiff

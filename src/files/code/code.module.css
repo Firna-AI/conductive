@@ -70,6 +70,33 @@
   white-space: pre;
 }
 
+/*
+ * The row of a gap of hidden lines in a diff: its buttons fill the two
+ * line-number columns and the sign column, and its text lines up with the
+ * code. The buttons take the control height: 26 px, and 40 px on a phone.
+ * Select all and a copy leave the row out, as they leave out the line
+ * numbers.
+ */
+.gap {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+  padding: 1px 16px 1px 0;
+  user-select: none;
+}
+
+.gapButtons {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 2px;
+  width: calc(2 * max(42px, calc(var(--number-digits, 2) * 1ch + 16px)) + 16px);
+}
+
+.gapText {
+  white-space: pre;
+}
+
 .note {
   padding: 0 16px;
   color: var(--ui-muted);

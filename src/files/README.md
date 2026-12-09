@@ -9,7 +9,10 @@ An image file, which is a PNG, JPEG, GIF, WebP, or SVG file, opens as a
 picture, which zooms and expands. An SVG file also has a switch to its
 source. An HTML file opens its page in a frame
 from the files preview of the workspace. A changed file opens its unified
-diff, with the same syntax colours. A code block of rendered Markdown
+diff, with the same syntax colours. The diff opens with the hunks of Git,
+and buttons on each gap of hidden unchanged lines show them, 20 at a
+time, as [Hidden lines of a diff](../../docs/protocol/diff-hidden-lines.md)
+says. Expand all in the header shows the whole file. A code block of rendered Markdown
 takes the same colours from its fence label. A skill tab shows the text
 of one skill with the parts of a file page, as [The screens](screens.md)
 says. The requirements are in
@@ -163,6 +166,16 @@ place of the reader. The hook is the one owner of the scroll of its box.
 The offsets live in a `TabPlaces` store of the web app, in
 `src/app/tab-places.ts`, and the chat files of the workspace screen give it
 each list of the file, diff, and skill tabs through `useFollowTabs`.
+
+A diff tab also keeps its shown hidden lines, in
+`WorkspaceFiles.shownLines`, by the same tab keys, and forgets them at a
+close in the same way. `useDiffLines` of `diff/use-diff-lines.ts` reads
+them inside the `KeptScroll` context. Outside it, such as on a phone, the
+page keeps them while it shows. A gap press can add lines over the pressed
+row, so `DiffView` takes `useHeldRow` of `ui/kept-scroll.ts`, which
+scrolls the box by the distance that the row moved after the render. A
+click in a box also ends the wait for a kept offset, as other input of the
+reader does.
 `ui/kept-scroll.dom.test.tsx`
 tests the hook, and `TabScroll.test.tsx` of the
 [workspace files](../shell/workspace/files/) tests the tabs of the

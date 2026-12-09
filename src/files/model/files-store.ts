@@ -1,6 +1,7 @@
 import type { FilesClient } from '../api/files-client'
 import { TabPlaces } from '../../app/tab-places'
 import type { ScrollOffset } from '../ui/kept-scroll'
+import type { ShownLines } from '../diff/shown-lines'
 import type { StreamEnvelope } from '../api/parse-events'
 import {
   noFailedRepairs,
@@ -34,6 +35,11 @@ export class WorkspaceFiles {
    * view, which stays while the app keeps the store. A reload forgets it.
    */
   readonly scrollPlaces = new TabPlaces<ScrollOffset>()
+  /**
+   * The shown hidden lines of each diff tab, beside its scroll offset, by
+   * the same tab keys. A reload forgets them.
+   */
+  readonly shownLines = new TabPlaces<ShownLines>()
   private readonly stream: FilesStream
   private sync: FilesSync = emptySync
   private snapshot: FilesSnapshot = {

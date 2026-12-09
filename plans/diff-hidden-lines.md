@@ -82,6 +82,24 @@ Mockup calls, 9 December 2026, from Milestone 1:
     `@@` row stays, without buttons, as Git shows it, also when the whole
     file shows. An added file is such a hunk.
 
+Implementation calls, 9 December 2026, from Milestone 3:
+
+17. A new diff keeps the down lines of a gap while a gap starts at the
+    same new line, and the up lines while a gap ends at the same new line,
+    each clamped to the new gap. After Expand all, every line of each new
+    diff shows until Collapse.
+18. The view shows gap buttons only when the rows of each hunk match its
+    header and the old and new texts, line by line, and the gap sizes of
+    both sides agree. Otherwise it shows only the hunks of Git, so a shown
+    line is never a wrong line.
+19. Show all of the gap above the first hunk shows the lines from below,
+    as up does. Show all of another gap shows them from above.
+20. The files store keeps the shown lines only inside the kept-scroll
+    context of a desktop tab, as it keeps the scroll offset. A phone page
+    keeps them while it shows.
+21. When the box cannot scroll far enough, such as a short diff, the
+    pressed row moves by the rest of the distance.
+
 Contract owners:
 
 - [Workspace tools](../docs/protocol/workspace-tools.md#files-and-changes)
@@ -133,27 +151,27 @@ Tags: ui
 
 Depends on: 2
 
-- [ ] Read the hunk lengths and build the gaps from the patch and the
+- [x] Read the hunk lengths and build the gaps from the patch and the
       texts, with unit tests.
-- [ ] Keep the shown ranges of each diff tab in the files store, beside
+- [x] Keep the shown ranges of each diff tab in the files store, beside
       the kept scroll offset.
-- [ ] Draw the gap buttons and the shown lines in `DiffView`, with their
+- [x] Draw the gap buttons and the shown lines in `DiffView`, with their
       syntax colours, as design calls 13, 14, and 16 and the mockup
       `DiffView` in `docs/mockups/src/components/files/` give.
-- [ ] Add Expand all and Collapse to the diff page header, as design call
+- [x] Add Expand all and Collapse to the diff page header, as design call
       15 gives.
-- [ ] Keep the pressed row in place after a press on up or down.
-- [ ] Add DOM tests for the buttons, Expand all, Collapse, and the kept
+- [x] Keep the pressed row in place after a press on up or down.
+- [x] Add DOM tests for the buttons, Expand all, Collapse, and the kept
       state across a tab switch.
-- [ ] Update `src/files/README.md`, its summary and "Kept scroll
+- [x] Update `src/files/README.md`, its summary and "Kept scroll
       offsets", and `src/files/screens.md`, `DiffPage`, with the gap
       buttons, Expand all, and the kept shown lines.
-- [ ] Add the gap buttons and Expand all to "Inspect changes" of the
+- [x] Add the gap buttons and Expand all to "Inspect changes" of the
       public guide `src/marketing/docs/files-and-changes.md`, by the rules
       of `docs/protocol/website-docs.md`.
-- [ ] Remove the status line of Milestone 3 from
+- [x] Remove the status line of Milestone 3 from
       `docs/protocol/diff-hidden-lines.md`.
-- [ ] Check the diff tab in a browser on the Files development page, on
+- [x] Check the diff tab in a browser on the Files development page, on
       desktop and on a phone width. Save screenshots under
       `.context/diff-hidden-lines/`.
 
@@ -161,7 +179,8 @@ Depends on: 2
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests and `npm run check`.
+- [x] Run the targeted tests and `npm run check`.
+      Log: `.context/diff-hidden-lines/gate.log`.
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,

@@ -31,7 +31,7 @@ export const devTextFiles: ReadonlyMap<string, string> = new Map([
   ['README.md', samples.readme],
   ['docs/README.md', samples.readme],
   ['src/app/checkout/useAddressAutocomplete.ts', `${autocompleteHook}\n`],
-  ['src/app/checkout/AddressForm.tsx', `${samples.addressForm}\n`],
+  ['src/app/checkout/AddressForm.tsx', samples.addressForm],
   ['src/app/layout.tsx', samples.layout],
   ['tests/checkout/address.test.ts', samples.addressTest],
   ['next.config.ts', samples.nextConfig],

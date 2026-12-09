@@ -71,6 +71,20 @@ screen, its props, and the services that the shell passes to it.
   line, as a change of type gives both. Each section of the patch starts at
   its `diff --git` line, and only the whole header lines of a section, before
   its first hunk, count, so no text of the file reads as a header.
+  A text diff with gaps of hidden unchanged lines gives `DiffView` the
+  gaps and their shown lines, and its header gets `DiffLinesControl`:
+  Expand all, or Collapse when every line shows, as an icon alone on a
+  phone. `diffGaps` of `diff/diff-gaps.ts` reads the gaps from the hunk
+  headers and the lines of `oldContent` and `newContent`, split only at
+  LF. An added, deleted, or binary file, a change of type, a diff without
+  hunks, and rows that do not match the texts get no gaps, so the page
+  shows only the hunks of Git. `diff/shown-lines.ts` gives the steps of
+  20 lines, Expand all, and the shown lines that a new diff keeps: down
+  lines stay while a gap starts at the same new line, up lines while it
+  ends there, and every line after Expand all. `viewRows` of
+  `diff/diff-rows.ts` builds the rows. The row of a gap keeps the `@@`
+  text, with its buttons in `GapRow`, and goes when the whole gap shows.
+  The page has no Expand all while its `placeholder` is set.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell
   gives it the read of the text, the description from the skills list,

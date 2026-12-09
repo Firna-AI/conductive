@@ -239,6 +239,13 @@ Use a double-click to keep a temporary tab there.
 
 The diff shows syntax colours, as a file does.
 
+The diff opens with the changed lines and a few lines around them.
+The buttons on the row of hidden lines show 20 more lines up or down.
+When 20 or fewer lines stay hidden, one button shows them all.
+Select **Expand all** in the header to show the whole file.
+Select **Collapse** to show only the changed lines again.
+A tab keeps the lines it shows while you look at another tab.
+
 The base branch is the branch that the workspace's work targets.
 A workspace you create targets the branch you select in **New workspace**.
 You can choose the default branch as the target instead.
