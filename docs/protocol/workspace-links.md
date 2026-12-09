@@ -179,7 +179,7 @@ doc gives the rules of the other links in chat text. The
 - The field holds plain text and chips: workspace chips, the chips of
   [files and folders](file-mentions.md#chips-of-files-and-folders), and
   the chips of attached files, as
-  [The chip in the field](message-attachments.md#the-chip-in-the-field)
+  [The chip in the field](message-field-files.md#the-chip-in-the-field)
   says. A paste of formatted text keeps only its text.
 - An address that is not a chip stays text in the field. Reason: a press in
   the field places the caret, as in other text.

@@ -207,7 +207,8 @@ branch that is not the default branch.
 - A create call of an agent can give the workspace a name, as
   [Create and list calls](agent-tools.md#create-and-list-calls) says.
 - [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
-  says how a title from the first message then names the workspace.
+  says how a title from the first message, or from a later message, then
+  names the workspace.
 
 ## A failed first start
 

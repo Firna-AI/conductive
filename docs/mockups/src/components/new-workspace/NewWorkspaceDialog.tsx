@@ -160,8 +160,8 @@ export type NewWorkspaceDialogProps = {
    */
   notices?: ReactNode
   /**
-   * The message has text, and it waits for no agent login and no
-   * repository. Create is then on, once each file is uploaded.
+   * The message has text or a file, and it waits for no agent login and
+   * no repository. Create is then on, once each file is uploaded.
    */
   ready: boolean
   /**

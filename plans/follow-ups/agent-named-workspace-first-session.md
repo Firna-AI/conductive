@@ -26,5 +26,6 @@
 - **Left out:** The title model names the first session also when the workspace has a name: this costs a model call for a name that the agent already gave, and the tab and the list then show two different names.
 - **Wider fix:** None. The create call is the only way to name a workspace when it starts, so the problem has one path.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/workspace-title-from-files.md`, same area: a workspace whose first message holds only files also stays Untitled.
 - **Recommendation:** A. The tab and the workspace list then show the same name, as they do for a name from the title model.
 - **Action:** ask the user, because no protocol doc says what this tab shows, and each option that changes it adds a requirement.

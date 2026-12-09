@@ -46,7 +46,8 @@ The New workspace page and dialog show the same chips in the task, as
 `drop` variant of `app/new-workspace/dialog/files` has the sketch over the
 dialog: the whole card is its message box, so its full border shows the
 drop state. Its phone view is the New workspace page, with the caret where
-a pick goes.
+a pick goes. The `only-files` variant of each of the two entries has a
+first message of only the two uploaded chips, with Send or Create on.
 `app/file-mentions/chips/attached-file` has the pointer over an attached
 file in the text, where a × takes the place of its icon.
 

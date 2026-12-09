@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-20, from branch `calummoore/follow-up-a-waiting-request-hides-nj94`, in the docs work for the follow-up item "A waiting request hides Starting from the app".
-- **Location:** `docs/protocol/secret-requests.md`, the sections "Temporary values" at line 189 and "Mixed requests" at line 230. `docs/protocol/workspace-life.md`, the section "Removed workspaces" at line 209. `docs/architecture/protocol-docs.md:53-58` and `docs/architecture/protocol-docs-workspaces.md:46-48`, the index entries of the two docs.
+- **Location:** `docs/protocol/secret-requests.md`, the sections "Temporary values" at line 192 and "Mixed requests" at line 233. `docs/protocol/workspace-life.md`, the section "Removed workspaces" at line 209. `docs/architecture/protocol-docs.md:53-58` and `docs/architecture/protocol-docs-workspaces.md:46-48`, the index entries of the two docs.
 - **Reason:** The branch that found it adds one rule to each doc and keeps a narrow scope, and the split moves sections that the branch does not change.
 
 - **Terms:**
@@ -17,9 +17,9 @@
   - On 2026-11-20, the rule that Starting shows over needs input touched both docs. `docs/protocol/secret-requests.md` went from 282 to 291 lines. `docs/protocol/workspace-life.md` went from 286 to 288 lines.
   - That branch split neither doc, because the orchestrator of that work kept its scope to the rule.
   - Each doc already moved parts to linked pages, and it keeps a stub section for each part. `secret-requests.md` has stubs for "Late requests" and "Late answers", which link to `docs/protocol/secret-late-answers.md`. `workspace-life.md` has stubs for "Create a workspace", "Stop and resume", "Restart the software", and "Continue".
-  - In `secret-requests.md`, "Temporary values" runs from line 189 to line 229, and "Mixed requests" from line 230 to line 240. Together they hold 52 lines on one topic: the values that a member types into a request.
+  - In `secret-requests.md`, "Temporary values" runs from line 192 to line 232, and "Mixed requests" from line 233 to line 243. Together they hold 52 lines on one topic: the values that a member types into a request.
   - Two docs link to `secret-requests.md#temporary-values`: `docs/protocol/secrets.md:40` and `docs/protocol/secret-variables.md:42`. No file links to `secret-requests.md#mixed-requests`.
-  - In `workspace-life.md`, "Removed workspaces" runs from line 209 to line 281. Its 73 lines hold one topic: an archived workspace after the end of its Restore, with decisions 518 to 522.
+  - In `workspace-life.md`, "Removed workspaces" runs from line 214 to line 286. Its 73 lines hold one topic: an archived workspace after the end of its Restore, with decisions 518 to 522.
   - 17 files outside `workspace-life.md` link to `workspace-life.md#removed-workspaces`: 11 in `docs/`, 4 in `src/`, 1 in `worker/`, and 1 in `tools/`. The doc itself links to it at lines 147 and 197.
   - "Removed workspaces" links to `#archive` of its own doc at lines 216 and 267. Its five other links name other pages in `docs/protocol/`, so they still work from a new page in the same folder.
 - **Problem:** Both docs pass the length target by about 40 lines. The touch on 2026-11-20 split neither doc.
@@ -31,6 +31,6 @@
 - **Left out:** Shortening the text in place, because each sentence holds a requirement or its reason, and the always-on rules forbid compacting text to meet a limit. Changing nothing, because it breaks the length rule. A move without stub sections, because each old link would then need a change in the same commit.
 - **Wider fix:** None. The length rule of the `documentation` skill is already in force. A length check for Markdown would be a new gate, and only the user can add one.
 - **Previous examples:** Commit `4ff3a95a2` moved the late requests of `secret-requests.md` to `docs/protocol/secret-late-answers.md`. Commit `eaf5e458f` added `docs/protocol/stop-and-resume.md`, and commit `6c93671fd` added `docs/protocol/restart-the-software.md`. `workspace-life.md` keeps a stub section for each. `plans/follow-ups/github-banner-doc-length.md` records the same problem for another protocol doc. A third item, for the agent instructions doc, closed with commit `aa1f344ee`.
-- **Related:** `plans/follow-ups/image-tool-docs-over-length.md` can move the "Access and security" entries of the protocol docs index, with the "Secret requests" entry, to a child page. The branch that runs second must add the new page at the new place of that entry.
+- **Related:** `plans/follow-ups/image-tool-docs-over-length.md` can move the "Access and security" entries of the protocol docs index, with the "Secret requests" entry, to a child page. The branch that runs second must add the new page at the new place of that entry. `plans/follow-ups/protocol-docs-index-generated.md`, same manual step: a generated index would add the index entry of the split page.
 - **Recommendation:** A. Each move takes one self-contained topic, and the stub sections keep every old link working with no other edit.
 - **Action:** fix after merge, apply A, because the split changes no requirement and the branch that found it kept a narrow scope.

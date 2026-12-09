@@ -11,9 +11,10 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
     list(
       text`Cloudflare runs ${productName} and stores its data.
         If a workspace has no name, Cloudflare's AI model service can
-        write a short name from the text of its first message.
-        For that request, ${productName} removes each path mention of an
-        image attached to that message. It replaces each path mention of
+        write a short name from the text of its first message. When that
+        message has no text beside its files, the service uses the text of
+        a later message. For that request, ${productName} removes each path
+        mention of an image attached to that message. It replaces each path mention of
         another attached file with the file's original name. The model
         requests and answers of the agents pass through ${productName} on
         Cloudflare. Agent settings
@@ -27,8 +28,9 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         that name and address. Each workspace branch name starts with the
         GitHub login of the workspace owner. It can also hold a short form
         of the workspace name, which can come from the text of the first
-        message. A push sends the branch name to GitHub, and each reader of
-        the repository sees it. The merge queue asks GitHub to change pull
+        message or of a later message, as the Cloudflare item says. A push
+        sends the branch name to GitHub, and each reader of the repository
+        sees it. The merge queue asks GitHub to change pull
         request targets, update stacks, rebase branches, and merge pull
         requests. For cleanup of its GitHub stack, the queue can use the
         GitHub token of the member whose action caused an entry to leave.
