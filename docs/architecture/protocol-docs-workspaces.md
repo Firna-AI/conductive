@@ -108,6 +108,9 @@ protocol docs.
   - [Pictures in file tabs](../protocol/file-pictures.md): the PNG, JPEG,
     GIF, and WebP files that a file tab shows as a picture, the zoom bar,
     the expanded view, and the cases that show no picture.
+  - [Hidden lines of a diff](../protocol/diff-hidden-lines.md): the gaps
+    of unchanged lines around the hunks of a diff tab, their buttons,
+    Expand all and Collapse, and the shown lines that a tab keeps.
   - [File reports](../protocol/file-reports.md): the limits, the listed
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's

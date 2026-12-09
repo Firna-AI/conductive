@@ -46,7 +46,10 @@ Design calls, 9 December 2026, the orchestrator's calls:
 6. The shown lines of a tab live in the files store beside its kept scroll
    offset, so that a tab switch restores both. A new diff reply keeps the
    shown ranges when they still fit the new gaps.
-7. After an expand up, the pressed row keeps its place on the screen.
+7. After a press on a gap button, up or down, the pressed row keeps its
+   place on the screen. The call first named only up. Milestone 1 showed
+   that the lines of down go above the row, so down moves the row too.
+   Call changed on 9 December 2026.
    `useKeptScroll` owns the scroll of the box, so the change goes there.
 8. The texts split only at line feeds, as `parse-patch.ts` does, with a
    trailing carriage return removed from each line.
@@ -81,7 +84,11 @@ Mockup calls, 9 December 2026, from Milestone 1:
 
 Contract owners:
 
-- [Workspace tools](../docs/protocol/workspace-tools.md#files-and-changes).
+- [Workspace tools](../docs/protocol/workspace-tools.md#files-and-changes)
+  and its page
+  [Hidden lines of a diff](../docs/protocol/diff-hidden-lines.md), which
+  holds the requirements of this plan. The requirements went to a new page
+  because "Files and changes" was at the length target of a protocol doc.
 - The [Files README](../src/files/README.md) and
   [Files screens](../src/files/screens.md).
 
@@ -108,12 +115,17 @@ control, on desktop and on a phone.
 
 Depends on: 1
 
-- [ ] Update `docs/protocol/workspace-tools.md`, "Files and changes", with
+- [x] Update `docs/protocol/workspace-tools.md`, "Files and changes", with
       the gap buttons and Expand all, with a status line that links
-      Milestone 3.
-- [ ] Read the public guides in `src/marketing/docs/` and the legal pages.
-      Update each sentence that restates the diff view.
-- [ ] Update `src/files/README.md` and `src/files/screens.md`.
+      Milestone 3. The requirements are on the new linked page
+      `docs/protocol/diff-hidden-lines.md`, which has the status line, and
+      `docs/architecture/protocol-docs-workspaces.md` lists it.
+- [x] Read the public guides in `src/marketing/docs/` and the legal pages.
+      Update each sentence that restates the diff view. No sentence became
+      wrong, so none changed.
+- [x] Move the update of `src/files/README.md` and `src/files/screens.md`
+      to Milestone 3. A README describes the code that exists, with no
+      plan link or status line, as the `documentation` skill says.
 
 ## Milestone 3: Show the hidden lines in the app
 
@@ -130,10 +142,17 @@ Depends on: 2
       `DiffView` in `docs/mockups/src/components/files/` give.
 - [ ] Add Expand all and Collapse to the diff page header, as design call
       15 gives.
-- [ ] Keep the pressed row in place after an expand up.
+- [ ] Keep the pressed row in place after a press on up or down.
 - [ ] Add DOM tests for the buttons, Expand all, Collapse, and the kept
       state across a tab switch.
-- [ ] Remove the status line of Milestone 3 from the protocol doc.
+- [ ] Update `src/files/README.md`, its summary and "Kept scroll
+      offsets", and `src/files/screens.md`, `DiffPage`, with the gap
+      buttons, Expand all, and the kept shown lines.
+- [ ] Add the gap buttons and Expand all to "Inspect changes" of the
+      public guide `src/marketing/docs/files-and-changes.md`, by the rules
+      of `docs/protocol/website-docs.md`.
+- [ ] Remove the status line of Milestone 3 from
+      `docs/protocol/diff-hidden-lines.md`.
 - [ ] Check the diff tab in a browser on the Files development page, on
       desktop and on a phone width. Save screenshots under
       `.context/diff-hidden-lines/`.

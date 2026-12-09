@@ -114,6 +114,8 @@ decision of the change that reads Markdown with one parser, as
 - A press on a changed file opens its diff against the base branch. The
   diff opens in the temporary tab, as a file does. The diff shows the
   syntax colours of the file, as code does.
+- [Hidden lines of a diff](diff-hidden-lines.md) states how a diff tab
+  shows the unchanged lines between and around the hunks of Git.
 - A new temporary tab opens at the end of the tab row of the centre column.
   A replaced one keeps its place, as
   [The tab row](agents-and-sessions.md#the-tab-row) says.
