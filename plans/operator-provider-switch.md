@@ -538,6 +538,13 @@ each one.
   and 6.
 - The `waiting` variant starts from Done after an add, and its wait rests
   on the design call of 8 December 2026. Review finding 7.
+- Review finding 1, chosen by the user on 9 December 2026 as option A,
+  as recommended: each build in the builds reply that takes no saved
+  changes, such as a switch build, carries `takesSavedChanges: false`.
+  The repository notice then does not count it as a running build, so a
+  waiting repository waits for the next build. The other options were an
+  added build after a switch build (B), which reruns saved settings that
+  just failed, and a wait state that the Worker computes (C, Large).
 - The mockups add `app/org-settings/cloud-computer/building/switching` for
   that case. The `ended` variant moves to Firna, an org with no good
   build, where no switch build follows. Review finding 2.
@@ -679,12 +686,12 @@ The first pull request shipped the switch with the Worker variable
 
 Depends on: every other milestone
 
-- [ ] Run the targeted switch tests and `npm run check`.
-- [ ] Commit and push.
-- [ ] Review the diff against `origin/main` with the `implementation-review` skill, and apply the fix rule.
+- [x] Run the targeted switch tests and `npm run check`. The static part passed. The full Vitest suite times out on this 4-CPU machine, and each failed file passed alone, as the pull request says.
+- [x] Commit and push.
+- [x] Review the diff against `origin/main` with the `implementation-review` skill, and apply the fix rule. Two rounds ran. Findings 2 to 7 are fixed. Finding 1 is fixed with the user's answer of 9 December 2026.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the plan".
 - [ ] Open the pull request.
 
 ## Post-merge follow-up (non-blocking)
 
-- [ ] Switch a test org from `boat` to `e2b` on production. Check that a new workspace starts on `e2b` and that an old workspace still resumes on `boat`.
+- [ ] Switch a test org from `boat` to `e2b` on production. The follow-up item `plans/follow-ups/provider-switch-deployed-smoke-test.md` holds this task. Check that a new workspace starts on `e2b` and that an old workspace still resumes on `boat`.

@@ -17,7 +17,8 @@ import { BUILD_STORAGE_COLUMNS } from './image-storage'
 export const BUILD_READ_COLUMNS = `id, org_id AS orgId, kind, state, started_at AS startedAt,
   completed_at AS completedAt, CASE WHEN completed_at IS NULL THEN NULL
   ELSE completed_at - started_at END AS durationMs, error, ${BUILD_STORAGE_COLUMNS},
-  ${buildRequestedColumn('image_builds')} AS buildRequested`
+  ${buildRequestedColumn('image_builds')} AS buildRequested,
+  operator_switch_id AS operatorSwitchId`
 
 /** D1 batches keep the completion state and the last log in one snapshot. */
 export async function readBuildSnapshot(

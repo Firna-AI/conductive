@@ -11,7 +11,7 @@ import {
 
 const fixtureForTest = setupBackendTests()
 
-it('shows running, failed, and successful switch builds in member history', async () => {
+it('shows running, failed, and successful switch builds in member history, marked as builds that take no saved changes', async () => {
   const fixture = fixtureForTest()
   for (const [index, state] of (
     ['running', 'failed', 'succeeded'] as const
@@ -24,11 +24,17 @@ it('shows running, failed, and successful switch builds in member history', asyn
     })
   }
   const history = await readBuildHistory(fixture.images.env.DB, fixture.org.id)
-  expect(history.builds.map(({ id, state }) => ({ id, state }))).toEqual([
-    { id: 'switch-succeeded', state: 'succeeded' },
-    { id: 'switch-failed', state: 'failed' },
-    { id: 'switch-running', state: 'running' },
-    { id: 'published-image', state: 'succeeded' },
+  expect(
+    history.builds.map(({ id, state, takesSavedChanges }) => ({
+      id,
+      state,
+      takesSavedChanges,
+    })),
+  ).toEqual([
+    { id: 'switch-succeeded', state: 'succeeded', takesSavedChanges: false },
+    { id: 'switch-failed', state: 'failed', takesSavedChanges: false },
+    { id: 'switch-running', state: 'running', takesSavedChanges: false },
+    { id: 'published-image', state: 'succeeded', takesSavedChanges: undefined },
   ])
   expect(history.currentImageBuildId).toBe('published-image')
 })

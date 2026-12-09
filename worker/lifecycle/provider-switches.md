@@ -145,7 +145,10 @@ Ordinary image cleanup and refresh scheduling continue.
 ## Member reads
 
 `readBuildHistory` and `readBuildSnapshot` return switch builds as any
-build of the org, with their logs. SSE uses the snapshot reader. The
+build of the org, with their logs. SSE uses the snapshot reader.
+`readBuildRow` sets `takesSavedChanges: false` on each switch build, so
+that the repository notice does not count it as a build that adds a
+waiting repository. The
 current build is the published image pointer, also when it names a switch
 build. A Worker from before this rule leaves switch rows out of its reads.
 
