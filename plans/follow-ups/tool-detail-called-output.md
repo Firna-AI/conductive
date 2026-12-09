@@ -12,7 +12,7 @@
   - **Tool detail:** the `detail` field of a tool call in a chat event, the type `ToolCall` in `src/shared/chat-events.ts`. It holds at most 64 KiB, and `omittedDetailBytes` counts the part that the runner cut.
 - **Background:**
   - The runner maps each tool call of Claude and of Codex with `mapTool` in `runner/sdk-helper/src/providers/tool.ts`.
-  - `mapTool` puts the `description` argument of the call into `detail`, such as "Run the tests". It sends no output of the tool. A tool result changes only the state of the call, in `runner/sdk-helper/src/providers/claude-events.ts`.
+  - `mapTool` puts the `description` argument of the call into `detail`, such as "Run the tests". It sends no output of the tool. A tool result changes only the state of the call, in `ClaudeCalls.result` in `runner/sdk-helper/src/providers/claude-calls.ts`. A call whose task runs in the background keeps the state running at its result, until its task ends.
   - The comment of `TOOL_DETAIL_MAX_BYTES` says that "A 64 KiB excerpt keeps tool output below the event budget".
   - `docs/protocol/chat-and-events.md` says that the line of a fold shows "the total size of the output that the runner left out".
   - The chat says "1.2 MB left out" for one call and "1.2 MB of output left out" for a run, from `leftOutOfCall` and `leftOutOfRun` in `src/ui/components/chat/lostCopy.ts`.

@@ -10,6 +10,7 @@ import type { AgentSkill } from './generated/AgentSkill'
 import type { GitHubBanner } from './github'
 import { movedBaseLabel } from './moved-base-label'
 import type { ChatEvent } from './chat-events'
+import { filterTool } from './tool-fields'
 import type {
   ChangeRepositoryResponse,
   ContinueWorkspaceResponse,
@@ -268,14 +269,7 @@ export function filterOutput(
   if (event.type === 'assistant.delta' || event.type === 'assistant.completed')
     return { ...event, text: text(event.text) }
   if (event.type === 'tool.updated')
-    return {
-      ...event,
-      tool: {
-        ...event.tool,
-        target: text(event.tool.target),
-        detail: event.tool.detail === null ? null : text(event.tool.detail),
-      },
-    }
+    return { ...event, tool: filterTool(event.tool, text) }
   if (event.type === 'turn.completed')
     return {
       ...event,

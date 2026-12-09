@@ -103,6 +103,29 @@ it('reads exact positive omission counts from browser event envelopes', () => {
   }
 })
 
+it('keeps the progress of a call, and reads a call without a progress that it cannot read', () => {
+  const progress = { steps: 14, activity: 'Read', startedAt: 9, endedAt: null }
+  const withProgress = (value: unknown) => ({
+    ...tool,
+    tool: { ...tool.tool, progress: value },
+  })
+  const read = (value: unknown) =>
+    readEnvelope(envelope(withProgress(value))).event
+  const kept = [progress, { ...progress, activity: null, endedAt: 12 }]
+  const dropped = [
+    undefined,
+    null,
+    { ...progress, steps: 0.5 },
+    { ...progress, activity: 7 },
+    { ...progress, startedAt: -1 },
+    { ...progress, endedAt: undefined },
+  ]
+  expect({ kept: kept.map(read), dropped: dropped.map(read) }).toEqual({
+    kept: kept.map(withProgress),
+    dropped: dropped.map(() => tool),
+  })
+})
+
 it('keeps repository note labels and ignores missing or unreadable optional labels', () => {
   const { workspace } = workspaceFixtures().created
   const event = {

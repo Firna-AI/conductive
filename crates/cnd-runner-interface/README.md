@@ -19,6 +19,11 @@ current repository of each turn and message.
 `runner_tool_detail` holds the private `tool.detail.part` events of a
 complete tool-detail source. Only the first part carries the turn and the
 tool metadata.
+A tool call can carry an optional `progress`, of the type `ToolProgress`,
+for the work that the call starts, such as a sub-agent. It gives the step
+count, the current step, and the start and end dates. Older runners omit it.
+`TOOL_ACTIVITY_MAX_BYTES` limits the current step that the workspace keeps
+after its filters.
 The hello has an optional `fileServer` capability. A listening file server
 sets it to true. Older runners omit it. The protocol version stays 2.
 The hello and welcome have an optional `changesDeltas` field. Both values
@@ -158,6 +163,7 @@ One test compares the TypeScript runtime limits with their Rust constants.
 - [Credentials](src/runner_credentials.rs) defines supported logins and temporary credentials.
 - [Chat events](src/chat_events.rs) defines agent events and tool output.
 - [Tool details](src/runner_tool_detail.rs) defines the private parts of a complete tool-detail source.
+- [Tool progress](src/tool_progress.rs) defines the steps, the current step, and the dates of the work that a tool call starts.
 - [File reports](src/file_tree.rs) defines report parts, deltas, and their identities.
 - Defines changed rows, listed and omitted totals, changes deltas, and the browser revision. [file_changes.rs](src/file_changes.rs)
 - [File results](src/runner_files.rs) defines read commands and their results.

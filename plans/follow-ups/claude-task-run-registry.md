@@ -1,20 +1,55 @@
-# One registry of Claude task runs
+# Three readers keep copies of Claude task state
 
-- **Severity:** Medium. **Effort:** Medium.
-- **Kind:** Wider fix of review findings 2, 3, and 5.
-- **Added:** 2026-11-27, from the review of branch `calummoore/background-task-missing-work-zqja`.
-- **Location:** `runner/sdk-helper/src/providers/claude-background.ts` and `claude-orphans.ts`.
-- **Reason:** it changes how both wait paths read task state, which is wider than the fix of the stalled turns.
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-11-27, from the review of branch `calummoore/background-task-missing-work-zqja`, as the wider fix of its findings 2, 3, and 5. Extended on 2026-12-08 by review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, findings 31, 32, and 64.
+- **Location:** `ClaudeBackground` at `runner/sdk-helper/src/providers/claude-background.ts:8`, with its task sets at `:9-10` and `accept` at `:69`. `ClaudeOrphans` at `runner/sdk-helper/src/providers/claude-orphans.ts:58`, with its maps at `:59-63`, the end of each run in `notice` at `:94`, and `ended` at `:150`. `ClaudeCalls` at `runner/sdk-helper/src/providers/claude-calls.ts:63`, with its maps at `:64-69`, `started` at `:124`, `progressed` at `:153`, `updated` at `:180`, and `ended` at `:193`.
+- **Reason:** It changes how all three readers of Claude task state work, and the pinned `claude` program 2.1.318 sends no late frame.
 
-- **Source:** Review. **Category:** Code structure.
-- **Background:** The Claude adapter reads task state in two places: the live work that holds a turn open, and the orphan tracker for parked subagents. Each keeps its own maps of task IDs, run IDs, ends, and owners.
-- **Problem:** Three review findings came from these parallel maps: a failed wake that ends the hold (2), an ending read from another run (3, fixed), and an ambient change read as an end (5).
-- **Impact if no action:** Each new task field or event order can again reach one map and not the other.
-- **Root question:** How do both wait paths read one consistent state for each task run?
+- **Terms:**
+  - **Task:** a piece of work that the Claude agent program tracks, such as a subagent or a background command. The program reports it with `task_started`, `task_progress`, `task_updated`, and `task_notification` messages.
+  - **Run:** one run of a task, named by the `run_id` of each task message. A parked subagent that wakes, or a resumed subagent, keeps its task ID and gets a new run.
+  - **Late frame:** a task message whose `run_id` sorts before the newest run of its task, by plain string comparison.
+  - **Call line:** the chat line of one tool call of the main agent, such as the `Agent` call that started a subagent. The helper sends it as a `tool` event.
+  - **Parked subagent:** a subagent that ended its reply while its own background command still runs. The program wakes it when that command ends.
+- **Background:**
+  - The Claude adapter reads task state in three places. Each keeps its own maps of task IDs, run IDs, ends, and owners.
+  - `ClaudeBackground` keeps the live and the ambient task IDs of the newest `background_tasks_changed` list. Live work holds the turn open.
+  - `ClaudeOrphans`, the orphan tracker, keeps the owner and the run of each listed task. It keeps the end of each run by task ID and run ID, also an end of an earlier run. When a task of a parked subagent leaves the list with an end other than stopped, it holds the turn for up to 2 minutes. The wait ends early when the subagent is listed again or replies. When the subagent does neither, the tracker sends the main agent a note with the end of the run that the list named.
+  - `ClaudeCalls` links each task to the call that started it, through the `tool_use_id` of `task_started`. For each task it keeps the call, one background mode, the end time, and a step count: the run, the steps of the earlier runs, and the last count. It keeps the call line of a task in the background running until `task_notification`, and fills its progress from `task_progress`.
+  - A later run of a task reopens its line, and its steps add to the steps of the earlier runs. At a later run, `ClaudeCalls.started` sets the one background mode of the task to background, because a later run always runs in the background. So a task whose first run ran in the foreground ends its reopened line at the `task_notification` of the later run.
+  - The type comments of the pinned SDK, Claude Agent SDK 0.3.318, say: "The run ids of one task sort, by plain string comparison, in the order the runs opened; a frame that names a run sorting before the one a reader shows is late." They also say that `run_id` is "Absent for a task this process did not register, and from CLIs that predate it."
+  - The pinned `claude` program 2.1.318, from that SDK, sends the task messages of each task in the order of its runs, as `runner/behavior.md` records. So no late frame reaches the adapter today. Only a later SDK can send one.
+- **Problem:** Each reader keeps its own copy of task state, so a new task field or event order can reach one copy and not the others. In `ClaudeCalls`, `ended` ends the line at any `task_notification` of the task without a check of its `run_id`, and `progressed` treats each change of `run_id` as a new run, in either direction. A scratch check with fake messages showed a late end of run 1 that made the line show Done with 3 steps at 22 s while run 2 still worked until 62 s, and a late progress of run 1 that raised the count to 8, where the true count is 5.
+- **Screenshot:** None was taken, because the pinned program sends no late frame, so no real chat shows this state. In such a chat, the `Agent` line would show Done with the steps of run 1 while run 2 still works.
+- **Impact if no action:** After an SDK update that sends late frames, the chat can show a subagent as done while it still works, or show too many steps, and the wrong end stays in the history of the turn. The turn itself still ends correctly, because the background wait reads the task list, not the call line. Each new reader of task state adds one more copy that can repeat the class.
+- **Root question:** How do the live work, the orphan tracker, and the call lines read one consistent state for each task run?
 - **Options:**
-  - **A.** One registry keyed by task ID and run ID. It holds presence, the ambient flag, the owner, the terminal status, and the output. Derive live work and orphan waits from it. Effort: Medium.
-- **Left out:** More parallel maps, because they repeat the class.
-- **Wider fix:** This item.
-- **Previous examples:** Review findings 2, 3, and 5 of branch `calummoore/background-task-missing-work-zqja`.
-- **Recommendation:** A.
-- **Action:** fix after merge, apply A, because it reaches both background wait paths.
+  - **A.** One registry of task runs, keyed by task ID and run ID. Effort: Medium. The work:
+    - For each run, it holds the presence in the task list, the ambient flag, the owner, the terminal status, the output file, the background mode, and the step count.
+    - Derive the live work of `ClaudeBackground`, the orphan waits of `ClaudeOrphans`, and the call lines of `ClaudeCalls` from it. `ClaudeCalls` then keeps no task maps of its own.
+    - The call line reads only the newest run of its task. A late `task_progress` or `task_notification` of an earlier run changes no line.
+    - A frame with no `run_id` still counts, for the newest run of its task, because the program leaves `run_id` out for a task that its process did not register, and older programs never send it.
+    - Keep the end of each run, also a late end. The orphan tracker reads the end of the run that the task list named, so the registry must not drop a late end for it.
+    - A task that stays in the list and becomes ambient has not ended, so it starts no orphan wait. `plans/follow-ups/claude-ambient-change-starts-grace.md` records that case, which takes this item as its fix.
+    - Keep the background mode of each run, from `is_backgrounded` of its `task_started` or a later `task_updated`, in place of the one mode of each task.
+    - Carry over the step counts of `ClaudeCalls`, so that the steps of all runs of a task add up. The pinned program counts a later run on from the earlier run while it keeps the task, and from zero after it dropped the task. `ClaudeCalls.progressed` tells the two apart by the first count of the new run: a count that is not higher than the last count starts from zero, so it adds the last count.
+    - Add one regression test for each late case: a late end and a late progress of an earlier run. Keep the test of a later run whose first run ran in the foreground, `ends a reopened line at the end of its later run when the first run ran in the foreground` in `runner/sdk-helper/src/providers/claude-subagent-runs.test.ts`.
+- **Left out:**
+  - More parallel maps, because they repeat the class.
+  - A newest-run check in `ClaudeCalls` alone, which drops each late `task_progress` and `task_notification`. It fixes only the call line, and keeps three copies of task state.
+  - A run token on `ToolWork` in `runner/sdk-helper/src/providers/tool-work.ts`, which drops an update with a token older than the newest one. It fixes the call lines of both adapters, but keeps the copies of task state.
+  - Drive the running state of a call line from `background_tasks_changed`, because the order of that list against the task messages is not specified.
+- **Wider fix:** A. One state for each task run, which every reader takes, removes the parallel copies that cause this class.
+- **Previous examples:**
+  - On branch `calummoore/background-task-missing-work-zqja`: a failed wake of a parked subagent that ends the grace time with no note, which `plans/follow-ups/claude-failed-wake-gets-no-note.md` records.
+  - On the same branch: an end read from another run of the task. Commit `3371d05f2` fixed it, because it keyed the ends of `ClaudeOrphans` by task ID and run ID.
+  - On the same branch: an ambient flag change read as the end of a task, which `plans/follow-ups/claude-ambient-change-starts-grace.md` records.
+  - On branch `calummoore/sub-agent-no-activity-8j1p`: the late frames of `ClaudeCalls` above. Also a later run after a first run in the foreground. Its line ends right only because `ClaudeCalls.started` sets the one background mode of the task at each later run, and no test protected that until the same branch added one.
+- **Related:**
+  - `plans/follow-ups/unreported-failure-fails-background-call.md`, the same code. Its option B reads the background mode of a task from `ClaudeCalls`, so the registry holds that mode too. A fix of either item keeps the other in view.
+  - `plans/follow-ups/claude-failed-wake-gets-no-note.md` and `plans/follow-ups/claude-ambient-change-starts-grace.md`, the same class in `ClaudeOrphans`. Each names this item as its wider fix, and each can also be fixed on its own.
+  - `plans/follow-ups/claude-background-reply-event-order.md`, the same file. It changes the wait signals of `ClaudeBackground` in `claude-background.ts`, whose live work option A derives from the registry. A fix of either item keeps the other in view.
+  - `plans/follow-ups/claude-later-run-loses-steps.md`, the same code. It records the gap of the rule of `ClaudeCalls.progressed` at `claude-calls.ts:163`: a later run of a dropped task can lose the steps of the earlier runs. Its option A tracks the drop in this registry, once the program gives a signal of it. Its option B counts the steps from the tool calls of each subagent, which this registry then keeps in place of the run count. A fix of either item keeps the other in view.
+- **Recommendation:** A. It applies the run rule of the SDK once for all readers of task state, and removes the copies that caused each defect above.
+- **Action:** fix after merge, apply A, because it changes all three readers of Claude task state, and no late frame reaches the adapter while the pinned program sends the task messages in run order.

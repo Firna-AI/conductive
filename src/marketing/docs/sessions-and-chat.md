@@ -293,12 +293,29 @@ Send another message to guide the agent while it works.
 When your message uses the session's available login, it joins the running turn.
 A turn is one period of work by the agent.
 
+Agents powered by Claude and Codex can start a helper agent for a part of the task.
+While the helper works, its line says **Using Agent** with the helper's task and a spinner.
+A muted line under it shows the helper's current step, its number of steps, and a clock that counts up.
+When the helper ends, its line says **Used Agent** and keeps the number of steps and the time that the helper took.
+If the helper did not finish, the line also says **Failed** or **Stopped**.
+An agent powered by Codex can end its turn while a helper agent still works.
+When its turn ends while a helper still works, the helper stops, and its line says **Stopped**.
+
+While the agent works, each earlier run of tool calls closes into one line.
+When a call in a closed run still runs, the line of that run shows a spinner.
+
 An agent powered by Claude can leave work running in the background, such as a command that watches pull request checks.
 After its reply, the turn stays open while background tasks or scheduled wake-ups remain.
 The chat shows **Working**, and **Stop** stays available.
+A command that runs in the background keeps its **Running** line and spinner until the command ends.
+A helper agent's line keeps its spinner and clock until the helper ends.
 When a task ends or a wake-up arrives, the agent continues in the same turn.
 This also holds for a task that a helper agent of the agent started. If the helper does not continue within 2 minutes, the agent picks up its result.
 The turn ends when the agent finishes and no background work remains.
+
+The steps and the clock of a helper agent need current cloud computer software.
+The **Running** line of a background command needs it too.
+An older workspace gets it with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
 
 The time limit is 30 days from the start of the first wait.
 The agent's work after a notification also counts toward that limit.
@@ -318,6 +335,8 @@ Builds, tests, and waits for checks that must finish stay in the agent's work.
 Select **Stop** to interrupt the turn, including a wait for background work.
 Services keep running after this Stop.
 The chat records the stop.
+Each line that still runs ends with **Stopped**.
+A helper agent's line and a background command's line also end with **Stopped** when the time limit or an error ends the turn.
 You can send another message to continue the conversation.
 
 A stop through an agent's tools shows **Stopped from** and a link to the sending session.

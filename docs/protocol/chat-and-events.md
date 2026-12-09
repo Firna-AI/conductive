@@ -77,9 +77,13 @@ holds how an agent action of the pull request bar sends its fixed prompt.
 - A Claude turn that waits for its
   [background work](agent-runner.md#background-work) shows as any running
   turn. The output of the agent after each notification joins that turn.
-- The chat shows no line and no workspace state for the wait (background
-  work decision 3). A line in the running turn that names the work, and a
-  workspace state such as "waiting", were not chosen.
+- The chat shows no separate line and no workspace state for the wait
+  (background work decision 3). A line in the running turn that names the
+  work, and a workspace state such as "waiting", were not chosen.
+- During the wait, the line of each call whose subagent or background
+  command still runs stays running, as
+  [Subagents and background commands](subagents-and-background-commands.md)
+  says.
 - A finished turn ends with its duration and the files that it changed.
 - The end shows at most 8 files on desktop and 5 on a phone. A
   "Show N more" button after them shows all the listed files. The count of
@@ -132,7 +136,8 @@ holds how an agent action of the pull request bar sends its fixed prompt.
 - The waiting line is live state, not history. So it never folds, and a
   copy and `read_session` give no text for it.
 - Only a watch gets a waiting line. A turn that waits for its background
-  work still shows no line for that wait (background work decision 3).
+  work still shows no separate line for that wait (background work
+  decision 3). Only its running calls show that the work goes on.
 - The chat hides the messages that the SDK adds on its own, such as
   "[Request interrupted by user]".
 - Each result of the agent shows with the messages that it answers. One
@@ -209,6 +214,12 @@ view, the scroll after a send, and the place that each tab keeps.
   and a full name, such as `mcp__computer__get_window_state`, is hard to
   read. Words of the app for each computer tool were rejected, because
   they need a list of tool names that the provider can change.
+
+### Subagents and background commands
+
+- [Subagents and background commands](subagents-and-background-commands.md)
+  states the line of a call whose subagent or background command still
+  runs: its progress line, its spinner, and its end.
 
 ## Session transcripts
 

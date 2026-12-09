@@ -68,6 +68,7 @@
   - Before PR #417, merged on 16 November 2026 as commit `5fcf1df4b`, the helper and the engine used different wait rules after ended work. That wait had no deadline.
   - The description of PR #417 reports one session that showed "running" for more than 76 hours. It gives a diagnosis from the code, not a trace of the program's messages.
   - On 11 November 2026, commit `6b21ea341` of PR #245 checked the pinned program with a local scripted model endpoint. The repository keeps no harness or trace of that check.
+- **Related:** `plans/follow-ups/claude-task-run-registry.md`, the same file `runner/sdk-helper/src/providers/claude-background.ts`. Its option A derives the live work of `ClaudeBackground` from one registry of task runs, and this item can change the wait signals of the same class. A fix of either item keeps the other in view.
 - **Recommendation:** A. It gives the real order of the pinned program with no model login, and its harness can check each later SDK update. D waits for that evidence.
   - In A, do not inject the two orders. Let the program produce each order, or show that it does not.
   - Answer the questions under "What a reproduction needs".

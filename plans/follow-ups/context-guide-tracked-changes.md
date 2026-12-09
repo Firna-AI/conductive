@@ -21,6 +21,8 @@
 - **Left out:** Other wordings say the same fact. One sentence fixes it.
 - **Wider fix:** None. The repository rules already ask guides to restate facts correctly.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/chat-guide-fold-return-wording.md`, the same file: it fixes another sentence of the guide "Sessions and chat". One pass over the guide can fix both.
+- **Related:**
+  - `plans/follow-ups/chat-guide-fold-return-wording.md`, the same file: it fixes another sentence of the guide "Sessions and chat". One pass over the guide can fix both.
+  - `plans/follow-ups/chat-guide-too-long.md`, the same file. That item splits the guide "Sessions and chat", which can move the lines that this item fixes. The change that lands second finds the sentence at its new place.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the sentence is on `main` and is outside the scope of the change that found it.

@@ -32,5 +32,6 @@
   - `plans/follow-ups/chat-place-search-starts-inside-part.md`, the same code: its fix stops the search inside the label of a box.
   - `plans/follow-ups/chat-place-move-without-size-change.md`, the same code: its fix keeps the read text through a picture that comes.
   - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same file: its option E changes the markup of `FilePicture` that `src/chat/answer-pictures.md:69-74` describes.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, the same file. That item splits `src/chat/key-code.md`, which can move the entry that this item names. The change that lands second finds the entry at its new place.
 - **Recommendation:** B. A guide with no copy of the rule cannot drift from it again.
 - **Action:** fix after merge, apply B, because the two fix rounds of the branch that found it are used.

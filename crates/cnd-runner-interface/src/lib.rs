@@ -25,6 +25,7 @@ pub mod sdk_helper;
 pub mod sdk_helper_options;
 pub mod services;
 pub mod skills;
+pub mod tool_progress;
 pub mod tools;
 pub mod wire;
 pub mod workspaces;

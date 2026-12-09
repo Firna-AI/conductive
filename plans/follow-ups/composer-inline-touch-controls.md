@@ -56,6 +56,8 @@
 - **Previous examples:** The workspace header and marketing text enlarge small controls over static text. An editable field has different tap behaviour, because a tap places its caret.
   - `src/ui/components/workspace/CopyLinkButton.tsx:18-27` draws the label of a phone header 21 px high, with a touch area of 44 px "over no other control". `docs/mockups/design.md:190-193` states it.
   - The links of the marketing text use an `::after` area of 44 px, in `src/ui/components/marketing/RunningText.module.css:10-19`, `docs/mockups/src/components/parity/ParityIntro.module.css:60-68`, and `docs/mockups/src/components/parity/parityRows.module.css:128-136`.
-- **Related:** `plans/follow-ups/composer-mixed-refused-items.md` holds the other open question of the composer file drops work. That work waits for both answers, but neither answer depends on the other.
+- **Related:**
+  - `plans/follow-ups/composer-mixed-refused-items.md` holds the other open question of the composer file drops work. That work waits for both answers, but neither answer depends on the other.
+  - `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
 - **Recommendation:** B, kept by the options check. It keeps the existing attachment touch rule and gives inline controls one shared rule.
 - **Action:** ask the user, because the options trade larger targets against taps on adjacent text, and A changes a protocol requirement.

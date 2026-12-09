@@ -12,6 +12,7 @@ mod notice_tests;
 mod repository;
 mod stop_tests;
 mod support;
+mod tool_end_tests;
 
 mod helper_process_tests;
 

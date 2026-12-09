@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`.
-- **Location:** `crates/cnd-runner/README.md`, the long paragraphs of `## What This Crate Does`, lines 32 to 237.
+- **Location:** `crates/cnd-runner/README.md`, the long paragraphs of `## What This Crate Does`, lines 32 to 241.
 - **Reason:** The file already had 394 lines on `main` before the watch change, and a split moves sections and anchors that the watch change does not touch.
 
 - **Source:** Implementation.
@@ -13,17 +13,17 @@
 - **Background:**
   - The always-on rules say to keep files near 200 lines and to split a file that passes 300 lines. The lint checks only code files, so it does not catch a Markdown file.
   - The `documentation` skill asks each crate README for the sections `## Responsibilities`, `## What This Crate Does`, `## Quick Start`, `## Development`, `### Key Code`, and `### Related Docs`, in that order, and asks it to stay concise.
-  - `crates/cnd-runner/README.md` had 394 lines on `main` on 8 December 2026. Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` added the watcher retry and fallback, so it has 420 lines.
+  - `crates/cnd-runner/README.md` had 394 lines on `main` on 8 December 2026. Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` added the watcher retry and fallback, which took it to 419 lines on `main`. The image generation tool for agents took it to 422 lines, and branch `calummoore/sub-agent-no-activity-8j1p` added the progress of subagents and of running background commands, so it has 430 lines.
   - Its section `## What This Crate Does` holds long paragraphs on the state store, the event emitter, the connection, the release swap, the repository move, Git reads, the file server, the skills copy, the file reports, the port scans, the watcher, and the services.
-  - Other files link into it. `runner/README.md` line 211 links the anchor `#development`, and `crates/cnd-cli/README.md`, `crates/cnd-services/README.md`, and `runner/README.md` link the file. Search the repository for `cnd-runner/README.md` again before a split.
-- **Problem:** The README has 420 lines, which passes the limit of 300 lines.
+  - Other files link into it. `runner/README.md` line 217 links the anchor `#development`, and `crates/cnd-cli/README.md`, `crates/cnd-services/README.md`, and `runner/README.md` link the file. Search the repository for `cnd-runner/README.md` again before a split.
+- **Problem:** The README has 430 lines, which passes the limit of 300 lines.
 - **Impact if no action:** The README is harder to read, and each new feature makes the later split larger.
 - **Root question:** How does the runner crate README stay under the length limit and keep the links into it working?
 - **Options:**
   - **A.** Leave it. It costs nothing now, but the README stays over the limit and each new feature makes the later split larger. Effort: Small.
-  - **B.** Split `## What This Crate Does` into linked pages by topic beside the README, such as the state and the connection, the repository and the file server, the reports and the watcher, and the skills and the services. Keep a short summary with links in the README, and keep the `#development` anchor and each other anchor that another file links to. About 235 lines stay in the README, so `### Key Code` and the other sections need no change. The risk is a broken link into a moved paragraph. Effort: Small.
+  - **B.** Split `## What This Crate Does` into linked pages by topic beside the README, such as the state and the connection, the repository and the file server, the reports and the watcher, and the skills and the services. Keep a short summary with links in the README, and keep the `#development` anchor and each other anchor that another file links to. About 240 lines stay in the README, so `### Key Code` and the other sections need no change. The risk is a broken link into a moved paragraph. Effort: Small.
   - **C.** Move the topic paragraphs to the runner guides under `runner/`, such as `runner/behavior.md`, `runner/file-reports.md`, and `runner/reports.md`, which already explain the runner behaviour, and link them. Each moved fact must not repeat a fact of those guides, so each paragraph needs a merge. Effort: Medium.
-  - **D.** Add Markdown files to the length check of the lint, which today checks only code files. 35 Markdown files outside `plans/` pass 300 lines, so the check first needs their splits or an exception list. It is a new lint, so it needs the user. Effort: Large.
+  - **D.** Add Markdown files to the length check of the lint, which today checks only code files. 39 Markdown files that Git tracks outside `plans/` pass 300 lines, so the check first needs their splits or an exception list. It is a new lint, so it needs the user. Effort: Large.
 - **Left out:** None.
 - **Wider fix:** D, a detection fix for the class. It is blocked, because a new lint needs the user, so it does not block B.
 - **Previous examples:** `plans/follow-ups/shared-readme-length.md` records the same rule for `src/shared/README.md`. `plans/follow-ups/shorten-existing-guides.md`, `plans/follow-ups/split-long-workspace-guides.md`, `plans/follow-ups/workspaces-guide-too-long.md`, `plans/follow-ups/github-banner-doc-length.md`, and `plans/follow-ups/secret-requests-doc-length.md` record it for other Markdown files.
@@ -31,5 +31,6 @@
   - `plans/follow-ups/shared-readme-length.md`: the same rule for another README. One change can split both with the same pattern.
   - `plans/follow-ups/shorten-existing-guides.md` and `plans/follow-ups/split-long-workspace-guides.md`: the same rule and the same split fix for the public guides. Option D here covers all of them.
   - `plans/follow-ups/skills-copy-case-change.md`: its option D edits the skills copy text of this README. A split moves that text, so the change that lands second updates the place.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, `plans/follow-ups/chat-guide-too-long.md`, and `plans/follow-ups/mockup-design-and-catalogue-length.md`: the same rule for other Markdown files. Option D here covers them too.
 - **Recommendation:** B. Pages beside the README keep the crate documentation in one place, and the summary keeps the required sections. D best protects the codebase, but it needs the user.
 - **Action:** fix after merge, apply B, because the split touches sections and anchors outside the watch change, which needs no part of it.

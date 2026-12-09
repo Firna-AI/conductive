@@ -49,5 +49,6 @@
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can add a caption that keeps its paragraph height and a resize of the box while the reader reads higher up.
   - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same code: its option A reads the note of `ReadingPlace`.
   - `plans/follow-ups/chat-keeper-per-session.md` and `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same files: each changes `src/chat/components/place-keeper.ts` or `src/chat/components/reading-place.ts`.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, the same file. That item splits `src/chat/key-code.md`, which can move the entry that this item names. The change that lands second finds the entry at its new place.
 - **Recommendation:** D. One rule keeps the read point through each change that moves it, for both observers.
 - **Action:** fix after merge, apply D, because the two fix rounds of the branch that found it are used, and D needs checks in the chat of a session and in the popover of an explanation.
