@@ -191,12 +191,15 @@ Depends on: every other milestone
 
 - [x] Run the targeted tests and `npm run check`.
       Log: `.context/diff-hidden-lines/gate.log`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+      Two rounds ran. Findings 2 to 6, 8, and 9 are fixed. Findings 1
+      and 7 wait for the user. The findings file is
+      `.context/reviews/calummoore/expandable-file-view-eog9/findings.md`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the
