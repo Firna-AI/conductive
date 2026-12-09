@@ -8,9 +8,7 @@ import {
 export const getStartedNoOrg = defineScreen({
   title: 'No org, agent connected',
   description:
-    'Priya left Acme, the last org, in app/orgs/suspended/leave/confirm. Claude is still connected, because a login belongs to the person. Create org is the next step, and the rail shows no org.',
-  rationale:
-    'The words name the steps that remain. They make no claim about earlier use, so they hold for a new person and for a person who returns with no org. Moved here from a saved state of the Get started page, with the same path, so that page shows only its canonical screen.',
+    'Priya left Acme, the last org, in app/orgs/suspended/leave/confirm. Claude is still connected, because a login belongs to the person. Create org is the next step, and the rail shows no org. The words name only the steps that remain and make no claim about earlier use, so they hold for a new person too.',
   relatedDocs: [],
   propSchema: getStartedSchema,
   props: {

@@ -17,6 +17,6 @@
 - **Left out:** Turning terminal links off breaks the user's recorded choice. Copying all behavior rules creates another copy to maintain and would depend on the separate app-address routing decision. Only A and B preserve the behavior without that duplication.
 - **Wider fix:** None. The documentation skill already requires aligned docs.
 - **Previous examples:** [Terminal links to app addresses](terminal-links-to-the-app.md) records another terminal code and protocol mismatch.
-- **Related:** The app-address routing item affects only an option that copies routing rules. A and B link to the protocol and do not depend on its answer.
+- **Related:** The app-address routing item affects only an option that copies routing rules. A and B link to the protocol and do not depend on its answer. `plans/follow-ups/stale-mockup-texts.md`: it edits the same file, `docs/mockups/catalogue-workspace-tools.md`.
 - **Recommendation:** A. It corrects both gaps without adding optional design prose.
 - **Action:** fix after merge, apply A, because both feature review fix rounds are used.

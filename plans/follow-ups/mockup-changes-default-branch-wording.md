@@ -21,6 +21,6 @@
 - **Left out:** Other approaches change no words or add a link that the protocol already gives. One sentence fixes the problem.
 - **Wider fix:** None. The documentation skill already requires the catalogue to agree with the protocol.
 - **Previous examples:** None found.
-- **Related:** None.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: the same class of stale mockup text. `plans/follow-ups/mockup-description-rule-audit.md`: its pass covers the description that this item fixes.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the wording is on `main` and is outside the scope of the change that found it.

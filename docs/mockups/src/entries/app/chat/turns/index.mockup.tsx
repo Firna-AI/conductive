@@ -8,9 +8,7 @@ import {
 export const chatTurns = defineScreen({
   title: 'Running turn',
   description:
-    'The agent works: the current run of tool calls shows each call, and the elapsed time shows. Stop sits beside Send, and the composer steers the turn.',
-  rationale:
-    'A turn runs, takes guidance, stops, or fails. Its work folds only when it ends, so the user sees each step while the agent works. Moved here from the chat page, which now shows only its canonical screen beside its child pages.',
+    'The agent works: the current run of tool calls shows each call, and the elapsed time shows. The work folds only when the turn ends, so the user sees each step while the agent works. Stop sits beside Send, and the composer steers the turn.',
   relatedDocs: [],
   movedFrom: 'app/chat/running',
   propSchema: workspaceStateSchema,
@@ -31,9 +29,7 @@ export const chatTurns = defineScreen({
       slug: 'interrupted',
       title: 'Interrupted',
       description:
-        'The user pressed Stop, so the chat says "You stopped the agent". Other members see the name of the user, from decision 72. The work before the last message of the agent folds into one line. That message and the tool calls after it stay in view, and the call that the stop cut off shows as stopped. The composer is ready for the next message.',
-      rationale:
-        'A stopped turn keeps the last words of the agent and the calls that the stop cut off in view, because the user needs them to write the next message. A fold of all the work of a turn that ends with a tool call was rejected, because it hides where the turn stopped.',
+        'The user pressed Stop, so the chat says "You stopped the agent". Other members see the name of the user. The work before the last message of the agent folds into one line. That message and the tool calls after it stay in view, and the call that the stop cut off shows as stopped. They stay in view, because the user needs them to write the next message, and they show where the turn stopped. The composer is ready for the next message.',
       movedFrom: 'app/chat/interrupted',
       props: { conversation: 'interrupted' },
     },

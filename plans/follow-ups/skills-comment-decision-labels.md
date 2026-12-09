@@ -57,6 +57,7 @@
   - That item cites the doc comment at `SkillsSection.tsx:81-83`, but only for an option that it leaves out. Its fix changes other lines. No options conflict.
   - `plans/follow-ups/member-failure-notice-icon.md` has the same file, `src/members/ComputerSections.tsx`. It concerns the icon of a failure notice, which is other code. No options conflict.
   - `plans/follow-ups/decision-numbers-across-plans.md` is not linked. It asks how each decision gets a number that no other plan uses. This item removes labels, so it does not wait for that answer.
+  - `plans/follow-ups/org-settings-admin-rule-reason.md`: it gives the reason of the rule that these labels name.
 - **Recommendation:** A. It keeps the useful explanation and meets the existing rule. It also matches the fix that commit `e714e5c72` made in the mockup comment of the same section.
 - **Action:** fix after merge, apply A, because the change that added these labels had used its two review fix rounds, and the fix changes no behaviour.
 

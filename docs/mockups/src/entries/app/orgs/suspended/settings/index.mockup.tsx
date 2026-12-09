@@ -8,9 +8,7 @@ import {
 export const suspendedOrgSettings = defineScreen({
   title: 'Settings of a suspended org',
   description:
-    'Cal, an admin of Acme, opens the settings after the operator suspended Acme. The notice of the org is at the top of every tab. General shows the name and the initials without fields and without Save, and Delete org is not there.',
-  rationale:
-    'Nothing in a suspended org can change, also for an admin, so every tab is read-only, as for a member in app/org-settings/member. The sections do not say that only an admin can change them, because the notice says why. The tabs open the other tabs of the suspended org.',
+    'Cal, an admin of Acme, opens the settings after the operator suspended Acme. The notice of the org is at the top of every tab. The sections do not say that only an admin can change them, because the notice says why. General shows the name and the initials without fields and without Save, and Delete org is not there.',
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, org: 'suspended' },

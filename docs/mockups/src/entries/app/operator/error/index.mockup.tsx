@@ -7,9 +7,7 @@ import {
 export const operatorError = defineScreen({
   title: 'Numbers not loaded',
   description:
-    'The numbers of the operator page could not load. The notice says so, and Try again reads them again. The page shows no old numbers.',
-  rationale:
-    'A count that the page could not read is not zero, so the page shows no number until a read works.',
+    'The numbers of the operator page could not load. The notice says so, and Try again reads them again. The page shows no old numbers. It shows no zero either, because a count that the page could not read is not zero.',
   relatedDocs: [],
   propSchema: operatorSchema,
   props: { numbers: 'error', signUps: 'open', waitlist: 'on' },

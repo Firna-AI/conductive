@@ -8,9 +8,7 @@ import {
 export const signInWaitlistPaused = defineScreen({
   title: 'Sign-ups paused',
   description:
-    'Sam used a code while the operator has paused sign-ups. The notice says to try the code again later, and that it stays unused. The field keeps the code. The pause also stops the Accept of an org invitation, as app/sign-in/waitlist/invited/paused shows.',
-  rationale:
-    'The pause stops every way in except an approval: invite codes, invite links, and the org invitations of people who wait. A code that the pause stopped stays unused, so nobody loses a code. No email goes out when the pause ends, so the notice asks the person to come back. The screen shows the pause only after a code or an Accept that the pause stopped, because an approval still works during the pause. Moved here from a saved state of the waitlist page, with the same path, so that page shows only its canonical screen.',
+    'Sam used a code while the operator has paused sign-ups. The notice says to try the code again later, and that it stays unused. No email goes out when the pause ends, so the notice asks Sam to come back. The field keeps the code. The screen shows the pause only after a stopped code or Accept, because an approval still works during the pause. The pause also stops the Accept of an org invitation, as app/sign-in/waitlist/invited/paused shows.',
   relatedDocs: [],
   address: appDomain,
   propSchema: waitlistSchema,

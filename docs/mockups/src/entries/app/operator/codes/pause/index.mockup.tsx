@@ -22,9 +22,7 @@ const pauseSchema = {
 export const operatorCodesPause = defineScreen({
   title: 'Pause sign-ups',
   description:
-    'Pause sign-ups asks first. The question says that invite codes, referral codes, and org invitations let nobody in until sign-ups resume, and that each code keeps its uses. It also says that new people wait, also while the waitlist is off, and that Approve still works. The waitlist is on here, as the Sign-ups box behind the question says.',
-  rationale:
-    'The user asked on 8 November 2026 for a way to block all invite codes, to stop all sign-ups for a time, in decision 160. The pause stops every way in except the approval of an operator, which is one deliberate act. A code that the pause stopped stays unused, so nobody loses a code. The pause also wins over the waitlist switch of decision 230, so the question says that it stops open sign-up too. The screen of a person who waits never names the switch.',
+    'Pause sign-ups asks first. The question says that invite codes, referral codes, and org invitations let nobody in until sign-ups resume, and that each code keeps its uses. It also says that new people wait, also while the waitlist is off, and that Approve still works, because an approval is one deliberate act of an operator. The waitlist is on here, as the Sign-ups box behind the question says.',
   relatedDocs: [],
   propSchema: pauseSchema,
   props: { tab: 'codes', dialog: 'pause', signUps: 'open', waitlist: 'on' },
@@ -59,9 +57,7 @@ export const operatorCodesPause = defineScreen({
       slug: 'paused',
       title: 'Sign-ups paused',
       description:
-        'While the pause is on, the notice at the top of the tab names the operator and the time, says what lets nobody in, says that new people wait also while the waitlist is off, and has Resume sign-ups. It takes the place of the whole Sign-ups box, so Turn off the waitlist does not show until sign-ups resume. New code still works.',
-      rationale:
-        'Resume sign-ups needs no question, because it brings back the usual state, and Pause sign-ups can turn the pause on again at once. Resume returns to the state of the waitlist switch.',
+        'While the pause is on, the notice at the top of the tab names the operator and the time, says what lets nobody in, says that new people wait also while the waitlist is off, and has Resume sign-ups. It takes the place of the whole Sign-ups box, so Turn off the waitlist does not show until sign-ups resume. New code still works. Resume sign-ups needs no question, because it brings back the usual state, and Pause sign-ups can turn the pause on again at once.',
       props: { dialog: 'none', signUps: 'paused' },
     },
     {
@@ -82,9 +78,7 @@ export const operatorCodesPause = defineScreen({
       slug: 'waitlist-off',
       title: 'Pause sign-ups while the waitlist is off',
       description:
-        'The same question during open sign-up. Behind it, the notice of the switch and the Sign-ups box that says Open stay. Cancel goes back to that tab. Pause sign-ups leads to the tab with both notices, the notice of the pause first.',
-      rationale:
-        'The pause and the waitlist switch are separate controls, so the pause keeps the state of the switch, and open sign-up starts again when sign-ups resume. The question keeps its words, because they already say that new people wait also while the waitlist is off.',
+        'The same question during open sign-up. Behind it, the notice of the switch and the Sign-ups box that says Open stay. Cancel goes back to that tab. Pause sign-ups leads to the tab with both notices, the notice of the pause first. The pause keeps the state of the switch, so open sign-up starts again when sign-ups resume.',
       props: { waitlist: 'off' },
     },
   ],

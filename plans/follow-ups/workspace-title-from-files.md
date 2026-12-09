@@ -18,6 +18,6 @@
 - **Left out:** A title from the file names only, because a long paste then gets a name such as "Pasted text", and an automatic name fills only an empty name, so the poor name blocks a better title later.
 - **Wider fix:** None. This is a product choice, not a class of defect.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/agent-named-workspace-first-session.md`, same area: it also concerns when a workspace or its first session stays Untitled. `plans/follow-ups/workspace-title-smoke-test.md`, same rule: its check now expects a name only for a first message with text.
+- **Related:** `plans/follow-ups/agent-named-workspace-first-session.md`, same area: it also concerns when a workspace or its first session stays Untitled. `plans/follow-ups/workspace-title-smoke-test.md`, same rule: its check now expects a name only for a first message with text. `plans/follow-ups/stale-mockup-texts.md`: it corrects the `name` comment of `docs/mockups/src/screens/workspaceState.ts`, whose rule this item can change.
 - **Recommendation:** B. A member who pastes a whole task expects the same automatic name as a member who types it. A keeps the current rule at no cost.
 - **Action:** ask the user, because B changes two protocol requirements and the data that the title request sends to a model.

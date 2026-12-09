@@ -8,9 +8,7 @@ import {
 export const merge = defineScreen({
   title: 'Merge',
   description:
-    'Cal pressed Squash and merge. The merge runs: the button shows a spinner and Merging until GitHub reports the result, and the bar keeps Ready to merge. On a phone the same button stands at the top of the Checks tab.',
-  rationale:
-    "The user chose decision 220: the app merges as the member who clicks, with that member's own GitHub token, so GitHub shows the member as the merger and checks the member's rights and the rules of the branch. The merge carries the head commit that the bar shows. Decision 228 chose one click with no question. After a merge, the bar shows Merged, as app/banner/checks/merged draws it.",
+    'Cal pressed Squash and merge. The merge runs: the button shows a spinner and Merging until GitHub reports the result, and the bar keeps Ready to merge. The app merges with the GitHub token of Cal, so GitHub shows Cal as the merger and checks the rights of Cal and the rules of the branch. On a phone the same button stands at the top of the Checks tab.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', appAction: 'merging' },
@@ -44,9 +42,7 @@ export const merge = defineScreen({
       slug: 'read-access',
       title: 'Ready to merge, without the right',
       description:
-        'Priya, a member with read access on GitHub, sees the same Ready to merge without Merge, because GitHub gives her no right to merge. The agent actions of the other states are hidden from her too. The number still opens the pull request on GitHub.',
-      rationale:
-        "Decision 221 chose GitHub's own answer: the Worker reads each member's access with that member's token, and shows Merge only for write access or more. When the Worker cannot read the access, Merge is hidden, and the agent actions still show.",
+        'Priya, a member with read access on GitHub, sees the same Ready to merge without Merge, because GitHub gives her no right to merge. The agent actions of the other states are hidden from her too. The number still opens the pull request on GitHub. When the app cannot read the GitHub access of a member, it hides Merge and still shows the agent actions.',
       props: { viewer: 'member', access: 'read' },
     },
   ],
