@@ -93,7 +93,8 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
   const menuOpen = state.repositoryMenu === 'open'
   // A first message with files leads to the screen of its queued files.
   // The file screens draw the Saved carts task of Acme, so the attach button
-  // of Firna and of a linked task leads nowhere.
+  // of Firna and of a linked task leads nowhere. A first message of only
+  // files can go, but its Send leads nowhere for the same reason.
   // A picked branch that the form targets leads to the stacked workspace.
   const created =
     branchSendTo(state) ??

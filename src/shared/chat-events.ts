@@ -14,6 +14,12 @@ import type { SessionWatchNotice } from './generated/SessionWatchNotice'
  */
 export const TOOL_DETAIL_MAX_BYTES = 65_536
 
+/**
+ * Maximum UTF-8 bytes of JSON.stringify(non-null activity) of a tool progress,
+ * including quotes and JSON escapes. The workspace cuts only after its filters.
+ */
+export const TOOL_ACTIVITY_MAX_BYTES = 256
+
 /** Bound the chat summary work. The Changes tab keeps the complete file list. */
 export const TURN_COMPLETED_MAX_FILES = 200
 

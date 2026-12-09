@@ -7,7 +7,7 @@
 
 use cnd_runner_interface::services::logs;
 use cnd_runner_interface::{
-    chat_events, file_changes, file_tree, files, ports, runner_handshake, skills,
+    chat_events, file_changes, file_tree, files, ports, runner_handshake, skills, tool_progress,
 };
 
 #[test]
@@ -58,6 +58,11 @@ fn typescript_and_rust_share_protocol_version_and_budgets() {
             chat,
             "TOOL_DETAIL_MAX_BYTES",
             chat_events::TOOL_DETAIL_MAX_BYTES,
+        ),
+        (
+            chat,
+            "TOOL_ACTIVITY_MAX_BYTES",
+            tool_progress::TOOL_ACTIVITY_MAX_BYTES,
         ),
         (
             chat,

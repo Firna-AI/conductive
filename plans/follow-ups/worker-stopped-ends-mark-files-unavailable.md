@@ -32,5 +32,6 @@
   - `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same code, the stopped ends that a failed restart writes.
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code, the stopped ends that `stopTurnsForRestart` writes.
   - `plans/follow-ups/runner-readiness-per-process.md`: only option C here waits for it, because C needs a fresh readiness signal.
+  - `plans/follow-ups/chat-ended-call-shows-no-duration.md`: the same stopped end of the Worker. That item reads the time of the end for the progress of a running call, and this item fixes its files. A fix of either item keeps the other in view.
 - **Recommendation:** B. It prevents the same wrong file result in each stop path.
 - **Action:** fix after merge, apply B, because a Medium product bug with the likelihood Rare gets fix after merge.

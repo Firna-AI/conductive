@@ -129,8 +129,9 @@ rules of Archive and Restore.
 - `new-workspace-request.ts`: `createRequest`, the create request of a
   draft, with its start branch and base branch, its Capabilities choices,
   and its first message.
-- `new-workspace-marks.test.ts` checks the IDs at once, the words outside
-  the chips, and the mentions in the order of the chips. It also checks
+- `new-workspace-marks.test.ts` checks the IDs at once, the wait for
+  uploads, a draft of only blank text, a draft of only chips, and the
+  mentions in the order of the chips. It also checks
   undo of a ready file, stopped and queued uploads, a Remove while the
   start call or the complete call of a file waits, a sign-out, and the
   text that a create took. `new-workspace-refusals.test.ts` checks folder

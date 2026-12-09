@@ -1,0 +1,37 @@
+# One count check has many Worker copies
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, the wider fix of finding 3. That branch made the progress parser in `worker/chat/agent-events.ts` import `natural`, in place of a new private copy.
+- **Location:** `natural` at `worker/files/parsers.ts:15`. The named copies `isOffset` at `worker/sandbox/parsers.ts:124`, `isSize` at `worker/sandbox/file-read.ts:22`, and `warningCount` at `worker/warning-runner-work.ts:16`. The inline copies at `worker/warning-active-turn.ts:49`, `worker/app-api/skills-github.ts:66`, `worker/app-api/workspace-view.ts:92-94`, `worker/app-api/merge-queue.ts:32-34`, `worker/lifecycle/browser.ts:150`, `worker/lifecycle/image-sources/metadata-read.ts:37`, `worker/lifecycle/image-sources/metadata-plan.ts:54-56`, `worker/lifecycle/image-sources/layout.ts:59`, `worker/sandbox/e2b/file-content.ts:38`, `worker/sandbox/e2b/files.ts:100` and `:143`, `worker/sandbox/e2b/command-status.ts:66`, `worker/provider-assignment/weights.ts:27`, `worker/files/paths.ts:16`, and `worker/chat/workspace-read-mark.ts:17-20`. The close variants at `worker/sandbox/routes.ts:85-89`, `worker/codex-auth/oauth.ts:77`, and `worker/lifecycle/local-work.ts:14-15`. `counter` at `worker/chat/inputs.ts:35-39`.
+- **Reason:** The fix changes about 33 Worker files outside the change that found the copy, and that change needs none of them.
+
+- **Terms:**
+  - **Count check:** a check that a value of unknown type is a non-negative safe integer: `typeof value === 'number' && Number.isSafeInteger(value) && value >= 0`.
+  - **Named copy:** a function that holds the count check, such as `natural`.
+  - **Inline copy:** the count check written out inside a longer condition, sometimes negated, such as `!Number.isSafeInteger(sizeBytes) || sizeBytes < 0`.
+- **Background:**
+  - The Worker reads untrusted JSON from the runner, the sandbox providers, GitHub, and its own storage with small checks. Counts, sizes, offsets, and dates in Unix milliseconds use the count check.
+  - `natural` in `worker/files/parsers.ts` is the exported count check. Thirteen files import it: `worker/app-api/workspace-view-skills.ts`, `worker/skills/runner.ts`, `worker/chat/agent-events.ts`, and ten files in `worker/files/`: `state.ts`, `bucket-changes-delta.ts`, `content.ts`, `storage.ts`, `runner-input.ts`, `runner.ts`, `report-storage.ts`, `bucket-convert.ts`, `bucket-layout.ts`, and `tree-omission.ts`.
+  - Three private functions repeat it under other names: `isOffset`, `isSize`, and `warningCount`. `warningCount` gives the value or null, in place of a type guard.
+  - Fifteen conditions in fourteen files repeat it inline, at the places that **Location** names.
+  - Three close variants hold nearly the same rule. `integer(value, minimum)` in `worker/sandbox/routes.ts` takes a lowest value, and line 71 calls it with 0. `worker/codex-auth/oauth.ts:77` checks `seconds * 1000`. `worker/lifecycle/local-work.ts:14-15` checks a pattern of digits, then `Number.isSafeInteger`.
+  - `counter` in `worker/chat/inputs.ts` reads a count of a runner event. It calls `number`, which refuses a value that is not a finite non-negative number, and then refuses a value that is not a safe integer. So it holds the same rule in two steps, and it throws through `invalidInput` in place of a false result.
+  - This search finds the copies: `grep -rn "isSafeInteger" worker --include=*.ts | grep -v "\.test\.ts" | grep -v test-support`. Keep each condition that also checks `>= 0` or `< 0`, or a lowest value.
+  - The `typescript` skill says: "Define a value in its owner module and import it from there."
+- **Problem:** The rule "a non-negative safe integer" has four named copies and fifteen inline copies in the Worker, three close variants, and `counter` holds it in two steps. Each new reader can add one more copy, as the progress parser of tool calls did before its review on 2026-12-08.
+- **Impact if no action:** A change of the rule must find each copy, and a missed copy reads the same JSON in another way.
+- **Root question:** Where does the Worker keep its one check for a non-negative safe integer?
+- **Options:**
+  - **B.** Move `natural` to `worker/http.ts`, beside `isRecord`, which most Worker readers already import. Make the named copies and each importer of `natural` use it. It touches about 18 files, and the inline copies stay. Effort: Small.
+  - **D.** Keep one count check in a neutral Worker module, such as `worker/http.ts` beside `isRecord`. Replace the named copies and the fifteen inline copies with it, and build `counter` in `worker/chat/inputs.ts` on it. Keep the answer of each caller to a bad value: a throw, a null, a default, or a skipped entry. Decide for each close variant whether it is the same rule. It touches about 33 files. Effort: Medium.
+  - **E.** Do D, but keep the check in `src/shared/`, which both the Worker and the app import. The app holds its own copies, such as `src/shared/service-inputs.ts:23`, `src/terminal/terminalApi.ts:51`, `src/app/api/read-workspace-seed.ts:59`, and `src/chat/api/json.ts:43`, so E can replace those too. The change then reaches app files. Effort: Medium.
+  - **F.** Add a lint that refuses a new inline count check. It is a new lint, so it needs the user's approval. It finds new copies, but it removes none of the copies that exist. Effort: Medium.
+- **Left out:**
+  - Change nothing, because each copy can drift from the others.
+  - A new check in `worker/chat/inputs.ts`, because it adds one more copy.
+- **Wider fix:** D. One check in a neutral module, which each reader imports, removes the copies. E also reaches the copies of the app. F is a detection fix, which ranks below both, and it needs the user's approval.
+- **Previous examples:** The progress parser of tool calls in `worker/chat/agent-events.ts` added a private `isSafeCount` on branch `calummoore/sub-agent-no-activity-8j1p`, and its review replaced it with `natural`. The named copies `isOffset`, `isSize`, and `warningCount` are earlier cases.
+- **Related:** `plans/follow-ups/is-record-copies.md`, the same class for the check of a JSON object, `isRecord`. Its option A keeps that check in `src/shared/`, so option E here could share its module.
+- **Recommendation:** D. With one check in a neutral Worker module, each reader finds it and no copy remains.
+- **Action:** fix after merge, apply D, because it changes about 33 Worker files outside the change that found the copy, which needs none of them.

@@ -12,7 +12,7 @@ files of the image code.
 
 - An ordinary build sandbox starts from the current org image. A first build uses a
   matching ready software image, or a new default sandbox without one.
-  A hidden switch build uses the same first-build path on its target
+  A switch build uses the same first-build path on its target
   account. It never starts from an older image of the org there.
   Its env holds only the folder variables.
 - Risk: a program with root access that an earlier install left in that
@@ -44,7 +44,7 @@ Suspended orgs get no disk retention restart, including after an owner change.
 
 `startImageBuild` in [`image-builds.ts`](image-builds.ts) records a build or
 refresh for an org admin and returns its ID. A request during a job gets
-its ID and schedules it again. During a hidden switch build, it records
+its ID and schedules it again. During a switch build, it records
 a waiting member build instead. [Provider switches](provider-switches.md)
 gives the queue, execution deadline, and input capture. Each alarm advances the job one step with
 `advanceBuildStep` in [`image-build-steps.ts`](image-build-steps.ts).
@@ -109,11 +109,10 @@ gives the steps. A step that the code does not know gives `unknown`. The
 warning holds no token, no repository name, and no response text.
 
 `readBuildHistory` in [`build-data.ts`](build-data.ts) returns
-`BuildsResponse.changes` with the build history. It excludes operator
-switch builds. A hidden published image points the member reply at the
-newest visible successful build. A normal published pointer stays unchanged.
-`readBuildSnapshot` excludes hidden rows from both its header and its log
-query, so direct reads and streams expose neither a hidden build nor its log. `readBuildChanges` in
+`BuildsResponse.changes` with the build history. The history includes
+operator switch builds, and `currentImageBuildId` is the published image
+pointer. `readBuildSnapshot` reads any build of the org, so direct reads
+and streams give a switch build and its log as any build. `readBuildChanges` in
 [`build-changes-data.ts`](build-changes-data.ts) compares the raw saved
 install script with the newest successful build's script in the requested
 provider account. Before that account's first image, it uses the newest

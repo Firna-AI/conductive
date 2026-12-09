@@ -32,5 +32,6 @@
 - **Left out:** A check against the model service of the agent. The Worker can read the agent logins, but A is better on every point: it stops an unknown model before the cloud computer starts, with no network call and no new use of member logins.
 - **Wider fix:** E. A check that only the create paths use misses the send, model change, and saved default routes.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/create-accepts-blank-first-message.md`, same code: it proposes another refusal in `worker/lifecycle/request-parser.ts`.
 - **Recommendation:** A with D. A alone would refuse a call whose only fault comes from the Worker's own merge of the default effort. E best protects the codebase.
 - **Action:** ask the user, because A adds a new rejection, and the user approves each new rejection or stricter validation.

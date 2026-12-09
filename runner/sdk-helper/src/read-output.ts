@@ -3,6 +3,7 @@ import type { HelperOutput } from './generated/HelperOutput'
 import type { ProviderEvent } from './generated/ProviderEvent'
 import type { SkillEntry } from './generated/SkillEntry'
 import type { SkillReadOutcome } from './generated/SkillReadOutcome'
+import type { ToolProgress } from './generated/ToolProgress'
 import {
   array,
   boolean,
@@ -12,6 +13,16 @@ import {
   oneOf,
   string,
 } from './parse'
+
+function toolProgress(value: unknown): ToolProgress {
+  const progress = object(value)
+  return {
+    steps: integer(progress.steps),
+    activity: nullable(progress.activity),
+    startedAt: integer(progress.startedAt),
+    endedAt: progress.endedAt === null ? null : integer(progress.endedAt),
+  }
+}
 
 function event(value: unknown): ProviderEvent {
   const input = object(value)
@@ -57,6 +68,9 @@ function event(value: unknown): ProviderEvent {
           detail: nullable(tool.detail),
           omittedDetailBytes: integer(tool.omittedDetailBytes),
           state: oneOf(tool.state, ['running', 'done', 'stopped', 'failed']),
+          ...(tool.progress === undefined
+            ? {}
+            : { progress: toolProgress(tool.progress) }),
         },
       }
     }

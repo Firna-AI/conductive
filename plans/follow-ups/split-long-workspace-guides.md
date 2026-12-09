@@ -18,6 +18,6 @@
 - **Left out:** Change nothing, because the length rule stays in force.
 - **Wider fix:** None. The rule is already in force.
 - **Previous examples:** `plans/follow-ups/split-agent-runner-and-secrets-docs.md` records the same class for two protocol docs.
-- **Related:** `plans/follow-ups/runner-readme-length.md`: the same length rule for the runner crate README, with the same split fix. Its option D, a length check for Markdown files, would cover this item too.
+- **Related:** `plans/follow-ups/runner-readme-length.md`: the same length rule for the runner crate README, with the same split fix. Its option D, a length check for Markdown files, would cover this item too. `plans/follow-ups/key-code-guides-list-test-cases.md`, same file: it would shorten the test lines of `src/chat/tests.md`.
 - **Recommendation:** A. A split by topic reaches the limit and keeps each page focused.
 - **Action:** fix after merge, apply A, because the split is unrelated to skill tabs.

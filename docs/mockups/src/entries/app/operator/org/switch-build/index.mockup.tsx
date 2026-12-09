@@ -10,7 +10,7 @@ export const operatorOrgSwitchBuild = defineScreen({
   description:
     'The switch build runs on e2b. The Provider account box gives boat, the account of Hexwave, then e2b with the time and the operator of the switch, and the state of the switch build with its time and a spinner. The line under the state says that new workspaces start on boat until the build succeeds, and names the 60-minute limit of each build. The workspaces count the switch build as a build that runs now. Stop switch asks first.',
   rationale:
-    'Under switch decision 1 B, the account of the org changes in the same write that publishes the image of the switch build. Under switch decision 2 D, only the operator section shows the switch build. The box shows the state of the build and not its log, because the operator section shows only counts, names, IDs, dates, roles, states, codes, and weights.',
+    'Under switch decision 1 B, the account of the org changes in the same write that publishes the image of the switch build. Under switch decision 5 A of 8 December 2026, members also see the switch build on their Cloud computer tab, as any build. The box shows the state of the build and not its log, because the operator section shows only counts, names, IDs, dates, roles, states, codes, and weights.',
   relatedDocs: [],
   useCasePaths: ['user-flows/switch-org-account'],
   propSchema: operatorOrgSchema,

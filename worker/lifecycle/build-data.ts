@@ -219,25 +219,21 @@ export async function readBuildHistory(
   const { results } = await db
     .prepare(
       `SELECT ${BUILD_READ_COLUMNS} FROM image_builds WHERE org_id = ?
-       AND operator_switch_id IS NULL ORDER BY started_at DESC, id DESC`,
+       ORDER BY started_at DESC, id DESC`,
     )
     .bind(orgId)
     .all<BuildRow>()
   const builds = results.map((row) => readBuildRow(row, diskLines))
   const image = await db
     .prepare(
-      `SELECT i.image_build_id AS imageBuildId, b.operator_switch_id AS operatorSwitchId
-       FROM org_images i LEFT JOIN image_builds b ON b.id = i.image_build_id
-       WHERE i.org_id = ? AND i.provider_account = ?`,
+      `SELECT image_build_id AS imageBuildId FROM org_images
+       WHERE org_id = ? AND provider_account = ?`,
     )
     .bind(orgId, providerAccount)
-    .first<{ imageBuildId: string | null; operatorSwitchId: string | null }>()
+    .first<{ imageBuildId: string | null }>()
   return {
     builds,
-    currentImageBuildId:
-      image && image.operatorSwitchId !== null
-        ? (builds.find((build) => build.state === 'succeeded')?.id ?? null)
-        : (image?.imageBuildId ?? null),
+    currentImageBuildId: image?.imageBuildId ?? null,
     changes: await readBuildChanges(db, orgId, providerAccount),
   }
 }

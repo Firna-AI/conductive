@@ -30,5 +30,6 @@
   - `plans/follow-ups/mockup-page-structure-check.md` is the wider fix for this class. A check would fail on these pages, so fix them first or in the same branch.
   - `plans/follow-ups/registered-parts-over-page-limit.md` has the same cause, the page limit, for two registered parts.
   - `plans/follow-ups/suspended-settings-tab-count.md` edits the catalogue text of `app/orgs/suspended/settings`, which a move can also touch.
+  - `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
 - **Recommendation:** A. It keeps every path and follows the earlier moves.
 - **Action:** fix after merge, apply A, because the pages are outside the scope of the SVG change.

@@ -40,8 +40,11 @@ It saves both before it confirms the corresponding raw event.
 `secret-text.ts` holds the exact-copy scanner of the earlier format and of
 other runner text. Symbolic completion text uses the logical-source scanner.
 The Worker's
-tool-detail filter uses it for the target of a tool. The text of a private
+tool-detail filter uses it for the target of a tool and the activity of its
+progress. The text of a private
 tool-detail source has its own [scanner](../../worker/chat/tool-detail-scan.ts).
+`tool-fields.ts` gives the shown text of a tool call to a filter: its
+target, its detail, and the activity of its progress.
 
 ## Chat events and their limits
 
@@ -55,6 +58,9 @@ cuts skill descriptions only after that filter.
 
 `chat-events.ts` caps serialized tool detail at 64 KiB.
 Its omission count measures normalized source UTF-8 bytes before JSON escaping.
+`TOOL_ACTIVITY_MAX_BYTES` caps the activity of a tool progress at 256 bytes,
+counted as the detail, with no omission count.
+`event-limits.ts` cuts it only after the filters.
 Turn summaries keep at most 200 files and 256 KiB of serialized file-list data.
 They count omitted files. The complete Changes response has no summary cap.
 A `turn.completed` event can carry `endReason`, of the type `TurnEndReason`.

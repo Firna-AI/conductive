@@ -9,7 +9,8 @@ import { latestBuild } from './latest-build'
  * while a repository waits; else the changes wait for a build, such as
  * after a removal, during a refresh, or after a start that failed. The
  * newest build is the newest run of the install script, so a refresh never
- * counts as a build that runs.
+ * counts as a build that runs. A build that takes no saved changes, such as
+ * a switch build, adds no waiting repository, so it does not count either.
  */
 function repositoryWaitOf(
   builds: BuildsResponse,
@@ -17,7 +18,8 @@ function repositoryWaitOf(
 ): RepositoryWait {
   const newest = latestBuild(builds)
   if (newest?.state === 'failed') return 'failed'
-  return newest?.state === 'running' && waits ? 'building' : 'waiting'
+  const adds = newest?.state === 'running' && newest.takesSavedChanges !== false
+  return adds && waits ? 'building' : 'waiting'
 }
 
 /**

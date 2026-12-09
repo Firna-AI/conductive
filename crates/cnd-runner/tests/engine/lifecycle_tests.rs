@@ -41,6 +41,7 @@ async fn streams_output_and_matches_only_the_result_messages_before_ending() -> 
             detail: None,
             omitted_detail_bytes: 0,
             state: ToolCallState::Running,
+            progress: None,
         },
     });
     helper.event(ProviderEvent::Result {

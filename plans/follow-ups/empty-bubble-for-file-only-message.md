@@ -20,5 +20,6 @@
 - **Left out:** None.
 - **Wider fix:** None. One component draws each message.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/pasted-text-chip-mockup.md`, same case: a message that holds only files. Since 2026-12-08, the first message of a new workspace can hold only files too, so this case is more common.
 - **Recommendation:** A. It removes a box that holds nothing, and it needs no new design.
 - **Action:** ask the user, because no mockup shows this message, so the choice decides what the chat looks like.

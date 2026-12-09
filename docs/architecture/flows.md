@@ -20,8 +20,8 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
    account, with the inputs of the newest good org image. The switch build
    waits while a job of the org runs, while the org is suspended or
    deleted, and while it has no active admin.
-3. Members do not see the switch build. Until it succeeds, new workspaces
-   of the org start in the old account.
+3. Members see the switch build on the Cloud computer tab, as any build.
+   Until it succeeds, new workspaces of the org start in the old account.
 4. When the switch build succeeds, the Worker makes its image the org
    image and changes the account of the org in the same step. New
    workspaces then start in the new account. Each existing workspace keeps

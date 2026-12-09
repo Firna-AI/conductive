@@ -49,3 +49,33 @@ it('retains earlier omission counts when bounding an older runner excerpt again'
     omittedFileCount: 10,
   })
 })
+
+it('keeps the longest activity prefix within 256 bytes of JSON, with no omission count', () => {
+  const progress = { steps: 2, activity: null, startedAt: 10, endedAt: null }
+  const agent: RunnerEvent = {
+    type: 'tool.updated',
+    sessionId: 'session',
+    turnId: 'turn',
+    tool: {
+      id: 'agent',
+      kind: 'other',
+      target: 'Agent',
+      detail: null,
+      omittedDetailBytes: 0,
+      state: 'running',
+      progress,
+    },
+  }
+  const withActivity = (activity: string | null) => ({
+    ...agent,
+    tool: { ...agent.tool, progress: { ...progress, activity } },
+  })
+  expect(boundChatEvent(agent)).toEqual(agent)
+  expect(
+    ['\n'.repeat(125) + '😀"tail', '\n'.repeat(126) + '😀', 'a\uD800b'].map(
+      (activity) => boundChatEvent(withActivity(activity)),
+    ),
+  ).toEqual(
+    ['\n'.repeat(125) + '😀', '\n'.repeat(126), 'a�b'].map(withActivity),
+  )
+})

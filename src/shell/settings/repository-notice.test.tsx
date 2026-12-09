@@ -68,6 +68,10 @@ describe('the repository notice on the Repositories tab of an admin', () => {
       refresh: await adminNotices(
         imageBuilds([refresh], { ...added, ...removed }),
       ),
+      // A switch build takes no saved changes, so it adds no repository.
+      switchBuild: await adminNotices(
+        imageBuilds([{ ...running, takesSavedChanges: false }], added),
+      ),
       none: await adminNotices(imageBuilds([running])),
     }
     const notice = { danger: false, spinner: false }
@@ -107,6 +111,13 @@ describe('the repository notice on the Repositories tab of an admin', () => {
           text: 'acme/admin-dashboard is ready after the next build acme/marketing-site leaves at the same build. Build computer',
           ...notice,
           buttons: ['Build computer'],
+        },
+      ],
+      switchBuild: [
+        {
+          text: 'acme/admin-dashboard is ready after the next build Build computer',
+          ...notice,
+          buttons: ['Build computer (off)'],
         },
       ],
       none: [],

@@ -99,7 +99,7 @@ each feature.
   account. An operator sets them.
 - **Switch:** the change of the provider account of one org by an
   operator. Its switch build builds the org image on the new account, and
-  members do not see that build. New workspaces of the org start on the
+  members see that build as any build. New workspaces of the org start on the
   new account when that build succeeds, as
   [Switch account](protocol/switch-account.md) says.
 - **Sandbox:** the cloud computer of one workspace, on Boat, E2B, or

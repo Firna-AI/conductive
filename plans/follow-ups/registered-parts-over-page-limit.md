@@ -19,5 +19,6 @@
 - **Left out:** Change nothing: the entries keep breaking the documented rule.
 - **Wider fix:** C, a type that cannot hold a fifth variant. It needs the user's approval, because it adds a build error.
 - **Previous examples:** Branch `calummoore/loading-when-pending-p2f2` first added two variants to the Workspace mark entry, and review round 2 removed them.
+- **Related:** `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
 - **Recommendation:** A. It restores the rule without new tooling.
 - **Action:** fix after merge, apply A.

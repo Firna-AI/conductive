@@ -65,7 +65,8 @@ A changed `current` link cannot mix their releases.
 ## What it does
 
 [Runner behavior](behavior.md) describes turn execution, saved events,
-recovery, agent settings, filtering, and shutdown.
+recovery, agent settings, filtering, the progress of subagents, and
+shutdown.
 
 Both agents get the workspace MCP server for each turn. The server offers
 image generation when the turn carries the image tool flag. A helper
@@ -244,6 +245,7 @@ the org rules and writes the files that the providers load.
 - [Agent runner: background work](../docs/protocol/agent-runner.md#background-work)
 - [Agent runner: lost workspace updates](../docs/protocol/lost-workspace-updates.md)
 - [Agent runner: listening ports](../docs/protocol/agent-runner.md#listening-ports)
+- [Chat and events: subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
 - [Skill mentions: the skills report](../docs/protocol/skill-mentions.md#the-skills-report)
 - [Agents and sessions: agents](../docs/protocol/agents-and-sessions.md#agents)
 - [Agent instructions](../docs/protocol/agent-instructions.md)

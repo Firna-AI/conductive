@@ -18,10 +18,13 @@ import {
   toolEnding,
   toolVerb,
 } from '../../shared/transcript/tool-words'
+import { CallTarget } from '../../ui/components/chat/CallTarget'
 import { LeftOut } from '../../ui/components/chat/LeftOut'
 import { leftOutOfCall, leftOutOfRun } from '../../ui/components/chat/lostCopy'
 import styles from '../../ui/components/chat/ToolGroup.module.css'
+import progressStyles from '../../ui/components/chat/ToolProgress.module.css'
 import { classes } from '../../ui/components/common/classes'
+import { CallProgress } from './CallProgress'
 import { useFold, type Fold } from './useFold'
 
 const icons: Readonly<Record<ToolCall['kind'], LucideIcon>> = {
@@ -34,8 +37,8 @@ const icons: Readonly<Record<ToolCall['kind'], LucideIcon>> = {
   other: Wrench,
 }
 
-/** One tool call in an open list: its icon, its verb, its target, and its result. */
-export function CallLine(props: { call: ToolCall }) {
+/** The parts of the line of a tool call, in the row of its list. */
+function CallParts(props: { call: ToolCall }) {
   const theme = useSharedUiTheme()
   const { call } = props
   const Icon = icons[call.kind]
@@ -44,7 +47,7 @@ export function CallLine(props: { call: ToolCall }) {
     <>
       <Icon className={styles.icon} size={13} />
       <span className={styles.verb}>{toolVerb(call)}</span>
-      <span className={styles.target}>{call.target}</span>
+      <CallTarget target={call.target} />
       {call.detail ? (
         <span className={styles.detail}>{call.detail}</span>
       ) : null}
@@ -60,18 +63,42 @@ export function CallLine(props: { call: ToolCall }) {
 }
 
 /**
+ * One tool call in an open list: its icon, its verb, its target, and its
+ * result. A call whose work goes on, such as a sub-agent, has its progress
+ * line under it. A call with no progress has none.
+ */
+export function CallLine(props: { call: ToolCall }) {
+  const { call } = props
+  if (!call.progress) return <CallParts call={call} />
+  return (
+    <span className={progressStyles.call}>
+      <span className={progressStyles.head}>
+        <CallParts call={call} />
+      </span>
+      <CallProgress progress={call.progress} state={call.state} />
+    </span>
+  )
+}
+
+/**
  * The line of a fold: a chevron, the count of its tool calls and of its
  * messages, such as "8 tool calls, 7 messages", the icons of the kinds of
  * its tool calls, and the total output that the runner left out of them,
- * from the calls' current counts. It leaves out a zero count. A run of tool
- * calls and the work of an ended turn share it.
+ * from the calls' current counts. It leaves out a zero count. While a call
+ * of a folded run runs, such as a sub-agent, the line shows a spinner. An
+ * open run shows none, because the call shows its own. A run of tool calls
+ * and the work of an ended turn share it.
  */
 export function FoldLine(props: {
   calls: readonly ToolCall[]
   messages?: number
+  /** The fold shows its steps. */
+  open: boolean
   line: Fold['line']
 }) {
+  const theme = useSharedUiTheme()
   const { calls } = props
+  const running = !props.open && calls.some((call) => call.state === 'running')
   const kinds = [...new Set(calls.map((call) => call.kind))]
   const leftOut = calls.reduce(
     (total, call) => total + call.omittedDetailBytes,
@@ -94,6 +121,11 @@ export function FoldLine(props: {
         </span>
       ) : null}
       {leftOut > 0 ? <LeftOut text={leftOutOfRun(leftOut)} /> : null}
+      {running ? (
+        <span className={progressStyles.runSpinner}>
+          <Spinner color={theme.colors.muted} size={12} />
+        </span>
+      ) : null}
     </summary>
   )
 }
@@ -114,7 +146,7 @@ export function ToolGroup(props: {
   const fold = useFold(chosen ?? props.open, setChosen)
   return (
     <details className={styles.group} {...fold.details}>
-      <FoldLine calls={calls} line={fold.line} />
+      <FoldLine calls={calls} line={fold.line} open={fold.details.open} />
       <ul className={styles.calls}>
         {calls.map((call) => (
           <li className={styles.call} key={call.id}>

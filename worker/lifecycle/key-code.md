@@ -206,7 +206,7 @@ points of each part.
   `WorkspaceAlarms` of [`alarms.ts`](../features/alarms.ts), as
   [The object alarm scheduler](alarm-scheduler.md) says.
 - [`durable-journal.ts`](durable-journal.ts): `WorkspaceEventJournal`.
-- [Provider switches](provider-switches.md#key-code): hidden builds, member waits, atomic account publication, and lifecycle wakes.
+- [Provider switches](provider-switches.md#key-code): switch builds, member waits, atomic account publication, and lifecycle wakes.
 - [Image builds](image-builds.md#key-code): the entries of build admission,
   build jobs, failures and allocation recovery, refreshes, build logs and
   timers, the image coordinator, the image software and runtime, and the

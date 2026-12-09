@@ -28,6 +28,15 @@ the parts of the chat that draw the transcript.
   These new counts are non-negative safe integers. Missing counts make an event unreadable.
 - Tool transcript items keep `tool.omittedDetailBytes`.
   `Transcript.turnCompletions` keeps each completion event by turn ID, including stopped completions and `omittedFileCount`.
+- A tool call with `progress`, such as a call that starts a sub-agent, shows a muted progress line under its line, as
+  [Subagents and background commands](../../docs/protocol/subagents-and-background-commands.md) says.
+  While the call runs and `endedAt` is null, the line gives the current step, the steps, and a clock that moves each second, such as "Reading src/app.ts · 14 steps · 12m 3s".
+  It leaves out a zero count and an empty step. After the end, it gives the steps and the duration from `startedAt` to `endedAt`.
+  The chat ends a running call itself when its turn ends with no final call update from the runner, such as after a runner crash.
+  Such a call has no `endedAt`, because no runner update ended it, so it gives no duration.
+  This is a known gap, which [its follow-up item](../../plans/follow-ups/chat-ended-call-shows-no-duration.md) records.
+  A copy of the transcript keeps the call line without the progress line.
+- The line of a closed run of tool calls, and of a closed work fold, shows a spinner while a call in it runs. An open one shows none, because each running call shows its own.
 - A tool call shows the size of output that the runner left out, such as "1.2 MB left out".
   A folded run of calls shows the total of its calls' current counts, so a finished run still names it. The work fold of an ended turn shows the total of its calls too.
 - A finished turn ends its file list with the files that the runner left out, such as "47 more files".

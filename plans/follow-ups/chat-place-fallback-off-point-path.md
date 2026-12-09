@@ -41,5 +41,6 @@
   - `plans/follow-ups/explain-answer-top-misses-split-answer.md`, the same function: it names `showPlace`.
   - `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, the same file: option E changes the markup of `FilePicture` that the picture guide describes.
   - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can stop the reads of the pictures while the reader reads.
+  - `plans/follow-ups/chat-key-code-doc-length.md`, the same file. That item splits `src/chat/key-code.md`, which can move the entry that this item names. The change that lands second finds the entry at its new place.
 - **Recommendation:** D. It gives the tab return and the live correction one fallback at about the cost of B, and B leaves the live jump.
 - **Action:** fix after merge, apply D, because the case is rare and the two fix rounds of the branch that found it are used.

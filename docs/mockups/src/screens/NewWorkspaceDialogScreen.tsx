@@ -25,7 +25,7 @@ import { pageOrg, railOf, sidebarOf } from './newWorkspacePageParts'
 import {
   formLoginLabel,
   formNotices,
-  hasWords,
+  hasMessage,
   newWorkspaceDraft,
   newWorkspaceFormProperties,
   taskPlaceholder,
@@ -199,7 +199,7 @@ export function NewWorkspaceDialogScreen(props: {
       moklyInstance="new-workspace-dialog"
       section={sections[defaultSection].name}
       placeholder={taskPlaceholder}
-      ready={hasWords(draft.text) && !waits(state) && !building && !waiting}
+      ready={hasMessage(draft.text) && !waits(state) && !building && !waiting}
       text={ownDraft ? page.draft : draft.text}
       {...capabilitiesData(
         newWorkspaceCapabilities(
