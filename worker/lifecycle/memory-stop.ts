@@ -6,7 +6,7 @@ import { warnWorker } from '../warnings'
 /**
  * Writes the unsaved files of the sandbox to its disk before a memory stop.
  * Then a later cold boot that discards the memory loses no write, so only a
- * pause by the backstop of the provider can (instabox decision 16 C).
+ * pause by the backstop of the provider can.
  */
 export const FLUSH_COMMAND = 'timeout 60 sync'
 

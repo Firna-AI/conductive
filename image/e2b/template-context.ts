@@ -7,6 +7,7 @@ import { shellQuote } from '../../worker/lifecycle/commands'
 const sources: Readonly<Record<string, string>> = {
   Dockerfile: 'image/e2b/Dockerfile',
   'install-base.sh': 'image/linux/install-base.sh',
+  'enable-units.sh': 'image/linux/enable-units.sh',
   'install-tools.sh': 'image/linux/install-tools.sh',
   'install-computer.sh': 'image/linux/install-computer.sh',
   'install-chrome.sh': 'image/linux/install-chrome.sh',

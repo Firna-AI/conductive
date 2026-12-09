@@ -1,4 +1,3 @@
-import { PREVIEW_RELAY_PORT } from '../../../src/shared/previews'
 import {
   E2B_PRIVATE_HEADER_NAMES,
   E2B_PRIVATE_HEADERS,
@@ -44,10 +43,8 @@ export async function privatePort(
           'root',
         )
       },
-      registerIngressAlias(id, targetPort, aliasPort) {
-        if (targetPort !== PREVIEW_RELAY_PORT) return Promise.resolve()
-        return registerIngressAlias(context, id, targetPort, aliasPort)
-      },
+      registerIngressAlias: (id, targetPort, aliasPort) =>
+        registerIngressAlias(context, id, targetPort, aliasPort),
       origin(id, listeningPort) {
         return `https://${listeningPort}-${sandboxSegment(id)}.${context.domain}`
       },

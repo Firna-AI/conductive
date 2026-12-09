@@ -38,6 +38,27 @@ it('reads folder and empty file metadata from one-byte range replies', async () 
   ])
 })
 
+it('reads the documented 416 of an empty file as size 0, also with no path header', async () => {
+  const { server, client } = await fixture({
+    fetch: (server) => async (request) =>
+      new URL(request.url).pathname.endsWith('/files/content')
+        ? new Response(null, {
+            status: 416,
+            headers: { 'Content-Range': 'bytes */0' },
+          })
+        : server.fetch(request),
+  })
+  runningMachine(server)
+
+  await expect(
+    client.fileInfo('sandbox-one', '/home/user/empty.txt'),
+  ).resolves.toEqual({
+    path: '/home/user/empty.txt',
+    sizeBytes: 0,
+    isDirectory: false,
+  })
+})
+
 it('reads a file through a link when the guest confirms the reported path', async () => {
   const { server, client } = await fixture()
   runningMachine(server)

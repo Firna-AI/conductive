@@ -60,9 +60,8 @@ interface WorkspaceStartData {
   /** What a resume with memory found in the ready machine. */
   keptMemory?: KeptMemory
   /**
-   * The start after Restart (instabox decision 10 A): `stop` ends every
-   * program with a cold stop, `stopping` waits for it, then `start` boots
-   * the computer cold.
+   * The start after Restart: `stop` ends every program with a cold stop,
+   * `stopping` waits for it, then `start` boots the computer cold.
    */
   restart?: 'stop' | 'stopping' | 'start'
 }

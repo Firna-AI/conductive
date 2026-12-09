@@ -41,9 +41,9 @@ folder names and the variable names. The
 Worker makes and keeps the folder map.
 
 The runner, the terminal launcher, and the terminal's shell server read the
-variables from `/run/ascii-secrets/env.sh`. Boat writes that file, and the
-E2B adapter uses the same path. A systemd service does not get them in
-another way. A Boat command process does not
+variables from `/run/ascii-secrets/env.sh`. Boat writes that file on Boat.
+On E2B and Instabox, the Worker writes it at each create and each resume.
+A systemd service does not get them in another way. A Boat command process does not
 get them either. So the install command of a build loads the same file,
 with automatic export, before Bash runs the org's install script. The
 install script then gets the folder variables.
@@ -66,6 +66,25 @@ runs the command of `workspaceStartupCommand`:
    variables.
 4. When the script succeeds, it starts a background bootstrap if the program is missing.
 5. It writes `/run/conductive/workspace-ready` and restarts the runner service under the activation lock.
+
+On E2B and Instabox, step 3 runs the script in its own system unit,
+`conductive-startup.scope`, as `user` with a login shell. The step first
+stops each program that is left from an earlier run of the script, so no
+program starts twice. The unit holds each program that the script starts.
+
+A memory resume on E2B or Instabox changes the command. Before the
+command runs, the Worker checks whether the memory of the sandbox came
+back. When it came back, the Worker runs
+`sudo -n conductive runner memory-resume`, and the runner reads its
+settings again in place, as the
+[runner service guide](../runner/service/README.md) says. A runner that
+cannot do this gets a restart of its service. The command then skips the
+restart of step 5. It also skips steps 2 and 3 when a program of the last
+run of the script still runs and the saved script did not change. A
+resume whose memory did not come back runs each step, as a resume after a
+cold stop does.
+[A memory resume](../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+states the rules.
 
 After that command succeeds, the Worker calls the terminal backend's start
 hook. That hook starts the terminal service and its shell server. It caches
@@ -125,8 +144,10 @@ Each value replaces a saved variable of the same name.
 | `CONDUCTIVE_RUNNER_URL` | `CONDUCTIVE_MACHINE_ORIGIN` without a trailing slash, then the path of `MACHINE_PATHS.runner` |
 
 The Worker gives no setting for the computer tools. On Boat, the provider
-writes the `computer` server entry at each sandbox start. The E2B template
-supplies no entry. The runner reads the optional entry, as
+writes the `computer` server entry at each sandbox start. On E2B and
+Instabox, the computer config unit of the base image writes the entry at
+each boot, as the [E2B template guide](e2b/README.md) says. The runner reads
+the optional entry, as
 [What it does](../runner/README.md#what-it-does) says.
 
 ## Secrets

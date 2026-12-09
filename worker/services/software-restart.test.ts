@@ -56,8 +56,12 @@ it('ends each service and its pending control at the cold stop of a header Resta
   expect(active.boat.stopIds).toEqual(['bx_services'])
 })
 
-it('keeps service storage through the automatic software restart', async () => {
-  const active = (fixture = await servicesFixture(bundle))
+/**
+ * A ready runner with a service report goes away while a message waits for
+ * it, so that the alarm 3 minutes later starts the automatic restart. Gives
+ * the stored catalogue from before the runner went away.
+ */
+async function awayWhileMessageWaits(active: ServicesFixture) {
   const runner = await active.connect()
   runner.document('services.report.part', 'report', snapshot)
   await runner.fence()
@@ -80,10 +84,30 @@ it('keeps service storage through the automatic software restart', async () => {
     },
   )
   expect(sent.status).toBe(202)
+  return current
+}
+
+it('keeps service storage through the automatic software restart', async () => {
+  const active = (fixture = await servicesFixture(bundle))
+  const current = await awayWhileMessageWaits(active)
   await active.actor().advanceStartAlarm(DEVICE_TEST_NOW + 180_000)
   expect(
     active.boat.commands.filter((command) => command === RESTART_COMMAND),
   ).toHaveLength(1)
+  expect(await savedCatalogue(active)).toEqual(current)
+})
+
+it('keeps service storage through a failed automatic software restart', async () => {
+  const active = (fixture = await servicesFixture(bundle))
+  const current = await awayWhileMessageWaits(active)
+  active.boat.beforeCommand = async (command) => {
+    if (command === RESTART_COMMAND) active.boat.synchronousExitCode = 1
+  }
+  await active.actor().advanceStartAlarm(DEVICE_TEST_NOW + 180_000)
+  expect(await active.actor().readLifecycle()).toMatchObject({
+    state: 'error',
+    error: { code: 'restart_failed' },
+  })
   expect(await savedCatalogue(active)).toEqual(current)
 })
 

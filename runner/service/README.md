@@ -4,10 +4,15 @@ The [agent runner](../README.md) runs as an unprivileged systemd service.
 The [release installer](../../image/install.md#release-installation) installs
 its unit. Installation enables services and starts none.
 
-Boat restarts the enabled services after each resume and fork. On E2B,
-each create and each resume boots the sandbox from its disk, and systemd
-starts the enabled services. So the runner starts in each sandbox that
-starts from the org image.
+Boat restarts the enabled services after each resume and fork. On E2B and
+Instabox, each create boots the sandbox from its disk, and so does each
+resume that did not keep the memory of the sandbox. Then systemd starts the
+enabled services. So the runner starts in each sandbox that starts from the
+org image. A resume that kept the memory boots nothing. The runner process
+goes on, and it reads its settings again in place, as the paragraph on
+memory stops below says.
+[Memory stops and cold stops](../../docs/protocol/stop-and-resume.md#memory-stops-and-cold-stops)
+says which stops keep the memory.
 
 The unit is [conductive-runner.service](../../image/release/conductive-runner.service).
 It runs as `user`, after the network and the local update-apply unit.

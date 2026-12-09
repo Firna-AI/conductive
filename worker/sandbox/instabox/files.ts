@@ -75,12 +75,14 @@ export class InstaboxFiles implements MachineFileSession {
   /**
    * Metadata from a one-byte range read: 206 gives the size, and 409
    * `not_a_file` a folder. Instabox answers the range of an empty file with
-   * 200 and no body. A 200 with a body ignored the range, so it is refused.
+   * 200 and no body. Its API file gives 416 for that range, so such a reply
+   * is an empty file too. A 200 with a body ignored the range, so it is
+   * refused.
    */
   async stat(path: string): Promise<SandboxFileInfo> {
     let reply: { response: Response; signal: AbortSignal }
     try {
-      reply = await this.open(path, { Range: 'bytes=0-0' })
+      reply = await this.open(path, { Range: 'bytes=0-0' }, [416])
     } catch (error) {
       if (
         error instanceof ProviderError &&
@@ -91,6 +93,7 @@ export class InstaboxFiles implements MachineFileSession {
       throw error
     }
     const { response } = reply
+    if (response.status === 416) return this.emptyRange(response, path)
     await this.requirePath(response, path)
     if (response.status === 200) {
       if (response.body) {
@@ -110,6 +113,21 @@ export class InstaboxFiles implements MachineFileSession {
     if (response.status !== 206 || !range || !Number.isSafeInteger(size))
       return invalidResponse()
     return { path, sizeBytes: size, isDirectory: false }
+  }
+
+  // The documented 416 of the range of an empty file has the size 0 in its
+  // Content-Range: bytes */0. The API file gives it no path header, so the
+  // path is checked only when the reply names one.
+  private async emptyRange(
+    response: Response,
+    path: string,
+  ): Promise<SandboxFileInfo> {
+    if (response.headers.has('X-Instabox-File-Path'))
+      await this.requirePath(response, path)
+    await cancel(response)
+    if (response.headers.get('Content-Range') !== 'bytes */0')
+      return invalidResponse()
+    return { path, sizeBytes: 0, isDirectory: false }
   }
 
   async read(
@@ -135,13 +153,18 @@ export class InstaboxFiles implements MachineFileSession {
     return deadlineResponse(response, signal)
   }
 
-  private open(path: string, headers: Record<string, string>) {
+  private open(
+    path: string,
+    headers: Record<string, string>,
+    acceptStatuses: readonly number[] = [],
+  ) {
     return this.context.control.send(
       { operation: 'fileContent', machineId: this.machine },
       {
         query: new URLSearchParams({ path: absolutePath(path) }),
         headers: { ...headers, Accept: '*/*', 'Accept-Encoding': 'identity' },
         timeoutMs: FILE_TIMEOUT_MS,
+        acceptStatuses,
       },
     )
   }

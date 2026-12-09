@@ -47,8 +47,8 @@ of the change that adds Instabox as the third sandbox provider, as
 - The start after a [Restart](restart-the-software.md#restart) shows the
   steps "Ending every program", "Starting fresh with your files", and
   "Applying your startup script" (instabox decision 10 A). It keeps the
-  title of a resume, because it is a resume with a mark of a fresh start
-  (design call 28).
+  title of a resume, because it is a resume with a mark of a fresh start,
+  and older apps know only a create and a resume.
 - The chat history shows at once while a sandbox starts. The tools wait
   until the sandbox is ready.
 - All files and Changes show the lists that the workspace saved while a

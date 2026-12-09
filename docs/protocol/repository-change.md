@@ -9,7 +9,10 @@ those of the [architecture doc](../architecture.md#terms). A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A
 repository change decision number, such as repository change decision 1,
-names a decision of the change that added this action.
+names a decision of the change that added this action. An instabox
+decision number names a decision of the change that adds Instabox as the
+third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## Terms
 

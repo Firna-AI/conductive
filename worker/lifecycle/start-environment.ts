@@ -3,8 +3,8 @@ import type { StopMode } from '../sandbox/provider'
 /**
  * Records the environment of a start before the sandbox gets it. A `memory`
  * start keeps the environment of each earlier start since the last cold
- * boot, because programs that kept running can still print its values
- * (instabox decision 7 G). A `cold` start drops them.
+ * boot, because programs that kept running can still print its values. A
+ * `cold` start drops them.
  */
 export async function recordRunningEnvironment(
   db: D1Database,
@@ -50,18 +50,24 @@ export async function runningEnvironment(
   return row?.ciphertext ?? null
 }
 
-/** The environments of earlier starts since the last cold boot. */
-export async function keptEnvironments(
+/**
+ * The environment of the running start and those of earlier starts since
+ * the last cold boot, in one statement, so that a start that records its
+ * environment between two reads cannot hide a value from the caller.
+ */
+export async function outputEnvironments(
   db: D1Database,
   workspaceId: string,
 ): Promise<string[]> {
   const rows = await db
     .prepare(
-      `SELECT environment_ciphertext AS ciphertext
-       FROM workspace_kept_environments WHERE workspace_id = ?
-       ORDER BY environment_ciphertext`,
+      `SELECT environment_ciphertext AS ciphertext FROM workspace_runtime
+       WHERE workspace_id = ? AND environment_ciphertext IS NOT NULL
+       UNION
+       SELECT environment_ciphertext FROM workspace_kept_environments
+       WHERE workspace_id = ?`,
     )
-    .bind(workspaceId)
+    .bind(workspaceId, workspaceId)
     .all<{ ciphertext: string }>()
   return rows.results.map((row) => row.ciphertext)
 }

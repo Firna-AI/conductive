@@ -32,5 +32,6 @@ for computer_unit in display desktop chrome; do
 done
 install -m 644 "$computer_scripts/computer-config.service" \
   /etc/systemd/system/conductive-e2b-computer-config.service
-systemctl --root=/ enable conductive-e2b-display.service conductive-e2b-desktop.service \
-  conductive-e2b-chrome.service conductive-e2b-computer-config.service
+sh "$computer_scripts/enable-units.sh" conductive-e2b-display.service \
+  conductive-e2b-desktop.service conductive-e2b-chrome.service \
+  conductive-e2b-computer-config.service

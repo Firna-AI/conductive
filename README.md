@@ -15,8 +15,8 @@ Today the repository holds:
   requirements
 - the [mockup catalogue](docs/mockups/README.md), which draws every screen
   at phone and desktop sizes
-- the app package, with tests against fake GitHub, Boat, and E2B servers and
-  local D1 storage, and the complete gate, which GitHub Actions runs
+- the app package, with tests against fake servers for GitHub and each
+  sandbox provider and local D1 storage, and the complete gate, which GitHub Actions runs
 - the Mac app in `desktop/`, with signed packages and update support, as
   [Mac app](#mac-app) says
 

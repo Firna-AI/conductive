@@ -21,7 +21,7 @@ export const MEMORY_PROBE_COMMAND = [
 /**
  * The runner of the sandbox ends each turn that the app ended, reads its
  * settings from the env file again in place, and connects again. Its agent
- * programs keep running (instabox decisions 7 G and 14 B).
+ * programs keep running.
  */
 export const RUNNER_MEMORY_RESUME_COMMAND =
   'sudo -n -- timeout 60 conductive runner memory-resume'
@@ -56,7 +56,8 @@ function succeeded(result: CommandResult): boolean {
 /**
  * Runs after the resume wrote the env file. A runner that cannot read its
  * settings in place, such as an older one, gets a restart of its unit, as
- * the automatic restart does (design call 25). The log names the path.
+ * the automatic restart does, so that older runners keep working. The log
+ * names the path.
  */
 async function resumeRunner(
   run: (command: string) => Promise<CommandResult>,
@@ -75,8 +76,7 @@ async function resumeRunner(
 /**
  * Checks a resume with memory. When the programs came back, the runner
  * reads its settings again, and the startup script runs again only when
- * none of its programs still run or when it changed since its last run
- * (instabox decision 9 E and design call 26).
+ * none of its programs still run or when it changed since its last run.
  */
 export async function resumeKeptMemory(
   run: (command: string) => Promise<CommandResult>,

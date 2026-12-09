@@ -1,5 +1,7 @@
 # Stop and resume
 
+Status: one rule is not built yet. At a memory resume, the runner ends each turn that the app ended before it connects again. [Old runner connects before it ends turns](../../plans/follow-ups/runner-reconnects-before-ending-turns.md) builds it.
+
 This doc holds the requirements and the decisions in force for the stop
 and the resume of the sandbox of a workspace, and for the stops that keep
 memory. It also covers the restart near day 14 of a stop.

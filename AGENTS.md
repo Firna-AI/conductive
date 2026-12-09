@@ -67,8 +67,8 @@ Run each command from the repository root, with Node 24 from `.nvmrc`.
 - Build preview: `npm run preview`. It serves the built app and the local
   Worker at `http://127.0.0.1:5174`. The mockup preview uses port 4173.
 - Targeted tests: `npm run test -- worker/app.test.ts`. Vitest runs the
-  Worker tests in Node, with local D1 and fake GitHub, Boat, and E2B servers.
-  Tests live beside the code as `*.test.ts`.
+  Worker tests in Node, with local D1 and fake servers for GitHub and each
+  sandbox provider. Tests live beside the code as `*.test.ts`.
 - Typecheck: `npm run typecheck`. It generates the Worker binding and
   runtime types under `.wrangler/`, then checks the app, Worker, and tools.
   It checks Worker production code without Node types and tests with them.

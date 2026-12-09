@@ -12,6 +12,26 @@ export interface ProbeReply {
   authorization: boolean | null
 }
 
+/** An app cookie of the probes. The probe server reports only its name. */
+export const APP_COOKIE = 'cnd_live_app'
+
+/** The Basic credential that the terminal path sends to ttyd, with no secret. */
+export const PROBE_AUTHORIZATION = `Basic ${btoa('conductive:live-probe')}`
+
+/**
+ * The headers of a port credential with an app cookie before the port
+ * cookie, as the preview proxy joins them.
+ */
+export function withAppCookie(
+  headers: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const cookie = `${APP_COOKIE}=1`
+  return {
+    ...headers,
+    Cookie: headers.Cookie ? `${cookie}; ${headers.Cookie}` : cookie,
+  }
+}
+
 function names(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter(

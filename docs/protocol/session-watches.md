@@ -13,9 +13,6 @@ The terms are those of the [architecture doc](../architecture.md#terms).
 A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A watch
 decision number names a decision of the change that adds the watch call.
-An instabox decision number names a decision of the change that adds
-Instabox as the third sandbox provider, as
-[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 The [mockup catalogue](../mockups/catalogue.md) draws the wake at
 `app/chat/wakes`, and the waiting line at `app/chat/wakes/waiting`.
 
@@ -108,10 +105,10 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake at
 - A stop of the cloud computer ends a running turn as stopped. A turn that
   waits to run does not end then, so its watch waits for its real end.
 - A memory stop also ends a running turn as stopped, such as a backstop of
-  the provider during a turn. At the memory resume, the runner ends each
-  turn that the app ended, before it connects again (instabox decision
-  14 B). So the agent of that turn does not go on, and the watch sends no
-  second wake.
+  the provider during a turn. At the memory resume, the agent of that
+  turn does not go on, as
+  [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
+  says. So the watch sends no second wake.
 - Archive of the watched workspace and a suspension of its owner also end
   its running turns as stopped. Their watches still send their wakes. The
   wake starts no work in the watched workspace.

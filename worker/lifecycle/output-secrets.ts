@@ -1,7 +1,7 @@
 import type { AppEnv } from '../env'
 import { environmentSecrets } from './org-environment'
 import { workspaceEnvironmentSettings } from './settings-data'
-import { keptEnvironments, runningEnvironment } from './start-environment'
+import { outputEnvironments } from './start-environment'
 
 /**
  * The secret values that the output filters hide: those of the running
@@ -13,10 +13,7 @@ export async function runningOutputSecrets(
   env: AppEnv,
   workspace: { id: string; orgId: string },
 ): Promise<string[]> {
-  const captures = [
-    await runningEnvironment(env.DB, workspace.id),
-    ...(await keptEnvironments(env.DB, workspace.id)),
-  ]
+  const captures = await outputEnvironments(env.DB, workspace.id)
   const secrets = new Set<string>()
   for (const capture of captures)
     for (const value of environmentSecrets(

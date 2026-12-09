@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 
+import { encrypt } from '../security/crypto'
 import { setupBackendTests } from './backend-test-hooks'
 import { RUNNER_RESTART_COMMAND } from './image-software'
 import {
@@ -7,12 +8,34 @@ import {
   RUNNER_MEMORY_RESUME_COMMAND,
 } from './memory-resume'
 import { actionContext, instaboxWorkspace } from './memory-stop.test-support'
+import type { OrgEnvironment } from './org-environment'
+import { runningOutputSecrets } from './output-secrets'
+import { orgEnvironmentContext } from './settings-data'
 import { STARTUP_SCOPE } from './startup-unit'
 import { revokeWorkspaceToken } from './tokens'
 import { stopWorkspaceSandbox } from './workspace-actions'
 import { resumeWorkspace } from './workspace-resume'
 
 const fixtureForTest = setupBackendTests()
+
+/** Saves the env vars of the org with one secret, as the Env vars tab does. */
+async function saveOrgSecret(
+  fixture: ReturnType<typeof fixtureForTest>,
+  value: string,
+) {
+  const { env } = fixture.runtime
+  const environment: OrgEnvironment = { API_TOKEN: { value, secret: true } }
+  const ciphertext = await encrypt(
+    JSON.stringify(environment),
+    orgEnvironmentContext(fixture.org.id),
+    env.BOAT_KEY_ENCRYPTION_KEY,
+  )
+  await env.DB.prepare(
+    'UPDATE settings SET env_vars_ciphertext = ? WHERE org_id = ?',
+  )
+    .bind(ciphertext, fixture.org.id)
+    .run()
+}
 
 /**
  * An idle stop that keeps memory, then a resume that runs until its
@@ -56,12 +79,22 @@ async function resumeAfterMemoryStop(
   return { ...workspace, job, steps, startup: String(startup) }
 }
 
-it('resumes with the programs, reads the runner settings again in place, and runs no second runner', async () => {
+it('resumes with the programs, reads the runner settings again in place, runs no second runner, and still hides the secrets of the start before the stop', async () => {
   const fixture = fixtureForTest()
-  const { server, job, steps, startup } = await resumeAfterMemoryStop(
-    fixture,
-    'kept\nended\n',
-  )
+  await saveOrgSecret(fixture, 'secret-before-the-stop')
+  const { server, job, steps, startup, workspaceId } =
+    await resumeAfterMemoryStop(fixture, 'kept\nended\n', () =>
+      saveOrgSecret(fixture, 'secret-after-the-stop'),
+    )
+  // A program that kept running can still print the value of the start before.
+  expect(
+    (
+      await runningOutputSecrets(fixture.runtime.env, {
+        id: workspaceId,
+        orgId: fixture.org.id,
+      })
+    ).toSorted(),
+  ).toEqual(['secret-after-the-stop', 'secret-before-the-stop'])
   expect(job).toMatchObject({
     resumeMode: 'memory',
     keptMemory: { programs: true, script: 'run' },

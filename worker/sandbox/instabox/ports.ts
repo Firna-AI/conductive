@@ -4,10 +4,11 @@ import { privatePort as privateMachinePort } from '../machine/ports'
 import { PROVIDER_PORT_COOKIES } from '../port-cookies'
 import type { InstaboxContext } from './context'
 import { registerIngressAlias } from './environment'
+import { pendingOperation } from './errors'
 import { portOrigin } from './identity'
 import { getMachine } from './operations'
 import { readPort } from './parsers'
-import { portToken, savePortToken } from './port-tokens'
+import { claimPortToken, portToken, savePortToken } from './port-tokens'
 
 /** The cookie of a private port. The proxies strip it both ways. */
 export const INSTABOX_PORT_COOKIE = PROVIDER_PORT_COOKIES.instabox
@@ -42,9 +43,10 @@ async function publish(
 
 /**
  * The token of a private port. A stored token needs no call. Otherwise the
- * Worker publishes the port as private. A port that is already private
- * gives no token again, so the Worker then asks for a new one, unless
- * another caller stored one meanwhile.
+ * caller claims the port, and only the claimant publishes it as private and
+ * saves the token. A port that is already private gives no token again, so
+ * the claimant then asks for a new one. Each other caller reads the saved
+ * token, or gets 503 while the claim lasts and tries again.
  */
 async function portCredential(
   context: InstaboxContext,
@@ -53,15 +55,17 @@ async function portCredential(
 ): Promise<PortCredential> {
   const stored = await portToken(context, machine, port)
   if (stored) return credential(stored)
-  let token = await publish(context, machine, port, false)
-  if (!token) {
-    const saved = await portToken(context, machine, port)
-    if (saved) return credential(saved)
-    token = await publish(context, machine, port, true)
+  const claim = await claimPortToken(context, machine, port)
+  if (claim) {
+    const token =
+      (await publish(context, machine, port, false)) ??
+      (await publish(context, machine, port, true))
+    if (!token) throw new ProviderError('invalid_response', 502)
+    if (await savePortToken(context, machine, port, claim, token))
+      return credential(token)
   }
-  if (!token) throw new ProviderError('invalid_response', 502)
-  await savePortToken(context, machine, port, token)
-  return credential(token)
+  const saved = await portToken(context, machine, port)
+  return saved ? credential(saved) : pendingOperation()
 }
 
 /**

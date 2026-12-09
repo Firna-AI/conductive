@@ -49,5 +49,5 @@ sh "$base_scripts/install-tools.sh" \
 sh "$base_scripts/install-computer.sh"
 
 usermod -aG docker user
-systemctl --root=/ add-wants sockets.target dbus.socket
-systemctl --root=/ enable docker.service
+sh "$base_scripts/enable-units.sh" --wanted-by sockets.target dbus.socket
+sh "$base_scripts/enable-units.sh" docker.service

@@ -90,9 +90,8 @@ export async function stopSandbox(
 
 /**
  * Ends the saved memory of a paused machine without a resume, so that its
- * old programs never run again (instabox decision 16 C). Instabox accepts
- * it only after the paused state is saved, so the caller tries again until
- * then.
+ * old programs never run again. Instabox accepts it only after the paused
+ * state is saved, so the caller tries again until then.
  */
 export async function discardMemory(
   context: InstaboxContext,

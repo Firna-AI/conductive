@@ -70,9 +70,10 @@ Each fresh connection and each set of fresh handlers of that program keep it.
 A newer release that replaces the runner makes a new ID, although the process
 ID stays the same. A memory resume keeps the ID, as
 [Memory resume](#memory-resume) says.
-Each process attempts only
-one idle update. A reconnect after that attempt disables further idle updates
-until the next service start. Failed activation after a state change, or failed
+Each start of the program attempts only one idle update. A reconnect after
+that attempt disables further idle updates until the next start. A service
+start, a newer release that replaces the runner, and a memory resume each
+start the program again. Failed activation after a state change, or failed
 execution, exits for the service's existing restart and rollback path.
 
 A relocation result points the configuration at the folder and branches of
@@ -279,7 +280,7 @@ The musl build needs a C compiler for musl. On Ubuntu, install the
 - [tool_command.rs](src/tool_command.rs) composes the workspace CLI and MCP runtime.
 - [environment.rs](src/environment.rs) reads saved shell settings for tools and credentials.
 - [relay_start_tests.rs](tests/relay_start_tests.rs) executes the relay start script with a fake program.
-- [runner_launcher_tests.rs](tests/runner_launcher_tests.rs) executes the runner launcher with its fixed paths in a test folder.
+- [runner_launcher_tests.rs](tests/runner_launcher_tests.rs) runs the real relaunch of a memory resume in a child process, and executes the runner launcher with its fixed paths in a test folder.
 - [runner_reload_tests.rs](tests/runner_reload_tests.rs) checks the runner socket and its client over a real Unix socket.
 - [system_install_tests.rs](tests/system_install_tests.rs) executes the system installer with stub commands and checks the relay restart.
 - [cli_tests.rs](src/_tests_/cli_tests.rs) checks relay and runner argument parsing.

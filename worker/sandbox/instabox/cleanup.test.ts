@@ -1,14 +1,57 @@
 import { expect, it } from 'vitest'
 
-import { ProviderAllocationAbsent } from '../errors'
+import { ProviderAllocationAbsent, ProviderError } from '../errors'
 import {
   createInput,
   helperCommands,
   instaboxFixture,
   sent,
 } from './client.test-support'
+import { runningMachine } from './contract-capabilities.test-support'
 
 const fixture = instaboxFixture()
+
+it('keeps the cleanup client from each call that wakes, changes, or commands a machine', async () => {
+  const { server, cleanup } = await fixture()
+  runningMachine(server)
+  const calls = {
+    stop: () => cleanup.stop('sandbox-one', 'cold'),
+    resume: () =>
+      cleanup.resume('sandbox-one', { WORKSPACE_TOKEN: 'kept' }, 60, 'memory'),
+    setAutoStop: () => cleanup.setAutoStop('sandbox-one', 60),
+    saveSnapshot: () => cleanup.saveSnapshot('sandbox-one', 'org-image'),
+    privatePort: () => cleanup.privatePort('sandbox-one', 7681, 'network'),
+    fileInfo: () => cleanup.fileInfo('sandbox-one', '/home/user/note.txt'),
+    readFile: () => cleanup.readFile('sandbox-one', '/home/user/note.txt', 64),
+    runCommand: () => cleanup.runCommand('sandbox-one', 'must not run'),
+    startCommand: () => cleanup.startCommand('sandbox-one', 'must not run'),
+    getCommandStatus: () =>
+      cleanup.getCommandStatus('sandbox-one', 1234, {
+        stdoutOffset: 0,
+        stderrOffset: 0,
+      }),
+  }
+
+  const outcomes: Record<string, unknown> = {}
+  for (const [name, call] of Object.entries(calls))
+    outcomes[name] = await call().then(
+      () => 'resolved',
+      (error: unknown) =>
+        error instanceof ProviderError
+          ? `${error.kind} ${error.status} ${error.providerCode}`
+          : 'another error',
+    )
+
+  expect(outcomes).toEqual(
+    Object.fromEntries(
+      Object.keys(calls).map((name) => [
+        name,
+        'unavailable 501 unsupported_operation',
+      ]),
+    ),
+  )
+  expect(server.requests).toEqual([])
+})
 
 it('finds the machine of a create by its unique name, with no create or guest setup', async () => {
   const { server, client, cleanup } = await fixture()

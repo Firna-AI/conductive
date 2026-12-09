@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-08, from branch `calummoore/instabox-sandbox-provider-2bkv`, the live check of the memory stop in Milestone 9 of the Instabox provider plan.
-- **Location:** `crates/cnd-runner/src/runtime.rs:151`, `worker/chat/runner-channel.ts:107`, `docs/protocol/stop-and-resume.md:103`, `docs/protocol/session-watches.md:110`
+- **Location:** `crates/cnd-runner/src/runtime.rs:151`, `worker/chat/runner-channel.ts:107`, `docs/protocol/stop-and-resume.md:105`
 - **Reason:** It happens only when a backstop pause of the provider lands in a turn, and only test orgs run on the providers that keep memory.
 
 - **Terms:**
@@ -24,3 +24,4 @@
 - **Previous examples:** None found.
 - **Recommendation:** B. It is the only option that keeps decision 14 B as Cal chose it. If the clock check finds no reliable signal, this item becomes a choice between A and D for the user.
 - **Action:** fix after merge, apply B, because only test orgs run on the providers that keep memory, and the window is rare and short.
+- **Done when:** At a memory resume, the runner ends each turn that the app ended before it connects again, and the status line of [Stop and resume](../../docs/protocol/stop-and-resume.md) is gone.

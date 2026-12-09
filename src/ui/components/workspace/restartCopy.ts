@@ -13,7 +13,7 @@ export const restartableStates: ReadonlySet<ActivityStatus> = new Set([
 ])
 
 /**
- * The words of Restart in the header state menu (instabox decision 10 A).
+ * The words of Restart in the header state menu.
  * Restart restarts the whole cloud computer cold: it ends every program,
  * service, terminal command, and agent turn, installs updates, and starts
  * the computer again with its files. The chat stays. It always asks first,
@@ -34,6 +34,6 @@ export const restartCopy = {
   failedToast: "Couldn't restart the cloud computer.",
   /** A failed automatic restart, which restarts only the app's software. */
   failed: "The software didn't restart. Try again.",
-  /** A failed Restart of the whole cloud computer (design call 42). */
+  /** A failed Restart, which restarts the whole cloud computer. */
   computerFailed: "The cloud computer didn't restart. Try again.",
 } as const

@@ -51,7 +51,10 @@ export const servicesCopy = {
   heading: 'Services',
   listLabel: 'Services in this sandbox',
   serversHeading: 'Servers',
-  /** The line of an empty list (instabox decision 11 B). */
+  /**
+   * The line of an empty list. It names no stop, because a stop that keeps
+   * the memory also keeps each service.
+   */
   empty:
     'Ask the agent to start a server as a service. It keeps running after the agent replies.',
   /** The title of the notice after a first read of the list that failed. */

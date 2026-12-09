@@ -1,4 +1,3 @@
-import type { HttpFetch } from '../../env'
 import type { ProviderAllocationMode } from '../provider'
 import type { InstaboxControl } from './control'
 
@@ -7,7 +6,6 @@ export interface InstaboxContext {
   readonly accountId: string
   readonly encryptionKey: string
   readonly baseSnapshotId: string
-  readonly fetch: HttpFetch
   readonly allocationMode: ProviderAllocationMode
   readonly control: InstaboxControl
 }

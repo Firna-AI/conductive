@@ -15,9 +15,9 @@ adds Instabox as the third sandbox provider, as
 
 - The Cloud computer tab lists the operating system and software that the
   base image includes before the install script runs.
-- The base image holds the same operating system and software on each
-  provider. Reason: the Cloud computer tab lists one base image for every
-  org.
+- On each provider, the base image holds at least the operating system and
+  the software that the Cloud computer tab lists. Reason: the Cloud
+  computer tab lists one base image for every org.
 - On Instabox, the base image is a saved snapshot that the app makes from
   its own Ubuntu 24.04 image, with the same install steps as the E2B
   template (instabox decision 2 G).

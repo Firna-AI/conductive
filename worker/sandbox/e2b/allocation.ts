@@ -62,8 +62,8 @@ async function recoverCreate(
           ),
         ])
       },
-      recoverReadyMachine: async (id) => {
-        const sandbox = await getSandbox(context, id)
+      recoverReadyMachine: async (sandbox) => {
+        const id = sandbox.id
         if (row.state === 'ready' && (await trafficToken(context, id)))
           return sandbox
         const reply = await context.control.request(
@@ -118,7 +118,7 @@ export async function createSandbox(
           templateID: template,
           timeout: input.ttlSeconds,
           autoPause: true,
-          // The backstop pause keeps memory, as the idle stop does (design call 21).
+          // The backstop pause keeps memory, as the idle stop does.
           autoPauseMemory: true,
           autoResume: { enabled: false },
           network: { allowPublicTraffic: false },

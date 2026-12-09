@@ -1,6 +1,8 @@
 # Workspace links, file and skill mentions, and tools
 
-These pages are part of [the mockup catalogue](catalogue.md).
+These pages are part of [the mockup catalogue](catalogue.md). An instabox
+decision is a decision of the change that adds Instabox as the third
+sandbox provider.
 
 `app/workspace-links` draws the workspace numbers and the chips of
 decisions 211 and 212, and the session chips and the messages from agent
@@ -116,8 +118,9 @@ Preview tool, and the hidden Desktop:
   the preview again from the workspace.
 - `app/tools/services` has the services of the Preview tool, from
   services decision 19 A of 20 November 2026. A service is a named server
-  that runs outside every agent turn, until the cloud computer stops, and
-  that never keeps the cloud computer running. The tool lists the services
+  that runs outside every agent turn and that never keeps the cloud
+  computer running. [Lifetime](../protocol/services.md#lifetime) says how
+  long a service and its record last. The tool lists the services
   above its servers, under the heading Services, and the servers that no
   service runs under Servers. Each row has three lines. The first holds the
   exact name, the filtered label of the program and its folder, the scroll

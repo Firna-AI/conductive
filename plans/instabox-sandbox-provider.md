@@ -335,6 +335,19 @@ requirement.
     `services=<state>`. A memory stop keeps the list, and a cold stop,
     Restart, and Archive end it, so the dev app shows both states of
     `app/tools/services/resume`.
+59. Made on 9 December 2026, review finding 1: one shared script enables
+    each unit and starts it only when systemd runs, so the E2B build starts
+    its services again and a Docker build only enables them.
+60. Made on 9 December 2026, review finding 2: the first publish of an
+    Instabox port takes a 90-second claim in D1. A failed claimant keeps
+    its claim until the lease ends, so other callers get 503 for up to 90
+    seconds after a failed first publish.
+61. Made on 9 December 2026, review finding 103: during an automatic
+    restart, the repository change refusal keeps "The software is
+    restarting", because that restart restarts only the app's software.
+62. Made on 9 December 2026, review finding 104: a failed Restart start
+    shows the Restart words only when its message is the default start
+    failure text. Every other failure keeps its own words.
 
 ## Blockers outside the repository
 

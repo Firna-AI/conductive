@@ -2,10 +2,13 @@ import { expect, it } from 'vitest'
 
 import { pythonRuntime } from './runtime.test-support'
 
+const supervisor = new URL('command-supervisor.py', import.meta.url).href
+const environment = new URL('environment.py', import.meta.url).href
+
 it('runs the shipped supervisor and stores raw output, private metadata, and the atomic exit result', async () => {
   await expect(
     pythonRuntime(
-      'command-supervisor.py',
+      supervisor,
       `
 capture = io.StringIO()
 with contextlib.redirect_stdout(capture):
@@ -41,7 +44,7 @@ print(json.dumps(dict(stdout=stdout, stderr=stderr, exitCode=end["exitCode"],
 it('kills the supervised process group on the configured deadline and drops the command to its selected user', async () => {
   await expect(
     pythonRuntime(
-      'command-supervisor.py',
+      supervisor,
       `
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -74,7 +77,7 @@ print(json.dumps(dict(exitCode=end["exitCode"], timedOut=end["timedOut"], waits=
 it('precreates protected env storage and atomically publishes only the current file and ingress identity', async () => {
   await expect(
     pythonRuntime(
-      'environment.py',
+      environment,
       `
 secrets = os.path.join(directory, "secrets")
 os.mkdir(secrets)

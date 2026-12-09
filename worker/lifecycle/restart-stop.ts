@@ -15,10 +15,10 @@ import type { WorkspacePlatform } from './workspace-platform'
 import { WorkspaceStartError } from './workspace-start'
 
 /**
- * The cold stop of Restart (instabox decision 10 A). It ends each turn, each
- * service with its record, and each program, and it clears the memory mark,
- * so that the start that follows boots cold. Queued messages stay. A repeat
- * stops nothing again: a stopped sandbox answers with its state.
+ * The cold stop of Restart. It ends each turn, each service with its
+ * record, and each program, and it clears the memory mark, so that the
+ * start that follows boots cold. Queued messages stay. A repeat stops
+ * nothing again: a stopped sandbox answers with its state.
  */
 export async function stopForRestart(input: {
   env: AppEnv

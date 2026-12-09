@@ -1,4 +1,5 @@
--- A stop that keeps memory (instabox decisions 3 C, 6 A, and 7 G).
+-- A stop that keeps memory, so that the programs of a sandbox go on at its
+-- next resume.
 -- Both tables are new, so the previous Worker never reads or writes them.
 
 -- A row: the sandbox of the workspace can hold the memory of its last stop,

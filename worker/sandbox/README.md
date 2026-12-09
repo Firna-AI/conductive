@@ -228,7 +228,9 @@ The Boat adapter preserves typed provider errors, including 404 `not_found` and 
 On E2B, it uses envd Stat, with the same path, size, and type checks, and typed provider errors.
 It returns directory metadata without a read of file content.
 On Instabox, it reads one byte of the file content route. The range reply
-gives the size, a 416 reply an empty file, and `not_a_file` a folder.
+gives the size, and `not_a_file` a folder. For an empty file, Instabox
+answers 200 with no body, and its API file gives 416 with the size 0. Both
+replies give an empty file.
 
 The [Boat file reader](boat-transport.md#file-reads) returns bytes or the reported size above the caller's limit.
 The [E2B file reader](e2b/README.md#commands-and-files) uses Stat and bounded binary download, then returns base64.

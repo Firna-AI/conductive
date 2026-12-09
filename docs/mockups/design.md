@@ -1,7 +1,9 @@
 # The design
 
 The [mockups README](README.md) gives the commands, the folder layout,
-how a screen is built, and links to the other pages.
+how a screen is built, and links to the other pages. An instabox decision
+is a decision of the change that adds Instabox as the third sandbox
+provider.
 
 The design is Graphite: dark-first, with near-black surfaces, cool greys, and
 one bright sky accent for what is active, such as the selected rail item,

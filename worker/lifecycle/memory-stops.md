@@ -62,7 +62,9 @@ A cold E2B resume asks for a disk boot.
 records the environment of the start. A memory resume keeps the
 environment of each earlier start since the last cold boot in
 `workspace_kept_environments`, and a cold start drops them.
-`runningOutputSecrets` hides the secret values of all of them.
+`runningOutputSecrets` hides the secret values of all of them. It reads the
+running and the kept environments in one statement, with
+`outputEnvironments`, because it runs for each output event.
 
 At the ready phase, `resumeKeptMemory` of
 [`memory-resume.ts`](memory-resume.ts) runs a probe in the sandbox. The
@@ -102,7 +104,13 @@ because older apps accept only `create` and `resume`.
 ## Tests
 
 `memory-stop.test.ts` and `memory-resume-start.test.ts` run the stop and
-the resume on the fake Instabox server. `memory-data.test.ts` covers the
-mark and the kept environments, and `memory-resume.test.ts` the decisions
-of the probe and of the runner. `programs-kept.test.ts` reads
-`programsKept` through the list read and the detail read.
+the resume on the fake Instabox server. The memory resume there also
+checks that the filters still hide the secrets of the start before the
+stop. `durable-idle-stop.test.ts` checks that only the idle stop asks for
+`memory`, and `memory-stop-flush.test.ts` that a failed flush warns and
+the stop goes on. `resume-mode.test.ts` covers the mark of the ready
+machine, a lost memory, and a kept startup script, with a fake command
+runner and the real database. `memory-data.test.ts` covers the mark and
+the kept environments, and `memory-resume.test.ts` the decisions of the
+probe and of the runner. `programs-kept.test.ts` reads `programsKept`
+through the list read and the detail read.

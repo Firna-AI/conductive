@@ -14,8 +14,7 @@ const RESUME_PROGRAMS = 'Resuming with your files and programs as you left them'
 /**
  * The machine step of a start: its ID and its words. A resume with memory
  * names the programs until the ready machine shows that they did not come
- * back. A lost memory then gets the words of each resume, and no notice
- * (instabox decision 13 A).
+ * back. A lost memory then gets the words of each resume, and no notice.
  */
 export function machineStep(
   job: Pick<
@@ -38,8 +37,7 @@ export function machineStep(
 
 /**
  * Whether a resume keeps the memory of the last stop. A Restart, and each
- * revocation of the workspace token since the stop, make it boot cold
- * (instabox decisions 6 A and 10 A).
+ * revocation of the workspace token since the stop, make it boot cold.
  */
 export async function chooseResumeMode(
   db: D1Database,

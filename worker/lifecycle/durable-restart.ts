@@ -5,7 +5,11 @@ import {
 import { HttpError } from '../http'
 import type { DurableLifecycleState } from './durable-types'
 
-/** The runner must be ready again within this time after Restart. */
+/**
+ * The runner must be ready again within this time after an automatic
+ * restart begins. The start of a Restart must be admitted within it, and
+ * that start then has the time limit of each start.
+ */
 export const SOFTWARE_RESTART_LIMIT_MS = 3 * 60 * 1_000
 
 export function workspaceNotRunning(): HttpError {
@@ -52,13 +56,12 @@ export const RESTART_STOP_STEP = {
 } as const
 
 /**
- * Restart of the whole cloud computer begins (instabox decision 10 A). The
- * workspace shows Starting with the steps of a fresh start, while the
- * sandbox downloads the newest release. The start that follows, a resume
- * with a cold stop first, takes over this start record. Until then the
- * time limit of `softwareRestartAt` ends a restart whose request is lost.
- * The record keeps the kind `resume` and says `fresh`, because older apps
- * accept only `create` and `resume`.
+ * Restart of the whole cloud computer begins. The workspace shows Starting
+ * with the steps of a fresh start, while the sandbox downloads the newest
+ * release. The start that follows, a resume with a cold stop first, takes
+ * over this start record. Until then the time limit of `softwareRestartAt`
+ * ends a restart whose request is lost. The record keeps the kind `resume`
+ * and says `fresh`, because older apps accept only `create` and `resume`.
  */
 export function computerRestartLifecycle(
   state: DurableLifecycleState,
@@ -83,6 +86,18 @@ export function computerRestartLifecycle(
   }
 }
 
+/**
+ * Whether a Restart or an automatic restart runs. Restart runs from the
+ * confirmation until its start ends. After the admission of that start,
+ * only its fresh start record still shows it.
+ */
+export function restartRuns(state: DurableLifecycleState): boolean {
+  return (
+    state.state === 'starting' &&
+    (state.softwareRestartAt !== undefined || state.start?.fresh === true)
+  )
+}
+
 /** Whether a Restart of the cloud computer waits for its start. */
 export function awaitsComputerRestart(
   state: DurableLifecycleState | undefined,
@@ -98,8 +113,7 @@ export function awaitsComputerRestart(
 /**
  * A failed restart leaves its cloud computer running, so that Try again can
  * use it. Unlike the other errors, it keeps the idle stop. The automatic
- * restart restarts only the app's software, so it keeps its own words
- * (design call 42).
+ * restart restarts only the app's software, so it keeps its own words.
  */
 export function isFailedRestart(state: DurableLifecycleState): boolean {
   return state.state === 'error' && state.error?.code === 'restart_failed'

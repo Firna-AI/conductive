@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import { PREVIEW_INGRESS_PATH } from '../../../src/shared/preview-ingress'
 import { PREVIEW_RELAY_PORT } from '../../../src/shared/previews'
 import { createInput, e2bFixture } from './client.test-support'
-import { execute, runtimeDirectory } from './runtime.test-support'
+import { execute, runtimeDirectory } from '../machine/runtime.test-support'
 
 const fixture = e2bFixture()
 

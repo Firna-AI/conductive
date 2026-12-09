@@ -61,9 +61,9 @@ export function requiresDiskRestart(kind: ProviderKind): boolean {
 
 /**
  * Whether a sandbox of this kind can keep its memory at a stop, so that its
- * programs go on at the resume (instabox decision 3 C). A Boat resume only
- * sometimes gets the same machine back, so each Boat stop is cold. Each kind
- * must answer, so a new kind fails the type check here.
+ * programs go on at the resume. A Boat resume only sometimes gets the same
+ * machine back, so each Boat stop is cold. Each kind must answer, so a new
+ * kind fails the type check here.
  */
 export function keepsMemory(kind: ProviderKind): boolean {
   switch (kind) {
@@ -79,9 +79,9 @@ export function keepsMemory(kind: ProviderKind): boolean {
 
 /**
  * The disk that holds the home folder of a sandbox of this kind, whose free
- * storage a build shows (design call 30). Instabox keeps the home folder on
- * its grown `/data` disk. Boat and E2B keep it on `/`, which a build can
- * measure before Boat's background restore of the home folder ends.
+ * storage a build shows. Instabox keeps the home folder on its grown `/data`
+ * disk. Boat and E2B keep it on `/`, which a build can measure before Boat's
+ * background restore of the home folder ends.
  */
 export function homeDiskPath(kind: ProviderKind): '/' | '/data' {
   switch (kind) {

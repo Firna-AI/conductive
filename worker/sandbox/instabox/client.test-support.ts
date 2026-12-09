@@ -29,9 +29,12 @@ export function instaboxFixture() {
       harness.env.DB.prepare('DELETE FROM instabox_snapshots'),
     ])
     const server = new FakeInstabox()
-    const client = (allocationMode = options.allocationMode) =>
+    const client = (
+      allocationMode = options.allocationMode,
+      account = accountId,
+    ) =>
       new InstaboxClient({
-        accountId,
+        accountId: account,
         apiKey: server.apiKey,
         baseSnapshotId: 'sn_base',
         db: harness.env.DB,
@@ -39,7 +42,14 @@ export function instaboxFixture() {
         fetch: options.fetch ? options.fetch(server) : server.fetch,
         allocationMode,
       })
-    return { server, client: client(), cleanup: client('cleanup'), harness }
+    return {
+      server,
+      client: client(),
+      cleanup: client('cleanup'),
+      /** A client of another account, with the same server and storage. */
+      accountClient: (account: string) => client(undefined, account),
+      harness,
+    }
   }
 }
 

@@ -83,7 +83,7 @@ export interface LifecycleHooks {
   ): boolean | void | Promise<boolean | void>
   /**
    * Stops the sandbox. `memory` keeps its running programs when its provider
-   * can keep them: only the idle stop asks for it (instabox decision 6 A).
+   * can keep them: only the idle stop asks for it.
    */
   stop(mode: StopMode): Promise<LifecycleStopResult | void>
   keepalive(

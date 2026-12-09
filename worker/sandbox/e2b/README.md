@@ -161,7 +161,7 @@ Unknown provider text is omitted. Only stable machine codes enter typed errors.
 Run `npm run test -- worker/sandbox/e2b worker/sandbox/provider-contract.test.ts` with Node 24.
 The shared contracts cover lifecycle, snapshots, commands, files, ports, and errors on both providers.
 Wire tests use [FakeE2b](../../test-support/fake-e2b.ts) and real local D1.
-Runtime tests execute the shipped supervisor and env helpers in `.context/`.
+Runtime tests execute the shipped supervisor, env, and file write helpers in a temporary folder of the test run.
 They fake timeout outcomes instead of sleeping or asserting elapsed time.
 Real E2B boot, tmpfs, private ingress, and filesystem-only snapshot checks need provider access.
 

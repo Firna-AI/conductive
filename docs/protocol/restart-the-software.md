@@ -10,10 +10,11 @@ are those of the [architecture doc](../architecture.md#terms). A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A terminal
 tabs decision number names a decision of the change that adds terminal
-tabs to the Terminal tool, as [Terminal](terminal.md) says. An instabox
-decision number names a decision of the change that adds Instabox as the
-third sandbox provider, as
-[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
+tabs to the Terminal tool, as [Terminal](terminal.md) says. A services
+decision number names a decision of the change that adds services, as
+[Services](services.md) says. An instabox decision number names a
+decision of the change that adds Instabox as the third sandbox provider,
+as [Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## Restart
 
@@ -26,7 +27,8 @@ third sandbox provider, as
   states keep their Resume and Try again bars.
 - The menu has one Restart. Its note says "Ends every program and
   service, installs updates, then starts the cloud computer again with
-  your files." The words name no provider (design call 27).
+  your files." The words name no provider, so that they stay true on
+  each provider.
 - Restart restarts the whole cloud computer cold (instabox decision 10 A,
   chosen by Cal on 8 December 2026). It is a cold stop of the sandbox,
   then a start, as
@@ -58,9 +60,9 @@ third sandbox provider, as
   says. So Restart applies each saved setting of the org, such as a
   changed env var or a changed trust choice of the skills repository.
 - That start keeps the start kind `resume` on the wire, with an optional
-  field that marks a fresh start (design call 28). Reason: older apps
-  accept only `create` and `resume`. An app that does not know the field
-  shows the start as a resume.
+  field that marks a fresh start. Reason: older apps accept only `create`
+  and `resume`. An app that does not know the field shows the start as a
+  resume.
 - Its start steps say "Ending every program", "Starting fresh with your
   files", and "Applying your startup script", as
   [Start steps](workspace-life.md#start-steps) says.
@@ -79,9 +81,9 @@ third sandbox provider, as
 - Every member of an org that is not suspended can restart a workspace
   whose owner is not suspended. Reason: a restart keeps the files and the
   chat, as a resume does.
-- Restart always asks first, with "Restart the cloud computer?" (design
-  call 27). The question says that Restart ends every program, service,
-  and terminal command, and any agent turn, for everyone in the workspace.
+- Restart always asks first, with "Restart the cloud computer?" The
+  question says that Restart ends every program, service, and terminal
+  command, and any agent turn, for everyone in the workspace.
   It also says that the files and the chat stay. Cancel changes nothing.
 - Reason: Restart ends the programs of every member of the workspace.
 - The question shows also while an agent works, and it does not refuse
@@ -103,8 +105,11 @@ third sandbox provider, as
   says.
 - When the stop or the start of Restart fails, the workspace shows the
   error state with "The cloud computer didn't restart. Try again." Try
-  again resumes the workspace, as after each failed start. A start that
-  passes its time limit says so, as each such start does.
+  again resumes the workspace, as after each failed start. Two failures
+  keep their own words, as for each start: a start that passes its time
+  limit, and a resume that the provider refuses for good, as
+  [The line](disk-line.md#the-line) says. Reason: a refused resume needs
+  an operator, so Try again cannot help.
 - The Worker refuses a restart of a workspace in another state with HTTP
   409 and the error code `workspace_not_running`. The app shows the
   refusal in a toast: "Couldn't restart the cloud computer."
@@ -162,7 +167,10 @@ third sandbox provider, as
   failed download also lets the restart go on.
 - The automatic restart fails when the restart of the software fails, or
   when the runner is not ready 3 minutes after it began. The workspace
-  then shows the error state of a failed Restart, with its Try again.
+  then shows the error state with "The software didn't restart. Try
+  again." Reason: the automatic restart restarts only the app's software,
+  so the words of a failed Restart, which name the cloud computer, do not
+  fit it.
 - The Worker starts at most one automatic restart in each away period.
   After a failed automatic restart, a member uses Try again. Reason: a
   broken release must not restart in a loop, and the error state tells

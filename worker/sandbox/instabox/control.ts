@@ -32,6 +32,9 @@ export interface InstaboxReply {
   readonly status: number
 }
 
+/** The deadline of a request without its own `timeoutMs`. */
+export const REQUEST_TIMEOUT_MS = 30_000
+
 /** Sends the requests of the fixed route list to the fixed API origin. */
 export class InstaboxControl {
   private readonly key: string
@@ -51,7 +54,7 @@ export class InstaboxControl {
     const { method, path } = instaboxRoute(route)
     const url = new URL(path, INSTABOX_API_ORIGIN)
     if (options.query) url.search = options.query.toString()
-    const signal = AbortSignal.timeout(options.timeoutMs ?? 30_000)
+    const signal = AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS)
     const headers = new Headers(options.headers)
     if (!headers.has('Accept')) headers.set('Accept', 'application/json')
     if (options.body !== undefined)

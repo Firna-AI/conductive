@@ -685,7 +685,10 @@ previous Worker can still write its job steps.
 `202612080900_instabox_provider_state.sql` adds `instabox_port_tokens` and
 `instabox_snapshots`. A port token row holds the encrypted token of one
 private port of one Instabox machine, with the key `(provider_account,
-sandbox_id, port)`. A snapshot row maps an app snapshot name to its
+sandbox_id, port)`. Before that token exists, the row holds the claim of the
+one caller that publishes the port, and the end of its lease in Unix
+milliseconds. So two first calls cannot store a token that Instabox already
+replaced. A snapshot row maps an app snapshot name to its
 Instabox snapshot ID, with its source machine and its state: `pending`,
 `ready`, or `deleted`. A deleted row stays as a tombstone. The migration
 adds only these tables, so the previous Worker keeps working. The

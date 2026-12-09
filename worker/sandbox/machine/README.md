@@ -27,7 +27,8 @@ machine identity after an uncertain allocation.
 ## Development
 
 Run `npm run test -- worker/sandbox` from the repository root with Node 24.
-The runtime tests execute the shipped Python helpers. Provider tests supply
+The runtime tests execute the shipped Python helpers in a temporary folder of
+the test run, with [runtime.test-support.ts](runtime.test-support.ts). Provider tests supply
 the transport implementations and verify the existing behavior.
 
 ### Key Code

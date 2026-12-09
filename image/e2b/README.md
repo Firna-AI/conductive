@@ -41,6 +41,11 @@ It does not upload the repository or its secret files.
 It removes API URL and debug overrides from the CLI's child environment,
 so the selected domain controls its requests.
 
+The installers turn on each systemd unit through the shared
+[`enable-units.sh`](../linux/enable-units.sh). E2B runs the build steps with
+systemd running, so that script also starts each unit before E2B saves the
+template. A plain Docker build of the same steps only enables the units.
+
 The ready command checks that the relay service and Docker are active,
 and that the relay socket exists. E2B runs this fixed command as `user`.
 Each check uses passwordless `sudo -n`. The root checks can use systemd's
@@ -117,7 +122,8 @@ the repository metadata and the downloaded package against that key.
 
 ## Computer services
 
-The shared installer enables four computer systemd services.
+The shared installer enables four computer systemd services. The E2B build
+also starts them, so the saved template runs them.
 They start at every filesystem boot:
 
 - `conductive-e2b-display.service` starts Xvfb on `:0` at 1920 by 1080,
@@ -252,6 +258,8 @@ authorizations in [Deployment inputs](../../docs/deployment.md).
   tools and verified downloads.
 - The files under [`../linux/`](../linux/): display readiness, the session
   bus, Openbox, Chrome, and the boot-time MCP merge.
+- [`../linux/enable-units.sh`](../linux/enable-units.sh): enables each unit,
+  and starts it when systemd runs, as in the E2B build.
 - `install-relay.sh`, `port-relay.py`, `port-relay.service`: the E2B-only
   private loopback relay.
 - `build-template.mjs`, `template-build.ts`: the developer entry and build.

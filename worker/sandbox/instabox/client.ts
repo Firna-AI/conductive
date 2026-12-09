@@ -46,7 +46,6 @@ export class InstaboxClient implements SandboxProvider {
       baseSnapshotId: options.baseSnapshotId,
       db: options.db,
       encryptionKey: options.encryptionKey,
-      fetch: options.fetch,
       allocationMode: options.allocationMode ?? 'active',
       control: new InstaboxControl(options.apiKey, options.fetch),
     }

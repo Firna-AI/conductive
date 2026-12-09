@@ -16,7 +16,9 @@ The `Dockerfile` installs the [shared Linux inputs](../linux/) on
 `ubuntu:24.04`: the pinned Node 24 runtime, the common development tools,
 Docker, Google Chrome, Xvfb, Openbox, and the Cua Driver computer tools. It
 creates `user` with UID 1000 and home `/home/user`, and it enables the
-Docker and computer services. It holds no credential.
+Docker and computer services. A Docker build runs no systemd, so
+[`enable-units.sh`](../linux/enable-units.sh) starts none of them there. The
+image holds no credential.
 
 ```sh
 docker build -f image/instabox/Dockerfile -t conductive-instabox-base .
@@ -141,7 +143,9 @@ files are there. So `apt` does not upgrade or remove those 52 packages.
 - The Instabox CLI version: `INSTABOX_CLI` in
   [`snapshot-cli.ts`](snapshot-cli.ts).
 - The registry image digest: [`remote-build.sh`](remote-build.sh).
-- Node: [`IMAGE_NODE_RUNTIME`](../../worker/lifecycle/image-runtime.ts).
+- Node: [`IMAGE_NODE_RUNTIME`](../../worker/lifecycle/image-runtime.ts),
+  and the same version, archive URL, and digest in the
+  [`Dockerfile`](Dockerfile). Change both together.
 
 A new `ci` version can change the folders, the packages, or the import.
 Update the pins together, then run the build. The purge simulation and the
@@ -151,8 +155,8 @@ check report each difference.
 
 `sn_agrfl4ryr43b2ohr7sv5ja4spu`, named `cnd-base-202612081337-13da71`. The
 build of 8 December 2026 made it from `ci@2026-11-05.ci.1`, with the CLI
-`instabox@0.8.584`. It lives in Cal's personal Instabox org, as instabox
-decision 8 says. After the strip, `/` had 72.5 GB free of 84.0 GB, and
+`instabox@0.8.584`. It lives in Cal's personal Instabox org, which the app
+uses beside his CI jobs. After the strip, `/` had 72.5 GB free of 84.0 GB, and
 `/data` had 20.9 GB free of 21.0 GB before a create grows it to 55 GiB.
 Put this ID in the `baseSnapshotId` field of the `instabox` account.
 

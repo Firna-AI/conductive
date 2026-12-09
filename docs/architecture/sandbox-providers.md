@@ -53,5 +53,6 @@ says.
 - Instabox runs in the personal Instabox org of the operator, which names
   no region. The base image there is a saved snapshot that the app makes,
   as [Base image](../protocol/base-image.md) says. Each
-  port that the app uses is private. An Instabox sandbox has no desktop
-  stream.
+  port that the app uses is private. That base image gives the agents the
+  same computer tools as on Boat (instabox decision 2 G). An Instabox
+  sandbox has no desktop stream.

@@ -172,8 +172,10 @@ The helper owns skill folder selection and the safe agent view.
 Failures warn and stop no start or turn. An unborn repository gives no
 skills and warns only when its state changes.
 Configuration reads the configured and trusted repository names and
-`CONDUCTIVE_SKILLS_RULES_FILE` once at service start. A missing, invalid,
-or different trusted name means untrusted. A valid configured name sends
+`CONDUCTIVE_SKILLS_RULES_FILE` once at each start of the runner program.
+A [memory resume](../../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+starts the program again in place. A missing, invalid, or different trusted
+name means untrusted. A valid configured name sends
 `HelperOptions.org_skills` to each agent start. It carries the repository
 names, the optional rules path, and the leased folder when one exists.
 The trust policy applies before the first copy completes. The helper reads

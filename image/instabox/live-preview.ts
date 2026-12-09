@@ -17,7 +17,13 @@ import {
   waitFor,
 } from './live-command'
 import { attempt, type Facts } from './live-report'
-import { binaryEcho, probeRequest } from './live-requests'
+import {
+  APP_COOKIE,
+  binaryEcho,
+  PROBE_AUTHORIZATION,
+  probeRequest,
+  withAppCookie,
+} from './live-requests'
 
 type PreviewSandbox = LiveSandbox & Pick<SandboxProvider, 'privatePort'>
 
@@ -107,8 +113,9 @@ export async function checkPreview(
   })
   const denied = await probeRequest(relay.origin, target(ports.ipv4))
   facts.deniedStatus = denied.status
+  // The preview path forwards the app's cookies with the port cookie.
   const relayed = await probeRequest(relay.origin, {
-    ...relay.credential.headers,
+    ...withAppCookie(relay.credential.headers),
     ...target(ports.ipv4),
   })
   facts.relayStatus = relayed.status
@@ -118,8 +125,8 @@ export async function checkPreview(
   facts.relayAccepted = relayed.status === 200 && relayed.mark
   facts.appHostLocal = relayed.host === `localhost:${ports.ipv4}`
   facts.appCookieNames = relayed.cookieNames
+  facts.appSawAppCookie = relayed.cookieNames.includes(APP_COOKIE)
   facts.appSawPortCookie = relayed.cookieNames.includes(PORT_COOKIE)
-  facts.appSawAuthorization = relayed.authorization
   const ipv6 = await probeRequest(relay.origin, {
     ...relay.credential.headers,
     ...target(ports.ipv6),
@@ -131,13 +138,20 @@ export async function checkPreview(
       ...target(ports.ipv4),
     }),
   )
+  // The terminal path sends Basic credentials for ttyd with the port cookie.
+  // The probe also sends an app cookie, which the facts record.
   const direct = await provider.privatePort(id, ports.network, 'network')
-  const plain = await probeRequest(direct.origin, direct.credential.headers)
+  const plain = await probeRequest(direct.origin, {
+    ...withAppCookie(direct.credential.headers),
+    Authorization: PROBE_AUTHORIZATION,
+  })
   facts.networkStatus = plain.status
   facts.networkHost = plain.host
   facts.networkHostIsPublic = plain.host === new URL(direct.origin).host
   facts.networkHostIsLoopback = plain.host === `127.0.0.1:${ports.network}`
   facts.networkCookieNames = plain.cookieNames
+  facts.networkSawPortCookie = plain.cookieNames.includes(PORT_COOKIE)
+  facts.networkSawAuthorization = plain.authorization
   facts.networkWebSocket = await attempt(() =>
     binaryEcho(direct.origin, direct.credential.headers),
   )
@@ -153,8 +167,12 @@ export async function checkPreview(
     [facts.relayOrigin === true, 'origin'],
     [facts.relayAccepted === true, 'relay'],
     [facts.appHostLocal === true, 'host'],
+    [facts.appSawAppCookie === true, 'relay app cookie'],
+    [facts.appSawPortCookie === false, 'relay port cookie'],
     [facts.relayWebSocket === true, 'relay WebSocket'],
     [facts.networkStatus === 200, 'network'],
+    [facts.networkSawAuthorization === true, 'network Authorization'],
+    [facts.networkSawPortCookie === false, 'network port cookie'],
     [facts.networkWebSocket === true, 'network WebSocket'],
   ].filter(([ok]) => !ok)
   if (failed.length)

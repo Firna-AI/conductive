@@ -109,12 +109,13 @@ and installs updates. Its saved states `confirm`, `restarting`,
 `update-check-failed`, and `failed` moved into their own folders and kept
 their paths, so that the page shows only its canonical screen. `refused`
 has the toast of a Restart that the app refused, and `failed` names the
-cloud computer, from design call 42. `confirm`
-has the question, which Restart always asks, and its `working` variant
-has the question while an agent works. `restarting` has the start that
-follows, with the steps of a fresh start under the title of a resume. A stop of a cloud computer that
-can keep its memory keeps the running programs, from instabox decisions 3
-and 6. `app/shell/stopped/memory` has the bar of such a stop, and
+cloud computer, while a failed automatic restart keeps the words that name
+the software. `confirm` has the question, which Restart always asks, and
+its `working` variant has the question while an agent works. `restarting`
+has the start that follows, with the steps of a fresh start under the
+title of a resume. A stop of a cloud computer that can keep its memory
+keeps the running programs, from instabox decisions 3 and 6.
+`app/shell/stopped/memory` has the bar of such a stop, and
 `app/shell/starting/memory` has the steps of the resume that brings the
 programs back. Their words say what the stop kept, so a stop that ended
 every program keeps the words of `app/shell/stopped`. The flows

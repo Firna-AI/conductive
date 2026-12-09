@@ -73,7 +73,8 @@ Resume waits for an operation in progress, starts the machine unless it runs, wa
 moves the run limit, and writes the env file. A `memory` start on a paused machine brings back its memory.
 A `cold` resume of a paused machine first stops it with `discardMemory: true`, so its old programs never run.
 Instabox accepts that stop only after `storage.synced`, so before it the client answers 503 and the caller tries again.
-A start reports `runtime.processesPreserved`. False means that the paused programs did not come back.
+Instabox reports `runtime.processesPreserved` after a start, and the client does not read it.
+A probe of the ready mark in `/run` decides whether the programs came back, as [the resume](../../lifecycle/memory-stops.md#the-resume) says.
 Delete sends the confirm header, treats 404 as done, waits for the operation, and removes the port tokens.
 
 Instabox has no movable stop deadline. Its `maxRunMinutes` pauses a machine after that much of its
@@ -102,6 +103,8 @@ Detached status reads the supervisor files of the [shared machine layer](../mach
 The download route reads as root and names the file in `X-Instabox-File-Path`. A reply for another path is refused.
 `fileInfo` is a one-byte range read: 206 gives the size, and 409 `not_a_file` a folder.
 The route answers the range of an empty file with 200 and no body. A 200 with a body is refused.
+The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.
+The client reads that reply as an empty file too. It checks the path only when the reply names one.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
 The env file reaches its protected temporary file through the command input, with [file-input.py](file-input.py) as `user`.
 The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
@@ -110,10 +113,17 @@ The values enter neither the arguments nor the output of a process. The input is
 
 `privatePort` publishes the port with `access: "private"`. AES-GCM encrypts the token before D1 stores it.
 The encryption context binds the account, the machine, and the port. A stored token needs no call.
-A port that is private already gives no token again, so the client asks for a new one.
+Instabox shows a token only once, and a new token ends the old one. So a caller without a stored token
+first claims the port in D1, with a lease of 90 seconds, three times the deadline of one request.
+Only the claimant publishes the port and saves its token. Each other caller reads the saved token,
+or gets 503 while the lease lasts and tries again. The save checks that the claim is still the caller's
+and that its lease lasts, so a slow caller never replaces a newer token.
+A claimant that fails keeps its claim until the lease ends, so none of its requests can still change the token after a new claim.
+A port that is private already gives no token again, so the claimant asks for a new one.
 A publish reply must name the fixed port origin.
 The credential is the cookie `__Host-instabox_port_auth`. The proxies strip that cookie and the `_token` query name.
 The Instabox port proxy also removes that cookie, and it keeps the app's other cookies and its `Authorization` header.
+The [live check](../../../image/instabox/live-check.md) fails when one of these facts does not hold on the path that uses it.
 The Worker never installs the port agent of Instabox.
 Localhost mode keeps the port. The preview relay port registers itself as its alias in the ingress file,
 with the machine ID without `m_` and `instabox.tech` as its identity.

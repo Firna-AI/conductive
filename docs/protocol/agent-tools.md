@@ -30,7 +30,9 @@ decision number names a decision of the change that adds
 [secrets](secrets.md), as that doc says. An e2b decision number names a
 decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
-says. A Mac access decision names a decision of the change that makes
+says. An instabox decision number names a decision of the change that adds
+Instabox as the third sandbox provider, as that doc says. A Mac access
+decision names a decision of the change that makes
 [Mac access](mac-access.md) allow all commands, as that doc says.
 
 ## Workspace tools
@@ -259,6 +261,9 @@ a choice of that person covers the command, as
   with Chrome, as on Boat.
 - An E2B org image has the tools only when it comes from a template build
   that has them. Until then, its agents keep the workspace tools only.
+- On Instabox, the agents get the same computer tools. The base image
+  there has the install steps of the E2B template (instabox decision 2 G),
+  so it has the Cua Driver as the MCP server `computer`.
 - The agent runner gives the computer tools to the agents when the
   sandbox has them.
 - The agents use the computer tools for browser work on the desktop of the

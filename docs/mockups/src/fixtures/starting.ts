@@ -50,7 +50,7 @@ export const resumingLog: StartingLog = {
 /**
  * A resume after a stop that kept the running programs in memory: they go
  * on with the files. The startup script ran before the stop, and its
- * programs still run, so it does not run again (instabox decision 9).
+ * programs still run, so it does not run again.
  */
 export const memoryResumingLog: StartingLog = {
   title: 'Resuming the sandbox',
@@ -64,8 +64,8 @@ export const memoryResumingLog: StartingLog = {
 /**
  * The start after Restart in the header state menu, which ended every
  * program: the cloud computer starts again with its files, and the startup
- * script runs again. The start is a resume (design call 28), so it keeps
- * the title of a resume.
+ * script runs again. The start is a resume, because older apps know only a
+ * create and a resume, so it keeps the title of a resume.
  */
 export const restartingLog: StartingLog = {
   title: 'Resuming the sandbox',

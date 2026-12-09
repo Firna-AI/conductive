@@ -2,12 +2,15 @@ import { shellQuote } from './commands'
 
 /**
  * The transient system unit that holds the startup script and each program
- * that it starts (instabox decision 9 E). Its processes keep the unit
- * active, so a memory resume can see whether they still run.
+ * that it starts. Its processes keep the unit active, so a memory resume
+ * can see whether they still run.
  */
 export const STARTUP_SCOPE = 'conductive-startup.scope'
 
-/** The digest of the script that the unit last ran (design call 26). */
+/**
+ * The digest of the script that the unit last ran, so that a memory resume
+ * runs a changed script again.
+ */
 export const STARTUP_DIGEST_FILE = '/run/conductive/startup.digest'
 
 /**

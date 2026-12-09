@@ -32,9 +32,9 @@ function StateText(props: { state: WorkspaceState }) {
  * The state of the open workspace in its header. While the software of the
  * cloud computer runs, the state opens a menu with Restart, for every
  * member of an org that is not suspended. Restart restarts the whole cloud
- * computer cold, after an update check (instabox decision 10 A). It ends
- * every program for every member, so it always asks first, and it confirms
- * in the danger tone (design call 27). The state shows Starting from the
+ * computer cold, after an update check. It ends every program for every
+ * member, so it always asks first, and it confirms in the danger tone, as
+ * the Stop of a service does. The state shows Starting from the
  * confirm. A failed update check, and a restart that the app refused or
  * that failed, each show a toast. Key it by the workspace, so that a
  * restart of one workspace never shows in another.

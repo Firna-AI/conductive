@@ -6,9 +6,10 @@ import { instaboxFixture, sent } from './client.test-support'
 
 const fixture = instaboxFixture()
 
+/** The stored tokens. A claim without a saved token is not one. */
 function tokenRows(harness: Awaited<ReturnType<typeof fixture>>['harness']) {
   return harness.env.DB.prepare(
-    "SELECT port, ciphertext FROM instabox_port_tokens WHERE provider_account = 'instabox'",
+    "SELECT port, ciphertext FROM instabox_port_tokens WHERE provider_account = 'instabox' AND ciphertext IS NOT NULL",
   ).all<{ port: number; ciphertext: string }>()
 }
 

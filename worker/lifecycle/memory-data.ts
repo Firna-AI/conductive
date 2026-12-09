@@ -49,8 +49,8 @@ export async function clearSandboxMemory(
 
 /**
  * An org deletion stops each sandbox cold, so each resume after a Restore
- * of the org boots cold too (design call 31). The statement runs in the
- * batch of the deletion, and it applies only once the org is deleted.
+ * of the org boots cold too. The statement runs in the batch of the
+ * deletion, and it applies only once the org is deleted.
  */
 export function deletedOrgMemoryStatement(
   db: D1Database,

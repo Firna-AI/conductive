@@ -2,6 +2,7 @@ import type { StartStep } from '../../shared/generated/StartStep'
 import type { WorkspaceStart } from '../../shared/generated/WorkspaceStart'
 import type { Repository } from '../../shared/org-settings'
 import type { WorkspaceResponse } from '../../shared/workspaces'
+import { restartableStates } from '../../ui/components/workspace/restartCopy'
 import { changeWorkspace, requireWorkspace, type DevBackend } from './backend'
 import { RouteError } from './router'
 import type { OrgState } from './state'
@@ -38,9 +39,6 @@ const restartPlan: readonly PlannedStep[] = [
   { id: 'restore', label: 'Starting fresh with your files' },
   { id: 'startup', label: 'Applying your startup script' },
 ]
-
-/** The states whose header state offers Restart, as the Worker checks. */
-const RESTARTABLE = new Set(['ready', 'working', 'input', 'unread'])
 
 /** A new workspace starts from the org image, fetches, and makes its branch. */
 export function createPlan(
@@ -204,7 +202,7 @@ export function restartWorkspace(
   workspaceId: string,
 ): void {
   const current = requireWorkspace(org, workspaceId)
-  if (!RESTARTABLE.has(current.state))
+  if (!restartableStates.has(current.state))
     throw new RouteError(
       409,
       'workspace_not_running',

@@ -137,27 +137,30 @@ The route calls `restartWorkspaceComputer` of
    stopped. The start then resumes it cold, with the steps "Starting fresh
    with your files" and "Applying your startup script".
 6. A failed start shows the error state with
-   `restartCopy.computerFailed`, except a start that passes its time limit,
-   which names the limit. Try again then resumes the workspace.
+   `restartCopy.computerFailed`. `failedStartJob` of
+   [`start-failure.ts`](start-failure.ts) swaps only the default words of a
+   failed start, `WORKSPACE_START_FAILED`. So a start that passes its time
+   limit names the limit, and a resume that the provider refuses for good
+   keeps the words of `workspaceResumeRefused`. Try again then resumes the
+   workspace.
 
 `softwareRestartAt` covers only steps 2 to 4: the alarm ends a Restart
 whose start was never admitted after `SOFTWARE_RESTART_LIMIT_MS`, with
-`restart_failed` and the same words.
+`restart_failed` and the same words. `restartRuns` of
+[`durable-restart.ts`](durable-restart.ts) covers steps 2 to 6: it also
+reads the `fresh` start record, so that a
+[repository change](repository-change.md#admission) gets 409
+`workspace_restarting` until the start of Restart ends.
 The `begin` and `terminal` steps of `softwareRestart` serve the earlier
 Worker, whose Restart restarted only the app's software, while a deploy
 runs. The [automatic restart](workspace-object.md#automatic-restart) keeps
 that software restart: `runSoftwareRestart` of
 [`software-restart.ts`](software-restart.ts) runs `RESTART_COMMAND`, which
 restarts the runner under the start lock, so that its pre-start step
-applies a complete download, and then the preview relay and ttyd. The ttyd
-command removes the old support marker before the restart. It shares the
-bounded support probe of a normal start and writes a marker only for
-confirmed support. It never restarts the terminal shell server. After a
-software restart, `refreshAfterRestart` reads the terminal password and
-support again for the captured sandbox ID and provider account. A failed
-read, including a missing support marker, warns and keeps the cache. A
-changed support value commits one full-list `terminals.updated` event with
-`several` through the list event path. The commands hold no user input.
+applies a complete download, and then the preview relay and ttyd. The
+[terminal backend](../terminal/README.md) says how the automatic restart
+restarts ttyd and refreshes the terminal cache. The commands hold no user
+input.
 
 ## Input activity
 

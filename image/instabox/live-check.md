@@ -71,8 +71,12 @@ and the run goes on. The run fails when a step fails.
 8. `preview`: a probe server on `127.0.0.1`, `::1`, and `0.0.0.0`. The check
    sends HTTP and binary WebSocket requests through the relay port 7682 and
    straight to the network port. It records the `Host` that the port proxy
-   sends, whether the proxy reaches a loopback-only server, whether the relay
-   accepts the request, and whether the port cookie reaches the app.
+   sends, whether the proxy reaches a loopback-only server, and whether the
+   relay accepts the request. Each request also sends an app cookie. The
+   relay request is the shape of a preview: the app must see the app cookie
+   and not the port cookie. The network request is the shape of the
+   terminal, with `Authorization: Basic`: the app must see that header and
+   not the port cookie.
 9. `coldCycle`: a cold stop and a resume. The boot ID changes, the old
    detached command is lost, the env file is new, and the relay listens.
 10. `memoryPause`: a backstop of one minute pauses the machine with memory.

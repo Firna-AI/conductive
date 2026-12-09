@@ -10,8 +10,9 @@ export interface MachineRecoveryOperations {
   findMachine(): Promise<string | null>
   getMachine(machineId: string): Promise<Sandbox>
   completeMachine(machineId: string): Promise<void>
+  /** Gets the ready machine that `getMachine` read, so it needs no new read. */
   recoverReadyMachine(
-    machineId: string,
+    machine: Sandbox,
     record: MachineRecoveryRecord,
   ): Promise<Sandbox>
 }
@@ -30,5 +31,5 @@ export async function recoverMachineIdentity(
     await operations.completeMachine(machineId)
     return machine
   }
-  return operations.recoverReadyMachine(machineId, record)
+  return operations.recoverReadyMachine(machine, record)
 }

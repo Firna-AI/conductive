@@ -12,12 +12,13 @@ import { resumeStartJob } from './workspace-resume'
 import type { WorkspaceRuntime } from './workspace-runtime'
 
 /**
- * Restart in the workspace header (instabox decision 10 A): the checks of a
- * resume, then Starting, the download of the newest release, and a start
- * that stops the cloud computer cold and resumes it cold. That start has
- * the time limit of each start (design call 41). A failed stop or start
- * shows the error state, whose Try again resumes the workspace. A turn that
- * runs does not refuse the restart.
+ * Restart in the workspace header, which restarts the whole cloud
+ * computer: the checks of a resume, then Starting, the download of the
+ * newest release, and a start that stops the cloud computer cold and
+ * resumes it cold. That start has the time limit of each start, because it
+ * is a resume. A failed stop or start shows the error state, whose Try
+ * again resumes the workspace. A turn that runs does not refuse the
+ * restart.
  */
 export async function restartWorkspaceComputer(input: {
   runtime: WorkspaceRuntime

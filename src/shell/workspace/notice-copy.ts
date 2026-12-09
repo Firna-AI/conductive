@@ -36,7 +36,8 @@ const saved = 'Your files and chat are saved.'
 /**
  * A stop that kept the running programs in memory, such as the services,
  * the commands of the terminals, and the dev servers, so that they go on at
- * the resume (instabox decisions 3 C and 13 A).
+ * the resume. In a rare case the provider loses that memory, and the resume
+ * then starts cold, as docs/protocol/stop-and-resume.md says.
  */
 const programsSaved = 'Your files, chat, and running programs are saved.'
 
