@@ -21,6 +21,18 @@ has), a diff made again in the browser (new dependency, rows can differ
 from Git), and two columns side by side (does not show hidden lines, no
 room on a phone). The brainstorm notes are in `.context/diff-expand/`.
 
+Decision 2, 10 December 2026, Cal chose A (review finding 1): a diff that
+stays on screen while its sandbox stops or starts keeps Expand all and
+Collapse, as it keeps Copy and the gap buttons. Only a tab whose content
+the state of the sandbox replaces has no Expand all. The alternatives
+were B, hide the gap buttons too (Small), C, show only Collapse (Small), D,
+A with one job for the placeholder of the page (Small), and E, A with one
+protocol rule for every kept tab (Medium). A was recommended because the
+control then follows the diff on screen, and without it a reader who
+expanded a diff stayed stuck in the whole file after an idle stop. The
+follow-up item `plans/follow-ups/kept-diff-loses-expand-all.md` goes with
+this answer.
+
 The diff reply already holds `oldContent` and `newContent`, the whole old
 and new text. So the change is in the web app only. The runner, the wire
 types, the Worker, and the saved workspace view do not change, and older
@@ -81,7 +93,8 @@ Mockup calls, 9 December 2026, from Milestone 1:
     lines in the header, with the icons "unfold vertical" and "fold
     vertical". A phone shows the icon alone, with the same spoken name, so
     the path keeps its room. The header of a page that waits for its
-    sandbox has no Expand all.
+    sandbox has no Expand all. Changed by decision 2: a page that keeps
+    its diff while the sandbox does not run keeps Expand all and Collapse.
 16. A hunk that starts at the first line has an empty gap above it. Its
     `@@` row stays, without buttons, as Git shows it, also when the whole
     file shows. An added file is such a hunk.

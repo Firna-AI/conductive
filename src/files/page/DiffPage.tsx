@@ -42,8 +42,10 @@ const readDiff = (client: FilesClient, path: string, signal: AbortSignal) =>
  * leaves out takes both from its own diff reply.
  *
  * A text diff with gaps of hidden lines has buttons that show them, and
- * Expand all or Collapse in its header, except while the page waits for
- * its sandbox. The files store keeps the shown lines of a desktop tab.
+ * Expand all or Collapse in its header, also while the page keeps the diff
+ * beside a placeholder. A placeholder that takes the place of the diff
+ * takes the control with it. The files store keeps the shown lines of a
+ * desktop tab.
  */
 export function DiffPage(props: {
   files: WorkspaceFiles
@@ -132,7 +134,7 @@ export function DiffPage(props: {
         rows={rows}
       />
     )
-    if (lines.control && !placeholder) {
+    if (lines.control) {
       linesControl = (
         <DiffLinesControl onPress={lines.onControl} state={lines.control} />
       )

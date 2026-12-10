@@ -62,7 +62,10 @@ gap buttons at `app/files/diff`, some shown lines at
   shows the hunks of Git.
 - On a phone, the control shows its icon alone, with the same spoken name.
   Reason: the path in the header keeps its room.
-- While the tab waits for its sandbox, the header has no Expand all.
+- While the tab keeps its diff and its sandbox does not run, the header
+  keeps Expand all and Collapse, as it keeps Copy. Only a tab whose
+  content the state of the sandbox replaces has no Expand all
+  (hidden-lines decision 2).
 
 ## The shown lines
 

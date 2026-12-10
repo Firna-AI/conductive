@@ -96,7 +96,8 @@ screen, its props, and the services that the shell passes to it.
   that turns into Show all keeps the focus. A press that shows the whole
   gap removes its row and the pressed button, so the first line that the
   press showed takes the focus, with the focus ring of the Files screens.
-  The page has no Expand all while its `placeholder` is set.
+  A page that keeps its diff beside its `placeholder` keeps Expand all
+  and Collapse. A placeholder that takes the place of the diff has none.
 - `SkillPage` shows one skill tab, with the parts of a file page, as
   [Skill tabs](../../docs/protocol/skill-tabs.md#the-view) says. The shell
   gives it the read of the text, the description from the skills list,

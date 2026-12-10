@@ -134,10 +134,20 @@ it('keeps the shown lines of a desktop tab while another tab shows', async () =>
   ])
 })
 
-it('has no Expand all while the page waits for its sandbox', async () => {
+it('keeps Expand all and Collapse while the page keeps its diff beside the state of its sandbox', async () => {
   const { files, view, show } = await openDiffs([changed])
   await show(diffPage(files))
-  expect(headerButton(view.container, 'Expand all')).not.toBeNull()
+  press(view.container, 'button', 'Expand all')
   await show(diffPage(files, { placeholder: <p>Starting</p> }))
+  expect(headerButton(view.container, 'Collapse')).not.toBeNull()
+  press(view.container, 'button', 'Collapse')
+  expect(headerButton(view.container, 'Expand all')).not.toBeNull()
+  expect(gapButtons(view.container)).toContain('Show all 9 lines')
+})
+
+it('has no Expand all while the state of its sandbox takes the place of the diff', async () => {
+  const { files, view, show } = await openDiffs([changed])
+  await show(diffPage(files, { placeholder: <p>Starting</p> }))
+  expect(view.container.textContent).toContain('Starting')
   expect(headerButton(view.container, 'Expand all')).toBeNull()
 })
