@@ -1,6 +1,9 @@
 import type { AppDependencies, AppEnv } from '../env'
 import { readOrgProviderAccount } from '../data/org-provider-account'
-import { configuredProviderAccount } from '../sandbox/accounts'
+import {
+  configuredProviderAccount,
+  requiresDiskRestart,
+} from '../sandbox/accounts'
 import {
   workspaceBinding,
   workspaceForViewer,
@@ -134,7 +137,9 @@ export function productionMembersHooks(
         const disk = input.workspaces.find((disk) => disk.workspaceId === id)
         const restoredDisk =
           disk &&
-          configuredProviderAccount(env, disk.providerAccount).kind !== 'boat'
+          !requiresDiskRestart(
+            configuredProviderAccount(env, disk.providerAccount).kind,
+          )
             ? { ...disk, nextKeepaliveAt: null }
             : (disk ?? null)
         await apply(

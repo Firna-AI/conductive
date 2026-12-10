@@ -33,7 +33,7 @@ it('applies the runner under the start lock before restarting ttyd and probing i
   expect(await fixture.sleeps()).toEqual(['0.1'])
 })
 
-it('warns and leaves no support marker when the terminal restart or probe fails, without failing Restart', async () => {
+it('warns and leaves no support marker when the terminal restart or probe fails, without failing the software restart', async () => {
   const fixture = await terminalStartFixture()
   await fixture.process(202, TERMINAL_EXECUTABLE, [
     TERMINAL_EXECUTABLE,

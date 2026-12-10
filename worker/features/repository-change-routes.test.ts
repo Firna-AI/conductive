@@ -128,7 +128,7 @@ it('changes the repository through real routes: refusals, a runner that cannot m
     expect(refused.status).toBe(409)
     expect(await error(refused)).toMatchObject({
       code: 'workspace_software_outdated',
-      message: 'Restart the software, then try again.',
+      message: 'Restart the cloud computer, then try again.',
     })
     expect(await f.queuedPulls()).toEqual([2])
     let turn = record(await outdated.inbox.next())
@@ -147,7 +147,7 @@ it('changes the repository through real routes: refusals, a runner that cannot m
     const again = await post()
     expect(again.status).toBe(409)
     expect(await error(again)).toMatchObject({
-      message: 'Restart the software, then try again.',
+      message: 'Restart the cloud computer, then try again.',
     })
     await closeSockets(old.webSocket)
     sockets.pop()

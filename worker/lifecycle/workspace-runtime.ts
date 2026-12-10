@@ -35,7 +35,11 @@ export interface WorkspaceLifecycleEndpoint {
     firstTurn: PendingTurn
   }): Promise<void>
   readLifecycle(): Promise<DurableLifecycleState | undefined>
-  beginLifecycleStart(kind: WorkspaceStart['kind']): Promise<void>
+  /** `keepStart`: Restart keeps the start record of its first step. */
+  beginLifecycleStart(
+    kind: WorkspaceStart['kind'],
+    keepStart?: boolean,
+  ): Promise<void>
   lifecycleStep(
     id: string,
     label: string,

@@ -25,7 +25,14 @@ it('filters complete tool sources across parts and JSON cuts with Unicode, liter
     SHORT: { value: 'q', secret: true },
   })
   const prefix = '"'.repeat(32763) + '🦀'
-  await f.emit(part(f.context, prefix + 'secr', 1))
+  const progress = { steps: 2, startedAt: 20, endedAt: null }
+  const first = part(f.context, prefix + 'secr', 1)
+  if (!first.start) throw new Error('Missing tool start')
+  first.start.tool.progress = {
+    ...progress,
+    activity: `${'x'.repeat(246)}secretpass`,
+  }
+  await f.emit(first)
   await f.emit(part(f.context, 'etpass|[reda', 2))
   const pending = await f.history(f.context.sessionId)
   expect(
@@ -45,6 +52,7 @@ it('filters complete tool sources across parts and JSON cuts with Unicode, liter
     target: '[redacted]',
     omittedDetailBytes: 49,
     state: 'done',
+    progress: { ...progress, activity: `${'x'.repeat(246)}[redacte` },
   })
   await f.emit(part(f.context, '[reda', 1))
   await f.emit(part(f.context, 'cted] ordinary', 2, true))

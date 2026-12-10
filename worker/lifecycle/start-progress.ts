@@ -31,7 +31,11 @@ export async function advanceStartSteps(
     throw new JobTimeLimit('start')
   if (job.phase === 'terminal-password') {
     await call(() => prepareStartTerminal(env, dependencies, job))
-    await endpoint.lifecycleStep('startup', stepLabel('startup'), 'completed')
+    await endpoint.lifecycleStep(
+      'startup',
+      stepLabel({ ...job, phase: 'startup' }),
+      'completed',
+    )
     await nextStartCommand(storage, job, 'runner', dependencies.now())
     return true
   }
@@ -40,7 +44,7 @@ export async function advanceStartSteps(
     (job.baseBranch ||
       (job.startBranch ?? job.defaultBranch) !== job.defaultBranch)
       ? await call(() => creationFetchLabel(env.DB, job))
-      : stepLabel(job.phase)
+      : stepLabel(job)
   if (
     !(await advanceStartCommand(
       env,

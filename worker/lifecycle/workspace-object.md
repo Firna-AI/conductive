@@ -197,9 +197,12 @@ create and resume. The workspace object runs that start:
   optional pull request start commit. Older plans use the base, then the
   default branch when the start branch is absent. A replay uses this plan
   before any new branch check.
-- Resume restarts only a stopped or failed workspace. A resumed
-  sandbox gets fresh env vars and runs the startup script again, but it
-  fetches no code. A start older than the last stop cannot restart it.
+- Resume restarts only a stopped or failed workspace. A start older than
+  the last stop cannot restart it. A resume fetches no code.
+  [The startup script](../../docs/protocol/startup-script-and-env-vars.md#the-startup-script)
+  says when the startup script runs again, and
+  [A memory resume](../../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+  says which env vars the programs in the sandbox get.
 - After a failed first start, Resume instead queues a replacement create.
   It keeps the workspace, workspace branch, start branch, base branch,
   repository, creation date, and first-message IDs.

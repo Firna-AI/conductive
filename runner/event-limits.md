@@ -19,7 +19,15 @@ complete tool details.
   tool details, the runner sends the complete source after its own filter,
   and the workspace keeps that prefix after its filter. Each private part
   of a long source fits the envelope limit of the outbox check below. Otherwise the runner
-  keeps the prefix, as an older runner does. A turn summary keeps the first whole
+  keeps the prefix, as an older runner does.
+- The activity of a tool progress, its current step, has no omitted count.
+  When the `welcome` accepts complete tool details, the runner sends the
+  activity whole after its own filter. Otherwise the runner keeps the
+  prefix that fits the detail limit. After its filter, the workspace keeps
+  the longest prefix that fits
+  [`TOOL_ACTIVITY_MAX_BYTES`](../src/shared/chat-events.ts), counted as
+  the detail.
+- A turn summary keeps the first whole
   files within `TURN_COMPLETED_MAX_FILES` and `TURN_COMPLETED_FILES_MAX_BYTES`.
   `omittedFileCount` counts the rest. The Changes report has its own limit,
   as [Report limits](../docs/protocol/file-reports.md#report-limits) says.

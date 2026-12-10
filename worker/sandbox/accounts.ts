@@ -1,7 +1,8 @@
 import { isRecord } from '../http'
 import { warnWorker } from '../warnings'
 import { DEFAULT_PROVIDER_ACCOUNT } from './account-identity'
-import { validDomain } from './e2b/identity'
+import { validSnapshotId } from './instabox/identity'
+import { validDomain } from './machine/identity'
 
 interface ProviderDiskLine {
   readonly bytes: number
@@ -31,6 +32,72 @@ export type ProviderAccountConfiguration =
       readonly templateId: string
       readonly diskLine?: never
     }
+  | {
+      readonly kind: 'instabox'
+      readonly apiKey: string
+      readonly baseSnapshotId: string
+      readonly diskLine?: never
+    }
+
+export type ProviderKind = ProviderAccountConfiguration['kind']
+
+/**
+ * Whether a stopped sandbox of this kind needs a restart before its provider
+ * removes the disk. Only Boat limits a resume by the age of the disk, as the
+ * disk line requirements say. Each kind must answer, so a new kind fails the
+ * type check here.
+ */
+export function requiresDiskRestart(kind: ProviderKind): boolean {
+  switch (kind) {
+    case 'boat':
+      return true
+    case 'e2b':
+    case 'instabox':
+      return false
+    default:
+      return unknownKind(kind)
+  }
+}
+
+/**
+ * Whether a sandbox of this kind can keep its memory at a stop, so that its
+ * programs go on at the resume. A Boat resume only sometimes gets the same
+ * machine back, so each Boat stop is cold. Each kind must answer, so a new
+ * kind fails the type check here.
+ */
+export function keepsMemory(kind: ProviderKind): boolean {
+  switch (kind) {
+    case 'boat':
+      return false
+    case 'e2b':
+    case 'instabox':
+      return true
+    default:
+      return unknownKind(kind)
+  }
+}
+
+/**
+ * The disk that holds the home folder of a sandbox of this kind, whose free
+ * storage a build shows. Instabox keeps the home folder on its grown `/data`
+ * disk. Boat and E2B keep it on `/`, which a build can measure before Boat's
+ * background restore of the home folder ends.
+ */
+export function homeDiskPath(kind: ProviderKind): '/' | '/data' {
+  switch (kind) {
+    case 'boat':
+    case 'e2b':
+      return '/'
+    case 'instabox':
+      return '/data'
+    default:
+      return unknownKind(kind)
+  }
+}
+
+function unknownKind(kind: never): never {
+  throw new Error(`Unknown sandbox provider kind: ${String(kind)}`)
+}
 
 export type ProviderAccountConfigurations = Readonly<
   Record<string, ProviderAccountConfiguration>
@@ -105,6 +172,16 @@ function readAccount(value: unknown): ProviderAccountConfiguration | null {
       apiKey: value.apiKey,
       domain: value.domain,
       templateId: value.templateId,
+    }
+  if (
+    value.kind === 'instabox' &&
+    typeof value.baseSnapshotId === 'string' &&
+    validSnapshotId(value.baseSnapshotId)
+  )
+    return {
+      kind: 'instabox',
+      apiKey: value.apiKey,
+      baseSnapshotId: value.baseSnapshotId,
     }
   return null
 }

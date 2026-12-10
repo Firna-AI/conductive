@@ -9,6 +9,7 @@ import {
   text,
   type LegalDocument,
 } from './legal-text'
+import { privacyImagesSection } from './privacy-images'
 import { privacyRecipientsSection } from './privacy-recipients'
 import { privacySkillsSection } from './privacy-skills'
 import { privacyUsesSection } from './privacy-uses'
@@ -19,13 +20,14 @@ import { privacyUsesSection } from './privacy-uses'
  * and the protocol docs. Both legal pages share the operator details and
  * contact address. The section on what the product uses, and why, is in
  * `privacy-uses.ts`. The recipients of that data are in
- * `privacy-recipients.ts`.
+ * `privacy-recipients.ts`. The image generation section is in
+ * `privacy-images.ts`.
  */
 export const privacyDocument: LegalDocument = {
   title: legalTitles.privacy,
   description: `The privacy notice of ${productName}.`,
   lead: text`This notice says which personal data ${productName} uses, why
-  it uses it, and who gets it. Effective date: 8 December 2026.`,
+  it uses it, and who gets it. Effective date: 9 December 2026.`,
   sections: [
     {
       title: 'Who is responsible',
@@ -43,20 +45,7 @@ export const privacyDocument: LegalDocument = {
     },
     privacyUsesSection,
     privacyRecipientsSection,
-    {
-      title: 'Image generation',
-      blocks: [
-        paragraph`To make an image, ${productName} sends the prompt to OpenAI
-          and uses gpt-image-2.6-sunburst or gpt-image-2.6-flare, chosen by
-          the call. The default is gpt-image-2.6-sunburst. The image tool uses
-          the sender's default Codex login in the org. The sender is the
-          member whose message started the turn. That default must be a usable
-          OpenAI API key or ChatGPT sign-in. It can be the org's OpenAI API key,
-          including in Claude sessions. ${productName} passes each reference
-          image to OpenAI as it arrives and keeps no copy of those images. The
-          login stays outside the cloud computer.`,
-      ],
-    },
+    privacyImagesSection,
     privacySkillsSection,
     {
       title: 'Transfers to other countries',
@@ -117,10 +106,14 @@ export const privacyDocument: LegalDocument = {
           leaves the Archived group and the command palette.`,
         paragraph`Service definitions and raw logs use memory in the running
           cloud computer. Retained logs hold at most 10 MiB in total per
-          service. A computer stop discards these definitions, logs, and
-          the current service list. They do not enter saved disks and do
-          not restore themselves after a resume. A program can still write
+          service. They do not enter saved disks. A program can still write
           copied output or secrets to its own files.`,
+        paragraph`On some cloud computers, a stop after a time without use
+          can keep the memory of the cloud computer, with its running
+          programs, these definitions, and these logs. The provider keeps
+          that memory while the cloud computer is stopped. A stop that ends
+          every program discards the definitions, the logs, and the current
+          service list. They do not restore themselves after the resume.`,
         paragraph`Removing a workspace from the list keeps its chat history
           until the org is deleted. A direct link or a chat link still opens
           its read-only chat.`,
@@ -215,7 +208,8 @@ export const privacyDocument: LegalDocument = {
             in the text of a skill that you open. It does not
             hide a changed or encoded value, or a value in a picture that an
             agent answer shows. A change of the mark applies at the next start
-            of a cloud computer.`,
+            of a cloud computer. A value that was secret at an earlier start
+            stays hidden until a stop ends every program of that computer.`,
           text`${productName} keeps the real path of each file, because it
             needs that path to open the file. It also keeps the real name of
             the default branch of each repository, and of the base branch of
@@ -230,13 +224,15 @@ export const privacyDocument: LegalDocument = {
             that value. The agents and each member with a terminal can read every
             env var value in the cloud computers. Secret values can also stay
             on the disk of a cloud computer, for example in its agent sessions
-            and its agent output.`,
+            and its agent output. On some cloud computers, they can also stay
+            in the memory that a stop keeps.`,
           text`While a command runs with a secret from the Secrets settings,
             its value is in the cloud computer. Programs there, and each
             member with a terminal, can read it then. The command can also
             write it to a file on the disk of the cloud computer.`,
-          text`A service uses the org environment values installed at this
-            computer start, plus values supplied for that service. It does
+          text`A service uses the org environment values that the cloud
+            computer had when the service started, plus values supplied for
+            that service. It does
             not inherit the agent's credentials, turn context, or secrets
             added to an approved command. It runs as the same computer user
             as other programs and can still read available files and

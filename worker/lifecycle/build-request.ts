@@ -91,19 +91,24 @@ export function buildRequestedColumn(build: string): string {
 /** A build row as D1 returns it, with the request as a number. */
 export type BuildRow = Omit<
   ImageBuild,
-  keyof BuildStorageRow | 'buildRequested'
+  keyof BuildStorageRow | 'buildRequested' | 'takesSavedChanges'
 > &
   BuildStorageRow & {
     buildRequested: number | null
+    operatorSwitchId: string | null
   }
 
-/** The build of a row. Only a running refresh with a request names it. */
+/**
+ * The build of a row. Only a running refresh with a request names it, and
+ * only a switch build says that it takes no saved changes.
+ */
 export function readBuildRow(
   row: BuildRow,
   diskLines: ProviderDiskLines,
 ): ImageBuild {
   const {
     buildRequested,
+    operatorSwitchId,
     storageAccount,
     storageRootUsedBytes,
     storageTotalBytes,
@@ -119,6 +124,7 @@ export function readBuildRow(
     },
     diskLines,
   )
-  const build = { ...fields, ...storage }
+  const build: ImageBuild = { ...fields, ...storage }
+  if (operatorSwitchId !== null) build.takesSavedChanges = false
   return buildRequested === 1 ? { ...build, buildRequested: true } : build
 }

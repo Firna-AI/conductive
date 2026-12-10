@@ -2,6 +2,7 @@ import { barConversationKeys } from './barConversations'
 import { capabilityConversationKeys } from './capabilityConversations'
 import { secretConversationKeys } from './secretConversations'
 import { secretValueConversationKeys } from './secretValueConversations'
+import { subAgentConversationKeys } from './subAgentConversations'
 import { explanationConversationKeys } from './explanationChats'
 import { wakeConversationKeys } from './wakeConversations'
 import { waitingConversationKeys } from './waitingConversations'
@@ -95,4 +96,5 @@ export const conversationKeys = [
   ...explanationConversationKeys,
   ...wakeConversationKeys,
   ...waitingConversationKeys,
+  ...subAgentConversationKeys,
 ] as const

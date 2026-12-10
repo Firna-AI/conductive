@@ -75,12 +75,17 @@ Worker secret, and `BOAT_ORG_ID` is a variable in the settings of the
 Worker, as [Deployment inputs](deployment.md#how-to-set-the-inputs)
 says.
 
-Local development needs no E2B account. Without one, every new org gets
-`boat`. A deployment can add the `e2b` account, as
+Local development needs no E2B account and no Instabox account. Without
+them, every new org gets `boat`. A deployment can add the `e2b` account
+and the `instabox` account, as
 [The app's E2B account](sandbox-provider-accounts.md#the-apps-e2b-account)
-says. [The app's Boat key](protocol/isolation.md#the-apps-boat-key)
-and [the app's E2B key](protocol/isolation.md#the-apps-e2b-key) state
-how the Worker keeps each key away from the browser and the sandboxes.
+and
+[The app's Instabox account](sandbox-provider-accounts.md#the-apps-instabox-account)
+say. [The app's Boat key](protocol/isolation.md#the-apps-boat-key),
+[the app's E2B key](protocol/isolation.md#the-apps-e2b-key), and
+[the app's Instabox key](protocol/isolation.md#the-apps-instabox-key)
+state how the Worker keeps each key away from the browser and the
+sandboxes.
 
 ## Production values
 
@@ -93,9 +98,9 @@ in `CONDUCTIVE_MODELS`, `CONDUCTIVE_DEFAULT_CHOICE`, and
 `CONDUCTIVE_STARTING_FAVOURITES`. Edit these values in the repository.
 The next deploy publishes them, as [Models](deployment.md#models) says.
 A value in `.dev.vars` replaces the corresponding production value locally.
-Production keeps `PROVIDER_SWITCH=off` until the separate activation
-release. To test operator Switch account against the local Worker, add
-`PROVIDER_SWITCH=on` to `.dev.vars`. This changes no production value.
+`wrangler.jsonc` sets `PROVIDER_SWITCH=on`, so the local Worker offers
+operator Switch account. To test the page without it, add
+`PROVIDER_SWITCH=off` to `.dev.vars`. This changes no production value.
 The development fake keeps Switch account available, including the full
 sample flow with `?operator=1&switches=1`.
 When `.dev.vars` sets `MACHINE_ORIGIN` or `MARKETING_ORIGIN` to a local address,

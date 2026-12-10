@@ -57,10 +57,15 @@ keeps the prefix after its own filter. A detail that fits stays one
 events that each fit the envelope. Only the first part carries the tool
 metadata. `EventStore::append_batch` saves all parts of one update in one
 write. The link starts without that support, keeps an accepted support
-across reconnects, and replaces it at each `welcome`. The shared credential filter keeps tokens in process
+across reconnects, and replaces it at each `welcome`. The activity of a
+tool progress follows the same support. It goes whole when the `welcome`
+accepts complete tool details, and the Worker keeps its own shorter prefix
+after its filter. Otherwise this crate keeps the prefix that fits the
+detail limit, with no omitted count. The shared credential filter keeps tokens in process
 memory. It masks each whole token and each run of at least 21 characters of
 a token. It holds streamed text that can still grow into either, and
-preserves operational paths and file contents. Report labels use the same
+preserves operational paths and file contents. It filters the activity of a
+tool progress as it filters the tool detail. Report labels use the same
 filter before byte limits.
 
 The socket accepts HTTPS or WSS endpoints and uses rustls with public roots.
@@ -78,7 +83,9 @@ A failed report releases that step before closing the socket.
 The CLI captures a monotonic start time on entry to `conductive runner`,
 before configuration and state loading. It shares one `StartupLog` across
 the runtime, file reporter, and report handler through `with_startup_log`.
-The service writes these four INFO lines to the journal once per process:
+The service writes these four INFO lines to the journal once for each
+process image. A memory resume and a newer release replace the process
+image in place, with the same process ID, so each writes the lines again:
 
 ```text
 The runner made its first connection. elapsed_ms=20
@@ -117,8 +124,9 @@ configuration at the new folder and branches and starts a new round in the
 same process. Agent processes keep running. The new round prepares the
 context folder, sends a full file report, and names the new folder in hello.
 The stream and the file revisions stay, so the Worker reads the first report
-of the new folder as a full replacement. A later restart or swap reads the
-start variables again, so the Worker sends the move again after that hello.
+of the new folder as a full replacement. A later restart, swap, or memory
+resume reads the start variables again, so the Worker sends the move again
+after that hello.
 
 The repository runs Git child processes with literal paths and cancellation.
 Comparisons preserve the real index and object store. Reads check the opened
@@ -171,8 +179,10 @@ The helper owns skill folder selection and the safe agent view.
 Failures warn and stop no start or turn. An unborn repository gives no
 skills and warns only when its state changes.
 Configuration reads the configured and trusted repository names and
-`CONDUCTIVE_SKILLS_RULES_FILE` once at service start. A missing, invalid,
-or different trusted name means untrusted. A valid configured name sends
+`CONDUCTIVE_SKILLS_RULES_FILE` once at each start of the runner program.
+A [memory resume](../../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+starts the program again in place. A missing, invalid, or different trusted
+name means untrusted. A valid configured name sends
 `HelperOptions.org_skills` to each agent start. It carries the repository
 names, the optional rules path, and the leased folder when one exists.
 The trust policy applies before the first copy completes. The helper reads
@@ -248,7 +258,9 @@ random stream ID for a missing file. Call `EventStore::load` once before
 sharing the store. An existing file supplies its saved stream ID.
 Give `SavedRunnerLink` a true file-server flag only after the listener binds.
 Give each `SavedRunnerLink` the process-start ID of the runner start.
-Make one random version 4 UUID when the program starts. Give that ID to
+Make one random version 4 UUID when the program starts, or keep the valid
+ID that a memory resume passes to the relaunched program, as the
+[cnd-cli README](../cnd-cli/README.md#memory-resume) says. Give that ID to
 each later link of the same program. Never save it in the store.
 Give `RunnerCore` the loaded store, link, clock, a `CommandHandler`, and a
 `ReleaseReadiness` port. `NoUpdates` disables swaps for other embeddings.
@@ -297,6 +309,9 @@ Result lists resolve only their named inputs.
 An empty ordinary result resolves all sent inputs. A wake-up resolves none.
 Claude background work can keep a turn open for thirty days from its first
 wait. Member input during a wait resets the deadline from its receipt time.
+[Runner behavior](../../runner/behavior.md) says how each running tool call
+ends at the end of a turn, at a helper handoff, and at the time limit. It
+also says whether a progress update interrupts the agent for deferred input.
 
 Stop signals cancellation outside the session queue. Completion waits for
 helper cleanup and OS exit. A canceled completion scan gets a fresh file
@@ -351,7 +366,7 @@ and connection drops. It does not run the Worker.
 - [tasks.rs](src/services/tasks.rs): observes actual service state and dispatches controls and complete log reads independently.
 - [sender.rs](src/services/sender.rs): sends typed documents in byte-aware parts on their captured connection generation.
 - [services.rs](src/link/services.rs): rejects stale or unnegotiated private replies without numbered storage.
-- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once per process.
+- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once for each process image, and `has_welcomed` gives its first welcome to the `status` reply of the CLI's local runner socket.
 - [update.rs](src/update.rs): `ReleaseReadiness` supplies local release conditions for an idle swap.
 - [relocation.rs](src/relocation.rs): `RepositoryFolders` checks a repository move and refuses unknown folders.
 - [handler.rs](src/engine/handler.rs): `AgentEngine` routes turns and Stop to independent session actors.
@@ -366,8 +381,8 @@ and connection drops. It does not run the Worker.
 - [sweep.rs](src/skills/sweep.rs): the background sweep reclaims retired copies and crash leftovers.
 - [git.rs](src/skills/git.rs): `CleanGit` owns credential-free Git children and their time limit.
 - [runner_command.rs](../cnd-cli/src/runner_command.rs): the CLI makes the process-start ID once, and composes the full runner and signal handling.
-- [limits.rs](src/limits.rs): `bound_event` applies serialized chat excerpts.
-- [tool_detail.rs](src/link/tool_detail.rs): `prepare` keeps a fitting tool detail whole, or splits a longer complete source into private parts that each fit the envelope.
+- [limits.rs](src/limits.rs): `bound_event` applies serialized chat excerpts, and `bound_activity` cuts the activity of a tool progress.
+- [tool_detail.rs](src/link/tool_detail.rs): `prepare` keeps a fitting tool detail whole, or splits a longer complete source into private parts that each fit the envelope. It cuts the activity only without complete tool details.
 - [commands.rs](src/json/commands.rs): `workspace_message` repairs and validates command JSON.
 - [service.rs](src/repository/service.rs): `Repository` supplies scans, reads, diffs, and checkpoints.
 - [open.rs](src/repository/open.rs): `verified_file` checks containment through the opened descriptor for file tabs and HTTP.

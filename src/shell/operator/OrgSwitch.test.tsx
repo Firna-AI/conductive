@@ -27,7 +27,7 @@ vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const toE2b = 'Switch Kestrel Labs to e2b?'
 
-const quietQuestion = `${toE2b} The switch builds the cloud computer of Kestrel Labs again on the e2b account, with the same repositories and install script. New workspaces start on e2b when that build succeeds, and on boat until then. Existing workspaces stay on boat. If the build fails, Kestrel Labs stays on boat. Only this page shows the build.`
+const quietQuestion = `${toE2b} The switch builds the cloud computer of Kestrel Labs again on the e2b account, with the same repositories and install script. New workspaces start on e2b when that build succeeds, and on boat until then. Existing workspaces stay on boat. If the build fails, Kestrel Labs stays on boat. Members see the build on the Cloud computer tab of Kestrel Labs.`
 
 describe('Switch account on the page of an org', () => {
   test('asks first with the one other account, sends it with POST, reads the org again, and shows the switch build', async () => {
@@ -129,7 +129,7 @@ describe('Switch account on the page of an org', () => {
       sent: (await operatorRequests(server))[2],
     }).toEqual({
       question:
-        'Switch Northwind to e2b? The switch builds the cloud computer of Northwind again on the e2b account, with the same repositories and install script. New workspaces start on e2b when that build succeeds, and on boat until then. Existing workspaces stay on boat. If the build fails, Northwind stays on boat. Only this page shows the build. A build of Northwind runs now. @li-wei started it 6 minutes ago. The switch build starts when that build ends. End the build of @li-wei now That build fails, and the switch build starts at once. An admin can try it again. Cancel Switch account',
+        'Switch Northwind to e2b? The switch builds the cloud computer of Northwind again on the e2b account, with the same repositories and install script. New workspaces start on e2b when that build succeeds, and on boat until then. Existing workspaces stay on boat. If the build fails, Northwind stays on boat. Members see the build on the Cloud computer tab of Northwind. A build of Northwind runs now. @li-wei started it 6 minutes ago. The switch build starts when that build ends. End the build of @li-wei now That build fails, and the switch build starts at once. An admin can try it again. Cancel Switch account',
       checked: false,
       refresh:
         ' A refresh of Kestrel Labs runs now. It started 3 minutes ago. The switch build starts when that refresh ends. End that refresh now That refresh fails, and the switch build starts at once. An admin can try it again. Cancel Switch account',

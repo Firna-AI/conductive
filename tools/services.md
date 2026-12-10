@@ -43,7 +43,8 @@ An explicit `requestId` identifies one operation across duplicate delivery.
 Logs returns the complete retained stdout and stderr source, with an `omitted`
 flag when rotation removed older output. It applies no app line or byte cut.
 The log spans runs and uses at most 10 MiB of runtime memory per service.
-It ends, with the service records and definitions, when the computer stops.
+It ends, with the service records and definitions, at a stop of the cloud
+computer that ends every program.
 The app log contract has separate filtering and excerpt rules.
 
 The [native library](../crates/cnd-services/README.md) gives code entry points.

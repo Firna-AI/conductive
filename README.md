@@ -15,8 +15,8 @@ Today the repository holds:
   requirements
 - the [mockup catalogue](docs/mockups/README.md), which draws every screen
   at phone and desktop sizes
-- the app package, with tests against fake GitHub, Boat, and E2B servers and
-  local D1 storage, and the complete gate, which GitHub Actions runs
+- the app package, with tests against fake servers for GitHub and each
+  sandbox provider and local D1 storage, and the complete gate, which GitHub Actions runs
 - the Mac app in `desktop/`, with signed packages and update support, as
   [Mac app](#mac-app) says
 
@@ -38,7 +38,7 @@ feature that is not complete yet says so.
   An operator can turn the waitlist off. Each new person then gets in at
   once, unless sign-ups are paused.
 - Every cloud computer runs in an account of the app with a sandbox
-  provider, Boat or E2B, so users need no provider account. Each org runs
+  provider, Boat, E2B, or Instabox, so users need no provider account. Each org runs
   in one provider account at a time.
 - A new workspace starts as an empty chat. The first message creates it,
   with its own cloud computer and branch.

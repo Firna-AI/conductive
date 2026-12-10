@@ -24,6 +24,7 @@
 - **Left out:** A check of the index against the pages, because no command checks doc prose, and the `testing` skill gives doc prose no test. Only two real choices exist: copy the list or point to it.
 - **Wider fix:** None, because the `documentation` skill already holds the rule for this class: "Each fact lives in one place. Other docs link to it."
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same files: a generated index would also cover this gap. `plans/follow-ups/protocol-docs-missing-from-index.md`, same file: it adds entries to `docs/architecture/protocol-docs-workspaces.md`.
 - **Recommendation:** B. It keeps the list of types in one place, as the `documentation` skill asks, so the entry cannot drift again.
 - **Action:** fix after merge, apply B, because Cal chose it on 7 December 2026.
 - **Answer:** On 7 December 2026, Cal chose the recommended option, B. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

@@ -38,7 +38,10 @@ export function installScriptWithout(removed: readonly string[]): string {
     .join('\n')
 }
 
-/** It runs in each workspace's cloud computer at each start and resume. */
+/**
+ * It runs in each workspace's cloud computer when it starts or resumes,
+ * unless its programs still run.
+ */
 export const startupScript = `#!/usr/bin/env bash
 set -euo pipefail
 
@@ -121,11 +124,12 @@ export const envVars: readonly EnvVar[] = [
 /** The variable that an admin adds, with the name typed and a value. */
 export const newEnvVar = { name: 'SENTRY_DSN', value: 'https://sentry.example' }
 
-type BuildResult = 'succeeded' | 'failed'
+type BuildResult = 'succeeded' | 'failed' | 'running'
 
 /**
- * A build that ended. A good build also gives the free storage that its
- * image leaves for each new cloud computer, measured before the save.
+ * A build in the history. A good build also gives the free storage that its
+ * image leaves for each new cloud computer, measured before the save. A
+ * build that runs has no length yet.
  */
 export type Build = {
   when: string
@@ -171,11 +175,21 @@ export const runningBuild = { elapsed: '2m 14s' } as const
 
 /**
  * The build that an admin started while another update of the cloud
- * computer runs, which members do not see, such as the switch build of an
- * operator. It waits for that update. The tab shows it as a build that
- * runs, with its time from Build computer.
+ * computer runs, such as the switch build of an operator. It waits for that
+ * update. The tab shows it as a build that runs, with its time from its
+ * request.
  */
 export const waitingBuild = { elapsed: '1m 05s' } as const
+
+/**
+ * The other update that the waiting build waits for, such as the switch
+ * build of an operator. The history lists it as a build that runs.
+ */
+export const otherUpdate: Build = {
+  when: '6 minutes ago',
+  result: 'running',
+  duration: '',
+}
 
 /**
  * The first build of the cloud computer of a new org, which Create org
@@ -242,9 +256,9 @@ export const timedOutBuild: FailedBuild = {
 
 /**
  * The build that an operator ended for another update of the cloud
- * computer, which members do not see, such as the switch build of an
- * operator. Members see a failed build with Try again, and its message
- * names no provider and no switch.
+ * computer, such as the switch build of an operator. Its message names no
+ * provider and no switch. The card shows it with Try again only while no
+ * newer build exists, such as in an org with no good build.
  */
 export const endedBuild: FailedBuild = {
   when: '3 minutes ago',

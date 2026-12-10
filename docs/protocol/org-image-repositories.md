@@ -141,6 +141,13 @@ adds Remove to the row menu of a chosen repository, as
 - A refresh never counts as a running build. Reason: a refresh adds no
   repository and does not run the install script, so a waiting change
   still waits for a build.
+- A switch build never counts as a running build either. The builds reply
+  marks each build that takes no saved changes. Reason: a switch build
+  copies the repositories of the last good image and gets no added build,
+  as [The switch build](switch-account.md#the-switch-build) says, so it
+  adds no waiting repository. The user chose this on 9 December 2026
+  (switch review finding 1, option A). Older copies of the Mac app do not
+  read the mark, and they still say "after the build".
 - The words say "after the build", not "after this build". Reason: an add
   during a build waits for the added build that follows it.
 - On the Cloud computer tab, the notice has no button, also for an admin.

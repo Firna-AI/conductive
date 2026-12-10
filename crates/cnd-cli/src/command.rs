@@ -13,7 +13,7 @@ use crate::update_command::UpdateArgs;
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
     /// Run agent sessions through the private SDK helper.
-    Runner,
+    Runner(RunnerArgs),
     /// Execute a private service record after the system manager changes user.
     #[command(hide = true)]
     ServiceExec {
@@ -55,7 +55,7 @@ pub(crate) enum Command {
 impl fmt::Display for Command {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
-            Self::Runner => "runner",
+            Self::Runner(_) => "runner",
             Self::ServiceExec { .. } => "service-exec",
             Self::Relay => "relay",
             Self::Mcp(_) => "mcp",
@@ -75,6 +75,30 @@ impl fmt::Display for Command {
         };
         formatter.write_str(name)
     }
+}
+
+/// The runner itself, or one command for the running runner.
+#[derive(Debug, Args)]
+#[command(args_conflicts_with_subcommands = true)]
+pub(crate) struct RunnerArgs {
+    /// A command for the running runner. Without it, the runner itself runs.
+    #[command(subcommand)]
+    pub(crate) command: Option<RunnerCommand>,
+    /// The process-start ID that a memory resume keeps. Only the runner's own relaunch sets it.
+    #[arg(long, hide = true)]
+    pub(crate) process_start_id: Option<String>,
+}
+
+/// Commands for the running runner of this cloud computer.
+#[derive(Debug, Subcommand)]
+pub(crate) enum RunnerCommand {
+    /// Make the running runner read its settings again after a memory resume.
+    ///
+    /// The runner ends each live turn as stopped, reads the env file again in
+    /// the same process, and connects again. Its service keeps running, so
+    /// services and terminals keep running. The command fails when the runner
+    /// cannot do this.
+    MemoryResume,
 }
 
 /// Accept an unfinished command's arguments only to report its unavailability.

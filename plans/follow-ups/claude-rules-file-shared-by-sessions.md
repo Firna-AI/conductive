@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 3, the Claude half. The same branch fixed the Codex half.
-- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:66-86`, `runner/sdk-helper/src/providers/environment.ts:9-11`, `runner/sdk-helper/src/providers/environment.ts:32`, `runner/sdk-helper/src/providers/claude.ts:54-60`, `runner/sdk-helper/src/providers/claude.ts:190`, `runner/sdk-helper/src/providers/rules-file.ts:159-222`, `docs/protocol/org-skills-rules-file.md:202-229`, `docs/protocol/org-skills-rules-file.md:240-242`, `runner/README.md:104-113`.
+- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:66-86`, `runner/sdk-helper/src/providers/environment.ts:9-11`, `runner/sdk-helper/src/providers/environment.ts:32`, `runner/sdk-helper/src/providers/claude.ts:54-60`, `runner/sdk-helper/src/providers/claude.ts:190`, `runner/sdk-helper/src/providers/rules-file.ts:159-222`, `docs/protocol/org-skills-rules-file.md:205-232`, `docs/protocol/org-skills-rules-file.md:243-245`, `runner/README.md:104-113`.
 - **Reason:** A private Claude settings folder for each session must also share the transcripts and the account state of Claude, which the branch did not change, and the agents can work without the rules.
 
 - **Terms:**
@@ -18,10 +18,10 @@
   - `prepareClaudeRules` removes that file when no org rules load, or when `~/.claude/CLAUDE.md` holds the same text.
   - `agentEnvironment` sets `CLAUDE_CONFIG_DIR` to `~/.conductive/claude` for every session (`runner/sdk-helper/src/providers/environment.ts:32`). With an org rules file, the runner turns on the `user` setting source, so Claude reads that `CLAUDE.md` (`runner/sdk-helper/src/providers/claude.ts:190`).
   - On `main`, the runner starts Claude with the `project` setting source only, so Claude reads no `~/.conductive/claude/CLAUDE.md`.
-  - `docs/protocol/org-skills-rules-file.md:240-242` says: if that file lacks the runner's marker, the runner keeps the file, logs a warning, and skips the org rules for that Claude turn.
-  - Claude reads its rules files again after it compacts the conversation. `docs/protocol/org-skills-rules-file.md:251-253` states this for the home rules files.
+  - `docs/protocol/org-skills-rules-file.md:243-245` says: if that file lacks the runner's marker, the runner keeps the file, logs a warning, and skips the org rules for that Claude turn.
+  - Claude reads its rules files again after it compacts the conversation. `docs/protocol/org-skills-rules-file.md:254-256` states this for the home rules files.
   - The same branch gave each Codex session its own session home. `prepareCodexSessionHome` (`runner/sdk-helper/src/providers/codex-credentials.ts:45-90`) links each top-level entry of the shared Codex home into it. It leaves out `AGENTS.md`, `AGENTS.override.md`, `session-homes`, and the credential files, and it removes a link whose shared entry is gone.
-  - The runner keeps the `AGENTS.md` of the session home unchanged until that process exits (`docs/protocol/org-skills-rules-file.md:207-209`).
+  - The runner keeps the `AGENTS.md` of the session home unchanged until that process exits (`docs/protocol/org-skills-rules-file.md:210-212`).
   - The shared Claude settings folder holds more than the rules file. It holds the transcripts in `projects/`, which each resume reads, and `.claude.json`, with the user ID and the migration state of Claude. It also holds `plugins/`, `sessions/`, `session-env/`, `shell-snapshots/`, and `backups/`.
   - Before a resume, `moveClaudeTranscript` moves the transcript between the folders of `projects/` (`runner/sdk-helper/src/providers/claude.ts:54-60`).
   - `runner/README.md:104-113` says to keep user settings, skills, agents, commands, output styles, and `rules/` out of the Claude settings folder. Claude reads those entries when the `user` source is on.
@@ -33,7 +33,7 @@
   - **B.** Give each session a private Claude settings folder, as each Codex session has its own session home. Write the session's `CLAUDE.md` there before Claude starts, and keep it unchanged until that process exits. Reuse the folder at the next turn of the session. The details:
     - Link each top-level entry of `~/.conductive/claude` into the folder, as `prepareCodexSessionHome` does for Codex. Leave out `CLAUDE.md` and the entries that the `user` source loads: `settings.json`, `skills/`, `agents/`, `commands/`, `output-styles/`, and `rules/`.
     - Check how Claude writes `.claude.json`. A write through a temporary file and a rename puts a private copy in place of the link.
-    - The runner then never writes `~/.conductive/claude/CLAUDE.md`, and Claude does not read it, as on `main`. Replace the marker rule at `docs/protocol/org-skills-rules-file.md:240-242` with that sentence.
+    - The runner then never writes `~/.conductive/claude/CLAUDE.md`, and Claude does not read it, as on `main`. Replace the marker rule at `docs/protocol/org-skills-rules-file.md:243-245` with that sentence.
     - Add a sentence for Claude to lines 202-229, like the Codex sentence at lines 207-209. Update `runner/README.md:104-113`.
     - B keeps the user's decisions. Claude still gets the org rules as a rules file of its user, as Cal chose on 2026-11-28 (rules file decision 1 B). A file at the shared path stays as it is.
     - B ends the skip of the marker rule: the org rules then also load while such a file exists. On 2026-11-28, Cal chose that the agents of every workspace follow the saved file in each session (rules file decision 2 C, lines 35-37). The skip was the agent's own guard for the one shared path, which B no longer writes.
@@ -52,4 +52,4 @@
   - `plans/follow-ups/rules-file-imports-unlike-claude.md` and `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same file, `rules-file.ts`, but other functions. The fixes are separate.
   - `plans/follow-ups/org-env-turns-off-agent-tls-checks.md` and `plans/follow-ups/org-node-options-reach-sandbox-software.md`: the same file, `environment.ts`, where option B here changes `CLAUDE_CONFIG_DIR`. The fixes are separate.
 - **Recommendation:** B. Each Claude turn then keeps the file of its own copy until its process exits, also across compaction, and each session keeps one folder for its resumes.
-- **Action:** fix after merge, apply B, because the private folder reaches the transcripts and the account state of Claude outside the branch, and the agents can work without the rules (`docs/protocol/org-skills-rules-file.md:128-129`).
+- **Action:** fix after merge, apply B, because the private folder reaches the transcripts and the account state of Claude outside the branch, and the agents can work without the rules (`docs/protocol/org-skills-rules-file.md:131-132`).

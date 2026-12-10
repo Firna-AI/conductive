@@ -1,4 +1,4 @@
-//! Host and target validation, hop headers, and provider-cookie removal.
+//! Host and target validation, hop headers, and removal of each provider's port cookie.
 
 use hyper::{
     HeaderMap, StatusCode,
@@ -10,6 +10,7 @@ use crate::ingress_config::configuration;
 
 pub(crate) const MARK: &str = "x-conductive-relay";
 pub(crate) const PORT: &str = "x-conductive-preview-port";
+const FORWARDED_HOST: &str = "x-forwarded-host";
 
 pub(crate) fn target(
     headers: &HeaderMap,
@@ -36,9 +37,11 @@ pub(crate) fn target(
         }),
         IngressIdentity::Untrusted => false,
         IngressIdentity::Current(identity) => alias.is_some_and(|alias| {
+            let public = format!("{alias}-{}.{}", identity.sandbox_id, identity.domain);
             alias != 0
                 && headers.get_all(HOST).iter().count() == 1
-                && host == format!("{alias}-{}.{}", identity.sandbox_id, identity.domain)
+                && (host == public
+                    || forwarded_public_host(headers, &identity.domain, host, relay_port, &public))
         }),
     };
     if !private {
@@ -58,6 +61,22 @@ pub(crate) fn target(
         }
         _ => Err(StatusCode::BAD_REQUEST),
     }
+}
+
+/// A listed provider's port proxy names its loopback address in `Host` and the public name of
+/// the port in one `X-Forwarded-Host` header. A DNS-rebinding page cannot send that `Host`.
+fn forwarded_public_host(
+    headers: &HeaderMap,
+    domain: &str,
+    host: &str,
+    relay_port: u16,
+    public: &str,
+) -> bool {
+    let mut values = headers.get_all(FORWARDED_HOST).iter();
+    configuration().is_some_and(|config| config.forwarded_host_domains.iter().any(|d| d == domain))
+        && host == format!("127.0.0.1:{relay_port}")
+        && values.next().and_then(|value| value.to_str().ok()) == Some(public)
+        && values.next().is_none()
 }
 
 fn forwarded(headers: &HeaderMap) -> HeaderMap {
@@ -118,7 +137,7 @@ pub(crate) fn request(headers: &HeaderMap, port: u16) -> HeaderMap {
             let cookie = value
                 .split(';')
                 .map(str::trim)
-                .filter(|pair| pair.split('=').next().unwrap_or_default().trim() != "_port_auth")
+                .filter(|pair| !port_cookie(pair.split('=').next().unwrap_or_default().trim()))
                 .collect::<Vec<_>>()
                 .join("; ");
             if !cookie.is_empty()
@@ -129,6 +148,10 @@ pub(crate) fn request(headers: &HeaderMap, port: u16) -> HeaderMap {
         }
     }
     result
+}
+
+fn port_cookie(name: &str) -> bool {
+    configuration().is_some_and(|config| config.port_cookies.values().any(|cookie| cookie == name))
 }
 
 pub(crate) fn response(headers: &HeaderMap) -> HeaderMap {

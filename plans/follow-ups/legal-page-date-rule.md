@@ -1,30 +1,36 @@
-# The effective date rule names only the Terms
+# Legal page dates depend on a manual step
 
-- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
-- **Kind:** Fix after merge.
-- **Added:** 2026-11-24, wider fix split from finding 55 of the review of branch `calummoore/object-memory-history-and-files-state-14g5`.
-- **Location:** `AGENTS.md:169-172`, `src/marketing/README.md:137`, `src/marketing/privacy.ts:263-267`.
-- **Reason:** The fix edits repository rules outside the files of the branch that found it.
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-11-24, wider fix split from finding 55 of the review of branch `calummoore/object-memory-history-and-files-state-14g5`. Widened on 2026-12-09 with the wider fix of finding 401 of round 2 of the review of branch `calummoore/instabox-sandbox-provider-2bkv`.
+- **Location:** `AGENTS.md:205-208` (`CLAUDE.md` is a link to the same file), `src/marketing/README.md:137-140`, `src/marketing/legal-pages.md:10-11`, `src/marketing/terms.ts:31`, `src/marketing/privacy.ts:30` and `:285-289`, `TERMS_VERSION` in `src/shared/terms.ts:14`.
+- **Reason:** Each option changes a repository rule in `AGENTS.md`, or adds a build step or a check, and only the user changes those.
 
-**Terms**
-- **Legal pages:** the Terms page in `src/marketing/terms.ts` and the Privacy page in `src/marketing/privacy.ts`.
-
-**Background:** `AGENTS.md` and `src/marketing/README.md` say that a change to the Terms text sets the effective date at the top of the Terms. They say nothing about the Privacy page. The Privacy page itself promises, under "Changes to this notice", that the operator updates its effective date. Of the last 60 commits on `main` that touched the Privacy source files, 18 changed the text but kept an older date, for example `335942653`, `d0f24d1b3`, `d8489ebe7`, and `9983ba58b`.
-
-**Problem:** An editor of the Privacy page finds no work rule for its effective date.
-
-**Impact if no action:** Privacy text keeps changing without a new effective date, against the page's own promise.
-
-**Root question:** How does every editor of a legal page find its effective date step?
-
-**Options:**
-- **A.** Change the date sentence in `AGENTS.md` and `src/marketing/README.md` to: "A change to the text of a legal page sets the effective date at the top of that page to the date of the change." Keep the sentence about the Terms revision. Effort: Small.
-- **B.** Add a digest of the Privacy text, as `TERMS_VERSION` does for the Terms. It adds a new check, which needs the user. Effort: Medium.
-
-**Left out:** None.
-
-**Wider fix:** A is the rule for the class.
-
-**Recommendation:** A. Confirm the `AGENTS.md` wording with Cal, because `AGENTS.md` holds the repository rules.
-
-**Action:** fix after merge.
+- **Source:** Review. **Category:** Repository rule.
+- **Terms:**
+  - **Legal pages:** The Terms page in `src/marketing/terms.ts` and the Privacy page in `src/marketing/privacy.ts`. Each shows its effective date at its top, as fixed text.
+  - **`TERMS_VERSION`:** A digest of the Terms text in `src/shared/terms.ts`. A change of the Terms text gives a new Terms revision, which members accept again.
+- **Background:**
+  - `AGENTS.md` and `src/marketing/README.md` say that a change to the Terms text sets the effective date at the top of the Terms to the date of the change. They say nothing about the Privacy page.
+  - The Privacy page promises, under "Changes to this notice", that the operator updates its effective date.
+  - Of the last 60 commits on `main` on 24 November 2026 that touched the Privacy source files, 18 changed the text but kept an older date, for example `335942653`, `d0f24d1b3`, `d8489ebe7`, and `9983ba58b`.
+  - Each page imports modules with more of its text: `terms-org.ts`, `terms-service.ts`, and `terms-work.ts` for the Terms, and `privacy-images.ts`, `privacy-recipients.ts`, `privacy-skills.ts`, and `privacy-uses.ts` with its `privacy-operations.ts` for the Privacy page. Both pages import `legal-text.ts`, which holds the operator details, and `src/shared/brand.ts`, which holds the product name. A change in such a module changes the page too.
+  - `src/marketing/legal-pages.md:10-11` says that each page keeps its own effective date.
+  - A branch sets the date on the day of its edit. It can merge days later. The branch that adds Instabox changed both pages on 8 December 2026, and its review on 9 December 2026 found both dates still at 8 December. Its fix set both dates to 9 December 2026, and asks its pull request description to name a check of the dates on the day of the merge.
+- **Problem:** The date of each legal page depends on a manual step that the rules name only for the Terms, and that holds only on the day of the edit. An editor of the Privacy page finds no rule, and a branch that merges later shows a date before the text took effect.
+- **Impact if no action:** Legal text keeps changing without a matching effective date, against the promise of the Privacy page, and a member can read a date before the day that the text took effect.
+- **Root question:** How does each legal page show the day on which its current text takes effect, also when the branch merges days after its last edit?
+- **Options:**
+  - **A.** Change the date sentence in `AGENTS.md` and `src/marketing/README.md` to: "A change to the text of a legal page sets the effective date at the top of that page to the date of the change." Keep the sentence about the Terms revision. A branch that merges later still shows its edit day. Effort: Small.
+  - **B.** Add a digest of the Privacy text, as `TERMS_VERSION` does for the Terms, and a test that fails when the digest changes without a new date. The test keeps the last digest and its date in a committed file, and a change of the text must update both. It adds a new check. Effort: Medium.
+  - **C.** Add a check that fails when the Terms digest changes and the effective date does not. It adds a new gate, and it still does not see a late merge. Effort: Medium.
+  - **D.** Derive each date at build time. The build reads the newest first-parent commit on `main` that changed `terms.ts` or `privacy.ts`, or a module that either imports. It writes that commit's date as the effective date. When Git history is not available, such as in a shallow checkout, the build uses a committed date and logs a warning. The job that builds the site then needs the full history, as the checkout with `fetch-depth: 0` at `.github/workflows/deploy.yml:113` has. It replaces the rule in `AGENTS.md` and `src/marketing/README.md`. Effort: Medium.
+  - **E.** Change the rule to the day of the merge: the pull request description of each change to a legal page names a step that sets both dates on the merge day. A merger can still miss the step. Effort: Small.
+- **Left out:** A date at run time from the deploy, because a deploy with no text change would then move the date.
+- **Wider fix:** D, because no person then sets a date, and the merge commit of the text gives the date on `main`.
+- **Previous examples:** The 18 commits above, and the Terms and Privacy dates of the Instabox branch, which its review found one day old.
+- **Related:**
+  - `plans/follow-ups/legal-pages-doc-misses-recipients-file.md`: the same doc, `src/marketing/legal-pages.md`. No options conflict.
+  - `plans/follow-ups/cloud-provider-transfer-agreement.md`, `plans/follow-ups/e2b-production-account.md`, `plans/follow-ups/login-replacement-sharing-choice.md`, and `plans/follow-ups/late-secret-public-turn-claim.md`: each changes a legal page and sets its date by hand. With D, they set no date.
+- **Recommendation:** D. It gives the right date for each page with no manual step, also after a late merge. A is the smallest step if the user wants no build change.
+- **Action:** ask the user, because D replaces a repository rule in `AGENTS.md`, and B and C add new checks, which only the user adds.

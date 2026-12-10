@@ -23,6 +23,8 @@ content-addressed parts. Current and previous releases retain their own links.
 1. Choose the new Node 24 release. Check its Linux x64 archive digest against
    both the release page and `https://nodejs.org/dist/v<version>/SHASUMS256.txt`.
 2. Change `version` and `IMAGE_NODE_RUNTIME.sha256` in `image-runtime.ts`.
+   Change the same version, archive URL, and digest in the
+   [Instabox `Dockerfile`](instabox/Dockerfile), which holds them as text.
    Update the release and link on this page.
 3. Package a release with that `node` part, as the
    [release crate](../crates/cnd-release/README.md#quick-start) describes.

@@ -1,5 +1,6 @@
 import { copyText } from '../clipboard'
 import { FakeApiServer } from '../../test-support/fake-api'
+import { serveFakeServices } from '../../test-support/fake-services'
 import { devOrgOrderRoute } from '../../test-support/dev-org-order-route'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
 import { API_PATHS } from '../../shared/api'
@@ -73,7 +74,20 @@ export function createFakeServices(search: string): AppServices {
   seedSkills(state, options)
   const acme = state.orgs.find((org) => org.org.id === FAKE_IDS.org)
   if (acme) seedMergeQueue(acme, options.mergeQueue)
-  const backend = createBackend(state, server.events, now, newId)
+  // The services of the open workspace, which a stop that ends every
+  // program ends, as the Worker does.
+  const services = options.services
+    ? serveFakeServices(server, options.services, { now, hold: 1_500 })
+    : null
+  const backend = createBackend(
+    state,
+    server.events,
+    now,
+    newId,
+    (workspaceId) => {
+      if (workspaceId === FAKE_IDS.workspace) services?.endRun()
+    },
+  )
   seedSecretRequests(backend, server.events, options.secrets)
   seedCapabilityNotes(server.events, options.capabilities)
   seedSkillChips(server.events, options.skillChips, options.skillRead)

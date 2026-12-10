@@ -27,5 +27,14 @@ export const newWorkspaceDialogFiles = defineScreen({
         'In the New workspace dialog, the message box is the whole dialog card, because the card holds the text, the controls, and their padding. So a drop anywhere on the card attaches, and its full border shows the drop state, as the border of the message box of a chat does in app/attachments/drop. The field draws the drop caret, and the real caret moves only at the drop, so a cancelled drag leaves the draft as it was.',
       props: { files: 'drop-over' },
     },
+    {
+      slug: 'only-files',
+      title: 'Only files',
+      description:
+        'The message holds only the chips of the two uploaded files, with no words. Create is on, because a file alone is enough for the first message of a new workspace.',
+      rationale:
+        'The dialog follows the rule of the New workspace page, as the Only files state of app/new-workspace/files shows.',
+      props: { draft: 'empty', files: 'ready' },
+    },
   ],
 })

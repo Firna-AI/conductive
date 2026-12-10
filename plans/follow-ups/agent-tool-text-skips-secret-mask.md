@@ -12,7 +12,7 @@
   - **Tool message:** a message that `send_message` sends, or the first message of a `create_session` call or of a `create_workspace` call. The Worker stores it as a message of the sender of the calling turn.
   - **Tool name:** a workspace name or a session title that `create_workspace`, `create_session`, `rename_workspace`, or `rename_session` gives.
   - **Runner output filter:** `filterRunnerOutput` in `worker/chat/runner-output.ts`. It hides each exact copy of a secret value in the text of each runner event, before the workspace object stores or sends the event.
-  - **Capture:** the env var values and secret marks of the latest start of the sandbox. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads its secret values.
+  - **Capture:** the env var values and secret marks of one start of the sandbox. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads the secret values of each capture since the last cold boot.
 - **Background:**
   - `docs/protocol/tokens-and-secrets.md` gives the mask rule under "Secrets that users enter". The workspace object hides each exact copy of a secret value in the text that screens show from each runner event. The runner output filter does it.
   - The same section requires a masked label of each path and branch name on screens. No requirement names the tool messages or the tool names.

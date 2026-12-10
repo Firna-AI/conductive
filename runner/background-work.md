@@ -45,6 +45,13 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - Deferred input during an idle wait starts its new agent process at once.
   The new process keeps the deadline of the turn. Its live work starts
   empty, because the old process closes and its work ends with it.
+- The adapter keeps the line of each call whose task runs in the
+  background running during the wait, and sends the progress of a subagent
+  call. The engine accepts and sends these updates during the wait, as any
+  update of the turn. [Runner behavior](behavior.md) gives the rules.
+- A call that still runs when the turn starts to wait is part of the
+  background work. When the turn or its agent process ends first, such a
+  call ends as stopped, as each call with progress does.
 
 ## The note
 
@@ -115,9 +122,10 @@ states the requirement.
   keeps the deadline.
 - At the deadline, an idle wait ends at once. During agent work, the limit
   applies at the end of that reply, also when the last task already ended.
-- At the limit, the runner closes the agent process, which ends its tasks.
-  It then sends `turn.completed` with the state `finished`, its duration,
-  its files, and `endReason: background_work_limit`.
+- At the limit, the runner ends each call that still runs as stopped, and
+  closes the agent process, which ends its tasks. It then sends
+  `turn.completed` with the state `finished`, its duration, its files, and
+  `endReason: background_work_limit`.
 - Tokio waits for the full deadline. Each wake checks the clock again.
   A clock change cannot end the wait before its deadline.
 - Stop and a shutdown clear the timer. Their stopped end has no end reason.
@@ -131,6 +139,9 @@ states the requirement.
 - [actor.rs](../crates/cnd-runner/src/engine/actor.rs) waits for input, provider events, cancellation, and deadlines.
 - [results.rs](../crates/cnd-runner/src/engine/results.rs) resolves exact input lists and idle wake-ups.
 - [finish.rs](../crates/cnd-runner/src/engine/finish.rs) closes helpers before the terminal event.
+- [output.rs](../crates/cnd-runner/src/engine/output.rs) ends each running call at the end of a turn or an agent process.
+- [claude-calls.ts](sdk-helper/src/providers/claude-calls.ts) links each task to the call that started it, and keeps the call of a task in the background running.
+- [tool-work.ts](sdk-helper/src/providers/tool-work.ts) keeps the line and the progress of each such call, and sends at most one progress update in 10 seconds.
 - [claude-background.ts](sdk-helper/src/providers/claude-background.ts) tracks live tasks, ambient tasks, and scheduled wake-ups.
 - [claude-background-note.ts](sdk-helper/src/providers/claude-background-note.ts) formats each new-work note.
 - [claude-events.ts](sdk-helper/src/providers/claude-events.ts) maps SDK background signals.
@@ -145,5 +156,7 @@ states the requirement.
   [claude-background-note-handoff.test.ts](sdk-helper/src/providers/claude-background-note-handoff.test.ts) check helper task and note behavior.
 - [claude-background-wait.test.ts](sdk-helper/src/providers/claude-background-wait.test.ts) checks a wake-up reply after a task that ended before the reply.
 - [claude-orphan-task.test.ts](sdk-helper/src/providers/claude-orphan-task.test.ts) checks the grace time, the note, and its wake-up reply.
+- [tool_end_tests.rs](../crates/cnd-runner/tests/engine/tool_end_tests.rs) checks the updates of call lines during a wait, and their end at the limit, at an error, and at a helper handoff.
+- [claude-subagent-progress.test.ts](sdk-helper/src/providers/claude-subagent-progress.test.ts), [claude-task-lines.test.ts](sdk-helper/src/providers/claude-task-lines.test.ts), [claude-task-links.test.ts](sdk-helper/src/providers/claude-task-links.test.ts), and [tool-work.test.ts](sdk-helper/src/providers/tool-work.test.ts) check the call lines of tasks and their progress.
 
 The helper uses fake SDK events. Check their real order again after each SDK update.

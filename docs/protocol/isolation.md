@@ -2,9 +2,10 @@
 
 This doc holds the requirements and the decisions in force for the isolation
 of orgs and sandboxes. It covers the checks that keep the orgs apart, the
-app's Boat and E2B keys, what a sandbox holds, what its workspace tools
-reach, and the agent logins and the turn tokens in a sandbox. Linked pages
-cover [the share setting](share-setting.md) of a personal login, and
+app's Boat, E2B, and Instabox keys, what its workspace tools reach, and
+the agent logins and the turn tokens in a sandbox. Linked pages cover
+[what a sandbox holds](what-a-sandbox-holds.md),
+[the share setting](share-setting.md) of a personal login, and
 [the version pins](version-pins.md) with the risks of the turn token. It
 belongs to [Access and security](access-and-security.md), which covers
 sign-in, the gates of the Worker, the request bodies, and the content
@@ -98,35 +99,16 @@ requirements.
 [The app's E2B key](provider-keys.md#the-apps-e2b-key) holds these
 requirements.
 
+## The app's Instabox key
+
+[The app's Instabox key](provider-keys.md#the-apps-instabox-key) holds
+these requirements.
+
 ## What a sandbox holds
 
-- A sandbox gets none of the secrets of the app's provider accounts. On
-  Boat, every sandbox starts with Boat's `noEnv` setting for that reason.
-- At a start, a sandbox gets only two secrets: its workspace token and the
-  env vars of its org.
-- The sandbox gets them at create and at each resume. A changed secret
-  applies at the next start.
-- The restart of an archived sandbox near day 14 gets neither of them, as
-  [Stop and resume](workspace-life.md#stop-and-resume) says.
-- No saved snapshot holds these secrets. Builds and refreshes get none of
-  them.
-- A saved snapshot on E2B keeps only the disk of its sandbox, never its
-  memory. Reason: the memory of a build can hold a secret, such as the
-  token of a repository copy.
-- The software image holds no org data and no secret, because every org
-  uses it. Its build sandbox starts with no env var, no token, and no
-  repository.
-- A sandbox gets no agent login at a start.
-  [Agent logins in a sandbox](#agent-logins-in-a-sandbox) says how each
-  turn uses an agent login.
-- A sandbox gets no value of a [secret](secrets.md) at a start. The value
-  of a secret reaches it only in the reply to a run call that a grant
-  allows, while the turn of that call runs (secrets decision 1 B). Builds
-  and refreshes make no run call.
-- GitHub access reaches a workspace sandbox only through the git credential
-  helper.
-- A build sandbox gets GitHub access only for the Git command that copies
-  each repository, as [GitHub tokens](tokens-and-secrets.md#github-tokens) says (decision 90).
+[What a sandbox holds](what-a-sandbox-holds.md) holds the secrets that a
+sandbox gets at a start, the rule that no saved snapshot holds memory, the
+memory that a memory stop keeps, and the GitHub access of a sandbox.
 
 ## What the workspace tools reach
 

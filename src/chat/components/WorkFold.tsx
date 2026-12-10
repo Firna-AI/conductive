@@ -68,7 +68,12 @@ export function WorkFold(props: { steps: readonly WorkStep<ReactNode>[] }) {
   const { calls, messages } = workSummary(steps)
   return (
     <details className={styles.group} {...fold.details}>
-      <FoldLine calls={calls} line={fold.line} messages={messages} />
+      <FoldLine
+        calls={calls}
+        line={fold.line}
+        messages={messages}
+        open={fold.details.open}
+      />
       <ul className={styles.calls}>
         {steps.map((step) => (
           <Step

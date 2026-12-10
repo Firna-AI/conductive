@@ -181,7 +181,8 @@ Secret mark: an admin switches it in the row, and a new variable starts
 secret. A member sees the mark as a word, without a control.
 [`src/ui/components/settings/EnvVarParts.tsx`](../../src/ui/components/settings/EnvVarParts.tsx)
 gives the switch and the mark, and `envVarCopy.ts` beside it gives the
-note under the list. The app shares both.
+note under the list and the description of the startup script. The app
+shares both.
 `app/org-settings/cloud-computer`, its `add-variable` and `change-value`
 pages, and its `member` page show them.
 

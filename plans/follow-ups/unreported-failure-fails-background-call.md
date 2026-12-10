@@ -1,0 +1,46 @@
+# An unreported failure fails a background command line
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/sub-agent-no-activity-8j1p`, the Claude progress milestone of the sub-agent progress change, item 2 of its report.
+- **Location:** `TurnOutput::mark_background` at `crates/cnd-runner/src/engine/output.rs:91` and `TurnOutput::finish` at `:114`, the tool state of each end at `crates/cnd-runner/src/engine/finish.rs:95`, the interrupt rule at `crates/cnd-runner/src/engine/results.rs:114`, `ProviderEvent::Tool` at `crates/cnd-runner-interface/src/provider_events.rs:63`, `ClaudeCalls` at `runner/sdk-helper/src/providers/claude-calls.ts:66`, `:101`, `:124`, and `:180`, `ToolWork.start` at `runner/sdk-helper/src/providers/tool-work.ts:66`, `ClaudeEvents.fail` at `runner/sdk-helper/src/providers/claude-events.ts:275`, the tool event of `readOutput` at `runner/sdk-helper/src/read-output.ts:52`, the request errors at `runner/sdk-helper/src/session.ts:97`, the end rules in `runner/behavior.md`, in the bullet "Before an adapter reports a failure of its agent" at line 94 and the bullet "When a turn or its agent process ends" at line 98, and "The end of a turn" at `docs/protocol/subagents-and-background-commands.md:87`.
+- **Reason:** The fix changes the private event type between the helper and the runner, and its generated TypeScript, which the milestone that found the gap kept out of its scope.
+
+- **Terms:**
+  - **Helper:** the Node process in `runner/sdk-helper/` that runs the agent SDK for one agent process. The Rust runner reads its events, `ProviderEvent`, as JSON lines.
+  - **Call line:** the chat line of one tool call of the main agent. The runner sends it as `tool.updated`, with the state running, done, failed, or stopped.
+  - **Background command:** a command of the Claude agent that runs in the background. It is a `Bash` call with `run_in_background: true`, or a command that a later `task_updated` moves to the background. Its call line stays running until its task ends.
+  - **Wait:** the time after a reply in which a Claude turn stays open for its background work.
+  - **Unreported failure:** an end of a turn as failed that `ClaudeEvents.fail` does not report. Examples are a crash of the helper process, a failed save of an event, and a failed request to the helper.
+- **Background:**
+  - The helper keeps the call line of a background command running until its task ends, in `ClaudeCalls`. A call that starts a subagent also gets a `progress` field.
+  - At the end of a turn, `TurnOutput::finish` ends each running call. A call with `progress`, and a call that still ran when the turn started a wait, end as stopped. `mark_background` records the second kind, and only `results.rs` calls it, when a wait starts.
+  - Each other running call takes the state of the end: stopped after Stop, failed after a failure, and done at a finish. At the time limit of background work, every running call ends as stopped.
+  - `ClaudeEvents.fail` ends each line whose task still runs as stopped, and then reports the failure. It runs for a failed result, for the end of the agent process, and for an error of the SDK stream.
+  - A crash of the helper process reaches the engine as `agent_exited` "The SDK helper process ended.", from the Rust driver in `crates/cnd-runner/src/helper/driver.rs`.
+  - When the `send`, `model`, or `interrupt` request of the helper throws, the helper answers with an `error` output, in `session.ts`, and `fail` does not run. The engine then ends the turn as failed. Member input fails through `steer`, `deliver`, and `command_failed`. A failed interrupt fails through `results.rs` and the actor.
+  - "The end of a turn" in `docs/protocol/subagents-and-background-commands.md` requires this: when a turn ends while the subagent or the background command of a call still runs, that call ends as Stopped. It holds for each end, such as Stop, the time limit of background work, or an error.
+- **Problem:** The engine cannot tell a background command from another running call. The `ToolCall` has no such mark, and a background command has no progress. So at an unreported failure, a background command that started in the failing reply, before a wait marked it, ends as failed. The engine test `stops_the_calls_whose_work_goes_on_and_fails_other_running_calls_at_an_error` in `crates/cnd-runner/tests/engine/tool_end_tests.rs` shows the rule: the running call `notes`, which no wait marked and which has no progress, ends as `failed`.
+- **Impact if no action:** In these rare cases, the line of the command says Failed where the protocol says Stopped. The turn itself shows its failure as it should.
+- **Root question:** How does the runner know each running call whose work goes on, at a failure that the helper does not report?
+- **Options:**
+  - **A.** Change nothing. `ClaudeEvents.fail` covers each failure that it reports, and a wait marks each call that runs when it starts. Effort: Small.
+  - **B.** Mark each call whose work goes on on the tool event of the helper. Effort: Medium. The work:
+    - Add a private optional field to `ProviderEvent::Tool`, such as `background: true`. Regenerate the TypeScript with `cargo run -p cnd-runner-interface --example export_bindings`.
+    - Today the helper sends no update for a background command while it runs. `ToolWork.start` sends only a call with progress, the result of such a call sends nothing, and `ClaudeCalls.updated` sends nothing. So the helper must send a marked running update of the call at `task_started` of a task in the background, and at the `task_updated` that moves a task to the background. Each update with progress also carries the mark.
+    - The engine must not interrupt the agent for a marked update. Today `results.rs` interrupts the agent at each running update with no progress while input waits. A marked update is not a new tool call, as `runner/behavior.md` says for progress updates.
+    - `TurnOutput` keeps the set of marked calls, and `finish` ends each running marked call as stopped.
+    - `readOutput` builds each tool event field by field. It must read the new field, or a round trip in a helper test drops it.
+    - Update the end rules in `runner/behavior.md`. `crates/cnd-runner/README.md` links to them and holds no copy.
+    - The field never reaches the Worker, because the engine sends only the `ToolCall`. The helper and the runner ship in one release, so no older peer reads the field.
+  - **C.** End every running call as stopped at each failure. Cost: an ordinary call that a failure cut then shows Stopped, not Failed. That changes the line of today's calls with no decision. Effort: Small.
+  - **D.** Add the IDs of the calls whose task still runs to the existing `background` event of the helper. The helper sends that event at each `background_tasks_changed`, in `runner/sdk-helper/src/providers/claude-background.ts`. The engine ends each such running call as stopped. Cost: a task joins the list before `task_started` links it to its call, so the helper must also send the event at `task_started` and `task_updated`. Codex sends no such event, so only Claude gets the fix. Effort: Medium.
+- **Left out:** A new field on the wire `ToolCall`, because the Worker and the app do not need it, and it adds a wire change for a detail of the runner.
+- **Wider fix:** B. The mark lets the engine know each call whose work goes on, at every end of a turn, for each adapter.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/claude-task-run-registry.md`, the same code. B reads the background flag of a task from `ClaudeCalls`, a third map of Claude task state that one registry should hold too. A fix of either item keeps the other in view.
+  - `plans/follow-ups/chat-ended-call-shows-no-duration.md`, the same requirement, "The end of a turn", and the same status line of `docs/protocol/subagents-and-background-commands.md`. The fix of either item narrows that line and keeps the sentence of the other.
+- **Recommendation:** B. It meets the protocol for every end with one private field, it works for each adapter, and it changes no other call line.
+- **Action:** fix after merge, apply B, because it changes the private event type and its generated TypeScript, which the milestone that found the gap kept out of its scope.
+- **Done when:** an unreported failure ends the call line of each background command that still runs as stopped. Remove the link to this item from the status line of `docs/protocol/subagents-and-background-commands.md`.

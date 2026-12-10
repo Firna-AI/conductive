@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest'
 
 import { HttpError } from '../http'
 import {
+  computerRestartLifecycle,
   expiredRestartLifecycle,
   restartDeadline,
   restartingLifecycle,
+  restartRuns,
   SOFTWARE_RESTART_LIMIT_MS,
 } from './durable-restart'
-import { initialLifecycle, readyLifecycle } from './durable-start'
+import {
+  beginningLifecycleStart,
+  initialLifecycle,
+  readyLifecycle,
+  withPreparedStart,
+} from './durable-start'
 import { applyLifecycleTurn } from './durable-turns'
 import type { DurableLifecycleState, LifecycleHooks } from './durable-types'
 
@@ -119,4 +126,29 @@ describe('the restart of the software', () => {
       error: { code: 'restart_failed' },
     })
   })
+})
+
+it('says that Restart runs from its confirmation until its start ends', () => {
+  const confirmed = computerRestartLifecycle(ready, 'ws_1', 10)
+  const admitted = beginningLifecycleStart(confirmed, 'resume', 20, true)
+  const runnerReady = readyLifecycle(admitted, 30)
+  const prepared = withPreparedStart(runnerReady, 40)
+  expect([confirmed, admitted, runnerReady, prepared].map(restartRuns)).toEqual(
+    [true, true, true, false],
+  )
+  const resume = beginningLifecycleStart(
+    { ...prepared, state: 'stopped' },
+    'resume',
+    50,
+  )
+  expect(restartRuns(resume)).toBe(false)
+})
+
+it('says that an automatic restart runs until the runner is ready again', () => {
+  const restarting = {
+    ...restartingLifecycle(ready, 'ws_1', 10),
+    automaticRestartAt: 10,
+  }
+  expect(restartRuns(restarting)).toBe(true)
+  expect(restartRuns(readyLifecycle(restarting, 20))).toBe(false)
 })

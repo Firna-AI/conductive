@@ -27,7 +27,7 @@
   5. Let the agent ask for a Mac command. Check that the Mac app shows one request. Choose Always allow, and check that the result reaches the agent.
   6. In This Mac of the Mac app, remove that command. Check that This Mac shows the result of the change.
   7. Reload the tab. Check that it gets the history once, then the live events.
-  8. Stop and resume the workspace. Record the active release again, because a software update can now apply. Check that chat shows each event once after reconnection. This step checks the resumed release, which can differ from the older process of steps 2 to 7.
+  8. Restart the workspace, or stop and resume it when it runs on Boat. Record the active release again, because a software update can now apply. A resume after the idle stop on E2B or Instabox keeps the running runner and its release, because that stop keeps the memory. Check that chat shows each event once after reconnection. This step checks the resumed release, which can differ from the older process of steps 2 to 7.
   9. Quit and reopen the Mac app while a Mac command request waits. Check that the request ends as not available, and that the new connection gets the next request.
   10. Sign out in the browser. Check that the tab closes within 30 seconds. Sign out in the Mac app, and check that its Mac becomes not available.
   11. With an operator account, suspend the owner of a test workspace. Check that its runner connection closes, and that each open tab of that owner closes within 30 seconds.

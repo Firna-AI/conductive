@@ -18,6 +18,7 @@ import {
 import { readRepositories } from './settings-data'
 import { IMAGE_BUILD_TIME_LIMIT_MS, JobTimeLimit } from './job-time-limit'
 import { measureImageStorage, saveImageStorage } from './image-storage'
+import { configuredProviderAccount } from '../sandbox/accounts'
 
 export async function advanceBuildStep(
   runtime: ImageRuntime,
@@ -60,7 +61,11 @@ export async function advanceBuildStep(
   if (job.phase === 'snapshot') {
     if (job.snapshotName === null) {
       await clearImageCommands(provider, job.sandboxId)
-      const storage = await measureImageStorage(provider, job.sandboxId)
+      const storage = await measureImageStorage(
+        provider,
+        job.sandboxId,
+        configuredProviderAccount(env, job.providerAccount).kind,
+      )
       if (storage) await saveImageStorage(env.DB, buildId, storage)
     }
     await requireActiveOrg(env.DB, orgId)

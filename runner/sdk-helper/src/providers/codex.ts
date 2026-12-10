@@ -3,8 +3,10 @@ import {
   TOOL_ENV,
 } from '../../../../src/shared/agent-tools'
 
+import type { ProviderEvent } from '../generated/ProviderEvent'
 import { object, string } from '../parse'
 import { codexBinary } from './binaries'
+import { CodexAgents, otherThread } from './codex-agents'
 import { codexInput } from './codex-input'
 import {
   codexStorageHome,
@@ -25,23 +27,6 @@ import { startProcess, type StartProcess } from './process'
 import { JsonRpc } from './rpc'
 import { noSkills, withOrgSkillPaths, type SkillSource } from './skill-input'
 import type { ProviderFactory } from './types'
-
-/**
- * Codex runs each subagent in its own thread, and the App Server sends the
- * notifications of every thread. Only the conversation thread belongs to
- * this session. So a subagent's turn never replaces the active turn, ends
- * the session's turn, or adds an answer to the chat.
- */
-function otherThread(params: unknown, threadId: string | null): boolean {
-  return (
-    threadId !== null &&
-    typeof params === 'object' &&
-    params !== null &&
-    'threadId' in params &&
-    typeof params.threadId === 'string' &&
-    params.threadId !== threadId
-  )
-}
 
 /** `skills` gives the current Codex list at each send, also during a turn. */
 export function createCodexFactory(
@@ -94,6 +79,14 @@ export function createCodexFactory(
     let activeTurn: string | null = null
     let userIds: string[] = []
     const receipts = new InputReceipts(options.event, 'input')
+    const agents = new CodexAgents((tool) =>
+      receipts.emit({ type: 'tool', tool }),
+    )
+    /** A result or a failure ends the turn, so each subagent line ends first. */
+    const emit = (event: ProviderEvent) => {
+      if (event.type === 'result' || event.type === 'failed') agents.stop()
+      receipts.emit(event)
+    }
     let choice = options.choice
     let activeChoice = choice
     let closed = false
@@ -126,7 +119,10 @@ export function createCodexFactory(
           lifetime,
         }),
         (method, params) => {
-          if (otherThread(params, threadId)) return
+          if (otherThread(params, threadId)) {
+            agents.child(method, params)
+            return
+          }
           if (method === 'turn/started')
             activeTurn = string(object(object(params).turn).id)
           if (method === 'item/completed') {
@@ -137,20 +133,21 @@ export function createCodexFactory(
             )
               receipts.read([item.clientId])
           }
-          codexNotification(method, params, userIds, receipts.emit)
+          agents.item(method, params)
+          codexNotification(method, params, userIds, emit)
           if (method === 'turn/completed') activeTurn = null
         },
         () => {
           void lifetime.close().then(
             () => {
               if (!closed)
-                receipts.emit({
+                emit({
                   type: 'failed',
                   code: 'agent_exited',
                   message: 'The agent process ended.',
                 })
             },
-            (error: unknown) => receipts.emit(failureCause(error)),
+            (error: unknown) => emit(failureCause(error)),
           )
         },
       )
@@ -163,6 +160,7 @@ export function createCodexFactory(
       closed = true
       activeTurn = null
       userIds = []
+      agents.close()
       options.signal?.removeEventListener('abort', abort)
       closing ??= rpc.close().finally(() => lifetime.close())
       return closing

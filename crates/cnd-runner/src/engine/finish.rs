@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use cnd_runner_interface::chat_events::{
     AgentChatEvent, AgentChatEventTurnCompletedState, AgentChatEventTurnFailedError, ToolCallState,
-    TurnEventContext,
+    TurnEndReason, TurnEventContext,
 };
 use cnd_runner_interface::provider_events::ProviderResultState;
 use cnd_runner_interface::runner::RunnerEvent;
@@ -88,14 +88,22 @@ impl Session {
         let duration_ms = now.saturating_sub(turn.started_at).max(0) as u64;
         let stopped =
             turn.control.stopped() || matches!(&end, End::Result(ProviderResultState::Stopped, _));
-        let tool_state = if stopped {
+        let limit = matches!(
+            &end,
+            End::Result(_, Some(TurnEndReason::BackgroundWorkLimit))
+        );
+        let tool_state = if stopped || limit {
             ToolCallState::Stopped
         } else if matches!(&end, End::Failed(_)) {
             ToolCallState::Failed
         } else {
             ToolCallState::Done
         };
-        if self.emit(turn.output.finish(tool_state)).await.is_err() {
+        if self
+            .emit(turn.output.finish(tool_state, now))
+            .await
+            .is_err()
+        {
             tracing::warn!("The final agent output could not be saved.");
         }
         self.generation += 1;

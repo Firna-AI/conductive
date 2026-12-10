@@ -40,6 +40,8 @@ export interface OrgState {
   created: Set<string>
   /** The cancel of each start that runs, by workspace ID. */
   running: Map<string, () => void>
+  /** The workspaces whose last stop kept their running programs. */
+  memory: Set<string>
   repositories: readonly Repository[]
   settings: OrgSettings
   settingsRevision: number
@@ -112,6 +114,8 @@ export interface DevState {
   attachments: Map<string, Attachment>
   /** The wait before an open workspace stops, from `stop=<seconds>`. */
   stopAfterMs: number | null
+  /** That stop keeps the running programs, from `stopMemory=1`. */
+  stopMemory: boolean
   /**
    * The suspensions and deletions of the sample orgs and users of the
    * operator section, which Suspend and Lift change, and the records of
@@ -190,6 +194,7 @@ export function freshOrg(
     starts: new Map(),
     created: new Set(),
     running: new Map(),
+    memory: new Set(),
     repositories: catalogueOf(org.id, chosen),
     settings: {
       baseImage: BASE_IMAGE,

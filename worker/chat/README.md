@@ -322,9 +322,11 @@ sandbox binding across a wake. Old connections without support stay readable.
 
 Service snapshots and control receipts use `services:v1:` records. They use
 no chat commands, cursors, repair records, browser socket kinds, or activity
-calls. Raw log assemblies live only in memory. Computer Stop clears service
-state through `RunnerChannel.stop` and `WorkspaceServices.stoppedHook`.
-Software Restart, including its failure path, keeps the service catalogue.
+calls. Raw log assemblies live only in memory. A cold stop of the computer,
+also the one of Restart in the header, clears service state through
+`RunnerChannel.stop` and `WorkspaceServices.stoppedHook`. A stop that keeps
+memory keeps it, because each service goes on at the resume. The automatic
+software restart, including its failure path, keeps the service catalogue.
 Its runner disconnect ends an outstanding control as unconfirmed.
 The catalogue, controls, and log reads use the
 [workspace feature routes](../features/README.md).

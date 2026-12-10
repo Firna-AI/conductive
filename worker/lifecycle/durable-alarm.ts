@@ -64,7 +64,7 @@ export async function advanceLifecycleAlarm(
   } else if (state.state !== 'error' || isFailedRestart(state)) {
     const idleMs = await hooks.idleMs()
     if (state.lastActivityAt + idleMs <= now()) {
-      const result = await hooks.stop()
+      const result = await hooks.stop('memory')
       stopPending = result === 'pending'
       state = reconciledLifecycle(
         state,

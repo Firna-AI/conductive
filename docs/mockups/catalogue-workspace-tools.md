@@ -1,6 +1,8 @@
 # Workspace links, file and skill mentions, and tools
 
-These pages are part of [the mockup catalogue](catalogue.md).
+These pages are part of [the mockup catalogue](catalogue.md). An instabox
+decision is a decision of the change that adds Instabox as the third
+sandbox provider.
 
 `app/workspace-links` draws the workspace numbers and the chips of
 decisions 211 and 212, and the session chips and the messages from agent
@@ -116,8 +118,9 @@ Preview tool, and the hidden Desktop:
   the preview again from the workspace.
 - `app/tools/services` has the services of the Preview tool, from
   services decision 19 A of 20 November 2026. A service is a named server
-  that runs outside every agent turn, until the cloud computer stops, and
-  that never keeps the cloud computer running. The tool lists the services
+  that runs outside every agent turn and that never keeps the cloud
+  computer running. [Lifetime](../protocol/services.md#lifetime) says how
+  long a service and its record last. The tool lists the services
   above its servers, under the heading Services, and the servers that no
   service runs under Servers. Each row has three lines. The first holds the
   exact name, the filtered label of the program and its folder, the scroll
@@ -137,8 +140,16 @@ Preview tool, and the hidden Desktop:
   - `app/tools/services/unavailable` has a report with no service, whose
     line asks the user to have the agent start one. Its `older-software`
     variant has software without services, which shows the tool as before,
-    and its `stopped` variant has a stopped cloud computer, whose tools show
-    the state of the cloud computer with Resume.
+    and its `stopped` variant has a cloud computer whose stop ended every
+    program, whose tools show the state of the cloud computer with Resume.
+  - `app/tools/services/resume` has the services after a resume that kept
+    the running programs in memory, from instabox decisions 3 and 6:
+    `storybook`, `web`, and `worker` run on with the times of their starts
+    before the stop, and `seed` keeps its record. Its `stopped` variant has
+    the Preview tool during such a stop, which says that the running
+    programs are saved, and its `cold` variant has the empty list after a
+    resume that follows a stop that ended every program, such as Restart
+    in the header state menu.
   - `app/tools/services/load-failed` has a first read of the list that
     failed. Under Services, the notice "The services didn't load", with the
     message of the server and Try again, takes the place of the rows. No
@@ -172,9 +183,11 @@ The flow `user-flows/stop-a-service` goes from the list of services,
 through the menu of `web` and the question, to `web` after the Stop. The
 flow `user-flows/restart-a-service` goes from the list, through the menu,
 to the new run of `web`. The flow `user-flows/read-a-failed-service-log`
-goes from the failed row of `storybook` to the end of its log.
-`app/restart` names the services too: Restart in the header keeps them
-running, and the commands that agents started end with the runner.
+goes from the failed row of `storybook` to the end of its log. The flow
+`user-flows/resume-with-programs` goes from the bar of a stop that kept the
+running programs, through the resume, to the services that run on.
+`app/restart` names the services too: Restart in the header ends them,
+with every other program, as `app/restart/confirm` says.
 
 `app/file-mentions` draws the list of `@` and the file chips of decisions
 213 to 217. Its canonical screen has the query `@addr` in Checkout address

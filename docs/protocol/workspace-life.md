@@ -2,7 +2,7 @@
 
 This doc holds the requirements and the decisions in force for the life of a
 workspace. It covers the create, the start steps, the time limits, the
-states, the stop and resume, the restart of the software, the archive, the
+states, the stop and resume, Restart and the automatic restart, the archive, the
 restore, the removal from the list after 14 days, and Continue of a
 workspace.
 It belongs to [Workspaces and sandboxes](workspaces-and-sandboxes.md),
@@ -15,7 +15,9 @@ A decision number names a dated record, as
 decision number, such as list mark decision 1, names the dated record of
 one decision. That decision belongs to the change that adds the list mark.
 Its plan keeps these records while the change is open. Its pull request
-keeps them after the merge.
+keeps them after the merge. An instabox decision number names a decision
+of the change that adds Instabox as the third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## Create a workspace
 
@@ -35,7 +37,18 @@ keeps them after the merge.
   after a merge.
   [The branch of a pull request run](base-branches.md#the-branch-of-a-pull-request-run)
   gives its steps.
-- A resume shows that the files come back as the user left them.
+- A resume shows that the files come back as the user left them. A memory
+  resume shows that the programs come back too, and that the startup
+  script keeps running when its programs still run (instabox decision 9
+  E). When the programs of the startup script no longer run, the startup
+  script runs again, as
+  [The startup script](startup-script-and-env-vars.md#the-startup-script)
+  says.
+- The start after a [Restart](restart-the-software.md#restart) shows the
+  steps "Ending every program", "Starting fresh with your files", and
+  "Applying your startup script" (instabox decision 10 A). It keeps the
+  title of a resume, because it is a resume with a mark of a fresh start,
+  and older apps know only a create and a resume.
 - The chat history shows at once while a sandbox starts. The tools wait
   until the sandbox is ready.
 - All files and Changes show the lists that the workspace saved while a
@@ -56,7 +69,9 @@ keeps them after the merge.
 - A build or a refresh of the org image has a time limit of 60 minutes
   (decision 128).
 - A start of a workspace's sandbox has a time limit of 20 minutes. This
-  holds at create, at resume, and at the restart near day 14 of a stop.
+  holds at create, at resume, at the start after a
+  [Restart](restart-the-software.md#restart), and at the restart near day
+  14 of a stop.
 - Each time limit covers the whole build, refresh, or start, from the
   moment that it began. Progress and provider retries do not reset it.
 - Reason: a time limit on the whole build or start ends it when it makes
@@ -108,11 +123,13 @@ keeps them after the merge.
 
 ## Restart the software
 
-- [Restart the software](restart-the-software.md) holds the requirements
-  of Restart in the workspace header: the states that offer it, what it
-  restarts, the download of the newest release, who may restart, and a
-  failed restart. It also holds the automatic restart, which the Worker
-  starts by itself when the agent runner stays away while a message waits.
+- [Restart](restart-the-software.md) holds the requirements of Restart in
+  the workspace header: the states that offer it, the cold restart of the
+  whole cloud computer, the question before it, the download of the newest
+  release, the start that follows, who may restart, and a failed restart
+  (instabox decision 10 A). It also holds the automatic restart, which the
+  Worker starts by itself when the agent runner stays away while a message
+  waits. The automatic restart restarts only the app's own software.
 
 ## Archive
 

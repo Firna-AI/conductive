@@ -12,7 +12,7 @@ export function softwareOutdated(): HttpError {
   return new HttpError(
     409,
     'workspace_software_outdated',
-    'Restart the software, then try again.',
+    'Restart the cloud computer, then try again.',
   )
 }
 

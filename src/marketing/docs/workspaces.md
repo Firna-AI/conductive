@@ -115,6 +115,7 @@ Closing the dialog keeps that draft and its section.
 The header shows the repository, owner, and state of the agent or cloud computer.
 The workspace can show **Untitled** before it receives an automatic name.
 The name comes from the first message.
+When the first message holds only files, the name comes from a later message with text, and the workspace stays **Untitled** until then.
 
 The branch name uses a GitHub login, a city, and a short suffix.
 When the workspace receives its name before the cloud computer creates the branch, the city changes to the name.
@@ -291,9 +292,13 @@ The computer stops after a set time without user activity and without a running 
 An open tab alone does not keep it running.
 Using a port preview or the preview of an HTML file does not keep it running either.
 A normal stop keeps its files, sessions, and chat history.
+On some cloud computers, it also keeps the running programs, such as services, servers, and the commands in your terminals.
+They go on after **Resume**, and the stopped bar says that your running programs are saved.
+In a rare case, the cloud computer still starts fresh at that resume.
 Services do not count as activity and never keep the computer running.
-The stop ends every service and discards its saved command, settings, and logs.
-Start needed services again after **Resume**.
+A stop that ends every program ends every service and discards its saved command, settings, and logs.
+Archive, a suspension, the deletion of an org, and **Restart** in the workspace header always end every program.
+Start needed services again after such a stop.
 
 Open a stopped workspace to start its computer again.
 If it stops while the workspace is open, select **Resume**, or open a file, a change, or a skill.
@@ -325,32 +330,37 @@ It is separate from the computer's automatic stop.
 It also drops that session's earlier pending watch wakes.
 An automatic idle stop keeps those watches.
 
-## Restart the software
+## Restart the cloud computer
 
 Select the state in the workspace header, such as **Ready**, then **Restart**.
-Restart restarts Conductive's agent software, terminal software, and port previews in the running computer.
+Restart restarts the whole cloud computer.
+It ends every program, service, and terminal command, and every agent turn, for everyone in the workspace.
+Files, sessions, and chat history stay.
+Use it when an agent, a preview, or a program stops responding, or to apply a software update now.
 After a software update, Restart also brings terminal tabs to a workspace that had only one terminal.
-Use it when an agent or a preview stops responding, or to apply a software update now.
 Any member of an active org can restart a workspace while it is ready, working, needs input, or has unread output.
 Its owner must not be suspended.
+
+Restart always asks first, also while an agent works.
+Select **Restart** to confirm, or **Cancel** to change nothing.
 
 Restart first downloads the newest software, for up to 60 seconds.
 If that download fails, a message says so, and the restart uses the installed software.
 The header shows **Starting** until the agents are back.
-
-Restart stops each running agent turn, so it asks first while an agent works.
-Services keep running.
-The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back. Then select **Reconnect**.
-Files, sessions, and chat history stay.
+The start steps show that every program ends, that the computer starts fresh with your files, and that your startup script runs.
+The computer also gets the org's current settings, such as changed environment variables.
+An open terminal tab disconnects until the agents are back. Then select **Reconnect** to open a new shell.
+Start needed services again after the restart.
 If the restart fails, the workspace shows an error with **Try again**.
 
-Conductive can restart the software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
+Conductive can restart its software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
 A message must have waited for at least 1 minute.
 The header shows **Starting** until the agent is ready to receive the message.
-The automatic restart stops each running agent turn without asking first.
+The automatic restart restarts only Conductive's agent software, terminal software, and port previews.
+It stops each running agent turn without asking first.
+Services keep running.
 The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back, as with **Restart**.
+An open terminal tab disconnects until the agents are back. Then **Reconnect** returns to the same shell.
 
 ## Recover from a failed start
 
@@ -429,8 +439,8 @@ The question also lists the changed files in the folder of the new repository.
 These files move to the new branch.
 Without such work, the change starts at once.
 
-If the message says "Restart the software, then try again.", the computer needs newer software first.
-Use **Restart**, as [Restart the software](/docs/workspaces#restart-the-software) says, then change the repository again.
+If the message says "Restart the cloud computer, then try again.", the computer needs newer software first.
+Use **Restart**, as [Restart the cloud computer](/docs/workspaces#restart-the-cloud-computer) says, then change the repository again.
 
 The computer starts first if it is stopped.
 The new branch starts from the latest default branch of the new repository.
@@ -455,7 +465,7 @@ The pull request bar then follows the new branch without a pull request.
 Each idle shell in the old folder moves to the new folder, and a line that you typed but did not send is cleared.
 A shell that runs a command keeps its folder.
 File tabs of the old repository close.
-The startup script runs in the new folder at the next start.
+The startup script runs in the new folder at the next start or resume, unless its programs still run.
 The old branch, its pull request, and the files in the old folder stay.
 If the pull request was queued, it leaves the merge queue.
 

@@ -20,7 +20,10 @@ turn, in units of their own.
 
 ## The agent runner
 
-- The runner starts with the sandbox, and starts again after each resume.
+- The runner starts with the sandbox, and starts again at each cold boot.
+  A memory stop keeps it running, and it reads its settings again at the
+  resume, as [A memory resume](startup-script-and-env-vars.md#a-memory-resume)
+  says.
 - The runner opens one outbound WebSocket to the Durable Object of its
   workspace, at `/v1/runner` on `api.conductive.build`, the hostname for
   machines. It proves itself with the workspace token.

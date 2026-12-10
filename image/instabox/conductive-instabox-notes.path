@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch the home folder for the provider notes
+
+[Path]
+PathChanged=/data/home/AGENTS.md
+PathChanged=/data/home/MACHINE.md
+PathChanged=/data/home/README.md
+PathChanged=/data/home/.claude/CLAUDE.md
+PathChanged=/data/home/.codex/AGENTS.md
+Unit=conductive-instabox-notes.service
+
+[Install]
+WantedBy=multi-user.target

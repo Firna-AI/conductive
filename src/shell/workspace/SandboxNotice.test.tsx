@@ -139,6 +139,32 @@ describe('SandboxBar', () => {
     })
   })
 
+  test('a stop that kept the running programs says so in the bar and in the tool panel, with Resume', async () => {
+    holdAnimationFrames()
+    const server = new FakeApiServer({ workspaceState: 'stopped' })
+    const { detail } = workspaceFixtures('stopped')
+    server.json('GET', workspacePath(FAKE_IDS.org, FAKE_IDS.workspace), {
+      ...detail,
+      workspace: { ...detail.workspace, programsKept: true },
+    })
+    server.json(
+      'POST',
+      resumePath,
+      { error: { code: 'workspace_start_failed', message: 'Try again.' } },
+      503,
+    )
+    const container = mountWorkspace(await startedApp(server))
+    await settle()
+    const kept = 'Your files, chat, and running programs are saved.'
+    const text = textOf(container.innerHTML)
+    expect({
+      bar: text.includes(`Sandbox stopped ${kept} Resume`),
+      // The bar under the chat, and the panel of the tools.
+      shown: text.split(kept).length - 1,
+      cold: text.includes('Your files and chat are saved.'),
+    }).toEqual({ bar: true, shown: 2, cold: false })
+  })
+
   test('a start that failed shows the message that the workspace saved for it, with Try again', async () => {
     const server = new FakeApiServer({ workspaceState: 'error' })
     const { detail } = workspaceFixtures('error')

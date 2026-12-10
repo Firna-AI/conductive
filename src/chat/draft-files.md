@@ -3,7 +3,7 @@
 This guide belongs to [the chat](README.md). It gives the rules of the
 attached files of a draft in each composer: the chat, and the page and the
 dialog of New workspace.
-[Files in the message field](../../docs/protocol/message-attachments.md#files-in-the-message-field)
+[Files in the message field](../../docs/protocol/message-field-files.md)
 states the requirements. [The message field](message-field.md) gives the
 rules of the field that shows the chips of these files. Both owners share
 the state code of the app. [`draft-files.ts`](../app/draft-files.ts) holds
@@ -71,7 +71,7 @@ marks of a draft text.
 
 ## Refused files and folders
 
-[Drops](../../docs/protocol/message-attachments.md#drops) states what the
+[Drops](../../docs/protocol/message-field-files.md#drops) states what the
 composer shows for a folder and for a file over the size limit.
 
 - A drop zips each dropped folder before the attach, through `intakeOf` of
@@ -189,8 +189,8 @@ composer shows for a folder and for a file over the size limit.
   as `mentionText(path, false)` writes it. Each mark of a file gets the
   mention. The browser never builds a copy path. The request lists the
   attachment IDs of the files in the same order.
-- In the chat, a message can hold only chips. New workspace needs words
-  outside the chips of its files: `withoutMarks(text).trim() !== ''`.
+- A message can hold only chips, in the chat and in New workspace. A
+  draft with no chip needs words: `withoutMarks(text).trim() !== ''`.
 - In the chat, Send clears the draft text, its files, and its detached
   files at once, through `startSend` of `state/drafts.ts`. The message
   shows in the chat while its send waits. Text and files that the member

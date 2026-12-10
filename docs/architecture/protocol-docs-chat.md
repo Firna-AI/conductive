@@ -7,7 +7,10 @@ This page lists the protocol docs that belong to
 - [Messages and attachments](../protocol/messages-and-attachments.md)
   - [Message attachments](../protocol/message-attachments.md): the size
     limit, the upload, the storage, and the deletion of the files of a
-    message, and their chips and their drop in the message field.
+    message, and the files of a sent message.
+    - [Files in the message field](../protocol/message-field-files.md):
+      the chips of the files in the message field, their drop, a large
+      paste, and the send.
     - [Attachment transfers](../protocol/attachment-transfers.md): the
       transfer of each file into the cloud computer, the deletion of its
       stored copy, the check of a later message, and what the agent gets.
@@ -19,6 +22,10 @@ This page lists the protocol docs that belong to
 - [The scroll of the chat](../protocol/chat-scroll.md): the part that
   stays in view, the scroll after a send, and the place that each tab
   keeps.
+- [Subagents and background commands](../protocol/subagents-and-background-commands.md):
+  the call line of a subagent or a background command that still runs,
+  the progress line of a subagent, the spinner on a closed run of tool
+  calls, and the end of such a call when its turn ends.
 - [File mentions](../protocol/file-mentions.md): the list of `@` in the
   composer, the chips of files and folders, Add to chat, the sent chips
   of attached files, and the removal of each chip of the composer.

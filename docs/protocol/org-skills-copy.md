@@ -34,10 +34,10 @@ says.
   runner warns and continues, as the steps of the
   [context folder](repository-folders.md#the-context-folder) do.
 - After the org removes its skills repository, the runner deletes its copy
-  at its next start. The agents then get no skills and no rules file from
-  it.
+  at its next start, or when it reads its settings again at a memory
+  resume. The agents then get no skills and no rules file from it.
 - After the org names another repository, the runner deletes the old copy
-  at its next start, before it copies the new one. A failed first copy of
+  at the same point, before it copies the new one. A failed first copy of
   the new repository gives no skills. The agents never keep the skills or
   the rules file of the old repository.
 - The copy lives outside every repository folder. So Changes lists no

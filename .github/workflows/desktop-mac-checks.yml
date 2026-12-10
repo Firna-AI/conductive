@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         arch: ${{ fromJSON(inputs.architectures) }}
-    # Blacksmith runs Apple silicon Macs only, so the Intel job stays on a
+    # InstaBox runs Apple silicon Macs only, so the Intel job stays on a
     # GitHub-hosted runner.
-    runs-on: ${{ matrix.arch == 'arm64' && 'blacksmith-6vcpu-macos-15' || 'macos-15-intel' }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'instabox-macos' || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +44,13 @@ jobs:
       - run: npm --prefix desktop run build
         env:
           CONDUCTIVE_FRAME_SOURCES: https://*.conductive.page https://*.on.boat.dev
+      # Two Electron specs launch Google Chrome as the external browser. The
+      # InstaBox Mac image has no Chrome, so install it when it is missing.
+      - name: Install Google Chrome
+        run: |
+          if [ ! -d "/Applications/Google Chrome.app" ]; then
+            npm --prefix desktop exec -- playwright install chrome
+          fi
       - run: npm --prefix desktop run test:electron
       - run: npm --prefix desktop run package
       - run: npm --prefix desktop run test:packaged

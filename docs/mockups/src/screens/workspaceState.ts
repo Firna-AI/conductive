@@ -48,6 +48,7 @@ import {
   serviceStateKeys,
   serviceStateProperties,
 } from './serviceState'
+import { stopStateProperties } from './stopState'
 
 /**
  * The state of the workspace screen. Each catalogue entry of the screen is a
@@ -107,6 +108,7 @@ export const workspaceStateSchema = {
     sandbox: {
       enum: ['ready', 'starting', 'stopped', 'error', 'refused', 'archived'],
     },
+    ...stopStateProperties,
     /**
      * The message that the app saved for a start that failed, which the
      * error state shows: a failure, or the 20-minute limit of a start.

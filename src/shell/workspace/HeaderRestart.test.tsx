@@ -62,8 +62,21 @@ async function openMenu(view: HTMLElement, state: string) {
   )
 }
 
+/** The question before Restart, after a press on Restart in the menu. */
+async function question() {
+  const cancel = await waitFor(
+    () => queryByRole('button', 'Cancel'),
+    'the question before Restart',
+  )
+  const confirm = queryAllRestart().find(
+    (button) => button.tagName === 'BUTTON',
+  )
+  if (!confirm) throw new Error('Restart is missing from the question.')
+  return { cancel, confirm }
+}
+
 describe('Restart in the header state', () => {
-  test('a ready workspace restarts at once and shows Starting until the reply', async () => {
+  test('a ready workspace asks first, Cancel sends nothing, and Restart shows Starting until the reply', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     let answer: (response: Response) => void = () => undefined
@@ -74,6 +87,12 @@ describe('Restart in the header state', () => {
     })
     const view = mountWorkspace(await startedApp(server))
     await press(await openMenu(view, 'Ready'))
+    const asked = await question()
+    expect(document.body.textContent).toContain('Restart the cloud computer?')
+    await press(asked.cancel)
+    expect(restarts(server)).toBe(0)
+    await press(await openMenu(view, 'Ready'))
+    await press((await question()).confirm)
     const header = await waitFor(
       () => view.querySelector('header'),
       'the header of the workspace',
@@ -96,12 +115,13 @@ describe('Restart in the header state', () => {
     })
   })
 
-  test('a failed update check shows a warning, and a failed restart shows its message', async () => {
+  test('a failed update check shows a warning, and a refused restart shows its reason', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     server.json('POST', restartPath, { updateCheck: 'failed' })
     const view = mountWorkspace(await startedApp(server))
     await press(await openMenu(view, 'Ready'))
+    await press((await question()).confirm)
     const warning = await waitFor(
       () => (shownToasts().length ? byToast("Couldn't check") : null),
       'the toast of the update check',
@@ -109,58 +129,26 @@ describe('Restart in the header state', () => {
     expect(warning.textContent).toContain(
       'The restart uses the installed software.',
     )
+    const reason =
+      'The cloud computer is not running. Open the workspace and try again.'
     server.json(
       'POST',
       restartPath,
-      {
-        error: {
-          code: 'restart_failed',
-          message: "The software didn't restart. Try again.",
-        },
-      },
-      502,
+      { error: { code: 'workspace_not_running', message: reason } },
+      409,
     )
     await press(await openMenu(view, 'Ready'))
-    const failure = await waitFor(
+    await press((await question()).confirm)
+    const title = "Couldn't restart the cloud computer."
+    const refusal = await waitFor(
       () =>
-        shownToasts().some((toast) =>
-          toast.textContent?.startsWith("Couldn't restart."),
-        )
-          ? byToast("Couldn't restart.")
+        shownToasts().some((toast) => toast.textContent?.startsWith(title))
+          ? byToast(title)
           : null,
-      'the toast of the failed restart',
+      'the toast of the refused restart',
     )
-    expect(failure.textContent).toContain(
-      "The software didn't restart. Try again.",
-    )
+    expect(refusal.textContent).toContain(reason)
     expect(restarts(server)).toBe(2)
-  })
-
-  test('while an agent works, Restart asks first, and Cancel sends nothing', async () => {
-    holdAnimationFrames()
-    const server = new FakeApiServer({ workspaceState: 'working' })
-    const view = mountWorkspace(await startedApp(server))
-    await press(await openMenu(view, 'Working'))
-    const cancel = await waitFor(
-      () => queryByRole('button', 'Cancel'),
-      'the question before Restart',
-    )
-    expect(document.body.textContent).toContain('Stop the agent and restart?')
-    await press(cancel)
-    expect(restarts(server)).toBe(0)
-    await press(await openMenu(view, 'Working'))
-    const confirm = await waitFor(
-      () =>
-        queryByRole('button', 'Cancel')
-          ? queryAllRestart().find((button) => button.tagName === 'BUTTON')
-          : null,
-      'Restart in the question',
-    )
-    await press(confirm)
-    await waitFor(
-      () => (restarts(server) === 1 ? true : null),
-      'the restart request',
-    )
   })
 
   test('a suspended org shows the state without the menu', async () => {

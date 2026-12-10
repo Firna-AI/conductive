@@ -179,13 +179,11 @@ A failed run does not roll back.
 - A rollback does not undo a D1 migration. It cannot go back across a
   Durable Object migration.
 - After a rollback to a Worker from before skill tabs, each view save clears the saved skill tabs of that view.
-- Provider account switching ships in two releases. The compatibility
-  release includes all switch execution and sets `PROVIDER_SWITCH` to
-  `"off"` in `wrangler.jsonc`. Activation is a separate pull request that
-  changes it to `"on"`. Merge activation only after the compatibility
-  release has been live for at least one hour. This gives activation a
-  previous Worker that understands switches and waiting member builds.
-  After activation, do not roll back past that compatibility release
+- Provider account switching shipped in two releases. The compatibility
+  release included all switch execution and set `PROVIDER_SWITCH` to
+  `"off"` in `wrangler.jsonc`. The activation release sets it to `"on"`.
+  So the Worker before activation understands switches and waiting member
+  builds. Do not roll back past that compatibility release
   while a switch is open or a member build waits for one. Stop each open
   switch first. Confirm that no member build still waits before crossing
   that release. Switching the variable off prevents new switches. It

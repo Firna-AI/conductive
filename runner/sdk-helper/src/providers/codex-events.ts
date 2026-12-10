@@ -3,6 +3,35 @@ import { synthetic } from './claude-events'
 import { mapTool } from './tool'
 import { failureCause } from './failure'
 import type { ProviderEvent } from '../generated/ProviderEvent'
+import type { ToolCall } from '../generated/ToolCall'
+import type { ToolCallState } from '../generated/ToolCallState'
+
+/** The Codex item types that the chat shows as a tool line. */
+const TOOL_ITEMS: ReadonlySet<unknown> = new Set([
+  'commandExecution',
+  'fileChange',
+  'mcpToolCall',
+  'webSearch',
+  'dynamicToolCall',
+])
+
+/** The line of a Codex tool item, or null for an item of another type. */
+export function codexTool(
+  item: Record<string, unknown>,
+  state: ToolCallState,
+): ToolCall | null {
+  if (!TOOL_ITEMS.has(item.type)) return null
+  const mcp = item.type === 'mcpToolCall'
+  const server = typeof item.server === 'string' ? item.server : ''
+  const tool = typeof item.tool === 'string' ? item.tool : ''
+  return mapTool(
+    string(item.id),
+    mcp ? `${server}:${tool}` : string(item.type),
+    mcp ? item.arguments : item,
+    state,
+    mcp && tool ? tool : null,
+  )
+}
 
 export function codexNotification(
   method: string,
@@ -30,37 +59,17 @@ export function codexNotification(
           userMessageIds: [...userMessageIds],
         })
     }
-    if (
-      [
-        'commandExecution',
-        'fileChange',
-        'mcpToolCall',
-        'webSearch',
-        'dynamicToolCall',
-      ].includes(type)
-    ) {
-      const state =
-        method === 'item/started'
-          ? 'running'
-          : item.status === 'failed'
-            ? 'failed'
-            : item.status === 'declined'
-              ? 'stopped'
-              : 'done'
-      const mcp = type === 'mcpToolCall'
-      const server = typeof item.server === 'string' ? item.server : ''
-      const tool = typeof item.tool === 'string' ? item.tool : ''
-      emit({
-        type: 'tool',
-        tool: mapTool(
-          string(item.id),
-          mcp ? `${server}:${tool}` : type,
-          mcp ? item.arguments : item,
-          state,
-          mcp && tool ? tool : null,
-        ),
-      })
-    }
+    const tool = codexTool(
+      item,
+      method === 'item/started'
+        ? 'running'
+        : item.status === 'failed'
+          ? 'failed'
+          : item.status === 'declined'
+            ? 'stopped'
+            : 'done',
+    )
+    if (tool) emit({ type: 'tool', tool })
   }
   if (method === 'turn/completed') {
     const turn = object(input.turn)

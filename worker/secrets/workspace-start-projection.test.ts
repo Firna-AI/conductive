@@ -58,13 +58,14 @@ function observeProjection(
   }
 }
 
-it('publishes Starting through Restart with an unanswered secret request and restores Needs input when the runner is ready', async () => {
+it('publishes Starting through Restart with an unanswered secret request and restores Needs input when its start ends', async () => {
   const active = (fixture = await secretFixture(bundle))
   const pending = await active.waiting({ names: ['TOKEN'], command: 'deploy' })
   expect((await active.listRequests()).requests[0]).toMatchObject({
     id: pending.request.id,
     state: 'waiting',
   })
+  const actor = await active.secretActor()
   const tab = await active.browser()
   const projection = observeProjection(active, tab)
   const restarted = await active.request(
@@ -85,6 +86,8 @@ it('publishes Starting through Restart with an unanswered secret request and res
     status: 'pending',
   })
   const afterTurnEnd = await projection()
+  // Restart stops the cloud computer cold, then starts it again.
+  await prepareWorkspaceStart(actor)
   await closeSockets(active.runner.socket)
   await active.runner.closed
   const connected = await requestRunner(active)
@@ -98,6 +101,12 @@ it('publishes Starting through Restart with an unanswered secret request and res
     expect(await runner.inbox.next()).toMatchObject({ type: 'welcome' })
     runner.emit({ type: 'runner.ready' })
     expect(await runner.inbox.next()).toMatchObject({ type: 'confirm' })
+    expect(
+      await driveWorkspaceStart(
+        actor,
+        (async () => actor.waitLifecycleStart())(),
+      ),
+    ).toEqual({ ok: true })
     const afterReady = await projection()
 
     expect({ duringRestart, afterTurnEnd, afterReady }).toEqual({
@@ -141,7 +150,7 @@ it('publishes Starting on Resume with an unanswered late request and restores Ne
     active.env,
     active.boat.fetch,
     workspace.providerAccount,
-  ).stop(workspace.sandboxId)
+  ).stop(workspace.sandboxId, 'cold')
   await closeSockets(active.runner.socket)
   await actor.lifecycleStopped()
   await active.runner.closed

@@ -33,9 +33,12 @@ export function timedProvider(
       if (providerState(sandbox.state) === 'ready') timer.mark('ready')
       return sandbox
     },
-    stop: (sandboxId) => time('stop', () => provider.stop(sandboxId)),
-    resume: (sandboxId, env, ttlSeconds) =>
-      request('resume', () => provider.resume(sandboxId, env, ttlSeconds)),
+    stop: (sandboxId, mode) =>
+      time('stop', () => provider.stop(sandboxId, mode)),
+    resume: (sandboxId, env, ttlSeconds, mode) =>
+      request('resume', () =>
+        provider.resume(sandboxId, env, ttlSeconds, mode),
+      ),
     fork: (sandboxId, input) =>
       time('fork', () => provider.fork(sandboxId, input)),
     delete: (sandboxId) => time('delete', () => provider.delete(sandboxId)),

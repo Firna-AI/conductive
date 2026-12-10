@@ -103,8 +103,9 @@ export class RunnerChannel {
     return this.connections.open(workspace, peer, socket)
   }
 
-  async stop(workspaceId: string): Promise<void> {
-    await this.services.stopped(workspaceId)
+  /** A memory stop keeps the services and their records for the resume. */
+  async stop(workspaceId: string, memory?: boolean): Promise<void> {
+    if (!memory) await this.services.stopped(workspaceId)
     this.close()
   }
 

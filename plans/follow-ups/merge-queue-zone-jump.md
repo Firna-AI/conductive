@@ -19,7 +19,9 @@
   - **B.** Show the zone only while the pointer is over the group. The sections below move only then. Update the protocol rule. Effort: Small.
   - **C.** Never add a zone. Highlight the whole group while the pointer is over it, and give the reason of a row that cannot join in another place. Update the protocol rule. Effort: Medium.
 - **Left out:** Reserving empty room for the zone at all times, because it adds space to the list when no drag runs.
-- **Related:** `plans/follow-ups/merge-queue-display-model.md`, the same rule. The display model can encode whichever option is chosen, so neither item waits for the other. `plans/follow-ups/merge-queue-collapsed-drop-place.md`, the same zone: a mockup of the collapsed zone must use the fixed status text.
+- **Related:**
+  - `plans/follow-ups/merge-queue-display-model.md`, the same rule. The display model can encode whichever option is chosen, so neither item waits for the other. `plans/follow-ups/merge-queue-collapsed-drop-place.md`, the same zone: a mockup of the collapsed zone must use the fixed status text.
+  - `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
 - **Wider fix:** None.
 - **Previous examples:** None found.
 - **Recommendation:** B, because nothing moves at the start of a drag and the change is small.

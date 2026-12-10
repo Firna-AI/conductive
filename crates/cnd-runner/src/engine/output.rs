@@ -1,5 +1,8 @@
 //! Ordered streaming buffers and final tool state updates.
 
+use std::collections::BTreeSet;
+
+use cnd_runner_interface::api::Timestamp;
 use cnd_runner_interface::chat_events::{
     AgentChatEvent, ToolCall, ToolCallState, TurnEventContext,
 };
@@ -10,6 +13,9 @@ pub(super) struct TurnOutput {
     context: TurnEventContext,
     deltas: Vec<(String, String)>,
     tools: Vec<ToolCall>,
+    /// Calls that still ran when the turn started to wait for its background
+    /// work, such as a command in the background.
+    background: BTreeSet<String>,
     thinking: bool,
     pub(super) due: Option<Instant>,
 }
@@ -20,6 +26,7 @@ impl TurnOutput {
             context,
             deltas: vec![],
             tools: vec![],
+            background: BTreeSet::new(),
             thinking: false,
             due: None,
         }
@@ -79,6 +86,16 @@ impl TurnOutput {
         }
         events
     }
+    /// The turn waits for its background work after a reply. So each call
+    /// that still runs is part of that work.
+    pub(super) fn mark_background(&mut self) {
+        self.background.extend(
+            self.tools
+                .iter()
+                .filter(|tool| tool.state == ToolCallState::Running)
+                .map(|tool| tool.id.clone()),
+        );
+    }
     pub(super) fn flush(&mut self) -> Vec<AgentChatEvent> {
         self.due = None;
         std::mem::take(&mut self.deltas)
@@ -90,11 +107,24 @@ impl TurnOutput {
             })
             .collect()
     }
-    pub(super) fn finish(&mut self, state: ToolCallState) -> Vec<AgentChatEvent> {
+    /// Ends each running call at the end of its turn or agent process. A call
+    /// whose work goes on, with progress or as background work, ends as
+    /// stopped. Each other call takes `state`. A progress with no end ends at
+    /// `now`, and never before its start.
+    pub(super) fn finish(&mut self, state: ToolCallState, now: i64) -> Vec<AgentChatEvent> {
         let mut events = self.flush();
         for tool in &mut self.tools {
             if tool.state == ToolCallState::Running {
-                tool.state = state.clone();
+                tool.state = if tool.progress.is_some() || self.background.contains(&tool.id) {
+                    ToolCallState::Stopped
+                } else {
+                    state.clone()
+                };
+                if let Some(progress) = &mut tool.progress
+                    && progress.ended_at.is_none()
+                {
+                    progress.ended_at = Some(Timestamp(now.max(progress.started_at.0)));
+                }
                 events.push(AgentChatEvent::ToolUpdated {
                     turn_event_context: self.context.clone(),
                     tool: tool.clone(),

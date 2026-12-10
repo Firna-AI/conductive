@@ -32,8 +32,9 @@ configured accounts, org counts, and atomic change records.
 [`operator-switch.ts`](../../src/shared/operator-switch.ts) builds
 `/api/operator/orgs/<orgId>/provider-switch` with the org ID encoded.
 The route uses the app gate and the same operator check as suspension.
-POST exists only when the Worker variable `PROVIDER_SWITCH` is `"on"`.
-Otherwise it returns the ordinary unknown-route 404 and creates nothing.
+POST exists only when the Worker variable `PROVIDER_SWITCH` is `"on"`,
+as production sets it. Otherwise it returns the ordinary unknown-route 404
+and creates nothing.
 DELETE and all switch reads and execution stay active with the variable off.
 Other signed-in users get 403 `operator_required` on available routes.
 An unknown org gets 404 `org_not_found`.
@@ -51,7 +52,7 @@ DELETE accepts `{}`. It changes the open switch to `stopped` and saves
 the stop operator and time. The reply is HTTP 200 with the stopped record
 in `switch`, or null when no switch was open. A repeat keeps the first stop.
 POST also wakes the image coordinator. It ends the selected job when the
-operator asked for that, or waits for it. It starts the hidden switch build
+operator asked for that, or waits for it. It starts the switch build
 on the target account when the org can run it. The account changes only
 with successful image publication. With no good image and no running job,
 it changes at once. DELETE ends a running switch build and releases its
@@ -78,13 +79,12 @@ the build and account-change requirements.
 
 ### Activation and rollback
 
-Production ships switch execution with `PROVIDER_SWITCH` set to `"off"`
-in `wrangler.jsonc`. Activation is a separate pull request that changes it
-to `"on"`. Merge that pull request only after this compatibility release
-has been live for at least one hour. Its previous Worker then understands
-switch builds, waiting member builds, and repair.
+Production sets `PROVIDER_SWITCH` to `"on"` in `wrangler.jsonc`. An
+earlier compatibility release shipped switch execution with the variable
+`"off"`, so that the Worker before activation understands switch builds,
+waiting member builds, and repair.
 
-After activation, do not roll back past this compatibility release while
+Do not roll back past that compatibility release while
 a switch is open or a member build waits for one. Stop each open switch
 first. Confirm that no member build still waits before crossing that
 release. [When a deploy fails](../../docs/automatic-deploys.md#when-a-deploy-fails)

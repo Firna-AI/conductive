@@ -1,11 +1,12 @@
-//! Compose the full unprivileged runner and graceful signal shutdown.
+//! Compose the full unprivileged runner, graceful signal shutdown, and the memory resume relaunch.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cnd_cli::runner_reload::stop::RunnerStop;
 use cnd_cli::runner_update::idle::IdleUpdates;
-use cnd_cli::runner_update::ports::RunnerSwap;
+use cnd_cli::runner_update::ports::{RunnerSwap, SwapProcesses};
 use cnd_cli::runner_update::process::SystemSwap;
 use cnd_cli::runner_update::releases::RunnerReleases;
 use cnd_cli::runner_update::swap::UpdateRunner;
@@ -26,14 +27,17 @@ use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::watch;
 use tokio::time::Instant;
 
+use crate::command::RunnerArgs;
 use crate::error::{ErrorResultExt, Result};
 use crate::release::VERSION;
 use crate::runner_round::{RoundResources, run_once};
 use crate::runner_services;
+use crate::runner_socket;
 use crate::runner_start::RunnerStart;
 
-pub(crate) async fn execute() -> Result<()> {
-    let startup_log: Arc<dyn StartupLog> = Arc::new(ProcessStartupLog::new(Instant::now()));
+pub(crate) async fn execute(arguments: RunnerArgs) -> Result<()> {
+    let startup = Arc::new(ProcessStartupLog::new(Instant::now()));
+    let startup_log: Arc<dyn StartupLog> = startup.clone();
     let environment: BTreeMap<String, String> = std::env::vars().collect();
     let cwd = std::env::current_dir().internal()?;
     let home = environment
@@ -81,21 +85,26 @@ pub(crate) async fn execute() -> Result<()> {
         store: release_store.clone(),
         running_version: VERSION.into(),
     });
+    let processes: Arc<dyn SwapProcesses> = Arc::new(SystemSwap);
+    let start_script = install_root.join("current/system/runner-start.sh");
     let updater: Arc<dyn RunnerSwap> = Arc::new(UpdateRunner {
         store: release_store,
-        processes: Arc::new(SystemSwap),
+        processes: processes.clone(),
         running_version: VERSION.into(),
         executable: executable.clone(),
-        start_script: install_root.join("current/system/runner-start.sh"),
+        start_script: start_script.clone(),
     });
     let updates = Arc::new(IdleUpdates::new(releases, updater));
-    let (stop, shutdown) = watch::channel(false);
+    let (stop, shutdown) = RunnerStop::channel();
     let mut terminate = signal(SignalKind::terminate()).internal()?;
     let mut interrupt = signal(SignalKind::interrupt()).internal()?;
+    let signalled = stop.clone();
     let signals = tokio::spawn(async move {
         tokio::select! { _ = terminate.recv() => {}, _ = interrupt.recv() => {} }
-        stop.send_replace(true);
+        signalled.signal();
     });
+    let control_socket =
+        runner_socket::spawn(startup, stop.clone(), !development, shutdown.clone()).await;
     let (repository_root, served_root) = watch::channel(configuration.cwd.clone());
     let file_server = match LoopbackListener::bind(FILE_SERVER_PORT).await {
         Ok(listener) => {
@@ -126,8 +135,9 @@ pub(crate) async fn execute() -> Result<()> {
             tracing::warn!("The local service controls could not start.");
         }
     });
-    let start = RunnerStart::new(file_server.is_some());
-    let result = async {
+    let start = RunnerStart::new(arguments, file_server.is_some());
+    let relaunch = start.relaunch(processes, start_script);
+    let result: Result<()> = async {
         while !*shutdown.borrow() && shutdown.has_changed().is_ok() {
             let exit = run_once(
                 &start,
@@ -161,5 +171,12 @@ pub(crate) async fn execute() -> Result<()> {
     }
     service_socket.abort();
     let _ = service_socket.await;
-    result
+    if let Some(task) = control_socket {
+        task.abort();
+        let _ = task.await;
+    }
+    result?;
+    relaunch
+        .after_shutdown(&stop, std::env::vars_os().collect())
+        .internal()
 }

@@ -50,15 +50,18 @@ export const orgSettingsSchema = {
      * a build that the app stopped at its 60-minute limit. `none` is an org
      * with no build yet, such as a new org whose first build did not start.
      * `waiting` is a build of an admin that waits for another update of the
-     * cloud computer, which members do not see, and that the tab shows as a
+     * cloud computer, such as a switch build, and that the tab shows as a
      * build that runs. `ended` is a build that an operator ended for such an
-     * update, which the tab shows as a failed build.
+     * update, in an org with no good build, which the card shows as a
+     * failed build. `switching` is the switch build that runs after such an
+     * end, with the ended build in the history.
      */
     build: {
       enum: [
         'ready',
         'building',
         'waiting',
+        'switching',
         'failed',
         'time-limit',
         'ended',

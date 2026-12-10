@@ -178,6 +178,11 @@ export type WorkerWarning =
       timedOut: boolean | null
     }
   | {
+      kind: 'runner_memory_resume'
+      workspaceId: WarningId
+      path: 'in-place' | 'restarted'
+    }
+  | {
       kind: 'image_build_failed'
       buildId: WarningId
       phase: BuildPhase

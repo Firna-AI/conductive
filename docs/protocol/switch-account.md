@@ -52,9 +52,12 @@ says.
 - No check of the app keeps a real org off an account (switch decision 4).
   The operator keeps the rule of [Regions](provider-accounts.md#regions)
   and the steps of
-  [Before a real org runs on E2B](../sandbox-provider-accounts.md#before-a-real-org-runs-on-e2b).
+  [Before a real org runs on E2B](../sandbox-provider-accounts.md#before-a-real-org-runs-on-e2b)
+  and of
+  [Before a real org runs on Instabox](../sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox).
   Reason: E2B consented to the app's use. A mark or a refusal for an
   account that only test orgs may use was rejected for that reason.
+  Instabox has not given that consent yet, as its steps say.
 - The app records each switch, with its time, its operator, the old
   account, and the new account, as it records each change of the weights.
   It also records when the account of the org changed.
@@ -121,8 +124,9 @@ says.
   account of the org. It runs on the new account of the switch.
 - It uses the inputs of the newest good image of the org: the install
   script, the repositories, and the folder of each repository. It takes no
-  saved change that no build ran yet. Reason: members do not see the
-  switch build, so it must not change their image.
+  saved change that no build ran yet. Reason: the operator, not an admin,
+  starts the switch build, so it must not ship a change that no admin
+  built.
 - One exception: it copies each repository with its saved name and
   default branch, as a refresh does, as
   [The org image](repository-changes-on-github.md#the-org-image) in
@@ -149,23 +153,27 @@ says.
 
 ## What members see
 
-- Members do not see the switch build (switch decision 2 D). The build
-  list, the current build, and the build log of the
-  [Cloud computer tab](org-image.md#the-org-image) leave it out. The
-  Settings mark of the sidebar leaves it out too. Only the
-  [page of the org](#the-page-of-the-org) in the operator section shows it.
-- So a failed switch build gives members no mark and no Try again.
-- Reason: a failed switch build is a problem of the operator, and the
-  image of the members still works. A switch build that members see as
-  their own, with the mark and Try again after a failure, was rejected.
-  Admins would then see a failure that they cannot fix.
-- After the switch, the Cloud computer tab keeps the newest good build
-  that members see as the current build. That build holds the same inputs
-  as the switch build, except the saved names and default branches that
-  the switch build copies, as [The switch build](#the-switch-build) says.
+- Members see the switch build as any build (switch decision 5 A). The
+  build list, the build log, and the current build of the
+  [Cloud computer tab](org-image.md#the-org-image) show it. The words of
+  the tab name no switch and no provider.
+- A failed switch build gives the Settings mark and Try again, as each
+  failed build does. Try again builds on the account of the org, which is
+  still the old account. The operator can then switch again.
+- Reason: the user asked that the org sees the switch build as it sees
+  other builds. A hidden switch build was rejected for that reason. A
+  failed switch build with no mark and no Try again was rejected, because
+  older copies of the Mac app show both anyway. A Try again that retries
+  the switch was rejected as a larger change.
+- Each attempt of a switch build shows, also an attempt that a suspension
+  or Stop switch ended.
+- A switch build that Stop switch ends fails, with the saved message "This
+  build was stopped. Try again."
+- After the switch, the switch build is the current build of the tab.
 - A Build computer or a Try again of an admin during a switch build waits
-  until the switch build ends (switch decision 2 D). Then it runs on the
-  account of the org at that time.
+  until the switch build ends. Then it runs on the account of the org at
+  that time. Reason: the saved settings of the admin then run, which the
+  switch build does not copy.
 - The Cloud computer tab shows such a build as a build that runs. Its time
   counts from Build computer or Try again. The first line of its log is
   "Waiting for another update of the cloud computer to finish". Its steps
@@ -182,15 +190,17 @@ says.
   copy of the app. Reason: Done after an add starts a build when no job
   runs, as
   [Added repositories](org-image-repositories.md#added-repositories)
-  says, and the switch build is hidden from members.
+  says, and the switch build does not take the added repository.
 - The counts of the operator section leave out a build that waits, as
   [The counts](operator-overview.md#the-counts) says.
 - A build or a refresh that the switch question ends fails, with the saved
   message "Another update of the cloud computer stopped this build. Try
-  again." The Cloud computer tab shows such a build as a failed build,
-  with Try again and the Settings mark.
-- Reason: Try again then reads as the next step, and the words name no
-  switch. The message of a build that a suspension ends was rejected,
+  again." The tab shows such a build as any failed build, as
+  [The org image](org-image.md#the-org-image) says. The switch build that
+  starts next is then the newest build. A refresh does not show on the
+  tab.
+- Reason: where the tab shows the message, Try again reads as the next
+  step, and the words name no switch. The message of a build that a suspension ends was rejected,
   because nobody is suspended.
 - A failed switch build stops no build that the app starts by itself after
   a change on GitHub, as
@@ -247,7 +257,7 @@ says.
     on the old account until then.
   - Existing workspaces stay on the old account.
   - When the build fails, the org stays on the old account.
-  - Only this page shows the build.
+  - Members see the build on the Cloud computer tab of the org.
 - When a job of the org runs, the question names it and when it started.
   For a build, it also names the starter. It says that the switch build
   starts when that job ends.

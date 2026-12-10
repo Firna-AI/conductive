@@ -123,6 +123,41 @@ it('reads a configured E2B account from the JSON secret beside pinned Boat', () 
   })
 })
 
+it('reads a configured Instabox account and drops an entry with an unsafe snapshot ID', () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const account = {
+    kind: 'instabox',
+    apiKey: 'instabox-secret',
+    baseSnapshotId: 'sn_base',
+  }
+  expect(
+    configuredProviderAccounts({
+      BOAT_API_KEY: 'boat-key',
+      BOAT_ORG_ID: 'boat-org',
+      SANDBOX_PROVIDER_ACCOUNTS: JSON.stringify({
+        instabox: account,
+        broken: { ...account, baseSnapshotId: '../sn_base' },
+      }),
+    }),
+  ).toEqual({
+    boat: {
+      kind: 'boat',
+      apiKey: 'boat-key',
+      orgId: 'boat-org',
+      diskLine: boatDiskLine,
+    },
+    instabox: account,
+  })
+  expect(warning.mock.calls).toEqual([
+    [
+      {
+        kind: 'provider_accounts_invalid',
+        message: 'Some sandbox provider accounts are not configured correctly.',
+      },
+    ],
+  ])
+})
+
 it('fails unknown accounts before a provider request with a separate typed error', () => {
   const server = new FakeBoat()
   const env = { BOAT_API_KEY: 'boat-first', BOAT_ORG_ID: 'app-org' }

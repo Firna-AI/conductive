@@ -8,8 +8,11 @@ build under the line. The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A disk hold decision number names a decision of the change that
-adds the disk line. A refused resume decision number names a decision of
-the change that stops the retries of a refused resume.
+adds the disk line. An instabox decision number names a decision of the
+change that adds Instabox as the third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says. A refused
+resume decision number names a decision of the change that stops the
+retries of a refused resume.
 
 ## The line
 
@@ -78,6 +81,12 @@ the change that stops the retries of a refused resume.
   files.
 - A sandbox on E2B has no line for now, so it gets no hold. Reason: E2B
   documents no disk limit for a resume yet.
+- A sandbox on Instabox has no line either, so it gets no hold. Reason:
+  Instabox documents no disk limit for a resume.
+- Each Instabox sandbox has a `/data` disk of about 55 GiB, which holds
+  the home folder `/home/user` (instabox decision 4 B). The 20 GiB default
+  of Instabox, and a template from Instabox with a large system disk, were
+  rejected.
 - The Worker gives the line to the sandbox of each workspace as the
   variable `CONDUCTIVE_DISK_LINE_BYTES`, in bytes, at each create and each
   resume. A sandbox without that variable gets no hold. Reason: the Worker

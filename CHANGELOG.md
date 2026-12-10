@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.40.0](https://github.com/Firna-AI/conductive/compare/v0.39.0...v0.40.0) (2026-12-10)
+
+
+### Features
+
+* **files:** download a folder as a zip from the row menu ([#729](https://github.com/Firna-AI/conductive/issues/729)) ([f48d668](https://github.com/Firna-AI/conductive/commit/f48d66889cefb8ef0d2fb1bb484b3c4f35bafa02))
+* **new-workspace:** create a workspace from attached files alone ([#730](https://github.com/Firna-AI/conductive/issues/730)) ([70bc634](https://github.com/Firna-AI/conductive/commit/70bc634b8726e12e56af1bebae4d8dd266c6232d))
+* **operator:** show switch builds to members and turn the switch on ([#732](https://github.com/Firna-AI/conductive/issues/732)) ([1ac0804](https://github.com/Firna-AI/conductive/commit/1ac0804d05c49e24fc64f7c216a84f3cee92f6ed))
+* **runner:** keep the repository watcher running after a watch error ([#727](https://github.com/Firna-AI/conductive/issues/727)) ([a58cc20](https://github.com/Firna-AI/conductive/commit/a58cc207bc9e401bb9f0b17d20c1b6eb1a00cc45))
+* **sandbox:** add Instabox as a third sandbox provider, with memory stops and a cold Restart ([#733](https://github.com/Firna-AI/conductive/issues/733)) ([aaba198](https://github.com/Firna-AI/conductive/commit/aaba198eb41f28bdcdcc7f21eb0357d8e536d260))
+* show the progress of subagents and running background commands in the chat ([#731](https://github.com/Firna-AI/conductive/issues/731)) ([b451060](https://github.com/Firna-AI/conductive/commit/b451060997478921cf81c2028c02be83ae7ae2bd))
+* **tools:** add an image generation tool for agents ([#723](https://github.com/Firna-AI/conductive/issues/723)) ([626662a](https://github.com/Firna-AI/conductive/commit/626662a4a7ed9c53eed3b1453f17842b3bfcaf4e))
+
+
+### Bug Fixes
+
+* **lifecycle:** fail a refused resume at once ([#712](https://github.com/Firna-AI/conductive/issues/712)) ([aa0509d](https://github.com/Firna-AI/conductive/commit/aa0509d68cfb2a5eb5b47817f7a1cec4114c3b77))
+* **runner:** read the restore marker before the first watch open ([#728](https://github.com/Firna-AI/conductive/issues/728)) ([2910cd5](https://github.com/Firna-AI/conductive/commit/2910cd52cea5c2f32e61e69a125dd8a75a2de8c5))
+* **runner:** skip unreadable folders in the repository watcher ([#719](https://github.com/Firna-AI/conductive/issues/719)) ([2a11417](https://github.com/Firna-AI/conductive/commit/2a11417a3d3e2e1cf71e07e9651c479fca9e9c13))
+
 ## [0.39.0](https://github.com/Firna-AI/conductive/compare/v0.38.0...v0.39.0) (2026-12-03)
 
 

@@ -14,7 +14,7 @@ how a screen is built, and links to the other pages.
 | `marketing/pictures` | One capture page for each picture of the home page, without a frame         |
 | `app`               | A ready workspace: two sessions and a file tab, and a pull request to merge   |
 | `app/sign-in`       | GitHub sign-in with the agreement to the Terms, the page before GitHub, the waitlist, the sign-in of an invite link, and the invitations that wait after it. Get started, the only first run, in three steps, with the first build of the new org, and its agent step done by an org login. The return page after a GitHub App install in the Mac app. |
-| `app/shell`         | The workspace list, and the sandbox starting, also with a diff tab open, stopped, with an error, and with a refused start |
+| `app/shell`         | The workspace list, and the sandbox starting, also with a diff tab open and with the programs that its stop kept, stopped, also with its running programs kept in memory, with an error, and with a refused start |
 | `app/sections`      | The menu of a section with its move items, a workspace dragged to another section, and a section dragged to another place |
 | `app/workspace-menu` | The menu of a workspace row from a right click: its section and owner choices, Rename, Copy link, Archive from the list with its toast and Restore, and the menus of each role |
 | `app/sub-workspaces` | Sub-workspaces under their parents: two trees in one section, one down to depth 3, then an archived parent, the drag of a tree, and the menu of a nested row |
@@ -29,13 +29,13 @@ how a screen is built, and links to the other pages.
 | `app/automations` | The automations of the org, an automation with the Capabilities of its runs, its triggers, its runs, and a run workspace |
 | `app/org-settings`  | General with Delete org, the colour of the org in the rail, then Repositories and Cloud computer with the notice of a repository change, the first build of a new org, a build that waits for another update and a build that it stopped, the skills repository with its rules file, trust switch, list, and notices, Agents with the org logins, Secrets with Reveal for an admin and the view of a member, and Members |
 | `app/settings`      | The list of the tabs of Settings on a phone, in an Account group and an org group. A desktop opens Account › General in the Settings dialog |
-| `app/chat`          | A finished turn with its work folded, then running turns, turns that an agent stopped, waits for watched turns and their wakes, open work, tables in replies, lists and task lists in replies, headings in replies, quotes, rules, and emphasis in replies, code blocks in replies, links in chat text, Explain on chat text, lost data, lost updates, unread files, the time limit of background work, a fast turn at standard speed, and menus that show whole over a box that scrolls |
+| `app/chat`          | A finished turn with its work folded, then running turns, turns that an agent stopped, waits for watched turns and their wakes, open work, tables in replies, lists and task lists in replies, headings in replies, quotes, rules, and emphasis in replies, code blocks in replies, links in chat text, Explain on chat text, lost data, lost updates, unread files, the time limit of background work, sub-agents and background commands that still run, a fast turn at standard speed, and menus that show whole over a box that scrolls |
 | `app/mac-commands`  | A command that an agent runs on the Mac of the sender, in the chat, and an older one that a workspace with Mac access off refused |
 | `app/secret-requests` | A request for secrets above the composer, two secrets, a mixed request, a temporary request with its sheet on a phone, the results in the chat, and a request that outlived its tool call or ended with no answer |
 | `app/sessions`      | A new session, the history, closing one while it works, and a linked session  |
 | `app/reassign`      | The owner of a workspace, its reassign menu, a member's view, a stopped turn  |
 | `app/repository-change` | The repository menu of the header, the question before a change, the change that runs, a change that stopped, and the workspace after it |
-| `app/restart`       | The menu of the header state with Restart, the question while an agent works, Starting after Restart, a failed update check, and a failed restart |
+| `app/restart`       | The menu of the header state with one Restart, the question before Restart, also while an agent works, the start after Restart, a failed update check, a refused restart, and a failed restart |
 | `app/archive`       | An archived workspace with Restore, the toast after Archive, the Archived group, the restored workspace, an archive whose unresolved create request can still hold a cloud computer, an archive after the delete of its cloud computer, and a workspace that left the list after its 14 days |
 | `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, and the org login |
 | `app/capabilities`  | The Capabilities control of a workspace in a browser, with the approvals of the open session and its values, no Mac access part, the menu of a phone, and the note of a change in the chat of a session |
@@ -48,10 +48,10 @@ how a screen is built, and links to the other pages.
 | `app/files`         | All files, Changes with its summary, a file, Markdown, diff, image, and HTML tab, the hidden lines of a diff with its whole file, the temporary tab that the next press replaces, the file tab at a line, the menu of a row with Add to chat, Download, and Copy path, and the lists of a large branch with the notices of what they leave out, also beside an open file |
 | `app/tabs`          | A dragged tab, the moved row, a full row, the tab menu, and the rename field  |
 | `app/transcripts`   | Copy a transcript from the tab menu: the toast after a copy, a failed copy, and the menu of an archived workspace |
-| `app/tools`         | The terminal tabs and their states, a link in the terminal under the pointer and a size that another viewer set, then the Preview tool with its detected servers, the Preview tabs of the centre row, and its failed list repair, the services of the Preview tool with their states, menu, Stop, Restart, results, and log, and the hidden Desktop, kept for its return |
+| `app/tools`         | The terminal tabs and their states, a link in the terminal under the pointer and a size that another viewer set, then the Preview tool with its detected servers, the Preview tabs of the centre row, and its failed list repair, the services of the Preview tool with their states, menu, Stop, Restart, results, and log, and after a resume, and the hidden Desktop, kept for its return |
 | `app/panels`        | The right column, widened by the handle on its inner edge, and then hidden; the hidden sidebar, and its workspace list as a popover of the org tile |
 | `mac-app`           | The Mac app: its window, the waitlist, its device commands, the Capabilities of a workspace and of New workspace with the Mac access switch of this Mac, This Mac, Keyboard shortcuts, and the palette with keys |
-| `user-flows`        | Sign up, sign up during open sign-up, join with an invite link, create a workspace, create one in the dialog, reopen it, open one from the palette, send feedback, archive one from its row, open a removed workspace, create an org, switch the account of an org, run a Mac command, answer a secret request later, create an automation, link a workspace, open a session link, open a terminal link, merge and continue, mention a file, use a skill, open a file from an answer, explain chat text, drop a file, open a local server, stop a service, restart a service, read the log of a failed service |
+| `user-flows`        | Sign up, sign up during open sign-up, join with an invite link, create a workspace, create one in the dialog, reopen it, resume one with its programs, open one from the palette, send feedback, archive one from its row, open a removed workspace, create an org, switch the account of an org, run a Mac command, answer a secret request later, create an automation, link a workspace, open a session link, open a terminal link, merge and continue, mention a file, use a skill, open a file from an answer, explain chat text, drop a file, open a local server, stop a service, restart a service, read the log of a failed service, restart the cloud computer |
 
 A folder page shows at most five screens, saved states included. A folder
 with child folders shows only its canonical screen, as `marketing`, `marketing/docs`, `app`,
@@ -59,7 +59,7 @@ with child folders shows only its canonical screen, as `marketing`, `marketing/d
 `app/orgs/new`, `app/orgs/suspended`, `app/account`, `app/account/connect-codex`, `app/composer`, `app/new-workspace`,
 `app/new-workspace/dialog`, `app/new-workspace/start-branch`,
 `app/new-workspace/start-branch/missing`, `app/model-favourites`, `app/model-favourites/preferences`, `app/org-settings`,
-`app/org-settings/cloud-computer`, `app/org-settings/cloud-computer/skills`, `app/org-settings/cloud-computer/skills/rules-file`, `app/org-settings/agents`, `app/org-settings/secrets`, `app/secret-requests`, `app/secret-requests/temporary`, `app/secret-requests/late`, `app/capabilities`, `app/capabilities/changed`, `app/operator`, `app/operator/org`, `app/operator/user`, `app/operator/user/access`, `app/operator/codes`, `app/operator/providers`, `app/banner`, `app/banner/merge-queue`, `app/chat`, `app/chat/wakes`, `app/chat/tables`, `app/chat/explain`, `app/chat/explain/popover`, `app/archive`, `app/workspace-links`, `app/automations`, `app/automations/automation`,
+`app/org-settings/cloud-computer`, `app/org-settings/cloud-computer/skills`, `app/org-settings/cloud-computer/skills/rules-file`, `app/org-settings/agents`, `app/org-settings/secrets`, `app/secret-requests`, `app/secret-requests/temporary`, `app/secret-requests/late`, `app/capabilities`, `app/capabilities/changed`, `app/operator`, `app/operator/org`, `app/operator/user`, `app/operator/user/access`, `app/operator/codes`, `app/operator/providers`, `app/banner`, `app/banner/merge-queue`, `app/chat`, `app/chat/wakes`, `app/chat/tables`, `app/chat/explain`, `app/chat/explain/popover`, `app/restart`, `app/archive`, `app/workspace-links`, `app/automations`, `app/automations/automation`,
 `app/automations/triggers`, `app/orgs/suspended/automations`, `app/orgs/suspended/settings`, `app/file-mentions`, `app/file-mentions/answers`, `app/skill-mentions`, `app/skill-mentions/tab`, `app/attachments`, `app/files`, `app/files/changes`, `app/files/menu`, `app/files/image`, `app/tools`, `app/tools/services`, `app/account/shortcuts`, `mac-app/capabilities`, and `mac-app/shortcuts` do. `marketing/pictures` has no screen of its own. Each picture's capture
 page is its own entry at `marketing/pictures/<picture>`, so each page shows
 one screen. `app/org-settings/cloud-computer` and its building
@@ -70,7 +70,7 @@ from `app/archive/deleted`, and its `deleting` variant moved from
 `app/account`, `app/sign-in/waitlist`, `app/new-workspace`,
 `app/new-workspace/dialog`, `app/org-settings/cloud-computer`,
 `app/org-settings/cloud-computer/skills`,
-`app/operator/user/access`, `app/archive`, `app/command-palette/search`, `app/attachments`,
+`app/operator/user/access`, `app/archive`, `app/restart`, `app/command-palette/search`, `app/attachments`,
 `app/composer`, `app/capabilities`, `app/model-favourites`, `app/model-favourites/preferences`, `app/files`, `app/files/image`, `app/chat/wakes`, and `app/chat/tables` moved into their own folders and kept their paths. Each page
 shows only its canonical screen. `app/sign-in/get-started` moved into its
 own folder and
@@ -99,6 +99,28 @@ variant has `e2b` chosen for Acme Labs, a test org, and its `first`
 variant has the first org of an operator in Get started. Create org in the
 rail and in the org switcher of an operator opens it. `app/orgs/new` and
 its other child pages show no choice, because nobody else sees it.
+
+`app/restart` shows the menu of the header state, with one Restart and a
+note under it. An instabox decision is a decision of the change that adds
+Instabox as the third sandbox provider. From instabox decision 10 A,
+Restart restarts the whole cloud computer cold: it ends every program,
+service, terminal command, and agent turn, keeps the files and the chat,
+and installs updates. Its saved states `confirm`, `restarting`,
+`update-check-failed`, and `failed` moved into their own folders and kept
+their paths, so that the page shows only its canonical screen. `refused`
+has the toast of a Restart that the app refused, and `failed` names the
+cloud computer, while a failed automatic restart keeps the words that name
+the software. `confirm` has the question, which Restart always asks, and
+its `working` variant has the question while an agent works. `restarting`
+has the start that follows, with the steps of a fresh start under the
+title of a resume. A stop of a cloud computer that can keep its memory
+keeps the running programs, from instabox decisions 3 and 6.
+`app/shell/stopped/memory` has the bar of such a stop, and
+`app/shell/starting/memory` has the steps of the resume that brings the
+programs back. Their words say what the stop kept, so a stop that ended
+every program keeps the words of `app/shell/stopped`. The flows
+`user-flows/resume-with-programs` and `user-flows/restart-the-computer`
+go through these pages.
 
 `marketing/docs` shows the overview of the public docs, at `/docs`. Its
 child page `marketing/docs/get-started` shows the Get started guide, with
@@ -290,8 +312,8 @@ that the org chose. Its saved states:
 - `app/repository-change/changed` has the workspace on its new branch,
   with the note of the change in the chat.
 
-[Chat and automations](catalogue-chat-and-automations.md) gives those catalogue
-pages, their child pages, and their related flows.
+[Chat](catalogue-chat.md) and [Automations](catalogue-automations.md) give
+those catalogue pages, their child pages, and their related flows.
 
 [Workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)
 gives those catalogue pages and their related flows.

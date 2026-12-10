@@ -81,9 +81,9 @@ export class DurableLifecycle {
     })
   }
 
-  beginStart(kind: WorkspaceStart['kind']): Promise<void> {
+  beginStart(kind: WorkspaceStart['kind'], keepStart = false): Promise<void> {
     return this.update((state) =>
-      beginningLifecycleStart(state, kind, this.now()),
+      beginningLifecycleStart(state, kind, this.now(), keepStart),
     )
   }
 

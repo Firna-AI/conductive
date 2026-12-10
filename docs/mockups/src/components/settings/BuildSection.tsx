@@ -5,6 +5,7 @@ import {
   runningBuild,
   timedOutBuild,
   waitingBuild,
+  otherUpdate,
   type Build,
   type FailedBuild,
 } from '../../fixtures/computer'
@@ -24,14 +25,25 @@ import styles from '../../../../../src/ui/components/settings/BuildSection.modul
  * The state of the cloud computer: built, building, failed, stopped at the
  * 60-minute limit of a build, or with no build yet, such as a new org
  * whose first build did not start. `waiting` is a build that waits for
- * another update of the cloud computer, which members do not see, such as
- * the switch build of an operator. The tab knows no state for a wait, so it
- * shows a build that runs, and the first line of its log names the wait.
- * `ended` is a build that an operator ended for such an update. The tab
- * shows it as a failed build, with its saved message.
+ * another update of the cloud computer, such as the switch build of an
+ * operator. The tab knows no state for a wait, so it shows a build that
+ * runs, and the first line of its log names the wait. The history lists
+ * the other update as a build that runs.
+ * `ended` is a build that an operator ended for such an update, in an org
+ * with no good build. The card shows it as a failed build, with its saved
+ * message. `switching` is the switch build that runs after an operator
+ * ended a build of the org for it. The card shows the switch build, and
+ * the history lists the ended build as failed, with no message.
  */
 export type BuildState =
-  'ready' | 'building' | 'waiting' | 'failed' | 'time-limit' | 'ended' | 'none'
+  | 'ready'
+  | 'building'
+  | 'waiting'
+  | 'switching'
+  | 'failed'
+  | 'time-limit'
+  | 'ended'
+  | 'none'
 
 /**
  * A refresh that runs after a good build, such as after a push. A refresh
@@ -45,8 +57,15 @@ export type RunningRefresh = 'running' | 'requested'
 type LogState = 'building' | 'waiting' | 'failed' | 'time-limit' | 'ended'
 
 /** A build runs, as the tab shows it. A build that waits shows as one that runs. */
-export function buildRuns(state: BuildState): state is 'building' | 'waiting' {
-  return state === 'building' || state === 'waiting'
+export function buildRuns(
+  state: BuildState,
+): state is 'building' | 'waiting' | 'switching' {
+  return state === 'building' || state === 'waiting' || state === 'switching'
+}
+
+/** The log of a build that runs. The switch build has the log of a build. */
+function runningLog(state: 'building' | 'waiting' | 'switching'): LogState {
+  return state === 'switching' ? 'building' : state
 }
 
 /** The log of the build that runs or failed, in each state with a log. */
@@ -75,6 +94,7 @@ export function failedBuildOf(state: BuildState): FailedBuild | undefined {
     case 'ready':
     case 'building':
     case 'waiting':
+    case 'switching':
     case 'none':
       return undefined
   }
@@ -184,7 +204,7 @@ function Body(props: {
   if (buildRuns(state)) {
     return (
       <div className={styles.body}>
-        <Log lines={builds.logs[state]} live />
+        <Log lines={builds.logs[runningLog(state)]} live />
         <sectionText.Component moklyInstance="building-note" muted>
           {buildingNote(builds.lastGood)}
         </sectionText.Component>
@@ -234,6 +254,12 @@ export function BuildSection(props: {
   refresh?: RunningRefresh
 }) {
   const { state, builds } = props
+  const history =
+    state === 'waiting'
+      ? [otherUpdate, ...builds.history]
+      : state === 'switching'
+        ? [endedBuild, ...builds.history]
+        : builds.history
   return (
     <section aria-label="Builds" className={styles.card}>
       <div className={styles.head}>
@@ -244,7 +270,7 @@ export function BuildSection(props: {
       <Body builds={builds} refresh={props.refresh} state={state} />
       {state === 'none' ? null : (
         <buildHistory.Component
-          builds={builds.history.map(buildOf)}
+          builds={history.map(buildOf)}
           moklyInstance="history"
           open={state === 'ready' && props.changeWaits !== true}
         />

@@ -3,11 +3,12 @@ import { posix } from 'node:path'
 import { expect, it } from 'vitest'
 
 import { e2bFixture } from './client.test-support'
-import { pythonRuntime } from './runtime.test-support'
+import { pythonRuntime } from '../machine/runtime.test-support'
 import { fakeE2bFrames } from '../../test-support/fake-e2b-frames'
 
 const fixture = e2bFixture()
 const path = '/home/user/repository/.context/attachments/turn-one/note.bin'
+const fileWrite = new URL('file-write.py', import.meta.url).href
 
 function ready() {
   const value = fixture()
@@ -84,7 +85,7 @@ it('cancels the source without an upload when user preparation fails', async () 
 it('uses the guest helper to preserve an old file on cleanup and atomically replace it on commit', async () => {
   await expect(
     pythonRuntime(
-      'file-write.py',
+      fileWrite,
       `
 target = os.path.join(directory, "note.bin")
 temporary = os.path.join(directory, ".pending-upload")
@@ -164,7 +165,7 @@ it('keeps the old destination and removes staging after every failed upload outc
 it('prepares nested guest folders and a private user-owned file without publishing the destination', async () => {
   await expect(
     pythonRuntime(
-      'file-write.py',
+      fileWrite,
       `
 target = os.path.join(directory, "repository", ".context", "attachments", "turn-one", "note.bin")
 temporary = os.path.join(os.path.dirname(target), ".pending-upload")

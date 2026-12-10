@@ -5,6 +5,7 @@ import {
 import type { WorkspaceState } from '../../src/shared/generated/WorkspaceState'
 import type { WorkspaceStart } from '../../src/shared/generated/WorkspaceStart'
 import type { SendMessageRequest } from '../../src/shared/messages'
+import type { StopMode } from '../sandbox/provider'
 import type { WorkspacePlatform } from './workspace-platform'
 
 import type {
@@ -80,7 +81,11 @@ export interface LifecycleHooks {
     state: DurableLifecycleState,
     publish?: LifecyclePublisher,
   ): boolean | void | Promise<boolean | void>
-  stop(): Promise<LifecycleStopResult | void>
+  /**
+   * Stops the sandbox. `memory` keeps its running programs when its provider
+   * can keep them: only the idle stop asks for it.
+   */
+  stop(mode: StopMode): Promise<LifecycleStopResult | void>
   keepalive(
     deadlineAt: number,
     command: RetentionCommandPort,
