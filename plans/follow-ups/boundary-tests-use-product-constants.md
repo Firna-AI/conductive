@@ -10,7 +10,7 @@
 - **Terms:**
   - **Preview host name:** the host name of a port preview, which the outer route maps to its workspace, as `worker/previews/README.md` says.
   - **The gate:** `npm run check`, the complete check that CI runs on each pull request.
-- **Background:** `worker/previews/README.md:197-198` says that the outer route keeps the workspace of each found host name in memory for up to 5 minutes. `PREVIEW_HOSTNAME_CACHE_MS` in `worker/previews/hostname-cache.ts` holds that time. `docs/protocol/workspace-life.md:144` says that Restore ends 14 days after the Archive, and `WORKSPACE_RESTORE_MS` in `src/shared/workspaces.ts` holds that time.
+- **Background:** `worker/previews/README.md:197-198` says that the outer route keeps the workspace of each found host name in memory for up to 5 minutes. `PREVIEW_HOSTNAME_CACHE_MS` in `worker/previews/hostname-cache.ts` holds that time. `docs/protocol/workspace-life.md:161` says that Restore ends 14 days after the Archive, and `WORKSPACE_RESTORE_MS` in `src/shared/workspaces.ts` holds that time.
 - **Problem:** The two tests build both sides of each boundary from the imported constant. So a change of either constant still passes its test, although the README and the protocol doc state the times.
 - **Impact if no action:** The gate accepts a cache time other than 5 minutes and a restore time other than 14 days.
 - **Root question:** How do the tests catch a cache time other than 5 minutes and a restore time other than 14 days?

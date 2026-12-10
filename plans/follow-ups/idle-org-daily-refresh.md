@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-10, from the options check of the pricing decisions of `plans/pricing-page.md`, branch `calummoore/billing-brainstorm`.
-- **Location:** `docs/protocol/org-image.md:46` and `readImageSchedule` in `worker/lifecycle/image-schedule.ts:43`.
+- **Location:** `docs/protocol/org-image.md:150-151` and `readImageSchedule` in `worker/lifecycle/image-schedule.ts:30`.
 - **Reason:** The fix changes the refresh rule of the org image protocol, which only the user can change, and the pricing change does not touch the image.
 
 - **Source:** Review.

@@ -59,20 +59,21 @@ Each terminal's shell keeps running when its connection drops.
 When the connection drops, such as during an update of Conductive, the terminal connects again once by itself.
 If that does not work, it shows **Disconnected**, and the terminal keeps its last output so that you can copy it.
 Select **Reconnect** to return to the same shell and running commands.
-**Restart** in the workspace header drops terminal connections until the agents are back.
+An [automatic restart of the software](/docs/workspaces#restart-the-cloud-computer) drops terminal connections until the agents are back.
 It keeps the shells and their commands running.
-An [automatic restart of the software](/docs/workspaces#restart-the-software) does the same.
 It also stops running agent turns without asking first.
 If you end its shell with `exit`, **Reconnect** opens a new shell in the same tab.
-Stopping the cloud computer ends every terminal's shell and running commands.
+A stop of the cloud computer that ends every program ends every terminal's shell and running commands.
+**Restart** in the workspace header does the same, after it asks first.
+On some cloud computers, a stop after a time without use can keep the shells and their commands, and they go on after the resume.
 The terminal tabs stay after a resume.
-Start any needed server again in its terminal.
+After a stop that ended them, start any needed server again in its terminal.
 After a repository change, a server that already runs keeps the old folder, so start it again in the new folder.
 
 The commands that you typed stay in the shell's command history after a stop.
 After a resume, press the Up arrow or Ctrl-R to find them.
-A command that still runs at the stop, such as a server, is not kept.
-After an automatic software update, an older cloud computer gets the new terminal software when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at a later computer start.
+A command that a stop ends, such as a server, is not kept.
+After an automatic software update, an older cloud computer gets the new terminal software when Conductive [restarts its software](/docs/workspaces#restart-the-cloud-computer), or at a later computer start.
 
 ## Use terminal tabs
 
@@ -122,6 +123,7 @@ The last terminal has no close button.
 An older cloud computer can show one terminal with no tab row or **+** button.
 Its existing terminal still works.
 After an automatic software update, select **Restart** in the workspace header to get terminal tabs.
+Restart ends every shell and program on the computer first.
 A later start of the cloud computer also brings them.
 
 - [Understand cloud computer software updates](/docs/cloud-computer#apply-setup-changes)
@@ -143,7 +145,7 @@ Another panel can show smaller text, or empty space after the terminal.
 Type in a panel to give the terminal its size.
 
 A workspace with older cloud computer software shows only the visible screen when you drag.
-After an automatic software update, the newer terminal arrives when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at a later cloud computer start.
+After an automatic software update, the newer terminal arrives when Conductive [restarts its software](/docs/workspaces#restart-the-cloud-computer), or at a later cloud computer start.
 [Apply setup changes](/docs/cloud-computer#apply-setup-changes) explains when updates apply.
 
 ## Know which GitHub account a command uses
@@ -197,7 +199,7 @@ conductive services start --name web -- npm run dev
 
 Replace `npm run dev` with your server command.
 The service uses the folder where you run the command.
-Its environment uses the org values from this computer start, plus values supplied for the service.
+Its environment uses the org values that the computer has when the service starts, plus values supplied for the service.
 It does not inherit the agent's credentials, turn context, or secrets added to an approved command.
 [Understand service access](/docs/security#understand-services) explains the remaining credential risks.
 
@@ -209,11 +211,12 @@ For a stopped, ended, or failed service, Start uses the new command and settings
 The agent can also list, stop, restart, and read logs of services on this cloud computer.
 
 Services keep running after an agent reply.
-They survive crashes and updates of the agent software.
-**Restart** in the workspace header keeps them running too.
+They survive crashes, updates, and automatic restarts of the agent software.
+**Restart** in the workspace header ends them.
 Stop a service when you finish with it.
-A computer stop ends every service and discards its saved command, settings, and log.
-After **Resume**, start needed services again.
+On some cloud computers, a stop after a time without use can keep the services, and they go on after **Resume**.
+A stop that ends every program ends every service and discards its saved command, settings, and log.
+After such a stop, start needed services again.
 Services never keep the computer running.
 Using their previews or reading their logs adds no awake time.
 
@@ -242,10 +245,10 @@ Open a service's menu for these actions:
 - **Restart** runs its saved command and settings again, with no confirmation.
   It also works for a stopped, ended, or failed service.
 
-The menu follows the access rule of [Restart in the workspace header](/docs/workspaces#restart-the-software).
+The menu follows the access rule of [Restart in the workspace header](/docs/workspaces#restart-the-cloud-computer).
 Every member who can read the workspace can read its service list and logs.
 A service does not restart itself after an exit or failure.
-Its result stays in the list until the computer stops.
+Its result stays in the list until a stop ends every program.
 
 If a reply is lost, the action shows **Unconfirmed**, and the list refreshes the actual state.
 Check that state before choosing the action again.
@@ -264,7 +267,7 @@ Select **Reload** to read the latest output.
 If the read fails, use **Try again**.
 
 The computer keeps up to 10 MiB of log output in total per service.
-These logs use the computer's memory and end when the computer stops.
+These logs use the computer's memory, and a stop that ends every program ends them.
 Each read shows up to 200 lines and 64 KiB.
 A notice says when output was left out.
 Conductive hides exact copies of known secret values before showing the text.

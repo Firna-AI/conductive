@@ -103,6 +103,8 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Merge queue | `202611231200`–`202611231259` |
 | Build free storage | `202611261200`–`202611261259` |
 | Faster Continue | `202612021200`–`202612021259` |
+| Instabox adapter | `202612080900`–`202612080959` |
+| Instabox memory stop | `202612081000`–`202612081059` |
 
 ## Key code
 
@@ -679,3 +681,27 @@ gives the contract.
 `202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
 `continue` job kind. It keeps every row, column, key, and index. The
 previous Worker can still write its job steps.
+
+`202612080900_instabox_provider_state.sql` adds `instabox_port_tokens` and
+`instabox_snapshots`. A port token row holds the encrypted token of one
+private port of one Instabox machine, with the key `(provider_account,
+sandbox_id, port)`. Before that token exists, the row holds the claim of the
+one caller that publishes the port, and the end of its lease in Unix
+milliseconds. So two first calls cannot store a token that Instabox already
+replaced. A snapshot row maps an app snapshot name to its
+Instabox snapshot ID, with its source machine and its state: `pending`,
+`ready`, or `deleted`. A deleted row stays as a tombstone. The migration
+adds only these tables, so the previous Worker keeps working. The
+[Instabox client](../worker/sandbox/instabox/README.md) owns these records.
+
+`202612081000_memory_stops.sql` adds `workspace_memory` and
+`workspace_kept_environments`. A memory row says that the sandbox of a
+workspace can hold the memory of its last stop, with the time `kept_at` of
+the start or the stop that wrote it. The next resume keeps that memory only
+while the workspace token from before `kept_at` is still the live token. A
+kept environment row holds the encrypted environment of an earlier start
+since the last cold boot, so that the output filters hide its secret
+values. Both tables reference `workspaces` with `ON DELETE CASCADE`, so an
+org purge removes their rows. The migration adds only these tables, so the
+previous Worker keeps working.
+[Memory stops](../worker/lifecycle/memory-stops.md) owns them.

@@ -1,7 +1,9 @@
 # The design
 
 The [mockups README](README.md) gives the commands, the folder layout,
-how a screen is built, and links to the other pages.
+how a screen is built, and links to the other pages. An instabox decision
+is a decision of the change that adds Instabox as the third sandbox
+provider.
 
 The design is Graphite: dark-first, with near-black surfaces, cool greys, and
 one bright sky accent for what is active, such as the selected rail item,
@@ -457,6 +459,15 @@ sessions as tabs above the chat, and four tabs at the bottom.
   wraps beside its number. Tab and Shift+Tab indent and outdent, Enter
   keeps the indent, and Escape, then Tab, moves the focus on. A screen
   reader reads these keys with the field.
+- The startup script says that it runs in the cloud computer of each
+  workspace when it starts or resumes, unless its programs still run. The
+  note under the env vars says that changes reach programs that start after
+  the next start or resume, and that programs that kept running keep their
+  old values (instabox decision 12 B), as
+  `app/org-settings/cloud-computer` shows to an admin and
+  `app/org-settings/cloud-computer/member` to a member. The words live in
+  [`envVarCopy.ts`](../../src/ui/components/settings/envVarCopy.ts), which
+  the app shares.
 - A new org has no image until its first build succeeds. Until then New
   workspace keeps Send off under a notice with the state of that build, as
   `app/new-workspace/first-build` shows. A notice of work that runs, such

@@ -3,7 +3,7 @@
 - **Severity:** High. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-23, from the second review of `calummoore/merge-queue-k2ep`.
-- **Location:** `src/ui/components/workspace/barCopy.ts`, `src/ui/components/workspace/mergeLatestCopy.ts`, `worker/chat/session-titles.ts`, and `docs/protocol/tokens-and-secrets.md:113`.
+- **Location:** `src/ui/components/workspace/barCopy.ts`, `src/ui/components/workspace/mergeLatestCopy.ts`, `worker/chat/session-titles.ts`, and `docs/protocol/tokens-and-secrets.md:120`.
 - **Reason:** The problem exists on `origin/main` in the ordinary pull request actions. A separate change can fix those actions for workspaces outside the merge queue.
 
 - **Source:** Review. **Category:** Security.

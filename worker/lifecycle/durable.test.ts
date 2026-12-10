@@ -96,6 +96,8 @@ it('keeps the first draft and timed start steps across a durable restart', async
       ],
     },
   })
+  // Only the start after Restart says that it is fresh.
+  expect((await restored.read())?.start).not.toHaveProperty('fresh')
   await restored.prepared()
   await restored.acknowledgeFirstMessage()
   expect(await restored.read()).toMatchObject({

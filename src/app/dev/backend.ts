@@ -20,6 +20,12 @@ export interface DevBackend {
   readonly events: FakeWorkspaceEvents
   /** Sends a live event of a workspace to each open stream. */
   readonly emit: (workspaceId: string, event: WorkspaceEvent) => void
+  /**
+   * A stop that ends every program ran: a cold stop, a Restart, or an
+   * Archive. The fake services of the workspace end with it. A stop that
+   * keeps the running programs in memory does not call it.
+   */
+  readonly endPrograms: (workspaceId: string) => void
 }
 
 export function createBackend(
@@ -27,12 +33,14 @@ export function createBackend(
   events: FakeWorkspaceEvents,
   now: () => number,
   newId: () => string,
+  endPrograms: (workspaceId: string) => void = () => undefined,
 ): DevBackend {
   return {
     state,
     now,
     newId,
     events,
+    endPrograms,
     emit: (workspaceId, event) => {
       events.emit({
         workspaceId,
@@ -127,9 +135,14 @@ export function changeWorkspace(
   workspace: Workspace,
 ): void {
   // Only a starting workspace keeps its waiting answer, so a later start
-  // never shows the answer of an earlier one.
+  // never shows the answer of an earlier one. A stopped workspace says
+  // whether its last stop kept the running programs, as each read of the
+  // Worker does, and no other state says it.
   const stored = { ...workspace }
   if (stored.state !== 'starting') delete stored.messageWaiting
+  if (stored.state === 'stopped')
+    stored.programsKept = org.memory.has(workspace.id)
+  else delete stored.programsKept
   org.workspaces = replaceWorkspace(org.workspaces, workspace.id, () => stored)
   backend.emit(workspace.id, { type: 'workspace.updated', workspace: stored })
 }

@@ -3,6 +3,7 @@ import {
   workspacePaths,
   workspacesPath,
   type OrderedWorkspaceResponse,
+  type RestartWorkspaceResponse,
   type WorkspacesResponse,
 } from '../../shared/workspaces'
 import { choice, count, record } from '../api/parse'
@@ -14,7 +15,7 @@ import {
   type DevBackend,
 } from './backend'
 import { ID, json, noContent, type Params, type Route } from './router'
-import { resumeWorkspace, stopLater } from './start-steps'
+import { restartWorkspace, resumeWorkspace, stopLater } from './start-steps'
 import type { OrgState } from './state'
 import {
   archiveWorkspace,
@@ -110,6 +111,14 @@ export function workspaceRoutes(backend: DevBackend): Route[] {
         const org = orgOf(params)
         resumeWorkspace(backend, org, params.workspace)
         return orderedDetailReply(backend, org, params.workspace)
+      },
+    },
+    {
+      method: 'POST',
+      path: workspacePaths.restart(ID.org, ID.workspace),
+      answer: ({ params }) => {
+        restartWorkspace(backend, orgOf(params), params.workspace)
+        return json({ updateCheck: 'ok' } satisfies RestartWorkspaceResponse)
       },
     },
     {

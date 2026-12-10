@@ -9,7 +9,9 @@ const fixture = e2bFixture()
 it('keeps the identity-only cleanup client from invoking resume or guest commands', async () => {
   const { options, server } = fixture()
   const client = new E2bClient({ ...options, allocationMode: 'cleanup' })
-  await expect(client.resume('sandbox-one', {}, 60)).rejects.toMatchObject({
+  await expect(
+    client.resume('sandbox-one', {}, 60, 'cold'),
+  ).rejects.toMatchObject({
     kind: 'unavailable',
     status: 501,
   })

@@ -38,7 +38,7 @@ number names a dated record, as
 - After a [repository change](repository-change.md),
   `CONDUCTIVE_REPOSITORY_DIR` names the folder of the new repository. Each
   process that starts after the change gets it: a new terminal, each
-  command of a later agent turn, and the startup script at the next start.
+  command of a later agent turn, and the startup script at its next run.
   A process that already runs keeps its value.
 - A repository change changes no folder variable of a repository.
 - The sandbox of a build or a refresh gets only the folder variables, which

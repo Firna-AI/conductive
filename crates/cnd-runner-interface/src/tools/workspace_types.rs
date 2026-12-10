@@ -166,6 +166,13 @@ pub struct Workspace {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub message_waiting: Option<bool>,
+    /// Whether the last stop of a stopped workspace kept its running
+    /// programs, so that the next resume brings them back. Each read and
+    /// reply of the Worker sets it for a stopped workspace. Other states, an
+    /// older Worker, and some event records leave it out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub programs_kept: Option<bool>,
     /// created at.
     pub created_at: Timestamp,
     /// updated at.

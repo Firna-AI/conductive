@@ -10,6 +10,7 @@ import {
 } from './mail-diagnostics'
 import { MailDeliveryError } from './mail-sender'
 import { ProviderError } from './sandbox/errors'
+import { INSTABOX_CODES } from './sandbox/instabox/errors'
 import { CommandFailed } from './warnings'
 
 /** Production IDs come from randomToken: 32 bytes in canonical base64url. */
@@ -79,7 +80,7 @@ export function warningTurnEndState(
 /**
  * Fixed provider codes that may appear in logs. The codes after
  * `delete_confirmation_required` are the Boat codes that say why a create,
- * a resume, or a fork failed.
+ * a resume, or a fork failed. The stable Instabox codes follow them.
  */
 const PROVIDER_CODES = [
   'invalid_path',
@@ -98,6 +99,7 @@ const PROVIDER_CODES = [
   'machine_class_plan_required',
   'environment_forbidden',
   'unknown_environment',
+  ...INSTABOX_CODES,
 ] as const
 
 const HTTP_CODES = [

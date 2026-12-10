@@ -118,6 +118,42 @@ it('keeps archived computer evidence and accepts absent or unknown optional valu
   }
 })
 
+it('keeps whether the last stop kept the programs, and reads an absent or malformed answer as none, in every browser reader', () => {
+  const { detail } = workspaceFixtures()
+  const stopped = { ...detail.workspace, state: 'stopped' }
+  const readers = [
+    readWorkspace,
+    (value: unknown) =>
+      readChatWorkspace({ ...detail, workspace: value }).workspace,
+    parseWorkspace,
+  ]
+  for (const read of readers) {
+    for (const programsKept of [true, false])
+      expect(read({ ...stopped, programsKept })).toMatchObject({
+        programsKept,
+      })
+    for (const malformed of [undefined, null, 'true', 1])
+      expect(read({ ...stopped, programsKept: malformed })).not.toHaveProperty(
+        'programsKept',
+      )
+  }
+})
+
+it('keeps the mark of a fresh start, and reads a start without a valid mark as a plain start, in the shell and chat readers', () => {
+  const { detail } = workspaceFixtures()
+  const start = { kind: 'resume', startedAt: 1_800_000_000_000, steps: [] }
+  const readers = [
+    (value: unknown) =>
+      readOrderedWorkspaceResponse({ ...detail, start: value }).start,
+    (value: unknown) => readChatWorkspace({ ...detail, start: value }).start,
+  ]
+  for (const read of readers) {
+    expect(read({ ...start, fresh: true })).toEqual({ ...start, fresh: true })
+    for (const malformed of [undefined, null, 'true'])
+      expect(read({ ...start, fresh: malformed })).not.toHaveProperty('fresh')
+  }
+})
+
 it('keeps the response fields used by shell creation, chat streams, and the Members list', () => {
   const { created } = workspaceFixtures()
   const workspace = {

@@ -38,10 +38,13 @@ gives the create, read, resume, and activity routes of a workspace to
   sandbox and sessions.
 - Change the repository of a workspace to another repository that its
   sandbox holds, with the same sandbox and sessions.
-- Restart the runner, preview relay, and terminal service of a running workspace after
-  an update check. A member can use [Restart](routes.md#restart). The workspace
-  alarm can also start it for a runner that stays away while a message waits, as
+- Restart the whole cloud computer of a running workspace cold, after an update
+  check, when a member uses [Restart](routes.md#restart). The workspace alarm
+  restarts only the runner, preview relay, and terminal service for a runner that
+  stays away while a message waits, as
   [Automatic restart](../../docs/protocol/restart-the-software.md#automatic-restart) says.
+- Keep the memory of a sandbox at the idle stop on a provider that can keep it, and
+  resume its programs, as [Memory stops](memory-stops.md) says.
 - Give the GitHub CLI the workspace owner's token outside an agent turn.
 
 An accepted [merge queue fix message](../merge-queue/README.md) uses
@@ -173,11 +176,12 @@ A normal workspace startup bootstraps a missing program in a detached root job.
 Downloads never hold the lock used by runner restarts.
 Activation shares `/run/conductive/bootstrap-activate.lock` with the restart.
 The first activation confirms its installation before it releases that lock.
-Restart applies a complete download in the runner's pre-start step under
-the same lock. It then restarts the relay and ttyd, with no restart of the
-terminal shell server. A terminal restart or support check failure warns
-and keeps Restart successful. The workspace object reads the terminal
-password and support again for the captured sandbox and provider account.
+The software restart of the automatic restart applies a complete download
+in the runner's pre-start step under the same lock. It then restarts the
+relay and ttyd, with no restart of the terminal shell server. A terminal
+restart or support check failure warns and keeps the restart successful.
+The workspace object reads the terminal password and support again for
+the captured sandbox and provider account.
 A failed read keeps its cache. Changed support commits one terminal list
 event with the new value, through the workspace event sequence.
 The release program includes the workspace CLI and MCP server.
@@ -298,7 +302,9 @@ the persisted resource records and the retained computer ledger.
 - [accepted-message-start.ts](accepted-message-start.ts): applies the open resume policy after acceptance for tool messages, late secret notices, and Explain.
 - [software-release.ts](software-release.ts): reads and validates the newest release JSON.
 - [software-bootstrap.ts](software-bootstrap.ts): verifies downloads and serializes first activation with runner restarts.
-- [software-restart.ts](software-restart.ts): checks for updates, restarts the running services, and asks the workspace object to refresh terminal support.
+- [computer-restart.ts](computer-restart.ts): Restart in the header, which checks for updates and queues the start that stops the cloud computer cold and resumes it cold.
+- [software-restart.ts](software-restart.ts): checks for updates, restarts the running services for the automatic restart, and asks the workspace object to refresh terminal support.
+- [memory-resume.ts](memory-resume.ts) and [resume-mode.ts](resume-mode.ts): choose the resume mode, check what a memory resume kept, and make the runner read its settings again.
 - [settings-data.ts](settings-data.ts): reads the skills source and its
   trusted name with the scripts and encrypted org environment.
 - [sandbox-environment.ts](sandbox-environment.ts): supplies both reserved

@@ -69,18 +69,22 @@ running after an out-of-memory kill.
 - Reason: a deploy restarts the Durable Object of each workspace, which
   drops each open terminal. More tries with a wait between them were
   rejected for now, because one try covers a deploy.
-- A stop of the sandbox ends the shell of each terminal and its commands,
-  as [Stop and resume](workspace-life.md#stop-and-resume) says. The list
-  of terminals stays. The first connection of each terminal after the
-  resume opens a new shell.
+- A cold stop of the sandbox, also a
+  [Restart](restart-the-software.md#restart) in the workspace header, ends
+  the shell of each terminal and its commands, as
+  [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
+  says. The list of terminals stays. The first connection of each terminal
+  after the resume opens a new shell.
+- A memory stop keeps the shell of each terminal, with its running
+  commands and its current screen. The first connection after the resume
+  attaches to that shell.
 - The commands that the user typed in a shell stay in the command
-  history after a stop. The new shell after the resume finds them, such as
+  history after a cold stop. The new shell after the resume finds them, such as
   with the Up arrow or Ctrl-R (terminal history decision 1). Terminal
   history decisions are the decisions of the change that added this rule.
 - Each command goes into the history file when it ends, before the next
-  prompt. A command that still runs at the stop, such as a dev server, does
-  not go in. An empty or unset `HISTFILE` keeps the history out of the
-  file.
+  prompt. A command that a cold stop ends, such as a dev server, does not
+  go in. An empty or unset `HISTFILE` keeps the history out of the file.
 - Reason: Bash writes its history file only when the shell exits. The
   shell exits only during the shutdown at a stop, and a test on
   16 November 2026 found no history file after the resume. The append

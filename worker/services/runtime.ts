@@ -172,11 +172,17 @@ export class WorkspaceServices {
     await this.controls.end(workspaceId, 'unconfirmed', connectionId)
   }
 
+  /**
+   * A cold stop clears the catalogue and the control records. A memory stop
+   * keeps them, because the services go on at the resume. Its runner
+   * disconnect still ends each pending control as unconfirmed.
+   */
   readonly stoppedHook = async (
     workspaceId: string,
     restartFailed?: boolean,
+    memory?: boolean,
   ): Promise<void> => {
-    if (!restartFailed) await this.stopped(workspaceId)
+    if (!restartFailed && !memory) await this.stopped(workspaceId)
   }
 
   async stopped(workspaceId: string): Promise<void> {

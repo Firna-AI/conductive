@@ -17,7 +17,10 @@ import {
   restartCopy,
 } from '../../../../../src/ui/components/workspace/restartCopy'
 
-/** The menu of the header state: Restart, and a note on what it does. */
+/**
+ * The menu of the header state: Restart, which restarts the whole cloud
+ * computer cold, and a note on what it does.
+ */
 export function restartMenu(highlighted = false): MenuEntry[] {
   return [
     { kind: 'item', label: restartCopy.item, icon: RotateCw, highlighted },

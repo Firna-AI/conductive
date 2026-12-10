@@ -273,8 +273,11 @@ to a late request does.
   cloud computer: the reason and the command. Reason: that text reaches
   the chat of every member.
 - For a secret of the org, the filter reads the current value. It keeps no
-  old value of a replaced or deleted secret. Reason: the filter of the env
-  vars does the same.
+  old value of a replaced or deleted secret.
+- Risk: a program that kept running, also through a memory stop, can
+  still print the old value of a replaced secret, and the filter shows it.
+  The filter of the env vars differs: it keeps the values of every start
+  since the last cold boot.
 - For a temporary value, the filter keeps its copy for the time of that
   value.
 - Reason: the filter costs little, and it catches a value that reaches the

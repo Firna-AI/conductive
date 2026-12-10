@@ -17,7 +17,7 @@
   - "Events" in `docs/protocol/workspace-events.md` says: "Both forms give the same changes list at each event number."
   - `wrangler.jsonc` sets `CHANGES_DELTAS` to `"on"`. Cal chose on 1 December 2026 to turn deltas on in the same release as their code, before this fix. So the Changes gap ships with that release.
   - The exact-copy filter has three sources. `runnerOutputSecretValues` in `worker/chat/runner-output.ts` joins them:
-    - the secret env vars of the last start
+    - the secret env vars of each start since the last cold boot
     - each org secret that a run with secrets used
     - each temporary value that has not expired
   - The sources grow when a run first uses an org secret, at `view.secrets.use` (`worker/secrets/run-values.ts:122`). They also grow when a member gives a temporary value, at `view.secrets.saveValue` (`worker/secrets/request-answer.ts:157`).

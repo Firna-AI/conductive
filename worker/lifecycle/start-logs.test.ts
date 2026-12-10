@@ -27,7 +27,7 @@ it('masks split and short secrets without changing an inserted start-log marker'
     stdoutOffset: 0,
     stderrOffset: 0,
   }
-  await starts.begin(job, 0)
+  await starts.begin(job, 0, { kind: 'continue' })
   await starts.secrets(['stored-env-secret', 'h'])
   await starts.capture(job, {
     stdout: 'failed stored-',

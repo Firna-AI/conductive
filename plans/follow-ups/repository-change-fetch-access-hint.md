@@ -15,8 +15,8 @@
   - **Command journal:** The saved result of a detached command in the cloud computer, which `worker/lifecycle/command-journal.sh` writes and a later step reads again.
 - **Background:**
   - The repository change runs as a durable job in the phases `verify`, `resume`, `runner`, `check`, `fetch`, `move`, and `publish`. Its job copies the shape of Continue. `worker/lifecycle/repository-change.md` describes it.
-  - `docs/protocol/repository-change.md:221-222` says that after a failure, a toast says "The repository didn't change." and names the reason.
-  - `docs/protocol/repository-change.md:176-178` says that the change fetches the latest default branch of the new repository with the GitHub access of the member who changes the repository.
+  - `docs/protocol/repository-change.md:239-240` says that after a failure, a toast says "The repository didn't change." and names the reason.
+  - `docs/protocol/repository-change.md:182-184` says that the change fetches the latest default branch of the new repository with the GitHub access of the member who changes the repository.
   - `repositoryChangeFailed` in `worker/lifecycle/repository-change-errors.ts:20-39` gives the reason. In the `fetch` phase, lines 32-35 always give "The latest {base} of {repository} could not be fetched. Check your GitHub access, then try again." That branch does not read the exit status.
   - The `fetch` phase reaches that text in four ways:
     - A cancel before the fetch command starts, at `worker/lifecycle/repository-change-command.ts:46`.

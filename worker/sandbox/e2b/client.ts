@@ -5,6 +5,7 @@ import type {
   SandboxProvider,
   SandboxStart,
   ProviderAllocationMode,
+  StopMode,
 } from '../provider'
 import { ProviderError } from '../errors'
 import type { E2bContext } from './context'
@@ -63,14 +64,19 @@ export class E2bClient implements SandboxProvider {
     return getSandbox(this.context, sandboxId)
   }
 
-  async stop(sandboxId: string) {
+  async stop(sandboxId: string, mode: StopMode) {
     this.requireActive()
-    return stopSandbox(this.context, sandboxId)
+    return stopSandbox(this.context, sandboxId, mode)
   }
 
-  async resume(id: string, env: Record<string, string>, ttl: number) {
+  async resume(
+    id: string,
+    env: Record<string, string>,
+    ttl: number,
+    mode: StopMode,
+  ) {
     this.requireActive()
-    const sandbox = await resumeSandbox(this.context, id, ttl)
+    const sandbox = await resumeSandbox(this.context, id, ttl, mode)
     await writeEnvironment(this.context, id, env)
     return sandbox
   }

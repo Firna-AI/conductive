@@ -68,10 +68,16 @@ request in the chat queue, in this order:
   workspace without a folder record holds only its current repository.
   Otherwise the reply is 404 `repository_unavailable`.
 - No turn may run or stop, or the reply is 409 `workspace_turn_running`.
-  A running Restart gives 409 `workspace_restarting`.
+  A running Restart or automatic restart gives 409 `workspace_restarting`.
+  `restartRuns` of [`durable-restart.ts`](durable-restart.ts) says when one
+  runs: Restart from the confirmation until its start ends. The words name
+  the cloud computer for Restart and the software for the automatic
+  restart.
 - A connected runner whose hello has no `repositoryFolder` cannot move, so
-  the reply is 409 `workspace_software_outdated` with "Restart the
-  software, then try again." (repository change decision 5 A).
+  the reply is 409 `workspace_software_outdated` with "Restart the cloud
+  computer, then try again.", as
+  [When the change runs](../../docs/protocol/repository-change.md#when-the-change-runs)
+  says.
 - The owner must be active, and the workspace must have a saved sandbox.
 - The new branch takes its name from `workspaceBranch`, as for Continue,
   with the next task number. The publish write adds 1 to the task number.

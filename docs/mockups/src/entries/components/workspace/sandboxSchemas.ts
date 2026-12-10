@@ -30,7 +30,11 @@ const noticeStates = [
     type: 'object',
     additionalProperties: false,
     required: ['problem'],
-    properties: { problem: { const: 'stopped' } },
+    properties: {
+      problem: { const: 'stopped' },
+      /** The stop kept the running programs in memory. */
+      memory: { type: 'boolean' },
+    },
   },
   {
     type: 'object',

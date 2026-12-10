@@ -110,3 +110,21 @@ it.each<{
   expect(saved?.start?.steps).toEqual(steps)
   expect(saved?.start?.kind).toBe(start?.kind)
 })
+
+it('stops the sandbox of a failed start cold', async () => {
+  const fixture = lifecycleFixture()
+  await fixture.lifecycle.initialize({
+    workspaceId: 'workspace-one',
+    orgId: 'org-one',
+    firstMessage: FIRST_MESSAGE,
+  })
+  await fixture.lifecycle.beginStart('resume')
+  await fixture.lifecycle.stopFailedStart(ERROR, false)
+  await fixture.lifecycle.alarm()
+  expect(fixture.hooks.stop.mock.calls).toEqual([['cold']])
+  expect(await fixture.lifecycle.read()).toMatchObject({
+    state: 'error',
+    error: ERROR,
+    startStop: 'stopped',
+  })
+})

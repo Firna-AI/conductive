@@ -42,11 +42,9 @@ the change that adds the [disk line](disk-line.md).
 - The install script prepares the image. It is a script, not a terminal
   session, and it runs only in a build.
 - Bash runs the install script.
-- The Cloud computer tab lists the operating system and software that the
-  base image includes before the install script runs.
-- The base image holds the same operating system and software on each
-  provider. Reason: the Cloud computer tab lists one base image for every
-  org.
+- The base image is the operating system and the software of each
+  sandbox before the install script runs, as
+  [Base image](base-image.md) says.
 - "Build computer" starts a build. A build runs the install script on a
   copy of the image, with every chosen repository cloned (decision 12).
 - A Build computer or a Try again during a switch build waits until that
@@ -113,10 +111,13 @@ the change that adds the [disk line](disk-line.md).
   each new cloud computer, such as "34.7 GB free of 72.0 GB" (storage
   decision 1). Reason: an admin then sees when the install script and
   the repositories fill the disk.
-- A build measures the disk of `/` just before it saves the image. The
-  free storage is the space that the user of the cloud computer can
-  write.
-- Reason for `/`: a build does not wait for the
+- A build measures the disk that holds the home folder just before it
+  saves the image: the disk of `/` on Boat and E2B, and the `/data` disk
+  on Instabox. The free storage is the space that the user of the cloud
+  computer can write.
+- Reason for `/data` on Instabox: the home folder and the repositories
+  live on that grown disk, apart from `/`.
+- Reason for `/` on Boat: a build does not wait for the
   [background restore of the disk](terminal-shell.md#the-shell). Until
   that restore ends, the home folder is a separate view, not the disk
   itself.
@@ -221,6 +222,12 @@ the change that adds the [disk line](disk-line.md).
   build too, as
   [Repository changes on GitHub](repository-changes-on-github.md#the-org-image)
   says.
+
+## The base image
+
+[Base image](base-image.md) holds the operating system and the software
+of each sandbox before the install script runs, on each provider, and
+the saved snapshot that is the base image on Instabox.
 
 ## The software image
 

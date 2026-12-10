@@ -2,6 +2,7 @@ import type { AppDependencies, AppEnv } from '../env'
 import { pinRetryCreation } from './retry-creation-data'
 import { requireActiveStartUsers } from './start-access'
 import { startDeadlineAt } from './start-provider-retry'
+import { awaitsComputerRestart } from './durable-restart'
 import type {
   StartJobStorage,
   WorkspaceStartIntent,
@@ -21,6 +22,8 @@ export async function enqueueWorkspaceStart(
 ): Promise<boolean> {
   const retry = intent.kind === 'retry-failed-create'
   const retained = intent.kind === 'resume-retained-create'
+  // The start after Restart begins with the cold stop of its first phase.
+  const restart = job.restart === 'stop'
   const completed = await storage.creationResult()
   if (
     job.kind === 'create' &&
@@ -36,10 +39,12 @@ export async function enqueueWorkspaceStart(
   if (state?.startStop === 'pending') {
     // A start must not overlap the old stop. A resume and a Try again wait
     // for its end, as `WorkspaceStartCoordinator.startAfterStop` says.
-    if (job.kind === 'resume' || retry)
+    if ((job.kind === 'resume' && !restart) || retry)
       await storage.holdAfterStop(job, intent, epoch)
     return false
   }
+  // Restart starts from the running state that its first step showed.
+  if (restart && !awaitsComputerRestart(state)) return false
   if (retry && (!state || !['stopped', 'error'].includes(state.state)))
     return false
   if (
@@ -50,6 +55,7 @@ export async function enqueueWorkspaceStart(
     return false
   if (
     job.kind === 'resume' &&
+    !restart &&
     state?.state !== 'stopped' &&
     state?.state !== 'error'
   )
@@ -67,6 +73,7 @@ export async function enqueueWorkspaceStart(
     ))
   )
     return false
-  await endpoint.beginLifecycleStart(job.kind)
+  // Restart keeps the start record that its first step showed.
+  await endpoint.beginLifecycleStart(job.kind, restart)
   return true
 }

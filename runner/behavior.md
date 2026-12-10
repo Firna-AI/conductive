@@ -254,7 +254,10 @@ These facts belong to this implementation, not to the protocol docs.
   save of the pending state. That save sends the same numbered event. A
   failed `turn.started` save or start step ends the turn with its cause.
 - At a normal shutdown, the runner sends one stopped end for each running
-  turn, before it closes the connection. Each end lists the changed files
+  turn, before it closes the connection. A memory resume ends each running
+  turn in the same way, before the runner reads its settings again and
+  connects again, as the [runner service guide](service/README.md) says.
+  Each end lists the changed files
   when the runner can read them in time. Otherwise, it marks them as
   unavailable. After a restart, a turn with a saved end never runs again. An
   unfinished turn, such as after a crash, gets one stopped end, and no agent

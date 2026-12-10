@@ -148,6 +148,7 @@ export function WorkspaceScreen(props: {
     restore: archivedRestore(workspace, suspended, restoreEnded),
     computer: workspace.archivedComputer?.state,
     removed,
+    programsKept: workspace.programsKept,
     opened,
     resumePending: resume.pending,
   })

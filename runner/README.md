@@ -1,7 +1,7 @@
 # Agent runner
 
 The agent runner is the program of Conductive in each cloud computer, a
-sandbox on Boat or E2B. It runs the agents powered by Claude and Codex for one
+sandbox on Boat, E2B, or Instabox. It runs the agents powered by Claude and Codex for one
 workspace. It also reports the files and the changes of the workspace
 repository, the listening ports, and the skills of each agent.
 
@@ -49,6 +49,9 @@ streams files without their read limit. It refuses dot files and links to
 dot files, while files in dot folders remain available.
 
 The service runs `/opt/conductive/current/conductive runner`.
+At a resume that kept the memory of the sandbox, the runner reads its
+settings again in the same process, as the
+[runner service guide](service/README.md) says.
 The [Rust runner library](../crates/cnd-runner/README.md) owns the connection,
 saved state, turns, reports, and output filter. Its [SDK helper](sdk-helper/README.md)
 is a separate Node 24 package. The runner starts one helper child for each

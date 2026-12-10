@@ -9,7 +9,10 @@ those of the [architecture doc](../architecture.md#terms). A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A
 repository change decision number, such as repository change decision 1,
-names a decision of the change that added this action.
+names a decision of the change that added this action. An instabox
+decision number names a decision of the change that adds Instabox as the
+third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says.
 
 ## Terms
 
@@ -114,9 +117,11 @@ names a decision of the change that added this action.
   turns wait until it ends. Reason: each of them changes the branch or the
   software under the change.
 - When the agent runner of the sandbox cannot move to another folder yet,
-  the app refuses the change with "Restart the software, then try again."
-  Nothing stops (repository change decision 5 A). Reason: Restart installs
-  the newest software, and a refusal stops no program without a warning.
+  the app refuses the change with "Restart the cloud computer, then try
+  again." Nothing stops (repository change decision 5 A). Reason: Restart
+  installs the newest software, and a refusal stops no program without a
+  warning. The words name the cloud computer, because Restart restarts the
+  whole cloud computer (instabox decision 10 A).
 - These ways were rejected (repository change decision 5):
   - A Restart that the change runs first. Each ordinary program that an
     agent started, such as a dev server, stops with no warning.
@@ -136,8 +141,9 @@ names a decision of the change that added this action.
   seconds in most cases. Progress in every tab was rejected for now,
   because it needs new events from the Worker.
 - The change does not run the startup script. The next start or resume
-  runs it in the new folder. Reason: the script can start services that
-  already run.
+  runs it in the new folder, unless its programs still run after a memory
+  stop, as [The startup script](startup-script-and-env-vars.md#the-startup-script)
+  says. Reason: the script can start services that already run.
 
 ## The question
 

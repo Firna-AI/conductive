@@ -91,13 +91,21 @@ export function archivedRestore(
   return suspended ? 'refused' : 'available'
 }
 
+/** The notice of a stopped sandbox, with the mark of kept programs. */
+function stoppedNotice(programsKept: boolean | undefined): SandboxNoticeState {
+  return programsKept === true
+    ? { problem: 'stopped', memory: true }
+    : { problem: 'stopped' }
+}
+
 /**
  * The view of the sandbox. A suspended org refuses each start and each new
  * access to the sandbox, also while the stop of its cloud computer runs.
  * Another refused start shows while the sandbox is down, until its cause
  * ends. An archived workspace keeps its bar in a suspended org too. A
  * failed start carries the message that the workspace saved for it. A
- * failed first start marks its bar, which keeps the composer under it, and
+ * stop that kept the running programs says so. A failed first start marks
+ * its bar, which keeps the composer under it, and
  * its panels, which show it in place of the lists. Until the open of the
  * visit ends, the composer shows in place of the bar of a sandbox that the
  * open resumes, and the header shows Starting. The header also shows
@@ -129,6 +137,13 @@ export function sandboxView(input: {
    * computer.
    */
   removed?: boolean
+  /**
+   * The last stop of a stopped sandbox kept its running programs in memory,
+   * as `Workspace.programsKept` says, so its notice says that they are
+   * saved too. A record of an older Worker has none, and a stop without it
+   * keeps the words of a stop that ended every program.
+   */
+  programsKept?: boolean
   /** The open of this visit ended, as `WorkspaceModel.opened` says. */
   opened: boolean
   /**
@@ -161,7 +176,7 @@ export function sandboxView(input: {
               removed: input.removed,
               computer: input.computer,
             }
-          : { problem: sandbox })
+          : stoppedNotice(input.programsKept))
   // The cases of `resumesAtOpen`: a stopped sandbox, and a later start that
   // failed. A refusal starts nothing, so it shows at once.
   const resumes =

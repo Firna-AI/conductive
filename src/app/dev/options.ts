@@ -5,6 +5,10 @@ import type { BannerState } from '../../shared/github'
 import type { GetStartedStep } from '../../shared/onboarding'
 import { WORKSPACE_STATES } from '../../shared/workspace-read'
 import type { FakeApiOptions } from '../../test-support/fake-api'
+import {
+  fakeServiceStates,
+  type FakeServiceState,
+} from '../../test-support/fake-services'
 import type { RecordedChatScenario } from '../../test-support/recorded-chat'
 import { getStartedOrder } from '../get-started'
 import type { DevUploadMode } from './attachment-routes'
@@ -137,6 +141,9 @@ export interface DevOptions {
   signedOut: boolean
   /** The wait before an open workspace stops, or `null` for no stop. */
   stopAfterMs: number | null
+  stopMemory: boolean
+  /** The services of `checkout-autocomplete`, or `null` for none. */
+  services: FakeServiceState | null
   /** What each file upload does. */
   upload: DevUploadMode
   shareSaveFails: boolean
@@ -226,6 +233,8 @@ export function readDevOptions(search: string): DevOptions {
     operator,
     signedOut: params.get('signedOut') === '1',
     stopAfterMs: stopAfter(params.get('stop')),
+    stopMemory: params.get('stopMemory') === '1',
+    services: pick(params, 'services', fakeServiceStates) ?? null,
     upload: pick(params, 'upload', UPLOADS) ?? 'ready',
     shareSaveFails: params.get('shareSave') === 'fail',
     skillsSaveFails: params.get('skillsSave') === 'fail',

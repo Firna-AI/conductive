@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { terminalPaths } from '../../src/shared/terminal'
-import { isRecord } from '../http'
 import { workspaceTarget } from '../previews/access'
 import {
   cacheTerminalPassword,
@@ -9,75 +8,42 @@ import {
   terminalSeveral,
 } from '../terminal/credentials'
 import { TERMINALS_KEY } from '../terminal/list-store'
-import {
-  TERMINAL_RUNTIME_VIEW,
-  TERMINAL_SUPPORT_FILE,
-} from '../terminal/scripts'
+import { TERMINAL_RUNTIME_VIEW } from '../terminal/scripts'
+import { automaticRestartFixture } from './automatic-restart.test-support'
 import { setupBackendTests } from './backend-test-hooks'
-import { RESTART_COMMAND } from './software-restart'
+import { RESTART_COMMAND, UPDATE_CHECK_COMMAND } from './software-restart'
 import { readyWorkspace } from './software-restart.test-support'
+import {
+  TERMINAL_MARKER_PATH,
+  terminalReads,
+} from './terminal-reads.test-support'
 
 const fixtureForTest = setupBackendTests()
-const markerPath = `${TERMINAL_RUNTIME_VIEW}/${TERMINAL_SUPPORT_FILE}`
 afterEach(() => vi.restoreAllMocks())
 
-function terminalReads(
-  fixture: ReturnType<typeof fixtureForTest>,
-  marker: string,
-  fail?: 'password' | 'marker' | 'missing marker',
-) {
-  const reads: string[] = []
-  const fetch = fixture.runtime.dependencies.fetch
-  fixture.runtime.dependencies.fetch = async (request) => {
-    const url = new URL(request.url)
-    const path = url.searchParams.get('path')
-    if (fail === 'missing marker' && url.pathname.endsWith('/commands')) {
-      const response = await fetch(request)
-      const body: unknown = await request.clone().json()
-      if (isRecord(body) && body.command === RESTART_COMMAND)
-        return Response.json({
-          ok: true,
-          type: 'command.finished',
-          exitCode: 0,
-          stdout: '',
-          stderr:
-            'conductive: the terminal service did not restart or its support check failed\n',
-          timedOut: false,
-        })
-      return response
-    }
-    if (url.pathname.endsWith('/files') && path) {
-      reads.push(path)
-      if (
-        ((fail === 'marker' || fail === 'missing marker') &&
-          path === markerPath) ||
-        (fail === 'password' && path.endsWith('/password'))
-      )
-        return Response.json(
-          {
-            ok: false,
-            code: fail === 'missing marker' ? 'not_found' : 'unavailable',
-          },
-          { status: fail === 'missing marker' ? 404 : 503 },
-        )
-      if (path === markerPath)
-        return Response.json({
-          ok: true,
-          type: 'file.read',
-          success: true,
-          path,
-          size: marker.length,
-          encoding: 'base64',
-          content: btoa(marker),
-        })
-    }
-    return fetch(request)
-  }
-  return reads
-}
+it('refreshes the cached password and support after an automatic restart', async () => {
+  const f = await automaticRestartFixture(fixtureForTest())
+  const { env, dependencies } = f.fixture.runtime
+  await cacheTerminalPassword(
+    env,
+    await workspaceTarget(env, f.fixture.org.id, f.workspaceId),
+    f.fixture.boat.terminalPassword,
+    dependencies.now(),
+    false,
+  )
+  terminalReads(f.fixture, '1\n')
+  f.fixture.boat.terminalPassword = 'c'.repeat(64)
+  await f.send()
+  await f.tick(180_000)
+  expect(f.commands()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  expect(await terminalPassword(env, f.workspaceId, 'bx_1', 'boat')).toBe(
+    'c'.repeat(64),
+  )
+  expect(await terminalSeveral(env, f.workspaceId, 'bx_1', 'boat')).toBe(true)
+})
 
 it('refreshes support and the password after an early runner ready, and commits exactly one ordered full-list event', async () => {
-  const { fixture, actor, workspaceId, restart, lifecycle } =
+  const { fixture, actor, workspaceId, softwareRestart, lifecycle } =
     await readyWorkspace(fixtureForTest())
   const { env } = fixture.runtime
   const secondId = '0123456789abcdef0123456789abcdef'
@@ -112,9 +78,12 @@ it('refreshes support and the password after an early runner ready, and commits 
     if (command === RESTART_COMMAND)
       await actor.endpoint().reportRunnerLifecycle({ type: 'runner.ready' })
   }
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect((await lifecycle())?.state).toBe('ready')
-  expect(reads).toEqual([`${TERMINAL_RUNTIME_VIEW}/password`, markerPath])
+  expect(reads).toEqual([
+    `${TERMINAL_RUNTIME_VIEW}/password`,
+    TERMINAL_MARKER_PATH,
+  ])
   expect(await terminalPassword(env, workspaceId, 'bx_1', 'boat')).toBe(
     'c'.repeat(64),
   )
@@ -139,12 +108,12 @@ it('refreshes support and the password after an early runner ready, and commits 
 })
 
 it('refreshes the password without a terminal event when support stays the same', async () => {
-  const { fixture, actor, workspaceId, restart } =
+  const { fixture, actor, workspaceId, softwareRestart } =
     await readyWorkspace(fixtureForTest())
   const before = await actor.native.api.controls.eventNumber(workspaceId)
   terminalReads(fixture, '0\n')
   fixture.boat.terminalPassword = 'c'.repeat(64)
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect(
     await terminalPassword(fixture.runtime.env, workspaceId, 'bx_1', 'boat'),
   ).toBe('c'.repeat(64))
@@ -159,7 +128,7 @@ it('refreshes the password without a terminal event when support stays the same'
 })
 
 it('caches one-terminal support after an older release writes zero, and publishes the change', async () => {
-  const { fixture, actor, workspaceId, restart } =
+  const { fixture, actor, workspaceId, softwareRestart } =
     await readyWorkspace(fixtureForTest())
   const { env } = fixture.runtime
   await cacheTerminalPassword(
@@ -171,7 +140,7 @@ it('caches one-terminal support after an older release writes zero, and publishe
   )
   terminalReads(fixture, '0\n')
   const before = await actor.native.api.controls.eventNumber(workspaceId)
-  expect(await restart()).toEqual({ updateCheck: 'ok' })
+  expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
   expect(await terminalSeveral(env, workspaceId, 'bx_1', 'boat')).toBe(false)
   expect(
     (await actor.native.api.controls.history(workspaceId, before)).events
@@ -197,9 +166,9 @@ it('caches one-terminal support after an older release writes zero, and publishe
 })
 
 it.each(['password', 'marker', 'missing marker'] as const)(
-  'keeps cached credentials and support and warns when the %s read fails, without failing Restart',
+  'keeps cached credentials and support and warns when the %s read fails, without failing the software restart',
   async (fail) => {
-    const { fixture, actor, workspaceId, restart } =
+    const { fixture, actor, workspaceId, softwareRestart } =
       await readyWorkspace(fixtureForTest())
     const { env } = fixture.runtime
     await cacheTerminalPassword(
@@ -213,7 +182,7 @@ it.each(['password', 'marker', 'missing marker'] as const)(
     fixture.boat.terminalPassword = 'c'.repeat(64)
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const before = await actor.native.api.controls.eventNumber(workspaceId)
-    expect(await restart()).toEqual({ updateCheck: 'ok' })
+    expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
     expect(await terminalSeveral(env, workspaceId, 'bx_1', 'boat')).toBe(true)
     expect(await terminalPassword(env, workspaceId, 'bx_1', 'boat')).toBe(
       'b'.repeat(64),
@@ -223,7 +192,7 @@ it.each(['password', 'marker', 'missing marker'] as const)(
         {
           kind: 'terminal_restart_refresh_failed',
           message:
-            'The terminal credentials and support could not be refreshed after Restart.',
+            "The terminal credentials and support could not be refreshed after a restart of the app's software.",
         },
       ],
     ])
@@ -236,9 +205,9 @@ it.each(['password', 'marker', 'missing marker'] as const)(
 )
 
 it.each(["sandbox_id = 'bx_replacement'", "provider_account = 'boat-second'"])(
-  'does not refresh a replacement sandbox or provider account after Restart: %s',
+  'does not refresh a replacement sandbox or provider account after a software restart: %s',
   async (change) => {
-    const { fixture, actor, workspaceId, restart } =
+    const { fixture, actor, workspaceId, softwareRestart } =
       await readyWorkspace(fixtureForTest())
     const reads = terminalReads(fixture, '1\n')
     const before = await actor.native.api.controls.eventNumber(workspaceId)
@@ -251,7 +220,7 @@ it.each(["sandbox_id = 'bx_replacement'", "provider_account = 'boat-second'"])(
           .bind(workspaceId)
           .run()
     }
-    expect(await restart()).toEqual({ updateCheck: 'ok' })
+    expect(await softwareRestart()).toEqual({ updateCheck: 'ok' })
     expect(reads).toEqual([])
     expect(
       await terminalSeveral(fixture.runtime.env, workspaceId, 'bx_1', 'boat'),
@@ -264,7 +233,7 @@ it.each(["sandbox_id = 'bx_replacement'", "provider_account = 'boat-second'"])(
         {
           kind: 'terminal_restart_refresh_failed',
           message:
-            'The terminal credentials and support could not be refreshed after Restart.',
+            "The terminal credentials and support could not be refreshed after a restart of the app's software.",
         },
       ],
     ])

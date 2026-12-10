@@ -26,6 +26,11 @@ export interface WorkspaceRow {
   updatedAt: number
   archivedAt: number | null
   archivedComputerState: ArchivedComputerState | null
+  /**
+   * For a stopped workspace, 1 when its last stop kept the running programs
+   * for the next resume, else 0. Null in each other state.
+   */
+  programsKept: number | null
   stoppedAt: number | null
   nextDiskKeepaliveAt: number | null
   agent: Workspace['choice']['agent']

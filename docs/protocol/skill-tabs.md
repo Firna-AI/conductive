@@ -214,8 +214,8 @@ skill tab at `app/skill-mentions/tab`, the chips that open it at
   lasts, such as a removed skill.
 - The notice for older software has no button of its own, as the notice of
   an HTML file in [Older software](html-file-preview.md#older-software).
-  Reason: Restart downloads the newest release before it restarts the
-  runner.
+  Reason: Restart downloads the newest release before it starts the cloud
+  computer again.
 - No notice names a sandbox provider.
 
 ## A stopped cloud computer

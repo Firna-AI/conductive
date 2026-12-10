@@ -164,7 +164,10 @@ export function startWorkspace(
   const plan = createPlan(org.org.name, repository, branch)
   const begun = fails
     ? failFirstStart(backend, org, id, plan)
-    : { start: runStart(backend, org, id, 'create', plan), error: null }
+    : {
+        start: runStart(backend, org, id, { kind: 'create' }, plan),
+        error: null,
+      }
   const sessionId = backend.newId()
   const attachments = first.attachmentIds.flatMap(
     (attachmentId) => backend.state.attachments.get(attachmentId) ?? [],

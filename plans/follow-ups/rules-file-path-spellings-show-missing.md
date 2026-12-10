@@ -12,7 +12,7 @@
   - **Lookup:** the request `GET /api/orgs/:orgId/settings/skills`. The Worker reads the file tree of the saved repository on GitHub and returns its skills and a result for the saved rules file path.
   - **Missing-file notice:** the notice under the Rules file field that says the repository has no file at the saved path, so agents get no rules from it.
 - **Background:**
-  - Save removes white space at both ends of the path and one `./` at its start. It stores the rest as typed (`src/shared/skills-repository-settings.ts:6-8`, `docs/protocol/org-skills-rules-file.md:94-95`).
+  - Save removes white space at both ends of the path and one `./` at its start. It stores the rest as typed (`src/shared/skills-repository-settings.ts:6-8`, `docs/protocol/org-skills-rules-file.md:97-98`).
   - The runner resolves the saved path in the skills copy with `resolveCopyFile` (`runner/sdk-helper/src/providers/rules-file.ts:44-61`). It refuses an absolute path, a `~/` path, and a path that leaves the copy. Then it follows links with `realpath`. So the file system decides which file a path names.
   - The lookup compares the saved text with the path of each tree entry as exact text (`worker/app-api/skills-github.ts:113`). With no equal entry, it reports the path as missing, and the section shows the missing-file notice (`src/ui/components/settings/skillsRulesFileCopy.ts:64-73`).
   - `docs/protocol/org-skills-list.md:108-110` says that the section shows whether the tree holds a file at the saved path. A path that names no entry of the tree, or names a folder, gives the missing-file notice.
@@ -32,7 +32,7 @@
 - **Options:**
   - **A.** For the lookup only, remove empty and `.` segments and resolve `..` segments before the match. Keep the saved spelling. Add a Worker test for the false notice. Effort: Small.
   - **B.** Resolve the saved path against the folder and file entries of the tree in one function of the lookup. Resolve a `..` segment only where the tree holds the folder before it. Keep the stored text and the link rule. Effort: Medium.
-  - **C.** Store the one tree path at Save. This changes the Save rule of `docs/protocol/org-skills-rules-file.md:94-95`, which stores the rest as typed, so it needs the user's choice. Effort: Small.
+  - **C.** Store the one tree path at Save. This changes the Save rule of `docs/protocol/org-skills-rules-file.md:97-98`, which stores the rest as typed, so it needs the user's choice. Effort: Small.
   - **D.** Make the runner refuse a path with an empty, `.`, or `..` segment, or with a link in a folder segment. This is a stricter rule, so it needs the user's choice. Effort: Small.
   - **E.** Put one function in `src/shared/` that maps the saved text to one path of the repository tree. Use it in the runner and in the lookup. The details:
     - The helper already imports code from `src/shared/`, as `runner/sdk-helper/src/providers/environment.ts:4-5` does.
@@ -42,7 +42,7 @@
     - E changes no rule of a protocol doc. A path under a linked folder, such as `rules/AGENTS.md`, still gives the missing-file notice, because the tree has no entry for it and the link rule covers only a link file.
     - Effort: Medium.
 - **Left out:**
-  - A refusal at Save of a path that the runner would refuse. It is a new rejection, and `docs/protocol/org-skills-rules-file.md:97-101` says that Save adds none.
+  - A refusal at Save of a path that the runner would refuse. It is a new rejection, and `docs/protocol/org-skills-rules-file.md:100-104` says that Save adds none.
   - A read of the file from GitHub at each lookup. It adds a request, and the tree already shows a regular file.
 - **Wider fix:** E, because one function then decides for the runner and for the lookup which file a saved path names. Only a path under a linked folder stays outside it, because the tree has no entry for such a path.
 - **Previous examples:** `plans/follow-ups/skills-lookup-unsafe-instruction-link.md` and `plans/follow-ups/skills-layout-empty-directory.md` record other places where the lookup reads the GitHub tree unlike the runner reads the copy.

@@ -52,9 +52,12 @@ says.
 - No check of the app keeps a real org off an account (switch decision 4).
   The operator keeps the rule of [Regions](provider-accounts.md#regions)
   and the steps of
-  [Before a real org runs on E2B](../sandbox-provider-accounts.md#before-a-real-org-runs-on-e2b).
+  [Before a real org runs on E2B](../sandbox-provider-accounts.md#before-a-real-org-runs-on-e2b)
+  and of
+  [Before a real org runs on Instabox](../sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox).
   Reason: E2B consented to the app's use. A mark or a refusal for an
   account that only test orgs may use was rejected for that reason.
+  Instabox has not given that consent yet, as its steps say.
 - The app records each switch, with its time, its operator, the old
   account, and the new account, as it records each change of the weights.
   It also records when the account of the org changed.

@@ -9,8 +9,8 @@ import {
   OUTER_WORKSPACE,
 } from '../chat/integration/outer-seed.test-support'
 import { DEVICE_TEST_NOW } from '../devices/clock.test-support'
+import { markSandboxMemory } from '../lifecycle/memory-data'
 import { RESTART_COMMAND } from '../lifecycle/software-restart'
-import { heldOperation } from '../test-support/held-operation'
 import {
   restart,
   servicesFixture,
@@ -33,69 +33,39 @@ async function savedCatalogue(active: ServicesFixture) {
   )
 }
 
-it('keeps the stored catalogue on a failed header Restart and ends a pending control as unconfirmed at disconnect', async () => {
+it('ends each service and its pending control at the cold stop of a header Restart', async () => {
   const active = (fixture = await servicesFixture(bundle))
   const runner = await active.connect()
   runner.document('services.report.part', 'report', snapshot)
   await runner.fence()
-  const before = await savedCatalogue(active)
+  expect(await savedCatalogue(active)).not.toEqual([])
   const control = active.post(active.paths.control, restart)
   expect(record(await runner.inbox.next()).type).toBe('services.control')
-  const held = heldOperation()
-  active.boat.beforeCommand = async (command) => {
-    if (command === RESTART_COMMAND) {
-      await held.wait()
-      active.boat.synchronousExitCode = 1
-    }
-  }
-  const software = active.post(
-    workspacePaths.restart(OUTER_ORG, OUTER_WORKSPACE),
-    {},
-  )
-  try {
-    await held.entered
-    expect(await active.catalogue()).toMatchObject({ state: 'ready' })
-    expect(await savedCatalogue(active)).toEqual(before)
-    const state = JSON.stringify(
-      [...(await active.state())].filter(([key]) =>
-        key.startsWith('services:v1:control:'),
-      ),
-    )
-    expect(state).toContain('\\"outcome\\":null')
-  } finally {
-    held.release()
-  }
-  const response = await software
-  expect(response.status).toBe(502)
-  expect(await response.json()).toMatchObject({
-    error: { code: 'restart_failed' },
-  })
-  await runner.closed
-  expect(await (await control).json()).toEqual({
-    request: restart,
-    outcome: { state: 'unconfirmed' },
-  })
-  expect(await savedCatalogue(active)).toEqual(before)
-})
-
-it('keeps service storage through header Restart and the automatic software restart', async () => {
-  const active = (fixture = await servicesFixture(bundle))
-  const runner = await active.connect()
-  runner.document('services.report.part', 'report', snapshot)
-  await runner.fence()
-  const before = await savedCatalogue(active)
   const header = await active.post(
     workspacePaths.restart(OUTER_ORG, OUTER_WORKSPACE),
     {},
   )
   expect(header.status).toBe(200)
-  expect(await savedCatalogue(active)).toEqual(before)
-  const replacement = await active.connect()
-  replacement.document('services.report.part', 'fresh', {
-    ...snapshot,
-    revision: 2,
+  await active.actor().advanceStartAlarm()
+  expect(await (await control).json()).toEqual({
+    request: restart,
+    outcome: { state: 'computer_stopped' },
   })
-  await replacement.emit({ type: 'runner.ready' })
+  await runner.closed
+  expect(await savedCatalogue(active)).toEqual([])
+  expect(active.boat.stopIds).toEqual(['bx_services'])
+})
+
+/**
+ * A ready runner with a service report goes away while a message waits for
+ * it, so that the alarm 3 minutes later starts the automatic restart. Gives
+ * the stored catalogue from before the runner went away.
+ */
+async function awayWhileMessageWaits(active: ServicesFixture) {
+  const runner = await active.connect()
+  runner.document('services.report.part', 'report', snapshot)
+  await runner.fence()
+  await runner.emit({ type: 'runner.ready' })
   const current = await savedCatalogue(active)
   const choice = { agent: 'claude', model: 'test-claude', effort: 'high' }
   const created = await active.post(sessionsPath(OUTER_ORG, OUTER_WORKSPACE), {
@@ -103,7 +73,7 @@ it('keeps service storage through header Restart and the automatic software rest
   })
   expect(created.status).toBe(201)
   const sessionId = string(record(record(await created.json()).session).id)
-  await closeSockets(replacement.socket)
+  await closeSockets(runner.socket)
   const sent = await active.post(
     sessionPaths.messages(OUTER_ORG, OUTER_WORKSPACE, sessionId),
     {
@@ -114,9 +84,42 @@ it('keeps service storage through header Restart and the automatic software rest
     },
   )
   expect(sent.status).toBe(202)
+  return current
+}
+
+it('keeps service storage through the automatic software restart', async () => {
+  const active = (fixture = await servicesFixture(bundle))
+  const current = await awayWhileMessageWaits(active)
   await active.actor().advanceStartAlarm(DEVICE_TEST_NOW + 180_000)
   expect(
     active.boat.commands.filter((command) => command === RESTART_COMMAND),
-  ).toHaveLength(2)
+  ).toHaveLength(1)
   expect(await savedCatalogue(active)).toEqual(current)
+})
+
+it('keeps service storage through a failed automatic software restart', async () => {
+  const active = (fixture = await servicesFixture(bundle))
+  const current = await awayWhileMessageWaits(active)
+  active.boat.beforeCommand = async (command) => {
+    if (command === RESTART_COMMAND) active.boat.synchronousExitCode = 1
+  }
+  await active.actor().advanceStartAlarm(DEVICE_TEST_NOW + 180_000)
+  expect(await active.actor().readLifecycle()).toMatchObject({
+    state: 'error',
+    error: { code: 'restart_failed' },
+  })
+  expect(await savedCatalogue(active)).toEqual(current)
+})
+
+it('keeps each service and its record through a stop that keeps memory', async () => {
+  const active = (fixture = await servicesFixture(bundle))
+  const runner = await active.connect()
+  runner.document('services.report.part', 'report', snapshot)
+  await runner.fence()
+  const before = await savedCatalogue(active)
+  expect(before).not.toEqual([])
+  await markSandboxMemory(active.env.DB, OUTER_WORKSPACE, Date.now())
+  await active.actor().lifecycleStopped()
+  await runner.closed
+  expect(await savedCatalogue(active)).toEqual(before)
 })

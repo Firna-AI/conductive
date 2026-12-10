@@ -104,6 +104,11 @@ The [mockup catalogue](../mockups/catalogue.md) draws the wake at
   as [The stop](stop-and-resume.md#the-stop) says.
 - A stop of the cloud computer ends a running turn as stopped. A turn that
   waits to run does not end then, so its watch waits for its real end.
+- A memory stop also ends a running turn as stopped, such as a backstop of
+  the provider during a turn. The watch of that turn sends its one wake at
+  that stop. It sends no second wake, also after the memory resume.
+- [Memory stops and cold stops](stop-and-resume.md#memory-stops-and-cold-stops)
+  says what happens to such a turn at the memory resume.
 - Archive of the watched workspace and a suspension of its owner also end
   its running turns as stopped. Their watches still send their wakes. The
   wake starts no work in the watched workspace.

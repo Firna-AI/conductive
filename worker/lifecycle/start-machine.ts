@@ -24,6 +24,12 @@ import type {
 import type { StartCall } from './start-guard'
 import { workspaceAutoStopSeconds } from './idle-stop'
 import { RESTORE_POLL_MS } from './durable-types'
+import type { KeptMemory } from './memory-resume'
+import {
+  chooseResumeMode,
+  machineStep,
+  settleReadyMachine,
+} from './resume-mode'
 
 export async function advanceStartMachine(
   env: AppEnv,
@@ -37,11 +43,17 @@ export async function advanceStartMachine(
 ): Promise<{
   phase: WorkspaceMachinePhase
   environmentCiphertext: string | null
+  keptMemory?: KeptMemory
   markRestoreEnded?: boolean
   restorePollAt?: number
 } | null> {
   const sandboxId = row.sandboxId
   if (job.phase === 'machine') {
+    if (job.kind === 'resume' && job.resumeMode === undefined) {
+      // Before the token renews, because a revoked token boots cold.
+      job.resumeMode = await call(() => chooseResumeMode(env.DB, job))
+      await storage.update(job)
+    }
     await ensureWorkspaceToken(
       env,
       job.workspaceId,
@@ -67,19 +79,15 @@ export async function advanceStartMachine(
       return { runtimeEnv, locations }
     })
     job.repositoryLocations = locations
-    await endpoint.lifecycleStep(
-      job.kind === 'create' ? 'image' : 'disk',
-      job.kind === 'create'
-        ? 'Starting from the newest image'
-        : 'Resuming with your files as you left them',
-      'running',
-    )
+    const step = machineStep(job)
+    await endpoint.lifecycleStep(step.id, step.label, 'running')
     if (!sandboxId) {
       await call(async () => {
         await recordRunningEnvironment(
           env.DB,
           job.workspaceId,
           job.environmentCiphertext,
+          'cold',
         )
         await requireActiveStartUsers(env.DB, job)
       })
@@ -113,17 +121,20 @@ export async function advanceStartMachine(
       if (status === 'error') throw new WorkspaceStartError(null)
       if (status === 'starting' || status === 'stopping') return null
       if (status === 'stopped') {
+        const mode = job.resumeMode ?? 'cold'
         await call(async () => {
           await recordRunningEnvironment(
             env.DB,
             job.workspaceId,
             job.environmentCiphertext,
+            mode,
           )
           await requireActiveStartUsers(env.DB, job)
           await provider.resume(
             sandboxId,
             runtimeEnv,
             await workspaceAutoStopSeconds(env.DB),
+            mode,
           )
         })
       }
@@ -162,13 +173,18 @@ export async function advanceStartMachine(
     }
     if (job.kind === 'create')
       await call(() => releaseImageLease(env.DB, job.orgId, job.workspaceId))
-    await endpoint.lifecycleStep(
-      job.kind === 'create' ? 'image' : 'disk',
-      job.kind === 'create'
-        ? 'Starting from the newest image'
-        : 'Resuming with your files as you left them',
-      'completed',
+    const settled = await call(() =>
+      settleReadyMachine({
+        env,
+        now: dependencies.now(),
+        provider,
+        sandboxId,
+        providerAccount: row.providerAccount,
+        job,
+      }),
     )
+    const step = machineStep(settled)
+    await endpoint.lifecycleStep(step.id, step.label, 'completed')
     const diskLine = configuredProviderAccount(
       env,
       row.providerAccount,
@@ -177,6 +193,7 @@ export async function advanceStartMachine(
       phase:
         job.afterReadyPhase ?? (job.kind === 'create' ? 'fetch' : 'startup'),
       environmentCiphertext: job.environmentCiphertext,
+      keptMemory: settled.keptMemory,
       markRestoreEnded: Boolean(diskLine) && machine.hydrated !== false,
       restorePollAt:
         diskLine && machine.hydrated === false

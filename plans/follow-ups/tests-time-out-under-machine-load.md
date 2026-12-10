@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-08, from the branch `calummoore/chat-title-rename`, where several agents ran tests, a mockup build, and Chrome on one machine at the same time.
-- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, and `worker/lifecycle/image-lease-builds.test.ts`.
+- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, `worker/lifecycle/image-lease-builds.test.ts`, and `worker/lifecycle/restore-watch.test.ts:106`.
 - **Reason:** The original branch changed none of the first five tests. Each passed alone and in two complete gate runs.
 
 - **Source:** Implementation. **Category:** Test.
@@ -283,6 +283,14 @@
   lists and closes member previews through the real workspace".
   Those two failures are flaky. Native runtime delays are suspected, but
   the blocked awaits and the cause remain unknown.
+- On 8 and 9 December 2026, on the branch `calummoore/instabox-sandbox-provider-2bkv`, a complete gate with 4 workers on a 4-CPU, 8 GB machine failed 16 tests in 8 Worker files with "Test timed out in 15000ms.", among them `worker/lifecycle/continue.test.ts`, `worker/lifecycle/requested-build.test.ts`, and `worker/lifecycle/workspace-publication-retry.test.ts`. All 8 files passed alone, 38 of 38. On the same 28 slow tests, the branch took 92.3 s and `origin/main` took 94.3 s. With 2 workers, only `worker/lifecycle/disk-retention.test.ts` timed out. A reviewer counted its work: the branch adds 45 of 1,319 D1 statements and no provider call, and both trees time out above a load of about 2.5.
+- On 9 December 2026, the second review round of the branch
+  `calummoore/instabox-sandbox-provider-2bkv` ran Worker tests on a
+  machine with a load average near 7. `worker/lifecycle/restore-watch.test.ts`,
+  "ends the foreground watch at stop and marks a restored disk during
+  retention", timed out once. It passed on a rerun and alone. The branch
+  had changed that test file, so a slower test is a possible cause too.
+  Machine load is suspected, and the cause is unknown.
 - **Problem:** These tests depend on wall-clock time limits, so a busy machine can fail them with no defect in the code.
 - **Impact if no action:** A slow CI runner or a busy developer machine can fail the gate now and then, and a person must rerun it.
 - **Root question:** How do these tests stay correct on a slow or busy machine?
@@ -298,6 +306,7 @@
 - **Related:**
   - `plans/follow-ups/worker-suite-timeouts.md` records more full-suite timeouts of the same class, including some of the same tests in `worker/lifecycle/disk-retention.test.ts`. It also records the timeout in `worker/chat/integration/failed-first-start-retry.test.ts` on 1 December 2026. Both items suspect machine load as a cause. The task to find the source can settle the options here.
   - `plans/follow-ups/disk-retention-time-limit-timeout.md` records the same timeout of `worker/lifecycle/disk-retention-time-limit.test.ts` that this item records on 16 November 2026. Its task is to find the slow steps of that test.
+  - On 9 December 2026, the final complete gate of the same branch, with 2 workers at a load near 3.5, failed 13 tests in 12 files with "Test timed out in 15000ms.": `worker/app-api/default-agent-logins.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/features/continue-routes.test.ts`, `worker/lifecycle/create-retry.test.ts`, `worker/lifecycle/disk-retention-time-limit.test.ts` (2 tests), `worker/lifecycle/image-lease-builds.test.ts`, `worker/lifecycle/memory-resume-start.test.ts`, `worker/lifecycle/repository-capture.test.ts`, `worker/merge-queue/restack-events.test.ts`, and three more files. All 12 files passed on rerun, 23 of 23. `memory-resume-start.test.ts` takes 1 to 2 s alone.
   - `plans/follow-ups/watch-resume-test-timeout.md` records another 15-second timeout in a full run, with a possible shared cause.
   - `plans/follow-ups/sandbox-runner-cpu-load.md` records Worker suite timeouts in 140 files under the CPU load of the sandbox runner, which is one kind of the machine load here.
   - `plans/follow-ups/polling-wait-deadline-lint.md` has the same cause: a wait with a time limit can fail on a slow or busy machine although the code is right.

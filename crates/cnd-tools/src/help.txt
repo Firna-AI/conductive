@@ -174,7 +174,8 @@ conductive services restart --name TEXT [--request-id ID]
 conductive services logs --name TEXT
 
 Services act only on this cloud computer. They need no workspace token or active turn.
-A service runs outside every turn until Stop, its own end, or the computer stop.
+A service runs outside every turn and keeps running after the agent replies.
+It runs until its Stop, the end of its own process, or a stop of the cloud computer that ends every program.
 It survives a restart of the agent runner. It never keeps the computer running.
 Start uses this call's current folder and preserves the exact name and arguments.
 A running exact name returns its current command unchanged. Other states use the new definition.

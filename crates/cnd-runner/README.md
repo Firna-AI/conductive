@@ -83,7 +83,9 @@ A failed report releases that step before closing the socket.
 The CLI captures a monotonic start time on entry to `conductive runner`,
 before configuration and state loading. It shares one `StartupLog` across
 the runtime, file reporter, and report handler through `with_startup_log`.
-The service writes these four INFO lines to the journal once per process:
+The service writes these four INFO lines to the journal once for each
+process image. A memory resume and a newer release replace the process
+image in place, with the same process ID, so each writes the lines again:
 
 ```text
 The runner made its first connection. elapsed_ms=20
@@ -122,8 +124,9 @@ configuration at the new folder and branches and starts a new round in the
 same process. Agent processes keep running. The new round prepares the
 context folder, sends a full file report, and names the new folder in hello.
 The stream and the file revisions stay, so the Worker reads the first report
-of the new folder as a full replacement. A later restart or swap reads the
-start variables again, so the Worker sends the move again after that hello.
+of the new folder as a full replacement. A later restart, swap, or memory
+resume reads the start variables again, so the Worker sends the move again
+after that hello.
 
 The repository runs Git child processes with literal paths and cancellation.
 Comparisons preserve the real index and object store. Reads check the opened
@@ -176,8 +179,10 @@ The helper owns skill folder selection and the safe agent view.
 Failures warn and stop no start or turn. An unborn repository gives no
 skills and warns only when its state changes.
 Configuration reads the configured and trusted repository names and
-`CONDUCTIVE_SKILLS_RULES_FILE` once at service start. A missing, invalid,
-or different trusted name means untrusted. A valid configured name sends
+`CONDUCTIVE_SKILLS_RULES_FILE` once at each start of the runner program.
+A [memory resume](../../docs/protocol/startup-script-and-env-vars.md#a-memory-resume)
+starts the program again in place. A missing, invalid, or different trusted
+name means untrusted. A valid configured name sends
 `HelperOptions.org_skills` to each agent start. It carries the repository
 names, the optional rules path, and the leased folder when one exists.
 The trust policy applies before the first copy completes. The helper reads
@@ -253,7 +258,9 @@ random stream ID for a missing file. Call `EventStore::load` once before
 sharing the store. An existing file supplies its saved stream ID.
 Give `SavedRunnerLink` a true file-server flag only after the listener binds.
 Give each `SavedRunnerLink` the process-start ID of the runner start.
-Make one random version 4 UUID when the program starts. Give that ID to
+Make one random version 4 UUID when the program starts, or keep the valid
+ID that a memory resume passes to the relaunched program, as the
+[cnd-cli README](../cnd-cli/README.md#memory-resume) says. Give that ID to
 each later link of the same program. Never save it in the store.
 Give `RunnerCore` the loaded store, link, clock, a `CommandHandler`, and a
 `ReleaseReadiness` port. `NoUpdates` disables swaps for other embeddings.
@@ -359,7 +366,7 @@ and connection drops. It does not run the Worker.
 - [tasks.rs](src/services/tasks.rs): observes actual service state and dispatches controls and complete log reads independently.
 - [sender.rs](src/services/sender.rs): sends typed documents in byte-aware parts on their captured connection generation.
 - [services.rs](src/link/services.rs): rejects stale or unnegotiated private replies without numbered storage.
-- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once per process.
+- [startup_log.rs](src/startup_log.rs): `ProcessStartupLog` records the four startup measurements once for each process image, and `has_welcomed` gives its first welcome to the `status` reply of the CLI's local runner socket.
 - [update.rs](src/update.rs): `ReleaseReadiness` supplies local release conditions for an idle swap.
 - [relocation.rs](src/relocation.rs): `RepositoryFolders` checks a repository move and refuses unknown folders.
 - [handler.rs](src/engine/handler.rs): `AgentEngine` routes turns and Stop to independent session actors.

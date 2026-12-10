@@ -43,6 +43,7 @@ it('stores the masked restack label and uses a numbered pull request ref', async
       orgEnvironmentContext(OUTER_ORG),
       f.env.BOAT_KEY_ENCRYPTION_KEY,
     ),
+    'cold',
   )
   const session = await f.session()
   await f.start({ base: `release-${secret}`, basePullNumber: 4 })

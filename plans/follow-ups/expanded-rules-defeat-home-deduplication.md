@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 9.
-- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:80-85`, `runner/sdk-helper/src/providers/codex-skills.ts:72-95`, `runner/sdk-helper/src/providers/rules-file.ts:109-132`, `runner/sdk-helper/src/providers/rules-start.test.ts:82`, `runner/sdk-helper/src/providers/rules-start.test.ts:136`, `docs/protocol/org-skills-rules-file.md:238-239`, `docs/protocol/org-skills-rules-file.md:247-250`.
+- **Location:** `runner/sdk-helper/src/providers/claude-skills.ts:80-85`, `runner/sdk-helper/src/providers/codex-skills.ts:72-95`, `runner/sdk-helper/src/providers/rules-file.ts:109-132`, `runner/sdk-helper/src/providers/rules-start.test.ts:82`, `runner/sdk-helper/src/providers/rules-start.test.ts:136`, `docs/protocol/org-skills-rules-file.md:241-242`, `docs/protocol/org-skills-rules-file.md:250-253`.
 - **Reason:** The duplicate needs an old manual install whose text the expansion changes, and the known rules file holds no `@`.
 
 - **Terms:**
@@ -12,8 +12,8 @@
   - **Old manual install:** a copy of a skills repository in the cloud computer, such as `~/.futex/skills`, with home rules files that link into it. It does not follow new commits of the repository.
 - **Background:**
   - On 2026-11-28, Cal chose that each agent follows the org rules file and the home rules files (rules file decision 4 A). For Codex, the runner joins them in one `AGENTS.md`.
-  - `docs/protocol/org-skills-rules-file.md:238-239` says that Claude reads its home rules files, such as `~/.claude/CLAUDE.md`, as it does without an org rules file.
-  - When an org text and a home text are the same, each agent gets one copy, because an old manual install can link the same file, and a second copy costs context in each turn. That was the agent's design call of 2026-11-28. `docs/protocol/org-skills-rules-file.md:247-250` states the rule in terms of the expanded org text.
+  - `docs/protocol/org-skills-rules-file.md:241-242` says that Claude reads its home rules files, such as `~/.claude/CLAUDE.md`, as it does without an org rules file.
+  - When an org text and a home text are the same, each agent gets one copy, because an old manual install can link the same file, and a second copy costs context in each turn. That was the agent's design call of 2026-11-28. `docs/protocol/org-skills-rules-file.md:250-253` states the rule in terms of the expanded org text.
   - A run of 2026-11-28 against Claude showed that Claude does not remove a duplicate text. The same line in `$CLAUDE_CONFIG_DIR/CLAUDE.md` and `~/.claude/CLAUDE.md` reached the model request twice.
   - `readOrgRules` (`runner/sdk-helper/src/providers/rules-file.ts:109-132`) returns only the expanded text. It puts the file text in place of each import inside the skills copy, and a backslash before each other `@`, such as a mention.
   - Claude: `prepareClaudeRules` writes no org file when `org === home.text` (`runner/sdk-helper/src/providers/claude-skills.ts:80-85`). Claude then reads `~/.claude/CLAUDE.md` by its own search of the parent folders of the repository folder.
@@ -33,7 +33,7 @@
     - For Claude, the selection leaves out an equal `~/.claude/CLAUDE.md` with `claudeMdExcludes`, as in A.
     - Add a regression test with a mention and an import, beside the two tests of equal texts.
     - Update the rules at lines 238-239 and 247-250, so that they compare the source texts. This keeps their reason, one copy when a home file holds the same source, and it keeps rules file decision 4 A, because each agent still follows the text of both files once.
-    - Check the guide sentences at `src/marketing/docs/cloud-computer.md:278-281`, which restate lines 238-239, and both legal pages, as `CLAUDE.md` asks for a changed protocol fact.
+    - Check the guide sentences at `src/marketing/docs/cloud-computer.md:285-288`, which restate lines 238-239, and both legal pages, as `CLAUDE.md` asks for a changed protocol fact.
     - Effort: Medium.
   - **C.** Compare the source text before expansion. On a match, Codex writes only the expanded org text. Claude gets no org file and reads the home file, as today for equal texts. Cost: Claude follows no import of the home file that leaves the repository folder, so Claude loses the imported text. Effort: Small.
 - **Left out:**

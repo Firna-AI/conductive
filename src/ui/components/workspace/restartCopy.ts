@@ -13,22 +13,27 @@ export const restartableStates: ReadonlySet<ActivityStatus> = new Set([
 ])
 
 /**
- * The words of Restart in the header state menu. Restart restarts the agent
- * runner and the preview relay of the cloud computer, after it downloads
- * the newest software. The commands that agents started end with the
- * runner. The services and the shells of the terminals keep running, but
- * an open terminal tab disconnects until the agents are back.
+ * The words of Restart in the header state menu.
+ * Restart restarts the whole cloud computer cold: it ends every program,
+ * service, terminal command, and agent turn, installs updates, and starts
+ * the computer again with its files. The chat stays. It always asks first,
+ * because it ends programs for every member of the workspace. The words say
+ * what it does to this computer, so they stay true on every computer.
  */
 export const restartCopy = {
   menuLabel: 'Cloud computer',
   item: 'Restart',
-  note: 'Restarts the agents and the port previews, and installs updates. Services keep running.',
-  confirmTitle: 'Stop the agent and restart?',
+  note: 'Ends every program and service, installs updates, then starts the cloud computer again with your files.',
+  confirmTitle: 'Restart the cloud computer?',
   confirmBody:
-    'An agent is working. Restart stops its turn and the commands that agents started. Services and the commands in the terminals keep running.',
+    'It ends every program, service, and terminal command, and any agent turn, for everyone in this workspace. Your files and chat stay.',
   confirmAction: 'Restart',
   updateCheckFailed: "Couldn't check for updates.",
   updateCheckFailedBody: 'The restart uses the installed software.',
-  failedToast: "Couldn't restart.",
+  /** The title of the toast of a Restart that the app refused or that failed. */
+  failedToast: "Couldn't restart the cloud computer.",
+  /** A failed automatic restart, which restarts only the app's software. */
   failed: "The software didn't restart. Try again.",
+  /** A failed Restart, which restarts the whole cloud computer. */
+  computerFailed: "The cloud computer didn't restart. Try again.",
 } as const

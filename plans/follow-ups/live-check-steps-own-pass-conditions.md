@@ -1,0 +1,32 @@
+# Live check steps decide their own pass
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-09, from branch `calummoore/instabox-sandbox-provider-2bkv`, the wider fix of finding 313 of round 2 of its review.
+- **Location:** `LiveReport.step` in `image/instabox/live-report.ts:29-53`, the 16 steps in `image/instabox/live-main.ts:77-148`, their checks in `image/instabox/live-*.ts`, and the step list in `image/instabox/live-check.md` under "Steps".
+- **Reason:** The branch fixed the three steps that could pass without their main action, and a change of the step runner reaches every step of a check that needs a real Instabox key to run.
+
+- **Terms:**
+  - **Live check:** The operator script `node image/live-check.mjs --provider=instabox`. It drives the real Instabox adapter against a real Instabox account, step by step, and writes the facts of each step to a summary.
+  - **Step runner:** `LiveReport.step`. It runs one step, records its facts, and marks the step failed only when the step throws.
+- **Background:**
+  - Each step of the Instabox live check records facts, such as the free room of a disk or the exit code of a build. `live-check.md` says what each step proves.
+  - The step runner counts a step as passed when it throws nothing. So each step must throw by itself when its main action did not happen.
+  - The review of the branch found three steps that could pass without their main action. `fullRoot` and `fullData` ignored whether the disk filled, because the fill command ended with `; true`. `heavyBuild` passed on a fallback CPU load when `cargo install` failed. A saved run of 8 December 2026 passed with the fallback build.
+  - The same review found that the script of `installLocalRelay` in `image/instabox/live-upload.ts` had no `set -e`, so a failed install command did not fail the step.
+  - The branch fixed these steps in `image/instabox/live-load.ts` and `image/instabox/live-upload.ts`. A disk step now fails when the fill leaves 64 MiB or more free, the build step fails when the build fails, and the relay install stops at its first failed command.
+  - An earlier fix on the same branch made the preview step fail on proxy facts that it had only recorded: the app saw the port cookie, or the request on the network path lost its `Authorization` header (`networkSawAuthorization`). `image/instabox/live-preview.ts:165-180` holds that check as a list of named checks, each a boolean and a name, and throws when one is false.
+- **Problem:** Each step still owns its pass condition as an ad hoc throw. A new or changed step that only records a fact passes, and no review rule or check finds it.
+- **Impact if no action:** A later step can pass the live check without the action that `live-check.md` promises, and an operator trusts a provider fact that nobody proved.
+- **Root question:** How does each live check step fail when it did not do the action that its name and `live-check.md` promise?
+- **Options:**
+  - **C.** The step runner owns each pass condition. Each step returns its facts and a list of named checks, each a name and a boolean. `LiveReport.step` fails the step when any check is false, and records the names of the failed checks in the summary. `live-check.md` names the checks of each step. Move the existing throws of the 16 steps into checks. Effort: Medium.
+- **Left out:**
+  - The direct fixes of the review, a check in each of the three steps, and a note that the steps only record facts. The branch applied the checks, and they leave each later step to its own throw. This item keeps the letter C that the review gave its wider fix.
+  - A review rule only, because a reviewer missed the three steps once.
+  - A test of each step with a fake provider, because the steps exist to measure the real provider, and a fake answers what the test says.
+  - Only one structural approach is real: the place that runs the steps is the one place that can require a check from each.
+- **Wider fix:** C, because the runner then refuses a step that states no check.
+- **Previous examples:** `image/instabox/live-preview.ts:165-180`, which already uses named checks in one step. `image/instabox/live-load.ts`, where `fullRoot`, `fullData`, and `heavyBuild` could pass without their action, and `image/instabox/live-preview.ts`, where the preview step recorded two proxy facts and did not check them. `image/instabox/live-check.md` describes both.
+- **Recommendation:** C. One runner rule covers each step, also the next one.
+- **Action:** fix after merge, apply C, because it changes all 16 steps, and only a run with a real Instabox key checks the result.

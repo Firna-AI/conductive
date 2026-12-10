@@ -15,6 +15,15 @@ export const SANDBOX_STATES = [
 export type SandboxState = (typeof SANDBOX_STATES)[number]
 export type ProviderAllocationMode = 'active' | 'cleanup'
 
+/**
+ * How a stop treats the running programs, and how a resume treats the
+ * memory that a stop kept. `cold` ends every process at a stop, and boots
+ * from the disk at a resume. `memory` keeps the processes at a stop, and
+ * brings them back at a resume when the sandbox holds them. Only a provider
+ * whose kind keeps memory accepts a `memory` stop, as `keepsMemory` says.
+ */
+export type StopMode = 'cold' | 'memory'
+
 export interface Sandbox {
   id: string
   state: SandboxState
@@ -115,11 +124,12 @@ export interface SandboxProvider {
   ): Promise<SandboxFileRead>
   create(input: SandboxStart): Promise<Sandbox>
   get(sandboxId: string): Promise<Sandbox>
-  stop(sandboxId: string): Promise<Sandbox>
+  stop(sandboxId: string, mode: StopMode): Promise<Sandbox>
   resume(
     sandboxId: string,
     env: Record<string, string>,
     ttlSeconds: number,
+    mode: StopMode,
   ): Promise<Sandbox>
   fork(sandboxId: string, input: SandboxStart): Promise<Sandbox>
   delete(sandboxId: string): Promise<void>

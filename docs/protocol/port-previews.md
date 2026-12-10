@@ -153,7 +153,8 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   server that checks `Host`. Such a server works in a preview with no change
   to its repository (decision 218).
   [Port previews](terminal-previews-and-desktop.md#port-previews)
-  states the `Host` and the `Origin` that the server gets.
+  states the `Host` and the `Origin` that the server gets, and the port
+  credential of each provider, which no browser gets.
 - A workspace whose cloud computer has no running relay refuses previews.
   The user starts a new workspace after an admin runs Build computer.
 - The sandbox keeps port 7682 for the relay. A preview of port 7682 shows

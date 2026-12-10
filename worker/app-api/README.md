@@ -45,7 +45,9 @@ Add and remove take an empty JSON object. Re-order takes a target workspace ID i
 Each successful change returns 204.
 The workspace list gives the optional queue entry and its removal plan,
 GitHub write access for the viewer, and the saved GitHub base of an open
-pull request. Branch labels use the environment of each workspace start.
+pull request. Branch labels hide the secret values of each environment
+that the cloud computer of the workspace can still print, as
+[The resume](../lifecycle/memory-stops.md#the-resume) says.
 The [Continue route](continue.ts) starts a Continue job and reads its result in the real workspace object, as [Continue routes](../lifecycle/continue-routes.md) says.
 The [repository change route](repository-change.ts) starts a repository change and reads its result in the same way, as [Repository change](../lifecycle/repository-change.md#routes) says.
 `membersRoute` alone serves the org list and one org.
@@ -360,6 +362,8 @@ Restore refuses an expired window even when the cloud computer remains.
 Each archived workspace with a known Archive date also gets `archivedComputer`: the state of its cloud computer and the original Restore cutoff.
 The list and the lifecycle reads take both from [`archived-computer.ts`](../data/archived-computer.ts), in their own query.
 So a null `restoreUntil` does not mean that the cloud computer is deleted.
+Each stopped workspace also gets `programsKept`: whether its last stop kept the running programs for the next resume.
+The list and the lifecycle reads take it from `programsKeptColumn` of [`memory-data.ts`](../lifecycle/memory-data.ts), in their own query, so the list makes no read for each workspace.
 The request's effective app origin reaches each response constructor explicitly.
 Durable Object reads, Archive, and Restore receive that origin through their RPC arguments.
 The machine tools use the configured app origin instead.

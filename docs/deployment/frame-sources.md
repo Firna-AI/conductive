@@ -16,7 +16,8 @@ the desktop stream of a sandbox in such a frame.
   shows the stream host only as `<sandbox-desktop-host>`, and Boat
   generates it for each running sandbox. A list of exact hosts was
   rejected, because it fails for each new workspace.
-- A sandbox on E2B has no desktop stream, so E2B needs no entry.
+- A sandbox on E2B or Instabox has no desktop stream, so neither needs an
+  entry.
 - The wildcard also lets the pages of the app frame any other page on a
   Boat sandbox host, also a page of another Boat customer. To use this, an
   attacker first needs a way to put HTML into a page of the app.

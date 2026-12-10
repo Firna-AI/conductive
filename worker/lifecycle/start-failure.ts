@@ -21,11 +21,16 @@ import { markCreationFailed } from './creation-attempt-data'
 import { failAutomationWorkspaceStart } from '../automations/run-outcome-data'
 import { startTimeLimitReached } from './start-provider-retry'
 import { JobTimeLimit } from './job-time-limit'
-import { WorkspaceStartError, workspaceResumeRefused } from './workspace-start'
+import {
+  WORKSPACE_START_FAILED,
+  WorkspaceStartError,
+  workspaceResumeRefused,
+} from './workspace-start'
 import { providerRefusedResume } from './provider-retry'
 import { revokeWorkspaceToken } from './tokens'
 import { creationAdmissionResponse } from './creation-admission-response'
 import { detachFailedSandbox } from './failed-workspace-data'
+import { restartCopy } from '../../src/ui/components/workspace/restartCopy'
 
 export type ResumeStartFailure = (
   error: { code: string; message: string; log: null },
@@ -58,7 +63,12 @@ export function failedStartJob(
         cancelled: job.cancelled || suspended,
         failure: job.failure ?? {
           code: failure.code,
-          message: failure.message,
+          // A failed start of Restart names the restart, unless the failure
+          // has words of its own, such as a resume that the provider refuses.
+          message:
+            job.restart && failure.message === WORKSPACE_START_FAILED
+              ? restartCopy.computerFailed
+              : failure.message,
           status: failure.status,
           timeLimit: caught instanceof JobTimeLimit,
         },

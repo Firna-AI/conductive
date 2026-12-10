@@ -21,14 +21,15 @@ which sends the emails, from
 The words of the legal pages, of the page for an unknown address, and of
 the sign-in agreement are text without markup. `terms.ts` with
 `terms-service.ts`, `terms-work.ts`, and `terms-org.ts`, `privacy.ts` with
-`privacy-uses.ts`, `privacy-recipients.ts`, and `privacy-skills.ts`, and
-`legal-text.ts` hold them.
+`privacy-uses.ts`, `privacy-recipients.ts`, `privacy-images.ts`, and
+`privacy-skills.ts`, and `legal-text.ts` hold them.
 `terms.ts` takes its "The service" section from `terms-service.ts`, its
 "Your work" section from `terms-work.ts`, and its "Working in an org"
 section from `terms-org.ts`. `privacy.ts` takes
 its "What Conductive uses, and why" section from `privacy-uses.ts`, and
 its "Who gets your data" section from `privacy-recipients.ts`. It takes
-its "Org skills repositories" section from `privacy-skills.ts`.
+its "Image generation" section from `privacy-images.ts`, and its "Org
+skills repositories" section from `privacy-skills.ts`.
 `layouts/LegalPage.astro` and `components/RunningText.astro` build their
 HTML for the site. The mockups and the sign-in screen of the app render the
 same text with React. So every surface shows the same words.
@@ -94,10 +95,15 @@ Sources for the review:
   outside the EEA. Verify the provider's signed processing and transfer
   terms before describing a specific safeguard as applicable to Firna.
 
-The Privacy page describes both cloud computer providers as companies
-registered in the United States. It gives Boat's EU sandbox and snapshot
-locations without naming the provider. It does not name E2B's US region,
-because only test orgs run there. Before a real org runs on E2B, the page
+The Privacy page describes Boat and E2B as companies registered in the
+United States. It gives Boat's EU sandbox and snapshot locations without
+naming the provider. It does not name E2B's US region, because only test
+orgs run there. It does not describe Instabox, the third provider. Instabox
+names no region, and its company, its data processing agreement, and its
+subprocessors are not confirmed. Only test orgs run on it, and its weight
+stays at zero until the page names them, as
+[Before a real org runs on Instabox](../../docs/sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox)
+says. Before a real org runs on E2B, the page
 names the United States and the protection of the transfer from the UK,
 as [Regions](../../docs/protocol/provider-accounts.md#regions) says. The
 page does not promise that every provider operation stays in the EU. It

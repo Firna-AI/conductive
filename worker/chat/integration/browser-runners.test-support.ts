@@ -122,7 +122,7 @@ export function browserRunners(fixture: OuterRuntime) {
         fixture.env,
         fixture.boat.fetch,
         workspace.providerAccount,
-      ).stop(workspace.sandboxId)
+      ).stop(workspace.sandboxId, 'cold')
       runtime.agent.stop()
       await runtime.transport.stop()
       return {

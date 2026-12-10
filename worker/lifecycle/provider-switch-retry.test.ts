@@ -137,12 +137,15 @@ it('resumes an existing workspace on its stored account after the org switches',
   )
     .bind('boat-second', org.id)
     .run()
-  await stopWorkspaceSandbox({
-    env: runtime.env,
-    dependencies: runtime.dependencies,
-    orgId: org.id,
-    workspaceId: id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: runtime.env,
+      dependencies: runtime.dependencies,
+      orgId: org.id,
+      workspaceId: id,
+    },
+    'cold',
+  )
   await runtime.workspace(id).lifecycleStopped()
   const requestCount = boat.server.requests.length
   expect(
