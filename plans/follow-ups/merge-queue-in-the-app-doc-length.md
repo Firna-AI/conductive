@@ -16,5 +16,6 @@
 - **Left out:** A new length lint for Markdown, because it is a new gate that needs the user.
 - **Wider fix:** None.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/image-tool-docs-over-length.md`: the same problem for three other docs, with the same kind of fix. One branch can split them all.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A.

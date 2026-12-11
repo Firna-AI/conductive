@@ -22,6 +22,6 @@
 - **Left out:** A limit on the controls hides the mismatch and keeps the wrong wiring. One wiring change fixes the problem.
 - **Wider fix:** None beyond A. A takes the coverage from the workspace state.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/mockup-mention-data-missing-paths.md` and `plans/follow-ups/mockup-tree-readers-one-coverage.md` have the same code. No options conflict.
+- **Related:** `plans/follow-ups/mockup-mention-data-missing-paths.md` and `plans/follow-ups/mockup-tree-readers-one-coverage.md` have the same code. No options conflict. `plans/follow-ups/archived-turn-end-chips-mockup-gap.md` is the same class: a mockup chat or chip that does not follow a workspace with no tree.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the wiring is on `main` and is outside the scope of the change that found it.

@@ -1,0 +1,33 @@
+# Archived turn end chips: no press rule
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-11, from branch `calummoore/store-chat-images-locally-muem`, found while its mockups drew an archived chat. A fresh check on the same day split it off an item about Markdown links to files in an archived chat, which the same branch then fixed in the mockups.
+- **Location:** `docs/mockups/src/components/chat/TurnFileChip.tsx:25-29`, the chip of the mockups. `src/shell/workspace/files/chat-files.tsx:176` and `src/chat/components/TurnEnd.tsx:43`, the app. `docs/protocol/chat-and-events.md:87`, `docs/protocol/temporary-tabs.md:78-79` and `:147-150`, and `docs/protocol/workspace-life.md:199`, the rules near the gap.
+- **Reason:** The difference was already on `origin/main` before this branch, and this branch changed no part of the turn end.
+
+- **Terms:**
+  - **Turn end:** the line at the end of a finished turn of an agent, with its duration and a chip for each file that the turn changed. The runner sends the changed files with the turn, so they do not come from the file lists.
+  - **Diff page:** the mockup page of the diff tab of one file, `paths.diff` in the mockups.
+  - **Read-only workspace:** an archived workspace, or a workspace of a suspended org. Its chat takes no messages.
+- **Background:**
+  - `docs/protocol/chat-and-events.md:87` says that a finished turn ends with its duration and the files that it changed. `docs/protocol/temporary-tabs.md:78-79` says that a press on such a chip opens the diff of that file.
+  - `docs/protocol/temporary-tabs.md:147-150` says that a read-only workspace uses the same rules for a press. `docs/protocol/workspace-life.md:199` says that an archived workspace has no file lists and no tools. No rule says what a press on a turn end chip does in an archived workspace, where the cloud computer does not run.
+  - The app draws such a chip in an archived workspace, but it opens nothing. `useChatFiles` returns no `onOpenDiff` there (`src/shell/workspace/files/chat-files.tsx:176`, and line 171 on `origin/main`). So `FileChip` draws a plain chip, not a button (`src/chat/components/TurnEnd.tsx:43`).
+  - The mockups draw the same chip in an archived workspace, and a chip of a file with a drawn diff links to the diff page (`TurnFileChip.tsx:25-29`, the same on `origin/main`). The history conversation of the archived pages, such as `app/archive`, ends a turn with `AddressForm.tsx`, whose chip has a drawn diff (`docs/mockups/src/fixtures/autocompleteTurn.ts:89` and `docs/mockups/src/fixtures/files.ts:137-143`).
+- **Problem:** In an archived workspace, a turn end chip of the mockups opens the diff page, while the same chip of the app opens nothing. No rule settles which side is right, so this is a spec gap.
+- **Impact if no action:** The visual spec and the app disagree for archived chats, so a later change can "fix" the wrong side.
+- **Root question:** What does a press on a changed file of a turn end do in an archived workspace?
+- **Options:**
+  - **A.** Record the app as the rule: the chip shows and opens nothing in an archived workspace, because no diff can load while its cloud computer does not run. The mockup chip draws a plain chip when the chat has no tree. It reads that through `useChatTree` (`docs/mockups/src/components/chat/chatTree.tsx:21`), whose context `docs/mockups/src/screens/workspaceChat.tsx:56` sets from the `tree` value of each chat screen. Add one sentence to `docs/protocol/temporary-tabs.md`. The risk is that a member presses a chip and nothing happens. Effort: Small.
+  - **B.** Record the mockups as the rule: the chip opens the diff tab also in an archived workspace. The app then opens a diff tab that cannot load until Restore, and that tab needs a new waiting state. Effort: Medium.
+  - **C.** Show the changed files as plain names, not chips, in an archived workspace, in the app and in the mockups, with one sentence in `docs/protocol/chat-and-events.md`. The list then looks different from the list of a stopped workspace. Effort: Medium.
+  - **D.** Keep a copy of the diff of each changed file at the turn end, so that the chip opens it in every state. It needs new storage, a new route, and a deletion rule, as stored pictures have. Effort: Large.
+- **Left out:** Change nothing, because the spec and the app then keep disagreeing, and no rule says which side a later change must follow.
+- **Wider fix:** None, because the `mockups` skill already says that mockups "stay aligned with the implementation at all times", and the problem is one missing rule, not a class.
+- **Previous examples:** `plans/follow-ups/mockup-mention-states-ignore-no-tree.md`: a mockup state that ignores a workspace with no tree.
+- **Related:**
+  - `plans/follow-ups/mockup-mention-states-ignore-no-tree.md`: the same class, a mockup state that ignores a missing tree.
+  - `plans/follow-ups/mockup-tree-readers-one-coverage.md`: its option B gives every mockup reader of the file tree one coverage through a context, and it already counts a chat without a tree as one coverage. Option A here makes `TurnFileChip` read the same no-tree context. So the branch that runs second must follow the other: B must keep the plain chip of A, or A must read the coverage of B.
+- **Recommendation:** A. The app has shown it since before this branch, and it is the smallest change that gives the press a rule.
+- **Action:** decide after merge, because each option adds a rule at a boundary that no requirement covers, and decides which side of a mockup and product mismatch is right.

@@ -53,6 +53,7 @@
   - `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: work that waits for this fix. Its option B makes each open file and diff read again after a full list. Those reads hide a newly used value only after this fix.
   - `plans/follow-ups/diff-read-loads-whole-changes-list.md`: the same code, the diff branch of `createFilesHandler`. Make the second change on top of the first.
   - `plans/follow-ups/file-reads-have-no-time-limit.md` and `plans/follow-ups/file-reads-after-access-ends.md`: the same code in the diff and file branches of `createFilesHandler`. No options conflict. Make the second change on top of the first.
+  - `plans/follow-ups/protocol-state-doc-length.md`: the same doc. Its option B would move "The exact-copy filter" of `docs/protocol/secret-requests.md` to a new page, so the branch that runs second puts its text on the right page. Its recommended option A leaves that section in place.
   - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/start-step-branch-labels-unmasked.md`: a shared fix. That item labels the start steps with the secret env vars of the starts since the last cold boot only. With B here, label them with the one filter reader too.
 - **Recommendation:** B. One filter reader for each screen label hides the used values on every screen of a workspace, and a new label cannot miss them. A alone fixes only the file and diff pages.
