@@ -167,18 +167,20 @@ does not show which input supplies each account.
    After the deploy, check Workers Logs for a new
    `provider_accounts_invalid` warning. A wrong `domain` or `orgId` gives
    that warning. Correct any warning before you continue.
-3. Make a new key in the same provider account, and set it as
-   `SANDBOX_PROVIDER_KEY_<ID>`.
-4. Start or resume a workspace of a test org on the account. When it
-   fails, delete the key secret. The Worker then uses the key of the
-   combined secret again.
-5. Do steps 2 to 4 for each expected account other than `boat`. Then
-   check that the settings hold a complete entry, and that the secrets of
-   the Worker hold a key secret, for each of them.
+3. Check Variables and Secrets for `SANDBOX_PROVIDER_KEY_<ID>`. Keep the
+   binding if it exists. Otherwise, make a new key in the same provider
+   account and set it as that secret.
+4. Start or resume a workspace of a test org on the account. If the test
+   fails, keep the combined secret. To restore the previous key setup,
+   remove only a key secret that you added in step 3.
+5. Do steps 2 to 4 for each expected account other than `boat`. Check
+   Workers Logs for `provider_accounts_invalid` during the tests. Verify
+   that every account has complete settings and a working key secret.
 6. Only then delete `SANDBOX_PROVIDER_ACCOUNTS`. Check that the Providers
    tab lists each expected account, and run the test of step 4 again for
    each one.
-7. Revoke each old key at its provider.
+7. At the provider, revoke only the combined keys that step 3 replaced.
+   Verify that any image build that used one has its own working key first.
 
 You can keep the combined secret during migration. Delete it only after
 each account has been moved and verified.

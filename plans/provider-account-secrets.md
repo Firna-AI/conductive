@@ -64,9 +64,11 @@ Depends on: 1, 2
 - [x] Run the targeted tests, smoke check, and complete gate.
       Evidence is under `.context/provider-account-secrets/`.
 - [x] Align the setup guide with independent fallback for settings and keys.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete diff against `origin/main` with the
       `implementation-review` skill. Apply the fix rule.
+- [x] Preserve working keys in the migration guide. Link the E2B
+      instructions to the separate build and Worker key procedures.
 - [ ] Delete this plan.
 - [ ] Open the pull request. Include the decision, design calls, a
       permalink to the plan, and the rollout follow-up.

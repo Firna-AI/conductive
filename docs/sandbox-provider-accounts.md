@@ -84,12 +84,12 @@ region, and can change their place over time.
    snapshots. Keep other E2B work in other projects.
 2. Ask E2B support for the settings that
    [Before a real org runs on E2B](#before-a-real-org-runs-on-e2b) lists.
-3. Make an API key of that project.
-4. Build the E2B template of the app in that project, and note its ID.
-5. Set the key as the Worker secret `SANDBOX_PROVIDER_KEY_E2B`, as
-   [Set the inputs in Cloudflare](deployment/provider-settings-and-keys.md#set-the-inputs-in-cloudflare)
-   says.
-6. Add the `e2b` entry to the Worker variable `SANDBOX_PROVIDER_SETTINGS`:
+3. Use a build key from the E2B project to
+   [build the template](../image/e2b/README.md#build-the-template).
+   Note the template ID.
+4. Follow [Add an account](deployment/provider-settings-and-keys.md#add-an-account).
+   Use `SANDBOX_PROVIDER_KEY_E2B` for the dedicated Worker key. Add this
+   entry to `SANDBOX_PROVIDER_SETTINGS`.
 
    ```json
    { "e2b": { "kind": "e2b", "domain": "e2b.app", "templateId": "<template ID>" } }
@@ -106,7 +106,7 @@ region, and can change their place over time.
 - `domain` is the domain of the cluster of the project: `e2b.app` for
   E2B's default cluster. Another cluster has its own domain, which E2B
   gives with the cluster. `templateId` is the ID of the template of the
-  fourth step.
+  third step.
 - The key never goes to the browser, into a sandbox, into a log, or into a
   saved snapshot, as
   [The app's E2B key](protocol/isolation.md#the-apps-e2b-key) says.
