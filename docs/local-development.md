@@ -68,7 +68,7 @@ Worker needs two values to start cloud computers on Boat:
 | `BOAT_API_KEY` | An API key for the app's Boat organization, and the only Boat credential. It is a secret. |
 | `BOAT_ORG_ID` | The ID of the app's Boat organization. It is not a secret. The Worker names it on every Boat call. |
 
-[The app's Boat account](../worker/sandbox/README.md#the-apps-boat-account)
+[The app's Boat account](../worker/sandbox/app-accounts.md#the-apps-boat-account)
 says how to make the key. Put both values in `.dev.vars` to start real cloud
 computers in local development. In a deployment, `BOAT_API_KEY` is a
 Worker secret, and `BOAT_ORG_ID` is a variable in the settings of the

@@ -13,7 +13,7 @@
 - **Background:**
   - Current requirements, from the repository on 9 November 2026:
     - Every sandbox and every saved snapshot of every org runs in the app's own Boat account. All orgs share the limits of its plan, as the "Boat" section of `docs/architecture.md` says.
-    - The runtime and the docs require a Boat organization that holds only the app's work, as "The app's Boat key" in `docs/protocol/access-and-security.md` and "The app's Boat account" in `worker/sandbox/README.md` say.
+    - The runtime and the docs require a Boat organization that holds only the app's work, as "The app's Boat key" in `docs/protocol/provider-keys.md` and "The app's Boat account" in `worker/sandbox/app-accounts.md` say.
     - A new account waits for app access. An operator approval, an invite code, a referral code, or an org invitation lets the person in, as `docs/protocol/waitlist.md` says. A user with app access has no limit on cloud computers, because the product is free with no limits for each user.
     - The app's own work also uses starts: the first build of each new org, the daily refresh of each org, a refresh after a push at most every 30 minutes, and the restart near day 14 that keeps a stopped disk.
   - Boat figures as recorded on 9 November 2026. Nobody checked them again. Boat's limits and pricing pages are <https://docs.boat.dev/limits> and <https://docs.boat.dev/pricing>.
