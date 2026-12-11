@@ -1,0 +1,574 @@
+# Speak a message in the composer
+
+Status: Active. On branch `calummoore/voice-recording-chat-input-fovk`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+
+A member types each chat message to the agent. On 18 November 2026 Cal
+asked for a voice recording option in the chat input, "so we can record
+rather than type". A brainstorm on the same day found eight approaches and
+kept four. On 11 December 2026 Cal chose option C of dictation decision 1:
+the page records the voice, the Worker turns it into text with Workers AI,
+and the text goes into the message field. The member reads and edits the
+text, then sends it as a typed message. Cal also chose to allow the
+microphone in the Mac app for its own page only (dictation decision 2 B),
+and a cap of five minutes on each recording (dictation decision 3 A).
+
+The change adds a Dictate button to the chat composer and to both New
+workspace composers, on computers and phones. It adds one Worker route that
+turns a recording into text, and the microphone permission of the Mac app.
+It does not cover live text while the member speaks, push-to-talk, a
+keyboard shortcut, a language setting, an audio file sent to the agent, or
+a voice conversation with the agent. The system dictation of the operating
+system keeps working in the field beside the button.
+
+Contract owners:
+
+- A new protocol doc, `docs/protocol/dictation.md`, which Milestone 2
+  adds.
+- [Desktop commands](../docs/protocol/desktop-commands.md), for the
+  permissions of the Mac app.
+- [Access and security](../docs/protocol/access-and-security.md), for the
+  byte limit of the new route.
+- [Models](../docs/deployment/models.md), for the transcription model.
+- The [chat README](../src/chat/README.md),
+  [The message field](../src/chat/message-field.md), and the
+  [Mac app README](../desktop/README.md).
+- The [mockup catalogue](../docs/mockups/catalogue.md).
+- The Privacy page in `src/marketing/privacy.ts` and its parts, and the
+  guides `src/marketing/docs/sessions-and-chat.md` and
+  `src/marketing/docs/mac-app.md`.
+
+## Terms
+
+- **Dictation:** the flow of this change. A member records a message, the
+  app turns the voice into text, and the text goes into the message field.
+- **Recording:** the audio of one dictation, from the press of Dictate to
+  Stop. The page holds it in memory only.
+- **Transcription:** the text that the model writes from a recording.
+- **Workers AI:** the AI model service of Cloudflare. The Worker reaches it
+  through the `AI` binding of `wrangler.jsonc`. It already writes the
+  titles of new workspaces, by decision 184.
+- **Whisper:** an open speech-to-text model. Workers AI runs a copy as
+  `@cf/openai/whisper-large-v3-turbo`, on Cloudflare's network.
+- **System dictation:** the speech-to-text of the operating system, such
+  as the Dictation key of a Mac or the microphone key of a phone keyboard.
+
+## Decisions
+
+A dictation decision number names a decision of this change. The protocol
+docs cite it so, as [Decision numbers](../docs/architecture.md#decision-numbers)
+says. The brainstorm notes are in `.context/voice-input/brainstorm.md`.
+The options check of 11 December 2026 added options to decisions 1 and 3,
+gave new root questions to decisions 2 and 3, changed the recommendation
+of decision 3 from A to C, and split decision 4 from decision 3. Its
+report is in `.context/voice-dictation/options-check-report.md`.
+
+### 1. How to speak a message instead of typing it
+
+- **Answer:** C, on 11 December 2026.
+- **Severity:** Medium. **Effort:** Large.
+- **Source:** Design.
+- **Category:** UX wording.
+- **Location:** `src/chat/components/Composer.tsx:203`, the bar of the
+  composer.
+- **Background:** The composer has no voice control. The message field is
+  a Lexical editor, and its handle `FieldHandle` in
+  `src/chat/components/chip-field/focus-plugins.tsx` cannot insert plain
+  text from code. System dictation can already type into the field.
+- **Problem:** Members must type every message.
+- **Impact if no action:** Members who want to speak use system dictation
+  without help. Linux has no system dictation.
+- **Root question:** How does a member speak a chat message to the agent
+  instead of typing it?
+- **Options:**
+  - **A.** Change nothing in the app. Add a "Speak a message" section to
+    the public guide, and test system dictation in the field by hand. No
+    privacy change. Members can miss a feature that has no button. Effort:
+    Small.
+  - **B.** A Dictate button that uses the speech recognition of the
+    browser, with live text. Free. It does not work in the Mac app or in
+    Firefox, and Safari needs Siri on. The voice goes to Google or Apple,
+    so the Privacy page must name them. Chrome 139 and later can keep it on
+    the device after a language-pack download. Effort: Medium.
+  - **C.** A Dictate button. The page records the audio and sends it to a
+    new Worker route. Workers AI turns it into text, and the text goes into
+    the field at Stop, with no live text. It works on the web, on phones,
+    and in a new Mac app release. It costs about $0.03 for each hour of
+    speech, on the Cloudflare account of the app. Effort: Large.
+  - **E.** A Dictate button that runs a speech model in the page. No audio
+    leaves the device, and no cost for each minute. The first use downloads
+    60 to 200 MB, and the model is slow on phones. The content security
+    policy must allow WebAssembly compilation. Effort: Large.
+  - **D.** Brought back by the options check, for OpenAI logins only. The
+    page records as in C. The Worker sends the audio to OpenAI on the
+    member's image login, as [Image calls](../docs/protocol/image-calls.md)
+    defines it. The app pays nothing, and members without such a login get
+    no button. The ChatGPT route is not public, and OpenAI can block it. It
+    adds a third exception to the rule that a login serves only turns.
+    Effort: Large.
+  - **F.** Brought back by the options check. In the Mac app only, Dictate
+    sends a start through the Worker relay, as the approval choices of the
+    page do. The Mac app then starts macOS Dictation in the field. Free.
+    Browsers and phones keep system dictation only. It adds a device
+    message, which an older Mac app does not know. No one shows the trigger
+    working in Electron. Effort: Large.
+  - **I.** Added by the options check. The page streams the audio to the
+    Worker over a WebSocket, and the Worker relays it to a streaming model
+    of Workers AI, such as `@cf/deepgram/nova-3`. Live text on every
+    platform, with one privacy flow. It costs about $0.55 for each hour of
+    speech, 18 times C. Effort: Large.
+  - **J.** Brought back by the options check. Use B where the browser has
+    it, for live text, and C elsewhere. Chrome and Safari cost nothing. Two
+    code paths and two privacy flows, and live text on some platforms only.
+    Effort: Large.
+- **Left out:**
+  - G, the recording sent to the agent as a file: the member cannot read
+    the text first, and Claude and Codex take no audio. A member can
+    already attach an audio file.
+  - H, a live voice conversation with the agent: C is better on every point
+    of the goal, and H costs far more.
+  - The cloud computer as the place of the model: New workspace has none
+    yet, and its untrusted code could hear the audio.
+- **Wider fix:** None. This is a new feature, not a class of problem.
+- **Previous examples:** None found in `plans/`, `docs/`, `.context/`, or
+  the Git history.
+- **Recommendation:** C. It gives one path for the web app, the Mac app,
+  and phones, at a very small cost. It uses the Cloudflare service that
+  already reads message text for workspace titles. The options check kept
+  C, and I can add live text later.
+- **Action:** ask the user, because the choice decides who hears the
+  voice, who pays, and which platforms work.
+
+### 2. Allow the microphone in the Mac app
+
+- **Answer:** B, on 11 December 2026.
+- **Severity:** Medium. **Effort:** Small.
+- **Source:** Design.
+- **Category:** Security.
+- **Location:** `desktop/src/permissions.ts:10`,
+  `docs/protocol/desktop-commands.md:50`.
+- **Background:** The Mac app denies every permission to the page and its
+  frames, except a sanitized clipboard write for the main frame on the
+  desktop origin. The protocol doc names the microphone in that rule. A
+  signed Mac app with the hardened runtime also needs the
+  `com.apple.security.device.audio-input` entitlement and an
+  `NSMicrophoneUsageDescription` text before macOS lets it ask.
+- **Problem:** Option C of decision 1 needs the microphone, and the rule
+  in force denies it in the Mac app.
+- **Impact if no action:** The Dictate button works only in browsers. Mac
+  app members keep only macOS Dictation.
+- **Root question:** How does a member dictate in the Mac app, while no
+  port preview or other frame can hear the member? The options check gave
+  this question on 11 December 2026. The first question, "May the Mac
+  app's own page use the microphone?", named one mechanism.
+- **Options:**
+  - **A.** Keep the rule, and hide Dictate in the Mac app. No work. Mac
+    app members get no button. Effort: Small.
+  - **B.** Allow audio capture only for the main frame on the desktop
+    origin. Port previews and every other frame stay denied. Add the
+    entitlement and the usage text, and change the protocol rule. It needs
+    a new Mac app release. Older copies bundle an older web app with no
+    button, so nothing breaks for them. Effort: Small.
+- **Left out:**
+  - The microphone for every frame: sandbox code in a port preview could
+    then hear the member.
+  - A recorder in the main process: B is better on every point. It gives
+    the same result with no new path to the main process, and both need
+    the same entitlement and usage text.
+- **Wider fix:** None. `permissionAllowed` in `desktop/src/permissions.ts`
+  already holds the one check of the main frame and the desktop origin.
+- **Previous examples:** The clipboard rule in `desktop/src/permissions.ts`
+  uses the same check of the main frame and the desktop origin.
+- **Related:** Decision 1. This decision applies to options C and E.
+- **Recommendation:** B. Mac app members get the button, and the check of
+  the main frame keeps sandbox code away from the microphone.
+- **Action:** ask the user, because it changes a security rule of a
+  protocol doc.
+
+### 3. Limits on a recording
+
+- **Answer:** A, on 11 December 2026. The options check of the same day
+  then recommended the new option C. This decision waits for the user
+  again.
+- **Severity:** Low. **Likelihood:** Common. **Effort:** Small.
+- **Source:** Design.
+- **Category:** Product bug.
+- **Location:** `docs/protocol/access-and-security.md:167`,
+  `worker/http/request-body.ts`, `worker/http/raw-upload-routes.ts`.
+- **Background:** A Worker route reads a body of at most 1 MB by default.
+  A route can declare a higher limit at the Worker entry. One minute of
+  plain 16 kHz audio is about 1.9 MB. Compressed speech at 64 kbit/s is
+  about 0.5 MB a minute, and at 20 kbit/s about 0.15 MB a minute.
+- **Problem:** A long recording can pass the byte limit of the route, and
+  a long recording is slow to turn into text.
+- **Impact if no action:** At 64 kbit/s, a recording longer than about two
+  minutes fails.
+- **Root question:** What limits keep a long dictation from failing or
+  making the member wait? The options check gave this question on
+  11 December 2026. The first question, "How long may one recording be?",
+  named one mechanism. The total use of each member is now decision 4.
+- **Options:**
+  - **A.** Cap each recording at five minutes. At the cap, the page stops
+    the recording and still sends it. The route reads at most 5 MB of
+    compressed audio at 64 kbit/s, so it needs its own byte limit, its own
+    content types, and its own errors in the raw upload registry. Effort:
+    Small.
+  - **B.** No recording cap. The page splits long audio into parts. More
+    code and more failure cases. Effort: Medium.
+  - **C.** Added by the options check. Keep the five-minute cap of A, and
+    keep the default limit of 1 MB. The page asks `MediaRecorder` for
+    about 20 kbit/s, so five minutes take about 0.75 MB. The rule of
+    `docs/protocol/access-and-security.md` needs no change. Risk: Safari
+    may not keep the requested bit rate, and the text may be worse. The
+    model check of Milestone 3 must show that the text stays good. Effort:
+    Small.
+  - **E.** Added by the options check. Upload the recording with the
+    existing attachment upload, in parts, to R2. The route turns the
+    stored file into text and deletes it. No new byte limit, and Try again
+    needs no new upload. The audio stays in R2 until the route deletes it,
+    or for 7 days after a failure, so the Privacy text changes. Effort:
+    Medium.
+- **Left out:**
+  - A cap in the Worker alone, with no stop in the page: A is better on
+    every point, because the member keeps the recording.
+  - A shorter cap that fits the default limit at 64 kbit/s, such as two
+    minutes: it breaks the five-minute cap that the user chose.
+- **Wider fix:** None. The entry budget and the raw upload registry already
+  hold each byte limit in one place, by decision 93.
+- **Previous examples:** The upload limits of attachments in
+  [Message attachments](../docs/protocol/message-attachments.md).
+- **Related:** Decision 1. This decision applies to option C. Decision 4
+  asks a cap on the total use of each member, which joins any option here.
+- **Recommendation:** C, from the options check. The first recommendation
+  was A. C keeps the five-minute cap with no new limit and no rule change.
+  Keep A if the model check shows worse text at the lower bit rate.
+- **Action:** ask the user, because the user answered A before the options
+  check recommended C.
+
+### 4. A script can run up the speech model
+
+- **Severity:** Medium. **Effort:** Medium.
+- **Source:** Design. The options check split it from decision 3 on
+  11 December 2026.
+- **Category:** Security.
+- **Location:** None. The route does not exist yet.
+- **Background:**
+  - Any member of an org can call the transcription route.
+  - Each call costs the app about $0.0025 for five minutes of audio.
+  - Workers AI limits speech requests to about 720 a minute for the whole
+    Cloudflare account. This fact comes from search results.
+  - The feedback route already counts the sends of each person in D1, by
+    decision 276. It rejected the rate limit binding of Cloudflare Workers
+    for that count, because the binding counts only over 10 or 60 seconds,
+    apart in each location.
+- **Problem:** No limit stops one member's script from sending recordings
+  without pause.
+- **Impact if no action:** A script at the account limit costs about $110
+  an hour. It also makes dictation fail for every member. An operator can
+  suspend the person afterwards.
+- **Root question:** How does the app keep one member from using up the
+  speech model for everyone?
+- **Options:**
+  - **A.** No cap. An operator suspends a person who misuses it, as
+    [Suspend a user](../docs/protocol/operator-actions.md#suspend-a-user)
+    says. No work. The cost and the outage last until someone notices.
+    Effort: Small.
+  - **B.** Limit each member to a few transcriptions a minute, such as six,
+    with the rate limit binding. The route refuses more with HTTP 429. The
+    count is rough, because each location counts apart. It needs the
+    binding, a notice, and a protocol rule. Effort: Medium.
+  - **C.** Cap the audio minutes of each member in a day, counted in D1 as
+    the feedback send limit counts sends. The route refuses more with
+    HTTP 429 and a retry time. It needs a migration, a notice with its
+    mockup, and a protocol section. Effort: Large.
+- **Left out:** A cap for the whole app: one script then still blocks every
+  member.
+- **Wider fix:** None.
+- **Previous examples:** The feedback send limit in
+  [Feedback: the send limit](../docs/protocol/feedback-send-limit.md).
+- **Related:** Decision 3. A cap here joins any option there.
+- **Recommendation:** B. It bounds a script to about $1 an hour, and
+  it keeps one member from blocking the others, at a modest cost. C counts
+  more exactly, but a day of audio minutes costs little at this price.
+- **Action:** ask the user, because a new limit needs the user's approval.
+
+## Design calls
+
+These calls are mine, made on 11 December 2026 under the decision test.
+Each one follows from the answers above, or costs little to change later.
+The options check of the same day corrected some of them. Its report is in
+`.context/voice-dictation/options-check-report.md`.
+
+- The button is named Dictate. Its tooltip and spoken name are "Dictate a
+  message". The UI names no provider, as the
+  [chat README](../src/chat/README.md) says for model text.
+- On a computer, Dictate sits just before Send. On a phone, it sits just
+  before Send when the bar of 320 px still shows the model and the login
+  label. The mockups decide. When it does not fit, Dictate takes the place
+  of Send while the draft is empty.
+- A press starts a recording, and a second press stops it. While it
+  records, the button shows Stop and the time, such as "0:12". A ×
+  beside it, and Escape in the field, discard the recording. There is no
+  push-to-talk and no keyboard shortcut in this change.
+- Twenty seconds before the cap, the time shows the time that is left. At
+  five minutes the page stops the recording and sends it. The page also
+  stops and sends when the recording reaches the byte limit of the route,
+  because a browser can ignore the requested bit rate.
+- At Stop, the page sends the recording, and the button shows a spinner.
+  The text goes in at the caret, or at the end when the field has no
+  caret, as a paste of plain text does. So a pasted workspace link becomes
+  a chip, and the text is one step of undo. Dictated text never becomes an
+  attached file, also past the 2,000 characters or 40 lines at which a
+  paste does. The app never sends the message by itself.
+- Send waits while a recording runs or a transcription runs, as it waits
+  for uploads. The field stays editable.
+- A transcription with no text shows the notice "No speech was heard".
+- A failed transcription shows a notice with Try again. The tab keeps the
+  recording in memory until Try again, a discard, a new recording, or the
+  close of the tab. The app keeps no copy of the audio on the server.
+- A denied microphone shows a notice that says where to allow it: the site
+  settings of the browser, or the Microphone list of Privacy & Security in
+  System Settings on a Mac. In the Mac app, the notice also says that a
+  change there takes effect after the app restarts.
+- The model detects the language. There is no language setting.
+- Dictate shows only where the browser has `MediaRecorder` and
+  `getUserMedia`. Older copies of the Mac app show no button.
+- The follow-up field of the Explain popover gets no Dictate in this
+  change, because it is a short question in a small popover. System
+  dictation works there.
+- The route is `POST /api/orgs/{orgId}/transcriptions`. The org scope lets
+  the gate refuse a person outside the org and a write to a suspended org,
+  as it does for each org route. Any member of the org can use it.
+- The page sends the raw audio as the body, with its audio content type,
+  such as `audio/webm` or `audio/mp4`. The bit rate and the byte limit
+  wait for dictation decision 3: 64 kbit/s and 5 MB for A, or about
+  20 kbit/s and the default 1 MB for C.
+- With A, the route joins the raw upload registry of
+  `worker/http/raw-upload-routes.ts`, so the gate, the body limit, and the
+  dispatch read the same entry. That registry accepts only
+  `application/octet-stream` and answers `attachment_too_large`, so the
+  entry gets its own content types and its own errors. The Worker entry
+  adds the CORS headers of the Mac app to the new errors too.
+- The answer is `{ "text": string }`. The errors are
+  `recording_too_large` (413), `recording_type_unsupported` (415),
+  `transcription_unavailable` (503) when the binding or the model variable
+  is missing, and `transcription_failed` (502).
+- The Worker makes one model call with a timeout of 60 seconds, and no
+  retry. The member has Try again.
+- `CONDUCTIVE_TRANSCRIPTION_MODEL` names the model, as
+  `CONDUCTIVE_TITLE_MODEL` does for titles. Its production value is
+  `@cf/openai/whisper-large-v3-turbo`.
+- The Worker logs neither the audio nor the text. A failure logs a warning
+  with the error summary only.
+- The development backend of `src/app/dev/` answers a fixed sentence, with
+  an option that fails the first try. Workers AI does not run in
+  `npm run dev`.
+- The Mac app allows the `media` permission only when every requested
+  media type is audio, the frame is the main frame, and the address is
+  the desktop origin. Before it answers, it waits for
+  `systemPreferences.askForMediaAccess('microphone')`, so the first
+  recording does not fail while macOS asks.
+
+## Components
+
+- `src/shared/transcriptions.ts`: the route path, the byte limit, the
+  length cap, the accepted content types, and the answer type.
+- `worker/chat/transcription-model.ts` and
+  `worker/app-api/transcriptions.ts`: the model call and the route.
+- `src/chat/dictation/`: the recorder hook and the client call.
+- `src/chat/components/DictateButton.tsx`: the button and its states.
+- `FieldHandle.insertText` in
+  `src/chat/components/chip-field/focus-plugins.tsx`.
+- `desktop/src/permissions.ts`, `desktop/entitlements.mac.plist`, and
+  `desktop/electron-builder.yml`.
+
+## Milestone 1: Mockups
+
+Tags: mockup
+
+Depends on: none
+
+Draw Dictate in the chat composer and in the New workspace composer, on a
+computer and on a phone, with each state of the design calls.
+
+- [ ] Add a Dictate button part to the composer mockup parts in
+      `docs/mockups/src/components/`, after a check of `@firna/ui`.
+- [ ] Add the page `app/composer/dictate`, with these screens on both
+      sizes:
+  - [ ] The bar with Dictate before Send, with an empty draft and with
+        text.
+  - [ ] A recording at 0:12, with Stop and ×.
+  - [ ] A recording 15 seconds before the cap.
+  - [ ] A transcription that runs, with Send off.
+  - [ ] The text in the field after Stop.
+  - [ ] The notices: a denied microphone in a browser and in the Mac app,
+        a failed transcription with Try again, and no speech heard.
+- [ ] Draw Dictate in the New workspace composer and in the New workspace
+      dialog.
+- [ ] Waits for dictation decision 4. With B or C, draw the notice of a
+      member over the limit.
+- [ ] Add the user flow `user-flows/dictate-a-message`: Dictate, the
+      recording, the transcription, then the text in the field.
+- [ ] Update `docs/mockups/catalogue.md` for the new page and the flow.
+- [ ] Run `npm run mockups:check`. Smoke-test the changed pages on both
+      sizes with `npm run mockups:serve`.
+- [ ] Update the design and the TODOs of this plan for each problem that
+      the mockups show.
+
+## Milestone 2: Documentation and protocol
+
+Depends on: 1
+
+State the requirements and the decisions of dictation, the new permission
+of the Mac app, and the new byte limit.
+
+- [ ] Add `docs/protocol/dictation.md`: the requirements of decisions 1, 2,
+      and 3, the design calls that a reader can observe, and the route.
+      Define the dictation decision number. Link it from
+      `docs/protocol/README.md`.
+- [ ] `docs/protocol/desktop-commands.md`: allow audio capture for the main
+      frame on the desktop origin, by dictation decision 2 B. Keep every
+      other permission denied.
+- [ ] `docs/protocol/access-and-security.md`: with dictation decision 3 A,
+      name the 5 MB limit of the transcription route. With C, no change.
+- [ ] Waits for dictation decision 4: state the limit that it chooses in
+      `docs/protocol/dictation.md`.
+- [ ] `docs/deployment/models.md`: add a section on
+      `CONDUCTIVE_TRANSCRIPTION_MODEL`, as for the title model.
+- [ ] Check the Workers AI terms of Cloudflare on the retention of model
+      inputs. Write no claim about it in the Privacy page that the terms
+      do not state. Save the source under `.context/voice-dictation/`.
+- [ ] Read both legal pages in full, `src/marketing/terms.ts` and
+      `src/marketing/privacy.ts` with its parts. Add that Cloudflare's AI
+      model service turns a recording into text, and that the app keeps
+      no copy of the audio. Update each other sentence that restates a
+      changed fact.
+- [ ] Read each public guide in `src/marketing/docs/` in full. Add a
+      "Speak a message" section to `sessions-and-chat.md`, with system
+      dictation. Add the microphone prompt to `mac-app.md`. Update each
+      other sentence that restates a changed fact, as
+      [Website docs](../docs/protocol/website-docs.md) says.
+- [ ] Read `docs/protocol/pricing.md`. Update it if it lists the model use
+      that the app pays for.
+- [ ] Update `src/chat/README.md`, `src/chat/message-field.md`, and
+      `desktop/README.md`.
+- [ ] Check each relative link of each changed Markdown file.
+
+## Milestone 3: The transcription route
+
+Depends on: 2
+
+Add the Worker route that turns a recording into text, and its fake in the
+development backend.
+
+- [ ] Check the model with the Workers AI REST API and a Cloudflare token
+      that a member approves. Send a WebM Opus clip from Chrome and an MP4
+      AAC clip from Safari, each of about five minutes. Save the results
+      under `.context/voice-dictation/`.
+  - Also send each clip at about 20 kbit/s, and compare the text with the
+    64 kbit/s clip, for dictation decision 3.
+  - When the model refuses a format, stop and add a decision to this plan.
+    16 kHz WAV needs about 10 MB for five minutes, which breaks both
+    limits of dictation decision 3.
+  - When the model refuses a clip for its size, stop and add a decision.
+    A lower bit rate or option B of dictation decision 3 can fix it.
+- [ ] Add `src/shared/transcriptions.ts`.
+- [ ] Waits for dictation decision 3. With A, add the transcription kind
+      to the raw upload registry, with its byte limit, its audio content
+      types, and its errors. Make the gate, the entry budget, the
+      dispatch, and the CORS headers of the Worker entry accept it. With
+      C, the route keeps the default limit.
+- [ ] Waits for dictation decision 4. Add the limit that it chooses, with
+      its protocol rule and its test.
+- [ ] Add `worker/chat/transcription-model.ts`, with the model call behind
+      a dependency, as `titleModelBinding` does.
+- [ ] Add the route in `worker/app-api/transcriptions.ts`, and register it
+      in `worker/routes.ts`.
+- [ ] Add `CONDUCTIVE_TRANSCRIPTION_MODEL` to `wrangler.jsonc` and to the
+      environment type in `worker/env.ts`.
+- [ ] Add Worker tests: a recording gives text, a member of another org
+      gets 404, a suspended org refuses, an oversize body gets 413, a
+      wrong content type gets 415, a missing model gets 503, a failed or
+      late model call gets 502, and no log line holds the text.
+- [ ] Add the route to the development backend in `src/app/dev/`, with a
+      fixed sentence and an option that fails the first try. Add its test.
+
+## Milestone 4: The microphone in the Mac app
+
+Depends on: 2
+
+Let the Mac app's own page record audio, by dictation decision 2 B.
+
+- [ ] `desktop/src/permissions.ts`: allow `media` when every media type is
+      audio, the frame is the main frame, and the address is the desktop
+      origin. Answer the permission check in the same way. Wait for
+      `systemPreferences.askForMediaAccess('microphone')` before the
+      answer.
+- [ ] Add `com.apple.security.device.audio-input` to
+      `desktop/entitlements.mac.plist`.
+- [ ] Add `NSMicrophoneUsageDescription` through `mac.extendInfo` in
+      `desktop/electron-builder.yml`. The text names "Conductive" from the
+      brand, and says that the microphone records a message only after a
+      press of Dictate.
+- [ ] Add unit tests: audio in the main frame on the desktop origin is
+      allowed. Video, audio with video, a subframe, and another origin are
+      denied.
+- [ ] Run the Mac app checks of `desktop/README.md`.
+- [ ] Check in a packaged Mac app that the first recording waits for the
+      macOS prompt and then records.
+
+## Milestone 5: Dictate in the composers
+
+Tags: ui
+
+Depends on: 1, 3, 4
+
+Build Dictate in the chat composer and in both New workspace composers.
+
+- [ ] Add `insertText` to `FieldHandle`. It inserts plain text at the
+      caret, or at the end, as a paste of plain text does, in one step of
+      undo. Long text never becomes an attached file. Add its DOM test.
+- [ ] Add the recorder hook in `src/chat/dictation/`: microphone access,
+      `MediaRecorder` at the bit rate of dictation decision 3, the time,
+      the cap, the stop at the byte limit, discard, and the release of the
+      microphone at each end and at unmount.
+- [ ] Add the client call, with the errors of the route.
+- [ ] Add `DictateButton` with its states and notices, from the mockups.
+- [ ] Use it in `src/chat/components/Composer.tsx`,
+      `src/shell/new-workspace/Composer.tsx`, and
+      `src/shell/new-workspace/NewWorkspaceDialog.tsx`. Make Send wait
+      while a recording or a transcription runs.
+- [ ] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
+      and × discard, the cap stops and sends, Send waits, Try again, a
+      denied microphone, no speech, the limit of dictation decision 4,
+      and no button without `MediaRecorder`. Run each new asynchronous test 10 times.
+- [ ] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
+      computer and at phone size. Test system dictation in the field by
+      hand where the desktop allows it. Save screenshots under
+      `.context/voice-dictation/`.
+
+## Milestone 6: Verification, commit, review, and pull request
+
+Depends on: 1, 2, 3, 4, 5
+
+- [ ] Run the targeted tests, the Rust checks if a Rust file changed, and
+      the complete gate `npm run check`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the
+      `implementation-review` skill after the push. Report the findings,
+      then apply the fix rule: fix the `fix now` findings, record
+      follow-up items under `plans/follow-ups/` for the rest, re-review
+      once, and report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+      plan".
+- [ ] Open the pull request. Its description gives the decisions and the
+      design calls of this plan with their dates, a permalink to this plan,
+      and the follow-up items that the change adds.
+
+## Post-merge follow-up (non-blocking)
+
+- [ ] Set `CONDUCTIVE_TRANSCRIPTION_MODEL` in production, if the deploy
+      does not take it from `wrangler.jsonc`.
+- [ ] Smoke-test dictation on `conductive.build` in Chrome, Safari, Firefox,
+      and Safari on an iPhone.
+- [ ] Release a new Mac app version, as `desktop/RELEASES.md` says. Then
+      smoke-test the microphone prompt and dictation in it.
