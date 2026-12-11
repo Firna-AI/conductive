@@ -22,13 +22,23 @@ the way back to `app/settings`. Its child pages:
   workspaces section follows, from decision 142 of PR #73: Model and
   effort, and the choice of how New workspace opens on a computer, the
   page or a dialog. The Merge queue section comes last, with its Model and
-  effort, which reads "Same as default model". Its `not-saved` variant shows a save of that choice that
-  failed, which keeps the saved choice. Its `model-menu` variant shows the
-  menu of the picker open, with the favourites first and Fast on. Its
-  child page `app/account/preferences/merge-queue-model` has a saved model
-  in the Merge queue section, from decision 1 E of the merge queue restack model. Its
-  `menu` variant has the menu of that picker, with "Same as default model"
-  first, which clears the saved model.
+  effort, which reads "Same as default model". The page shows only this
+  screen. Its child pages:
+  - `app/account/preferences/not-saved` shows a failed save of the choice
+    of how New workspace opens, which keeps the saved choice.
+  - `app/account/preferences/model-menu` shows the menu of the picker of
+    New workspaces open, with the favourites first and Fast on.
+  - `app/account/preferences/merge-queue-model` has a saved model in the
+    merge queue picker, from restack model decision 1 E. A restack model
+    decision is a decision of the change that lets each member choose the
+    model of the sessions that the merge queue starts to resolve a rebase
+    conflict. Its `menu` variant has the menu of the
+    merge queue picker, with "Same as default model" first, which clears
+    the saved model. Its `menu-same` variant has that menu while the
+    picker follows the default model: only "Same as default model" is
+    marked, with no Effort and no Fast. Its `not-saved` variant has a
+    failed save of the merge queue picker, with the error between the
+    picker and its helper line.
 - `app/account/setup` shows General at the first run, with nothing
   connected. Its `agents` variant shows the Agents tab at the first run,
   with neither agent connected.

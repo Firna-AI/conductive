@@ -44,6 +44,11 @@ export const placedModelMenu = defineComponent({
        * such as "Same as default model".
        */
       followLabel: { type: 'string' },
+      /**
+       * The picker follows that other choice, so the menu marks only the
+       * first row, with no Effort and no Fast.
+       */
+      following: { type: 'boolean' },
     },
   } as const,
   props: { choice: defaultChoice, placement: 'below' },
@@ -52,6 +57,7 @@ export const placedModelMenu = defineComponent({
       choice={props.choice}
       fastKey={props.fastKey}
       followLabel={props.followLabel}
+      following={props.following}
       label={props.label}
       placement={props.placement}
       sessionAgent={props.sessionAgent}

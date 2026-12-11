@@ -1,0 +1,36 @@
+# No check that each warning kind is tested
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, the blocked wider fix of finding 5, which added the missing test of the warning `saved_merge_queue_model_unreadable`.
+- **Location:** `SIMPLE_WARNINGS` in `worker/simple-warnings.ts`, `warnWorker` in `worker/warnings.ts:38-40`, and the test files `*.test.ts` of `worker/`.
+- **Reason:** Each option except A adds a new check to the gate, and a new check needs the approval of the user.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Simple warning:** a Worker log warning that holds only its kind and a fixed text. `SIMPLE_WARNINGS` in `worker/simple-warnings.ts` maps each kind to its text, and `warnWorker` writes it with `console.warn` as `{ kind, message }`.
+  - **Gate:** the checks of `npm run check`, which CI runs on each pull request: `npm run check:static`, then the Vitest tests.
+- **Background:**
+  - A simple warning is often the only signal to operators that stored data is bad or that background work failed and will retry. Docs such as `worker/app-api/README.md` and `worker/chat/runner-warnings.md` name some of these kinds.
+  - The `testing` skill asks for a test of each error path that a doc states. No check enforces it for the warnings.
+  - Many Worker tests run Worker bundles inside Miniflare, the local Workers runtime. A `console.warn` spy of the test process does not see a warning that a Durable Object writes there.
+- **Problem:**
+  - On 2026-12-11, 25 of the 66 kinds of `SIMPLE_WARNINGS` appear in no test file of the repository. The count includes the test of `saved_merge_queue_model_unreadable` that the merge queue change adds. Before it, the count was 26. Examples are `saved_favourites_unreadable`, `active_turn_check_failed`, `workspace_alarm_failed`, `merge_queue_fix_retry`, `merge_queue_refresh_failed`, `start_record_failed`, and `shortcut_keys_skipped`.
+  - A search by name is not exact. `worker/app-api/feature-github-install.test.ts:25` checks that a bad `GITHUB_APP_SLUG` writes one warning, but it does not name the kind `github_app_slug_invalid`. A test can also name a kind and not assert it.
+  - The review of the merge queue change found one such gap, and a second one beside it for the favourites.
+- **Impact if no action:** A change can drop or rename a warning that operators rely on, and the gate stays green. Each new kind can add one more gap.
+- **Root question:** How does the gate make sure that each simple warning that the Worker writes stays covered by a test?
+- **Options:**
+  - **A.** Change nothing in the gate. Add the missing tests one by one, as each review finds them, under the rule of the `testing` skill. Effort: Small.
+  - **B.** Add a Vitest test that reads the keys of `SIMPLE_WARNINGS` and the text of each test file, and fails for a kind that no test names. Give it a list of the 25 kinds that have no test today, so it passes at once and stops new gaps. Name the kind in `feature-github-install.test.ts` so it leaves the list. It cannot tell whether a test asserts the kind. Effort: Medium.
+  - **C.** Add a shared test helper that asserts one warning of a given kind, and make B count only calls of that helper. Move the existing warning assertions to it. It is stronger than B, and it needs a way for tests in Miniflare to read the warnings. Effort: Large.
+  - **D.** Record each kind that `warnWorker` writes during the test run, and fail the run when a kind of `SIMPLE_WARNINGS` was never written. It needs a shared record across the Vitest workers and inside Miniflare, and it still passes when a test writes the warning but does not assert it. Effort: Large.
+- **Left out:** A lint rule, because the kinds are object keys in one file and the tests are text in other files, so a lint of one file cannot see both.
+- **Wider fix:** B. It is the smallest check that stops a new kind with no test. C is stronger but larger.
+- **Previous examples:** The warning `saved_merge_queue_model_unreadable`, whose test the merge queue change added on 2026-12-11. `plans/follow-ups/update-warning-error-field-untested.md`, where the Rust update warnings of `cnd-cli` could drop their error unseen.
+- **Related:**
+  - `plans/follow-ups/favourites-unreadable-warning-untested.md`: same class. It adds the test of `saved_favourites_unreadable`, one of the 25 kinds.
+  - `plans/follow-ups/active-turn-check-failure-route-test.md`: same class. It adds the test of `active_turn_check_failed`, one of the 25 kinds.
+  - `plans/follow-ups/active-turn-check-failure-lacks-workspace.md`: same list. Its option A moves `active_turn_check_failed` out of `SIMPLE_WARNINGS` into a typed warning, so that kind leaves the list of B.
+- **Recommendation:** B. It stops new gaps at a medium cost, and the list shows the old gaps to remove one by one.
+- **Action:** decide after merge, because each option except A adds a new check to the gate, which needs the approval of the user.

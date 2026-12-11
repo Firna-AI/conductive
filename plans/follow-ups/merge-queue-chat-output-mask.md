@@ -22,6 +22,8 @@
 - **Left out:** Replace raw command inputs with masked names. Git cannot use those names to identify the correct branch.
 - **Wider fix:** E. It covers a leak even when a new message source applies no label filter.
 - **Previous examples:** Commits `0be683d13` and `b3bba92fe` give Continue and Change repository separate display labels and execution values.
-- **Related:** `fixed-prompts-show-raw-branch-names.md` tracks the existing prompts outside the queue.
+- **Related:**
+  - `fixed-prompts-show-raw-branch-names.md` tracks the existing prompts outside the queue.
+  - `plans/follow-ups/restack-session-title-rule.md`: same restack prompt. Its option D makes `Restack #<number>` the first line of that prompt, so the session title then comes from the prompt text.
 - **Recommendation:** E. It protects every chat output path when the same secret arrives from different sources.
 - **Action:** Ask the user, because E changes the display of secret values that a member types.

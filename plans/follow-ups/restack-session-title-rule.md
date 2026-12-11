@@ -1,0 +1,41 @@
+# Restack titles conflict with session naming rules
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, finding 7, with the options D, E, and F that its check added.
+- **Location:** The naming rules at `docs/protocol/agents-and-sessions.md:131-142` and `docs/protocol/workspace-and-session-names.md:17-18`. The restack title in "Restack turns" of `docs/protocol/merge-queue-stack.md`, at the bullet "The new session has the title `Restack #<number>`". The code at `worker/chat/queue-fix.ts:80-92` and `createSession` at `worker/chat/sessions.ts:14-56`. The `create_session` title at `worker/chat/tool-session-write.ts:146-163`, and the first session title of a `create_workspace` call at `worker/chat/first-message.ts:140-157`.
+- **Reason:** The merge queue change gives restack sessions a fixed title as a design call, and that call conflicts with two naming decisions of the user, so only the user can choose which rule holds.
+
+- **Source:** Review. **Category:** Docs or spec.
+- **Terms:**
+  - **Restack turn:** the one agent turn that the merge queue sends to rebase a queued pull request onto a new base after a conflict. Each restack turn starts a new session of the workspace, in the name of the member who queued the pull request.
+  - **`session.updated`:** the workspace event that carries the whole record of a session. Each open tab of the workspace applies it, and the history of the workspace keeps it.
+  - **Automatic title:** a session title that the app gives on its own, from the first message with text of the session.
+- **Background:**
+  - The user chose option B of decision 185 on 9 November 2026: each new session has no name, and its tab shows "Untitled". `docs/protocol/workspace-and-session-names.md:17-18` and `docs/protocol/agents-and-sessions.md:132-134` state it.
+  - The user chose option C of decision 181 on 8 November 2026: when the workspace takes an automatic title as its name, the first session takes that title too, and each other session takes its title from the first line with text of its first message. `docs/protocol/agents-and-sessions.md:137-142` states it.
+  - Two exceptions exist. A `create_session` call of the agent tools can give a new session a title, at `docs/protocol/agents-and-sessions.md:135-136`. A `create_workspace` call can give the title of its first session, at `docs/protocol/workspace-calls.md:85-89`.
+  - The merge queue change of 10 December 2026 gives each restack session the title `Restack #<number>`, with the number of the queued pull request. "Restack turns" of `docs/protocol/merge-queue-stack.md` gives the reason: members then see why the session exists, and an automatic title from the fixed prompt says less.
+  - `createSession` in `worker/chat/sessions.ts` saves each new session with `title: null` and emits a `session.updated`. `worker/chat/queue-fix.ts:80-92` then sets the title, saves the session again, and emits a second `session.updated`. `worker/chat/tool-session-write.ts:146-163` does the same for a `create_session` call with a title, and `worker/chat/first-message.ts:140-157` for the first session title of a `create_workspace` call.
+  - The restack prompt from `restackPrompt` in `src/ui/components/workspace/barCopy.ts:220-225` is one line that starts "Pull request #<number> is in the merge queue.". So an automatic title would be the start of that line.
+- **Problem:** The naming rules have no exception for restack sessions, so the protocol docs give two rules for the title of one session. The Worker also sends the session first with no title, then with the fixed title.
+- **Screenshot:** The review showed the tab row of a workspace after the first `session.updated` of a restack. The box marked the new tab, labelled "Untitled".
+- **Impact if no action:** The protocol gives conflicting rules for the session title, so a later change can follow either one. An open workspace can show the new tab as "Untitled" for a moment, and the history keeps the untitled record.
+- **Root question:** What title does a member see when a restack session opens, and which rule of the protocol gives it?
+- **Options:**
+  - **A.** Keep the title `Restack #<number>`, and give it in the first `session.updated`. Record the restack session as an exception in the naming rules of `docs/protocol/agents-and-sessions.md` and `docs/protocol/workspace-and-session-names.md`, beside the `create_session` and `create_workspace` exceptions. Give the code part through E. Effort: Small.
+  - **B.** Use the automatic title from the first message, as for any other session. Remove the fixed title from "Restack turns", the mockup `docs/mockups/src/entries/app/banner/merge-queue/queued/index.mockup.tsx` and its fixture `docs/mockups/src/fixtures/mergeQueue.ts:95`, `docs/mockups/catalogue-bar.md:92`, the guides `src/marketing/docs/pull-requests.md:217` and `src/marketing/docs/sessions-and-chat.md:154`, `worker/merge-queue/README.md:109`, and `worker/chat/README.md:92`. The test helper `restackMessages` in `worker/merge-queue/restack-sessions.test-support.ts` finds restack sessions by the title, so it needs another key. The restack tests of `worker/merge-queue/fix-turns.test.ts` assert `title: 'Restack #2'`, so they change too. Effort: Medium.
+  - **C.** Use automatic titles, and add a separate mark on the tab of a session that the queue started. It needs a stored source of the session and a tab design. Effort: Large.
+  - **D.** Make `Restack #<number>` the first line of the restack prompt, so the automatic title rule of decision 181 gives the title with no exception. The first `session.updated` still has no title, as for each session that a member starts with "+". Cost: the first line of the restack message in the chat changes. The tests of `worker/merge-queue/fix-turns.test.ts` that assert the prompt text change too, and the mockup fixture `docs/mockups/src/fixtures/barConversations.ts` draws the new prompt through `restackPrompt`. Effort: Small.
+  - **E.** Let `createSession` take an optional title, so the first `session.updated` already holds it. Use it for the restack session, for a `create_session` call with a title, and for the first session title of a `create_workspace` call, and drop the second save and event of each. Alone it leaves the docs conflict, so it goes with A or F. Effort: Small.
+  - **F.** Record the restack exception in the naming rules only, and keep the two updates. Effort: Small.
+- **Left out:** Keep the untitled update and then the fixed title with no doc change, because it keeps the conflict and the brief wrong label.
+- **Wider fix:** E. One way to start a session with a title removes the untitled first update for every caller, today the restack, `create_session`, and `create_workspace`.
+- **Previous examples:** The `create_session` exception at `docs/protocol/agents-and-sessions.md:135-136` and the `create_workspace` first session title at `docs/protocol/workspace-calls.md:85-89`, which already give a title outside the automatic rule.
+- **Related:**
+  - `plans/follow-ups/create-session-title-null-first.md`: same cause in `worker/chat/tool-session-write.ts`. Option E here fixes it too.
+  - `plans/follow-ups/agent-named-workspace-first-session.md`: same naming rules. It asks what the first session of a workspace that an agent named shows, so both items may edit the Sessions section of `docs/protocol/agents-and-sessions.md`.
+  - `plans/follow-ups/agent-tool-text-skips-secret-mask.md`: same code. Option E here moves the title of a `create_session` call into `createSession`, where that item may apply its masking rule.
+  - `plans/follow-ups/merge-queue-chat-output-mask.md`: same restack prompt in `worker/chat/queue-fix.ts`. Option D here changes the first line of that prompt, which the masking rules of that item read.
+- **Recommendation:** A, with its code part through E. The tab names the pull request from the first update, and the protocol states one rule.
+- **Action:** ask the user, because the fixed title of the merge queue change contradicts decisions 181 and 185, which the user made, and only the user can change those requirements.

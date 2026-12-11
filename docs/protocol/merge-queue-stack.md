@@ -137,8 +137,7 @@ merge.
   it takes the default choice of the app.
 - The new session runs on the default login of the queuer for the agent of
   its model, as [The default login](org-logins.md#the-default-login) says.
-  The turn runs on that login, as each message does, not on a quota of the
-  queuer.
+  The turn spends that login, as each message does.
 - When no login serves the queuer for that agent, the queue waits for an
   agent login. It does not switch to another model. Reason: a quiet switch
   would ignore the choice of the queuer.

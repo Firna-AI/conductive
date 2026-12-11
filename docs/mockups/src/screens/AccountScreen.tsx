@@ -23,7 +23,7 @@ import { shortcutsTab } from '../entries/components/settings/ShortcutsSections.m
 import { thisMacSection } from '../entries/components/settings/ThisMacSection.mockup'
 import { workspaceSections } from '../components/workspaces/sections'
 import { sidebar as sidebarPart } from '../entries/components/workspaces/Sidebar.mockup'
-import { fastChoice, mergeQueueChoice } from '../fixtures/agents'
+import { defaultChoice, fastChoice, mergeQueueChoice } from '../fixtures/agents'
 import {
   mergeQueueModelName,
   sameAsDefaultModel,
@@ -79,8 +79,14 @@ function GeneralTab(props: { state: AccountState }) {
  * The open menu of a model picker of Preferences, which lies above Settings
  * at its picker: the menu of Model and effort with fast mode on, or the
  * menu of the merge queue model, which starts with "Same as default model".
+ * While the merge queue model is the same as the default model, that menu
+ * marks only its first row.
  */
-function PreferencesModelMenu(props: { state: AccountState['modelMenu'] }) {
+function PreferencesModelMenu(props: {
+  state: AccountState['modelMenu']
+  mergeQueueModel: AccountState['mergeQueueModel']
+}) {
+  const saved = props.mergeQueueModel === 'saved'
   switch (props.state) {
     case 'closed':
       return null
@@ -95,8 +101,9 @@ function PreferencesModelMenu(props: { state: AccountState['modelMenu'] }) {
     case 'merge-queue':
       return (
         <placedModelMenu.Component
-          choice={mergeQueueChoice}
+          choice={saved ? mergeQueueChoice : defaultChoice}
           followLabel={sameAsDefaultModel}
+          following={!saved}
           label={mergeQueueModelName}
           moklyInstance="merge-queue-model-menu"
           placement="below"
@@ -142,6 +149,7 @@ function TabContent(props: {
             menuOpen={state.modelMenu === 'merge-queue'}
             model={state.mergeQueueModel}
             moklyInstance="merge-queue"
+            saveFailed={state.save === 'merge-queue-failed'}
           />
         </>
       )
@@ -209,7 +217,10 @@ export function AccountScreen(props: {
   // The open menu of a model picker lies above Settings, at its picker.
   const modelMenu =
     state.tab === 'preferences' && state.modelMenu !== 'closed' ? (
-      <PreferencesModelMenu state={state.modelMenu} />
+      <PreferencesModelMenu
+        mergeQueueModel={state.mergeQueueModel}
+        state={state.modelMenu}
+      />
     ) : undefined
   // A phone opens the list of Add a favourite in a sheet.
   const addSheet =

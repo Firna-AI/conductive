@@ -13,7 +13,7 @@ Run the commands in [Development](README.md#development) from the repository roo
   queue model, the fast check that the default model save also makes, and
   that the save keeps the saved default and saves none. It also checks
   refused choices, an anonymous save, and a stored choice that does not
-  read.
+  read, with its one `saved_merge_queue_model_unreadable` warning.
 - `shortcuts.test.ts` checks ordered saves, empty overrides, reset by row
   deletion, separate keyboards, rejected batches, fixed keys, and retired
   commands in account and save replies. It saves and reads the shared

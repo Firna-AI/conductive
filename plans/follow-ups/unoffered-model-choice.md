@@ -32,6 +32,8 @@
 - **Left out:** A check against the model service of the agent. The Worker can read the agent logins, but A is better on every point: it stops an unknown model before the cloud computer starts, with no network call and no new use of member logins.
 - **Wider fix:** E. A check that only the create paths use misses the send, model change, and saved default routes.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/create-accepts-blank-first-message.md`, same code: it proposes another refusal in `worker/lifecycle/request-parser.ts`.
+- **Related:**
+  - `plans/follow-ups/create-accepts-blank-first-message.md`, same code: it proposes another refusal in `worker/lifecycle/request-parser.ts`.
+  - `plans/follow-ups/merge-queue-save-body-reader.md` and `plans/follow-ups/dev-model-routes-skip-choice-rules.md`: same rule. They share the reader of a choice between the Worker, the dev server, and the app. The check of E then runs after that reader. The route `PUT /api/account/merge-queue-model` and the favourites route `PUT /api/account/favourites` also store a choice, so E covers them too.
 - **Recommendation:** A with D. A alone would refuse a call whose only fault comes from the Worker's own merge of the default effort. E best protects the codebase.
 - **Action:** ask the user, because A adds a new rejection, and the user approves each new rejection or stricter validation.

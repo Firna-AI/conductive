@@ -2,6 +2,7 @@ import { defaultChoice, mergeQueueChoice } from '../../fixtures/agents'
 import { modelPicker } from '../../entries/components/chat/ModelPicker.mockup'
 import { placedModelAnchor } from '../../entries/components/chat/PlacedModelMenu.mockup'
 import { section } from '../../entries/components/settings/Section.mockup'
+import { inlineError } from '../../entries/components/common/InlineError.mockup'
 import { defined } from '../../defined'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import sectionStyles from '../../../../../src/ui/components/settings/AccountSections.module.css'
@@ -9,6 +10,7 @@ import {
   mergeQueueLine,
   mergeQueueModelHint,
   mergeQueueModelName,
+  mergeQueueModelNotSaved,
   mergeQueueTitle,
   sameAsDefaultModel,
 } from '../../../../../src/ui/components/settings/mergeQueueModelCopy'
@@ -29,11 +31,13 @@ export type MergeQueueModel = 'same' | 'saved'
  * menu then starts with "Same as default model", which clears the saved
  * model. Each change saves at once. `menuOpen` names the picker as the
  * anchor of that menu, which the screen draws above the page with
- * `PlacedModelMenu`.
+ * `PlacedModelMenu`. `saveFailed` draws the error of a failed save between
+ * the picker and the helper line. The picker keeps the saved model.
  */
 export function MergeQueueSection(props: {
   model: MergeQueueModel
   menuOpen: boolean
+  saveFailed: boolean
 }) {
   const saved = props.model === 'saved'
   const picker = (
@@ -62,6 +66,12 @@ export function MergeQueueSection(props: {
           ) : (
             picker
           )}
+          {props.saveFailed ? (
+            <inlineError.Component
+              moklyInstance="merge-queue-not-saved"
+              text={mergeQueueModelNotSaved}
+            />
+          ) : null}
           <span className={styles.hint}>{mergeQueueModelHint}</span>
         </div>
       </div>

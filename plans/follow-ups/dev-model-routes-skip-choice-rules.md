@@ -1,0 +1,39 @@
+# Dev model routes skip the Worker choice rules
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, outside the scope: the check of finding 11 found the gap in the dev default-model route on `main`, and the same gap in the new dev merge queue route.
+- **Location:** The dev default-model route at `src/app/dev/account-routes.ts:134-142`, which reads the body at `:138`. The dev merge queue route at `:144-151`, which reads the body at `:147`. The dev favourites route at `:153-177`, which checks the model at `:160` and fast mode at `:163-170`. The dev create route at `src/app/dev/create-routes.ts:61`, the dev message route at `src/app/dev/attachment-message-routes.ts:40`, and the dev automation reader at `src/app/dev/automation-input.ts:196`. `choice()` at `worker/chat/inputs.ts:60-69`, and its copy at `worker/tools/input.ts:46-54`. `modelChoice` at `worker/app-api/models.ts:119-131`. `readChoice` at `src/app/api/read-core.ts:107-115`.
+- **Reason:** The dev default-model route was on `main` before the merge queue change, and that change did not need to touch it.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Dev route:** a route of the fake API that `npm run dev` serves in place of the Worker, in `src/app/dev/`. The app talks to it as it talks to the Worker.
+  - **Choice:** an `AgentChoice`: the agent, the model, the effort, and the fast mode of a model pick.
+- **Background:**
+  - The Worker reads a saved model choice with `choice()` in `worker/chat/inputs.ts`. It requires a known agent, a non-empty model, and a known effort. It then applies `modelChoice` in `worker/app-api/models.ts`, which turns fast mode off for a model that the configured models do not mark as fast. `PUT /api/account/default-model` and `PUT /api/account/merge-queue-model` both use these two steps.
+  - The dev default-model route and the dev merge queue route read the choice with `readChoice` of `src/app/api/read-core.ts`. `readChoice` accepts an empty model, and keeps `fast: true` for any model.
+  - The dev favourites route already copies both Worker rules: it throws "model is empty." for an empty model, and it clears fast mode with the fixture models of `coreFixtures().models.models`.
+  - Three more dev routes read a choice with `readChoice` and skip the model rule: the create route, the message route, and the automation reader, at the lines that **Location** gives.
+  - In the Worker, `choice()` of `worker/chat/inputs.ts` has callers in many files, such as `worker/app-api/boot.ts`, `worker/app-api/account-data.ts`, `worker/app-api/merge-queue-model-data.ts`, `worker/chat/model-changes.ts`, `worker/chat/explain-session.ts`, and `worker/automations/prepare-automation.ts`. The agent tools keep a second copy of the reader at `worker/tools/input.ts:46-54`.
+  - `src/shared/` has no run-time list of the agents or the efforts. The Worker checks literals at `worker/chat/inputs.ts:46-69`, and the app has `AGENTS` and a private `EFFORTS` at `src/app/api/read-core.ts:36-45`.
+- **Problem:** The dev default-model route and the dev merge queue route save a choice with an empty model, which the Worker refuses with `400 invalid_input`. They also keep fast mode for a model without fast mode, which the Worker turns off. The dev create, message, and automation routes also take a choice with an empty model.
+- **Impact if no action:** A local run can show a saved choice that the deployed Worker refuses or changes, so a defect of the app passes on the dev server and shows only in production.
+- **Root question:** How do the dev model routes apply the same choice rules as the Worker?
+- **Options:**
+  - **A.** In each dev route that reads a choice, refuse an empty model, as the dev favourites route does. In the dev default-model and merge queue routes, also clear fast mode with the fixture models. It adds more copies of each rule. Effort: Small.
+  - **B.** Move the two rules into `src/shared/`, with the lists of the agents and the efforts. Effort: Medium.
+    - One reader has the rule of `choice()`. It throws an error of its own type, which each caller maps, as `ShortcutContractError` of `src/shared/shortcut-key.ts` does.
+    - One function clears fast mode for a given model list, as `modelChoice` does.
+    - In the Worker, `choice()` of `worker/chat/inputs.ts` calls the shared reader and maps its error to `invalid_input`, so its callers stay as they are. The copy at `worker/tools/input.ts:46-54` calls the shared reader too.
+    - In the dev server, each of the six dev routes that read a choice uses the shared reader. The dev default-model, merge queue, and favourites routes also use the shared fast-mode function with the fixture models.
+  - **C.** Change nothing. The dev server is a local tool, and the Worker tests cover the rules. Effort: Small.
+- **Left out:** Run the dev server against the real Worker routes, because the dev server answers without D1 and the Worker on purpose, and that change is much larger.
+- **Wider fix:** B. One shared copy of each rule keeps the Worker and every dev route alike.
+- **Previous examples:** The dev favourites route at `src/app/dev/account-routes.ts:156-172`, which copied both rules by hand. `src/shared/shortcut-read.ts`, which shares the reader of the shortcut save body between the Worker, the dev server, and the app.
+- **Related:**
+  - `plans/follow-ups/merge-queue-save-body-reader.md`: same file and same rule. Its option D puts a reader of the merge queue save body in `src/shared/` with the rule of `choice()`. Build B with it, or on top of it, so that one choice reader serves both items.
+  - `plans/follow-ups/unoffered-model-choice.md`: same rule. Its option E adds one Worker check of each stored choice against the model list. That check runs after the shared reader of B.
+  - `plans/follow-ups/is-record-copies.md`: the reader of B in `src/shared/` needs a JSON object check. Use the shared check of that item when it exists, and do not add one more copy.
+- **Recommendation:** B. It removes the copies of the two rules, and the reader of the merge queue save body can use it.
+- **Action:** fix after merge, apply B, because the default-model route was on `main` before this change, and only local runs meet the gap.

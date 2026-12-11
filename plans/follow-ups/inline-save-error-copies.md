@@ -1,0 +1,34 @@
+# Ten copies of the inline save error
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, finding 6, its wider fix. The branch applied the direct fix: it added the shared part `InlineError` and used it in the Merge queue section only. The options of the finding keep their meaning under the letters of this item: option B of the finding is A here, option D is B, and option E is C.
+- **Location:** The shared part `InlineError` in `src/ui/components/common/InlineError.tsx`, with `src/ui/components/common/InlineError.module.css`. The app copies: `src/shell/account/FavouritesSection.tsx:200-205`, `src/ui/components/settings/SettingSwitch.tsx:37-42`, `src/shell/operator/SettingsTab.tsx:69-73`, `src/shell/operator/ProvidersTab.tsx:141-145`, `src/shell/automations/LoginField.tsx:198-202`, and `src/shell/automations/TriggerList.tsx:128-132`. The mockup copies: `docs/mockups/src/components/settings/FavouritesSection.tsx:189-193`, `docs/mockups/src/screens/OperatorProvidersScreen.tsx:155-160`, `docs/mockups/src/screens/OperatorSettingsScreen.tsx:93-98`, and `docs/mockups/src/components/automations/LoginField.tsx:153-157`. The styles: `.error` and `.icon` of `src/ui/components/settings/FavouritesSection.module.css:65-78`, `src/ui/components/settings/LoginShare.module.css:34-48`, and `src/ui/screens/OperatorProvidersScreen.module.css:2-14`, and `.error` and `.errorIcon` of `src/ui/components/automations/form.module.css:24-37`.
+- **Reason:** The ten copies are on `main` outside the merge queue change, and one later branch can move them together.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Inline save error:** the line that a control shows under it after a failed save or a refused value: an element with `role="alert"`, a `CircleAlert` icon of `lucide-react`, and text in the rose colour `var(--ui-rose)`.
+  - **Settings look:** text at `var(--ui-text-sm)`, 12 px, on a 1.45 line, a 13 px icon with `margin-top: 2px`, and a 6 px gap. The settings and operator screens use it.
+  - **Automation forms look:** text at `var(--ui-text-xs)`, 11 px, on a 16.5 px line, a 12 px icon with `margin-top: 2px`, and a 5 px gap. The automation forms use it, with a `p` element in place of a `span`.
+- **Background:**
+  - `src/ui/components/common/InlineError.tsx` is the shared part of the inline save error. It draws the settings look, with a `text` prop. The Merge queue section of Account settings → Preferences uses it. Its mockup entry `docs/mockups/src/entries/components/common/InlineError.mockup.tsx` registers it with Mokly under the slug `inline-error`, with a `text` prop, and exports it as `inlineError`, and the mockup part `docs/mockups/src/components/settings/MergeQueueModel.tsx` draws it as `inlineError.Component`.
+  - Six screens of the app and four mockup parts still write the markup again. They take the styles from four CSS modules: `FavouritesSection.module.css` for both Favourites copies, `LoginShare.module.css` for `SettingSwitch`, `OperatorProvidersScreen.module.css` for both operator tabs and both operator mockup screens, and `.error` and `.errorIcon` of `form.module.css` for the three automation copies. The mockups import these modules from `src/ui/`.
+  - The copies at `SettingSwitch.tsx`, `FavouritesSection.tsx`, `SettingsTab.tsx`, and `ProvidersTab.tsx` and their mockups draw the settings look. `LoginShare.module.css` adds `margin-top: 2px` to the line.
+  - The copies at `LoginField.tsx` and `TriggerList.tsx` and the mockup `LoginField.tsx` draw the automation forms look, from `form.module.css`.
+  - The `product-ui` skill says to extract a pattern that the app uses many times into the shared components. The mockups import the shared parts from `src/ui/`, as `src/ui/README.md` says.
+- **Problem:** Ten places write the markup and the styles of the inline save error by hand, beside the shared part. The copies already differ in their element, icon size, text size, line height, and gap.
+- **Impact if no action:** A change of the look or the accessibility of the line must find each copy, and each new screen can add one more copy.
+- **Root question:** How do the screens of the app and the mockups draw an inline save error in one way?
+- **Options:**
+  - **A.** Move each of the ten copies to `InlineError` as it is, with the settings look. The automation forms then change their look: bigger text, a bigger icon, and a wider gap. Effort: Medium.
+  - **B.** Give `InlineError` a size prop with two values: the settings look, and the automation forms look. Move each of the ten copies to it, with the look that it has today. Add the size prop to the `propSchema` of the mockup entry too, and draw each mockup copy as `inlineError.Component`, as `MergeQueueModel.tsx` of the mockups does. Delete the `.error`, `.icon`, and `.errorIcon` rules that no screen then uses. Render a `span` for both sizes: both looks set `display: flex`, and the automation look sets `margin: 0`, so a `span` draws as the `p` of the automation copies does. Give the part an optional `className` prop, and keep the `margin-top: 2px` of the `SettingSwitch` error through it, from `LoginShare.module.css`. Run `npm run mockups:check`. Effort: Medium.
+  - **C.** Add a `no-restricted-syntax` lint that refuses `role="alert"` with a `CircleAlert` outside `InlineError`. It finds new copies, but it removes none. A new lint needs the user's approval. Effort: Small.
+- **Left out:** Import the styles of one section into another, because it ties two screens together and the markup stays copied. Change nothing, because it fails the goal.
+- **Wider fix:** B. One shared part with each look removes every copy, and keeps each screen as it is. C is a detection fix, and it waits for the user.
+- **Previous examples:** `plans/follow-ups/build-card-shared-part.md`, where the build cards of the app and the mockups drift apart. `plans/follow-ups/member-build-card-copied-styles.md`. Commit `7107425f6`, which moved the shared UI from `docs/mockups` into `src/ui`.
+- **Related:**
+  - `plans/follow-ups/preferences-not-saved-words-copied.md`: same lines in both `FavouritesSection.tsx` files. That item moves the words of the error, and this item moves its markup.
+  - `plans/follow-ups/setting-switch-hint-not-spoken.md`: same file. It changes the text column of `SettingSwitch.tsx`, where this item moves the error line.
+- **Recommendation:** B. It removes every copy and keeps the two looks of the screens, and it best protects the codebase.
+- **Action:** fix after merge, apply B, because the copies are on `main` outside the merge queue change. C needs the user's approval of a new lint first.

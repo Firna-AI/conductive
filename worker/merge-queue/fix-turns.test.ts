@@ -17,7 +17,7 @@ import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { recordRunningEnvironment } from '../lifecycle/start-environment'
 import { encrypt } from '../security/crypto'
 import { fixFixture } from './fix.test-support'
-import { queueBundle } from './queue.test-support'
+import { FAST_CLAUDE, queueBundle } from './queue.test-support'
 
 let bundle: string
 let f: Awaited<ReturnType<typeof fixFixture>>
@@ -62,14 +62,10 @@ async function confirm(runner: OuterFakeRunner, eventNumber: number) {
   }
 }
 
-it('waits for a running turn, then sends one queuer turn in a new Restack session with the merge queue model', async () => {
+it('waits for a running turn, then sends each restack turn as the queuer in a new session with the merge queue model and its fast mode', async () => {
   const old = await f.session()
   const actor = f.actor()
-  const choice = {
-    ...CLAUDE,
-    model: 'test-claude-new',
-    effort: 'medium' as const,
-  }
+  const choice = FAST_CLAUDE
   expect((await f.mergeQueueModel(choice)).status).toBe(200)
 
   const connected = await requestRunner(f)
@@ -192,6 +188,20 @@ it('waits for a running turn, then sends one queuer turn in a new Restack sessio
       result: { turnId: sent.turnId, state: 'finished' },
     })
     expect(await f.bar()).toMatchObject({ state: 'queued', wait: null })
+
+    const next = await f.start({ id: 'next-restack' })
+    await f.queue.advanceStartAlarm()
+    const nextSent = await f.start({ id: 'next-restack' })
+    expect(nextSent.state).toBe('sent')
+    if (nextSent.state !== 'sent') throw new Error('The next fix was not sent.')
+    const added = (await f.sessions()).filter(
+      ({ id }) => id !== old.id && id !== restack.id,
+    )
+    expect(added).toHaveLength(1)
+    expect(await runner.waitForTurn(nextSent.turnId)).toMatchObject({
+      sessionId: added[0]?.id,
+      message: { id: next.messageId },
+    })
   } finally {
     await closeSockets(connected.webSocket)
   }

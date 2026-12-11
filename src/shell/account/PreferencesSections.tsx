@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { SegmentedControl, type SegmentOption } from '@firna/ui/segmented'
-import { CircleAlert } from 'lucide-react'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
 import { classes } from '../../ui/components/common/classes'
+import { InlineError } from '../../ui/components/common/InlineError'
 import { useControlSizes } from '../../ui/components/common/touch'
 import styles from '../../ui/components/settings/AccountSections.module.css'
 import mergeQueueStyles from '../../ui/components/settings/MergeQueueModel.module.css'
@@ -149,16 +149,7 @@ export function MergeQueueSection() {
             name={mergeQueueModelName}
             placement="below-start"
           />
-          {save.error ? (
-            <span className={mergeQueueStyles.error} role="alert">
-              <CircleAlert
-                aria-hidden
-                className={mergeQueueStyles.icon}
-                size={13}
-              />
-              <span>{mergeQueueModelNotSaved}</span>
-            </span>
-          ) : null}
+          {save.error ? <InlineError text={mergeQueueModelNotSaved} /> : null}
           <span className={mergeQueueStyles.hint}>{mergeQueueModelHint}</span>
         </div>
       </div>

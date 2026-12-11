@@ -30,13 +30,19 @@ const sonnetMedium: AgentChoice = {
 
 /**
  * The Preferences tab of an account whose saved merge queue model is
- * `saved`, mounted, with the trigger of the merge queue model.
+ * `saved`, mounted, with the trigger of the merge queue model. The saved
+ * default of new workspaces is that of the core fixtures, or `savedDefault`
+ * when given.
  */
-async function mountMergeQueue(saved: AgentChoice | null) {
+async function mountMergeQueue(
+  saved: AgentChoice | null,
+  savedDefault: AgentChoice = coreFixtures().account.defaultChoice,
+) {
   holdAnimationFrames()
   const server = new FakeApiServer()
   server.json('GET', ACCOUNT_PATHS.account, {
     ...coreFixtures().account,
+    defaultChoice: savedDefault,
     mergeQueueChoice: saved,
   })
   const held = new HeldRequests(server)
@@ -96,6 +102,38 @@ describe('the merge queue model of Preferences', () => {
       ],
       sent: [{ choice: sonnetMedium }],
       after: `${name}: Sonnet 5.5, Medium`,
+    })
+  })
+
+  test('while the picker follows a saved default that no favourite shares, All models marks no row, and a pick there takes the effort and fast mode of the default', async () => {
+    const opusLowFast: AgentChoice = {
+      agent: 'claude',
+      model: 'Opus 5.5',
+      effort: 'low',
+      fast: true,
+    }
+    const { server, trigger, sent } = await mountMergeQueue(null, opusLowFast)
+    click(trigger())
+    click(byRole('menuitem', 'All models', byRole('menu', name)))
+    const allModels = rows('All models')
+    const solLowFast: AgentChoice = {
+      agent: 'codex',
+      model: 'GPT-6.1 Sol',
+      effort: 'low',
+      fast: true,
+    }
+    server.json('PUT', path, { choice: solLowFast })
+    click(byRole('menuitemradio', 'GPT-6.1 Sol', byRole('menu', 'All models')))
+    await settle()
+    expect({ allModels, sent: await sent() }).toEqual({
+      allModels: [
+        { role: 'menuitemradio', name: 'Opus 5.5', on: 'false' },
+        { role: 'menuitemradio', name: 'Sonnet 5.5', on: 'false' },
+        { role: 'menuitemradio', name: 'Fable 5.1', on: 'false' },
+        { role: 'menuitemradio', name: 'GPT-6.1 Sol', on: 'false' },
+        { role: 'menuitemradio', name: 'GPT-6 Astra', on: 'false' },
+      ],
+      sent: [{ choice: solLowFast }],
     })
   })
 

@@ -19,6 +19,8 @@ import styles from './PlacedModelMenu.module.css'
  * menu, by default "Model and effort". `followLabel` adds a first row, such
  * as "Same as default model", that makes the picker follow another choice
  * again, above a line. `choice` is then the saved choice of the picker.
+ * While the picker `following` that other choice, the menu marks only the
+ * first row, and it has no Effort and no Fast.
  */
 export function PlacedModelMenu(props: {
   choice: AgentChoice
@@ -27,10 +29,12 @@ export function PlacedModelMenu(props: {
   fastKey?: boolean
   label?: string
   followLabel?: string
+  following?: boolean
 }) {
   const fastHint = useShortcutHint('fast-mode')
+  const following = props.followLabel !== undefined && props.following === true
   const follow: MenuEntryData[] = props.followLabel
-    ? [{ kind: 'item', label: props.followLabel }, divider]
+    ? [{ kind: 'item', label: props.followLabel, checked: following }, divider]
     : []
   return (
     <div className={classes(styles.placed, styles[props.placement])}>
@@ -41,6 +45,7 @@ export function PlacedModelMenu(props: {
             favourites,
             sessionAgent: props.sessionAgent,
             fastKey: props.fastKey ? fastHint : undefined,
+            follows: following,
           }),
         ]}
         label={props.label ?? 'Model and effort'}

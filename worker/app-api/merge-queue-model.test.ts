@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 import { ACCOUNT_PATHS } from '../../src/shared/account'
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
@@ -41,6 +49,7 @@ beforeEach(async () => {
   harness.env.CONDUCTIVE_DEFAULT_CHOICE = JSON.stringify(appDefault)
 })
 afterAll(async () => harness.dispose())
+afterEach(() => vi.restoreAllMocks())
 
 async function account(cookie: string): Promise<unknown> {
   const response = await harness.request(ACCOUNT_PATHS.account, cookie)
@@ -124,7 +133,7 @@ it('refuses a malformed choice and an anonymous save, and keeps the saved model'
   expect(await account(cookie)).toMatchObject({ mergeQueueChoice: marked })
 })
 
-it('reads a saved merge queue model that it cannot read as none', async () => {
+it('reads a saved merge queue model that it cannot read as none, with one warning', async () => {
   const cookie = await harness.login()
   expect(
     (await save(cookie, ACCOUNT_PATHS.mergeQueueModel, { choice: marked }))
@@ -133,8 +142,15 @@ it('reads a saved merge queue model that it cannot read as none', async () => {
   await harness.env.DB.prepare(
     "UPDATE user_preferences SET merge_queue_effort = 'retired'",
   ).run()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   expect(await account(cookie)).toMatchObject({
     defaultChoice: appDefault,
     mergeQueueChoice: null,
   })
+  // The same read also warns that the app sets no starting favourites.
+  expect(
+    warn.mock.calls.filter(
+      ([fields]) => fields.kind === 'saved_merge_queue_model_unreadable',
+    ),
+  ).toHaveLength(1)
 })
