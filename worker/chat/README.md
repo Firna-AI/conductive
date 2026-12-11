@@ -347,6 +347,7 @@ Restart keeps that storage, and disposal removes it.
 ## Seams for other milestones
 
 [Chat attachments](attachments.md) gives storage, message proofs, shared file transfers, the one-use machine download route, dispatch order, agent input, and cleanup.
+[Stored chat pictures](pictures.md) gives the picture store, its write, its read route, and its deletion.
 Attachment copies use the provider account of the workspace record.
 Each copy checks that account and the sandbox ID before each file and after the last file.
 

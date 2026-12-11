@@ -1,7 +1,5 @@
 # Isolation of orgs and sandboxes
 
-Status: stored pictures and their read route are not built yet. [Milestone 3](../../plans/stored-chat-pictures.md#milestone-3-picture-store-and-read-route) builds them.
-
 This doc holds the requirements and the decisions in force for the isolation
 of orgs and sandboxes. It covers the checks that keep the orgs apart, the
 app's Boat, E2B, and Instabox keys, what its workspace tools reach, and

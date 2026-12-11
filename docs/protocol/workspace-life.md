@@ -1,6 +1,6 @@
 # Life of a workspace
 
-Status: stored pictures, and their deletion at the end of Restore, are not built yet. [Milestone 3](../../plans/stored-chat-pictures.md#milestone-3-picture-store-and-read-route) builds the deletion.
+Status: the app does not keep or show stored pictures yet, so the chat of an archived workspace shows none. [Milestone 4](../../plans/stored-chat-pictures.md#milestone-4-copies-of-attached-images) and [Milestone 5](../../plans/stored-chat-pictures.md#milestone-5-copies-of-agent-pictures) keep them, and [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) shows them.
 
 This doc holds the requirements and the decisions in force for the life of a
 workspace. It covers the create, the start steps, the time limits, the

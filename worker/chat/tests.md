@@ -33,6 +33,7 @@ Try again copies its exact bytes once, as [Outer Worker tests](integration/outer
 The HTTP and security raw-upload tests check shared route budgets and admission before body reads.
 `attachment-multipart-storage.test.ts` checks membership and suspension changes during completion before publication.
 `integration/attachment-multipart-start.test.ts` checks the 1 GB declared-size limit before storage starts.
+The `picture-*.test.ts` files check the store of chat pictures, its read route, and its deletion with local D1 and R2, as [Stored chat pictures](pictures.md#verification) says.
 
 This guide belongs to the [chat backend](README.md). Run the tests from
 the repository root:

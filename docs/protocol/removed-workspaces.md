@@ -1,7 +1,5 @@
 # Removed workspaces
 
-Status: the deletion of the stored pictures at the end of Restore is not built yet. [Milestone 3](../../plans/stored-chat-pictures.md#milestone-3-picture-store-and-read-route) builds it.
-
 This page belongs to [Life of a workspace](workspace-life.md), which
 covers the archive and the restore of a workspace. It holds the
 requirements and the decisions in force for an archived workspace after

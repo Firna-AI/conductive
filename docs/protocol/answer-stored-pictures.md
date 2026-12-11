@@ -1,6 +1,6 @@
 # File mentions: stored pictures in answers
 
-Status: stored pictures are not built yet. [Milestone 3](../../plans/stored-chat-pictures.md#milestone-3-picture-store-and-read-route) builds the store and its read route, [Milestone 5](../../plans/stored-chat-pictures.md#milestone-5-copies-of-agent-pictures) the copies, and [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) the chat that shows them.
+Status: stored pictures are not built yet. [Milestone 5](../../plans/stored-chat-pictures.md#milestone-5-copies-of-agent-pictures) builds the copies, and [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) the chat that shows them.
 
 This page belongs to
 [File mentions: files in answers](file-mentions-answers.md), whose

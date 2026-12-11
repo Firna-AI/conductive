@@ -105,6 +105,7 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Faster Continue | `202612021200`–`202612021259` |
 | Instabox adapter | `202612080900`–`202612080959` |
 | Instabox memory stop | `202612081000`–`202612081059` |
+| Stored chat pictures | `202612111200`–`202612111259` |
 
 ## Key code
 
@@ -705,3 +706,17 @@ values. Both tables reference `workspaces` with `ON DELETE CASCADE`, so an
 org purge removes their rows. The migration adds only these tables, so the
 previous Worker keeps working.
 [Memory stops](../worker/lifecycle/memory-stops.md) owns them.
+
+`202612111200_chat_pictures.sql` adds `chat_pictures`. Each row is one
+stored chat picture in the bucket `CHAT_ATTACHMENTS`: its object key, its
+org, its workspace, its kind (`attachment` or `answer`), its message ID,
+its source, its media type, its size, its claim time, and the time when
+its object was written. The unique key `(workspace_id, kind, message_id,
+source)` keeps one row for each picture. An attached image has an empty
+message ID, so each file has one row. No column has a foreign key, so the
+previous Worker, which does not know the table, can still delete an org.
+The sweep then deletes the rows of each workspace that is gone. An index
+serves the org purge, and a partial index serves the sweep of writes that
+did not finish. The migration adds only this table, so the previous Worker
+keeps working. [Stored chat pictures](../worker/chat/pictures.md) owns
+these rows.

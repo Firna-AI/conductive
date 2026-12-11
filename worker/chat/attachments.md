@@ -253,6 +253,9 @@ Its bytes stay until its transfer and first start succeed.
 A create that failed before admission leaves no surviving workspace, so its file returns to its original draft deadline.
 An old claim's cleanup cannot delete the revised claim of a new attempt.
 
+The stored pictures of attached images are separate objects under `chat-pictures/`, as [Stored chat pictures](pictures.md) says.
+The deletion of an upload never deletes a stored picture.
+
 Workspace purge deletes its external files after the member fence drains workspace work.
 Org purge also deletes unclaimed and hidden-attempt files before it removes D1 ownership.
 Each bounded batch renews the cleanup lease.

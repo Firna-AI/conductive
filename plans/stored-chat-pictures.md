@@ -138,6 +138,37 @@ nine in the brainstorm report and raised no objection.
     pictures until it is removed (11 December 2026). Reason: decision 2 B
     ties the stored pictures to the removal, when the app deletes the
     cloud computer for good.
+18. The read route replies with JSON: the media type, the size, and the
+    bytes in base64 (11 December 2026, Milestone 3). Reason: the browser
+    already draws a file read in base64 from a `data:` address, the media
+    type comes from the stored record, and a JSON reply never opens as a
+    page of the app, also for an SVG file. Not chosen: raw bytes as a
+    download, which give the browser no media type.
+19. The record claims its key before the object exists, and it gets its
+    write time after the object (11 December 2026, Milestone 3). Reason: a
+    write that loses a race writes no object, and each object without a
+    record is a leftover that the sweep deletes at once. A write that does
+    not finish within one hour counts as failed.
+20. The removal deletes the stored pictures in the 15-minute sweep, and
+    the read route stops serving them at the end of Restore (11 December
+    2026, Milestone 3). Reason: the workspace object does not wake at the
+    end of Restore without a kept cloud computer, and the read makes the
+    end exact for each person. Not chosen: a delete in the archive alarm
+    of the workspace object, beside the delete of the cloud computer. It
+    covers only a workspace with a kept cloud computer, and it ties a
+    failed picture delete to the archive steps.
+21. An attached image has an empty message ID in its record, and one
+    unique key of the workspace, the kind, the message ID, and the source
+    serves both kinds (11 December 2026, Milestone 3). Reason: a file then
+    has one stored picture, also when a later message sends it.
+22. A write is accepted for a workspace until the end of its Restore,
+    also when it is archived or its org is suspended, and refused in a
+    deleted org (11 December 2026, Milestone 3). Reason: a picture can
+    then be stored whenever it can be read.
+23. A read whose query names no picture gets `404 not_found`, as an
+    unknown picture does (11 December 2026, Milestone 3). Reason: one
+    reply for each read that finds no picture. The app never sends such a
+    query.
 
 ## Milestone 1: Mockups
 
@@ -191,16 +222,19 @@ Depends on: 1
 
 Depends on: 2
 
-- [ ] Add a migration with the table `chat_pictures`, with no foreign key
+- [x] Add a migration with the table `chat_pictures`, with no foreign key
       to `orgs`.
-- [ ] Add the store: write, read, and delete, under `chat-pictures/` of
-      the bucket `CHAT_ATTACHMENTS`.
-- [ ] Add the read route, with the access rule of chat reads.
-- [ ] Delete the stored pictures of a workspace at its removal, at its
+- [x] Add the store: write, read, and delete, under `chat-pictures/` of
+      the bucket `CHAT_ATTACHMENTS`. Design calls 18 to 23 record the
+      choices of this milestone.
+- [x] Add the read route, with the access rule of chat reads.
+- [x] Delete the stored pictures of a workspace at its removal, at its
       purge, and at the purge of its org. Add a sweep for objects
       without a record.
-- [ ] Add tests for isolation, each deletion, and the previous Worker.
-- [ ] Update `worker/chat/attachments.md` or add a guide for the store.
+- [x] Add tests for isolation, each deletion, and the previous Worker.
+      Evidence: `.context/stored-chat-pictures/m3/`.
+- [x] Update `worker/chat/attachments.md` or add a guide for the store.
+      The guide is `worker/chat/pictures.md`.
 
 ## Milestone 4: Copies of attached images
 

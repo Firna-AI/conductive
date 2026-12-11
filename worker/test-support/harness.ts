@@ -136,6 +136,7 @@ export async function createHarness(
           'instabox_snapshots',
           'provider_assignment_events',
           'idle_stop_events',
+          'chat_pictures',
           'chat_attachments',
           'github_webhook_deliveries',
           'github_connections',
