@@ -213,16 +213,18 @@ Use **Fix checks** or **Address review** to ask the agent to help.
 The queue waits while the workspace has work that has not been pushed.
 It checks again after a local change is discarded, and when it could not check local work earlier.
 
-If the queue's rebase hits a conflict, it starts one agent turn as the member who added the pull request.
+Each time the queue rebases a pull request onto new work, it starts one agent turn as the member who added the pull request.
+After a merge, GitHub rebases the pull requests that stay in the queue.
+The queue then also starts a turn when the workspace's computer is stopped or has commits that are not on GitHub.
 The turn runs in a new session named after the pull request, such as **Restack #482**.
 The session opens at the end of the tab row, and the tab that you read stays shown.
 It uses the **Merge queue** model of the member who added the pull request.
 It runs on that member's personal or org login for the agent of that model.
 Without such a login, the queue waits until one serves that member.
 The queue also waits while a turn runs in any session of the workspace.
-If the conflict remains, select **Resolve conflicts** or remove the pull request from the queue.
+If the turn leaves a conflict, select **Resolve conflicts** or remove the pull request from the queue.
 
-To choose the model for the conflicts of the pull requests that you add:
+To choose the model of these turns for the pull requests that you add:
 
 1. Open **Settings**.
 2. Select **Preferences** under **Account**.

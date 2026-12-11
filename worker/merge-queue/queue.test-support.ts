@@ -31,8 +31,9 @@ export const queueBundle = () =>
   outerWorkerBundle('worker/features/entry.test-support.ts')
 
 /**
- * A merge queue model with fast mode on. The model list of `queueFixture`
- * marks its model for fast mode, so a save and a restack keep fast mode.
+ * A choice with fast mode on, for a merge queue model or a saved default.
+ * The model list of `queueFixture` marks its model for fast mode, so a save
+ * and a restack keep fast mode.
  */
 export const FAST_CLAUDE: AgentChoice = {
   agent: 'claude',

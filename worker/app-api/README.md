@@ -85,9 +85,13 @@ View writes cannot change this branch.
   [`merge-queue-model-data.ts`](merge-queue-model-data.ts) writes only the
   four `merge_queue_*` columns of `user_preferences`, so the save keeps the
   saved default, and an account without one keeps none. The account reply
-  gives the choice in `mergeQueueChoice`, or null. A stored choice that
-  does not read as a choice counts as none, with the
-  `saved_merge_queue_model_unreadable` warning.
+  gives the choice in `mergeQueueChoice`, or null. Null in all four
+  columns means no stored choice. A stored choice without a readable
+  agent, model, or effort counts as none, with the
+  `saved_merge_queue_model_unreadable` warning. Fast mode is on only for a
+  `merge_queue_fast` of 1. Null reads as off, as for a stored choice
+  without fast mode. Another value also reads as off and keeps the choice,
+  with the `saved_merge_queue_fast_unreadable` warning.
   [The merge queue model](../../docs/protocol/create-a-workspace-preference.md#the-merge-queue-model)
   states the rules, and [Restack turns](../../docs/protocol/merge-queue-stack.md#restack-turns)
   says how a restack uses it.

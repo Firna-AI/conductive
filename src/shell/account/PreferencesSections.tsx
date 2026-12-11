@@ -107,12 +107,12 @@ export function DefaultsSection() {
 /**
  * The Merge queue section of Preferences, after New workspaces: the model,
  * the effort, and the fast mode of each session that the merge queue starts
- * to resolve a rebase conflict, with a helper line under the picker. The
- * picker reads "Same as default model" until the person picks a model. Its
- * menu starts with that row, whose pick clears the saved model. Each change
- * saves at once. While a save runs, the picker shows the new choice and
- * takes no other change. A failed save shows the saved choice again, with
- * its error under the picker until the next change.
+ * to rebase a pull request that the person added, with a helper line under
+ * the picker. The picker reads "Same as default model" until the person
+ * picks a model. Its menu starts with that row, whose pick clears the saved
+ * model. Each change saves at once. While a save runs, the picker shows the
+ * new choice and takes no other change. A failed save shows the saved choice
+ * again, with its error under the picker until the next change.
  */
 export function MergeQueueSection() {
   const app = useApp()

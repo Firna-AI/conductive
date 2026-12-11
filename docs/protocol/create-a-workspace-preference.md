@@ -71,9 +71,9 @@ restack turn of the merge queue a session and a model of its own, as
   merge queue model of the member (restack model decision 1 E). Each
   [restack turn](merge-queue-stack.md#restack-turns) of an entry that the
   member queued starts a new session with that model.
-- The section line says "How the merge queue resolves a conflict for
-  you." The [mockup catalogue](../mockups/catalogue-account.md) draws the
-  section at `app/account/preferences` and
+- The section line says "How the merge queue rebases the pull requests
+  that you add." The [mockup catalogue](../mockups/catalogue-account.md)
+  draws the section at `app/account/preferences` and
   `app/account/preferences/merge-queue-model`.
 - Reason: the New workspaces section says how the member starts new
   workspaces, and this choice starts no workspace. A row in the New
@@ -93,9 +93,10 @@ restack turn of the merge queue a session and a model of its own, as
 - While "Same as default model" is chosen, the menu marks that row and
   shows no Effort row and no Fast row. Reason: the saved default sets
   them.
-- A muted line under the picker says that a rebase conflict starts a new
-  session with this model, and that "Same as default model" uses the model
-  for new workspaces. The mockups give its words.
+- A muted line under the picker says that each rebase of the merge queue
+  on a pull request that the member added starts a new session with this
+  model. It also says that "Same as default model" uses the model for new
+  workspaces. The mockups give its words.
 - Each change saves at once, with the effort and the fast mode of the
   choice, as a change of Model and effort in New workspaces does.
 - When a save fails, the picker keeps the saved choice, and an error shows

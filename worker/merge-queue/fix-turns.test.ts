@@ -207,9 +207,10 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
   }
 })
 
-it('needs no open session, and waits for a login for the agent of the merge queue model', async () => {
+it('needs no open session, waits for a login for the agent of the merge queue model, and after a clear takes the saved default with its fast mode', async () => {
   const closed = await f.session({ ...CLAUDE, model: 'test-claude-closed' })
   expect((await f.close(closed.id)).status).toBe(200)
+  expect((await f.defaultModel(FAST_CLAUDE)).status).toBe(200)
   expect((await f.mergeQueueModel(CODEX)).status).toBe(200)
   const pending = await f.start()
   await f.queue.advanceStartAlarm()
@@ -226,12 +227,12 @@ it('needs no open session, and waits for a login for the agent of the merge queu
   expect(sessions).toHaveLength(2)
   expect(sessions.find(({ id }) => id !== closed.id)).toMatchObject({
     title: 'Restack #2',
-    choice: CLAUDE,
+    choice: FAST_CLAUDE,
     closedAt: null,
     startedBy: { id: 'member' },
   })
   expect(await f.restacks()).toMatchObject([
-    { id: pending.messageId, sender: { id: 'member' } },
+    { id: pending.messageId, sender: { id: 'member' }, choice: FAST_CLAUDE },
   ])
   expect(await f.messages(closed.id)).toEqual([])
 })

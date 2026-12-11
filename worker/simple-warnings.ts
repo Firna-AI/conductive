@@ -11,6 +11,8 @@ export const SIMPLE_WARNINGS = {
     'The saved model favourites of an account could not be read. The account uses the starting favourites.',
   saved_merge_queue_model_unreadable:
     'The saved merge queue model of an account could not be read. Restack turns use the default model of the account.',
+  saved_merge_queue_fast_unreadable:
+    'The saved merge queue model of an account has a fast mode that could not be read. Restack turns use the saved model with fast mode off.',
   starting_favourites_fallback:
     'CONDUCTIVE_STARTING_FAVOURITES has no usable entries. Starting favourites use the app default when available.',
   runner_service_message_invalid:

@@ -18,7 +18,7 @@ type OpenedSession = { session: Session; to: string }
  * The sessions that open at the end of the tab row: the new session of +,
  * the linked session that a message of Priya opened, the empty session that
  * Cal started, and the restack session that the merge queue started for a
- * conflict.
+ * rebase.
  */
 const openedSessions: Partial<Record<WorkspaceState['tab'], OpenedSession>> = {
   'new-session': { session: newSession, to: paths.sessions },

@@ -2,7 +2,8 @@
 export const mergeQueueTitle = 'Merge queue'
 
 /** The line under the title of the Merge queue section. */
-export const mergeQueueLine = 'How the merge queue resolves a conflict for you.'
+export const mergeQueueLine =
+  'How the merge queue rebases the pull requests that you add.'
 
 /**
  * The name of the merge queue model picker and of its menu for a screen
@@ -18,7 +19,7 @@ export const sameAsDefaultModel = 'Same as default model'
 
 /** The helper line under the merge queue model. */
 export const mergeQueueModelHint =
-  'A rebase conflict starts a new session with this model. Same as default model uses your model for new workspaces.'
+  'Each time the merge queue rebases a pull request that you added, it starts a new session with this model. Same as default model uses your model for new workspaces.'
 
 /**
  * The error under the merge queue model when its save failed. The picker

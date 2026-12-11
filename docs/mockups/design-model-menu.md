@@ -108,8 +108,8 @@ runs.
 - The Merge queue section of Preferences, after New workspaces, holds the
   merge queue model as Model and effort, from decision 1 E of the merge
   queue restack model of 10 December 2026. Its line says "How the merge
-  queue resolves a conflict for you." Each restack of the merge queue that
-  meets a conflict starts a new session with the merge queue model of the
+  queue rebases the pull requests that you add." Each restack turn of the
+  merge queue starts a new session with the merge queue model of the
   queuer.
   - Its picker is the same `ModelPicker`. Until the member picks a model,
     its trigger reads "Same as default model", and the restack session
@@ -120,6 +120,7 @@ runs.
     `app/account/preferences/merge-queue-model/menu` shows. While the row
     is chosen, the menu marks it, and it has no Effort and no Fast, because
     the default sets them.
-  - A muted helper line under the picker says that a rebase conflict
-    starts a new session with this model, and that Same as default model
-    uses the model of new workspaces.
+  - A muted helper line under the picker says that each rebase of the
+    merge queue on a pull request that the member added starts a new
+    session with this model, and that Same as default model uses the model
+    of new workspaces.

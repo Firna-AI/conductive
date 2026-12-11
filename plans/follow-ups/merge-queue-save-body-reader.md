@@ -8,7 +8,7 @@
 
 - **Source:** Review. **Category:** Code structure.
 - **Terms:**
-  - **Merge queue model:** the model, effort, and fast mode that a member saves in Account settings → Preferences for each session that the merge queue starts to resolve a rebase conflict. No saved choice means "Same as default model".
+  - **Merge queue model:** the model, effort, and fast mode that a member saves in Account settings → Preferences for each session that the merge queue starts to rebase a pull request that the member added. No saved choice means "Same as default model".
   - **Save body:** the JSON of `PUT /api/account/merge-queue-model`, request and reply, both `{ choice }`, where `choice` is a choice or `null`.
   - **Dev route:** the fake API route of `npm run dev` in `src/app/dev/account-routes.ts`, which answers the app without the Worker.
 - **Background:**

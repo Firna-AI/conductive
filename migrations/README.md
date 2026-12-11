@@ -715,4 +715,7 @@ all four means no saved choice. Existing rows and the inserts of the
 previous Worker get null in all four. The previous Worker does not read or
 write them, so it keeps working. The
 [app API](../worker/app-api/README.md) owns the reads and the save. A row
-that does not read as a choice counts as no saved choice.
+without a readable agent, model, or effort counts as no saved choice, also
+when another of the four columns holds a value. Fast mode is on only for a
+`merge_queue_fast` of 1. Null and any other value read as off, and the
+rest of the choice stays.

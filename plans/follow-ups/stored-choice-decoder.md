@@ -1,0 +1,55 @@
+# Stored model choices decode in three ways
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 2. It holds the wider fix F of finding 14, which the finding check added, and the problem outside the scope that the same check found in `ownerPreference`. The check graded finding 14 Low. This item is High because the check of this item found that the same stored value stops the web app from loading.
+- **Location:** `accountMergeQueueChoice` at `worker/app-api/merge-queue-model-data.ts:11-38`, with its private helper `storedChoice` at `:41-47`. `accountDefault` at `worker/app-api/account-data.ts:75-87`. `ownerPreference` at `worker/tools/store.ts:119-134`. `choice()` at `worker/chat/inputs.ts:60-69`. The app reader `readChoice` at `src/app/api/read-core.ts:107-115`, and the boot read `readShared` at `src/app/boot.ts:40-48`. The rules for the merge queue model at `worker/app-api/README.md:88-94` and `migrations/README.md:709-721`.
+- **Reason:** Each option sets how the app treats a stored choice with an effort that it does not know, and no requirement or decision of the user gives that rule.
+
+- **Terms:**
+  - **Stored choice:** an agent, a model, an effort, and fast mode, kept in four columns of the D1 table `user_preferences`. The saved default uses the `default_*` columns, and the merge queue model uses the `merge_queue_*` columns.
+  - **Saved default:** the Model and effort of the New workspaces section of Account settings → Preferences.
+  - **Merge queue model:** the Model and effort of the Merge queue section of Preferences, the model of each restack session of the merge queue.
+  - **Effort list:** the type `Effort` in `src/shared/generated/Effort.ts`: `none`, `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`. `effort()` in `worker/chat/inputs.ts` refuses any other text.
+  - **Explain and the agent tools:** Explain starts a session that explains a part of a message. The agent tools are the Worker routes that agents call, such as `list_models`, `create_workspace`, and `create_session`.
+- **Background:**
+  - Three Worker readers decode a stored choice. Each reads the four columns of one row.
+  - `accountMergeQueueChoice` reads the merge queue model. The review of this branch fixed it, as the direct fix of finding 14. A row with any of the four columns set counts as stored. When its agent, model, or effort does not read through `choice()`, the reader logs `saved_merge_queue_model_unreadable` and returns null, and a restack takes the saved default or the app default. A `merge_queue_fast` of `1` is on, and null is off with no warning. Any other fast value reads as off, keeps the choice, and logs `saved_merge_queue_fast_unreadable`.
+  - `accountDefault` reads the saved default for the account reply at `worker/app-api/boot.ts:77-79` and for the restack model at `worker/merge-queue/fix-choice.ts:20`. It checks nothing. It returns the stored text as the effort, and reads `default_fast` as on only when it is `1`, with no warning for another value.
+  - `ownerPreference` reads the same `default_*` columns through `choice()`, with no catch. Explain at `worker/chat/explain-session.ts:77-79` calls it on each press, also when the press names a choice. `list_models` calls it at `worker/tools/lists.ts:45`. `create_workspace` at `worker/tools/create.ts:68` and `create_session` at `worker/chat/tool-session-write.ts:83` call it when the call names no model or no effort.
+  - `choice()` throws `HttpError(400, 'invalid_input', 'Check the message and try again.')` for an unknown agent, a blank model, or an effort outside the effort list.
+  - The app starts with `readShared` at `src/app/boot.ts:40-48`. It reads the account, the orgs, the models, and Get started in one `Promise.all`. `readAccount` reads `defaultChoice` with `readChoice`, which throws a `ParseError` "effort is not one of ..." for an effort outside its list. The API client at `src/app/api/client.ts:159-175` turns that into "The app could not read the answer of the server. Try again.", so the boot fails.
+  - The `default_*` columns have a check that all three of agent, model, and effort are null or all are set, and `default_agent` must be `claude` or `codex`. `default_effort`, `default_fast`, and the four `merge_queue_*` columns have no value check.
+  - The save routes check each choice with `choice()`. So an unknown effort comes from a row that a newer Worker wrote, such as after a rollback to the previous Worker when a new effort level ships, from an effort that a later change removes from the effort list, or from a direct database write. `CLAUDE.md` requires that the previous Worker keeps working.
+  - The favourites list has a fourth reader, `accountFavourites` at `worker/app-api/account-data.ts:89-110`. It reads a JSON list through `choice()`, and on a failure it logs `saved_favourites_unreadable` and gives the starting favourites.
+  - The warning kinds live in `SIMPLE_WARNINGS` of `worker/simple-warnings.ts`. The tests of the merge queue reader and of the favourites reader are `worker/app-api/merge-queue-model.test.ts` and `worker/app-api/favourites.test.ts`.
+- **Problem:**
+  - The three readers treat an effort outside the effort list in three ways. `accountMergeQueueChoice` warns and drops the row. `accountDefault` passes the text on. `ownerPreference` throws HTTP 400 `invalid_input`.
+  - With such a saved default, the web app does not load, because the account reply carries the effort and `readAccount` throws. Preferences, where the member could save a good default, is inside the app.
+  - Each Explain press and each `list_models` call also fails with HTTP 400 "Check the message and try again.", and `create_workspace` and `create_session` fail when the call names no model or no effort.
+  - A read of the code shows each path. No test covers them.
+  - The saved default readers also read a `default_fast` value other than `0` or `1` as off with no warning, unlike the merge queue reader.
+- **Impact if no action:** A member with such a saved default cannot open the app, use Explain, or use the agent tools, and no error names the cause. Only an operator who edits the database can fix it. Each new reader of a stored choice can pick a fourth rule.
+- **Root question:** How does each reader of a stored choice treat a row that it cannot read in full, such as an effort outside the effort list or a fast value other than `0` or `1`?
+- **Options:**
+  - **A.** Move the private helper `storedChoice` of `merge-queue-model-data.ts` into one shared decoder of a stored choice row in `worker/app-api/`, and make the three readers use it with the rules of the merge queue reader. A row whose agent, model, or effort does not read counts as no saved choice, with a warning, and the next fallback applies: the saved default, then the app default. A fast value other than `0`, `1`, or null reads as off with a warning. `ownerPreference` can then call `accountDefault`, because both read the same columns. Add warning kinds for the saved default to `SIMPLE_WARNINGS`, and a test for each case. Cost: the member loses the saved model with no notice in the app, and only an operator sees the warning in the Worker log. Effort: Medium.
+  - **B.** Add the same decoder, but keep the stored agent and model when only the effort is unknown. The decoder gives the lowest effort that the model lists, and logs a warning. `effortFor` in `src/chat/state/format.ts` gives that result for an unknown effort, because its rank of an unknown effort is -1. Its parameter type `Effort` needs a check or a cast for unknown text. Cost: each reader needs the model list, and `effortFor` moves to `src/shared/`. Effort: Medium.
+  - **C.** Fix only `ownerPreference` and `accountDefault`: catch the failure of `choice()` in each, log a warning, and return null, as `accountMergeQueueChoice` does. Cost: the three readers keep three copies of the rule, and the fast rules still differ. Effort: Small.
+- **Left out:**
+  - Pass the stored text on in every reader, as `accountDefault` does. It fails the goal, because the app's `readChoice` and the agent tools then refuse the choice.
+  - Make the app's `readChoice` accept any effort. It fails the goal, because the app and the agent tools would then send an effort that the runner does not know.
+  - A migration that adds a value check to the effort and fast columns. It adds a new rejection, which needs the user, and it does not say what a reader does with an effort that a later change removes from the effort list.
+  - One JSON column for each stored choice. It needs a data migration and keeps the same decoder question.
+- **Wider fix:** A. One decoder gives every stored choice one rule, so a new reader cannot pick its own. The check of `plans/follow-ups/unoffered-model-choice.md` option E can then run after this decoder.
+- **Previous examples:**
+  - `accountFavourites` at `worker/app-api/account-data.ts:100-109` warns and falls back for a stored favourites list that does not read.
+  - `accountMergeQueueChoice` at `worker/app-api/merge-queue-model-data.ts:11-38` warns and drops a merge queue row that does not read.
+- **Related:**
+  - `plans/follow-ups/unoffered-model-choice.md`: same rule, at a later step. It asks what the app does with a choice that names a model or an effort that the model list does not offer. Its option E adds one check at each route that sets or stores a choice, and at the default lookup. That check runs after this decoder.
+  - `plans/follow-ups/restack-waits-on-app-default-login.md`: same readers. `restackChoice` reads the merge queue model and the saved default through two of the three readers.
+  - `plans/follow-ups/bad-model-list-stops-app.md`: same failure. One value that the app refuses stops the whole app from loading. A fix there that lets the boot go on with a bad part also softens this item, and A here removes this cause.
+  - `plans/follow-ups/dev-model-routes-skip-choice-rules.md`: same rule. It cites `choice()` and `readChoice`, and its option B adds one shared choice reader. The decoder here can use that reader for the agent, model, and effort.
+  - `plans/follow-ups/new-workspace-effort-fallback.md`: same fix. Its option A and option B here both move `effortFor` of `src/chat/state/format.ts` to a shared module, so the branch that comes second reuses the move.
+  - `plans/follow-ups/simple-warning-kinds-test-check.md`: same check. Options A and C here add warning kinds to `SIMPLE_WARNINGS`, which each need a test.
+- **Recommendation:** A. It applies the rule that the merge queue model and the favourites already follow, lets the app load, ends the HTTP 400 of Explain and the agent tools, and needs no model list in the readers.
+- **Action:** ask the user, because the rule for a stored effort that the app does not know is a product choice that no requirement or user decision covers.

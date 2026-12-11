@@ -2,13 +2,12 @@
  * The tab of the centre column: the first session, a new session, the
  * linked session that a member's message opened from the first session,
  * the second session, an empty session that another member started, the
- * restack session that the merge queue started for a conflict, or a
- * file, a Markdown preview, a diff, or a file
- * whose name the app does not know, such as a file that moved.
- * `code-lines` is the code file at the lines that a chip of an answer
- * names, with the lines in view and marked. An image of
- * the branch shows as its picture, or with the state of an image that the
- * browser cannot draw. `svg` shows the SVG drawing of the branch as its
+ * restack session that the merge queue started for a rebase, or a file, a
+ * Markdown preview, a diff, or a file whose name the app does not know,
+ * such as a file that moved. `code-lines` is the code file at the lines
+ * that a chip of an answer names, with the lines in view and marked. An
+ * image of the branch shows as its picture, or with the state of an image
+ * that the browser cannot draw. `svg` shows the SVG drawing of the branch as its
  * picture, in Preview, and `svg-source` shows its text, in Source.
  * `svg-not-drawn` shows a drawing that the browser cannot draw.
  * `attachment` is the copy of an attached screenshot,

@@ -90,7 +90,7 @@ describe('the merge queue model of Preferences', () => {
       after: accessibleName(trigger()),
     }).toEqual({
       before: `${name}: Same as default model`,
-      text: 'Merge queueHow the merge queue resolves a conflict for you.Model and effortSame as default modelA rebase conflict starts a new session with this model. Same as default model uses your model for new workspaces.',
+      text: 'Merge queueHow the merge queue rebases the pull requests that you add.Model and effortSame as default modelEach time the merge queue rebases a pull request that you added, it starts a new session with this model. Same as default model uses your model for new workspaces.',
       menu: [
         { role: 'menuitemradio', name: 'Same as default model', on: 'true' },
         { role: 'menuitemradio', name: 'Opus 5.5 High', on: 'false' },

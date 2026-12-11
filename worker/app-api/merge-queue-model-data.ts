@@ -1,11 +1,12 @@
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 
-import { choice, record } from '../chat/inputs'
+import { choice } from '../chat/inputs'
 import { warnWorker } from '../warnings'
 
 /**
  * The saved merge queue model of a person, or null without one. The save
- * writes the four `merge_queue_*` columns of `user_preferences` together.
+ * writes the four `merge_queue_*` columns of `user_preferences` together,
+ * so a value in any of them is a saved choice.
  */
 export async function accountMergeQueueChoice(
   db: D1Database,
@@ -15,18 +16,32 @@ export async function accountMergeQueueChoice(
     .prepare(
       `SELECT merge_queue_agent AS agent, merge_queue_model AS model,
        merge_queue_effort AS effort, merge_queue_fast AS fast
-       FROM user_preferences WHERE user_id = ? AND merge_queue_agent IS NOT NULL`,
+       FROM user_preferences WHERE user_id = ?`,
     )
     .bind(userId)
-    .first<unknown>()
-  if (row === null) return null
-  // A stored choice that cannot be read counts as none, so the account
-  // still reads, and a restack takes the default model.
-  try {
-    const fields = record(row)
-    return choice({ ...fields, fast: fields.fast === 1 })
-  } catch {
+    .first()
+  if (row === null || Object.values(row).every((value) => value === null))
+    return null
+  const saved = storedChoice(row)
+  // A saved choice without a readable agent, model, or effort counts as
+  // none, so the account still reads, and a restack takes the default model.
+  if (saved === null) {
     warnWorker({ kind: 'saved_merge_queue_model_unreadable' })
+    return null
+  }
+  // Fast mode is on only for 1. Null is a choice without fast mode, which
+  // has fast mode off. Another value also counts as off, with a warning,
+  // and the choice stays.
+  if (row.fast !== null && row.fast !== 0 && row.fast !== 1)
+    warnWorker({ kind: 'saved_merge_queue_fast_unreadable' })
+  return saved
+}
+
+/** The choice of a row, or null when its agent, model, or effort does not read. */
+function storedChoice(row: Record<string, unknown>): AgentChoice | null {
+  try {
+    return choice({ ...row, fast: row.fast === 1 })
+  } catch {
     return null
   }
 }

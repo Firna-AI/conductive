@@ -6,6 +6,7 @@ import {
   expect,
   it,
   vi,
+  type MockInstance,
 } from 'vitest'
 
 import { ACCOUNT_PATHS } from '../../src/shared/account'
@@ -62,6 +63,14 @@ function save(cookie: string, path: string, body: unknown) {
     method: 'PUT',
     body: JSON.stringify(body),
   })
+}
+
+/**
+ * The warnings of one kind. An account read also warns that the app sets no
+ * starting favourites.
+ */
+function warnings(warn: MockInstance<typeof console.warn>, kind: string) {
+  return warn.mock.calls.filter(([fields]) => fields.kind === kind)
 }
 
 it('saves and clears the merge queue model apart from the default model', async () => {
@@ -133,24 +142,62 @@ it('refuses a malformed choice and an anonymous save, and keeps the saved model'
   expect(await account(cookie)).toMatchObject({ mergeQueueChoice: marked })
 })
 
-it('reads a saved merge queue model that it cannot read as none, with one warning', async () => {
+it('reads a saved merge queue model that it cannot read as none, with one warning, and a row without one as none, with no warning', async () => {
+  const cookie = await harness.login()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  for (const [change, warned] of [
+    ["UPDATE user_preferences SET merge_queue_effort = 'retired'", 1],
+    // A partial row: a model, an effort, and fast mode without an agent.
+    ['UPDATE user_preferences SET merge_queue_agent = NULL', 1],
+    [
+      `UPDATE user_preferences SET merge_queue_agent = NULL, merge_queue_model = NULL,
+       merge_queue_effort = NULL, merge_queue_fast = NULL`,
+      0,
+    ],
+  ] as const) {
+    expect(
+      (await save(cookie, ACCOUNT_PATHS.mergeQueueModel, { choice: marked }))
+        .status,
+    ).toBe(200)
+    await harness.env.DB.prepare(change).run()
+    warn.mockClear()
+    expect(await account(cookie), change).toMatchObject({
+      defaultChoice: appDefault,
+      mergeQueueChoice: null,
+    })
+    expect(
+      warnings(warn, 'saved_merge_queue_model_unreadable'),
+      change,
+    ).toHaveLength(warned)
+  }
+})
+
+it('keeps a saved merge queue model with a fast mode other than 0 or 1, with fast mode off and one warning', async () => {
   const cookie = await harness.login()
   expect(
     (await save(cookie, ACCOUNT_PATHS.mergeQueueModel, { choice: marked }))
       .status,
   ).toBe(200)
-  await harness.env.DB.prepare(
-    "UPDATE user_preferences SET merge_queue_effort = 'retired'",
-  ).run()
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  expect(await account(cookie)).toMatchObject({
-    defaultChoice: appDefault,
-    mergeQueueChoice: null,
-  })
-  // The same read also warns that the app sets no starting favourites.
-  expect(
-    warn.mock.calls.filter(
-      ([fields]) => fields.kind === 'saved_merge_queue_model_unreadable',
-    ),
-  ).toHaveLength(1)
+  // Null is a choice without fast mode, which has fast mode off.
+  for (const [stored, fast, warned] of [
+    [1, true, 0],
+    [0, false, 0],
+    [null, false, 0],
+    [2, false, 1],
+  ] as const) {
+    await harness.env.DB.prepare(
+      'UPDATE user_preferences SET merge_queue_fast = ?',
+    )
+      .bind(stored)
+      .run()
+    warn.mockClear()
+    expect(await account(cookie), `${stored}`).toMatchObject({
+      mergeQueueChoice: { ...marked, fast },
+    })
+    expect(
+      warnings(warn, 'saved_merge_queue_fast_unreadable'),
+      `${stored}`,
+    ).toHaveLength(warned)
+  }
 })

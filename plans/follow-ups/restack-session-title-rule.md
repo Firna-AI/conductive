@@ -8,7 +8,7 @@
 
 - **Source:** Review. **Category:** Docs or spec.
 - **Terms:**
-  - **Restack turn:** the one agent turn that the merge queue sends to rebase a queued pull request onto a new base after a conflict. Each restack turn starts a new session of the workspace, in the name of the member who queued the pull request.
+  - **Restack turn:** the one agent turn that the merge queue sends for each restack of a queued pull request, and for a sync after GitHub rewrites its branch. Each restack turn starts a new session of the workspace, in the name of the member who queued the pull request.
   - **`session.updated`:** the workspace event that carries the whole record of a session. Each open tab of the workspace applies it, and the history of the workspace keeps it.
   - **Automatic title:** a session title that the app gives on its own, from the first message with text of the session.
 - **Background:**
@@ -37,5 +37,6 @@
   - `plans/follow-ups/agent-named-workspace-first-session.md`: same naming rules. It asks what the first session of a workspace that an agent named shows, so both items may edit the Sessions section of `docs/protocol/agents-and-sessions.md`.
   - `plans/follow-ups/agent-tool-text-skips-secret-mask.md`: same code. Option E here moves the title of a `create_session` call into `createSession`, where that item may apply its masking rule.
   - `plans/follow-ups/merge-queue-chat-output-mask.md`: same restack prompt in `worker/chat/queue-fix.ts`. Option D here changes the first line of that prompt, which the masking rules of that item read.
+  - `plans/follow-ups/restack-waits-on-app-default-login.md`: same code. Both change the restack admission in `worker/chat/queue-fix.ts`, "Restack turns" in `docs/protocol/merge-queue-stack.md`, and the restack tests in `worker/merge-queue/fix-turns.test.ts`.
 - **Recommendation:** A, with its code part through E. The tab names the pull request from the first update, and the protocol states one rule.
 - **Action:** ask the user, because the fixed title of the merge queue change contradicts decisions 181 and 185, which the user made, and only the user can change those requirements.

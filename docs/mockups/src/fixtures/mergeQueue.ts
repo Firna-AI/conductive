@@ -65,7 +65,7 @@ const applePayBranch = queuedWorkspace('apple-pay').branch
 
 /**
  * The restack of #482 onto the newest head of #479, after a fix of #479
- * pushed new commits and the rebase of GitHub hit a conflict.
+ * pushed new commits. The rebase meets a conflict.
  */
 export const restackFacts: RestackFacts = {
   number: pullRequest.number,
@@ -86,9 +86,9 @@ export const queuedPromptFacts: PromptFacts = {
 }
 
 /**
- * The session that the merge queue started for the conflict of its restack
- * of #482. It runs the one turn of the queue as Cal, who queued #482, with
- * his merge queue model. Its title names the pull request.
+ * The session that the merge queue started for its restack of #482. It
+ * runs the one turn of the queue as Cal, who queued #482, with his merge
+ * queue model. Its title names the pull request.
  */
 export const restackSession: StartedSession = {
   key: 'restack',

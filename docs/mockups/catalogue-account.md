@@ -31,8 +31,8 @@ the way back to `app/settings`. Its child pages:
   - `app/account/preferences/merge-queue-model` has a saved model in the
     merge queue picker, from restack model decision 1 E. A restack model
     decision is a decision of the change that lets each member choose the
-    model of the sessions that the merge queue starts to resolve a rebase
-    conflict. Its `menu` variant has the menu of the
+    model of the sessions that the merge queue starts to rebase the pull
+    requests that the member added. Its `menu` variant has the menu of the
     merge queue picker, with "Same as default model" first, which clears
     the saved model. Its `menu-same` variant has that menu while the
     picker follows the default model: only "Same as default model" is

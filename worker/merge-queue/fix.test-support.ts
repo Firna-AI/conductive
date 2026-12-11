@@ -61,6 +61,13 @@ export async function fixFixture(bundle: string) {
       expect(response.status).toBe(201)
       return readSessionResponse(await response.json()).session
     }
+    /** Saves a model preference of the member, who queued the workspace. */
+    const saveMemberChoice = (path: string, choice: AgentChoice | null) =>
+      f.request(path, {
+        method: 'PUT',
+        headers: { Cookie: f.cookies.memberCookie },
+        body: JSON.stringify({ choice }),
+      })
     return {
       ...f,
       queue,
@@ -75,13 +82,12 @@ export async function fixFixture(bundle: string) {
         post(sessionPaths.close(OUTER_ORG, OUTER_WORKSPACE, sessionId), {
           stopRunningTurn: false,
         }),
-      /** Saves the merge queue model of the member, who queued the workspace. */
+      /** Saves the merge queue model of the member, or clears it with null. */
       mergeQueueModel: (choice: AgentChoice | null) =>
-        f.request(ACCOUNT_PATHS.mergeQueueModel, {
-          method: 'PUT',
-          headers: { Cookie: f.cookies.memberCookie },
-          body: JSON.stringify({ choice }),
-        }),
+        saveMemberChoice(ACCOUNT_PATHS.mergeQueueModel, choice),
+      /** Saves the default model of the member, for new workspaces. */
+      defaultModel: (choice: AgentChoice) =>
+        saveMemberChoice(ACCOUNT_PATHS.defaultModel, choice),
       sessions: () => workspaceSessions(f.request, OUTER_WORKSPACE),
       messages: (sessionId: string) =>
         sessionMessages(f.request, OUTER_WORKSPACE, sessionId),

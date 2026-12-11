@@ -26,10 +26,10 @@ export type MergeQueueModel = 'same' | 'saved'
 /**
  * The Merge queue section of Preferences, after New workspaces: the model,
  * the effort, and the speed of each session that the merge queue starts to
- * resolve a rebase conflict, with a helper line under the picker. The
- * picker reads "Same as default model" until the member picks a model. Its
- * menu then starts with "Same as default model", which clears the saved
- * model. Each change saves at once. `menuOpen` names the picker as the
+ * rebase a pull request that the member added, with a helper line under the
+ * picker. The picker reads "Same as default model" until the member picks a
+ * model. Its menu then starts with "Same as default model", which clears the
+ * saved model. Each change saves at once. `menuOpen` names the picker as the
  * anchor of that menu, which the screen draws above the page with
  * `PlacedModelMenu`. `saveFailed` draws the error of a failed save between
  * the picker and the helper line. The picker keeps the saved model.

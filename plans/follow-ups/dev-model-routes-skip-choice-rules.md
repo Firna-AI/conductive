@@ -35,5 +35,6 @@
   - `plans/follow-ups/merge-queue-save-body-reader.md`: same file and same rule. Its option D puts a reader of the merge queue save body in `src/shared/` with the rule of `choice()`. Build B with it, or on top of it, so that one choice reader serves both items.
   - `plans/follow-ups/unoffered-model-choice.md`: same rule. Its option E adds one Worker check of each stored choice against the model list. That check runs after the shared reader of B.
   - `plans/follow-ups/is-record-copies.md`: the reader of B in `src/shared/` needs a JSON object check. Use the shared check of that item when it exists, and do not add one more copy.
+  - `plans/follow-ups/stored-choice-decoder.md`: same rule. It gives one decoder for each stored choice of `user_preferences`, which reads the agent, the model, and the effort with the rule of `choice()`. It can use the shared choice reader of B.
 - **Recommendation:** B. It removes the copies of the two rules, and the reader of the merge queue save body can use it.
 - **Action:** fix after merge, apply B, because the default-model route was on `main` before this change, and only local runs meet the gap.

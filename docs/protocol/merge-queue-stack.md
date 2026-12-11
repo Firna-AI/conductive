@@ -161,8 +161,9 @@ merge.
 - A workspace with no open session still gets its restack turn, because
   the turn starts its own session.
 - While the queue waits to send a restack turn, the line under the bar of
-  the workspace says what it waits for: a running turn, or an agent login
-  of the queuer.
+  the workspace names the reason, as
+  [The bar of a queued workspace](merge-queue-in-the-app.md#the-bar-of-a-queued-workspace)
+  says.
 - A restack turn starts a stopped cloud computer, as a message from the
   agent tools does, as [The resume](stop-and-resume.md#the-resume) says.
 - The sync after GitHub rewrites the branch of a queued workspace can also

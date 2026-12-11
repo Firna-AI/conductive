@@ -87,11 +87,11 @@ from `src/screens/queueBarStates.ts`, draws the pages. Its child pages:
   button after Fix checks, alone while the checks run, and in the
   workspace menu of the header.
 - `app/banner/merge-queue/queued` has the bottom layer, place 1, which
-  builds on main. Its `restack` variant has the one turn of the queue for
-  a conflict of its own move of a layer (decision 321 A). The queue starts
-  a new session, `Restack #482`, at the end of the tab row, with the merge
-  queue model of the queuer, from decision 1 E of the merge queue restack
-  model. It sends the restack prompt there as a message of the queuer, and
+  builds on main. Its `restack` variant has the one restack turn of the
+  queue for its own move of a layer, which meets a conflict (decisions
+  319 A and 321 A). The queue starts a new session, `Restack #482`, at the
+  end of the tab row, with the merge queue model of the queuer, from
+  decision 1 E of the merge queue restack model. It sends the restack prompt there as a message of the queuer, and
   the line keeps a spinner and "Rebasing onto #479" until the turn ends.
   Each restack variant shows that session. Its `rebase-waits`
   variant has the entry after that turn left the conflict: the queue sends

@@ -32,5 +32,6 @@
   - `plans/follow-ups/favourites-unreadable-warning-untested.md`: same class. It adds the test of `saved_favourites_unreadable`, one of the 25 kinds.
   - `plans/follow-ups/active-turn-check-failure-route-test.md`: same class. It adds the test of `active_turn_check_failed`, one of the 25 kinds.
   - `plans/follow-ups/active-turn-check-failure-lacks-workspace.md`: same list. Its option A moves `active_turn_check_failed` out of `SIMPLE_WARNINGS` into a typed warning, so that kind leaves the list of B.
+  - `plans/follow-ups/stored-choice-decoder.md`: same check. Its options A and C add warning kinds for the saved default to `SIMPLE_WARNINGS`, which each need a test.
 - **Recommendation:** B. It stops new gaps at a medium cost, and the list shows the old gaps to remove one by one.
 - **Action:** decide after merge, because each option except A adds a new check to the gate, which needs the approval of the user.
