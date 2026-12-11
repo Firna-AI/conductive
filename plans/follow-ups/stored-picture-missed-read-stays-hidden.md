@@ -29,6 +29,7 @@
 - **Wider fix:** C. Only a signal from the end of the copy prevents the class for every copy time.
 - **Previous examples:** `plans/follow-ups/failed-tree-recovery-read-stays-stale.md`, a file read that waits for an unrelated event before it can recover.
 - **Related:**
+  - `plans/follow-ups/stored-picture-missed-mutants.md`: it checks the missed mutants of the same reader files. Run that check after this fix, or again for the lines that this fix changes.
   - `plans/follow-ups/stored-picture-cached-after-removal.md`: the same shared reader and cache. A read again from this fix must stay behind the access gate of that item, and must end when the workspace is removed.
   - `plans/follow-ups/delayed-picture-copy-saves-newer-file.md`: the same copy. If its answer moves the end of the copy, the event of C must still come after the store.
   - `plans/follow-ups/stored-picture-press-opens-unusable-tab.md`: the same file. Both change how `src/chat/links/FilePicture.tsx` treats an unlisted image: option E here changes the listed gate at line 99, and that item changes the press from the `picturePress` call at lines 110-115. The branch that runs second must keep the change of the other.

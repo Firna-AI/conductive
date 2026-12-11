@@ -27,6 +27,7 @@
 - **Wider fix:** A. One gate at the shared reader keeps every stored and live read of a visit behind an access check of that visit, so no caller can reuse kept bytes after the removal.
 - **Previous examples:** `plans/follow-ups/preview-state-reply-replaces-later-page.md`, where state from an earlier visit affects a later screen.
 - **Related:**
+  - `plans/follow-ups/stored-picture-missed-mutants.md`: it checks the missed mutants of the same reader files. Run that check after this fix, or again for the lines that this fix changes.
   - `plans/follow-ups/stored-picture-missed-read-stays-hidden.md`: the same shared reader. A read again from that fix must stay behind the access gate of this item.
 - **Recommendation:** A. A is the option that best protects the codebase, because one gate at the shared reader covers the stored and the live reads of each return and keeps the read-once rule; D and E change that rule, so they need the user.
 - **Action:** fix after merge, apply A, because the defect is Low and Rare, so it can wait, and A keeps every requirement, so it needs no user.
