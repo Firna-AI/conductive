@@ -167,9 +167,11 @@ If you leave or change the branch before the failure arrives, your chosen page s
 The cause waits in that session's message box, also if you return before the failure arrives.
 
 If the merge queue needs an agent to rebase a branch, it waits for all running turns in the workspace to end.
-When no turn runs, it sends one message to the newest open session.
-The member who added the pull request is the sender.
-The session's login rules apply.
+When no turn runs, it starts a new session, such as **Restack #482**, and sends one message there.
+The member who added the pull request is the sender and the session's starter.
+The session uses that member's **Merge queue** model and login.
+Its tab opens at the end of the tab row.
+The tab that you read stays shown.
 
 - [Choose a pull request action](/docs/pull-requests#read-the-pull-request-state)
 - [Use the merge queue](/docs/pull-requests#merge-queue)
@@ -419,7 +421,7 @@ Its first message gives the agent the text, the text around it, and a link to th
 The agent can read the rest of that session when it needs more.
 The message asks for a short answer and no file changes.
 The agent still has the tools of any session, so it can change files.
-The new session uses your personal or org login, and the **Model and effort** of your **Preferences**.
+The new session uses your personal or org login, and the **Model and effort** of **New workspaces** in your **Preferences**.
 Its tab opens at the end of the tab row.
 The tab that you read stays shown.
 

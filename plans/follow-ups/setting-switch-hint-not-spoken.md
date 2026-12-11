@@ -26,6 +26,8 @@
   - Only these two options put the hint on the switch itself.
 - **Wider fix:** B. Each Firna switch can then carry a description, so each later switch can use it.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/firna-ui-missing-parts.md`: B needs a change in `futex-ai/ui` too. One release of the library can carry this prop and those parts.
+- **Related:**
+  - `plans/follow-ups/firna-ui-missing-parts.md`: B needs a change in `futex-ai/ui` too. One release of the library can carry this prop and those parts.
+  - `plans/follow-ups/inline-save-error-copies.md`: same file. It moves the error line of `SettingSwitch.tsx` to the shared part `InlineError`, in the same text column as the hint.
 - **Recommendation:** B. The hint then stays a description, as WAI-ARIA intends, and the name stays the visible label. When the library change waits, A works as an interim fix.
 - **Action:** fix after merge, apply B, because it needs a release of `@firna/ui` from the `futex-ai/ui` repository.

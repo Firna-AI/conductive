@@ -37,6 +37,7 @@ export function openFile(state: WorkspaceState): FileTabView | undefined {
     case 'linked-session':
     case 'later-session':
     case 'started-session':
+    case 'restack-session':
     case 'preview':
     case 'preview-behind':
     case 'explanation':

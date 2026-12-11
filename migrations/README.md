@@ -707,6 +707,20 @@ org purge removes their rows. The migration adds only these tables, so the
 previous Worker keeps working.
 [Memory stops](../worker/lifecycle/memory-stops.md) owns them.
 
+`202612111000_merge_queue_model.sql` adds four nullable columns to
+`user_preferences`: `merge_queue_agent`, `merge_queue_model`,
+`merge_queue_effort`, and `merge_queue_fast`. Together they hold the merge
+queue model of one account, the model of the session of each restack turn
+of the account. The save writes the four columns together, and null in
+all four means no saved choice. Existing rows and the inserts of the
+previous Worker get null in all four. The previous Worker does not read or
+write them, so it keeps working. The
+[app API](../worker/app-api/README.md) owns the reads and the save. A row
+without a readable agent, model, or effort counts as no saved choice, also
+when another of the four columns holds a value. Fast mode is on only for a
+`merge_queue_fast` of 1. Null and any other value read as off, and the
+rest of the choice stays.
+
 `202612111200_chat_pictures.sql` adds `chat_pictures`. Each row is one
 stored chat picture in the bucket `CHAT_ATTACHMENTS`: its object key, its
 org, its workspace, its kind (`attachment` or `answer`), its message ID,

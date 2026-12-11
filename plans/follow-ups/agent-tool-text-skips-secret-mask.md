@@ -3,7 +3,7 @@
 - **Severity:** High. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-21, from the review of the branch `calummoore/follow-up-continue-shows-raw-branch-t76h`, outside the scope of that branch.
-- **Location:** `worker/tools/message-text.ts:3-8`, `worker/chat/tool-session-write.ts:104` and `:154`, `worker/tools/create.ts:79` and `:104`, `worker/chat/first-message.ts:152`, `worker/tools/workspace-routes.ts:79-92`, and `worker/tools/session-routes.ts:179`.
+- **Location:** `worker/tools/message-text.ts:3-8`, `worker/chat/tool-session-write.ts:107` and `:157`, `worker/tools/create.ts:79` and `:106`, `worker/chat/first-message.ts:152`, `worker/tools/workspace-routes.ts:79-92`, and `worker/tools/session-routes.ts:201`.
 - **Reason:** Each option changes the protocol or the Privacy page, and only the user can choose such a change.
 
 - **Source:** Review. **Category:** Security.
@@ -20,8 +20,8 @@
   - `docs/protocol/tool-names.md` cleans each tool name with a rule of four steps. It keeps the first line with text and makes each run of white space one space. It removes one final full stop and cuts the name at 60 code points. No step hides a secret value.
   - The Privacy page makes a promise at `src/marketing/privacy.ts:177-185`. The app hides each exact copy of a secret value in the text of agent output. It does this before it puts that text in the chat history or on a screen.
   - A tool message is text that an agent writes into the chat history. A tool name is text that an agent puts on screens. So the Privacy page can be read to cover both.
-  - `agentToolMessage` in `worker/tools/message-text.ts:3-8` only adds the footer. `worker/chat/tool-session-write.ts:104` and `worker/tools/create.ts:104` store that text.
-  - Each tool name passes only the name rule, `sessionTitleFrom`, at `worker/tools/workspace-routes.ts:82`, `worker/tools/session-routes.ts:179`, `worker/tools/create.ts:79`, `worker/chat/tool-session-write.ts:154`, and `worker/chat/first-message.ts:152`.
+  - `agentToolMessage` in `worker/tools/message-text.ts:3-8` only adds the footer. `worker/chat/tool-session-write.ts:107` and `worker/tools/create.ts:106` store that text.
+  - Each tool name passes only the name rule, `sessionTitleFrom`, at `worker/tools/workspace-routes.ts:82`, `worker/tools/session-routes.ts:201`, `worker/tools/create.ts:79`, `worker/chat/tool-session-write.ts:157`, and `worker/chat/first-message.ts:152`.
   - None of these paths calls a secret filter. So the same text is masked in an agent answer, and shown exactly in a tool message or a tool name.
   - A workspace name shows in the workspace list, in the header, and in the first line of each transcript copy. The new branch of Continue takes a slug of the workspace name, which keeps lowercase letters, digits, and hyphens.
   - The automatic title from the runner is a runner event, so the runner output filter masks it at receipt.
@@ -41,6 +41,8 @@
 - **Left out:** Masking in the browser, because the browser then needs the secret values.
 - **Wider fix:** D, when one shared step masks each tool write of a name or a message. A later tool that writes text outside that step can still skip the mask.
 - **Previous examples:** The runner output filter already masks the automatic title and each agent answer, in `worker/chat/runner-output.ts`. No earlier item about the masking of agent-tool text was found.
-- **Related:** `plans/follow-ups/workspace-title-from-sandbox-unchecked.md` asks which names the Worker accepts from a `workspace.title` runner event, which the runner output filter already masks. This item covers the agent-tool paths, which skip that filter. The two items ask different questions, so they stay apart.
+- **Related:**
+  - `plans/follow-ups/workspace-title-from-sandbox-unchecked.md` asks which names the Worker accepts from a `workspace.title` runner event, which the runner output filter already masks. This item covers the agent-tool paths, which skip that filter. The two items ask different questions, so they stay apart.
+  - `plans/follow-ups/create-session-title-null-first.md`: same code. It passes the title of a `create_session` call to the `title` parameter of `createSession` in `worker/chat/sessions.ts`. The name rule can stay where it is, so the later fix keeps the title rule of the earlier one.
 - **Recommendation:** D. It masks each name and message that an agent writes through the agent tools, as the runner output filter masks its answers. It keeps the Privacy promise. Its cost is two changed rules, masked text for the receiving agent, and one capture read for each tool write. A is the smallest change if the exact text of the call matters more.
 - **Action:** ask the user, because the recommended option changes the exact-text rule and the name rule of the agent tools, and no user decision covers it.

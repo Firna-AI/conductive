@@ -30,6 +30,7 @@ export const accountSchema = {
     'shortcuts',
     'host',
     'modelMenu',
+    'mergeQueueModel',
     'favourites',
     'deletedOrgs',
     'stats',
@@ -70,11 +71,13 @@ export const accountSchema = {
     view: { enum: ['page', 'dialog'] },
     /**
      * The save of the last change on Preferences: saved, a change of how
-     * New workspace opens that failed, or a change of the favourites that
-     * failed. A failed save shows its error, and the setting keeps its saved
-     * value.
+     * New workspace opens that failed, a change of the favourites that
+     * failed, or a change of the merge queue model that failed. A failed
+     * save shows its error, and the setting keeps its saved value.
      */
-    save: { enum: ['saved', 'failed', 'favourites-failed'] },
+    save: {
+      enum: ['saved', 'failed', 'favourites-failed', 'merge-queue-failed'],
+    },
     /**
      * The invite code of the user: invites left, sign-ups paused, every
      * invite used, or turned off by an operator.
@@ -152,10 +155,17 @@ export const accountSchema = {
      */
     host: { enum: browserHosts },
     /**
-     * The Model and effort picker of Preferences: closed, or open with
-     * fast mode on.
+     * The open model menu of Preferences: none, the menu of Model and
+     * effort with fast mode on, or the menu of the merge queue model, which
+     * marks only "Same as default model" while the merge queue model is the
+     * same as the default model.
      */
-    modelMenu: { enum: ['closed', 'open-fast'] },
+    modelMenu: { enum: ['closed', 'open-fast', 'merge-queue'] },
+    /**
+     * The merge queue model of Preferences: "Same as default model", as a
+     * new account starts, or Sonnet 5.5 Medium, which Cal saved.
+     */
+    mergeQueueModel: { enum: ['same', 'saved'] },
     /**
      * The Favourites section of Preferences: the five favourites of Cal, so
      * Add a favourite is off; the list of Add a favourite open over four
@@ -211,6 +221,7 @@ export const accountGeneral: AccountState = {
   shortcuts: 'default',
   host: 'chrome-mac',
   modelMenu: 'closed',
+  mergeQueueModel: 'same',
   favourites: 'saved',
   deletedOrgs: 'none',
   stats: 'ready',

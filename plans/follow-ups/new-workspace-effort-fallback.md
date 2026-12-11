@@ -27,5 +27,6 @@
 - **Wider fix:** B. Every reader of the list then gets the efforts in order.
 - **Previous examples:** None found.
 - **Related:** The chat, the new-workspace picker, and the mockups now share the effort words and `modelLabel` in `src/shared/agents.ts`. The fallback and row-order rules still differ. One copy of the words does not settle how a picker chooses an effort.
+  - `plans/follow-ups/stored-choice-decoder.md`: same fix. Its option B and option A here both move `effortFor` of `src/chat/state/format.ts` to a shared module, so the branch that comes second reuses the move.
 - **Recommendation:** B. One sorted read serves both pickers and every later reader.
 - **Action:** fix after merge, apply B, because the problem is outside the scope of the transcript change and is rare.

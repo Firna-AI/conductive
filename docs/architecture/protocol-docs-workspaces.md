@@ -21,8 +21,8 @@ protocol docs.
   page or as a dialog, its Capabilities icon, the create, the branch, and
   a failed first start.
   - [Create a workspace: the preference](../protocol/create-a-workspace-preference.md):
-    the tabs of the Account page, and the choice of how New workspace
-    opens, with its save and its default.
+    the tabs of the Account page, the choice of how New workspace opens,
+    with its save and its default, and the merge queue model.
   - [Create a workspace: the dialog](../protocol/create-a-workspace-dialog.md):
     the parts of the dialog, its section, its notices, its close, and its
     draft.

@@ -11,6 +11,22 @@ it('reads older account replies without favourites as an empty list', () => {
   expect(read().favourites).toEqual([])
 })
 
+it('reads the saved merge queue model, and an older reply without it as no saved model', () => {
+  const saved = {
+    agent: 'claude',
+    model: 'Sonnet 5.5',
+    effort: 'medium',
+    fast: false,
+  }
+  const account = coreFixtures().account
+  expect({
+    saved: readAccount({ ...account, mergeQueueChoice: saved })
+      .mergeQueueChoice,
+    older: readAccount({ ...account, mergeQueueChoice: undefined })
+      .mergeQueueChoice,
+  }).toEqual({ saved, older: null })
+})
+
 it('reads endpoint metadata for both agents without keeping a key or full address', () => {
   for (const agent of ['claude', 'codex']) {
     const metadata = {

@@ -26,6 +26,11 @@ export interface QueueFixRequest {
   messageId: string
 }
 
+/**
+ * The admission no longer waits for `open-session`, because each restack
+ * turn starts its own session. The value stays, because a saved entry and
+ * a workspace object of the previous Worker can still give it.
+ */
 export type QueueFixWait = 'active-turn' | 'agent-login' | 'open-session'
 
 export type QueueFixAdmission =

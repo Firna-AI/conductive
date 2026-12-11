@@ -2,12 +2,7 @@ import { nameLabel } from '../../../../src/shared/name-label'
 import type { MenuEntryData } from '../entries/components/common/menuEntries'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
 import { historyEntries } from '../components/workspace/WorkspaceTabs'
-import {
-  linkedSession,
-  newSession,
-  startedSession,
-  workspaceSessions,
-} from '../fixtures/sessions'
+import { newSession, workspaceSessions } from '../fixtures/sessions'
 import { answerShot } from '../fixtures/answerFiles'
 import { screenshotCopy } from '../fixtures/attachments'
 import { detectedServers, openPort, openPorts } from '../fixtures/previews'
@@ -19,6 +14,7 @@ import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
 import { htmlTab, svgTab } from './workspaceFileTab'
+import { openedSessionTab } from './workspaceSessionTab'
 import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
@@ -138,7 +134,7 @@ function previewTabs(state: WorkspaceState): WorkspaceTab[] {
 
 /**
  * The tabs of the centre column: the sessions, the code file that stays
- * open, and the file, the diff, or the new session that the state opens.
+ * open, and the file, the diff, or the session that the state opens.
  * Each new tab opens at the end of the row, as the linked session does. A
  * full row holds more sessions and files before the tab that the state
  * opens, and a move puts the code file between the two sessions. A tab
@@ -243,36 +239,8 @@ export function tabsFor(
       hidesPath: true,
     })
   }
-  if (state.tab === 'new-session') {
-    const { key, title } = newSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.sessions,
-      selected: true,
-    })
-  }
-  if (state.tab === 'linked-session') {
-    const { key, title } = linkedSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.linkedSession,
-      selected: true,
-    })
-  }
-  if (state.tab === 'started-session') {
-    const { key, title } = startedSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.orgLoginStartedSession,
-      selected: true,
-    })
-  }
+  const session = openedSessionTab(state)
+  if (session) tabs.push(session)
   const background = state.conversation === 'session-links'
   const active =
     (background ? tabs[0] : undefined) ??

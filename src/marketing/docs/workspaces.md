@@ -323,7 +323,8 @@ An accepted watch wake can also start the computer.
 It returns to the session that set the watch.
 The start follows the same checks as opening the workspace.
 
-The merge queue can start the computer for an agent turn that resolves a rebase conflict.
+The merge queue can start the computer for an agent turn that rebases a pull request.
+That turn runs in a new session of the workspace.
 
 **Stop** in chat interrupts an agent turn.
 Services keep running after this Stop.

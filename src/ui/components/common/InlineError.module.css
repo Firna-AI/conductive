@@ -1,0 +1,15 @@
+/* The error of a failed save, under the control that it belongs to. */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--ui-rose);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}
+
+/* The icon centres on the first line of the text. */
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

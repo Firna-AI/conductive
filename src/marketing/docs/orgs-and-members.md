@@ -122,6 +122,7 @@ Your usable personal login comes first unless an admin turns on **Use for every 
 Without a usable personal login, new sessions use the org login when available.
 You need no personal login when the org login serves you.
 Automation runs follow the same rule for their owner.
+A session that the merge queue starts follows it for the member who added the pull request.
 The org login stays when the admin who connected it leaves.
 
 The org's OpenAI API key pays for images if it is the default Codex login of the member whose message started the turn.

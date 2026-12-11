@@ -102,12 +102,15 @@ each.
 - `CONDUCTIVE_MODELS` is required for the app and tool model lists, and
   for session transcript reads in the app and tools. It is also required
   when an operation checks a fast choice: saving a default or the
-  favourites, creating a workspace or session, sending or retrying a
+  favourites or the merge queue model, creating a workspace or session, sending or retrying a
   message, changing a session choice, creating or updating an automation,
   and starting a fast automation run.
   This includes tool writes and a tool send that keeps a session's fast
   choice. A missing or invalid value gives `503 models_unavailable`.
   An automation run records `models_unavailable` as its failure cause.
+  A restack turn checks the fast choice of its new session in the same
+  way. When the list or the app default that it needs is missing, the
+  queue logs `merge_queue_fix_retry` and retries the turn later.
   A standard-speed choice needs no model list for its choice check.
   Account reads and login-status replies also try the list to show which
   app models an own endpoint lacks. A missing or invalid list omits that
@@ -120,7 +123,9 @@ each.
   session creation also need it when the call omits the model or effort
   and the relevant user has no saved default. A workspace create uses the
   calling workspace's owner; a session create uses the calling turn's
-  sender. A missing or invalid value gives `503 default_model_unavailable`.
+  sender. A restack turn of the merge queue also needs it when the queuer
+  has neither a saved merge queue model nor a saved default. A missing or
+  invalid value gives `503 default_model_unavailable`.
   The tool model list also reads the app default when the calling
   workspace's owner has no saved default. For that list, a missing or
   invalid app default gives a null default choice instead of an error.

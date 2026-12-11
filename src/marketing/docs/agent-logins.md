@@ -58,6 +58,7 @@ If the org login cannot be used, your usable personal login serves instead.
 Older sessions keep their login when the switch changes.
 
 Automation runs follow the same rule for their owner.
+A session that the merge queue starts follows it for the member who added the pull request.
 
 The message box names an org login, such as **Acme's login**.
 **Get started** shows **Ready** when the org login serves you.

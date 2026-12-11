@@ -14,7 +14,10 @@ image decision number names a decision of the change that leaves the
 names of attached images out of titles, as
 [Workspace and session names](workspace-and-session-names.md) says. An
 org login decision number names a decision of the change that adds the
-org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
+org logins, as [Tokens and secrets](tokens-and-secrets.md) says. A
+restack model decision number names a decision of the change that gives
+each restack turn of the merge queue a session and a model of its own, as
+[Merge queue: the GitHub stack](merge-queue-stack.md) says.
 
 ## Agents
 
@@ -50,6 +53,9 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
 - An automation run starts the first session of its workspace in the name of
   the automation owner, as
   [A run acts as its owner](automation-runs.md#a-run-acts-as-its-owner) says.
+- Each restack turn of the merge queue starts a new session in the name of
+  the member who added the pull request to the queue, as
+  [Restack turns](merge-queue-stack.md#restack-turns) says.
 - The session record names its starter in `startedBy`, and its login in
   `login`: a member or the org. A stored session with messages but no
   login runs on the personal login of its starter. A session without a
@@ -131,6 +137,9 @@ org logins, as [Tokens and secrets](tokens-and-secrets.md) says.
   the app gives it a title.
 - A `create_session` call of the agent tools can give a new session a
   title, as [Start a session](session-calls.md#start-a-session) says.
+- The new session of a restack turn of the merge queue has the title
+  `Restack #<number>` from its first update (restack model decision 2 A),
+  as [Restack turns](merge-queue-stack.md#restack-turns) says.
 - When the workspace takes a title as its name, as
   [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
   says, the first session takes the title too (decision 181).
