@@ -4,10 +4,18 @@ import {
   type AttachmentPart,
   type ChatPart,
 } from '../../../../../src/chat/links/chat-parts'
-import type { Attachment } from '../../fixtures/attachments'
+import {
+  chipPress,
+  hasStoredPicture,
+  type PicturePress,
+} from '../../../../../src/chat/links/picture-press'
+import { screenshotCopy, type Attachment } from '../../fixtures/attachments'
 import { paths } from '../../paths'
 import { skillTabOf } from '../../skillPaths'
-import { storedPicturePaths } from '../../storedPicturePaths'
+import {
+  storedPicturePaths,
+  storedPictureState,
+} from '../../storedPicturePaths'
 import { ScreenLink } from '../common/ScreenLink'
 import { useChatPictures } from './chatPictures'
 import { appAttachment, findEntry, findSkill } from './chatReading'
@@ -24,22 +32,34 @@ import { webLinkOf } from './workspaceLinks'
 const attachedTabs = { picture: paths.attachmentOpen } as const
 
 /**
- * The page that a press on the chip of an attached picture opens while the
- * cloud computer does not run: its stored picture, with no resume (stored
- * picture design call 10). The mockups draw it over the stopped workspace
- * only, so a chat without a tree, as in an archived workspace, opens no
- * page.
+ * The page of what a press on the chip of an attached file opens, as
+ * `chipPress` of the app says, when the mockups draw it: the file tab of
+ * its copy, or the stored picture of the screenshot with no resume (stored
+ * picture design calls 10 and 14). The stored picture shows over the
+ * stopped workspace or, in a chat without the files of its workspace, over
+ * the archived workspace.
  */
-function storedCopyPage(tree: boolean): string | undefined {
-  return tree ? storedPicturePaths.attachmentCopy : undefined
+function attachedPage(
+  press: PicturePress,
+  file: Attachment | undefined,
+  files: boolean,
+): string | undefined {
+  if (press === 'file-tab') return file?.tab && attachedTabs[file.tab]
+  if (press !== 'stored' || file?.id !== screenshotCopy.id) return undefined
+  return storedPicturePaths.attachment[storedPictureState(files)].copy
 }
 
 /**
  * The chip of an attached file of a sent message, at the place of its
- * mention. It opens the file tab of the copy of the file, when the mockups
- * draw it. While the chat shows stored pictures, the chip of a picture
- * opens its stored picture instead. While its message `waits` for the cloud
- * computer, its copy does not exist yet, so the chip opens nothing.
+ * mention. A press opens what `chipPress` of the app says, as "Chips of
+ * attached files" of `file-mentions.md` says. While the cloud computer
+ * runs, the chip opens the file tab of the copy. Else the chip of a picture
+ * file up to the read limit opens its stored picture, also in an archived
+ * workspace, while the chat reads stored pictures. Without one, the chip
+ * keeps the file tab, or opens nothing in a chat without the files of its
+ * workspace, as in an archived or a removed one. While its message `waits`
+ * for the cloud computer, its copy does not exist yet, so the chip opens
+ * nothing. The mockups draw no failed read of a stored picture.
  */
 function AttachedChip(props: {
   part: AttachmentPart
@@ -47,12 +67,17 @@ function AttachedChip(props: {
   waits?: boolean
 }) {
   const { part } = props
-  const stored = useChatPictures() === 'stored'
-  const tree = useChatTree()
+  const read = useChatPictures()
+  const files = useChatTree()
   const file = props.files.find((item) => item.id === part.attachment.id)
-  const tab = props.waits === true ? undefined : file?.tab
-  const opened = tab ? attachedTabs[tab] : undefined
-  const to = stored && tab === 'picture' ? storedCopyPage(tree) : opened
+  const press = chipPress({
+    opens: props.waits !== true,
+    running: read === 'shown' || read === 'loading',
+    files,
+    stored: read !== undefined && hasStoredPicture(part.attachment),
+    missing: false,
+  })
+  const to = attachedPage(press, file, files)
   return (
     <SentFileChip
       file={part.attachment}
@@ -145,7 +170,8 @@ export function useSentParts(
  * answer.
  *
  * `files` are the attached files of the message. The chip of each opens
- * the file tab of its copy. While the message `waits` for the cloud
+ * what `chipPress` of the app says: the file tab of its copy, its stored
+ * picture, or nothing. While the message `waits` for the cloud
  * computer, its copies do not exist yet, so the chip of a file opens
  * nothing. A view cannot hover, so `pointer` draws the pointer over the
  * first skill chip.

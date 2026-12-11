@@ -16,7 +16,7 @@ export type FileView = FileText | { kind: 'picture'; address: string }
  * text with lines that its tab also shows under Source. The browser draws
  * an SVG file in an `<img>` element only with its own media type.
  */
-interface PictureFormat {
+export interface PictureFormat {
   type: string
   drawing: boolean
 }
@@ -51,6 +51,18 @@ export function pictureType(path: string): string | undefined {
  */
 export function isDrawing(path: string): boolean {
   return formatOf(path)?.drawing === true
+}
+
+/**
+ * The picture format of a media type, such as the type that the reply of a
+ * stored chat picture names, or undefined for a type of no format above.
+ */
+export function pictureFormatOfType(
+  mediaType: string,
+): PictureFormat | undefined {
+  for (const format of pictureFormats.values())
+    if (format.type === mediaType) return format
+  return undefined
 }
 
 /**

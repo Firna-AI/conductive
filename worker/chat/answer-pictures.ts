@@ -6,12 +6,12 @@ import {
 import type { ChatPictureKey } from '../../src/shared/chat-pictures'
 import type { AgentChatEvent } from '../../src/shared/generated/AgentChatEvent'
 import type { WorkspaceState } from '../../src/shared/generated/WorkspaceState'
+import type { FilterText } from '../../src/shared/output-fields'
+import { agentKey } from '../../src/shared/transcript/item-keys'
 import type { AppDependencies, AppEnv } from '../env'
 import { findFilesWorkspace, type FilesWorkspace } from '../files/data'
 import { HttpError } from '../http'
-import { runningOutputSecrets } from '../lifecycle/output-secrets'
 import { workspaceRepositoryFolder } from '../lifecycle/repository-location-data'
-import { secretTextFilter } from '../secrets/output-values'
 import { toolUser } from '../tools/composition-data'
 import { warnWorker } from '../warnings'
 import { readAnswerPicture, type RunnerFileRead } from './answer-picture-read'
@@ -44,6 +44,12 @@ export interface AnswerPictureWorkspace {
     workspaceId: string,
     turnId: string,
   ): Promise<{ sessionId: string; senderId: string } | undefined>
+  /**
+   * The filter of the labels of the file tree of the workspace: each secret
+   * value of the running cloud computer, and each value that a run with
+   * secrets used, as `runnerOutputLabelFilter` gives them.
+   */
+  labels(workspace: { id: string; orgId: string }): Promise<FilterText>
   read: RunnerFileRead
 }
 
@@ -96,17 +102,18 @@ async function currentMember(
 /**
  * The keys of the pictures that have no stored picture yet, by the path of
  * their file, so that each file is read once. So a repeated end of the same
- * message, as after a reconnect, reads no file again.
+ * message, as after a reconnect, reads no file again. `message` is the ID
+ * of the agent message in the chat, with its turn, as `agentKey` gives it.
  */
 async function missingKeys(
   db: D1Database,
   workspaceId: string,
-  messageId: string,
+  message: string,
   files: readonly AnswerPictureFile[],
 ): Promise<Map<string, ChatPictureKey[]>> {
   const keys = new Map<string, ChatPictureKey[]>()
   for (const { address, path } of files) {
-    const key: ChatPictureKey = { kind: 'answer', messageId, address }
+    const key: ChatPictureKey = { kind: 'answer', messageId: message, address }
     if (await hasChatPicture(db, workspaceId, key)) continue
     keys.set(path, [...(keys.get(path) ?? []), key])
   }
@@ -129,8 +136,11 @@ async function copyMessagePictures(
   if (files.length === 0) return
   const { env, dependencies } = workspace
   const { record } = source
-  const text = secretTextFilter(await runningOutputSecrets(env, record))
-  const keys = await missingKeys(env.DB, workspaceId, event.messageId, files)
+  // The tree hides each file whose label hides a secret value, so the chat
+  // shows no picture of it, and the copy stores none.
+  const text = await workspace.labels(record)
+  const message = agentKey(event.turnId, event.messageId)
+  const keys = await missingKeys(env.DB, workspaceId, message, files)
   for (const [path, pathKeys] of keys) {
     let bytes: Uint8Array | null
     try {

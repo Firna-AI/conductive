@@ -113,6 +113,28 @@ export function fileLinkTarget(
   return pathTarget(path, find, root)
 }
 
+/**
+ * The target of a Markdown link or image whose target is an absolute path,
+ * read without the repository folder, or null. Each part of the path after
+ * its first `/` follows the rules of `everyFile`. The entry keeps the
+ * absolute path, so it names no file of the tree. A stored picture of an
+ * answer can then show also when the chat has no folder, or a folder that
+ * does not hold the path, as after a change of the repository.
+ */
+export function absoluteTarget(target: string): FileTarget | null {
+  let text: string
+  try {
+    text = decodeURI(target)
+  } catch {
+    return null
+  }
+  if (/[\r\n]/u.test(text)) return null
+  const { path, lines } = splitLineTarget(text)
+  const inside = path.startsWith('/') && everyFile(path.slice(1), false)
+  if (!inside) return null
+  return targetOf({ ...inside, path }, lines)
+}
+
 /** The entry of a mention as written, or with a line target at its end. */
 function mentionedTarget(
   mention: Mention,

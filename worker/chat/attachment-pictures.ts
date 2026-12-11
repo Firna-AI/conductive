@@ -1,6 +1,6 @@
+import { hasStoredPicture } from '../../src/chat/links/picture-press'
 import type { Attachment } from '../../src/shared/generated/Attachment'
 import { FILE_READ_MAX_BYTES } from '../../src/shared/files'
-import { pictureType } from '../../src/files/page/file-view'
 import type { AppDependencies, AppEnv } from '../env'
 import { randomToken } from '../security/crypto'
 import { warnWorker } from '../warnings'
@@ -10,14 +10,12 @@ import { hasChatPicture } from './picture-data'
 import { storeChatPicture } from './picture-store'
 
 /**
- * Whether an attached file gets a stored picture: a PNG, JPEG, GIF, WebP, or
- * SVG file by the extension of its name, up to the read limit.
+ * The read of an upload: at most one byte above the read limit, so a larger
+ * object stores nothing. An empty upload gets no copy, so each read has a
+ * range, which R2 can refuse for an empty object.
  */
-function storablePicture(file: { name: string; sizeBytes: number }): boolean {
-  return (
-    pictureType(file.name) !== undefined &&
-    file.sizeBytes <= FILE_READ_MAX_BYTES
-  )
+const BOUNDED_READ: R2GetOptions = {
+  range: { offset: 0, length: FILE_READ_MAX_BYTES + 1 },
 }
 
 /**
@@ -37,7 +35,7 @@ export async function copyAttachmentPicture(
     record.state !== 'claimed' ||
     record.claimedWorkspaceId !== workspaceId ||
     record.bytesDeletedAt !== null ||
-    !storablePicture(record)
+    !hasStoredPicture(record)
   )
     return
   const key = { kind: 'attachment', fileId: record.id } as const
@@ -45,7 +43,7 @@ export async function copyAttachmentPicture(
     if (await hasChatPicture(env.DB, workspaceId, key)) return
     const upload = await attachmentBucket(env).get(
       record.objectKey,
-      boundedRead(record.sizeBytes),
+      BOUNDED_READ,
     )
     // The cleanup that deleted the upload tried this copy first, or a purge
     // removed the file.
@@ -64,17 +62,6 @@ export async function copyAttachmentPicture(
   } catch {
     warnWorker({ kind: 'attachment_picture_copy_failed' })
   }
-}
-
-/**
- * Reads at most one byte above the read limit, so a larger object stores
- * nothing. R2 can refuse a range read of an empty object. An upload has the
- * size of its record, so an empty upload reads whole.
- */
-function boundedRead(sizeBytes: number): R2GetOptions | undefined {
-  return sizeBytes === 0
-    ? undefined
-    : { range: { offset: 0, length: FILE_READ_MAX_BYTES + 1 } }
 }
 
 /**
@@ -98,7 +85,7 @@ export class AttachmentPictureCopies {
    */
   copy(workspaceId: string, files: readonly Attachment[]): Promise<void> {
     for (const file of files)
-      if (storablePicture(file))
+      if (hasStoredPicture(file))
         this.last = this.last.then(() => this.copyFile(workspaceId, file.id))
     return this.last
   }

@@ -37,6 +37,7 @@ it('offers one kept picture reader only while the sandbox runs', async () => {
   expect(pictures).toEqual({
     read: expect.any(Function),
     readStored: expect.any(Function),
+    close: expect.any(Function),
   })
   expect(
     await pictures?.read('shot.png', new AbortController().signal),

@@ -5,8 +5,10 @@ import type { RunnerReadFile } from '../../src/shared/generated/RunnerReadFile'
 import type { WorkspaceState } from '../../src/shared/generated/WorkspaceState'
 import { findFilesWorkspace } from '../files/data'
 import { RunnerFiles } from '../files/runner'
+import { runningOutputSecrets } from '../lifecycle/output-secrets'
 import { workspaceRepositoryFolder } from '../lifecycle/repository-location-data'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
+import { secretTextFilter } from '../secrets/output-values'
 import { encrypt } from '../security/crypto'
 import { TEST_TIME, type TestHarness } from '../test-support/harness'
 import { AnswerPictureCopies } from './answer-pictures'
@@ -116,11 +118,14 @@ class PictureRunner {
  * The copies of agent pictures of the workspace of a picture fixture, whose
  * cloud computer runs, with the turn `turn-1` of the session `session-1`
  * that the admin sent. The start captured `environment`, so its secret
- * values are those of the running cloud computer.
+ * values are those of the running cloud computer. The label filter of the
+ * tree also hides each value of `used`, as for the values that runs with
+ * secrets used.
  */
 export async function answerPictureFixture(
   harness: TestHarness,
   environment: Record<string, string> = {},
+  used: readonly string[] = [],
 ) {
   const fixture = await pictureFixture(harness)
   const { org, admin, workspaceId } = fixture
@@ -167,6 +172,11 @@ export async function answerPictureFixture(
       return { ...lifecycle, orgId: org.id }
     },
     turn: async (_workspaceId, turnId) => turns.get(turnId),
+    labels: async (workspace) =>
+      secretTextFilter([
+        ...(await runningOutputSecrets(env, workspace)),
+        ...used,
+      ]),
     read: runner.read,
   })
   let eventNumber = 0

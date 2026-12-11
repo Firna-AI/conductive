@@ -138,12 +138,13 @@ nine in the brainstorm report and raised no objection.
     pictures until it is removed (11 December 2026). Reason: decision 2 B
     ties the stored pictures to the removal, when the app deletes the
     cloud computer for good.
-18. The read route replies with JSON: the media type, the size, and the
-    bytes in base64 (11 December 2026, Milestone 3). Reason: the browser
-    already draws a file read in base64 from a `data:` address, the media
-    type comes from the stored record, and a JSON reply never opens as a
-    page of the app, also for an SVG file. Not chosen: raw bytes as a
-    download, which give the browser no media type.
+18. The read route replies with JSON: the media type and the bytes in
+    base64 (11 December 2026, Milestone 3). Reason: the browser already
+    draws a file read in base64 from a `data:` address, the media type of
+    the stored record is the one source of the format of a stored picture,
+    from which the browser draws it and knows a drawing, and a JSON reply
+    never opens as a page of the app, also for an SVG file. Not chosen:
+    raw bytes as a download, which give the browser no media type.
 19. The record claims its key before the object exists, and it gets its
     write time after the object (11 December 2026, Milestone 3). Reason: a
     write that loses a race writes no object, and each object without a
@@ -371,6 +372,7 @@ Depends on: every other milestone
 
 ## Post-merge follow-up (non-blocking)
 
-- [ ] Smoke-test on `conductive.build`: attach an image and show an agent
-      screenshot, stop the cloud computer, reload, and check that both
-      open with no resume.
+- [ ] Smoke-test on `conductive.build`, as
+      `plans/follow-ups/stored-pictures-smoke-test.md` gives the steps: an
+      agent picture and an attached screenshot in a tab that stays open
+      through the idle stop, then after Archive, on desktop and on a phone.

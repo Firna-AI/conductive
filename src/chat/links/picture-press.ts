@@ -37,9 +37,11 @@ export function picturePress(input: {
 }
 
 /**
- * Whether an attached file has a stored picture to open: a PNG, JPEG, GIF,
- * WebP, or SVG file by the extension of its name, up to the read limit, as
- * the copy of attached images in the Worker takes it.
+ * Whether an attached file has a stored picture: a PNG, JPEG, GIF, WebP, or
+ * SVG file by the extension of its name, from 1 byte up to the read limit.
+ * An empty file has no picture to draw, as `fileView` says. The copy of
+ * attached images in the Worker stores a picture by this rule, and the
+ * chip of an attached file reads one by it.
  */
 export function hasStoredPicture(file: {
   name: string
@@ -47,6 +49,7 @@ export function hasStoredPicture(file: {
 }): boolean {
   return (
     pictureType(file.name) !== undefined &&
+    file.sizeBytes > 0 &&
     file.sizeBytes <= FILE_READ_MAX_BYTES
   )
 }

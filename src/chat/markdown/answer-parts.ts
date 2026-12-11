@@ -19,7 +19,7 @@ import type {
   InlineMark,
   InlineNode,
 } from './agent-inline'
-import { pictureOf, unlistedPicture } from './answer-images'
+import { pictureOf, unlistedPicture, type ImagePicture } from './answer-images'
 import { labelParts, linkWords, shownText } from './answer-labels'
 import { addPart, textParts } from './answer-text'
 
@@ -40,13 +40,11 @@ export interface FileLinkPart extends FileTarget {
   /**
    * Set for the Markdown image of a picture file, by `pictureType`, such as
    * `![Phone view](shots/after.png)`, which can show as its picture, as
-   * "Pictures in answers" of `file-mentions-answers.md` says. `source` is
-   * the image as the agent wrote it, which a copy of the picture gives.
-   * `address` is its address as the parser reads it, `InlineImage.href`,
-   * which names its stored picture. The file tab shows the same files as
+   * "Pictures in answers" of `file-mentions-answers.md` says, with the
+   * text that the picture shows. The file tab shows the same files as
    * pictures, and a link without `!` stays a link.
    */
-  picture: { source: string; address: string } | null
+  picture: ImagePicture | null
   /**
    * The tree lists the entry. Where the chat shows stored pictures, the
    * image of a picture file that no tree lists, as in a chat without a tree,
@@ -80,14 +78,22 @@ export interface AnswerReading {
   /**
    * The entries of the tree and the folder of the repository, while the
    * chat has a tree. Without them, mentions stay text and paths stay code.
+   * `refuses` tells whether the tree lists a file at a path that `find`
+   * refuses, because the label of the file hides a secret value. Without
+   * it, no path counts as refused.
    */
-  files?: { find: EntryLookup; root: string | null }
+  files?: {
+    find: EntryLookup
+    root: string | null
+    refuses?: (path: string) => boolean
+  }
   /**
    * Set where the chat shows stored pictures, with the repository folder.
    * An image of a picture file that the tree does not list, also in a chat
    * without a tree, then keeps its part, as "Pictures in answers" of
-   * `file-mentions-answers.md` says. Without it, such an image shows its
-   * label.
+   * `file-mentions-answers.md` says, also when the folder does not hold
+   * its absolute address. The folder only names its file in the
+   * repository. Without it, such an image shows its label.
    */
   stored?: { root: string | null }
 }

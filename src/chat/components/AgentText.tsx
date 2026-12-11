@@ -18,9 +18,9 @@ import { answerDrawing } from './answer-drawing'
  * indents under it. The text of each block draws through `AnswerText`. The
  * Markdown image of a picture file in a paragraph or a list item shows as
  * its picture, read for the message with the ID `id`, the ID of its item in
- * the transcript, and its stored picture by `messageId`, the ID of the
- * message. `live` marks an answer that the agent still writes, whose
- * open marks close at the end of its text.
+ * the transcript, which also names its stored pictures. `live` marks an
+ * answer that the agent still writes, whose open marks close at the end of
+ * its text.
  *
  * Each update of a live answer reads the whole text again, and draws again
  * only the blocks whose data changed. An answer whose ID, text, and `live`
@@ -28,14 +28,13 @@ import { answerDrawing } from './answer-drawing'
  */
 export const AgentText = memo(function AgentText(props: {
   id: string
-  messageId?: string
   text: string
   live?: boolean
 }) {
-  const { id, messageId, text } = props
+  const { id, text } = props
   const live = props.live === true
   const blocks = useMemo(() => agentBlocks(text, live), [text, live])
-  const drawing = useMemo(() => answerDrawing(id, messageId), [id, messageId])
+  const drawing = useMemo(() => answerDrawing(id), [id])
   return (
     <div
       className={classes(itemStyles.agent, headingStyles.headings, prose.prose)}

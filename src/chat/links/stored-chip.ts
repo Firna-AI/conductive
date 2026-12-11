@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { decodePicture, drawingSize } from '../../files/page/decode-picture'
-import { isDrawing } from '../../files/page/file-view'
 import { useStoredPictures } from './stored-pictures'
 
 /** What the chip of an attached image does with its stored picture. */
@@ -49,11 +48,11 @@ export function useStoredChip(
       fallback?.()
     }
     const key = { kind: 'attachment', fileId: id } as const
-    void stored.reads.readStored(key, name, controller.signal).then((read) => {
+    void stored.reads.readStored(key, controller.signal).then((read) => {
       if (controller.signal.aborted || read.status === 'failed') return end()
       if (read.status === 'missing') return lost()
       const { address } = read
-      const smooth = isDrawing(name)
+      const smooth = read.drawing
       stopDecode = decodePicture(
         address,
         (decoded) => {

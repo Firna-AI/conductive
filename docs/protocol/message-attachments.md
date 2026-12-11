@@ -51,8 +51,8 @@ decision of the change that lets a message carry files of up to 1 GB. The
   the cloud computer (decision 132). This upload stays until the
   cloud computer has the file, as
   [The upload](attachment-transfers.md#the-upload) says.
-- An attached picture file up to 5 MiB also gets a stored picture when the
-  app accepts its message. The stored picture stays after the deletion of
+- An attached picture file from 1 byte up to 5 MiB also gets a stored
+  picture when the app accepts its message. The stored picture stays after the deletion of
   the upload, as
   [Stored pictures of attached images](attachment-transfers.md#stored-pictures-of-attached-images)
   says.

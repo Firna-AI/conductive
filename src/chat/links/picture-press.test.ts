@@ -51,12 +51,13 @@ it('opens the stored picture of an attached image only after its message went ou
   ])
 })
 
-it('gives a stored picture to an attached picture file up to the read limit only', () => {
+it('gives a stored picture to an attached picture file from 1 byte up to the read limit only', () => {
   const files = [
     { name: 'shot.PNG', sizeBytes: FILE_READ_MAX_BYTES },
-    { name: 'flow.svg', sizeBytes: 10 },
+    { name: 'flow.svg', sizeBytes: 1 },
     { name: 'shot.png', sizeBytes: FILE_READ_MAX_BYTES + 1 },
+    { name: 'empty.png', sizeBytes: 0 },
     { name: 'notes.pdf', sizeBytes: 10 },
   ]
-  expect(files.map(hasStoredPicture)).toEqual([true, true, false, false])
+  expect(files.map(hasStoredPicture)).toEqual([true, true, false, false, false])
 })

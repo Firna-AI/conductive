@@ -19,12 +19,16 @@ names a stored picture in its workspace:
 - An attached image has the kind `attachment` and its file ID. So a file
   has one stored picture, also when Try again or a later message sends it.
 - A picture of an answer has the kind `answer`, the ID of its agent
-  message, and its image address exactly as the agent wrote it. So each
-  message keeps its own picture when a later picture uses the same name.
+  message in the chat, and its image address exactly as the agent wrote
+  it. That ID holds the turn and the message ID of the runner, as
+  `agentKey` of
+  [item-keys.ts](../../src/shared/transcript/item-keys.ts) gives it, as
+  the browser reads it. So each message keeps its own picture when a
+  later picture uses the same name, also when the runner uses the
+  message ID again in a later turn.
 
 A row holds the org, the workspace, the kind, the message ID, the source,
-the media type, the size, the object key, the claim time, and the write
-time. The message ID of an attached image is empty, and its source is the
+the media type, the object key, the claim time, and the write time. The message ID of an attached image is empty, and its source is the
 file ID. The source of a picture of an answer is its address. The unique
 key `(workspace_id, kind, message_id, source)` keeps one row for each key.
 The table has no foreign key, so the previous Worker can still delete an
@@ -52,7 +56,9 @@ storeChatPicture(
 - `name` is the file name or path whose extension gives the format.
   `pictureType` of [file-view.ts](../../src/files/page/file-view.ts)
   decides whether it is a PNG, JPEG, GIF, WebP, or SVG file, and the row
-  keeps that media type. Each other file gives `not_picture`.
+  keeps that media type. Each other file gives `not_picture`. The read
+  route gives that media type to the browser, the one source of the
+  format of a stored picture.
 - Bytes above `FILE_READ_MAX_BYTES`, 5,242,880 bytes, give `too_large`.
 - The write first inserts the row with no write time. That row claims the
   key. A key that has a row gives `exists`, and the write puts no object.
@@ -77,16 +83,19 @@ attached picture file of an accepted message to its stored picture.
 [Stored pictures of attached images](../../docs/protocol/attachment-transfers.md#stored-pictures-of-attached-images)
 give the requirements.
 
-- `storablePicture` takes a file whose name `pictureType` knows, with a
-  size of at most `FILE_READ_MAX_BYTES`. Each other file gets no copy and
-  no read. The size of the record is the size of the upload, because the
-  upload completion checks it.
+- `hasStoredPicture` of
+  [picture-press.ts](../../src/chat/links/picture-press.ts), which the
+  chip of the browser shares, takes a file whose name `pictureType`
+  knows, from 1 byte up to `FILE_READ_MAX_BYTES`. Each other file, also an
+  empty one, gets no copy and no read. The size of the record is the size
+  of the upload, because the upload completion checks it.
 - `copyAttachmentPicture` copies one file of a claimed record of the
   workspace, while its upload exists. A key that has a row needs no read,
   so Try again and a later message with the file read nothing.
 - Otherwise it reads the upload with a range of `FILE_READ_MAX_BYTES + 1`
-  bytes, so a larger object gives `too_large`. R2 can refuse a range read
-  of an empty object, so an empty upload reads whole.
+  bytes, so a larger object gives `too_large`. An empty upload gets no
+  copy, so each read has a range, which R2 can refuse for an empty
+  object.
 - The copy never throws. A failed read logs
   `attachment_picture_copy_failed`, and a failed write logs
   `chat_picture_store_failed`. Nothing is stored then.
@@ -139,7 +148,8 @@ gives the requirements.
   time. A restart of the object drops the queued copies.
 - The keys come from the records of the Worker: the workspace of the
   lifecycle record of the object, the session and the sender of the turn
-  record, and the message ID of the saved event.
+  record, and the turn and the message ID of the saved event, which
+  `agentKey` joins.
 - The copy reads nothing when the lifecycle state is not `ready`,
   `working`, `unread`, or `input`, when the turn record names another
   session, when `findFilesWorkspace` finds no workspace of the org that is
@@ -166,10 +176,12 @@ gives the requirements.
 - Without a connected runner it reads nothing. It never uses the provider
   read of the browser route, so it never reaches a cloud computer that
   does not run.
-- It filters the reply with `filterFileResponse` and the secret values of
-  the running cloud computer, as the content route does, and stores the
-  bytes that the browser would get. An SVG file is text, so its bytes are
-  its UTF-8 text.
+- It filters the label of the reply with `filterFileResponse` and the
+  filter of the labels of the file tree, `runnerOutputLabelFilter`: the
+  secret values of the running cloud computer and each value that a run
+  with secrets used. The workspace object gives that filter as
+  `AnswerPictureWorkspace.labels`. The file content stays as the browser
+  would get it. An SVG file is text, so its bytes are its UTF-8 text.
 - A missing file, a file above the read limit, an empty file, and a file
   whose label hides a secret value store nothing and log nothing. The chat
   shows no picture of an empty file or of a file whose label hides a
@@ -193,8 +205,9 @@ gives the requirements.
   and a member of an org that is not deleted. Then `findChatWorkspace`
   needs a workspace of that org. This is the access rule of chat reads, so
   an archived workspace and a suspended org keep their pictures.
-- The reply is `ChatPictureResponse` JSON: `mediaType`, `sizeBytes`, and
-  `content`, the bytes in base64. The app pipeline adds
+- The reply is `ChatPictureResponse` JSON: `mediaType`, the format of the
+  row, and `content`, the bytes in base64. The browser draws the picture
+  with that media type, and knows a drawing, an SVG file, by it. The app pipeline adds
   `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, as for
   each private read. The browser draws the picture from a `data:` address,
   so the content security policy does not change. The JSON reply keeps the
@@ -268,8 +281,9 @@ delete retries it.
   agent pictures: a relative and an absolute path, an SVG file, the images
   that show no picture, a file that the read does not give, a cloud
   computer that does not run, a message that the records do not hold,
-  each message of a turn, a repeated end, one read at a time, and a path
-  that holds a secret value.
+  each message of a turn, two turns with the same message ID, a repeated
+  end, one read at a time, a path that holds a secret value, and a path
+  that holds a value that a run with secrets used.
 - [integration/answer-pictures.test.ts](integration/answer-pictures.test.ts)
   covers the copies in the workspace object: each read through the runner
   after the confirm of its message, the chat events while a read waits,

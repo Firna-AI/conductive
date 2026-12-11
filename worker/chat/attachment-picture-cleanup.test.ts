@@ -119,7 +119,7 @@ it('deletes the upload of a transferred image after a failed picture copy, and s
   expect(await pictureObjects(harness)).toEqual([])
 })
 
-it('reads only the uploads of picture files up to the read limit, with at most one byte more', async () => {
+it('reads only the uploads of picture files from 1 byte up to the read limit, with at most one byte more', async () => {
   const { fixture, ids, paths, objectKeys } = await transferredFiles([
     ['limit.png', new Uint8Array(FILE_READ_MAX_BYTES)],
     ['larger.png', new Uint8Array(FILE_READ_MAX_BYTES + 1)],
@@ -133,15 +133,13 @@ it('reads only the uploads of picture files up to the read limit, with at most o
     paths,
     SANDBOX,
   )
-  // R2 can refuse a range read of an empty object, so an empty upload reads
-  // whole. Miniflare refuses it only for an object that one put wrote.
+  // An empty file has no picture to draw, so its upload gets no read.
   expect(steps.filter(({ step }) => step === 'get')).toEqual([
     {
       step: 'get',
       key: objectKeys[0],
       options: { range: { offset: 0, length: 5_242_881 } },
     },
-    { step: 'get', key: objectKeys[3], options: undefined },
   ])
   const picture = async (index: number) => {
     const stored = await attachedPicture(harness, fixture, ids[index] ?? '')
@@ -150,7 +148,7 @@ it('reads only the uploads of picture files up to the read limit, with at most o
   expect(await picture(0)).toEqual({ mediaType: 'image/png', size: 5_242_880 })
   expect(await picture(1)).toBeNull()
   expect(await picture(2)).toBeNull()
-  expect(await picture(3)).toEqual({ mediaType: 'image/png', size: 0 })
+  expect(await picture(3)).toBeNull()
   const bucket = attachmentBucket(harness.env)
   expect(await Promise.all(objectKeys.map((key) => bucket.head(key)))).toEqual([
     null,

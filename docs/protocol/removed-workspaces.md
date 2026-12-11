@@ -26,6 +26,8 @@ a stored picture of each chat picture.
   pictures of answers and of attached images, also without a kept
   sandbox. So the chat of a removed workspace shows each image of an
   answer as its label, and the chip of an attached image opens nothing.
+  This holds from the end of Restore on, also in a tab that shows the
+  chat at that time, with no reload, and an open stored picture closes.
 - Reason: a stored picture then lives no longer than the file in the
   sandbox. Stored pictures for the life of the chat history, until the
   org is deleted, and for a fixed time, such as 90 days after the

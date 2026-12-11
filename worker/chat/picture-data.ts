@@ -8,7 +8,6 @@ export interface ChatPictureClaim {
   workspaceId: string
   key: ChatPictureKey
   mediaType: string
-  sizeBytes: number
   createdAt: number
 }
 
@@ -39,8 +38,8 @@ export async function claimChatPicture(
   const result = await db
     .prepare(
       `INSERT INTO chat_pictures (object_key, org_id, workspace_id, kind,
-       message_id, source, media_type, size_bytes, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+       message_id, source, media_type, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?
        WHERE EXISTS (SELECT 1 FROM workspaces w JOIN orgs o ON o.id = w.org_id
          WHERE w.id = ? AND w.org_id = ? AND o.deleted_at IS NULL AND ${NOT_REMOVED})
        ON CONFLICT DO NOTHING`,
@@ -51,7 +50,6 @@ export async function claimChatPicture(
       claim.workspaceId,
       ...keyColumns(claim.key),
       claim.mediaType,
-      claim.sizeBytes,
       claim.createdAt,
       claim.workspaceId,
       claim.orgId,

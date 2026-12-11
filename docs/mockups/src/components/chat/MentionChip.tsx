@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 import type { FilePart } from '../../../../../src/chat/links/chat-parts'
+import {
+  picturePress,
+  type PicturePress,
+} from '../../../../../src/chat/links/picture-press'
 import type { FileEntry } from '../../../../../src/shared/generated/FileEntry'
 import {
   lineLabel,
@@ -12,7 +16,10 @@ import { branchPictures } from '../../fixtures/files'
 import { FlowDiagram } from '../../fixtures/flowDiagram'
 import { flowDiagramSize } from '../../fixtures/flowDiagramSource'
 import { paths } from '../../paths'
-import { storedPicturePaths } from '../../storedPicturePaths'
+import {
+  storedPicturePaths,
+  storedPictureState,
+} from '../../storedPicturePaths'
 import inline from '../../../../../src/ui/components/common/InlineText.module.css'
 import { ScreenLink } from '../common/ScreenLink'
 import { EntryIcon } from '../../../../../src/ui/components/files/fileIcons'
@@ -143,48 +150,76 @@ function pictureState(
 }
 
 /**
- * The page of the stored picture of the picture of `path`, which a press on
- * the picture opens while the cloud computer does not run, when the
- * mockups draw it: the copy of the screenshot after.png, over a stopped
- * workspace or, in a chat without a tree, over the archived workspace.
+ * Where the picture shows from, as `picturePress` of the app reads it: from
+ * its stored picture while the chat reads stored pictures, else from the
+ * live file, or from neither while its box or its link shows.
  */
-function storedCopyPage(path: string, tree: boolean): string | undefined {
-  if (path !== answerShot) return undefined
-  return tree
-    ? storedPicturePaths.answerCopy
-    : storedPicturePaths.answerCopyArchived
+function shownFrom(
+  read: PictureRead | undefined,
+  state: PictureState,
+): 'stored' | 'live' | null {
+  if (state.kind !== 'picture') return null
+  return read === 'stored' ? 'stored' : 'live'
 }
 
 /**
- * A Markdown image of an answer to a picture file of the tree: its picture,
- * which opens the file as its link does (screenshot decision 2). `label` is
- * its alternative text. While the reads of the chat run, the box of the
- * label shows. While the cloud computer does not run, the picture shows
- * from its stored picture, and a press opens that copy with no resume (stored
- * picture design call 10). A chat that reads no picture, as for a message
- * from before the stored pictures, shows the link, which opens the file tab.
- * A chat without a tree shows only the label then.
+ * The page of what a press on the picture of `entry` opens, as
+ * `picturePress` of the app says, when the mockups draw it: the file tab,
+ * as its link opens it, or the stored picture of the screenshot after.png
+ * with no resume (stored picture design call 10). The stored picture shows
+ * over the stopped workspace or, in a chat without the files of its
+ * workspace, over the archived workspace.
+ */
+function picturePage(
+  press: PicturePress,
+  entry: FileEntry,
+  lines: LineRange | null,
+  files: boolean,
+): string | undefined {
+  if (press === 'file-tab') return linkOf(entry, lines).to
+  if (press !== 'stored' || entry.path !== answerShot) return undefined
+  return storedPicturePaths.answer[storedPictureState(files)].copy
+}
+
+/**
+ * A Markdown image of an answer to a picture file: its picture, which opens
+ * the file as its link does (screenshot decision 2). `label` is its
+ * alternative text, and `listed` says that the tree lists the file. While
+ * the reads of the chat run, the box of the label shows. While the cloud
+ * computer does not run, the picture shows from its stored picture. A press
+ * opens what `picturePress` of the app says: the file tab, or that copy
+ * with no resume while the cloud computer does not run (stored picture
+ * design call 10). A chat that reads no picture, as for a message from
+ * before the stored pictures, shows the link, which opens the file tab. A
+ * file that the tree does not list, as in a chat without a tree, shows only
+ * the label then.
  */
 export function FilePicture(props: {
   entry: FileEntry
   lines: LineRange | null
   label: string
+  listed: boolean
 }) {
   const read = useChatPictures()
-  const tree = useChatTree()
-  const { label } = props
-  // Without a tree and a stored picture, as in a removed workspace, the image
-  // shows its label only, as an image of no entry does.
-  if (!tree && read !== 'stored') return label
-  const link = linkOf(props.entry, props.lines)
-  const to =
-    read === 'stored' ? storedCopyPage(props.entry.path, tree) : link.to
+  const files = useChatTree()
+  const { entry, lines, label, listed } = props
+  const state = pictureState(read, label, entry.path)
+  // Without a picture, the image of a file that the tree does not list shows
+  // its label only, as in a removed workspace.
+  if (state.kind === 'link' && !listed) return label
+  const press = picturePress({
+    shows: shownFrom(read, state),
+    running: read === 'shown' || read === 'loading',
+    files,
+    listed,
+  })
+  const to = picturePage(press, entry, lines, files)
   return (
     <AnswerPicture
       label={label}
       opener={to ? (target) => <ScreenLink {...target} to={to} /> : undefined}
-      state={pictureState(read, label, props.entry.path)}
-      title={link.title}
+      state={state}
+      title={linkOf(entry, lines).title}
     />
   )
 }

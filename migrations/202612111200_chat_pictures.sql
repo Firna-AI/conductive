@@ -11,13 +11,14 @@ CREATE TABLE chat_pictures (
   workspace_id TEXT NOT NULL,
   -- 'attachment': an attached image. Its source is the file ID, and its
   -- message ID is empty, so a file has one stored picture in its workspace.
-  -- 'answer': a picture of an agent message. Its message ID is that message,
-  -- and its source is the image address as the agent wrote it.
+  -- 'answer': a picture of an agent message. Its message ID is the ID of
+  -- that message in the chat, which holds its turn, and its source is the
+  -- image address as the agent wrote it.
   kind TEXT NOT NULL CHECK (kind IN ('attachment', 'answer')),
   message_id TEXT NOT NULL,
   source TEXT NOT NULL,
+  -- The format of the picture, which the read gives to the browser.
   media_type TEXT NOT NULL,
-  size_bytes INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
   -- Null while the write of the object runs. A read skips such a row, and
   -- the sweep deletes it when its write did not finish.

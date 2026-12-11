@@ -74,7 +74,6 @@ it('reads a stored picture of each kind as JSON with its bytes in base64', async
   expect(answer.status).toBe(200)
   expect(await answer.json()).toEqual({
     mediaType: 'image/png',
-    sizeBytes: 4,
     content: 'iVBORw==',
   })
   const drawing = await harness.request(
@@ -89,7 +88,6 @@ it('reads a stored picture of each kind as JSON with its bytes in base64', async
   ]).toEqual(['application/json', 'nosniff', 'no-store'])
   expect(await drawing.json()).toEqual({
     mediaType: 'image/svg+xml',
-    sizeBytes: 6,
     content: 'PHN2Zy8+',
   })
 })

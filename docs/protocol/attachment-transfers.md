@@ -130,8 +130,8 @@ in the cloud computer at `app/attachments/missing`.
 ## Stored pictures of attached images
 
 - When the app accepts a message, it keeps a stored picture of each
-  attached picture file of the message up to the read limit of 5 MiB
-  (stored-picture decision 1 C). The stored picture is a copy of the
+  attached picture file of the message from 1 byte up to the read limit
+  of 5 MiB (stored-picture decision 1 C). The stored picture is a copy of the
   upload, separate from it. A picture file is a PNG, JPEG, GIF, WebP, or
   SVG file, known by the extension of its name.
 - Reason: a press on the chip of an attached image then opens its
@@ -141,9 +141,10 @@ in the cloud computer at `app/attachments/missing`.
 - The deletion of the upload after the first transfer does not delete the
   stored picture. So the app keeps a copy of such a file after the
   transfer, unlike the other files.
-- A larger file and a file that is not a picture get no stored picture.
-  Reason: one limit holds for each picture of the chat, and a smaller
-  limit would refuse pictures that the chat shows.
+- A larger file, an empty file, and a file that is not a picture get no
+  stored picture. Reason: one limit holds for each picture of the chat, a
+  smaller limit would refuse pictures that the chat shows, and an empty
+  file has no picture to draw.
 - A file of a message from before stored pictures gets a stored picture
   only while its upload still exists, such as while it waits for its
   first transfer. The upload of each other such file is already deleted.

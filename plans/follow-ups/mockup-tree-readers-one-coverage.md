@@ -26,6 +26,7 @@
 - **Previous examples:** Commit `93bcefa91` gave the shared chat readers the mockup file tree.
 - **Related:**
   - `answerReading` in `docs/mockups/src/components/chat/chatReading.ts` now also reads a chat without a tree, with the repository folder for stored pictures only (branch `calummoore/store-chat-images-locally-muem`, 11 December 2026). That chat is one more coverage that B can select.
+  - `plans/follow-ups/stored-picture-press-opens-unusable-tab.md`: its option B changes the press on a stored picture, and the mockups follow it from `answerReading` in the same file. So the branch that runs second must follow the change of the other in that file.
   - `plans/follow-ups/archived-turn-end-chips-mockup-gap.md`: its option A makes the turn end chip `TurnFileChip` draw a plain chip when the chat has no tree, through `useChatTree` in `docs/mockups/src/components/chat/chatTree.tsx`. B here gives the same readers one coverage. So the branch that runs second must follow the other: B must keep that plain chip, or that chip must read the coverage of B.
 - **Recommendation:** B. It removes the mismatch for every reader.
 - **Action:** fix after merge, apply B, because it reaches chat parts that many pages render and no page shows the mismatch yet.

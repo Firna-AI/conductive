@@ -26,13 +26,17 @@ a stored picture of each chat picture.
   chip opens its file (decision 264 B). For a chip without a stored
   picture, the press can resume a stopped cloud computer, as the open of
   each file does.
-- An attached picture file up to the read limit of 5 MiB has a stored
-  picture, as
+- An attached picture file from 1 byte up to the read limit of 5 MiB has
+  a stored picture, as
   [Stored pictures of attached images](attachment-transfers.md#stored-pictures-of-attached-images)
   says. While the cloud computer does not run, a press on its chip opens
   the stored picture with no resume, as
   [Stored pictures](file-pictures.md#stored-pictures) says
   (stored-picture decision 3 C). This holds also in an archived workspace.
+- When the app keeps no stored picture of the file, or the browser cannot
+  draw it, that press opens the file tab, and the chip acts as the chip of
+  a file without a stored picture from then on. In a chat without the
+  files of its workspace, the press then opens nothing.
 - The sent message shows no picture of an attached image, and its chip
   keeps its look (stored-picture decision 3 C). Reason: the sent message
   keeps the look of decision 262 D. A picture in place of the chip, and a

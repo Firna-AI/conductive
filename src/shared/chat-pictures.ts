@@ -2,22 +2,26 @@ import { workspacePath } from './workspaces'
 
 /**
  * The identity of a stored chat picture in its workspace. An attached image
- * has one by its file ID. A picture of an answer has one by its agent
- * message ID and its image address, exactly as the agent wrote it, so an
- * older answer keeps its own picture when a file name is used again.
+ * has one by its file ID. A picture of an answer has one by the ID of its
+ * agent message in the chat, `messageId`, and its image address, exactly as
+ * the agent wrote it, so an older answer keeps its own picture when a file
+ * name is used again. That ID holds the turn and the message ID of the
+ * runner, as `agentKey` gives it, because the runner can use a message ID
+ * again in a later turn.
  */
 export type ChatPictureKey =
   | { kind: 'attachment'; fileId: string }
   | { kind: 'answer'; messageId: string; address: string }
 
 /**
- * The reply of a stored picture read. `mediaType` comes from the extension
- * of the file name, as `pictureType` gives it. `content` holds the bytes in
+ * The reply of a stored picture read, the one source of its format.
+ * `mediaType` is the format that the Worker took from the extension of the
+ * file name when it stored the picture, as `pictureType` gives it, so the
+ * browser draws the picture with that type. `content` holds the bytes in
  * base64, so the browser draws the picture from a `data:` address.
  */
 export interface ChatPictureResponse {
   mediaType: string
-  sizeBytes: number
   content: string
 }
 

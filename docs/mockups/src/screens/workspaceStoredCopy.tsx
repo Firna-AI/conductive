@@ -12,11 +12,20 @@ import {
   screenshotSize,
   type CheckoutView,
 } from '../fixtures/pictures'
-import { storedPicturePaths } from '../storedPicturePaths'
+import {
+  storedPicturePaths,
+  type StoredPictureKind,
+} from '../storedPicturePaths'
 import type { WorkspaceState } from './workspaceState'
 
 /** The overlay of a stored picture: of the agent picture, or of the attachment. */
 type StoredOverlay = 'stored-picture' | 'stored-attachment'
+
+/** The kind of chat picture of the stored picture of each overlay. */
+const overlayKinds = {
+  'stored-picture': 'answer',
+  'stored-attachment': 'attachment',
+} as const satisfies Record<StoredOverlay, StoredPictureKind>
 
 /** The scale of the fitted screenshot in the large window of a desktop. */
 const windowScale = 0.5
@@ -40,13 +49,11 @@ function storedPicture(overlay: StoredOverlay): {
 
 /**
  * The chat under the stored picture, which Close or the way back shows: the
- * sent message, or the answer of a stopped or an archived workspace.
+ * sent message or the answer, of a stopped or an archived workspace.
  */
 function chatUnder(state: WorkspaceState, overlay: StoredOverlay): string {
-  if (overlay === 'stored-attachment') return storedPicturePaths.sentStopped
-  return state.sandbox === 'archived'
-    ? storedPicturePaths.answerArchived
-    : storedPicturePaths.answerStopped
+  const drawn = state.sandbox === 'archived' ? 'archived' : 'stopped'
+  return storedPicturePaths[overlayKinds[overlay]][drawn].chat
 }
 
 /**

@@ -57,9 +57,10 @@ function LineBreak(props: { line: boolean }) {
 }
 
 /**
- * A Markdown link or image of an answer to a file of the tree: a link with
- * its label, which opens the file. Where pictures show, the image of a
- * picture file shows as its picture (screenshot decision 2).
+ * A Markdown link or image of an answer to a file: a link with its label,
+ * which opens the file of the tree. Where pictures show, the image of a
+ * picture file shows as its picture (screenshot decision 2), also a picture
+ * file that the tree does not list, from its stored picture.
  */
 function TreeFileLink(props: {
   part: Extract<AnswerPart, { kind: 'file-link' }>
@@ -75,7 +76,12 @@ function TreeFileLink(props: {
     )
   }
   return (
-    <FilePicture entry={entry} label={plainLabel(part.label)} lines={lines} />
+    <FilePicture
+      entry={entry}
+      label={plainLabel(part.label)}
+      lines={lines}
+      listed={part.listed}
+    />
   )
 }
 

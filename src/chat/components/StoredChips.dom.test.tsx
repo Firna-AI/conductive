@@ -1,103 +1,9 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test } from 'vitest'
-import type { AgentChoice } from '../../shared/generated/AgentChoice'
-import type { Attachment } from '../../shared/generated/Attachment'
-import type { UserMessage } from '../../shared/generated/UserMessage'
-import { attachmentPath } from '../../shared/attachment-paths'
-import { fakeDecoder } from '../../files/page/picture-test-kit'
-import { FAKE_IDS, FAKE_TIME, fakeUser } from '../../test-support/fixtures/core'
-import { senderSnapshot } from '../../test-support/fixtures/workspaces'
-import { mount, press } from '../../test-support/mount'
-import { chatFiles } from '../chat-files-test-kit'
-import { LinksProvider } from '../links/LinksContext'
-import { shotAddress } from '../links/picture-test-kit'
-import {
-  fakeStored,
-  openedPicture,
-  StoredChat,
-} from '../links/stored-picture-test-kit'
-import { FakeSkills } from '../mentions/skills-test-kit'
-import {
-  MentionsProvider,
-  type ChatMentions,
-} from '../mentions/MentionsContext'
-import { UserBubble } from './TranscriptItem'
-
-const opus: AgentChoice = {
-  agent: 'claude',
-  model: 'Opus 5.5',
-  effort: 'high',
-  fast: false,
-}
-
-/** An attached screenshot with its copy path. */
-async function screenshot(sizeBytes = 290_816): Promise<Attachment> {
-  const id = 'file-shot'
-  const name = 'Login screen.png'
-  return {
-    id,
-    name,
-    path: await attachmentPath({ id, name }),
-    kind: 'image',
-    mediaType: 'image/png',
-    sizeBytes,
-  }
-}
-
-/** A message of a member that mentions `file`. */
-function message(
-  file: Attachment,
-  state: UserMessage['state'] = 'sent',
-): UserMessage {
-  return {
-    id: 'message-1',
-    sessionId: FAKE_IDS.session,
-    sender: senderSnapshot(fakeUser),
-    text: `Look at @${file.path}`,
-    attachments: [file],
-    choice: opus,
-    createdAt: FAKE_TIME,
-    state,
-  }
-}
-
-/**
- * Mounts the message in a chat with stored pictures. `running` says
- * whether the cloud computer runs. `files` gives the chat the files of a
- * workspace that is not archived, whose open of a file `opened` records.
- */
-async function mountChip(
-  sent: UserMessage,
-  options: { running: boolean; files: boolean },
-) {
-  const decoded = fakeDecoder()
-  const stored = fakeStored()
-  const opened: string[] = []
-  const { files } = await chatFiles([])
-  const value: ChatMentions = {
-    files,
-    openFile: (path) => opened.push(path),
-    showFolder: () => undefined,
-    href: (entry) => `/files/${entry.path}`,
-    skills: new FakeSkills({ claude: [], codex: [] }),
-  }
-  const view = await mount(
-    <LinksProvider value={{ links: { orgId: FAKE_IDS.org, workspaces: [] } }}>
-      <MentionsProvider value={options.files ? value : null}>
-        <StoredChat running={options.running} stored={stored.stored}>
-          <UserBubble message={sent} />
-        </StoredChat>
-      </MentionsProvider>
-    </LinksProvider>,
-  )
-  const chip = () => {
-    const found = view.container.querySelector<HTMLElement>('[data-mention]')
-    if (!found) throw new Error('The message has no chip')
-    return found
-  }
-  return { ...view, decoded, stored, opened, chip }
-}
+import { press } from '../../test-support/mount'
+import { openedPicture, storedShot } from '../links/stored-picture-test-kit'
+import { message, mountChip, screenshot } from './stored-chip-test-kit'
 
 const key = { kind: 'attachment', fileId: 'file-shot' } as const
 
@@ -111,7 +17,7 @@ describe('the chip of an attached image', () => {
       })
       const tag = view.chip().tagName
       await press(view.chip())
-      await view.stored.answer(0, { status: 'picture', address: shotAddress })
+      await view.stored.answer(0, storedShot)
       view.decoded[0]?.draw(390, 844)
       outcomes.push({
         files,
@@ -122,7 +28,7 @@ describe('the chip of an attached image', () => {
       })
       await view.rerender(null)
     }
-    const asked = [{ key, name: 'Login screen.png' }]
+    const asked = [key]
     expect(outcomes).toEqual([
       {
         files: true,
@@ -163,10 +69,55 @@ describe('the chip of an attached image', () => {
     ])
   })
 
-  test('opens the file tab while the cloud computer runs, or for a file over the read limit, and nothing while its message waits', async () => {
+  test('after a failed read, opens nothing and reads again at the next press', async () => {
+    const view = await mountChip(message(await screenshot()), {
+      running: false,
+      files: true,
+    })
+    await press(view.chip())
+    await view.stored.answer(0, { status: 'failed' })
+    const failed = {
+      tag: view.chip().tagName,
+      opened: [...view.opened],
+      dialog: openedPicture(view.container),
+    }
+    await press(view.chip())
+    expect({ failed, asked: view.stored.asked() }).toEqual({
+      failed: { tag: 'BUTTON', opened: [], dialog: null },
+      asked: [key, key],
+    })
+  })
+
+  test('opens the file tab when the browser cannot draw its stored picture, and from then on, or nothing in an archived workspace', async () => {
+    const outcomes = []
+    for (const files of [true, false]) {
+      const view = await mountChip(message(await screenshot()), {
+        running: false,
+        files,
+      })
+      await press(view.chip())
+      await view.stored.answer(0, storedShot)
+      view.decoded[0]?.refuse()
+      outcomes.push({
+        files,
+        opened: view.opened,
+        tag: view.chip().tagName,
+        dialog: openedPicture(view.container),
+      })
+      await view.rerender(null)
+    }
+    const path = (await screenshot()).path
+    expect(outcomes).toEqual([
+      { files: true, opened: [path], tag: 'A', dialog: null },
+      { files: false, opened: [], tag: 'SPAN', dialog: null },
+    ])
+  })
+
+  test('opens the file tab while the cloud computer runs, or for an empty file or a file over the read limit, and nothing while its message waits', async () => {
     const large = await screenshot(5_242_881)
     const cases = [
       { name: 'running', sent: message(await screenshot()), running: true },
+      { name: 'empty', sent: message(await screenshot(0)), running: false },
       { name: 'over the limit', sent: message(large), running: false },
       {
         name: 'waiting',
@@ -186,6 +137,8 @@ describe('the chip of an attached image', () => {
     expect(outcomes).toEqual([
       { name: 'running', tag: 'A', opened: 1 },
       { name: 'running', asked: 0 },
+      { name: 'empty', tag: 'A', opened: 1 },
+      { name: 'empty', asked: 0 },
       { name: 'over the limit', tag: 'A', opened: 1 },
       { name: 'over the limit', asked: 0 },
       { name: 'waiting', tag: 'SPAN', opened: 0 },

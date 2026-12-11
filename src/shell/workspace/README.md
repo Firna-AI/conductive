@@ -123,6 +123,10 @@ that the chat keeps.
 and no resume at open. The reader stays the same while the tab keeps its
 files store, so a return, stop, or resume keeps its cached results. Picture
 reads call only the file client and cannot start or resume the sandbox.
+`useStoredPictureReads` gives the chat its stored pictures until the
+removal of the workspace, the `removed` mark of `WorkspaceContext`. From
+then on it gives none, in each render, and closes and drops the reader,
+so its cached pictures go.
 
 ## The skill tabs
 

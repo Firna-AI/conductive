@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { FILE_READ_MAX_BYTES } from '../../src/shared/files'
+import { agentKey } from '../../src/shared/transcript/item-keys'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import {
   answerPictureFixture,
@@ -23,8 +24,13 @@ afterAll(async () => {
   await harness.dispose()
 })
 
-const key = (address: string, messageId = 'agent-message-1') =>
-  ({ kind: 'answer', messageId, address }) as const
+/** The key of a picture of the message `messageId` of a turn. */
+const key = (
+  address: string,
+  messageId = 'agent-message-1',
+  turnId = 'turn-1',
+) =>
+  ({ kind: 'answer', messageId: agentKey(turnId, messageId), address }) as const
 
 /** The kinds of the warnings that the Worker logged. */
 function warnings(): unknown[] {
@@ -169,9 +175,31 @@ it('keeps a picture of each message of a turn, and reads it once for a repeated 
   ])
   const rows = await fixture.rows()
   expect(rows.map(({ messageId, source }) => ({ messageId, source }))).toEqual([
-    { messageId: 'work-line', source: 'shots/a.png' },
-    { messageId: 'answer', source: 'shots/a.png' },
+    { messageId: agentKey('turn-1', 'work-line'), source: 'shots/a.png' },
+    { messageId: agentKey('turn-1', 'answer'), source: 'shots/a.png' },
   ])
+})
+
+it('keeps the picture of each turn when two turns use the same message ID', async () => {
+  const fixture = await answerPictureFixture(harness)
+  const sender = fixture.admin.user.id
+  fixture.turns.set('turn-2', { sessionId: 'session-1', senderId: sender })
+  const { files } = fixture.runner
+  const before = new Uint8Array([...PNG_BYTES, 1])
+  const after = new Uint8Array([...PNG_BYTES, 2])
+  files.set('shots/a.png', fileOf('shots/a.png', before))
+  fixture.end('Before ![Shot](shots/a.png)', 'answer', 'turn-1')
+  await fixture.settled()
+  files.set('shots/a.png', fileOf('shots/a.png', after))
+  fixture.end('After ![Shot](shots/a.png)', 'answer', 'turn-2')
+  await fixture.settled()
+  expect({
+    first: await fixture.picture(key('shots/a.png', 'answer', 'turn-1')),
+    second: await fixture.picture(key('shots/a.png', 'answer', 'turn-2')),
+  }).toEqual({
+    first: { mediaType: 'image/png', bytes: before },
+    second: { mediaType: 'image/png', bytes: after },
+  })
 })
 
 it('reads one picture at a time', async () => {
@@ -205,4 +233,17 @@ it('stores no picture of a file whose path holds a secret value', async () => {
   await fixture.settled()
   expect(fixture.reads().map((read) => read.path)).toEqual([path])
   expect(await fixture.rows()).toEqual([])
+})
+
+it('stores no picture of a file whose path holds a value that a run with secrets used', async () => {
+  const fixture = await answerPictureFixture(harness, {}, ['run-token'])
+  const hidden = 'shots/run-token.png'
+  const { files } = fixture.runner
+  files.set(hidden, fileOf(hidden, PNG_BYTES))
+  files.set('shots/kept.png', fileOf('shots/kept.png', PNG_BYTES))
+  fixture.end('![a](shots/%72un-token.png) ![b](shots/kept.png)')
+  await fixture.settled()
+  expect((await fixture.rows()).map((row) => row.source)).toEqual([
+    'shots/kept.png',
+  ])
 })

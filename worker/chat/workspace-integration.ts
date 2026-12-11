@@ -22,6 +22,7 @@ import { AnswerPictureCopies } from './answer-pictures'
 import { WorkspaceChat } from './backend'
 import { fencedDependencies } from './fenced-dependencies'
 import { firstMessageIdentity } from './first-message'
+import { runnerOutputLabelFilter } from './runner-output'
 import { projectWorkspaceTitle } from './workspace-title'
 import type { WorkspaceChatResolvers } from './workspace-resolvers'
 import { WorkspaceSockets } from '../native-sockets'
@@ -74,6 +75,10 @@ export function createWorkspaceIntegration(
     lifecycle: () => controller.readLifecycle(),
     turn: (workspaceId, turnId) =>
       chat.store.read(workspaceId, (view) => view.turn(turnId)),
+    labels: (workspace) =>
+      chat.store.read(workspace.id, (view) =>
+        runnerOutputLabelFilter(env, view, workspace),
+      ),
     read: (path, maxBytes, signal) => files.read(path, maxBytes, signal),
   })
   const matches = (name: string) =>

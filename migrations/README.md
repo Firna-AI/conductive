@@ -710,8 +710,9 @@ previous Worker keeps working.
 `202612111200_chat_pictures.sql` adds `chat_pictures`. Each row is one
 stored chat picture in the bucket `CHAT_ATTACHMENTS`: its object key, its
 org, its workspace, its kind (`attachment` or `answer`), its message ID,
-its source, its media type, its size, its claim time, and the time when
-its object was written. The unique key `(workspace_id, kind, message_id,
+its source, its media type, its claim time, and the time when its object
+was written. The message ID of a picture of an answer is the ID of that
+message in the chat, which holds its turn. The unique key `(workspace_id, kind, message_id,
 source)` keeps one row for each picture. An attached image has an empty
 message ID, so each file has one row. No column has a foreign key, so the
 previous Worker, which does not know the table, can still delete an org.

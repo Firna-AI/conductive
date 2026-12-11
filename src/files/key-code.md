@@ -53,14 +53,19 @@ first. Each path is relative to `src/files/`, the folder of this guide.
 - `page/file-view.ts`: `fileView`, what a file page shows of one read:
   the picture of an image file that holds bytes, with a `data:` address
   of those bytes, or, for each other file, the text or the binary mark of
-  `fileText` in `model/file-text.ts`.
-- `page/picture-reads.ts`: `createPictureReads`, the picture reads of one
-  open chat: the live reads of `ChatPictures` and the stored picture reads
-  of `StoredPictures`, with their `PictureRead` and `StoredPictureRead`
-  types. Both kinds share one queue of at most two reads at once. It
-  shares the reads of one picture, keeps each live result, and keeps only
-  a stored picture, so a missing or failed stored read runs again. Its
-  unit tests cover queue order, cached results, failures, and aborts.
+  `fileText` in `model/file-text.ts`. `pictureFormatOfType` finds the
+  picture format of a media type, such as the type of a stored picture.
+- `page/picture-reads.ts`: `createPictureReads`, the `PictureReads` of
+  one open chat: the live reads of `ChatPictures` and the stored picture
+  reads of `StoredPictures`, with their `PictureRead` and
+  `StoredPictureRead` types. Both kinds share one queue of at most two
+  reads at once. It shares the reads of one picture, keeps each live
+  result, and keeps only a stored picture, so a missing or failed stored
+  read runs again. A stored read takes its format and whether it is a
+  drawing from the reply, and a reply of no picture format fails. `close`
+  ends each read and forgets each kept result. Its unit tests cover queue
+  order, cached results, the format of a reply, failures, aborts, and the
+  close.
 - `api/files-client.ts`: `readChatPicture` reads one stored chat picture
   through the read route of `chatPicturePath`, and gives `not-found` for
   its 404.

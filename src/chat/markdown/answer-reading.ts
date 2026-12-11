@@ -1,8 +1,12 @@
 import { useTextLinks } from '../../shell/ui/text-links'
-import { useEntryLookup } from '../links/LinkedText'
 import { useChatLinks } from '../links/LinksContext'
 import { useStoredPictures } from '../links/stored-pictures'
-import { useRepositoryFolder } from '../mentions/MentionsContext'
+import {
+  findMentioned,
+  refusesFile,
+  useMentionTree,
+  useRepositoryFolder,
+} from '../mentions/MentionsContext'
 import type { InlineText } from './agent-inline'
 import {
   answerShowsWords,
@@ -13,21 +17,28 @@ import {
 /**
  * What the chat reads the text of an agent message with where the text
  * draws: the workspaces of the chat, the web links of the screen, and the
- * tree, while the chat has one, and the repository folder where the chat
- * shows stored pictures. With `follows`, the reading follows each
- * change of the tree. Without it, the reading has no tree, as for a text
- * that can name no file, which then follows no change of the tree.
+ * tree, while the chat has one, with the files that it refuses, and the
+ * repository folder where the chat shows stored pictures. With `follows`,
+ * the reading follows each change of the tree. Without it, the reading has
+ * no tree, as for a text that can name no file, which then follows no
+ * change of the tree.
  */
 export function useAnswerReading(follows: boolean): AnswerReading {
   const { links } = useChatLinks()
-  const find = useEntryLookup(follows)
+  const tree = useMentionTree(follows)
   const root = useRepositoryFolder()
   const { linkOf } = useTextLinks()
   const stored = useStoredPictures() ? { root } : undefined
   return {
     links,
     web: linkOf,
-    files: find ? { find, root } : undefined,
+    files: tree
+      ? {
+          find: (path, folder) => findMentioned(tree, path, folder),
+          root,
+          refuses: (path) => refusesFile(tree, path),
+        }
+      : undefined,
     stored,
   }
 }

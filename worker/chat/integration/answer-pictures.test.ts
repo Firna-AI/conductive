@@ -6,6 +6,7 @@ import {
 } from '../../../src/shared/chat-pictures'
 import { FILE_READ_MAX_BYTES } from '../../../src/shared/files'
 import type { RunnerEvent } from '../../../src/shared/generated/RunnerEvent'
+import { agentKey } from '../../../src/shared/transcript/item-keys'
 import { workspaceRepositoryFolder } from '../../lifecycle/repository-location-data'
 import { PNG_BYTES } from '../picture.test-support'
 import { record, string } from '../inputs'
@@ -102,7 +103,7 @@ it(
     }
     const stored = {
       status: 200,
-      body: { mediaType: 'image/png', sizeBytes: 4, content: 'iVBORw==' },
+      body: { mediaType: 'image/png', content: 'iVBORw==' },
     }
     const after = `${root}/.context/after.png`
 
@@ -122,7 +123,10 @@ it(
     // The copies run one at a time, so the next read comes after the store.
     const second = await readNumber(2)
     expect(second.read).toMatchObject({ path: '.context/after.png' })
-    const line = { kind: 'answer', messageId: 'work-line' } as const
+    const line = {
+      kind: 'answer',
+      messageId: agentKey('first-turn', 'work-line'),
+    } as const
     expect(await picture({ ...line, address: '.context/before.png' })).toEqual(
       stored,
     )
@@ -132,13 +136,16 @@ it(
     expect(third.read).toMatchObject({ path: '.context/last.png' })
     const answer = {
       kind: 'answer',
-      messageId: 'answer',
+      messageId: agentKey('first-turn', 'answer'),
       address: after,
     } as const
     expect(await picture(answer)).toEqual(stored)
     reply(runner, third.read)
     // The last copy ends before the test, so no read waits at its end.
-    const last = { kind: 'answer', messageId: 'last' } as const
+    const last = {
+      kind: 'answer',
+      messageId: agentKey('first-turn', 'last'),
+    } as const
     await vi.waitFor(
       async () =>
         expect(

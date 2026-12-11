@@ -148,11 +148,13 @@ The browser and runner readers give null for it, and no mention matches it.
 
 `chat-pictures.ts` owns the read of a stored chat picture.
 `ChatPictureKey` names a picture by the file ID of an attached image, or by
-the agent message ID and the image address of a picture of an answer.
+the ID of the agent message in the chat, with its turn as `agentKey` of
+`transcript/item-keys.ts` gives it, and the image address of a picture of
+an answer.
 `chatPicturePath` builds the read path with its query, and
 `readChatPictureKey` reads that query back, or gives null when the query
-names no picture. `ChatPictureResponse` gives `mediaType`, `sizeBytes`,
-and `content`, the bytes in base64.
+names no picture. `ChatPictureResponse` gives `mediaType`, the one source
+of the format of the stored picture, and `content`, the bytes in base64.
 [Stored chat pictures](../../worker/chat/pictures.md) gives the route.
 
 `endpoint-address.ts` owns `readEndpointAddress`, the shared endpoint

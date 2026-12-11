@@ -123,8 +123,11 @@ export interface ChatFiles {
   renderTab?: (tab: FilesTab) => RenderedTab
   onOpenDiff?: (path: string) => void
   mentions?: ChatMentions
-  /** The stored pictures of the chat, also in an archived workspace. */
-  pictures: ChatStoredPictures
+  /**
+   * The stored pictures of the chat, also in an archived workspace, until
+   * the removal of the workspace.
+   */
+  pictures?: ChatStoredPictures
 }
 
 /**
@@ -146,7 +149,8 @@ export interface ChatFiles {
  * opens its skill tab. A file, diff, or skill tab that leaves the saved
  * view, such as one that the user closed, forgets its kept scroll offset.
  * An archived workspace has no files and no skills. The chat gets its
- * stored pictures in each state, also in an archived workspace.
+ * stored pictures in each state, also in an archived workspace, until the
+ * removal of the workspace.
  */
 export function useChatFiles(
   context: WorkspaceContext,

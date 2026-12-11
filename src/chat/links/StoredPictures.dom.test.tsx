@@ -2,96 +2,36 @@
 
 import { act } from 'react'
 import { describe, expect, test } from 'vitest'
-import pictureStyles from '../../ui/components/chat/AnswerPicture.module.css'
-import inline from '../../ui/components/common/InlineText.module.css'
-import { fakeDecoder } from '../../files/page/picture-test-kit'
 import { accessibleName } from '../../test-support/dom-queries'
-import { FAKE_IDS } from '../../test-support/fixtures/core'
-import { mount, press } from '../../test-support/mount'
+import { agentKey } from '../../shared/transcript/item-keys'
+import { press } from '../../test-support/mount'
 import { AgentText } from '../components/AgentText'
-import { ChatPane } from '../components/ChatPane'
-import { MentionsProvider } from '../mentions/MentionsContext'
-import { LinksProvider } from './LinksContext'
+import { WorkFold } from '../components/WorkFold'
+import { shotAddress } from './picture-test-kit'
 import {
-  fakeNearView,
-  fakeReader,
-  pictureMentions,
-  shotAddress,
-} from './picture-test-kit'
-import {
-  fakeStored,
+  mountStored,
   openedPicture,
-  StoredChat,
+  pictureIn,
+  shownIn,
+  storedShot,
+  type StoredChatState,
 } from './stored-picture-test-kit'
 
-/** The ID of the item of the answer in the transcript, and of its message. */
-const item = 'agent:turn-1:answer-1'
-const messageId = 'answer-1'
+/** The ID of the item of the answer in the transcript. */
+const item = agentKey('turn-1', 'answer-1')
 
 const answer = 'The phone view: ![Phone view](shots/after.png). It fits.'
 
-/** The key of the stored picture of an image of the answer. */
-const keyOf = (address: string) =>
-  ({ kind: 'answer', messageId, address }) as const
-
 /**
- * Mounts an answer in a chat with stored pictures. `running` says whether
- * the cloud computer runs, which also gives the live reads. `files` gives
- * the chat the tree of a workspace that is not archived.
+ * The key of the stored picture of an image of the answer: the ID of the
+ * item, with its turn, and the address.
  */
-async function mountAnswer(
-  text: string,
-  options: { running: boolean; files: boolean; mobile?: boolean },
-) {
-  const near = fakeNearView()
-  const decoded = fakeDecoder()
-  const live = fakeReader()
-  const stored = fakeStored()
-  const reader = options.running ? live.reader : undefined
-  const { mentions, opened } = await pictureMentions(reader)
-  const view = await mount(
-    <LinksProvider value={{ links: { orgId: FAKE_IDS.org, workspaces: [] } }}>
-      <MentionsProvider value={options.files ? mentions : null}>
-        <StoredChat
-          mobile={options.mobile}
-          running={options.running}
-          stored={stored.stored}
-        >
-          <ChatPane footer={null} mobile={false} sent={[]}>
-            <AgentText id={item} messageId={messageId} text={text} />
-          </ChatPane>
-        </StoredChat>
-      </MentionsProvider>
-    </LinksProvider>,
-  )
-  return { ...view, near, decoded, live, stored, opened }
-}
+const keyOf = (address: string, message = item) =>
+  ({ kind: 'answer', messageId: message, address }) as const
 
-/**
- * What each image of the answer shows: the element of a picture, of its
- * box, or of its link, with its state. A label as plain text has none.
- */
-function shownIn(root: Element) {
-  const paragraph = root.querySelector('p')
-  const parts = paragraph?.querySelectorAll(
-    `.${pictureStyles.picture}, .${pictureStyles.loading}, .${inline.link}, a`,
-  )
-  return Array.from(parts ?? [], (part) => ({
-    tag: part.tagName.toLowerCase(),
-    shows: part.classList.contains(pictureStyles.picture)
-      ? 'picture'
-      : part.classList.contains(pictureStyles.loading)
-        ? 'box'
-        : 'link',
-    title: part.getAttribute('title'),
-  }))
-}
-
-/** The first picture of the answer that a press can reach. */
-function pictureIn(root: Element): HTMLElement {
-  const picture = root.querySelector<HTMLElement>(`.${pictureStyles.picture}`)
-  if (!picture) throw new Error('No picture shows')
-  return picture
+/** Mounts an answer of `text` in a chat with stored pictures. */
+function mountAnswer(text: string, state: StoredChatState) {
+  return mountStored(<AgentText id={item} text={text} />, state)
 }
 
 describe('a stored picture of an answer', () => {
@@ -99,7 +39,7 @@ describe('a stored picture of an answer', () => {
     const view = await mountAnswer(answer, { running: true, files: true })
     view.near.come()
     const asked = view.stored.asked()
-    await view.stored.answer(0, { status: 'picture', address: shotAddress })
+    await view.stored.answer(0, storedShot)
     view.decoded[0]?.draw(390, 844)
     await press(pictureIn(view.container))
     expect({
@@ -109,7 +49,7 @@ describe('a stored picture of an answer', () => {
       opened: view.opened,
       dialog: openedPicture(view.container),
     }).toEqual({
-      asked: [{ key: keyOf('shots/after.png'), name: 'shots/after.png' }],
+      asked: [keyOf('shots/after.png')],
       live: [],
       shown: [{ tag: 'a', shows: 'picture', title: 'shots/after.png' }],
       opened: ['shots/after.png'],
@@ -160,7 +100,7 @@ describe('a stored picture of an answer', () => {
   test('a press opens the stored picture in its window, with no resume, while the cloud computer does not run', async () => {
     const view = await mountAnswer(answer, { running: false, files: true })
     view.near.come()
-    await view.stored.answer(0, { status: 'picture', address: shotAddress })
+    await view.stored.answer(0, storedShot)
     view.decoded[0]?.draw(390, 844)
     const picture = pictureIn(view.container)
     await press(picture)
@@ -191,7 +131,7 @@ describe('a stored picture of an answer', () => {
       mobile: true,
     })
     view.near.come()
-    await view.stored.answer(0, { status: 'picture', address: shotAddress })
+    await view.stored.answer(0, storedShot)
     view.decoded[0]?.draw(390, 844)
     await press(pictureIn(view.container))
     const dialog = view.container.querySelector('[role="dialog"]')
@@ -220,7 +160,7 @@ describe('a stored picture of an answer', () => {
     const view = await mountAnswer(text, { running: false, files: false })
     view.near.come()
     const asked = view.stored.asked()
-    await view.stored.answer(0, { status: 'picture', address: shotAddress })
+    await view.stored.answer(0, storedShot)
     await view.stored.answer(1, { status: 'missing' })
     act(() => view.decoded[0]?.draw(390, 844))
     await press(pictureIn(view.container))
@@ -230,10 +170,7 @@ describe('a stored picture of an answer', () => {
       text: view.container.querySelector('p')?.textContent,
       dialog: openedPicture(view.container)?.name,
     }).toEqual({
-      asked: [
-        { key: keyOf('shots/before.png'), name: 'shots/before.png' },
-        { key: keyOf('.context/after.png'), name: '.context/after.png' },
-      ],
+      asked: [keyOf('shots/before.png'), keyOf('.context/after.png')],
       shown: [{ tag: 'button', shows: 'picture', title: 'shots/before.png' }],
       // The picture keeps the Markdown image as its hidden copy text.
       text: 'Before ![Phone before](shots/before.png), after Phone after, and the notes.',
@@ -245,18 +182,45 @@ describe('a stored picture of an answer', () => {
     const text = 'The ignored shot: ![Ignored](.context/ignored.png).'
     const view = await mountAnswer(text, { running: true, files: true })
     view.near.come()
-    await view.stored.answer(0, { status: 'picture', address: shotAddress })
+    await view.stored.answer(0, storedShot)
     view.decoded[0]?.draw(390, 844)
     expect({
       asked: view.stored.asked(),
       live: view.live.asked(),
       shown: shownIn(view.container),
     }).toEqual({
-      asked: [
-        { key: keyOf('.context/ignored.png'), name: '.context/ignored.png' },
-      ],
+      asked: [keyOf('.context/ignored.png')],
       live: [],
       shown: [{ tag: 'a', shows: 'picture', title: '.context/ignored.png' }],
+    })
+  })
+
+  test('an open message line in the work of a later turn asks for the stored picture of its own turn', async () => {
+    // The runner used the message ID `answer-1` in turn 1 too.
+    const line = agentKey('turn-2', 'answer-1')
+    const view = await mountStored(
+      <WorkFold
+        steps={[
+          {
+            kind: 'item',
+            item: {
+              kind: 'agent',
+              id: line,
+              turnId: 'turn-2',
+              text: 'Checking ![Phone view](shots/after.png)',
+              complete: true,
+            },
+          },
+        ]}
+      />,
+      { running: false, files: true },
+    )
+    const summaries = view.container.querySelectorAll('summary')
+    for (const summary of summaries) await press(summary)
+    view.near.come()
+    expect({ lines: summaries.length, asked: view.stored.asked() }).toEqual({
+      lines: 2,
+      asked: [keyOf('shots/after.png', line)],
     })
   })
 })

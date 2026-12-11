@@ -103,7 +103,6 @@ it('reads a stored picture, and maps the 404 of a key without one to not-found',
   const odd = { kind: 'attachment', fileId: 'file-3' } as const
   server.json('GET', chatPicturePath(org, id, shot), {
     mediaType: 'image/png',
-    sizeBytes: 1,
     content: 'AA==',
   })
   server.json(
@@ -128,7 +127,7 @@ it('reads a stored picture, and maps the 404 of a key without one to not-found',
   }).toEqual({
     shot: {
       ok: true,
-      value: { mediaType: 'image/png', sizeBytes: 1, content: 'AA==' },
+      value: { mediaType: 'image/png', content: 'AA==' },
     },
     lost: { ok: false, error: { kind: 'not-found' } },
     odd: {

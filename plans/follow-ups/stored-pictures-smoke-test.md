@@ -30,8 +30,10 @@
   7. On a phone, open the archived workspace. Check that the agent picture shows as a picture, and that the attached screenshot shows only as its chip. Check that a press on the agent picture and a press on the chip each open the stored picture on its own page over the whole screen, and that Chat goes back to the chat.
   8. Check the browser console for a content security policy error. A stored picture draws as a `data:` address (`src/files/page/picture-reads.ts:91`).
 - **Impact if no action:** A fault in the shell wiring or the read route on production can stay unseen until a member reports a missing picture.
-- **Needs:** The merged and deployed change, a member account that may archive the workspace, and a workspace with a running cloud computer. The workspace ends archived, so use a test workspace.
+- **Needs:** The merged and deployed change, a member account that may archive the workspace (only the workspace owner and the org admins can archive, as `docs/protocol/orgs-and-members.md:202` says), and a workspace with a running cloud computer. The workspace ends archived, so use a test workspace.
 - **Related:**
   - `plans/follow-ups/screenshots-in-answers-deployed-smoke-test.md` checks the live read of agent pictures on the deployment, and its stopped check now expects the stored picture. Both checks can run in one session.
   - `plans/follow-ups/svg-pictures-production-smoke-test.md` checks that the content security policy allows `img-src data:` (`worker/security/content-security.ts:11`). Stored pictures draw as `data:` addresses too, so step 8 checks the same policy.
+  - `plans/follow-ups/archive-restore-deployed-smoke-test.md` checks the same archived bar with Restore in its step 8, and it needs the same owner or admin account. Both checks can share one archived test workspace.
+  - `plans/follow-ups/stored-picture-press-opens-unusable-tab.md` asks what a press on a stored picture opens while the cloud computer runs, when the file tab cannot show its file. Step 2 stays true for a picture of the current repository folder. If the user changes the press rule there, add a step for the new case here.
 - **Done when:** Each check passes on desktop and on a phone, or a new follow-up item records each failure with its screen and its steps.

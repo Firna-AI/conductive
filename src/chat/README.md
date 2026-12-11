@@ -75,7 +75,8 @@ The shell gives the chat an optional live picture reader through
 sandbox runs. It gives the stored pictures of the chat through the
 `pictures` prop of the chat, `ChatStoredPictures` in
 `links/stored-pictures.tsx`, in each state, also in an archived
-workspace. The readers and their types live in
+workspace, until the removal of the workspace. The readers and their
+types live in
 `../files/page/picture-reads.ts`. The Markdown image of a PNG, JPEG, GIF,
 WebP, or SVG file of an answer shows its stored picture first, else the
 live file, and without either as its link, as

@@ -114,7 +114,6 @@ export function storedUpload(owner: object, fileId: string): Response {
   }
   return json({
     mediaType,
-    sizeBytes: file.bytes.byteLength,
     content: toBase64(new Uint8Array(file.bytes)),
   } satisfies ChatPictureResponse)
 }

@@ -93,7 +93,7 @@ export async function pictureFixture(harness: TestHarness) {
       await harness.env.DB.prepare(
         `SELECT object_key AS objectKey, workspace_id AS workspaceId, kind,
          message_id AS messageId, source, media_type AS mediaType,
-         size_bytes AS sizeBytes, stored_at AS storedAt
+         stored_at AS storedAt
          FROM chat_pictures ORDER BY object_key`,
       ).all()
     ).results

@@ -70,7 +70,10 @@ Preferences.
   and the chip finds its file by that path. A press opens the copy in the
   temporary tab, as `app/attachments/open` shows. While the cloud computer
   does not run, a press on the chip of a picture file opens its stored
-  picture with no resume, as `app/attachments/stored-copy` shows. The message
+  picture with no resume, as `app/attachments/stored-copy` shows, also in
+  an archived workspace. There each other chip opens nothing, and after
+  the workspace leaves the list every chip opens nothing. The chip takes
+  its press from `chipPress` of the app. The message
   shows no picture of the file. The chip of a message that
   waits for the cloud computer opens nothing. `SentFiles` lists the files
   that the text does not show under the message, at the right, with

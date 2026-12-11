@@ -54,7 +54,6 @@ it('keeps one stored picture for each attached file and for each message and add
       messageId: '',
       source: 'attached-file-1',
       mediaType: 'image/jpeg',
-      sizeBytes: 3,
     },
     {
       ...stored,
@@ -63,7 +62,6 @@ it('keeps one stored picture for each attached file and for each message and add
       messageId: 'agent-message-1',
       source: '.context/shots/after.png',
       mediaType: 'image/png',
-      sizeBytes: 4,
     },
     {
       ...stored,
@@ -72,7 +70,6 @@ it('keeps one stored picture for each attached file and for each message and add
       messageId: 'agent-message-2',
       source: '.context/shots/after.png',
       mediaType: 'image/png',
-      sizeBytes: 4,
     },
   ])
   expect(await fixture.objects()).toEqual([
@@ -104,13 +101,11 @@ it('stores only picture files up to the read limit of 5 MiB', async () => {
     }),
   ).toBe('stored')
   expect(await fixture.rows()).toEqual([
-    expect.objectContaining({
-      source: 'largest',
-      mediaType: 'image/svg+xml',
-      sizeBytes: 5_242_880,
-    }),
+    expect.objectContaining({ source: 'largest', mediaType: 'image/svg+xml' }),
   ])
   expect(await fixture.objects()).toEqual([pictureObject(1)])
+  const largest = await attachmentBucket(harness.env).head(pictureObject(1))
+  expect(largest?.size).toBe(5_242_880)
 })
 
 it('writes no object for a write that loses the race for its key', async () => {

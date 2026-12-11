@@ -115,7 +115,7 @@ browser cannot read, which the box does not attach.
 `app/attachments/open` shows the temporary tab that a press on a sent chip
 opens, with the picture of the screenshot. `app/attachments/stored-copy`
 shows the stored picture of the screenshot that a press on its chip opens
-while the cloud computer does not run. The other child pages show a
+while the cloud computer does not run, also in an archived workspace. The other child pages show a
 failed upload, a file over 1 GB, the sent message, and the files of a
 queued first message. `app/attachments/missing` shows a Try again that
 failed, because a file of its message is no longer in the cloud computer.

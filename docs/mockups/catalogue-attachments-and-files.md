@@ -33,7 +33,10 @@ shows only its canonical screen. Its child pages:
   `stopped` variant has the same message after its turn, while the cloud
   computer is stopped. The message shows no picture of the screenshot,
   and its chip looks the same, from stored picture item 3 C of
-  10 December 2026.
+  10 December 2026. Its `archived` variant has the same message in an
+  archived workspace, where the chip of the screenshot opens its stored
+  picture and the chip of the log opens nothing, from stored picture
+  design call 14.
 - `app/attachments/open` has the copy of the screenshot in the temporary
   tab, with its picture. A press on the sent chip of the screenshot opens
   it there while the cloud computer runs.
@@ -41,7 +44,8 @@ shows only its canonical screen. Its child pages:
   which a press on its chip opens while the cloud computer does not run,
   with no resume, from stored picture design call 10. A desktop shows it
   in the window of an expanded picture, as `app/files/image/expanded`
-  does. A phone shows it on its own page, with Chat to go back.
+  does. A phone shows it on its own page, with Chat to go back. Its
+  `archived` variant has the same window over the archived workspace.
 - `app/attachments/queued` has the first message of a new workspace with its
   files, while the sandbox starts. Its chips open nothing until the message
   goes out to the agent.

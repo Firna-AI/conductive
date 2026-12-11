@@ -335,9 +335,11 @@ this guide.
   record of an older Worker. The day on the bar and the day of the toast
   after Archive use it too. `useArchiveEnds` gives the `removed` mark at
   that end, and the end of Restore at the legacy `restoreUntil`. It renders
-  the screen again at each of them. `ArchivedRestore.test.tsx` mounts the
-  whole app for Restore by a member and for its end at the last day, when
-  the workspace also leaves the list. It also mounts an unresolved cloud
+  the screen again at each of them. The screen gives the `removed` mark to
+  `WorkspaceContext` too, so the chat shows no stored picture from then on.
+  `ArchivedRestore.test.tsx` mounts the whole app for Restore by a member
+  and for its end at the last day, when the workspace also leaves the list
+  and its chat shows no stored picture. It also mounts an unresolved cloud
   computer, which offers no Restore, and its notice at the end of the 14
   days. `LinkChips.test.tsx` opens a removed workspace from its chip.
 - `dev/`: the development page, with its options in `dev-options.ts` and

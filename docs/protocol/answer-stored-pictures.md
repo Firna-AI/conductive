@@ -25,9 +25,10 @@ screens at `app/file-mentions/answers/stopped`,
   message ends. The app keeps the attached images in the same store, as
   [Chips of attached files](file-mentions.md#chips-of-attached-files)
   says, so one access rule and one deletion rule hold for each picture.
-- Only a picture file up to the read limit of 5 MiB gets a stored picture.
-  A larger file, a file that the copy cannot read, and an image of an
-  answer from before stored pictures get none. Such an image keeps the
+- Only a picture file from 1 byte up to the read limit of 5 MiB gets a
+  stored picture. A larger file, an empty file, a file that the copy
+  cannot read, and an image of an answer from before stored pictures get
+  none. Such an image keeps the
   rules of the live read.
 - Reason: one limit holds for each picture of the chat. A smaller limit
   was not chosen, because it would refuse pictures that the chat shows.
@@ -36,7 +37,9 @@ screens at `app/file-mentions/answers/stopped`,
 - Each agent message has its own stored picture of each image, which the
   chat finds by the message and the address of the image as the agent
   wrote it. So an older answer keeps its own picture when an agent saves
-  a new picture under the same name.
+  a new picture under the same name. The chat finds it so whatever
+  repository folder it has now, also after a change of the repository,
+  and while it has no folder.
 - The chat shows the stored picture when one exists, also while the cloud
   computer runs. It makes a live read only for an image without one.
   Reason: the stored picture is what the message showed, and it costs no

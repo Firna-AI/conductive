@@ -102,7 +102,6 @@ it('deletes each object without a row and each write that did not finish', async
       workspaceId: fixture.workspaceId,
       key: { kind: 'attachment', fileId: name },
       mediaType: 'image/png',
-      sizeBytes: PNG_BYTES.byteLength,
       createdAt,
     })
     await bucket.put(objectKey, PNG_BYTES)

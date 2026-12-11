@@ -26,12 +26,11 @@ export function noStoredRead(): Promise<FilesResult<ChatPictureResponse>> {
   return Promise.reject(new Error('The test reads no stored picture'))
 }
 
-/** The reply of a stored picture with the bytes `AA==`. */
-export function storedReply(): FilesResult<ChatPictureResponse> {
-  return {
-    ok: true,
-    value: { mediaType: 'image/png', sizeBytes: 1, content: 'AA==' },
-  }
+/** The reply of a stored picture of `mediaType` with the bytes `AA==`. */
+export function storedReply(
+  mediaType = 'image/png',
+): FilesResult<ChatPictureResponse> {
+  return { ok: true, value: { mediaType, content: 'AA==' } }
 }
 
 export function controlledPictures() {
@@ -47,11 +46,12 @@ export function controlledPictures() {
   })
   const stored: {
     key: ChatPictureKey
+    signal: AbortSignal | undefined
     reply: ReturnType<typeof deferred<FilesResult<ChatPictureResponse>>>
   }[] = []
-  const readChatPicture = vi.fn((key: ChatPictureKey) => {
+  const readChatPicture = vi.fn((key: ChatPictureKey, signal?: AbortSignal) => {
     const reply = deferred<FilesResult<ChatPictureResponse>>()
-    stored.push({ key, reply })
+    stored.push({ key, signal, reply })
     return reply.promise
   })
   return {

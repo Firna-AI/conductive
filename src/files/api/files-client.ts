@@ -21,7 +21,7 @@ import {
   parseFileResponse,
 } from './parse-changes'
 import type { FileReportKind } from './parse-events'
-import { isObject, readSafeCount, readString } from './guards'
+import { isObject, readString } from './guards'
 import { parseFilesStateRead } from './parse-state-read'
 import { parseFileTree } from './parse-tree'
 
@@ -111,10 +111,9 @@ async function readJson<T>(
 function parseChatPicture(value: unknown): ChatPictureResponse | null {
   if (!isObject(value)) return null
   const mediaType = readString(value, 'mediaType')
-  const sizeBytes = readSafeCount(value, 'sizeBytes')
   const content = readString(value, 'content')
-  if (mediaType === null || sizeBytes === null || content === null) return null
-  return { mediaType, sizeBytes, content }
+  if (mediaType === null || content === null) return null
+  return { mediaType, content }
 }
 
 /**

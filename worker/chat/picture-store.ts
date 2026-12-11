@@ -72,7 +72,6 @@ export async function storeChatPicture(
       workspaceId: picture.workspaceId,
       key: picture.key,
       mediaType,
-      sizeBytes: picture.bytes.byteLength,
       createdAt: dependencies.now(),
     })
     if (!claimed)

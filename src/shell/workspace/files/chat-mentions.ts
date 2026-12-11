@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react'
+import { useContext, useEffect, useMemo } from 'react'
 import type {
   ChatMentions,
   SkillTabs,
@@ -7,8 +7,7 @@ import type { WorkspaceFiles } from '../../../files/model/files-store'
 import type { ChatStoredPictures } from '../../../chat/links/stored-pictures'
 import {
   createPictureReads,
-  type ChatPictures,
-  type StoredPictures,
+  type PictureReads,
 } from '../../../files/page/picture-reads'
 import type { FilesNavigation, FilesTarget } from '../../../files/navigation'
 import type { FileEntry } from '../../../shared/generated/FileEntry'
@@ -22,8 +21,6 @@ type MentionsWorkspace = Pick<
   'viewport' | 'sandbox' | 'panel' | 'resumingAtOpen' | 'skills'
 >
 
-type PictureReads = ChatPictures & StoredPictures
-
 /**
  * Shares the cache and the limit of two reads at once between the live and
  * the stored reads, while the tab keeps the workspace's files and chat.
@@ -36,6 +33,16 @@ function picturesOf(files: WorkspaceFiles): PictureReads {
   const reader = createPictureReads(files.client)
   pictureReaders.set(files, reader)
   return reader
+}
+
+/**
+ * Drops the picture reads of the files of a workspace: each read that runs
+ * or waits ends, and each picture that they kept goes. A later reader of
+ * the files is a new one.
+ */
+function dropPictures(files: WorkspaceFiles): void {
+  pictureReaders.get(files)?.close()
+  pictureReaders.delete(files)
 }
 
 /**
@@ -57,16 +64,24 @@ export function picturesRun(
 /**
  * The stored pictures of the chat, in each state of the cloud computer,
  * also in an archived workspace, which has no files of its own for the
- * chat. Their reads share the cache and the limit of the live reads.
+ * chat. Their reads share the cache and the limit of the live reads. From
+ * the removal of the workspace on, the chat has none, in each render, also
+ * in a tab that opens the workspace or returns to it after the removal.
+ * The reads of the workspace then go, with each picture that they kept,
+ * as "Removed workspaces" says.
  */
 export function useStoredPictureReads(
   context: WorkspaceContext,
-): ChatStoredPictures {
+): ChatStoredPictures | undefined {
   const files = useKeptFiles(context)
   const running = picturesRun(context)
+  const { removed } = context
+  useEffect(() => {
+    if (removed) dropPictures(files)
+  }, [files, removed])
   return useMemo(
-    () => ({ reads: picturesOf(files), running }),
-    [files, running],
+    () => (removed ? undefined : { reads: picturesOf(files), running }),
+    [files, running, removed],
   )
 }
 

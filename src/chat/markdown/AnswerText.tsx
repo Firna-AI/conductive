@@ -26,21 +26,6 @@ interface Drawing {
 }
 
 /**
- * The label of a picture as plain text, for its alternative text and for
- * its box: the words of the label without their marks, with a space for
- * each line break, as the file preview shows alt text.
- */
-function plainLabel(parts: readonly AnswerPart[]): string {
-  return parts
-    .map((part) => {
-      if (part.kind === 'text' || part.kind === 'code') return part.text
-      if (part.kind === 'mark') return plainLabel(part.parts)
-      return part.kind === 'break' ? ' ' : ''
-    })
-    .join('')
-}
-
-/**
  * A line break. In a message line, a space comes before it: the closed line
  * hides the break, so it stays one line, and the space keeps the words
  * apart. The open line breaks the line.
@@ -78,13 +63,11 @@ function TreeFileLink(props: {
   }
   return (
     <FilePicture
-      address={picture.address}
       entry={entry}
-      label={plainLabel(part.label) || entry.name}
       lines={lines}
       listed={part.listed}
+      picture={picture}
       pictures={drawing.pictures}
-      source={picture.source}
     >
       {label}
     </FilePicture>

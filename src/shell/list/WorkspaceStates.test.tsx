@@ -89,6 +89,7 @@ describe('workspace states', () => {
             viewer: fakeUser,
             sandbox: sandboxState(workspace),
             readOnly: false,
+            removed: false,
             panel: null,
             resumingAtOpen: false,
             resuming: false,

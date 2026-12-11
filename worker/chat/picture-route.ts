@@ -53,7 +53,6 @@ export async function chatPictureRoute(
     throw new HttpError(404, 'not_found', 'The picture is not available.')
   return Response.json({
     mediaType: picture.mediaType,
-    sizeBytes: picture.bytes.byteLength,
     content: base64(picture.bytes),
   } satisfies ChatPictureResponse)
 }

@@ -52,11 +52,11 @@ const plainLinks: ChatLinks = { links: { orgId: '', workspaces: null } }
  *
  * The closed line shows the Markdown image of a picture file as its link,
  * so the line stays one line. The open line shows its picture, read for
- * the message with the ID `id`, the ID of its item in the transcript, and
- * its stored picture by `messageId`. A press on the picture opens the file,
+ * the message with the ID `id`, the ID of its item in the transcript, which
+ * also names its stored pictures. A press on the picture opens the file,
  * or its stored picture while the cloud computer does not run, and the line
- * stays open. The line
- * parses the text again only when the text changes, not when it opens.
+ * stays open. The line parses the text again only when the text changes,
+ * not when it opens.
  *
  * The open line shows the marks of the explanations of the message, and
  * Explain by a selection in its text. A press on the text of a mark that
@@ -66,19 +66,16 @@ const plainLinks: ChatLinks = { links: { orgId: '', workspaces: null } }
 export function MessageLine(props: {
   id: string
   text: string
-  /**
-   * The ID of the message, whose open text shows Explain and its marks, and
-   * whose stored pictures the open line shows.
-   */
+  /** The ID of the message, whose open text shows Explain and its marks. */
   messageId?: string
   /** The agent finished the message, so a selection in it shows Explain. */
   done?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const fold = useFold(open, setOpen)
-  const { id, messageId, text } = props
+  const { id, text } = props
   const blocks = useMemo(() => agentBlocks(text), [text])
-  const drawing = useMemo(() => answerDrawing(id, messageId), [id, messageId])
+  const drawing = useMemo(() => answerDrawing(id), [id])
   const firstTable = blocks.findIndex(holdsTable)
   const split = open && firstTable >= 0
   const lead = split ? blocks.slice(0, firstTable) : blocks

@@ -31,7 +31,6 @@ export function devStoredPicture(
   }
   return json({
     mediaType: 'image/png',
-    sizeBytes: bytes.byteLength,
     content: toBase64(bytes),
   } satisfies ChatPictureResponse)
 }

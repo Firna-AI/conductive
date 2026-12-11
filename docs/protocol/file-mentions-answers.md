@@ -91,7 +91,10 @@ a stored picture of each chat picture. A stored picture is a term of the
   [Pictures in file tabs](file-pictures.md#svg-files) gives.
 - A Markdown image of an answer whose target is a picture file of the tree
   shows as a small picture (screenshot decision 2 B). An image with a
-  stored picture shows as a picture also when the tree has no such entry.
+  stored picture shows as a picture also when the tree has no such entry,
+  or when the repository folder of the chat does not hold its absolute
+  path. An image of a file whose label hides a secret value in the tree
+  shows no picture, and only its alt text shows.
 - Reason: the agent knows which images show its result, and this is the
   smaller change. The agent instructions ask the agent to show a
   screenshot of its interface work in this way, as
@@ -113,8 +116,18 @@ a stored picture of each chat picture. A stored picture is a term of the
 - Reason: the answer stays short to read, and a larger copy blurs. The
   file tab shows the full size.
 - The alternative text of the picture is its label. Its title is the
-  path, as for the link. The
+  path, as for the link. An image with no label takes the name of its
+  file as its label and as the name of its stored picture. The
   [mockups](../mockups/design-links.md#files-in-answers) give the look.
+- The path and the name of the file show only when the image writes that
+  path as is. An image whose address writes a character of its path in
+  another form, such as a `%` escape or a character reference, has no
+  title, and its alt text, or "Picture" when it has none, names it.
+- Reason: the app hides each exact copy of a secret value in the text of
+  an answer, as
+  [Secrets that users enter](tokens-and-secrets.md#secrets-that-users-enter)
+  says. A path that the chat decodes can hold a value that the app did
+  not see.
 - While the cloud computer runs, a press on the picture opens the file
   tab, as a press on the link does. While it does not run, a press on a
   stored picture opens it with no resume, as
