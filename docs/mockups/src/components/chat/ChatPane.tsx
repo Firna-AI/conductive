@@ -91,7 +91,7 @@ export function ChatPane(props: {
   fromTop?: boolean
   /**
    * The pictures of the answers: their reads while the cloud computer
-   * runs, or their stored copies while it does not. Without either, each
+   * runs, or their stored pictures while it does not. Without either, each
    * shows as its link.
    */
   pictures?: PictureRead

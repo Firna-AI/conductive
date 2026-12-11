@@ -31,7 +31,7 @@ type WorkspaceChatParts = {
   /** A message above the composer, such as a notice of the org. */
   notice: ReactNode
   problem: BarNotice | undefined
-  /** The pictures of the answers: their reads, or their stored copies. */
+  /** The pictures of the answers: their reads, or their stored pictures. */
   pictures: PictureRead | undefined
   /** The chat has the file tree of the workspace, which an archive has not. */
   tree: boolean

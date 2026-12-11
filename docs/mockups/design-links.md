@@ -109,12 +109,12 @@ gives the chips, which take the place of a link to a workspace of the org.
     colour on the raised fill, as `app/file-mentions/answers/loading`
     shows. A press on the box opens the file tab too.
   - While the cloud computer does not run, the picture shows from its
-    stored copy, as `app/file-mentions/answers/stopped` and
+    stored picture, as `app/file-mentions/answers/stopped` and
     `app/file-mentions/answers/archived` show. A press then opens the
-    stored copy in the window of an expanded picture, or on its own page
+    stored picture in the window of an expanded picture, or on its own page
     on a phone, as `app/file-mentions/answers/stored-copy` shows. An image
-    without a stored copy, such as of a message from before the stored
-    copies, shows as the link then, as the `no-copy` variant shows. A
+    without a stored picture, such as of a message from before the stored
+    pictures, shows as the link then, as the `no-copy` variant shows. A
     failed read shows the same link.
   - A heading and a table cell show the image as the link. A closed
     message line in the work of a turn shows it as the link too, so the
@@ -125,7 +125,7 @@ gives the chips, which take the place of a link to a workspace of the org.
 - `AnswerText` shows the pictures where `pictures` asks: in the
   paragraphs and the list items of an answer, also in a quote, and in an
   open message line. `ChatPictures` in `chatPictures.tsx` gives the chat the state of
-  its reads, or its stored copies, and `chatPicturesOf` in
+  its reads, or its stored pictures, and `chatPicturesOf` in
   `src/screens/workspacePictures.ts` sets it from the state of the
   workspace screen. `ChatTree` in `chatTree.tsx` marks the chat of an
   archived workspace, which has no file tree, so its answers show no

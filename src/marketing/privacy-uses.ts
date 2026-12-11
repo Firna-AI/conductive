@@ -185,8 +185,10 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         message. The cloud computer of the workspace then downloads them.
         When the cloud computer has a file and its first start succeeded,
         ${productName} deletes its own copy. The file stays in the cloud
-        computer. Removing the workspace from the list keeps its chat
-        history until the org is deleted.`,
+        computer. For a picture file of up to 5 MiB, ${productName} also
+        keeps a separate stored picture, so that the chat can show it while
+        the cloud computer is stopped. Removing the workspace from the list
+        keeps its chat history until the org is deleted.`,
       ...privacyOperationItems,
       text`Mac commands: ${productName} keeps each request and its result.
         They record the command, its folder, its reason, its time limit,
@@ -204,7 +206,10 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
       text`Your code: your repositories and files live in the cloud
         computers that ${productName} runs for your org. ${productName}
         reads a file, a diff, or the text of a skill when you open it, and
-        a picture that an agent answer shows, to show it to you. The
+        a picture that an agent answer shows, to show it to you. When an
+        agent message ends, it copies each picture file of up to 5 MiB that
+        the message shows as a picture into its own storage, as a stored
+        picture. The
         agents send their model requests through ${productName} to
         Anthropic, OpenAI, or the chosen endpoint.
         Agent settings in the repository can send them to another address

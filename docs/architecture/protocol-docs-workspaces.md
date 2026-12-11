@@ -48,8 +48,10 @@ protocol docs.
   [repository trust](../protocol/org-skills-trust.md), and
   [the rules file](../protocol/org-skills-rules-file.md).
 - [Life of a workspace](../protocol/workspace-life.md): the start steps,
-  the time limits, the states, the archive, the restore, the removal from
-  the list after 14 days, and Continue.
+  the time limits, the states, the archive, the restore, and Continue.
+  - [Removed workspaces](../protocol/removed-workspaces.md): the removal
+    of an archived workspace from the list after 14 days, the data that
+    the app deletes and keeps, and the links that still open it.
   - [Workspace list marks](../protocol/workspace-marks.md): GitHub colours,
     agent motion, unread output, and reduced motion.
   - [Stop and resume](../protocol/stop-and-resume.md): the stop of an
@@ -111,7 +113,8 @@ protocol docs.
       not show as the agent saw them.
   - [Pictures in file tabs](../protocol/file-pictures.md): the PNG, JPEG,
     GIF, and WebP files that a file tab shows as a picture, the zoom bar,
-    the expanded view, and the cases that show no picture.
+    the expanded view, the cases that show no picture, and the view of a
+    stored picture of the chat.
   - [File reports](../protocol/file-reports.md): the limits, the listed
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's

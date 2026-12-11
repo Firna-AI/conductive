@@ -20,7 +20,7 @@ function treelessPart(part: AnswerPart): AnswerPart[] {
       return [{ ...part, parts: withoutTree(part.parts) }]
     case 'file-link':
       // The image of a picture file keeps its part, because the chat asks
-      // for its stored copy by its address. Another link to a file shows
+      // for its stored picture by its address. Another link to a file shows
       // its label only. No page of the mockups draws such a link there.
       return part.picture ? [part] : withoutTree(part.label)
     default:
@@ -32,7 +32,7 @@ function treelessPart(part: AnswerPart): AnswerPart[] {
  * The parts of an answer that the mockups read with their tree, as a chat
  * without a tree draws them, such as the chat of an archived workspace:
  * no file chip and no link to a file. The Markdown image of a picture file
- * stays, so its stored copy can show.
+ * stays, so its stored picture can show.
  */
 export function withoutTree(parts: readonly AnswerPart[]): AnswerPart[] {
   return parts.flatMap(treelessPart)

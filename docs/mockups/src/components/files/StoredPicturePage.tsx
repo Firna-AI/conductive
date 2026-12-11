@@ -6,7 +6,7 @@ import page from './FilePage.module.css'
 import styles from './StoredPicturePage.module.css'
 
 /**
- * The stored copy of a chat picture on its own page over the whole phone
+ * The stored picture of a chat picture on its own page over the whole phone
  * screen, which a press on the picture or on the chip of an attached image
  * opens while the cloud computer does not run. The header has the way back
  * to the chat and names the file. The picture shows over its zoom bar, as

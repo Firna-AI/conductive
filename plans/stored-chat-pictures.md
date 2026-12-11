@@ -22,7 +22,7 @@ Contract owners:
 
 - [Pictures in answers](../docs/protocol/file-mentions-answers.md#pictures-in-answers).
 - [Chips of attached files](../docs/protocol/file-mentions.md#chips-of-attached-files).
-- [The stored copy](../docs/protocol/attachment-transfers.md#the-stored-copy).
+- [The upload](../docs/protocol/attachment-transfers.md#the-upload).
 - [Removed workspaces](../docs/protocol/workspace-life.md#removed-workspaces).
 - [Isolation](../docs/protocol/isolation.md).
 - The [chat attachments guide](../worker/chat/attachments.md) and the
@@ -166,25 +166,25 @@ does not run, and the stored copy that a press opens.
 
 Depends on: 1
 
-- [ ] Update `docs/protocol/file-mentions-answers.md`, Pictures in
+- [x] Update `docs/protocol/file-mentions-answers.md`, Pictures in
       answers: stored copies, copy first, archived workspaces, the press.
-- [ ] Update `docs/protocol/file-mentions.md`, Chips of attached files:
+- [x] Update `docs/protocol/file-mentions.md`, Chips of attached files:
       the stored copy of an attached image and its press.
-- [ ] Update `docs/protocol/file-pictures.md`, the rejected read from
+- [x] Update `docs/protocol/file-pictures.md`, the rejected read from
       storage.
-- [ ] Update `docs/protocol/attachment-transfers.md`, The stored copy:
+- [x] Update `docs/protocol/attachment-transfers.md`, The stored copy:
       attached images keep a separate stored copy.
-- [ ] Update `docs/protocol/message-attachments.md`, the deletion rules.
-- [ ] Update `docs/protocol/workspace-life.md`, Removed workspaces: the
+- [x] Update `docs/protocol/message-attachments.md`, the deletion rules.
+- [x] Update `docs/protocol/workspace-life.md`, Removed workspaces: the
       removal deletes the stored pictures.
-- [ ] Update `docs/protocol/isolation.md` with the new read route.
-- [ ] Update `docs/architecture/data-and-trust.md` with the new stored data.
-- [ ] Read the Terms page and the Privacy page in full. Update each
+- [x] Update `docs/protocol/isolation.md` with the new read route.
+- [x] Update `docs/architecture/data-and-trust.md` with the new stored data.
+- [x] Read the Terms page and the Privacy page in full. Update each
       sentence that restates a changed fact, in
       `src/marketing/privacy.ts` and `src/marketing/terms.ts`.
-- [ ] Read each public guide in `src/marketing/docs/` in full. Update
+- [x] Read each public guide in `src/marketing/docs/` in full. Update
       each sentence that restates a changed fact.
-- [ ] Give a status line to each protocol section that this milestone
+- [x] Give a status line to each protocol section that this milestone
       writes ahead of the code.
 
 ## Milestone 3: Picture store and read route

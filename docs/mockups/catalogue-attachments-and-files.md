@@ -7,7 +7,7 @@ These pages are part of [the mockup catalogue](catalogue.md).
 the decisions of 12 November 2026 for files of up to 1 GB: each file can
 be up to 1 GB, and the app deletes its upload of a file once the cloud
 computer has it. Stored picture item 1 C of 10 December 2026 keeps a
-separate stored copy of each attached picture file up to 5 MiB, which a
+separate stored picture of each attached picture file up to 5 MiB, which a
 press on its chip opens while the cloud computer does not run. Each attached file is a chip at its place in the
 text of the message box, so the text says where each file belongs. Its
 canonical screen has a screenshot that uploads in the chat of Checkout
@@ -37,7 +37,7 @@ shows only its canonical screen. Its child pages:
 - `app/attachments/open` has the copy of the screenshot in the temporary
   tab, with its picture. A press on the sent chip of the screenshot opens
   it there while the cloud computer runs.
-- `app/attachments/stored-copy` has the stored copy of the screenshot,
+- `app/attachments/stored-copy` has the stored picture of the screenshot,
   which a press on its chip opens while the cloud computer does not run,
   with no resume, from stored picture design call 10. A desktop shows it
   in the window of an expanded picture, as `app/files/image/expanded`

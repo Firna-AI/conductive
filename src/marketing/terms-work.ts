@@ -3,9 +3,9 @@ import { paragraph, type LegalDocument } from './legal-text'
 
 /**
  * The section of the terms on your work: the chat history, the attached
- * files, the model requests, Archive, Continue, the repository change, the
- * move of a deleted base branch, and the rights in your content. The facts
- * come from the architecture and the protocol docs.
+ * files, the stored pictures, the model requests, Archive, Continue, the
+ * repository change, the move of a deleted base branch, and the rights in
+ * your content. The facts come from the architecture and the protocol docs.
  */
 export const termsWorkSection: LegalDocument['sections'][number] = {
   title: 'Your work',
@@ -30,13 +30,23 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
       computer of its workspace has it and its first start succeeds.
       It then deletes its own copy. The file stays in the cloud computer.
       ${productName} deletes an unsent file 7 days after you upload it.`,
+    paragraph`${productName} keeps a stored picture, a separate copy, of
+      each PNG, JPEG, GIF, WebP, or SVG file of up to 5 MiB that you
+      attach to a message, from the time it accepts the message. When an
+      agent message ends, it also copies each such file that the message
+      shows as a picture from the cloud computer into its own storage. The
+      chat shows these stored pictures also while the cloud computer is
+      stopped, and in an archived workspace. A stored picture can show a
+      secret value, such as a screenshot of a page with a key.
+      ${productName} applies no filter to pictures.`,
     paragraph`When ${productName} passes on the model requests of a cloud
       computer, it keeps no copy of a request or of its answer.
       It writes no body or header value of them to its logs.`,
     paragraph`Archive stops a workspace's cloud computer and keeps it
       for 14 days. Members of an active org can restore it during
       those 14 days while its computer is kept. When the 14 days end, ${productName} deletes
-      the cloud computer and its files. The workspace leaves the
+      the cloud computer, its files, and the stored pictures of the chat.
+      The workspace leaves the
       Archived group, the command palette, and the workspace counts of
       the org.
       Its read-only chat still opens through a direct link or a chat

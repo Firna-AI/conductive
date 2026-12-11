@@ -32,9 +32,9 @@ export const attachmentsSent = defineScreen({
       slug: 'stopped',
       title: 'Stopped cloud computer',
       description:
-        'The turn of the message ended, and the cloud computer stopped, so its bar takes the place of the message box. The message shows no picture of the screenshot, and its chip looks as before. A press on the chip of the screenshot opens its stored copy with no resume, as app/attachments/stored-copy shows. A press on the chip of the log opens its file tab, which can resume the cloud computer.',
+        'The turn of the message ended, and the cloud computer stopped, so its bar takes the place of the message box. The message shows no picture of the screenshot, and its chip looks as before. A press on the chip of the screenshot opens its stored picture with no resume, as app/attachments/stored-copy shows. A press on the chip of the log opens its file tab, which can resume the cloud computer.',
       rationale:
-        'Cal chose C of stored picture item 3 on 10 December 2026: the sent message shows no picture of an attached image, so it keeps the look of decision 262 D, and a press on the chip opens the stored copy with no resume. Design call 1 of the same day: only picture files up to the read limit of 5 MiB get a stored copy, so the log keeps the press of decision 264 B.',
+        'Cal chose C of stored picture item 3 on 10 December 2026: the sent message shows no picture of an attached image, so it keeps the look of decision 262 D, and a press on the chip opens the stored picture with no resume. Design call 1 of the same day: only picture files up to the read limit of 5 MiB get a stored picture, so the log keeps the press of decision 264 B.',
       props: { conversation: 'sent-files-ended', sandbox: 'stopped' },
     },
   ],

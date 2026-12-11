@@ -15,7 +15,7 @@ import {
 import { storedPicturePaths } from '../storedPicturePaths'
 import type { WorkspaceState } from './workspaceState'
 
-/** The overlay of a stored copy: of the agent picture, or of the attachment. */
+/** The overlay of a stored picture: of the agent picture, or of the attachment. */
 type StoredOverlay = 'stored-picture' | 'stored-attachment'
 
 /** The scale of the fitted screenshot in the large window of a desktop. */
@@ -25,7 +25,7 @@ const windowScale = 0.5
 const pageScale = 0.42
 
 /**
- * The picture of a stored copy: the screenshot after.png of the answer, or
+ * The picture of a stored picture: the screenshot after.png of the answer, or
  * the attached screenshot of the sent message, with what each shows.
  */
 function storedPicture(overlay: StoredOverlay): {
@@ -39,7 +39,7 @@ function storedPicture(overlay: StoredOverlay): {
 }
 
 /**
- * The chat under the stored copy, which Close or the way back shows: the
+ * The chat under the stored picture, which Close or the way back shows: the
  * sent message, or the answer of a stopped or an archived workspace.
  */
 function chatUnder(state: WorkspaceState, overlay: StoredOverlay): string {
@@ -50,7 +50,7 @@ function chatUnder(state: WorkspaceState, overlay: StoredOverlay): string {
 }
 
 /**
- * The stored copy of a chat picture, which a press on the picture or on the
+ * The stored picture of a chat picture, which a press on the picture or on the
  * chip of an attached image opens while the cloud computer does not run,
  * with no resume (stored picture design call 10). A desktop shows it in
  * the window of an expanded picture, over its zoom bar without Expand. A

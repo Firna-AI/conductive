@@ -122,7 +122,7 @@ export const workspaceStateSchema = {
     fold: { enum: foldStates },
     /**
      * The pictures of the answers, as `answerPictureStates` says. Without a
-     * running cloud computer, the chat shows their stored copies.
+     * running cloud computer, the chat shows their stored pictures.
      */
     pictures: { enum: answerPictureStates },
     banner: { enum: bannerStates },

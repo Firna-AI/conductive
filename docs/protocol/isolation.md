@@ -1,5 +1,7 @@
 # Isolation of orgs and sandboxes
 
+Status: stored pictures and their read route are not built yet. [Milestone 3](../../plans/stored-chat-pictures.md#milestone-3-picture-store-and-read-route) builds them.
+
 This doc holds the requirements and the decisions in force for the isolation
 of orgs and sandboxes. It covers the checks that keep the orgs apart, the
 app's Boat, E2B, and Instabox keys, what its workspace tools reach, and
@@ -19,7 +21,9 @@ decision number names a decision of the change that adds the own endpoint
 logins, as [Tokens and secrets](tokens-and-secrets.md) says. An org login
 decision number names a decision of the change that adds the org logins,
 as that doc also says. A secrets decision number names a decision of the
-change that adds [secrets](secrets.md), as that doc says. An e2b decision
+change that adds [secrets](secrets.md), as that doc says. A
+stored-picture decision number names a decision of the change that keeps
+a stored picture of each chat picture, a term of the architecture doc. An e2b decision
 number names a decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
 says.
@@ -65,6 +69,15 @@ says.
 - Only the Worker reads and writes that bucket. A cloud computer gets each
   file from a route of the Worker, as
   [The transfer](attachment-transfers.md#the-transfer) says.
+- The same bucket holds the stored pictures of the chats of all orgs
+  (stored-picture decision 1 C). The browser reads a stored picture only
+  through a read route of the Worker, and no cloud computer reads it.
+- That route has the access rule of a read of the chat history: the gate
+  of the Worker, a member of the org, and a workspace of that org in an
+  org that is not deleted. So a member also reads the stored pictures of
+  an archived workspace and of a suspended org.
+- No request names the place of a stored picture in the bucket. The
+  Worker takes it only from its own records of that workspace.
 - Each upload names one workspace, or the first message of a new workspace
   of one org (decision 132). Only a message of the uploader in that
   workspace, or that first message, can use the file.

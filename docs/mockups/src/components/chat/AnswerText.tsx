@@ -134,7 +134,7 @@ function AnswerParts(props: {
  * paragraph or a list item, the Markdown image of a picture file shows as
  * its picture (screenshot decision 2). A heading and a table cell keep its
  * link. A chat without a tree, as in an archived workspace, shows no file
- * chip, but it keeps the pictures of its stored copies.
+ * chip, but it keeps the pictures of its stored pictures.
  */
 export function AnswerText(props: {
   text: InlineText

@@ -85,7 +85,7 @@ function missingCause(files: readonly Attachment[]): string {
 /**
  * The chat after a Try again of the message with the screenshot and the
  * log. The first try got both files into the cloud computer and then
- * failed. The app then deleted its stored copies, and `missing` left the
+ * failed. The app then deleted its uploads, and `missing` left the
  * cloud computer. So the Try again stopped before any work. Try again
  * sends the same text with the same files, so the chat shows the message
  * twice, and only the newest failure offers Try again.
@@ -119,7 +119,7 @@ function missingTries(
  * file that the text does not show stays under the message. The app copies
  * the files into the cloud computer when the turn of the message starts.
  * So the first message of a new workspace keeps its files while its cloud
- * computer starts. Then the app deletes its stored copies, so a Try again
+ * computer starts. Then the app deletes its uploads, so a Try again
  * fails when a file is no longer in the cloud computer.
  */
 export function attachmentConversations(history: readonly ChatItem[]) {

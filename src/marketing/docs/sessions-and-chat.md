@@ -27,6 +27,7 @@ After 14 days, the workspace leaves **Archived** and the command palette.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.
 Conductive keeps its chat history until the org is deleted.
+The removal deletes the stored pictures of the chat, so its pictures no longer show.
 
 - [Create a workspace](/docs/workspaces#create-a-workspace-from-a-message)
 - [Connect an agent login](/docs/agent-logins)
@@ -114,14 +115,27 @@ Each chip keeps its place in the sent message.
 When the message reaches the agent, select its file chip to open the copy.
 The copy opens in the workspace's file view even if **All files** leaves out its path.
 This can start a stopped cloud computer.
-Restore an archived workspace within 14 days before opening its attached files.
+
+An attached PNG, JPEG, GIF, WebP, or SVG file of up to 5 MiB also has a stored picture.
+While the cloud computer does not run, its chip opens the stored picture, and the cloud computer stays stopped.
+On a computer, the picture opens in a large window over the app.
+On a phone, it opens on its own page.
+This also works in an archived workspace.
+While the cloud computer runs, the chip opens the file, as for other files.
+
+Restore an archived workspace within 14 days before opening its other attached files.
 After removal, the cloud computer and the attached files in it are deleted.
+The stored pictures are deleted too.
 
 Attached files arrive in `.context/attachments/` in the workspace's repository folder.
 Conductive keeps each attached file until the workspace's cloud computer has it and its first start succeeds.
 It then deletes its own copy.
 The file stays in the cloud computer.
 Conductive deletes an unsent file 7 days after you upload it.
+
+For an attached picture file of up to 5 MiB, Conductive also keeps a stored picture, a separate copy, from the time it accepts the message.
+The stored picture stays until the workspace is removed, 14 days after Archive.
+A larger picture and other files have no stored picture.
 
 Each file keeps the same path when you retry its message.
 A later message or **Try again** uses the file already in the cloud computer.
@@ -359,13 +373,26 @@ Code that holds only a listed file's path also shows as a file chip.
 Select a chip to open its file.
 A Markdown link or image to a listed file shows as a link with its label.
 Select the link to open the file.
-While the cloud computer runs, an image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
-Select the picture to open the file.
+An image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
+
+When an agent message ends, Conductive copies each such picture file of up to 5 MiB from the cloud computer into a stored picture.
+The chat then shows the stored picture while the cloud computer starts, runs, or is stopped, and in an archived workspace.
+So a picture keeps the look that it had when the message ended, also when the agent later saves another picture under the same name.
+Conductive never starts the cloud computer to show a picture.
+A stored picture stays until the workspace is removed, 14 days after Archive.
+
+A picture without a stored picture, such as a larger file or a picture in an answer from before Conductive kept stored pictures, shows only while the cloud computer runs.
+At other times, it shows its label instead.
+
+Select a picture to open it.
+While the cloud computer runs, the file opens in the file view.
+While it does not run, the stored picture opens in a large window over the app, or on its own page on a phone, and the cloud computer stays stopped.
+
 A path can end with a line or a range of lines, such as `@src/app.ts:42` or `src/app.ts:42-50`.
 Its chip opens the file as text, with those lines in view and marked.
 
 For paths that **All files** leaves out, `@` mentions and Markdown links show as typed text, and paths in code stay as code.
-A Markdown image that points to one of these paths shows only its label.
+A Markdown image that points to one of these paths shows only its label, unless it has a stored picture.
 If the label is blank, chat shows nothing for the image.
 
 A code block shows syntax colours, as a file does, when the agent names its language after the opening backticks.

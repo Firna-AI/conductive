@@ -25,7 +25,7 @@ const attachedTabs = { picture: paths.attachmentOpen } as const
 
 /**
  * The page that a press on the chip of an attached picture opens while the
- * cloud computer does not run: its stored copy, with no resume (stored
+ * cloud computer does not run: its stored picture, with no resume (stored
  * picture design call 10). The mockups draw it over the stopped workspace
  * only, so a chat without a tree, as in an archived workspace, opens no
  * page.
@@ -38,7 +38,7 @@ function storedCopyPage(tree: boolean): string | undefined {
  * The chip of an attached file of a sent message, at the place of its
  * mention. It opens the file tab of the copy of the file, when the mockups
  * draw it. While the chat shows stored pictures, the chip of a picture
- * opens its stored copy instead. While its message `waits` for the cloud
+ * opens its stored picture instead. While its message `waits` for the cloud
  * computer, its copy does not exist yet, so the chip opens nothing.
  */
 function AttachedChip(props: {

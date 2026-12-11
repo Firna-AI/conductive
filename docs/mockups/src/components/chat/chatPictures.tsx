@@ -5,8 +5,8 @@ import { createContext, useContext, type ReactNode } from 'react'
  * runs: `shown`, when each read is done, so each picture shows, or
  * `loading`, while the reads still run, so each shows the box of its
  * label. A press then opens the file tab. While the cloud computer does
- * not run: `stored`, so each picture with a stored copy shows from that
- * copy, and a press opens the stored copy with no resume (stored picture
+ * not run: `stored`, so each picture with a stored picture shows from that
+ * copy, and a press opens the stored picture with no resume (stored picture
  * decision 1 C and design call 10).
  */
 export const pictureReads = ['shown', 'loading', 'stored'] as const
@@ -17,7 +17,7 @@ const ChatPicturesContext = createContext<PictureRead | undefined>(undefined)
 
 /**
  * Gives each answer inside it the reads of its pictures. Without a read,
- * as for the messages from before the stored copies while the cloud
+ * as for the messages from before the stored pictures while the cloud
  * computer does not run, each picture shows as its link.
  */
 export function ChatPictures(props: {

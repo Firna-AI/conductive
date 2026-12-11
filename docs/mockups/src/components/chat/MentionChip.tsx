@@ -143,7 +143,7 @@ function pictureState(
 }
 
 /**
- * The page of the stored copy of the picture of `path`, which a press on
+ * The page of the stored picture of the picture of `path`, which a press on
  * the picture opens while the cloud computer does not run, when the
  * mockups draw it: the copy of the screenshot after.png, over a stopped
  * workspace or, in a chat without a tree, over the archived workspace.
@@ -160,9 +160,9 @@ function storedCopyPage(path: string, tree: boolean): string | undefined {
  * which opens the file as its link does (screenshot decision 2). `label` is
  * its alternative text. While the reads of the chat run, the box of the
  * label shows. While the cloud computer does not run, the picture shows
- * from its stored copy, and a press opens that copy with no resume (stored
+ * from its stored picture, and a press opens that copy with no resume (stored
  * picture design call 10). A chat that reads no picture, as for a message
- * from before the stored copies, shows the link, which opens the file tab.
+ * from before the stored pictures, shows the link, which opens the file tab.
  * A chat without a tree shows only the label then.
  */
 export function FilePicture(props: {
@@ -173,7 +173,7 @@ export function FilePicture(props: {
   const read = useChatPictures()
   const tree = useChatTree()
   const { label } = props
-  // Without a tree and a stored copy, as in a removed workspace, the image
+  // Without a tree and a stored picture, as in a removed workspace, the image
   // shows its label only, as an image of no entry does.
   if (!tree && read !== 'stored') return label
   const link = linkOf(props.entry, props.lines)

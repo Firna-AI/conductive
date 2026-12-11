@@ -43,7 +43,7 @@ const propSchema = {
     fold: { enum: foldStates },
     /** The viewport of the screen, when it differs from the view. */
     viewport: { enum: viewports },
-    /** The pictures of the answers: their reads, or their stored copies. */
+    /** The pictures of the answers: their reads, or their stored pictures. */
     pictures: { enum: pictureReads },
     /** The reader reads higher up, so the button to the bottom shows. */
     scrolledUp: { type: 'boolean' },

@@ -1,9 +1,9 @@
-# Secret requests and workspace life docs too long
+# Secret requests doc too long
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
-- **Added:** 2026-11-20, from branch `calummoore/follow-up-a-waiting-request-hides-nj94`, in the docs work for the follow-up item "A waiting request hides Starting from the app". On 2026-12-09, merged with the item "Secret requests doc is past its length target" of 2026-11-20, from branch `calummoore/workspace-capability-prompts-issue-2daj`, finding 3 of the Milestone 2 report of the capability prompts work, which proposed the same move.
-- **Location:** `docs/protocol/secret-requests.md`, the sections "Temporary values" at line 192 and "Mixed requests" at line 233, and the list of topics in its opening paragraph at lines 3 to 9. `docs/protocol/workspace-life.md`, the section "Removed workspaces" at line 231. `docs/architecture/protocol-docs.md:60-62` and `:129-130` and `docs/architecture/protocol-docs-workspaces.md:50-52`, the index entries of the two docs.
+- **Added:** 2026-11-20, from branch `calummoore/follow-up-a-waiting-request-hides-nj94`, in the docs work for the follow-up item "A waiting request hides Starting from the app". On 2026-12-09, merged with the item "Secret requests doc is past its length target" of 2026-11-20, from branch `calummoore/workspace-capability-prompts-issue-2daj`, finding 3 of the Milestone 2 report of the capability prompts work, which proposed the same move. On 2026-12-11, branch `calummoore/store-chat-images-locally-muem` applied the `workspace-life.md` half of option A: it moved "Removed workspaces" to `docs/protocol/removed-workspaces.md` with a stub section. `workspace-life.md` then has 259 lines. Only the `secret-requests.md` half stays open.
+- **Location:** `docs/protocol/secret-requests.md`, the sections "Temporary values" at line 192 and "Mixed requests" at line 233, and the list of topics in its opening paragraph at lines 3 to 9. `docs/architecture/protocol-docs.md:60-62` and `:129-130`, the index entries of the doc.
 - **Reason:** The branch that found it adds one rule to each doc and keeps a narrow scope, and the split moves sections that the branch does not change.
 
 - **Terms:**
@@ -26,7 +26,7 @@
   - In `workspace-life.md`, "Removed workspaces" runs from line 231 to line 303. Its 73 lines hold one topic: an archived workspace after the end of its Restore, with the decisions in force of the removal of a workspace from the list.
   - 17 files outside `workspace-life.md` link to `workspace-life.md#removed-workspaces`: 11 in `docs/`, 4 in `src/`, 1 in `worker/`, and 1 in `tools/`. The doc itself links to it at lines 164 and 219.
   - "Removed workspaces" links to `#archive` of its own doc at lines 239 and 290. Its five other links name other pages in `docs/protocol/`, so they still work from a new page in the same folder.
-- **Problem:** `secret-requests.md` passes the length target by 47 lines, and `workspace-life.md` by 63 lines. The touch on 2026-11-20 split neither doc.
+- **Problem:** `secret-requests.md` passes the length target by 47 lines. The touch on 2026-11-20 did not split it.
 - **Impact if no action:** Readers and reviewers read long docs to find one rule. Each later change that touches either doc meets the split rule again. `workspace-life.md` already passes the limit of 300 lines of the always-on rules, and `secret-requests.md` is 3 lines under it.
 - **Root question:** How do the two docs get back to about 250 lines without a change of any requirement?
 - **Options:**
