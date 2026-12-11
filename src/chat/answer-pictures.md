@@ -10,17 +10,26 @@ states the requirements. These parts read and draw the pictures:
   `src/files/page/file-view.ts` knows by the name. `picture` is an
   `ImagePicture` of `markdown/answer-images.ts`: the image as the agent
   wrote it, from `imageSource` of the parser, its address,
-  `InlineImage.href`, which names its stored picture, its alt text as
-  plain text, from `plainLabel`, and `shown`. A link, a folder, and each
-  other file, such as a PDF file, keep `picture` null. The part does not
-  know where it shows, so one reading serves each place. `isPictureFile`
-  holds the rule of a picture file.
-- `shown` holds the path and the name of the file only when the source
-  of the image holds the decoded path of its address as is. The
-  exact-copy filter of the message saw that text. A `%` escape or a
-  character reference can hide a secret value from that filter, so such
-  an image gets `shown` null. Each text of a picture comes from the
-  `ImagePicture`, never from its entry.
+  `InlineImage.href`, which names its stored picture, its `label`, and
+  `shown`. `label` is the label of the part as plain text, from
+  `plainLabel`, so the picture, its box, and its link show one name. A
+  link, a folder, and each other file, such as a PDF file, keep `picture`
+  null. The part does not know where it shows, so one reading serves each
+  place. `isPictureFile` holds the rule of a picture file.
+- `listedPicture` gives the picture of a file of the tree. Its label is
+  the label of the link, which `fileLink` gives the name of the entry
+  when the alt text shows nothing, also alt text of spaces. Its `shown` is
+  the path and the name of the entry, whatever form its address has. The
+  tree lookup refuses each entry whose label hides a secret value.
+- `unlistedPicture` gives the picture of a file that the tree does not
+  list. Its `shown` holds the path and the name of the file only when the
+  source of the image, its alt text, its address, or its title, holds the
+  decoded path of its address as is. The exact-copy filter of the message
+  saw that text. A `%` escape or a character reference can hide a secret
+  value from that filter, so such an image gets `shown` null. Its label is
+  the alt text, else the name of `shown`, else `pictureCopy.unnamed`,
+  "Picture". No text of such a picture comes from a lookup of its
+  address.
 - Where the chat shows stored pictures, `useAnswerReading` sets `stored`
   on the reading, with the repository folder. Then the image of a picture
   file that the tree does not list, also in a chat without a tree, keeps a
@@ -29,9 +38,8 @@ states the requirements. These parts read and draw the pictures:
   agent pictures does. An absolute address that the folder does not hold,
   as after a change of the repository or while the chat has no folder,
   reads with `absoluteTarget` of the same file. Its entry keeps the
-  absolute path, so the stored picture still shows. The label of such a
-  part is the alt text, so without a picture it shows as before: its
-  label as text, with no link.
+  absolute path, so the stored picture still shows. Without a picture,
+  such a part shows its label as text, with no link.
 - `useAnswerReading` also gives `files.refuses`, from `refusesFile` of
   `mentions/MentionsContext.tsx`: the tree lists a file that
   `findMentioned` refuses, because its label hides a secret value.
@@ -52,8 +60,13 @@ states the requirements. These parts read and draw the pictures:
   message ID, as `agentKey` gives it. That ID names the live reads of its
   pictures and its stored pictures, as the copy of the Worker keys them,
   because the runner can use a message ID again in a later turn. It draws
-  a part with `picture` as `FilePicture` only with `pictures`, else as
-  `FileTextLink`, or as its label for a part that is not `listed`.
+  each `file-link` part by `fileLinkView` of
+  `markdown/file-link-view.ts`: a part with `picture` as `FilePicture`
+  only with `pictures`, else as `FileTextLink`, or as its label for a
+  part that is not `listed`. The view also gives the title of the link
+  and of the picture, and the name of the window of the picture. The
+  `AnswerText` of the mockups draws by the same view, as it presses by
+  `picturePress`, so the mockups show the same view, label, and title.
   `AgentText` and `MessageLine` make their drawing with `answerDrawing` of
   `components/answer-drawing.tsx`, with the ID of the item. The drawing
   gives `pictures` where the `TextPlace` of a block allows pictures. The
@@ -75,12 +88,11 @@ states the requirements. These parts read and draw the pictures:
   button that shows it with `StoredPictureView.show`, with no resume. The
   box and the link of a file of the tree keep the link of the file tab.
   The title is the path of `shown`, with the lines of the part. The
-  alternative text and the label of the box are the alt text, else the
-  name of `shown`, else `pictureCopy.unnamed`, "Picture". The window of a
-  stored picture takes the name of `shown`, else that label. Without
-  `shown`, the picture has no title. The link shows the label as
-  `AnswerText` draws it, with its code and its marks, so it looks as the
-  link of each other file.
+  alternative text and the label of the box are the `label` of the
+  picture. The window of a stored picture takes the name of `shown`, else
+  that label. Without `shown`, the picture has no title. The link shows
+  the label as `AnswerText` draws it, with its code and its marks, so it
+  looks as the link of each other file.
 - The stored pictures come from `StoredPicturesProvider` of
   `links/stored-pictures.tsx`, which `WorkspaceChat` puts around the chat
   with its `pictures` prop: the stored reads and whether the cloud

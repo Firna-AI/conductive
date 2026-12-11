@@ -8,6 +8,7 @@ import type { InlineText } from './agent-inline'
 import { answerParts, namesFiles, type AnswerPart } from './answer-parts'
 import { useAnswerReading } from './answer-reading'
 import { FileTextLink } from './FileTextLink'
+import { fileLinkView } from './file-link-view'
 
 /**
  * The element of each mark. Their look comes from the `prose` class of
@@ -41,36 +42,37 @@ function LineBreak(props: { line: boolean }) {
 }
 
 /**
- * A Markdown link or image to a file of the tree. With the pictures of its
- * message, the image of a picture file shows as its picture, else as its
- * link. The image of a picture file that the tree does not list shows its
- * picture only with the pictures of its message, else its label as text.
+ * A Markdown link or image to a file, as `fileLinkView` chooses: the label
+ * as text, the link of the file, or, with the pictures of its message, the
+ * picture of the image of a picture file.
  */
 function TreeFileLink(props: {
   part: Extract<AnswerPart, { kind: 'file-link' }>
   drawing: Drawing
 }) {
   const { part, drawing } = props
-  const { entry, lines, picture } = part
+  const { entry, lines } = part
+  const { pictures } = drawing
   const label = <AnswerParts drawing={drawing} parts={part.label} />
-  if (!picture || !drawing.pictures) {
-    if (!part.listed) return label
+  const view = fileLinkView(part, pictures !== undefined)
+  if (view.kind === 'picture' && pictures) {
     return (
-      <FileTextLink entry={entry} lines={lines}>
+      <FilePicture
+        entry={entry}
+        lines={lines}
+        listed={part.listed}
+        pictures={pictures}
+        view={view}
+      >
         {label}
-      </FileTextLink>
+      </FilePicture>
     )
   }
+  if (view.kind !== 'link') return label
   return (
-    <FilePicture
-      entry={entry}
-      lines={lines}
-      listed={part.listed}
-      picture={picture}
-      pictures={drawing.pictures}
-    >
+    <FileTextLink entry={entry} lines={lines} title={view.title}>
       {label}
-    </FilePicture>
+    </FileTextLink>
   )
 }
 

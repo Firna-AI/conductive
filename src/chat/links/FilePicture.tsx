@@ -5,11 +5,10 @@ import {
   type PictureState,
 } from '../../ui/components/chat/AnswerPicture'
 import { ChipCopyText } from '../../ui/components/chat/ChipCopyText'
-import { pictureCopy } from '../../ui/components/files/pictureCopy'
-import type { ImagePicture } from '../markdown/answer-images'
+import type { PictureView } from '../markdown/file-link-view'
 import { useChatMentions } from '../mentions/MentionsContext'
 import { useNearView } from '../ui/near-view'
-import { fileOpener, fileTitle } from './file-opener'
+import { fileOpener } from './file-opener'
 import type { FileTarget } from './file-targets'
 import { picturePress, type PicturePress } from './picture-press'
 import { usePictureRead, type PictureOutcome } from './picture-read'
@@ -52,11 +51,14 @@ function shownFrom(outcome: PictureOutcome | null): 'stored' | 'live' | null {
 /**
  * The Markdown image of a picture file, in an agent message. The entry and
  * the lines find the file for a live read and for the file tab, and the
- * picture gives each text that the image shows.
+ * view gives each text that the image shows.
  */
 interface FilePictureProps extends FileTarget {
-  /** The image as the agent wrote it, its address, and its texts. */
-  picture: ImagePicture
+  /**
+   * The picture as `fileLinkView` gives it: the image as the agent wrote
+   * it, its address, its label, its title, and the name of its window.
+   */
+  view: PictureView
   /** The agent message that the reads of the picture belong to. */
   pictures: AnswerPictures
   /** The tree lists the file, so a live read and the file tab can find it. */
@@ -79,29 +81,23 @@ interface FilePictureProps extends FileTarget {
  * A press opens what `picturePress` says: the file tab, as the link of a
  * file does, or the stored picture, with no resume, while the cloud
  * computer does not run. A click with a modifier key on a link stays with
- * the browser. The alternative text and the box show the alt text as plain
- * text. The title is the path, and the name of the file names the picture
- * without alt text and in its window, only where the picture shows the
- * path, as `ImagePicture.shown` says. Else the alt text, or the word for a
- * picture without a name, names it. The text of the image never comes
- * from the entry, because a lookup of an address can decode a secret
- * value that the exact-copy filter did not see. The link shows the label
- * with its code and its marks, as the link of each other file. A copy of
- * the picture or of its box gives the Markdown image as the agent wrote
- * it, as a copy of a chip gives its text. A copy of the link gives its
- * label, as for each other link.
+ * the browser. The alternative text and the box show the label of the
+ * picture, its title is the path that it shows, and its window takes the
+ * name of that file, else the label, all as `fileLinkView` gives them. So
+ * the picture, its box, and its link show one name and one title. The
+ * link shows the label with its code and its marks, as the link of each
+ * other file. A copy of the picture or of its box gives the Markdown image
+ * as the agent wrote it, as a copy of a chip gives its text. A copy of the
+ * link gives its label, as for each other link.
  */
 export function FilePicture(props: FilePictureProps) {
   const mentions = useChatMentions()
   const stored = useStoredPictures()
-  const { entry, lines, listed } = props
-  const { source, alt, shown } = props.picture
-  const label = alt || shown?.name || pictureCopy.unnamed
+  const { entry, lines, listed, view } = props
+  const { source, address, label } = view.picture
   const { message } = props.pictures
   const live = listed ? mentions?.pictures : undefined
-  const storedSource = stored
-    ? { reads: stored.reads, address: props.picture.address }
-    : null
+  const storedSource = stored ? { reads: stored.reads, address } : null
   const reads = storedSource !== null || live !== undefined
   const target = useRef<Element | null>(null)
   const take = useCallback((node: Element | null) => {
@@ -130,7 +126,7 @@ export function FilePicture(props: FilePictureProps) {
     if (press === 'stored' && stored && outcome?.kind === 'drawn') {
       const picture = {
         address: outcome.address,
-        name: shown?.name ?? label,
+        name: view.name,
         size: outcome.size,
         smooth: outcome.drawing,
       }
@@ -160,10 +156,12 @@ export function FilePicture(props: FilePictureProps) {
       </span>
     )
   }
-  const title = shown
-    ? fileTitle({ kind: 'file', path: shown.path }, lines)
-    : undefined
   return (
-    <AnswerPicture label={label} opener={opener} state={state} title={title} />
+    <AnswerPicture
+      label={label}
+      opener={opener}
+      state={state}
+      title={view.title}
+    />
   )
 }

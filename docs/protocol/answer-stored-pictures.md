@@ -27,11 +27,15 @@ screens at `app/file-mentions/answers/stopped`,
   says, so one access rule and one deletion rule hold for each picture.
 - Only a picture file from 1 byte up to the read limit of 5 MiB gets a
   stored picture. A larger file, an empty file, a file that the copy
-  cannot read, and an image of an answer from before stored pictures get
-  none. Such an image keeps the
-  rules of the live read.
+  cannot read, a file whose label hides a secret value in the tree, and
+  an image of an answer from before stored pictures get none. Such an
+  image keeps the rules of the live read.
 - Reason: one limit holds for each picture of the chat. A smaller limit
   was not chosen, because it would refuse pictures that the chat shows.
+  An empty file has no picture to keep. The chat shows no picture of a
+  file whose label hides a secret value, as
+  [Pictures in answers](file-mentions-answers.md#pictures-in-answers)
+  says, so a copy of it would keep a picture that the chat never shows.
 - A failed copy stores nothing and fails no turn. The copy never starts
   or resumes the cloud computer.
 - Each agent message has its own stored picture of each image, which the
@@ -50,11 +54,11 @@ screens at `app/file-mentions/answers/stopped`,
   cloud computer, in a suspended org, and in each chat without a tree.
 - Reason: the chat of such a workspace stays readable, and its cloud
   computer does not run.
-- A stored picture stays until the app deletes the cloud computer of its
-  workspace at the end of Restore, 14 days after the Archive
-  (stored-picture decision 2 B), as
-  [Removed workspaces](removed-workspaces.md) says. So a removed
-  workspace shows each image as its label.
+- The app serves a stored picture until the end of Restore of its
+  workspace, 14 days after the Archive (stored-picture decision 2 B). A
+  scheduled cleanup then deletes it, apart from the delete of the cloud
+  computer, as [Removed workspaces](removed-workspaces.md) says. So a
+  removed workspace shows each image as its label.
 - Reason: a stored picture then lives no longer than the file in the
   cloud computer. A stored picture for the life of the chat history, and
   for a fixed time such as 90 days, were not chosen.
@@ -68,8 +72,9 @@ screens at `app/file-mentions/answers/stopped`,
 - Risk: a picture hides no secret value. File content hides no value
   either, as
   [Secrets that users enter](tokens-and-secrets.md#secrets-that-users-enter)
-  says. A stored picture keeps a value that its file showed until the
-  workspace is removed, also after an agent changes or deletes the file.
+  says. A stored picture keeps a value that its file showed, also after
+  an agent changes or deletes the file. The app serves it until the
+  workspace is removed, and the cleanup deletes it after that.
   No filter hides a value in a picture, because no exact filter for pixels
   exists.
 - These ways were not chosen (stored-picture decision 1):

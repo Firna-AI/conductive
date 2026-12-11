@@ -27,7 +27,9 @@ After 14 days, the workspace leaves **Archived** and the command palette.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.
 Conductive keeps its chat history until the org is deleted.
-The removal deletes the stored pictures of the chat, so its pictures no longer show.
+At the removal, the stored pictures of the chat become unavailable.
+Scheduled cleanup then deletes them.
+Cleanup delays can keep them longer.
 
 - [Create a workspace](/docs/workspaces#create-a-workspace-from-a-message)
 - [Connect an agent login](/docs/agent-logins)
@@ -125,7 +127,7 @@ While the cloud computer runs, the chip opens the file, as for other files.
 
 Restore an archived workspace within 14 days before opening its other attached files.
 After removal, the cloud computer and the attached files in it are deleted.
-The stored pictures are deleted too.
+The stored pictures become unavailable, and scheduled cleanup deletes them later.
 
 Attached files arrive in `.context/attachments/` in the workspace's repository folder.
 Conductive keeps each attached file until the workspace's cloud computer has it and its first start succeeds.
@@ -134,7 +136,7 @@ The file stays in the cloud computer.
 Conductive deletes an unsent file 7 days after you upload it.
 
 For an attached picture file of up to 5 MiB, Conductive also keeps a stored picture, a separate copy, from the time it accepts the message.
-The stored picture stays until the workspace is removed, 14 days after Archive.
+The stored picture is available until the workspace is removed, 14 days after Archive.
 A larger picture and other files have no stored picture.
 
 Each file keeps the same path when you retry its message.
@@ -379,7 +381,7 @@ When an agent message ends, Conductive copies each such picture file of up to 5 
 The chat then shows the stored picture while the cloud computer starts, runs, or is stopped, and in an archived workspace.
 So a picture keeps the look that it had when the message ended, also when the agent later saves another picture under the same name.
 Conductive never starts the cloud computer to show a picture.
-A stored picture stays until the workspace is removed, 14 days after Archive.
+A stored picture is available until the workspace is removed, 14 days after Archive.
 
 A picture without a stored picture, such as a larger file or a picture in an answer from before Conductive kept stored pictures, shows only while the cloud computer runs.
 At other times, it shows its label instead.
@@ -393,7 +395,7 @@ Its chip opens the file as text, with those lines in view and marked.
 
 For paths that **All files** leaves out, `@` mentions and Markdown links show as typed text, and paths in code stay as code.
 A Markdown image that points to one of these paths shows only its label, unless it has a stored picture.
-If the label is blank, chat shows nothing for the image.
+If the label is blank, an image of a picture file shows its file name or "Picture", and another image shows nothing.
 
 A code block shows syntax colours, as a file does, when the agent names its language after the opening backticks.
 To copy a code block, select **Copy code** in its top corner.

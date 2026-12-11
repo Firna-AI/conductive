@@ -162,9 +162,10 @@ a stored picture of each chat picture, a term of the architecture doc.
   suspended org or without a kept sandbox. Reason: a workspace never
   leaves the list without a notice.
 - Restore ends 14 days after the Archive. The app then deletes the
-  sandbox, with its files and its agent sessions, and the stored pictures
-  of the chat (stored-picture decision 2 B). The workspace leaves the
-  Archived group and the list, as
+  sandbox, with its files and its agent sessions. It stops serving the
+  stored pictures of the chat, and a scheduled cleanup deletes them later,
+  apart from the delete of the sandbox (stored-picture decision 2 B). The
+  workspace leaves the Archived group and the list, as
   [Removed workspaces](removed-workspaces.md) says (decision 518).
 - The end of Restore does not wait for the delete. While the delete still
   retries, the sandbox can still exist, but the workspace offers no
@@ -177,10 +178,10 @@ a stored picture of each chat picture, a term of the architecture doc.
   can cause this. Until Restore ends, its bar then promises only its chat
   history. Reason: that cloud computer can still exist, but Restore cannot
   bring it back.
-- Each archived workspace keeps the stored pictures of its chat until its
+- Each archived workspace shows the stored pictures of its chat until its
   Restore ends, also without a kept sandbox. Reason: stored-picture
-  decision 2 B ties them to the end of Restore, when the app deletes the
-  cloud computer for good.
+  decision 2 B ties them to the end of Restore, not to the delete of the
+  cloud computer, as [Removed workspaces](removed-workspaces.md) says.
 - A sandbox that the app never deletes was rejected, because each archived
   workspace then uses about two starts a month for its restarts.
 - A saved snapshot at Archive was rejected, because the stopped sandbox

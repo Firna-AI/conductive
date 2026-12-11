@@ -19,7 +19,11 @@ import type {
   InlineMark,
   InlineNode,
 } from './agent-inline'
-import { pictureOf, unlistedPicture, type ImagePicture } from './answer-images'
+import {
+  listedPicture,
+  unlistedPicture,
+  type ImagePicture,
+} from './answer-images'
 import { labelParts, linkWords, shownText } from './answer-labels'
 import { addPart, textParts } from './answer-text'
 
@@ -153,7 +157,7 @@ function linkParts(node: InlineLink, reading: AnswerReading): AnswerPart[] {
  */
 function imageParts(node: InlineImage, reading: AnswerReading): AnswerPart[] {
   const file = fileLink(node.alt, node.href, reading)
-  if (file) return [{ ...file, picture: pictureOf(file, node) }]
+  if (file) return [{ ...file, picture: listedPicture(file, node) }]
   const unlisted = unlistedPicture(node, reading)
   if (unlisted) return [unlisted]
   const link = reading.web(node.href)

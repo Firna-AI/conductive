@@ -14,15 +14,17 @@ a stored picture of each chat picture.
 - An archived workspace is removed when its Restore ends, 14 days after
   the Archive (decision 518). It then leaves the workspace list, the count
   of the Archived group, and each group of the command palette.
-- Reason: the Archived group then does not grow with no end, and no data
-  is lost that the sandbox does not take with it.
+- Reason: the Archived group then does not grow with no end. The removal
+  loses only the sandbox and the stored pictures of the chat, which are
+  copies of picture files that live no longer than the files in the
+  sandbox. All other data stays, as the next item says.
 - The app deletes only the sandbox of a removed workspace and the stored
   pictures of its chat, as [Archive](workspace-life.md#archive) says. It
   keeps all the other data: the record of the workspace, the chat history
   of its sessions, and the record of each file attached to its messages.
   They stay until the org is deleted, as [Delete org](delete-org.md) says.
-- The app deletes the stored pictures of the workspace at the end of its
-  Restore (stored-picture decision 2 B). This holds for the stored
+- The app stops serving the stored pictures of the workspace at the end of
+  its Restore (stored-picture decision 2 B). This holds for the stored
   pictures of answers and of attached images, also without a kept
   sandbox. So the chat of a removed workspace shows each image of an
   answer as its label, and the chip of an attached image opens nothing.
@@ -32,6 +34,18 @@ a stored picture of each chat picture.
   sandbox. Stored pictures for the life of the chat history, until the
   org is deleted, and for a fixed time, such as 90 days after the
   message, were not chosen.
+- A scheduled cleanup then deletes the stored pictures and their records.
+  It runs apart from the delete of the sandbox, also for a workspace
+  without a kept sandbox and in a deleted org that is not purged yet. A
+  failed cleanup keeps the records, and a later run deletes them. So the
+  delete can come some time after the end of Restore, and no stored
+  picture is served in that time.
+- Reason: without a kept sandbox, the workspace object does not wake at
+  the end of Restore, and the check at each read makes that end exact for
+  each person. A delete in the archive alarm of the workspace object,
+  beside the delete of the sandbox, was rejected. A workspace without a
+  kept sandbox would then keep its stored pictures, and a failed picture
+  delete would hold up the steps of the archive.
 - The removal deletes no attached file. The app deletes its upload of
   each file after the sandbox has it, as
   [The upload](attachment-transfers.md#the-upload) says. So a
@@ -44,9 +58,9 @@ a stored picture of each chat picture.
   archived workspace holds for it, unless a rule says otherwise for a
   removed workspace.
 - Every archived workspace is removed at the end of its 14 days, also in a
-  suspended org and without a kept sandbox. Reason: the removal loses no
-  data that the sandbox does not take with it, so no case needs an
-  exception.
+  suspended org and without a kept sandbox. Reason: the removal loses only
+  the sandbox and the stored pictures, which live no longer than the files
+  in the sandbox, so no case needs an exception.
 - The removal does not wait for the delete of the sandbox, as the end of
   Restore does not.
 - An open list leaves the workspace out from the end of its Restore, also

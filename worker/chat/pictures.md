@@ -282,9 +282,10 @@ delete retries it.
   that show no picture, a file that the read does not give, a cloud
   computer that does not run, a message that the records do not hold,
   each message of a turn, two turns with the same message ID, a repeated
-  end, one read at a time, a path that holds a secret value, and a path
-  that holds a value that a run with secrets used.
+  end, one read at a time, and a path that holds a secret value.
 - [integration/answer-pictures.test.ts](integration/answer-pictures.test.ts)
   covers the copies in the workspace object: each read through the runner
   after the confirm of its message, the chat events while a read waits,
-  and the stored pictures through the read route.
+  the stored pictures through the read route, and no stored picture of a
+  file whose path holds a secret value of the start or a value that a run
+  with secrets used.

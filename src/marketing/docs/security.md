@@ -342,8 +342,9 @@ During a turn, a program on the computer can run its own command with each secre
 Conductive hides exact copies of a value in the command's output and in the text of the chat.
 Pictures in the chat do not hide values.
 Conductive keeps a stored picture of each picture in the chat, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
-A screenshot that shows a value, such as a page with a key, keeps that value in its stored picture until the workspace is removed.
-Every member who can read the chat can see it.
+A screenshot that shows a value, such as a page with a key, keeps that value in its stored picture.
+Every member who can read the chat can see it until the workspace is removed.
+Scheduled cleanup then deletes the stored picture.
 Changed or encoded values can still appear, also to the agent and its model provider.
 
 - [Add secrets for agents](/docs/cloud-computer#add-secrets-for-agents)
@@ -442,7 +443,8 @@ Every member of an active org can restore it during that window while its comput
 Restore returns the workspace stopped.
 
 Restore ends after 14 days.
-Conductive then deletes the computer, its files, and the stored pictures of its chat.
+Conductive then deletes the computer and its files.
+The stored pictures of its chat become unavailable, and scheduled cleanup deletes them later.
 The workspace leaves **Archived**, the command palette, and the workspace counts of the org.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.

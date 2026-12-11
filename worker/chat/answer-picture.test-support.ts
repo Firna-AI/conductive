@@ -118,14 +118,12 @@ class PictureRunner {
  * The copies of agent pictures of the workspace of a picture fixture, whose
  * cloud computer runs, with the turn `turn-1` of the session `session-1`
  * that the admin sent. The start captured `environment`, so its secret
- * values are those of the running cloud computer. The label filter of the
- * tree also hides each value of `used`, as for the values that runs with
- * secrets used.
+ * values are those of the running cloud computer, and the label filter
+ * hides them.
  */
 export async function answerPictureFixture(
   harness: TestHarness,
   environment: Record<string, string> = {},
-  used: readonly string[] = [],
 ) {
   const fixture = await pictureFixture(harness)
   const { org, admin, workspaceId } = fixture
@@ -173,10 +171,7 @@ export async function answerPictureFixture(
     },
     turn: async (_workspaceId, turnId) => turns.get(turnId),
     labels: async (workspace) =>
-      secretTextFilter([
-        ...(await runningOutputSecrets(env, workspace)),
-        ...used,
-      ]),
+      secretTextFilter(await runningOutputSecrets(env, workspace)),
     read: runner.read,
   })
   let eventNumber = 0

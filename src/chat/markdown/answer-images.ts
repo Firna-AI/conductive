@@ -1,6 +1,7 @@
 import { pictureType } from '../../files/page/file-view'
 import type { FileEntry } from '../../shared/generated/FileEntry'
 import { splitLineTarget } from '../../shared/line-target'
+import { pictureCopy } from '../../ui/components/files/pictureCopy'
 import {
   absoluteTarget,
   everyFile,
@@ -8,8 +9,8 @@ import {
   type FileTarget,
 } from '../links/file-targets'
 import type { InlineImage } from './agent-inline'
-import { labelParts, plainLabel } from './answer-labels'
-import type { AnswerReading, FileLinkPart } from './answer-parts'
+import { labelParts, plainLabel, shownText } from './answer-labels'
+import type { AnswerPart, AnswerReading, FileLinkPart } from './answer-parts'
 
 // The pictures of the Markdown images of agent messages, as `answerParts`
 // reads them. "Pictures in answers" of `file-mentions-answers.md` gives the
@@ -18,8 +19,8 @@ import type { AnswerReading, FileLinkPart } from './answer-parts'
 /**
  * The picture of the Markdown image of a picture file, such as
  * `![Phone view](shots/after.png)`, and the text that it shows. The text
- * comes from the image as the agent wrote it, never from a lookup of its
- * address.
+ * comes from the label of its part and from the entry of the tree, never
+ * from a lookup of an address that the tree does not list.
  */
 export interface ImagePicture {
   /** The image as the agent wrote it, which a copy of the picture gives. */
@@ -29,13 +30,18 @@ export interface ImagePicture {
    * stored picture of the image with its agent message.
    */
   address: string
-  /** The alt text as plain text, as `plainLabel` gives it. */
-  alt: string
   /**
-   * The path of the file, for the title of the picture, and the name of the
-   * file, for its label without alt text and for its window, when the image
-   * holds the path of its address as is. Else null, and the picture shows
-   * no path.
+   * The name of the picture as plain text: its alternative text and the
+   * label of its box. It holds the words of the label of its part, as
+   * `plainLabel` gives them, so the picture, its box, and its link show
+   * one name.
+   */
+  label: string
+  /**
+   * The file that the picture shows: its path, for its title, and its name,
+   * for its window. For a file of the tree, its entry. For a file that the
+   * tree does not list, only when the image holds the path of its address
+   * as is. Else null, and the picture shows no path.
    */
   shown: { path: string; name: string } | null
 }
@@ -50,13 +56,35 @@ export function isPictureFile(entry: FileEntry): boolean {
 }
 
 /**
- * The path and the name of the file of `target` that the picture of `image`
- * shows, only when the image holds the path of its address as is, after the
- * decode of its escapes. The exact-copy filter of the message saw that
- * text, so it hides each secret value of that path. A path that the image
- * writes in another form, such as with a `%` escape or a character
- * reference, can hold a value that the filter did not see, so the picture
- * then shows no path.
+ * The picture of the image of a picture file of the tree, or null for each
+ * other entry. It shows the label of the link, which is the name of the
+ * entry when the alt text shows nothing, and the path and the name of the
+ * entry, as the link of the file does. The tree lists no entry whose label
+ * hides a secret value, because `find` refuses it.
+ */
+export function listedPicture(
+  part: FileLinkPart,
+  image: InlineImage,
+): ImagePicture | null {
+  const { entry } = part
+  if (!isPictureFile(entry)) return null
+  return {
+    source: image.source,
+    address: image.href,
+    label: plainLabel(part.label),
+    shown: { path: entry.path, name: entry.name },
+  }
+}
+
+/**
+ * The path and the name of the file of `target` that the picture of the
+ * image of a file that the tree does not list shows, only when the image
+ * holds the path of its address as is, after the decode of its escapes, in
+ * its alt text, its address, or its title. The exact-copy filter of the
+ * message saw that text, so it hides each secret value of that path. A
+ * path that the image writes only in another form, such as with a `%`
+ * escape or a character reference, can hold a value that the filter did
+ * not see, so the picture then shows no path.
  */
 function shownFile(
   image: InlineImage,
@@ -73,18 +101,18 @@ function shownFile(
   return { path, name: path.slice(path.lastIndexOf('/') + 1) }
 }
 
-/** The picture of an image whose target is a picture file, or null. */
-export function pictureOf(
-  target: FileTarget,
+/**
+ * The label of the image of a file that the tree does not list: its alt
+ * text, or, when the alt text shows nothing, the name of the file that
+ * the picture shows, else the word for a picture without a name. So the
+ * label as text, the box, and the picture show one name.
+ */
+function unlistedLabel(
   image: InlineImage,
-): ImagePicture | null {
-  if (!isPictureFile(target.entry)) return null
-  return {
-    source: image.source,
-    address: image.href,
-    alt: plainLabel(labelParts(image.alt)),
-    shown: shownFile(image, target),
-  }
+  shown: ImagePicture['shown'],
+): AnswerPart[] {
+  if (shownText(image.alt).trim() !== '') return labelParts(image.alt)
+  return [{ kind: 'text', text: shown?.name ?? pictureCopy.unnamed }]
 }
 
 /**
@@ -94,9 +122,9 @@ export function pictureOf(
  * chat has now. So an absolute address that the folder of the chat does
  * not hold, as after a change of the repository or while the chat has no
  * folder, keeps its part too, as `absoluteTarget` reads it. Its label is
- * the alt text, as without a tree. Null for each other image, and for a
- * file that the tree lists but no chat text names, because its label hides
- * a secret value.
+ * the alt text, as without a tree, or the name that `unlistedLabel` gives.
+ * Null for each other image, and for a file that the tree lists but no
+ * chat text names, because its label hides a secret value.
  */
 export function unlistedPicture(
   image: InlineImage,
@@ -108,13 +136,19 @@ export function unlistedPicture(
     fileLinkTarget(image.href, everyFile, stored.root) ??
     absoluteTarget(image.href)
   if (!target || files?.refuses?.(target.entry.path)) return null
-  const picture = pictureOf(target, image)
-  if (!picture) return null
+  if (!isPictureFile(target.entry)) return null
+  const shown = shownFile(image, target)
+  const label = unlistedLabel(image, shown)
   return {
     kind: 'file-link',
     ...target,
-    label: labelParts(image.alt),
-    picture,
+    label,
+    picture: {
+      source: image.source,
+      address: image.href,
+      label: plainLabel(label),
+      shown,
+    },
     listed: false,
   }
 }

@@ -234,16 +234,3 @@ it('stores no picture of a file whose path holds a secret value', async () => {
   expect(fixture.reads().map((read) => read.path)).toEqual([path])
   expect(await fixture.rows()).toEqual([])
 })
-
-it('stores no picture of a file whose path holds a value that a run with secrets used', async () => {
-  const fixture = await answerPictureFixture(harness, {}, ['run-token'])
-  const hidden = 'shots/run-token.png'
-  const { files } = fixture.runner
-  files.set(hidden, fileOf(hidden, PNG_BYTES))
-  files.set('shots/kept.png', fileOf('shots/kept.png', PNG_BYTES))
-  fixture.end('![a](shots/%72un-token.png) ![b](shots/kept.png)')
-  await fixture.settled()
-  expect((await fixture.rows()).map((row) => row.source)).toEqual([
-    'shots/kept.png',
-  ])
-})

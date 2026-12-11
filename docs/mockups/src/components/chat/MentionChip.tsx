@@ -4,6 +4,7 @@ import {
   picturePress,
   type PicturePress,
 } from '../../../../../src/chat/links/picture-press'
+import type { PictureView } from '../../../../../src/chat/markdown/file-link-view'
 import type { FileEntry } from '../../../../../src/shared/generated/FileEntry'
 import {
   lineLabel,
@@ -87,27 +88,27 @@ export function MentionChip(props: { part: FilePart }) {
 
 /**
  * The page that a press on a link or a picture of a file opens, when the
- * mockups draw it, and its title: the path, with its lines.
+ * mockups draw it.
  */
-function linkOf(entry: FileEntry, lines: LineRange | null) {
+function pageOf(entry: FileEntry, lines: LineRange | null) {
   const mention = mockupEntry(entry)
-  return {
-    to: lines ? linePage(mention) : filePage(mention),
-    title: `${entry.path}${linesLabel(lines)}`,
-  }
+  return lines ? linePage(mention) : filePage(mention)
 }
 
 /**
  * A Markdown link or image of an answer to a file of the tree: a normal
  * link with its label, which opens the file as its chip does, when the
- * mockups draw that page (answer chip decision 4).
+ * mockups draw that page (answer chip decision 4). Its title is the path
+ * with its lines, as `fileLinkView` of the app gives it.
  */
 export function FileLinkText(props: {
   entry: FileEntry
   lines: LineRange | null
+  title: string
   children: ReactNode
 }) {
-  const { to, title } = linkOf(props.entry, props.lines)
+  const { title } = props
+  const to = pageOf(props.entry, props.lines)
   return to ? (
     <ScreenLink className={inline.link} title={title} to={to}>
       {props.children}
@@ -176,33 +177,35 @@ function picturePage(
   lines: LineRange | null,
   files: boolean,
 ): string | undefined {
-  if (press === 'file-tab') return linkOf(entry, lines).to
+  if (press === 'file-tab') return pageOf(entry, lines)
   if (press !== 'stored' || entry.path !== answerShot) return undefined
   return storedPicturePaths.answer[storedPictureState(files)].copy
 }
 
 /**
  * A Markdown image of an answer to a picture file: its picture, which opens
- * the file as its link does (screenshot decision 2). `label` is its
- * alternative text, and `listed` says that the tree lists the file. While
- * the reads of the chat run, the box of the label shows. While the cloud
- * computer does not run, the picture shows from its stored picture. A press
- * opens what `picturePress` of the app says: the file tab, or that copy
- * with no resume while the cloud computer does not run (stored picture
- * design call 10). A chat that reads no picture, as for a message from
- * before the stored pictures, shows the link, which opens the file tab. A
- * file that the tree does not list, as in a chat without a tree, shows only
- * the label then.
+ * the file as its link does (screenshot decision 2). `view` is the picture
+ * as `fileLinkView` of the app gives it: its label, the alternative text,
+ * and its title, the path that it shows, or none. `listed` says that the
+ * tree lists the file. While the reads of the chat run, the box of the
+ * label shows. While the cloud computer does not run, the picture shows
+ * from its stored picture. A press opens what `picturePress` of the app
+ * says: the file tab, or that copy with no resume while the cloud computer
+ * does not run (stored picture design call 10). A chat that reads no
+ * picture, as for a message from before the stored pictures, shows the
+ * link, which opens the file tab. A file that the tree does not list, as in
+ * a chat without a tree, shows only the label then.
  */
 export function FilePicture(props: {
   entry: FileEntry
   lines: LineRange | null
-  label: string
+  view: PictureView
   listed: boolean
 }) {
   const read = useChatPictures()
   const files = useChatTree()
-  const { entry, lines, label, listed } = props
+  const { entry, lines, view, listed } = props
+  const { label } = view.picture
   const state = pictureState(read, label, entry.path)
   // Without a picture, the image of a file that the tree does not list shows
   // its label only, as in a removed workspace.
@@ -219,7 +222,7 @@ export function FilePicture(props: {
       label={label}
       opener={to ? (target) => <ScreenLink {...target} to={to} /> : undefined}
       state={state}
-      title={linkOf(entry, lines).title}
+      title={view.title}
     />
   )
 }

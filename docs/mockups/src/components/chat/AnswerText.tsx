@@ -3,6 +3,7 @@ import {
   answerParts,
   type AnswerPart,
 } from '../../../../../src/chat/markdown/answer-parts'
+import { fileLinkView } from '../../../../../src/chat/markdown/file-link-view'
 import { answerReading } from './chatReading'
 import { useChatTree } from './chatTree'
 import { useChatWorkspaces } from './chatWorkspaces'
@@ -27,21 +28,6 @@ interface Drawing {
 }
 
 /**
- * The label of a picture as plain text, for its alternative text and for
- * its box: the words of the label without their marks, with a space for
- * each line break, as the app draws it.
- */
-function plainLabel(parts: readonly AnswerPart[]): string {
-  return parts
-    .map((part) => {
-      if (part.kind === 'text' || part.kind === 'code') return part.text
-      if (part.kind === 'mark') return plainLabel(part.parts)
-      return part.kind === 'break' ? ' ' : ''
-    })
-    .join('')
-}
-
-/**
  * A line break. In a message line, a space comes before it: the closed line
  * hides the break, so it stays one line, and the space keeps the words
  * apart. The open line breaks the line.
@@ -57,10 +43,12 @@ function LineBreak(props: { line: boolean }) {
 }
 
 /**
- * A Markdown link or image of an answer to a file: a link with its label,
- * which opens the file of the tree. Where pictures show, the image of a
- * picture file shows as its picture (screenshot decision 2), also a picture
- * file that the tree does not list, from its stored picture.
+ * A Markdown link or image of an answer to a file, as `fileLinkView` of the
+ * app chooses: the label as text, as for the image of a file that the tree
+ * does not list where no picture shows, a link with its label, which opens
+ * the file of the tree, or, where pictures show, the picture of the image
+ * of a picture file (screenshot decision 2), also a picture file that the
+ * tree does not list, from its stored picture.
  */
 function TreeFileLink(props: {
   part: Extract<AnswerPart, { kind: 'file-link' }>
@@ -68,21 +56,27 @@ function TreeFileLink(props: {
 }) {
   const { part, drawing } = props
   const { entry, lines } = part
-  if (!part.picture || !drawing.pictures) {
-    return (
-      <FileLinkText entry={entry} lines={lines}>
-        <AnswerParts drawing={drawing} parts={part.label} />
-      </FileLinkText>
-    )
+  const label = <AnswerParts drawing={drawing} parts={part.label} />
+  const view = fileLinkView(part, drawing.pictures)
+  switch (view.kind) {
+    case 'label':
+      return label
+    case 'link':
+      return (
+        <FileLinkText entry={entry} lines={lines} title={view.title}>
+          {label}
+        </FileLinkText>
+      )
+    case 'picture':
+      return (
+        <FilePicture
+          entry={entry}
+          lines={lines}
+          listed={part.listed}
+          view={view}
+        />
+      )
   }
-  return (
-    <FilePicture
-      entry={entry}
-      label={plainLabel(part.label)}
-      lines={lines}
-      listed={part.listed}
-    />
-  )
 }
 
 /** Draws one part of the text of an agent message. */

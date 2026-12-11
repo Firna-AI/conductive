@@ -151,8 +151,8 @@ export const privacyDocument: LegalDocument = {
           text`A stored picture of the chat can show a secret value, such as
             a screenshot of a page that shows a key. ${productName} applies no
             filter to pictures. Each member who can read the chat can see the
-            stored picture until ${productName} deletes it, as How long
-            ${productName} keeps data says.`,
+            stored picture until it becomes unavailable at the removal of the
+            workspace, as How long ${productName} keeps data says.`,
           text`While a command runs with a secret from the Secrets settings,
             its value is in the cloud computer. Programs there, and each
             member with a terminal, can read it then. The command can also

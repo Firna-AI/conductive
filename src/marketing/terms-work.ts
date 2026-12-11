@@ -45,7 +45,8 @@ export const termsWorkSection: LegalDocument['sections'][number] = {
     paragraph`Archive stops a workspace's cloud computer and keeps it
       for 14 days. Members of an active org can restore it during
       those 14 days while its computer is kept. When the 14 days end, ${productName} deletes
-      the cloud computer, its files, and the stored pictures of the chat.
+      the cloud computer and its files. The stored pictures of the chat
+      become unavailable, and scheduled cleanup deletes them later.
       The workspace leaves the
       Archived group, the command palette, and the workspace counts of
       the org.

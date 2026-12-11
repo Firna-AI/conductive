@@ -34,8 +34,8 @@ export const privacyRetentionSection: LegalDocument['sections'][number] = {
       service list. They do not restore themselves after the resume.`,
     paragraph`Removing a workspace from the list keeps its chat history
       until the org is deleted. A direct link or a chat link still opens
-      its read-only chat. The removal deletes the stored pictures of its
-      chat, as below.`,
+      its read-only chat. At the removal, the stored pictures of its chat
+      become unavailable, and scheduled cleanup deletes them, as below.`,
     paragraph`The image tool saves each generated image on the workspace's
       cloud computer. The image tool keeps no copy when it sends the image
       to the workspace. When an agent answer shows the image,
@@ -54,10 +54,12 @@ export const privacyRetentionSection: LegalDocument['sections'][number] = {
       also makes it for each such file that an agent message shows as a
       picture, from the cloud computer, when the agent message ends. The
       chat shows the stored pictures also while the cloud computer is
-      stopped, and in an archived workspace. ${productName} deletes the
-      stored pictures of a workspace when it deletes the cloud computer
-      of the workspace, at the removal 14 days after its Archive. They
-      also go when the workspace or its org is deleted.`,
+      stopped, and in an archived workspace. The stored pictures of a
+      workspace become unavailable at its removal, 14 days after its
+      Archive. Scheduled cleanup then deletes them, separately from the
+      deletion of the cloud computer, also when the workspace has no
+      kept cloud computer. Cleanup delays can keep them longer. They also
+      go when the workspace or its org is deleted.`,
     paragraph`An account that waits for app access stays until you ask
       for its deletion, as every other account does.`,
     paragraph`Account records, the latest Terms acceptance, the time of

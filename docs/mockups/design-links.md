@@ -119,12 +119,18 @@ gives the chips, which take the place of a link to a workspace of the org.
   - A heading and a table cell show the image as the link. A closed
     message line in the work of a turn shows it as the link too, so the
     line stays one line. The open line shows the picture, as
-    `app/file-mentions/answers/work` shows.
+    `app/file-mentions/answers/work` shows. The image of a file that the
+    tree does not list, as in the chat of an archived workspace, shows
+    its label as text there, with no link, because no file tab can open.
   - Each state holds only inline parts, because it stands in a paragraph.
     So the box shows an icon and no spinner, which draws a block.
 - `AnswerText` shows the pictures where `pictures` asks: in the
   paragraphs and the list items of an answer, also in a quote, and in an
-  open message line. `ChatPictures` in `chatPictures.tsx` gives the chat the state of
+  open message line. It draws each link and image of a file as
+  `fileLinkView` of the app chooses, in
+  [`src/chat/markdown/file-link-view.ts`](../../src/chat/markdown/file-link-view.ts):
+  the label as text, the link, or the picture, with its label and its
+  title. `ChatPictures` in `chatPictures.tsx` gives the chat the state of
   its reads, or its stored pictures, and `chatPicturesOf` in
   `src/screens/workspacePictures.ts` sets it from the state of the
   workspace screen. `ChatTree` in `chatTree.tsx` marks the chat of an

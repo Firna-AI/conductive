@@ -42,9 +42,13 @@ function boxLabels(root: Element): string[] {
 }
 
 describe('the stored picture of an image that the tree does not list', () => {
-  test('an address that writes a secret value with an escape shows no part of it, while its read waits and in its window', async () => {
+  test('an address that writes a secret value with an escape shows no part of it, and "Picture" as its one name, while its read waits, in its window, without its picture, and in a heading', async () => {
     const view = await mountAnswer(
-      `See ![](shots/%70rivate-token.png) and ![](shots/&#112;rivate-token.png).`,
+      [
+        '# ![](shots/%70rivate-token.png)',
+        '',
+        'See ![](shots/%70rivate-token.png) and ![ ](shots/&#112;rivate-token.png).',
+      ].join('\n'),
       { running: false, files: false },
     )
     view.near.come()
@@ -54,12 +58,17 @@ describe('the stored picture of an image that the tree does not list', () => {
       shows: view.container.innerHTML.includes(secret),
     }
     await view.stored.answer(0, storedShot)
+    await view.stored.answer(1, { status: 'missing' })
     view.decoded[0]?.draw(390, 844)
     await press(pictureIn(view.container))
+    const heading = view.container.querySelector('h1')
     expect({
       waiting,
       alt: pictureIn(view.container).querySelector('img')?.alt,
       window: openedPicture(view.container)?.name,
+      text: view.container.querySelector('p')?.textContent,
+      heading: heading?.textContent,
+      titles: view.container.querySelectorAll('h1 [title], p [title]').length,
       shows: view.container.innerHTML.includes(secret),
     }).toEqual({
       waiting: {
@@ -72,6 +81,10 @@ describe('the stored picture of an image that the tree does not list', () => {
       },
       alt: 'Picture',
       window: 'Picture',
+      // The picture keeps the Markdown image as its hidden copy text.
+      text: 'See ![](shots/%70rivate-token.png) and Picture.',
+      heading: 'Picture',
+      titles: 0,
       shows: false,
     })
   })

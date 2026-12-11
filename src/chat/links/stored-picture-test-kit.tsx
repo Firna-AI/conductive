@@ -156,6 +156,30 @@ export function shownIn(root: Element) {
   }))
 }
 
+/**
+ * What each image of `block`, such as a paragraph or a heading, shows as a
+ * picture, a box, or a link: its state, its name, and its title. The name
+ * is the alternative text of a picture, the label of a box, or the text of
+ * a link. A label as plain text is no such part.
+ */
+export function namedIn(block: Element | null | undefined) {
+  const parts = block?.querySelectorAll(
+    `.${pictureStyles.picture}, .${pictureStyles.loading}, .${inline.link}`,
+  )
+  return Array.from(parts ?? [], (part) => {
+    const title = part.getAttribute('title')
+    if (part.classList.contains(pictureStyles.picture)) {
+      const name = part.querySelector('img')?.alt
+      return { shows: 'picture', name, title }
+    }
+    if (part.classList.contains(pictureStyles.loading)) {
+      const name = part.querySelector(`.${pictureStyles.label}`)?.textContent
+      return { shows: 'box', name, title }
+    }
+    return { shows: 'link', name: part.textContent, title }
+  })
+}
+
 /** The first picture that a press can reach. */
 export function pictureIn(root: Element): HTMLElement {
   const picture = root.querySelector<HTMLElement>(`.${pictureStyles.picture}`)

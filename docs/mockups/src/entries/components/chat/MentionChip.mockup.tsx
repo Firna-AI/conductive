@@ -1,4 +1,5 @@
 import { defineComponent } from '@mokly/mokly'
+import { fileTitle } from '../../../../../../src/chat/links/file-opener'
 import { FileLinkText, MentionChip } from '../../../components/chat/MentionChip'
 
 /** A line target at the end of a path, as `LineTarget`: its first and last line. */
@@ -125,7 +126,11 @@ export const fileLinkText = defineComponent({
   } as const,
   props: { entry: hook, label: 'the hook' },
   render: ({ entry, label, lines }) => (
-    <FileLinkText entry={entry} lines={lines ?? null}>
+    <FileLinkText
+      entry={entry}
+      lines={lines ?? null}
+      title={fileTitle(entry, lines ?? null)}
+    >
       {label}
     </FileLinkText>
   ),

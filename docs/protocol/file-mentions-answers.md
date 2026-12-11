@@ -62,7 +62,8 @@ a stored picture of each chat picture. A stored picture is a term of the
 - A Markdown link whose target names no entry stays the text that the
   agent wrote. A Markdown image whose target names no entry shows its alt
   text, as [Chat links](chat-links.md#bare-addresses-and-markdown-links)
-  says.
+  says. An image of a picture file can show its stored picture or another
+  label instead, as [Pictures in answers](#pictures-in-answers) says.
 - Reason: agents write screenshots as Markdown images, and the label reads
   better as a link than as a chip. The user asked for normal links on
   13 November 2026.
@@ -117,12 +118,22 @@ a stored picture of each chat picture. A stored picture is a term of the
   file tab shows the full size.
 - The alternative text of the picture is its label. Its title is the
   path, as for the link. An image with no label takes the name of its
-  file as its label and as the name of its stored picture. The
-  [mockups](../mockups/design-links.md#files-in-answers) give the look.
-- The path and the name of the file show only when the image writes that
-  path as is. An image whose address writes a character of its path in
-  another form, such as a `%` escape or a character reference, has no
-  title, and its alt text, or "Picture" when it has none, names it.
+  file as its label and as the name of its stored picture. The picture,
+  its box, its link, and its label as text show one name and one title.
+  The [mockups](../mockups/design-links.md#files-in-answers) give the
+  look.
+- An image of a file of the tree takes the name and the path of the
+  entry, also when its address writes a character of the path in another
+  form, such as a `%` escape. Reason: an image of an entry whose label
+  hides a secret value shows only its alt text, as above, so the path of
+  each other entry holds no secret value that the app knows.
+- For an image of a file that the tree does not list, the path and the
+  name of the file show only when the text of the image, its alt text,
+  its address, or its title, writes that path as is. Reason: the
+  exact-copy filter of the answer saw that text. An image whose text
+  writes the path only in another form, such as with a `%` escape or a
+  character reference, has no title, and its alt text, or "Picture" when
+  it has none, names it.
 - Reason: the app hides each exact copy of a secret value in the text of
   an answer, as
   [Secrets that users enter](tokens-and-secrets.md#secrets-that-users-enter)
@@ -169,6 +180,13 @@ a stored picture of each chat picture. A stored picture is a term of the
   the file does not show.
 - In a chat without a tree, an image without a stored picture shows its
   label, as [Files in answers](#files-in-answers) says.
+- Where the chat shows stored pictures, an image of a picture file that
+  the tree does not list shows its label as text, with no link, while no
+  picture shows, also in a heading, a table cell, and a closed message
+  line. Its label is its alt text. Without alt text, it is the name of
+  the file when the image writes the path as is, as above, else
+  "Picture". Reason: no file tab can open the file, and the picture, its
+  box, and its label show one name.
 - A picture shows in the paragraphs and the list items of each agent
   message, also inside a quote. In a heading or a table cell, the image
   shows as the link. Reason: a picture breaks the layout of the heading or
