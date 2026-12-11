@@ -1,9 +1,8 @@
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { readSessions } from '../../src/chat/api/read-responses'
-import { sessionPaths, sessionsPath } from '../../src/shared/sessions'
+import { sessionPaths } from '../../src/shared/sessions'
 import { closeSockets } from '../chat/adapter-sockets.test-support'
-import { CLAUDE } from '../chat/harness.test-support'
+import { CLAUDE, CODEX } from '../chat/harness.test-support'
 import { record, string } from '../chat/inputs'
 import {
   OUTER_ORG,
@@ -13,13 +12,12 @@ import {
   OuterFakeRunner,
   requestRunner,
 } from '../chat/integration/runner-socket.test-support'
-import { chatKey } from '../chat/storage-keys'
 import { requireFeatureResult } from '../features/result'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { recordRunningEnvironment } from '../lifecycle/start-environment'
 import { encrypt } from '../security/crypto'
-import { fixFixture } from './fix.test-support'
-import { queueBundle } from './queue.test-support'
+import { finishTurn, fixFixture, startTurn } from './fix.test-support'
+import { FAST_CLAUDE, FAST_CODEX, queueBundle } from './queue.test-support'
 
 let bundle: string
 let f: Awaited<ReturnType<typeof fixFixture>>
@@ -45,10 +43,9 @@ it('stores the masked restack label and uses a numbered pull request ref', async
     ),
     'cold',
   )
-  const session = await f.session()
   await f.start({ base: `release-${secret}`, basePullNumber: 4 })
   await f.queue.advanceStartAlarm()
-  const [message] = await f.messages(session.id)
+  const [message] = await f.restacks()
   expect(message?.text).not.toContain(secret)
   expect(message?.text).toContain('release-[redacted]')
   expect(message?.text).toContain('git fetch origin refs/pull/4/head')
@@ -57,33 +54,11 @@ it('stores the masked restack label and uses a numbered pull request ref', async
   )
 })
 
-async function confirm(runner: OuterFakeRunner, eventNumber: number) {
-  for (;;) {
-    const reply = record(await runner.inbox.next())
-    if (reply.type === 'confirm' && reply.throughEventNumber === eventNumber)
-      return
-  }
-}
-
-it('waits for an older running session and sends one ordinary queuer turn to the newest open session', async () => {
+it('waits for a running turn, then sends each restack turn as the queuer in a new session with the merge queue model and its fast mode', async () => {
   const old = await f.session()
   const actor = f.actor()
-  const choice = {
-    ...CLAUDE,
-    model: 'test-claude-new',
-    effort: 'medium' as const,
-  }
-  const newest = { ...old, id: 'newest', choice, createdAt: old.createdAt + 1 }
-  const closed = {
-    ...old,
-    id: 'closed',
-    createdAt: old.createdAt + 2,
-    closedAt: old.createdAt + 3,
-  }
-  await actor.seedFeatureState({
-    [chatKey('session', newest.id)]: newest,
-    [chatKey('session', closed.id)]: closed,
-  })
+  const choice = FAST_CLAUDE
+  expect((await f.mergeQueueModel(choice)).status).toBe(200)
 
   const connected = await requestRunner(f)
   if (!connected.webSocket) throw new Error('The runner socket is missing.')
@@ -108,8 +83,7 @@ it('waits for an older running session and sends one ordinary queuer turn to the
     const command = record(await runner.inbox.next())
     expect(command.type).toBe('turn')
     const turnId = string(command.turnId)
-    const started = runner.emit({
-      type: 'turn.started',
+    await startTurn(runner, {
       sessionId: old.id,
       turnId,
       senderId: 'owner',
@@ -117,40 +91,45 @@ it('waits for an older running session and sends one ordinary queuer turn to the
       startedAt: old.createdAt,
       messageIds: ['older-message'],
     })
-    await confirm(runner, started.eventNumber)
     const pending = await f.start()
     await f.queue.advanceStartAlarm(old.createdAt + 24 * 60 * 60 * 1000)
     expect(await f.bar()).toMatchObject({
       state: 'waiting',
       wait: 'active-turn',
     })
-    const finished = runner.emit({
-      type: 'turn.completed',
-      sessionId: old.id,
-      turnId,
-      state: 'finished',
-      durationMs: 1,
-      files: [],
-      omittedFileCount: 0,
-      userMessageIds: ['older-message'],
-    })
-    await confirm(runner, finished.eventNumber)
+    expect((await f.sessions()).map(({ id }) => id)).toEqual([old.id])
+    await finishTurn(runner, old.id, turnId, ['older-message'])
     await f.queue.advanceStartAlarm()
     const sent = await f.start()
     expect(sent.state).toBe('sent')
     if (sent.state !== 'sent') throw new Error('The fix was not sent.')
+    const sessions = await f.sessions()
+    const restack = sessions.find(({ id }) => id !== old.id)
+    if (!restack) throw new Error('The queue started no session.')
+    expect(sessions).toHaveLength(2)
+    expect(restack).toMatchObject({
+      title: 'Restack #2',
+      choice,
+      closedAt: null,
+      startedBy: { id: 'member' },
+      login: { type: 'personal', userId: 'member' },
+    })
+    // The first update already holds the title, so no tab shows "Untitled".
+    const [created] = await f.sessionUpdates(restack.id)
+    expect(created?.title).toBe('Restack #2')
     expect(await runner.waitForTurn(sent.turnId)).toMatchObject({
-      sessionId: newest.id,
+      sessionId: restack.id,
       message: { id: pending.messageId, choice, sender: { id: 'member' } },
     })
     expect(await actor.writeMergeQueueFix(pending)).toMatchObject({
       ok: true,
       value: { kind: 'accepted', turnId: sent.turnId },
     })
-    expect(await f.messages(newest.id)).toMatchObject([
+    expect(await f.sessions()).toHaveLength(2)
+    expect(await f.messages(restack.id)).toMatchObject([
       {
         id: pending.messageId,
-        sessionId: newest.id,
+        sessionId: restack.id,
         sender: { id: 'member' },
         choice,
         text: [
@@ -162,83 +141,116 @@ it('waits for an older running session and sends one ordinary queuer turn to the
         ].join(' '),
       },
     ])
-    const current = readSessions(
-      await (await f.request(sessionsPath(OUTER_ORG, OUTER_WORKSPACE))).json(),
-    )
-    expect(current.sessions.find(({ id }) => id === newest.id)).toMatchObject({
-      choice,
-      login: { type: 'personal', userId: 'owner' },
-    })
-    const fixStarted = runner.emit({
-      type: 'turn.started',
-      sessionId: newest.id,
+    expect((await f.messages(old.id)).map(({ id }) => id)).toEqual([
+      'older-message',
+    ])
+    await startTurn(runner, {
+      sessionId: restack.id,
       turnId: sent.turnId,
       senderId: 'member',
       choice,
-      startedAt: newest.createdAt,
+      startedAt: restack.createdAt,
       messageIds: [pending.messageId],
     })
-    await confirm(runner, fixStarted.eventNumber)
-    const fixFinished = runner.emit({
-      type: 'turn.completed',
-      sessionId: newest.id,
-      turnId: sent.turnId,
-      state: 'finished',
-      durationMs: 1,
-      files: [],
-      omittedFileCount: 0,
-      userMessageIds: [pending.messageId],
-    })
-    await confirm(runner, fixFinished.eventNumber)
+    await finishTurn(runner, restack.id, sent.turnId, [pending.messageId])
     await actor.advanceStartAlarm()
     expect(await f.start()).toMatchObject({
       state: 'ended',
       result: { turnId: sent.turnId, state: 'finished' },
     })
     expect(await f.bar()).toMatchObject({ state: 'queued', wait: null })
+
+    const next = await f.start({ id: 'next-restack' })
+    await f.queue.advanceStartAlarm()
+    const nextSent = await f.start({ id: 'next-restack' })
+    expect(nextSent.state).toBe('sent')
+    if (nextSent.state !== 'sent') throw new Error('The next fix was not sent.')
+    const added = (await f.sessions()).filter(
+      ({ id }) => id !== old.id && id !== restack.id,
+    )
+    expect(added).toHaveLength(1)
+    expect(await runner.waitForTurn(nextSent.turnId)).toMatchObject({
+      sessionId: added[0]?.id,
+      message: { id: next.messageId },
+    })
   } finally {
     await closeSockets(connected.webSocket)
   }
 })
 
-it('waits for an open session and a usable login without opening a linked session', async () => {
+it('needs no open session, waits for a login for the agent of a saved merge queue model or saved default with no switch to a favourite, then takes the saved default with its fast mode', async () => {
+  const closed = await f.session({ ...CLAUDE, model: 'test-claude-closed' })
+  expect((await f.close(closed.id)).status).toBe(200)
+  // A login of the member serves this favourite, so a switch could send.
+  expect((await f.favourites([FAST_CLAUDE])).status).toBe(200)
+  expect((await f.defaultModel(FAST_CLAUDE)).status).toBe(200)
+  expect((await f.mergeQueueModel(CODEX)).status).toBe(200)
   const pending = await f.start()
   await f.queue.advanceStartAlarm()
-  expect(await f.bar()).toMatchObject({
-    state: 'waiting',
-    wait: 'open-session',
-  })
-  await f.db
-    .prepare("UPDATE agent_logins SET no_reuse = 1 WHERE user_id = 'owner'")
-    .run()
-  const target = await f.session()
+  expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
+  expect((await f.mergeQueueModel(null)).status).toBe(200)
+  expect((await f.defaultModel(CODEX)).status).toBe(200)
   await f.queue.advanceStartAlarm()
   expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
-  expect(await f.messages(target.id)).toEqual([])
-  const body = readSessions(
-    await (await f.request(sessionsPath(OUTER_ORG, OUTER_WORKSPACE))).json(),
-  )
-  expect(body.sessions.map(({ id }) => id)).toEqual([target.id])
-  await f.db
-    .prepare("UPDATE agent_logins SET no_reuse = 0 WHERE user_id = 'owner'")
-    .run()
+  expect((await f.sessions()).map(({ id }) => id)).toEqual([closed.id])
+  expect((await f.defaultModel(FAST_CLAUDE)).status).toBe(200)
   await f.queue.advanceStartAlarm()
   expect(await f.start()).toMatchObject({
     state: 'sent',
     messageId: pending.messageId,
   })
-  expect(await f.messages(target.id)).toMatchObject([
-    { id: pending.messageId, sender: { id: 'member' } },
+  expect(await f.bar()).toMatchObject({ state: 'restacking', wait: null })
+  const sessions = await f.sessions()
+  expect(sessions).toHaveLength(2)
+  expect(sessions.find(({ id }) => id !== closed.id)).toMatchObject({
+    title: 'Restack #2',
+    choice: FAST_CLAUDE,
+    closedAt: null,
+    startedBy: { id: 'member' },
+  })
+  expect(await f.restacks()).toMatchObject([
+    { id: pending.messageId, sender: { id: 'member' }, choice: FAST_CLAUDE },
   ])
+  expect(await f.messages(closed.id)).toEqual([])
+})
+
+it('takes the first favourite that the model menu shows and a login of the queuer serves, with fast mode off, when the queuer saved no model and no login serves the app default', async () => {
+  // The menu hides a favourite whose model the model list does not hold.
+  const unlisted = { ...CODEX, model: 'test-codex-unlisted' }
+  const favourites = [FAST_CLAUDE, unlisted, FAST_CODEX, CODEX]
+  expect((await f.favourites(favourites)).status).toBe(200)
+  await f.removeLogins()
+  const pending = await f.start()
+  await f.queue.advanceStartAlarm()
+  expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
+  expect(await f.sessions()).toEqual([])
+  // The app default is a Claude model, and the member connects only Codex.
+  await f.saveLogin('codex')
+  await f.queue.advanceStartAlarm()
+  expect(await f.start()).toMatchObject({
+    state: 'sent',
+    messageId: pending.messageId,
+  })
+  const choice = { ...FAST_CODEX, fast: false }
+  expect(await f.sessions()).toMatchObject([
+    {
+      title: 'Restack #2',
+      choice,
+      startedBy: { id: 'member' },
+      login: { type: 'personal', userId: 'member' },
+    },
+  ])
+  expect(await f.restacks()).toMatchObject([{ id: pending.messageId, choice }])
 })
 
 it('keeps the report after a failure and delivers it after workspace eviction', async () => {
-  const target = await f.session()
   await f.start()
   await f.queue.advanceStartAlarm()
   const sent = await f.start()
   expect(sent.state).toBe('sent')
   if (sent.state !== 'sent') throw new Error('The fix was not sent.')
+  const [target] = await f.sessions()
+  if (!target) throw new Error('The queue started no session.')
   expect((await f.stop(target.id, sent.turnId)).status).toBe(200)
   await f.db.exec(
     'ALTER TABLE merge_queue_entries RENAME TO hidden_merge_queue_entries',

@@ -249,6 +249,14 @@ export class AccountModel {
   }
 
   /**
+   * Saves or clears the merge queue model, as `AccountPreferenceWrites`
+   * says. A failed save keeps the saved choice, and fails with the error.
+   */
+  setMergeQueueChoice(choice: AgentChoice | null): Promise<void> {
+    return this.preferenceWrites.setMergeQueueChoice(choice)
+  }
+
+  /**
    * Saves the model favourites, as `AccountPreferenceWrites.setFavourites`
    * says. A failed save keeps the saved list, and fails with the error.
    */

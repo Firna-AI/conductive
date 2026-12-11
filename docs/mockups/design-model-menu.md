@@ -16,8 +16,8 @@ runs.
 
 - `ModelPicker` in `src/components/chat/` sets the model, the effort, and
   the speed of the next message in every composer: a session, New
-  workspace as a page or a dialog, the default of new workspaces in
-  Preferences, and the prompt of an automation. Its trigger names the model,
+  workspace as a page or a dialog, the default of new workspaces and of
+  the merge queue in Preferences, and the prompt of an automation. Its trigger names the model,
   such as "Opus 5.5 High", with the effort and Fast in the muted colour. It
   names no agent brand.
 - `FavouritesMenu` beside it draws the open menu, and `favouritesMenu` in
@@ -105,3 +105,22 @@ runs.
   - Each change saves at once. A failed save keeps the saved list, and the
     error shows under the list in the rose colour, with an alert icon, as
     `app/model-favourites/preferences/not-saved` shows.
+- The Merge queue section of Preferences, after New workspaces, holds the
+  merge queue model as Model and effort, from decision 1 E of the merge
+  queue restack model of 10 December 2026. Its line says "How the merge
+  queue rebases the pull requests that you add." Each restack turn of the
+  merge queue starts a new session with the merge queue model of the
+  queuer.
+  - Its picker is the same `ModelPicker`. Until the member picks a model,
+    its trigger reads "Same as default model", and the restack session
+    takes the default of new workspaces, as `app/account/preferences`
+    shows.
+  - Its menu starts with "Same as default model", above a line, then the
+    rows of the model menu. A pick of that row clears the saved model, as
+    `app/account/preferences/merge-queue-model/menu` shows. While the row
+    is chosen, the menu marks it, and it has no Effort and no Fast, because
+    the default sets them.
+  - A muted helper line under the picker says that each rebase of the
+    merge queue on a pull request that the member added starts a new
+    session with this model, and that Same as default model uses the model
+    of new workspaces.

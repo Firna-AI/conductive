@@ -83,6 +83,7 @@
 - **Previous examples:**
   - Commit `aa6d2f9cc` of 2026-11-06 added the equality check. Commit `d39e64eb1` of 2026-11-10 only moved it into `untouched`, which both modes use.
   - In `d39e64eb1`, the automations change fixed the same rules in the automation form with the per-field mode. A failed save there no longer lost the edited prompt.
-- **Related:** `plans/follow-ups/org-saves-restore-older-fields.md` covers the same org name editor. Its fix keeps the latest value of each org field in the app model. The per-field draft of B or E does not stop that defect, so the two items stay apart. Both fixes change `renameOrg`, so the later fix keeps the rule of the earlier one.
+  - Commit `9dcdcf521` of pull request 535 fixed overlapping saves of the org name and the org colour: `OrgList.patch` in `src/app/org-list.ts` now sets only the fields of its own save. The per-field draft of B or E does not replace that rule, and a fix of this item keeps it in `renameOrg`.
+- **Related:** `plans/follow-ups/org-general-saves-cross.md`: same org name editor. It orders two saves of the same fields after a tab switch, and this item keeps the edit of the admin in the draft. The two fixes fit together.
 - **Recommendation:** E, changed from B. Before the merge, the trust case recommended C. E does not guess which saved value answers a save, so it works in either order, and it fixes all three cases.
 - **Action:** fix after merge, apply E, because each loss needs a rare overlap of edits and saves, and E changes the shared hook and three editors outside the trust change.

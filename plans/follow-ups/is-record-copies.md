@@ -26,6 +26,8 @@
 - **Left out:** Change nothing, because each new reader can add a copy.
 - **Wider fix:** A. One shared check, which each reader imports, removes the copies. C is a detection fix, which ranks below A, and it needs the user's approval.
 - **Previous examples:** `isFields` in `runner/sdk-helper/src/providers/codex-agents.ts`, added on branch `calummoore/sub-agent-no-activity-8j1p` beside the exported `yamlRecord`. `plans/follow-ups/worker-count-check-copies.md` records the same class for the check of a non-negative safe integer.
-- **Related:** `plans/follow-ups/worker-count-check-copies.md`, the same class for another small JSON check. Its option E keeps that check in `src/shared/`, so one module could hold both checks.
+- **Related:**
+  - `plans/follow-ups/worker-count-check-copies.md`, the same class for another small JSON check. Its option E keeps that check in `src/shared/`, so one module could hold both checks.
+  - `plans/follow-ups/merge-queue-save-body-reader.md` and `plans/follow-ups/dev-model-routes-skip-choice-rules.md` add readers to `src/shared/`. They need a JSON object check, so they can use the shared check of A, or add one more copy if they land first.
 - **Recommendation:** A. One module in `src/shared/` serves the Worker, the app, and the helper, which already import other shared readers from there.
 - **Action:** fix after merge, apply A, because nearly all copies are on `origin/main`, outside the change that found them.

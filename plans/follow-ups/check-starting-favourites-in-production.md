@@ -12,6 +12,6 @@
   - The production value starts with the app default, Opus 5.5 High. Opus 5.5 Max, Sonnet 5.5 Medium, GPT-6.2 Sol High, and GPT-6.2 Astra Medium follow, all with fast mode off.
   - A missing or bad value, or a list with no entry that remains, gives only the app default `CONDUCTIVE_DEFAULT_CHOICE`, with the warning `starting_favourites_fallback`. A left-out entry logs `starting_favourite_skipped`.
 - **Task:** On `conductive.build`, sign in with an account that never changed its favourites. Open the model menu of a session. Check that it lists the five starting favourites above, in that order, with All models after them. Check the Worker logs for `starting_favourite_skipped` and `starting_favourites_fallback`.
-- **Impact if no action:** A mismatch between the setting and the production model list can give every such account fewer favourites, or only the app default, with no one noticing.
+- **Impact if no action:** A mismatch between the setting and the production model list can give every such account fewer favourites, or only the app default, with no one noticing. The starting favourites also choose the restack model of a queuer who saved no merge queue model, no default, and no favourites, when no login serves the agent of the app default (`restackFavourites` in `worker/merge-queue/fix-choice.ts`).
 - **Needs:** The merged and deployed change, and an account on `conductive.build` that never saved favourites.
 - **Done when:** The menu shows the five starting favourites, and the logs hold neither warning for the account read.

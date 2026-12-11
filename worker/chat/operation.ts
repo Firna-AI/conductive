@@ -1,8 +1,6 @@
-import type { User } from '../../src/shared/api'
-import type { MergeQueueBranchLabel } from '../../src/shared/generated/MergeQueueBranchLabel'
 import type { QueueFixRequest } from '../merge-queue/fix-contracts'
 import type { WorkspaceEventEnvelope } from './workspace-events'
-import { acceptQueueFix } from './queue-fix'
+import { acceptQueueFix, type QueueFixReads } from './queue-fix'
 import { SessionLogins } from './session-login'
 import type { ChatStore, ChatTransaction } from './store'
 import type { ChatDependencies } from './types'
@@ -36,11 +34,7 @@ export class ChatOperation {
     return this.store.change(this.workspaceId, work, this.publish)
   }
 
-  acceptQueueFix(
-    fix: QueueFixRequest,
-    authorize: () => Promise<User>,
-    baseLabel: () => Promise<MergeQueueBranchLabel>,
-  ) {
-    return acceptQueueFix(this, fix, authorize, baseLabel, this.dependencies)
+  acceptQueueFix(fix: QueueFixRequest, reads: QueueFixReads) {
+    return acceptQueueFix(this, fix, reads, this.dependencies)
   }
 }

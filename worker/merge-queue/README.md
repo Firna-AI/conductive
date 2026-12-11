@@ -104,9 +104,24 @@ A caller gives the queue an ID for one restack and the commits that the
 prompt needs. The coordinator saves the request and runs it on its alarm.
 It uses the same message ID on each attempt. Before it sends, it checks
 the entry and the queuer's current access. It retries a wait for a turn,
-an open session, an agent login, or a GitHub sign-in without a deadline.
-The workspace saves the message with its receipt, then the normal
-accepted-message path resumes the cloud computer when necessary.
+an agent login, or a GitHub sign-in without a deadline.
+Each restack turn starts a new session of the queuer. Its first
+`session.updated` already holds the title `Restack #<number>`.
+[The restack choice](fix-choice.ts) gives its model: the queuer's merge
+queue model, then the queuer's saved default with its fast mode, then the
+app default with fast mode off. The session runs on the queuer's default
+login for the agent of that model. Without such a login, a saved merge
+queue model or saved default makes the turn wait with `agent-login`. The
+app default instead gives way to the first favourite of the queuer whose
+agent has such a login, with fast mode off. The favourites are the saved
+favourites, else the starting favourites, in their order. A favourite
+whose model the model list does not hold does not count, because the
+model menu leaves it out. Without such a favourite, the turn waits with
+`agent-login`. The workspace saves the new session, the message, and its
+receipt in one transaction, then the normal accepted-message path resumes
+the cloud computer when necessary. The queue no longer waits with
+`open-session`. Its readers keep the value, because a saved entry or a
+workspace object of the previous Worker can still give it.
 
 The workspace reports the final state of the turn from its own alarm.
 The coordinator saves the result under the restack ID. The next step
@@ -138,6 +153,10 @@ check, and a merge through the app routes and a fake GitHub server.
 - [Base resets](leave-base.ts) check member access and reset a base on leave.
 - [Fix turns](fix-turns.ts) save restack requests, waits, and turn results
   in the queue's sequence.
+- [The restack choice](fix-choice.ts) reads the model of the session of a
+  restack turn, whether the queuer saved it, and the favourites of the
+  queuer. [Queue fix admission](../chat/queue-fix.ts) picks the model and
+  the login, and starts that session in the workspace's chat sequence.
 - [Fix reports](fix-report.ts) deliver the workspace's saved turn results
   and keep failed deliveries for its next alarm.
 - [Queue reads](read.ts) project the list entries and bar state.

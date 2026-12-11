@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-08, from the branch `calummoore/chat-title-rename`, where several agents ran tests, a mockup build, and Chrome on one machine at the same time.
-- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, `worker/lifecycle/image-lease-builds.test.ts`, and `worker/lifecycle/restore-watch.test.ts:106`.
+- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, `worker/lifecycle/image-lease-builds.test.ts`, `worker/lifecycle/restore-watch.test.ts:106`, and `worker/chat/integration/workspace-turn-retry-times.test.ts:24`.
 - **Reason:** The original branch changed none of the first five tests. Each passed alone and in two complete gate runs.
 
 - **Source:** Implementation. **Category:** Test.
@@ -291,6 +291,7 @@
   retention", timed out once. It passed on a rerun and alone. The branch
   had changed that test file, so a slower test is a possible cause too.
   Machine load is suspected, and the cause is unknown.
+- On 11 December 2026, the branch `calummoore/merge-queue-session-selection-zaeq` ran the 326 Vitest files under `worker/merge-queue/`, `worker/chat/`, and `worker/app-api/` on 4 CPUs, at a load average near 4. Both cases of `worker/chat/integration/workspace-turn-retry-times.test.ts`, "keeps the committed turn-end idle time when a pre-replay resend disconnects: false" and ": true", failed with "Test timed out in 15000ms." The other 984 tests passed. The branch did not change that file. The file then passed alone three times, 2 of 2 each time, in about 2 s for each case. Machine load is suspected, and the cause is unknown.
 - **Problem:** These tests depend on wall-clock time limits, so a busy machine can fail them with no defect in the code.
 - **Impact if no action:** A slow CI runner or a busy developer machine can fail the gate now and then, and a person must rerun it.
 - **Root question:** How do these tests stay correct on a slow or busy machine?

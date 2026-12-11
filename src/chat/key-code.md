@@ -312,7 +312,9 @@ is relative to `src/chat/`, the folder of this guide.
   as [Model favourites](../../docs/protocol/model-favourites.md#the-model-menu)
   gives them: the favourites that the picker offers, All models with the
   models of each agent, Effort with the efforts of the model, and Fast.
-  With no favourite to show, the menu starts with All models. The rows name no menu component, so
+  With no favourite to show, the menu starts with All models. A picker
+  that follows another choice, such as the merge queue model while it
+  follows the default, marks no row and shows no Effort and no Fast. The rows name no menu component, so
   each model picker can draw them. `components/model-menu.ts` draws them as
   the entries of `ui/Menu.tsx` for the picker of a session, and
   `../shell/ui/ModelPicker.tsx` as the entries of the shell menu.
