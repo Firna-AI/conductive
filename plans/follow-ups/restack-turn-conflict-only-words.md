@@ -40,7 +40,6 @@
 - **Wider fix:** None. The `documentation` skill already requires each description to agree with the rule in its home. These places were left behind when decision 319 A replaced 319 B.
 - **Previous examples:** The Preferences helper in `src/ui/components/settings/mergeQueueModelCopy.ts`, the guide `src/marketing/docs/pull-requests.md`, and some mockup texts said that a conflict starts the restack session. The review of branch `calummoore/merge-queue-session-selection-zaeq` fixed them.
 - **Related:**
-  - `plans/follow-ups/restack-waits-on-app-default-login.md`: same fact. Its stall starts at the first restack of any kind, because decision 319 A starts a turn for each restack. A reader of these old words would wrongly expect the stall only on a conflict.
   - `plans/follow-ups/token-wait-comments-say-merge-only.md`: same file. Both reword comments in `src/ui/components/workspace/queueModel.ts` and `src/ui/components/workspace/queueCopy.ts`, so one branch can take both.
 - **Recommendation:** A. It keeps the layout and the record of decision 321, and it fixes the trigger with small edits.
 - **Action:** fix after merge, apply A, because the change is wording only and keeps the behaviour, so it needs no decision.

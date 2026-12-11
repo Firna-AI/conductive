@@ -1,14 +1,18 @@
 import { expect } from 'vitest'
 
 import { readSessionResponse } from '../../src/chat/api/read-responses'
-import { ACCOUNT_PATHS } from '../../src/shared/account'
+import { ACCOUNT_PATHS, agentLoginPath } from '../../src/shared/account'
+import type { Agent } from '../../src/shared/generated/Agent'
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
+import type { RunnerEvent } from '../../src/shared/generated/RunnerEvent'
 import { sessionPaths, sessionsPath } from '../../src/shared/sessions'
 import { CLAUDE } from '../chat/harness.test-support'
+import { record } from '../chat/inputs'
 import {
   OUTER_ORG,
   OUTER_WORKSPACE,
 } from '../chat/integration/outer-seed.test-support'
+import type { OuterFakeRunner } from '../chat/integration/runner-socket.test-support'
 import { requireFeatureResult } from '../features/result'
 import { readMergeWorkspace } from '../github/merge-access'
 import { queueId } from './contracts'
@@ -18,6 +22,7 @@ import { queueBarState } from './read'
 import {
   restackMessages,
   sessionMessages,
+  sessionUpdates,
   workspaceSessions,
 } from './restack-sessions.test-support'
 
@@ -61,13 +66,16 @@ export async function fixFixture(bundle: string) {
       expect(response.status).toBe(201)
       return readSessionResponse(await response.json()).session
     }
-    /** Saves a model preference of the member, who queued the workspace. */
-    const saveMemberChoice = (path: string, choice: AgentChoice | null) =>
+    /** A request of the member, who queued the workspace. */
+    const asMember = (path: string, method: string, body: object = {}) =>
       f.request(path, {
-        method: 'PUT',
+        method,
         headers: { Cookie: f.cookies.memberCookie },
-        body: JSON.stringify({ choice }),
+        body: JSON.stringify(body),
       })
+    /** Saves a model preference of the member. */
+    const saveMemberChoice = (path: string, choice: AgentChoice | null) =>
+      asMember(path, 'PUT', { choice })
     return {
       ...f,
       queue,
@@ -88,9 +96,30 @@ export async function fixFixture(bundle: string) {
       /** Saves the default model of the member, for new workspaces. */
       defaultModel: (choice: AgentChoice) =>
         saveMemberChoice(ACCOUNT_PATHS.defaultModel, choice),
+      /** Saves the model favourites of the member. */
+      favourites: (favourites: readonly AgentChoice[]) =>
+        asMember(ACCOUNT_PATHS.favourites, 'PUT', { favourites }),
+      /** Removes each agent login of the member. */
+      removeLogins: async () => {
+        for (const agent of ['claude', 'codex'] as const) {
+          const removed = await asMember(agentLoginPath(agent), 'DELETE')
+          expect(removed.status).toBe(204)
+        }
+      },
+      /** Saves an API key login of the member for `agent`. */
+      saveLogin: async (agent: Agent) => {
+        const saved = await asMember(agentLoginPath(agent), 'PUT', {
+          agent,
+          kind: 'api-key',
+          secret: `member-${agent}-key`,
+        })
+        expect(saved.status).toBe(200)
+      },
       sessions: () => workspaceSessions(f.request, OUTER_WORKSPACE),
       messages: (sessionId: string) =>
         sessionMessages(f.request, OUTER_WORKSPACE, sessionId),
+      sessionUpdates: (sessionId: string) =>
+        sessionUpdates(f.request, OUTER_WORKSPACE, sessionId),
       restacks: () => restackMessages(f.request, OUTER_WORKSPACE),
       bar: async () =>
         queueBarState(
@@ -102,4 +131,41 @@ export async function fixFixture(bundle: string) {
     await f.dispose()
     throw error
   }
+}
+
+/** The runner sends the event, and its inbox waits for the confirm. */
+async function confirmed(runner: OuterFakeRunner, event: RunnerEvent) {
+  const { eventNumber } = runner.emit(event)
+  for (;;) {
+    const reply = record(await runner.inbox.next())
+    if (reply.type === 'confirm' && reply.throughEventNumber === eventNumber)
+      return
+  }
+}
+
+/** The runner starts a turn, and the workspace confirms the event. */
+export function startTurn(
+  runner: OuterFakeRunner,
+  turn: Omit<Extract<RunnerEvent, { type: 'turn.started' }>, 'type'>,
+) {
+  return confirmed(runner, { type: 'turn.started', ...turn })
+}
+
+/** The runner finishes a turn, and the workspace confirms the event. */
+export function finishTurn(
+  runner: OuterFakeRunner,
+  sessionId: string,
+  turnId: string,
+  messageIds: string[],
+) {
+  return confirmed(runner, {
+    type: 'turn.completed',
+    sessionId,
+    turnId,
+    state: 'finished',
+    durationMs: 1,
+    files: [],
+    omittedFileCount: 0,
+    userMessageIds: messageIds,
+  })
 }

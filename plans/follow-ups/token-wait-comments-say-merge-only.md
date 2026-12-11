@@ -40,6 +40,5 @@
 - **Previous examples:** `plans/follow-ups/view-switch-comment-names-markdown-only.md`: a comment that names one case of a value that covers more cases.
 - **Related:**
   - `plans/follow-ups/restack-turn-conflict-only-words.md`: same files. Both reword comments in `src/ui/components/workspace/queueModel.ts` and `src/ui/components/workspace/queueCopy.ts`, so one branch can take both.
-  - `plans/follow-ups/restack-waits-on-app-default-login.md`: same file. Its options C, E, and F change the `agent-login` line in `src/ui/components/workspace/queueCopy.ts`, and C and F change the queue line model that B here changes.
 - **Recommendation:** A. The text and the behaviour are right, so five comment edits fix the defect with no risk.
 - **Action:** fix after merge, apply A, because the change is to comments only and keeps the behaviour.

@@ -102,6 +102,9 @@ restack turn of the merge queue a session and a model of its own, as
 - When a save fails, the picker keeps the saved choice, and an error shows
   under it, as for [the choice](#the-choice).
 - "Same as default model" follows the saved default at each restack turn.
+  Without a saved default, it follows the default choice of the app, or a
+  favourite when no login of the member serves the agent of that choice,
+  as [Restack turns](merge-queue-stack.md#restack-turns) says.
   A saved merge queue model does not change the saved default, and a
   change of the saved default does not change a saved merge queue model.
 - The account response of the Worker gives the saved merge queue model as

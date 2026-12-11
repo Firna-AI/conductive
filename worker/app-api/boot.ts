@@ -29,7 +29,7 @@ import { encrypt } from '../security/crypto'
 import type { RequestContext } from '../security/gate'
 import {
   accountDefault,
-  accountFavourites,
+  accountFavouriteList,
   accountLogins,
   accountNewWorkspaceView,
   removeAccountLogin,
@@ -51,7 +51,6 @@ import {
 import {
   configuredDefaultChoice,
   configuredModels,
-  configuredStartingFavourites,
   modelChoice,
 } from './models'
 import { accountShortcuts, saveAccountShortcuts } from './shortcuts-data'
@@ -78,9 +77,7 @@ export async function bootRoute(
           (await accountDefault(env.DB, userId)) ??
           configuredDefaultChoice(env),
         mergeQueueChoice: await accountMergeQueueChoice(env.DB, userId),
-        favourites:
-          (await accountFavourites(env.DB, userId)) ??
-          configuredStartingFavourites(env),
+        favourites: await accountFavouriteList(env, userId),
         agentLogins: await accountLogins(env.DB, userId, () =>
           configuredModels(env),
         ),

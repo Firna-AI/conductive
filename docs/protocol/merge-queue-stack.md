@@ -123,24 +123,6 @@ merge.
   queuer is the starter of that session.
 - Reason: the queuer then chooses the model of the turn, and the restack
   prompt does not join an unrelated chat.
-- The new session has the title `Restack #<number>`, with the number of the
-  pull request of the entry. Reason: members then see why the session
-  exists. An automatic title from the fixed prompt says less.
-- The new session opens at the end of the tab row. It does not take the
-  shown tab, as [The tab row](tab-row.md) says for a session that another
-  member starts.
-- The new session takes the merge queue model of the queuer, with its
-  effort and its fast mode, as
-  [The merge queue model](create-a-workspace-preference.md#the-merge-queue-model)
-  says. Without a saved merge queue model, it takes the saved default of
-  the queuer, with its effort and its fast mode. Without a saved default,
-  it takes the default choice of the app.
-- The new session runs on the default login of the queuer for the agent of
-  its model, as [The default login](org-logins.md#the-default-login) says.
-  The turn spends that login, as each message does.
-- When no login serves the queuer for that agent, the queue waits for an
-  agent login. It does not switch to another model. Reason: a quiet switch
-  would ignore the choice of the queuer.
 - These ways were rejected (restack model decision 1):
   - The newest open session of the workspace, with its model. The model
     then depends on which session is newest, and the prompt joins an
@@ -155,6 +137,69 @@ merge.
     more choice, and the queue entries need a migration.
 - One reused session in each workspace for every restack was left out,
   because the user asked for a new session for each restack.
+- The new session has the title `Restack #<number>`, with the number of the
+  pull request of the entry (restack model decision 2 A). The first
+  `session.updated` of the session already holds this title. So the tab
+  never shows "Untitled" for it.
+- This title is an exception to the rule that a new session has no title,
+  as [Sessions](agents-and-sessions.md#sessions) says. Reason: members then
+  see why the session exists. An automatic title from the fixed prompt
+  says less.
+- These ways were rejected (restack model decision 2):
+  - The automatic title from the first message, as for each other
+    session. It gives a poor title.
+  - Automatic titles, with a separate mark on the tab of each session that
+    the queue starts. It needs stored data and a new design.
+  - `Restack #<number>` as the first line of the restack prompt, so that
+    the automatic title gives it. The chat then shows one more line, and
+    the title depends on the prompt.
+  - The exception in the naming rules alone, with a first
+    `session.updated` that has no title. The tab can then show "Untitled"
+    for a moment.
+- The new session opens at the end of the tab row. It does not take the
+  shown tab, as [The tab row](tab-row.md) says for a session that another
+  member starts.
+- The new session takes the merge queue model of the queuer, with its
+  effort and its fast mode, as
+  [The merge queue model](create-a-workspace-preference.md#the-merge-queue-model)
+  says. Without a saved merge queue model, it takes the saved default of
+  the queuer, with its effort and its fast mode. Without a saved default,
+  it takes the default choice of the app when a login serves the queuer
+  for its agent.
+- The new session runs on the default login of the queuer for the agent of
+  its model, as [The default login](org-logins.md#the-default-login) says.
+  The turn spends that login, as each message does.
+- The queuer can have no saved merge queue model and no saved default, and
+  no login that serves the agent of the default choice of the app. Then
+  the new session takes the first favourite of the queuer whose agent has
+  a login that serves the queuer (restack model decision 3 B). The
+  favourites are the saved favourites, or the starting favourites when the
+  queuer saved none, in their order. The session skips a favourite whose
+  model the model list of the app does not hold, as
+  [the model menu](model-favourites.md#the-model-menu) hides it. It does
+  not apply the model list of an endpoint login.
+- The session takes the model and the effort of that favourite, with fast
+  mode off. Reason: the queuer did not choose this model. The default
+  choice of the app also has fast mode off.
+- With no such favourite, the queue waits for an agent login.
+- Reason: a member who chose no model made no choice that a switch would
+  ignore. The restacks of such a member then go on.
+- When no login serves the queuer for the agent of a saved merge queue
+  model or a saved default, the queue waits for an agent login. It does
+  not switch to another model. Reason: a quiet switch would ignore the
+  choice of the queuer.
+- These ways were rejected (restack model decision 3):
+  - A wait in each case, with a note in the docs that the member must
+    pick a merge queue model. Each such member then meets the wait first.
+  - A wait whose line names the agent, from an agent that the queue keeps
+    or reads. It needs stored data or a new field, and the queue still
+    waits.
+  - One effective default for each start without a choice of the member,
+    such as New workspace and "+". It changes the rule of the default
+    choice of the app for each of those starts.
+  - A restack that waits for a member to press Resolve conflicts, with the
+    model of that member. It changes the restack turn as the queuer
+    (decision 319 A) and the turn with no click (decision 321).
 - The queue sends a restack turn only while no session of the workspace
   runs a turn. Reason: two agents on one branch at once clash in the same
   working copy.

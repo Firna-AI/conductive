@@ -14,7 +14,9 @@ one decision of the change that adds fast mode. Its plan keeps these
 records while the change is open. Its pull request keeps them after the
 merge. An own endpoint decision number names a decision of the change that
 adds the own endpoint logins, as [Tokens and secrets](tokens-and-secrets.md)
-says. The [mockup catalogue](../mockups/catalogue.md) draws the switch at
+says. A restack model decision number names a decision of the change that
+gives each restack turn of the merge queue a session and a model of its
+own, as [Merge queue: the GitHub stack](merge-queue-stack.md) says. The [mockup catalogue](../mockups/catalogue.md) draws the switch at
 `app/fast-mode`, in `app/new-workspace`, and in `app/account/preferences`.
 
 ## Terms
@@ -130,6 +132,11 @@ says. The [mockup catalogue](../mockups/catalogue.md) draws the switch at
   Without a saved merge queue model, it starts with the fast mode of the
   saved default, as an automation does, as
   [Restack turns](merge-queue-stack.md#restack-turns) says.
+- When the queuer saved neither and no login serves the agent of the
+  default choice of the app, the session can take a favourite of the
+  queuer in its place, as Restack turns says. It then starts with fast
+  mode off, also when the favourite has fast mode on (restack model
+  decision 3 B). Reason: the queuer did not choose this model.
 - An automation keeps fast mode in its choice, as
   [An automation](automations.md#an-automation) says. Reason: each choice holds fast
   mode, and an automation keeps a choice.

@@ -16,8 +16,8 @@ import { requireFeatureResult } from '../features/result'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { recordRunningEnvironment } from '../lifecycle/start-environment'
 import { encrypt } from '../security/crypto'
-import { fixFixture } from './fix.test-support'
-import { FAST_CLAUDE, queueBundle } from './queue.test-support'
+import { finishTurn, fixFixture, startTurn } from './fix.test-support'
+import { FAST_CLAUDE, FAST_CODEX, queueBundle } from './queue.test-support'
 
 let bundle: string
 let f: Awaited<ReturnType<typeof fixFixture>>
@@ -54,14 +54,6 @@ it('stores the masked restack label and uses a numbered pull request ref', async
   )
 })
 
-async function confirm(runner: OuterFakeRunner, eventNumber: number) {
-  for (;;) {
-    const reply = record(await runner.inbox.next())
-    if (reply.type === 'confirm' && reply.throughEventNumber === eventNumber)
-      return
-  }
-}
-
 it('waits for a running turn, then sends each restack turn as the queuer in a new session with the merge queue model and its fast mode', async () => {
   const old = await f.session()
   const actor = f.actor()
@@ -91,8 +83,7 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
     const command = record(await runner.inbox.next())
     expect(command.type).toBe('turn')
     const turnId = string(command.turnId)
-    const started = runner.emit({
-      type: 'turn.started',
+    await startTurn(runner, {
       sessionId: old.id,
       turnId,
       senderId: 'owner',
@@ -100,7 +91,6 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
       startedAt: old.createdAt,
       messageIds: ['older-message'],
     })
-    await confirm(runner, started.eventNumber)
     const pending = await f.start()
     await f.queue.advanceStartAlarm(old.createdAt + 24 * 60 * 60 * 1000)
     expect(await f.bar()).toMatchObject({
@@ -108,17 +98,7 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
       wait: 'active-turn',
     })
     expect((await f.sessions()).map(({ id }) => id)).toEqual([old.id])
-    const finished = runner.emit({
-      type: 'turn.completed',
-      sessionId: old.id,
-      turnId,
-      state: 'finished',
-      durationMs: 1,
-      files: [],
-      omittedFileCount: 0,
-      userMessageIds: ['older-message'],
-    })
-    await confirm(runner, finished.eventNumber)
+    await finishTurn(runner, old.id, turnId, ['older-message'])
     await f.queue.advanceStartAlarm()
     const sent = await f.start()
     expect(sent.state).toBe('sent')
@@ -134,6 +114,9 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
       startedBy: { id: 'member' },
       login: { type: 'personal', userId: 'member' },
     })
+    // The first update already holds the title, so no tab shows "Untitled".
+    const [created] = await f.sessionUpdates(restack.id)
+    expect(created?.title).toBe('Restack #2')
     expect(await runner.waitForTurn(sent.turnId)).toMatchObject({
       sessionId: restack.id,
       message: { id: pending.messageId, choice, sender: { id: 'member' } },
@@ -161,8 +144,7 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
     expect((await f.messages(old.id)).map(({ id }) => id)).toEqual([
       'older-message',
     ])
-    const fixStarted = runner.emit({
-      type: 'turn.started',
+    await startTurn(runner, {
       sessionId: restack.id,
       turnId: sent.turnId,
       senderId: 'member',
@@ -170,18 +152,7 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
       startedAt: restack.createdAt,
       messageIds: [pending.messageId],
     })
-    await confirm(runner, fixStarted.eventNumber)
-    const fixFinished = runner.emit({
-      type: 'turn.completed',
-      sessionId: restack.id,
-      turnId: sent.turnId,
-      state: 'finished',
-      durationMs: 1,
-      files: [],
-      omittedFileCount: 0,
-      userMessageIds: [pending.messageId],
-    })
-    await confirm(runner, fixFinished.eventNumber)
+    await finishTurn(runner, restack.id, sent.turnId, [pending.messageId])
     await actor.advanceStartAlarm()
     expect(await f.start()).toMatchObject({
       state: 'ended',
@@ -207,16 +178,22 @@ it('waits for a running turn, then sends each restack turn as the queuer in a ne
   }
 })
 
-it('needs no open session, waits for a login for the agent of the merge queue model, and after a clear takes the saved default with its fast mode', async () => {
+it('needs no open session, waits for a login for the agent of a saved merge queue model or saved default with no switch to a favourite, then takes the saved default with its fast mode', async () => {
   const closed = await f.session({ ...CLAUDE, model: 'test-claude-closed' })
   expect((await f.close(closed.id)).status).toBe(200)
+  // A login of the member serves this favourite, so a switch could send.
+  expect((await f.favourites([FAST_CLAUDE])).status).toBe(200)
   expect((await f.defaultModel(FAST_CLAUDE)).status).toBe(200)
   expect((await f.mergeQueueModel(CODEX)).status).toBe(200)
   const pending = await f.start()
   await f.queue.advanceStartAlarm()
   expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
-  expect((await f.sessions()).map(({ id }) => id)).toEqual([closed.id])
   expect((await f.mergeQueueModel(null)).status).toBe(200)
+  expect((await f.defaultModel(CODEX)).status).toBe(200)
+  await f.queue.advanceStartAlarm()
+  expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
+  expect((await f.sessions()).map(({ id }) => id)).toEqual([closed.id])
+  expect((await f.defaultModel(FAST_CLAUDE)).status).toBe(200)
   await f.queue.advanceStartAlarm()
   expect(await f.start()).toMatchObject({
     state: 'sent',
@@ -235,6 +212,35 @@ it('needs no open session, waits for a login for the agent of the merge queue mo
     { id: pending.messageId, sender: { id: 'member' }, choice: FAST_CLAUDE },
   ])
   expect(await f.messages(closed.id)).toEqual([])
+})
+
+it('takes the first favourite that the model menu shows and a login of the queuer serves, with fast mode off, when the queuer saved no model and no login serves the app default', async () => {
+  // The menu hides a favourite whose model the model list does not hold.
+  const unlisted = { ...CODEX, model: 'test-codex-unlisted' }
+  const favourites = [FAST_CLAUDE, unlisted, FAST_CODEX, CODEX]
+  expect((await f.favourites(favourites)).status).toBe(200)
+  await f.removeLogins()
+  const pending = await f.start()
+  await f.queue.advanceStartAlarm()
+  expect(await f.bar()).toMatchObject({ state: 'waiting', wait: 'agent-login' })
+  expect(await f.sessions()).toEqual([])
+  // The app default is a Claude model, and the member connects only Codex.
+  await f.saveLogin('codex')
+  await f.queue.advanceStartAlarm()
+  expect(await f.start()).toMatchObject({
+    state: 'sent',
+    messageId: pending.messageId,
+  })
+  const choice = { ...FAST_CODEX, fast: false }
+  expect(await f.sessions()).toMatchObject([
+    {
+      title: 'Restack #2',
+      choice,
+      startedBy: { id: 'member' },
+      login: { type: 'personal', userId: 'member' },
+    },
+  ])
+  expect(await f.restacks()).toMatchObject([{ id: pending.messageId, choice }])
 })
 
 it('keeps the report after a failure and delivers it after workspace eviction', async () => {

@@ -16,6 +16,5 @@
 - **Left out:** A new length lint for Markdown, because it is a new gate that needs the user.
 - **Wider fix:** None.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/restack-waits-on-app-default-login.md`: same doc. Its options C, E, and F change the wait reasons of "The bar of a queued workspace" in this doc, so the split may come first.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A.

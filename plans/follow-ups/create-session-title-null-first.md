@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, outside the scope: the check of finding 7 found it for `create_session`, and the check of the follow-up items found the same steps for `create_workspace`.
-- **Location:** The `create_session` title at `worker/chat/tool-session-write.ts:146-163`. The first session title of a `create_workspace` call at `worker/chat/first-message.ts:140-157`. `createSession` at `worker/chat/sessions.ts:14-56`. The tests at `worker/tools/sessions.test.ts:54-60` and in `worker/tools/workspace-creation.test.ts`, which pass `firstSessionTitle`.
+- **Location:** The `create_session` title at `worker/chat/tool-session-write.ts:146-163`. The first session title of a `create_workspace` call at `worker/chat/first-message.ts:140-157`. `createSession` at `worker/chat/sessions.ts:18-61`. The tests at `worker/tools/sessions.test.ts:54-60` and in `worker/tools/workspace-creation.test.ts`, which pass `firstSessionTitle`.
 - **Reason:** The code of both agent tool calls was on `main` before the merge queue change, which did not touch it.
 
 - **Source:** Review. **Category:** Product bug.
@@ -12,21 +12,21 @@
   - **`create_workspace`:** the agent tool that starts a new workspace. It can give the title of the first session, as `docs/protocol/workspace-calls.md:85-89` says.
   - **`session.updated`:** the workspace event that carries the whole record of a session. Each open tab of the workspace applies it, and the history of the workspace keeps it.
 - **Background:**
-  - A new session has no title and shows "Untitled". A `create_session` call can give the new session a title, as `docs/protocol/agents-and-sessions.md:135-136` says. A `create_workspace` call can give its first session a title.
-  - `createSession` in `worker/chat/sessions.ts` saves each new session with `title: null` and emits a `session.updated`.
+  - A new session has no title and shows "Untitled". A `create_session` call can give the new session a title, as `docs/protocol/agents-and-sessions.md:138-139` says. A `create_workspace` call can give its first session a title.
+  - `createSession` in `worker/chat/sessions.ts` saves a new session and emits a `session.updated`. Its optional last parameter `title` sets the title before both. A caller that passes no title saves `title: null`.
+  - The restack session of the merge queue passes its title `Restack #<number>` to that parameter in `worker/chat/queue-fix.ts`, so its first `session.updated` already holds the title. Cal chose this on 11 December 2026. `worker/merge-queue/fix-turns.test.ts` asserts it with the stored history of the session.
   - For a call with a title, `worker/chat/tool-session-write.ts:146-163` and `worker/chat/first-message.ts:140-157` then set the title from `sessionTitleFrom`, save the session again, and emit a second `session.updated`.
 - **Problem:** A `create_session` call with a title, and a `create_workspace` call with a first session title, each give two `session.updated` events: the first with `title: null`, the second with the title. The history of the workspace keeps both.
 - **Impact if no action:** A tab that applies the first event can show "Untitled" for a moment, although the call named the session. Each replay of the history repeats the untitled record.
 - **Root question:** How does a session that starts with a title reach the tabs with its title in the first event?
 - **Options:**
-  - **A.** Let `createSession` take an optional title, and set it before its save and its event. Pass the title of each call, and drop the second save and event. In `worker/tools/sessions.test.ts` and `worker/tools/workspace-creation.test.ts`, assert that the first `session.updated` of a titled call holds the title. Effort: Small.
+  - **A.** Pass the title of each call to the `title` parameter of `createSession`, which sets it before its save and its event, and drop the second save and event. In `worker/tools/sessions.test.ts` and `worker/tools/workspace-creation.test.ts`, assert that the first `session.updated` of a titled call holds the title. Effort: Small.
   - **B.** Change nothing. The second event follows in the same transaction, so a tab shows "Untitled" only between two events. Effort: Small.
 - **Left out:** Hold back the event of `createSession` and emit it after the title, because every other caller of `createSession` then needs its own emit. Only the place where the title joins the record can change, so A and B are the only real approaches.
-- **Wider fix:** A. A title parameter of `createSession` serves every caller that starts a titled session, today `create_session`, `create_workspace`, and the restack session of the merge queue.
-- **Previous examples:** The restack session of the merge queue, which `worker/chat/queue-fix.ts:80-92` titles in the same two steps.
+- **Wider fix:** A. The `title` parameter of `createSession` serves every caller that starts a titled session. The restack session of the merge queue already uses it, and A moves `create_session` and `create_workspace` to it.
+- **Previous examples:** The restack session of the merge queue had the same two steps until 11 December 2026. It now passes its title to `createSession` in `worker/chat/queue-fix.ts`.
 - **Related:**
-  - `plans/follow-ups/restack-session-title-rule.md`: same cause. Its option E adds the title parameter of `createSession` for the restack session and for these calls, so one branch can fix both.
   - `plans/follow-ups/agent-tool-text-skips-secret-mask.md`: same code. It changes the name rule of the `create_session` title at `worker/chat/tool-session-write.ts:155-158`, the lines that this item moves.
-  - `plans/follow-ups/agent-named-workspace-first-session.md`: same cause, a null title at the start of a first session. The title parameter of A can carry the name that item gives the first session.
+  - `plans/follow-ups/agent-named-workspace-first-session.md`: same cause, a null title at the start of a first session. The `title` parameter of `createSession`, which A uses, can carry the name that item gives the first session.
 - **Recommendation:** A. The tabs and the history then hold one record with the title, at a small cost.
 - **Action:** fix after merge, apply A, because the code was on `main` before the merge queue change.

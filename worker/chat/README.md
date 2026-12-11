@@ -89,11 +89,16 @@ gives their rules.
   The [tools README](../tools/README.md#session-writes) gives its machine routes and resume behavior.
 - `writeMergeQueueFix(fix)` accepts a restack request from the merge queue.
   [Queue fix admission](queue-fix.ts) checks that no session runs a turn.
-  It then starts a new session of the queuer, titled `Restack #<number>`,
-  and stores an ordinary message from the queuer there. The session takes
+  It then starts a new session of the queuer, and stores an ordinary
+  message from the queuer there. The session has the title
+  `Restack #<number>` from its first `session.updated`. The session takes
   the model that [the restack choice](../merge-queue/fix-choice.ts) reads
   from D1 before the transaction, and the default login of the queuer for
   the agent of that model. Without such a login, the admission waits with
+  `agent-login` when the queuer saved the model. For the app default, it
+  takes the first favourite of the queuer whose agent has such a login,
+  with fast mode off, from the favourites that the restack choice also
+  reads before the transaction. Without such a favourite, it waits with
   `agent-login`. The receipt of the message ID makes a repeat return the
   same turn and start no second session. The turn's terminal transaction
   saves its report for the workspace alarm.

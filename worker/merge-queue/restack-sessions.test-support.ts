@@ -24,8 +24,8 @@ export async function workspaceSessions(request: Request, workspaceId: string) {
   return [...sessions, ...history]
 }
 
-/** The accepted messages of one session, oldest first. */
-export async function sessionMessages(
+/** The newest stored events of one session, oldest first. */
+async function sessionHistory(
   request: Request,
   workspaceId: string,
   sessionId: string,
@@ -34,8 +34,34 @@ export async function sessionMessages(
     chatHistoryPath(OUTER_ORG, workspaceId, sessionId),
   )
   expect(response.status).toBe(200)
-  return readNewestStoredEvents(await response.json()).envelopes.flatMap(
-    ({ event }) => (event?.type === 'message.accepted' ? [event.message] : []),
+  return readNewestStoredEvents(await response.json())
+}
+
+/** The accepted messages of one session, oldest first. */
+export async function sessionMessages(
+  request: Request,
+  workspaceId: string,
+  sessionId: string,
+) {
+  const { envelopes } = await sessionHistory(request, workspaceId, sessionId)
+  return envelopes.flatMap(({ event }) =>
+    event?.type === 'message.accepted' ? [event.message] : [],
+  )
+}
+
+/**
+ * Each record of one session that a stored `session.updated` gave, oldest
+ * first. The read checks that it holds the whole history of the session.
+ */
+export async function sessionUpdates(
+  request: Request,
+  workspaceId: string,
+  sessionId: string,
+) {
+  const history = await sessionHistory(request, workspaceId, sessionId)
+  expect(history.nextBeforeEventNumber).toBeNull()
+  return history.envelopes.flatMap(({ event }) =>
+    event?.type === 'session.updated' ? [event.session] : [],
   )
 }
 

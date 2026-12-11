@@ -105,6 +105,10 @@ View writes cannot change this branch.
   `saveAccountFavourites` in [`account-data.ts`](account-data.ts) read and
   save its JSON list. `configuredStartingFavourites` in [`models.ts`](models.ts)
   reads the deployment setting for an account without a saved list.
+  `accountFavouriteList` gives the list of the account reply: the saved
+  list, else the starting favourites. A restack turn of the merge queue
+  reads the same list when the queuer chose no model, as the
+  [merge queue backend](../merge-queue/README.md) says.
 - Account and org-login reads include additive `defaultLogins` entries for
   each current org and agent. [`default-agent-logins.ts`](default-agent-logins.ts)
   uses the common login access query and default order from `worker/chat/`.

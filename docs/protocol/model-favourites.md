@@ -58,6 +58,11 @@ change that adds the org logins, as
 - No key picks a favourite. An org has no favourites of its own.
 - The agent tools do not use the favourites. They keep their model list and
   the saved default, as [Models](create-call-lists.md#models) says.
+- A restack turn of the merge queue can take a favourite of the member who
+  queued the pull request, when that member chose no model and no login
+  serves the agent of the app default. It then takes the favourite with
+  fast mode off, as [Restack turns](merge-queue-stack.md#restack-turns)
+  says.
 
 ## The model menu
 

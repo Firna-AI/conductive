@@ -9,7 +9,7 @@ import { CapabilityWorkspace } from '../secrets/capability-workspace'
 import { QueueCoordinator } from './coordinator'
 import type { QueueLeave, QueueMemberAction, QueueScope } from './contracts'
 import { queueFixSender } from './fix-access'
-import { restackChoice } from './fix-choice'
+import { restackChoice, restackFavourites } from './fix-choice'
 import type {
   QueueFixAdmission,
   QueueFixEnd,
@@ -70,6 +70,7 @@ export class MergeQueueWorkspace extends CapabilityWorkspace {
         return operation.acceptQueueFix(fix, {
           sender: () => queueFixSender(this.env.DB, fix),
           choice: () => restackChoice(this.env, fix.entry.queuerUserId),
+          favourites: () => restackFavourites(this.env, fix.entry.queuerUserId),
           baseLabel: async () => {
             const labels = await githubBranchLabels(this.env, {
               id: fix.entry.workspaceId,

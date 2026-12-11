@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto'
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import { mergeQueuePaths } from '../../src/shared/merge-queue'
-import { CLAUDE } from '../chat/harness.test-support'
+import { CLAUDE, CODEX } from '../chat/harness.test-support'
 import {
   OUTER_MACHINE_ORIGIN,
   outerWorkerBundle,
@@ -39,6 +39,18 @@ export const FAST_CLAUDE: AgentChoice = {
   agent: 'claude',
   model: 'test-claude-fast',
   effort: 'medium',
+  fast: true,
+}
+
+/**
+ * A Codex choice with fast mode on, for a favourite. The model list of
+ * `queueFixture` marks its model for fast mode, so a save keeps fast mode.
+ * The list also holds the model of `CODEX`.
+ */
+export const FAST_CODEX: AgentChoice = {
+  agent: 'codex',
+  model: 'test-codex-fast',
+  effort: 'high',
   fast: true,
 }
 
@@ -96,6 +108,12 @@ export async function queueFixture(bundle: string, privateKey?: string) {
           label: 'Test Claude fast',
           efforts: [FAST_CLAUDE.effort],
         },
+        {
+          ...FAST_CODEX,
+          label: 'Test Codex fast',
+          efforts: [FAST_CODEX.effort],
+        },
+        { ...CODEX, label: 'Test Codex', efforts: [CODEX.effort] },
       ]),
       GITHUB_APP_PRIVATE_KEY: privateKey,
       GITHUB_WEBHOOK_SECRET: QUEUE_WEBHOOK_SECRET,

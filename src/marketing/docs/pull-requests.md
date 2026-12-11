@@ -220,7 +220,9 @@ The turn runs in a new session named after the pull request, such as **Restack #
 The session opens at the end of the tab row, and the tab that you read stays shown.
 It uses the **Merge queue** model of the member who added the pull request.
 It runs on that member's personal or org login for the agent of that model.
-Without such a login, the queue waits until one serves that member.
+Suppose that member kept **Same as default model** and never changed **Model and effort** in **New workspaces**.
+If no login serves them for the agent of Conductive's default model, the turn uses their first favourite whose agent has a login that serves them, with **Fast** off.
+Otherwise, without a login for the agent of the model, the queue waits until one serves that member.
 The queue also waits while a turn runs in any session of the workspace.
 If the turn leaves a conflict, select **Resolve conflicts** or remove the pull request from the queue.
 

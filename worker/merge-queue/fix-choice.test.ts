@@ -12,7 +12,7 @@ beforeAll(async () => {
 })
 afterAll(async () => harness.dispose())
 
-it('takes the merge queue model, then the saved default with its fast mode, then the app default without fast mode', async () => {
+it('takes the merge queue model, then the saved default with its fast mode, then the app default without fast mode, which only it marks as not saved', async () => {
   harness.env.CONDUCTIVE_MODELS = JSON.stringify([
     { agent: 'claude', model: 'app', label: 'App', efforts: ['high'] },
     {
@@ -42,10 +42,8 @@ it('takes the merge queue model, then the saved default with its fast mode, then
   }
   const choice = () => restackChoice(harness.env, session.user.id)
   expect(await choice()).toEqual({
-    agent: 'claude',
-    model: 'app',
-    effort: 'high',
-    fast: false,
+    choice: { agent: 'claude', model: 'app', effort: 'high', fast: false },
+    saved: false,
   })
   const savedDefault: AgentChoice = {
     agent: 'codex',
@@ -54,7 +52,7 @@ it('takes the merge queue model, then the saved default with its fast mode, then
     fast: true,
   }
   await save(ACCOUNT_PATHS.defaultModel, savedDefault)
-  expect(await choice()).toEqual(savedDefault)
+  expect(await choice()).toEqual({ choice: savedDefault, saved: true })
   const mergeQueue: AgentChoice = {
     agent: 'claude',
     model: 'queue',
@@ -62,7 +60,7 @@ it('takes the merge queue model, then the saved default with its fast mode, then
     fast: false,
   }
   await save(ACCOUNT_PATHS.mergeQueueModel, mergeQueue)
-  expect(await choice()).toEqual(mergeQueue)
+  expect(await choice()).toEqual({ choice: mergeQueue, saved: true })
   await save(ACCOUNT_PATHS.mergeQueueModel, null)
-  expect(await choice()).toEqual(savedDefault)
+  expect(await choice()).toEqual({ choice: savedDefault, saved: true })
 })
