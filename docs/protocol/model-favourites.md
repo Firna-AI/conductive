@@ -1,5 +1,7 @@
 # Model favourites
 
+Status: the picker of the merge queue model and its "Same as default model" row are not built yet. [Milestone 4: Preferences UI](../../plans/merge-queue-restack-model.md#milestone-4-preferences-ui) builds them.
+
 This doc holds the requirements and the decisions in force for model
 favourites: the full choices that the model menu lists first. It covers
 the rows and the marks of the menu, All models, the hidden favourites, the
@@ -26,8 +28,8 @@ change that adds the org logins, as
 - **Favourite:** a choice that a member keeps for the model menu: a model
   with its agent, an effort, and fast mode.
 - **Model menu:** the menu that a model picker opens.
-- **Saved default:** the choice of Model and effort on the Preferences tab.
-  New workspace and "+" start from it.
+- **Saved default:** the choice of Model and effort in the New workspaces
+  section of the Preferences tab. New workspace and "+" start from it.
 - **App default:** the default choice of the deployment, in
   `CONDUCTIVE_DEFAULT_CHOICE`, for a member without a saved default.
 - **Starting favourites:** the favourites of an account that never saved
@@ -62,10 +64,14 @@ change that adds the org logins, as
 ## The model menu
 
 - Each model picker of the app opens the model menu with favourites: the
-  composer of a session, New workspace as a page and as a dialog, Model and
-  effort on the Preferences tab, and the prompt of an automation. The
-  pickers of the [Favourites section](#the-favourites-section) are the one
-  exception.
+  composer of a session, New workspace as a page and as a dialog, both
+  pickers of Model and effort on the Preferences tab, and the prompt of an
+  automation. The pickers of the
+  [Favourites section](#the-favourites-section) are the one exception.
+- The menu of the merge queue model starts with one more row, "Same as
+  default model", as
+  [The merge queue model](create-a-workspace-preference.md#the-merge-queue-model)
+  says.
 - The menu shows these rows, in this order:
   - Each favourite that the menu shows, in the order of the favourites,
     with no heading.
@@ -119,8 +125,8 @@ change that adds the org logins, as
 - Reason: the phone layout has no room for a submenu beside the menu.
 - In the phone layout, each model picker opens its menu beside the picker,
   also the pickers of New workspace, of the default of new workspaces, of
-  an automation, and of the Favourites rows (model favourites decision
-  5 B). Each other shell menu, such as Restart, opens as a sheet. Reason:
+  the merge queue model, of an automation, and of the Favourites rows
+  (model favourites decision 5 B). Each other shell menu, such as Restart, opens as a sheet. Reason:
   each model picker then opens in one way. A sheet for these pickers was
   rejected, because the session picker would still open its menu beside
   it.

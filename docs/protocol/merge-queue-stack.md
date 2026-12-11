@@ -5,7 +5,11 @@ requirements and the decisions in force for the GitHub stack of a queue,
 its restacks, the restack turns, and the re-order of a queue. The terms are
 those of [Merge queue](merge-queue.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
-says.
+says. A restack model decision number, such as restack model decision 1,
+names the dated record of one decision of the change that gives each
+restack turn a session and a model of its own. Its plan keeps these
+records while the change is open. Its pull request keeps them after the
+merge.
 
 ## The GitHub stack
 
@@ -111,17 +115,57 @@ says.
 
 ## Restack turns
 
-- The queue sends each restack turn as a message of the queuer, to the
-  newest open session of the workspace (decision 314). The message follows
-  each rule of a message, and the chat shows it as a message of the
+- The queue sends each restack turn as a message of the queuer (decision
+  314). The message follows each rule of a message, and the chat shows it
+  as a message of the queuer.
+- Each restack turn goes to a new session of the workspace, which the queue
+  starts in the name of the queuer (restack model decision 1 E). So the
+  queuer is the starter of that session.
+- Reason: the queuer then chooses the model of the turn, and the restack
+  prompt does not join an unrelated chat.
+- The new session has the title `Restack #<number>`, with the number of the
+  pull request of the entry. Reason: members then see why the session
+  exists. An automatic title from the fixed prompt says less.
+- The new session opens at the end of the tab row. It does not take the
+  shown tab, as [The tab row](tab-row.md) says for a session that another
+  member starts.
+- The new session takes the merge queue model of the queuer, with its
+  effort and its fast mode, as
+  [The merge queue model](create-a-workspace-preference.md#the-merge-queue-model)
+  says. Without a saved merge queue model, it takes the saved default of
+  the queuer, with its effort and its fast mode. Without a saved default,
+  it takes the default choice of the app.
+- The new session runs on the default login of the queuer for the agent of
+  its model, as [The default login](org-logins.md#the-default-login) says.
+  The turn runs on that login, as each message does, not on a quota of the
   queuer.
-- The queue sends it only while no session of the workspace runs a turn.
-  Reason: a message during a turn joins that turn, and pushes as the sender
-  of that turn.
+- When no login serves the queuer for that agent, the queue waits for an
+  agent login. It does not switch to another model. Reason: a quiet switch
+  would ignore the choice of the queuer.
+- These ways were rejected (restack model decision 1):
+  - The newest open session of the workspace, with its model. The model
+    then depends on which session is newest, and the prompt joins an
+    unrelated chat.
+  - A new session with the saved default of the queuer, and no choice of
+    its own. The user wants a model for restacks other than the default
+    model.
+  - A model that an admin chooses for the org. The turn spends the login
+    of the queuer, so the queuer chooses its model. An org choice can also
+    name an agent that the queuer has no login for.
+  - A model choice on each Add to merge queue. Each add then needs one
+    more choice, and the queue entries need a migration.
+- One reused session in each workspace for every restack was left out,
+  because the user asked for a new session for each restack.
+- The queue sends a restack turn only while no session of the workspace
+  runs a turn. Reason: two agents on one branch at once clash in the same
+  working copy.
+- A workspace with no open session still gets its restack turn, because
+  the turn starts its own session.
+- While the queue waits to send a restack turn, the line under the bar of
+  the workspace says what it waits for: a running turn, or an agent login
+  of the queuer.
 - A restack turn starts a stopped cloud computer, as a message from the
   agent tools does, as [The resume](stop-and-resume.md#the-resume) says.
-- The turn runs on the agent login of its session, as each message does,
-  not on a quota of the queuer.
 - The sync after GitHub rewrites the branch of a queued workspace can also
   send a restack turn, as
   [The base of a queued workspace](base-branches.md#the-base-of-a-queued-workspace)

@@ -102,6 +102,28 @@ My calls from the mockups, 10 December 2026:
   queue, sends its prompt in that session, as the `rebase` state of the
   queued workspace mockup shows.
 
+My calls from the docs and the Worker, 11 December 2026:
+
+- The Worker reads the queuer's model in the merge queue's workspace
+  object and passes it to the restack admission, as it passes the sender.
+  Reason: the chat code needs no database access, and the stored queue
+  data and the queue-to-workspace call keep their shape.
+- The account response field `mergeQueueChoice` is optional in the shared
+  type. Reason: older account fixtures and an older Worker during a deploy
+  do not have it, as for `defaultLogins`.
+- The migration adds no constraint checks. Reason: new rejections need the
+  user's approval, and the reader treats a bad row as no saved choice and
+  logs `saved_merge_queue_model_unreadable`.
+- A saved merge queue model that the app no longer lists runs as saved,
+  as the saved default does. Reason: the same rule as the saved default,
+  and no new rejection.
+- The command palette gets no Merge queue row. Reason: no doc asks for it,
+  and Preferences is one click away.
+- The public guides, the deployment doc of the models, and the Worker
+  READMEs restate the new rules. The legal pages needed no change: they
+  say that the queue sends turns as the queuer on the session's login,
+  which stays true.
+
 Contract owners:
 
 - [Merge queue: stack](../docs/protocol/merge-queue-stack.md#restack-turns).
@@ -133,13 +155,13 @@ the screenshots.
 
 Depends on: 1
 
-- [ ] Update [Restack turns](../docs/protocol/merge-queue-stack.md#restack-turns):
+- [x] Update [Restack turns](../docs/protocol/merge-queue-stack.md#restack-turns):
       a new session for each restack, its model, title, and login, and no
       `open-session` wait. Give the section a status line for Milestone 3.
-- [ ] Add the Merge queue model to the Preferences text of
+- [x] Add the Merge queue model to the Preferences text of
       `docs/protocol/create-a-workspace-preference.md`, and to the saved
       defaults of `docs/protocol/fast-mode.md` if it lists them.
-- [ ] Read every public guide and both legal pages in full. Update each
+- [x] Read every public guide and both legal pages in full. Update each
       sentence that restates the changed facts, such as line 216 of
       `src/marketing/docs/pull-requests.md`.
 
@@ -147,18 +169,18 @@ Depends on: 1
 
 Depends on: 2
 
-- [ ] Add a migration with nullable `merge_queue_agent`,
+- [x] Add a migration with nullable `merge_queue_agent`,
       `merge_queue_model`, `merge_queue_effort`, and `merge_queue_fast`
       columns on `user_preferences`.
-- [ ] Return the saved merge queue choice, or `null`, in the account
+- [x] Return the saved merge queue choice, or `null`, in the account
       response. Add a save route that sets or clears it, with the checks of
       the default model route.
-- [ ] Change `acceptQueueFix` to create a new session with the queuer's
+- [x] Change `acceptQueueFix` to create a new session with the queuer's
       merge queue model, then the default model, then the app default. Keep
       the `active-turn` and `agent-login` waits and the receipt.
-- [ ] Tests for the route, the fallback order, the new session, its title,
+- [x] Tests for the route, the fallback order, the new session, its title,
       and a replay of the same message ID.
-- [ ] Update the READMEs of `worker/chat/` and `worker/app-api/` where they
+- [x] Update the READMEs of `worker/chat/` and `worker/app-api/` where they
       describe the restack or the account routes.
 
 ## Milestone 4: Preferences UI
@@ -177,8 +199,13 @@ Depends on: 3
       [UI README](../src/ui/README.md) says. Give the app's `ModelPicker`
       the "Same as default model" trigger and first menu row.
 - [ ] Add the save to `src/app/account-preference-writes.ts` and the dev
-      account routes.
-- [ ] Tests for the row, the save, a failed save, and the reset.
+      account routes. Read `mergeQueueChoice` in `readAccount` of
+      `src/app/api/read-core.ts`. The Worker route is
+      `PUT /api/account/merge-queue-model` with `{ choice: AgentChoice | null }`.
+- [ ] Tests for the section, the save, a failed save, and the reset.
+- [ ] Remove the status lines that link Milestone 4 from
+      `docs/protocol/create-a-workspace-preference.md`,
+      `docs/protocol/fast-mode.md`, and `docs/protocol/model-favourites.md`.
 - [ ] Check the row in a browser and save a screenshot under `.context/`.
 
 ## Milestone 5: Verification, commit, review, and pull request

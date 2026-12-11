@@ -705,3 +705,14 @@ values. Both tables reference `workspaces` with `ON DELETE CASCADE`, so an
 org purge removes their rows. The migration adds only these tables, so the
 previous Worker keeps working.
 [Memory stops](../worker/lifecycle/memory-stops.md) owns them.
+
+`202612111000_merge_queue_model.sql` adds four nullable columns to
+`user_preferences`: `merge_queue_agent`, `merge_queue_model`,
+`merge_queue_effort`, and `merge_queue_fast`. Together they hold the merge
+queue model of one account, the model of the session of each restack turn
+of the account. The save writes the four columns together, and null in
+all four means no saved choice. Existing rows and the inserts of the
+previous Worker get null in all four. The previous Worker does not read or
+write them, so it keeps working. The
+[app API](../worker/app-api/README.md) owns the reads and the save. A row
+that does not read as a choice counts as no saved choice.

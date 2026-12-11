@@ -47,7 +47,7 @@ On the app hostname, the Worker serves these API routes:
 - The health check, GitHub sign-in and its callback, and the sign-in exchange of the Mac app.
 - The session, sign-out, the org list, a new org, and one org.
 - The waitlist state and code use, through the [waitlist backend](waitlist/README.md).
-- The account, its default model, its agent logins, the model list, and Get started.
+- The account, its default model, its merge queue model, its agent logins, the model list, and Get started.
 - The org login metadata for members, and admin writes and endpoint model
   refreshes, through [org login routes](app-api/org-agent-logins.ts).
 - The start and poll of a Codex ChatGPT device code sign-in, through

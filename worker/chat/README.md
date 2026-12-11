@@ -88,10 +88,15 @@ gives their rules.
 - `writeAgentSession(input)` accepts trusted tool requests after exact-object, org, archive, and current-sender checks inside the queue.
   The [tools README](../tools/README.md#session-writes) gives its machine routes and resume behavior.
 - `writeMergeQueueFix(fix)` accepts a restack request from the merge queue.
-  [Queue fix admission](queue-fix.ts) checks that each session is idle and
-  uses the newest open session and its login. It stores an ordinary message
-  from the queuer. The turn's terminal transaction saves its report for
-  the workspace alarm.
+  [Queue fix admission](queue-fix.ts) checks that no session runs a turn.
+  It then starts a new session of the queuer, titled `Restack #<number>`,
+  and stores an ordinary message from the queuer there. The session takes
+  the model that [the restack choice](../merge-queue/fix-choice.ts) reads
+  from D1 before the transaction, and the default login of the queuer for
+  the agent of that model. Without such a login, the admission waits with
+  `agent-login`. The receipt of the message ID makes a repeat return the
+  same turn and start no second session. The turn's terminal transaction
+  saves its report for the workspace alarm.
 - `manageAgentSession(input, origin)` renames, closes, or stops a session for the stored sender of a tool call.
   It runs the same checks inside the queue, and it uses no admission or resume.
   [Queued management](../tools/sessions.md#queued-management) gives its routes and replies.

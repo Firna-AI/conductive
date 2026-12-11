@@ -5,10 +5,15 @@ Run the commands in [Development](README.md#development) from the repository roo
 - `boot.test.ts` checks the boot routes, the saved preferences, the
   encrypted logins, and a missing model list. Two users save different
   defaults, New workspace views, shortcut changes, and logins, including a Codex ChatGPT
-  sign-in. After each save and a delete, each reads only their own account
-  and Get started step.
+  sign-in, and one of them saves a merge queue model. After each save and a
+  delete, each reads only their own account and Get started step.
   `boot-account.test-support.ts` holds the account helpers of that test.
   `boot-account-isolation.test-support.ts` holds its two-user scenario.
+- `merge-queue-model.test.ts` checks the save and the clear of the merge
+  queue model, the fast check that the default model save also makes, and
+  that the save keeps the saved default and saves none. It also checks
+  refused choices, an anonymous save, and a stored choice that does not
+  read.
 - `shortcuts.test.ts` checks ordered saves, empty overrides, reset by row
   deletion, separate keyboards, rejected batches, fixed keys, and retired
   commands in account and save replies. It saves and reads the shared

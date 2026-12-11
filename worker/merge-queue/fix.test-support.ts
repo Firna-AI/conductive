@@ -1,8 +1,8 @@
 import { expect } from 'vitest'
 
 import { readSessionResponse } from '../../src/chat/api/read-responses'
-import { readNewestStoredEvents } from '../../src/chat/api/read-workspace'
-import { chatHistoryPath } from '../../src/shared/events'
+import { ACCOUNT_PATHS } from '../../src/shared/account'
+import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import { sessionPaths, sessionsPath } from '../../src/shared/sessions'
 import { CLAUDE } from '../chat/harness.test-support'
 import {
@@ -15,6 +15,11 @@ import { queueId } from './contracts'
 import type { QueueRestack } from './fix-contracts'
 import { queueFixture } from './queue.test-support'
 import { queueBarState } from './read'
+import {
+  restackMessages,
+  sessionMessages,
+  workspaceSessions,
+} from './restack-sessions.test-support'
 
 const restack = {
   id: 'fix-this-restack',
@@ -24,6 +29,7 @@ const restack = {
   oldBase: 'b8ba8d107d6359017c2537c03d7a2ec48c94d1d9',
 }
 
+/** The member queues the workspace, so the member sends each restack turn. */
 export async function fixFixture(bundle: string) {
   const f = await queueFixture(bundle)
   try {
@@ -65,16 +71,21 @@ export async function fixFixture(bundle: string) {
         post(sessionPaths.interrupt(OUTER_ORG, OUTER_WORKSPACE, sessionId), {
           turnId,
         }),
-      messages: async (sessionId: string) => {
-        const response = await f.request(
-          chatHistoryPath(OUTER_ORG, OUTER_WORKSPACE, sessionId),
-        )
-        expect(response.status).toBe(200)
-        const page = readNewestStoredEvents(await response.json())
-        return page.envelopes.flatMap(({ event }) =>
-          event?.type === 'message.accepted' ? [event.message] : [],
-        )
-      },
+      close: (sessionId: string) =>
+        post(sessionPaths.close(OUTER_ORG, OUTER_WORKSPACE, sessionId), {
+          stopRunningTurn: false,
+        }),
+      /** Saves the merge queue model of the member, who queued the workspace. */
+      mergeQueueModel: (choice: AgentChoice | null) =>
+        f.request(ACCOUNT_PATHS.mergeQueueModel, {
+          method: 'PUT',
+          headers: { Cookie: f.cookies.memberCookie },
+          body: JSON.stringify({ choice }),
+        }),
+      sessions: () => workspaceSessions(f.request, OUTER_WORKSPACE),
+      messages: (sessionId: string) =>
+        sessionMessages(f.request, OUTER_WORKSPACE, sessionId),
+      restacks: () => restackMessages(f.request, OUTER_WORKSPACE),
       bar: async () =>
         queueBarState(
           f.db,

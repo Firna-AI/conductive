@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto'
 
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 import { mergeQueuePaths } from '../../src/shared/merge-queue'
+import { CLAUDE } from '../chat/harness.test-support'
 import {
   OUTER_MACHINE_ORIGIN,
   outerWorkerBundle,
@@ -75,6 +76,7 @@ export async function queueFixture(bundle: string, privateKey?: string) {
   let api: RepositoryGitHub | undefined
   const fixture = await featureFixture(bundle, {
     configuration: {
+      CONDUCTIVE_DEFAULT_CHOICE: JSON.stringify(CLAUDE),
       GITHUB_APP_PRIVATE_KEY: privateKey,
       GITHUB_WEBHOOK_SECRET: QUEUE_WEBHOOK_SECRET,
       OPERATOR_GITHUB_IDS: '103',
