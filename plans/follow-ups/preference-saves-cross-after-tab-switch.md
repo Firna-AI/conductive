@@ -48,6 +48,7 @@
   - `plans/follow-ups/account-model-guarded-refresh.md`: same writes. Its option B puts these saves through `Resource.write` against a late account read, which option E here also does. `Resource.write` already sends the writes of one value one at a time, so B there also closes this race, and the queues of D are then no longer needed. When D lands first, the branch of that item removes the queues of D as it moves the saves onto `Resource.write`.
   - `plans/follow-ups/preferences-not-saved-words-copied.md`: same file, `src/shell/account/PreferencesSections.tsx`, at other lines. That item moves the words of the save errors.
   - `plans/follow-ups/merge-queue-save-body-reader.md`: same file. It changes the reply reader of `setMergeQueueChoice`.
+  - `plans/follow-ups/merge-queue-model-missed-mutants.md`: same code. It adds a test that holds the save of a real model in the Merge queue section. Add that test before or with the queues of D.
   - `plans/follow-ups/org-general-saves-cross.md`: the same race in the saves of the org name and the org colour. The same fix shape applies.
 - **Recommendation:** D. It closes the race for all five preferences with a small change that follows `AccountLoginRequests`, and it best protects the codebase.
 - **Action:** fix after merge, apply D, because the race needs a tab switch and a second change before the first reply, and D changes four preference saves of `main` outside this change.
