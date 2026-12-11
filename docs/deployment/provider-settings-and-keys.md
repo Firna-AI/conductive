@@ -152,7 +152,13 @@ from them, do not change.
 2. Set it as `SANDBOX_PROVIDER_KEY_<ID>`. The new value replaces the old
    one.
 3. Start or resume a workspace of a test org on the account.
-4. Revoke the old key at the provider.
+4. [Revoke the previous key](#revoke-a-superseded-key).
+
+### Revoke a superseded key
+
+Check for other uses of the key. The earlier E2B setup can use it for
+template builds. Give each use its own working key. Then revoke the
+superseded key at the provider.
 
 ## Move an account out of the combined secret
 
@@ -179,8 +185,7 @@ does not show which input supplies each account.
 6. Only then delete `SANDBOX_PROVIDER_ACCOUNTS`. Check that the Providers
    tab lists each expected account, and run the test of step 4 again for
    each one.
-7. At the provider, revoke only the combined keys that step 3 replaced.
-   Verify that any image build that used one has its own working key first.
+7. [Revoke the combined keys](#revoke-a-superseded-key) that step 3 replaced.
 
 You can keep the combined secret during migration. Delete it only after
 each account has been moved and verified.
