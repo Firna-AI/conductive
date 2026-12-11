@@ -32,6 +32,45 @@ const filesAnswer: readonly ChatItem[] = [
 ]
 
 /**
+ * The same turn after its end: the agent moved the list of suggestions
+ * under the postcode field, and its answer says so. The turn ended, so its
+ * work folds into one line.
+ */
+const filesTurn: readonly ChatItem[] = [
+  ...filesAnswer.filter((item) => item.kind !== 'working'),
+  {
+    kind: 'tool',
+    id: 'edit-form',
+    tool: 'edit',
+    target: 'src/app/checkout/AddressForm.tsx',
+    detail: '+4 −2',
+    status: 'done',
+  },
+  {
+    kind: 'agent',
+    id: 'files-answer',
+    blocks: [
+      p(
+        'The list of suggestions now opens under the postcode field, so the field stays in view on a phone.',
+      ),
+    ],
+  },
+  {
+    kind: 'turn-end',
+    id: 'files-turn-end',
+    duration: '1m 05s',
+    files: [
+      {
+        path: 'src/app/checkout/AddressForm.tsx',
+        change: 'modified',
+        added: 4,
+        removed: 2,
+      },
+    ],
+  },
+]
+
+/**
  * The cause of a turn whose message names attached files that are no longer
  * in the cloud computer. It names each such file in the order of the
  * message, and asks the member to attach it again in a new message.
@@ -94,6 +133,16 @@ export function attachmentConversations(history: readonly ChatItem[]) {
         attachments: draftAttachments,
       },
       ...filesAnswer,
+    ],
+    'sent-files-ended': [
+      ...history,
+      {
+        kind: 'user',
+        id: 'ask-files',
+        text: attachmentMessage,
+        attachments: draftAttachments,
+      },
+      ...filesTurn,
     ],
     'sent-files-listed': [
       ...history,

@@ -14,9 +14,11 @@ import {
 } from '../../../../src/ui/components/chat/linkedCopy'
 import { actionButton } from '../entries/components/common/actions.mockup'
 import { notice } from '../entries/components/common/Notice.mockup'
+import { suspendedOrgNotice } from '../entries/components/orgs/SuspendedOrgNotice.mockup'
 import { ScreenLink } from '../components/common/ScreenLink'
 import { agents } from '../fixtures/agents'
 import { droppedFolder, largeRecording } from '../fixtures/attachments'
+import { orgs, suspendedOrg } from '../fixtures/orgs'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { plainData } from '../defined'
@@ -152,4 +154,25 @@ export function composerNotice(state: WorkspaceState, workspace: Workspace) {
       moklyInstance="connect-agent-notice"
     />
   )
+}
+
+/**
+ * The message above the chat of an open workspace. An archived workspace
+ * keeps its archived bar, so the notice of a suspended org shows above it.
+ * Else the notice of the composer shows, if any.
+ */
+export function chatNotice(
+  state: WorkspaceState,
+  workspace: Workspace,
+  archived: boolean,
+) {
+  if (archived && state.org === 'suspended') {
+    return (
+      <suspendedOrgNotice.Component
+        moklyInstance="suspended-org-notice"
+        org={{ name: orgs[suspendedOrg].name }}
+      />
+    )
+  }
+  return composerNotice(state, workspace)
 }

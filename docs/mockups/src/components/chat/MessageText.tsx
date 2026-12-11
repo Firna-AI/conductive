@@ -7,8 +7,11 @@ import {
 import type { Attachment } from '../../fixtures/attachments'
 import { paths } from '../../paths'
 import { skillTabOf } from '../../skillPaths'
+import { storedPicturePaths } from '../../storedPicturePaths'
 import { ScreenLink } from '../common/ScreenLink'
+import { useChatPictures } from './chatPictures'
 import { appAttachment, findEntry, findSkill } from './chatReading'
+import { useChatTree } from './chatTree'
 import { useChatWorkspaces } from './chatWorkspaces'
 import { ReadChip } from './LinkChip'
 import { MentionChip } from './MentionChip'
@@ -21,10 +24,22 @@ import { webLinkOf } from './workspaceLinks'
 const attachedTabs = { picture: paths.attachmentOpen } as const
 
 /**
+ * The page that a press on the chip of an attached picture opens while the
+ * cloud computer does not run: its stored copy, with no resume (stored
+ * picture design call 10). The mockups draw it over the stopped workspace
+ * only, so a chat without a tree, as in an archived workspace, opens no
+ * page.
+ */
+function storedCopyPage(tree: boolean): string | undefined {
+  return tree ? storedPicturePaths.attachmentCopy : undefined
+}
+
+/**
  * The chip of an attached file of a sent message, at the place of its
  * mention. It opens the file tab of the copy of the file, when the mockups
- * draw it. While its message `waits` for the cloud computer, its copy does
- * not exist yet, so the chip opens nothing.
+ * draw it. While the chat shows stored pictures, the chip of a picture
+ * opens its stored copy instead. While its message `waits` for the cloud
+ * computer, its copy does not exist yet, so the chip opens nothing.
  */
 function AttachedChip(props: {
   part: AttachmentPart
@@ -32,9 +47,12 @@ function AttachedChip(props: {
   waits?: boolean
 }) {
   const { part } = props
+  const stored = useChatPictures() === 'stored'
+  const tree = useChatTree()
   const file = props.files.find((item) => item.id === part.attachment.id)
   const tab = props.waits === true ? undefined : file?.tab
-  const to = tab ? attachedTabs[tab] : undefined
+  const opened = tab ? attachedTabs[tab] : undefined
+  const to = stored && tab === 'picture' ? storedCopyPage(tree) : opened
   return (
     <SentFileChip
       file={part.attachment}

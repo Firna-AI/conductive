@@ -1,0 +1,14 @@
+/*
+ * The page of a stored picture fills the whole phone screen, over the
+ * header and the tabs of the workspace, as a page of its own.
+ */
+.page {
+  display: flex;
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ui-surface);
+  container-type: inline-size;
+}

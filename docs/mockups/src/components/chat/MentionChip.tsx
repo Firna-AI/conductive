@@ -5,13 +5,14 @@ import {
   lineLabel,
   type LineRange,
 } from '../../../../../src/shared/line-target'
-import { shotViews } from '../../fixtures/answerFiles'
+import { answerShot, shotViews } from '../../fixtures/answerFiles'
 import type { MentionEntry } from '../../../../../src/ui/components/chat/mentionEntry'
 import { CheckoutPicture, screenshotSize } from '../../fixtures/pictures'
 import { branchPictures } from '../../fixtures/files'
 import { FlowDiagram } from '../../fixtures/flowDiagram'
 import { flowDiagramSize } from '../../fixtures/flowDiagramSource'
 import { paths } from '../../paths'
+import { storedPicturePaths } from '../../storedPicturePaths'
 import inline from '../../../../../src/ui/components/common/InlineText.module.css'
 import { ScreenLink } from '../common/ScreenLink'
 import { EntryIcon } from '../../../../../src/ui/components/files/fileIcons'
@@ -22,6 +23,7 @@ import {
 } from '../../../../../src/ui/components/chat/AnswerPicture'
 import { mockupEntry } from './chatReading'
 import { useChatPictures, type PictureRead } from './chatPictures'
+import { useChatTree } from './chatTree'
 import { entryName } from '../../../../../src/ui/components/chat/entryPaths'
 import { FileChip } from '../../../../../src/ui/components/chat/FileChip'
 
@@ -141,11 +143,27 @@ function pictureState(
 }
 
 /**
+ * The page of the stored copy of the picture of `path`, which a press on
+ * the picture opens while the cloud computer does not run, when the
+ * mockups draw it: the copy of the screenshot after.png, over a stopped
+ * workspace or, in a chat without a tree, over the archived workspace.
+ */
+function storedCopyPage(path: string, tree: boolean): string | undefined {
+  if (path !== answerShot) return undefined
+  return tree
+    ? storedPicturePaths.answerCopy
+    : storedPicturePaths.answerCopyArchived
+}
+
+/**
  * A Markdown image of an answer to a picture file of the tree: its picture,
  * which opens the file as its link does (screenshot decision 2). `label` is
  * its alternative text. While the reads of the chat run, the box of the
- * label shows. A chat that reads no picture, as while the cloud computer
- * does not run, shows the link.
+ * label shows. While the cloud computer does not run, the picture shows
+ * from its stored copy, and a press opens that copy with no resume (stored
+ * picture design call 10). A chat that reads no picture, as for a message
+ * from before the stored copies, shows the link, which opens the file tab.
+ * A chat without a tree shows only the label then.
  */
 export function FilePicture(props: {
   entry: FileEntry
@@ -153,14 +171,20 @@ export function FilePicture(props: {
   label: string
 }) {
   const read = useChatPictures()
+  const tree = useChatTree()
   const { label } = props
-  const { to, title } = linkOf(props.entry, props.lines)
+  // Without a tree and a stored copy, as in a removed workspace, the image
+  // shows its label only, as an image of no entry does.
+  if (!tree && read !== 'stored') return label
+  const link = linkOf(props.entry, props.lines)
+  const to =
+    read === 'stored' ? storedCopyPage(props.entry.path, tree) : link.to
   return (
     <AnswerPicture
       label={label}
       opener={to ? (target) => <ScreenLink {...target} to={to} /> : undefined}
       state={pictureState(read, label, props.entry.path)}
-      title={title}
+      title={link.title}
     />
   )
 }

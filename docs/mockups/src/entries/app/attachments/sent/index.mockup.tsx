@@ -28,5 +28,14 @@ export const attachmentsSent = defineScreen({
         'Each file of a sent message stays in view, so each member sees what the agent got. The files under the message keep their look from before files had a place in the text.',
       props: { conversation: 'sent-files-listed' },
     },
+    {
+      slug: 'stopped',
+      title: 'Stopped cloud computer',
+      description:
+        'The turn of the message ended, and the cloud computer stopped, so its bar takes the place of the message box. The message shows no picture of the screenshot, and its chip looks as before. A press on the chip of the screenshot opens its stored copy with no resume, as app/attachments/stored-copy shows. A press on the chip of the log opens its file tab, which can resume the cloud computer.',
+      rationale:
+        'Cal chose C of stored picture item 3 on 10 December 2026: the sent message shows no picture of an attached image, so it keeps the look of decision 262 D, and a press on the chip opens the stored copy with no resume. Design call 1 of the same day: only picture files up to the read limit of 5 MiB get a stored copy, so the log keeps the press of decision 264 B.',
+      props: { conversation: 'sent-files-ended', sandbox: 'stopped' },
+    },
   ],
 })

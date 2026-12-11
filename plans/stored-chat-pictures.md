@@ -1,0 +1,263 @@
+# Stored chat pictures
+
+Status: Active. On branch `calummoore/store-chat-images-locally-muem`, no pull request yet. The pull request that completes the work deletes this plan, as the `plans` skill says.
+
+On 10 December 2026, Cal asked to "store images posted in chat, so they load
+without the sandbox being started". Today both kinds of chat images need a
+running cloud computer. An agent picture, a Markdown image of a picture file
+of the workspace in an answer, is read live from the cloud computer, and only
+while it runs. An attached image shows only as a chip, and the app deletes
+its upload after the first transfer into the cloud computer. So pictures are
+missing while a resume runs, in a tab whose cloud computer stopped, and in an
+archived workspace.
+
+This change keeps a stored copy of each chat picture in the app's own
+storage, outside the cloud computer. The chat shows an agent picture from its
+stored copy in each state of the cloud computer. A press on the chip of an
+attached image opens its stored copy with no resume. The change does not
+cover files other than picture files, pictures above the read limit of 5 MiB,
+or messages from before the change.
+
+Contract owners:
+
+- [Pictures in answers](../docs/protocol/file-mentions-answers.md#pictures-in-answers).
+- [Chips of attached files](../docs/protocol/file-mentions.md#chips-of-attached-files).
+- [The stored copy](../docs/protocol/attachment-transfers.md#the-stored-copy).
+- [Removed workspaces](../docs/protocol/workspace-life.md#removed-workspaces).
+- [Isolation](../docs/protocol/isolation.md).
+- The [chat attachments guide](../worker/chat/attachments.md) and the
+  [answer pictures guide](../src/chat/answer-pictures.md).
+
+## Decisions
+
+The brainstorm report, with every approach and its reasons, is in
+`.context/chat-image-storage/approaches.md`.
+
+- **Item 1, chat images need a running cloud computer: C** (Cal,
+  10 December 2026). One picture store for both kinds of images. The app
+  keeps a copy of each attached image, and the Worker copies each agent
+  picture when its agent message ends. Not chosen: A, attached images
+  only. B, agent pictures only. D, small copies of about 480 px of both
+  kinds, which needs an image library in the Worker and blurs wide
+  screenshots. Left out: change nothing, a resume for pictures, a read of
+  a stopped disk, a cache on the device, a copy when a tab first shows a
+  picture, a runner push or a sync of the context folder, and pictures as
+  `data:` text in the answer. Reason: it covers both kinds of images with
+  one store, one route, and one retention rule, and it needs no runner
+  change. It reverses large-upload decision 3 for attached images, item 4
+  of the plan "Pictures in Markdown" (no copy in app storage, Cal,
+  17 November 2026), and the rules of screenshot decision 2 B and
+  decisions 264 B and 265 B that refused a read from app storage.
+- **Item 2, how long a stored copy stays: B** (Cal, 10 December 2026). A
+  stored copy stays until the app deletes the cloud computer of the
+  workspace, when the workspace is removed 14 days after its Archive. Not
+  chosen: A, as long as the chat history, until the org is deleted. C, a
+  fixed time, such as 90 days after the message. Reason: a stored picture
+  then lives no longer than the file in the cloud computer.
+- **Item 3, where an attached image shows its picture: C** (Cal,
+  10 December 2026). The sent message shows no picture. The chip stays,
+  and a press on it opens the stored copy with no resume. Not chosen: A, a
+  picture in place of the chip. B, the chip and a picture under the
+  message. Reason: the sent message keeps its look of decision 262 D.
+
+## Design calls
+
+Each is my call of 10 December 2026, with its reason. Cal saw the first
+nine in the brainstorm report and raised no objection.
+
+1. Size: only picture files up to the read limit of 5 MiB get a stored
+   copy. A picture file is a PNG, JPEG, GIF, WebP, or SVG file, known by
+   the extension with `pictureType`. A larger file keeps today's rules.
+   Reason: one limit for each picture of the chat, and a smaller cap is a
+   new rejection.
+2. Copy first: the chat shows the stored copy when one exists, also while
+   the cloud computer runs. It reads the live file only when no copy
+   exists. Reason: the copy is what the message showed, it costs no read
+   of the cloud computer, and a reused file name cannot show a newer
+   picture.
+3. Archived workspaces and suspended orgs show their stored copies.
+   Reason: their chat stays readable, and their cloud computer does not
+   run. A removed workspace has no copies, by item 2 B.
+4. Older messages get no copy. Reason: the upload of an older attached
+   image is already deleted, and an older answer keeps today's rules.
+5. No cap and no quota. Reason: a cap is a new rejection, which needs the
+   user. R2 storage costs about $0.015 for each GB each month.
+6. The browser fetches the bytes and draws them from a `data:` address.
+   Reason: the content security policy, also of the Mac app, then does not
+   change.
+7. Storage: the existing bucket `CHAT_ATTACHMENTS`, under the new prefix
+   `chat-pictures/`, with one D1 table. The table has no foreign key to
+   `orgs`. Reason: the purges and a sweep find each copy, and the previous
+   Worker can still delete an org.
+8. Secrets: the protocol doc and the Privacy page state that a stored
+   picture can show a secret value. No filter. Reason: no exact filter for
+   pixels exists, and the chat already shows pictures with no filter.
+9. Agent pictures copy from each agent message when it ends, also from a
+   message line of the work of a turn. Reason: an open message line shows
+   pictures too, and the cloud computer runs at that time.
+10. A press on a stored picture, an agent picture or the chip of an
+    attached image, opens the file tab while the cloud computer runs, as
+    today. While it does not run, the press opens the stored copy in the
+    picture window of an expanded file tab, with no resume. On a phone,
+    the stored copy opens on its own page. Reason: item 3 C asks for a
+    press that needs no resume, and both kinds of pictures then act the
+    same. This call replaces the call "a press opens the file tab, as
+    today" of the brainstorm report for the case without a running cloud
+    computer.
+11. The Worker keys an agent picture by its workspace, its agent message
+    ID, and its image address as the agent wrote it. It keys an attached
+    image by its file ID. Reason: a chat without a file tree, as in an
+    archived workspace, can then ask for its copies.
+12. The Worker reads an agent picture with the existing file read of the
+    cloud computer, from the Durable Object of the workspace, one picture
+    at a time, after the message is saved. A failed read stores nothing
+    and fails no turn. Reason: the copy is a side effect, and the chat
+    keeps its live read when no copy exists.
+13. An attached image gets its stored copy when its message is accepted,
+    from the upload that R2 already holds, as a separate object. The
+    deletion of the upload after the transfer does not change. Reason: a
+    separate object survives the cleanup of the previous Worker after a
+    rollback.
+
+14. The chip of an attached image in an archived workspace opens its
+    stored copy (11 December 2026, from the mockups). Today such a chip
+    opens nothing. Reason: design call 10 opens the stored copy whenever
+    the cloud computer does not run, and an agent picture does the same
+    there.
+15. Two terms (11 December 2026, from the mockups). "The upload" is the
+    copy in the bucket that the app deletes after the transfer, which the
+    docs called "the stored copy" before. "The stored picture" is the copy
+    that this change keeps. Milestone 2 renames the old term in each doc
+    and mockup text. Reason: one word for one thing.
+16. Try again of a message whose file is gone from the cloud computer
+    still fails with `attachment_missing` (11 December 2026). It does not
+    put the stored picture back. Reason: the stored picture is for
+    viewing, and the agent must read the file that the cloud computer
+    holds.
+17. An archived workspace without a kept cloud computer keeps its stored
+    pictures until it is removed (11 December 2026). Reason: decision 2 B
+    ties the stored pictures to the removal, when the app deletes the
+    cloud computer for good.
+
+## Milestone 1: Mockups
+
+Tags: mockup
+
+Depends on: none
+
+The mockups show agent pictures from stored copies while the cloud computer
+does not run, and the stored copy that a press opens.
+
+- [x] Change `app/file-mentions/answers/stopped`: the answer shows its
+      pictures from stored copies. Add a variant without a copy, which
+      keeps the link.
+- [x] Add an archived-workspace state of an answer with stored pictures.
+- [x] Add the picture window that a press on a stored picture opens while
+      the cloud computer does not run, for an agent picture and for the
+      chip of an attached image in `app/attachments/sent`. Add the phone
+      page.
+- [x] Update the catalogue pages that describe these states.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages.
+- [x] Update the design and the TODOs of this plan for each problem that
+      the mockups show. Design calls 14 to 17 record them. Screenshots:
+      `.context/stored-chat-pictures/mockups/`.
+
+## Milestone 2: Documentation and protocol
+
+Depends on: 1
+
+- [ ] Update `docs/protocol/file-mentions-answers.md`, Pictures in
+      answers: stored copies, copy first, archived workspaces, the press.
+- [ ] Update `docs/protocol/file-mentions.md`, Chips of attached files:
+      the stored copy of an attached image and its press.
+- [ ] Update `docs/protocol/file-pictures.md`, the rejected read from
+      storage.
+- [ ] Update `docs/protocol/attachment-transfers.md`, The stored copy:
+      attached images keep a separate stored copy.
+- [ ] Update `docs/protocol/message-attachments.md`, the deletion rules.
+- [ ] Update `docs/protocol/workspace-life.md`, Removed workspaces: the
+      removal deletes the stored pictures.
+- [ ] Update `docs/protocol/isolation.md` with the new read route.
+- [ ] Update `docs/architecture/data-and-trust.md` with the new stored data.
+- [ ] Read the Terms page and the Privacy page in full. Update each
+      sentence that restates a changed fact, in
+      `src/marketing/privacy.ts` and `src/marketing/terms.ts`.
+- [ ] Read each public guide in `src/marketing/docs/` in full. Update
+      each sentence that restates a changed fact.
+- [ ] Give a status line to each protocol section that this milestone
+      writes ahead of the code.
+
+## Milestone 3: Picture store and read route
+
+Depends on: 2
+
+- [ ] Add a migration with the table `chat_pictures`, with no foreign key
+      to `orgs`.
+- [ ] Add the store: write, read, and delete, under `chat-pictures/` of
+      the bucket `CHAT_ATTACHMENTS`.
+- [ ] Add the read route, with the access rule of chat reads.
+- [ ] Delete the stored pictures of a workspace at its removal, at its
+      purge, and at the purge of its org. Add a sweep for objects
+      without a record.
+- [ ] Add tests for isolation, each deletion, and the previous Worker.
+- [ ] Update `worker/chat/attachments.md` or add a guide for the store.
+
+## Milestone 4: Copies of attached images
+
+Depends on: 3
+
+- [ ] Copy each attached picture file up to 5 MiB to the store when its
+      message is accepted.
+- [ ] Add tests: an image, a larger image, a file that is not a picture,
+      a repeated message, and a Try again.
+
+## Milestone 5: Copies of agent pictures
+
+Depends on: 3
+
+- [ ] Find the Markdown images of each finished agent message with the
+      reading of the chat, and resolve each address as the chat does.
+- [ ] Read each picture file through the existing file read, and store
+      it. Never start or resume the cloud computer.
+- [ ] Add tests: a copy, a web address, a missing file, a larger file, a
+      stopped cloud computer, and a message line.
+
+## Milestone 6: Chat shows stored pictures
+
+Tags: ui
+
+Depends on: 1, 4, 5
+
+- [ ] Agent pictures read the stored copy first, then the live file.
+- [ ] Agent pictures show from stored copies in a chat without a file
+      tree, such as an archived workspace.
+- [ ] A press on a stored picture or on the chip of an attached image
+      opens the stored copy while the cloud computer does not run.
+- [ ] Update `src/chat/answer-pictures.md`.
+- [ ] Check each changed state in a browser and save screenshots under
+      `.context/stored-chat-pictures/`.
+
+## Milestone 7: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run the targeted tests and the complete gate named in `CLAUDE.md`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the
+      `implementation-review` skill after the push. Report the findings,
+      then apply the fix rule: fix the `fix now` findings, record
+      follow-up items under `plans/follow-ups/` for the rest, re-review
+      once, and report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+      plan".
+- [ ] Open the pull request as the `finish-work` skill says. Its
+      description into `main` starts with the `Needs an answer before
+      merge` section. It also gives the decisions and the design calls of
+      this plan with their dates, a permalink to this plan, and the
+      follow-up items that the change adds.
+
+## Post-merge follow-up (non-blocking)
+
+- [ ] Smoke-test on `conductive.build`: attach an image and show an agent
+      screenshot, stop the cloud computer, reload, and check that both
+      open with no resume.

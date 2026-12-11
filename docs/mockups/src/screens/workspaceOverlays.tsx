@@ -38,6 +38,7 @@ import { openFile } from './workspaceFileTab'
 import { repositoryOverlay } from './workspaceRepositoryOverlay'
 import { rowMenuOf } from './workspaceRowMenu'
 import { serviceOverlay } from './workspaceServices'
+import { storedCopy } from './workspaceStoredCopy'
 import type { WorkspaceState } from './workspaceState'
 import { historyFor } from './workspaceTabs'
 
@@ -268,6 +269,9 @@ export function workspaceOverlay(
       return null
     case 'expanded-page':
       return mobile ? null : expandedPage(state)
+    case 'stored-picture':
+    case 'stored-attachment':
+      return storedCopy(state, state.overlay, viewport)
     case 'remove-from-queue':
       return (
         <RemoveQueueDialog

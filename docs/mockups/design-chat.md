@@ -68,7 +68,10 @@ Preferences.
   the place of its mention: the icon of its kind, its name, and its size in
   a muted colour. A sent message holds `@` and the copy path of each file,
   and the chip finds its file by that path. A press opens the copy in the
-  temporary tab, as `app/attachments/open` shows. The chip of a message that
+  temporary tab, as `app/attachments/open` shows. While the cloud computer
+  does not run, a press on the chip of a picture file opens its stored
+  copy with no resume, as `app/attachments/stored-copy` shows. The message
+  shows no picture of the file. The chip of a message that
   waits for the cloud computer opens nothing. `SentFiles` lists the files
   that the text does not show under the message, at the right, with
   `AttachmentChips.module.css` and `AttachmentStates.module.css`.
