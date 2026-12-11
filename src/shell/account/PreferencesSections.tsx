@@ -1,8 +1,19 @@
 import { useState } from 'react'
 import { SegmentedControl, type SegmentOption } from '@firna/ui/segmented'
+import { CircleAlert } from 'lucide-react'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
+import { classes } from '../../ui/components/common/classes'
 import { useControlSizes } from '../../ui/components/common/touch'
 import styles from '../../ui/components/settings/AccountSections.module.css'
+import mergeQueueStyles from '../../ui/components/settings/MergeQueueModel.module.css'
+import {
+  mergeQueueLine,
+  mergeQueueModelHint,
+  mergeQueueModelName,
+  mergeQueueModelNotSaved,
+  mergeQueueTitle,
+  sameAsDefaultModel,
+} from '../../ui/components/settings/mergeQueueModelCopy'
 import { Section } from '../../ui/components/settings/Section'
 import { useStore } from '../../app/store'
 import type { NewWorkspaceView } from '../../shared/account'
@@ -87,6 +98,68 @@ export function DefaultsSection() {
         <span className={styles.defaultsLabel}>{viewLabel}</span>
         <div className={styles.defaultsWide}>
           <NewWorkspaceViewChoice view={account.newWorkspaceView} />
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+/**
+ * The Merge queue section of Preferences, after New workspaces: the model,
+ * the effort, and the fast mode of each session that the merge queue starts
+ * to resolve a rebase conflict, with a helper line under the picker. The
+ * picker reads "Same as default model" until the person picks a model. Its
+ * menu starts with that row, whose pick clears the saved model. Each change
+ * saves at once. While a save runs, the picker shows the new choice and
+ * takes no other change. A failed save shows the saved choice again, with
+ * its error under the picker until the next change.
+ */
+export function MergeQueueSection() {
+  const app = useApp()
+  const account = useStore(app.account.account)
+  const [requested, setRequested] = useState<AgentChoice | null>(null)
+  const save = useAction((choice: AgentChoice | null) =>
+    app.account.setMergeQueueChoice(choice),
+  )
+  // The choice that shows: null while the picker follows the default.
+  const shown = save.pending ? requested : (account?.mergeQueueChoice ?? null)
+  const models = useOfferedModels(shown ?? account?.defaultChoice)
+  if (!account) return null
+  const change = (choice: AgentChoice | null) => {
+    if (save.pending) return
+    setRequested(choice)
+    save.run(choice)
+  }
+  return (
+    <Section description={mergeQueueLine} title={mergeQueueTitle}>
+      <div className={styles.defaults}>
+        <span className={styles.defaultsLabel}>Model and effort</span>
+        <div className={classes(styles.defaultsWide, mergeQueueStyles.field)}>
+          <ModelPicker
+            change={change}
+            choice={shown ?? account.defaultChoice}
+            disabled={save.pending}
+            favourites={account.favourites}
+            follow={{
+              label: sameAsDefaultModel,
+              following: shown === null,
+              select: () => change(null),
+            }}
+            models={models}
+            name={mergeQueueModelName}
+            placement="below-start"
+          />
+          {save.error ? (
+            <span className={mergeQueueStyles.error} role="alert">
+              <CircleAlert
+                aria-hidden
+                className={mergeQueueStyles.icon}
+                size={13}
+              />
+              <span>{mergeQueueModelNotSaved}</span>
+            </span>
+          ) : null}
+          <span className={mergeQueueStyles.hint}>{mergeQueueModelHint}</span>
         </div>
       </div>
     </Section>

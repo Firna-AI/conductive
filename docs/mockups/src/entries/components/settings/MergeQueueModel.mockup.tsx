@@ -3,7 +3,7 @@ import { MergeQueueSection } from '../../../components/settings/MergeQueueModel'
 import {
   mergeQueueModelName,
   sameAsDefaultModel,
-} from '../../../components/settings/mergeQueueModelCopy'
+} from '../../../../../../src/ui/components/settings/mergeQueueModelCopy'
 import { mergeQueueChoice } from '../../../fixtures/agents'
 import { placedModelMenu } from '../chat/PlacedModelMenu.mockup'
 

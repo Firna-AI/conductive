@@ -11,8 +11,8 @@ import {
   mergeQueueModelName,
   mergeQueueTitle,
   sameAsDefaultModel,
-} from './mergeQueueModelCopy'
-import styles from './MergeQueueModel.module.css'
+} from '../../../../../src/ui/components/settings/mergeQueueModelCopy'
+import styles from '../../../../../src/ui/components/settings/MergeQueueModel.module.css'
 
 /**
  * The merge queue model of the member: "Same as default model", which

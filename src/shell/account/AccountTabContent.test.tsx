@@ -186,7 +186,7 @@ describe('AccountTabContent', () => {
       address: routes.accountTab('preferences'),
       preferences: {
         current: ['Preferences'],
-        sections: ['Favourites', 'New workspaces'],
+        sections: ['Favourites', 'New workspaces', 'Merge queue'],
         model: true,
         choice: ['Dialog'],
       },

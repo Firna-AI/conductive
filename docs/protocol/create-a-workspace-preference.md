@@ -1,7 +1,5 @@
 # Create a workspace: the preference
 
-Status: the Merge queue section of Preferences is not built yet. [Milestone 4: Preferences UI](../../plans/merge-queue-restack-model.md#milestone-4-preferences-ui) builds it.
-
 This doc holds the requirements and the decisions in force for the
 preference that chooses how New workspace opens, as the page or as the
 dialog. It covers the tabs of Account settings, the New workspaces

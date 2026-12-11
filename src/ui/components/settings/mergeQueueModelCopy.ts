@@ -19,3 +19,9 @@ export const sameAsDefaultModel = 'Same as default model'
 /** The helper line under the merge queue model. */
 export const mergeQueueModelHint =
   'A rebase conflict starts a new session with this model. Same as default model uses your model for new workspaces.'
+
+/**
+ * The error under the merge queue model when its save failed. The picker
+ * keeps the saved choice.
+ */
+export const mergeQueueModelNotSaved = "The model wasn't saved. Try again."

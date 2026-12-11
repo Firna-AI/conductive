@@ -124,6 +124,21 @@ My calls from the docs and the Worker, 11 December 2026:
   say that the queue sends turns as the queuer on the session's login,
   which stays true.
 
+My calls from the Preferences UI, 11 December 2026:
+
+- A failed save shows "The model wasn't saved. Try again." under the
+  picker, between the picker and the helper line. Reason: the mockups show
+  no error state, and the words follow the other Preferences errors.
+- While the picker follows the default model, a pick in All models takes
+  the effort of the default model. A pick of a favourite takes the effort
+  and fast mode of that favourite.
+- An account reply without `mergeQueueChoice` reads as `null`, so a reply
+  of the previous Worker works.
+- The app `ModelPicker` gets optional `name` and `follow` props, and the
+  menu rows get a `follows` option. The mockup pickers stay in the
+  mockups, because they use Mokly wrappers and their styles are already
+  shared.
+
 Contract owners:
 
 - [Merge queue: stack](../docs/protocol/merge-queue-stack.md#restack-turns).
@@ -189,24 +204,27 @@ Tags: ui
 
 Depends on: 3
 
-- [ ] Add the Merge queue section after New workspaces to
+- [x] Add the Merge queue section after New workspaces to
       `src/shell/account/PreferencesSections.tsx`, with the save and the
       reset, as the mockup shows.
-- [ ] Move the words of the section from
+- [x] Move the words of the section from
       `docs/mockups/src/components/settings/mergeQueueModelCopy.ts` and its
       styles from `MergeQueueModel.module.css` beside it to
       `src/ui/components/settings/`, as the
       [UI README](../src/ui/README.md) says. Give the app's `ModelPicker`
       the "Same as default model" trigger and first menu row.
-- [ ] Add the save to `src/app/account-preference-writes.ts` and the dev
+- [x] Add the save to `src/app/account-preference-writes.ts` and the dev
       account routes. Read `mergeQueueChoice` in `readAccount` of
       `src/app/api/read-core.ts`. The Worker route is
       `PUT /api/account/merge-queue-model` with `{ choice: AgentChoice | null }`.
-- [ ] Tests for the section, the save, a failed save, and the reset.
-- [ ] Remove the status lines that link Milestone 4 from
+- [x] Tests for the section, the save, a failed save, and the reset.
+- [x] Remove the status lines that link Milestone 4 from
       `docs/protocol/create-a-workspace-preference.md`,
       `docs/protocol/fast-mode.md`, and `docs/protocol/model-favourites.md`.
-- [ ] Check the row in a browser and save a screenshot under `.context/`.
+- [x] Check the row in a browser and save a screenshot under `.context/`.
+
+Evidence: `.context/merge-queue-restack-model/ui/` holds the logs and the
+screenshots.
 
 ## Milestone 5: Verification, commit, review, and pull request
 

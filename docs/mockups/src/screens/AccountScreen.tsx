@@ -27,7 +27,7 @@ import { fastChoice, mergeQueueChoice } from '../fixtures/agents'
 import {
   mergeQueueModelName,
   sameAsDefaultModel,
-} from '../components/settings/mergeQueueModelCopy'
+} from '../../../../src/ui/components/settings/mergeQueueModelCopy'
 import { orgs } from '../fixtures/orgs'
 import {
   editedShortcuts,

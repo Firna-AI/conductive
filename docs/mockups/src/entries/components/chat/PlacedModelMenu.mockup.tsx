@@ -11,7 +11,7 @@ import {
 import {
   mergeQueueModelName,
   sameAsDefaultModel,
-} from '../../../components/settings/mergeQueueModelCopy'
+} from '../../../../../../src/ui/components/settings/mergeQueueModelCopy'
 import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /**

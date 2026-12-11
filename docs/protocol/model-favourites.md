@@ -1,7 +1,5 @@
 # Model favourites
 
-Status: the picker of the merge queue model and its "Same as default model" row are not built yet. [Milestone 4: Preferences UI](../../plans/merge-queue-restack-model.md#milestone-4-preferences-ui) builds them.
-
 This doc holds the requirements and the decisions in force for model
 favourites: the full choices that the model menu lists first. It covers
 the rows and the marks of the menu, All models, the hidden favourites, the

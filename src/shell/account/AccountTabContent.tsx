@@ -10,7 +10,7 @@ import { DeletedOrgsSection } from './DeletedOrgsSection'
 import { FavouritesSection } from './FavouritesSection'
 import { GitHubSection } from './GitHubSection'
 import { InviteCodeSection } from './InviteCodeSection'
-import { DefaultsSection } from './PreferencesSections'
+import { DefaultsSection, MergeQueueSection } from './PreferencesSections'
 import { ShortcutsTab } from './shortcuts/ShortcutsTab'
 import { StatsTab } from './StatsTab'
 
@@ -30,6 +30,7 @@ function TabContent(props: {
         <>
           <FavouritesSection />
           <DefaultsSection />
+          <MergeQueueSection />
         </>
       )
     case 'shortcuts':
@@ -82,7 +83,8 @@ function GeneralTab(props: { user: User }) {
  * and Codex, which every org shares. `connect` opens the Connect form of an
  * agent at first, as the link of a missing login does. Preferences holds
  * the favourites of the model menu, then how new workspaces start: their
- * model, and how New workspace opens.
+ * model, and how New workspace opens. The model of the sessions that the
+ * merge queue starts comes last.
  * Keyboard shortcuts holds the keys of the commands. Stats holds the counts
  * of the person, which it reads each time that it opens. Settings shows This
  * Mac only in the Mac app. The product is

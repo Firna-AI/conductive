@@ -1,7 +1,5 @@
 # Fast mode
 
-Status: the picker of the merge queue model is not built yet. [Milestone 4: Preferences UI](../../plans/merge-queue-restack-model.md#milestone-4-preferences-ui) builds it.
-
 This doc holds the requirements and the decisions in force for fast mode.
 It covers the Fast switch of the model menu, the models that show it, the
 changes of the switch, and who may turn it on. It also covers the choices
