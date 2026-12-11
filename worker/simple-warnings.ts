@@ -104,6 +104,10 @@ export const SIMPLE_WARNINGS = {
   org_cleanup_retention_failed: 'Deleted-org disk retention will retry.',
   org_cleanup_restore_failed: 'Deleted-org Restore handoff will retry.',
   attachment_upload_cleanup_retry: 'An attachment upload cleanup will retry.',
+  attachment_picture_copy_failed:
+    'An attached image could not be copied to its stored picture. Nothing was stored for it.',
+  answer_picture_copy_failed:
+    'An agent picture could not be copied to its stored picture. Nothing was stored for it.',
   chat_picture_store_failed:
     'A chat picture could not be stored. Nothing was stored for it.',
   chat_picture_cleanup_retry:

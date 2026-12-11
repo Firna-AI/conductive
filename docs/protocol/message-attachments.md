@@ -1,7 +1,5 @@
 # Message attachments
 
-Status: stored pictures of attached images are not built yet, so no attached file has one. [Milestone 4](../../plans/stored-chat-pictures.md#milestone-4-copies-of-attached-images) builds them.
-
 This doc holds the requirements and the decisions in force for the files
 that a message carries. It covers the size limit, the upload, and the
 storage of each file, and the files of a sent message.

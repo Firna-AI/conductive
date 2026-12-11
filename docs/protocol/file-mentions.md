@@ -1,6 +1,6 @@
 # File mentions
 
-Status: the stored picture of an attached image is not built yet. Until it is, a press on the chip of an attached image opens the file tab, and it opens nothing in an archived workspace. [Milestone 4](../../plans/stored-chat-pictures.md#milestone-4-copies-of-attached-images) builds the stored pictures, and [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) the press.
+Status: a press on the chip of an attached image does not open its stored picture yet. Until it does, the press opens the file tab, and it opens nothing in an archived workspace. [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) builds the press.
 
 This doc holds the requirements and the decisions in force for the list
 of `@` in the composer of a workspace chat, the chips of the files and

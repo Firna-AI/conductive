@@ -1,7 +1,5 @@
 # Image calls: the upload to OpenAI
 
-Status: the stored picture of an image that an agent shows in its answer is not built yet. [Milestone 5](../../plans/stored-chat-pictures.md#milestone-5-copies-of-agent-pictures) builds it.
-
 This doc holds the requirements and the decisions in force for the way an
 image call reaches OpenAI. It covers the upstream of each login, the body
 of the call, the stream of the reference images to OpenAI, and the

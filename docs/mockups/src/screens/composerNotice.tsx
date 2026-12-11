@@ -114,7 +114,7 @@ function folderNotice() {
  * plan). While text of the chat is selected, a phone shows Explain there
  * instead, as `explainNotice` says.
  */
-export function composerNotice(state: WorkspaceState, workspace: Workspace) {
+function composerNotice(state: WorkspaceState, workspace: Workspace) {
   const explain = explainNotice(state)
   if (explain) return explain
   if (state.composer === 'too-large' && state.tab !== 'new-session') {

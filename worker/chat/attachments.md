@@ -76,6 +76,7 @@ The original draft deadline still applies until a surviving workspace accepts it
 A D1 claim alone proves no acceptance.
 `ChatRecords.saveMessage` stores the attachment-use marker with the message in the chat transaction.
 A repeated accepted message returns before it attempts a new claim.
+After the commit, the admission starts the copy of each attached picture file to its stored picture, outside the path of the message, as [Attached images](pictures.md#attached-images) says.
 `attachmentPath` in [attachment-paths.ts](../../src/shared/attachment-paths.ts) builds each path from the file ID and the original name.
 Each path is relative to the workspace repository: `.context/attachments/<digest>/<safe name>`.
 The digest hashes the file ID alone.
@@ -218,6 +219,7 @@ While R2 bytes remain, a different sandbox downloads them and replaces the recor
 After byte deletion, a different sandbox gives `attachment_missing` without a provider read or download.
 
 [attachment-transfer-cleanup.ts](attachment-transfer-cleanup.ts) deletes only the R2 object, then sets `bytes_deleted_at`.
+Before it deletes the object of an attached picture file, it tries the copy to the stored picture once, so the upload goes only after that copy is stored or failed.
 It keeps the claimed record, so sent messages keep their file metadata and chips.
 Deletion requires the current sandbox to match the recorded destination.
 It also requires a succeeded `workspace_creation_attempts` record.
@@ -281,7 +283,7 @@ The retention and cleanup tests cover proof order, failed first starts, retryabl
 The legacy-path tests store an old absolute or message-derived relative path with a proof, and check that the turn fails.
 The fixture never sends a request to a real provider.
 The cleanup integration test runs the production scheduled handler through `/__test/scheduled`, with the native workspace object, D1, and R2.
-The failed first start integration test keeps a first-message file through the native expiry RPC, a restart, and Try again, with one exact copy. After the good first start of the retry, the transferred-bytes sweep deletes the stored copy, and the record stays.
+The failed first start integration test keeps a first-message file through the native expiry RPC, a restart, and Try again, with one exact copy. After the good first start of the retry, the transferred-bytes sweep deletes the upload, and the record stays.
 The claim race and rollback tests call `expireClaimedAttachment` in the chat queue.
 The runner provider tests check the description and the image input of each adapter.
 See [the test guide](tests.md) for the groups.

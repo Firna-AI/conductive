@@ -1,5 +1,6 @@
 import { pictureType } from '../../files/page/file-view'
 import type { WebLink } from '../../markdown/web-links'
+import type { FileEntry } from '../../shared/generated/FileEntry'
 import type { FilePart } from '../links/chat-parts'
 import {
   codeTarget,
@@ -95,16 +96,21 @@ function fileLink(
   return { kind: 'file-link', ...target, label: shown, picture: null }
 }
 
+/**
+ * Whether the image of an entry can show as its picture: a PNG, JPEG, GIF,
+ * WebP, or SVG file, by `pictureType`. A folder never shows one. The copy
+ * of agent pictures in the Worker reads images by the same rule.
+ */
+export function isPictureFile(entry: FileEntry): boolean {
+  return entry.kind === 'file' && pictureType(entry.path) !== undefined
+}
+
 /** The picture of an image whose target is a picture file, or null. */
 function pictureOf(
   target: FileTarget,
   image: InlineImage,
 ): FileLinkPart['picture'] {
-  const { entry } = target
-  if (entry.kind !== 'file' || pictureType(entry.path) === undefined) {
-    return null
-  }
-  return { source: image.source }
+  return isPictureFile(target.entry) ? { source: image.source } : null
 }
 
 /**

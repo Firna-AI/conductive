@@ -1,6 +1,6 @@
 # File mentions: files in answers
 
-Status: stored pictures are not built yet. Until they are, the chat reads each picture only from the running cloud computer, an archived workspace shows no picture, and a press on a picture always opens the file tab. [Milestone 5](../../plans/stored-chat-pictures.md#milestone-5-copies-of-agent-pictures) builds the copies of agent pictures, and [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) the chat that shows them.
+Status: the chat does not show stored pictures yet. Until it does, the chat reads each picture only from the running cloud computer, an archived workspace shows no picture, and a press on a picture always opens the file tab. [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) builds the chat that shows them.
 
 This page belongs to [File mentions](file-mentions.md), which states the
 list of `@`, the chips of files and folders, and the text of a mention.

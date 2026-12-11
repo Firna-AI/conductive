@@ -11,7 +11,18 @@ states the requirements. These parts read and draw the pictures:
   image as the agent wrote it, from `imageSource` of the parser. A link, a
   folder, and each other file, such as a PDF file, keep `picture` null.
   The part does not know where it shows, so one reading serves each
-  place.
+  place. `isPictureFile` of `answer-parts.ts` holds the rule of a picture
+  file.
+- `answerPictureFiles`, in `markdown/answer-picture-files.ts`, gives the
+  picture files that the images of an agent message name, for the copies
+  of agent pictures in the Worker, as
+  [Stored chat pictures](../../worker/chat/pictures.md#agent-pictures)
+  says. It reads the blocks with `agentBlocks` and each address with
+  `fileLinkTarget` and `isPictureFile`, with a tree that lists each file.
+  It takes the images of paragraphs and list items, also inside a quote,
+  and of their marks, as `AgentBlocks` and `LineBlocks` draw pictures.
+  When the places of pictures or the reading of an image change, change
+  `answerPictureFiles` too.
 - `AnswerText` takes `pictures`, an `AnswerPictures` with the ID of the
   agent message. It draws a part with `picture` as `FilePicture` only with
   `pictures`, else as `FileTextLink`. `AgentText` and `MessageLine` make

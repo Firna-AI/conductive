@@ -36,7 +36,8 @@ the row of the workspace.
 
 ## Writes
 
-No production code calls the write yet.
+The copies of [attached images](#attached-images) and of
+[agent pictures](#agent-pictures) call the write.
 `storeChatPicture` in [picture-store.ts](picture-store.ts) stores one
 picture:
 
@@ -67,6 +68,117 @@ storeChatPicture(
   row, so a later write can store the key. When that delete fails too, it
   logs `chat_picture_cleanup_retry`, and the sweep deletes what remains.
 - The write never throws, so a failed copy fails no turn.
+
+## Attached images
+
+[attachment-pictures.ts](attachment-pictures.ts) copies the upload of each
+attached picture file of an accepted message to its stored picture.
+[The upload](../../docs/protocol/attachment-transfers.md#the-upload) and
+[Stored pictures of attached images](../../docs/protocol/attachment-transfers.md#stored-pictures-of-attached-images)
+give the requirements.
+
+- `storablePicture` takes a file whose name `pictureType` knows, with a
+  size of at most `FILE_READ_MAX_BYTES`. Each other file gets no copy and
+  no read. The size of the record is the size of the upload, because the
+  upload completion checks it.
+- `copyAttachmentPicture` copies one file of a claimed record of the
+  workspace, while its upload exists. A key that has a row needs no read,
+  so Try again and a later message with the file read nothing.
+- Otherwise it reads the upload with a range of `FILE_READ_MAX_BYTES + 1`
+  bytes, so a larger object gives `too_large`. R2 can refuse a range read
+  of an empty object, so an empty upload reads whole.
+- The copy never throws. A failed read logs
+  `attachment_picture_copy_failed`, and a failed write logs
+  `chat_picture_store_failed`. Nothing is stored then.
+
+The copy runs at two times:
+
+- After the admission: `send`, which Try again also uses, and the first
+  message of a new workspace call `copyAttachedPictures` after the commit
+  of the message. They give its promise to `waitUntil`, so the message,
+  its transfer, and its turn never wait for the copy. A repeated message
+  returns before the commit and copies nothing.
+- `AttachmentPictureCopies` in the workspace object runs these copies one
+  at a time, so they hold at most one picture in memory.
+- Before the deletion of the upload: `deleteTransferredBytes` in
+  [attachment-transfer-cleanup.ts](attachment-transfer-cleanup.ts) calls
+  `copyAttachmentPicture` first, in the immediate cleanup after the message
+  proof and in the scheduled cleanup. So the upload goes only after its
+  picture is stored, or after one failed try.
+- A copy from the admission can still run at that time. When its row
+  exists, it has read the bytes, because the store adds the row only after
+  the read. So the cleanup can delete the upload at once.
+- When that copy has no row yet, the cleanup copies too. The first claim
+  of the key wins, and the other write gives `exists`.
+- A restart of the workspace object drops the queued copies. Their files
+  have no row, so the cleanup copies them before it deletes the uploads.
+- A restart can also stop a copy after its row exists. The cleanup then
+  deletes the upload, and the sweep deletes the row after
+  `CHAT_PICTURE_WRITE_LIMIT_MS`, so the file gets no stored picture.
+- A file of a message from before the copies gets its stored picture at
+  the deletion of its upload, when that upload still exists.
+- The previous Worker deletes an upload without a copy. After a rollback,
+  a file whose copy did not run gets no stored picture, and its message
+  works as before.
+
+## Agent pictures
+
+[answer-pictures.ts](answer-pictures.ts) copies the picture files that each
+saved agent message shows to their stored pictures.
+[Stored pictures in answers](../../docs/protocol/answer-stored-pictures.md)
+gives the requirements.
+
+- `runnerEventStored` of the workspace object gives each event that the
+  runner channel stored to `AnswerPictureCopies.stored`, after the commit
+  and the confirm of the event. Each `assistant.completed` event gets a
+  copy: the end of an answer, and of a message line in the work of a
+  turn. A text without `![` holds no image, so it gets none.
+- `AnswerPictureCopies` runs the copies of the object one after another,
+  and gives each to `waitUntil`. So the chat events and the next turn
+  never wait for a copy, and the object reads and holds one picture at a
+  time. A restart of the object drops the queued copies.
+- The keys come from the records of the Worker: the workspace of the
+  lifecycle record of the object, the session and the sender of the turn
+  record, and the message ID of the saved event.
+- The copy reads nothing when the lifecycle state is not `ready`,
+  `working`, `unread`, or `input`, when the turn record names another
+  session, when `findFilesWorkspace` finds no workspace of the org that is
+  not archived, or when `toolUser` finds no current member of an active
+  org for the sender. These are the access rules of the file read of the
+  browser, with the sender of the turn as the member.
+- `answerPictureFiles` of
+  [answer-picture-files.ts](../../src/chat/markdown/answer-picture-files.ts)
+  finds the images as the chat reads them, with the repository folder that
+  `workspaceRepositoryFolder` gives. The address of a key is the
+  `InlineImage.href` of the image: the address as the shared parser reads
+  it, before the chat decodes its `%` escapes and drops its line target.
+- Only the tree is missing, so the file read decides whether a file
+  exists. So an image of a file that the tree does not list, such as an
+  ignored file outside the context folder, can get a stored picture.
+- A key that has a row needs no read, so a repeated end of a message
+  reads nothing. The keys of one path share one read.
+- `readAnswerPicture` in [answer-picture-read.ts](answer-picture-read.ts)
+  reads the file with `WorkspaceFiles.read`, the file read of the runner
+  that is connected to the object, with the limit `FILE_READ_MAX_BYTES`.
+  Each supported runner protocol has this read. A time limit of 65
+  seconds, the limit of the file read of each provider, ends a read that
+  gets no reply.
+- Without a connected runner it reads nothing. It never uses the provider
+  read of the browser route, so it never reaches a cloud computer that
+  does not run.
+- It filters the reply with `filterFileResponse` and the secret values of
+  the running cloud computer, as the content route does, and stores the
+  bytes that the browser would get. An SVG file is text, so its bytes are
+  its UTF-8 text.
+- A missing file, a file above the read limit, an empty file, and a file
+  whose label hides a secret value store nothing and log nothing. The chat
+  shows no picture of an empty file or of a file whose label hides a
+  secret value.
+- Each other failed read logs `answer_picture_copy_failed`, and the copy
+  goes on with the next file. An error in a check, such as a failed D1
+  read, logs the same warning and ends the copy of that message. A failed
+  write logs `chat_picture_store_failed`. No warning holds a path or file
+  content.
 
 ## The read route
 
@@ -141,3 +253,24 @@ delete retries it.
   an object without a row.
 - [attachment-purge.test.ts](../members/attachment-purge.test.ts) covers an
   org purge that stays pending until the delete of its pictures succeeds.
+- [attachment-pictures.test.ts](attachment-pictures.test.ts) covers the
+  copy after the admission: an image, a larger image, a file that is not a
+  picture, a repeated message, and Try again.
+  [attachment-first-message.test.ts](attachment-first-message.test.ts)
+  covers the first message of a new workspace.
+- [attachment-picture-cleanup.test.ts](attachment-picture-cleanup.test.ts)
+  covers the copy before the deletion of the upload: the order of the
+  calls to R2, a failed copy, and the reads of each kind of file.
+- [answer-picture-files.test.ts](../../src/chat/markdown/answer-picture-files.test.ts)
+  covers which images of an agent message name a picture file, and how
+  each address reads.
+- [answer-pictures.test.ts](answer-pictures.test.ts) covers the copies of
+  agent pictures: a relative and an absolute path, an SVG file, the images
+  that show no picture, a file that the read does not give, a cloud
+  computer that does not run, a message that the records do not hold,
+  each message of a turn, a repeated end, one read at a time, and a path
+  that holds a secret value.
+- [integration/answer-pictures.test.ts](integration/answer-pictures.test.ts)
+  covers the copies in the workspace object: each read through the runner
+  after the confirm of its message, the chat events while a read waits,
+  and the stored pictures through the read route.

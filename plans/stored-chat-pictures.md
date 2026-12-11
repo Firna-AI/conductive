@@ -169,6 +169,46 @@ nine in the brainstorm report and raised no objection.
     unknown picture does (11 December 2026, Milestone 3). Reason: one
     reply for each read that finds no picture. The app never sends such a
     query.
+24. Design call 4 narrowed (11 December 2026, Milestone 4): a file of an
+    older message gets a stored picture only while its upload still
+    exists, such as while it waits for its first transfer. Reason: the
+    cleanup tries the copy before it deletes any upload, and a marker for
+    new files would need a migration for no gain. It replaces call 4 for
+    attached images. Older answers still get no copy.
+25. The copy of an attached image runs in the background after the
+    message commits, from both admission paths, one copy at a time in
+    each workspace object (11 December 2026, Milestone 4). Reason: the
+    message never waits, and memory stays bounded.
+26. Before the cleanup deletes an upload, it waits for one copy try of
+    that file. Then it deletes the upload whatever the result (11 December
+    2026, Milestone 4). Reason: the cleanup cannot get ahead of the copy,
+    and the deletion stays bounded. It refines call 13.
+27. The copy reads at most 5 MiB and 1 byte of the upload, and only for a
+    picture file whose recorded size is at most 5 MiB (11 December 2026,
+    Milestone 4). Reason: a 1 GB file never enters memory.
+28. An agent picture is read only through the runner, never through the
+    read of the provider (11 December 2026, Milestone 5). Reason: the read
+    of the provider can reach a stopped cloud computer. Every runner that
+    the Worker accepts answers this read.
+29. Before a read of an agent picture, the copy checks that the workspace
+    is ready or working, not archived, in the org, that the turn names
+    the session, and that the sender of the turn is a current member of an
+    active org (11 December 2026, Milestone 5). Reason: these are the rules
+    of the read of the browser, with the sender as the reader.
+30. The Worker finds agent pictures with the shared Markdown reading of
+    the chat, so markdown-it joins the Worker bundle: about 261 KB more,
+    or 80 KB more with gzip (11 December 2026, Milestone 5). Reason: the
+    copy must find the same images as the chat. A second reader would
+    drift.
+31. An image of a file that the file tree of the chat does not list, such
+    as an ignored file, still gets a stored picture when the file read
+    finds it, and the chat shows it (11 December 2026, Milestone 5).
+    Reason: call 2 shows a stored picture whenever one exists, and the
+    member can open such a file in the file tab already.
+32. An empty file, and a file whose path holds a secret value, get no
+    copy, and a read of an agent picture ends after 65 seconds
+    (11 December 2026, Milestone 5). Reason: the chat shows no picture of
+    either file, and a read with no reply must not hold the queue.
 
 ## Milestone 1: Mockups
 
@@ -240,21 +280,23 @@ Depends on: 2
 
 Depends on: 3
 
-- [ ] Copy each attached picture file up to 5 MiB to the store when its
+- [x] Copy each attached picture file up to 5 MiB to the store when its
       message is accepted.
-- [ ] Add tests: an image, a larger image, a file that is not a picture,
-      a repeated message, and a Try again.
+- [x] Add tests: an image, a larger image, a file that is not a picture,
+      a repeated message, and a Try again. Evidence:
+      `.context/stored-chat-pictures/m4/`.
 
 ## Milestone 5: Copies of agent pictures
 
 Depends on: 3
 
-- [ ] Find the Markdown images of each finished agent message with the
+- [x] Find the Markdown images of each finished agent message with the
       reading of the chat, and resolve each address as the chat does.
-- [ ] Read each picture file through the existing file read, and store
+- [x] Read each picture file through the existing file read, and store
       it. Never start or resume the cloud computer.
-- [ ] Add tests: a copy, a web address, a missing file, a larger file, a
-      stopped cloud computer, and a message line.
+- [x] Add tests: a copy, a web address, a missing file, a larger file, a
+      stopped cloud computer, and a message line. Evidence:
+      `.context/stored-chat-pictures/m5/`.
 
 ## Milestone 6: Chat shows stored pictures
 

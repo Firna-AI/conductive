@@ -1,6 +1,8 @@
 import type { AppEnv } from '../env'
+import { randomToken } from '../security/crypto'
 import { warnWorker } from '../warnings'
 import { readAttachment } from './attachment-data'
+import { copyAttachmentPicture } from './attachment-pictures'
 import { attachmentBucket } from './attachment-record'
 import {
   deletableTransferredAttachment,
@@ -14,6 +16,14 @@ async function deleteTransferredBytes(env: AppEnv, id: string, now: number) {
     if (!(await deletableTransferredAttachment(env.DB, id))) return
     const record = await readAttachment(env.DB, id)
     if (!record) return
+    // An image gets its stored picture before its upload goes. The copy
+    // tries once and never throws, so a failed copy does not keep the
+    // upload. A copy from the admission that still runs has read its bytes.
+    if (record.claimedWorkspaceId !== null)
+      await copyAttachmentPicture(env, record.claimedWorkspaceId, record, {
+        now: () => now,
+        randomToken,
+      })
     await attachmentBucket(env).delete(record.objectKey)
     await markAttachmentBytesDeleted(env.DB, id, now)
   } catch {

@@ -1,7 +1,5 @@
 # Attachment transfers
 
-Status: stored pictures of attached images are not built yet. [Milestone 4](../../plans/stored-chat-pictures.md#milestone-4-copies-of-attached-images) builds them.
-
 This doc holds the requirements and the decisions in force for the way
 each attached file gets into the cloud computer of its workspace. It
 covers the transfer of each file, the deletion of its upload, the stored
@@ -146,8 +144,9 @@ in the cloud computer at `app/attachments/missing`.
 - A larger file and a file that is not a picture get no stored picture.
   Reason: one limit holds for each picture of the chat, and a smaller
   limit would refuse pictures that the chat shows.
-- A message from before stored pictures has none, because its upload is
-  already deleted.
+- A file of a message from before stored pictures gets a stored picture
+  only while its upload still exists, such as while it waits for its
+  first transfer. The upload of each other such file is already deleted.
 - A file has at most one stored picture, also when Try again or a later
   message sends it again.
 - A failed copy stores nothing and fails no message. The chip of the file

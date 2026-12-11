@@ -36,7 +36,7 @@ npm run test -- worker/chat/integration
   production part routes. After the failure, the native expiry RPC keeps
   the expired claim and its bytes. The retry copies the exact bytes once.
   After the good first start of the retry, the expiry RPC keeps the claim,
-  and the transferred-bytes sweep deletes the stored copy.
+  and the transferred-bytes sweep deletes the upload.
   `first-start-attachments.test-support.ts` gives the upload, a fake
   detached command that calls the machine download route, the expiry
   call, and the sweep.

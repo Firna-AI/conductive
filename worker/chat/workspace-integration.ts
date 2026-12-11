@@ -18,6 +18,7 @@ import { requiresFreshRunnerReady } from '../lifecycle/durable-restart'
 import { nativeWorkspacePlatform } from '../lifecycle/workspace-platform'
 import type { LifecycleEnvironment } from '../lifecycle/runtime'
 import type { WorkspaceController } from '../lifecycle/workspace-controller-types'
+import { AnswerPictureCopies } from './answer-pictures'
 import { WorkspaceChat } from './backend'
 import { fencedDependencies } from './fenced-dependencies'
 import { firstMessageIdentity } from './first-message'
@@ -65,6 +66,16 @@ export function createWorkspaceIntegration(
     durableFilesStorage(storage),
     dependencies.randomToken,
   )
+  // The pictures of each saved agent message, read through the runner only.
+  const answerPictures = new AnswerPictureCopies({
+    env,
+    dependencies,
+    waitUntil: (promise) => context.waitUntil(promise),
+    lifecycle: () => controller.readLifecycle(),
+    turn: (workspaceId, turnId) =>
+      chat.store.read(workspaceId, (view) => view.turn(turnId)),
+    read: (path, maxBytes, signal) => files.read(path, maxBytes, signal),
+  })
   const matches = (name: string) =>
     env.WORKSPACES.idFromName(name).equals(context.id)
   const chat: WorkspaceChat = new WorkspaceChat(
@@ -148,6 +159,7 @@ export function createWorkspaceIntegration(
           turnDispatchFailed: async (_id, turnId, publish) =>
             controller.finishLifecycleTurn(turnId, callbackPublisher(publish)),
           runnerEventStored: async (envelope, publish) => {
+            answerPictures.stored(envelope)
             const event = envelope.event
             if (
               event.type === 'turn.started' ||
