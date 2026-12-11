@@ -15,6 +15,7 @@ import {
 } from '../entries/components/settings/FavouritesSection.mockup'
 import { inviteCodeSection } from '../entries/components/settings/InviteCodeSection.mockup'
 import { defaultsSection } from '../entries/components/settings/PreferencesSections.mockup'
+import { mergeQueueSection } from '../entries/components/settings/MergeQueueModel.mockup'
 import { placedModelMenu } from '../entries/components/chat/PlacedModelMenu.mockup'
 import { statsTab } from '../entries/components/screens/accountStats.mockup'
 import { resetShortcutsDialog } from '../entries/components/settings/ResetShortcutsDialog.mockup'
@@ -22,7 +23,11 @@ import { shortcutsTab } from '../entries/components/settings/ShortcutsSections.m
 import { thisMacSection } from '../entries/components/settings/ThisMacSection.mockup'
 import { workspaceSections } from '../components/workspaces/sections'
 import { sidebar as sidebarPart } from '../entries/components/workspaces/Sidebar.mockup'
-import { fastChoice } from '../fixtures/agents'
+import { fastChoice, mergeQueueChoice } from '../fixtures/agents'
+import {
+  mergeQueueModelName,
+  sameAsDefaultModel,
+} from '../components/settings/mergeQueueModelCopy'
 import { orgs } from '../fixtures/orgs'
 import {
   editedShortcuts,
@@ -70,6 +75,36 @@ function GeneralTab(props: { state: AccountState }) {
   )
 }
 
+/**
+ * The open menu of a model picker of Preferences, which lies above Settings
+ * at its picker: the menu of Model and effort with fast mode on, or the
+ * menu of the merge queue model, which starts with "Same as default model".
+ */
+function PreferencesModelMenu(props: { state: AccountState['modelMenu'] }) {
+  switch (props.state) {
+    case 'closed':
+      return null
+    case 'open-fast':
+      return (
+        <placedModelMenu.Component
+          choice={fastChoice}
+          moklyInstance="default-model-menu"
+          placement="below"
+        />
+      )
+    case 'merge-queue':
+      return (
+        <placedModelMenu.Component
+          choice={mergeQueueChoice}
+          followLabel={sameAsDefaultModel}
+          label={mergeQueueModelName}
+          moklyInstance="merge-queue-model-menu"
+          placement="below"
+        />
+      )
+  }
+}
+
 /** The content of the tab of a state, with the keys of its host. */
 function TabContent(props: {
   state: AccountView
@@ -103,6 +138,11 @@ function TabContent(props: {
             saveFailed={state.save === 'failed'}
             view={state.view}
           />
+          <mergeQueueSection.Component
+            menuOpen={state.modelMenu === 'merge-queue'}
+            model={state.mergeQueueModel}
+            moklyInstance="merge-queue"
+          />
         </>
       )
     case 'shortcuts':
@@ -134,7 +174,8 @@ function TabContent(props: {
  * Codex that every org shares, with the share setting of each login and
  * the host of an own endpoint. Preferences holds the favourites of the
  * model menu, then how new workspaces start: their model, and how New
- * workspace opens. Keyboard
+ * workspace opens, then the model of the sessions of the merge queue.
+ * Keyboard
  * shortcuts holds the keys of the host: the Mac app, or the browser and the
  * keyboard of `state.host`. Stats holds the person's own counts. The Mac
  * app adds This Mac, with the commands
@@ -165,14 +206,10 @@ export function AccountScreen(props: {
         viewport={props.viewport}
       />
     ) : undefined
-  // The open menu of the default model lies above Settings, at its picker.
+  // The open menu of a model picker lies above Settings, at its picker.
   const modelMenu =
-    state.tab === 'preferences' && state.modelMenu === 'open-fast' ? (
-      <placedModelMenu.Component
-        choice={fastChoice}
-        moklyInstance="default-model-menu"
-        placement="below"
-      />
+    state.tab === 'preferences' && state.modelMenu !== 'closed' ? (
+      <PreferencesModelMenu state={state.modelMenu} />
     ) : undefined
   // A phone opens the list of Add a favourite in a sheet.
   const addSheet =

@@ -3,7 +3,15 @@ import {
   PlacedModelAnchor,
   PlacedModelMenu,
 } from '../../../components/chat/PlacedModelMenu'
-import { agentKeys, defaultChoice } from '../../../fixtures/agents'
+import {
+  agentKeys,
+  defaultChoice,
+  mergeQueueChoice,
+} from '../../../fixtures/agents'
+import {
+  mergeQueueModelName,
+  sameAsDefaultModel,
+} from '../../../components/settings/mergeQueueModelCopy'
 import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /**
@@ -29,6 +37,13 @@ export const placedModelMenu = defineComponent({
       sessionAgent: { enum: agentKeys },
       /** The menu of a session tab, whose Fast row shows its key. */
       fastKey: { type: 'boolean' },
+      /** The name of the menu for a screen reader. */
+      label: { type: 'string' },
+      /**
+       * The first row, which makes the picker follow another choice again,
+       * such as "Same as default model".
+       */
+      followLabel: { type: 'string' },
     },
   } as const,
   props: { choice: defaultChoice, placement: 'below' },
@@ -36,6 +51,8 @@ export const placedModelMenu = defineComponent({
     <PlacedModelMenu
       choice={props.choice}
       fastKey={props.fastKey}
+      followLabel={props.followLabel}
+      label={props.label}
       placement={props.placement}
       sessionAgent={props.sessionAgent}
     />
@@ -47,6 +64,17 @@ export const placedModelMenu = defineComponent({
       description:
         'The menu of the composer of a session with messages: a favourite of the other agent opens a new session, and the Fast row shows its key on a computer.',
       props: { placement: 'above', sessionAgent: 'claude', fastKey: true },
+    },
+    {
+      slug: 'merge-queue',
+      title: 'Merge queue model',
+      description:
+        'The menu of Model and effort in the Merge queue section of Preferences, with the saved Sonnet 5.5 Medium marked. "Same as default model" comes first, above a line. It clears the saved model, so the merge queue follows the default model of new workspaces again.',
+      props: {
+        choice: mergeQueueChoice,
+        label: mergeQueueModelName,
+        followLabel: sameAsDefaultModel,
+      },
     },
   ],
 })

@@ -20,10 +20,15 @@ the way back to `app/settings`. Its child pages:
 - `app/account/preferences` shows the Preferences tab. It starts with the
   Favourites section, as `app/model-favourites/preferences` gives. The New
   workspaces section follows, from decision 142 of PR #73: Model and
-  effort, and the choice of how New workspace opens on a computer, the page
-  or a dialog. Its `not-saved` variant shows a save of that choice that
+  effort, and the choice of how New workspace opens on a computer, the
+  page or a dialog. The Merge queue section comes last, with its Model and
+  effort, which reads "Same as default model". Its `not-saved` variant shows a save of that choice that
   failed, which keeps the saved choice. Its `model-menu` variant shows the
-  menu of the picker open, with the favourites first and Fast on.
+  menu of the picker open, with the favourites first and Fast on. Its
+  child page `app/account/preferences/merge-queue-model` has a saved model
+  in the Merge queue section, from decision 1 E of the merge queue restack model. Its
+  `menu` variant has the menu of that picker, with "Same as default model"
+  first, which clears the saved model.
 - `app/account/setup` shows General at the first run, with nothing
   connected. Its `agents` variant shows the Agents tab at the first run,
   with neither agent connected.

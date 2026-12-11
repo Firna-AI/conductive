@@ -4,6 +4,7 @@ import type {
 } from '../../../../src/ui/components/workspace/barCopy'
 import { promptFacts } from './barActions'
 import { pullRequest } from './pullRequests'
+import type { StartedSession } from './sessions'
 import { subWorkspaceList } from './subWorkspaces'
 import { savedCarts, workspaceList, type Workspace } from './workspaces'
 
@@ -82,4 +83,15 @@ export const queuedPromptFacts: PromptFacts = {
   ...promptFacts,
   base: applePayBranch,
   rebase: restackFacts,
+}
+
+/**
+ * The session that the merge queue started for the conflict of its restack
+ * of #482. It runs the one turn of the queue as Cal, who queued #482, with
+ * his merge queue model. Its title names the pull request.
+ */
+export const restackSession: StartedSession = {
+  key: 'restack',
+  title: `Restack #${restackFacts.number}`,
+  starter: 'cal',
 }

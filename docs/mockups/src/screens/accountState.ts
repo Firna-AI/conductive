@@ -30,6 +30,7 @@ export const accountSchema = {
     'shortcuts',
     'host',
     'modelMenu',
+    'mergeQueueModel',
     'favourites',
     'deletedOrgs',
     'stats',
@@ -152,10 +153,15 @@ export const accountSchema = {
      */
     host: { enum: browserHosts },
     /**
-     * The Model and effort picker of Preferences: closed, or open with
-     * fast mode on.
+     * The open model menu of Preferences: none, the menu of Model and
+     * effort with fast mode on, or the menu of the merge queue model.
      */
-    modelMenu: { enum: ['closed', 'open-fast'] },
+    modelMenu: { enum: ['closed', 'open-fast', 'merge-queue'] },
+    /**
+     * The merge queue model of Preferences: "Same as default model", as a
+     * new account starts, or Sonnet 5.5 Medium, which Cal saved.
+     */
+    mergeQueueModel: { enum: ['same', 'saved'] },
     /**
      * The Favourites section of Preferences: the five favourites of Cal, so
      * Add a favourite is off; the list of Add a favourite open over four
@@ -211,6 +217,7 @@ export const accountGeneral: AccountState = {
   shortcuts: 'default',
   host: 'chrome-mac',
   modelMenu: 'closed',
+  mergeQueueModel: 'same',
   favourites: 'saved',
   deletedOrgs: 'none',
   stats: 'ready',

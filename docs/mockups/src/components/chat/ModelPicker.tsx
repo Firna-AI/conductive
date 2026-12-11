@@ -29,6 +29,11 @@ import styles from '../../../../../src/ui/components/chat/ModelPicker.module.css
  * picker of a session tab, where the key of Fast mode runs, so its Fast row
  * shows that key on desktop. `menu` takes the place of the open menu, such
  * as nothing where the screen draws the menu above the page.
+ *
+ * `name` names the picker for a screen reader, by default "Model and
+ * effort". `followLabel` takes the place of the choice in the trigger while
+ * the picker follows another choice, such as "Same as default model" for
+ * the merge queue model before the member picks one.
  */
 export function ModelPicker(props: {
   choice: AgentChoice
@@ -41,24 +46,33 @@ export function ModelPicker(props: {
   allModels?: boolean
   effort?: boolean
   menu?: ReactNode
+  name?: string
+  followLabel?: string
 }) {
   const control = useControlSizes()
   const fastHint = useShortcutHint('fast-mode')
   const { choice } = props
   const effort = effortLabels[choice.effort]
   const speed = choice.fast ? ', Fast' : ''
+  const value = props.followLabel ?? `${choice.model}, ${effort}${speed}`
   return (
     <span className={styles.anchor}>
       <Button
-        accessibilityLabel={`Model and effort: ${choice.model}, ${effort}${speed}`}
+        accessibilityLabel={`${props.name ?? 'Model and effort'}: ${value}`}
         content={
           <span
             className={styles.trigger}
             style={{ fontSize: control.labelSize }}
           >
-            <span className={styles.model}>{choice.model}</span>
-            <span className={styles.effort}>{effort}</span>
-            {choice.fast ? <span className={styles.fast}>Fast</span> : null}
+            {props.followLabel ? (
+              <span className={styles.model}>{props.followLabel}</span>
+            ) : (
+              <>
+                <span className={styles.model}>{choice.model}</span>
+                <span className={styles.effort}>{effort}</span>
+                {choice.fast ? <span className={styles.fast}>Fast</span> : null}
+              </>
+            )}
             <ChevronDown aria-hidden className={styles.chevron} size={12} />
           </span>
         }

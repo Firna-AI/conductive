@@ -1,0 +1,70 @@
+import { defaultChoice, mergeQueueChoice } from '../../fixtures/agents'
+import { modelPicker } from '../../entries/components/chat/ModelPicker.mockup'
+import { placedModelAnchor } from '../../entries/components/chat/PlacedModelMenu.mockup'
+import { section } from '../../entries/components/settings/Section.mockup'
+import { defined } from '../../defined'
+import { classes } from '../../../../../src/ui/components/common/classes'
+import sectionStyles from '../../../../../src/ui/components/settings/AccountSections.module.css'
+import {
+  mergeQueueLine,
+  mergeQueueModelHint,
+  mergeQueueModelName,
+  mergeQueueTitle,
+  sameAsDefaultModel,
+} from './mergeQueueModelCopy'
+import styles from './MergeQueueModel.module.css'
+
+/**
+ * The merge queue model of the member: "Same as default model", which
+ * follows the default model of new workspaces, or a model that the member
+ * saved.
+ */
+export type MergeQueueModel = 'same' | 'saved'
+
+/**
+ * The Merge queue section of Preferences, after New workspaces: the model,
+ * the effort, and the speed of each session that the merge queue starts to
+ * resolve a rebase conflict, with a helper line under the picker. The
+ * picker reads "Same as default model" until the member picks a model. Its
+ * menu then starts with "Same as default model", which clears the saved
+ * model. Each change saves at once. `menuOpen` names the picker as the
+ * anchor of that menu, which the screen draws above the page with
+ * `PlacedModelMenu`.
+ */
+export function MergeQueueSection(props: {
+  model: MergeQueueModel
+  menuOpen: boolean
+}) {
+  const saved = props.model === 'saved'
+  const picker = (
+    <modelPicker.Component
+      choice={saved ? mergeQueueChoice : defaultChoice}
+      menu={false}
+      moklyInstance="merge-queue-model"
+      name={mergeQueueModelName}
+      open={props.menuOpen}
+      {...defined({ followLabel: saved ? undefined : sameAsDefaultModel })}
+    />
+  )
+  return (
+    <section.Component
+      description={mergeQueueLine}
+      moklyInstance="merge-queue"
+      title={mergeQueueTitle}
+    >
+      <div className={sectionStyles.defaults}>
+        <span className={sectionStyles.defaultsLabel}>Model and effort</span>
+        <div className={classes(sectionStyles.defaultsWide, styles.field)}>
+          {props.menuOpen ? (
+            <placedModelAnchor.Component moklyInstance="merge-queue-model-anchor">
+              {picker}
+            </placedModelAnchor.Component>
+          ) : (
+            picker
+          )}
+          <span className={styles.hint}>{mergeQueueModelHint}</span>
+        </div>
+      </div>
+    </section.Component>
+  )
+}
