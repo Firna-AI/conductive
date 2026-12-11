@@ -22,6 +22,8 @@
 - **Wider fix:** C. One rule then decides which favourites the menu shows and which the Worker can take.
 - **Previous examples:** None found.
 - **Related:**
+  - `plans/follow-ups/restack-favourites-read-untested.md`: the same fallback read, for absent and empty favourites lists.
+  - `plans/follow-ups/same-as-default-hint-misses-fallback.md`: the helper words about the same fallback.
   - `plans/follow-ups/unoffered-model-choice.md`: what a route does with a choice that cannot run. Its policy can cover this case.
   - `plans/follow-ups/stored-choice-decoder.md`: the readers of a stored choice, which the fallback reads through `accountFavouriteList`.
 - **Recommendation:** B. The restack then never runs a model that its login's endpoint does not list. C best protects the codebase.
