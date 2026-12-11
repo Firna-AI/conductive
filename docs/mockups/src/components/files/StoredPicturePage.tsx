@@ -3,7 +3,7 @@ import { ChevronLeft, File } from 'lucide-react'
 import { ScreenLink } from '../common/ScreenLink'
 import type { BackLink } from '../layout/Page'
 import page from './FilePage.module.css'
-import styles from './StoredPicturePage.module.css'
+import styles from '../../../../../src/ui/components/files/StoredPicturePage.module.css'
 
 /**
  * The stored picture of a chat picture on its own page over the whole phone

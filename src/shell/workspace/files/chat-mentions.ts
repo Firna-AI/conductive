@@ -4,30 +4,70 @@ import type {
   SkillTabs,
 } from '../../../chat/mentions/MentionsContext'
 import type { WorkspaceFiles } from '../../../files/model/files-store'
+import type { ChatStoredPictures } from '../../../chat/links/stored-pictures'
 import {
   createPictureReads,
   type ChatPictures,
+  type StoredPictures,
 } from '../../../files/page/picture-reads'
 import type { FilesNavigation, FilesTarget } from '../../../files/navigation'
 import type { FileEntry } from '../../../shared/generated/FileEntry'
 import type { LineRange } from '../../../shared/line-target'
 import { PanelContext } from '../../layout/panels'
 import type { WorkspaceContext } from '../features'
+import { useKeptFiles } from './workspace-files'
 
 type MentionsWorkspace = Pick<
   WorkspaceContext,
   'viewport' | 'sandbox' | 'panel' | 'resumingAtOpen' | 'skills'
 >
 
-/** Shares the cache while the tab keeps the workspace's files and chat. */
-const pictureReaders = new WeakMap<WorkspaceFiles, ChatPictures>()
+type PictureReads = ChatPictures & StoredPictures
 
-function picturesOf(files: WorkspaceFiles): ChatPictures {
+/**
+ * Shares the cache and the limit of two reads at once between the live and
+ * the stored reads, while the tab keeps the workspace's files and chat.
+ */
+const pictureReaders = new WeakMap<WorkspaceFiles, PictureReads>()
+
+function picturesOf(files: WorkspaceFiles): PictureReads {
   const known = pictureReaders.get(files)
   if (known) return known
   const reader = createPictureReads(files.client)
   pictureReaders.set(files, reader)
   return reader
+}
+
+/**
+ * Whether the cloud computer of the workspace runs for the chat: it is
+ * ready, no part shows its state in place of its content, and no resume of
+ * the open runs. Only then the chat reads live files, and a press on a
+ * picture or on the chip of an attached image opens the file tab.
+ */
+export function picturesRun(
+  context: Pick<WorkspaceContext, 'sandbox' | 'panel' | 'resumingAtOpen'>,
+): boolean {
+  return (
+    context.sandbox === 'ready' &&
+    context.panel === null &&
+    !context.resumingAtOpen
+  )
+}
+
+/**
+ * The stored pictures of the chat, in each state of the cloud computer,
+ * also in an archived workspace, which has no files of its own for the
+ * chat. Their reads share the cache and the limit of the live reads.
+ */
+export function useStoredPictureReads(
+  context: WorkspaceContext,
+): ChatStoredPictures {
+  const files = useKeptFiles(context)
+  const running = picturesRun(context)
+  return useMemo(
+    () => ({ reads: picturesOf(files), running }),
+    [files, running],
+  )
 }
 
 /**
@@ -57,13 +97,7 @@ export function useMentions(
   const panels = useContext(PanelContext)
   const phone = context.viewport === 'phone'
   const { skills } = context
-  const pictures =
-    files &&
-    context.sandbox === 'ready' &&
-    context.panel === null &&
-    !context.resumingAtOpen
-      ? picturesOf(files)
-      : undefined
+  const pictures = files && picturesRun(context) ? picturesOf(files) : undefined
   return useMemo(() => {
     if (!files) return undefined
     return {

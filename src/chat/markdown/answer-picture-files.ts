@@ -1,9 +1,7 @@
-import { isFilePath } from '../../shared/file-path'
-import { canMention } from '../../shared/mention-text'
-import { fileLinkTarget, type EntryLookup } from '../links/file-targets'
+import { everyFile, fileLinkTarget } from '../links/file-targets'
 import { agentBlocks, type TextBlock } from './agent-blocks'
 import type { InlineImage, InlineText } from './agent-inline'
-import { isPictureFile } from './answer-parts'
+import { isPictureFile } from './answer-images'
 
 /**
  * An image of an agent message that the chat can show as a picture of a
@@ -59,17 +57,6 @@ function blockImages(
 }
 
 /**
- * A tree that lists each file that a tree can list: each path inside the
- * repository folder with no empty, `.`, or `..` part, which a mention can
- * hold. A read of the file then decides whether the file exists.
- */
-const eachFile: EntryLookup = (path, folder) => {
-  if (folder || !isFilePath(path) || !canMention(path)) return undefined
-  const name = path.slice(path.lastIndexOf('/') + 1)
-  return { path, name, kind: 'file', change: null }
-}
-
-/**
  * The picture files that the images of an agent message name, once for
  * each address, in the order of the text. The text reads as `agentBlocks`
  * reads it for the chat. Each address reads by the rules of
@@ -88,7 +75,9 @@ export function answerPictureFiles(
   blockImages(agentBlocks(text), images)
   const files = new Map<string, AnswerPictureFile>()
   for (const { href } of images) {
-    const target = files.has(href) ? null : fileLinkTarget(href, eachFile, root)
+    const target = files.has(href)
+      ? null
+      : fileLinkTarget(href, everyFile, root)
     if (target && isPictureFile(target.entry))
       files.set(href, { address: href, path: target.entry.path })
   }

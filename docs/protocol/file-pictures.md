@@ -1,7 +1,5 @@
 # Pictures in file tabs
 
-Status: stored pictures are not built yet, so no press opens one. [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) builds the press.
-
 This page belongs to [Files and changes](workspace-tools.md#files-and-changes).
 It states which files a file tab shows as a picture. It also states the
 size, the zoom, and the expanded view of the picture, the cases with no

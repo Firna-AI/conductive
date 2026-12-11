@@ -209,6 +209,22 @@ nine in the brainstorm report and raised no objection.
     copy, and a read of an agent picture ends after 65 seconds
     (11 December 2026, Milestone 5). Reason: the chat shows no picture of
     either file, and a read with no reply must not hold the queue.
+33. A read that finds no stored picture runs again at the next need. The
+    bytes of each image are still read once (11 December 2026, Milestone
+    6). Reason: the copy of a live answer can arrive after the first read,
+    and a read without a picture carries no bytes, so the reason of the
+    read limit still holds. The protocol sentence changed to match.
+34. After a 404, the chip of an attached image keeps today's press: the
+    file tab, or nothing in an archived workspace. A failed stored read
+    that is not a 404 does nothing, and the next press tries again
+    (11 December 2026, Milestone 6). Reason: a network error must not
+    cause a resume that the member did not ask for.
+35. The box of an image that the tree does not list opens nothing while
+    it loads, because its label is plain text (11 December 2026,
+    Milestone 6). The protocol sentence changed to match.
+36. A press in an open message line on a stored picture no longer closes
+    the line (11 December 2026, Milestone 6). Reason: otherwise the line
+    closed and no window opened.
 
 ## Milestone 1: Mockups
 
@@ -304,20 +320,41 @@ Tags: ui
 
 Depends on: 1, 4, 5
 
-- [ ] Agent pictures read the stored copy first, then the live file.
-- [ ] Agent pictures show from stored copies in a chat without a file
+- [x] Agent pictures read the stored copy first, then the live file.
+- [x] Agent pictures show from stored copies in a chat without a file
       tree, such as an archived workspace.
-- [ ] A press on a stored picture or on the chip of an attached image
+- [x] A press on a stored picture or on the chip of an attached image
       opens the stored copy while the cloud computer does not run.
-- [ ] Update `src/chat/answer-pictures.md`.
-- [ ] Check each changed state in a browser and save screenshots under
-      `.context/stored-chat-pictures/`.
+- [x] Update `src/chat/answer-pictures.md`.
+- [x] Check each changed state in a browser and save screenshots under
+      `.context/stored-chat-pictures/`. Screenshots:
+      `.context/stored-chat-pictures/m6/`, from the chat development page.
+      The workspace shell and the real read route were not checked in a
+      browser, because the local fake has no stored-picture route.
 
-## Milestone 7: Verification, commit, review, and pull request
+## Milestone 7: Mockup fix of archived file links
+
+Tags: mockup
+
+Depends on: 1
+
+The mockup code of this branch shows a Markdown link to a file, not an
+image, as its label only in a chat without a tree. The protocol and the
+app show it as the agent typed it, as `docs/protocol/file-mentions-answers.md`
+says.
+
+- [x] In the mockups, read a chat without a tree with the reader of the
+      app, and delete `docs/mockups/src/components/chat/treelessParts.ts`.
+      Delete `plans/follow-ups/archived-chat-file-links-mockup-gap.md`.
+- [x] Run `npm run mockups:check`. Check the archived pages. Screenshot:
+      `.context/stored-chat-pictures/m7-archived.desktop.png`.
+
+## Milestone 8: Verification, commit, review, and pull request
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests and the complete gate named in `CLAUDE.md`.
+- [x] Run the targeted tests and the complete gate named in `CLAUDE.md`.
+      Logs: `.context/stored-chat-pictures/gate.log` and `gate-rerun.log`.
 - [ ] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,

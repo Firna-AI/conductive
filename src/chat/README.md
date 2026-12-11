@@ -70,13 +70,15 @@ says how `WorkspaceChatView` draws a controller that the app keeps: its
 `show`, `hide`, and `stop`, its `sources`, and the workspace list of its
 chips.
 
-The shell gives the chat an optional picture reader through
-`ChatMentions.pictures` in `mentions/MentionsContext.tsx`. The reader and
-its types live in `../files/page/picture-reads.ts`. The shell gives it only
-while the sandbox runs. It reads a real file path from the workspace tree
-through the existing file client. With it, the Markdown image of a PNG,
-JPEG, GIF, WebP, or SVG file of an answer shows as a picture, and without it
-as its link, as
+The shell gives the chat an optional live picture reader through
+`ChatMentions.pictures` in `mentions/MentionsContext.tsx`, only while the
+sandbox runs. It gives the stored pictures of the chat through the
+`pictures` prop of the chat, `ChatStoredPictures` in
+`links/stored-pictures.tsx`, in each state, also in an archived
+workspace. The readers and their types live in
+`../files/page/picture-reads.ts`. The Markdown image of a PNG, JPEG, GIF,
+WebP, or SVG file of an answer shows its stored picture first, else the
+live file, and without either as its link, as
 [Pictures in answers](../../docs/protocol/file-mentions-answers.md#pictures-in-answers)
 says. [Pictures in answers](answer-pictures.md) gives the rules of the
 code that draws them.

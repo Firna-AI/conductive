@@ -22,7 +22,22 @@
   height: 100%;
 }
 
-a.picture:hover {
+/*
+ * A picture that opens its stored picture is a button, with no look of its
+ * own beyond that of the picture.
+ */
+button.picture {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+a.picture:hover,
+button.picture:hover {
   outline-color: var(--ui-faint);
 }
 

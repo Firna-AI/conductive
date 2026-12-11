@@ -1,6 +1,7 @@
 import { useTextLinks } from '../../shell/ui/text-links'
 import { useEntryLookup } from '../links/LinkedText'
 import { useChatLinks } from '../links/LinksContext'
+import { useStoredPictures } from '../links/stored-pictures'
 import { useRepositoryFolder } from '../mentions/MentionsContext'
 import type { InlineText } from './agent-inline'
 import {
@@ -12,7 +13,8 @@ import {
 /**
  * What the chat reads the text of an agent message with where the text
  * draws: the workspaces of the chat, the web links of the screen, and the
- * tree, while the chat has one. With `follows`, the reading follows each
+ * tree, while the chat has one, and the repository folder where the chat
+ * shows stored pictures. With `follows`, the reading follows each
  * change of the tree. Without it, the reading has no tree, as for a text
  * that can name no file, which then follows no change of the tree.
  */
@@ -21,7 +23,13 @@ export function useAnswerReading(follows: boolean): AnswerReading {
   const find = useEntryLookup(follows)
   const root = useRepositoryFolder()
   const { linkOf } = useTextLinks()
-  return { links, web: linkOf, files: find ? { find, root } : undefined }
+  const stored = useStoredPictures() ? { root } : undefined
+  return {
+    links,
+    web: linkOf,
+    files: find ? { find, root } : undefined,
+    stored,
+  }
 }
 
 /**

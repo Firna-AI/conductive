@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { chatPicturePath } from '../../shared/chat-pictures'
 import { filePaths } from '../../shared/files'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
@@ -91,6 +92,53 @@ it('maps each failed read to the error that the page shows', async () => {
   expect(await offline.readDiff(path)).toEqual({
     ok: false,
     error: { kind: 'failed', status: null, code: null },
+  })
+})
+
+it('reads a stored picture, and maps the 404 of a key without one to not-found', async () => {
+  const server = new FakeApiServer()
+  const shot = { kind: 'answer', messageId: 'm-1', address: 'a b.png' } as const
+  const file = { kind: 'attachment', fileId: 'file-1' } as const
+  const lost = { kind: 'attachment', fileId: 'file-2' } as const
+  const odd = { kind: 'attachment', fileId: 'file-3' } as const
+  server.json('GET', chatPicturePath(org, id, shot), {
+    mediaType: 'image/png',
+    sizeBytes: 1,
+    content: 'AA==',
+  })
+  server.json(
+    'GET',
+    chatPicturePath(org, id, lost),
+    { error: { code: 'not_found', message: 'Not found.' } },
+    404,
+  )
+  server.json('GET', chatPicturePath(org, id, odd), { content: 'AA==' })
+  server.json(
+    'GET',
+    chatPicturePath(org, id, file),
+    { error: { code: 'internal', message: 'Failed.' } },
+    500,
+  )
+  const client = clientFor(server.fetch)
+  expect({
+    shot: await client.readChatPicture(shot),
+    lost: await client.readChatPicture(lost),
+    odd: await client.readChatPicture(odd),
+    failed: await client.readChatPicture(file),
+  }).toEqual({
+    shot: {
+      ok: true,
+      value: { mediaType: 'image/png', sizeBytes: 1, content: 'AA==' },
+    },
+    lost: { ok: false, error: { kind: 'not-found' } },
+    odd: {
+      ok: false,
+      error: { kind: 'failed', status: 200, code: 'invalid_response' },
+    },
+    failed: {
+      ok: false,
+      error: { kind: 'failed', status: 500, code: 'internal' },
+    },
   })
 })
 

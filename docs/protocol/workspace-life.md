@@ -1,7 +1,5 @@
 # Life of a workspace
 
-Status: the app keeps stored pictures, but the chat does not show them yet, so the chat of an archived workspace shows none. [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) shows them.
-
 This doc holds the requirements and the decisions in force for the life of a
 workspace. It covers the create, the start steps, the time limits, the
 states, the stop and resume, Restart and the automatic restart, the archive, the

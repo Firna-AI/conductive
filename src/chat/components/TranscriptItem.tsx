@@ -124,7 +124,12 @@ export function ItemView(props: {
           done={item.complete === true}
           messageId={agentMessageId(item)}
         >
-          <AgentText id={item.id} live={props.live} text={item.text} />
+          <AgentText
+            id={item.id}
+            live={props.live}
+            messageId={agentMessageId(item)}
+            text={item.text}
+          />
         </MarkedMessage>
       )
     case 'failed':

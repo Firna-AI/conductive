@@ -4,6 +4,7 @@ import type { FilesResult } from '../api/files-errors'
 import { createPictureReads } from './picture-reads'
 import {
   controlledPictures,
+  noStoredRead,
   pictureReply,
   readSignal,
 } from './picture-reads.test-support'
@@ -90,7 +91,7 @@ const failures: { name: string; result: FilesResult<FileResponse> }[] = [
 
 it.each(failures)('keeps a failure for $name', async ({ result }) => {
   const readFile = vi.fn().mockResolvedValue(result)
-  const reader = createPictureReads({ readFile })
+  const reader = createPictureReads({ readFile, readChatPicture: noStoredRead })
   expect(await reader.read('shot.png', readSignal())).toEqual({
     status: 'failed',
   })
@@ -108,7 +109,7 @@ it('maps a thrown read error to a kept failure and releases the queue', async ()
     })
     .mockRejectedValueOnce(new TypeError('Connection lost'))
     .mockResolvedValue(pictureReply('third.png'))
-  const reader = createPictureReads({ readFile })
+  const reader = createPictureReads({ readFile, readChatPicture: noStoredRead })
   const reads = ['first.png', 'second.png', 'third.png'].map((path) =>
     reader.read(path, readSignal()),
   )

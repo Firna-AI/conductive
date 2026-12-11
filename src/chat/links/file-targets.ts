@@ -1,7 +1,8 @@
 import { showsLines } from '../../files/page/file-view'
 import type { FileEntry } from '../../shared/generated/FileEntry'
+import { isFilePath } from '../../shared/file-path'
 import { splitLineTarget, type LineRange } from '../../shared/line-target'
-import type { Mention } from '../../shared/mention-text'
+import { canMention, type Mention } from '../../shared/mention-text'
 
 /** An entry of the file tree that chat text names, with its lines. */
 export interface FileTarget {
@@ -15,6 +16,18 @@ export type EntryLookup = (
   path: string,
   folder: boolean,
 ) => FileEntry | undefined
+
+/**
+ * A tree that lists each file that a tree can list: each path inside the
+ * repository folder with no empty, `.`, or `..` part, which a mention can
+ * hold. A read of the file then decides whether the file exists, as for an
+ * image without a tree.
+ */
+export const everyFile: EntryLookup = (path, folder) => {
+  if (folder || !isFilePath(path) || !canMention(path)) return undefined
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  return { path, name, kind: 'file', change: null }
+}
 
 /** The marks that can end a sentence right after a mention. */
 const END_MARKS = new Set(['.', ',', ';', ':', '!', '?', ')'])

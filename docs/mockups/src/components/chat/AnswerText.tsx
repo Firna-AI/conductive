@@ -8,7 +8,6 @@ import { useChatTree } from './chatTree'
 import { useChatWorkspaces } from './chatWorkspaces'
 import { ReadChip } from './LinkChip'
 import { FileLinkText, FilePicture, MentionChip } from './MentionChip'
-import { withoutTree } from './treelessParts'
 import { CodeText, WebLinkText } from './WebLinkText'
 
 /**
@@ -133,16 +132,17 @@ function AnswerParts(props: {
  * closed line shows each line break as a space. With `pictures`, as in a
  * paragraph or a list item, the Markdown image of a picture file shows as
  * its picture (screenshot decision 2). A heading and a table cell keep its
- * link. A chat without a tree, as in an archived workspace, shows no file
- * chip, but it keeps the pictures of its stored pictures.
+ * link. A chat without a tree, as in an archived workspace, reads the text
+ * as the app does there: no file chip, a link to a file as typed, and the
+ * stored picture of each image of a picture file.
  */
 export function AnswerText(props: {
   text: InlineText
   line?: boolean
   pictures?: boolean
 }) {
-  const read = answerParts(props.text, answerReading(useChatWorkspaces()))
-  const parts = useChatTree() ? read : withoutTree(read)
+  const reading = answerReading(useChatWorkspaces(), useChatTree())
+  const parts = answerParts(props.text, reading)
   const drawing: Drawing = {
     line: props.line === true,
     pictures: props.pictures === true,

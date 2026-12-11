@@ -4,6 +4,7 @@ import { answerShowsWords } from '../../../../../src/chat/markdown/answer-parts'
 import type { AgentDrawing } from '../../../../../src/ui/components/chat/agentDrawing'
 import { AnswerText } from './AnswerText'
 import { answerReading } from './chatReading'
+import { useChatTree } from './chatTree'
 import { useChatWorkspaces } from './chatWorkspaces'
 import { CodeBlock } from './CodeBlock'
 
@@ -12,7 +13,7 @@ import { CodeBlock } from './CodeBlock'
  * the app reads it with what `AnswerText` reads the text with.
  */
 function ShowsWords(props: { text: InlineText; children: ReactNode }) {
-  const reading = answerReading(useChatWorkspaces())
+  const reading = answerReading(useChatWorkspaces(), useChatTree())
   return answerShowsWords(props.text, reading) ? props.children : null
 }
 

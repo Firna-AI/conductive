@@ -1,7 +1,5 @@
 # File mentions: files in answers
 
-Status: the chat does not show stored pictures yet. Until it does, the chat reads each picture only from the running cloud computer, an archived workspace shows no picture, and a press on a picture always opens the file tab. [Milestone 6](../../plans/stored-chat-pictures.md#milestone-6-chat-shows-stored-pictures) builds the chat that shows them.
-
 This page belongs to [File mentions](file-mentions.md), which states the
 list of `@`, the chips of files and folders, and the text of a mention.
 It states the file chips, the file links, and the pictures in the answers
@@ -135,13 +133,17 @@ a stored picture of each chat picture. A stored picture is a term of the
   member did not ask for.
 - A read of a stored picture, and a live read, start only when the picture
   comes near the view. At most two reads run at one time. One open chat
-  reads each image once for each agent message. So a newer answer reads a
-  reused name again.
+  reads the bytes of each image once for each agent message. So a newer
+  answer reads a reused name again.
+- A read that finds no stored picture runs again at the next need, such
+  as after a switch of session tabs. Reason: the copy of a live answer can
+  arrive after the first read, and such a read carries no bytes.
 - Reason: one read can carry up to 5 MiB, and a long chat can hold many
   pictures.
 - While the read runs, a box takes the place of the picture. The box shows
   the icon of a picture and the label. A press on the box opens the file
-  tab.
+  tab when the tree lists the file. The box of another image opens
+  nothing, because its label is plain text.
 - The box is as wide as the answer and 240 CSS pixels high, because the
   size of the picture is known only after the read.
 - Reason: most screenshots fill that height, so the answer moves little

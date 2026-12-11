@@ -8,11 +8,19 @@ states the requirements. These parts read and draw the pictures:
 - `answerParts` sets `picture` on the `file-link` part of an image of a
   PNG, JPEG, GIF, WebP, or SVG file, which `pictureType` of
   `src/files/page/file-view.ts` knows by the name. `picture` holds the
-  image as the agent wrote it, from `imageSource` of the parser. A link, a
+  image as the agent wrote it, from `imageSource` of the parser, and its
+  address, `InlineImage.href`, which names its stored picture. A link, a
   folder, and each other file, such as a PDF file, keep `picture` null.
   The part does not know where it shows, so one reading serves each
-  place. `isPictureFile` of `answer-parts.ts` holds the rule of a picture
-  file.
+  place. `isPictureFile` of `markdown/answer-images.ts` holds the rule of
+  a picture file.
+- Where the chat shows stored pictures, `useAnswerReading` sets `stored`
+  on the reading, with the repository folder. Then the image of a picture
+  file that the tree does not list, also in a chat without a tree, keeps a
+  `file-link` part with `listed` false: `unlistedPicture` reads its
+  address with `everyFile` of `links/file-targets.ts`, as the copy of
+  agent pictures does. Its label is the alt text, so without a picture it
+  shows as before: its label as text, with no link.
 - `answerPictureFiles`, in `markdown/answer-picture-files.ts`, gives the
   picture files that the images of an agent message name, for the copies
   of agent pictures in the Worker, as
@@ -24,10 +32,12 @@ states the requirements. These parts read and draw the pictures:
   When the places of pictures or the reading of an image change, change
   `answerPictureFiles` too.
 - `AnswerText` takes `pictures`, an `AnswerPictures` with the ID of the
-  agent message. It draws a part with `picture` as `FilePicture` only with
-  `pictures`, else as `FileTextLink`. `AgentText` and `MessageLine` make
-  their drawing with `answerDrawing` of `components/answer-drawing.tsx`,
-  with the ID of their item in the transcript. The drawing gives
+  item of the agent message in the transcript, `message`, and the ID of the
+  message, `messageId`, which names its stored pictures. It draws a part
+  with `picture` as `FilePicture` only with `pictures`, else as
+  `FileTextLink`, or as its label for a part that is not `listed`.
+  `AgentText` and `MessageLine` make their drawing with `answerDrawing` of
+  `components/answer-drawing.tsx`, with both IDs. The drawing gives
   `pictures` where the `TextPlace` of a block allows pictures. The shared
   `AgentBlocks` allows them in paragraphs and list items, also inside a
   quote. A heading and a table cell allow none, so the image keeps its
@@ -39,16 +49,26 @@ states the requirements. These parts read and draw the pictures:
   hidden copy of a line that starts with a table gets the state of a
   closed line, so it shows no picture.
 - `FilePicture`, in `links/FilePicture.tsx`, draws the shared
-  `AnswerPicture` with an opener: the link of `fileOpener`. So a plain
-  press opens the file tab in each state, and a press with a modifier key
-  stays with the browser. The title is the path. The alternative text and
+  `AnswerPicture` with an opener that `picturePress` of
+  `links/picture-press.ts` chooses. While the cloud computer runs, it is
+  the link of `fileOpener`, so a plain press opens the file tab, and a
+  press with a modifier key stays with the browser. While it does not run,
+  or in a chat without files, a picture from its stored picture is a
+  button that shows it with `StoredPictureView.show`, with no resume. The
+  box and the link of a file of the tree keep the link of the file tab. The title is the path. The alternative text and
   the label of the box are the label as plain text, without its marks,
   with a space for each line break. The link shows the label as
   `AnswerText` draws it, with its code and its marks, so it looks as the
   link of each other file.
-- Without `ChatMentions.pictures`, the picture shows the link and watches
-  nothing. With a reader, the box of the label shows until the read and
-  the decode end. `useNearView`, in `ui/near-view.ts`, watches the box
+- The stored pictures come from `StoredPicturesProvider` of
+  `links/stored-pictures.tsx`, which `WorkspaceChat` puts around the chat
+  with its `pictures` prop: the stored reads and whether the cloud
+  computer runs, `picturesRun` of the shell. It also draws the stored
+  picture that a press opens: `ExpandedPicture` on desktop, and
+  `StoredPicturePage` on a phone, both of `src/files/page/`.
+- Without stored pictures and without `ChatMentions.pictures`, the picture
+  shows the link and watches nothing. With a reader, the box of the label
+  shows until the read and the decode end. `useNearView`, in `ui/near-view.ts`, watches the box
   with an `IntersectionObserver`. The read starts when the box comes
   within 400 CSS px of the part of the chat that shows.
 - `ChatPane` gives its scroll box to the observer as its root, through
@@ -56,17 +76,27 @@ states the requirements. These parts read and draw the pictures:
   edges, so a margin around the window does not reach into the chat.
   Outside a chat, the margin applies to the window. Without
   `IntersectionObserver`, the read starts at once.
-- `usePictureRead`, in `links/picture-read.ts`, reads the path with
-  `ChatPictures.read`, with the ID of the agent message as `message`.
-  Then `decodePicture` of `src/files/page/decode-picture.ts` gives the
-  size. A failed read and bytes that the browser cannot draw show the
-  link. An unmount, or a change of the reader, the path, or the message,
-  aborts the read and stops the decode.
-- When the shell takes the reader away, as when the sandbox stops, each
-  picture shows its link. When the reader comes back, the read gives the
-  result that the reader kept, and the picture shows again.
-- A picture is a link, so a press on a picture in an open message line
-  opens the file, and `useFold` leaves the line open.
+- `usePictureRead`, in `links/picture-read.ts`, first reads the stored
+  picture with `StoredPictures.readStored`, by the message ID and the
+  address. Only when the stored read gives `missing`, the 404 of the
+  route, it reads the path with `ChatPictures.read`, with the ID of the
+  item as `message`, and only for a file of the tree while the shell gives
+  that reader. A failed stored read makes no live read. Then
+  `decodePicture` of `src/files/page/decode-picture.ts` gives the size. A
+  failed read and bytes that the browser cannot draw show the link. An
+  unmount, or a change of a reader, the path, or the message, aborts the
+  read and stops the decode.
+- When the shell takes the live reader away, as when the sandbox stops,
+  each picture reads again: a stored picture shows at once from the kept
+  result, and a picture without one shows its link. When the reader comes
+  back, the read gives the result that the reader kept.
+- The chip of an attached image reads its stored picture only at a press,
+  with `useStoredChip` of `links/stored-chip.ts`, and `chipPress` of
+  `links/picture-press.ts` chooses what the press opens. So the sent
+  message shows no picture.
+- A picture is a link or a button, so a press on a picture in an open
+  message line opens the file or the stored picture, and `useFold` leaves
+  the line open.
 - The keeper of the reader's place reads a span with `data-mention` as
   one part, and reads no text in it. So the label of the box of a picture
   never holds the reader's place, and a picture that comes does not move

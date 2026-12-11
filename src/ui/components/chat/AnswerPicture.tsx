@@ -14,7 +14,7 @@ export type PictureState =
   | { kind: 'picture'; size: PictureSize; picture: ReactNode }
   | { kind: 'link' }
 
-/** What the element that opens the file tab gets from the picture. */
+/** What the element that opens the picture gets from it. */
 export type PictureOpener = {
   className: string
   /** The path of the file. */
@@ -77,8 +77,8 @@ function targetOf(label: string, title: string, state: PictureState) {
  *   does: in a chat that reads no picture, and after a failed read.
  *
  * `opener` makes the element of each state the element that opens the file
- * tab, such as a link, so a press opens the file tab in each state. The
- * title of the element is the path. Without an opener, nothing opens. Each
+ * tab, such as a link, or the stored picture, such as a button. The title
+ * of the element is the path. Without an opener, nothing opens. Each
  * state holds only inline content, such as spans and SVG, because it stands
  * in a paragraph, and a paragraph can hold no block, such as a `<div>`. It
  * takes no fixtures, so the app can draw it too.
