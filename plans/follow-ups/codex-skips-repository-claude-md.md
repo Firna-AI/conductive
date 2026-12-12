@@ -38,6 +38,6 @@
 - **Previous examples:** None found.
 - **Related:**
   - `plans/follow-ups/claude-skips-repository-agents-md.md` has the same class for Claude: an agent that gets no rules from a repository that keeps them in the file of the other agent. One rule for both agents can answer both items.
-  - `plans/follow-ups/codex-0-170-real-login-check.md` names the same file, `codex-settings.ts`. Its check with real logins can also confirm option B, when B lands first.
+  - `plans/follow-ups/codex-0-177-real-login-check.md` names the same file, `codex-settings.ts`. Its check with real logins can also confirm option B, when B lands first.
 - **Recommendation:** B. One setting of Codex covers each folder, in the same way as `AGENTS.md`. Run it once first, because nobody ran it.
 - **Action:** ask the user, because B adds behaviour at a boundary that no requirement covers: which repository rules files Codex reads.
