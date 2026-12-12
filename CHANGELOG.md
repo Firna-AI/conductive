@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.0](https://github.com/Firna-AI/conductive/compare/v0.40.0...v0.41.0) (2026-12-12)
+
+
+### Features
+
+* **chat:** store chat pictures so they show without a running cloud computer ([#741](https://github.com/Firna-AI/conductive/issues/741)) ([429d6eb](https://github.com/Firna-AI/conductive/commit/429d6eb5d96bc0e2d5ea863ec1f061170709a960))
+* **merge-queue:** start each restack in a session with a chosen model ([#739](https://github.com/Firna-AI/conductive/issues/739)) ([cbe068d](https://github.com/Firna-AI/conductive/commit/cbe068de640ed2bb0ae1f6ad26fbb7c701be6b59))
+
 ## [0.40.0](https://github.com/Firna-AI/conductive/compare/v0.39.0...v0.40.0) (2026-12-10)
 
 
