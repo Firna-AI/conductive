@@ -2,7 +2,7 @@
 
 This adapter implements `SandboxProvider` through the Instabox REST API.
 Desktop and fork return safe typed rejected promises.
-The [provider README](../README.md#the-apps-instabox-account) gives account setup.
+[The app's Instabox account](../app-accounts.md#the-apps-instabox-account) gives account setup.
 The [sandbox requirements](../../../docs/protocol/workspaces-and-sandboxes.md#the-provider)
 give the account assignment and provider boundary.
 [The app's Instabox key](../../../docs/protocol/provider-keys.md#the-apps-instabox-key)
@@ -10,17 +10,20 @@ gives the rules for the key, the port tokens, and the command records.
 
 ## Configuration
 
-An entry in the JSON `SANDBOX_PROVIDER_ACCOUNTS` Worker secret has these fields:
+An entry in the JSON `SANDBOX_PROVIDER_SETTINGS` Worker variable has these fields:
 
 ```json
 {
   "instabox": {
     "kind": "instabox",
-    "apiKey": "<Worker-only API key>",
     "baseSnapshotId": "<base snapshot ID>"
   }
 }
 ```
+
+The key is the Worker secret `SANDBOX_PROVIDER_KEY_INSTABOX`, with no JSON.
+An entry of the older `SANDBOX_PROVIDER_ACCOUNTS` secret has the same fields and `apiKey`.
+[Provider settings and keys](../../../docs/deployment/provider-settings-and-keys.md) gives the rules.
 
 The parser keeps an entry with a key and a snapshot ID that is a safe route segment.
 It warns without printing a malformed entry.

@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Small. **Confidence:** Medium. **Harder later:** Yes.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-08, from decision 137 of `plans/boat-native-remote-workspaces.md`, during Milestone 16a.
-- **Location:** `BOAT_ORG_ID` in `wrangler.jsonc`, the `BOAT_API_KEY` Worker secret, and "The app's Boat account" in `worker/sandbox/README.md`.
+- **Location:** `BOAT_ORG_ID` in `wrangler.jsonc`, the `BOAT_API_KEY` Worker secret, and "The app's Boat account" in `worker/sandbox/app-accounts.md`.
 
 - **Terms:**
   - **Boat organization:** the account space at the sandbox provider that holds the cloud computers, and the API key that controls them.

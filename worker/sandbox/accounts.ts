@@ -107,32 +107,97 @@ export interface ProviderAccountEnvironment {
   BOAT_API_KEY: string
   BOAT_ORG_ID: string
   SANDBOX_PROVIDER_ACCOUNTS?: string
+  SANDBOX_PROVIDER_SETTINGS?: string
+  [key: `SANDBOX_PROVIDER_KEY_${string}`]: string | undefined
 }
+
+const SEPARATE_ACCOUNT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export function configuredProviderAccounts(
   env: ProviderAccountEnvironment,
 ): ProviderAccountConfigurations {
-  let supplied: unknown = {}
-  let invalid = false
-  if (env.SANDBOX_PROVIDER_ACCOUNTS) {
-    try {
-      supplied = JSON.parse(env.SANDBOX_PROVIDER_ACCOUNTS)
-    } catch {
-      invalid = true
-    }
+  const legacy = readAccountMap(env.SANDBOX_PROVIDER_ACCOUNTS)
+  const settings = readAccountMap(env.SANDBOX_PROVIDER_SETTINGS)
+  let invalid = legacy === null || settings === null
+  const accounts = new Map<string, ProviderAccountConfiguration>()
+  for (const [id, value] of Object.entries(legacy ?? {})) {
+    const account = readAccount(value)
+    if (account) accounts.set(id, account)
+    else invalid = true
   }
-  const entries: [string, ProviderAccountConfiguration][] = []
-  if (!isRecord(supplied)) invalid = true
-  else
-    for (const [id, value] of Object.entries(supplied)) {
-      const account = readAccount(value)
-      if (account) entries.push([id, account])
-      else invalid = true
-    }
+  const ids = new Set([...accounts.keys(), ...Object.keys(settings ?? {})])
+  for (const id of ids) {
+    if (id === DEFAULT_PROVIDER_ACCOUNT) continue
+    const entry =
+      settings && Object.hasOwn(settings, id) ? settings[id] : undefined
+    const { account, invalid: invalidAccount } = readSeparateAccount(
+      env,
+      id,
+      entry,
+      accounts.get(id),
+    )
+    if (account) accounts.set(id, account)
+    invalid ||= invalidAccount
+  }
   if (invalid) warnWorker({ kind: 'provider_accounts_invalid' })
-  return {
-    ...Object.fromEntries(entries),
-    [DEFAULT_PROVIDER_ACCOUNT]: boatAccount(env.BOAT_API_KEY, env.BOAT_ORG_ID),
+  accounts.set(
+    DEFAULT_PROVIDER_ACCOUNT,
+    boatAccount(env.BOAT_API_KEY, env.BOAT_ORG_ID),
+  )
+  return Object.fromEntries(accounts)
+}
+
+function readAccountMap(
+  value: string | undefined,
+): Record<string, unknown> | null {
+  if (!value) return {}
+  try {
+    const map: unknown = JSON.parse(value)
+    return isRecord(map) ? map : null
+  } catch {
+    return null
+  }
+}
+
+function readSeparateAccount(
+  env: ProviderAccountEnvironment,
+  id: string,
+  entry: unknown,
+  legacy: ProviderAccountConfiguration | undefined,
+): { account: ProviderAccountConfiguration | undefined; invalid: boolean } {
+  if (!SEPARATE_ACCOUNT_ID.test(id))
+    return { account: legacy, invalid: entry !== undefined }
+
+  const suffix = id.toUpperCase().replaceAll('-', '_')
+  const binding = env[`SANDBOX_PROVIDER_KEY_${suffix}`]
+  const key = typeof binding === 'string' && binding ? binding : undefined
+  const invalidKey = binding !== undefined && key === undefined
+  const fallback = legacy && key ? { ...legacy, apiKey: key } : legacy
+  if (entry === undefined) return { account: fallback, invalid: invalidKey }
+  if (!isRecord(entry) || Object.hasOwn(entry, 'apiKey'))
+    return { account: fallback, invalid: true }
+
+  const account = readAccount({
+    ...legacy,
+    ...entry,
+    apiKey: key ?? legacy?.apiKey,
+  })
+  if (!account || (legacy && !keepsAccountIdentity(legacy, account)))
+    return { account: fallback, invalid: true }
+  return { account, invalid: invalidKey }
+}
+
+function keepsAccountIdentity(
+  legacy: ProviderAccountConfiguration,
+  account: ProviderAccountConfiguration,
+): boolean {
+  switch (legacy.kind) {
+    case 'boat':
+      return account.kind === 'boat' && account.orgId === legacy.orgId
+    case 'e2b':
+      return account.kind === 'e2b' && account.domain === legacy.domain
+    case 'instabox':
+      return account.kind === 'instabox'
   }
 }
 

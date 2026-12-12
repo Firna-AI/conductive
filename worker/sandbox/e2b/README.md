@@ -2,25 +2,29 @@
 
 This adapter implements `SandboxProvider` through the E2B control API and envd.
 Desktop and fork return safe typed rejected promises.
-The [provider README](../README.md#the-apps-e2b-account) gives account setup.
+[The app's E2B account](../app-accounts.md#the-apps-e2b-account) gives account setup.
 The [sandbox requirements](../../../docs/protocol/workspaces-and-sandboxes.md#the-provider)
 give the account assignment and provider boundary.
 
 ## Configuration
 
-An entry in the JSON `SANDBOX_PROVIDER_ACCOUNTS` Worker secret has these fields:
+An entry in the JSON `SANDBOX_PROVIDER_SETTINGS` Worker variable has these fields:
 
 ```json
 {
   "e2b": {
     "kind": "e2b",
-    "apiKey": "<Worker-only API key>",
     "domain": "e2b.app",
     "templateId": "<prepared template ID>"
   }
 }
 ```
 
+The key is the Worker secret `SANDBOX_PROVIDER_KEY_E2B`, with no JSON.
+An entry of the older `SANDBOX_PROVIDER_ACCOUNTS` secret has the same fields and `apiKey`.
+It supplies each field and key that the settings and the key secret do not give.
+It keeps its `domain`.
+[Provider settings and keys](../../../docs/deployment/provider-settings-and-keys.md) gives the rules.
 The parser keeps valid entries and warns without printing malformed values.
 The pinned Boat account keeps `BOAT_API_KEY` and `BOAT_ORG_ID`.
 E2B composition also requires D1 and `BOAT_KEY_ENCRYPTION_KEY`.
