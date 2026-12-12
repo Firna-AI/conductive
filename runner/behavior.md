@@ -44,8 +44,8 @@ These facts belong to this implementation, not to the protocol docs.
   of the session's turn, the adapter ends each running subagent line as
   stopped, and later notifications of that subagent change no line. The
   runner then closes the agent process, which ends the subagents. A one-time
-  run of the pinned Codex, 0.170.0, with a local fake model showed these
-  items and this order on 2026-12-08. Check them again after each Codex
+  run of the pinned Codex, 0.177.3, with a local fake model showed these
+  items and this order on 2026-12-12. Check them again after each Codex
   update.
 - The Claude adapter links each subagent task to its `Agent` call through
   the `tool_use_id` of `task_started`. It keeps that call running until the

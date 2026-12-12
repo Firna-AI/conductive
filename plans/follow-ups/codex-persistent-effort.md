@@ -1,0 +1,35 @@
+# Offer the Persistent effort of GPT-6.3 Astra
+
+- **Severity:** Low. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-12, from the branch `calummoore/add-new-chat-gpt-models-mf9r`, which added GPT-6.3 Astra with the efforts Low to Ultra.
+- **Location:** `crates/cnd-runner-interface/src/agents.rs:32-56`, the `Effort` enum. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`. `docs/protocol/agents-and-sessions.md:88`, the Efforts section. `docs/deployment/models.md:24-27`, the efforts of a model entry. Option B lists the other files.
+- **Reason:** The model works without the effort, and the effort adds new behaviour at the boundary that no requirement covers, so the user decides it after the merge.
+
+- **Terms:**
+  - **Effort:** the reasoning level of a message, which the model menu offers. The `Effort` enum in `crates/cnd-runner-interface/src/agents.rs` holds the closed set: None, Low, Medium, High, Extra high, Max, and Ultra.
+  - **Persistent:** the Codex reasoning effort `persistent`. Codex 0.170.0 already knows the value. In the Codex 0.177.3 catalogue, only GPT-6.3 Astra lists it, as "Keep working on long-running tasks".
+  - **Runner:** the program in each cloud computer that starts the agent programs, under `runner/` and `crates/`. Older runners keep running until their computer updates.
+  - **Idle stop:** the Worker stops a cloud computer after a set time without activity. `advanceLifecycleAlarm` in `worker/lifecycle/durable-alarm.ts` holds the rule.
+- **Background:**
+  - The app reads its model list from `CONDUCTIVE_MODELS` in `wrangler.jsonc`. `docs/deployment/models.md` says that each effort of an entry is one of the closed set above.
+  - In the model catalogue of Codex 0.177.3, `codex-rs/models-manager/models.json` at the tag `rust-v0.177.3`, GPT-6.3 Astra lists the efforts `low` to `ultra`, and also `persistent`. No other model lists `persistent`.
+  - The same entry gives `model_messages.persistent_turn_budget`: `budget_seconds` 86400, which is 24 hours, and `refresh_interval_seconds` 43200. Its instructions tell the model to use the full 24-hour budget before it ends the turn. Codex 0.177.3 adds this budget, `PersistentTurnBudget` in `codex-rs/protocol/src/openai_models.rs`.
+  - The app now offers GPT-6.3 Astra with Low to Ultra only.
+- **Problem:** The app cannot offer the Persistent effort of GPT-6.3 Astra, because the effort set is closed in the runner messages, the Worker, the agent tools, the app, and the docs. A Persistent turn can run up to 24 hours, and no requirement says how such a turn fits the turn and cloud computer limits.
+- **Impact if no action:** Users cannot run GPT-6.3 Astra in its long-running mode. Every other effort of the model works.
+- **Root question:** Should the app let a user run GPT-6.3 Astra in its long-running Persistent mode?
+- **Options:**
+  - **A.** Change nothing. The app keeps Low to Ultra. Effort: Small.
+  - **B.** Add Persistent as a new effort for Codex. Add it in each place that holds the closed set: `crates/cnd-runner-interface/src/agents.rs`, `crates/cnd-tools/src/input/writes.rs`, `runner/sdk-helper/src/read-input.ts`, `runner/sdk-helper/src/providers/claude-effort.ts`, both generated `Effort.ts` files under `runner/sdk-helper/src/generated/` and `src/shared/generated/`, `src/app/api/read-core.ts`, `src/members/api/parseCore.ts`, `worker/chat/inputs.ts`, `worker/lifecycle/request-parser.ts`, and `worker/tools/input.ts`. Add its label to the model menu, and update the protocol doc and the deployment doc. Older runners, older Mac apps, and the previous Worker must accept or skip the new value. A requirement must say how a turn of up to 24 hours fits the idle stop and the turn limits. Effort: Large.
+  - **C.** Run Persistent through an existing effort, such as Ultra on GPT-6.3 Astra. This changes the meaning of Ultra for one model and hides the choice. A 24-hour turn then starts from a menu item that users know as a shorter turn. Effort: Medium.
+- **Left out:** A setting outside the effort, such as a session switch: it needs the same runner message, Worker, and menu work as B, and Codex reads Persistent as an effort.
+- **Wider fix:** None. Each new effort needs a decision on its meaning, so no structure removes the decision. `plans/follow-ups/stored-choice-decoder.md` covers the rollback risk of a new effort value.
+- **Previous examples:** Ultra, added in the commit `0692f4e`, "offer Max and Ultra on Codex, Ultra and Extra high on Claude". Extra high was already in the set.
+- **Related:**
+  - `plans/follow-ups/codex-0-177-real-login-check.md` checks the pinned Codex 0.177.3 and GPT-6.3 Astra with real logins.
+  - `plans/follow-ups/stored-choice-decoder.md` names a rollback to the previous Worker after a new effort ships. Option B has the same risk.
+  - `plans/follow-ups/dev-model-routes-skip-choice-rules.md`, `plans/follow-ups/unoffered-model-choice.md`, and `plans/follow-ups/new-workspace-effort-fallback.md` change the same effort lists as option B. Do them first, or in the same branch.
+  - `plans/follow-ups/sandbox-may-run-idle-stop.md` covers the idle stop rule that a Persistent turn must pass.
+- **Recommendation:** A. Wait until users ask for long-running turns, because B is a large change across the runner, the Worker, and the app, and a 24-hour turn on a cloud computer has no requirement yet.
+- **Action:** decide after merge, because B adds behaviour at a boundary that no requirement covers.

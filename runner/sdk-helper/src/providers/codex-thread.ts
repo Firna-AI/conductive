@@ -37,7 +37,7 @@ function threadId(response: unknown): string {
 
 /**
  * The provider that the saved conversation used, or null when Codex cannot
- * say. Codex 0.170.0 refuses a resume from `openai` to another provider
+ * say. Codex 0.177.3 refuses a resume from `openai` to another provider
  * without the error data that `providerChanged` reads, so the runner checks
  * the saved provider before it resumes. A null value keeps the resume, and
  * the resume then gives its own error.

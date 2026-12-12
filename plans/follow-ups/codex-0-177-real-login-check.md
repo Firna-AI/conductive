@@ -1,0 +1,43 @@
+# Check Codex 0.177.3 with real logins
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Post-merge task.
+- **Added:** 2026-11-18, from the branch `calummoore/kyoto-votd`, which updated the pinned Codex from 0.167.0 to 0.170.0 and added GPT-6.2 Sol and GPT-6.2 Astra. Rewritten 2026-12-12, from the branch `calummoore/add-new-chat-gpt-models-mf9r`, which updated the pinned Codex from 0.170.0 to 0.177.3 and added GPT-6.3 Astra. The checks of 0.170.0 never ran, so this item now holds them for 0.177.3.
+- **Location:** `runner/sdk-helper/package.json:16`, the pinned `@openai/codex-sdk`. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`. `runner/sdk-helper/src/providers/codex-settings.ts:44-60`, the address check of the cloud rules. `runner/sdk-helper/src/providers/codex-thread.ts`, the fork after a change of login kind. `runner/codex-logins.md`, the checks for each pin update. `docs/protocol/agents-and-sessions.md:103-114`, the Efforts sentences about an older Codex program.
+- **Reason:** The checks need the deployed Worker, sandboxes on the new sandbox software, and real OpenAI logins, so they can run only after the merge.
+
+- **Terms:**
+  - **ChatGPT sign-in:** the Codex login kind `token`. The Worker holds the real ChatGPT tokens. Codex in the sandbox gets only a turn token, a short-lived secret for one turn.
+  - **Model gateway:** the Worker routes that forward the model requests of a sandbox to OpenAI. `worker/model-gateway/paths.ts` lists the allowed routes. `GET /models` is not one of them.
+  - **Model provider:** the name in the Codex settings for where it sends model requests. The runner uses `openai` for a ChatGPT sign-in and `conductive` for an OpenAI API key or an own endpoint.
+  - **Cloud rules:** the rules of a ChatGPT business or enterprise workspace. Codex reads them from `GET /backend-api/wham/config/bundle` through the gateway.
+  - **New sandbox software:** the runner and its pinned Codex in a cloud computer. A cloud computer installs the version of `main` on its own within minutes of being idle. A computer that has not updated yet runs the old software.
+- **Background:**
+  - `runner/codex-logins.md` says to check both login routes again at each update of the pinned Codex, and the resend after a retryable 502 of `POST /backend-api/codex/responses`.
+  - GPT-6.3 Astra, `gpt-6.3-astra`, has `minimal_client_version` 0.177.0 in the model catalogue of Codex 0.177.3. Codex 0.170.0 has no catalogue entry for it. So the pin moved to 0.177.3.
+  - On 2026-12-12, the branch ran the runner's real Codex adapter with the real Codex 0.177.3 and 0.170.0 programs against a local fake HTTPS gateway. It used no real account and no real inference. Both login kinds finished a turn on both versions. The run did not check the resend after a 502.
+  - With 0.177.3, GPT-6.3 Astra sent `low` for Low and `max` for Max. Ultra with Fast sent `xhigh` and the service tier `priority`. GPT-6.2 Sol does the same on both versions, so Codex itself sends Ultra as `xhigh`. The runner passes `ultra` unchanged, in `runner/sdk-helper/src/providers/codex.ts`.
+  - With 0.170.0, GPT-6.3 Astra at Ultra with Fast sent `medium` and no service tier, on both login kinds. The fake gateway answered 404 to the model list, so this run cannot show what the real ChatGPT model list gives to 0.170.0.
+  - On a ChatGPT sign-in, 0.177.3 called the same gateway routes as 0.170.0. On an API key, 0.177.3 also sends `GET /models?client_version=0.177.3`. The gateway refuses that route, and the turn finished with the bundled catalogue.
+  - A conversation continued after each change of login kind, on both versions. The runner read the saved provider and forked. A raw resume from `openai` to `conductive` failed with no error data on both versions.
+  - The image code of Codex did not change its routes, headers, or model, `gpt-image-2`, from 0.170.0 to 0.177.3.
+  - `runner/codex-logins.md` says that the pinned program ignores `chatgpt_base_url` in cloud rules, and accepts it only from local managed requirements. The fake check of 0.170.0 could not prove this, because no tried format of the cloud rules reply took effect. The runner still fails the turn when `configRequirements/read` gives another address.
+  - `docs/protocol/agents-and-sessions.md` says, under Efforts, that a ChatGPT sign-in keeps the chosen effort and speed on an older Codex program, because Codex then reads the model list of OpenAI. That can be false for a model whose `minimal_client_version` is newer than the program.
+- **Task:** On the deployed app, with a sandbox on the new sandbox software, check these points:
+  - A ChatGPT sign-in on a Plus or Pro plan runs a turn on GPT-6.3 Astra, GPT-6.2 Sol, and GPT-6.2 Astra, at High and at Ultra, with Fast on and off.
+  - An OpenAI API key runs a turn on GPT-6.3 Astra and on GPT-6.2 Sol. If OpenAI refuses a model for API keys, record the error text.
+  - After a retryable 502 of `POST /backend-api/codex/responses`, Codex sends the request again. A local fake gateway can check this point before the deployed check.
+  - A ChatGPT business workspace with a `chatgpt_base_url` cloud rule that names another address: Codex 0.177.3 ignores the rule, or the turn fails with the cause "This ChatGPT workspace requires another Codex address".
+  - A session that ran on a ChatGPT sign-in continues after its starter switches to an OpenAI API key, and keeps its earlier messages.
+  - If a sandbox on the old software is still available: a ChatGPT sign-in runs a turn on GPT-6.3 Astra at Ultra with Fast on Codex 0.170.0. Record the effort and speed that the chat shows. When they drop, add a follow-up item that asks the user whether to change the Efforts sentence of `docs/protocol/agents-and-sessions.md`.
+- **Impact if no action:** A refusal of the new model, or a changed rule of the cloud rules, shows only when users meet it.
+- **Needs:** The merged and deployed change, a sandbox on the new sandbox software, a ChatGPT Plus or Pro sign-in, an OpenAI API key, and a ChatGPT business workspace for the cloud rules point. The last point also needs a sandbox that still runs the old software, such as one that has been stopped since before the deploy.
+- **Done when:** Each point has a recorded result in this file or in the pull request that deletes it, and each failure has its own follow-up item.
+- **Related:**
+  - `plans/follow-ups/image-tool-real-login-smoke-test.md` checks the image call of the workspace tools with the same logins on the same deployment. Run both tasks in one session.
+  - `plans/follow-ups/codex-fork-reasoning-check.md` checks the same fork after a login switch with real logins. Run it with the fifth point.
+  - `plans/follow-ups/fast-mode-real-login-check.md` checks Fast on a ChatGPT sign-in with real logins. It overlaps the first point.
+  - `plans/follow-ups/gateway-real-login-smoke.md` checks the deployed gateway with a real OpenAI API key.
+  - `plans/follow-ups/codex-skips-repository-claude-md.md` names the same file, `codex-settings.ts`.
+  - `plans/follow-ups/codex-persistent-effort.md` decides whether the app offers the Persistent effort of GPT-6.3 Astra.
+  - `plans/follow-ups/chatgpt-older-codex-new-model-gap.md` decides what the docs say about a ChatGPT sign-in on older software. The last point of this item gives its evidence.

@@ -243,7 +243,7 @@ it('fails a refused fork once and closes the App Server', async () => {
 })
 
 it('forks without a resume when the saved conversation used another provider', async () => {
-  // Codex 0.170.0 refuses this resume without error data, so only the read
+  // Codex 0.177.3 refuses this resume without error data, so only the read
   // of the saved provider can start the fork.
   const h = await fixture(
     {

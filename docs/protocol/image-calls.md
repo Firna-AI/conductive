@@ -226,7 +226,7 @@ call, and its deadline.
   off. Reason: the gateway refuses the route of that tool, so each of its
   calls fails, and `generate_image` takes its place.
 - Each agent waits at least 10 minutes for a call of the MCP server of the
-  workspace tools. Reason: Codex 0.170.0 stops an MCP call after 300 seconds by
+  workspace tools. Reason: Codex 0.177.3 stops an MCP call after 300 seconds by
   default, and an image can take two minutes or more.
 
 ## Older runners and tools
