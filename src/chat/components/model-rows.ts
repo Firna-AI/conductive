@@ -62,6 +62,12 @@ export interface ModelMenuOptions {
   favourites: readonly AgentChoice[]
   /** The agent of a session with messages (decision 51). */
   sessionAgent?: Agent
+  /**
+   * The picker follows another choice, such as the saved default, which
+   * sets the effort and fast mode. The menu marks no row, and it ends with
+   * All models, with no Effort and no Fast.
+   */
+  follows?: boolean
 }
 
 const divider: ModelRow = { kind: 'divider' }
@@ -202,7 +208,8 @@ function effortRows(
  * of a favourite or of a model of the other agent opens a new session. With
  * no favourite to show, the menu starts with All models (model favourites
  * decision 6), so it keeps the same short shape however many models the app
- * offers.
+ * offers. A picker that follows another choice shows the rows as
+ * `ModelMenuOptions.follows` says.
  */
 export function modelMenuRows(
   models: readonly AgentModel[],
@@ -210,7 +217,7 @@ export function modelMenuRows(
   options: ModelMenuOptions,
 ): ModelMenuRow[] {
   const favourites = favouriteChoices(models, choice, options)
-  return [
+  const rows: ModelMenuRow[] = [
     ...favourites,
     ...(favourites.length > 0 ? [divider] : []),
     {
@@ -219,7 +226,26 @@ export function modelMenuRows(
       label: 'All models',
       rows: modelChoices(models, choice, options.sessionAgent),
     },
-    divider,
-    ...effortRows(models, choice),
   ]
+  if (options.follows) return rows.map(unmarked)
+  return [...rows, divider, ...effortRows(models, choice)]
+}
+
+/** The row with no mark, and a submenu with no marked row. */
+function unmarked(row: ModelMenuRow): ModelMenuRow {
+  switch (row.kind) {
+    case 'choice':
+      return { ...row, checked: false }
+    case 'submenu':
+      return {
+        ...row,
+        rows: row.rows.map((item) =>
+          item.kind === 'choice' ? { ...item, checked: false } : item,
+        ),
+      }
+    case 'fast':
+    case 'label':
+    case 'divider':
+      return row
+  }
 }

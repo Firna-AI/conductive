@@ -92,7 +92,10 @@ The address of the tab keeps the line.
 
 You can also open an attached file from its chip in a sent message.
 It opens the copy in the workspace's repository folder after the message reaches the agent.
-Restore an archived workspace within 14 days before opening its attached files.
+An attached PNG, JPEG, GIF, WebP, or SVG file of up to 5 MiB also has a stored picture in Conductive.
+While the cloud computer does not run, its chip opens that stored picture and does not start the computer.
+This also works in an archived workspace.
+Restore an archived workspace within 14 days before opening its other attached files.
 
 - [Attach files to messages](/docs/sessions-and-chat#attach-files)
 

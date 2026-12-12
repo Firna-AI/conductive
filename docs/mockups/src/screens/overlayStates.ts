@@ -13,7 +13,10 @@
  * that the name in the header opens, or the field of its Rename in place
  * of the name. Or the page of the shown Preview tab or HTML file in its
  * large window over the whole app, after Expand on desktop. Or the
- * question before Remove from queue.
+ * question before Remove from queue. Or the stored picture of the screenshot
+ * of the agent or of the attached screenshot, which a press opens while
+ * the cloud computer does not run: in the window of an expanded picture on
+ * desktop, and on its own page on a phone.
  */
 export const overlayStates = [
   'none',
@@ -37,4 +40,6 @@ export const overlayStates = [
   'header-rename',
   'expanded-page',
   'remove-from-queue',
+  'stored-picture',
+  'stored-attachment',
 ] as const

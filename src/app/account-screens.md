@@ -16,7 +16,12 @@ agent login forms, and model lists in the web app.
   Agents. An older `/account?connect=` link opens Agents too. Preferences holds the
   [Favourites section](../../docs/protocol/model-favourites.md#the-favourites-section),
   then the New workspaces section: Model and effort, and
-  [the choice of how New workspace opens](../../docs/protocol/create-a-workspace.md#the-preference).
+  [the choice of how New workspace opens](../../docs/protocol/create-a-workspace-preference.md#the-choice).
+  The Merge queue section comes last, as
+  [The merge queue model](../../docs/protocol/create-a-workspace-preference.md#the-merge-queue-model)
+  says. `MergeQueueSection` in `../shell/account/PreferencesSections.tsx`
+  draws the shell `ModelPicker` with "Same as default model" as its first
+  row. A pick of that row saves `null`, which clears the saved model.
 - `FavouritesSection` in `../shell/account/` lists the favourites of the
   account in the order of the model menu. Each row has a handle, the shell
   `ModelPicker`, and ×.
@@ -115,8 +120,8 @@ agent login forms, and model lists in the web app.
   `EndpointReads` in `endpoint-reads.ts` keeps them.
 - When Refresh moves between the warning and the line of the models, after
   a read that failed or worked, it keeps the keyboard focus.
-- The model pickers of the person follow these lists: the default model of
-  Preferences, New workspace, the automation editor, and the composer of a
+- The model pickers of the person follow these lists: the default model and
+  the merge queue model of Preferences, New workspace, the automation editor, and the composer of a
   message on the person's own login. New workspace and the automation
   editor follow, for each agent, the list of the login that a new session
   of the person takes in the org. That is the last list of the org

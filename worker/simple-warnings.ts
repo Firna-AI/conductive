@@ -9,6 +9,10 @@ export const SIMPLE_WARNINGS = {
     'An entry of CONDUCTIVE_STARTING_FAVOURITES was skipped.',
   saved_favourites_unreadable:
     'The saved model favourites of an account could not be read. The account uses the starting favourites.',
+  saved_merge_queue_model_unreadable:
+    'The saved merge queue model of an account could not be read. Restack turns use the default model of the account.',
+  saved_merge_queue_fast_unreadable:
+    'The saved merge queue model of an account has a fast mode that could not be read. Restack turns use the saved model with fast mode off.',
   starting_favourites_fallback:
     'CONDUCTIVE_STARTING_FAVOURITES has no usable entries. Starting favourites use the app default when available.',
   runner_service_message_invalid:
@@ -104,6 +108,16 @@ export const SIMPLE_WARNINGS = {
   org_cleanup_retention_failed: 'Deleted-org disk retention will retry.',
   org_cleanup_restore_failed: 'Deleted-org Restore handoff will retry.',
   attachment_upload_cleanup_retry: 'An attachment upload cleanup will retry.',
+  attachment_picture_copy_failed:
+    'An attached image could not be copied to its stored picture. Nothing was stored for it.',
+  answer_picture_copy_failed:
+    'An agent picture could not be copied to its stored picture. Nothing was stored for it.',
+  chat_picture_store_failed:
+    'A chat picture could not be stored. Nothing was stored for it.',
+  chat_picture_cleanup_retry:
+    'A stored chat picture could not be deleted. The sweep deletes it later.',
+  chat_picture_sweep_failed:
+    'The sweep of stored chat pictures failed. It runs again at the next timer.',
   activity_timestamp_failed: 'Workspace activity timestamp could not be saved.',
   activity_update_failed: 'Workspace activity update failed.',
   user_activity_failed: 'The last active time of a user could not be saved.',

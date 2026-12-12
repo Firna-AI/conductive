@@ -144,6 +144,11 @@ type FavouritesMenuOptions = {
   allModels?: boolean
   /** The submenu of Effort is open. */
   effort?: boolean
+  /**
+   * The picker follows another choice, such as the default model, so the
+   * menu marks no favourite and has no Effort and no Fast.
+   */
+  follows?: boolean
 }
 
 /**
@@ -173,7 +178,8 @@ function favouriteWords(choice: AgentChoice): string {
  * whose submenu holds the rows of `modelEntries`, then Effort, whose
  * submenu holds the efforts of the current model, and the Fast switch.
  * With no favourite to show, the menu starts with All models (model favourites decision 6), so it stays short
- * however many models the app offers.
+ * however many models the app offers. A menu that `follows` another choice
+ * marks no row and ends with All models.
  */
 export function favouritesMenu(
   choice: AgentChoice,
@@ -188,7 +194,7 @@ export function favouritesMenu(
         options.sessionAgent !== undefined &&
           favourite.agent !== options.sessionAgent,
       ),
-      checked: sameChoice(favourite, choice),
+      checked: !options.follows && sameChoice(favourite, choice),
     }),
   )
   return [
@@ -199,6 +205,8 @@ export function favouritesMenu(
       label: 'All models',
       submenu: options.allModels ? 'open' : 'closed',
     },
-    ...effortEntries(choice, options.fastKey, options.effort),
+    ...(options.follows
+      ? []
+      : effortEntries(choice, options.fastKey, options.effort)),
   ]
 }

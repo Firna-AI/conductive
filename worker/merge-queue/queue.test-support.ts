@@ -1,7 +1,9 @@
 import { createHmac } from 'node:crypto'
 
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
+import type { AgentChoice } from '../../src/shared/generated/AgentChoice'
 import { mergeQueuePaths } from '../../src/shared/merge-queue'
+import { CLAUDE, CODEX } from '../chat/harness.test-support'
 import {
   OUTER_MACHINE_ORIGIN,
   outerWorkerBundle,
@@ -27,6 +29,30 @@ export const MEMBER_TOKEN = 'member-queue-token'
 const QUEUE_WEBHOOK_SECRET = 'merge-queue-webhook-secret'
 export const queueBundle = () =>
   outerWorkerBundle('worker/features/entry.test-support.ts')
+
+/**
+ * A choice with fast mode on, for a merge queue model or a saved default.
+ * The model list of `queueFixture` marks its model for fast mode, so a save
+ * and a restack keep fast mode.
+ */
+export const FAST_CLAUDE: AgentChoice = {
+  agent: 'claude',
+  model: 'test-claude-fast',
+  effort: 'medium',
+  fast: true,
+}
+
+/**
+ * A Codex choice with fast mode on, for a favourite. The model list of
+ * `queueFixture` marks its model for fast mode, so a save keeps fast mode.
+ * The list also holds the model of `CODEX`.
+ */
+export const FAST_CODEX: AgentChoice = {
+  agent: 'codex',
+  model: 'test-codex-fast',
+  effort: 'high',
+  fast: true,
+}
 
 async function seedWorkspace(
   db: D1Database,
@@ -75,6 +101,20 @@ export async function queueFixture(bundle: string, privateKey?: string) {
   let api: RepositoryGitHub | undefined
   const fixture = await featureFixture(bundle, {
     configuration: {
+      CONDUCTIVE_DEFAULT_CHOICE: JSON.stringify(CLAUDE),
+      CONDUCTIVE_MODELS: JSON.stringify([
+        {
+          ...FAST_CLAUDE,
+          label: 'Test Claude fast',
+          efforts: [FAST_CLAUDE.effort],
+        },
+        {
+          ...FAST_CODEX,
+          label: 'Test Codex fast',
+          efforts: [FAST_CODEX.effort],
+        },
+        { ...CODEX, label: 'Test Codex', efforts: [CODEX.effort] },
+      ]),
       GITHUB_APP_PRIVATE_KEY: privateKey,
       GITHUB_WEBHOOK_SECRET: QUEUE_WEBHOOK_SECRET,
       OPERATOR_GITHUB_IDS: '103',

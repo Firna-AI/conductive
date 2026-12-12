@@ -10,7 +10,8 @@ messages of a session. [Attachment transfers](attachment-transfers.md)
 covers how each file gets into the cloud computer, and what the agent
 gets.
 
-The terms are those of the [architecture doc](../architecture.md#terms). A
+The terms are those of the [architecture doc](../architecture.md#terms),
+such as the upload and the stored picture. A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A
 large-upload decision number, such as large-upload decision 1, names a
@@ -47,9 +48,14 @@ decision of the change that lets a message carry files of up to 1 GB. The
 - An upload works also before the cloud computer of its workspace exists,
   and while that cloud computer starts or is stopped (decision 132).
 - The Worker stores each uploaded file in one R2 bucket of the app, outside
-  the cloud computer (decision 132). This stored copy stays until the
+  the cloud computer (decision 132). This upload stays until the
   cloud computer has the file, as
-  [The stored copy](attachment-transfers.md#the-stored-copy) says.
+  [The upload](attachment-transfers.md#the-upload) says.
+- An attached picture file from 1 byte up to 5 MiB also gets a stored
+  picture when the app accepts its message. The stored picture stays after the deletion of
+  the upload, as
+  [Stored pictures of attached images](attachment-transfers.md#stored-pictures-of-attached-images)
+  says.
 - Storage in the object of each workspace was rejected, because each file
   must then go in chunks. Uploads only into a running cloud computer were
   rejected, because a message to a new or stopped workspace could then not
@@ -77,7 +83,9 @@ decision of the change that lets a message carry files of up to 1 GB. The
   message and the file was rejected, because each new message, such as a
   Try again, then needs new paths in its text.
 - The app deletes the files of a workspace with the workspace, also in the
-  purge of a deleted org (decision 132).
+  purge of a deleted org (decision 132). The stored pictures of a workspace
+  go earlier, at the end of its Restore, as
+  [Removed workspaces](removed-workspaces.md) says.
 - A failed first start deletes no file of the first message. The files stay
   with the accepted message in the failed workspace, as
   [Create a workspace](create-a-workspace.md#a-failed-first-start)

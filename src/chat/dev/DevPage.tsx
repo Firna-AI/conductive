@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { FolderGit2, GitBranch } from 'lucide-react'
 import { useFileDropGuard } from '../../app/file-drags'
 import { nameLabel } from '../../shared/name-label'
+import { OverlayHost } from '../../shell/ui/Overlay'
 
 import { StatusGlyph } from '../../ui/components/workspaces/StatusGlyph'
 import header from '../../ui/components/workspace/WorkspaceHeader.module.css'
@@ -100,21 +101,26 @@ export function DevPage(props: {
     (line: string) => setLog((lines) => [line, ...lines].slice(0, 6)),
     [],
   )
-  const [mentions] = useState(() => devMentions(note, options.skills))
-  // As the workspace screen does, the chat reads pictures only while the
-  // sandbox runs, so a stopped sandbox shows each picture as its link.
+  const [{ mentions, reads }] = useState(() =>
+    devMentions(note, options.skills, backend),
+  )
+  // As the workspace screen does, the chat reads live pictures only while
+  // the sandbox runs, and it reads stored pictures in each state. An
+  // archived workspace has no files of its own for the chat.
   const runs = runningStates.has(workspace.state)
+  const archived = workspace.state === 'archived'
   const chatMentions = useMemo(
     () => (runs ? mentions : { ...mentions, pictures: undefined }),
     [mentions, runs],
   )
+  const pictures = useMemo(() => ({ reads, running: runs }), [reads, runs])
   const mobile = options.viewport === 'mobile'
   useFileDropGuard()
   const chat = (
     <WorkspaceChat
       client={backend.client}
       clock={props.clock}
-      mentions={chatMentions}
+      mentions={archived ? undefined : chatMentions}
       onConnectAgent={(agent) =>
         note(`The app opens the Connect form of ${agent}.`)
       }
@@ -122,6 +128,7 @@ export function DevPage(props: {
       onOpenPage={(to) => note(`The app opens ${to}.`)}
       onWorkspaceChange={setWorkspace}
       orgId={backend.target.orgId}
+      pictures={pictures}
       subscribe={backend.stream.subscribe}
       viewport={options.viewport}
       workspaceId={backend.target.workspaceId}
@@ -148,9 +155,11 @@ export function DevPage(props: {
     return (
       <div className={styles.mobileRoot}>
         <div className={styles.phone}>
-          {banner}
-          {account ? null : <DevHeader mobile workspace={workspace} />}
-          {shown}
+          <OverlayHost>
+            {banner}
+            {account ? null : <DevHeader mobile workspace={workspace} />}
+            {shown}
+          </OverlayHost>
         </div>
         {controls}
       </div>
@@ -160,9 +169,11 @@ export function DevPage(props: {
     <div className={styles.desktop}>
       {controls}
       <main className={styles.centre}>
-        {banner}
-        {account ? null : <DevHeader mobile={false} workspace={workspace} />}
-        {shown}
+        <OverlayHost>
+          {banner}
+          {account ? null : <DevHeader mobile={false} workspace={workspace} />}
+          {shown}
+        </OverlayHost>
       </main>
       <aside aria-label="Files and tools" className={styles.right} />
     </div>

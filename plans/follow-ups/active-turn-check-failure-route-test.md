@@ -25,6 +25,6 @@
 - **Left out:** A unit test with a fake view cannot prove that the route still sends the list.
 - **Wider fix:** C, which needs approval.
 - **Previous examples:** Commit `661dc48be` added tests that keep an optional reporting failure out of the chat operation.
-- **Related:** `plans/follow-ups/active-turn-check-failure-lacks-workspace.md` changes the fields of the same warning. `plans/follow-ups/active-turn-check-doc-says-no-write.md` option A can skip the read when no session has an active turn, so the test must start a turn.
+- **Related:** `plans/follow-ups/active-turn-check-failure-lacks-workspace.md` changes the fields of the same warning. `plans/follow-ups/active-turn-check-doc-says-no-write.md` option A can skip the read when no session has an active turn, so the test must start a turn. `plans/follow-ups/simple-warning-kinds-test-check.md` asks for a check that each simple warning kind has a test. `active_turn_check_failed` is one of the kinds with no test, and A removes it from that list.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the review found it after the two fix rounds of its branch.

@@ -158,6 +158,7 @@ export function WorkspaceScreen(props: {
     viewer: props.viewer,
     sandbox,
     readOnly: suspended || sandbox === 'archived',
+    removed,
     panel: sandboxParts.panel,
     resumingAtOpen: sandboxParts.resumingAtOpen,
     resuming: sandboxParts.resuming,

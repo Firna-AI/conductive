@@ -2,21 +2,22 @@
 
 This doc holds the requirements and the decisions in force for the list
 of `@` in the composer of a workspace chat, the chips of the files and
-folders that it puts into a message, Add to chat, the mentions and the
-sent chips of attached files, and the removal of each chip of the
-composer. Its linked page
-[File mentions: files in answers](file-mentions-answers.md) holds the
-file chips, the file links, and the pictures in the answers of the
-agents. The terms are those of the
-[architecture doc](../architecture.md#terms). A decision number names a
+folders that it puts into a message, Add to chat, the mentions of
+attached files, and the removal of each chip of the composer. Its linked
+page [File mentions: files in answers](file-mentions-answers.md) holds
+the file chips, the file links, and the pictures in the answers of the
+agents. Its linked page
+[File mentions: chips of attached files](file-mentions-attached.md)
+holds the chips of attached files in a sent message. The terms are those
+of the [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A file row menu decision number names a decision of the change that
 adds the menu of the rows of All files and Changes, as
 [File row menu](file-row-menu.md) says. An answer chip decision number
 names a decision of the change that added file chips to answers. The
 [mockup catalogue](../mockups/catalogue.md) draws these screens at
-`app/file-mentions`, at `app/attachments/sent`, at
-`app/files/menu/added`, and in the flow `user-flows/mention-a-file`.
+`app/file-mentions`, at `app/files/menu/added`, and in the flow
+`user-flows/mention-a-file`.
 [Skill mentions](skill-mentions.md) states the list of `/` and the skill
 chips. That list opens in the place of this list, and it shares the keys
 and the highlight of [The list](#the-list).
@@ -95,7 +96,7 @@ and the highlight of [The list](#the-list).
 - An archived workspace has no file lists, so its messages show each
   mention of a file or a folder of the workspace as text. The chip of an
   attached file still shows, as
-  [Chips of attached files](#chips-of-attached-files) says.
+  [Chips of attached files](file-mentions-attached.md) says.
 - A sent message shows a chip for each mention that names an entry of the
   tree, and for each mention of one of its attached files. Every other
   mention stays text. A mention in inline code or in a code block stays
@@ -199,36 +200,9 @@ and the highlight of [The list](#the-list).
 
 ## Chips of attached files
 
-- [The chip in the field](message-field-files.md#the-chip-in-the-field)
-  states the chip of an attached file in the message field. This section
-  states its chip in a sent message.
-- A mention in a sent message whose path is the copy path of one of its
-  files shows as the chip of that file (decision 262 D). The chip shows the
-  icon of the kind of the file, its name, and its size.
-- The chip shows in each chat, also in an archived workspace, because it
-  comes from the message itself.
-- A press on the chip opens the file tab of the copy, as a press on a file
-  chip opens its file (decision 264 B). The press can resume a stopped
-  cloud computer, as the open of each file does.
-- All files lists the copy, as it lists the other files of the
-  [context folder](repository-folders.md#the-context-folder).
-- When the tree report omits the copy, the chip still shows and opens it,
-  because the chip comes from the message (Cal, 23 November 2026).
-- Reason: the member sees the file again in the file tab, as each other
-  file of the workspace. A chip that opens nothing was rejected, because
-  the member then cannot see the file after Send. A read of the file from
-  the storage of the app was not chosen, because it needs a new read route
-  with its own access checks.
-- The chip opens nothing while its message has not gone out to the agent,
-  such as while it waits for the cloud computer, or after the copy of its
-  files failed. Reason: the copy comes with the turn, and a message goes
-  out only after its copy.
-- The chip also opens nothing in a chat without the files of its
-  workspace, such as in an archived workspace.
-- When the cloud computer does not hold the copy, such as after an agent
-  deleted it, the file tab shows "This file moved or was deleted", as for
-  each other file.
-- A copy of the chip gives its mention, as for a file chip.
+[File mentions: chips of attached files](file-mentions-attached.md)
+states the chip of an attached file in a sent message, what a press on
+it opens, and when it opens nothing.
 
 ## Files in answers
 

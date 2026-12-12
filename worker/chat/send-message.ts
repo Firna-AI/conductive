@@ -60,7 +60,7 @@ export async function send(
     targetLogin = defaultLogin.owner
     linked = true
   }
-  return operation.change(async (transaction) => {
+  const reply = await operation.change(async (transaction) => {
     const source = await sessionFor(transaction, sessionId)
     const target = linked
       ? await createSession(
@@ -105,6 +105,14 @@ export async function send(
     await accepted?.(transaction, response)
     return response
   })
+  // The copies run after the commit, so the message never waits for them.
+  dependencies.waitUntil(
+    dependencies.copyAttachedPictures(
+      operation.workspaceId,
+      reply.message.attachments,
+    ),
+  )
+  return reply
 }
 
 export async function retryMessage(

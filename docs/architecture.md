@@ -135,6 +135,16 @@ each feature.
 - **Background work:** the tasks that a Claude agent runs in the
   background, such as a command or a subagent, and the wake-ups that it
   schedules. A wake-up is a prompt for the agent at a later time.
+- **Upload:** the copy of a file that a member attaches to a message, in
+  the app's own storage, outside the sandbox. The app deletes it once the
+  sandbox has the file, as
+  [The upload](protocol/attachment-transfers.md#the-upload) says.
+- **Stored picture:** a copy of a picture of the chat in the app's own
+  storage, outside the sandbox. It is a copy of an attached picture file,
+  or of a picture file that an answer shows. The chat shows it while the
+  sandbox does not run, as
+  [Stored pictures in answers](protocol/answer-stored-pictures.md)
+  says.
 - **Workspace token:** a secret of one workspace. Its sandbox uses the
   token to call the Worker.
 - **Secret:** a named value of an org that agents use in one command at a

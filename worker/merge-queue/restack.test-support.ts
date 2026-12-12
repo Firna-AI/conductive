@@ -1,19 +1,14 @@
 import { expect } from 'vitest'
 
-import { chatHistoryPath } from '../../src/shared/events'
-import { sessionPaths, sessionsPath } from '../../src/shared/sessions'
-import { readNewestStoredEvents } from '../../src/chat/api/read-workspace'
-import {
-  readSessionResponse,
-  readSessions,
-} from '../../src/chat/api/read-responses'
-import { CLAUDE } from '../chat/harness.test-support'
-import { OUTER_ORG } from '../chat/integration/outer-seed.test-support'
 import { requireFeatureResult } from '../features/result'
 import { HEAD_SHA, passedRun } from '../github/fake-pull'
 import { recordedPullRequest, recordedPush } from '../github/recorded-webhooks'
 import { mergeFixture } from './merge.test-support'
 import { queueWebhook } from './queue.test-support'
+import {
+  restackMessages,
+  stopRunningTurn,
+} from './restack-sessions.test-support'
 
 export async function restackFixture(
   bundle: string,
@@ -21,11 +16,6 @@ export async function restackFixture(
 ) {
   const f = await mergeFixture(bundle, mode)
   f.api.checks.set(HEAD_SHA, [{ ...passedRun, conclusion: 'FAILURE' }])
-  const post = (path: string, value: unknown) =>
-    f.request(path, {
-      method: 'POST',
-      body: JSON.stringify(value),
-    })
   const webhook = async (event: string, delivery: string, payload: unknown) => {
     expect((await queueWebhook(f, event, delivery, payload)).status).toBe(204)
   }
@@ -95,40 +85,16 @@ export async function restackFixture(
         sha: f.api.pulls[number].headRefOid,
         branches: [{ name: f.api.pulls[number].headRefName }],
       }),
-    session: async (id: string) => {
+    /** A running cloud computer takes the turn without a start. */
+    ready: async (id: string) => {
       await f.db
         .prepare("UPDATE workspaces SET state = 'ready' WHERE id = ?")
         .bind(id)
         .run()
-      const response = await post(sessionsPath(OUTER_ORG, id), {
-        choice: CLAUDE,
-      })
-      expect(response.status).toBe(201)
-      return readSessionResponse(await response.json()).session.id
     },
-    messages: async (id: string, sessionId: string) => {
-      const response = await f.request(
-        chatHistoryPath(OUTER_ORG, id, sessionId),
-      )
-      expect(response.status).toBe(200)
-      return readNewestStoredEvents(await response.json()).envelopes.flatMap(
-        ({ event }) =>
-          event?.type === 'message.accepted' ? [event.message] : [],
-      )
-    },
-    endFix: async (id: string, sessionId: string) => {
-      const response = await f.request(sessionsPath(OUTER_ORG, id))
-      const turnId = readSessions(await response.json()).sessions.find(
-        (item) => item.id === sessionId,
-      )?.activeTurnId
-      if (!turnId) throw new Error('The queue did not send a fix turn.')
-      expect(
-        (
-          await post(sessionPaths.interrupt(OUTER_ORG, id, sessionId), {
-            turnId,
-          })
-        ).status,
-      ).toBe(200)
+    restacks: (id: string) => restackMessages(f.request, id),
+    endFix: async (id: string) => {
+      await stopRunningTurn(f.request, id)
       await f.actor(id).advanceStartAlarm()
     },
   }

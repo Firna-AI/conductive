@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-08, from the branch `calummoore/chat-title-rename`, where several agents ran tests, a mockup build, and Chrome on one machine at the same time.
-- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, `worker/lifecycle/image-lease-builds.test.ts`, and `worker/lifecycle/restore-watch.test.ts:106`.
+- **Location:** `worker/chat/retry.test.ts`, `worker/chat/retry-queue.test.ts`, `worker/lifecycle/runner-environment.test.ts`, `worker/lifecycle/disk-retention.test.ts`, `worker/operator/suspension-race.test.ts:20`, two Git tests of the agent runner under `runner/src/`, `worker/tools/sessions.test.ts:48`, `worker/chat/adapter.test.ts`, `worker/lifecycle/skills-environment.test.ts`, `worker/lifecycle/image-lease-builds.test.ts`, `worker/lifecycle/restore-watch.test.ts:106`, `worker/chat/integration/workspace-turn-retry-times.test.ts:24`, `worker/lifecycle/image-build-recovery.test.ts:13`, `worker/features/retained-creation-commands.test.ts`, `worker/lifecycle/continue-credentials.test.ts`, `worker/lifecycle/retention-command.test.ts`, `worker/lifecycle/start-allocation-time-limit.test.ts`, `worker/lifecycle/start-branch-retry.test.ts`, `worker/merge-queue/smoke.test.ts`, `worker/chat/integration/chat-create-journey.test.ts`, `worker/chat/integration/failed-first-start-retry.test.ts`, and `worker/chat/integration/retried-creation-restore.test.ts`.
 - **Reason:** The original branch changed none of the first five tests. Each passed alone and in two complete gate runs.
 
 - **Source:** Implementation. **Category:** Test.
@@ -291,6 +291,65 @@
   retention", timed out once. It passed on a rerun and alone. The branch
   had changed that test file, so a slower test is a possible cause too.
   Machine load is suspected, and the cause is unknown.
+- On 11 December 2026, the branch `calummoore/merge-queue-session-selection-zaeq` ran the 326 Vitest files under `worker/merge-queue/`, `worker/chat/`, and `worker/app-api/` on 4 CPUs, at a load average near 4. Both cases of `worker/chat/integration/workspace-turn-retry-times.test.ts`, "keeps the committed turn-end idle time when a pre-replay resend disconnects: false" and ": true", failed with "Test timed out in 15000ms." The other 984 tests passed. The branch did not change that file. The file then passed alone three times, 2 of 2 each time, in about 2 s for each case. Machine load is suspected, and the cause is unknown.
+- On 11 December 2026, the branch `calummoore/store-chat-images-locally-muem`
+  ran the complete gate on a machine with 4 CPUs, while other agents ran on
+  the same machine. The static checks passed. The app and Worker suite ran
+  1,890 files: 6,626 tests passed and 13 failed in 11 files, in 3,424.10
+  seconds. Each failed with `Error: Test timed out in 15000ms.`, except two
+  cases of `worker/lifecycle/continue-credentials.test.ts`. A rerun of the
+  11 files with two workers passed 20 of 22 tests in 78.29 seconds.
+  - These two cases timed out again in the rerun, at 15,565 ms and
+    15,409 ms:
+    - `worker/lifecycle/skills-environment.test.ts:35`, "sets skills at
+      create and refreshes them at each resume, overriding org env vars
+      also when invalid or removed".
+    - `worker/lifecycle/image-build-recovery.test.ts:13`, "keeps the good
+      image across build and provider failures and publishes a successful
+      retry".
+  - Each of the two then passed alone on the branch, in a single run each,
+    at a load average of about 2.2: the skills case in 10.7 s, and the
+    image build case in 7.7 s.
+  - Then the skills case ran alone three more times on the branch, in
+    5.5 s, 3.7 s, and 3.2 s. It ran alone three times on `origin/main`, in
+    6.4 s, 3.3 s, and 3.4 s, plus one first run on `origin/main` in 5.8 s.
+    So the branch did not make it slower. The branch changes neither test
+    file. No log of these timings was saved.
+  - These nine files timed out once and passed in the rerun:
+    - `worker/features/retained-creation-commands.test.ts`, "runs
+      interrupted saved startup after Restore instead of following its dead
+      journal owner".
+    - `worker/lifecycle/continue-credentials.test.ts`, three cases. "grants
+      the clicking member only during its fetch and expires access after
+      completion, cancellation, or reconstruction" timed out. "refuses a
+      Continue credential when membership ends during the real
+      member-token refresh" then failed with `Error: Timed out waiting to
+      evict Durable Object: it still has active references.` at
+      `forceNativeEviction` in `worker/test-support/native-eviction.ts:28`.
+      "expires the member scope and retains journal ownership when its
+      fetch process is lost" failed with `TypeError: fetch failed`.
+    - `worker/lifecycle/retention-command.test.ts`, "polls a retained
+      never-ending maintenance script across reconstruction and stops it at
+      the original deadline".
+    - `worker/lifecycle/start-allocation-time-limit.test.ts`, "ends endless
+      allocation retries and preserves encrypted cleanup ownership across
+      reconstruction".
+    - `worker/lifecycle/start-branch-retry.test.ts`, "keeps both branches
+      through a deleted develop failure, Try again, and resume".
+    - `worker/merge-queue/smoke.test.ts`, "joins three workspaces,
+      re-orders their GitHub stack, and merges the ready layers below a
+      failed check".
+    - `worker/chat/integration/chat-create-journey.test.ts`, "boots the
+      production shell and delivers the durable first message through stop
+      and resume".
+    - `worker/chat/integration/failed-first-start-retry.test.ts`, "retries
+      the same failed workspace with a fresh token and dispatches every
+      stored message once in order".
+    - `worker/chat/integration/retried-creation-restore.test.ts`,
+      "restores an interrupted replacement create with its pinned data and
+      a fresh command journal".
+  Contention with the other agents on the machine is suspected. The
+  blocked awaits and the cause are not established.
 - **Problem:** These tests depend on wall-clock time limits, so a busy machine can fail them with no defect in the code.
 - **Impact if no action:** A slow CI runner or a busy developer machine can fail the gate now and then, and a person must rerun it.
 - **Root question:** How do these tests stay correct on a slow or busy machine?
@@ -300,7 +359,7 @@
   - **C.** Change nothing, and rerun a failed gate. Effort: Small.
 - **Left out:** A longer time limit. The `testing` skill needs the user's approval for it, and it hides the slow step.
 - **Wider fix:** A. It removes the dependence on machine speed.
-- **Previous examples:** `plans/follow-ups/start-time-limit-test-under-load.md` and `plans/follow-ups/harness-test-speed.md`. On 10 November 2026, on the branch `calummoore/mac-app-downloads-site`, the complete gate ran beside a review session that ran type checks. `worker/lifecycle/disk-retention.test.ts > ends failed maintenance and refuses destructive resume of a normal errored workspace` failed with "Error: Test timed out in 15000ms." It passed alone, and that branch changed no lifecycle file. Also on 10 November 2026, CI ran the complete gate of the pull request branch `calummoore/file-selector-list` at commit `823d4c0`, in run 42756364794, attempt 2. `worker/operator/suspension-race.test.ts > cancels an in-flight allocation and cleans its delayed computer after actor recovery` failed with "Error: Test timed out in 15000ms." at `worker/operator/suspension-race.test.ts:20:1`. Attempt 1 of the same run had passed it. It passed locally in the complete gate on that tree, and alone on `main` at `ab58467`. That branch changed no Worker file, so a CI runner can be the busy machine too.
+- **Previous examples:** Two earlier items, which commit `fb6290c24` of 9 November 2026 closed and deleted: `start-time-limit-test-under-load.md`, a start time limit case of `worker/lifecycle/start-job-time-limit.test.ts` that could time out under load, and `harness-test-speed.md`, the slow Worker harness tests. That commit ran the lifecycle and chat tests on native workspace objects. On 10 November 2026, on the branch `calummoore/mac-app-downloads-site`, the complete gate ran beside a review session that ran type checks. `worker/lifecycle/disk-retention.test.ts > ends failed maintenance and refuses destructive resume of a normal errored workspace` failed with "Error: Test timed out in 15000ms." It passed alone, and that branch changed no lifecycle file. Also on 10 November 2026, CI ran the complete gate of the pull request branch `calummoore/file-selector-list` at commit `823d4c0`, in run 42756364794, attempt 2. `worker/operator/suspension-race.test.ts > cancels an in-flight allocation and cleans its delayed computer after actor recovery` failed with "Error: Test timed out in 15000ms." at `worker/operator/suspension-race.test.ts:20:1`. Attempt 1 of the same run had passed it. It passed locally in the complete gate on that tree, and alone on `main` at `ab58467`. That branch changed no Worker file, so a CI runner can be the busy machine too.
 - **Evidence of 20 November 2026:** on the branch `calummoore/delft-39rk`, in a workspace cloud computer with 4 CPUs and 8 GB of memory, native lifecycle tests timed out with no other load: both cases of `worker/lifecycle/start-branch-retry.test.ts`, the cases "reserves one actor for simultaneous creates before any workspace row exists" and "repairs a claim with no queued job and keeps successful retries independent of a later resume" of `worker/lifecycle/create-retry.test.ts`, the case "keeps a retried create behind failed-computer cleanup and preserves the replacement token and identity" of `worker/lifecycle/creation-failure-retry.test.ts`, and the case "recovers pending resume stop cleanup after native completion loses its caller" of `worker/lifecycle/start-completion-restart.test.ts`. Each failed with "Error: Test timed out in 15000ms.", also on unchanged `main` at `f681c8a6c` from a copy under `/tmp`. A measurement found a median durable write of 17.183 ms under the checkout, 21.250 ms under `/tmp`, and 0.001 ms on `/dev/shm`. The native SQLite commits of these tests wait on the disk. A trial that put the scratch folders of `worker/test-support/migrated-storage.ts` and `worker/test-support/native-global-setup.ts` on `/dev/shm` made all of these cases pass ten times in a row. That trial was not kept, because it moves every native test's data into memory on a machine that rebooted under memory pressure.
   - **D.** Put the native test scratch folders on `/dev/shm` on Linux, with a fall back to the temporary folder. Cost: test data then uses memory. Effort: Small.
 - **Related:**

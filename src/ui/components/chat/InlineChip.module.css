@@ -38,6 +38,16 @@
 }
 
 /*
+ * A chip that is a button, such as the chip of an attached image that opens
+ * its stored picture, takes the font of its line, as a link does.
+ */
+button.chip {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/*
  * A chip that opens its page: a link of the app or of the mockups. A view
  * of the mockups has no pointer, so `.pointer` draws its hover.
  */

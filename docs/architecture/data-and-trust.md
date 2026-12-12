@@ -31,6 +31,8 @@ and the separate preview domain.
 | A copy of the [GitHub state](../protocol/github-banner.md#the-github-state) of each workspace, for the lists | D1 |
 | Files attached to chat messages | The attachment storage, an R2 bucket, until the sandbox has them. Then the home folder of the sandbox |
 | The records of attached files | D1 |
+| The [stored pictures](../protocol/answer-stored-pictures.md) of the chat, of attached picture files and of the pictures of answers, up to 5 MiB each | The attachment storage, until the end of Restore of the workspace, 14 days after its Archive |
+| The records of the stored pictures | D1 |
 | The [merge record](../protocol/account-stats.md#the-merge-record) of each merged pull request of a workspace branch | D1 |
 | The repository, the files, and the agent sessions                            | The home folder of the sandbox           |
 | The memory of a sandbox after a memory stop, with its running programs | The provider account of the sandbox, until the resume or the delete |
@@ -61,6 +63,11 @@ and the separate preview domain.
   from a route of the Worker, with a one-use token for that file, as
   [Hostnames and gates](../protocol/access-and-security.md#hostnames-and-gates)
   says.
+- The browser reads a stored picture only through a route of the Worker,
+  with the access rule of a read of the chat history, as
+  [Orgs and workspaces](../protocol/isolation.md#orgs-and-workspaces)
+  says. A stored picture can show a secret value that its file showed. No
+  filter hides it.
 - Each writer of the R2 bucket of the sandbox software releases is as
   trusted as the Worker deploy, because each sandbox installs the newest
   release from it. Today only the deploy token writes it, as

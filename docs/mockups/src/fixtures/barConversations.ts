@@ -91,10 +91,10 @@ function ran(id: string, target: string, detail?: string): ChatItem {
 }
 
 /**
- * The one turn of the merge queue for a conflict of its restack of #482,
- * as a message of Cal, who queued it (decision 321 A). The agent stops the
- * rebase, because the conflict needs a choice about the layout, so the
- * turn ends and the conflict stays.
+ * The one turn of the merge queue for its restack of #482, as a message of
+ * Cal, who queued it (decision 321 A), in the new restack session. The
+ * rebase meets a conflict. The agent stops the rebase, because the conflict
+ * needs a choice about the layout, so the turn ends and the conflict stays.
  */
 const restackEnded: readonly ChatItem[] = [
   { kind: 'user', id: 'restack', text: restackPrompt(restackFacts) },
@@ -142,11 +142,12 @@ function continued(by: PersonKey): ContinuedItem {
 /**
  * Each agent action after the turn that pushed the branch: Create pull
  * request after the turn that a stop cut off, and the others after the
- * turn that opened #482. The merge queue adds its one turn for a conflict
- * of its restack, while it runs and after it ended with the conflict, and
- * the rebase of conflicts that Resolve conflicts sends on a queued
- * workspace. Then a turn that runs after the merge, the note of Continue,
- * from Cal and from Priya, and the note of a repository change.
+ * turn that opened #482. The merge queue starts a new session for the one
+ * turn of its restack, which meets a conflict. That session shows the turn
+ * while it runs and after it ended with the conflict, and then the rebase
+ * of conflicts that Resolve conflicts sends on a queued workspace. Then a
+ * turn that runs after the merge, the note of Continue, from Cal and from
+ * Priya, and the note of a repository change.
  */
 export function barConversations(turns: {
   history: readonly ChatItem[]
@@ -166,14 +167,11 @@ export function barConversations(turns: {
     'sent-resolve-conflicts': [...history, ...sent('resolve-conflicts')],
     'sent-address-review': [...history, ...sent('address-review')],
     // The one turn of the merge queue, as a message of Cal, who queued #482.
-    'sent-restack': [
-      ...history,
-      ...sent('resolve-conflicts', restackPrompt(restackFacts)),
-    ],
-    'restack-ended': [...history, ...restackEnded],
-    // Resolve conflicts on the queued workspace after that turn, from Cal.
+    // It is the first message of the new restack session.
+    'sent-restack': sent('resolve-conflicts', restackPrompt(restackFacts)),
+    'restack-ended': restackEnded,
+    // Resolve conflicts in the restack session after that turn, from Cal.
     'sent-rebase-conflicts': [
-      ...history,
       ...restackEnded,
       ...sent(
         'resolve-conflicts',

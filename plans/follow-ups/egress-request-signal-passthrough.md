@@ -34,5 +34,6 @@
   - `plans/follow-ups/egress-proxy-disconnect-test.md`: the next step of the same cancel. That item tests that the proxy ends its OpenAI call when the forward ends.
   - `plans/follow-ups/image-attempt-after-turn-end.md`: a cancel at the end of a turn reaches OpenAI through these forwards.
   - `plans/follow-ups/egress-binding-in-local-preview.md`: its option E adds a ready route to the same fetch handler in `worker/chatgpt-egress/index.ts`. That route must keep the cancel of each forward too.
+  - `plans/follow-ups/image-tool-docs-over-length.md`: its option B moves the section "Streams" of `docs/protocol/model-gateway-requests.md`, which this item cites, to a new page. The branch that applies B must point this item to that page.
 - **Recommendation:** C. It moves the cancel into the runtime, and the test then guards the deployed flags.
 - **Action:** fix after merge, apply C, because the forwards of today already pass the cancel, and the flag needs its own deploy of the egress Worker.

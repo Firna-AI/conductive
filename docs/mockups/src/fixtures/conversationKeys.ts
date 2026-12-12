@@ -47,6 +47,7 @@ export const conversationKeys = [
   'standard-speed-stopped',
   'linked',
   'sent-files',
+  'sent-files-ended',
   'sent-files-listed',
   'queued-files',
   'missing-file',

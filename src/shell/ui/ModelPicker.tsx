@@ -72,6 +72,35 @@ function menuEntries(
 }
 
 /**
+ * A first row of the model menu, such as "Same as default model", above a
+ * line, whose pick makes the picker follow another choice again.
+ */
+export interface FollowRow {
+  label: string
+  /** The picker follows that choice, so the row is the current choice. */
+  following: boolean
+  select: () => void
+}
+
+/**
+ * The first rows of the menu for `follow`: its row, marked while the
+ * picker follows, and a line.
+ */
+function followEntries(follow: FollowRow | undefined): MenuEntry[] {
+  if (!follow) return []
+  return [
+    {
+      kind: 'item',
+      id: 'follow',
+      label: follow.label,
+      checked: follow.following,
+      onSelect: follow.select,
+    },
+    { kind: 'divider' },
+  ]
+}
+
+/**
  * One picker for the model and the effort, such as "Opus 5.5 High", with
  * "Fast" after the effort while fast mode is on. It names no agent brand.
  * Its menu lists the favourites first, then All models, then Effort with
@@ -98,6 +127,19 @@ export function ModelPicker(props: {
   disabled?: boolean
   /** Takes the element of the trigger, for an owner that focuses it. */
   buttonRef?: RefCallback<unknown>
+  /**
+   * Names the trigger and the menu for a screen reader, by default "Model
+   * and effort".
+   */
+  name?: string
+  /**
+   * The first row of the menu, as `FollowRow` says. While the picker
+   * follows, the trigger shows the label of the row, and the menu shows
+   * the rows as `ModelMenuOptions.follows` says, because the followed
+   * choice sets the effort and fast mode. `choice` is then the followed
+   * choice, which a pick of a model starts from.
+   */
+  follow?: FollowRow
 }) {
   const control = useControlSizes()
   const choice: AgentChoice = {
@@ -106,29 +148,45 @@ export function ModelPicker(props: {
   }
   const model = modelLabel(props.models, choice)
   const effort = effortLabels[choice.effort]
+  const name = props.name ?? 'Model and effort'
+  // The label of the followed choice while the picker follows it.
+  const followed = props.follow?.following ? props.follow.label : null
   const rows = modelMenuRows(props.models, choice, {
     favourites: props.favourites,
+    follows: followed !== null,
   })
+  const value = followed ?? `${model}, ${effort}${choice.fast ? ', Fast' : ''}`
   return (
     <MenuButton
       besideOnPhone
       busy={props.disabled}
       className={styles.anchor}
-      entries={menuEntries(rows, choice, props.change)}
-      label="Model and effort"
+      entries={[
+        ...followEntries(props.follow),
+        ...menuEntries(rows, choice, props.change),
+      ]}
+      label={name}
       placement={props.placement ?? 'above-start'}
       trigger={({ open, toggle, busy }) => (
         <Button
-          accessibilityLabel={`Model and effort: ${model}, ${effort}${choice.fast ? ', Fast' : ''}`}
+          accessibilityLabel={`${name}: ${value}`}
           buttonRef={props.buttonRef}
           content={
             <span
               className={styles.trigger}
               style={{ fontSize: control.labelSize }}
             >
-              <span className={styles.model}>{model}</span>
-              <span className={styles.effort}>{effort}</span>
-              {choice.fast ? <span className={styles.fast}>Fast</span> : null}
+              {followed !== null ? (
+                <span className={styles.model}>{followed}</span>
+              ) : (
+                <>
+                  <span className={styles.model}>{model}</span>
+                  <span className={styles.effort}>{effort}</span>
+                  {choice.fast ? (
+                    <span className={styles.fast}>Fast</span>
+                  ) : null}
+                </>
+              )}
               <ChevronDown aria-hidden className={styles.chevron} size={12} />
             </span>
           }

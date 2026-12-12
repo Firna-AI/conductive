@@ -2,20 +2,24 @@
 
 This doc holds the requirements and the decisions in force for the way
 each attached file gets into the cloud computer of its workspace. It
-covers the transfer of each file, the deletion of its stored copy, the
-check of a later message, and what the agent gets with a message. It
+covers the transfer of each file, the deletion of its upload, the stored
+picture of an attached picture file, the check of a later message, and
+what the agent gets with a message. It
 belongs to [Message attachments](message-attachments.md), which covers the
 size limit, the upload, and the storage of each file.
 
-The stored copy of a file is its copy in the R2 bucket of the app, as
+The upload of a file is its copy in the R2 bucket of the app, as
 [Attachments](message-attachments.md#attachments) says. The terms are
-those of the [architecture doc](../architecture.md#terms). A decision
+those of the [architecture doc](../architecture.md#terms), such as the
+upload and the stored picture. A decision
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A
 large-upload decision number, such as large-upload decision 1, names a
 decision of the change that lets a message carry files of up to 1 GB. A
 transfer-retry decision number names a decision of the change that tries a
-transfer or a check again when the provider gives no answer. The
+transfer or a check again when the provider gives no answer. A
+stored-picture decision number names a decision of the change that keeps
+a stored picture of each chat picture. The
 [mockup catalogue](../mockups/catalogue.md) draws a file that is no longer
 in the cloud computer at `app/attachments/missing`.
 
@@ -56,8 +60,8 @@ in the cloud computer at `app/attachments/missing`.
   rejected, because each file then has two names.
 - A message that needs a file while the transfer of that file into the
   same cloud computer runs waits for that transfer. It starts no second
-  transfer. Reason: the app deletes the stored copy after the first
-  transfer, as [The stored copy](#the-stored-copy) says.
+  transfer. Reason: the app deletes the upload after the first
+  transfer, as [The upload](#the-upload) says.
 - After a restart of the Durable Object of the workspace, a second
   download of a file can start. Two downloads of one file into one cloud
   computer run one after the other, never at the same time. A download
@@ -105,9 +109,9 @@ in the cloud computer at `app/attachments/missing`.
 - Risk: each cloud computer keeps its files for the life of its workspace,
   on a disk of about 51 GB.
 
-## The stored copy
+## The upload
 
-- The app deletes the stored copy of a file after the first transfer of
+- The app deletes the upload of a file after the first transfer of
   that file into a cloud computer (large-upload decision 3).
 - The app deletes it only after the first start of that cloud computer
   succeeds. Until then, a failed first start can replace the cloud
@@ -115,13 +119,42 @@ in the cloud computer at `app/attachments/missing`.
   start loses no file, as
   [A failed first start](create-a-workspace.md#a-failed-first-start) says.
 - Reason: the user asked the app to clear each upload once the cloud
-  computer has it. A stored copy for 24 more hours, and a deletion only of
-  files above 25 MB, were not chosen.
+  computer has it. An upload kept for 24 more hours, and a deletion only
+  of files above 25 MB, were not chosen.
 - The app keeps the record of the file: its name, its media type, its
   size, and its copy path. So each sent message still shows its chips, and
   a later message can still name the file.
 - [Attachments](message-attachments.md#attachments) states when the app
   deletes an unsent file, and the files of a deleted workspace.
+
+## Stored pictures of attached images
+
+- When the app accepts a message, it keeps a stored picture of each
+  attached picture file of the message from 1 byte up to the read limit
+  of 5 MiB (stored-picture decision 1 C). The stored picture is a copy of the
+  upload, separate from it. A picture file is a PNG, JPEG, GIF, WebP, or
+  SVG file, known by the extension of its name.
+- Reason: a press on the chip of an attached image then opens its
+  picture with no running cloud computer, as
+  [Chips of attached files](file-mentions.md#chips-of-attached-files)
+  says.
+- The deletion of the upload after the first transfer does not delete the
+  stored picture. So the app keeps a copy of such a file after the
+  transfer, unlike the other files.
+- A larger file, an empty file, and a file that is not a picture get no
+  stored picture. Reason: one limit holds for each picture of the chat, a
+  smaller limit would refuse pictures that the chat shows, and an empty
+  file has no picture to draw.
+- A file of a message from before stored pictures gets a stored picture
+  only while its upload still exists, such as while it waits for its
+  first transfer. The upload of each other such file is already deleted.
+- A file has at most one stored picture, also when Try again or a later
+  message sends it again.
+- A failed copy stores nothing and fails no message. The chip of the file
+  then acts as the chip of a file without a stored picture.
+- A stored picture stays until the end of Restore of its workspace, as
+  [Removed workspaces](removed-workspaces.md) says (stored-picture
+  decision 2 B).
 
 ## Later messages
 
@@ -142,9 +175,15 @@ in the cloud computer at `app/attachments/missing`.
 - Try again stays on such a failed turn, as on every failed turn. It fails
   again until each file is back at its path. Reason: a member or an agent
   can put a file back at its path.
-- While the stored copy exists, a message for another cloud computer of
-  the workspace transfers the file again. After the deletion, such a
-  message fails with `attachment_missing`.
+- A stored picture does not count as the file. The check still fails with
+  `attachment_missing` when the file is gone, and the app does not put the
+  stored picture back into the cloud computer. Reason: the stored picture
+  is for viewing, and the agent must read the file that the cloud
+  computer holds.
+- While the upload exists, a message for another cloud computer of the
+  workspace transfers the file again. After the deletion of the upload,
+  such a message fails with `attachment_missing`, also for a file with a
+  stored picture.
 - Risk: an edit that keeps the size of a file goes unnoticed. A later
   message then reads the edited file.
 - A check of a SHA-256 digest was not chosen, because each later message

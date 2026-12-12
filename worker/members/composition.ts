@@ -25,6 +25,7 @@ import {
 import type { LifecycleOwnership } from './lifecycle-contract'
 import { requireFeatureResult, type FeatureResult } from '../features/result'
 import { purgeWorkspaceAttachments } from '../chat/attachment-cleanup'
+import { deleteChatPictures } from '../chat/picture-store'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 
 async function apply(operation: Promise<FeatureResult<void>>): Promise<void> {
@@ -158,6 +159,7 @@ export function productionMembersHooks(
       )
       await ownership.renew()
       await purgeWorkspaceAttachments(env, workspaceId, () => ownership.renew())
+      await deleteChatPictures(env, { workspaceId }, () => ownership.renew())
       await apply(
         receiver(`org-image:${orgId}`).deleteMemberWorkspaceState(
           fence(ownership),

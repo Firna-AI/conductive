@@ -86,6 +86,9 @@ export async function expectAccountIsolation(
   await putAccountValue(harness, first, ACCOUNT_PATHS.defaultModel, {
     choice: otherChoice,
   })
+  await putAccountValue(harness, first, ACCOUNT_PATHS.mergeQueueModel, {
+    choice,
+  })
   await expectBoth(firstSaved, empty)
   await putAccountValue(harness, other, agentLoginPath('claude'), {
     agent: 'claude',
@@ -116,12 +119,18 @@ export async function expectAccountIsolation(
   })
   expect(removed.status).toBe(204)
   await expectBoth(
-    { ...empty, defaultChoice: otherChoice, newWorkspaceView: 'page' },
+    {
+      ...empty,
+      defaultChoice: otherChoice,
+      mergeQueueChoice: choice,
+      newWorkspaceView: 'page',
+    },
     otherSaved,
   )
   const firstShortcuts: AccountState = {
     ...empty,
     defaultChoice: otherChoice,
+    mergeQueueChoice: choice,
     newWorkspaceView: 'page',
     shortcuts: {
       mac: [

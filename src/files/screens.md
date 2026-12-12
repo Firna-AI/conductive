@@ -60,7 +60,11 @@ screen, its props, and the services that the shell passes to it.
   picture. A stage without a size places nothing. `PictureInTab` adds
   Expand on desktop, which opens `ExpandedPicture`, a modal window in the
   overlay layer of the shell. The window has its own zoom, so the tab
-  keeps its zoom.
+  keeps its zoom. The chat opens a stored picture in the same window on
+  desktop, and on a phone in `StoredPicturePage`, a modal page over the
+  whole screen with Chat and the name of the file, as
+  [Stored pictures](../../docs/protocol/file-pictures.md#stored-pictures)
+  says.
 - `FilePage` shows the tab of an HTML file, a name that ends with `.html`
   or `.htm` in any case, as [The page of an HTML file](html-page.md) says.
 - `DiffPage` shows the diff of one changed file. While Changes lists the

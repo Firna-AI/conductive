@@ -80,8 +80,11 @@ Cloudflare login. Tests inject a fake model call and use no Workers AI.
 
 `first-message.ts` reads the assigned first session ID from
 `workspace_runtime.session_id`. It saves that ID and the first message ID
-in chat storage at admission. `sessions.ts` starts every new session with
-a null title. Existing sessions keep their stored names.
+in chat storage at admission. `sessions.ts` starts a new session with a
+null title, unless its caller names the session. The restack session of
+the merge queue starts with its title `Restack #<number>`, so its first
+`session.updated` already holds it. Existing sessions keep their stored
+names.
 
 `session-titles.ts` applies the first stored `workspace.title` to that
 session while its title is null. The shared session rule fills only an

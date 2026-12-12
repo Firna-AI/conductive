@@ -1,1 +1,1 @@
-{ "order": ["loading", "stopped", "work", "svg"] }
+{ "order": ["loading", "stopped", "archived", "stored-copy", "work", "svg"] }

@@ -15,7 +15,7 @@ export const privacyImagesSection: LegalDocument['sections'][number] = {
       member whose message started the turn. That default must be a usable
       OpenAI API key or ChatGPT sign-in. It can be the org's OpenAI API key,
       including in Claude sessions. ${productName} passes each reference
-      image to OpenAI as it arrives and keeps no copy of those images. The
-      login stays outside the cloud computer.`,
+      image to OpenAI as it arrives. The image tool keeps no copy of those
+      images. The login stays outside the cloud computer.`,
   ],
 }

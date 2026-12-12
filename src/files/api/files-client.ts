@@ -1,3 +1,8 @@
+import {
+  chatPicturePath,
+  type ChatPictureKey,
+  type ChatPictureResponse,
+} from '../../shared/chat-pictures'
 import type { BrowserChangesResponse } from '../../shared/generated/BrowserChangesResponse'
 import type { DiffResponse } from '../../shared/generated/DiffResponse'
 import type { FileResponse } from '../../shared/generated/FileResponse'
@@ -16,6 +21,7 @@ import {
   parseFileResponse,
 } from './parse-changes'
 import type { FileReportKind } from './parse-events'
+import { isObject, readString } from './guards'
 import { parseFilesStateRead } from './parse-state-read'
 import { parseFileTree } from './parse-tree'
 
@@ -38,6 +44,15 @@ export interface FilesClient {
     path: string,
     signal?: AbortSignal,
   ): Promise<FilesResult<DiffResponse>>
+  /**
+   * The stored picture of a chat picture, which the app keeps outside the
+   * cloud computer, so it reads in each state of the cloud computer. A key
+   * without a stored picture gives `not-found`.
+   */
+  readChatPicture(
+    key: ChatPictureKey,
+    signal?: AbortSignal,
+  ): Promise<FilesResult<ChatPictureResponse>>
   /**
    * The address of the download route of one file. Download reads it with
    * the session cookie, and saves the file only when the route sends it.
@@ -92,6 +107,34 @@ async function readJson<T>(
   }
 }
 
+/** The reply of a stored picture read, or null when it breaks the contract. */
+function parseChatPicture(value: unknown): ChatPictureResponse | null {
+  if (!isObject(value)) return null
+  const mediaType = readString(value, 'mediaType')
+  const content = readString(value, 'content')
+  if (mediaType === null || content === null) return null
+  return { mediaType, content }
+}
+
+/**
+ * Reads one stored picture. The route answers 404 with `not_found` for a
+ * key without a stored picture, which is `not-found` here.
+ */
+async function readChatPicture(
+  fetch: FetchLike,
+  path: string,
+  signal: AbortSignal | undefined,
+): Promise<FilesResult<ChatPictureResponse>> {
+  const result = await readJson(fetch, path, parseChatPicture, signal)
+  if (
+    !result.ok &&
+    result.error.kind === 'failed' &&
+    result.error.status === 404
+  )
+    return failure({ kind: 'not-found' })
+  return result
+}
+
 /** The client of the file routes, with the fetch that the shell injects. */
 export function createFilesClient(options: FilesClientOptions): FilesClient {
   const { fetch, orgId, workspaceId } = options
@@ -126,6 +169,8 @@ export function createFilesClient(options: FilesClientOptions): FilesClient {
         parseDiffResponse,
         signal,
       ),
+    readChatPicture: (key, signal) =>
+      readChatPicture(fetch, chatPicturePath(orgId, workspaceId, key), signal),
     downloadHref: (path) => filePaths.download(orgId, workspaceId, path),
   }
 }

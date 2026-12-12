@@ -108,7 +108,7 @@ export class WorkspaceOperations {
     bind(first.workspaceId)
     const identity = await firstMessageIdentity(env, first.workspaceId)
     const sender = requireFirstMessage(identity, first)
-    return store.change(
+    const accepted = await store.change(
       first.workspaceId,
       async (transaction) => {
         const message = await admitFirstMessage(
@@ -123,6 +123,13 @@ export class WorkspaceOperations {
       },
       publish,
     )
+    dependencies.waitUntil(
+      dependencies.copyAttachedPictures(
+        first.workspaceId,
+        accepted.attachments,
+      ),
+    )
+    return accepted
   }
 
   /** `memory`: the stop kept the running programs, so the services stay. */

@@ -88,10 +88,20 @@ gives their rules.
 - `writeAgentSession(input)` accepts trusted tool requests after exact-object, org, archive, and current-sender checks inside the queue.
   The [tools README](../tools/README.md#session-writes) gives its machine routes and resume behavior.
 - `writeMergeQueueFix(fix)` accepts a restack request from the merge queue.
-  [Queue fix admission](queue-fix.ts) checks that each session is idle and
-  uses the newest open session and its login. It stores an ordinary message
-  from the queuer. The turn's terminal transaction saves its report for
-  the workspace alarm.
+  [Queue fix admission](queue-fix.ts) checks that no session runs a turn.
+  It then starts a new session of the queuer, and stores an ordinary
+  message from the queuer there. The session has the title
+  `Restack #<number>` from its first `session.updated`. The session takes
+  the model that [the restack choice](../merge-queue/fix-choice.ts) reads
+  from D1 before the transaction, and the default login of the queuer for
+  the agent of that model. Without such a login, the admission waits with
+  `agent-login` when the queuer saved the model. For the app default, it
+  takes the first favourite of the queuer whose agent has such a login,
+  with fast mode off, from the favourites that the restack choice also
+  reads before the transaction. Without such a favourite, it waits with
+  `agent-login`. The receipt of the message ID makes a repeat return the
+  same turn and start no second session. The turn's terminal transaction
+  saves its report for the workspace alarm.
 - `manageAgentSession(input, origin)` renames, closes, or stops a session for the stored sender of a tool call.
   It runs the same checks inside the queue, and it uses no admission or resume.
   [Queued management](../tools/sessions.md#queued-management) gives its routes and replies.
@@ -347,6 +357,7 @@ Restart keeps that storage, and disposal removes it.
 ## Seams for other milestones
 
 [Chat attachments](attachments.md) gives storage, message proofs, shared file transfers, the one-use machine download route, dispatch order, agent input, and cleanup.
+[Stored chat pictures](pictures.md) gives the picture store, its write, the copies of attached images and of agent pictures, its read route, and its deletion.
 Attachment copies use the provider account of the workspace record.
 Each copy checks that account and the sandbox ID before each file and after the last file.
 
