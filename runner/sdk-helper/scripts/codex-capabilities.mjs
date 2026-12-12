@@ -1,10 +1,14 @@
 import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { Codex } from '@openai/codex-sdk'
+
+// The CLI that the SDK runs. The SDK pins its exact version.
+const sdk = createRequire(import.meta.url)('@openai/codex/package.json').version
 
 // A one-time capability probe. It uses the installed SDK and its real CLI.
 // Every inference request goes to this local fake Responses server.
@@ -143,7 +147,7 @@ try {
   const completed = await run(false)
   const aborted = await run(true)
   process.stdout.write(
-    `${JSON.stringify({ checkedAt: new Date().toISOString(), sdk: '0.177.3', model: options.model, fakeDeltaObservationMs: 500, requestCount, completed, aborted, selection: 'App Server for partial text; SDK AbortSignal interrupts its CLI', limits: 'Local fake inference only. No provider account or real inference was used.' }, null, 2)}\n`,
+    `${JSON.stringify({ checkedAt: new Date().toISOString(), sdk, model: options.model, fakeDeltaObservationMs: 500, requestCount, completed, aborted, selection: 'App Server for partial text; SDK AbortSignal interrupts its CLI', limits: 'Local fake inference only. No provider account or real inference was used.' }, null, 2)}\n`,
   )
 } finally {
   releaseResponse()
