@@ -40,3 +40,4 @@
   - `plans/follow-ups/gateway-real-login-smoke.md` checks the deployed gateway with a real OpenAI API key.
   - `plans/follow-ups/codex-skips-repository-claude-md.md` names the same file, `codex-settings.ts`.
   - `plans/follow-ups/codex-persistent-effort.md` decides whether the app offers the Persistent effort of GPT-6.3 Astra.
+  - `plans/follow-ups/chatgpt-older-codex-new-model-gap.md` decides what the docs say about a ChatGPT sign-in on older software. The last point of this item gives its evidence.
