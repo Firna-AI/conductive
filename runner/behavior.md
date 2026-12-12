@@ -72,18 +72,34 @@ These facts belong to this implementation, not to the protocol docs.
   progress loses its end and its current step, and the line goes out at
   once. The later run then ends the line at its own `task_notification`.
 - The steps of a later run add to the steps of the earlier runs. While the
-  program keeps a task, it counts a later run on from the earlier run.
-  After it dropped the task, it counts the later run from zero. So a new
-  run whose first count is not higher than the last count adds that count.
-- The pinned `claude` program 2.1.318, from Claude Agent SDK 0.3.318,
-  writes each task message when the task changes. So `task_started` comes
-  before the result of its call, and can come before the whole message of
-  that call. The adapter then keeps the progress of the call when that
-  message comes. The program sends one `task_progress` for each message of
-  a subagent that calls a tool. Its `usage.tool_uses` counts the tool calls
-  of that subagent alone. It sends the task messages of each task in the
+  pinned `claude` program keeps a task, it counts a later run on from the
+  earlier run. After it dropped the task, it counts the later run from
+  zero. So a new run whose first count is not higher than the last count
+  adds that count.
+- Probes of the pinned `claude` program 2.1.339, from Claude Agent SDK
+  0.3.339, through the SDK `query()`, showed the program facts of the item
+  above and of the next four items. 2.1.318 gave the same results. Check
+  these facts again after each SDK update, as
+  [Update the Claude Agent SDK](sdk-helper/README.md#update-the-claude-agent-sdk)
+  says.
+- The pinned `claude` program keeps a parked subagent until it wakes. It
+  drops a finished subagent that ran in the background about 30 seconds
+  after its end. A later run 2 seconds after the end counted on, and a
+  later run 40 seconds after the end counted from zero. A later run of a
+  subagent whose first run ran in the foreground counted from zero, also
+  2 seconds after the end.
+- The pinned `claude` program sends `task_started` before the result of
+  its call. The code of 2.1.318 writes each task message when the task
+  changes, so `task_started` can also come before the whole message of
+  that call. No probe showed that case. The adapter then keeps the
+  progress of the call when that message comes.
+- The pinned `claude` program sends one `task_progress` for each message
+  of a subagent that calls a tool. While a reply streams, each tool call
+  of the reply comes as a message of its own. Its `usage.tool_uses` counts
+  the tool calls of that subagent alone, without the calls of a subagent
+  that it starts.
+- The pinned `claude` program sends the task messages of each task in the
   order of its runs, so the call line needs no check for late messages.
-  Check this again after each SDK update.
 - Neither adapter adds the text or the tool calls of a subagent to the
   chat. Each adapter sends at most one progress update for each subagent
   in 10 seconds, apart from its start and its end. A change in those

@@ -113,7 +113,7 @@ The next runner start removes stale credential files.
   and `user_oauth` as `authentication.type`.
 - `credentials/<name>.json` holds the turn token as `access_token`. The
   file has mode 0600. Each write sets these modes again. The pinned
-  program refuses a credentials file that other users can read.
+  `claude` program refuses a credentials file that other users can read.
 - The name is `session-`, then the hexadecimal SHA-256 hash of the session
   ID. So each session keeps one name, and two sessions never share a token.
 - The adapter starts the program with `ANTHROPIC_CONFIG_DIR` set to the
@@ -122,8 +122,8 @@ The next runner start removes stale credential files.
   API key, and no auth token.
 - The runner adds no gateway address, no proxy setting, and no certificate
   setting of its own to that environment or to the flag settings.
-- The pinned program reads the address and the token from the profile
-  pair. It uses the profile only when it has no other credential. An
+- The pinned `claude` program reads the address and the token from the
+  profile pair. It uses the profile only when it has no other credential. An
   `ANTHROPIC_BASE_URL` setting wins over the `base_url` of the profile.
 - The adapter keeps `settingSources: ['project']`. So the
   `.claude/settings.json` of the repository can set `ANTHROPIC_BASE_URL`.
@@ -138,8 +138,8 @@ The next runner start removes stale credential files.
   `<home>/.conductive/anthropic`, whatever its name. So no token and no
   lock stay after a crash. A reconnect removes nothing, so the folders of
   running agent processes stay.
-- The pinned program reads the credentials file without a lock at a
-  normal start. It locks the folder that holds the file only when the
+- The pinned `claude` program reads the credentials file without a lock
+  at a normal start. It locks the folder that holds the file only when the
   token has expired or the file is refused. The runner writes no expiry
   time, so a normal turn takes no lock.
 - That lock is the folder `credentials.lock` in the profile folder,
@@ -192,8 +192,8 @@ The next runner start removes stale credential files.
   gets the value that the runner inherited.
 - A tool process inherits the variable. Only the `claude` program reads
   it, and it holds no secret.
-- The variable belongs to the same pinned program. Check it again at each
-  update of the SDK.
+- The variable belongs to the same pinned `claude` program. Check it again
+  at each update of the SDK.
 
 ## Codex
 
@@ -227,13 +227,22 @@ because no runner command carries a login.
   program, the adapter closes the program and waits for its exit. Then the
   start fails.
 - The pinned `claude` program reads that pipe once, until a newline or the
-  end of the stream, and then closes it. Then it removes the descriptor
-  variable from its own environment. So its later tool processes get
-  neither the pipe nor the variable.
-- The program uses this route when `CLAUDE_CODE_REMOTE` is not set and it
-  has no IPC channel. With `CLAUDE_CODE_REMOTE` set, it can write a copy of
-  the login to disk. The agent environment removes that variable, and the
-  adapter starts the program without an IPC channel.
+  end of the stream, and then closes it. Its later tool processes get
+  neither the pipe, nor the descriptor variable, nor the login.
+- A probe of the pinned `claude` program 2.1.339, from Claude Agent SDK
+  0.3.339, through the SDK `query()`, showed this for an API key and for a
+  subscription token. The program sent the login of the pipe on its model
+  requests, also when the pipe stayed open after the newline, and also
+  with no newline before the end of the stream. 2.1.318 did the same.
+- The code of 2.1.318 uses this route when `CLAUDE_CODE_REMOTE` is not set
+  and it has no IPC channel. With `CLAUDE_CODE_REMOTE` set, it can write a
+  copy of the login to disk. The agent environment removes that variable,
+  and the adapter starts the program without an IPC channel.
+- On 2.1.339, a probe checked only part of that rule. With
+  `CLAUDE_CODE_REMOTE=1`, 2.1.339 and 2.1.318 sent no model request with
+  the login of the pipe. The text of 2.1.339 still names the files
+  `/home/claude/.claude/remote/.api_key` and `.oauth_token`. Nobody checked
+  the copy to disk or the IPC channel on 2.1.339.
 
 ## What these routes do not stop
 

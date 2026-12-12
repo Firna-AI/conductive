@@ -23,6 +23,20 @@ The gateway accepts each `claude-cli/` version, as
   names, and the checks find a problem before users get it. On that day
   0.3.339 had only the `next` tag. By 12 December, `latest` pointed to
   0.3.346.
+- Decision 2, open since 12 December 2026: keep 0.3.339 or move to
+  0.3.346. On 12 December, npm `latest` points to 0.3.346, which bundles
+  Claude Code 2.1.346. The changelog of 2.1.340 to 2.1.346 holds fixes,
+  among them "some plugins being turned off by an update (regression in
+  2.1.339)". A move repeats each probe of this branch. Options: A, keep
+  0.3.339 and move later in its own branch. B, move to 0.3.346 in this
+  branch and run every probe again. Recommendation: A, because the probes
+  of this branch cover 0.3.339, and a later move can reuse the update list
+  of the helper README.
+- Decision 3, open since 12 December 2026: how we know that 2.1.339 starts
+  on each provider. The full item is
+  `plans/follow-ups/claude-start-needs-on-each-provider.md`.
+  Recommendation: a person with E2B access runs the start check on E2B
+  before the merge, with its options I and K.
 
 ## Design calls
 
@@ -50,7 +64,14 @@ The gateway accepts each `claude-cli/` version, as
   - **Candidates:** 0.3.337, which has no Bun build. 0.3.340 and later,
     which decision 1 did not choose.
   - **Signals:** published by Anthropic on 7 December 2026. No
-    deprecation. Releases come out each working day.
+    deprecation. Releases come out each working day. The SDK has no open
+    advisory of its own. `npm audit` reports three advisories for
+    `cross-spawn` 7.0.6: GHSA-ghv9-86vm-4v8m, which is critical, and
+    GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f, which are high. All
+    three concern Windows only. `cross-spawn` comes only through the
+    peer package `@modelcontextprotocol/sdk` 1.32.2, as on `origin/main`.
+    The helper archive ships it, but no helper code loads it, and the
+    sandboxes run Linux.
   - **Brings:** the same eight platform packages at the new version. The
     same peer dependencies and the same Node engine range. The Linux x64
     program goes from 338 MB to 295 MB.
@@ -70,7 +91,7 @@ Depends on: none
 - [x] Measure the start of both programs on this cloud computer. Evidence:
       `.context/claude-2-1-339/local-headless.txt`.
 - [x] Check the start limits of a Boat cloud computer and the runner
-      service.
+      service. Evidence: `.context/claude-2-1-339/start-limits-boat.txt`.
 - [x] Check again the version facts of `runner/agent-logins.md`,
       `runner/background-work.md`, and
       `runner/sdk-helper/src/providers/skill-yaml.ts`. Update each one to
@@ -78,18 +99,37 @@ Depends on: none
 - [x] Check again the 2.1.318 facts of the nine Claude follow-up items.
       Update the version of each fact that holds. Fix each item whose
       fact changed. Evidence: `.context/claude-2-1-339/follow-up-facts.md`.
-- [ ] Run the fresh check of the changed follow-up items, as the `plans`
-      skill says.
+- [x] Run the fresh check of the changed follow-up items, as the `plans`
+      skill says. Evidence: `.context/claude-2-1-339/follow-up-check.md`
+      and, after the merge and the review fixes,
+      `.context/claude-2-1-339/follow-up-check-2.md`.
 - [x] Update the pin in each other doc that names it.
 - [x] Check that the workspace tools reach Claude with the new MCP server
       delivery of the SDK. Evidence: `.context/claude-2-1-339/mcp-probe/`.
 
-## Milestone 2: Verification, commit, review, and pull request
+## Milestone 2: Review fixes of round 1
 
 Depends on: 1
 
-- [ ] Run the complete gate and the Rust checks named in `AGENTS.md`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Finding 2: check the remaining program facts through the SDK, and
+      add the update list to `runner/sdk-helper/README.md`. Evidence:
+      `.context/claude-2-1-339/probes2/results.md`.
+- [x] Finding 3: name the program version in `runner/background-work.md`,
+      and delete `plans/follow-ups/background-work-doc-names-sdk-version.md`.
+- [x] Finding 4: fix the line references of the changed follow-up items.
+- [x] Finding 5: name the advisories in the dependency record.
+- [x] Record follow-up items for finding 1, the wider fixes of findings 4
+      and 5, and the problems outside the review scope.
+
+## Milestone 3: Verification, commit, review, and pull request
+
+Depends on: 1 and 2
+
+- [x] Run the complete gate and the Rust checks named in `AGENTS.md`.
+      The gate passed on the merged commit. The branch changes no Rust
+      code, so CI runs the Rust checks. Evidence:
+      `.context/claude-2-1-339/gate-2.log`.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

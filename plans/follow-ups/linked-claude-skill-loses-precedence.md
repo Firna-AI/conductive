@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 3, finding 112, with the problem in scope that its check found, and the problem in scope that the check of finding 111 found.
-- **Location:** `runner/sdk-helper/src/providers/skills.ts:13-53` (`repositoryNames`, with the read at `:34`, the folder name at `:36`, and the Codex warning at `:37-40`), `runner/sdk-helper/src/providers/skills.ts:87-90` (the precedence check), `runner/sdk-helper/src/skill-content.ts:85-102` (`readRegularSkill`, with the open check at `:94-97`), `runner/sdk-helper/src/providers/skill-metadata.ts:9-23` and `:47-55`, `runner/sdk-helper/src/skills-org.test.ts:179-194`, `docs/protocol/skill-tabs.md:108-121`, `docs/protocol/skill-sources.md:86-90`, `runner/sdk-helper/README.md:100-111`.
+- **Location:** `runner/sdk-helper/src/providers/skills.ts:13-53` (`repositoryNames`, with the read at `:34`, the folder name at `:36`, and the Codex warning at `:37-40`), `runner/sdk-helper/src/providers/skills.ts:87-90` (the precedence check), `runner/sdk-helper/src/skill-content.ts:85-102` (`readRegularSkill`, with the open check at `:94-97`), `runner/sdk-helper/src/providers/skill-metadata.ts:9-23` and `:47-55`, `runner/sdk-helper/src/skills-org.test.ts:179-194`, `docs/protocol/skill-tabs.md:108-121`, `docs/protocol/skill-sources.md:86-90`, `runner/sdk-helper/README.md:107-118`.
 - **Reason:** The case is rare, and the skill tabs branch used both of its review fix rounds.
 
 - **Source:** Review. **Category:** Product bug.
@@ -42,6 +42,8 @@
     - Restore the fixture of `early.md` and `late.md` in `skills-org.test.ts:179-194`. Add a Codex case for the new warning.
     - In "The read" of `docs/protocol/skill-tabs.md` and in `docs/protocol/skill-sources.md:86-90`, say that the precedence read follows such a link for Claude. Say that Claude can still load such a skill, and that Codex skips it.
     - Add the rule to the skills paragraph of `runner/sdk-helper/README.md`.
+    - Cost: one new value of `SkillFileSource`, a change of one read, two tests, and three doc changes.
+    - Risk: the precedence read then opens a linked file outside the skill folder. It uses only the name of the front matter, so no text of that file reaches the list or the tab. The Claude rule and the Codex rule of the read then differ, so a later change of the link rule of either agent must update that read.
     - Effort: Small.
 - **Left out:**
   - Change nothing. Claude then keeps two skills of one name, against `docs/protocol/org-skills.md:189-190`.
@@ -58,7 +60,7 @@
 
 ## Facts
 
-- A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:257` restates the rule.
+- A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:259` restates the rule.
 - `selectAgentSkills` gets the names from the precedence read (`skills.ts:75`). It leaves out each org skill with such a name, with the warning "The workspace skill <org folder> takes precedence. The org skill will not load." (`skills.ts:87-90`).
 - The agent start, the skills list, and the tab read of an org skill all use this choice (`runner/sdk-helper/src/providers/skill-view.ts:114`, `runner/sdk-helper/src/skill-org.ts:42` and `:79`).
 - On 25 November 2026, Cal chose the open check for the skill tabs change (skill tab decision 3 B). Reason: a link in a skill folder must not bring another file, such as a configuration file, into a skill tab or the list. "The read" in `docs/protocol/skill-tabs.md:108-121` states it.
