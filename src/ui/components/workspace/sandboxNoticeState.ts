@@ -37,9 +37,12 @@ export type ArchiveRestore = 'available' | 'refused' | 'ended'
  * either. A reply of an older Worker has no `computer`. `removed` marks an
  * archived workspace whose 14 days ended: it left the list, and only a link
  * opens it. Until then, the notice gives the day when it leaves the list.
+ * `memory` marks a stop that kept the running programs of the cloud
+ * computer in its memory, so that they come back at the resume. A stop that
+ * ended every program, and a reply of an older Worker, have none.
  */
 export type SandboxNoticeState =
-  | { problem: 'stopped' }
+  | { problem: 'stopped'; memory?: boolean }
   | {
       problem: 'archived'
       restore?: ArchiveRestore

@@ -1,7 +1,7 @@
 [
   {
     "name": "start_service",
-    "description": "Start a named service on this cloud computer, outside every agent turn. A running exact name returns unchanged. Other states use this command and folder. It runs until Stop, its own end, or the computer stop. It never keeps the computer running. Environment values are explicit additions to the clean startup environment. The call needs no workspace token or active turn.",
+    "description": "Start a named service on this cloud computer, outside every agent turn. A running exact name returns unchanged. Other states use this command and folder. It keeps running after the agent replies, until its Stop, the end of its own process, or a stop of the cloud computer that ends every program. It never keeps the computer running. Environment values are explicit additions to the clean startup environment. The call needs no workspace token or active turn.",
     "inputSchema": {
       "type": "object",
       "properties": {

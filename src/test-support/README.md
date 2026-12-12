@@ -98,7 +98,8 @@ software does, so each Preview tool shows as before. A test serves a list
 of `fixtures/services.ts`, the services of the mockups at
 `app/tools/services` as the Worker sends them, at the fake time.
 `serveFakeServices` of `fake-services.ts` serves them for the development
-page, with Stop and Restart that change the list.
+page and the dev fake of the app, with Stop and Restart that change the
+list. Its `endRun` empties the list at a stop that ends every program.
 
 `subWorkspaces: true` adds the sub-workspaces of the mockup page
 `app/sub-workspaces` to the list of Acme: two trees in Checkout, under
@@ -313,7 +314,7 @@ Replies, timers, and `waitFor` go on.
 - `recorded-watches.ts` supplies the watches of those chats: `wakeNotice`, which tests use for a wake at a chosen turn, `waitingWatch`, one watch that waits, and `recordedWaits`, the watches that wait at the end of each chat of a wait with the session that set them. `recordedWait` finds the wait of a conversation.
 - `recorded-files.ts` supplies complete browser reports, runner parts, consecutive tree deltas, reads, diffs, and a size error.
 - `recorded-repairs.ts` supplies the first losses, failed repairs, complete reports, and tree deltas of the data without a session, and stores failed repairs in the fake history.
-- `fake-services.ts` serves the services of the development page: a list in one of its states, Stop and Restart that answer as the Worker does, and the logs.
+- `fake-services.ts` serves the services of the development page and of the dev fake of the app: a list in one of its states, Stop and Restart that answer as the Worker does, the logs, and the end of the list at a stop that ends every program.
 - `fixtures/services.ts` maps the services of the mockups to the generated rows, with their logs.
 - `fixtures/core.ts` maps account and org samples to the shared contracts.
 - `fixtures/secrets.ts` maps the secrets of Acme in the mockups to the

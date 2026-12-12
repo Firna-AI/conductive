@@ -8,7 +8,7 @@ import { filesFor, testNavigation } from '../../../files/files-test-kit'
 import { pictureReply } from '../../../files/page/picture-reads.test-support'
 import { FakeApiServer } from '../../../test-support/fake-api'
 import { mount } from '../../../test-support/mount'
-import { useMentions } from './chat-mentions'
+import { picturesRun, useMentions } from './chat-mentions'
 
 it('offers one kept picture reader only while the sandbox runs', async () => {
   const files = filesFor(new FakeApiServer())
@@ -34,7 +34,11 @@ it('offers one kept picture reader only while the sandbox runs', async () => {
   }
   const view = await mount(<Probe context={ready} />)
   const pictures = current?.pictures
-  expect(pictures).toEqual({ read: expect.any(Function) })
+  expect(pictures).toEqual({
+    read: expect.any(Function),
+    readStored: expect.any(Function),
+    close: expect.any(Function),
+  })
   expect(
     await pictures?.read('shot.png', new AbortController().signal),
   ).toEqual({
@@ -64,4 +68,50 @@ it('offers one kept picture reader only while the sandbox runs', async () => {
     await current?.pictures?.read('shot.png', new AbortController().signal),
   ).toEqual({ status: 'picture', address: 'data:image/png;base64,AA==' })
   expect(readFile).toHaveBeenCalledTimes(1)
+})
+
+it('counts the cloud computer as running for pictures only while it is ready, with no panel and no resume of the open', () => {
+  const ready: Parameters<typeof picturesRun>[0] = {
+    sandbox: 'ready',
+    panel: null,
+    resumingAtOpen: false,
+  }
+  const states: [string, Parameters<typeof picturesRun>[0]][] = [
+    ['ready', ready],
+    [
+      'stopped',
+      { ...ready, sandbox: 'stopped', panel: { problem: 'stopped' } },
+    ],
+    [
+      'starting',
+      { ...ready, sandbox: 'starting', panel: { problem: 'starting' } },
+    ],
+    [
+      'failed start',
+      {
+        ...ready,
+        sandbox: 'error',
+        panel: { problem: 'error', message: 'Start failed', firstStart: false },
+      },
+    ],
+    [
+      'refused start',
+      { ...ready, panel: { problem: 'refused', reason: 'No' } },
+    ],
+    ['resume of the open', { ...ready, resumingAtOpen: true }],
+    ['archived', { ...ready, sandbox: 'archived' }],
+  ]
+  expect(
+    Object.fromEntries(
+      states.map(([name, state]) => [name, picturesRun(state)]),
+    ),
+  ).toEqual({
+    ready: true,
+    stopped: false,
+    starting: false,
+    'failed start': false,
+    'refused start': false,
+    'resume of the open': false,
+    archived: false,
+  })
 })

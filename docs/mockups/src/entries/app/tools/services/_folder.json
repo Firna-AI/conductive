@@ -3,6 +3,7 @@
     "ended",
     "ports",
     "unavailable",
+    "resume",
     "load-failed",
     "menu",
     "stop",

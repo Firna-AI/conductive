@@ -227,13 +227,13 @@ export function createClaudeFactory(
           }
         }
         if (!closed)
-          receipts.emit({
+          mapper.fail({
             type: 'failed',
             code: 'agent_exited',
             message: 'The agent process ended.',
           })
       } catch (error) {
-        if (!closed) receipts.emit(failureCause(error))
+        if (!closed) mapper.fail(failureCause(error))
       }
     })()
     let closing: Promise<void> | null = null
@@ -242,6 +242,7 @@ export function createClaudeFactory(
       if (closed) return closing ?? lifetime.close()
       closed = true
       orphans.close()
+      mapper.close()
       input.discard()
       closing = (async () => {
         const exited = lifetime.close()

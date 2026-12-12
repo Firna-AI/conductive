@@ -17,7 +17,7 @@
   4. Push a change to a skill, wait 5 minutes, and check that a next turn sees it.
   5. Ask the user whether to remove the manual skills install from the org install script.
   6. Check that the repository starts untrusted. Check the saved Trust detail for a member and the public trust guide link.
-  7. Save trust on and off in a test org. Check each saved choice after a cloud computer stops and resumes. Restart alone keeps its start settings.
+  7. Save trust on and off in a test org. Check each saved choice after a cloud computer stops and resumes, and after a Restart. Restart stops the cloud computer cold and starts it again, so it applies each saved setting too, as `docs/protocol/restart-the-software.md` says.
 - **Impact if no action:** A fault that only the deployment shows, such as a network limit on GitHub, stays unknown.
 - **Needs:** The merged change on the deployment, an org admin, updated runner and helper software, and a test org for trust changes.
 - **Done when:** Both agents list the skills of `futex-ai/skills`, a pushed change reaches a next turn, trust saves and the guide work, and the user answered the question about the install script.

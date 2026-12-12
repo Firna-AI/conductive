@@ -10,7 +10,9 @@ decision number names a dated record, as
 number, such as e2b decision 222, names the dated record of one decision of
 the change that adds E2B as the second sandbox provider. Its plan keeps
 these records while the change is open. Its pull request keeps them after
-the merge.
+the merge. An instabox decision number, such as instabox decision 6 A,
+does the same for the change that adds Instabox as the third sandbox
+provider.
 
 These docs belong to this doc:
 
@@ -28,12 +30,18 @@ These docs belong to this doc:
 - [Repository folders](repository-folders.md): the folder and the shell
   variable of each repository in a sandbox, and the context folder of each
   workspace.
+- [Startup script and env vars](startup-script-and-env-vars.md): who
+  changes the scripts and the env vars, when the startup script runs, the
+  values that a sandbox gets, and what a memory resume applies.
 - [Org skills](org-skills.md): the skills repository of the org, its copy
   in each cloud computer, the skills that load, the list of skills, and
   the trust choice of the repository.
 - [Life of a workspace](workspace-life.md): the start steps, the time
-  limits, the states, the stop and resume, the archive, the restore, the
-  removal from the list after 14 days, and Continue.
+  limits, the states, the stop and resume, Restart, the archive, the
+  restore, the removal from the list after 14 days, and Continue.
+  - [Restart](restart-the-software.md): Restart in the workspace header,
+    which restarts the whole cloud computer cold, and the automatic
+    restart, which restarts only the app's own software.
 - [Continue](continue.md): the next task of a workspace after a merge, on
   a new branch with the same sandbox and sessions.
 - [Repository change](repository-change.md): the move of a workspace to
@@ -49,18 +57,27 @@ These docs belong to this doc:
 
 ## The provider
 
-- Two providers run the sandboxes: Boat and E2B (decision 2, and e2b decision 222).
+- Three providers run the sandboxes: Boat, E2B, and Instabox (decision 2,
+  e2b decision 222, and instabox decision 1 D).
+- Instabox joins beside Boat and E2B. Instabox in place of E2B was
+  rejected (instabox decision 1 D).
+- The `instabox` account starts at a weight of 0%. Only test orgs run on
+  it until the Privacy page names its region, as
+  [Regions](provider-accounts.md#regions) says. Instabox names no region
+  yet.
 - Every sandbox and every org image of every org runs in a provider
   account of the app (decision 80). The app pays for all use. Its account
-  with Boat has the ID `boat`, and its account with E2B has the ID `e2b`.
+  with Boat has the ID `boat`, its account with E2B has the ID `e2b`, and
+  its account with Instabox has the ID `instabox`.
 - No user needs a provider account or a provider key.
 - A Boat key for each org was rejected. Users then needed their own Boat
   account, and the app had to name Boat to them.
 - The orgs of one provider account share the plan limits of that account,
   such as the number of sandboxes at once and of starts in a day.
-- [The app's Boat key](isolation.md#the-apps-boat-key) and
-  [the app's E2B key](isolation.md#the-apps-e2b-key) state how the Worker
-  keeps each key.
+- [The app's Boat key](isolation.md#the-apps-boat-key),
+  [the app's E2B key](isolation.md#the-apps-e2b-key), and
+  [the app's Instabox key](isolation.md#the-apps-instabox-key) state how
+  the Worker keeps each key.
 - User-facing text never names a provider (decision 80). It says "cloud
   computer" or "sandbox". This holds in the app, the Mac app, the
   marketing site, Get started, and the legal pages.
@@ -133,35 +150,11 @@ for, downloads, and applies an update.
 
 ## Startup script and env vars
 
-- The startup script runs in the sandbox of each workspace at each start
-  and at each resume.
-- Bash runs the startup script.
-- The startup script starts in the folder of the workspace's repository
-  (decision 94).
-- [Folder variables](repository-folders.md#folder-variables) says which
-  scripts get the variable of each repository folder.
-- Only an admin changes the install script, the startup script, the env
-  vars, and the repositories (decision 57). Other members see them
-  read-only.
-- Only an admin changes the skills repository and its trust choice, as
-  [The Skills section](org-skills.md#the-skills-section) and
-  [Who changes the choice](org-skills-trust.md#who-changes-the-choice)
-  say.
-- Each sandbox gets the org's env vars at create and at each resume
-  (decision 17). A changed value applies at the next start.
-- The app's own variables replace an org env var with the same name.
-- The sandbox gets no org env var with the name of a value that the agent
-  runner gives each agent process for its turn. These are the turn ID and
-  the four Git author variables of
-  [Commit author](github-tokens.md#commit-author) (decision 233). Reason: a
-  shell that loads the sandbox's variables again would then replace the
-  values of the turn.
-- Builds and refreshes get none of the env vars, and no saved snapshot
-  holds them. Reason: a saved snapshot keeps every file.
-- The app gives each sandbox its values itself, because every sandbox
-  starts with no secrets of its provider account.
-- [Access and security](tokens-and-secrets.md#secrets-that-users-enter)
-  says how the app keeps the values.
+[Startup script and env vars](startup-script-and-env-vars.md) holds who
+changes the scripts and the env vars, when the startup script runs, the
+values that each sandbox gets, and what a memory resume applies. At a
+memory resume, the startup script runs again only when none of its
+programs still run (instabox decision 9 E).
 
 ## Create a workspace
 
@@ -252,6 +245,13 @@ for, downloads, and applies an update.
 ## Stop and resume
 
 [Stop and resume](stop-and-resume.md) holds these workspace requirements.
+
+## Restart
+
+[Restart](restart-the-software.md) holds the requirements of Restart in
+the workspace header. Restart restarts the whole cloud computer cold, and
+keeps its files and its chat (instabox decision 10 A). The doc also holds
+the automatic restart, which restarts only the app's own software.
 
 ## Archive
 

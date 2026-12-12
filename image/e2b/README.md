@@ -1,7 +1,7 @@
 # E2B base template
 
-This template supplies the base software and the private loopback relay for
-E2B sandboxes. It uses Ubuntu 24.04, 4 vCPU, and 8192 MiB of memory.
+This template stages the shared Linux base software and the private loopback
+relay for E2B sandboxes. It uses Ubuntu 24.04, 4 vCPU, and 8192 MiB of memory.
 The org image build then installs the newest release of the sandbox
 software with the existing [release installer](../install.md#release-installation).
 
@@ -41,6 +41,11 @@ It does not upload the repository or its secret files.
 It removes API URL and debug overrides from the CLI's child environment,
 so the selected domain controls its requests.
 
+The installers turn on each systemd unit through the shared
+[`enable-units.sh`](../linux/enable-units.sh). E2B runs the build steps with
+systemd running, so that script also starts each unit before E2B saves the
+template. A plain Docker build of the same steps only enables the units.
+
 The ready command checks that the relay service and Docker are active,
 and that the relay socket exists. E2B runs this fixed command as `user`.
 Each check uses passwordless `sudo -n`. The root checks can use systemd's
@@ -64,13 +69,14 @@ It does not set a total disk size.
 
 ## Software and pins
 
-`install-base.sh` installs the Ubuntu packages and enables Docker.
+The shared Linux inputs under [`../linux/`](../linux/) install the Ubuntu
+packages, the UID 1000 `user`, and Docker.
 It installs Ubuntu's [`dbus` package](https://packages.ubuntu.com/en/noble/dbus)
 for the system message bus. Its `dbus-system-bus-common` dependency supplies
 `dbus.socket`, and `dbus` supplies `dbus.service`.
-Both units have no `[Install]` section. The installer uses
+Both units have no `[Install]` section. The shared installer uses
 `systemctl add-wants sockets.target dbus.socket` to keep the socket in the
-boot dependencies. It starts the socket during the template build too.
+boot dependencies. The socket starts with the system at boot.
 The socket activates the system bus at `/run/dbus/system_bus_socket`.
 Read-only `systemctl` queries then work as `user` without sudo after each
 filesystem boot. Commands that start, stop, or enable units still need root.
@@ -78,12 +84,13 @@ filesystem boot. Commands that start, stop, or enable units still need root.
 It installs the base Node from the URL, digest, and version of
 [`IMAGE_NODE_RUNTIME`](../../worker/lifecycle/image-runtime.ts).
 It checks the digest of the archive before it unpacks it under
-`/opt/conductive-e2b/node/<version>`.
+`/opt/conductive-base/node/<version>`.
 The base image also puts Node, npm, and npx on the ordinary user's path.
 This base Node is separate from the private Node of each release, which the
 runner uses.
 
-`install-tools.sh` pins pnpm 12.18.0, Bun 1.4.4, and uv 0.13.7.
+The shared [`install-tools.sh`](../linux/install-tools.sh) pins pnpm 12.18.0,
+Bun 1.4.4, and uv 0.13.7.
 It verifies the Bun and uv release archives before it unpacks them.
 The pins and digests come from the publisher's release metadata:
 
@@ -93,7 +100,8 @@ The pins and digests come from the publisher's release metadata:
 - [uv release](https://github.com/astral-sh/uv/releases/tag/0.13.7)
   and [asset digests](https://api.github.com/repos/astral-sh/uv/releases/tags/0.13.7).
 
-`install-computer.sh` installs Xvfb, Openbox, and the MIT-licensed Cua Driver
+The shared [`install-computer.sh`](../linux/install-computer.sh) installs Xvfb,
+Openbox, and the MIT-licensed Cua Driver
 0.54.0. It downloads only the stable Linux x86-64 binary archive from
 [release `cua-driver-rs-v0.54.0`](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.54.0).
 Its SHA-256 is `53b38ee3a5aeed39bdcd3acee0bea98a0eed3315e9df2d8af73345680c49868e`,
@@ -103,7 +111,8 @@ The installer checks the digest before extraction. It installs `cua-driver`
 and `cua-cursor-theme` from the archive root. It installs no nightly build,
 SDK library, Wayland helper, or AGPL extension, including `cua-perception`.
 
-`install-chrome.sh` installs `google-chrome-stable` from Google's signed apt
+The shared [`install-chrome.sh`](../linux/install-chrome.sh) installs
+`google-chrome-stable` from Google's signed apt
 repository. Chrome follows that repository's stable version at template
 build time. It uses no snap. The installer verifies the primary signing
 key fingerprint `EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796`, published on
@@ -113,8 +122,9 @@ the repository metadata and the downloaded package against that key.
 
 ## Computer services
 
-The template installer enables and starts four systemd services.
-They start again at every filesystem boot:
+The shared installer enables four computer systemd services. The E2B build
+also starts them, so the saved template runs them.
+They start at every filesystem boot:
 
 - `conductive-e2b-display.service` starts Xvfb on `:0` at 1920 by 1080,
   with 24-bit colour and no TCP listener. It reports ready through Xvfb's
@@ -167,7 +177,7 @@ The relay lets that ingress reach a web server that listens only on
 `127.0.0.1` or `::1`. Network mode uses the server's port directly.
 The terminal already has a network listener.
 
-The enabled `conductive-e2b-port-relay.service` copies the public helper
+The E2B-only `conductive-e2b-port-relay.service` copies the public helper
 from `/usr/local/lib/conductive-e2b/port-relay.py` to
 `/run/conductive-e2b/port-relay.py` at each service start.
 Its control socket is `/run/conductive-e2b/relay.sock`.
@@ -240,11 +250,18 @@ authorizations in [Deployment inputs](../../docs/deployment.md).
 
 ### Key code
 
-- `Dockerfile`, `install-base.sh`, `install-tools.sh`: the base software.
-- `install-computer.sh`, `install-chrome.sh`: the desktop and verified downloads.
-- `display-start.py`, `display.service`, `desktop.service`, `desktop-session.conf`,
-  `chrome.service`: display readiness, the session bus, Openbox, and Chrome.
-- `computer-config.py`, `computer-config.service`: the boot-time MCP merge.
+- `Dockerfile`, [`../linux/install-base.sh`](../linux/install-base.sh), and
+  [`../linux/install-tools.sh`](../linux/install-tools.sh): the shared base
+  software.
+- [`../linux/install-computer.sh`](../linux/install-computer.sh) and
+  [`../linux/install-chrome.sh`](../linux/install-chrome.sh): the computer
+  tools and verified downloads.
+- The files under [`../linux/`](../linux/): display readiness, the session
+  bus, Openbox, Chrome, and the boot-time MCP merge.
+- [`../linux/enable-units.sh`](../linux/enable-units.sh): enables each unit,
+  and starts it when systemd runs, as in the E2B build.
+- `install-relay.sh`, `port-relay.py`, `port-relay.service`: the E2B-only
+  private loopback relay.
 - `build-template.mjs`, `template-build.ts`: the developer entry and build.
 - `template-context.ts`: the public upload context and shared Node inputs.
 - `template-cli.ts`: the pinned CLI invocation and private output handling.

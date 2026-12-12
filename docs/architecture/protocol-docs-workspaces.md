@@ -21,8 +21,8 @@ protocol docs.
   page or as a dialog, its Capabilities icon, the create, the branch, and
   a failed first start.
   - [Create a workspace: the preference](../protocol/create-a-workspace-preference.md):
-    the tabs of the Account page, and the choice of how New workspace
-    opens, with its save and its default.
+    the tabs of the Account page, the choice of how New workspace opens,
+    with its save and its default, and the merge queue model.
   - [Create a workspace: the dialog](../protocol/create-a-workspace-dialog.md):
     the parts of the dialog, its section, its notices, its close, and its
     draft.
@@ -38,6 +38,9 @@ protocol docs.
 - [Repository folders](../protocol/repository-folders.md): the folder and the
   shell variable of each repository in a sandbox, and the context folder
   of each workspace.
+- [Startup script and env vars](../protocol/startup-script-and-env-vars.md):
+  who changes the scripts and the env vars, when the startup script runs,
+  the values that a sandbox gets, and what a memory resume applies.
 - [Org skills](../protocol/org-skills.md): the skills repository of an
   org and the skills that load, with the linked pages
   [the copy](../protocol/org-skills-copy.md),
@@ -45,21 +48,24 @@ protocol docs.
   [repository trust](../protocol/org-skills-trust.md), and
   [the rules file](../protocol/org-skills-rules-file.md).
 - [Life of a workspace](../protocol/workspace-life.md): the start steps,
-  the time limits, the states, the archive, the restore, the removal from
-  the list after 14 days, and Continue.
+  the time limits, the states, the archive, the restore, and Continue.
+  - [Removed workspaces](../protocol/removed-workspaces.md): the removal
+    of an archived workspace from the list after 14 days, the data that
+    the app deletes and keeps, and the links that still open it.
   - [Workspace list marks](../protocol/workspace-marks.md): GitHub colours,
     agent motion, unread output, and reduced motion.
   - [Stop and resume](../protocol/stop-and-resume.md): the stop of an
-    idle sandbox, the resume, the starts from the agent tools, and the
-    restart near day 14 of a stop.
+    idle sandbox, the memory stops and the cold stops, the resume, the
+    starts from the agent tools, and the restart near day 14 of a stop.
     - [Disk line](../protocol/disk-line.md): the disk line that keeps each
       saved disk small enough to resume, the line of each provider, the
       hold that keeps it, a disk above the line, when the line applies,
       and the saves of the agent runner at the line.
-  - [Restart the software](../protocol/restart-the-software.md): Restart
-    in the workspace header, what it restarts, the download of the newest
-    release before it, and the automatic restart of an agent runner that
-    stays away while a message waits.
+  - [Restart](../protocol/restart-the-software.md): Restart in the
+    workspace header, which restarts the whole cloud computer cold, the
+    download of the newest release before it, and the automatic restart
+    of the software for an agent runner that stays away while a message
+    waits.
 - [Continue](../protocol/continue.md): the next task of a workspace after a
   merge, on a new branch with the same sandbox and sessions.
 - [Repository change](../protocol/repository-change.md): the move of a
@@ -107,7 +113,8 @@ protocol docs.
       not show as the agent saw them.
   - [Pictures in file tabs](../protocol/file-pictures.md): the PNG, JPEG,
     GIF, and WebP files that a file tab shows as a picture, the zoom bar,
-    the expanded view, and the cases that show no picture.
+    the expanded view, the cases that show no picture, and the view of a
+    stored picture of the chat.
   - [File reports](../protocol/file-reports.md): the limits, the listed
     entries and changes, the omitted totals, the parts, the revisions,
     the tree updates, the repairs, and the rollout of the runner's

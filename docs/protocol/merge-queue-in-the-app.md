@@ -144,14 +144,19 @@ question, reason, and prompt.
   #479" or "Merging into main". The rebase keeps its words until the
   restack turn of a conflict ends.
 - While the entry waits, the line says what the queue waits for, in place
-  of the pull request below. It names its checks, its review, a rebase onto
-  the branch below, the rules of GitHub, the push of local work, or a lower
-  layer, such as "The queue waits for #479."
-- The line also names a wait to check local work or to verify the change
-  of the default branch.
-- When the stored GitHub token of the queuer stopped working, or GitHub
-  refused the merge, the line names that reason. After a refusal, the line
-  also offers Open on GitHub. No GitHub error text reaches the browser.
+  of the pull request below, such as "The queue waits for #479." It names
+  one of these reasons:
+  - its checks, its review, a rebase onto the branch below, or the rules
+    of GitHub,
+  - the push of local work, or a lower layer,
+  - a check of local work, or a check of the change of the default branch,
+  - a running turn, or an agent login of the queuer, while the queue
+    waits to send a restack turn, as
+    [Restack turns](merge-queue-stack.md#restack-turns) says,
+  - a stored GitHub token of the queuer that stopped working.
+- When GitHub refused the merge, the line names that reason and offers
+  Open on GitHub.
+- No GitHub error text reaches the browser.
 - The line ends with Remove from queue for a member who may change the
   queue, as [Remove from queue](#remove-from-queue) says.
 - The words say "place" and "builds on", not "above" and "below". Reason:

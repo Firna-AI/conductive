@@ -120,6 +120,20 @@ export const restartingServices = withWeb({ kind: 'restarting' })
 /** After the Restart of `web`: a new run, which started just now. */
 export const restartedServices = withWeb(running('just now'))
 
+/** The seed script of the database, which ran to its end. */
+const seed: ServiceEntry = {
+  name: 'seed',
+  label: 'seed.mjs',
+  folder: null,
+  phase: {
+    kind: 'ended',
+    result: { kind: 'exit', code: 0 },
+    at: '6m ago',
+  },
+  ports: [],
+  source: firstSession,
+}
+
 /**
  * The ends of runs: `seed` ran to its end, the run of `storybook` failed
  * with exit code 1, and the command of `emails` did not start, because its
@@ -135,18 +149,7 @@ export const endedServices: readonly ServiceEntry[] = [
     ports: [],
     source: secondSession,
   },
-  {
-    name: 'seed',
-    label: 'seed.mjs',
-    folder: null,
-    phase: {
-      kind: 'ended',
-      result: { kind: 'exit', code: 0 },
-      at: '6m ago',
-    },
-    ports: [],
-    source: firstSession,
-  },
+  seed,
   {
     ...storybook,
     phase: {
@@ -171,6 +174,22 @@ export const memoryServices: readonly ServiceEntry[] = [
   memoryService,
   webService,
   workerService,
+]
+
+/**
+ * The list after a resume that kept the running programs in memory. The
+ * idle stop paused each run for about an hour, and the resume let it go on,
+ * so every time counts from a start before the stop. `seed` keeps the
+ * record of its run, which ended before the stop.
+ */
+export const keptServices: readonly ServiceEntry[] = [
+  {
+    ...seed,
+    phase: { kind: 'ended', result: { kind: 'exit', code: 0 }, at: '3h ago' },
+  },
+  { ...storybook, phase: running('3h ago') },
+  { ...webService, phase: running('2h ago') },
+  { ...workerService, phase: running('2h ago') },
 ]
 
 /**

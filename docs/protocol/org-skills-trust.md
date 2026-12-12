@@ -166,18 +166,20 @@ change is open. Its pull request keeps them after the merge. The
   [The Skills section](org-skills.md#the-skills-section) says.
 - A Save changes no running cloud computer, session, or turn. A running
   cloud computer keeps the choice of its start for all of its sessions.
-- Restart in the workspace header keeps that choice, because it does not
-  stop or resume the cloud computer, as
-  [Restart](restart-the-software.md#restart) says. An update of the
-  [sandbox software](sandbox-software.md#updates) keeps it too.
+- An update of the [sandbox software](sandbox-software.md#updates) and the
+  [automatic restart](restart-the-software.md#automatic-restart) keep that
+  choice, because they do not stop the cloud computer.
+- [Restart](restart-the-software.md#restart) in the workspace header
+  applies the saved choice, because it stops the cloud computer cold and
+  starts it again.
 - To revoke trust on a running cloud computer, the cloud computer must
-  stop, then start again.
+  stop, then start again. A Restart does both.
 - A cloud computer stops after the configured stop time without user
   activity and without a running agent turn, as
   [The stop](stop-and-resume.md#the-stop) says. A member who may archive
   the workspace can also archive it, restore it, and then resume it.
 - No control of the app applies a new choice to a running cloud computer
-  at once.
+  without a stop of that cloud computer.
 - Risk: an active cloud computer can keep an old trust with no time limit.
   Until it stops and starts again, each new commit of the repository
   reaches it within 5 minutes. Claude can then run the inline commands of

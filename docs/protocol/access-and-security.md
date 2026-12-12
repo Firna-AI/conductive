@@ -13,7 +13,8 @@ files of up to 1 GB.
 These docs belong to this doc:
 
 - [Isolation of orgs and sandboxes](isolation.md): the checks that keep
-  the orgs apart, the app's Boat and E2B keys, what a sandbox holds, and
+  the orgs apart, the app's Boat, E2B, and Instabox keys, what a sandbox
+  holds, and
   the agent logins and the turn tokens in a sandbox.
 - [Tokens and secrets](tokens-and-secrets.md): the workspace token, the
   GitHub tokens, the secrets that users enter, and the agent logins that

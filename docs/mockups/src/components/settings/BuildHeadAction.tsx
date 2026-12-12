@@ -7,6 +7,7 @@ export function HeadAction(props: { state: BuildState; readOnly: boolean }) {
   switch (props.state) {
     case 'building':
     case 'waiting':
+    case 'switching':
       return (
         <actionButton.Component
           disabled

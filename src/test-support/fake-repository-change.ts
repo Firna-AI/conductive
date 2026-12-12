@@ -77,7 +77,7 @@ export function serveRepositoryChange(
   if (end === 'outdated') {
     const error = {
       code: 'workspace_software_outdated',
-      message: 'Restart the software, then try again.',
+      message: 'Restart the cloud computer, then try again.',
     }
     server.json('POST', start, { error }, 409)
     return

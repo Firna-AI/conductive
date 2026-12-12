@@ -4,7 +4,7 @@ This guide lists the inputs of a deployment of the Conductive Worker: its
 bindings, its public variables, and its secrets. It also says which
 settings the Worker gives to each workspace sandbox.
 [Sandbox provider accounts](sandbox-provider-accounts.md) gives the
-accounts of the sandbox providers, Boat and E2B.
+accounts of the sandbox providers, Boat, E2B, and Instabox.
 [Architecture](architecture.md) describes the Worker and its hostnames.
 The [Worker README](../worker/README.md#routes) lists the routes that the
 Worker serves now. [Automatic deploys](automatic-deploys.md) says how each
@@ -102,7 +102,7 @@ examples.
 | `DB` | D1 database | Every route that reads users, orgs, or workspaces | The production database. Apply the migrations with `npx wrangler d1 migrations apply DB --remote`. |
 | `ASSETS` | Static assets | The pages of the web app | The client build of `npm run build`. |
 | `WORKSPACES` | Durable Object namespace | Chat, the events socket, the runner socket, Mac commands, the workspace routes, the workspace list, the read mark, the git credential route, and image builds | The `Workspace` class of `worker/workspace.ts`. |
-| `CHAT_ATTACHMENTS` | R2 bucket | Chat attachments: each upload, each message or create with files, the copy of the files when a turn starts, and their deletion | The bucket `conductive-chat-attachments`, as [The attachment bucket](deployment/attachment-bucket.md) says. |
+| `CHAT_ATTACHMENTS` | R2 bucket | Chat attachments: each upload, each message or create with files, the copy of the files when a turn starts, and their deletion. Stored chat pictures under `chat-pictures/` | The bucket `conductive-chat-attachments`, as [The attachment bucket](deployment/attachment-bucket.md) says. |
 | `AI` | Workers AI | The title of a workspace that has no name | Workers AI on the Cloudflare account of the Worker, as [The title model](deployment/models.md#the-title-model) says. |
 | `CHATGPT_EGRESS` | Service binding | The ChatGPT requests of the model gateway | The Worker `conductive-chatgpt-egress`, as the [ChatGPT egress README](../worker/chatgpt-egress/README.md) says. It must exist before the first deploy of the Worker. |
 | `CF_VERSION_METADATA` | Version metadata | The software image route of the deploy run | The ID, the tag, and the creation time of the running Worker version. `wrangler.jsonc` sets it. Without it, the route answers 404, as [The software image](deployment/runner-archive.md#the-software-image) says. |
@@ -139,7 +139,7 @@ examples.
 | --- | --- | --- |
 | `GITHUB_CLIENT_SECRET` | GitHub sign-in, and each refresh of a stored GitHub user token | The client secret of the GitHub App. |
 | `BOAT_API_KEY` | Each call to the `boat` account | An API key for the app's Boat organization, and the only Boat credential, as [The app's Boat account](sandbox-provider-accounts.md#the-apps-boat-account) says. |
-| `SANDBOX_PROVIDER_ACCOUNTS` | Each call to another provider account, such as `e2b`, the draw of the account of each new org, and the account choice of operators | Optional. JSON text with the other provider accounts of the app, as [The app's E2B account](sandbox-provider-accounts.md#the-apps-e2b-account) says. Without it, `boat` is the only account. |
+| `SANDBOX_PROVIDER_ACCOUNTS` | Each call to another provider account, such as `e2b` or `instabox`, the draw of the account of each new org, and the account choice of operators | Optional. JSON text with the other provider accounts of the app, as [The app's E2B account](sandbox-provider-accounts.md#the-apps-e2b-account) and [The app's Instabox account](sandbox-provider-accounts.md#the-apps-instabox-account) say. Without it, `boat` is the only account. |
 | `SESSION_SIGNING_KEY` | Sign-in, the sign-in of the Mac app, and every signed-in route | 32 random bytes, encoded as Base64. |
 | `BOAT_KEY_ENCRYPTION_KEY` | Every route that stores or reads a stored secret | A separate 32 random bytes, encoded as Base64. |
 | `GITHUB_APP_PRIVATE_KEY` | The GitHub banner and Checks, the workspace refreshes of verified GitHub webhooks, and image builds and refreshes of an org that chose a repository | The private key of the GitHub App, as PEM. The PEM file from GitHub works as it is. A PKCS#8 PEM works too. |
@@ -152,8 +152,9 @@ examples.
 - `BOAT_KEY_ENCRYPTION_KEY` encrypts the agent logins, the GitHub user
   tokens, the env vars of each org, and the workspace tokens. It also
   encrypts the start logs, the credentials of each image source copy, the
-  terminal and preview credentials, and the traffic token of each E2B
-  sandbox. It encrypts no provider key. A new key cannot read the values
+  terminal and preview credentials, the traffic token of each E2B
+  sandbox, and the port tokens of each Instabox sandbox. It encrypts no
+  provider key. A new key cannot read the values
   that the old key encrypted.
 
 ## The attachment bucket
@@ -224,13 +225,12 @@ The Worker gives each workspace sandbox its settings at each start, as
 of them comes from this guide: `CONDUCTIVE_MACHINE_ORIGIN` is
 `MACHINE_ORIGIN`.
 
-The computer tools need no deployment input. On Boat, Boat writes the
-entry of the `computer` server into each sandbox at its start. It names a
-local server with no URL and no credential, and the runner reads it, as
-[What it does](../runner/README.md#what-it-does) says. On E2B, the E2B
-template installs the Cua Driver and writes the same entry at each boot,
-as [Computer tools](protocol/agent-tools.md#computer-tools) says. An E2B
-org image gets the entry only from a template build that has it.
+The computer tools need no deployment input. The provider or the base
+image of a sandbox writes the entry of the `computer` server into it. The
+entry names a local server with no URL and no credential, and the runner
+reads it, as [What it does](../runner/README.md#what-it-does) says.
+[Computer tools](protocol/agent-tools.md#computer-tools) says which
+sandboxes have the tools.
 
 `CONDUCTIVE_DEFAULT_BRANCH` needs no deployment input. It names the base
 branch of the workspace, as
@@ -249,4 +249,5 @@ the [agent instructions](protocol/agent-instructions.md#the-branches).
 
 [Sandbox provider accounts](sandbox-provider-accounts.md) gives the
 provider accounts of a deployment: the app's Boat account, the app's E2B
-account, and the steps before a real org runs on E2B.
+account, the app's Instabox account, and the steps before a real org runs
+on E2B or on Instabox.

@@ -17,7 +17,7 @@
   - "Events" in `docs/protocol/workspace-events.md` says: "Both forms give the same changes list at each event number."
   - `wrangler.jsonc` sets `CHANGES_DELTAS` to `"on"`. Cal chose on 1 December 2026 to turn deltas on in the same release as their code, before this fix. So the Changes gap ships with that release.
   - The exact-copy filter has three sources. `runnerOutputSecretValues` in `worker/chat/runner-output.ts` joins them:
-    - the secret env vars of the last start
+    - the secret env vars of each start since the last cold boot
     - each org secret that a run with secrets used
     - each temporary value that has not expired
   - The sources grow when a run first uses an org secret, at `view.secrets.use` (`worker/secrets/run-values.ts:122`). They also grow when a member gives a temporary value, at `view.secrets.saveValue` (`worker/secrets/request-answer.ts:157`).
@@ -61,6 +61,7 @@
 - **Related:**
   - `plans/follow-ups/changes-deltas-live-check.md`: the same rollout. The Changes gap of this item ships with the deploy of changes deltas, as Cal chose on 1 December 2026. That task checks deltas live.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: work that option B needs. After a full list, each open file and diff reads again. Those reads hide a newly used value only after that fix.
+  - `plans/follow-ups/protocol-state-doc-length.md`: the same doc. Its option B would move "The exact-copy filter" of `docs/protocol/secret-requests.md` to a new page, so the branch that runs second puts its text on the right page. Its recommended option A leaves that section in place.
   - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move "Secrets that users enter" of `docs/protocol/tokens-and-secrets.md` to a new page. Then name the section at its new place.
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same code for option B only. Option B of that item also sends a `report.refresh` with no refusal, so both need one request record apart from the repair.
 - **Recommendation:** B. It masks the label in each open tab of both forms and in the stored history. Each runner and each tab already handle its request and its full lists. Choose A if a full tree and a full list for each new value cost too much for this rare case.

@@ -9,6 +9,10 @@ export const SIMPLE_WARNINGS = {
     'An entry of CONDUCTIVE_STARTING_FAVOURITES was skipped.',
   saved_favourites_unreadable:
     'The saved model favourites of an account could not be read. The account uses the starting favourites.',
+  saved_merge_queue_model_unreadable:
+    'The saved merge queue model of an account could not be read. Restack turns use the default model of the account.',
+  saved_merge_queue_fast_unreadable:
+    'The saved merge queue model of an account has a fast mode that could not be read. Restack turns use the saved model with fast mode off.',
   starting_favourites_fallback:
     'CONDUCTIVE_STARTING_FAVOURITES has no usable entries. Starting favourites use the app default when available.',
   runner_service_message_invalid:
@@ -16,6 +20,8 @@ export const SIMPLE_WARNINGS = {
   runner_service_negotiation_unavailable:
     'Service support could not be negotiated. The runner connection continues without services.',
   image_storage_unmeasured: 'The free storage of a build was not measured.',
+  memory_stop_unflushed:
+    'The sandbox did not write its files to its disk before a stop that keeps memory. The stop went on.',
   provider_switch_wake_failed:
     'The provider account switch remains saved for its next image alarm.',
   provider_accounts_invalid:
@@ -37,7 +43,7 @@ export const SIMPLE_WARNINGS = {
   start_record_send_failed:
     'The job step records of a start could not be sent. The shown state was saved without them.',
   terminal_restart_refresh_failed:
-    'The terminal credentials and support could not be refreshed after Restart.',
+    "The terminal credentials and support could not be refreshed after a restart of the app's software.",
   automation_schedule_failed:
     'An automation schedule could not run. The next scan will try again.',
   automation_queued_start_failed:
@@ -57,6 +63,8 @@ export const SIMPLE_WARNINGS = {
   marketing_site_unavailable: 'The built marketing site is not available.',
   turn_speed_invalid:
     'A turn end had a speed that the Worker does not know. It counts as standard speed.',
+  tool_progress_invalid:
+    'A tool update had a progress that the Worker cannot read. The update was kept without it.',
   github_app_slug_invalid:
     'GITHUB_APP_SLUG is not a GitHub App slug. The install link uses the default slug.',
   github_installation_status_failed:
@@ -100,6 +108,16 @@ export const SIMPLE_WARNINGS = {
   org_cleanup_retention_failed: 'Deleted-org disk retention will retry.',
   org_cleanup_restore_failed: 'Deleted-org Restore handoff will retry.',
   attachment_upload_cleanup_retry: 'An attachment upload cleanup will retry.',
+  attachment_picture_copy_failed:
+    'An attached image could not be copied to its stored picture. Nothing was stored for it.',
+  answer_picture_copy_failed:
+    'An agent picture could not be copied to its stored picture. Nothing was stored for it.',
+  chat_picture_store_failed:
+    'A chat picture could not be stored. Nothing was stored for it.',
+  chat_picture_cleanup_retry:
+    'A stored chat picture could not be deleted. The sweep deletes it later.',
+  chat_picture_sweep_failed:
+    'The sweep of stored chat pictures failed. It runs again at the next timer.',
   activity_timestamp_failed: 'Workspace activity timestamp could not be saved.',
   activity_update_failed: 'Workspace activity update failed.',
   user_activity_failed: 'The last active time of a user could not be saved.',

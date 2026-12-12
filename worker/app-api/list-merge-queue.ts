@@ -60,20 +60,25 @@ export async function listMergeQueueFields(
       }
     },
   )
-  // Only the raw facts are saved. Each read uses the environment of this start.
-  const filters = new Map<
-    string | null,
-    Promise<ReturnType<typeof outputBranchLabels> | undefined>
-  >()
-  const filter = (capture: string | null) => {
-    const existing = filters.get(capture)
+  // Only the raw facts are saved. Each read hides the secret values of each
+  // environment that the cloud computer of the workspace can still print.
+  // Workspaces share an environment when they started with the same settings,
+  // so each environment is decrypted once.
+  const secrets = new Map<string, Promise<string[]>>()
+  const environmentSecretValues = (ciphertext: string) => {
+    const existing = secrets.get(ciphertext)
     if (existing) return existing
-    const loaded = workspaceEnvironmentSettings(env, orgId, capture)
-      .then((settings) => outputBranchLabels(environmentSecrets(settings)))
-      .catch(() => undefined)
-    filters.set(capture, loaded)
+    const loaded = workspaceEnvironmentSettings(env, orgId, ciphertext).then(
+      environmentSecrets,
+    )
+    secrets.set(ciphertext, loaded)
     return loaded
   }
+  const filter = (environments: readonly string[]) =>
+    Promise.all(environments.map(environmentSecretValues)).then(
+      (values) => outputBranchLabels(values.flat()),
+      () => undefined,
+    )
   return {
     repositories,
     refresh,
@@ -95,7 +100,7 @@ export async function listMergeQueueFields(
       const repository = byId.get(row.repositoryId)
       const fact = facts.get(row.repositoryId)
       const pull = fact?.repository?.pulls.get(row.branch)
-      const labels = await filter(row.environmentCiphertext)
+      const labels = await filter(row.outputEnvironments)
       const removal = plan &&
         labels && { base: labels.branch(plan.base), above: plan.above }
       return {

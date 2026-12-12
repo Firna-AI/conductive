@@ -10,12 +10,21 @@ says. A title image decision number, such as title image decision 1,
 names the dated record of one decision of the change that leaves the
 names of attached images out of titles. A title retry decision number,
 such as title retry decision 1, names the dated record of one decision of
-the change that tries the title request again.
+the change that tries the title request again. A restack model decision
+number names a decision of the change that gives each restack turn of the
+merge queue a session and a model of its own, as
+[Merge queue: the GitHub stack](merge-queue-stack.md) says.
 
 - On this page, a name is the name of a workspace or the title of a
   session.
 - A new workspace has no name (decision 182). Each new session has no name
   either (decision 185).
+- The new session of a restack turn of the merge queue is an exception. It
+  has the title `Restack #<number>` from its first update (restack model
+  decision 2 A), as
+  [Restack turns](merge-queue-stack.md#restack-turns) says. A
+  `create_session` call of the agent tools can also give a new session a
+  title, as [Sessions](agents-and-sessions.md#sessions) says.
 - The app shows "Untitled" in place of a missing name.
 - In the workspace record, a missing name is null in `name`. In the session
   record, a missing name is null in `title`.

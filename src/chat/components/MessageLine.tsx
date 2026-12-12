@@ -52,9 +52,11 @@ const plainLinks: ChatLinks = { links: { orgId: '', workspaces: null } }
  *
  * The closed line shows the Markdown image of a picture file as its link,
  * so the line stays one line. The open line shows its picture, read for
- * the message with the ID `id`, the ID of its item in the transcript. A
- * press on the picture opens the file, and the line stays open. The line
- * parses the text again only when the text changes, not when it opens.
+ * the message with the ID `id`, the ID of its item in the transcript, which
+ * also names its stored pictures. A press on the picture opens the file,
+ * or its stored picture while the cloud computer does not run, and the line
+ * stays open. The line parses the text again only when the text changes,
+ * not when it opens.
  *
  * The open line shows the marks of the explanations of the message, and
  * Explain by a selection in its text. A press on the text of a mark that

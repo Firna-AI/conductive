@@ -11,6 +11,10 @@ import type { ChatTransaction } from './store'
 import { TurnLifecycle } from './turn-lifecycle'
 import type { ChatDependencies } from './types'
 
+/**
+ * Saves a new session and emits its `session.updated`. A caller that names
+ * the session gives `title`, so that the first update already holds it.
+ */
 export async function createSession(
   transaction: ChatTransaction,
   choice: AgentChoice,
@@ -20,6 +24,7 @@ export async function createSession(
   sourceSessionId: string | null = null,
   login?: SessionLogin,
   anchor?: SessionAnchor,
+  title: string | null = null,
 ): Promise<Session> {
   choice = dependencies.normalizeChoice(choice)
   const metadata = await SessionLogins.initial(
@@ -32,7 +37,7 @@ export async function createSession(
   const session: Session = {
     id,
     workspaceId: transaction.workspaceId,
-    title: null,
+    title,
     choice,
     createdAt: transaction.now,
     closedAt: null,

@@ -10,7 +10,7 @@ Each handler returns `null` for a path that it does not own. The
 
 | Handler | Routes |
 | --- | --- |
-| `bootRoute` in [`boot.ts`](boot.ts) | `GET /api/account`, `GET /api/account/stats`, `GET /api/models`, `GET /api/get-started`, `PUT /api/account/default-model`, `PUT /api/account/favourites`, `PUT /api/account/new-workspace-view`, `PUT /api/account/shortcuts`, and `PUT`, `PATCH`, and `DELETE` of `/api/account/agent-logins/:agent` |
+| `bootRoute` in [`boot.ts`](boot.ts) | `GET /api/account`, `GET /api/account/stats`, `GET /api/models`, `GET /api/get-started`, `PUT /api/account/default-model`, `PUT /api/account/merge-queue-model`, `PUT /api/account/favourites`, `PUT /api/account/new-workspace-view`, `PUT /api/account/shortcuts`, and `PUT`, `PATCH`, and `DELETE` of `/api/account/agent-logins/:agent` |
 | `endpointModelsRoute` in [`endpoint-models.ts`](endpoint-models.ts) | `POST /api/account/agent-logins/:agent/models/refresh` |
 | `orgAgentLoginsRoute` in [`org-agent-logins.ts`](org-agent-logins.ts) | `GET /api/orgs/:orgId/agent-logins`; admin `PUT`, `PATCH`, and `DELETE` of `/:agent`; admin `POST` of `/:agent/models/refresh` |
 | `codexDeviceRoute` in [`codex-device.ts`](codex-device.ts) | `POST /api/account/agent-logins/codex/device` starts a ChatGPT sign-in. `POST` of its `/:handle` polls and exchanges it |
@@ -45,7 +45,9 @@ Add and remove take an empty JSON object. Re-order takes a target workspace ID i
 Each successful change returns 204.
 The workspace list gives the optional queue entry and its removal plan,
 GitHub write access for the viewer, and the saved GitHub base of an open
-pull request. Branch labels use the environment of each workspace start.
+pull request. Branch labels hide the secret values of each environment
+that the cloud computer of the workspace can still print, as
+[The resume](../lifecycle/memory-stops.md#the-resume) says.
 The [Continue route](continue.ts) starts a Continue job and reads its result in the real workspace object, as [Continue routes](../lifecycle/continue-routes.md) says.
 The [repository change route](repository-change.ts) starts a repository change and reads its result in the same way, as [Repository change](../lifecycle/repository-change.md#routes) says.
 `membersRoute` alone serves the org list and one org.
@@ -76,6 +78,23 @@ View writes cannot change this branch.
   saved default without fast mode reads as off.
   [Fast mode](../../docs/protocol/fast-mode.md#the-models-with-fast-mode)
   states the rules.
+- `PUT /api/account/merge-queue-model` takes
+  `SetMergeQueueModelRequest`, `{ "choice": AgentChoice | null }`, and
+  returns the saved value in the same shape. It checks a choice as
+  `PUT /api/account/default-model` does, and null clears the saved choice.
+  [`merge-queue-model-data.ts`](merge-queue-model-data.ts) writes only the
+  four `merge_queue_*` columns of `user_preferences`, so the save keeps the
+  saved default, and an account without one keeps none. The account reply
+  gives the choice in `mergeQueueChoice`, or null. Null in all four
+  columns means no stored choice. A stored choice without a readable
+  agent, model, or effort counts as none, with the
+  `saved_merge_queue_model_unreadable` warning. Fast mode is on only for a
+  `merge_queue_fast` of 1. Null reads as off, as for a stored choice
+  without fast mode. Another value also reads as off and keeps the choice,
+  with the `saved_merge_queue_fast_unreadable` warning.
+  [The merge queue model](../../docs/protocol/create-a-workspace-preference.md#the-merge-queue-model)
+  states the rules, and [Restack turns](../../docs/protocol/merge-queue-stack.md#restack-turns)
+  says how a restack uses it.
 - An account reply reads `user_preferences`, `user_shortcuts`, and the records of the agent
   logins. It also gives the page of the GitHub App from `GITHUB_APP_SLUG`,
   so a screen links to that page without a GitHub read. A login write
@@ -86,6 +105,10 @@ View writes cannot change this branch.
   `saveAccountFavourites` in [`account-data.ts`](account-data.ts) read and
   save its JSON list. `configuredStartingFavourites` in [`models.ts`](models.ts)
   reads the deployment setting for an account without a saved list.
+  `accountFavouriteList` gives the list of the account reply: the saved
+  list, else the starting favourites. A restack turn of the merge queue
+  reads the same list when the queuer chose no model, as the
+  [merge queue backend](../merge-queue/README.md) says.
 - Account and org-login reads include additive `defaultLogins` entries for
   each current org and agent. [`default-agent-logins.ts`](default-agent-logins.ts)
   uses the common login access query and default order from `worker/chat/`.
@@ -360,6 +383,8 @@ Restore refuses an expired window even when the cloud computer remains.
 Each archived workspace with a known Archive date also gets `archivedComputer`: the state of its cloud computer and the original Restore cutoff.
 The list and the lifecycle reads take both from [`archived-computer.ts`](../data/archived-computer.ts), in their own query.
 So a null `restoreUntil` does not mean that the cloud computer is deleted.
+Each stopped workspace also gets `programsKept`: whether its last stop kept the running programs for the next resume.
+The list and the lifecycle reads take it from `programsKeptColumn` of [`memory-data.ts`](../lifecycle/memory-data.ts), in their own query, so the list makes no read for each workspace.
 The request's effective app origin reaches each response constructor explicitly.
 Durable Object reads, Archive, and Restore receive that origin through their RPC arguments.
 The machine tools use the configured app origin instead.

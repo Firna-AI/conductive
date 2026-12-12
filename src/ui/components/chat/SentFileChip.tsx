@@ -13,8 +13,9 @@ import styles from './AttachedFileChip.module.css'
  *
  * `opener` makes the chip the element that opens the file tab of the copy
  * of the file in the cloud computer, such as a link, as a press on a file
- * chip opens its file. Without it, the chip opens nothing, as while its
- * message waits for the cloud computer. `mention` marks the chip with its
+ * chip opens its file, or its stored picture, such as a button. Without
+ * it, the chip opens nothing, as while its message waits for the cloud
+ * computer. `mention` marks the chip with its
  * text, and a copy of the chip gives that text, as `ChipCopyText` says. It takes no fixtures, so the
  * app can draw it too.
  */

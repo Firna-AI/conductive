@@ -16,6 +16,7 @@
   - The routes that send a message, change the model of a session, and save a default choice check only the shape of the choice, with `choice` in `worker/chat/inputs.ts`.
   - The choice also holds fast mode. Each route that takes a choice stores fast mode as off for a model that the model list does not mark as fast, as [Fast mode](../../docs/protocol/fast-mode.md#the-models-with-fast-mode) says. So a choice with a model outside the list runs at standard speed, and fast mode adds no case of its own to this item.
   - When a create call names a model but no effort, the Worker takes the effort of the owner's default choice, which can belong to another model.
+  - A restack turn of the merge queue takes the merge queue model or the saved default of the queuer, else the app default. When no login serves the agent of the app default, it takes the first favourite of the queuer whose agent has a login, with the effort of that favourite and fast mode off, in `worker/chat/queue-fix.ts`. Its favourites read, `restackFavourites` in `worker/merge-queue/fix-choice.ts`, leaves out a favourite whose model the model list does not hold, as the model menu does. It keeps a favourite whose effort the model does not list. So the check of E can also run at this default lookup.
   - The agent runner ends a turn with a clear error when the agent's service rejects the model, in `runner/sdk-helper/src/providers/failure.ts`.
   - The branch `calummoore/mcps-for-agents` adds the agent tool `list_models`, which returns the model list. So an agent can find a valid model before a create call.
 - **Problem:** A choice from a create call, a message, a model change, or a saved default can name a model that the model list does not offer, or an effort that the model does not list. The app then starts a turn with that choice.
@@ -32,5 +33,10 @@
 - **Left out:** A check against the model service of the agent. The Worker can read the agent logins, but A is better on every point: it stops an unknown model before the cloud computer starts, with no network call and no new use of member logins.
 - **Wider fix:** E. A check that only the create paths use misses the send, model change, and saved default routes.
 - **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/restack-fallback-skips-endpoint-lists.md`: same question for the restack fallback: which favourites it can take when the queuer's login is an endpoint with a model list.
+  - `plans/follow-ups/create-accepts-blank-first-message.md`, same code: it proposes another refusal in `worker/lifecycle/request-parser.ts`.
+  - `plans/follow-ups/merge-queue-save-body-reader.md` and `plans/follow-ups/dev-model-routes-skip-choice-rules.md`: same rule. They share the reader of a choice between the Worker, the dev server, and the app. The check of E then runs after that reader. The route `PUT /api/account/merge-queue-model` and the favourites route `PUT /api/account/favourites` also store a choice, so E covers them too.
+  - `plans/follow-ups/stored-choice-decoder.md`: same rule, at an earlier step. It gives one decoder for each stored choice of `user_preferences`, and asks what a reader does with a stored effort that the app does not know. The check of E for a stored choice then runs after that decoder.
 - **Recommendation:** A with D. A alone would refuse a call whose only fault comes from the Worker's own merge of the default effort. E best protects the codebase.
 - **Action:** ask the user, because A adds a new rejection, and the user approves each new rejection or stricter validation.

@@ -2,9 +2,11 @@
 
 This doc holds the requirements and the decisions in force for the isolation
 of orgs and sandboxes. It covers the checks that keep the orgs apart, the
-app's Boat and E2B keys, what a sandbox holds, what its workspace tools
-reach, and the agent logins and the turn tokens in a sandbox. Linked pages
-cover [the share setting](share-setting.md) of a personal login, and
+app's Boat, E2B, and Instabox keys, and the agent logins and the turn
+tokens in a sandbox. Linked pages cover
+[what a sandbox holds](what-a-sandbox-holds.md),
+[what the workspace tools reach](workspace-tool-reach.md),
+[the share setting](share-setting.md) of a personal login, and
 [the version pins](version-pins.md) with the risks of the turn token. It
 belongs to [Access and security](access-and-security.md), which covers
 sign-in, the gates of the Worker, the request bodies, and the content
@@ -17,8 +19,8 @@ decision number names a decision of the change that adds the
 decision number names a decision of the change that adds the own endpoint
 logins, as [Tokens and secrets](tokens-and-secrets.md) says. An org login
 decision number names a decision of the change that adds the org logins,
-as that doc also says. A secrets decision number names a decision of the
-change that adds [secrets](secrets.md), as that doc says. An e2b decision
+as that doc also says. A stored-picture decision number names a decision of the change that keeps
+a stored picture of each chat picture, a term of the architecture doc. An e2b decision
 number names a decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
 says.
@@ -34,7 +36,7 @@ says.
   that org, as [Org logins](org-logins.md) says.
 - The workspace token of a sandbox reaches the workspaces of its own org
   through the agent tools, as
-  [What the workspace tools reach](#what-the-workspace-tools-reach) says.
+  [What the workspace tools reach](workspace-tool-reach.md) says.
 - An operator is the one exception. An operator can suspend or lift any
   user or org, as [Operator actions](operator-actions.md) says. An
   operator can also switch any org to another provider account, as
@@ -64,6 +66,15 @@ says.
 - Only the Worker reads and writes that bucket. A cloud computer gets each
   file from a route of the Worker, as
   [The transfer](attachment-transfers.md#the-transfer) says.
+- The same bucket holds the stored pictures of the chats of all orgs
+  (stored-picture decision 1 C). The browser reads a stored picture only
+  through a read route of the Worker, and no cloud computer reads it.
+- That route has the access rule of a read of the chat history: the gate
+  of the Worker, a member of the org, and a workspace of that org in an
+  org that is not deleted. So a member also reads the stored pictures of
+  an archived workspace and of a suspended org.
+- No request names the place of a stored picture in the bucket. The
+  Worker takes it only from its own records of that workspace.
 - Each upload names one workspace, or the first message of a new workspace
   of one org (decision 132). Only a message of the uploader in that
   workspace, or that first message, can use the file.
@@ -98,83 +109,22 @@ requirements.
 [The app's E2B key](provider-keys.md#the-apps-e2b-key) holds these
 requirements.
 
+## The app's Instabox key
+
+[The app's Instabox key](provider-keys.md#the-apps-instabox-key) holds
+these requirements.
+
 ## What a sandbox holds
 
-- A sandbox gets none of the secrets of the app's provider accounts. On
-  Boat, every sandbox starts with Boat's `noEnv` setting for that reason.
-- At a start, a sandbox gets only two secrets: its workspace token and the
-  env vars of its org.
-- The sandbox gets them at create and at each resume. A changed secret
-  applies at the next start.
-- The restart of an archived sandbox near day 14 gets neither of them, as
-  [Stop and resume](workspace-life.md#stop-and-resume) says.
-- No saved snapshot holds these secrets. Builds and refreshes get none of
-  them.
-- A saved snapshot on E2B keeps only the disk of its sandbox, never its
-  memory. Reason: the memory of a build can hold a secret, such as the
-  token of a repository copy.
-- The software image holds no org data and no secret, because every org
-  uses it. Its build sandbox starts with no env var, no token, and no
-  repository.
-- A sandbox gets no agent login at a start.
-  [Agent logins in a sandbox](#agent-logins-in-a-sandbox) says how each
-  turn uses an agent login.
-- A sandbox gets no value of a [secret](secrets.md) at a start. The value
-  of a secret reaches it only in the reply to a run call that a grant
-  allows, while the turn of that call runs (secrets decision 1 B). Builds
-  and refreshes make no run call.
-- GitHub access reaches a workspace sandbox only through the git credential
-  helper.
-- A build sandbox gets GitHub access only for the Git command that copies
-  each repository, as [GitHub tokens](tokens-and-secrets.md#github-tokens) says (decision 90).
+[What a sandbox holds](what-a-sandbox-holds.md) holds the secrets that a
+sandbox gets at a start, the rule that no saved snapshot holds memory, the
+memory that a memory stop keeps, and the GitHub access of a sandbox.
 
 ## What the workspace tools reach
 
-- The calls of the [workspace tools](agent-tools.md#workspace-tools) of a
-  sandbox reach each workspace of its org, and no workspace of another org
-  (decisions 257 and 277). [Reach](agent-tool-access.md#reach) gives the
-  reasons and the smaller reaches that were rejected.
-- Risk: every process in a sandbox can read its workspace token, and so can
-  every member with a terminal there. With the token, such a process can
-  read every chat of the org at any time, also between turns. It can also
-  read each workspace, session, and message of the org, and list the
-  previews of each workspace.
-- Risk: a copy of the token keeps these reads after the member who copied
-  it leaves the org or is suspended. The copy works until the token stops
-  working, as
-  [Workspace tokens and runners](operator-actions.md#workspace-tokens-and-runners)
-  says.
-- Risk: while a turn of its workspace runs, such a process can also start
-  sessions and turns. It can do so in each workspace of the org that is
-  not archived.
-- Each such turn goes in the name of the sender of the running turn. It
-  runs on the login of its session.
-- Risk: such a message also starts the cloud computer of a workspace that
-  does not run, as an open does. Each start counts toward the starts that
-  the orgs of its provider account share.
-- Risk: while a turn of its workspace runs, such a process can also
-  rename, move, and archive workspaces, close and stop sessions, change the
-  sections, and open and close previews in the whole org. It acts with the
-  rights of the sender of the turn.
-- So with a turn of an admin, such a process can archive each workspace of
-  the org. Archive deletes the cloud computer of a workspace 14 days later.
-  Until then, a member can restore the workspace, as
-  [Restore](workspace-life.md#restore) says.
-- Risk: a read gives each Mac command of a session with its output, as a
-  copy does. So sandbox code in each workspace of the org can read output
-  from the Mac of a member.
-- With the token, such a process can also list the names and the
-  descriptions of the secrets of the org. The list gives no value.
-- Risk: while a turn of its workspace runs, such a process can also make a
-  run call in the name of that turn. It then gets the value of each secret
-  that the session of that turn may use, with no request.
-- Risk: while a turn of its workspace runs, such a process can also make
-  images that the [image login](image-calls.md#terms) of the sender pays
-  for, as [Risks](image-calls.md#risks) says.
-- Risk: a turn that such a process starts through the session calls uses
-  the grants of its workspace and its session with no request
-  (secrets decision 5 C). [Secrets](secrets.md#turns-that-no-person-started)
-  states this risk.
+[What the workspace tools reach](workspace-tool-reach.md) holds the reach
+of the workspace tools of a sandbox across the workspaces of its org, and
+the risks of that reach.
 
 ## Agent logins in a sandbox
 

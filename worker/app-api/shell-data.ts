@@ -3,6 +3,11 @@ import type { Section } from '../../src/shared/sections'
 import type { WorkspaceRow } from '../lifecycle/workspace-row'
 import { activeOrgIdPredicate } from '../data/org-access'
 import { archivedComputerColumn } from '../data/archived-computer'
+import { programsKeptColumn } from '../lifecycle/memory-data'
+import {
+  outputEnvironmentsColumn,
+  outputEnvironmentsField,
+} from '../lifecycle/start-environment'
 import { REPOSITORY_ORDER } from '../data/repository-order'
 import { requireActiveOrg } from '../data/user-access'
 import { workspaceNameColumn } from '../data/workspace-name'
@@ -52,7 +57,8 @@ export async function shellRepositories(
 
 export interface ListedWorkspaceRow extends WorkspaceRow {
   readThroughEventNumber: number
-  environmentCiphertext: string | null
+  /** The environments whose secret values the output filters hide. */
+  outputEnvironments: string[]
 }
 
 export async function shellWorkspaces(
@@ -68,10 +74,10 @@ export async function shellWorkspaces(
      ${workspaceNameColumn('w')}, w.branch, w.sandbox_id AS sandboxId,
      w.provider_account AS providerAccount, w.state, w.github_summary AS github,
      w.created_at AS createdAt, w.updated_at AS updatedAt, w.archived_at AS archivedAt,
-     ${archivedComputerColumn('w')},
+     ${archivedComputerColumn('w')}, ${programsKeptColumn('w')},
      w.stopped_at AS stoppedAt, w.next_disk_keepalive_at AS nextDiskKeepaliveAt,
      r.agent, r.model, r.effort, r.session_id AS sessionId, r.first_turn_id AS firstTurnId,
-     r.environment_ciphertext AS environmentCiphertext,
+     ${outputEnvironmentsColumn('w')},
      COALESCE(m.through_event_number, 0) AS readThroughEventNumber
      FROM workspaces w JOIN users u ON u.id = w.owner_user_id
      JOIN workspace_runtime r ON r.workspace_id = w.id
@@ -82,8 +88,15 @@ export async function shellWorkspaces(
      ORDER BY s.position, w.position, w.created_at, w.id`,
     )
     .bind(userId, orgId)
-    .all<ListedWorkspaceRow>()
-  return results
+    .all<
+      Omit<ListedWorkspaceRow, 'outputEnvironments'> & {
+        outputEnvironments: string
+      }
+    >()
+  return results.map((row) => ({
+    ...row,
+    outputEnvironments: outputEnvironmentsField(row.outputEnvironments),
+  }))
 }
 
 export async function workspaceReadMark(

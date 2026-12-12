@@ -133,8 +133,8 @@ the tab at `app/files/html`, on desktop and on a phone.
   notice says that the preview needs newer cloud computer software, and
   asks the member to select Restart in the workspace header. It has no
   button of its own. The header has no Reload and no Open, and Source
-  still works. Reason: [Restart](restart-the-software.md) downloads the
-  newest release before it restarts the runner.
+  still works. Reason: [Restart](restart-the-software.md#restart)
+  downloads the newest release before it starts the cloud computer again.
 - When the workspace leaves Starting, such as after a Restart or a
   resume, each HTML tab in Preview opens the files preview again: a tab
   that shows the notice, and a tab that kept its page.

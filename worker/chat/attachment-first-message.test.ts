@@ -9,6 +9,11 @@ import {
   type TestHarness,
 } from '../test-support/harness'
 import { attachmentFixture, FILE_BYTES } from './attachment.test-support'
+import {
+  attachedPicture,
+  namedUploads,
+  SHOT_BYTES,
+} from './attachment-picture.test-support'
 import { readAttachment } from './attachment-data'
 import { expireClaimedAttachment } from './attachment-cleanup'
 import { CLAUDE, WORKSPACE_ID } from './harness.test-support'
@@ -109,6 +114,25 @@ it('admits a first-message file before a computer exists and replays acceptance 
   expect(await fixture.actor.api.controls.eventNumber(WORKSPACE_ID)).toBe(
     before,
   )
+})
+it('stores the picture of an image of the first message of a new workspace', async () => {
+  const fixture = await attachmentFixture(harness, { captureRepository: false })
+  const shot = await namedUploads(harness, fixture)('shot.png', SHOT_BYTES, {
+    type: 'new-workspace',
+    messageId: 'stable-first-message',
+  })
+  const first = await firstMessage(
+    fixture.org.id,
+    fixture.owner.id,
+    WORKSPACE_ID,
+    shot.id,
+  )
+  await fixture.chat.runLifecycle(() => fixture.chat.acceptFirstMessage(first))
+  await fixture.drainAttachments()
+  expect(await attachedPicture(harness, fixture, shot.id)).toEqual({
+    mediaType: 'image/png',
+    bytes: SHOT_BYTES,
+  })
 })
 it('retains a removed workspace file for a new attempt and fences cleanup of the old claim', async () => {
   const fixture = await attachmentFixture(harness, { captureRepository: false })

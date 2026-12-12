@@ -1,8 +1,8 @@
 import { array, object, string } from '../parse'
-import { mapTool } from './tool'
 import { assistantError, claudeOutcome } from './claude-outcome'
 import { ClaudeMessages } from './claude-message'
 import { ClaudeBackground } from './claude-background'
+import { ClaudeCalls } from './claude-calls'
 import type { ProviderEvent } from '../generated/ProviderEvent'
 import { ClaudeSpeed } from './claude-speed'
 
@@ -28,20 +28,10 @@ interface Reply {
   userMessageIds: readonly string[]
 }
 
-/**
- * Claude names a tool of an MCP server `mcp__<server>__<tool>`. This gives
- * the tool part of such a name, or null for any other tool.
- */
-function mcpTool(name: string): string | null {
-  const [prefix, server, ...rest] = name.split('__')
-  const tool = rest.join('__')
-  return prefix === 'mcp' && server && tool ? tool : null
-}
-
 /** Parse SDK output as unknown. Only this module knows its event fields. */
 export class ClaudeEvents {
   private messageId = ''
-  private readonly tools = new Map<string, ReturnType<typeof mapTool>>()
+  private readonly calls: ClaudeCalls
   private reply: Reply = { uuids: [], userMessageIds: [] }
   private errorKind: ReturnType<typeof assistantError> = null
   private unfinished = false
@@ -74,10 +64,13 @@ export class ClaudeEvents {
     this.read = read
     this.messages = new ClaudeMessages(emit)
     this.speed = new ClaudeSpeed(emit, fast)
+    this.calls = new ClaudeCalls(emit)
   }
 
   accept(value: unknown): readonly string[] | undefined {
     const input = object(value)
+    // Task messages come also during a background wait, after each result.
+    this.calls.task(input)
     const uuids = userUuids(input)
     const continuation =
       input.type === 'result' ? this.continuationFor(input, uuids) : null
@@ -139,7 +132,7 @@ export class ClaudeEvents {
       const blocks = array(message.content, object)
       this.messages.frame(id, blocks, this.reply.userMessageIds)
       for (const block of blocks) {
-        if (block.type === 'tool_use') this.beginTool(block)
+        if (block.type === 'tool_use') this.calls.begin(block)
       }
     }
     if (input.type === 'user') {
@@ -152,15 +145,7 @@ export class ClaudeEvents {
         )
           continue
         this.messages.finish()
-        const tool = this.tools.get(block.tool_use_id)
-        if (tool)
-          this.emit({
-            type: 'tool',
-            tool: {
-              ...tool,
-              state: block.is_error === true ? 'failed' : 'done',
-            },
-          })
+        this.calls.result(block.tool_use_id, block.is_error === true)
       }
     }
     if (input.type === 'result') {
@@ -183,7 +168,7 @@ export class ClaudeEvents {
             uuid: this.continueInput(reply.userMessageIds),
             wake,
           }
-        } else this.emit(outcome.failure)
+        } else this.fail(outcome.failure)
         return
       }
       if (wake) {
@@ -258,7 +243,7 @@ export class ClaudeEvents {
           typeof block.text === 'string' ? block.text : '',
           this.reply.userMessageIds,
         )
-      if (block.type === 'tool_use') this.beginTool(block)
+      if (block.type === 'tool_use') this.calls.begin(block)
     }
     if (event.type === 'content_block_delta') {
       const delta = object(event.delta)
@@ -283,11 +268,17 @@ export class ClaudeEvents {
     }
   }
 
-  private beginTool(block: Record<string, unknown>): void {
-    const id = string(block.id)
-    const name = string(block.name)
-    const tool = mapTool(id, name, block.input, 'running', mcpTool(name))
-    this.tools.set(id, tool)
-    this.emit({ type: 'tool', tool })
+  /**
+   * Reports a failure of the agent, which ends the turn. Each call whose task
+   * still runs ends first, as stopped.
+   */
+  fail(failure: Extract<ProviderEvent, { type: 'failed' }>): void {
+    this.calls.stop()
+    this.emit(failure)
+  }
+
+  /** Stops the timers of the call lines. */
+  close(): void {
+    this.calls.close()
   }
 }

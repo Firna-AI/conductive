@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository). It holds the wider fix D of review finding 4, and a problem on `main` that the same review found outside its scope.
-- **Location:** `worker/app-api/feature-settings.ts:27-46`, `worker/lifecycle/sandbox-environment.ts:82-123`, `worker/lifecycle/image-software.ts:110-115`, `image/runner-start.sh:3-7`, `worker/sandbox/e2b/environment.ts:33-35`, `docs/protocol/workspaces-and-sandboxes.md:150-151`, `src/marketing/docs/cloud-computer.md:185`.
+- **Location:** `worker/app-api/feature-settings.ts:27-46`, `worker/lifecycle/sandbox-environment.ts:59-124`, `worker/lifecycle/image-software.ts:133-140`, `worker/lifecycle/startup-unit.ts:26`, `image/runner-start.sh:3-7`, `worker/sandbox/machine/environment.ts:46-48`, `docs/protocol/startup-script-and-env-vars.md:53-55`, `src/marketing/docs/cloud-computer.md:189-192`.
 - **Reason:** The fix must choose what a cloud computer does with an org env var that Linux cannot pass to a program, and no requirement says it.
 
 - **Terms:**
@@ -11,16 +11,16 @@
   - **Sandbox environment:** the variables that `sandboxEnvironment` builds for a sandbox at each start and resume. It holds the org env vars and the app's own variables.
   - **Env file:** `/run/ascii-secrets/env.sh` in the sandbox. It holds the sandbox environment as `export` lines.
 - **Background:**
-  - `docs/protocol/workspaces-and-sandboxes.md:150-151` says that each sandbox gets the org's env vars at create and at each resume (decision 17). The public guide says the same at `src/marketing/docs/cloud-computer.md:185`.
-  - `environmentChanges` (`worker/app-api/feature-settings.ts:27-46`) accepts any text as the value of an org env var. The only bound is the request body limit of 1,000,000 bytes (`worker/http/request-body.ts:27`). More saves can add more values.
-  - `sandboxEnvironment` (`worker/lifecycle/sandbox-environment.ts:82-123`) puts every org env var into the sandbox environment, with no size check. Its filter at lines 83-87 already drops some names.
-  - The provider puts the sandbox environment into the env file. Boat gets the values in its create, resume, and fork requests (`worker/sandbox/boat.ts:134`, `worker/sandbox/boat.ts:163`, `worker/sandbox/boat.ts:176`). For E2B, `writeEnvironment` writes one `export` line for each value (`worker/sandbox/e2b/environment.ts:33-35`).
-  - The startup command sources the env file with `set -a`, then starts `bash` for the startup script (`worker/lifecycle/image-software.ts:110-115`). So each later program gets every variable. The runner launcher sources the env file again before it starts the runner (`image/runner-start.sh:3-7`).
+  - `docs/protocol/startup-script-and-env-vars.md:53-55` says that each sandbox gets the org's env vars at create and at each resume (decision 17). That decision is in the protocol docs since their first commit, `f9f027e04` of 6 November 2026. The public guide says the same at `src/marketing/docs/cloud-computer.md:189-192`.
+  - `environmentChanges` (`worker/app-api/feature-settings.ts:27-46`) accepts any text as the value of an org env var. The only bound is the request body limit of 1,000,000 bytes (`worker/http/request-body.ts:25`). More saves can add more values.
+  - `sandboxEnvironment` (`worker/lifecycle/sandbox-environment.ts:59-124`) puts every org env var into the sandbox environment, with no size check. Its filter at lines 83-87 already drops some names.
+  - The provider puts the sandbox environment into the env file. Boat gets the values in its create, resume, and fork requests (`worker/sandbox/boat.ts:136`, `worker/sandbox/boat.ts:168`, `worker/sandbox/boat.ts:181`). For E2B and Instabox, the shared `writeEnvironment` writes one `export` line for each value (`worker/sandbox/machine/environment.ts:46-48`).
+  - The startup command sources the env file with `set -a`, then starts `bash` for the startup script (`worker/lifecycle/image-software.ts:133-140`). On E2B and Instabox, the startup script runs in a unit of its own, whose command sources the env file the same way (`worker/lifecycle/startup-unit.ts:26`). So each later program gets every variable. The runner launcher sources the env file again before it starts the runner (`image/runner-start.sh:3-7`).
   - Linux refuses to start a program when one `NAME=value` entry holds 131,072 bytes (128 KiB) or more, not counting its end byte. It also refuses when all arguments and entries together pass 2,097,152 bytes, with the default stack limit of 8 MiB.
   - A run on a cloud computer on 2026-12-01 started a program with an entry of 131,071 bytes. With an entry of 131,072 bytes, the start failed with `Argument list too long`.
   - The rules file change met the same failure for the saved rules file path. Its fix passes `/invalid-rules-file-path` for a path over 4,096 UTF-8 bytes or with a NUL character (`sandboxRulesFilePath`, `worker/lifecycle/sandbox-environment.ts:48-57`). The runner then warns and continues without the org rules file.
   - A run on 2026-12-01 found that `bash` and `sh` drop a NUL character from a value of a sourced file. So a value with a NUL character reaches the sandbox changed.
-  - The start log of a workspace is the output of its start command. `worker/lifecycle/start-command-execution.ts:138-144` reads that output, and `capture` stores it (`worker/lifecycle/start-storage.ts:220`).
+  - The start log of a workspace is the output of its start command. `worker/lifecycle/start-command-execution.ts:141-148` reads that output, and `capture` stores it (`worker/lifecycle/start-storage.ts:236`).
 - **Problem:** An org env var whose entry reaches 128 KiB makes the startup command fail when it starts `bash`, before the startup script and the runner run. So every start and every resume of each workspace of the org fails, and terminal scripts that source the env file fail too. This holds on `main` today.
 - **Impact if no action:** One long value blocks the agents and the terminals in every workspace of the org, with an error that does not name the value. Values that are each under the limit can still pass the total limit together.
 - **Root question:** How does each cloud computer start when the sandbox environment holds a value that Linux cannot pass to a program?
@@ -30,7 +30,7 @@
   - **C.** Before each start and resume, the Worker checks each entry and the total against the Linux limits. The details:
     - It leaves out each org env var whose entry reaches the limit, and the largest ones until the total fits.
     - It starts the sandbox, and puts a warning that names each variable into the start log, such as a line that the start command prints, so that `capture` stores it.
-    - This adds an exception to decision 17. Add a sentence to `docs/protocol/workspaces-and-sandboxes.md`, and change the guide sentence at `src/marketing/docs/cloud-computer.md:185`.
+    - This adds an exception to decision 17. Add a sentence to `docs/protocol/startup-script-and-env-vars.md`, and change the guide sentence at `src/marketing/docs/cloud-computer.md:192`.
     - Read both legal pages and each public guide for a sentence that restates the changed fact, as `CLAUDE.md` asks.
     - Effort: Medium.
 - **Left out:**

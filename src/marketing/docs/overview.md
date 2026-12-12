@@ -81,6 +81,7 @@ A later message continues the conversation.
 
 An inactive cloud computer can stop.
 Its files and sessions stay.
+On some cloud computers, its running programs can stay too, and they go on when it starts again.
 Your chat history remains available while it starts or stays stopped.
 Open a stopped workspace to start its computer again.
 If it stops while the workspace is open, select **Resume**, open a file, a change, or a skill, or select **Explain** on chat text.

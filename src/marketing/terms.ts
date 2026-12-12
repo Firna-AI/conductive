@@ -28,7 +28,7 @@ export const termsDocument: LegalDocument = {
   at ${appDomain}, and in the Mac app. You accept their current version
   each time that you continue with GitHub to sign in. ${productName} keeps
   the latest version that you accepted, and the time when you first
-  accepted it. Effective date: 8 December 2026.`,
+  accepted it. Effective date: 11 December 2026.`,
   sections: [
     {
       title: `Who runs ${productName}`,
@@ -100,8 +100,9 @@ export const termsDocument: LegalDocument = {
             tool uses the sender's default Codex login in the org. The sender
             is the member whose message started the turn. That default must
             be a usable OpenAI API key or ChatGPT sign-in. ${productName}
-            passes each reference image to OpenAI as it arrives and keeps no
-            copy of those images. The login stays outside the cloud computer.`,
+            passes each reference image to OpenAI as it arrives. The image
+            tool keeps no copy of those images. The login stays outside the
+            cloud computer.`,
           text`OpenAI bills the account of an API key per image. A ChatGPT
             sign-in uses the image limits of the member's plan. An org API
             key pays for images when it is the sender's default Codex

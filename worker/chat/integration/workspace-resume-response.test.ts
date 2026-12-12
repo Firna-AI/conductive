@@ -80,7 +80,7 @@ it('answers resume and retry with durable starting state while chat and startup 
     active.env,
     active.boat.fetch,
     workspace.providerAccount,
-  ).stop(workspace.sandboxId)
+  ).stop(workspace.sandboxId, 'cold')
   await active.actor().lifecycleStopped()
   await active.runner.closed
   await active.browser()

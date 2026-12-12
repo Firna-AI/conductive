@@ -37,11 +37,19 @@ says.
 The state in the header is a menu button while the software of the cloud
 computer runs: Ready, Working, Needs input, and Done, unread.
 [`HeaderState`](HeaderState.tsx) offers Restart there to each member of an
-org that is not suspended. It shows Starting from the press, asks first
-while an agent works, and names a failed update check or a failed restart
-in a toast, as
-[Restart the software](../../../docs/protocol/workspace-life.md#restart-the-software)
-says. The mockups are at `app/restart`.
+org that is not suspended. Restart restarts the whole cloud computer cold,
+so it always asks first and confirms in the danger tone. It shows Starting
+from the confirm, and names a failed update check, or a restart that the
+app refused or that failed, in a toast, as
+[Restart](../../../docs/protocol/restart-the-software.md#restart) says.
+The mockups are at `app/restart`.
+
+The bar and the panels of a stopped sandbox say "Your files, chat, and
+running programs are saved." when its last stop kept the running programs,
+as `Workspace.programsKept` says. A stop that ended every program, and a
+record of an older Worker without the field, keep "Your files and chat are
+saved." `sandboxView` of [`sandbox-view.ts`](sandbox-view.ts) chooses the
+notice. The mockups are at `app/shell/stopped/memory`.
 
 A press on the name in the header opens the workspace menu of the list
 for the open workspace, below the name.
@@ -115,6 +123,10 @@ that the chat keeps.
 and no resume at open. The reader stays the same while the tab keeps its
 files store, so a return, stop, or resume keeps its cached results. Picture
 reads call only the file client and cannot start or resume the sandbox.
+`useStoredPictureReads` gives the chat its stored pictures until the
+removal of the workspace, the `removed` mark of `WorkspaceContext`. From
+then on it gives none, in each render, and closes and drops the reader,
+so its cached pictures go.
 
 ## The skill tabs
 

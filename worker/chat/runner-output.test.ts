@@ -51,6 +51,12 @@ it('filters an older runner with no private list from the actual start capture a
       detail: 'production a',
       omittedDetailBytes: 7,
       state: 'done',
+      progress: {
+        steps: 3,
+        activity: `${'x'.repeat(245)}org-private-value`,
+        startedAt: 20,
+        endedAt: 25,
+      },
     },
   })
   await f.emit({
@@ -133,6 +139,12 @@ it('filters an older runner with no private list from the actual start capture a
       detail: 'production [redacted]',
       omittedDetailBytes: 7,
       state: 'done',
+      progress: {
+        steps: 3,
+        activity: `${'x'.repeat(245)}[redacted`,
+        startedAt: 20,
+        endedAt: 25,
+      },
     },
   })
   expect(events).toContainEqual(

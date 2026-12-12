@@ -21,18 +21,21 @@ and the separate preview domain.
 | Automations and their runs | D1 |
 | The org and the provider account of each sandbox and each saved snapshot     | D1                                       |
 | The provider account of each org with each switch, and the weights of new orgs with each change | D1 |
-| Env var values, agent logins, and the traffic token of each E2B sandbox | The Worker's storage, encrypted |
+| Env var values, agent logins, the traffic token of each E2B sandbox, and the port tokens of each Instabox sandbox | The Worker's storage, encrypted |
 | The values of the secrets | The Worker's storage, encrypted |
 | The names and descriptions of the secrets, their grants, and their reveals | D1 |
 | The secret requests that wait, and the temporary values | The workspace Durable Object, with each value encrypted |
 | The host of each own endpoint login | D1 |
-| The Boat key, the E2B key, and the other keys of the Worker | Worker secrets |
+| The Boat key, the E2B key, the Instabox key, and the other keys of the Worker | Worker secrets |
 | Chat history and banner state                                                | The workspace Durable Object             |
 | A copy of the [GitHub state](../protocol/github-banner.md#the-github-state) of each workspace, for the lists | D1 |
 | Files attached to chat messages | The attachment storage, an R2 bucket, until the sandbox has them. Then the home folder of the sandbox |
 | The records of attached files | D1 |
+| The [stored pictures](../protocol/answer-stored-pictures.md) of the chat, of attached picture files and of the pictures of answers, up to 5 MiB each | The attachment storage, until the end of Restore of the workspace, 14 days after its Archive |
+| The records of the stored pictures | D1 |
 | The [merge record](../protocol/account-stats.md#the-merge-record) of each merged pull request of a workspace branch | D1 |
 | The repository, the files, and the agent sessions                            | The home folder of the sandbox           |
+| The memory of a sandbox after a memory stop, with its running programs | The provider account of the sandbox, until the resume or the delete |
 | The prepared repositories and the installed software | The org image, in the provider account of the org. After a switch, also an older org image in the old account, until the org is deleted |
 | The releases of the [sandbox software](sandbox-software.md) | An R2 bucket, public at `runner.conductive.build` |
 | Panel sizes                                                                  | The browser, or the Mac app              |
@@ -51,14 +54,20 @@ and the separate preview domain.
   says.
 - No provider key goes to the browser, into a sandbox, into a log, or into
   a saved snapshot.
-- The port credential of a sandbox, such as its E2B traffic token, stays
-  on the server. The proxies add it, and the browser never gets it.
+- The port credential of a sandbox, such as its E2B traffic token or an
+  Instabox port token, stays on the server. The proxies add it, and the
+  browser never gets it.
 - Sandbox code is untrusted. Agents write and run it, and previews show it
   only on the preview domain.
 - A sandbox never reads the attachment storage. It gets each attached file
   from a route of the Worker, with a one-use token for that file, as
   [Hostnames and gates](../protocol/access-and-security.md#hostnames-and-gates)
   says.
+- The browser reads a stored picture only through a route of the Worker,
+  with the access rule of a read of the chat history, as
+  [Orgs and workspaces](../protocol/isolation.md#orgs-and-workspaces)
+  says. A stored picture can show a secret value that its file showed. No
+  filter hides it.
 - Each writer of the R2 bucket of the sandbox software releases is as
   trusted as the Worker deploy, because each sandbox installs the newest
   release from it. Today only the deploy token writes it, as

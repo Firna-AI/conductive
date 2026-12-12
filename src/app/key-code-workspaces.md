@@ -99,9 +99,12 @@ rules of Archive and Restore.
   trigger and the items, switches, and submenu items of the open menu.
   These rows keep the focus, and the menu stays open.
 - `../shell/ui/ModelPicker.tsx`: the model picker of New workspace, of the
-  default of new workspaces, of an automation, and of each Favourites row.
-  It draws the rows of `modelMenuRows` of the chat, with the favourites
-  that its owner gives, as `MenuButton` entries.
+  default of new workspaces, of the merge queue model, of an automation,
+  and of each Favourites row. It draws the rows of `modelMenuRows` of the
+  chat, with the favourites that its owner gives, as `MenuButton` entries.
+  Its `follow` row, such as "Same as default model" of the merge queue
+  model, comes first, above a line. While the picker follows, the trigger
+  shows that row's words.
   `PointMenu.tsx` draws a menu at a point above the page, with its
   choices beside it, and `menu-place.ts` keeps both inside the window.
   `menu-keys.ts`: `opensMenu`, the menu keys of a row and of a tab.
@@ -129,8 +132,9 @@ rules of Archive and Restore.
 - `new-workspace-request.ts`: `createRequest`, the create request of a
   draft, with its start branch and base branch, its Capabilities choices,
   and its first message.
-- `new-workspace-marks.test.ts` checks the IDs at once, the words outside
-  the chips, and the mentions in the order of the chips. It also checks
+- `new-workspace-marks.test.ts` checks the IDs at once, the wait for
+  uploads, a draft of only blank text, a draft of only chips, and the
+  mentions in the order of the chips. It also checks
   undo of a ready file, stopped and queued uploads, a Remove while the
   start call or the complete call of a file waits, a sign-out, and the
   text that a create took. `new-workspace-refusals.test.ts` checks folder

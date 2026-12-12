@@ -1,0 +1,45 @@
+# A chat-ended subagent line shows no duration
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, finding 61.
+- **Location:** `settle` at `src/shared/transcript/fold-items.ts:151-158`. Its callers: `endLostTurn` at `src/shared/transcript/turn-events.ts:26`, the `turn.completed` case of `foldTurn` at `:101`, its `turn.failed` case at `:125`, `foldLateEnd` at `src/shared/transcript/late-events.ts:13`, and the `turn.failed` case of `foldLate` at `:71`. The late tool update at `src/shared/transcript/late-events.ts:53-65`. `endShownTurn` at `src/shared/transcript/turn-records.ts:7`, which `foldRecord` at `:35`, `foldRefused` at `src/shared/transcript/refused-events.ts:16`, and `TranscriptBatch.apply` at `src/shared/transcript/transcript-batch.ts:168` call. `CallProgress` at `src/chat/components/CallProgress.tsx`. The stopped end of the Worker at `worker/chat/turn-completion.ts:104`. The requirement at `docs/protocol/subagents-and-background-commands.md:89-93`.
+- **Reason:** Only an end of a turn with no final call update from the runner meets the gap, and the fix changes transcript code that the change that found it does not touch.
+
+- **Terms:**
+  - **Transcript:** the shared fold in `src/shared/transcript/` that turns the stored chat events of a session into the items that the app draws.
+  - **Progress:** the optional `progress` field of a tool call, with `steps`, `activity`, `startedAt`, and `endedAt` in Unix milliseconds, for a call whose work goes on, such as a call that starts a subagent.
+  - **`settle`:** the method of `FoldItems` that sets each running call of a turn to stopped or done when the transcript ends that turn.
+  - **`occurredAt`:** the time on the envelope of each stored chat event. The transcript gets it with each event, in `TranscriptBatch.event`.
+- **Background:**
+  - The runner sets `endedAt` of each running call with progress at each end of a turn that it makes, in `TurnOutput::finish` in `crates/cnd-runner/src/engine/output.rs`. The app then shows the steps and the duration, such as "14 steps · 27m 28s".
+  - Some ends come with no final call update from the runner. After a crash, a restarted runner sends only a stopped turn end for each unfinished turn, in `recover` at `crates/cnd-runner/src/state/store.rs:232-244`. The Worker stops each running turn when a cloud computer stops, in `stopDispatchedTurns` in `worker/chat/workspace-stop.ts`. That stopped end has `durationMs: 0`.
+  - For such an end, `settle` sets each running call to stopped and leaves `endedAt` null. A running tool update that comes after the end of its turn becomes stopped in `foldLate`, and it also keeps `endedAt` null.
+  - `CallProgress` shows a duration only when `endedAt` is set. So such a call shows only its steps.
+  - "The end of a turn" in `docs/protocol/subagents-and-background-commands.md` requires this: when a turn ends while the subagent of a call still runs, that call ends as Stopped, and it keeps its count of steps and its duration.
+- **Problem:** After an end with no final call update from the runner, the progress line of a subagent call gives only its steps, such as "14 steps", and no duration. The protocol page requires the duration too. The history keeps the time of the end event, so the transcript can give the same duration at each read.
+- **Screenshot:** None was taken. In the chat after a runner crash while a subagent works, the `Agent` line ends with Stopped, and its progress line shows only its steps, such as "14 steps".
+- **Impact if no action:** After such an end, the member does not see how long the subagent worked. The code does not meet its protocol page.
+- **Root question:** What duration does a subagent line show when its turn ends with no final call update from the runner?
+- **Options:**
+  - **A.** Narrow the requirement: the line keeps its duration only when the runner sends the end. Update the protocol page, the public guide `src/marketing/docs/sessions-and-chat.md`, `src/chat/transcript.md`, and the comment of `CallProgress`. It changes a requirement, so it needs a user decision. Effort: Small.
+  - **B.** When the transcript ends a running call that has `progress` and no `endedAt`, set `endedAt` to the stored `occurredAt` of the end event of its turn, never before `startedAt`. Effort: Medium. The work:
+    - Give `settle` that time from each caller. `foldTurn` already gets `occurredAt` from `TranscriptBatch.apply`. `foldLate`, `endShownTurn`, `endLostTurn`, `foldRecord`, and `foldRefused` get no time today. `TranscriptBatch.apply` has the `occurredAt` of a `session.updated` event, at `transcript-batch.ts:132-133`, but `record` does not pass it on.
+    - Cover the late tool update at `late-events.ts:53-65`. It comes after the end of its turn, so it takes the time of that end, not the time of the update. `TranscriptBatch` keeps the time of the first event of each item, by item ID, such as the end row of a turn.
+    - Take the time from the end event, not from its `durationMs`, because the stopped end of the Worker gives `durationMs: 0`.
+    - A session record from a read or a reply carries no time, as the `record` entries of `SessionLog` in `src/shared/transcript/session-log.ts` show. A turn that only such a record ends has no end time yet. `settle` changes only running calls, so today a call that a record already stopped does not change at a later end event. So let the later end event of the turn also give its time to each stopped call of the turn that has progress and no `endedAt`. A turn whose end event never comes keeps such a call with no duration.
+    - The stopped end of the Worker takes the clock of the Worker, and `startedAt` takes the clock of the cloud computer. So a clock drift between the two can move that duration.
+    - Add transcript tests for an end with no final call update, and for a late running update.
+    - Files likely touched in `src/shared/transcript/`: `fold-items.ts`, `turn-events.ts`, `late-events.ts`, `turn-records.ts`, `refused-events.ts`, and `transcript-batch.ts`.
+- **Left out:**
+  - A stopped call update with `endedAt` from the Worker at each end that it makes. B is better on every point, because it also covers the end of a restarted runner and the history that exists.
+  - A clock from `startedAt` to now. It grows at each reload.
+- **Wider fix:** B. The transcript then gives each call that it ends itself the same end time, at every path that ends a turn.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`, the same stopped end of the Worker in `TurnCompletion.stopped`. That item fixes the files of that end, and this item reads its time. A fix of either item keeps the other in view.
+  - `plans/follow-ups/unreported-failure-fails-background-call.md`, the same requirement, "The end of a turn", and the same status line of `docs/protocol/subagents-and-background-commands.md`. The fix of either item narrows that line and keeps the sentence of the other.
+  - `plans/follow-ups/refusal-line-after-waiting-message.md`, the same function `foldRefused` in `src/shared/transcript/refused-events.ts`. That item changes where the lost line goes, and B passes the time of the end through the same function. A fix of either item keeps the other in view.
+- **Recommendation:** B. It meets the protocol page for each end that the chat makes itself, from the time that the history already keeps.
+- **Action:** fix after merge, apply B, because only an end with no final call update from the runner meets the gap, and B changes transcript code outside the change that found it.
+- **Done when:** a subagent call that the chat ends itself shows its steps and its duration, once the history holds a time for the end of its turn. Remove the sentence about this gap, and the link to this item, from the status line of `docs/protocol/subagents-and-background-commands.md`. Remove the known gap from `src/chat/transcript.md` and from the comment of `CallProgress` in `src/chat/components/CallProgress.tsx`, which name this item.

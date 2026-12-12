@@ -1,5 +1,9 @@
 import type { ImageBuild } from '../../src/shared/org-settings'
-import type { ProviderDiskLines } from '../sandbox/accounts'
+import {
+  homeDiskPath,
+  type ProviderDiskLines,
+  type ProviderKind,
+} from '../sandbox/accounts'
 import type { SandboxProvider } from '../sandbox/provider'
 import { warnWorker } from '../warnings'
 
@@ -41,11 +45,17 @@ export function readBuildStorage(
 }
 
 /**
- * Measure the root file system before the home folder restore can finish.
- * Accounts without a disk line use the available bytes that df reports.
+ * Measure the disk that holds the home folder, as `homeDiskPath` names it.
+ * On Boat that is the root file system, which a build can measure before
+ * the home folder restore can finish. Accounts without a disk line use the
+ * available bytes that df reports.
  */
-export const STORAGE_COMMAND =
-  'df --block-size=1 --output=size,used,avail -- / | tail -n 1'
+function storageCommand(kind: ProviderKind): string {
+  return `df --block-size=1 --output=size,used,avail -- ${homeDiskPath(kind)} | tail -n 1`
+}
+
+/** The measurement of a sandbox that keeps its home folder on `/`. */
+export const STORAGE_COMMAND = storageCommand('boat')
 
 export interface ImageStorage {
   totalBytes: number
@@ -78,11 +88,12 @@ export function readImageStorage(stdout: string): ImageStorage | null {
  * build continues.
  */
 export async function measureImageStorage(
-  provider: SandboxProvider,
+  provider: Pick<SandboxProvider, 'runCommand'>,
   sandboxId: string,
+  kind: ProviderKind,
 ): Promise<ImageStorage | null> {
   try {
-    const result = await provider.runCommand(sandboxId, STORAGE_COMMAND)
+    const result = await provider.runCommand(sandboxId, storageCommand(kind))
     const storage =
       result.exitCode === 0 && !result.timedOut
         ? readImageStorage(result.stdout)

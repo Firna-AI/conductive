@@ -207,7 +207,16 @@ is relative to `src/chat/`, the folder of this guide.
   of an ended turn with its steps, and the message line that grows to the
   full text. A message line with a table opens the table under the line.
 - `components/ToolGroup.tsx`: a run of tool calls, with `FoldLine` and
-  `CallLine`, which the work fold shares.
+  `CallLine`, which the work fold shares. `FoldLine` shows a spinner while
+  its fold is closed and a call in it runs. `CallLine` draws the target
+  with the shared `CallTarget`, and a call with `progress` with its
+  progress line under it.
+- `components/CallProgress.tsx`: `CallProgress`, the progress line of a
+  call whose work goes on, such as a sub-agent. It gives the shared
+  `ProgressLine` the steps, the current step while the work runs, and the
+  time since the start, or the duration once `endedAt` is set. While the
+  work runs, it keeps its own tick from `ChatClock`. A call that ended with
+  no `endedAt` shows no duration.
 - `components/reading-place.ts`: `useReadingPlace`, which makes the keeper
   of the reader's place, and `ChatKeeper`, through which `ChatPane` gives
   it. The keeper is `ReadingPlace` in `components/place-keeper.ts`. While
@@ -274,7 +283,8 @@ is relative to `src/chat/`, the folder of this guide.
   it with the chat API of the controller.
 - `ui/clock.ts`: `Clock`, `useNow`, and `ChatClock`, the clock that
   `ChatBody` gives from its `clock`. Each part that shows a live time, such
-  as the row of a running turn and the start steps, reads `ChatClock` and
+  as the row of a running turn, the progress line of a call, and the start
+  steps, reads `ChatClock` and
   keeps its own tick while it shows, in a tab and in a popover alike. The
   sandbox bar of an archived workspace reads it with no tick, for the day
   when the workspace leaves the list. `ChatBody` ticks only for the session
@@ -302,7 +312,9 @@ is relative to `src/chat/`, the folder of this guide.
   as [Model favourites](../../docs/protocol/model-favourites.md#the-model-menu)
   gives them: the favourites that the picker offers, All models with the
   models of each agent, Effort with the efforts of the model, and Fast.
-  With no favourite to show, the menu starts with All models. The rows name no menu component, so
+  With no favourite to show, the menu starts with All models. A picker
+  that follows another choice, such as the merge queue model while it
+  follows the default, marks no row and shows no Effort and no Fast. The rows name no menu component, so
   each model picker can draw them. `components/model-menu.ts` draws them as
   the entries of `ui/Menu.tsx` for the picker of a session, and
   `../shell/ui/ModelPicker.tsx` as the entries of the shell menu.

@@ -2,17 +2,19 @@
 
 This page belongs to [Files and changes](workspace-tools.md#files-and-changes).
 It states which files a file tab shows as a picture. It also states the
-size, the zoom, and the expanded view of the picture, and the cases with
-no picture. Files and changes states the read limit and the header of a
-file tab.
+size, the zoom, and the expanded view of the picture, the cases with no
+picture, and the view of a stored picture of the chat. Files and changes
+states the read limit and the header of a file tab.
 
-The terms are those of the [architecture doc](../architecture.md#terms). A
-decision number names a dated record, as
+The terms are those of the [architecture doc](../architecture.md#terms),
+such as the stored picture. A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An SVG decision number names a decision of the change that shows
-SVG files as pictures. The
+SVG files as pictures. A stored-picture decision number names a decision
+of the change that keeps a stored picture of each chat picture. The
 [mockup catalogue](../mockups/catalogue-attachments-and-files.md) draws the
 picture at `app/files/image` and its variants, and an SVG file at
-`app/files/image/svg`.
+`app/files/image/svg`. It draws a stored picture at
+`app/attachments/stored-copy` and `app/file-mentions/answers/stored-copy`.
 
 - A PNG, JPEG, GIF, WebP, or SVG file up to the read limit shows as a
   picture (decision 265 B, SVG decision 1 A). This holds for each image of
@@ -58,9 +60,35 @@ picture at `app/files/image` and its variants, and an SVG file at
   for each image of the workspace, with no new route. A tab with only
   Download was rejected, because a member then downloads each screenshot
   to see it.
-- A read of a larger attached image from the storage of the app, and a
-  picture of each attached image in its message, were not chosen. Each
-  needs a new read route with its access checks, or many large reads.
+- The file tab always reads the file in the cloud computer, also for a
+  picture with a stored picture. A stored picture opens only in its own
+  view, as [Stored pictures](#stored-pictures) says.
+- A stored picture of a file above the read limit was not chosen, because
+  one limit holds for each picture of the chat. A picture of each attached
+  image in its message was not chosen either (stored-picture decision 3 C),
+  as [Chips of attached files](file-mentions.md#chips-of-attached-files)
+  says.
+
+## Stored pictures
+
+- While the cloud computer does not run, a press on a stored picture of
+  the chat opens that stored picture, with no resume. The press can be on
+  a picture of an answer, or on the chip of an attached image, as
+  [Stored pictures in answers](answer-stored-pictures.md)
+  and [Chips of attached files](file-mentions.md#chips-of-attached-files)
+  say. This holds also in an archived workspace and in a suspended org.
+- On desktop, the stored picture opens in the window of an expanded
+  picture, as Expand above gives it. The header names the file and holds
+  only Close. The zoom bar has no Expand.
+- On a phone, the stored picture opens on a page of its own over the whole
+  screen. Its header names the file and holds Chat, which goes back to the
+  chat. The picture zooms and moves as on the file page.
+- Reason: a resume that the member did not ask for costs money, and both
+  kinds of chat pictures then act the same. The window of an expanded
+  picture already shows one picture large over the app, so no new window
+  was needed.
+- While the cloud computer runs, the same press opens the file tab of the
+  file.
 
 ## SVG files
 

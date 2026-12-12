@@ -58,6 +58,7 @@ If the org login cannot be used, your usable personal login serves instead.
 Older sessions keep their login when the switch changes.
 
 Automation runs follow the same rule for their owner.
+A session that the merge queue starts follows it for the member who added the pull request.
 
 The message box names an org login, such as **Acme's login**.
 **Get started** shows **Ready** when the org login serves you.
@@ -156,9 +157,11 @@ A message from another member that joins your turn can steer the agent to make i
 Your default Codex login pays for these images even when sharing is off for that login.
 
 Conductive sends the prompt to OpenAI.
-It passes each reference image to OpenAI as it arrives and keeps no copy of those images.
+It passes each reference image to OpenAI as it arrives.
+The image tool keeps no copy of those images.
 The image tool saves the result on the workspace's cloud computer.
 Conductive keeps no copy when it sends the image to the workspace.
+When an agent shows the image in an answer, Conductive keeps a stored picture of it, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
 
 ## Connect an own endpoint
 

@@ -1,6 +1,8 @@
 # Workspace links, file and skill mentions, and tools
 
-These pages are part of [the mockup catalogue](catalogue.md).
+These pages are part of [the mockup catalogue](catalogue.md). An instabox
+decision is a decision of the change that adds Instabox as the third
+sandbox provider.
 
 `app/workspace-links` draws the workspace numbers and the chips of
 decisions 211 and 212, and the session chips and the messages from agent
@@ -116,8 +118,9 @@ Preview tool, and the hidden Desktop:
   the preview again from the workspace.
 - `app/tools/services` has the services of the Preview tool, from
   services decision 19 A of 20 November 2026. A service is a named server
-  that runs outside every agent turn, until the cloud computer stops, and
-  that never keeps the cloud computer running. The tool lists the services
+  that runs outside every agent turn and that never keeps the cloud
+  computer running. [Lifetime](../protocol/services.md#lifetime) says how
+  long a service and its record last. The tool lists the services
   above its servers, under the heading Services, and the servers that no
   service runs under Servers. Each row has three lines. The first holds the
   exact name, the filtered label of the program and its folder, the scroll
@@ -137,8 +140,16 @@ Preview tool, and the hidden Desktop:
   - `app/tools/services/unavailable` has a report with no service, whose
     line asks the user to have the agent start one. Its `older-software`
     variant has software without services, which shows the tool as before,
-    and its `stopped` variant has a stopped cloud computer, whose tools show
-    the state of the cloud computer with Resume.
+    and its `stopped` variant has a cloud computer whose stop ended every
+    program, whose tools show the state of the cloud computer with Resume.
+  - `app/tools/services/resume` has the services after a resume that kept
+    the running programs in memory, from instabox decisions 3 and 6:
+    `storybook`, `web`, and `worker` run on with the times of their starts
+    before the stop, and `seed` keeps its record. Its `stopped` variant has
+    the Preview tool during such a stop, which says that the running
+    programs are saved, and its `cold` variant has the empty list after a
+    resume that follows a stop that ended every program, such as Restart
+    in the header state menu.
   - `app/tools/services/load-failed` has a first read of the list that
     failed. Under Services, the notice "The services didn't load", with the
     message of the server and Try again, takes the place of the rows. No
@@ -172,9 +183,11 @@ The flow `user-flows/stop-a-service` goes from the list of services,
 through the menu of `web` and the question, to `web` after the Stop. The
 flow `user-flows/restart-a-service` goes from the list, through the menu,
 to the new run of `web`. The flow `user-flows/read-a-failed-service-log`
-goes from the failed row of `storybook` to the end of its log.
-`app/restart` names the services too: Restart in the header keeps them
-running, and the commands that agents started end with the runner.
+goes from the failed row of `storybook` to the end of its log. The flow
+`user-flows/resume-with-programs` goes from the bar of a stop that kept the
+running programs, through the resume, to the services that run on.
+`app/restart` names the services too: Restart in the header ends them,
+with every other program, as `app/restart/confirm` says.
 
 `app/file-mentions` draws the list of `@` and the file chips of decisions
 213 to 217. Its canonical screen has the query `@addr` in Checkout address
@@ -216,8 +229,22 @@ pages:
   - `app/file-mentions/answers/loading` has the box of the label, as wide
     as the answer and 240 px high, while the read of the picture runs.
   - `app/file-mentions/answers/stopped` has the answer while the cloud
-    computer is stopped. The chat reads no picture then, so the image
-    shows as the link Postcode field on a phone.
+    computer is stopped. The answer shows the screenshot from its stored
+    picture, from stored picture item 1 C of 10 December 2026. A press on
+    the picture opens `app/file-mentions/answers/stored-copy`, with no
+    resume. Its `no-copy` variant has an answer from before the stored
+    pictures, so its image shows as the link Postcode field on a phone,
+    which opens the file tab.
+  - `app/file-mentions/answers/archived` has the same answer in an
+    archived workspace, from stored picture design call 3. The chat has
+    no file tree, so the mention and the paths show no chips, but the
+    screenshot shows from its stored picture.
+  - `app/file-mentions/answers/stored-copy` has the stored picture of
+    after.png that a press on the picture opens while the cloud computer
+    does not run, from stored picture design call 10. A desktop shows it
+    in the window of an expanded picture, as `app/files/image/expanded`
+    does. A phone shows it on its own page, with Chat to go back. Its
+    `archived` variant has the same window over the archived workspace.
   - `app/file-mentions/answers/work` has the open work of a finished turn
     with two screenshots. The closed line of the first message shows its
     image as a link, and the open line of the last message shows its

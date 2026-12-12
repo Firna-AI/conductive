@@ -58,7 +58,7 @@
 
 ## Facts
 
-- A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:250` restates the rule.
+- A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:257` restates the rule.
 - `selectAgentSkills` gets the names from the precedence read (`skills.ts:75`). It leaves out each org skill with such a name, with the warning "The workspace skill <org folder> takes precedence. The org skill will not load." (`skills.ts:87-90`).
 - The agent start, the skills list, and the tab read of an org skill all use this choice (`runner/sdk-helper/src/providers/skill-view.ts:114`, `runner/sdk-helper/src/skill-org.ts:42` and `:79`).
 - On 25 November 2026, Cal chose the open check for the skill tabs change (skill tab decision 3 B). Reason: a link in a skill folder must not bring another file, such as a configuration file, into a skill tab or the list. "The read" in `docs/protocol/skill-tabs.md:108-121` states it.

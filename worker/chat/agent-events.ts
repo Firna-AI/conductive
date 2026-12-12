@@ -1,8 +1,11 @@
 import type { AgentChatEvent } from '../../src/shared/generated/AgentChatEvent'
 import type { ToolCall } from '../../src/shared/generated/ToolCall'
+import type { ToolProgress } from '../../src/shared/generated/ToolProgress'
 import type { ChangedFile } from '../../src/shared/generated/ChangedFile'
 import type { ChangeKind } from '../../src/shared/generated/ChangeKind'
 import { readTurnSpeed } from '../../src/shared/chat-events'
+import { natural } from '../files/parsers'
+import { isRecord } from '../http'
 import { warnWorker } from '../warnings'
 import {
   choice,
@@ -51,6 +54,26 @@ export function array<T>(value: unknown, parse: (entry: unknown) => T): T[] {
   return value.map(parse)
 }
 
+/**
+ * The progress of a call. The Worker leaves out a progress that it cannot
+ * read, with a warning, because the call is still right without it.
+ */
+function toolProgress(value: unknown): { progress?: ToolProgress } {
+  if (value === undefined) return {}
+  if (isRecord(value)) {
+    const { steps, activity, startedAt, endedAt } = value
+    if (
+      natural(steps) &&
+      (activity === null || typeof activity === 'string') &&
+      natural(startedAt) &&
+      (endedAt === null || natural(endedAt))
+    )
+      return { progress: { steps, activity, startedAt, endedAt } }
+  }
+  warnWorker({ kind: 'tool_progress_invalid' })
+  return {}
+}
+
 function tool(value: unknown): ToolCall {
   const input = record(value)
   const kind = input.kind
@@ -79,6 +102,7 @@ function tool(value: unknown): ToolCall {
     detail: input.detail === null ? null : string(input.detail),
     omittedDetailBytes: counter(input.omittedDetailBytes),
     state,
+    ...toolProgress(input.progress),
   }
 }
 

@@ -1,9 +1,15 @@
 import type { WorkspaceStartJob } from './start-types'
 
-export function stepLabel(phase: WorkspaceStartJob['phase']): string {
-  return phase === 'fetch'
-    ? 'Fetching the default branch'
-    : phase === 'branch'
-      ? 'Creating your branch'
-      : 'Applying your startup script'
+/**
+ * The words of a command step of a start. A resume whose startup script
+ * still runs from before a memory stop keeps it running.
+ */
+export function stepLabel(
+  job: Pick<WorkspaceStartJob, 'phase' | 'keptMemory'>,
+): string {
+  if (job.phase === 'fetch') return 'Fetching the default branch'
+  if (job.phase === 'branch') return 'Creating your branch'
+  return job.keptMemory?.script === 'keep'
+    ? 'Keeping your startup script running'
+    : 'Applying your startup script'
 }

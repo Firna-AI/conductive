@@ -68,6 +68,11 @@ export function createWorkspaceReader(read: WorkspaceFieldReaders) {
       typeof source.messageWaiting === 'boolean'
         ? source.messageWaiting
         : undefined
+    // A read or a reply sets it for a stopped workspace. An older Worker
+    // and some events leave it out, and a malformed value reads as no
+    // answer.
+    const programsKept =
+      typeof source.programsKept === 'boolean' ? source.programsKept : undefined
     return {
       id: read.text(source, 'id'),
       number: read.count(source, 'number'),
@@ -92,6 +97,7 @@ export function createWorkspaceReader(read: WorkspaceFieldReaders) {
       ...(githubPullBase !== undefined && { githubPullBase }),
       ...(githubPullFromFork !== undefined && { githubPullFromFork }),
       ...(messageWaiting !== undefined && { messageWaiting }),
+      ...(programsKept !== undefined && { programsKept }),
       createdAt: read.count(source, 'createdAt'),
       updatedAt: read.count(source, 'updatedAt'),
       archivedAt: read.nullableCount(source, 'archivedAt'),

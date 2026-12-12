@@ -6,8 +6,8 @@ messages that wait for the sandbox and the tab row of the centre column,
 with its temporary tab, the menu of a row of the Files panel, and the
 notices of the file lists of a large branch. It gives the page of an HTML
 file in its tab, the skill tab, the terminal tabs, and the services of the
-Preview tool. It also gives the number of a workspace with Copy link, and
-the bars of the cloud computer.
+Preview tool. It also gives the number of a workspace with Copy link, the
+bars of the cloud computer, and the menu of the header state.
 
 - While a sandbox starts, also for the first time, Send queues each
   message in the workspace, as `app/new-workspace/waiting` shows. A queued
@@ -261,3 +261,22 @@ the bars of the cloud computer.
     place of the line on the chat history, as the `files` variants of
     `app/shell/refused` and `app/orgs/suspended/workspace` show. A desktop
     keeps its short panels beside the bar.
+  - A stop that kept the running programs in memory says "Your files,
+    chat, and running programs are saved." in the bar and in the panels,
+    as `app/shell/stopped/memory` shows. The `memory` mark of the stopped
+    notice chooses these words. A stop that ended every program keeps
+    "Your files and chat are saved." So the words say what this stop kept,
+    and they stay true on a cloud computer that cannot keep its memory.
+- `HeaderState` in `src/components/workspace/` draws the state of the
+  workspace in its header. While the software of the cloud computer runs,
+  the state opens a menu with Restart, a line, and a note on what it does,
+  as `app/restart` shows. Restart restarts the whole cloud computer cold.
+  It always asks first, and it confirms in the danger tone, as
+  `app/restart/confirm` shows. The start after it shows the steps of a
+  fresh start under the title of a resume, as `app/restart/restarting`
+  shows. A refused Restart shows the toast "Couldn't restart the cloud
+  computer." with the reason of the app, as `app/restart/refused` shows. A
+  failed Restart says "The cloud computer didn't restart. Try again.", as
+  `app/restart/failed` shows. The words live in
+  [`restartCopy.ts`](../../src/ui/components/workspace/restartCopy.ts),
+  which the app shares.

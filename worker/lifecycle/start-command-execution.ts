@@ -30,6 +30,7 @@ import { startTimeLimitReached } from './start-provider-retry'
 import type { StartCall } from './start-guard'
 import { missingStartBranchFailure } from './start-branch-failure'
 import { workspaceAutoStopSeconds } from './idle-stop'
+import { startupRun } from './resume-mode'
 
 export async function advanceStartCommand(
   env: AppEnv,
@@ -114,6 +115,9 @@ export async function advanceStartCommand(
                 : null,
               preserveBase,
               bootstrap,
+              phase === 'startup'
+                ? await startupRun(env, row.providerAccount, job)
+                : undefined,
             )
       return provider.startCommand(
         sandboxId,

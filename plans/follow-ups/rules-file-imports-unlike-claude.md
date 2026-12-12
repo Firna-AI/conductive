@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository), review finding 6, with the expansion inside code that its finding check found in the same code.
-- **Location:** `runner/sdk-helper/src/providers/rules-file.ts:19`, `runner/sdk-helper/src/providers/rules-file.ts:63-98`, `runner/sdk-helper/src/providers/rules-file.ts:100-107`, `runner/sdk-helper/src/providers/rules-file.test.ts:13-32`, `docs/protocol/org-skills-rules-file.md:157-200`.
+- **Location:** `runner/sdk-helper/src/providers/rules-file.ts:19`, `runner/sdk-helper/src/providers/rules-file.ts:63-98`, `runner/sdk-helper/src/providers/rules-file.ts:100-107`, `runner/sdk-helper/src/providers/rules-file.test.ts:13-32`, `docs/protocol/org-skills-rules-file.md:160-203`.
 - **Reason:** The known rules file holds no import, so no org loses rules today, and the fix does not get harder after the merge.
 
 - **Terms:**
@@ -11,7 +11,7 @@
   - **Import:** an `@` and a path in the text of a Claude rules file, such as `@testing.md`. Claude adds the text of the named file to its rules.
   - **Skills copy:** the copy of one commit of the skills repository in each cloud computer.
 - **Background:**
-  - On 2026-12-01, Cal chose that the runner expands the imports of the org rules file itself, before either agent gets the text (rules file decision 5 D). `docs/protocol/org-skills-rules-file.md:157-200` states the rules.
+  - On 2026-12-01, Cal chose that the runner expands the imports of the org rules file itself, before either agent gets the text (rules file decision 5 D). `docs/protocol/org-skills-rules-file.md:160-203` states the rules.
   - An import of a file inside the skills copy becomes the text of that file. Each other import stays as words, with a backslash before its `@`, so that Claude does not follow it. Codex follows no imports, so both agents get the same expanded text.
   - `expandImports` (`runner/sdk-helper/src/providers/rules-file.ts:63-98`) takes each `@` that does not follow a letter or a digit (`IMPORT_CANDIDATE`, line 19). It takes the path up to the next white space (line 70). It applies this rule everywhere, also in code blocks and code spans.
   - That rule was the agent's design call of 2026-12-01. Reason: Claude finds imports in the text tokens of its Markdown reader, so a broader rule cannot miss a new token kind. A copy of Claude's exact rule was rejected, because a Claude update can change it.
@@ -29,7 +29,7 @@
     - `` `@part.md` `` in a code span stayed as `` `\@part.md` ``, with a backslash that the code span shows.
   - The test at `runner/sdk-helper/src/providers/rules-file.test.ts:13-32` expects the expansion inside a fenced code block.
 - **Problem:** The helper misses two forms of import that Claude follows: a path with a backslash and a space, and a path with a `#` suffix. It also expands an `@` path in a fenced code block, or in a code span when a space follows the path, where Claude finds no import.
-- **Impact if no action:** Both agents miss the text of such an import, although the public guide says that imports inside the repository work (`src/marketing/docs/cloud-computer.md:273-276`). A code example that names a file of the copy after `@` gets that file's text in its place.
+- **Impact if no action:** Both agents miss the text of such an import, although the public guide says that imports inside the repository work (`src/marketing/docs/cloud-computer.md:280-283`). A code example that names a file of the copy after `@` gets that file's text in its place.
 - **Root question:** How does the helper put file text in place of exactly the imports that Claude follows inside the skills copy?
 - **Options:**
   - **A.** In the scanner of `expandImports` only, read the path as Claude does. Keep each backslash and space in it, cut it at the first `#`, and turn each backslash and space into a space. Then run the existing check for a file inside the copy, and replace the whole source text of the import. Keep the saved path of the rules file as typed, because `resolveCopyFile` (`runner/sdk-helper/src/providers/rules-file.ts:44`) also checks that path. Keep the final escape pass. Add a regression test for the two forms. Risk: the expansion inside code stays. So the branch that applies A keeps this item, with only that problem and option B. Effort: Small.

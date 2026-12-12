@@ -195,7 +195,7 @@ mount the chat.
   button, in the top layer, on
   [`PopoverSurface`](../shell/ui/PopoverSurface.tsx). So no box of the host
   cuts them, as `app/chat/menu-placement` in
-  [the mockups](../../docs/mockups/catalogue-chat-and-automations.md) shows.
+  [the mockups](../../docs/mockups/catalogue-chat.md) shows.
 - The menus, the dialogs, and the sheets of the chat note themselves in
   the open layers of the app shell, from `../shell/ui/layers.ts`. So the
   key of the command palette closes an open menu, and does nothing while

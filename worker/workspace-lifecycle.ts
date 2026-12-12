@@ -179,8 +179,8 @@ export class WorkspaceLifecycle
     return this.chat.runLifecycle(() => this.controller.readLifecycle())
   }
 
-  async beginLifecycleStart(kind: WorkspaceStart['kind']) {
-    return this.run(() => this.controller.beginLifecycleStart(kind))
+  async beginLifecycleStart(kind: WorkspaceStart['kind'], keepStart?: boolean) {
+    return this.run(() => this.controller.beginLifecycleStart(kind, keepStart))
   }
 
   lifecycleStep(id: string, label: string, state: StartStep['state']) {

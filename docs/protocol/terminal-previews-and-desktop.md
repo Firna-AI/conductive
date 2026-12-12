@@ -124,7 +124,11 @@ adds terminal tabs to the Terminal tool, as [Terminal](terminal.md) says.
   `Origin` does not match its `Host`.
 - The preview proxy adds the port credential of the provider on the server
   side. On Boat, it is the `_port_auth` cookie. On E2B, it is the traffic
-  token of the sandbox, in the `e2b-traffic-access-token` header.
+  token of the sandbox, in the `e2b-traffic-access-token` header. On
+  Instabox, it is the token of the private port, in the
+  `__Host-instabox_port_auth` cookie.
+- Reason for the cookie on Instabox: the previewed app then keeps its own
+  `Authorization` header.
 - The proxy drops each such cookie or header that the browser sends. The
   browser never gets a port credential.
 - The preview proxy forwards the cookies of the previewed app. It never
@@ -189,16 +193,21 @@ adds terminal tabs to the Terminal tool, as [Terminal](terminal.md) says.
   preview hold for each request that the file server answers.
 - The preview relay answers only a request that reaches it through the
   private address of its own port. It takes no connection from another
-  machine. It refuses each request whose `Host` names another address.
+  machine. It refuses each request that names another address.
+- A request names its address in `Host`. The Instabox port proxy sends
+  `Host: 127.0.0.1:<port>` and names the private address in
+  `X-Forwarded-Host`, so for Instabox's port domain the relay accepts that
+  pair, with one `X-Forwarded-Host` that names its own address.
 - Reason: a dev server checks `Host` to stop DNS rebinding. It often
   listens only on a loopback address. The relay must not open a way past
   either protection.
 - The relay forwards a request only to a port of its own sandbox. Reason:
   each process in the sandbox can reach these ports already.
 - A request through the relay reaches the previewed server without its
-  provider's port credential. This includes Boat's `_port_auth` cookie and
-  E2B's traffic-token header. Reason: with that credential, a request can
-  reach each port of the sandbox with no check by the Worker.
+  provider's port credential. This includes Boat's `_port_auth` cookie,
+  E2B's traffic-token header, and Instabox's `__Host-instabox_port_auth`
+  cookie. Reason: with that credential, a request can reach a port of the
+  sandbox with no check by the Worker.
 - A request through the relay reaches the previewed server with no
   `Forwarded` or `X-Forwarded-*` header. Reason: the server must see one
   consistent local request. For example, Next.js compares `Origin` with
@@ -209,8 +218,8 @@ adds terminal tabs to the Terminal tool, as [Terminal](terminal.md) says.
 - Only a sandbox on Boat has a desktop stream. The Worker asks Boat for a
   new desktop URL on each page load. The URL works for 10 minutes and
   carries its token in the fragment.
-- A sandbox on E2B has no desktop, and the Worker gives it no desktop URL.
-  Reason: the app hides the Desktop tool, as
+- A sandbox on E2B or Instabox has no desktop, and the Worker gives it no
+  desktop URL. Reason: the app hides the Desktop tool, as
   [Desktop](workspace-tools.md#desktop) says.
 - An open desktop stream does not pass through the Worker. So it can keep
   playing after its user loses access, until the sandbox stops. This is

@@ -146,6 +146,17 @@ Each file of an accepted message gives it too, and the browser builds no path.
 A file of a message stored before this field has no path.
 The browser and runner readers give null for it, and no mention matches it.
 
+`chat-pictures.ts` owns the read of a stored chat picture.
+`ChatPictureKey` names a picture by the file ID of an attached image, or by
+the ID of the agent message in the chat, with its turn as `agentKey` of
+`transcript/item-keys.ts` gives it, and the image address of a picture of
+an answer.
+`chatPicturePath` builds the read path with its query, and
+`readChatPictureKey` reads that query back, or gives null when the query
+names no picture. `ChatPictureResponse` gives `mediaType`, the one source
+of the format of the stored picture, and `content`, the bytes in base64.
+[Stored chat pictures](../../worker/chat/pictures.md) gives the route.
+
 `endpoint-address.ts` owns `readEndpointAddress`, the shared endpoint
 address builder for forms, saves, dispatch, and the model gateway.
 It takes the agent and an options object with an optional model route, request query, and extra refused domains.
@@ -291,9 +302,12 @@ a revoked ID again. The Preview tool hides revoked previews by their ID.
 The git credential payload is not defined yet.
 [GitHub tokens](../../docs/protocol/tokens-and-secrets.md#github-tokens) states its rule.
 
-`preview-ingress-config.json` holds the private relay metadata path and the
-E2B private header names. `preview-ingress.ts` reads it for the Worker, and
-the Rust preview relay embeds it. The generated `PreviewIngressIdentity`
+`preview-ingress-config.json` holds the private relay metadata path, the
+E2B private header names, `portCookies` with the port cookie of each
+provider that the proxies and the relay strip, and `forwardedHostDomains`
+with the port domains whose proxy names the public host in
+`X-Forwarded-Host`. `preview-ingress.ts` reads it for the Worker, and the
+Rust preview relay embeds it. The generated `PreviewIngressIdentity`
 type gives the shape of the record. This file transport stays on sandbox
 tmpfs between the Worker and the preview relay. It carries the exact
 per-target outer alias and no credential.
@@ -310,7 +324,9 @@ per-target outer alias and no credential.
   makes its reader with `createWorkspaceReader`. Each area gives it its own
   JSON readers and its readers of the owner and the agent choice. Each area
   also gives its own error for an unknown state. `WORKSPACE_STATES` lists
-  the known workspace states.
+  the known workspace states. It keeps the optional answers
+  `messageWaiting` and `programsKept` only when each is a boolean, so a
+  reply without them, or with a malformed one, still reads.
 - [The archived computer reader](archived-computer-read.ts) reads the
   optional `Workspace.archivedComputer`. The workspace record reader and
   `createdWorkspace` in `worker/tools/workspace-replies.ts` use it.

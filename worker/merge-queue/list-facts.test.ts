@@ -9,6 +9,7 @@ import {
 import { recordedPullRequest } from '../github/recorded-webhooks'
 import { orgEnvironmentContext } from '../lifecycle/settings-data'
 import { recordRunningEnvironment } from '../lifecycle/start-environment'
+import type { StopMode } from '../sandbox/provider'
 import { encrypt } from '../security/crypto'
 import { heldOperation } from '../test-support/held-operation'
 import { mergeFixture, TRUNK_HEAD } from './merge.test-support'
@@ -182,7 +183,7 @@ it('shares an in-flight list refresh and ages facts after a queue write and a pu
   }
 })
 
-it('builds the removal and refusal labels from the environment of each workspace start', async () => {
+it('hides in the removal and refusal labels the secrets of each start since the last cold boot', async () => {
   const f = await queueFixture(bundle)
   try {
     const secret = 'workspace-secret'
@@ -194,7 +195,7 @@ it('builds the removal and refusal labels from the environment of each workspace
     f.api.pulls[2].headRefName = branch
     f.api.branches.set(`refs/heads/${branch}`, f.api.pulls[2].headRefOid)
     f.api.pulls[3].baseRefName = branch
-    const useEnvironment = async (value: string) =>
+    const useEnvironment = async (value: string, mode: StopMode) =>
       recordRunningEnvironment(
         f.db,
         OTHER_WORKSPACE,
@@ -203,8 +204,9 @@ it('builds the removal and refusal labels from the environment of each workspace
           orgEnvironmentContext(OUTER_ORG),
           f.env.BOAT_KEY_ENCRYPTION_KEY,
         ),
+        mode,
       )
-    await useEnvironment(secret)
+    await useEnvironment(secret, 'cold')
     expect((await f.change('POST', OTHER_WORKSPACE)).status).toBe(204)
     const list = listReader(f)
     await list.read().then(({ refresh }) => refresh)
@@ -232,7 +234,15 @@ it('builds the removal and refusal labels from the environment of each workspace
       },
     ])
     const calls = f.api.requests.length
-    await useEnvironment('changes')
+    // A program that kept running through a memory stop can still print the
+    // value of the start before it.
+    await useEnvironment('changes', 'memory')
+    expect((await readPair())[1]).toMatchObject({
+      githubPullBase: branch,
+      mergeQueueLabels: { pullBase: { text: '[redacted]-[redacted]' } },
+      mergeQueue: { removal: { base: { text: '[redacted]-[redacted]' } } },
+    })
+    await useEnvironment('changes', 'cold')
     expect((await readPair())[1]).toMatchObject({
       githubPullBase: branch,
       mergeQueue: {

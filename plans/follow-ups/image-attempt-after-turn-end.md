@@ -33,5 +33,6 @@
 - **Related:**
   - `plans/follow-ups/codex-mcp-server-outlives-turn.md`: a tool process that outlives its turn. B or C ends the paid attempt whatever that process does.
   - `plans/follow-ups/egress-request-signal-passthrough.md`: for a ChatGPT sign-in, the cancel of B or C reaches OpenAI through the forwards of the egress Worker, which that item changes.
+  - `plans/follow-ups/image-tool-docs-over-length.md`: its option B moves the section "Streams" of `docs/protocol/model-gateway-requests.md`, which this item cites, to a new page. The branch that applies B must point this item to that page.
 - **Recommendation:** B. It reuses a tested rule of the model gateway, and it ends the paid work within about 15 seconds of the end of the turn.
 - **Action:** ask the user, because B adds a refusal in the middle of a paid call, and nobody knows whether a cancel saves the cost.

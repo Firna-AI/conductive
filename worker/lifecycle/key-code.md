@@ -121,9 +121,17 @@ points of each part.
 - [`org-environment.ts`](org-environment.ts): parses stored env values and
   secret marks. It treats older plain values as secret. `environmentSecrets`
   selects marked values without a length rule.
-- [`output-secrets.ts`](output-secrets.ts): reads the actual start capture
-  for the workspace event filter and the display labels of paths and
-  branches.
+- [`output-secrets.ts`](output-secrets.ts): reads the actual start capture,
+  and the kept captures of each earlier start since the last cold boot, for
+  the workspace event filter and the display labels of paths and branches.
+- [`memory-data.ts`](memory-data.ts), [`memory-stop.ts`](memory-stop.ts),
+  [`memory-resume.ts`](memory-resume.ts), [`resume-mode.ts`](resume-mode.ts),
+  and [`startup-unit.ts`](startup-unit.ts): the stops that keep memory and
+  their resume, as [Memory stops](memory-stops.md) says.
+- [`computer-restart.ts`](computer-restart.ts) and
+  [`restart-stop.ts`](restart-stop.ts): Restart in the header, a cold stop
+  and a cold resume of the cloud computer, as [Restart](routes.md#restart)
+  says.
 - [`workspace-transport.ts`](workspace-transport.ts): the encrypted log
   transport, and `workspaceLifecycleEndpoint`, which masks each received log.
   It also exposes the trusted `checkTurnToken` RPC through `workspaceRuntime`.
@@ -198,7 +206,7 @@ points of each part.
   `WorkspaceAlarms` of [`alarms.ts`](../features/alarms.ts), as
   [The object alarm scheduler](alarm-scheduler.md) says.
 - [`durable-journal.ts`](durable-journal.ts): `WorkspaceEventJournal`.
-- [Provider switches](provider-switches.md#key-code): hidden builds, member waits, atomic account publication, and lifecycle wakes.
+- [Provider switches](provider-switches.md#key-code): switch builds, member waits, atomic account publication, and lifecycle wakes.
 - [Image builds](image-builds.md#key-code): the entries of build admission,
   build jobs, failures and allocation recovery, refreshes, build logs and
   timers, the image coordinator, the image software and runtime, and the

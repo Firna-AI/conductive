@@ -22,10 +22,14 @@ impl Ingress for MissingIngress {
 
 impl TestIngress {
     pub(crate) fn new() -> Self {
+        Self::with_domain("sandbox-one", "eu.e2b.test")
+    }
+
+    pub(crate) fn with_domain(sandbox_id: &str, domain: &str) -> Self {
         Self {
             identity: RwLock::new(PreviewIngressIdentity {
-                sandbox_id: "sandbox-one".into(),
-                domain: "eu.e2b.test".into(),
+                sandbox_id: sandbox_id.into(),
+                domain: domain.into(),
                 aliases: BTreeMap::new(),
             }),
         }

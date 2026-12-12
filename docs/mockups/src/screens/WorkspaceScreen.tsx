@@ -9,7 +9,6 @@ import {
 import { acmeRail } from '../components/layout/OrgRail'
 import { useMacApp } from '../../../../src/ui/components/mac/MacApp'
 import { ChatMarks } from '../components/explain/chatMarks'
-import { suspendedOrgNotice } from '../entries/components/orgs/SuspendedOrgNotice.mockup'
 import { checksActions } from '../entries/components/workspace/BarActions.mockup'
 import { WorkspaceMobile } from './workspaceMobile'
 import { pullRequestBar } from '../entries/components/workspace/PullRequestBar.mockup'
@@ -20,11 +19,11 @@ import { workspaceTabs } from '../entries/components/workspace/WorkspaceTabs.moc
 import { defined, plainData } from '../defined'
 import { chatItemsFor } from '../fixtures/maskedFiles'
 import { memberViewer, people } from '../fixtures/members'
-import { orgs, suspendedOrg } from '../fixtures/orgs'
+import { suspendedOrg } from '../fixtures/orgs'
 import type { ShortcutChanges } from '../fixtures/shortcutChanges'
 import { paths } from '../paths'
 import { composerFor, isRunning } from './composerFor'
-import { composerNotice } from './composerNotice'
+import { chatNotice } from './composerNotice'
 import { centreOf } from './workspaceCentre'
 import { placeLostUpdate } from './lostUpdates'
 import { resizedColumns } from './layoutState'
@@ -33,6 +32,7 @@ import { chatMarksOf } from './explainMarks'
 import { headerMenusOf } from './workspaceBar'
 import { headerMenuOf } from './workspaceHeaderMenu'
 import { workspaceOpen } from './workspaceOpen'
+import { chatPicturesOf } from './workspacePictures'
 import {
   filesContent,
   toolContent,
@@ -101,18 +101,8 @@ export function WorkspaceScreen(props: {
         items: empty ? [] : chatItemsFor(open.items, state.paths),
         waiting: empty ? undefined : open.waiting,
         composer: { ...composerFor(state, workspace, viewport), pickerPart },
-        // An archived workspace keeps its archived bar, so the notice of a
-        // suspended org shows above it.
-        notice:
-          archived && suspended ? (
-            <suspendedOrgNotice.Component
-              moklyInstance="suspended-org-notice"
-              org={{ name: orgs[suspendedOrg].name }}
-            />
-          ) : (
-            composerNotice(state, workspace)
-          ),
-        pictures: state.sandbox === 'ready' ? state.pictures : undefined,
+        notice: chatNotice(state, workspace, archived),
+        ...chatPicturesOf(state),
         problem,
         starting: startingLogFor(state),
         fold: state.fold,

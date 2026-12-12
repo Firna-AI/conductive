@@ -174,8 +174,10 @@ port preview: no list and no tab of the Preview tool holds it.
   visit of the screen has ended, as `WorkspaceModel.opened` says. Before
   that open ends, the screen can show a saved state. The shell sends the
   action `running` at each start and each end of a running period. The
-  action ends the open that runs, but keeps the files preview, so a
-  Restart keeps the page that a tab shows.
+  action ends the open that runs, but keeps the files preview, so the
+  automatic restart keeps the page that a tab shows. Restart in the header
+  stops the cloud computer cold, and the Worker revokes each preview at
+  that stop, so its `preview.revoked` event ends the files preview.
 - The action `disconnected`, at the end of the connection of the screen,
   forgets the files preview and the open that runs. The count of the
   periods grows at each start and each end of a running period, and at

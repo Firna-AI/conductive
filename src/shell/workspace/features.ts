@@ -52,6 +52,12 @@ export interface WorkspaceContext {
    */
   readOnly: boolean
   /**
+   * The archived workspace was removed: the clock of the page reached the
+   * end of its 14 days, as `archiveEnd` says. From then on its chat shows
+   * no stored picture, as "Removed workspaces" says.
+   */
+  removed: boolean
+  /**
    * What a part shows in place of its content while the sandbox does not
    * run: the notice of the bar, with the words of a refused start, or the
    * wait of a start. Null while the sandbox runs.

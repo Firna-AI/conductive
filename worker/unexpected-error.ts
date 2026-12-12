@@ -43,8 +43,8 @@ const ROUTE_WORDS: ReadonlySet<string> = new Set(
   disable events feedback files get-started git github github-installations
   github-repositories github-setup health history image install installed
   interrupt invite-codes invites join leave logout mac-command members merge
-  messages model models move new-workspace-view operator org-order orgs
-  overview owner parts previews read ready refresh rename reopen
+  merge-queue-model messages model models move new-workspace-view operator
+  org-order orgs overview owner parts previews read ready refresh rename reopen
   repositories requested responses restart restore restore-ended resume
   retry reveal run run-now runner runs secret-requests secret-values secrets
   sections session sessions settings setup shortcuts signup-pause socket

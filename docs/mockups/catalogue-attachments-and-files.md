@@ -5,8 +5,10 @@ These pages are part of [the mockup catalogue](catalogue.md).
 `app/attachments` draws the attached files of a message, from decisions
 132, 144, and 262 to 265. It also draws large-upload decisions 1 and 3,
 the decisions of 12 November 2026 for files of up to 1 GB: each file can
-be up to 1 GB, and the app deletes its stored copy of a file once the
-cloud computer has it. Each attached file is a chip at its place in the
+be up to 1 GB, and the app deletes its upload of a file once the cloud
+computer has it. Stored picture item 1 C of 10 December 2026 keeps a
+separate stored picture of each attached picture file up to 5 MiB, which a
+press on its chip opens while the cloud computer does not run. Each attached file is a chip at its place in the
 text of the message box, so the text says where each file belongs. Its
 canonical screen has a screenshot that uploads in the chat of Checkout
 address autocomplete, with an uploaded console log later in the sentence.
@@ -27,10 +29,23 @@ shows only its canonical screen. Its child pages:
   notice names it.
 - `app/attachments/sent` has the sent message, with each file as a chip at
   its place, while the agent answers. Its `listed` variant has a message
-  whose text holds no mention of its files, so they show under it.
+  whose text holds no mention of its files, so they show under it. Its
+  `stopped` variant has the same message after its turn, while the cloud
+  computer is stopped. The message shows no picture of the screenshot,
+  and its chip looks the same, from stored picture item 3 C of
+  10 December 2026. Its `archived` variant has the same message in an
+  archived workspace, where the chip of the screenshot opens its stored
+  picture and the chip of the log opens nothing, from stored picture
+  design call 14.
 - `app/attachments/open` has the copy of the screenshot in the temporary
   tab, with its picture. A press on the sent chip of the screenshot opens
-  it there.
+  it there while the cloud computer runs.
+- `app/attachments/stored-copy` has the stored picture of the screenshot,
+  which a press on its chip opens while the cloud computer does not run,
+  with no resume, from stored picture design call 10. A desktop shows it
+  in the window of an expanded picture, as `app/files/image/expanded`
+  does. A phone shows it on its own page, with Chat to go back. Its
+  `archived` variant has the same window over the archived workspace.
 - `app/attachments/queued` has the first message of a new workspace with its
   files, while the sandbox starts. Its chips open nothing until the message
   goes out to the agent.
@@ -46,7 +61,8 @@ The New workspace page and dialog show the same chips in the task, as
 `drop` variant of `app/new-workspace/dialog/files` has the sketch over the
 dialog: the whole card is its message box, so its full border shows the
 drop state. Its phone view is the New workspace page, with the caret where
-a pick goes.
+a pick goes. The `only-files` variant of each of the two entries has a
+first message of only the two uploaded chips, with Send or Create on.
 `app/file-mentions/chips/attached-file` has the pointer over an attached
 file in the text, where a × takes the place of its icon.
 

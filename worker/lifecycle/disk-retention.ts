@@ -1,7 +1,10 @@
 import type { Sandbox } from '../sandbox/provider'
 import { providerState } from './provider-state'
 import { requireActiveUser } from '../data/user-access'
-import { configuredProviderAccount } from '../sandbox/accounts'
+import {
+  configuredProviderAccount,
+  requiresDiskRestart,
+} from '../sandbox/accounts'
 import { WorkspaceStartError } from './workspace-start'
 import type { DiskRetentionResult } from './durable-types'
 import { JobTimeLimit } from './job-time-limit'
@@ -41,7 +44,9 @@ export async function keepWorkspaceDisk(
   const { env, workspaceId, orgId } = context
   const { provider, sandboxId, row } = await actionResources(context)
   if (
-    configuredProviderAccount(env, row.providerAccount).kind !== 'boat' ||
+    !requiresDiskRestart(
+      configuredProviderAccount(env, row.providerAccount).kind,
+    ) ||
     row.archivedAt !== null ||
     !(row.state === 'stopped' || (row.state === 'error' && confirmedStopped))
   )
@@ -134,8 +139,9 @@ export async function keepWorkspaceDisk(
         env.DB,
         workspaceId,
         settings.envVarsCiphertext,
+        'cold',
       )
-      await provider.resume(sandboxId, runtimeEnv, 1_800)
+      await provider.resume(sandboxId, runtimeEnv, 1_800, 'cold')
     }
     await setRetention(env.DB, workspaceId, 'wait')
     return { done: false, error: null }

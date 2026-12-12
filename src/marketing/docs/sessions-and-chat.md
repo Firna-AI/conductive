@@ -27,6 +27,9 @@ After 14 days, the workspace leaves **Archived** and the command palette.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.
 Conductive keeps its chat history until the org is deleted.
+At the removal, the stored pictures of the chat become unavailable.
+Scheduled cleanup then deletes them.
+Cleanup delays can keep them longer.
 
 - [Create a workspace](/docs/workspaces#create-a-workspace-from-a-message)
 - [Connect an agent login](/docs/agent-logins)
@@ -97,6 +100,8 @@ Undo takes the chip off, and the pasted text does not come back.
 To keep the text in the message, paste it in smaller parts.
 
 Each file can be up to 1 GB.
+A message can hold only files, with no text.
+This also works for the first message of a new workspace.
 Wait for uploads to finish before you send.
 If an upload fails, use **Try again** or remove its chip.
 Removing a chip takes its file off the draft.
@@ -112,14 +117,27 @@ Each chip keeps its place in the sent message.
 When the message reaches the agent, select its file chip to open the copy.
 The copy opens in the workspace's file view even if **All files** leaves out its path.
 This can start a stopped cloud computer.
-Restore an archived workspace within 14 days before opening its attached files.
+
+An attached PNG, JPEG, GIF, WebP, or SVG file of up to 5 MiB also has a stored picture.
+While the cloud computer does not run, its chip opens the stored picture, and the cloud computer stays stopped.
+On a computer, the picture opens in a large window over the app.
+On a phone, it opens on its own page.
+This also works in an archived workspace.
+While the cloud computer runs, the chip opens the file, as for other files.
+
+Restore an archived workspace within 14 days before opening its other attached files.
 After removal, the cloud computer and the attached files in it are deleted.
+The stored pictures become unavailable, and scheduled cleanup deletes them later.
 
 Attached files arrive in `.context/attachments/` in the workspace's repository folder.
 Conductive keeps each attached file until the workspace's cloud computer has it and its first start succeeds.
 It then deletes its own copy.
 The file stays in the cloud computer.
 Conductive deletes an unsent file 7 days after you upload it.
+
+For an attached picture file of up to 5 MiB, Conductive also keeps a stored picture, a separate copy, from the time it accepts the message.
+The stored picture is available until the workspace is removed, 14 days after Archive.
+A larger picture and other files have no stored picture.
 
 Each file keeps the same path when you retry its message.
 A later message or **Try again** uses the file already in the cloud computer.
@@ -149,9 +167,11 @@ If you leave or change the branch before the failure arrives, your chosen page s
 The cause waits in that session's message box, also if you return before the failure arrives.
 
 If the merge queue needs an agent to rebase a branch, it waits for all running turns in the workspace to end.
-When no turn runs, it sends one message to the newest open session.
-The member who added the pull request is the sender.
-The session's login rules apply.
+When no turn runs, it starts a new session, such as **Restack #482**, and sends one message there.
+The member who added the pull request is the sender and the session's starter.
+The session uses that member's **Merge queue** model and login.
+Its tab opens at the end of the tab row.
+The tab that you read stays shown.
 
 - [Choose a pull request action](/docs/pull-requests#read-the-pull-request-state)
 - [Use the merge queue](/docs/pull-requests#merge-queue)
@@ -291,12 +311,29 @@ Send another message to guide the agent while it works.
 When your message uses the session's available login, it joins the running turn.
 A turn is one period of work by the agent.
 
+Agents powered by Claude and Codex can start a helper agent for a part of the task.
+While the helper works, its line says **Using Agent** with the helper's task and a spinner.
+A muted line under it shows the helper's current step, its number of steps, and a clock that counts up.
+When the helper ends, its line says **Used Agent** and keeps the number of steps and the time that the helper took.
+If the helper did not finish, the line also says **Failed** or **Stopped**.
+An agent powered by Codex can end its turn while a helper agent still works.
+When its turn ends while a helper still works, the helper stops, and its line says **Stopped**.
+
+While the agent works, each earlier run of tool calls closes into one line.
+When a call in a closed run still runs, the line of that run shows a spinner.
+
 An agent powered by Claude can leave work running in the background, such as a command that watches pull request checks.
 After its reply, the turn stays open while background tasks or scheduled wake-ups remain.
 The chat shows **Working**, and **Stop** stays available.
+A command that runs in the background keeps its **Running** line and spinner until the command ends.
+A helper agent's line keeps its spinner and clock until the helper ends.
 When a task ends or a wake-up arrives, the agent continues in the same turn.
 This also holds for a task that a helper agent of the agent started. If the helper does not continue within 2 minutes, the agent picks up its result.
 The turn ends when the agent finishes and no background work remains.
+
+The steps and the clock of a helper agent need current cloud computer software.
+The **Running** line of a background command needs it too.
+An older workspace gets it with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
 
 The time limit is 30 days from the start of the first wait.
 The agent's work after a notification also counts toward that limit.
@@ -316,6 +353,8 @@ Builds, tests, and waits for checks that must finish stay in the agent's work.
 Select **Stop** to interrupt the turn, including a wait for background work.
 Services keep running after this Stop.
 The chat records the stop.
+Each line that still runs ends with **Stopped**.
+A helper agent's line and a background command's line also end with **Stopped** when the time limit or an error ends the turn.
 You can send another message to continue the conversation.
 
 A stop through an agent's tools shows **Stopped from** and a link to the sending session.
@@ -338,14 +377,27 @@ Code that holds only a listed file's path also shows as a file chip.
 Select a chip to open its file.
 A Markdown link or image to a listed file shows as a link with its label.
 Select the link to open the file.
-While the cloud computer runs, an image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
-Select the picture to open the file.
+An image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
+
+When an agent message ends, Conductive copies each such picture file of up to 5 MiB from the cloud computer into a stored picture.
+The chat then shows the stored picture while the cloud computer starts, runs, or is stopped, and in an archived workspace.
+So a picture keeps the look that it had when the message ended, also when the agent later saves another picture under the same name.
+Conductive never starts the cloud computer to show a picture.
+A stored picture is available until the workspace is removed, 14 days after Archive.
+
+A picture without a stored picture, such as a larger file or a picture in an answer from before Conductive kept stored pictures, shows only while the cloud computer runs.
+At other times, it shows its label instead.
+
+Select a picture to open it.
+While the cloud computer runs, the file opens in the file view.
+While it does not run, the stored picture opens in a large window over the app, or on its own page on a phone, and the cloud computer stays stopped.
+
 A path can end with a line or a range of lines, such as `@src/app.ts:42` or `src/app.ts:42-50`.
 Its chip opens the file as text, with those lines in view and marked.
 
 For paths that **All files** leaves out, `@` mentions and Markdown links show as typed text, and paths in code stay as code.
-A Markdown image that points to one of these paths shows only its label.
-If the label is blank, chat shows nothing for the image.
+A Markdown image that points to one of these paths shows only its label, unless it has a stored picture.
+If the label is blank, an image of a picture file shows its file name or "Picture", and another image shows nothing.
 
 A code block shows syntax colours, as a file does, when the agent names its language after the opening backticks.
 To copy a code block, select **Copy code** in its top corner.
@@ -369,7 +421,7 @@ Its first message gives the agent the text, the text around it, and a link to th
 The agent can read the rest of that session when it needs more.
 The message asks for a short answer and no file changes.
 The agent still has the tools of any session, so it can change files.
-The new session uses your personal or org login, and the **Model and effort** of your **Preferences**.
+The new session uses your personal or org login, and the **Model and effort** of **New workspaces** in your **Preferences**.
 Its tab opens at the end of the tab row.
 The tab that you read stays shown.
 

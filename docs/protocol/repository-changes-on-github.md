@@ -143,8 +143,10 @@ folders that this doc uses. The terms are those of the
   values. Reason: the app starts no build by itself after a failed build
   (decision 12), as [The org image](org-image.md) says.
 - A failed switch build runs on another account, so it does not count.
-  Reason: members do not see it, and their image still works, as
-  [What members see](switch-account.md#what-members-see) says.
+  Reason: the switch build runs the inputs of the last good image on a new
+  account, so its failure does not show that the saved values fail on the
+  account of the org, as
+  [The switch build](switch-account.md#the-switch-build) says.
 
 ## Folders
 

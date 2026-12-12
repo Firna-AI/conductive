@@ -5,7 +5,7 @@ interface FakeSandbox {
   sandboxID: string
   state: 'running' | 'paused'
   metadata: Record<string, string>
-  pauseMode?: 'filesystem'
+  pauseMode?: 'filesystem' | 'full'
 }
 
 export class FakeE2b {
@@ -119,7 +119,7 @@ export class FakeE2b {
     }
     if (segments[2] === 'pause') {
       sandbox.state = 'paused'
-      sandbox.pauseMode = 'filesystem'
+      sandbox.pauseMode = readMemory(body) ? 'full' : 'filesystem'
       return new Response(null, { status: 204 })
     }
     if (segments[2] === 'connect') {
@@ -159,6 +159,15 @@ function readMetadata(body: unknown): Record<string, string> {
     Object.entries(value).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',
     ),
+  )
+}
+
+function readMemory(body: unknown): boolean {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'memory' in body &&
+    body.memory === true
   )
 }
 

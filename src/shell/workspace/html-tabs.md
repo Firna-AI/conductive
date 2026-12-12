@@ -24,8 +24,9 @@ sends no preview request and imports nothing from the Preview tool.
   while the sandbox does not run. A `preview.revoked` event of its ID ends
   it, and each connect gets the kept revokes first.
 - It also ends at its `expiresAt`, by the clock of the app, and while the
-  sandbox is stopped, failed, or archived. A Restart shows Starting and
-  stops no cloud computer, so it ends nothing.
+  sandbox is stopped, failed, or archived.
+  [The files preview](../../previews/README.md#the-files-preview) says
+  what Restart and the automatic restart do to it.
 - An open that answers with a preview that ended changes nothing.
 - The end of the connection of the screen forgets the files preview and
   the open that runs, as `connectPreviews` marks the list of the port
@@ -45,9 +46,9 @@ sends no preview request and imports nothing from the Preview tool.
 - Each start and each end of a running period begins a new period of the
   store, and so does each end of the connection. A new period ends the
   open that runs. A start or an end of a running period keeps the files
-  preview, so a Restart keeps the page that a tab shows. An open belongs
-  to the period in which it started. Its answer in a later period changes
-  nothing, also no failure and no page of the tab.
+  preview, so the automatic restart keeps the page that a tab shows. An
+  open belongs to the period in which it started. Its answer in a later
+  period changes nothing, also no failure and no page of the tab.
 
 ## The page of the tab
 
@@ -71,11 +72,11 @@ sends no preview request and imports nothing from the Preview tool.
   keeps one: the show that runs, or the first show after it. The open
   answers the files preview that lives.
 - While the cloud computer does not run, the hook builds no page from the
-  files preview, also while a Restart keeps it. A tab keeps only the page
-  that it shows when Starting begins, and only while that show runs. Each
-  other tab, also a tab that changes from Source to Preview, and a tab
-  whose show ends, shows the state of the cloud computer until the
-  workspace is ready. The hidden frames of the other tabs stay loaded.
+  files preview, also while the automatic restart keeps it. A tab keeps
+  only the page that it shows when Starting begins, and only while that
+  show runs. Each other tab, also a tab that changes from Source to
+  Preview, and a tab whose show ends, shows the state of the cloud
+  computer until the workspace is ready. The hidden frames of the other tabs stay loaded.
 - While the open runs, the page shows the look of the launch page. Then the
   frame loads the launch address at the path of the file, from
   `previewLaunchUrl`, and the launch page shows the same look.

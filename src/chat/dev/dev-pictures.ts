@@ -87,11 +87,19 @@ function entryOf(path: string): FileEntry {
 
 /**
  * Sets the replies of the screenshots on the fake server, and gives their
- * entries for the tree. The page draws them in the browser, so the fixture
+ * entries for the tree, and the bytes of each screenshot that the fake
+ * holds, by its path. The page draws them in the browser, so the fixture
  * holds no picture bytes.
  */
-export function registerDevShots(server: FakeApiServer): FileEntry[] {
-  registerFile(server, devShots.before, drawCheckout(false), 'image/png')
-  registerFile(server, devShots.after, drawCheckout(true), 'image/png')
-  return Object.values(devShots).map(entryOf)
+export function registerDevShots(server: FakeApiServer): {
+  entries: FileEntry[]
+  bytes: ReadonlyMap<string, Uint8Array>
+} {
+  const bytes = new Map([
+    [devShots.before, drawCheckout(false)],
+    [devShots.after, drawCheckout(true)],
+  ])
+  for (const [path, drawn] of bytes)
+    registerFile(server, path, drawn, 'image/png')
+  return { entries: Object.values(devShots).map(entryOf), bytes }
 }

@@ -2,28 +2,31 @@
 
 - **Severity:** Low. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
-- **Added:** 2026-11-18, from Milestone 1 of the plan `plans/html-file-preview.md` on branch `calummoore/preview-html-file-c42r`.
-- **Location:** `worker/previews/relay.ts:16`, `docs/protocol/port-previews.md:133`, `docs/protocol/terminal-previews-and-desktop.md:146`, `src/marketing/docs/terminal-and-previews.md:205`.
-- **Reason:** The HTML file preview change does not change the relay check, and the right advice depends on a fact about Restart that needs a check in a real cloud computer.
+- **Added:** 2026-11-18, from Milestone 1 of the plan `plans/html-file-preview.md` on branch `calummoore/preview-html-file-c42r`. Updated on 2026-12-09 for the new Restart, on branch `calummoore/instabox-sandbox-provider-2bkv`.
+- **Location:** `worker/previews/relay.ts:16`, `docs/protocol/port-previews.md:158-159`, `docs/protocol/terminal-previews-and-desktop.md:101-105`, `src/marketing/docs/terminal-and-previews.md:311-312`.
+- **Reason:** The relay check is older than the branches that found and updated this item, and the right advice depends on a fact about Restart that needs a check in a real cloud computer.
 
 - **Terms:**
-  - **Preview relay:** the app's own service in each cloud computer, `conductive-preview-relay.service` with its socket. Each preview request goes through it.
-  - **Restart:** the control in the workspace header that downloads the newest release of the cloud computer software, then restarts the agent runner, the preview relay, and the terminal service.
-  - **Build computer:** the admin action that builds the org image, which new workspaces start from.
+  - **Preview relay:** The app's own service in each cloud computer, `conductive-preview-relay.service` with its socket. Each preview request goes through it.
+  - **Restart:** The control in the workspace header. It downloads the newest release of the cloud computer software, stops the whole cloud computer cold, and starts it again.
+  - **Build computer:** The admin action that builds the org image, which new workspaces start from.
 - **Background:**
   - When the preview relay does not run, the Worker refuses each preview with 409 `preview_relay_unavailable`. `worker/previews/relay.ts` gives the message "Previews need newer cloud computer software. Start a new workspace after an admin runs Build computer."
   - `docs/protocol/port-previews.md` says the same: "The user starts a new workspace after an admin runs Build computer."
-  - The public guide `src/marketing/docs/terminal-and-previews.md` says: "If Preview asks for newer software, select **Restart** in the workspace header."
-  - `docs/protocol/restart-the-software.md` says that Restart downloads the newest release and restarts the agent runner and the preview relay.
-  - `image/install.md` says that a release install enables the relay units but starts no stopped service. So a restart of the relay may start a relay that a release installed, but no test shows it.
+  - `docs/protocol/terminal-previews-and-desktop.md` says that a sandbox without the relay gets it with an update of its software.
+  - The public guide `src/marketing/docs/terminal-and-previews.md` says: "If Preview asks for newer software, select **Restart** in the workspace header. A later computer start also applies the update."
+  - Instabox decision 10 A, which Cal chose on 8 December 2026, changed Restart. Before it, Restart restarted only the agent runner, the preview relay, and the terminal service of a running cloud computer. Now Restart ends every program, and the start that follows boots cold and applies the downloaded release. [Restart](../../docs/protocol/restart-the-software.md#restart) states it.
+  - `image/install.md:186-188` says that a release install enables the relay units but starts no stopped service. `image/install.md:192-194` says that it restarts a relay that runs. A cold boot starts each enabled unit. The runner applies a staged release in its pre-start step, after the boot, as `image/README.md` says.
+  - So a relay that was already installed and enabled probably starts at the cold boot of a Restart. A relay that only the release of that Restart installs may stay stopped until the next start. No test or live check shows either case.
 - **Problem:** A member who sees the relay message and reads the guide gets two different steps. One of the two texts is probably wrong.
 - **Impact if no action:** A member may start a new workspace when a Restart would be enough, or press Restart when it cannot help.
 - **Root question:** What must a member do when Preview says that it needs newer cloud computer software?
 - **Options:**
-  - **A.** Check in a real cloud computer without a running relay whether Restart starts the relay. If it does, change the message and `docs/protocol/port-previews.md` to ask for Restart. Effort: Small.
+  - **A.** Check in a real cloud computer without a running relay whether Restart starts the relay. Check both an installed relay that does not run and a release that has no relay yet. If Restart starts it in both cases, change the message and `docs/protocol/port-previews.md` to ask for Restart. If it starts only an installed relay, ask for Restart and say that a new workspace is the step when Restart does not help. If it starts neither, keep the message and change the guide as B says. Effort: Small.
   - **B.** Keep the message, and change the guide sentence so that it names only the missing server list, which Restart fixes. Effort: Small.
 - **Left out:** A Restart button in the message. Restart lives in the workspace header, and the message only names it.
 - **Wider fix:** None, because this is one stale text, not a class of defect.
 - **Previous examples:** None found.
-- **Recommendation:** A. A Restart is faster for the member than a new workspace, and the guide already asks for it.
+- **Related:** `plans/follow-ups/preview-relay-install-docs.md`: the same facts, when the relay runs a new release. Its fix changes `image/install.md` and the public guide too, so make the second change on top of the first. `plans/follow-ups/preview-relay-smoke-test.md` and `plans/follow-ups/preview-port-detection-deployed-smoke.md`: deployed checks of the relay that can run the check of A in the same session.
+- **Recommendation:** A. A Restart is faster for the member than a new workspace, the guide already asks for it, and the cold boot of the new Restart makes it more likely to work.
 - **Action:** ask the user, because A changes the step that `docs/protocol/port-previews.md` states for a cloud computer without a running relay, and no recorded user decision covers that change.

@@ -17,7 +17,7 @@ export const buildResult = defineComponent({
   slug: 'build-result',
   title: 'Build result',
   description:
-    'The result of a build that ended: its length, in green when it succeeded, or in rose with an icon when it failed. A good build also shows the free storage that its image leaves, with the size of the disk. Its own page shows the newest good build of Acme.',
+    'The result of a build: a spinner while it runs, its length in green when it succeeded, or in rose with an icon when it failed. A good build also shows the free storage that its image leaves, with the size of the disk. Its own page shows the newest good build of Acme.',
   relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
@@ -41,12 +41,12 @@ export const buildResult = defineComponent({
   ],
 })
 
-/** The builds of the computer that ended, registered with Mokly. */
+/** The builds of the computer, registered with Mokly. */
 export const buildHistory = defineComponent({
   slug: 'build-history',
   title: 'Build history',
   description:
-    'The builds of the cloud computer that ended, newest first, in a fold with their count: each build with its time and its result, and the free storage of a good build. It shows once a build has ended. Its own page shows the open history of Acme.',
+    'The builds of the cloud computer, newest first, in a fold with their count: each build with its time and its result, and the free storage of a good build. It shows once a build has ended, or while another update runs beside a build that waits for it. Its own page shows the open history of Acme.',
   relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',

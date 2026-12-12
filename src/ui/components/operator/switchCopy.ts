@@ -85,7 +85,7 @@ export function switchQuestion(
 ): readonly string[] {
   return [
     `The switch builds the cloud computer of ${org} again on the ${to} account, with the same repositories and install script. New workspaces start on ${to} when that build succeeds, and on ${from} until then.`,
-    `Existing workspaces stay on ${from}. If the build fails, ${org} stays on ${from}. Only this page shows the build.`,
+    `Existing workspaces stay on ${from}. If the build fails, ${org} stays on ${from}. Members see the build on the Cloud computer tab of ${org}.`,
   ]
 }
 

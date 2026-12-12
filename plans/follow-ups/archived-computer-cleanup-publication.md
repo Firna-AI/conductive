@@ -28,7 +28,7 @@
     - `deleted` after the last day: the title "Removed on <day>", and "It left the list. Its cloud computer is deleted, and the chat is read-only."
   - `unknown`, and a record without `archivedComputer`, keep the reading of `origin/main`: Restore from the legacy `Workspace.restoreUntil` alone. With a null legacy value, the bar says that the cloud computer is deleted. `plans/follow-ups/archived-computer-unknown-outcome.md` owns those words.
   - Before `archivedComputer`, a record with no computer ID said "Its cloud computer is deleted" at once. The `may-exist` stage adds a later change of the bar, and nothing publishes that change.
-  - The Archive section of `docs/protocol/workspace-life.md:151-158` gives two requirements:
+  - The Archive section of `docs/protocol/workspace-life.md:168-175` gives two requirements:
     - "The bar says that the cloud computer is deleted only after the delete. Before that, the bar of a removed workspace says that the cloud computer is being deleted."
     - "An archived workspace can have no kept sandbox while a create or a delete of its cloud computer is still open." Until Restore ends, its bar then promises only its chat history.
   - How an open tab learns of a new record:

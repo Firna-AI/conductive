@@ -63,7 +63,7 @@ step of a build.
   fix then reaches each sandbox with no new workspace and no manual
   install.
 - The program checks for a newer release each time that the agent runner
-  starts, such as at each start of the sandbox. It also checks every 10
+  starts, such as at each cold boot of the sandbox. It also checks every 10
   minutes while the runner runs (idle update decision 2). Reason: the
   check reads one small static file, so a fix reaches a running sandbox
   sooner for almost no cost.
@@ -109,10 +109,10 @@ step of a build.
   Reason: a restart stops each running turn, and each ordinary process
   that an agent started, such as a dev server. A
   [service](services.md#lifetime) keeps running. A member can restart the
-  service with Restart in the workspace header, which then applies the
-  newest download, as
-  [Restart the software](workspace-life.md#restart-the-software) says.
-  The Worker also restarts it by itself for a runner that stays away
+  whole cloud computer with Restart in the workspace header, which then
+  applies the newest download, as
+  [Restart](restart-the-software.md#restart) says. The Worker also
+  restarts the runner service by itself for a runner that stays away
   while a message waits, as
   [Automatic restart](restart-the-software.md#automatic-restart) says.
 - The sandbox keeps the previous release. When the software of a new
@@ -160,7 +160,7 @@ step of a build.
   runner did not read before the install reaches the new release once.
 - The install restarts neither the preview relay nor the terminal service.
   They run the new release from their next start, such as at the next
-  start of the sandbox.
+  cold boot of the sandbox.
 - After a failed install that changed nothing, the runner logs a warning.
   It then connects again on its own release. It does not install at idle
   again until its next start. Reason: the same failure then does not

@@ -137,6 +137,7 @@ export function acme(
     starts: new Map(workspaces.map(startOf)),
     created: new Set(),
     running: new Map(),
+    memory: new Set(),
     repositories: core.repositories.repositories,
     settings: core.settings.settings,
     builds: [core.build],

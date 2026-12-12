@@ -6,6 +6,7 @@ use ts_rs::TS;
 use crate::agents::AgentChoice;
 use crate::api::Timestamp;
 use crate::file_changes::ChangedFile;
+use crate::tool_progress::ToolProgress;
 use crate::wire::{ReadonlyVec, WireTrue};
 
 /// AgentChatEventTurnCompletedState wire values.
@@ -230,6 +231,11 @@ pub struct ToolCall {
     pub omitted_detail_bytes: u64,
     /// state.
     pub state: ToolCallState,
+    /// Progress of the work that the call started, such as a sub-agent.
+    /// Absent for a call with no such work, and from older runners.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub progress: Option<ToolProgress>,
 }
 
 /// A cause other than the end of the agent's reply that finished a turn.

@@ -186,7 +186,7 @@ it('boots the production shell and delivers the durable first message through st
       active.env,
       active.boat.fetch,
       running.providerAccount,
-    ).stop(running.sandboxId),
+    ).stop(running.sandboxId, 'cold'),
   ).toMatchObject({ state: 'archived' })
   await actor().lifecycleStopped()
   expect(await runner.closed).toEqual({

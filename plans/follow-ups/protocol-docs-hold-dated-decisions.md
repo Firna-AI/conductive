@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Large. **Confidence:** Medium. **Harder later:** Yes.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-01, from the finding checks of branch `calummoore/sandbox-concurrency-x8vk`.
-- **Location:** `docs/protocol/`, for example `docs/protocol/stop-and-resume.md` (lines 25, 31-32, 40, and 71) and `docs/protocol/terminal-screen.md:25`.
+- **Location:** `docs/protocol/`, for example `docs/protocol/stop-and-resume.md` (lines 31, 37-38, 46, and 132) and `docs/protocol/terminal-screen.md:25`.
 - **Reason:** the records are in docs that the branch that found the class did not change, and a fix of all of them is a change of its own.
 
 - **Source:** Review. **Category:** Docs or spec.
@@ -12,7 +12,7 @@
   - **Dated record:** a sentence that names who chose an option and on which day, such as "Cal chose this on 20 November 2026".
   - **Decision number:** a short name such as "decision 36" that names one dated record, which the plan or the pull request of its change keeps, as "Decision numbers" in `docs/architecture.md` says.
 - **Background:** The shared `documentation` skill says that a protocol doc keeps each decision in force with its rejected alternative and its reason. It puts the dated record of each decision in the plan of the change, and then in the pull request description. Many protocol docs on `main` still give the name and the day of a choice next to its reason.
-- **Problem:** `grep -E "Cal chose|chose this on|chose .* on [0-9]{1,2} [A-Z][a-z]+" docs/protocol/*.md` finds 53 lines in 30 protocol docs on 2026-12-01. A search for a day, a month name, and a year finds 151 lines in 67 of 177 protocol docs, and some of these can be dated facts that are not decisions, such as `docs/protocol/tokens-and-secrets.md:214`.
+- **Problem:** `grep -E "Cal chose|chose this on|chose .* on [0-9]{1,2} [A-Z][a-z]+" docs/protocol/*.md` finds 53 lines in 30 protocol docs on 2026-12-01. A search for a day, a month name, and a year finds 151 lines in 67 of 177 protocol docs, and some of these can be dated facts that are not decisions, such as `docs/protocol/tokens-and-secrets.md:221`.
 - **Impact if no action:** Readers must tell history from requirements in the same paragraph. New changes copy the pattern, as the first commit of branch `calummoore/sandbox-concurrency-x8vk` did in `docs/protocol/workspace-events.md`.
 - **Root question:** Where does a reader find the reason of a decision in force, and where its dated record?
 - **Options:**

@@ -41,9 +41,10 @@ pub enum MergeQueueWait {
     Token,
     /// A turn in the workspace must end before the queue sends its message.
     ActiveTurn,
-    /// The newest open session needs a login that the queuer can use.
+    /// The queuer has no default login for the agent of the restack model.
     AgentLogin,
-    /// The workspace needs an open session for the queue message.
+    /// The previous Worker waited for an open session. A stored entry can
+    /// still hold this wait.
     OpenSession,
     /// GitHub refused the merge.
     MergeRefused,

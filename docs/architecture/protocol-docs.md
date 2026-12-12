@@ -17,8 +17,14 @@ This page lists each protocol doc and what it covers.
 - [Access and security](../protocol/access-and-security.md): sign-in, the
   gates, the secrets, and the isolation of sandboxes and previews.
   - [Isolation of orgs and sandboxes](../protocol/isolation.md)
-    - [The app's provider keys](../protocol/provider-keys.md): the Boat key
-      and the E2B key.
+    - [The app's provider keys](../protocol/provider-keys.md): the Boat
+      key, the E2B key, and the Instabox key.
+    - [What a sandbox holds](../protocol/what-a-sandbox-holds.md): the
+      secrets of a start, the saved snapshots, the memory that a memory
+      stop keeps, and the GitHub access of a sandbox.
+    - [What the workspace tools reach](../protocol/workspace-tool-reach.md):
+      the reach of the workspace tools of a sandbox across the workspaces
+      of its org, and the risks of that reach.
     - [Version pins](../protocol/version-pins.md): the runner version that
       a workspace accepts, the version pin, and the risks of the turn
       token in a sandbox.
@@ -198,6 +204,9 @@ This page lists each protocol doc and what it covers.
   Account settings, its counts of the person signed in, and its reads.
 - [Org image](../protocol/org-image.md): the org image, its builds and its
   refreshes, and the first build of a new org.
+  - [Base image](../protocol/base-image.md): the operating system and the
+    software of each sandbox before the install script runs, and the
+    saved snapshot that is the base image on Instabox.
   - [Repository changes of the org image](../protocol/org-image-repositories.md):
     the waiting and the removed repositories, the adds and the removals of
     an admin, their builds, and the repository notice.

@@ -79,8 +79,10 @@ the pages of the waitlist, the child pages of `app/orgs/suspended`, and the
 operator section. Its linked page
 [the pull request bar](catalogue-bar.md) gives `app/banner` and its child
 pages. Its linked page [New workspace](catalogue-new-workspace.md) gives
-`app/new-workspace/start-branch` and its child pages. The [chat and automations](catalogue-chat-and-automations.md) page gives
-the child pages and flows of `app/chat` and `app/automations`. The
+`app/new-workspace/start-branch` and its child pages. The [chat](catalogue-chat.md) page gives
+the child pages and flows of `app/chat`. The
+[automations](catalogue-automations.md) page gives the child pages and
+flows of `app/automations`. The
 [workspace links, file and skill mentions, and tools](catalogue-workspace-tools.md)
 page gives the child pages and flows of `app/workspace-links`,
 `app/file-mentions`, `app/skill-mentions`, and `app/tools`.
@@ -111,7 +113,9 @@ text of the message box. `app/attachments/drop` shows a drop of files into
 the text, a dropped folder that attaches as its zip, and a folder that the
 browser cannot read, which the box does not attach.
 `app/attachments/open` shows the temporary tab that a press on a sent chip
-opens, with the picture of the screenshot. The other child pages show a
+opens, with the picture of the screenshot. `app/attachments/stored-copy`
+shows the stored picture of the screenshot that a press on its chip opens
+while the cloud computer does not run, also in an archived workspace. The other child pages show a
 failed upload, a file over 1 GB, the sent message, and the files of a
 queued first message. `app/attachments/missing` shows a Try again that
 failed, because a file of its message is no longer in the cloud computer.
@@ -121,8 +125,9 @@ shows an SVG file as a picture and as its source. The flow `user-flows/drop-a-fi
 from the drop of a screenshot, through Send, to its file tab.
 `app/file-mentions/answers` shows a screenshot of the agent as a small
 picture in its answer, and its child pages show the picture while it
-loads, the link while the cloud computer is stopped, the pictures in the
-work of a turn, and the picture of an SVG file.
+loads, the stored picture while the cloud computer is stopped and in an
+archived workspace, the stored picture that a press on it opens then, the
+pictures in the work of a turn, and the picture of an SVG file.
 
 `app/new-workspace/files` shows the same chips in the first message of a
 new workspace, before the workspace exists. `app/new-workspace/dialog/files`
@@ -158,7 +163,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, and `src/skillPaths.ts` for the skill tab |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/restartPaths.ts` for Restart in the header state menu, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/skillPaths.ts` for the skill tab, and `src/storedPicturePaths.ts` for the stored pictures of chat pictures |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |
@@ -207,7 +212,11 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
   `src/screens/serviceState.ts` holds the services of the Preview tool and
   what lies open over them, which `src/screens/workspaceServices.tsx`
   draws. The pages of the services start from `servicesWorkspace` in
-  `src/screens/servicesWorkspace.ts`. `src/screens/queueBarStates.ts`
+  `src/screens/servicesWorkspace.ts`. `src/screens/stopState.ts` holds how
+  the cloud computer last stopped: a stop that ended every program, a stop
+  that kept the running programs in memory, or Restart in the header state
+  menu. The
+  stopped bar and the steps of the next start read it. `src/screens/queueBarStates.ts`
   holds the merge queue of the open workspace, and
   `src/screens/queueStates.tsx` the merge queues of the list, from the
   queues of `src/screens/queueSpecs.ts`.

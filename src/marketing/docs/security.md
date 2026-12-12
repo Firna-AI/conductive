@@ -45,7 +45,7 @@ A wake that joins a running turn keeps that turn's sender.
 | Merge from the pull request bar | The GitHub account of the member who selects Merge |
 | Automatic merge from the queue | The GitHub account of the member who added the last pull request that the queue asks GitHub to merge |
 | Cleanup of the queue's GitHub stack | The creator's GitHub account, then the member whose action caused the entry to leave, then the workspace owner |
-| Agent message sent by the merge queue | The member who added the pull request, under the session's login rules |
+| Agent message sent by the merge queue | The member who added the pull request, in a new session that the queue starts for that member |
 | Ready for review from the pull request bar | The GitHub account of the member who selects Ready for review |
 | Mark a draft ready when adding it to the queue | The GitHub account of the member who adds it |
 | Continue's repository fetch | The GitHub account of the member who selects Continue |
@@ -57,6 +57,7 @@ A wake that joins a running turn keeps that turn's sender.
 | A request to run a Mac command | The turn sender's connected Mac |
 | An answer to a request for a secret | Any member who sees the session |
 | Session created through agent tools | The calling turn's sender, as the session starter |
+| Session created by the merge queue | The member who added the pull request, as the session starter |
 | Message sent through agent tools | The calling turn's sender, under the receiving session's login rules |
 | Other changes through workspace tools | The calling turn's sender, under that member's app rights |
 
@@ -239,9 +240,9 @@ Use the provider's controls to revoke exposed logins or tokens.
 Archive stops its cloud computer and ends that workspace's connection access.
 It also revokes that workspace's token, including copies used to read other chats.
 The cloud computer keeps its disk files for 14 days.
-Those files can still hold copied credentials during that window.
+Those files can still hold copied credentials during that window, and so can the memory that an earlier stop kept.
 Restore leaves the computer stopped.
-Its next resume gives it a new workspace token.
+Its next resume starts the computer fresh and gives it a new workspace token.
 Archive and Restore do not revoke logins or GitHub tokens already copied elsewhere.
 
 - [Replace an agent login](/docs/agent-logins#replace-or-remove-a-login)
@@ -275,11 +276,14 @@ It also hides them in server and service details and service logs in **Preview**
 The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
 It starts on for a new variable.
 Conductive hides these values before shortening program names, folders, and service details for display.
-Values and marks changed in settings apply at the computer's next start.
+Changed values reach the programs that start after the computer's next start or resume.
+Programs that kept running keep their old values.
+A changed mark applies at the next start or resume.
+A value that was secret at an earlier start stays hidden until a stop ends every program.
 Earlier chat and logs keep their text.
 
 Changed or encoded values can still appear.
-File content, pictures in agent replies, diff content, downloaded files and folders, and Terminal do not hide secret values.
+File content, pictures in the chat, diff content, downloaded files and folders, and Terminal do not hide secret values.
 Some displayed path labels hide values, but the browser still receives real file paths.
 Merge queue controls and prompts hide these values in branch labels.
 Queue prompts use pull request numbers and commits in Git commands.
@@ -289,7 +293,7 @@ Queue prompts use pull request numbers and commits in Git commands.
 ## Understand services
 
 A service is a named program that runs outside an agent turn.
-It uses the org environment values installed at this computer start, plus values supplied for that service.
+It uses the org environment values that the computer had when the service started, plus values supplied for that service.
 It does not inherit the agent's credentials, turn context, or secrets added to an approved command.
 Services run as the same computer user as the other programs.
 Their code can still read available files and credentials, including those of later turns.
@@ -306,7 +310,7 @@ A service can link to its originating session, or show **Local command**.
 This context does not prove which person started it and gives no control rights.
 
 - [Run and manage services](/docs/terminal-and-previews#run-a-server-as-a-service)
-- [Understand Restart access](/docs/workspaces#restart-the-software)
+- [Understand Restart access](/docs/workspaces#restart-the-cloud-computer)
 
 ## Understand secrets
 
@@ -337,7 +341,11 @@ Programs and members with terminal access can read it then.
 A command can also write it to a file.
 During a turn, a program on the computer can run its own command with each secret that the session may use.
 Conductive hides exact copies of a value in the command's output and in the text of the chat.
-Pictures in agent replies do not hide values.
+Pictures in the chat do not hide values.
+Conductive keeps a stored picture of each picture in the chat, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
+A screenshot that shows a value, such as a page with a key, keeps that value in its stored picture.
+Every member who can read the chat can see it until the workspace is removed.
+Scheduled cleanup then deletes the stored picture.
 Changed or encoded values can still appear, also to the agent and its model provider.
 
 - [Add secrets for agents](/docs/cloud-computer#add-secrets-for-agents)
@@ -424,8 +432,11 @@ Keep the app open and retry if a permission change takes effect but cannot save.
 
 A normal computer stop keeps its files and sessions.
 The chat stays readable while the computer is stopped.
-The stop ends all services and discards their saved commands, settings, and logs.
-Services do not restart themselves after a resume.
+It also shows its stored pictures then.
+On some cloud computers, a stop after a time without use can also keep the running programs and services.
+A stop that ends every program ends all services and discards their saved commands, settings, and logs.
+**Restart** in the workspace header does the same.
+Services do not restart themselves after such a stop.
 
 Archive stops the computer and keeps it and its files for 14 days.
 Its chat stays read-only, with no file lists or tools.
@@ -434,6 +445,7 @@ Restore returns the workspace stopped.
 
 Restore ends after 14 days.
 Conductive then deletes the computer and its files.
+The stored pictures of its chat become unavailable, and scheduled cleanup deletes them later.
 The workspace leaves **Archived**, the command palette, and the workspace counts of the org.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.

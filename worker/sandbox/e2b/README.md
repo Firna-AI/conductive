@@ -34,9 +34,14 @@ Provider response domains and URLs never select a credential destination.
 The fixed control routes cover create, detail, delete, pause, connect, timeout,
 sandbox inventory, snapshot create, snapshot inventory, and template delete.
 The client sends `X-API-Key` only to the configured control origin.
-Create sets private traffic and filesystem-only timeout pause.
+Create sets private traffic and a timeout pause that keeps memory, as the idle stop does.
 It disables traffic-triggered resume and sends no workspace env values in provider configuration.
-Explicit resume requests a disk boot. Ordinary reads never wake a paused sandbox.
+A `cold` stop pauses with `memory: false`, and a `memory` stop with `memory: true`.
+A `cold` resume connects with `memory: false`, a disk boot.
+E2B reports a memory pause as `pauseMode: "full"`. A `memory` resume reads the sandbox first, and connects
+with `memory: true` only after such a pause, so a sandbox paused without memory boots from the disk.
+Ordinary reads never wake a paused sandbox.
+No E2B key was available for a live check of the memory pause and its resume.
 
 A D1 claim precedes each possible allocation or snapshot capture.
 An ambiguous outcome uses account and request metadata to recover its identity.
@@ -97,7 +102,8 @@ Canceling a detached Start stream does not stop the supervisor.
 
 Waiting commands get 600 seconds. Timeout kills the child process group and records its outcome.
 Detached commands have no command deadline. Their startup request keeps the 30-second transport deadline.
-Status reads use saved byte offsets with bounded Range requests.
+Status reads use saved byte offsets with bounded Range requests from the
+[shared machine layer](../machine/README.md).
 A partial UTF-8 suffix stays at its byte offset until a later poll completes it.
 A missing job or a dead/reused supervisor without final status becomes `lost`.
 Malformed final status fails safely.
@@ -155,7 +161,7 @@ Unknown provider text is omitted. Only stable machine codes enter typed errors.
 Run `npm run test -- worker/sandbox/e2b worker/sandbox/provider-contract.test.ts` with Node 24.
 The shared contracts cover lifecycle, snapshots, commands, files, ports, and errors on both providers.
 Wire tests use [FakeE2b](../../test-support/fake-e2b.ts) and real local D1.
-Runtime tests execute the shipped supervisor and env helpers in `.context/`.
+Runtime tests execute the shipped supervisor, env, and file write helpers in a temporary folder of the test run.
 They fake timeout outcomes instead of sleeping or asserting elapsed time.
 Real E2B boot, tmpfs, private ingress, and filesystem-only snapshot checks need provider access.
 
@@ -163,10 +169,10 @@ Real E2B boot, tmpfs, private ingress, and filesystem-only snapshot checks need 
 
 - [client.ts](client.ts) composes the provider methods and internal cleanup context.
 - [control.ts](control.ts), [envd.ts](envd.ts), and [connect.ts](connect.ts) own fixed-origin requests and bounded wire parsing.
-- [allocation.ts](allocation.ts) and [allocation-cleanup.ts](allocation-cleanup.ts) separate active starts from identity recovery.
+- [allocation.ts](allocation.ts) and [allocation-cleanup.ts](allocation-cleanup.ts) own E2B allocation claims and identity-only cleanup. The shared [recovery helper](../machine/recovery.ts) resolves a lost machine identity.
 - [snapshots.ts](snapshots.ts) maps names, recovers saves, and deletes snapshots.
-- [commands.ts](commands.ts), [command-status.ts](command-status.ts), and [command-supervisor.py](command-supervisor.py) own job lifetime and byte offsets.
-- [environment.ts](environment.ts) and [environment.py](environment.py) stage protected env files and preview metadata.
-- [files.ts](files.ts) and [file-content.ts](file-content.ts) own bounded file transfers.
+- [commands.ts](commands.ts) adapts envd to the shared [command supervisor](../machine/commands.ts).
+- [environment.ts](environment.ts) adapts envd to the shared [environment writer](../machine/environment.ts).
+- [files.ts](files.ts) owns E2B file writes and adapts envd to the shared [bounded file readers](../machine/files.ts).
 - [file-write-body.ts](file-write-body.ts) counts the streamed octets of a file write.
-- [ports.ts](ports.ts) owns private port credentials and TCP alias registration.
+- [ports.ts](ports.ts) adapts E2B credentials and routes to the shared [port relay helper](../machine/ports.ts).

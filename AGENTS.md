@@ -2,7 +2,7 @@
 
 This repository builds Conductive, a coding tool at
 `conductive.build`. Each workspace has its own cloud computer, a sandbox on
-Boat or E2B, where agents powered by Claude and Codex work, and one branch
+Boat, E2B, or Instabox, where agents powered by Claude and Codex work, and one branch
 at a time. It can hold one task after another. The requirements live in
 `docs/architecture.md` and `docs/protocol/`, and the Mokly mockup catalogue
 lives in `docs/mockups/`, in TypeScript and React with `@firna/ui`. The root
@@ -67,8 +67,8 @@ Run each command from the repository root, with Node 24 from `.nvmrc`.
 - Build preview: `npm run preview`. It serves the built app and the local
   Worker at `http://127.0.0.1:5174`. The mockup preview uses port 4173.
 - Targeted tests: `npm run test -- worker/app.test.ts`. Vitest runs the
-  Worker tests in Node, with local D1 and fake GitHub, Boat, and E2B servers.
-  Tests live beside the code as `*.test.ts`.
+  Worker tests in Node, with local D1 and fake servers for GitHub and each
+  sandbox provider. Tests live beside the code as `*.test.ts`.
 - Typecheck: `npm run typecheck`. It generates the Worker binding and
   runtime types under `.wrangler/`, then checks the app, Worker, and tools.
   It checks Worker production code without Node types and tests with them.
@@ -165,10 +165,9 @@ deployment at `conductive.build`. It does not wait for CI, as
 
 The Linux jobs run on the GitHub-hosted `ubuntu-24.04` runner. The Apple
 silicon Mac jobs, the Mac app checks and the signing jobs, run on the
-[Blacksmith](https://docs.blacksmith.sh/blacksmith-runners/overview) runner
-`blacksmith-6vcpu-macos-15`. The Intel Mac check uses the GitHub-hosted
-`macos-15-intel` runner, because Blacksmith has no Intel Macs. Keep the
-Apple silicon Mac jobs on Blacksmith.
+[InstaBox CI](https://instabox.sh/docs/ci.md) runner `instabox-macos`. The
+Intel Mac check uses the GitHub-hosted `macos-15-intel` runner, because
+InstaBox has no Intel Macs. Keep the Apple silicon Mac jobs on InstaBox.
 
 - Agent merges: off
 
@@ -188,7 +187,8 @@ Apple silicon Mac jobs on Blacksmith.
   Write "agents powered by Claude and Codex", as
   [Names in the product](docs/protocol/agents-and-sessions.md#names-in-the-product)
   says.
-- Never name a sandbox provider, such as Boat or E2B, in user-facing text:
+- Never name a sandbox provider, such as Boat, E2B, or Instabox, in
+  user-facing text:
   the app, the Mac app, the marketing site, Get started, and the legal
   pages. Write "cloud computer" or "sandbox", as
   [The provider](docs/protocol/workspaces-and-sandboxes.md#the-provider)

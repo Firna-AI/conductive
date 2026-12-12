@@ -26,7 +26,7 @@ interface WorkspaceOperationOptions {
   workspaceId(): string | null
   bind(id: string): void
   publish(events: readonly WorkspaceEventEnvelope[]): void
-  closeRunner(workspaceId: string): Promise<void>
+  closeRunner(workspaceId: string, memory?: boolean): Promise<void>
   closeRunnerAfterRestartFailure(): void
   flushRunner(): Promise<void>
 }
@@ -108,7 +108,7 @@ export class WorkspaceOperations {
     bind(first.workspaceId)
     const identity = await firstMessageIdentity(env, first.workspaceId)
     const sender = requireFirstMessage(identity, first)
-    return store.change(
+    const accepted = await store.change(
       first.workspaceId,
       async (transaction) => {
         const message = await admitFirstMessage(
@@ -123,17 +123,26 @@ export class WorkspaceOperations {
       },
       publish,
     )
+    dependencies.waitUntil(
+      dependencies.copyAttachedPictures(
+        first.workspaceId,
+        accepted.attachments,
+      ),
+    )
+    return accepted
   }
 
+  /** `memory`: the stop kept the running programs, so the services stay. */
   async stop(
     workspaceId: string,
     keepQueued?: boolean,
     restartFailed?: boolean,
+    memory?: boolean,
   ): Promise<void> {
     const { store, bind, publish, closeRunner, dependencies } = this.options
     bind(workspaceId)
     if (restartFailed) this.options.closeRunnerAfterRestartFailure()
-    else await closeRunner(workspaceId)
+    else await closeRunner(workspaceId, memory)
     await store.change(
       workspaceId,
       async (transaction) => {

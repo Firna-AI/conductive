@@ -39,7 +39,7 @@
   fonts. Its [README](../src/ui/README.md) gives the rules.
 - `src/shared/`: the browser API contracts, route paths, and runner message types.
 - `src/test-support/`: the fake API, recorded chat and file events, and terminal fake.
-- `worker/test-support/`: local D1, fake GitHub, Boat, and E2B servers, and runner fakes.
+- `worker/test-support/`: local D1, fake servers for GitHub and each sandbox provider, and runner fakes.
 - `migrations/`: the D1 schema migrations.
 - `desktop/`: the Mac app, an Electron package of its own. Its
   [README](../desktop/README.md) gives its key code.

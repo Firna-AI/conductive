@@ -85,7 +85,13 @@
   white-space: nowrap;
 }
 
+/*
+ * The target keeps the width of its first characters, which `CallTarget`
+ * gives in `ch` of its monospace font. So a short target, such as `Agent`,
+ * stays whole on a phone.
+ */
 .target {
+  min-width: var(--target-whole, 0);
   font-family: var(--ui-font-mono);
 }
 

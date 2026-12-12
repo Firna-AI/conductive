@@ -111,7 +111,9 @@ impl Session {
         }
         match event {
             ProviderEvent::Tool { tool }
-                if tool.state == ToolCallState::Running && !turn.waiting.is_empty() =>
+                if tool.state == ToolCallState::Running
+                    && tool.progress.is_none()
+                    && !turn.waiting.is_empty() =>
             {
                 if let Some(helper) = &turn.helper {
                     turn.control.run(helper.interrupt()).await?;
@@ -176,6 +178,7 @@ impl Session {
                 Disposition::Finish
             };
             if disposition == Disposition::Wait {
+                turn.output.mark_background();
                 return Ok(());
             }
             return self
@@ -189,7 +192,8 @@ impl Session {
                 ))
                 .await;
         };
-        let events = turn.output.finish(ToolCallState::Stopped);
+        let now = self.dependencies.clock.now().unwrap_or(turn.started_at);
+        let events = turn.output.finish(ToolCallState::Stopped, now);
         if let Some(background) = &mut turn.background {
             background.restart();
         }

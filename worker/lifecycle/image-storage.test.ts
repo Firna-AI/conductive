@@ -5,7 +5,11 @@ import { SOFTWARE } from './backend-test-support'
 import { setupBackendTests } from './backend-test-hooks'
 import { readBuild, readBuildHistory } from './build-data'
 import { startImageBuild } from './image-builds'
-import { STORAGE_COMMAND, readImageStorage } from './image-storage'
+import {
+  STORAGE_COMMAND,
+  measureImageStorage,
+  readImageStorage,
+} from './image-storage'
 import { SECONDARY_IMAGE_ACCOUNT } from './org-image-account-test-support'
 import { finishImageBuild as finish } from './image-test-support'
 
@@ -191,4 +195,35 @@ it.each([
   [' 100  50  40\n', { totalBytes: 100, usedBytes: 50, freeBytes: 40 }],
 ])('reads the df line %j', (stdout, storage) => {
   expect(readImageStorage(stdout)).toEqual(storage)
+})
+
+it('measures the disk that holds the home folder, which is /data on Instabox', async () => {
+  // The figures of each disk, as df prints them on a live Instabox machine.
+  const disks: Record<string, string> = {
+    '/': '83955703808 7447523328 72507670528\n',
+    '/data': '57940492288 18874368 57921617920\n',
+  }
+  const provider = {
+    runCommand: async (_id: string, command: string) => {
+      const disk = / -- (\S+) \|/.exec(command)?.[1] ?? ''
+      return {
+        exitCode: disk in disks ? 0 : 1,
+        stdout: disks[disk] ?? '',
+        stderr: '',
+        timedOut: false,
+      }
+    },
+  }
+  expect(
+    await measureImageStorage(provider, 'sandbox-one', 'instabox'),
+  ).toEqual({
+    totalBytes: 57_940_492_288,
+    usedBytes: 18_874_368,
+    freeBytes: 57_921_617_920,
+  })
+  expect(await measureImageStorage(provider, 'sandbox-one', 'e2b')).toEqual({
+    totalBytes: 83_955_703_808,
+    usedBytes: 7_447_523_328,
+    freeBytes: 72_507_670_528,
+  })
 })

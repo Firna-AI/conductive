@@ -112,6 +112,7 @@ function KeptChat(props: {
         copy={services}
         host={props.host}
         mentions={files.mentions}
+        pictures={files.pictures}
         onConnectAgent={(agent) => go(routes.account(agent))}
         onOpenDiff={files.onOpenDiff}
         onOpenPage={go}

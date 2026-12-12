@@ -102,7 +102,7 @@ it('indexes legacy history before an append and removes replaced tree chunks', a
     ),
   ).toEqual([])
 })
-it('keeps final answers and tool states with the newest tree without dropping live events', async () => {
+it('keeps final answers and tool states with their progress and the newest tree without dropping live events', async () => {
   const { storage } = await nativeChatStore()
   const store = new ChatStore(storage, () => 25)
   const context = { sessionId: 'session', turnId: 'turn' }
@@ -113,10 +113,25 @@ it('keeps final answers and tool states with the newest tree without dropping li
     detail: null,
     omittedDetailBytes: 0,
   }
+  const progress = (steps: number, endedAt: number | null) => ({
+    steps,
+    activity: endedAt === null ? `Step ${steps}` : null,
+    startedAt: 20,
+    endedAt,
+  })
   const inputs: WorkspaceEvent[] = [
     { type: 'files.snapshot', tree: { revision: 1, entries: [] } },
     { ...context, type: 'assistant.delta', messageId: 'answer', text: 'Part' },
-    { ...context, type: 'tool.updated', tool: { ...tool, state: 'running' } },
+    {
+      ...context,
+      type: 'tool.updated',
+      tool: { ...tool, state: 'running', progress: progress(0, null) },
+    },
+    {
+      ...context,
+      type: 'tool.updated',
+      tool: { ...tool, state: 'running', progress: progress(5, null) },
+    },
     {
       ...context,
       type: 'assistant.completed',
@@ -125,13 +140,26 @@ it('keeps final answers and tool states with the newest tree without dropping li
       userMessageIds: [],
     },
     { ...context, type: 'assistant.delta', messageId: 'answer', text: 'Later' },
-    { ...context, type: 'tool.updated', tool: { ...tool, state: 'done' } },
-    { ...context, type: 'tool.updated', tool: { ...tool, state: 'failed' } },
+    {
+      ...context,
+      type: 'tool.updated',
+      tool: { ...tool, state: 'done', progress: progress(9, 30) },
+    },
+    {
+      ...context,
+      type: 'tool.updated',
+      tool: { ...tool, state: 'failed', progress: progress(12, 40) },
+    },
     { ...context, type: 'assistant.delta', messageId: 'open', text: 'Keep' },
     {
       ...context,
       type: 'tool.updated',
-      tool: { ...tool, id: 'open-tool', state: 'running' },
+      tool: {
+        ...tool,
+        id: 'open-tool',
+        state: 'running',
+        progress: progress(4, null),
+      },
     },
     { type: 'files.snapshot', tree: { revision: 2, entries: [] } },
   ]
@@ -142,24 +170,24 @@ it('keeps final answers and tool states with the newest tree without dropping li
       (transaction) => transaction.emit(event),
       (events) => published.push(...events.map((entry) => entry.eventNumber)),
     )
-  expect(published).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  expect(published).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   const history = await store.read('workspace', (view) => view.history(0))
-  expect(history.throughEventNumber).toBe(10)
+  expect(history.throughEventNumber).toBe(11)
   expect(history.events.map((entry) => entry.eventNumber)).toEqual([
-    2, 3, 4, 5, 7, 8, 9, 10,
+    2, 3, 5, 6, 8, 9, 10, 11,
   ])
   expect(history.events.map((entry) => entry.event)).toEqual([
     { ...inputs[1], text: '' },
-    inputs[2],
-    inputs[3],
+    { ...context, type: 'tool.updated', tool: { ...tool, state: 'running' } },
     inputs[4],
-    inputs[6],
+    inputs[5],
     inputs[7],
     inputs[8],
     inputs[9],
+    inputs[10],
   ])
   const resumed = await store.read('workspace', (view) => view.history(2))
   expect(resumed.events.map((entry) => entry.eventNumber)).toEqual([
-    3, 4, 5, 7, 8, 9, 10,
+    3, 5, 6, 8, 9, 10, 11,
   ])
 })

@@ -5,6 +5,7 @@ import {
   firstFavourites,
   type AccountResponse,
   type SaveAgentLoginResponse,
+  type SetMergeQueueModelResponse,
   type SetNewWorkspaceViewResponse,
   type SetFavouritesResponse,
 } from '../../src/shared/account'
@@ -28,7 +29,7 @@ import { encrypt } from '../security/crypto'
 import type { RequestContext } from '../security/gate'
 import {
   accountDefault,
-  accountFavourites,
+  accountFavouriteList,
   accountLogins,
   accountNewWorkspaceView,
   removeAccountLogin,
@@ -44,9 +45,12 @@ import { endpointModelsRoute } from './endpoint-models'
 import { githubInstallUrl } from './feature-github'
 import { getStartedData } from './get-started-data'
 import {
+  accountMergeQueueChoice,
+  saveAccountMergeQueueChoice,
+} from './merge-queue-model-data'
+import {
   configuredDefaultChoice,
   configuredModels,
-  configuredStartingFavourites,
   modelChoice,
 } from './models'
 import { accountShortcuts, saveAccountShortcuts } from './shortcuts-data'
@@ -72,9 +76,8 @@ export async function bootRoute(
         defaultChoice:
           (await accountDefault(env.DB, userId)) ??
           configuredDefaultChoice(env),
-        favourites:
-          (await accountFavourites(env.DB, userId)) ??
-          configuredStartingFavourites(env),
+        mergeQueueChoice: await accountMergeQueueChoice(env.DB, userId),
+        favourites: await accountFavouriteList(env, userId),
         agentLogins: await accountLogins(env.DB, userId, () =>
           configuredModels(env),
         ),
@@ -94,6 +97,19 @@ export async function bootRoute(
     const selected = modelChoice(env, choice(context.body?.choice))
     await saveAccountDefault(env.DB, userId, selected, dependencies.now())
     return Response.json({ choice: selected })
+  }
+  if (path === ACCOUNT_PATHS.mergeQueueModel && request.method === 'PUT') {
+    const input = context.body?.choice
+    const selected = input === null ? null : modelChoice(env, choice(input))
+    await saveAccountMergeQueueChoice(
+      env.DB,
+      userId,
+      selected,
+      dependencies.now(),
+    )
+    return Response.json({
+      choice: selected,
+    } satisfies SetMergeQueueModelResponse)
   }
   if (path === ACCOUNT_PATHS.favourites && request.method === 'PUT') {
     const input = context.body?.favourites

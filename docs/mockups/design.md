@@ -1,7 +1,9 @@
 # The design
 
 The [mockups README](README.md) gives the commands, the folder layout,
-how a screen is built, and links to the other pages.
+how a screen is built, and links to the other pages. An instabox decision
+is a decision of the change that adds Instabox as the third sandbox
+provider.
 
 The design is Graphite: dark-first, with near-black surfaces, cool greys, and
 one bright sky accent for what is active, such as the selected rail item,
@@ -429,18 +431,24 @@ sessions as tabs above the chat, and four tabs at the bottom.
   passed its limit names that limit, as
   `app/org-settings/cloud-computer/build-failed/time-limit`,
   `app/shell/error/time-limit`, and `app/new-workspace/time-limit` show.
-- Members do not see the switch build of an operator, from switch decision
-  2 D. A Build computer or Try again of an admin during that build waits
-  until it ends. The Cloud computer tab shows such a build as a build that
-  runs, because the tab and older copies of the Mac app know no state for
-  a wait. Its time counts from Build computer, and the first line of its
-  log says "Waiting for another update of the cloud computer to finish", as
-  `app/org-settings/cloud-computer/building/waiting` shows. A build that an
-  operator ended for a switch, from switch decision 3 D, shows as a failed
-  build with Try again and the saved message "Another update of the cloud
-  computer stopped this build. Try again.", as
-  `app/org-settings/cloud-computer/build-failed/ended` shows. Neither text
-  names the switch or a provider.
+- Members see the switch build of an operator as any build, from switch
+  decision 5 A. The card shows the newest build. A build of an admin during the switch build, such as after
+  Done adds a repository, waits until it ends, and the history lists the
+  switch build as a build that runs. The Cloud computer tab shows the
+  waiting build as a build that runs, because the tab and older copies of
+  the Mac app know no state for a wait. Its time counts from its request,
+  and the first line of its log says "Waiting for another update of the
+  cloud computer to finish", as
+  `app/org-settings/cloud-computer/building/waiting` shows.
+- A build that an operator ended for a switch, from switch decision 3 D,
+  fails with the saved message "Another update of the cloud computer
+  stopped this build. Try again." The switch build then runs on the card,
+  and the history lists the ended build as failed, as
+  `app/org-settings/cloud-computer/building/switching` shows. In an org
+  with no good build, no switch build follows, so the card shows the ended
+  build with its message and Try again, as
+  `app/org-settings/cloud-computer/build-failed/ended` shows. No text names
+  the switch or a provider.
 - The install script and the startup script show as code, with line
   numbers and the shell colours of a file tab. `CodeField` in
   `src/files/code/CodeField.tsx` of the repository draws the field of an
@@ -451,6 +459,15 @@ sessions as tabs above the chat, and four tabs at the bottom.
   wraps beside its number. Tab and Shift+Tab indent and outdent, Enter
   keeps the indent, and Escape, then Tab, moves the focus on. A screen
   reader reads these keys with the field.
+- The startup script says that it runs in the cloud computer of each
+  workspace when it starts or resumes, unless its programs still run. The
+  note under the env vars says that changes reach programs that start after
+  the next start or resume, and that programs that kept running keep their
+  old values (instabox decision 12 B), as
+  `app/org-settings/cloud-computer` shows to an admin and
+  `app/org-settings/cloud-computer/member` to a member. The words live in
+  [`envVarCopy.ts`](../../src/ui/components/settings/envVarCopy.ts), which
+  the app shares.
 - A new org has no image until its first build succeeds. Until then New
   workspace keeps Send off under a notice with the state of that build, as
   `app/new-workspace/first-build` shows. A notice of work that runs, such

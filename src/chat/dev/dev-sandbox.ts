@@ -176,6 +176,15 @@ export function failStart(backend: DevBackend): void {
 }
 
 /**
+ * Archive: the turns end, and the chat turns read-only, with its stored
+ * pictures and no files of the workspace.
+ */
+export function archiveWorkspace(backend: DevBackend): void {
+  stopSandbox(backend)
+  setState(backend, 'archived')
+}
+
+/**
  * The fake starts every new workspace. The page gives it the state of its
  * address, as it gives the state to the other workspace, so that the first
  * turn of a new workspace can show a ready sandbox.

@@ -4,12 +4,13 @@ import { suspendedUserError } from '../data/user-access'
 import type { MaskedStartLog } from './masked-start-log'
 import type { WorkspaceStartResult } from './start-types'
 
+/** The words of a failed start that has no words of its own. */
+export const WORKSPACE_START_FAILED =
+  'The cloud computer could not start. Try again.'
+
 export class WorkspaceStartError extends HttpError {
   readonly log: MaskedStartLog | null
-  constructor(
-    log: MaskedStartLog | null,
-    message = 'The cloud computer could not start. Try again.',
-  ) {
+  constructor(log: MaskedStartLog | null, message = WORKSPACE_START_FAILED) {
     super(502, 'workspace_start_failed', message)
     this.log = log
   }

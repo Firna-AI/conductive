@@ -15,5 +15,6 @@
 - **Needs:** The merged and deployed change, and a workspace on `conductive.build`.
 - **Related:**
   - `plans/follow-ups/screenshots-in-answers-deployed-smoke-test.md` checks the same chat picture path on the deployment, so both checks can run in one session.
+  - `plans/follow-ups/stored-pictures-smoke-test.md` checks stored chat pictures on the deployment. They also draw as `data:` addresses, so its console check meets the same `img-src` rule.
   - `plans/follow-ups/non-utf8-text-files-show-as-binary.md`: an SVG file that is not UTF-8 shows as binary under Source, so the task uses a UTF-8 file.
 - **Done when:** Each check of the task passed on `conductive.build`, or a new follow-up item records the failure.

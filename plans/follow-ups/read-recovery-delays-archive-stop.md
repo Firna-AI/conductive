@@ -15,7 +15,7 @@
   - Since the new tab state reads change, the workspace GET and the Files tree and changes reads wait for the read-state recovery when the stored read state is not complete. That is once for each older workspace after the deploy, and again after a write of a previous Worker.
   - The read holds its chat queue task and waits through `turn.outside`, so the recovery pages and other chat tasks can run between pages.
   - Archive defers the stop of a running cloud computer while `hasOutsideTurns` is true. That guard protects a cloud computer call in flight, such as the start guard (`worker/lifecycle/start-guard.ts:44-46` through `start-run-timer.ts:96`) and automatic restart (`worker/lifecycle/automatic-restart.ts:117-127`). Commit `a82236777` added it for "Repeated Archive lets a cancelled resume win".
-  - `docs/protocol/workspace-life.md` (~:119) requires Archive to stop a running computer at once.
+  - `docs/protocol/workspace-life.md` (:136-137) requires Archive to stop a running computer at once.
 - **Problem:**
   - Archive stop: an Archive that runs between two recovery pages records the archive, but it defers the stop of the cloud computer until the waiting read returns to the queue. So the delay is the time of the remaining recovery pages. No Archive latency was measured. For scale only: the local stress proof of 24 November 2026 measured 846.70 ms for a full recovery of 1,382 pages over a history of 5,529 events, in Miniflare. Production histories and Durable Object speed can make a recovery longer.
   - Alarm: while Archive waits, the lifecycle alarm (`archive-state.ts:170-172`) runs again at once on each pass, and recovery pages alternate with it, so the remaining recovery takes longer.

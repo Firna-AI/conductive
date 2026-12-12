@@ -105,6 +105,9 @@ pub(super) fn clean(mut event: RunnerEvent, text: &dyn Fn(&str) -> String) -> Ru
             AgentChatEvent::ToolUpdated { tool, .. } => {
                 tool.target = text(&tool.target);
                 tool.detail = tool.detail.as_deref().map(text);
+                if let Some(progress) = &mut tool.progress {
+                    progress.activity = progress.activity.as_deref().map(text);
+                }
             }
             AgentChatEvent::TurnCompleted { files, .. } => {
                 for file in files {

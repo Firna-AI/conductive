@@ -25,6 +25,6 @@
 - **Left out:** Logging the error text breaks the rule that a warning holds no error text.
 - **Wider fix:** None. The typed kind of A follows the pattern of the other runner warnings.
 - **Previous examples:** `plans/follow-ups/provider-groundwork-deployed-smoke.md` notes the same gap for `workspace_alarm_failed`.
-- **Related:** `plans/follow-ups/active-turn-check-failure-route-test.md` tests the same branch. Its test should assert the workspace ID field of A.
+- **Related:** `plans/follow-ups/active-turn-check-failure-route-test.md` tests the same branch. Its test should assert the workspace ID field of A. `plans/follow-ups/simple-warning-kinds-test-check.md` lists the kinds of `SIMPLE_WARNINGS` that no test names. A moves `active_turn_check_failed` out of that list.
 - **Recommendation:** A. It meets the protocol with the typed pattern the code already uses.
 - **Action:** fix after merge, apply A, because the review found it after the two fix rounds of its branch.

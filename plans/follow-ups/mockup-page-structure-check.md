@@ -27,5 +27,6 @@
   - `plans/follow-ups/mockup-pages-break-page-rules.md` holds the seven pages that the check would fail on.
   - `plans/follow-ups/registered-parts-over-page-limit.md` has a type-level check of the limit of registered parts as its option C, which overlaps with this check.
   - `plans/follow-ups/mockup-link-state-check.md` also adds a check to `mockups:check` and waits for the same kind of approval, so one decision or one script can serve both.
+  - `plans/follow-ups/mockup-design-and-catalogue-length.md`, the same file. That item splits `docs/mockups/design.md` and `docs/mockups/catalogue.md`, which can move the text that this item cites. The change that lands second finds the text at its new place.
 - **Recommendation:** B. The many earlier breaks show that review alone misses the rule.
 - **Action:** ask the user, because the option adds a new check to the gate, which the always-on rules reserve for the user.
