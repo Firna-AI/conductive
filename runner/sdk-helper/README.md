@@ -45,7 +45,7 @@ Agent events reach the runner's output filter before event storage or transmissi
 That filter keeps tokens and partial text across helper starts.
 Malformed or incomplete lines close the transport without reporting their contents.
 
-The [behavior guide](../behavior.md), [login guide](../agent-logins.md), [Codex guide](../codex-logins.md),
+The [behavior guide](../behavior.md), [subagents guide](../subagents.md), [fast mode guide](../fast-mode.md), [login guide](../agent-logins.md), [Codex guide](../codex-logins.md),
 [agent tools guide](../agent-tools.md), and [background work guide](../background-work.md)
 give the adapter behavior and its limits. The behavior guide gives the continue message after a dropped answer.
 
@@ -164,6 +164,13 @@ The separate `node` part supplies Node.
 The runner selects the helper from its pinned release folder at startup.
 Development builds select `dist/sdk-helper/sdk-helper.mjs`.
 The Rust runner drives the helper directly. The release contains no separate runner archive.
+
+## Update the Claude Agent SDK
+
+The version of `@anthropic-ai/claude-agent-sdk` in `package.json` also pins
+the `claude` program. [Update the Claude Agent SDK](sdk-update.md) gives
+the checks of each update, the rules for a probe, and the places with
+facts of the pinned `claude` program.
 
 ## Key code
 

@@ -19,5 +19,8 @@
 - **Left out:** Pointer headings in the old page: no one knows when to remove them.
 - **Wider fix:** D.
 - **Previous examples:** `plans/follow-ups/doc-references-unchecked.md`.
+- **Related:**
+  - `plans/follow-ups/doc-references-unchecked.md`: a shared fix. Option E here cites a section as a heading link, so that a link check sees a move. Option B there adds that link check. E finds nothing without it.
+  - `plans/follow-ups/follow-up-line-references-go-stale.md`: the same cause. A citation in an item goes stale when another change moves the cited text. That item covers line references, such as `` `path:N` ``. Its option B puts a heading beside each line reference, which is close to option E here. No options conflict.
 - **Recommendation:** D.
 - **Action:** fix after merge, apply D, because the rule lives in another repository.

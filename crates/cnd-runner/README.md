@@ -309,7 +309,7 @@ Result lists resolve only their named inputs.
 An empty ordinary result resolves all sent inputs. A wake-up resolves none.
 Claude background work can keep a turn open for thirty days from its first
 wait. Member input during a wait resets the deadline from its receipt time.
-[Runner behavior](../../runner/behavior.md) says how each running tool call
+[Runner subagents](../../runner/subagents.md) says how each running tool call
 ends at the end of a turn, at a helper handoff, and at the time limit. It
 also says whether a progress update interrupts the agent for deferred input.
 

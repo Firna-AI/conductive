@@ -29,7 +29,11 @@ const ended = {
   summary: 'Found the tests',
 }
 
-/** The pinned program runs the `Agent` tool in the background by default. */
+/**
+ * The pinned `claude` program runs the `Agent` tool in the background when
+ * the call sets no `run_in_background`. A probe of 2.1.339 through the SDK
+ * `query()` showed this.
+ */
 async function backgroundSubagent() {
   const h = await claudeTasks()
   await h.call('agent', 'Agent', agentInput)

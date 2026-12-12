@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-08, from the options check of the own endpoint plan on branch `calummoore/cli-proxy-setup`.
-- **Location:** `providerEnvironment` in `runner/sdk-helper/src/providers/environment.ts:20`, and `image/runner-start.sh:3`.
+- **Location:** `providerEnvironment` in `runner/sdk-helper/src/providers/environment.ts:40`, with the removal of names in `agentEnvironment` at `:26-30`, and `image/runner-start.sh:3-7`.
 - **Reason:** the own endpoint change does not touch the org env vars, and the fix changes what an org's setup can do, so the user decides it.
 
 - **Terms:**
@@ -12,8 +12,8 @@
   - **Turn token:** the token that a turn runs on, in place of the agent login. The runner gives it to the agent program in a private file or a login request, not in the environment.
 - **Background:**
   - `image/runner-start.sh` loads `/run/ascii-secrets/env.sh` between `set -a` and `set +a`. So every org env var becomes part of the runner's environment.
-  - `providerEnvironment` copies the runner's environment. It removes only the names that start with `ANTHROPIC_`, `CLAUDE_`, `OPENAI_`, or `CODEX_`, and `CLAUDECODE`.
-  - So an org env var such as `NODE_TLS_REJECT_UNAUTHORIZED=0` reaches the `claude` program. The pinned program is built with Bun, and its binary reads that name. `SSL_CERT_FILE` reaches the Codex App Server, and its binary reads that name.
+  - `providerEnvironment` copies the runner's environment through `agentEnvironment` at `runner/sdk-helper/src/providers/environment.ts:22-37`. It removes `CONDUCTIVE_MEASURE_LOGIN` at `:26`. It removes each name that starts with `ANTHROPIC_`, `CLAUDE_`, `OPENAI_`, or `CODEX_`, and `CLAUDECODE`, at `:27-30`. It sets `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, and `DISABLE_AUTOUPDATER` at `:31-35`. Each other name of the runner's environment stays, also `NODE_TLS_REJECT_UNAUTHORIZED`.
+  - So an org env var such as `NODE_TLS_REJECT_UNAUTHORIZED=0` reaches the `claude` program. The pinned `claude` program 2.1.339, from Claude Agent SDK 0.3.339, is a Bun build, and it reads that name. A probe on 12 December 2026 started it through the SDK `query()` against a local HTTPS server with a self-signed certificate. Without the variable, it refused the certificate and sent no request. With `NODE_TLS_REJECT_UNAUTHORIZED=0`, it sent its model request. `NODE_EXTRA_CA_CERTS` set to that certificate also let the request through. 2.1.318 did the same. `SSL_CERT_FILE` reaches the Codex App Server, and its binary reads that name.
   - With certificate checks off, or with a certificate store that the org chose, a machine on the network path can read each request of an agent. Each request goes to the model gateway with a turn token and the files of the turn.
   - The model gateway, on `main` since 10 November 2026, limits the harm: a copied turn token stops working when its turn ends. The files of the turn can still be read.
   - `docs/protocol/isolation.md`, in "Agent logins in a sandbox", already accepts that the members of one org trust each other with their logins. So an admin who sets such a variable on purpose gains little. The risk is a variable set by mistake, for example for a company proxy.
@@ -30,5 +30,9 @@
 - **Left out:** Removing every org env var from the agent environment. It fails the goal of the org env vars, because the agents' tools need them.
 - **Wider fix:** C. A fixed rule for the agent environment covers each new variable of this kind.
 - **Previous examples:** the replaced Node tools launcher removed `NODE_OPTIONS` before starting its private Node. The current Rust tools use no Node runtime. `plans/follow-ups/org-node-options-reach-sandbox-software.md` records the remaining SDK-helper boundary.
+- **Related:**
+  - `plans/follow-ups/org-node-options-reach-sandbox-software.md`: the same cause. `image/runner-start.sh` puts each org env var into the runner's environment, and the private Node of the SDK helper and the agent programs inherit it. That item covers `NODE_OPTIONS`, which can stop the helper. This item covers variables that weaken the TLS checks of the agents. Option C here and option B there both build an environment from a fixed rule, so one change can serve both. No options conflict.
+  - `plans/follow-ups/long-org-env-vars-stop-sandbox-starts.md`: the same cause and file, `image/runner-start.sh:3-7`, which loads each org env var. That item covers a value too long for Linux. The fixes are separate. Option D here and option B there both add a rejection at Save, so one decision on new Save rejections covers both.
+  - `plans/follow-ups/claude-rules-file-shared-by-sessions.md`: the same file, `runner/sdk-helper/src/providers/environment.ts`. Its option B changes `CLAUDE_CONFIG_DIR` in `agentEnvironment`. Options A to C here change which names `agentEnvironment` removes. The fixes are separate. No options conflict.
 - **Recommendation:** A. It removes the one variable that turns off the checks, and it keeps each way to add a certificate.
 - **Action:** ask the user, because removing a variable that an admin sets changes what an org's setup can do, and no requirement covers it.

@@ -51,6 +51,9 @@
 - **Previous examples:**
   - `plans/follow-ups/mask-follow-up-names-closed-activation.md` records one stale path in the Related line of `plans/follow-ups/merged-masks-lose-literal-marker-boundaries.md`. When the census lists that link, that item already owns its repair.
   - `plans/follow-ups/preview-follow-up-stale-activity-example.md` records a follow-up item that kept a stale claim after `main` deleted a related item.
+- **Related:**
+  - `plans/follow-ups/follow-up-line-references-go-stale.md`: the same class for line references, such as `` `path:N` ``, in follow-up items. Both items keep the references of follow-up items true after other changes. Option A here repairs the Related lines by hand. Its option D reports moved line references with a developer script. The fixes are separate.
+  - `plans/follow-ups/mask-follow-up-names-closed-activation.md`: the same fix for one link. That item repairs a stale path in the Related line of `plans/follow-ups/merged-masks-lose-literal-marker-boundaries.md:43`, which is the repair of option A here for a stale link. When the census lists that link, that item owns its repair, so do not repair it twice. No options conflict.
 - **Recommendation:** A. It keeps each live fact, and it gives each live relation a line in both items. B leaves the one-sided links, and C can add false links.
   - First run the census again on the current `main`. Check that the two examples above still show the problem.
   - Read both items of each pair before a change.
