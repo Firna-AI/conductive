@@ -13,24 +13,7 @@
   - **Home rules file:** a rules file of the cloud computer outside the repository folder, other than the org rules file, such as `~/.claude/CLAUDE.md`.
   - **Org rules file:** the one file of the org's skills repository whose path an admin saves in the Skills section of the org settings. Both agents follow it in each session.
   - **Flag settings:** the `settings` option that the runner passes to each Claude start, from `claudeStart`.
-- **Background:**
-  - The runner starts Claude with the Agent SDK 0.3.318, which runs `claude` 2.1.318. It passes `settingSources: ['project']`, and the repository folder, such as `/home/user/code/<repo>`, is the working folder.
-  - Claude reads the `CLAUDE.md` files of the working folder and of each parent folder below `/`. Examples are `~/CLAUDE.md`, `~/.claude/CLAUDE.md`, and `~/.claude/rules/*.md`. Claude itself reads no `AGENTS.md`.
-  - The AGENTS.md fallback reads `AGENTS.md`. Its default mode is `claude-md-or-agents-md`. Its own text says: "a project with no CLAUDE.md of its own gets its AGENTS.md files instead, loaded exactly where and how CLAUDE.md would be."
-  - Any `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working folder or in a parent folder turns the fallback off.
-  - The plugin has a second mode, `claude-md-and-agents-md`. Its own text says: "AGENTS.md files are loaded beside CLAUDE.md (a file CLAUDE.md already imports or links to is not loaded twice)." Its code also skips an `AGENTS.md` whose text is the same as a `CLAUDE.md` that it found. A check of 2026-12-01 read this in the `claude` 2.1.318 program. Nobody ran it.
-  - Codex reads only `AGENTS.md`. So many repositories keep their agent rules only in `AGENTS.md`.
-  - An old manual install of a skills repository can write `~/.claude/CLAUDE.md` in a cloud computer. The public guide `src/marketing/docs/cloud-computer.md`, under "Add a rules file", says that Claude also follows `~/.claude/CLAUDE.md` in the cloud computer.
-  - On 2026-11-28, the user chose rules file decision 4 A with a join: each agent follows the org rules file and the home rules files. `docs/protocol/org-skills-rules-file.md`, under "Home rules files", states it.
-  - The rules file change gives Claude the org rules file as `CLAUDE.md` in `~/.conductive/claude`, the configuration folder of the runner's Claude. `runner/sdk-helper/src/providers/environment.ts:32` sets it as `CLAUDE_CONFIG_DIR`. The change adds the `user` settings source for it, and keys to the flag settings of `claudeStart`. After that change, the lines of the Location move.
-  - A change of the model or the effort during a session calls `applyFlagSettings` (`runner/sdk-helper/src/providers/claude.ts:268-272`). The SDK 0.3.318 types say that each call merges only the top-level keys that it names. So a plugin option of the start stays.
-  - No protocol doc states yet which repository rules files each agent reads. The term Rules file in `docs/protocol/org-skills.md` says: "Claude reads `CLAUDE.md` files, or `AGENTS.md` files when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files."
-  - Runs of 2026-11-28 against the installed SDK, with a local fake model server that recorded each model request, gave these results:
-    - Run `a1-sim-home`: the layout of run `a4-dotclaude-only`, which the Problem gives, with more home rules files. The repository `AGENTS.md` did not load either.
-    - Run `a2-clean-home`: no `CLAUDE.md` anywhere. Claude loaded `~/AGENTS.md` and the repository `AGENTS.md` as project files. The debug log said "no CLAUDE.md found; AGENTS.md loaded: ...".
-    - Run `a3-clean-home-user`: a `CLAUDE.md` of the user settings source, in `CLAUDE_CONFIG_DIR`, did not turn the fallback off. So the org rules file of the rules file change does not cause this problem.
-    - Run `a5-flag-cc-plugin-agents-md-builtin`: the flag settings `pluginConfigs['cc-plugin-agents-md@builtin'].options.instructionFiles = 'claude-md-and-agents-md'` loaded the repository `AGENTS.md` beside `~/.claude/CLAUDE.md`. The same key without `@builtin` changed nothing.
-    - On 2026-11-28, each repository folder of the cloud computer that ran the checks had both files, except `mokly-desktop`, which had neither. Each repository with both files had `CLAUDE.md` as a link to `AGENTS.md`.
+- **Background:** The runner starts Claude with the Agent SDK 0.3.339, which runs `claude` 2.1.339, in the repository folder of the workspace. Claude reads the `CLAUDE.md` files of that folder and of each parent folder. In its default mode, the AGENTS.md fallback reads `AGENTS.md` files only when it finds no `CLAUDE.md`. Codex reads only `AGENTS.md`, so many repositories keep their agent rules only in `AGENTS.md`. The section "Facts and runs" below gives the details, the decisions, and the runs.
 - **Problem:** In a repository with only `AGENTS.md`, Claude gets no repository rules while a parent folder holds a `CLAUDE.md`, such as `~/.claude/CLAUDE.md`. Run `a4-dotclaude-only` of 2026-11-28 showed it: with only `~/.claude/CLAUDE.md` above such a repository, only `~/.claude/CLAUDE.md` loaded, and the repository `AGENTS.md` did not.
 - **Impact if no action:** Claude ignores the rules of such a repository, with no sign in the app. Codex follows them in the same workspace, so the two agents act in different ways.
 - **Root question:** Which repository rules does Claude follow when the repository keeps them only in `AGENTS.md`?
@@ -49,5 +32,33 @@
 - **Related:**
   - `plans/follow-ups/codex-skips-repository-claude-md.md` has the same class for Codex: an agent that gets no rules from a repository that keeps them in the file of the other agent. One rule for both agents can answer both items.
   - `plans/follow-ups/claude-attribution-names-claude-code.md` touches the same code. Its option B sets `attribution` in the same settings of each Claude start that options B and C change.
+  - `plans/follow-ups/expanded-rules-defeat-home-deduplication.md`: the same Claude settings. Its options A and B set `claudeMdExcludes` in the same flag settings of each Claude start, where options B and C here set a plugin option. The Left out line here rejects `claudeMdExcludes` for all home rules files. No options conflict.
+  - `plans/follow-ups/claude-rules-file-shared-by-sessions.md`: the same setting, `CLAUDE_CONFIG_DIR`. Its option B makes the Claude settings folder private for each session. The section "Facts and runs" here says that the org rules file is in `~/.conductive/claude`. When that option B lands, update that fact here.
 - **Recommendation:** C. Claude then follows the rules of each repository with only `AGENTS.md`, and each repository with a `CLAUDE.md` loads as today. B is simpler, but it also adds rules to repositories that work today.
 - **Action:** ask the user, because C adds behaviour at a boundary that no requirement covers: which repository rules files Claude reads.
+
+## Facts and runs
+
+- The runner starts Claude with the Agent SDK 0.3.339, which runs `claude` 2.1.339. It passes `settingSources: ['project']`, and the repository folder, such as `/home/user/code/<repo>`, is the working folder.
+- Claude reads the `CLAUDE.md` files of the working folder and of each parent folder below `/`. Examples are `~/CLAUDE.md`, `~/.claude/CLAUDE.md`, and `~/.claude/rules/*.md`. Claude itself reads no `AGENTS.md`.
+- The AGENTS.md fallback reads `AGENTS.md`. Its default mode is `claude-md-or-agents-md`. In 2.1.318, its own text said: "a project with no CLAUDE.md of its own gets its AGENTS.md files instead, loaded exactly where and how CLAUDE.md would be." That text is not in 2.1.339. The text of 2.1.339 for the default mode is "AGENTS.md if a project has no CLAUDE.md."
+- Any `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working folder or in a parent folder turns the fallback off.
+- The plugin has a second mode, `claude-md-and-agents-md`. In 2.1.318, its own text said: "AGENTS.md files are loaded beside CLAUDE.md (a file CLAUDE.md already imports or links to is not loaded twice)." No text for this mode was found in 2.1.339. The mode name is still in 2.1.339.
+- The code of the second mode also skips an `AGENTS.md` whose text is the same as a `CLAUDE.md` that it found. A check of 2026-12-01 read this in the `claude` 2.1.318 program. The probe of 12 December 2026 below ran this skip, and it held in both versions.
+- Codex reads only `AGENTS.md`. So many repositories keep their agent rules only in `AGENTS.md`.
+- An old manual install of a skills repository can write `~/.claude/CLAUDE.md` in a cloud computer. The public guide `src/marketing/docs/cloud-computer.md`, under "Add a rules file", says that Claude also follows `~/.claude/CLAUDE.md` in the cloud computer.
+- On 2026-11-28, the user chose rules file decision 4 A with a join: each agent follows the org rules file and the home rules files. `docs/protocol/org-skills-rules-file.md`, under "Home rules files", states it.
+- The rules file change gives Claude the org rules file as `CLAUDE.md` in `~/.conductive/claude`, the configuration folder of the runner's Claude. `runner/sdk-helper/src/providers/environment.ts:32` sets it as `CLAUDE_CONFIG_DIR`. The change adds the `user` settings source for it, and keys to the flag settings of `claudeStart`. After that change, the lines of the Location move.
+- A change of the model or the effort during a session calls `applyFlagSettings` (`runner/sdk-helper/src/providers/claude.ts:277-281`). The SDK 0.3.318 and 0.3.339 types say that each call merges only the top-level keys that it names. So a plugin option of the start stays.
+- The SDK 0.3.339 types add a note. A call of `applyFlagSettings` rejects a value that would make Claude discard the flag settings layer. Then nothing of that call applies, and the settings of earlier calls stay in force. Options B and C put a plugin option in that layer.
+- No protocol doc states yet which repository rules files each agent reads. The term Rules file in `docs/protocol/org-skills.md` says: "Claude reads `CLAUDE.md` files, or `AGENTS.md` files when it finds no `CLAUDE.md`. Codex reads `AGENTS.md` files."
+- Runs of 2026-11-28 against the installed SDK, with a local fake model server that recorded each model request, gave these results:
+  - Run `a1-sim-home`: the layout of run `a4-dotclaude-only`, which the Problem gives, with more home rules files. The repository `AGENTS.md` did not load either.
+  - Run `a2-clean-home`: no `CLAUDE.md` anywhere. Claude loaded `~/AGENTS.md` and the repository `AGENTS.md` as project files. The debug log said "no CLAUDE.md found; AGENTS.md loaded: ...".
+  - Run `a3-clean-home-user`: a `CLAUDE.md` of the user settings source, in `CLAUDE_CONFIG_DIR`, did not turn the fallback off. So the org rules file of the rules file change does not cause this problem.
+  - Run `a5-flag-cc-plugin-agents-md-builtin`: the flag settings `pluginConfigs['cc-plugin-agents-md@builtin'].options.instructionFiles = 'claude-md-and-agents-md'` loaded the repository `AGENTS.md` beside `~/.claude/CLAUDE.md`. The same key without `@builtin` changed nothing.
+  - On 2026-11-28, each repository folder of the cloud computer that ran the checks had both files, except `mokly-desktop`, which had neither. Each repository with both files had `CLAUDE.md` as a link to `AGENTS.md`.
+- A probe on 12 December 2026 started `claude` 2.1.318 and 2.1.339 directly, with a local fake model server. It used no SDK and no runner. So it did not pass the plugin option through the flag settings of the SDK, as the runs of 2026-11-28 did.
+  - It ran the layouts of runs `a2-clean-home`, `a3-clean-home-user`, `a4-dotclaude-only`, and `a5-flag-cc-plugin-agents-md-builtin`.
+  - It also checked a repository `.claude/CLAUDE.md` and a `CLAUDE.local.md`, the plugin key without `@builtin`, and the skip of an `AGENTS.md` with the same text as a `CLAUDE.md`.
+  - Both versions gave the results that this item gives.

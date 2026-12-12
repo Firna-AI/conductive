@@ -13,18 +13,7 @@
   - **Workspace skill:** a skill of the workspace's own repository: `.claude/skills/<folder>/SKILL.md` for Claude, and `.agents/skills` or `.codex/skills` for Codex.
   - **Open check:** the check in `readRegularSkill`. Outside the org skills copy, it accepts a `SKILL.md` only when the opened file is a regular file named `SKILL.md`.
   - **Precedence read:** `repositoryNames`, which reads the names of the workspace skills of one agent, so that no org skill of such a name loads.
-- **Background:**
-  - A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:250` restates the rule.
-  - `selectAgentSkills` gets the names from the precedence read (`skills.ts:75`). It leaves out each org skill with such a name, with the warning "The workspace skill <org folder> takes precedence. The org skill will not load." (`skills.ts:87-90`).
-  - The agent start, the skills list, and the tab read of an org skill all use this choice (`runner/sdk-helper/src/providers/skill-view.ts:114`, `runner/sdk-helper/src/skill-org.ts:42` and `:79`).
-  - On 25 November 2026, Cal chose the open check for the skill tabs change (skill tab decision 3 B). Reason: a link in a skill folder must not bring another file, such as a configuration file, into a skill tab or the list. "The read" in `docs/protocol/skill-tabs.md:108-121` states it.
-  - Commit `175cb0495` of that day added the open check. The precedence read uses it too: `readSkillMetadata(directory, agent, 'agent')` (`skills.ts:34`). Before that commit, the precedence read followed a link to any regular file.
-  - When the open check refuses a file, the helper reads no front matter. For Claude, it then keeps only the folder name (`skill-metadata.ts:47-55`, `skills.ts:36`). For Codex, it keeps no name, and it warns (`skills.ts:37-40`).
-  - Claude 2.1.318, which comes with the SDK 0.3.318 that the helper pins, reads a `SKILL.md` link through to a regular file of any name. It skips only a target over its size limit, a target that is not a regular file, and a device or kernel file.
-  - On 25 November 2026, a review check of the skill tabs change found that Codex 0.170.0 skips file links in its walk of the skill folders. So Codex does not load such a skill. The check read the Codex source, `codex-rs/ext/skills/src/loader/host.rs` at the tag `rust-v0.170.0`.
-  - Commit `175cb0495` also changed the test "keeps workspace precedence regardless of size and limits the org tab text" (`runner/sdk-helper/src/skills-org.test.ts:159-215`). Its workspace skills `.claude/skills/early` and `.claude/skills/late` linked to `early.md` and `late.md` at the root of the repository.
-  - Now they link to `early/SKILL.md` and `late/SKILL.md` (lines 179-194). So no test covers a workspace link to a file of another name.
-  - A change of a protocol doc also needs a read of both legal pages and of each public guide, as `AGENTS.md` says.
+- **Background:** A workspace skill wins over an org skill with the same name that the agent shows. The helper finds the names of the workspace skills with the precedence read, and it leaves out each org skill with such a name. Since 25 November 2026, the precedence read uses the open check, which refuses a `SKILL.md` that links to a file of another name. Claude still loads such a skill, and Codex skips it. The section "Facts" below gives the details, the decisions, and the code.
 - **Problem:**
   - A Claude workspace skill whose `SKILL.md` links to a file of another name loses its precedence. The precedence read keeps its folder name, not the name that the front matter of the linked file declares.
   - An org skill with that declared name then loads. It shows in the Claude list of `/` and in its skill tab, and Claude gets it beside the workspace skill.
@@ -34,7 +23,8 @@
 - **Evidence:**
   - On 25 November 2026, the old fixture of `early.md` and `late.md` ran against the helper code of commit `580f6f46a`. The test failed. The Claude list held `oversized`, `review`, and `shadowed`, where the test expects `oversized` alone.
   - A run of the same day put `.agents/skills/review/SKILL.md` as a link to `README.md`, with `name: review` and a description, beside an org skill `review`. The helper gave the warning about "no usable Codex name". The org skill stayed in the Codex list, which is right, because Codex skips the link.
-  - A static read of the Claude 2.1.318 binary of the Linux x64 package on 25 November 2026 showed the link rule of Claude above. No Claude process ran.
+  - A static read of the Claude 2.1.318 binary of the Linux x64 package on 25 November 2026 showed the link rule of Claude 2.1.318 in the section "Facts". No Claude process ran.
+  - A probe on 12 December 2026 ran Claude 2.1.339, which SDK `0.3.339` bundles. That SDK is the new pin. The probe started the program directly, with no SDK, no helper, a local fake model server, and no network. A `SKILL.md` link to `../../../notes.md` loaded as its skill. Links to a folder and to `/dev/null` were dropped. 2.1.318 did the same in the same probe.
   - A sketch of option D in a copy of the helper passed all 187 tests of the helper, with the old fixture.
   - The review check of the Codex source named file links in general. Nobody checked a Codex `SKILL.md` that links to another file named `SKILL.md`. The open check accepts such a link, so the precedence read keeps its name for Codex.
 - **Impact if no action:** In a repository with such a link, Claude gets two skills of one name, against the precedence rule. Nobody knows which of the two Claude then runs. Members see the org skill in the list and in its tab, although the workspace skill should win. The Codex warning and the two doc sentences point a reader to a wrong cause.
@@ -45,7 +35,7 @@
   - **C.** Give the agent start, the list of `/`, the skill tab, and the precedence one discovery result for each agent. Cost: a new shared result through the whole helper. Effort: Large.
   - **D.** Let the precedence read follow a Claude link as Claude does, as before commit `175cb0495`.
     - In `repositoryNames`, read the front matter of a Claude workspace skill through a link to any regular file. Do not check the name of the opened file.
-    - Give that read its own value of `SkillFileSource`. The value `'org'` also skips the check, but it names the org skills copy.
+    - Give that read its own value of `SkillFileSource`, the type `'agent' | 'org'` at `runner/sdk-helper/src/skill-content.ts:11`. The value `'org'` also skips the check, but it names the org skills copy.
     - Keep the open check for Codex, which skips such a link. For a Codex skill that the check refuses, warn with that cause.
     - Check in the Codex source whether Codex skips every `SKILL.md` link. If it does, refuse every link in the Codex precedence read.
     - Keep the open check for the list and the tab, as skill tab decision 3 B says. No text of the linked file reaches them. The only effect of the read is that an org skill of that name stays out, with its warning.
@@ -59,6 +49,24 @@
   - Hide such a workspace skill from Claude. The helper does not change the workspace's own skill files, and Claude would lose a skill of its repository.
 - **Wider fix:** C. One discovery result keeps the agent start, the list, the tab, and the precedence on the same skills. Option B of `plans/follow-ups/claude-reserved-skill-identities.md` is a smaller step for the Claude names.
 - **Previous examples:** Commit `a5e749503` fixed the workspace precedence for valid YAML with the shared YAML reader. `plans/follow-ups/claude-reserved-skill-identities.md` records two other cases where the precedence read and Claude disagree.
-- **Related:** `plans/follow-ups/claude-reserved-skill-identities.md`. Its option B gives the org skill choice and the precedence one Claude identity result. That result must keep the link rule of D. Both change `repositoryNames`, so do them in one branch, or keep the rule of D when B lands. No options conflict.
+- **Related:**
+  - `plans/follow-ups/claude-reserved-skill-identities.md`. Its option B gives the org skill choice and the precedence one Claude identity result. That result must keep the link rule of D. Both change `repositoryNames`, so do them in one branch, or keep the rule of D when B lands. No options conflict.
+  - `plans/follow-ups/claude-reserved-skill-folder.md`: the same code, the workspace precedence in `runner/sdk-helper/src/providers/skills.ts`. Its option C compares org skills with workspace skills by shown name and alias. Option D here changes the precedence read of a linked Claude workspace skill. A change that lands second keeps the rule of the other. No options conflict.
+  - `plans/follow-ups/skill-list-reader-line-separators.md`: the same fix. Its option B makes the list, the tab, and the workspace precedence use one reader, `readSkillMetadata` at `skills.ts:34`. Option C here gives the list, the tab, and the precedence one discovery result. The fixes overlap, so a change that lands second builds on the other.
 - **Recommendation:** D. It restores the required precedence with a change of one read, and it keeps skill tab decision 3 B for the list and the tab. C best protects the codebase, at a Large cost.
 - **Action:** fix after merge, apply D, because the case is rare, and the skill tabs branch used both of its review fix rounds.
+
+## Facts
+
+- A workspace skill wins over an org skill with the same name that the agent shows (`docs/protocol/org-skills.md:189-190`, under "What loads"). The list of `/` makes the same choice (`docs/protocol/skill-sources.md:57-61`). The public guide `src/marketing/docs/cloud-computer.md:250` restates the rule.
+- `selectAgentSkills` gets the names from the precedence read (`skills.ts:75`). It leaves out each org skill with such a name, with the warning "The workspace skill <org folder> takes precedence. The org skill will not load." (`skills.ts:87-90`).
+- The agent start, the skills list, and the tab read of an org skill all use this choice (`runner/sdk-helper/src/providers/skill-view.ts:114`, `runner/sdk-helper/src/skill-org.ts:42` and `:79`).
+- On 25 November 2026, Cal chose the open check for the skill tabs change (skill tab decision 3 B). Reason: a link in a skill folder must not bring another file, such as a configuration file, into a skill tab or the list. "The read" in `docs/protocol/skill-tabs.md:108-121` states it.
+- Commit `175cb0495` of that day added the open check. The precedence read uses it too: `readSkillMetadata(directory, agent, 'agent')` (`skills.ts:34`). Before that commit, the precedence read followed a link to any regular file.
+- When the open check refuses a file, the helper reads no front matter. For Claude, it then keeps only the folder name (`skill-metadata.ts:47-55`, `skills.ts:36`). For Codex, it keeps no name, and it warns (`skills.ts:37-40`).
+- Claude 2.1.339, which comes with the SDK 0.3.339 that the helper pins, reads a `SKILL.md` link through to a regular file of any name. It skips a target that is not a regular file, and a device file.
+- A static read of Claude 2.1.318 found that it skips only a target over its size limit, a target that is not a regular file, and a device or kernel file. Nobody checked the size limit or a kernel file in 2.1.339.
+- On 25 November 2026, a review check of the skill tabs change found that Codex 0.170.0 skips file links in its walk of the skill folders. So Codex does not load such a skill. The check read the Codex source, `codex-rs/ext/skills/src/loader/host.rs` at the tag `rust-v0.170.0`.
+- Commit `175cb0495` also changed the test "keeps workspace precedence regardless of size and limits the org tab text" (`runner/sdk-helper/src/skills-org.test.ts:159-215`). Its workspace skills `.claude/skills/early` and `.claude/skills/late` linked to `early.md` and `late.md` at the root of the repository.
+- Now they link to `early/SKILL.md` and `late/SKILL.md` (lines 179-194). So no test covers a workspace link to a file of another name.
+- A change of a protocol doc also needs a read of both legal pages and of each public guide, as `AGENTS.md` says.

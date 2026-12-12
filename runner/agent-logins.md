@@ -138,13 +138,16 @@ The next runner start removes stale credential files.
   `<home>/.conductive/anthropic`, whatever its name. So no token and no
   lock stay after a crash. A reconnect removes nothing, so the folders of
   running agent processes stay.
-- While the pinned program reads a credentials file, it locks the folder
-  that holds the file. Its lock is the folder `credentials.lock` in the
-  profile folder, beside the `credentials` folder of the profile. So each
-  Claude agent start uses a separate lock. The program removes the lock
-  at a normal exit and at each signal that it can catch.
-- A hard kill of the program during a read can leave the lock. The removal
-  of the profile folder after the exit also removes that lock.
+- The pinned program reads the credentials file without a lock at a
+  normal start. It locks the folder that holds the file only when the
+  token has expired or the file is refused. The runner writes no expiry
+  time, so a normal turn takes no lock.
+- That lock is the folder `credentials.lock` in the profile folder,
+  beside the `credentials` folder of the profile. So each Claude agent
+  start uses a separate lock. The program removes the lock at a normal
+  exit and at each signal that it can catch.
+- A hard kill of the program while it holds the lock can leave the lock.
+  The removal of the profile folder after the exit also removes that lock.
 - When the helper ends before that removal, the folder stays until the
   next runner start. Its lock blocks no later agent process, because each
   agent process gets a new folder.
@@ -157,8 +160,8 @@ The next runner start removes stale credential files.
   They lack the markers of the `claude` program, as
   [Requests and answers](../docs/protocol/model-gateway-requests.md#requests-and-answers)
   says.
-- This route belongs to the `claude` program 2.1.318 that Claude Agent SDK
-  0.3.318 installs. `sdk-helper/package.json` pins that SDK version. Check the route
+- This route belongs to the `claude` program 2.1.339 that Claude Agent SDK
+  0.3.339 installs. `sdk-helper/package.json` pins that SDK version. Check the route
   again at each update of the SDK.
 
 ## The prompt cache of Claude

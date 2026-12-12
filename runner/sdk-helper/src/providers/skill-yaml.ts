@@ -47,7 +47,7 @@ function codexFields(value: unknown): boolean {
   )
 }
 
-// These retries follow Claude 2.1.318 and Codex 0.167.0's native readers.
+// These retries follow Claude 2.1.339 and Codex 0.167.0's native readers.
 function repairClaude(source: string): string {
   return source
     .split('\n')
