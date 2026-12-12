@@ -17,7 +17,7 @@
 - **Left out:** Dropping content loses requirements or entry points. Compacting lines hides the problem. A new Markdown gate needs approval and does not split the pages. Only the preserving split meets the existing rule.
 - **Wider fix:** Already in force. The documentation skill defines content homes, short pages, and pointer sections.
 - **Previous examples:** `worker/chat/key-code.md` and `worker/chat/access.md` already hold topics moved from the chat README. The protocol index links many child pages.
-- **Related:** `plans/follow-ups/image-tool-docs-over-length.md` holds four other docs that pass the target after the image call branch grew them. One branch can split them with `agent-tools.md`.
+- **Related:** `plans/follow-ups/image-tool-docs-over-length.md` holds three other docs that pass the target after the image call branch grew them. One branch can split them with `agent-tools.md`.
 - **Recommendation:** A. It gives each topic a short home and keeps each existing link useful.
 - **Action:** fix after merge, apply A, because a structural cleanup of these existing pages is outside the services change.
 

@@ -146,6 +146,17 @@ Each file of an accepted message gives it too, and the browser builds no path.
 A file of a message stored before this field has no path.
 The browser and runner readers give null for it, and no mention matches it.
 
+`chat-pictures.ts` owns the read of a stored chat picture.
+`ChatPictureKey` names a picture by the file ID of an attached image, or by
+the ID of the agent message in the chat, with its turn as `agentKey` of
+`transcript/item-keys.ts` gives it, and the image address of a picture of
+an answer.
+`chatPicturePath` builds the read path with its query, and
+`readChatPictureKey` reads that query back, or gives null when the query
+names no picture. `ChatPictureResponse` gives `mediaType`, the one source
+of the format of the stored picture, and `content`, the bytes in base64.
+[Stored chat pictures](../../worker/chat/pictures.md) gives the route.
+
 `endpoint-address.ts` owns `readEndpointAddress`, the shared endpoint
 address builder for forms, saves, dispatch, and the model gateway.
 It takes the agent and an options object with an optional model route, request query, and extra refused domains.

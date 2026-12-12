@@ -220,3 +220,14 @@ export function findMentioned(
   if (!entry || (entry.kind === 'directory') !== folder) return undefined
   return mentionable(entry) ? entry : undefined
 }
+
+/**
+ * Whether the tree lists a file at `path` that `findMentioned` refuses,
+ * such as a file whose label hides a secret value. The chat names such a
+ * file nowhere, also not as a picture.
+ */
+export function refusesFile(tree: MentionTree, path: string): boolean {
+  if (tree.state !== 'ready') return false
+  const entry = tree.entries.get(path)
+  return entry?.kind === 'file' && !mentionable(entry)
+}

@@ -1,7 +1,8 @@
 import { showsLines } from '../../files/page/file-view'
 import type { FileEntry } from '../../shared/generated/FileEntry'
+import { isFilePath } from '../../shared/file-path'
 import { splitLineTarget, type LineRange } from '../../shared/line-target'
-import type { Mention } from '../../shared/mention-text'
+import { canMention, type Mention } from '../../shared/mention-text'
 
 /** An entry of the file tree that chat text names, with its lines. */
 export interface FileTarget {
@@ -15,6 +16,18 @@ export type EntryLookup = (
   path: string,
   folder: boolean,
 ) => FileEntry | undefined
+
+/**
+ * A tree that lists each file that a tree can list: each path inside the
+ * repository folder with no empty, `.`, or `..` part, which a mention can
+ * hold. A read of the file then decides whether the file exists, as for an
+ * image without a tree.
+ */
+export const everyFile: EntryLookup = (path, folder) => {
+  if (folder || !isFilePath(path) || !canMention(path)) return undefined
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  return { path, name, kind: 'file', change: null }
+}
 
 /** The marks that can end a sentence right after a mention. */
 const END_MARKS = new Set(['.', ',', ';', ':', '!', '?', ')'])
@@ -98,6 +111,28 @@ export function fileLinkTarget(
   }
   if (path === '' || /[\r\n]/u.test(path)) return null
   return pathTarget(path, find, root)
+}
+
+/**
+ * The target of a Markdown link or image whose target is an absolute path,
+ * read without the repository folder, or null. Each part of the path after
+ * its first `/` follows the rules of `everyFile`. The entry keeps the
+ * absolute path, so it names no file of the tree. A stored picture of an
+ * answer can then show also when the chat has no folder, or a folder that
+ * does not hold the path, as after a change of the repository.
+ */
+export function absoluteTarget(target: string): FileTarget | null {
+  let text: string
+  try {
+    text = decodeURI(target)
+  } catch {
+    return null
+  }
+  if (/[\r\n]/u.test(text)) return null
+  const { path, lines } = splitLineTarget(text)
+  const inside = path.startsWith('/') && everyFile(path.slice(1), false)
+  if (!inside) return null
+  return targetOf({ ...inside, path }, lines)
 }
 
 /** The entry of a mention as written, or with a line target at its end. */

@@ -229,8 +229,22 @@ pages:
   - `app/file-mentions/answers/loading` has the box of the label, as wide
     as the answer and 240 px high, while the read of the picture runs.
   - `app/file-mentions/answers/stopped` has the answer while the cloud
-    computer is stopped. The chat reads no picture then, so the image
-    shows as the link Postcode field on a phone.
+    computer is stopped. The answer shows the screenshot from its stored
+    picture, from stored picture item 1 C of 10 December 2026. A press on
+    the picture opens `app/file-mentions/answers/stored-copy`, with no
+    resume. Its `no-copy` variant has an answer from before the stored
+    pictures, so its image shows as the link Postcode field on a phone,
+    which opens the file tab.
+  - `app/file-mentions/answers/archived` has the same answer in an
+    archived workspace, from stored picture design call 3. The chat has
+    no file tree, so the mention and the paths show no chips, but the
+    screenshot shows from its stored picture.
+  - `app/file-mentions/answers/stored-copy` has the stored picture of
+    after.png that a press on the picture opens while the cloud computer
+    does not run, from stored picture design call 10. A desktop shows it
+    in the window of an expanded picture, as `app/files/image/expanded`
+    does. A phone shows it on its own page, with Chat to go back. Its
+    `archived` variant has the same window over the archived workspace.
   - `app/file-mentions/answers/work` has the open work of a finished turn
     with two screenshots. The closed line of the first message shows its
     image as a link, and the open line of the last message shows its

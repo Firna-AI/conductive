@@ -2,6 +2,7 @@ import { useSyncExternalStore, type ReactNode } from 'react'
 import { useNavigation } from '../../../app/navigation'
 import { routes } from '../../../app/router'
 import type { RenderedTab, TabDraw } from '../../../chat/components/tab-row'
+import type { ChatStoredPictures } from '../../../chat/links/stored-pictures'
 import type { ChatMentions } from '../../../chat/mentions/MentionsContext'
 import { tabKey } from '../../../chat/state/tab-order'
 import { tabHidesSecret, tabLabel } from '../../../files/model/file-labels'
@@ -20,7 +21,7 @@ import type { WorkspaceContext } from '../features'
 import { useSavedView } from '../saved-view'
 import { skillTabsOf, useSkillNavigation } from '../skills/skill-navigation'
 import { useCopyPath } from './copy-path'
-import { useMentions } from './chat-mentions'
+import { useMentions, useStoredPictureReads } from './chat-mentions'
 import { filesPlace, tabOf } from './files-address'
 import { useFilesNavigation, useLeaveForSession } from './files-navigation'
 import {
@@ -122,6 +123,11 @@ export interface ChatFiles {
   renderTab?: (tab: FilesTab) => RenderedTab
   onOpenDiff?: (path: string) => void
   mentions?: ChatMentions
+  /**
+   * The stored pictures of the chat, also in an archived workspace, until
+   * the removal of the workspace.
+   */
+  pictures?: ChatStoredPictures
 }
 
 /**
@@ -142,7 +148,9 @@ export interface ChatFiles {
  * for the list of `/` and the skill chips, and a press on a skill chip
  * opens its skill tab. A file, diff, or skill tab that leaves the saved
  * view, such as one that the user closed, forgets its kept scroll offset.
- * An archived workspace has no files and no skills.
+ * An archived workspace has no files and no skills. The chat gets its
+ * stored pictures in each state, also in an archived workspace, until the
+ * removal of the workspace.
  */
 export function useChatFiles(
   context: WorkspaceContext,
@@ -167,8 +175,9 @@ export function useChatFiles(
   )
   const skillTabs = useSkillNavigation(context)
   const mentions = useMentions(context, files, navigation, skillTabs)
+  const pictures = useStoredPictureReads(context)
   const copyPath = useCopyPath(context.org.id)
-  if (archived) return {}
+  if (archived) return { pictures }
   const renderTab = (tab: FilesTab): RenderedTab => {
     const label = labelOf(tab)
     const temporary = isTemporaryTab(view, tab)
@@ -198,5 +207,6 @@ export function useChatFiles(
     renderTab: tabs ? renderTab : undefined,
     onOpenDiff: (path) => navigation.navigate({ kind: 'diff', path }),
     mentions,
+    pictures,
   }
 }

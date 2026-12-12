@@ -21,7 +21,7 @@
 - **Related:**
   - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: the same doc. Cal chose its option B on 28 November 2026, which changes the retry rule of "The agent runner" in `agent-runner.md`. When the split moves that rule, update the section name in that item.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md` and `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same doc. Both name "Secrets that users enter" of `tokens-and-secrets.md`. When the split moves that section, update its name and path in both items.
-  - `plans/follow-ups/image-tool-docs-over-length.md`: four other docs that pass the target after the image call branch grew them. One branch can split them with these two docs.
+  - `plans/follow-ups/image-tool-docs-over-length.md`: three other docs that pass the target after the image call branch grew them. One branch can split them with these two docs.
   - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: the same doc. Cal chose its option B on 7 December 2026, which changes the rules of decision 109 in "The agent runner". When the split moves that section, update the place of those rules in that item.
 - **Recommendation:** A. A split by topic reaches the target and follows the pattern of the other protocol docs.
 - **Action:** fix after merge, apply A, because the split is unrelated to skill tabs.

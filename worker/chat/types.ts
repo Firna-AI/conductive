@@ -257,6 +257,11 @@ export interface ChatDependencies {
     attachments: readonly StoredAttachment[],
     sandboxId: string | null,
   ) => Promise<void>
+  /** Copies the picture files of an accepted message. It never rejects. */
+  copyAttachedPictures: (
+    workspaceId: string,
+    attachments: readonly Attachment[],
+  ) => Promise<void>
   resolveAttachmentPaths: (
     workspaceId: string,
     userId: string,

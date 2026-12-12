@@ -157,9 +157,11 @@ A message from another member that joins your turn can steer the agent to make i
 Your default Codex login pays for these images even when sharing is off for that login.
 
 Conductive sends the prompt to OpenAI.
-It passes each reference image to OpenAI as it arrives and keeps no copy of those images.
+It passes each reference image to OpenAI as it arrives.
+The image tool keeps no copy of those images.
 The image tool saves the result on the workspace's cloud computer.
 Conductive keeps no copy when it sends the image to the workspace.
+When an agent shows the image in an answer, Conductive keeps a stored picture of it, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
 
 ## Connect an own endpoint
 

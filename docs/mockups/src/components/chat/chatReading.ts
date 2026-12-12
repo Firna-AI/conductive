@@ -69,14 +69,15 @@ export const findSkill: SkillLookup = (name) => {
 /**
  * What the mockups read the text of an agent message with: the workspaces
  * of the rows of the chat, where each web address leads, and the tree with
- * the folder of its repository.
+ * the folder of its repository. A chat without a tree, as in an archived
+ * workspace, reads with the folder for its stored pictures only, as the app
+ * reads it there.
  */
-export function answerReading(links: RowLinks): AnswerReading {
-  return {
-    links: links.links,
-    web: webLinkOf,
-    files: { find: findEntry, root: repositoryFolder },
-  }
+export function answerReading(links: RowLinks, tree: boolean): AnswerReading {
+  const reading = { links: links.links, web: webLinkOf }
+  return tree
+    ? { ...reading, files: { find: findEntry, root: repositoryFolder } }
+    : { ...reading, stored: { root: repositoryFolder } }
 }
 
 /**

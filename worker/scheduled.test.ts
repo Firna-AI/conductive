@@ -9,6 +9,7 @@ import {
 } from 'vitest'
 
 import { createApp } from './application'
+import { sweepChatPictures } from './chat/picture-sweep'
 import { cleanupDeletedOrgs } from './members/cleanup'
 import { repairLifecycleAlarms } from './lifecycle/repair'
 import { retryApprovalEmails } from './operator/approval-email'
@@ -22,6 +23,7 @@ import {
 } from './test-support/harness'
 
 vi.mock('./members/cleanup', () => ({ cleanupDeletedOrgs: vi.fn() }))
+vi.mock('./chat/picture-sweep', () => ({ sweepChatPictures: vi.fn() }))
 vi.mock('./lifecycle/repair', () => ({ repairLifecycleAlarms: vi.fn() }))
 vi.mock('./operator/approval-email', () => ({ retryApprovalEmails: vi.fn() }))
 vi.mock('./software-image/repair', () => ({ repairSoftwareImages: vi.fn() }))
@@ -49,6 +51,12 @@ it.each([
     step: 'deleted org purge',
     kind: 'org_cleanup_failed',
     message: 'Deleted-org cleanup will retry.',
+  },
+  {
+    step: 'chat picture sweep',
+    kind: 'chat_picture_sweep_failed',
+    message:
+      'The sweep of stored chat pictures failed. It runs again at the next timer.',
   },
   {
     step: 'lifecycle alarm repair',
@@ -79,6 +87,9 @@ it.each([
     run('deleted org purge')
     return { purged: [], pending: [] }
   })
+  vi.mocked(sweepChatPictures).mockImplementation(async () =>
+    run('chat picture sweep'),
+  )
   vi.mocked(repairLifecycleAlarms).mockImplementation(async () => {
     run('lifecycle alarm repair')
     return {
@@ -104,6 +115,7 @@ it.each([
   expect(calls).toEqual([
     'record cleanups',
     'deleted org purge',
+    'chat picture sweep',
     'lifecycle alarm repair',
     'software image repair',
     'approval email retry',

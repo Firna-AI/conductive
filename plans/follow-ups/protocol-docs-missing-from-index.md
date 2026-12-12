@@ -21,6 +21,6 @@
 - **Left out:** Only one approach is real for these four pages. A generated index or an index check is the wider fix, and it needs the user, as `plans/follow-ups/protocol-docs-index-generated.md` says.
 - **Wider fix:** None here. `plans/follow-ups/protocol-docs-index-generated.md` holds it.
 - **Previous examples:** Pull requests 182, 228, 358, and 644.
-- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same cause: its generated index would also add these entries. `plans/follow-ups/protocol-docs-index-svg-pictures.md`, same file: it also changes `docs/architecture/protocol-docs-workspaces.md`.
+- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same cause: its generated index would also add these entries. `plans/follow-ups/protocol-docs-index-svg-pictures.md`, same file: it also changes `docs/architecture/protocol-docs-workspaces.md`. `plans/follow-ups/image-tool-docs-over-length.md`, same file: it splits `docs/architecture/protocol-docs.md`, so the branch that runs second adds each entry at its new place.
 - **Recommendation:** A. It fixes the index now, with no new gate.
 - **Action:** fix after merge, apply A, because the pages were already missing on `main`.

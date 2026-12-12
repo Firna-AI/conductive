@@ -21,15 +21,17 @@ which sends the emails, from
 The words of the legal pages, of the page for an unknown address, and of
 the sign-in agreement are text without markup. `terms.ts` with
 `terms-service.ts`, `terms-work.ts`, and `terms-org.ts`, `privacy.ts` with
-`privacy-uses.ts`, `privacy-recipients.ts`, `privacy-images.ts`, and
-`privacy-skills.ts`, and `legal-text.ts` hold them.
+`privacy-uses.ts`, `privacy-recipients.ts`, `privacy-images.ts`,
+`privacy-skills.ts`, and `privacy-retention.ts`, and `legal-text.ts` hold
+them.
 `terms.ts` takes its "The service" section from `terms-service.ts`, its
 "Your work" section from `terms-work.ts`, and its "Working in an org"
 section from `terms-org.ts`. `privacy.ts` takes
 its "What Conductive uses, and why" section from `privacy-uses.ts`, and
 its "Who gets your data" section from `privacy-recipients.ts`. It takes
-its "Image generation" section from `privacy-images.ts`, and its "Org
-skills repositories" section from `privacy-skills.ts`.
+its "Image generation" section from `privacy-images.ts`, its "Org
+skills repositories" section from `privacy-skills.ts`, and its "How long
+Conductive keeps data" section from `privacy-retention.ts`.
 `layouts/LegalPage.astro` and `components/RunningText.astro` build their
 HTML for the site. The mockups and the sign-in screen of the app render the
 same text with React. So every surface shows the same words.

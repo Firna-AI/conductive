@@ -16,8 +16,9 @@ function ShowsWords(props: { text: InlineText; children: ReactNode }) {
 }
 
 /**
- * How the chat draws the shared blocks of the agent message with the ID
- * `message`: each text through `AnswerText`, where the Markdown image of a
+ * How the chat draws the shared blocks of the agent message whose item in
+ * the transcript has the ID `message`, which also names its stored
+ * pictures: each text through `AnswerText`, where the Markdown image of a
  * picture file can show as its picture, read for that message, each code
  * block through `CodeBlock`, in the colours of its fence label, and each
  * heading only while it shows words. A view keeps one drawing for each ID,

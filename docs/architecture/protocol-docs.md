@@ -22,6 +22,9 @@ This page lists each protocol doc and what it covers.
     - [What a sandbox holds](../protocol/what-a-sandbox-holds.md): the
       secrets of a start, the saved snapshots, the memory that a memory
       stop keeps, and the GitHub access of a sandbox.
+    - [What the workspace tools reach](../protocol/workspace-tool-reach.md):
+      the reach of the workspace tools of a sandbox across the workspaces
+      of its org, and the risks of that reach.
     - [Version pins](../protocol/version-pins.md): the runner version that
       a workspace accepts, the version pin, and the risks of the turn
       token in a sandbox.

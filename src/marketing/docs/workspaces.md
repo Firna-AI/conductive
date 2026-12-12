@@ -302,6 +302,7 @@ Start needed services again after such a stop.
 
 Open a stopped workspace to start its computer again.
 If it stops while the workspace is open, select **Resume**, or open a file, a change, or a skill.
+A picture in the chat that has a stored picture opens without a start.
 The history remains readable while the computer starts.
 A file, change, or skill that you open then waits for the computer, then opens.
 One that already shows stays.
@@ -507,6 +508,7 @@ If none remains above them, they show at the top level.
 Conductive keeps the computer and its files for 14 days after Archive.
 The workspace stays in **Archived** for those 14 days.
 Its chat is read-only.
+It still shows the stored pictures of the chat.
 File lists, Terminal, previews, and other workspace tools stay unavailable while it is archived.
 
 The notification after Archive names the workspace and offers **Restore**.
@@ -547,6 +549,7 @@ If that owner is suspended, ask an org admin to reassign the workspace before re
 
 Restore ends after 14 days, even while the computer's deletion is still in progress.
 Conductive deletes the cloud computer and the files on it.
+The stored pictures of the chat become unavailable, and scheduled cleanup deletes them later.
 The workspace leaves **Archived**, the command palette, and the workspace counts of the org.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.

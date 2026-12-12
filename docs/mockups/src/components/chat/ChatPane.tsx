@@ -90,8 +90,9 @@ export function ChatPane(props: {
    */
   fromTop?: boolean
   /**
-   * The reads of the pictures of the answers. The chat reads pictures only
-   * while the cloud computer runs. Without reads, each shows as its link.
+   * The pictures of the answers: their reads while the cloud computer
+   * runs, or their stored pictures while it does not. Without either, each
+   * shows as its link.
    */
   pictures?: PictureRead
   /** The reader reads higher up, so the button to the bottom shows. */

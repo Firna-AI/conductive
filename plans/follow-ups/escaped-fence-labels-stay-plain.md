@@ -21,5 +21,6 @@
 - **Left out:** Escaped spellings in the language table, because other escapes stay plain. A decoder written for this app, because Markdown parser decision 3 C chose one parser over readers written for this app.
 - **Wider fix:** A. Both call sites already use the one helper.
 - **Previous examples:** Commit `d161172e1` fixed Markdown escapes in angle addresses.
+- **Related:** `plans/follow-ups/chat-parser-decodes-past-secret-filter.md` asks whether the chat must hide a secret value that shows only after the shared parser decodes it. Its option C stops the chat from decoding character references, under the same rule of `docs/protocol/chat-markdown.md`. Option A here decodes more. The two conflict, so the branch that runs second must follow the choice of the other.
 - **Recommendation:** A. It uses the parser's own decoder and keeps the comma and case rules. A probe of `unescapeAll` took 60 to 70 ms for a crafted 1 MB info line, so it stays linear.
 - **Action:** fix after merge, apply A, because the defect is Rare and Low.

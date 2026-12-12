@@ -68,12 +68,18 @@ Preferences.
   the place of its mention: the icon of its kind, its name, and its size in
   a muted colour. A sent message holds `@` and the copy path of each file,
   and the chip finds its file by that path. A press opens the copy in the
-  temporary tab, as `app/attachments/open` shows. The chip of a message that
+  temporary tab, as `app/attachments/open` shows. While the cloud computer
+  does not run, a press on the chip of a picture file opens its stored
+  picture with no resume, as `app/attachments/stored-copy` shows, also in
+  an archived workspace. There each other chip opens nothing, and after
+  the workspace leaves the list every chip opens nothing. The chip takes
+  its press from `chipPress` of the app. The message
+  shows no picture of the file. The chip of a message that
   waits for the cloud computer opens nothing. `SentFiles` lists the files
   that the text does not show under the message, at the right, with
   `AttachmentChips.module.css` and `AttachmentStates.module.css`.
 - A later try of a sent message uses the copies of its files in the cloud
-  computer, because the app deletes its stored copy of each file once the
+  computer, because the app deletes its upload of each file once the
   cloud computer has it. When a copy is no longer there, the turn fails
   with the notice of a failed turn: "This turn stopped", the cause, and
   Try again. The cause names each file that is gone, and asks to attach it

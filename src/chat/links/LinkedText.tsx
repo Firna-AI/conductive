@@ -94,7 +94,7 @@ function Part(props: { part: ChatPart; opens: boolean }) {
  * The lookup of the entries of the tree, while the chat has a tree. With
  * `read` false, the text follows no change of the tree, and finds nothing.
  */
-export function useEntryLookup(read: boolean): EntryLookup | undefined {
+function useEntryLookup(read: boolean): EntryLookup | undefined {
   const tree = useMentionTree(read)
   if (!tree) return undefined
   return (path, folder) => findMentioned(tree, path, folder)

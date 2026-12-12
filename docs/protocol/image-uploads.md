@@ -38,6 +38,10 @@ change that adds the image call, as [Image calls](image-calls.md) says.
   gives one.
 - The Worker and the egress container keep no copy of the prompt, the
   reference images, or the image. They write no body to a log.
+- This holds for the image call. When an agent shows the image in its
+  answer, the chat keeps a stored picture of it, as
+  [Stored pictures in answers](answer-stored-pictures.md)
+  says.
 - When the tool ends its call, such as at the end of its turn, the Worker
   cancels the request to OpenAI.
 - The MCP server cancels a pending image call when it gets

@@ -21,6 +21,7 @@ import type { ChatData, ChatDependencies } from './types'
 import { resolveMessageAttachments } from './attachment-claims'
 import { prepareMessageAttachments } from './attachment-copy'
 import { finishAttachmentCopies } from './attachment-transfer-cleanup'
+import { AttachmentPictureCopies } from './attachment-pictures'
 import { attachmentWorkspace } from './attachment-claim-data'
 import { resolveAttachmentPaths } from './attachment-paths'
 import { filterRunnerOutput } from './runner-output'
@@ -38,6 +39,7 @@ export function chatDependencies(
   storage: ChatData,
   overrides: Partial<ChatDependencies> = {},
 ): ChatDependencies {
+  const pictures = new AttachmentPictureCopies(env, overrides.now ?? Date.now)
   return {
     normalizeChoice: (choice) => modelChoice(env, choice),
     refreshEndpointModels: async (owner, agent) => {
@@ -119,6 +121,7 @@ export function chatDependencies(
       ),
     completeAttachments: (id, attachments, sandboxId) =>
       finishAttachmentCopies(env, id, attachments, sandboxId),
+    copyAttachedPictures: (id, attachments) => pictures.copy(id, attachments),
     attachmentSandboxId: async (id, userId) =>
       (await attachmentWorkspace(env.DB, id, userId))?.sandboxId ?? null,
     resolveAttachmentPaths: (id, userId, attachments) =>

@@ -8,7 +8,12 @@ import {
   type DevOptions,
 } from './dev-options'
 import { reconnectMac } from './dev-mac'
-import { failStart, makeReady, stopSandbox } from './dev-sandbox'
+import {
+  archiveWorkspace,
+  failStart,
+  makeReady,
+  stopSandbox,
+} from './dev-sandbox'
 import { WORKSPACE_TITLE, writeTitle } from './dev-sessions'
 import styles from './DevPage.module.css'
 
@@ -76,6 +81,7 @@ export function DevControls(props: {
     ['Make the sandbox ready', () => makeReady(backend)],
     ['Stop the sandbox', () => stopSandbox(backend)],
     ['Fail the start', () => failStart(backend)],
+    ['Archive the workspace', () => archiveWorkspace(backend)],
     ['Write the title', () => writeTitle(backend, WORKSPACE_TITLE)],
     ['Drop the connection', () => backend.stream.drop()],
     ['Resend the last event', () => backend.stream.resendLast()],

@@ -1,4 +1,3 @@
-import { pictureType } from '../../files/page/file-view'
 import type { WebLink } from '../../markdown/web-links'
 import type { FilePart } from '../links/chat-parts'
 import {
@@ -20,6 +19,11 @@ import type {
   InlineMark,
   InlineNode,
 } from './agent-inline'
+import {
+  listedPicture,
+  unlistedPicture,
+  type ImagePicture,
+} from './answer-images'
 import { labelParts, linkWords, shownText } from './answer-labels'
 import { addPart, textParts } from './answer-text'
 
@@ -34,18 +38,24 @@ interface AnswerLink {
  * A Markdown link or image of an agent message whose target is an entry
  * of the tree. It shows as a link with its label, which opens the file.
  */
-interface FileLinkPart extends FileTarget {
+export interface FileLinkPart extends FileTarget {
   kind: 'file-link'
   label: readonly AnswerPart[]
   /**
    * Set for the Markdown image of a picture file, by `pictureType`, such as
    * `![Phone view](shots/after.png)`, which can show as its picture, as
-   * "Pictures in answers" of `file-mentions-answers.md` says. `source` is
-   * the image as the agent wrote it, which a copy of the picture gives. The
-   * file tab shows the same files as pictures, and a link without `!` stays
-   * a link.
+   * "Pictures in answers" of `file-mentions-answers.md` says, with the
+   * text that the picture shows. The file tab shows the same files as
+   * pictures, and a link without `!` stays a link.
    */
-  picture: { source: string } | null
+  picture: ImagePicture | null
+  /**
+   * The tree lists the entry. Where the chat shows stored pictures, the
+   * image of a picture file that no tree lists, as in a chat without a tree,
+   * keeps its part with `listed` false, so its stored picture can show.
+   * Without a stored picture, it shows its label as text.
+   */
+  listed: boolean
 }
 
 /**
@@ -72,8 +82,24 @@ export interface AnswerReading {
   /**
    * The entries of the tree and the folder of the repository, while the
    * chat has a tree. Without them, mentions stay text and paths stay code.
+   * `refuses` tells whether the tree lists a file at a path that `find`
+   * refuses, because the label of the file hides a secret value. Without
+   * it, no path counts as refused.
    */
-  files?: { find: EntryLookup; root: string | null }
+  files?: {
+    find: EntryLookup
+    root: string | null
+    refuses?: (path: string) => boolean
+  }
+  /**
+   * Set where the chat shows stored pictures, with the repository folder.
+   * An image of a picture file that the tree does not list, also in a chat
+   * without a tree, then keeps its part, as "Pictures in answers" of
+   * `file-mentions-answers.md` says, also when the folder does not hold
+   * its absolute address. The folder only names its file in the
+   * repository. Without it, such an image shows its label.
+   */
+  stored?: { root: string | null }
 }
 
 /**
@@ -92,19 +118,13 @@ function fileLink(
     shownText(label).trim() === ''
       ? [{ kind: 'text', text: target.entry.name }]
       : labelParts(label)
-  return { kind: 'file-link', ...target, label: shown, picture: null }
-}
-
-/** The picture of an image whose target is a picture file, or null. */
-function pictureOf(
-  target: FileTarget,
-  image: InlineImage,
-): FileLinkPart['picture'] {
-  const { entry } = target
-  if (entry.kind !== 'file' || pictureType(entry.path) === undefined) {
-    return null
+  return {
+    kind: 'file-link',
+    ...target,
+    label: shown,
+    picture: null,
+    listed: true,
   }
-  return { source: image.source }
 }
 
 /**
@@ -129,13 +149,17 @@ function linkParts(node: InlineLink, reading: AnswerReading): AnswerPart[] {
 /**
  * A Markdown image, as `chat-links.md` and `file-mentions-answers.md` say:
  * an image of a file of the tree is a link that opens it, and the image of
- * a picture file can show as its picture there. An image at a web address
+ * a picture file can show as its picture there. Where the chat shows stored
+ * pictures, the image of a picture file that the tree does not list can
+ * show its stored picture. An image at a web address
  * shows its alt text as a link, by the rules of a label, and loads no
  * picture. Another image shows its alt text only.
  */
 function imageParts(node: InlineImage, reading: AnswerReading): AnswerPart[] {
   const file = fileLink(node.alt, node.href, reading)
-  if (file) return [{ ...file, picture: pictureOf(file, node) }]
+  if (file) return [{ ...file, picture: listedPicture(file, node) }]
+  const unlisted = unlistedPicture(node, reading)
+  if (unlisted) return [unlisted]
   const link = reading.web(node.href)
   if (link)
     return [{ kind: 'link', link, words: linkWords(node.alt, node.href) }]

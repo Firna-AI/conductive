@@ -179,8 +179,16 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   through the provider of the sandbox.
 - Once the sandbox has a file, the Worker deletes its bytes from the
   bucket, and D1 keeps its record (large-upload decision 3).
-- [Attachment transfers](../protocol/attachment-transfers.md#the-stored-copy)
+- [Attachment transfers](../protocol/attachment-transfers.md#the-upload)
   states how long the bucket keeps a file.
+- The same bucket holds the stored pictures of the chat, with their records
+  in D1. The Worker copies each attached picture file when it accepts the
+  message. It copies each picture of an answer from the sandbox when the
+  agent message ends, through the file read of the sandbox. The browser
+  reads a stored picture through a route of the Worker.
+- The Worker deletes the stored pictures of a workspace at the end of its
+  Restore, as [Removed workspaces](../protocol/removed-workspaces.md)
+  says.
 
 ## Sandbox providers
 

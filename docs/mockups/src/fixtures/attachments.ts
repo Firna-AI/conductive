@@ -70,7 +70,7 @@ export const draftAttachments: readonly Attachment[] = [screenshot, consoleLog]
 
 /**
  * The files of the sent message once the cloud computer has them and the
- * app deleted its stored copies. Each later try of the message uses the
+ * app deleted its uploads. Each later try of the message uses the
  * copies in the cloud computer. The file tab of a copy that is gone says
  * that the file moved or was deleted, so the chip of the screenshot opens
  * no drawn tab.

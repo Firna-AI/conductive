@@ -17,5 +17,6 @@
 - **Left out:** A cache in memory, because the workspace object can restart at any time.
 - **Wider fix:** None.
 - **Previous examples:** Explain had the same scan before this branch.
+- **Related:** `plans/follow-ups/explain-marks-keyed-by-bare-message-id.md`: the same code. Explain checks its message with this lookup, which matches the bare runner message ID and returns the newest match. If the user chooses its option A, the lookup also matches the turn, so key a new stored index by turn and message.
 - **Recommendation:** A, because it keeps every answer reachable and makes each lookup one read.
 - **Action:** fix after merge, apply A.

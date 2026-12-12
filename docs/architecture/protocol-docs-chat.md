@@ -13,7 +13,8 @@ This page lists the protocol docs that belong to
       paste, and the send.
     - [Attachment transfers](../protocol/attachment-transfers.md): the
       transfer of each file into the cloud computer, the deletion of its
-      stored copy, the check of a later message, and what the agent gets.
+      upload, the stored picture of an attached picture file, the check of
+      a later message, and what the agent gets.
   - [Fast mode](../protocol/fast-mode.md): the Fast switch of the model
     menu, the models that show it, who may turn it on, and the speed of a
     turn that cannot run fast.
@@ -27,11 +28,18 @@ This page lists the protocol docs that belong to
   the progress line of a subagent, the spinner on a closed run of tool
   calls, and the end of such a call when its turn ends.
 - [File mentions](../protocol/file-mentions.md): the list of `@` in the
-  composer, the chips of files and folders, Add to chat, the sent chips
-  of attached files, and the removal of each chip of the composer.
+  composer, the chips of files and folders, Add to chat, the mentions of
+  attached files, and the removal of each chip of the composer.
   - [File mentions: files in answers](../protocol/file-mentions-answers.md):
     the file chips, the file links, and the pictures in the answers of
     the agents, and their line targets.
+    - [File mentions: stored pictures in answers](../protocol/answer-stored-pictures.md):
+      the stored picture of each picture of an answer, the states that
+      show it, how long it stays, and the press while the cloud computer
+      does not run.
+  - [File mentions: chips of attached files](../protocol/file-mentions-attached.md):
+    the chip of an attached file in a sent message, what a press on it
+    opens, and when it opens nothing.
 - [Skill mentions](../protocol/skill-mentions.md): the list of `/` in the
   composer, the skill chips and their text, and the skills report of the
   runner that fills the list.
