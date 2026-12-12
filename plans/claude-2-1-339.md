@@ -23,15 +23,14 @@ The gateway accepts each `claude-cli/` version, as
   names, and the checks find a problem before users get it. On that day
   0.3.339 had only the `next` tag. By 12 December, `latest` pointed to
   0.3.346.
-- Decision 2, open since 12 December 2026: keep 0.3.339 or move to
-  0.3.346. On 12 December, npm `latest` points to 0.3.346, which bundles
-  Claude Code 2.1.346. The changelog of 2.1.340 to 2.1.346 holds fixes,
-  among them "some plugins being turned off by an update (regression in
-  2.1.339)". A move repeats each probe of this branch. Options: A, keep
-  0.3.339 and move later in its own branch. B, move to 0.3.346 in this
-  branch and run every probe again. Recommendation: A, because the probes
-  of this branch cover 0.3.339, and a later move can reuse the update list
-  of the helper README.
+- Decision 2, 12 December 2026: keep 0.3.339 or move to 0.3.346. On
+  12 December, npm `latest` points to 0.3.346, which bundles Claude Code
+  2.1.346. An options check found that 2.1.341 can stop a resumed session
+  after a login change, behind a remote flag, and that 0.3.346 deprecates
+  an unset `settingsDelivery`. This branch keeps 0.3.339, as decision 1
+  chose, because all its probes cover 0.3.339. The move is the follow-up
+  item `plans/follow-ups/claude-sdk-move-past-0-3-339.md`, with the
+  outcome decide after merge. This needs no answer now, so it is my call.
 - Decision 3, open since 12 December 2026: how we know that 2.1.339 starts
   on each provider. The full item is
   `plans/follow-ups/claude-start-needs-on-each-provider.md`.
@@ -113,7 +112,9 @@ Depends on: 1
 
 - [x] Finding 2: check the remaining program facts through the SDK, and
       add the update list to `runner/sdk-helper/README.md`. Evidence:
-      `.context/claude-2-1-339/probes2/results.md`.
+      `.context/claude-2-1-339/probes2/results.md`. The fast mode facts,
+      the MCP timeout, the home folders, and the `/word` rule were left
+      out. Finding 6 of round 2 found the gap.
 - [x] Finding 3: name the program version in `runner/background-work.md`,
       and delete `plans/follow-ups/background-work-doc-names-sdk-version.md`.
 - [x] Finding 4: fix the line references of the changed follow-up items.
@@ -121,9 +122,26 @@ Depends on: 1
 - [x] Record follow-up items for finding 1, the wider fixes of findings 4
       and 5, and the problems outside the review scope.
 
-## Milestone 3: Verification, commit, review, and pull request
+## Milestone 3: Review fixes of round 2
 
-Depends on: 1 and 2
+Depends on: 2
+
+- [x] Finding 6: probe fast mode, the MCP timeout, the home folders, and
+      the `/word` rule through the SDK. Add `claude-speed.ts` to the code
+      list of the update list. Evidence:
+      `.context/claude-2-1-339/probes2/results.md`.
+- [x] Finding 7: give each fact of `runner/behavior.md` its own source.
+- [x] Add the remote-flag step and the SDK-default step to the update list,
+      now in `runner/sdk-helper/sdk-update.md`.
+- [x] Split `runner/behavior.md`, which passed 300 lines, into
+      `runner/subagents.md` and `runner/fast-mode.md`.
+- [x] Record the follow-up items `claude-fast-mode-live-check.md`,
+      `claude-sdk-move-past-0-3-339.md`, and
+      `fable-5-2-fast-mode-offer.md`.
+
+## Milestone 4: Verification, commit, review, and pull request
+
+Depends on: 1, 2, and 3
 
 - [x] Run the complete gate and the Rust checks named in `AGENTS.md`.
       The gate passed on the merged commit. The branch changes no Rust

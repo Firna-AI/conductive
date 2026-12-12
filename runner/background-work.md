@@ -54,7 +54,7 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - The adapter keeps the line of each call whose task runs in the
   background running during the wait, and sends the progress of a subagent
   call. The engine accepts and sends these updates during the wait, as any
-  update of the turn. [Runner behavior](behavior.md) gives the rules.
+  update of the turn. [Runner subagents](subagents.md) gives the rules.
 - A call that still runs when the turn starts to wait is part of the
   background work. When the turn or its agent process ends first, such a
   call ends as stopped, as each call with progress does.
@@ -123,7 +123,7 @@ states the requirement.
   parked subagent leaves the list, and the subagent joins the list again a
   few milliseconds later with a new run ID. Check it again after each SDK
   update, as
-  [Update the Claude Agent SDK](sdk-helper/README.md#update-the-claude-agent-sdk)
+  [Update the Claude Agent SDK](sdk-helper/sdk-update.md)
   says.
 
 ## The time limit
