@@ -1,0 +1,39 @@
+# ChatGPT sign-in claim likely false for GPT-6.3 Astra
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-12, from the branch `calummoore/add-new-chat-gpt-models-mf9r`, review finding 1.
+- **Location:** `docs/protocol/agents-and-sessions.md:103-108`, the Efforts section. `src/marketing/docs/sessions-and-chat.md:267-271`, the public guide. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`.
+- **Reason:** The recommended option changes a requirement that the user chose on 2026-11-18, so the user must choose before the merge.
+
+- **Terms:**
+  - **Older software:** a cloud computer that still runs the previous runner and its pinned Codex program. It installs the new version on its own within minutes of being idle, or at its next start after a stop.
+  - **ChatGPT sign-in:** the Codex login kind `token`. Codex then sends its requests, also the model list request, through the model gateway of the Worker to OpenAI.
+  - **`minimal_client_version`:** a field of each model entry in the Codex model catalogue, `codex-rs/models-manager/models.json`. It gives the oldest Codex program that may use the model.
+  - **Fallback settings:** the settings that Codex uses for a model that its catalogue does not hold. They run Ultra as Medium and drop Fast.
+  - **Older software decision 1:** the user's choice of 2026-11-18. It accepts that older software can run a new Codex model at a lower effort and at standard speed, with no sign in the chat, for an OpenAI API key or an own endpoint login.
+- **Background:**
+  - The protocol doc says, under Efforts: "A ChatGPT sign-in keeps the chosen effort and speed, because Codex then reads the model list of OpenAI." The public guide says: "A ChatGPT sign-in is not affected." A search finds no other doc, guide, or legal page with this claim.
+  - Codex adds `client_version` to its model list request, `GET /backend-api/codex/models`, in `append_client_version_query` of `codex-rs/codex-api/src/endpoint/models.rs` at the tag `rust-v0.170.0`. `worker/model-gateway/paths.ts` allows that route for a ChatGPT sign-in, and `worker/model-gateway/codex-upstream.ts` passes the query string to `chatgpt.com` unchanged.
+  - In the Codex 0.170.0 source, `minimal_client_version` appears only in test data. So only OpenAI's server can apply it.
+  - In the Codex 0.177.3 catalogue, `gpt-6.3-astra` has `minimal_client_version` 0.177.0. The GPT-6.2 models have 0.166.0. When they were added, the pin moved from 0.167.0, so the sentence held for them.
+  - A local run on 2026-12-12 of Codex 0.170.0 against a fake gateway with no model list sent GPT-6.3 Astra at Ultra with Fast as `medium` with no service tier.
+  - The branch that added GPT-6.3 Astra moved the pin to Codex 0.177.3. Computers on older software still run 0.170.0 until they update.
+- **Problem:** OpenAI's model list very likely leaves GPT-6.3 Astra out for Codex 0.170.0. A ChatGPT sign-in on older software then runs it with fallback settings, with no sign in the chat. The protocol doc and the guide say that this cannot happen.
+- **Impact if no action:** Directly after the deploy, ChatGPT users can get a lower effort and standard speed on a computer that has not updated. A later change can rely on the false requirement.
+- **Root question:** What must a user on a ChatGPT sign-in get from a new Codex model while their cloud computer still runs the older Codex program?
+- **Options:**
+  - **A.** Change nothing now. Keep the last point of `plans/follow-ups/codex-0-177-real-login-check.md`, and change the doc only when that check shows the gap. The doc stays very likely false until then. Effort: Small.
+  - **B.** Extend older software decision 1 to a ChatGPT sign-in for a model that needs a newer program. Update the Efforts paragraph of `docs/protocol/agents-and-sessions.md` and the guide `src/marketing/docs/sessions-and-chat.md`: a ChatGPT sign-in "can" also run such a model at a lower effort and at standard speed. Keep the post-merge check, and restore the sentence when it shows no gap. Effort: Small.
+  - **C.** Do B, and release in two steps. Merge the pin update first. Add `gpt-6.3-astra` to `CONDUCTIVE_MODELS` in a later deploy, after the running computers have updated. The gap then reaches only a computer that starts again after a stop. Users wait longer for the model. Effort: Medium.
+  - **D.** The runner reports its Codex program version, and each model list entry gets a minimum Codex version. The Worker hides or marks a model that the runner's program cannot run, and treats a runner without the field as too old. It needs a runner message field, a model list field, a requirement, and compatible handling for older runners. It covers this model only when it ships before or with the model. Effort: Large.
+  - **E.** For a ChatGPT sign-in, the gateway raises the `client_version` of the model list request, or adds the missing catalogue entry to the reply. The Worker then reports a false client version to OpenAI. It runs the model on a program that OpenAI blocked for it, and the model can need features of 0.177. Effort: Medium.
+- **Left out:** A runner version check that refuses the turn, a note at the end of the turn, a wait for the update, and a refusal in the model gateway: older software decision 1 rejected each one for its cost, and this change does not change that cost. A gateway that sets effort and speed on each model request: it must copy how Codex maps each effort, for example Ultra as `xhigh`, so it breaks when Codex changes, and D is safer.
+- **Wider fix:** D, a structural fix: the app does not offer a model that the program of the cloud computer cannot run. It is blocked, because it adds a requirement for new behaviour at the boundary.
+- **Previous examples:** Commit `6f58a0e42` (#499), "offer GPT-6.2 Sol and Astra on Codex 0.170.0". Its review finding became older software decision 1, which covered API key logins only.
+- **Related:**
+  - `plans/follow-ups/codex-0-177-real-login-check.md`: its last point checks this gap with a real ChatGPT sign-in on older software. Under B, a check that shows no gap restores the sentence.
+  - `plans/follow-ups/codex-persistent-effort.md`: the same model, the same `wrangler.jsonc` entry, and the same Efforts section. Option C delays the entry that it depends on.
+  - `plans/follow-ups/chat-guide-too-long.md`: it splits and moves `src/marketing/docs/sessions-and-chat.md`, which option B edits. Edit the paragraph where it lives then.
+- **Recommendation:** B. The doc and the guide must describe what ships, and "can" stays true whatever OpenAI's server does. D protects the codebase best, because each later model with a new minimum version meets the same gap.
+- **Action:** ask the user, because the recommended option B changes the requirement that the user chose in older software decision 1, and the diff very likely makes that requirement false now.

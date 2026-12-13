@@ -83,17 +83,19 @@ replaces it for local development.
   saved favourites keeps them.
 
 `wrangler.jsonc` sets this production value. It starts with the app
-default. Each agent then has a deep and a quicker choice, from the newest
-models of the production list. No entry has `fast`, so fast mode is off in
-each.
+default. Each agent then has a deep and a quicker choice, which the
+operator picks. A new model of the production list does not join them
+until this value changes, as
+[The starting favourites](../protocol/model-favourites-account.md#the-starting-favourites)
+says. Each entry has `fast` set to `false`, so fast mode is off in each.
 
 ```json
 [
-  { "agent": "claude", "model": "claude-opus-5-5", "effort": "high" },
-  { "agent": "claude", "model": "claude-opus-5-5", "effort": "max" },
-  { "agent": "claude", "model": "claude-sonnet-5-5", "effort": "medium" },
-  { "agent": "codex", "model": "gpt-6.2-sol", "effort": "high" },
-  { "agent": "codex", "model": "gpt-6.2-astra", "effort": "medium" }
+  { "agent": "claude", "model": "claude-opus-5-5", "effort": "high", "fast": false },
+  { "agent": "claude", "model": "claude-opus-5-5", "effort": "max", "fast": false },
+  { "agent": "claude", "model": "claude-sonnet-5-5", "effort": "medium", "fast": false },
+  { "agent": "codex", "model": "gpt-6.2-sol", "effort": "high", "fast": false },
+  { "agent": "codex", "model": "gpt-6.2-astra", "effort": "medium", "fast": false }
 ]
 ```
 

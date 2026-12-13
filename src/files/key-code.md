@@ -73,7 +73,8 @@ first. Each path is relative to `src/files/`, the folder of this guide.
   a picture through the shared `ImageView`, named by the file name of
   the label of its path. `page/decode-picture.ts` gives `decodePicture`,
   which loads a picture apart from the page to learn its size, or finds
-  that the browser cannot draw it.
+  that the browser cannot draw it. It also hands over the loaded image,
+  from which the chat draws the preview of a picture of an answer.
 - `panel/useRowMenu.tsx`: `useRowMenu`, the row menu of a list, and its
   drawing at a point or in a sheet. `panel/row-menu.ts` gives the types of
   the `rowMenu` prop and the groups of its entries.

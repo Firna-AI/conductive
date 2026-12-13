@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-12, from branch `calummoore/claude-2-1-339-performance-improvements-tgbp`, the probes of review finding 6.
-- **Location:** The `CONDUCTIVE_MODELS` setting of the Worker (`worker/env.ts:17`), `docs/protocol/fast-mode.md:71-75`, `runner/fast-mode.md`.
+- **Location:** The `CONDUCTIVE_MODELS` setting of the Worker (`worker/env.ts:18`), `docs/protocol/fast-mode.md:71-75`, `runner/fast-mode.md`.
 - **Reason:** No user sees a change today, and a fast offer for another model is a product choice.
 
 - **Terms:**

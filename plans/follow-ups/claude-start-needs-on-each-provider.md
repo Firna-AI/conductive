@@ -3,11 +3,11 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-12, from branch `calummoore/claude-2-1-339-performance-improvements-tgbp`, review round 1, finding 1.
-- **Location:** `image/release/conductive-runner.service:6-18`, `image/runner-start.sh`, `runner/sdk-helper/src/providers/claude-process.ts:23-25`, `runner/sdk-helper/src/providers/lifetime.ts`, `image/e2b/runtime-probe.py:25-35`, `docs/sandbox-provider-accounts.md:206-215`.
+- **Location:** `image/release/conductive-runner.service:6-18`, `image/runner-start.sh`, `runner/sdk-helper/src/providers/claude-process.ts:23-25`, `runner/sdk-helper/src/providers/lifetime.ts`, `image/e2b/runtime-probe.py:25-35`, [Before a real org runs on Instabox](../../docs/sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox).
 - **Reason:** Only a person with E2B access can run the check on E2B, the working agent of the branch has no E2B or Instabox credentials, and the user decides whether the merge waits for that check.
 
 - **Terms:**
-  - **Provider:** the company that runs a cloud computer: Boat, E2B, or Instabox. E2B runs real orgs. Instabox runs only test orgs, as `docs/sandbox-provider-accounts.md:206-215` says.
+  - **Provider:** the company that runs a cloud computer: Boat, E2B, or Instabox. E2B runs real orgs. Instabox runs only test orgs, as [Before a real org runs on Instabox](../../docs/sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox) says.
   - **Pinned program:** the `claude` program of the Claude Agent SDK that `runner/sdk-helper/package.json` pins. The runner starts it for each Claude turn.
   - **Runner service:** the systemd unit `conductive-runner.service`. The runner and the agent programs inherit its limits.
   - **Start needs:** what the pinned program needs to start on Linux.
@@ -31,7 +31,7 @@
   - **G.** A person with E2B access runs A on E2B. In `image/runner-start.sh`, raise only the soft stack and data limits up to the hard limit when they are lower. Never lower a limit. Cost: one launcher change. It applies with the same release, also at an in-place update. Overcommit stays a provider setting. Effort: Small.
   - **H.** Read the public `e2b-dev/runtime` code for an overcommit setting. On 12 December 2026 a search found only host setup. Cost: the hosted setup can differ, so this is weak evidence. Effort: Small.
   - **I.** When the agent program exits before its first message, write its exit code and signal to the runner log. Write no error text. `runner/sdk-helper/src/providers/lifetime.ts:27` reads `exitCode` and `signalCode` only to see whether the program ended, and it reports neither. The chat already shows the SDK text with the code or the signal, but only for a code other than 0 or a signal, and no log keeps it. Cost: a small helper change and a test. Risk: an exit code alone does not name the cause, so a memory refusal and another start failure can give the same code. Effort: Small.
-  - **K.** Add "the pinned agent programs start" to the Instabox go-live list in `docs/sandbox-provider-accounts.md:217-229`, under "Before a real org runs on Instabox". Do not probe Instabox now. Cost: a test org on Instabox could meet a failure until then. Effort: Small.
+  - **K.** Add "the pinned agent programs start" to the Instabox go-live list under [Before a real org runs on Instabox](../../docs/sandbox-provider-accounts.md#before-a-real-org-runs-on-instabox). Do not probe Instabox now. Cost: a test org on Instabox could meet a failure until then. Effort: Small.
 - **Left out:**
   - Change nothing: nobody then knows whether Claude starts on E2B.
   - An SDK option: no SDK option changes how the program starts.

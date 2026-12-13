@@ -8,7 +8,7 @@
 
 - **Terms:**
   - **Operator section:** The part of the app for the operators of the deployment, with tabs such as Providers.
-  - **Configured account:** A sandbox provider account that the Worker secret `SANDBOX_PROVIDER_ACCOUNTS` names, such as `boat`, `e2b`, or `instabox`.
+  - **Configured account:** A sandbox provider account that the Worker configures, such as `boat`, `e2b`, or `instabox`. `docs/deployment/provider-settings-and-keys.md` gives the inputs of each account other than `boat`.
 - **Background:** The Providers tab of the operator section sets the weights of new orgs. The app shows one slider for two configured accounts, a line with no control for one account, and a whole-percent field for each account when three or more exist. `src/ui/components/operator/WeightFields.tsx` draws the fields, and `src/shell/operator/ProvidersStates.test.tsx:66` tests one account and three accounts. `src/shell/operator/provider-accounts.md:17-19` already states all three cases: "Two accounts share one slider. One account gets a line that it gets every new org, and no control. Three or more accounts get a whole-percent field each, and a line with the total." The Instabox change configures a third account, `instabox`.
 - **Problem:** The protocol doc describes one slider between `boat` and `e2b`, and the line for one account at `:191-192`. It says nothing for three or more accounts, and its rules for Save weights and a failed save name only the slider.
 - **Impact if no action:** An operator or a builder reads the wrong control for three accounts. A review of the code against the doc cannot tell whether the fields are right.

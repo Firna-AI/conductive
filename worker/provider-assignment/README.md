@@ -11,10 +11,12 @@ The [operator API](../operator/providers.md) commits each actual change and
 its event in one D1 batch. An equal effective distribution keeps the raw
 setting, actor, time, and event list unchanged.
 
-The shared [account reader](../sandbox/accounts.ts) reads JSON text from
-the `SANDBOX_PROVIDER_ACCOUNTS` secret. It always pins `boat` to
-`BOAT_API_KEY` and `BOAT_ORG_ID`. Invalid entries produce a fixed safe
-warning. They expose no credential and do not remove other valid entries.
+The shared [account reader](../sandbox/accounts.ts) reads the configured
+accounts, as the [sandbox area](../sandbox/README.md#provider-accounts)
+says. It always pins `boat` to `BOAT_API_KEY` and `BOAT_ORG_ID`. Invalid
+entries produce a fixed safe warning. They expose no credential and do
+not remove other valid entries. A new account ID or key changes no
+weight.
 
 Effective weights include only configured IDs, in sorted order. They
 normalize positive shares to integer percentages with largest remainder

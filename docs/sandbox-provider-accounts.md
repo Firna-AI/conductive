@@ -12,8 +12,15 @@ account has an ID:
 | Account | Provider | Inputs |
 | --- | --- | --- |
 | `boat` | Boat | `BOAT_API_KEY` and `BOAT_ORG_ID`. Every deployment has this account. |
-| `e2b` | E2B | The `e2b` entry of the Worker secret `SANDBOX_PROVIDER_ACCOUNTS`. It is optional. |
-| `instabox` | Instabox | The `instabox` entry of the same Worker secret. It is optional. |
+| `e2b` | E2B | The `e2b` entry of the settings and its own key secret. A valid `e2b` entry of the combined secret can supply the whole account, or each part that the settings and the key secret do not give. It is optional. |
+| `instabox` | Instabox | The `instabox` entry of the settings and its own key secret. A valid `instabox` entry of the combined secret can also supply the whole account, or each missing part. It is optional. |
+
+[Provider settings and keys](deployment/provider-settings-and-keys.md)
+gives these inputs: the Worker variable `SANDBOX_PROVIDER_SETTINGS`, the
+Worker secret `SANDBOX_PROVIDER_KEY_<ID>` of each account, and the older
+combined secret `SANDBOX_PROVIDER_ACCOUNTS`. It also says how to change
+an image ID, replace a key, and move an account out of the combined
+secret.
 
 - Each org runs on one account at a time, as
   [The account of an org](protocol/provider-accounts.md#the-account-of-an-org)
@@ -58,7 +65,7 @@ D1.
 - Both are settings of the Worker only. The key never goes to the browser,
   into a sandbox, into a log, or into a saved snapshot, as
   [The app's Boat key](protocol/isolation.md#the-apps-boat-key) says.
-- [The app's Boat account](../worker/sandbox/README.md#the-apps-boat-account)
+- [The app's Boat account](../worker/sandbox/app-accounts.md#the-apps-boat-account)
   says how to make the organization and the key.
 - The key needs `exec` to start and read the detached attachment download
   commands. The cloud computer uses a one-use token to read each file from
@@ -71,45 +78,44 @@ project, in E2B's default cluster, `e2b.app`. E2B's
 [region table](https://docs.e2b.dev/faq/egress-ip-ranges) places that
 cluster in the Google Cloud region `us-west1`, in the United States. The
 same page says that E2B can run sandboxes in more than one Google Cloud
-region, and can change their place over time. The Worker reads the
-account from the Worker secret `SANDBOX_PROVIDER_ACCOUNTS`.
+region, and can change their place over time.
 
 1. Make an E2B project that holds only the app's sandboxes, templates, and
    snapshots. Keep other E2B work in other projects.
 2. Ask E2B support for the settings that
    [Before a real org runs on E2B](#before-a-real-org-runs-on-e2b) lists.
-3. Make an API key of that project.
-4. Build the E2B template of the app in that project, and note its ID.
-5. Write the value of `SANDBOX_PROVIDER_ACCOUNTS` to a file outside the
-   repository, such as `~/sandbox-accounts.json`. The value is JSON text,
-   with the `e2b` entry:
+3. Use a build key from the E2B project to
+   [build the template](../image/e2b/README.md#build-the-template).
+   Note the template ID.
+4. Follow [Add an account](deployment/provider-settings-and-keys.md#add-an-account).
+   Use `SANDBOX_PROVIDER_KEY_E2B` for the dedicated Worker key. Add this
+   entry to `SANDBOX_PROVIDER_SETTINGS`.
 
    ```json
-   { "e2b": { "kind": "e2b", "apiKey": "<E2B API key>", "domain": "e2b.app", "templateId": "<template ID>" } }
+   { "e2b": { "kind": "e2b", "domain": "e2b.app", "templateId": "<template ID>" } }
    ```
 
-6. Set the secret from that file:
-   `npx wrangler secret put SANDBOX_PROVIDER_ACCOUNTS < ~/sandbox-accounts.json`.
-   When its input is not a terminal, Wrangler reads the value from the
-   input. So the value goes into no command line and no shell history.
-7. Delete the file.
-
-- The value holds an API key. Keep it in a Worker secret. Never put it in
-  the `vars` of `wrangler.jsonc`, in Git, or in a log.
+- The production Worker still reads its `e2b` account from the combined
+  secret `SANDBOX_PROVIDER_ACCOUNTS`. That entry keeps working.
+  [Move an account out of the combined secret](deployment/provider-settings-and-keys.md#move-an-account-out-of-the-combined-secret)
+  gives the optional move to a separate key.
+- To use a new template, change only its `templateId` in the settings, as
+  [Change a template or a base snapshot](deployment/provider-settings-and-keys.md#change-a-template-or-a-base-snapshot)
+  says. The Worker uses the existing key. If you include `domain`, use
+  the existing domain of the account.
 - `domain` is the domain of the cluster of the project: `e2b.app` for
   E2B's default cluster. Another cluster has its own domain, which E2B
   gives with the cluster. `templateId` is the ID of the template of the
-  fourth step.
-- The `boat` account always uses `BOAT_API_KEY` and `BOAT_ORG_ID`. An entry
-  named `boat` in `SANDBOX_PROVIDER_ACCOUNTS` does not replace them.
+  third step.
 - The key never goes to the browser, into a sandbox, into a log, or into a
   saved snapshot, as
   [The app's E2B key](protocol/isolation.md#the-apps-e2b-key) says.
 - The Worker asks for private traffic at each create. So the default of
   the project for public traffic does not matter.
-- Local development needs no E2B account. To test one, put the same JSON
-  text in `.dev.vars`, in single quotes:
-  `SANDBOX_PROVIDER_ACCOUNTS='<JSON text>'`. Git ignores `.dev.vars`.
+- Local development needs no E2B account. To test one, put the settings
+  and the key in `.dev.vars`, as
+  [Local development](deployment/provider-settings-and-keys.md#local-development)
+  says.
 
 ## Before a real org runs on E2B
 
@@ -164,31 +170,37 @@ for disk capacity, sandbox runtime, and the number of sandboxes at once.
 Every cloud computer of the orgs on `instabox` runs in the app's Instabox
 account, through the fixed API origin `https://api.instabox.sh`. That
 account is the personal Instabox org of the operator, on Instabox's
-Builder plan. The same org also runs the operator's CI jobs. The Worker
-reads the account from the Worker secret `SANDBOX_PROVIDER_ACCOUNTS`.
+Builder plan. The same org also runs the operator's CI jobs.
 
 1. Keep the personal Instabox org on Builder. Builder allows 1,000
    machines, 200 running machines, and 1 TiB of pooled disk.
-2. Make an API key of that org for the app.
+2. Make an API key of that org for the Worker. Keep it separate from the
+   key of the snapshot builds, so that each key can be replaced or
+   revoked alone.
 3. Build the base snapshot of the app with the operator script under
    `image/instabox/`, and note its snapshot ID. The script pins the version
    of Instabox's `ci` template. It checks the result against a saved list
    of the removed folders and units, as
    [Base image](protocol/base-image.md) says. The Worker
    never builds this snapshot.
-4. Write the value of `SANDBOX_PROVIDER_ACCOUNTS` to a file outside the
-   repository, with the `instabox` entry. Keep each other entry, such as
-   `e2b`, in the same JSON object:
+4. From a trusted computer, not from a cloud computer, set the key of the
+   second step as the Worker secret `SANDBOX_PROVIDER_KEY_INSTABOX`, as
+   [Set the inputs in Cloudflare](deployment/provider-settings-and-keys.md#set-the-inputs-in-cloudflare)
+   says.
+5. Add the `instabox` entry to the Worker variable
+   `SANDBOX_PROVIDER_SETTINGS`. Keep each other entry, such as `e2b`, in
+   the same JSON object:
 
    ```json
-   { "instabox": { "kind": "instabox", "apiKey": "<Instabox API key>", "baseSnapshotId": "<snapshot ID>" } }
+   { "instabox": { "kind": "instabox", "baseSnapshotId": "<snapshot ID>" } }
    ```
 
-5. Set the secret from that file, as for the `e2b` entry above.
-6. Delete the file.
+6. Check that the Providers tab lists `instabox` at 0%.
 
-- The value holds an API key. Keep it in a Worker secret. Never put it in
-  the `vars` of `wrangler.jsonc`, in Git, or in a log.
+- To use a new base snapshot, change only its `baseSnapshotId` in the
+  settings. No key changes.
+- Never put the key in the settings, in the `vars` of `wrangler.jsonc`, in
+  Git, or in a log.
 - The key never goes to the browser, into a sandbox, into a log, or into a
   saved snapshot, as
   [The app's Instabox key](protocol/isolation.md#the-apps-instabox-key)
@@ -200,8 +212,8 @@ reads the account from the Worker secret `SANDBOX_PROVIDER_ACCOUNTS`.
   running machines and the starts in a minute, an hour, and a day. A
   workflow in a linked private repository can name a snapshot that was
   saved from a `ci` machine, such as the base snapshot.
-- Local development needs no Instabox account. To test one, put the JSON
-  text in `.dev.vars`, as for E2B.
+- Local development needs no Instabox account. To test one, put the
+  settings and the key in `.dev.vars`, as for E2B.
 
 ## Before a real org runs on Instabox
 

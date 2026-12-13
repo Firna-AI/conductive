@@ -71,9 +71,9 @@ function targetOf(
  *
  * - The picture keeps its proportions. It is never larger than its own
  *   size, never wider than the answer, and never higher than 240 px. The
- *   caller gives the picture with the label as its alternative text: the
- *   app an `<img>` of the bytes of the file, and the mockups an SVG drawing
- *   of the same size, because Mokly takes no `data:` address.
+ *   caller gives the picture with the label as its alternative text and
+ *   chooses what it draws: the app an `<img>`, and the mockups an SVG
+ *   drawing of the same size, because Mokly takes no `data:` address.
  * - While the read of the file runs, the size is not known. So a box with
  *   the most room that a picture takes, the width of the answer and a
  *   height of 240 px, shows the label beside the icon of a picture.
