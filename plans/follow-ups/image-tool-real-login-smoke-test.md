@@ -43,6 +43,6 @@
 - **Done when:** Each point has a recorded result in this file or in the pull request that deletes it, and each failure has its own follow-up item.
 - **Related:**
   - `plans/follow-ups/codex-image-resend-timeout.md`: a Codex call with a resend can pass the 600-second Codex limit. A slow ChatGPT edit in this test can show it.
-  - `plans/follow-ups/codex-0-170-real-login-check.md`: a check of Codex 0.170.0 with the same logins on the same deployment. Run both tasks in one session.
+  - `plans/follow-ups/codex-0-177-real-login-check.md`: a check of Codex 0.177.3 with the same logins on the same deployment. Run both tasks in one session.
   - `plans/follow-ups/egress-binding-in-local-preview.md`: the reason why a local Worker answers ChatGPT requests with HTTP 503. When that item is fixed, a local preview can run the ChatGPT points too.
   - `plans/follow-ups/full-image-build-for-agent-tools.md` checks the tool list of deployed workspaces. Its count of calls predates `generate_image`, which the list shows only in a turn whose sender has an image login.
