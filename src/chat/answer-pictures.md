@@ -129,13 +129,15 @@ states the requirements. These parts read and draw the pictures:
   encodes the copy with `toBlob`, apart from the page where it can, and the
   canvas then gets the size 0 × 0, so iOS Safari frees its memory at once.
   The outcome gives the copy as `shown`, which the `<img>` of the answer
-  draws, and keeps the whole picture as `address`, which a press opens.
-  The box keeps the size of the whole picture, so the answer looks the
+  draws, and keeps the bytes of the whole picture as `address`. What a
+  press opens stays as `FilePicture` above says. The box keeps the size of the whole picture, so the answer looks the
   same. Reason: a phone keeps each drawn picture decoded in its memory, and
   a whole screenshot of a phone takes about 12 MB of it.
-- A picture that can move keeps its bytes: a GIF or a WebP file, and a PNG
-  file with an `acTL` chunk before its pixels, which `isAnimatedPng` of
-  `links/png-frames.ts` finds. An SVG drawing keeps them too, because it
+- A picture that can move keeps its bytes: a GIF or a WebP file, and each
+  PNG file that `isStillPng` of `links/png-frames.ts` does not find to be
+  still. That check reads the head of each chunk in turn, and only a file
+  whose first `IDAT` chunk, its pixels, comes with no `acTL` chunk before
+  it is still. A file that it cannot read to its pixels keeps its bytes. An SVG drawing keeps them too, because it
   stays sharp at each size. When the browser cannot draw or encode the
   copy, the whole picture shows. The copy keeps the size of its first
   measure, so a box that grows later draws it larger.

@@ -1,6 +1,6 @@
 import type { PictureSize } from '../../ui/components/files/ImageView'
 import { metrics } from '../../ui/design/metrics'
-import { isAnimatedPng } from './png-frames'
+import { isStillPng } from './png-frames'
 
 /**
  * The largest box of a picture in an answer, in CSS px, while the box of
@@ -22,12 +22,17 @@ const densityLimit = 3
  * The formats whose picture the chat draws from a preview, each with the
  * format of its preview. A GIF or a WebP file can move, and a preview keeps
  * only its first frame. An SVG drawing stays sharp at each size. So these
- * keep their own bytes, and so does an animated PNG file. A PNG preview
- * takes WebP, which keeps transparency and is smaller. A browser that
- * cannot write WebP, such as Safari, writes PNG.
+ * keep their own bytes, and so does each PNG file that `isStillPng` does
+ * not find to be still. A PNG preview takes WebP, which keeps transparency
+ * and is smaller. A browser that cannot write WebP, such as Safari, writes
+ * PNG.
  */
 const previewFormats = [
-  { source: 'data:image/png;', preview: 'image/webp', moves: isAnimatedPng },
+  {
+    source: 'data:image/png;',
+    preview: 'image/webp',
+    moves: (address: string) => !isStillPng(address),
+  },
   { source: 'data:image/jpeg;', preview: 'image/jpeg', moves: () => false },
 ] as const
 

@@ -22,8 +22,8 @@ afterEach(() => {
 })
 
 describe('the preview of a picture of an answer', () => {
-  test('shows a phone screenshot from a copy at the size of its box on the screen, and a press opens the whole picture', async () => {
-    fakeCanvas()
+  test('shows a phone screenshot from a copy at the size of its box on the screen, frees the canvas, and a press opens the whole picture', async () => {
+    const canvas = fakeCanvas()
     screenDensity(3)
     pictureBoxWidth(358)
     const drawn = await drawnAnswer(1170, 2532, pngAddress)
@@ -34,6 +34,7 @@ describe('the preview of a picture of an answer', () => {
       copy: copyOf(drawn.shown),
       box: drawn.box,
       opened: openedPicture(drawn.view.container)?.picture,
+      kept: canvas.kept(),
     }).toEqual({
       copy: {
         format: 'image/webp',
@@ -41,6 +42,7 @@ describe('the preview of a picture of an answer', () => {
       },
       box: { width: '1170px', ratio: '1170 / 2532' },
       opened: pngAddress,
+      kept: 0,
     })
   })
 
@@ -86,23 +88,30 @@ describe('the preview of a picture of an answer', () => {
     screenDensity(2)
     pictureBoxWidth(358)
     const moving = animatedPngAddress()
+    // 70,000 bytes of text before the animation, past the first 64 KiB.
+    const movingLate = animatedPngAddress(70_000)
     // 480 pixels high fits 240 CSS px at 2 device pixels.
     const fits = await drawnAnswer(600, 480, pngAddress)
     const gifFile = await drawnAnswer(1170, 2532, gifAddress)
     const animated = await drawnAnswer(1170, 2532, moving)
-    expect([fits.shown, gifFile.shown, animated.shown]).toEqual([
-      pngAddress,
-      gifAddress,
-      moving,
-    ])
+    const animatedLate = await drawnAnswer(1170, 2532, movingLate)
+    expect([
+      fits.shown,
+      gifFile.shown,
+      animated.shown,
+      animatedLate.shown,
+    ]).toEqual([pngAddress, gifAddress, moving, movingLate])
   })
 
   test('keeps the bytes of the picture when the browser cannot draw or encode the copy', async () => {
     screenDensity(3)
     // happy-dom gives a canvas no context to draw on.
     const noCanvas = await drawnAnswer(1170, 2532, pngAddress)
-    fakeCanvas(false)
+    const canvas = fakeCanvas(false)
     const noEncode = await drawnAnswer(1170, 2532, pngAddress)
-    expect([noCanvas.shown, noEncode.shown]).toEqual([pngAddress, pngAddress])
+    expect({
+      shown: [noCanvas.shown, noEncode.shown],
+      kept: canvas.kept(),
+    }).toEqual({ shown: [pngAddress, pngAddress], kept: 0 })
   })
 })

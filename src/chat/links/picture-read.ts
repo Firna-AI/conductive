@@ -19,7 +19,10 @@ import { picturePreview } from './picture-preview'
 export type PictureOutcome =
   | {
       kind: 'drawn'
-      /** The bytes of the whole picture, which a press opens. */
+      /**
+       * The bytes of the whole picture, which the window of a stored
+       * picture opens. `picturePress` says what a press opens.
+       */
       address: string
       /**
        * The address that the answer draws: the preview of the picture at

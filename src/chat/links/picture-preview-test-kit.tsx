@@ -18,16 +18,27 @@ interface Drawn {
 }
 
 /**
- * A canvas that draws, in place of the canvas of a browser. Its encode
- * gives the format, and bytes that name what the canvas drew, so the
- * address of a copy says which image it shows and at which size. A canvas
- * that drew nothing gives bytes that name nothing. With `encodes` false,
- * each encode fails, as a browser that cannot encode the copy does.
+ * A canvas that draws, in place of the canvas of a browser. As in a
+ * browser, a draw holds only while the canvas keeps the size that it had
+ * at the draw, and the encode of a canvas of no size gives no bytes. Its
+ * encode gives the format, and bytes that name what the canvas drew, so
+ * the address of a copy says which image it shows and at which size. A
+ * canvas that drew nothing gives bytes that name nothing. With `encodes`
+ * false, each encode fails, as a browser that cannot encode the copy does.
+ * `kept` counts each canvas with a context that still has a size, and so
+ * holds memory.
  */
 export function fakeCanvas(encodes = true) {
   const draws = new WeakMap<HTMLCanvasElement, Drawn>()
+  const made: HTMLCanvasElement[] = []
+  const drawnNow = (canvas: HTMLCanvasElement) => {
+    const drawn = draws.get(canvas)
+    const same = drawn?.width === canvas.width && drawn.height === canvas.height
+    return same ? drawn : null
+  }
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
     function (this: HTMLCanvasElement) {
+      made.push(this)
       const draw = (image: { src: string }, ...place: number[]) => {
         const [, , width = 0, height = 0] = place
         draws.set(this, { source: image.src, width, height })
@@ -41,9 +52,14 @@ export function fakeCanvas(encodes = true) {
     done: BlobCallback,
     format?: string,
   ) {
-    const drawn = JSON.stringify(draws.get(this) ?? null)
-    done(encodes ? new Blob([drawn], { type: format }) : null)
+    const empty = this.width === 0 || this.height === 0
+    const drawn = JSON.stringify(drawnNow(this))
+    done(encodes && !empty ? new Blob([drawn], { type: format }) : null)
   })
+  return {
+    kept: () =>
+      made.filter((canvas) => canvas.width > 0 || canvas.height > 0).length,
+  }
 }
 
 /**
@@ -133,12 +149,13 @@ export async function drawnAnswer(
 
 /**
  * A PNG file with the `acTL` chunk of an animation before its pixels, as a
- * `data:` address. Its chunks hold no real pixels, because only the
- * browser, which the test fakes, decodes them.
+ * `data:` address, after a text chunk of `text` bytes. Its chunks hold no
+ * real pixels, because only the browser, which the test fakes, decodes
+ * them.
  */
-export function animatedPngAddress(): string {
+export function animatedPngAddress(text = 0): string {
   const chunk = (type: string, length: number) => [
-    ...[0, 0, 0, length],
+    ...[24, 16, 8, 0].map((shift) => (length >>> shift) & 0xff),
     ...Array.from(type, (char) => char.charCodeAt(0)),
     ...new Array<number>(length + 4).fill(0),
   ]
@@ -146,8 +163,10 @@ export function animatedPngAddress(): string {
   const bytes = [
     ...signature,
     ...chunk('IHDR', 13),
+    ...(text > 0 ? chunk('tEXt', text) : []),
     ...chunk('acTL', 8),
     ...chunk('IDAT', 0),
   ]
-  return `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`
+  const binary = bytes.map((byte) => String.fromCharCode(byte)).join('')
+  return `data:image/png;base64,${btoa(binary)}`
 }

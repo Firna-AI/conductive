@@ -51,6 +51,11 @@ wait for a reproduction.
   `plans/follow-ups/answer-picture-preview-box-growth.md`, and a worker
   for the whole preview waits for
   `plans/follow-ups/answer-picture-preview-worker.md`.
+- Design call (mine, 2026-12-13, after review findings 6 to 8): a PNG
+  file gets a preview only when the check reads the head of each chunk
+  to the first `IDAT` chunk with no `acTL` chunk, because an animation can
+  put its `acTL` chunk after more than 64 KiB of text. A file that the
+  check cannot read to its pixels keeps its bytes.
 
 Contract owners:
 
@@ -81,11 +86,11 @@ Depends on: 1
 - [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
       Evidence: `.context/chat-picture-previews/gate.log`.
 - [x] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
-      once, and report.
+      once, and report. Two rounds: findings 1 to 8, all fixed.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request as the `finish-work` skill says.
