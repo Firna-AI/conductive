@@ -134,6 +134,7 @@ export interface SandboxProvider {
   fork(sandboxId: string, input: SandboxStart): Promise<Sandbox>
   delete(sandboxId: string): Promise<void>
   setAutoStop(sandboxId: string, ttlSeconds: number): Promise<Sandbox>
+  /** A save can stop the sandbox first. The sandbox can stay stopped after the save. */
   saveSnapshot(sandboxId: string, name: string): Promise<SavedSnapshot>
   getSnapshot(name: string): Promise<SavedSnapshot>
   deleteSnapshot(name: string): Promise<void>

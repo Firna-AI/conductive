@@ -87,32 +87,42 @@ Depends on: 1
 `advanceBuildStep` in `worker/lifecycle/image-build-steps.ts` gets the rule
 of the design calls. Tests at the entry point `advanceImageBuild` prove it.
 
-- [ ] Add a test helper that runs an org image build on the app's Instabox
+- [x] Add a test helper that runs an org image build on the app's Instabox
       account, with the fake Instabox API and the backend fixture.
-- [ ] Add the slow-stop case: the stop runs longer than the first save
+- [x] Add the slow-stop case: the stop runs longer than the first save
       call. The build waits, then saves, publishes, and cleans up. See it
       fail on the unchanged code in the snapshot step.
-- [ ] Add the fast-stop case: the stop ends within the first save call.
+- [x] Add the fast-stop case: the stop ends within the first save call.
       The build publishes and cleans up. See it fail on the unchanged code
       in the publish step.
-- [ ] Add the guard case on Boat: a machine that stops in the install step
+- [x] Add the guard case on Boat: a machine that stops in the install step
       fails the build at once. It passes on the unchanged code too.
-- [ ] Change the machine check of `advanceBuildStep`.
-- [ ] Add a doc comment to `saveSnapshot` of `SandboxProvider` in
+- [x] Change the machine check of `advanceBuildStep`.
+- [x] Add a doc comment to `saveSnapshot` of `SandboxProvider` in
       `worker/sandbox/provider.ts`: a save can stop the sandbox, and the
       sandbox can stay stopped.
-- [ ] Break each condition of the new check in turn, and see a case fail.
-- [ ] Run each new test 10 times. Save the counts under
+- [x] Break each condition of the new check in turn, and see a case fail.
+- [x] Run each new test 10 times. Save the counts under
       `.context/image-build-stopped-machine/`.
-- [ ] Run the targeted tests, `npm run typecheck`, `npm run lint`, and
+- [x] Move two existing tests off the machine read of the publish step,
+      which they used as a hook. Found during this milestone.
+  - [x] The deadline test crosses the deadline at the last machine read
+        before the save. It stays the test of the deadline check that
+        follows the machine read.
+  - [x] The publication race test pauses at the publish write, with every
+        assertion kept.
+- [x] Run the targeted tests, `npm run typecheck`, `npm run lint`, and
       `npm run format:check`.
+
+Evidence: the red run, the break checks, the repeat counts, and the test
+runs are under `.context/image-build-stopped-machine/`.
 
 ## Milestone 3: Verification, commit, review, and pull request
 
 Depends on: 1, 2
 
-- [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

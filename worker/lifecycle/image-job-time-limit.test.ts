@@ -89,28 +89,34 @@ it('schedules and enforces the build deadline before a later provider retry', as
   ).toMatchObject({ error: FAILURE })
 })
 
-it('fails a build when its final provider read returns at the deadline before publication', async () => {
+it('fails a build when its final provider read before the save returns at the deadline', async () => {
   const fixture = await backendFixture()
   const image = await imageRetryFixture(fixture)
   for (let step = 0; step < 8; step++) {
-    if ((await image.job()).phase === 'publish') break
+    if ((await image.job()).phase === 'snapshot') break
     await image.tick(TEST_TIME + 3_000_000 + step * 1_000)
   }
-  const publishing = await image.job()
-  expect(publishing).toMatchObject({ phase: 'publish' })
+  expect(await image.job()).toMatchObject({
+    phase: 'snapshot',
+    snapshotName: null,
+  })
   fixture.boat.beforeSandboxRead = async () => {
     await fixture.setTime(TEST_TIME + 3_600_000)
   }
   await image.tick(TEST_TIME + 3_599_999)
 
-  expect(await image.job()).toMatchObject({ state: 'failed', phase: 'done' })
+  expect(await image.job()).toMatchObject({
+    state: 'failed',
+    phase: 'done',
+    snapshotName: null,
+  })
   expect(
     (await readBuild(fixture.runtime.env.DB, fixture.org.id, image.id)).build,
   ).toMatchObject({ error: FAILURE })
   expect(
     await readOrgImage(fixture.runtime.env.DB, fixture.org.id, 'boat'),
   ).toMatchObject({ imageName: 'last-good-image' })
-  expect(fixture.boat.deletedSnapshots).toEqual([publishing.snapshotName])
+  expect(fixture.boat.deletedSnapshots).toEqual([])
 })
 
 it('publishes the build limit while retaining source cleanup until its encrypted token is revoked', async () => {
