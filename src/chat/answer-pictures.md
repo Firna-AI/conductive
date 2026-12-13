@@ -119,6 +119,17 @@ states the requirements. These parts read and draw the pictures:
   failed read and bytes that the browser cannot draw show the link. An
   unmount, or a change of a reader, the path, or the message, aborts the
   read and stops the decode.
+- After the decode, `picturePreview` of `links/picture-preview.ts` draws a
+  PNG or JPEG picture that is larger than its box into a canvas. The copy
+  is 240 CSS px high and at most the width of the chat, at the density of
+  the screen, up to 3 device pixels for each CSS px. The outcome gives it
+  as `shown`, which the `<img>` of the answer draws, and keeps the whole
+  picture as `address`, which a press opens. The box keeps the size of
+  the whole picture, so the answer looks the same. Reason: a phone keeps
+  each drawn picture decoded in its memory, and a whole screenshot of a
+  phone takes about 12 MB of it. A GIF file keeps its bytes, because it can
+  move, and an SVG drawing keeps them, because it stays sharp at each
+  size. When the browser cannot draw the copy, the whole picture shows.
 - The reply of a stored picture is the one source of its format. The
   stored read checks its media type against the formats of `file-view.ts`
   with `pictureFormatOfType`, draws the `data:` address with that type,

@@ -7,17 +7,25 @@ import type {
   PictureRead,
   StoredPictures,
 } from '../../files/page/picture-reads'
+import { picturePreview } from './picture-preview'
 
 /**
  * What the read of a picture gave: its address with the size that the
- * browser drew, whether it is the stored picture, and whether it is a
- * drawing, such as an SVG file, or a failure. A failed read, a file over
- * the read limit, and bytes that the browser cannot draw all fail.
+ * browser drew, the address that the answer shows, whether it is the
+ * stored picture, and whether it is a drawing, such as an SVG file, or a
+ * failure. A failed read, a file over the read limit, and bytes that the
+ * browser cannot draw all fail.
  */
 export type PictureOutcome =
   | {
       kind: 'drawn'
+      /** The bytes of the whole picture, which a press opens. */
       address: string
+      /**
+       * The address that the answer draws: the preview of the picture at
+       * the size of its box, as `picturePreview` makes it, else `address`.
+       */
+      shown: string
       size: PictureSize
       stored: boolean
       drawing: boolean
@@ -91,8 +99,10 @@ async function findPicture(
  * `start` is true. It reads the stored picture first, and the live file
  * only when the app keeps no stored picture and the chat gives live reads.
  * The browser then decodes the bytes to learn their size. A drawing, such
- * as an SVG file, with no size takes `drawingSize`. The reads keep the
- * result of each picture, so a newer answer reads a reused file name again.
+ * as an SVG file, with no size takes `drawingSize`. A picture larger than
+ * its box then shows from a preview at the size of that box, so the chat
+ * keeps no whole screenshot drawn. The reads keep the result of each
+ * picture, so a newer answer reads a reused file name again.
  * An unmount, or a change of a reader, the picture, or the message, aborts
  * the read and stops the decode, so no older outcome shows. A change of the
  * live reads, as when the cloud computer stops, reads again, and a kept
@@ -123,12 +133,18 @@ export function usePictureRead(
       }
       stopDecode = decodePicture(
         found.address,
-        (decoded) =>
-          keep(
-            decoded.status === 'drawn'
-              ? { kind: 'drawn', ...found, size: decoded.size }
-              : { kind: 'failed' },
-          ),
+        (decoded, image) => {
+          if (decoded.status === 'failed') return keep({ kind: 'failed' })
+          const { size } = decoded
+          const density = window.devicePixelRatio
+          const preview = picturePreview(image, found.address, size, density)
+          keep({
+            kind: 'drawn',
+            ...found,
+            shown: preview ?? found.address,
+            size,
+          })
+        },
         found.drawing ? drawingSize : undefined,
       )
     }

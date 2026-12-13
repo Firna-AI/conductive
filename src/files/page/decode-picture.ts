@@ -13,15 +13,16 @@ export type DecodedPicture =
 /**
  * Loads the picture of one address in the browser, apart from the page,
  * to learn its size before the page draws it. `done` runs once: with the
- * size, or with a failure when the browser cannot draw the bytes or finds
- * no size in them. With `fallback`, a picture with no size shows at that
+ * size and the loaded image, or with a failure when the browser cannot
+ * draw the bytes or finds no size in them. A caller that keeps no
+ * reference to the image lets the browser free it. With `fallback`, a picture with no size shows at that
  * size instead, as an SVG drawing with no width and no `viewBox` does. The
  * returned function stops the wait, and then `done` never runs, so the
  * outcome of an older address never shows.
  */
 export function decodePicture(
   address: string,
-  done: (decoded: DecodedPicture) => void,
+  done: (decoded: DecodedPicture, image: HTMLImageElement) => void,
   fallback?: PictureSize,
 ): () => void {
   const image = new Image()
@@ -33,16 +34,17 @@ export function decodePicture(
     stop()
     const { naturalWidth: width, naturalHeight: height } = image
     if (width > 0 && height > 0) {
-      done({ status: 'drawn', size: { width, height } })
+      done({ status: 'drawn', size: { width, height } }, image)
     } else {
       done(
         fallback ? { status: 'drawn', size: fallback } : { status: 'failed' },
+        image,
       )
     }
   }
   image.onerror = () => {
     stop()
-    done({ status: 'failed' })
+    done({ status: 'failed' }, image)
   }
   image.src = address
   return stop
