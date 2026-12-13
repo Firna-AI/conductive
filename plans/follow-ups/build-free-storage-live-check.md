@@ -22,5 +22,5 @@
   4. Check the Worker logs for the `image_storage_unmeasured` warning.
 - **Impact if no action:** A provider whose `df` output or disk layout differs shows no number, or a number for the wrong disk, and nobody notices.
 - **Needs:** The deployed change, an org on each provider, and access to the Worker logs. Only test orgs run on `e2b` and `instabox`, so use a test org for each.
-- **Related:** `plans/follow-ups/e2b-disk-line.md`, the same rule: an E2B disk line would change what the E2B card shows. `plans/follow-ups/build-card-ignores-refresh-builds.md`, the same card: run this check on a build, not on a refresh.
+- **Related:** `plans/follow-ups/e2b-disk-line.md`, the same rule: an E2B disk line would change what the E2B card shows. `plans/follow-ups/build-card-ignores-refresh-builds.md`, the same card: run this check on a build, not on a refresh. `plans/follow-ups/instabox-production-rollout.md`, work that this task waits for: the Instabox check needs a good build on an Instabox test org, so it waits for the switch build of step 4 of that task.
 - **Done when:** Each provider shows a free storage text that matches the measure of its step within rounding, and no `image_storage_unmeasured` warning appears for those builds.

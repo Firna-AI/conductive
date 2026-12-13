@@ -62,12 +62,27 @@ it('keeps the failure and previous image when the first schedule fails during pu
     if (!state) throw new Error('Missing publication alarm')
     const snapshotName = (await readBuildJob(db, org.id, buildId)).snapshotName
     if (!snapshotName) throw new Error('Missing unpublished snapshot')
-    boat.beforeSandboxRead = async () => {
-      boat.beforeSandboxRead = undefined
-      await publication.wait()
-    }
+    let firstBatch = true
+    const publishDb = new Proxy(db, {
+      get(target, key) {
+        // The first batch of the publish step writes the published image.
+        if (key === 'batch')
+          return async <T>(statements: D1PreparedStatement[]) => {
+            if (firstBatch) {
+              firstBatch = false
+              await publication.wait()
+            }
+            return target.batch<T>(statements)
+          }
+        const member: unknown = Reflect.get(target, key)
+        return typeof member === 'function' ? member.bind(target) : member
+      },
+    })
     await fixture.setTime(TEST_TIME + 10_000)
-    publishing = runImageAlarm(images, state)
+    publishing = runImageAlarm(
+      { ...images, env: { ...images.env, DB: publishDb } },
+      state,
+    )
     await publication.entered
     firstSchedule.release()
     await starting

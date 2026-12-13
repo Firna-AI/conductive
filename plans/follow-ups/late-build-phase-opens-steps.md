@@ -22,6 +22,8 @@
 - **Left out:** make the phase write check the build state, because that changes the cleanup rule of #548.
 - **Wider fix:** A.
 - **Previous examples:** pull requests #521, #530, and #548.
-- **Related:** `build-end-step-outcome.md` changes the same end batch.
+- **Related:**
+  - `build-end-step-outcome.md` changes the same end batch.
+  - `plans/follow-ups/image-build-publish-after-deadline.md`: the same class of problem. A write lands after its build should have ended. No options conflict.
 - **Recommendation:** A. One check in the shared statement removes the case.
 - **Action:** fix after merge, apply A, because the race is rare and changes only operator records.

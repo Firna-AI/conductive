@@ -3,8 +3,8 @@ import { onTestFinished } from 'vitest'
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
 import type { ServiceReport } from '../../src/shared/generated/ServiceReport'
 import { SERVICE_ROOT } from '../services/storage'
-import { FakeInstabox } from '../test-support/fake-instabox'
 import type { backendFixture } from './backend-test-support'
+import { setupInstaboxAccount } from './instabox-build.test-support'
 import { readyWorkspace } from './software-restart.test-support'
 import { readWorkspaceToken } from './tokens'
 
@@ -13,19 +13,7 @@ type Fixture = Awaited<ReturnType<typeof backendFixture>>
 /** A ready workspace whose sandbox runs on the app's Instabox account. */
 export async function instaboxWorkspace(fixture: Fixture) {
   const { runtime } = fixture
-  const server = new FakeInstabox()
-  runtime.env.SANDBOX_PROVIDER_ACCOUNTS = JSON.stringify({
-    instabox: {
-      kind: 'instabox',
-      apiKey: server.apiKey,
-      baseSnapshotId: 'sn_base',
-    },
-  })
-  const fetch = runtime.dependencies.fetch
-  runtime.dependencies.fetch = (request) =>
-    new URL(request.url).hostname === 'api.instabox.sh'
-      ? server.fetch(request)
-      : fetch(request)
+  const server = setupInstaboxAccount(runtime)
   const ready = await readyWorkspace(fixture)
   server.machines.set('sandbox-one', {
     id: 'sandbox-one',

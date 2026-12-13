@@ -136,7 +136,8 @@ holds it. `keepsMemory(kind)` says which kinds can keep memory:
 | Instabox | `POST /suspend` | `POST /stop` with `discardMemory: true` once the paused state is saved, then a start |
 
 Snapshot saves never keep memory. [Memory stops](../lifecycle/memory-stops.md)
-says which stops of the lifecycle keep memory.
+says which stops of the lifecycle keep memory. A save can stop its sandbox,
+and the sandbox can stay stopped after the save.
 
 ## The app's accounts
 

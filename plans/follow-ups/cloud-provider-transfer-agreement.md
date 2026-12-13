@@ -30,6 +30,7 @@
 - **Left out:** Removing the section hides relevant information. Restoring a draft field conflicts with the requested public text. EU hosting alone cannot establish every safeguard.
 - **Wider fix:** None. The legal-page rule and its source list already require accurate disclosures. Code cannot supply a private contract fact.
 - **Previous examples:** None found for this provider agreement.
+- **Related:** `plans/follow-ups/instabox-production-rollout.md`: the same section. Step 7 of that task edits "Transfers to other countries" in `src/marketing/privacy.ts`, for the protection of transfers from the UK to Instabox. Keep the text of the other provider when you edit the section.
 - **Recommendation:** A if Firna already has the agreement. Otherwise D, then A. Both routes establish the actual safeguard before the notice claims it.
 - **Action:** ask the user, because only the operator can confirm or obtain this private agreement. C is already applied.
 

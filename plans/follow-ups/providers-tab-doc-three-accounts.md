@@ -18,5 +18,8 @@
 - **Left out:** Hide accounts at 0%, because an operator could then never raise one. Only one real wording exists.
 - **Wider fix:** None, because the class is one stale sentence.
 - **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/key-replace-check-after-revoke.md`: the same section. Its option C adds a key check to "The Providers tab" of `docs/protocol/operator-section.md`, the section that this item edits. When both changes are made, make the second on top of the first.
+  - `plans/follow-ups/instabox-production-rollout.md`: the same screen. Its steps 3 and 7 use the Providers tab with three accounts: `boat`, `e2b`, and `instabox`. It reads the weight fields that this item states.
 - **Recommendation:** A. It states the behaviour that the code and its README already have.
 - **Action:** fix after merge, apply A, because the doc is outside the reviewed diff.

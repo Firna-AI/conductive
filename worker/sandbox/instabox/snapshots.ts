@@ -108,8 +108,8 @@ export async function saveSnapshot(
 }
 
 /**
- * A row without an ID comes from a lost save reply. Its 404 makes the caller
- * save again, and that save replays the first one with the same key.
+ * A row without an ID gives 404, so the caller saves again with the same
+ * key. That save sends the first request or replays it.
  */
 export async function getSnapshot(
   context: InstaboxContext,
@@ -147,7 +147,8 @@ export async function deleteSnapshot(
   if (row?.state === 'deleted') return
   let id = row?.snapshotId ?? null
   if (row && !id) {
-    // The replay of the save gives the ID of a save whose reply was lost.
+    // The save with the same key gives the missing ID. That save sends the
+    // first request or replays one whose reply was lost.
     try {
       id = (await dispatchSave(context, row.sourceSandboxId, name)).id
     } catch (error) {
