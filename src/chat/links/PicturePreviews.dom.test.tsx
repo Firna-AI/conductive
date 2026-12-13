@@ -1,74 +1,21 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { agentKey } from '../../shared/transcript/item-keys'
+import { gif, jpeg, png } from '../../files/page/picture-test-kit'
 import { press } from '../../test-support/mount'
-import { AgentText } from '../components/AgentText'
-import { shotAddress } from './picture-test-kit'
 import {
-  mountStored,
-  openedPicture,
-  pictureIn,
-} from './stored-picture-test-kit'
+  animatedPngAddress,
+  copyOf,
+  drawnAnswer,
+  fakeCanvas,
+  pictureBoxWidth,
+  screenDensity,
+} from './picture-preview-test-kit'
+import { openedPicture } from './stored-picture-test-kit'
 
-/** The ID of the item of the answer in the transcript. */
-const item = agentKey('turn-1', 'answer-1')
-
-const answer = 'The phone view: ![Phone view](shots/after.png). It fits.'
-
-/** A GIF file of 1 × 1 pixel, as a `data:` address. */
-const gifAddress =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='
-
-/**
- * A canvas that draws, in place of the canvas of a browser, which
- * happy-dom does not draw. Each copy notes its size and its format, and
- * gives an address that names the format.
- */
-function fakeCanvas() {
-  const copies: { width: number; height: number; format: string }[] = []
-  const context = { drawImage: () => {}, imageSmoothingQuality: 'low' }
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    context as unknown as CanvasRenderingContext2D,
-  )
-  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(
-    function (this: HTMLCanvasElement, format = 'image/png') {
-      copies.push({ width: this.width, height: this.height, format })
-      return `data:${format};base64,cHJldmlldw==`
-    },
-  )
-  return copies
-}
-
-/** Sets the device pixels for each CSS px of the screen. */
-function screenDensity(density: number) {
-  vi.spyOn(window, 'devicePixelRatio', 'get').mockReturnValue(density)
-}
-
-/**
- * An answer with a screenshot whose stored picture the browser draws at
- * `width` × `height`, with `address` as its bytes, while the cloud
- * computer does not run, so a press opens the stored picture.
- */
-async function drawnAnswer(width: number, height: number, address: string) {
-  const view = await mountStored(<AgentText id={item} text={answer} />, {
-    running: false,
-    files: true,
-  })
-  view.near.come()
-  await view.stored.answer(0, { status: 'picture', address, drawing: false })
-  view.decoded[0]?.draw(width, height)
-  const picture = pictureIn(view.container)
-  return {
-    view,
-    picture,
-    shown: picture.querySelector('img')?.getAttribute('src'),
-    box: {
-      width: picture.style.getPropertyValue('--picture-width'),
-      ratio: picture.style.getPropertyValue('--picture-ratio'),
-    },
-  }
-}
+const pngAddress = `data:image/png;base64,${png}`
+const jpegAddress = `data:image/jpeg;base64,${jpeg}`
+const gifAddress = `data:image/gif;base64,${gif}`
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -76,50 +23,86 @@ afterEach(() => {
 
 describe('the preview of a picture of an answer', () => {
   test('shows a phone screenshot from a copy at the size of its box on the screen, and a press opens the whole picture', async () => {
-    const copies = fakeCanvas()
+    fakeCanvas()
     screenDensity(3)
-    const drawn = await drawnAnswer(1170, 2532, shotAddress)
+    pictureBoxWidth(358)
+    const drawn = await drawnAnswer(1170, 2532, pngAddress)
     await press(drawn.picture)
     // 240 CSS px high at 3 device pixels: 720 pixels high, and
     // 1170 × 720 / 2532 = 332.7 pixels wide.
     expect({
-      copies,
-      shown: drawn.shown,
+      copy: copyOf(drawn.shown),
       box: drawn.box,
       opened: openedPicture(drawn.view.container)?.picture,
     }).toEqual({
-      copies: [{ width: 333, height: 720, format: 'image/webp' }],
-      shown: 'data:image/webp;base64,cHJldmlldw==',
+      copy: {
+        format: 'image/webp',
+        drawn: { source: pngAddress, width: 333, height: 720 },
+      },
       box: { width: '1170px', ratio: '1170 / 2532' },
-      opened: shotAddress,
+      opened: pngAddress,
     })
   })
 
-  test('shows a wide picture from a copy as wide as the chat on the screen', async () => {
-    const copies = fakeCanvas()
+  test('fits the copy of a wide picture to the width of its box on a phone', async () => {
+    fakeCanvas()
+    screenDensity(3)
+    pictureBoxWidth(358)
+    const drawn = await drawnAnswer(1920, 720, pngAddress)
+    // 358 CSS px wide at 3 device pixels: 1074 pixels wide, and
+    // 720 × 1074 / 1920 = 402.75 pixels high.
+    expect(copyOf(drawn.shown)).toEqual({
+      format: 'image/webp',
+      drawn: { source: pngAddress, width: 1074, height: 403 },
+    })
+  })
+
+  test('takes the width of the chat while the box of the picture has no size', async () => {
+    fakeCanvas()
     screenDensity(2)
+    const drawn = await drawnAnswer(4000, 400, pngAddress)
     // 780 CSS px wide at 2 device pixels: 1560 pixels wide, and
     // 400 × 1560 / 4000 = 156 pixels high.
-    await drawnAnswer(4000, 400, shotAddress)
-    expect(copies).toEqual([{ width: 1560, height: 156, format: 'image/webp' }])
-  })
-
-  test('keeps the bytes of a picture that fits its box, and of a GIF file, which can move', async () => {
-    const copies = fakeCanvas()
-    screenDensity(2)
-    // 480 pixels high fits 240 CSS px at 2 device pixels.
-    const fits = await drawnAnswer(600, 480, shotAddress)
-    const moves = await drawnAnswer(1170, 2532, gifAddress)
-    expect({ copies, fits: fits.shown, moves: moves.shown }).toEqual({
-      copies: [],
-      fits: shotAddress,
-      moves: gifAddress,
+    expect(copyOf(drawn.shown)).toEqual({
+      format: 'image/webp',
+      drawn: { source: pngAddress, width: 1560, height: 156 },
     })
   })
 
-  test('keeps the bytes of the picture when the browser cannot draw the copy', async () => {
+  test('shows a JPEG picture from a JPEG copy', async () => {
+    fakeCanvas()
+    screenDensity(1)
+    pictureBoxWidth(358)
+    const drawn = await drawnAnswer(2000, 3000, jpegAddress)
+    // 240 CSS px high at 1 device pixel, and 2000 × 240 / 3000 = 160.
+    expect(copyOf(drawn.shown)).toEqual({
+      format: 'image/jpeg',
+      drawn: { source: jpegAddress, width: 160, height: 240 },
+    })
+  })
+
+  test('keeps the bytes of a picture that fits its box, and of a picture that can move', async () => {
+    fakeCanvas()
+    screenDensity(2)
+    pictureBoxWidth(358)
+    const moving = animatedPngAddress()
+    // 480 pixels high fits 240 CSS px at 2 device pixels.
+    const fits = await drawnAnswer(600, 480, pngAddress)
+    const gifFile = await drawnAnswer(1170, 2532, gifAddress)
+    const animated = await drawnAnswer(1170, 2532, moving)
+    expect([fits.shown, gifFile.shown, animated.shown]).toEqual([
+      pngAddress,
+      gifAddress,
+      moving,
+    ])
+  })
+
+  test('keeps the bytes of the picture when the browser cannot draw or encode the copy', async () => {
     screenDensity(3)
-    const drawn = await drawnAnswer(1170, 2532, shotAddress)
-    expect(drawn.shown).toBe(shotAddress)
+    // happy-dom gives a canvas no context to draw on.
+    const noCanvas = await drawnAnswer(1170, 2532, pngAddress)
+    fakeCanvas(false)
+    const noEncode = await drawnAnswer(1170, 2532, pngAddress)
+    expect([noCanvas.shown, noEncode.shown]).toEqual([pngAddress, pngAddress])
   })
 })

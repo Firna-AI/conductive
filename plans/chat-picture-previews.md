@@ -38,6 +38,19 @@ wait for a reproduction.
   largest box, 240 CSS px high and the width of the chat, at the density
   of the screen, up to 3. So the picture looks the same as before. The
   protocol doc needs no change, because the behaviour stays.
+- Design call (mine, 2026-12-13, after review findings 1 to 5; replaces
+  the calls above where they differ): the browser waits for
+  `image.decode()` and encodes with `toBlob`, then empties the canvas,
+  because the encode of `toDataURL` blocked the main thread for 112 to
+  174 ms. The preview has the pixels of the measured box of the picture,
+  not of the width of the chat, because a phone shows a narrower box. A
+  PNG file with an `acTL` chunk before its pixels keeps its bytes, as a
+  GIF or a WebP file does, so an animated picture keeps moving, as on
+  `main`. With these, the behaviour stays, so the protocol doc needs no
+  change. Redrawing a copy when its box grows waits for a follow-up item,
+  `plans/follow-ups/answer-picture-preview-box-growth.md`, and a worker
+  for the whole preview waits for
+  `plans/follow-ups/answer-picture-preview-worker.md`.
 
 Contract owners:
 
@@ -65,8 +78,9 @@ at the size of its box. A press still opens the whole picture.
 
 Depends on: 1
 
-- [ ] Run the targeted tests and the complete gate named in `AGENTS.md`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Run the targeted tests and the complete gate named in `AGENTS.md`.
+      Evidence: `.context/chat-picture-previews/gate.log`.
+- [x] Commit with Conventional Commits and push the branch.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

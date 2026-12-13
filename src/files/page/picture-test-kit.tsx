@@ -51,6 +51,11 @@ export function fakeDecoder() {
       made.push(this)
     }
 
+    /** The browser decodes the loaded bytes for a draw. */
+    decode(): Promise<void> {
+      return Promise.resolve()
+    }
+
     /** The browser draws the bytes at their own size. */
     draw(width: number, height: number): void {
       this.naturalWidth = width

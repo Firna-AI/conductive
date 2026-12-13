@@ -106,7 +106,7 @@ export function FilePicture(props: FilePictureProps) {
   }, [])
   const near = useNearView(target, reads)
   const sources = { stored: storedSource, live }
-  const outcome = usePictureRead(sources, entry.path, message, near)
+  const outcome = usePictureRead(sources, entry.path, message, near, target)
   const state = stateOf(reads, outcome, label)
   const press: PicturePress = picturePress({
     shows: shownFrom(outcome),
