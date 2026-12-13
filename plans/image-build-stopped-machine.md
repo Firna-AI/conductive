@@ -42,16 +42,20 @@ Design calls, made by the orchestrator on 13 December 2026:
 2. After the save begins, a stopped machine is accepted, and a broken
    machine still fails the build. A save can stop a machine, but it never
    breaks one.
-3. A machine that still starts or stops makes the build wait, as before. So
-   a slow stop uses no part of the retry window after its first 503.
+3. A machine that still starts or stops makes the build wait, as before,
+   because a save can return while its stop still runs. The
+   [retry guide](../worker/lifecycle/provider-retries.md#the-retry-policy)
+   gives the timing of the retry window that the first 503 of the save
+   opens.
 4. The publish step reads no machine. Publish and cleanup only write D1 and
    delete the machine. A ready image then publishes also when its machine
    stopped or broke after the save.
 5. Only a running machine gets the deadline update. A machine that does not
    run has no run limit to move.
 6. The provider adapters do not change. The Instabox save already sends the
-   same key for each save of one name, so a later call replays the first
-   save.
+   same key for each save of one name. So a later call sends the first save
+   request, or replays it when its reply was lost, and never makes a second
+   snapshot.
 
 Contract owners:
 

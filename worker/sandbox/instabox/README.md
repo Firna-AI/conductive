@@ -138,11 +138,14 @@ so the preview relay accepts that form for `instabox.tech`, as the [relay README
 
 The D1 map holds each app snapshot name with its source machine, Instabox ID, and state.
 A save stops a running machine cold first, and discards the memory of a paused one. Its Instabox name is `conductive-<name>`.
-Its key is a digest of the account and the name, so a retry replays the first save.
+Its key is a digest of the account and the name, so a retry sends or replays the first save, and never makes a second one.
 The machine stays stopped after the save.
 A save that finds the stop still running gives 503 `unavailable`, so the caller tries the save again.
-A row without an ID comes from a lost save reply. `getSnapshot` then gives 404, and the caller saves again.
-Delete replays the save to learn a missing ID, deletes by ID with the confirm header, and keeps a tombstone.
+`SnapshotRecord` in [snapshot-data.ts](snapshot-data.ts) says when a row has no ID.
+`getSnapshot` gives 404 for a row without an ID, and the caller saves again with the same key.
+Delete sends the save with the same key to learn a missing ID.
+Each such save sends the first request, or replays one whose reply was lost.
+Delete then deletes by ID with the confirm header, and keeps a tombstone.
 
 ## Response budgets
 

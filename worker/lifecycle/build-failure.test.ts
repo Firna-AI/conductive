@@ -4,50 +4,14 @@ import { isRecord } from '../http'
 import { TEST_TIME } from '../test-support/harness'
 import { setupBackendTests } from './backend-test-hooks'
 import { SOFTWARE } from './backend-test-support'
-import { failBuild, readBuild, readBuildJob, writeBuildLog } from './build-data'
+import { failBuild, readBuild, writeBuildLog } from './build-data'
 import { failUnscheduledBuild } from './image-build-failure'
-import { advanceImageBuild, startImageBuild } from './image-builds'
+import { startImageBuild } from './image-builds'
 import { INSTALLATION_TOKEN } from './image-sources/native-github-test-support'
 import { parallelFixture } from './image-sources/parallel-test-support'
-import { readOrgImage } from './org-image-data'
 
 const fixtureForTest = setupBackendTests()
 afterEach(() => vi.restoreAllMocks())
-
-it('fails a build when its Boat machine stops before install starts', async () => {
-  const { images, org, user, boat } = fixtureForTest()
-  const db = images.env.DB
-  const id = await startImageBuild(images, {
-    orgId: org.id,
-    userId: user.id,
-    kind: 'build',
-    software: SOFTWARE,
-  })
-  let job = await readBuildJob(db, org.id, id)
-  for (let step = 0; step < 8 && job.phase !== 'install'; step++) {
-    await advanceImageBuild(images, org.id, id)
-    job = await readBuildJob(db, org.id, id)
-  }
-  expect(job).toMatchObject({ phase: 'install', processId: null })
-
-  boat.states.set('bx_1', 'archived')
-  await advanceImageBuild(images, org.id, id)
-
-  expect(await readBuildJob(db, org.id, id)).toMatchObject({
-    state: 'failed',
-    phase: 'done',
-  })
-  expect((await readBuild(db, org.id, id)).build.error).toBe(
-    'The cloud computer image could not build. Check the log and try again.',
-  )
-  expect(boat.deletedIds).toEqual(['bx_1'])
-  expect(boat.commandRequests.filter(({ detached }) => detached)).toHaveLength(
-    1,
-  )
-  expect(await readOrgImage(db, org.id, 'boat')).toMatchObject({
-    imageName: 'last-good-image',
-  })
-})
 
 it('keeps the original failure log after a late scheduling failure and permits cleanup diagnostics', async () => {
   const fixture = fixtureForTest()

@@ -19,5 +19,6 @@
 - **Left out:** None.
 - **Wider fix:** B, because each later failure kind gets a fresh attempt the same way.
 - **Previous examples:** The E2B adapter keeps a D1 record of each create in the table `e2b_create_operations`, from `migrations/202611101110_e2b_provider_state.sql`. `worker/sandbox/e2b/create-data.ts` reads and writes it.
+- **Related:** `plans/follow-ups/instabox-production-rollout.md`: this item waits for that task. The **Reason** and the **Action** here rest on the fact that only test orgs run on `instabox`. Step 7 of that task ends that condition, so this item then needs a new reason to wait.
 - **Recommendation:** B. The key replay also replays a failure, so the key alone no longer gives a reason to avoid a D1 record.
 - **Action:** fix after merge, apply B, because only test orgs use Instabox until the region is named.

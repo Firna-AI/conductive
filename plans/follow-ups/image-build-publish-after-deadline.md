@@ -1,0 +1,41 @@
+# A build can publish one read after its deadline
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-13, from branch `calummoore/instabox-sandbox-provider-v3-3gk9`, review finding 1 of round 1, which its check moved outside the scope.
+- **Location:** `worker/lifecycle/image-build-steps.ts:63-67` (the deadline check of the step), `worker/lifecycle/image-build-steps.ts:101-103` (the publish branch), `worker/lifecycle/build-end-data.ts:21-24` (`publishingBuild`, the guard of the publication statements), `worker/lifecycle/build-end-data.ts:26-60` (`writeBuildEnd`, the end batch, with the final state update at line 47), `worker/lifecycle/build-end-data.ts:62-117` (`publicationStatements`, the org image write and the job update).
+- **Reason:** `origin/main` has the same order of the check, the read, and the write, so the branch that found the gap did not cause or change it.
+
+- **Terms:**
+  - **Org image:** the saved snapshot that every new sandbox of an org starts from. A build replaces it only when the build succeeds.
+  - **Build deadline:** the 60-minute limit of an org image build or refresh, from `IMAGE_BUILD_TIME_LIMIT_MS` in `worker/lifecycle/job-time-limit.ts`. It counts from `execution_started_at`, or `started_at` when that is null.
+  - **Publish step:** the last step of a build, in `advanceBuildStep` of `worker/lifecycle/image-build-steps.ts`. It calls `publishBuild` in `worker/lifecycle/build-admission-data.ts`, which writes the succeeded state and the org image through `writeBuildEnd`.
+- **Background:**
+  - [Time limits of builds and starts](../../docs/protocol/workspace-life.md#time-limits-of-builds-and-starts) requires that a build that passes its 60-minute limit fails, and that the last good image stays.
+  - `advanceImageBuild` in `worker/lifecycle/image-builds.ts` checks the deadline when an alarm starts a step.
+  - `advanceBuildStep` checks it again after the machine read of the step, at lines 63-67. The publish step reads no machine, so that check runs right after the access reads of the alarm.
+  - The publish branch then runs `requireActiveOrg(env.DB, orgId)`, a D1 read, and then `publishBuild(env.DB, job, dependencies.now())`.
+  - `writeBuildEnd` guards the publish write with `state = 'running'` and an active org. It does not check the deadline.
+  - No test runs the check at lines 63-67 in the publish step. The test of that check now runs in the snapshot step, at `worker/lifecycle/image-job-time-limit.test.ts:92-120`.
+  - Branch `calummoore/instabox-sandbox-provider-v3-3gk9` moved that test from the publish step to the snapshot step, because the publish step no longer reads the machine.
+  - The same branch changed lines 49-62 of `image-build-steps.ts`, the file that option A changes.
+- **Problem:** No deadline check runs between the final `requireActiveOrg` read and the publish write. On 13 December 2026, a review test made the clock reach the deadline during that read, with a D1 proxy. The build then ended `succeeded` at exactly 60 minutes, where the test expected `failed`.
+- **Impact if no action:** A build whose save ended before the limit can publish its image up to one D1 read after the limit. The image is complete, so no user gets a broken computer. Only the time limit holds by a few milliseconds less than the protocol doc says.
+- **Root question:** How does a build keep the previous image when its time limit arrives during publication?
+- **Options:**
+  - **A.** Check the deadline again after the final `requireActiveOrg` read, and pass the checked time to `publishBuild`. Add a regression test at `advanceImageBuild` that moves the clock during that read. The read is the access query of `requireActiveAccess` in `worker/data/user-access.ts:49-56`. A publish alarm runs that query up to four times before the write: `worker/lifecycle/image-builds.ts:177`, `image-builds.ts:211` when the build has a starter, `image-build-steps.ts:31`, and `image-build-steps.ts:102`. The test moves the clock on the last one, at `image-build-steps.ts:102`. Two tests give patterns for the hook: `worker/lifecycle/image-job-time-limit.test.ts:103-106` moves the clock in a hook before a provider read, and `worker/lifecycle/image-publication-race.test.ts:65-85` wraps D1 in a proxy for a publish alarm. Cost: one more check in the publish branch. A gap of one D1 write stays. Effort: Small.
+  - **B.** Give `publishBuild` the final access read, the deadline check, and the publication time. `publishBuild` has one production caller, at `worker/lifecycle/image-build-steps.ts:103`. Five test files call it directly: `account-routing.test.ts`, `build-changes.test.ts`, `org-image-accounts.test.ts`, `provider-switch-end.test.ts`, and `provider-switch-queue.test.ts`, all in `worker/lifecycle/`. It already reads org access after the write, at `worker/lifecycle/build-admission-data.ts:143`. Test the timing through `advanceImageBuild`. Cost: a change of a shared function and of the five test files. A gap of one D1 write stays. Effort: Medium.
+  - **C.** Add a deadline predicate to the guarded publish write, with the time that the Worker passes in. C must change two guards. The first is `publishingBuild` at `worker/lifecycle/build-end-data.ts:21-24`. It guards the org image insert, the job update, and the account change of a switch in `worker/lifecycle/provider-switch-end.ts:74-81`. The second is the guard of the final state update at line 47. If only the final update gets the predicate, the image publishes and the account switches while the build stays `running`. The Worker reads the time before the write, so a gap of one D1 write stays, as in A. Cost: the SQL of the shared end writer changes. The failed path of the same writer must not get the predicate. Effort: Medium.
+  - **D.** Change nothing, and state in `worker/lifecycle/image-builds.md` that a build whose save ended before the limit can publish within one read after it. Cost: the code then meets the protocol doc only within that read. Effort: Small.
+- **Left out:** A check only when the alarm starts, because it leaves a longer gap than today: every access read of the alarm. A deadline check with the database clock inside the write, because the tests cannot control that clock.
+- **Wider fix:** None. Each option compares a Worker time that the Worker read before the write, so a gap of one write stays in every option. Only a database clock inside the write closes that gap, and the tests cannot control that clock.
+- **Previous examples:**
+  - Commit `66e7646bc`, "fix(lifecycle): bound image builds and workspace starts", added the whole-build deadline. It also added the test "fails a build when its final provider read returns at the deadline before publication".
+  - That test is now "fails a build when its final provider read before the save returns at the deadline", at `worker/lifecycle/image-job-time-limit.test.ts:92-120`.
+  - Commit `5e23fb565` (#530), "fix(lifecycle): preserve the first end of an image build", fixed a late failure during publication. The publication overwrote a scheduling failure that committed while the publish alarm ran. The fix added the guarded `writeBuildEnd` batch, which is the approach of C.
+- **Related:**
+  - `plans/follow-ups/build-end-step-outcome.md`: the same code. Its option B rewrites the `writeBuildEnd` batch that option C changes. When both changes are made, make the second on top of the first.
+  - `plans/follow-ups/added-build-can-be-lost.md`: options that conflict. Its option D makes `publishBuild` read the admin, the settings, and the repositories before the publication batch. Those reads widen the gap that A and C close, so the deadline check must come after them.
+  - `plans/follow-ups/late-build-phase-opens-steps.md`: the same class of problem. A write lands after its build should have ended. No options conflict.
+- **Recommendation:** A. It closes the gap of a slow read at the cost of one check, and the write gap that stays is far smaller than any read.
+- **Action:** fix after merge, apply A, because the gap is on `origin/main` and outside the diff of the branch that found it.

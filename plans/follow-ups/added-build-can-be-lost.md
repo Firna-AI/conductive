@@ -36,7 +36,9 @@
   - **E.** Let the image coordinator start a build from `runImageAlarm` when no job runs, the image lacks a chosen repository, the newest build succeeded, and an admin who is not suspended exists. The add still starts its build at once. A lost cleanup step or a failed start then tries again at the next alarm. A start that keeps failing needs a wait. This covers waiting repositories, but leaves a script-only change during the first good build open. Effort: Medium.
 - **Left out:** Moving the `done` write alone, because a failed added build can then start again after another lost reply, and the protocol forbids a build by itself after a failure. A test alone, because it keeps no build request. No change, because the protocol and the Cloud computer tab promise the added build.
 - **Wider fix:** D. One batch ties each job that needs an added build to that build, so no later step and no refresh can separate them.
-- **Related:** `plans/follow-ups/requested-build-start-race.md`, same cause: `startImageBuild` returns a job that it did not check.
+- **Related:**
+  - `plans/follow-ups/requested-build-start-race.md`, same cause: `startImageBuild` returns a job that it did not check.
+  - `plans/follow-ups/image-build-publish-after-deadline.md`: options that conflict. Option D here adds reads before the publication batch of `publishBuild`. Those reads widen the gap between the deadline check and the publish write that that item closes, so its deadline check must come after them.
 - **Previous examples:** Commit `6ae0ffde`, "fix(lifecycle): recover recorded snapshot intents", fixed a similar recovery gap through shared resource creation.
 - **Recommendation:** D. It closes both cases. The review and its check recommended B for the first case alone. D also records the added build in the batch that decides it, so a newer failed build or a removal cannot come between the decision and the record. The check of finding 7 of 2026-11-10 recommended the same fix.
 - **Action:** fix after merge, apply D, because both cases are rare and the fix is not harder after the merge.

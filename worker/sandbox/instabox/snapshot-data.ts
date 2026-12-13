@@ -1,10 +1,14 @@
 /**
- * The map from the app's snapshot name to the Instabox snapshot ID (design
- * call 12). A pending row can lack its ID when a save reply was lost. A
+ * The map from the app's snapshot name to the Instabox snapshot ID. A
  * deleted row is a tombstone, so a late save cannot bring the name back.
  */
 export interface SnapshotRecord {
   sourceSandboxId: string
+  /**
+   * The save writes the row before it stops the machine and sends its
+   * request. Only a save reply writes the ID. So the row has no ID until a
+   * reply arrives, whether or not the request went out.
+   */
   snapshotId: string | null
   state: 'pending' | 'ready' | 'deleted'
 }

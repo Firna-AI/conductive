@@ -20,6 +20,8 @@
 - **Left out:** a schema trigger, which is option C of `late-build-phase-opens-steps.md`.
 - **Wider fix:** B.
 - **Previous examples:** pull request #530.
-- **Related:** `late-build-phase-opens-steps.md` changes the same batch.
+- **Related:**
+  - `late-build-phase-opens-steps.md` changes the same batch.
+  - `plans/follow-ups/image-build-publish-after-deadline.md`: the same code. Its option C adds a deadline predicate to the `writeBuildEnd` batch that option B rewrites. When both changes are made, make the second on top of the first.
 - **Recommendation:** B. It removes the case, and the test pins it.
 - **Action:** fix after merge, apply B, because the two fix rounds of the branch were used.

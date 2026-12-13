@@ -11,6 +11,7 @@
   - **Switch account:** the operator action on the page of an org in the operator section. It builds the org image on another account, then moves new workspaces of the org there.
   - **Switch build:** the build of the org image on the new account that a switch starts. Members see it on the Cloud computer tab, as any build.
 - **Background:** `wrangler.jsonc` sets `PROVIDER_SWITCH` to `"on"`, so operators can switch an org. The rules live in `docs/protocol/switch-account.md`. Tests cover the switch with fake providers only.
+- **Related:** `plans/follow-ups/instabox-production-rollout.md`: the same check. Step 4 of that task switches a test org to `instabox` on production. It can run the checks of this task for `instabox` too.
 - **Task:**
   1. Pick a test org on `boat` that has a good org image and one workspace.
   2. In the operator section, open the page of the org and switch it to `e2b`.

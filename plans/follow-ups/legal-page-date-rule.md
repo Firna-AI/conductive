@@ -32,5 +32,6 @@
 - **Related:**
   - `plans/follow-ups/legal-pages-doc-misses-recipients-file.md`: the same doc, `src/marketing/legal-pages.md`. No options conflict.
   - `plans/follow-ups/cloud-provider-transfer-agreement.md`, `plans/follow-ups/e2b-production-account.md`, `plans/follow-ups/login-replacement-sharing-choice.md`, and `plans/follow-ups/late-secret-public-turn-claim.md`: each changes a legal page and sets its date by hand. With D, they set no date.
+  - `plans/follow-ups/instabox-production-rollout.md`: step 7 sets the date of the Privacy page by hand. With D, it sets no date.
 - **Recommendation:** D. It gives the right date for each page with no manual step, also after a late merge. A is the smallest step if the user wants no build change.
 - **Action:** ask the user, because D replaces a repository rule in `AGENTS.md`, and B and C add new checks, which only the user adds.
