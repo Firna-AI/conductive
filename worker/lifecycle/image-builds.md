@@ -54,6 +54,14 @@ Builds need no separate tool source installation.
 D1 stores the step, output offsets, and log. Each row holds at most
 256 KiB of UTF-8 text, split between complete characters.
 
+Each step after the allocation, except the publish step, reads the build
+sandbox before its work. A broken sandbox fails the build. A sandbox that
+starts or stops makes the build wait. A save can stop the sandbox, so a
+stopped sandbox fails the build only before the save begins. The save
+begins when the snapshot step writes the snapshot name of the build, before
+its first save request. Only a running sandbox gets a new auto-stop
+deadline.
+
 `createShellOrg` in [`feature-org.ts`](../app-api/feature-org.ts) starts the
 first build after it saves the org and its repositories. A new build whose
 first alarm cannot schedule fails at once with a saved message. A build
