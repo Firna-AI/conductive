@@ -25,7 +25,8 @@
 - `worker/sandbox/`: the provider accounts, the lookup of the client of each
   account, and the typed client of each provider kind. The `boat` account
   uses the app's Boat key. Each other account, such as `e2b`, comes from
-  `SANDBOX_PROVIDER_ACCOUNTS`.
+  `SANDBOX_PROVIDER_SETTINGS` and `SANDBOX_PROVIDER_KEY_<ID>`, or from the
+  older combined secret `SANDBOX_PROVIDER_ACCOUNTS`.
 - `src/app/`: the data of the web app, such as the typed API client, the
   models that the screens read, the router, and the event stream. Its
   [README](../src/app/README.md) gives the rules and the key code of the

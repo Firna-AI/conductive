@@ -1,8 +1,9 @@
 import type { InvitationMailer } from './invitation-mailer'
+import type { ProviderAccountEnvironment } from './sandbox/accounts'
 import type { ConnectionScheduler } from './security/connection-access'
 import type { Workspace } from './workspace'
 
-export interface AppEnv {
+export interface AppEnv extends ProviderAccountEnvironment {
   DB: D1Database
   CHAT_ATTACHMENTS?: R2Bucket
   APP_ORIGIN: string
@@ -27,9 +28,6 @@ export interface AppEnv {
   GITHUB_APP_SLUG?: string
   GITHUB_CLIENT_SECRET: string
   SESSION_SIGNING_KEY: string
-  BOAT_API_KEY: string
-  BOAT_ORG_ID: string
-  SANDBOX_PROVIDER_ACCOUNTS?: string
   PROVIDER_SWITCH?: string
   CHANGES_DELTAS?: string
   BOAT_KEY_ENCRYPTION_KEY: string

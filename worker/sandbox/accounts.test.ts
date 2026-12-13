@@ -7,6 +7,9 @@ import { ProviderError } from './errors'
 
 const boatDiskLine = { bytes: 72_000_000_000 }
 
+// The `boat-third` account comes from the settings and its own key secret.
+// Breaks: its key or organization does not reach the provider, or a `boat`
+// entry of the settings or a `boat` key secret replaces the pinned account.
 it('uses each account organization and key while keeping the default account pinned', async () => {
   const server = new FakeBoat()
   const secondary = {
@@ -15,6 +18,8 @@ it('uses each account organization and key while keeping the default account pin
     apiKey: 'boat-second',
   } as const
   server.addAccount(secondary)
+  server.addAccount({ orgId: 'third-org', apiKey: 'boat-third' })
+  const third = { kind: 'boat', orgId: 'third-org' }
   const env = {
     BOAT_API_KEY: 'boat-first',
     BOAT_ORG_ID: 'app-org',
@@ -22,10 +27,17 @@ it('uses each account organization and key while keeping the default account pin
       boat: secondary,
       'boat-second': secondary,
     }),
+    SANDBOX_PROVIDER_SETTINGS: JSON.stringify({
+      boat: third,
+      'boat-third': third,
+    }),
+    SANDBOX_PROVIDER_KEY_BOAT: 'boat-third',
+    SANDBOX_PROVIDER_KEY_BOAT_THIRD: 'boat-third',
   }
 
   await providerForAccount(env, server.fetch, 'boat').get('bx_one')
   await providerForAccount(env, server.fetch, 'boat-second').get('bx_one')
+  await providerForAccount(env, server.fetch, 'boat-third').get('bx_one')
 
   expect(
     server.requests.map((request) => [
@@ -35,6 +47,7 @@ it('uses each account organization and key while keeping the default account pin
   ).toEqual([
     ['app-org', 'Bearer boat-first'],
     ['second-org', 'Bearer boat-second'],
+    ['third-org', 'Bearer boat-third'],
   ])
 })
 
