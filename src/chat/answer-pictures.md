@@ -119,6 +119,28 @@ states the requirements. These parts read and draw the pictures:
   failed read and bytes that the browser cannot draw show the link. An
   unmount, or a change of a reader, the path, or the message, aborts the
   read and stops the decode.
+- After the decode, `usePictureRead` measures the loading box of the
+  picture, which is as wide as the answer and 240 CSS px high, and
+  `picturePreview` of `links/picture-preview.ts` draws a PNG or JPEG
+  picture that is larger than that box into a canvas. The copy has the
+  pixels of the box at the density of the screen, up to 3 device pixels
+  for each CSS px. A box with no size, as in a closed fold, takes the width
+  of the chat. The browser decodes the picture with `image.decode()` and
+  encodes the copy with `toBlob`, apart from the page where it can, and the
+  canvas then gets the size 0 × 0, so iOS Safari frees its memory at once.
+  The outcome gives the copy as `shown`, which the `<img>` of the answer
+  draws, and keeps the bytes of the whole picture as `address`. What a
+  press opens stays as `FilePicture` above says. The box keeps the size of the whole picture, so the answer looks the
+  same. Reason: a phone keeps each drawn picture decoded in its memory, and
+  a whole screenshot of a phone takes about 12 MB of it.
+- A picture that can move keeps its bytes: a GIF or a WebP file, and each
+  PNG file that `isStillPng` of `links/png-frames.ts` does not find to be
+  still. That check reads the head of each chunk in turn, and only a file
+  whose first `IDAT` chunk, its pixels, comes with no `acTL` chunk before
+  it is still. A file that it cannot read to its pixels keeps its bytes. An SVG drawing keeps them too, because it
+  stays sharp at each size. When the browser cannot draw or encode the
+  copy, the whole picture shows. The copy keeps the size of its first
+  measure, so a box that grows later draws it larger.
 - The reply of a stored picture is the one source of its format. The
   stored read checks its media type against the formats of `file-view.ts`
   with `pictureFormatOfType`, draws the `data:` address with that type,

@@ -29,7 +29,8 @@ export interface AnswerPictures {
 /**
  * What the picture shows: the link while the chat reads no picture or the
  * read failed, the box of the label until the read and the decode end,
- * else the picture with the label as its alternative text.
+ * else the picture, from its preview when it has one, with the label as
+ * its alternative text.
  */
 function stateOf(
   reads: boolean,
@@ -38,7 +39,7 @@ function stateOf(
 ): PictureState {
   if (!reads || outcome?.kind === 'failed') return { kind: 'link' }
   if (!outcome) return { kind: 'loading' }
-  const picture = <img alt={label} src={outcome.address} />
+  const picture = <img alt={label} src={outcome.shown} />
   return { kind: 'picture', size: outcome.size, picture }
 }
 
@@ -105,7 +106,7 @@ export function FilePicture(props: FilePictureProps) {
   }, [])
   const near = useNearView(target, reads)
   const sources = { stored: storedSource, live }
-  const outcome = usePictureRead(sources, entry.path, message, near)
+  const outcome = usePictureRead(sources, entry.path, message, near, target)
   const state = stateOf(reads, outcome, label)
   const press: PicturePress = picturePress({
     shows: shownFrom(outcome),
