@@ -30,31 +30,40 @@ async function startBuildAtPhase(
   return { id, job }
 }
 
-it('fails a build when its Boat machine stops before install starts', async () => {
-  const fixture = fixtureForTest()
-  const { images, org, boat } = fixture
-  const db = images.env.DB
-  const { id, job } = await startBuildAtPhase(fixture, 'install')
-  expect(job).toMatchObject({ phase: 'install', processId: null })
+it.each([
+  { phase: 'install', detachedCommands: 1 },
+  { phase: 'snapshot', detachedCommands: 2 },
+] as const)(
+  'fails a build when its Boat sandbox stops in $phase before the save begins',
+  async ({ phase, detachedCommands }) => {
+    const fixture = fixtureForTest()
+    const { images, org, boat } = fixture
+    const db = images.env.DB
+    const { id, job } = await startBuildAtPhase(fixture, phase)
+    expect(job).toMatchObject({ phase, processId: null, snapshotName: null })
 
-  boat.states.set('bx_1', 'archived')
-  await advanceImageBuild(images, org.id, id)
+    boat.states.set('bx_1', 'archived')
+    const commandRequests = boat.commandRequests.length
+    await advanceImageBuild(images, org.id, id)
 
-  expect(await readBuildJob(db, org.id, id)).toMatchObject({
-    state: 'failed',
-    phase: 'done',
-  })
-  expect((await readBuild(db, org.id, id)).build.error).toBe(
-    'The cloud computer image could not build. Check the log and try again.',
-  )
-  expect(boat.deletedIds).toEqual(['bx_1'])
-  expect(boat.commandRequests.filter(({ detached }) => detached)).toHaveLength(
-    1,
-  )
-  expect(await readOrgImage(db, org.id, 'boat')).toMatchObject({
-    imageName: 'last-good-image',
-  })
-})
+    expect(await readBuildJob(db, org.id, id)).toMatchObject({
+      state: 'failed',
+      phase: 'done',
+      snapshotName: null,
+    })
+    expect((await readBuild(db, org.id, id)).build.error).toBe(
+      'The cloud computer image could not build. Check the log and try again.',
+    )
+    expect(boat.deletedIds).toEqual(['bx_1'])
+    expect(boat.commandRequests).toHaveLength(commandRequests)
+    expect(
+      boat.commandRequests.filter(({ detached }) => detached),
+    ).toHaveLength(detachedCommands)
+    expect(await readOrgImage(db, org.id, 'boat')).toMatchObject({
+      imageName: 'last-good-image',
+    })
+  },
+)
 
 it('publishes without a deadline update when the Boat sandbox stops after its save began', async () => {
   const fixture = fixtureForTest()

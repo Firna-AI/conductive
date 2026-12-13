@@ -25,7 +25,7 @@
   - Stop or discard every probe. Restore any local test configuration and archive the test workspace.
 - **Impact if no action:** Local and CI checks do not prove that the deployed app, Worker, and sandbox release work together.
 - **Needs:** The services pull request merged and deployed, a sandbox software release that includes services, and a production test workspace. For the memory stop step, the change that adds Instabox deployed, and a test org on `e2b` or `instabox`, which only test orgs use. The tester needs workspace read and control access.
-- **Related:** `plans/follow-ups/e2b-memory-stop-live-check.md` checks the memory stop on E2B, and `plans/follow-ups/restore-kept-services-after-resume.md` decides what a resume after a cold stop restores. Both build on the facts that this check records.
+- **Related:** `plans/follow-ups/e2b-memory-stop-live-check.md` checks the memory stop on E2B, and `plans/follow-ups/restore-kept-services-after-resume.md` decides what a resume after a cold stop restores. Both build on the facts that this check records. `plans/follow-ups/instabox-production-rollout.md`, the same check: its step 5 runs the same idle stop and resume on an Instabox test workspace.
 - **Done when:** The check records the versions, observations, failures, and cleanup. Each defect has its own follow-up or fix branch. No probe remains running.
 
 [Services](../../docs/protocol/services.md),
