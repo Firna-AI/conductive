@@ -50,7 +50,10 @@ kind of job (step decision 2), the step boundaries below (step decision
 decision 5). A step decision number names a decision of the change that
 added these records. On 1 December 2026, Cal chose records for Continue
 too (faster-Continue decision C). A faster-Continue decision names a
-decision of the change that made Continue faster.
+decision of the change that made Continue faster. On 14 December 2026,
+Cal chose records of the parts of a create request (start-speed decision
+2B). A start-speed decision names a decision of the change that measured
+why cloud computers start slowly.
 
 - The app records the begin and the end of each step of each build,
   refresh, create, and resume of a workspace (step decision 2). It also
@@ -59,6 +62,13 @@ decision of the change that made Continue faster.
   the wait until that computer is ready, and each start step that the
   workspace shows (step decision 3). For Continue, a step is each phase of
   the job: verify, resume, check, fetch, move, and publish.
+- A step is also each part of the create request for a cloud computer
+  that its provider reports (start-speed decision 2B). On Instabox, the
+  parts are the snapshot lookup, the create call, the wait for the
+  machine, the disk size change, and the environment write. A provider
+  whose create is one call reports no parts.
+- Reason: one Instabox create on 14 December 2026 spent 37 seconds in its
+  create request. Its records could not show which part took the time.
 - Each run of a start also gets one record. A run is one piece of the
   start work, from the time that it was due to the real end of its work.
   The record gives its waits for the chat queue, the count and the time of

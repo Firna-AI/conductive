@@ -39,6 +39,18 @@ export interface SandboxStart {
   idempotencyKey: string
 }
 
+/** A part of a create request that a provider reports for the step records. */
+export type CreatePart =
+  'snapshot' | 'dispatch' | 'boot' | 'disk' | 'environment'
+
+/**
+ * Times the parts of one create request. A provider whose create is one
+ * call reports no parts.
+ */
+export interface CreateObserver {
+  part<T>(name: CreatePart, call: () => Promise<T>): Promise<T>
+}
+
 export interface SavedSnapshot {
   name: string
   sourceSandboxId: string
@@ -122,7 +134,7 @@ export interface SandboxProvider {
     path: string,
     maxBytes: number,
   ): Promise<SandboxFileRead>
-  create(input: SandboxStart): Promise<Sandbox>
+  create(input: SandboxStart, observer?: CreateObserver): Promise<Sandbox>
   get(sandboxId: string): Promise<Sandbox>
   stop(sandboxId: string, mode: StopMode): Promise<Sandbox>
   resume(

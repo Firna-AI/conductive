@@ -61,6 +61,8 @@ The create turns the idle pause off and sets the run limit from the auto stop ti
 The client then waits for the operation with bounded long polls.
 It grows `/data` to 55 GiB with `PATCH` when the disk is smaller.
 It writes the env file and returns `ready`.
+The create reports five parts to the `CreateObserver` of the caller: `snapshot`, `dispatch`, `boot`, `disk`, and `environment`.
+`boot` holds the operation wait and the machine read. The job step records save each part, as [Step timing](../../../docs/protocol/step-timing.md#job-step-records) says.
 A replay that finds the machine stopped returns that state without guest setup.
 A machine that still boots after the wait gives 503, and the caller tries the create again.
 Instabox replays a failed create operation for the same key.
@@ -103,6 +105,7 @@ A helper without a deadline, the detached supervisor, runs in a session of its o
 Output on stderr before the start line comes from `sudo` and is dropped.
 
 Detached status reads the supervisor files of the [shared machine layer](../machine/README.md) at saved byte offsets.
+One file read takes about 2.3 seconds, so the shared layer makes the reads of each step at the same time.
 The download route reads as root and names the file in `X-Instabox-File-Path`.
 A read through a link returns the target of the link. A reply that names any other file is refused.
 `fileInfo` is a one-byte range read: 206 gives the size, and 409 `not_a_file` a folder.

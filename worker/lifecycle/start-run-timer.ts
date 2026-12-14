@@ -1,4 +1,5 @@
 import type { QueueTurn } from '../chat/queue-turn'
+import type { CreatePart } from '../sandbox/provider'
 
 /** A poll is a command status read. Every other provider call is a provider call. */
 export type TimedCallKind = 'provider' | 'poll' | 'd1'
@@ -16,11 +17,13 @@ export interface StartRunTotals {
   slowestMs: number | null
 }
 
-/** A provider call of a start run that moves its computer steps. */
-export interface ComputerMark {
-  kind: 'request-started' | 'request-ended' | 'ready'
-  at: number
-}
+/**
+ * A provider call of a start run that moves its computer steps. A part
+ * mark gives the begin or the end of one part of a create request.
+ */
+export type ComputerMark =
+  | { kind: 'request-started' | 'request-ended' | 'ready'; at: number }
+  | { kind: 'part-started' | 'part-ended'; part: CreatePart; at: number }
 
 interface OpenRun {
   totals: StartRunTotals
@@ -126,8 +129,12 @@ export class StartRunTimer {
     }
   }
 
-  mark(kind: ComputerMark['kind']): void {
+  mark(kind: 'request-started' | 'request-ended' | 'ready'): void {
     this.open?.marks?.push({ kind, at: this.now() })
+  }
+
+  markPart(kind: 'part-started' | 'part-ended', part: CreatePart): void {
+    this.open?.marks?.push({ kind, part, at: this.now() })
   }
 }
 

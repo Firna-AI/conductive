@@ -55,9 +55,20 @@ export function startStepPatches(
 /**
  * `computer:request` lasts from the start of a create or resume request to
  * its reply. `computer:boot` lasts from that reply to the first read that
- * shows a ready sandbox.
+ * shows a ready sandbox. `computer:request:<part>` lasts for one part of a
+ * create request that the provider reports.
  */
 export function computerPatches(mark: ComputerMark): StepPatch[] {
+  if (mark.kind === 'part-started')
+    return [openStep(`computer:request:${mark.part}`, mark.at)]
+  if (mark.kind === 'part-ended')
+    return [
+      {
+        ...openStep(`computer:request:${mark.part}`, mark.at),
+        endedAt: mark.at,
+        outcome: 'done',
+      },
+    ]
   if (mark.kind === 'request-started')
     return [openStep('computer:request', mark.at)]
   if (mark.kind === 'request-ended')
