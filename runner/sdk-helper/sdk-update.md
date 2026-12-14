@@ -40,6 +40,14 @@ Start needs of the program on Linux, from the changelog of 2.1.339:
   `/proc/sys/vm/overcommit_memory` and the stack and data size limits of
   the runner service. Then run `claude --version` of the new release as
   the sandbox user.
+- On 14 December 2026, 2.1.339 started on Boat, on an Instabox machine of
+  the base snapshot, and on an E2B sandbox of the public `base` template.
+  Each had `vm.overcommit_memory` 0, a soft stack limit of 8 MB or more,
+  and no data size limit.
+- The failures look like this. With `vm.overcommit_memory=2`, 2.1.339
+  crashes at once with "oh no: Bun has run out of memory". With a stack
+  limit of 512 KB, it fails with "RangeError: Maximum call stack size
+  exceeded.".
 - The adapter sets the error output of the program to `ignore`. When the
   output of the program ends cleanly, the turn fails with "The agent
   process ended.". When the program exits with a code other than 0, or
