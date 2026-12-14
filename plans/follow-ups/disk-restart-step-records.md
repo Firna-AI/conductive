@@ -24,5 +24,6 @@
 - **Left out:** reading the restart times from the Worker logs, because the logs keep only a few days.
 - **Wider fix:** None. The shared statements of `worker/lifecycle/job-steps.ts` already serve every kind of job.
 - **Previous examples:** the build steps in `worker/lifecycle/build-step-data.ts`.
+- **Related:** `plans/follow-ups/start-record-parts-for-image-builds.md`: its option C edits the same sentence of `docs/protocol/step-timing.md`.
 - **Recommendation:** A, until a perf change targets the restarts. Then B.
 - **Action:** ask the user, because the protocol doc leaves restarts out, and a change adds a requirement.

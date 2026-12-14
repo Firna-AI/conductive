@@ -1,6 +1,8 @@
-import { expect, it } from 'vitest'
+import { expect, it, onTestFinished } from 'vitest'
 
 import { fakeInstaboxEvents } from '../../test-support/fake-instabox-events'
+import { heldOperation } from '../../test-support/held-operation'
+import { outcome } from '../body-timeout.test-support'
 import { supervisorPaths } from '../machine/command-paths'
 import { runningMachine } from './contract-capabilities.test-support'
 import { helperCommands, instaboxFixture, sent } from './client.test-support'
@@ -183,32 +185,61 @@ it('reads the command records, then the output sizes, then the new output, each 
   ])
 })
 
-it('gives a lost command when its record is missing, whatever the exit read does', async () => {
+it('takes lost from a missing command record at once, and the exit read error from a running one', async () => {
   const exitPath = supervisorPaths.commandFile(77, 'exit.json')
-  for (const exitRead of ['fails', 'fails after the poll'] as const) {
-    let release = () => {}
-    const held = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    if (exitRead === 'fails') release()
-    const { server, client } = await fixture({
-      fetch: (server) => async (request) => {
-        if (new URL(request.url).searchParams.get('path') !== exitPath)
-          return server.fetch(request)
-        await held
-        return new Response('{"code":"unavailable"}', { status: 503 })
-      },
-    })
-    runningMachine(server)
+  const unavailable = () =>
+    new Response('{"code":"unavailable"}', { status: 503 })
+  const gate = heldOperation()
+  onTestFinished(gate.release)
+  const missing = await fixture({
+    fetch: (server) => async (request) => {
+      if (new URL(request.url).searchParams.get('path') !== exitPath)
+        return server.fetch(request)
+      await gate.wait()
+      return unavailable()
+    },
+  })
+  runningMachine(missing.server)
 
-    const status = client
-      .getCommandStatus('sandbox-one', 77, { stdoutOffset: 0, stderrOffset: 0 })
-      .finally(release)
+  const lost = outcome(
+    missing.client.getCommandStatus('sandbox-one', 77, {
+      stdoutOffset: 0,
+      stderrOffset: 0,
+    }),
+  )
+  await gate.entered
+  await new Promise((resolve) => setImmediate(resolve))
+  expect(lost.settled()).toBe(true)
+  gate.release()
+  expect(await lost.result).toMatchObject({
+    value: { processId: 77, state: 'lost', running: false },
+  })
 
-    await expect(status, exitRead).resolves.toMatchObject({
-      processId: 77,
-      state: 'lost',
-      running: false,
-    })
-  }
+  const running = await fixture({
+    fetch: (server) => async (request) =>
+      new URL(request.url).searchParams.get('path') === exitPath
+        ? unavailable()
+        : server.fetch(request),
+  })
+  runningMachine(running.server)
+  running.server.guest.setJob({
+    processId: 77,
+    state: 'running',
+    running: true,
+    exitCode: null,
+    timedOut: null,
+    stdout: '',
+    stderr: '',
+    stdoutOffset: 0,
+    stderrOffset: 0,
+    stdoutNextOffset: 0,
+    stderrNextOffset: 0,
+    more: false,
+  })
+  await expect(
+    running.client.getCommandStatus('sandbox-one', 77, {
+      stdoutOffset: 0,
+      stderrOffset: 0,
+    }),
+  ).rejects.toMatchObject({ kind: 'unavailable', status: 503 })
 })

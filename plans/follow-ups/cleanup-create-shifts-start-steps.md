@@ -1,0 +1,32 @@
+# A cleanup create shifts the start steps
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-14, from branch `calummoore/cloud-startup-slow-mkap`, review round 2, finding 5.
+- **Location:** `worker/lifecycle/timed-provider.ts:17-45` (`request` and the `create` wrapper), `worker/lifecycle/start-record-patches.ts` (`computerMarkPatches`), `worker/lifecycle/workspace-alarm.ts:58` and `:105-108` (the start run opens before the cleanup), `worker/lifecycle/start-allocation.ts:110` and `worker/lifecycle/resource-intents.ts:101` (`createSandboxResource`), `worker/lifecycle/workspace-object.md` (the start step records section).
+- **Reason:** The defect needs a create that fails with an unknown allocation and a "Try again" while its cleanup is pending, and it only mislabels timing rows that operators read.
+
+- **Terms:**
+  - **Job step records:** the D1 table `job_steps`, with one row for each step of each build, refresh, create, and resume. Only operators and agents read it, as `docs/protocol/step-timing.md` says.
+  - **Record meta:** the object `StartRecordMeta` in `worker/lifecycle/start-record-buffer.ts`. Its `requests` field counts the create and resume requests of the running start job.
+  - **Allocation cleanup:** the work that finds and removes the cloud computer of an earlier failed create. It calls `create` on a provider client in the `cleanup` allocation mode. Boat ignores the mode and replays the full create (`worker/sandbox/client.ts:65`). Instabox `cleanupAllocation` looks the machine up by name and otherwise sends the create again with up to three long polls. So one cleanup `create` can take as long as a full create.
+- **Background:** The timed provider of a start, `timedProvider`, marks `request-started` and `request-ended` around every `create` while a start run is open, and passes a `CreateObserver` that marks each create part. `computerMarkPatches` counts each `request-started` mark in the record meta. The first request of a job keeps plain part names, such as `computer:request:boot`, and each later request gets a number, such as `computer:request:boot:2`. "Try again" starts a new create job in the `machine` phase, and it can start while the cleanup of the failed job is pending. The workspace alarm opens the start run first and then runs that cleanup.
+- **Problem:** The cleanup `create` of the earlier job leaves request marks in the new job's run. An in-memory check of `computerMarkPatches` with one cleanup request before the job's own create gave `requests: 2` and the step `computer:request:boot:2`. The same cleanup also stretches the new job's `computer:request` row back to the start of the cleanup, and opens its `computer:boot` row early. That second part is also on `main` before this change.
+- **Impact if no action:** A query for the first boot step `computer:request:boot` misses this create, and an operator can read it as a retry. The request and boot rows of such a start include the cleanup time.
+- **Root question:** How do the step records of a start job get their request and part steps only from the calls that the job itself makes?
+- **Options:**
+  - **A.** Give the timed provider the allocation mode, and time a `cleanup` create with no marks. Effort: Small.
+  - **B.** Give cleanup its own lookup method instead of `create`, and time it with no marks. This is option A of `plans/follow-ups/cleanup-provider-narrow-type.md`. Effort: Medium.
+  - **C.** Assign the request number at the start's own allocation call, and send it with each part. The cleanup marks still stretch `computer:request` and `computer:boot`. Effort: Medium.
+  - **D.** Keep computer marks only while the start advances: `runWorkspaceAlarm` runs `starts.advance` inside a scope of the start run, and the timer drops computer marks outside it. The cleanup's provider time still counts in the run totals. Effort: Small.
+  - **E.** Let only the start job's own create leave create marks. The start allocation marks its own request around the call and passes a recording `CreateObserver` through `createSandboxResource` to `create`. The timed provider then only times `create`. The cleanup, the archive recovery, and builds pass no observer. This changes a design call of 14 December 2026, made by the agent of branch `calummoore/cloud-startup-slow-mkap`, not by the user: only the timed provider of a start passes the observer, so that other callers, such as builds, stay as they are. Update `worker/lifecycle/workspace-object.md` to match. Effort: Medium.
+  - **F.** Give the cleanup create its own step, such as `computer:cleanup`, with the mode check of A. This adds a step to `docs/protocol/step-timing.md`, so the user must choose it. Effort: Medium.
+- **Left out:** Renumbering the rows when they are read, because a reader cannot tell a cleanup request from a failed call of the job that reported no part. Running the cleanup before the start run opens, because D keeps the cleanup's provider time in the run totals and is better on every point.
+- **Wider fix:** E. It ties every create mark to a call that the start job owns, in any mode and queue turn.
+- **Previous examples:** The shared `create` method also led to `plans/follow-ups/cleanup-provider-narrow-type.md`.
+- **Related:**
+  - `plans/follow-ups/cleanup-provider-narrow-type.md`: a shared fix. Its option A is option B here.
+  - `plans/follow-ups/retried-create-request-step-merges.md`: the same `requests` count. Its option A numbers `computer:request` with this count, so the count must exclude cleanup requests first.
+  - `plans/follow-ups/start-record-parts-for-image-builds.md`: its option D passes the observer at `createSandboxResource`, close to option E here, and also fixes this item.
+- **Recommendation:** E. It fixes the part numbers, `computer:request`, and `computer:boot` at about the cost of C. A is the smallest fix and also removes the cleanup marks.
+- **Action:** fix after merge, apply E, because the defect is rare and affects only the timing rows that operators read.
