@@ -182,3 +182,33 @@ it('reads the command records, then the output sizes, then the new output, each 
     ['stderr', 'stdout'],
   ])
 })
+
+it('gives a lost command when its record is missing, whatever the exit read does', async () => {
+  const exitPath = supervisorPaths.commandFile(77, 'exit.json')
+  for (const exitRead of ['fails', 'fails after the poll'] as const) {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    if (exitRead === 'fails') release()
+    const { server, client } = await fixture({
+      fetch: (server) => async (request) => {
+        if (new URL(request.url).searchParams.get('path') !== exitPath)
+          return server.fetch(request)
+        await held
+        return new Response('{"code":"unavailable"}', { status: 503 })
+      },
+    })
+    runningMachine(server)
+
+    const status = client
+      .getCommandStatus('sandbox-one', 77, { stdoutOffset: 0, stderrOffset: 0 })
+      .finally(release)
+
+    await expect(status, exitRead).resolves.toMatchObject({
+      processId: 77,
+      state: 'lost',
+      running: false,
+    })
+  }
+})

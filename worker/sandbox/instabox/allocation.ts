@@ -129,11 +129,13 @@ export async function createSandbox(
     const operation = await awaitOperation(context, dispatched.id, CREATE_POLLS)
     requireSucceeded(operation)
     if (operation.state !== 'succeeded') return pendingOperation()
-    return operationMachine(context, operation)
+    const created = await operationMachine(context, operation)
+    // A machine that runs but still boots ends the boot part as failed.
+    if (created.state === 'running' && !created.ready) return pendingOperation()
+    return created
   })
   // A replay of an older create returns a stopped machine without setup.
   if (machine.state !== 'running') return sandboxOf(machine)
-  if (!machine.ready) return pendingOperation()
   if (machine.persistentDiskGiB < DATA_DISK_GIB)
     await observer.part('disk', () => growDisk(context, machine.id))
   await observer.part('environment', () =>

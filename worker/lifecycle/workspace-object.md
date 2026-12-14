@@ -395,8 +395,9 @@ the job step records of the creates and resumes of one workspace object.
 - The timed provider gives each create request a `CreateObserver`. A
   provider that reports the parts of its create, as Instabox does, gets one
   `computer:request:<part>` step for each part. A part opens when it
-  starts, and closes when it succeeds. A part that throws stays open, as
-  `computer:request` does, until a retry or the end of the job closes it.
+  starts. It closes as `done` when it succeeds, and as `failed` when it
+  throws. The record meta counts the requests of the job. So the parts of
+  each later request get their own steps, such as `computer:request:boot:2`.
 - [`start-record-buffer.ts`](start-record-buffer.ts) keeps each row under
   its own key in the object storage. Only a job with record meta gets
   rows, so a job from before the records gets none. A step row of the

@@ -10,7 +10,7 @@ import type { StartRunTimer } from './start-run-timer'
  */
 export function timedProvider(
   provider: SandboxProvider,
-  timer: Pick<StartRunTimer, 'time' | 'mark' | 'markPart'>,
+  timer: Pick<StartRunTimer, 'time' | 'mark' | 'partStarted' | 'partEnded'>,
 ): SandboxProvider {
   const time = <T>(name: string, call: () => Promise<T>) =>
     timer.time('provider', `provider.${name}`, call)
@@ -31,12 +31,17 @@ export function timedProvider(
     create: (input) =>
       request('create', () =>
         provider.create(input, {
-          // A part that throws stays open, as the request does.
+          // A part that throws ends as failed, so a retry starts clean.
           part: async (name, call) => {
-            timer.markPart('part-started', name)
-            const result = await call()
-            timer.markPart('part-ended', name)
-            return result
+            timer.partStarted(name)
+            try {
+              const result = await call()
+              timer.partEnded(name, 'done')
+              return result
+            } catch (error) {
+              timer.partEnded(name, 'failed')
+              throw error
+            }
           },
         }),
       ),

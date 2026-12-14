@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import type { QueueTurn } from '../chat/queue-turn'
 import type { SandboxProvider } from '../sandbox/provider'
-import { computerPatches } from './start-record-patches'
+import { computerMarkPatches } from './start-record-patches'
 import { StartRunTimer } from './start-run-timer'
 import { timedDatabase } from './timed-d1'
 import { timedProvider } from './timed-provider'
@@ -196,14 +196,14 @@ it('counts command status reads as polls and leaves computer marks for requests,
   expect(closed?.marks).toEqual([
     { kind: 'request-started', at: 2_000 },
     { kind: 'part-started', part: 'boot', at: 2_001 },
-    { kind: 'part-ended', part: 'boot', at: 2_003 },
+    { kind: 'part-ended', part: 'boot', outcome: 'done', at: 2_003 },
     { kind: 'request-ended', at: 2_003 },
     { kind: 'ready', at: 2_004 },
   ])
   expect(
-    closed?.marks
-      .flatMap(computerPatches)
-      .filter((patch) => patch.step === 'computer:request:boot'),
+    computerMarkPatches(closed?.marks ?? [], 0).patches.filter(
+      (patch) => patch.step === 'computer:request:boot',
+    ),
   ).toEqual([
     {
       step: 'computer:request:boot',

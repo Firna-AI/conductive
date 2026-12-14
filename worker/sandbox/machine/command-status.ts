@@ -70,12 +70,21 @@ export async function commandStatus(
   complete = false,
 ): Promise<CommandStatus> {
   // Both records are read at the same time, because each file read of
-  // some providers takes seconds. The exit record counts only when the
-  // record of the command is valid.
-  const [meta, exit] = await Promise.all([
-    jsonFile(session, paths.commandFile(processId, 'meta.json'), budget),
-    jsonFile(session, paths.commandFile(processId, 'exit.json'), budget),
-  ])
+  // some providers takes seconds. The command record decides first: the
+  // exit read, and its error, count only when that record is valid.
+  const exitRead = jsonFile(
+    session,
+    paths.commandFile(processId, 'exit.json'),
+    budget,
+  ).then(
+    (value) => ({ value }),
+    (error: unknown) => ({ error }),
+  )
+  const meta = await jsonFile(
+    session,
+    paths.commandFile(processId, 'meta.json'),
+    budget,
+  )
   if (meta === undefined) return lost(processId)
   if (
     !isRecord(meta) ||
@@ -87,7 +96,9 @@ export async function commandStatus(
     !/^\d+$/.test(meta.startTicks)
   )
     return invalidResponse()
-  let end = exit
+  const exit = await exitRead
+  if ('error' in exit) throw exit.error
+  let end = exit.value
   let state: CommandStatus['state'] = 'running'
   let exitCode: number | null = null
   let timedOut: boolean | null = null

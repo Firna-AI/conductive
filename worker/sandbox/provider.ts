@@ -44,8 +44,8 @@ export type CreatePart =
   'snapshot' | 'dispatch' | 'boot' | 'disk' | 'environment'
 
 /**
- * Times the parts of one create request. A provider whose create is one
- * call reports no parts.
+ * Times the parts of one create request. Only Instabox reports parts
+ * today. A provider that reports none still creates as before.
  */
 export interface CreateObserver {
   part<T>(name: CreatePart, call: () => Promise<T>): Promise<T>

@@ -63,10 +63,13 @@ why cloud computers start slowly.
   workspace shows (step decision 3). For Continue, a step is each phase of
   the job: verify, resume, check, fetch, move, and publish.
 - A step is also each part of the create request for a cloud computer
-  that its provider reports (start-speed decision 2B). On Instabox, the
-  parts are the snapshot lookup, the create call, the wait for the
-  machine, the disk size change, and the environment write. A provider
-  whose create is one call reports no parts.
+  that its provider reports (start-speed decision 2B). Instabox reports
+  the snapshot lookup, the create call, the wait until the machine is
+  ready, the disk size change, and the environment write. Boat and E2B
+  report no parts yet.
+- Each retry of a create request gets its own step for each part, so the
+  record of each call keeps its own begin, end, and outcome. A part that
+  fails ends as failed.
 - Reason: one Instabox create on 14 December 2026 spent 37 seconds in its
   create request. Its records could not show which part took the time.
 - Each run of a start also gets one record. A run is one piece of the
