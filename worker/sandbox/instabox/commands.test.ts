@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { fakeInstaboxEvents } from '../../test-support/fake-instabox-events'
+import { supervisorPaths } from '../machine/command-paths'
 import { runningMachine } from './contract-capabilities.test-support'
 import { helperCommands, instaboxFixture, sent } from './client.test-support'
 
@@ -117,4 +118,67 @@ it('does not wake a machine that does not run for a command, a file read, or a p
       /\/(exec|files\/content|ports)$/.test(new URL(request.url).pathname),
     ),
   ).toBe(false)
+})
+
+it('reads the command records, then the output sizes, then the new output, each pair at the same time', async () => {
+  const names = new Map(
+    (['meta.json', 'exit.json', 'stdout', 'stderr'] as const).map((name) => [
+      supervisorPaths.commandFile(77, name),
+      name,
+    ]),
+  )
+  const batches: string[][] = []
+  let held: { name: string; release: () => void }[] = []
+  const { server, client } = await fixture({
+    fetch: (server) => async (request) => {
+      const name = names.get(
+        new URL(request.url).searchParams.get('path') ?? '',
+      )
+      if (name)
+        await new Promise<void>((release) => {
+          held.push({ name, release })
+          // A read that starts with this one joins it before the next turn.
+          if (held.length === 1)
+            setImmediate(() => {
+              batches.push(held.map((read) => read.name).sort())
+              const batch = held
+              held = []
+              for (const read of batch) read.release()
+            })
+        })
+      return server.fetch(request)
+    },
+  })
+  runningMachine(server)
+  server.guest.setJob({
+    processId: 77,
+    state: 'exited',
+    running: false,
+    exitCode: 0,
+    timedOut: false,
+    stdout: 'compiled\n',
+    stderr: 'warning\n',
+    stdoutOffset: 0,
+    stderrOffset: 0,
+    stdoutNextOffset: 9,
+    stderrNextOffset: 8,
+    more: false,
+  })
+
+  await expect(
+    client.getCommandStatus('sandbox-one', 77, {
+      stdoutOffset: 0,
+      stderrOffset: 0,
+    }),
+  ).resolves.toMatchObject({
+    state: 'exited',
+    exitCode: 0,
+    stdout: 'compiled\n',
+    stderr: 'warning\n',
+  })
+  expect(batches).toEqual([
+    ['exit.json', 'meta.json'],
+    ['stderr', 'stdout'],
+    ['stderr', 'stdout'],
+  ])
 })
