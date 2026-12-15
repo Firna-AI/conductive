@@ -27,5 +27,6 @@
 - **Related:**
   - `plans/follow-ups/provider-fakes-copy-env-helper-kinds.md`: the same tests. Fakes that run the shipped helper can also make a failed exit.
   - `plans/follow-ups/env-helper-unknown-kind-exits-zero.md`: the same rule. Its option A makes an unknown kind fail only through this exit rule.
+  - `plans/follow-ups/env-input-limit-boundary-test.md`: the same test file. Its option A shifts the lines of `worker/sandbox/instabox/environment.test.ts` that this item cites.
 - **Recommendation:** B. It leaves one exit rule, which existing tests already guard.
 - **Action:** fix after merge, apply B, because it changes the E2B adapter and the shared command code outside the diff.

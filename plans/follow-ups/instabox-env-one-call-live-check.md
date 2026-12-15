@@ -13,6 +13,7 @@
   - The branch above makes Instabox write the env file in one guest call, not three. The call runs the shared env helper as the machine's user, with the values on its command input. The helper runs its root `environment_prepare` and `environment_commit` steps through `sudo -n` from its own process, with no input. It writes the protected temporary file as the user. The config of the call holds the helper source, so the call sends about 5 KB more.
   - Worker tests use a fake Instabox, which never runs the shipped helper, as `plans/follow-ups/provider-fakes-copy-env-helper-kinds.md` says. A local root smoke test ran the shipped launcher and helper through `sudo -n` on a cloud computer, in a private mount namespace. No check ran on a real Instabox machine.
   - The live check drives the real Instabox adapter from a local checkout against a real Instabox account. It does not need the deployed Worker.
+  - `plans/follow-ups/env-input-limit-boundary-test.md` pins the 1 MiB input limit in tests. No check has confirmed on a real machine that Instabox accepts an input of exactly 1 MiB.
   - Only test orgs run on Instabox. Steps 4 and 5 of `plans/follow-ups/instabox-production-rollout.md` set up such an org and start and resume one of its workspaces. `plans/follow-ups/live-check-steps-own-pass-conditions.md` covers the step list of the live check guide.
 - **Task:**
   1. After the merge, run `node image/live-check.mjs --provider=instabox` from the merged code, with `LIVE_INSTABOX_PAUSE_MINUTES=1`, as `image/instabox/live-check.md` says.

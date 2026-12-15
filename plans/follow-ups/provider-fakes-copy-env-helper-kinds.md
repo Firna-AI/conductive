@@ -37,5 +37,6 @@
   - `plans/follow-ups/instabox-env-one-call-live-check.md`: the same cause. No local test runs the shipped helper on a real Instabox machine, so that live check covers the Instabox path until B lands.
   - `plans/follow-ups/helper-exit-rule-three-copies.md`: the same tests. Fakes that run the shipped helper can also make a failed exit, which that exit rule reads.
   - `plans/follow-ups/mutation-report-skips-python-helpers.md`: the same class of gap. A Python mutant also passes the wire tests, because the fakes copy the helper kinds.
+  - `plans/follow-ups/env-input-limit-boundary-test.md`: the same code. Its option B tests `writeEnvironment` through a stub transport, like option D here.
 - **Recommendation:** B. Each env write of the wire tests then runs the shipped helper. A is the smallest step, and it fits when B waits.
 - **Action:** fix after merge, apply B, because it reaches the E2B fake and the E2B tests outside the diff.

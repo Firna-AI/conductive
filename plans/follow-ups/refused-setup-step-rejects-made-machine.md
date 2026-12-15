@@ -38,5 +38,6 @@
   - `plans/follow-ups/archived-computer-cleanup-publication.md`: it describes the `create_rejected` flag and the cleanup states.
   - `plans/follow-ups/org-deletion-lost-build-allocation.md`: the same cause. Delete org misses such a machine with or without the flag, and option C does not change that.
   - `plans/follow-ups/instabox-failed-create-retry.md`: the same file `worker/sandbox/instabox/allocation.ts`, and the replay of a create with the same key.
+  - `plans/follow-ups/env-input-limit-boundary-test.md`: the same refusal. Its option A pins both sides of the limit that this item's option A would check before the create.
 - **Recommendation:** C. It keeps the row of each machine that a create made, on each provider. A is the smallest fix for the 1 MiB case alone.
 - **Action:** fix after merge, apply C, because the refusal and the ledger code were on `main` before that branch.
