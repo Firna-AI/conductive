@@ -1,0 +1,44 @@
+# Image branches count their published commits
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, review round 2, finding 7.
+- **Location:** `worker/lifecycle/local-work.ts:6` (`localWorkCommand`), `worker/lifecycle/image-sources/native-command.ts:79-98` (the ref delete of `finalizeSourceCommand`), `worker/lifecycle/fetch-branch-command.ts` (`fetchBranchCommand`, the fetch of the fetch step of a create), `docs/protocol/continue.md:73-78` (section "Local work"), and `docs/architecture.md:63-65` (the term "Local work").
+- **Reason:** The recommended option changes the Local work requirement, which only the user can do, and the count is wrong only for an image with a kept local branch.
+
+- **Terms:**
+  - **Org image:** the saved snapshot that every new cloud computer of an org starts from. It holds a copy of each chosen repository.
+  - **Install script:** the Bash script of an admin that prepares the org image. Only a build runs it, after the import step.
+  - **Import step:** `finalizeSourceCommand`, the command of each build and each refresh of the org image that copies a repository from a bare staging clone of GitHub into its folder.
+  - **Worker count:** `git rev-list --count HEAD --branches --not --remotes`, from `localWorkCommand`. It counts the commits of `HEAD` and of each local branch that no remote-tracking branch holds. Continue, the workspace action that starts the next task on a new branch after a merge, uses it, as do a repository change and the merge queue of a running computer.
+  - **Kept local branch:** a local branch of an image copy that the import step keeps, because no branch of GitHub holds its last commit. An install script can make one, for example with a commit of its own.
+- **Background:**
+  - On 15 December 2026, Cal chose that the org image keeps only the default-branch ref of each repository, and no tags. Branch `calummoore/start-speed-image-keeps-only-the-default-rxc7` builds it: the import step deletes each remote-tracking branch of `origin` other than the default branch, and each tag.
+  - The same branch makes the import step delete each local branch other than the default whose last commit a branch of GitHub holds. It keeps each other local branch.
+  - "Local work" in `docs/protocol/continue.md` counts the commits that no remote branch holds, on every local branch. Its reason is that the member sees the work before it leaves the current branch.
+  - On `origin/main` too, an install script commit on a local branch counts as local work in each workspace of that image. So each Continue and each repository change asks about work that no member made, and the merge queue of a running computer waits for it. `plans/follow-ups/queue-and-bar-count-local-work-apart.md` holds the queue part.
+- **Problem:** A kept local branch on top of a published branch other than the default, such as `feature`, counts the published commits of `feature` too, once the import step deletes `origin/feature`. A native replay counted 1 commit with the import of `origin/main` and 41 with the import of the branch above. `origin/main` already counts the unpublished commit, so the count is only too large.
+- **Impact if no action:** Continue and a repository change show a count that is too large, for an image with such a branch.
+- **Root question:** Which commits of the local branches that an org image keeps may count as local work?
+- **Options:**
+  - **A.** Keep the remote-tracking branch of each branch that a kept local branch builds on. It is an exception to the user's choice of 15 December 2026. Effort: Medium.
+  - **B.** Save the boundary of published commits of each kept local branch as refs, and use them in the shared check. Store refs, not raw commit IDs: a raw ID of a removed commit makes `rev-list` fail with `fatal: bad object`, and Continue then stops. Effort: Medium.
+  - **C.** Check the published history in a temporary repository when the app needs the count. It needs GitHub access and adds a fetch to the check. Effort: Large.
+  - **D.** Store the boundary of published commits of each kept local branch as refs under a reserved remote name, such as `refs/remotes/conductive-published/<n>`, rewritten at each import. Find the boundary with `rev-list --boundary <tip> --not --branches` in the staging clone, with the objects of the copy through `GIT_ALTERNATE_OBJECT_DIRECTORIES`. Each reader of `--remotes` then gives the right count with no code change: the replay gave 1, not 41. Cost: these refs show in `git branch -r`. Effort: Medium.
+  - **E.** Do not count commits that the org image brought. The import step records the last commit of each kept local branch as a ref under a private name, such as `refs/conductive/image/<n>`, and the shared check adds `--glob='refs/conductive/image/*'` after `--not`. The replay gave 0. It also stops the question and the queue wait that an install script commit causes on `origin/main`. Cost: it changes the requirement in `docs/protocol/continue.md` and the term in `docs/architecture.md`, and the commits of the install script of a build still count until the next refresh, unless a cleanup before the save also records them. Effort: Medium.
+  - **F.** Together with `plans/follow-ups/image-local-branch-policy.md`: remove the delete of published local branches, and record each kept branch with B, D, or E. The image then keeps more local branches, and the nested-name build failure of `plans/follow-ups/default-branch-change-blocked-by-local-branch.md` comes back for a rename, as on `origin/main`. Effort: Medium.
+  - **G.** Write the record of E at each create, after the fetch of `fetchBranchCommand` in the fetch step, from the local branches that the workspace starts with. It covers older images and the install script commits of a build. Cost: one ref write in the fetch step, which the change of 15 December 2026 made faster, and the same requirement change as E. Effort: Medium.
+- **Left out:**
+  - A count of only the current branch, because `docs/protocol/continue.md` requires the commits that an earlier task left.
+  - A move of kept branches out of `refs/heads/`, because E gives the same count and keeps the branch names that scripts and worktrees use.
+  - A record in the Worker database, because B needs no migration and no output from the import step, which discards its output on purpose.
+  - A count of only the commits newer than the image, because a commit date does not show who made a commit: commits that a member fetches from another remote keep their own dates.
+- **Wider fix:** E. It needs no check of what GitHub holds, so a new reason to keep a branch does not break it. If the user keeps the requirement, D is the wider fix, because each reader of `--remotes` then counts right with no code change.
+- **Previous examples:** Commit `1e71a057f` of the branch above fixed the same count error for a former default branch whose commits were all published, by the delete of published local branches.
+- **Related:**
+  - `plans/follow-ups/image-local-branch-policy.md`: the same cause and the same code. Only its option E waits for the answer of this item. Its recommended option C does not.
+  - `plans/follow-ups/install-script-refs-before-save.md`: a cleanup before the save from that item must write the same record.
+  - `plans/follow-ups/queue-and-bar-count-local-work-apart.md`: the same count, read by the merge queue.
+  - `plans/follow-ups/default-branch-change-blocked-by-local-branch.md`: its option A keeps a renamed local branch, and this count then counts its commits.
+- **Recommendation:** E. It gives the right count for each reason to keep a branch, with little import code, and it also stops the false question of `origin/main`.
+- **Action:** decide after merge, because the severity is Medium and the likelihood Rare, and the recommended option changes the Local work requirement in `docs/protocol/continue.md`.

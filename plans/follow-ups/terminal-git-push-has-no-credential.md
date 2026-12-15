@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-10, from review round 1 of the branch `calummoore/git-identity-error` (pull request #181).
-- **Location:** `crates/cnd-credential/src/service.rs`, `image/github.md`, section "Git credential helper", `src/marketing/docs/terminal-and-previews.md:151-160` (section "Know which GitHub account a command uses"), `src/marketing/docs/workspaces.md:137-138`, `src/marketing/docs/pull-requests.md:34`, and `src/marketing/docs/security.md:36` and `:49`.
+- **Location:** `crates/cnd-credential/src/service.rs`, `image/github.md`, section "Git credential helper", `src/marketing/docs/terminal-and-previews.md:151-160` (section "Know which GitHub account a command uses"), `src/marketing/docs/workspaces.md:141-142`, `src/marketing/docs/pull-requests.md:34`, and `src/marketing/docs/security.md:36` and `:49`.
 - **Reason:** the commit author change did not touch the credential helper, and the fix changes who can push from the shared terminal.
 
 - **Terms:**
@@ -29,9 +29,9 @@
     and the GitHub CLI get GitHub access through Conductive.
   - Branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`
     makes the import of the org image leave only the default branch of
-    GitHub in each repository copy. So `src/marketing/docs/workspaces.md:137-138`
-    tells members to ask the agent to run `git fetch` for the other
-    branches, and says that Git in the Terminal has no GitHub access in a
+    GitHub in each repository copy. So `src/marketing/docs/workspaces.md:131-134`
+    tells members to ask the agent to run `git fetch origin --tags` for
+    the other branches and the tags, and `:141-142` says that Git in the Terminal has no GitHub access in a
     private repository. That guide line already states what option A says,
     and it disagrees with `src/marketing/docs/terminal-and-previews.md:153`
     and `:159`.
@@ -48,11 +48,11 @@
   - **B.** Let the helper's Git mode work without a turn ID, as its token
     mode does. The Worker then returns the owner's token for Git too. This
     widens who can push as the owner from the shared terminal. The two
-    lines of `src/marketing/docs/workspaces.md:137-138` then change too.
+    lines of `src/marketing/docs/workspaces.md:141-142` then change too.
     Effort: Small.
   - **C.** As B, but only for the terminal, through a terminal-only marker
     that scripts and other processes do not get. The two lines of
-    `src/marketing/docs/workspaces.md:137-138` then change too. Effort:
+    `src/marketing/docs/workspaces.md:141-142` then change too. Effort:
     Medium.
 - **Left out:** A separate login of each member in the terminal, because
   the terminal is shared and uses the owner's account outside a turn.

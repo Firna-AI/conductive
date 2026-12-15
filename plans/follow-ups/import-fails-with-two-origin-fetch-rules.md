@@ -1,0 +1,33 @@
+# Two origin fetch rules stop each image job
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, review round 2, the check of finding 9.
+- **Location:** `worker/lifecycle/image-sources/native-command.ts:76-77` and `:111-112`, the single-value `git config --local` lines of `finalizeSourceCommand` for `remote.origin.url`, `remote.origin.fetch`, `branch.<default>.remote`, and `branch.<default>.merge`.
+- **Reason:** `origin/main` has the same lines, and the branch that found them does not change them.
+
+- **Terms:**
+  - **Org image:** the saved snapshot that every new cloud computer of an org starts from. It holds a copy of each chosen repository.
+  - **Build and refresh:** the two image jobs. A build runs the install script, and a refresh does not. A refresh, and each later build except a switch build, start from the last org image, as `docs/protocol/switch-account.md:140-141` says for the switch build. So the folder keeps the Git settings of earlier jobs and of the install script.
+  - **Install script:** the Bash script of an admin that prepares the org image. Only a build runs it, after the import step.
+  - **Import step:** `finalizeSourceCommand`, the command of each image job that copies a repository into its folder. It runs with `set -eu`, so a failed command stops it.
+- **Background:**
+  - The import step sets the URL and the fetch rule of `origin`, and the upstream of the default branch, each with a single-value `git config --local <key> <value>`.
+  - With Git 2.43, `git config --local <key> <value>` exits with status 5 when the key already has two or more values, and it changes nothing.
+  - An install script can add a second value, for example with `git config --add remote.origin.fetch '+refs/tags/*:refs/tags/*'` or `git remote set-url --add origin <url>`.
+  - A failed import step throws `ImageSourceStepError('copy')` (`worker/lifecycle/image-sources/schedule.ts:62-64`), and the build shows the fixed text "The repository load failed" (`worker/lifecycle/image-sources/failure.ts:45`).
+- **Problem:** After an install script adds a second value to one of these keys, the import step of each later build and refresh exits with status 5. A Git 2.43 replay showed this for `remote.origin.fetch` and for `remote.origin.url`.
+- **Impact if no action:** Each later build and refresh of that org fails with "The repository load failed", and the org keeps its last good image. The install script runs after the import step, so an admin cannot fix the setting with the script.
+- **Root question:** How can the import step set its Git settings when the folder already holds more than one value for a key?
+- **Options:**
+  - **A.** Replace only the value that the import step owns, with `git config --local --replace-all <key> <value> <value-pattern>`, for example `git config --local --replace-all remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' '^\+refs/heads/\*:refs/remotes/origin/\*$'`. Git then replaces the matching value, or adds it when none matches, and keeps each other value. For the URL and the upstream, which must have one value, use `--replace-all` with no pattern. Effort: Small.
+  - **B.** Replace every value of each key with the one value of the import step, with `--replace-all` and no pattern. A fetch rule that the install script added goes at each job. Effort: Small.
+- **Left out:** A failed job with a clearer log line, because it still stops each job, and A lets the job go on.
+- **Wider fix:** A. It keeps the settings of the install script and the settings that the import step needs.
+- **Previous examples:** `plans/follow-ups/default-branch-change-blocked-by-local-branch.md` is the same class: a leftover of the last org image stops each later import step. Commit `413e41797` of the branch above fixed another case: a nested old ref that blocked the fetch of the default branch.
+- **Related:**
+  - `plans/follow-ups/default-branch-change-blocked-by-local-branch.md`: the same class and the same impact.
+  - `plans/follow-ups/image-local-branch-policy.md` and `plans/follow-ups/install-script-refs-before-save.md`: the same function and the same cause, the state that an install script leaves in the folder. A cleanup before the save is also a place to reset these settings.
+  - `plans/follow-ups/org-image-clean-builds.md`: its option E starts each job clean, which removes the cause.
+- **Recommendation:** A. It fixes the failure and changes no value that the import step does not own.
+- **Action:** fix after merge, apply A, because the lines are on `origin/main` and outside the change of the branch that found them.

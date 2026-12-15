@@ -74,7 +74,8 @@ A terminal error waits for those calls too, then runs cleanup for the whole job.
    fetch and the checkout of the default branch, the command also deletes
    each local branch other than the default branch whose last commit a
    branch of the token-free bare clone holds, so a branch of GitHub. A local
-   branch with a commit that GitHub does not hold stays, so no commit goes.
+   branch other than the default branch with a commit that GitHub does not
+   hold stays.
    Without its remote-tracking branch, such as after a change of the default
    branch, the local-work count would count the published commits of that
    local branch as not pushed. The command then copies only the default

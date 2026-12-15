@@ -88,6 +88,13 @@ Each call is mine, from 15 December 2026.
   made the local-work count of each new workspace count published commits
   as unpushed. The delete loses no commit. The earlier call failed for the
   former default, which an earlier import made.
+- Review round 2 made this delete an open decision for the user, on 15
+  December 2026: it breaks a linked worktree of an install script, and it
+  deletes published branches that `origin/main` keeps
+  (`plans/follow-ups/image-local-branch-policy.md`). Until the answer, the
+  code stays as the call above says. The count of a kept branch on top of
+  a published branch waits after the merge
+  (`plans/follow-ups/image-commits-count-as-local-work.md`).
 - Every tag goes, also a tag that an install script made. Reason: the
   import already pruned each tag that GitHub did not hold, and the goal is
   no tags.

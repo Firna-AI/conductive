@@ -30,6 +30,9 @@
 - **Related:**
   - `plans/follow-ups/install-script-refs-before-save.md`: the same import step. A cleanup before the save from that item must keep the rule for local branches: delete each local branch other than the default whose last commit a branch of GitHub holds.
   - `plans/follow-ups/queue-and-bar-count-local-work-apart.md`: the same source. Both come from a local branch with commits that no remote branch holds.
+  - `plans/follow-ups/image-local-branch-policy.md`: the delete of published local branches removes the old local default branch, which this item needs. Its answer can change that delete.
+  - `plans/follow-ups/image-commits-count-as-local-work.md`: option A of this item keeps a renamed local branch, and that count then counts its commits.
+  - `plans/follow-ups/import-fails-with-two-origin-fetch-rules.md`: the same class, a leftover of the last org image that stops each later import step.
   - `plans/follow-ups/image-refresh-at-default-branch-change.md`: both start at a new default branch. This failure makes the old default branch of the image permanent, and a refresh of that item fails at the same import step.
 - **Recommendation:** A. It keeps every commit and lets each build go on.
 - **Action:** decide after merge, because each option adds behaviour at a boundary that no requirement covers: what the image does with a local branch that blocks the default branch.

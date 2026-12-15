@@ -166,7 +166,8 @@ the change that adds the [disk line](disk-line.md).
   refresh in 30 minutes saves starts, because each refresh is a start.
 - The import of each build and each refresh leaves only the default
   branch of each repository, with no other branch of GitHub and no tag. It
-  also removes the other branches and the tags of the earlier image, as
+  also removes each other remote-tracking branch of `origin`, and each
+  tag, that the repository folder already holds, as
   [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
   says.
 

@@ -13,7 +13,7 @@
   - Outside an agent turn, the helper refuses a Git `get` request. It writes "Git gets GitHub access in an agent turn. Ask an agent to run this command." and exits with status 1. It writes no `quit=1`.
   - Each refusal path of `service.rs`, such as lines 62, 65, 80, 83, and 89, exits through `sandbox_command.rs:33-36`.
   - `docs/protocol/github-tokens.md`, section "Git and the GitHub CLI", requires that Git shows the reason when it gets no GitHub access.
-  - The Workspaces guide tells members to ask the agent to run `git fetch` in a private repository, because Git in the Terminal gets no credential.
+  - The Workspaces guide tells members to ask the agent to run `git fetch origin --tags` in a private repository, because Git in the Terminal gets no credential.
 - **Problem:** After the refusal, Git goes on to its own prompt and asks for a GitHub username in the Terminal. A run of Git 2.43.0 with a helper that fails showed this. With `quit=1` and exit status 1, Git 2.43.0 stopped with `told us to quit`. Without it, Git went on to `could not read Username`, or to the prompt in a terminal.
 - **Impact if no action:** A member who runs `git fetch` of a private repository, or `git push` of any repository, in the Terminal gets a username prompt after the message, and can type a password or a token there.
 - **Root question:** How can Git stop at the refusal of the helper, with no prompt of its own?

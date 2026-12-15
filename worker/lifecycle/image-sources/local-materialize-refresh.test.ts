@@ -106,6 +106,19 @@ it('imports only the default branch and removes old remote refs and tags on refr
     const keptLocalOid = (await fixture.git('rev-parse', 'HEAD'))
       .toString()
       .trim()
+    await fixture.git(
+      'checkout',
+      '--quiet',
+      '-b',
+      'kept-tag-only',
+      fixture.firstOid,
+    )
+    await fixture.git('commit', '--quiet', '--allow-empty', '-m', 'Tagged work')
+    const keptTagOnlyOid = (await fixture.git('rev-parse', 'HEAD'))
+      .toString()
+      .trim()
+    await fixture.git('tag', 'tag-only')
+    await fixture.git('push', '--quiet', fixture.remote, 'refs/tags/tag-only')
     await fixture.git('checkout', '--quiet', '-b', 'develop', fixture.firstOid)
     await fixture.git(
       'commit',
@@ -166,7 +179,7 @@ it('imports only the default branch and removes old remote refs and tags on refr
           ).toString(),
         ),
       )
-      .toBe(1)
+      .toBe(2)
     expect(
       (await fixture.git('for-each-ref', '--format=%(refname) %(objectname)'))
         .toString()
@@ -175,6 +188,7 @@ it('imports only the default branch and removes old remote refs and tags on refr
     ).toEqual([
       `refs/heads/${SOURCE_BRANCH} ${fixture.secondOid}`,
       `refs/heads/kept-local ${keptLocalOid}`,
+      `refs/heads/kept-tag-only ${keptTagOnlyOid}`,
       `refs/remotes/origin/HEAD ${fixture.secondOid}`,
       `${originRef} ${fixture.secondOid}`,
       `refs/remotes/upstream/main ${fixture.firstOid}`,

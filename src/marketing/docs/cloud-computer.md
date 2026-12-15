@@ -136,7 +136,8 @@ Outside **Edit**, move a repository in one of these ways:
 Bash runs the install script during a build.
 The build copies the chosen repositories before it runs that script.
 Each copy holds the repository's default branch, with no other GitHub branches and no tags.
-So a command in the script that reads tags, such as `git describe --tags`, finds none.
+So a command in the script that reads tags, such as `git describe --tags`, finds no tag and exits with an error.
+In a script that stops at the first error, such as a script that starts with `set -e`, that error fails the build.
 Use the install script for dependencies and shared software.
 
 For an npm repository in `~/code/storefront` with a committed `package-lock.json`, a script can use:

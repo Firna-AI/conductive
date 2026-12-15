@@ -65,17 +65,21 @@ number names a dated record, as
 ## Branches and tags of each copy
 
 - The import of each build and each refresh leaves only the default
-  branch of GitHub in the copy of each repository: the local default
-  branch, the remote-tracking branch `origin/<default>`, and `origin/HEAD`,
-  which points at `origin/<default>`. The import leaves no other branch of
-  GitHub and no tag.
-- A build and a refresh start from the last org image. Their import
-  removes each other remote-tracking branch of `origin` and each tag that
-  the earlier image holds.
+  branch of GitHub in the copy of each repository. The import leaves no
+  other branch of GitHub and no tag.
+- When the default branch exists on GitHub, the copy holds the local
+  default branch, the remote-tracking branch `origin/<default>`, and
+  `origin/HEAD`, which points at `origin/<default>`.
+- An empty repository, with no ref on GitHub, gets an unborn default
+  branch: `HEAD` names the default branch, and that branch has no commit
+  yet. Its copy holds no remote-tracking branch and no `origin/HEAD`.
+- The import removes each remote-tracking branch of `origin` other than
+  `origin/<default>` and `origin/HEAD`, and each tag, that the folder
+  already holds.
 - The import also removes each local branch other than the default branch
   when a branch of GitHub holds the last commit of that local branch. A
-  local branch with a commit that GitHub does not hold stays, so the
-  import loses no commit.
+  local branch other than the default branch with a commit that GitHub
+  does not hold stays.
 - Reason: [Local work](continue.md#local-work) counts the commits that no
   remote branch holds, on every local branch. A local branch without its
   remote-tracking branch, such as a former default branch, would then
@@ -83,9 +87,11 @@ number names a dated record, as
 - The install script of a build sees the same copy, with only the default
   branch and no tag.
 - The fetch rule of `origin` still names every branch of GitHub. So a
-  `git fetch` with GitHub access, such as a fetch that an agent runs in
-  its turn, gets the other branches, and the tags that point into the
-  history that it fetches.
+  plain `git fetch` with GitHub access, such as a fetch that an agent runs
+  in its turn, gets the other branches, and the tags in the history that
+  it fetches. A fetch with `--tags`, such as `git fetch origin --tags`,
+  gets the same branches and every tag of GitHub, also a tag on a commit
+  that no branch holds.
   [Git and the GitHub CLI](github-tokens.md#git-and-the-github-cli) says
   when Git has GitHub access.
 - A new workspace holds the refs of the org image that it starts from,

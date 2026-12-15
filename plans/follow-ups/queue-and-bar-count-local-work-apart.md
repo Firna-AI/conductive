@@ -32,5 +32,7 @@
   - `plans/follow-ups/default-branch-change-blocked-by-local-branch.md`: the same source, a local branch with commits that no remote branch holds.
   - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: the same reader, `localWorkOf`.
   - `plans/follow-ups/merge-queue-wake-sources.md`: the same queue check, `queueLocalClean`.
+  - `plans/follow-ups/image-local-branch-policy.md`: its options A, C, and D keep published local branches in the image, whose commits then make the queue of a running computer wait.
+  - `plans/follow-ups/image-commits-count-as-local-work.md`: the same Worker count. Its option E stops the count of commits that the org image brought.
 - **Recommendation:** A. The work of the queued branch is the work that a merge leaves behind, and the bar and a stopped computer already count it so.
 - **Action:** decide after merge, because the merge-queue requirement does not say whether other local branches hold a merge, the term "Local work" in `docs/architecture.md` covers every branch while the bar counts the current branch only, and option B changes the bar requirement.
