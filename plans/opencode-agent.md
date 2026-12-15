@@ -200,11 +200,13 @@ Changed by the options check: new option D, and the recommendation changed from 
   - **B.** Every model that the endpoint of the login lists. The picker gets a search. An unknown model offers one effort, the model's own default. Effort: Large.
   - **C.** A, and a search that also offers the other models of the endpoint, with the efforts of B. OpenCode logins do not show every model of the app before the first list. Effort: Large.
   - **D.** The owner of a personal login, or an admin for an org login, picks which models of the endpoint's list the pickers show. The efforts are those of B. It needs a selection list with search on the account page and the Agents tab, and a stored subset in D1. Effort: Large.
+  - **E.** C, and an operator entry also matches a host's model ID by its last part, so `moonshotai/kimi-k3` gets the label and the efforts of `kimi-k3`. A LiteLLM alias does not match. Effort: Large.
+  - **F.** Proposed by the user on 15 December 2026. B for every own endpoint login, also the Claude and Codex ones. The picker of a session on such a login offers every model of the endpoint list. The hiding rule of `own-endpoint-logins.md` then goes for own endpoints. Logins that are not own endpoints keep the operator's model list. All models gets one submenu for each agent, as OpenCode decision 9 D says. A Claude or Codex model that the operator does not list runs at its default effort, and the Claude and Codex programs may run it less well. Effort: Large.
 - **Left out:** A model ID that the member types by hand. B covers it with less risk of a typing error. Efforts from OpenCode's own model catalogue, because the runner never learns the host of an own endpoint (gateway decision 10).
 - **Wider fix:** None.
 - **Previous examples:** [Own endpoint logins: the model list](../docs/protocol/own-endpoint-logins.md).
 - **Related:** OpenCode decision 5. Under A and C, OpenCode entries reach the one model list that every client reads at start. OpenCode decision 9 covers two models with the same name.
-- **Recommendation:** B, changed from C on 15 December 2026 after the user asked what is wrong with the full list. B shows exactly the models that the host serves. It puts no OpenCode entry into the shared model list, so older clients never meet one there. Its costs are a raw model ID where the host gives no name, one effort for each model, and a read limit above 1 MiB. C adds operator labels and efforts later, with no change to stored data. The options check recommended C, and before that the agent recommended A.
+- **Recommendation:** F, changed from B on 15 December 2026 after the user's proposal. One rule then serves every own endpoint, and a Claude or Codex endpoint, such as a LiteLLM proxy, offers each model that it serves. An operator model that the endpoint also serves keeps its label and efforts. Before that, on the same day: B, changed from C after the user asked what is wrong with the full list. B shows exactly the models that the host serves. It puts no OpenCode entry into the shared model list, so older clients never meet one there. Its costs are a raw model ID where the host gives no name, one effort for each model, and a read limit above 1 MiB. C adds operator labels and efforts later, with no change to stored data. The options check recommended C, and before that the agent recommended A.
 - **Action:** ask the user, because the answer sets what members see in each picker.
 
 Risks of B, C, and D: OpenRouter's model list held 477 models in 927,044 bytes on 23 November 2026. That is 88% of the 1 MiB read limit. The label of the effort of an unknown model cannot say "None", because None means thinking off. A new effort value would break older readers.
@@ -322,10 +324,11 @@ Added after the options check, which found that this design call needs the user.
   - **A.** Each menu entry shows the small mark of its agent. The picker text keeps only the model and the effort. Effort: Small.
   - **B.** The menu groups the models by agent, under a heading with the agent name. This changes the names rule. Effort: Medium.
   - **C.** An OpenCode entry whose name matches a Claude or Codex model adds the name of its host, such as "via OpenRouter". Effort: Medium.
+  - **D.** Proposed by the user on 15 December 2026. All models opens a list of the agents: Claude, Codex, and OpenCode. Each agent opens a submenu with its models, with a search when the list is long. The path is All models, then the agent, then the model. The favourites and the current model stay in the top menu, each with the mark of its agent. Today All models shows one group for each agent in one submenu (`model-favourites.md`, "All models"). The names rule changes: the agent names show in All models, and never as "Claude Code". Effort: Medium.
 - **Left out:** Hide an OpenCode model whose name matches a model of another agent, because the member may want it in OpenCode.
 - **Wider fix:** B. It works for every agent and every name.
 - **Previous examples:** None found.
-- **Recommendation:** A. The marks already exist, and the names rule stays as it is.
+- **Recommendation:** D, changed from A on 15 December 2026 after the user's proposal. The agent name tells the member which agent and which login a pick uses. One submenu for each agent also keeps a list of hundreds of endpoint models out of the way of the other agents. Before that, the agent recommended A.
 - **Action:** ask the user, because the answer changes what members see in each picker.
 
 ## Design calls
