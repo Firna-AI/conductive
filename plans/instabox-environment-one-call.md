@@ -178,7 +178,7 @@ Depends on: every other milestone
       Evidence: `.context/instabox-env-one-call/gate-1.log`.
 - [x] Commit with Conventional Commits and push the branch. Commit
       `70a487a44`.
-- [ ] Review the complete local diff against `origin/main` with the
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
@@ -209,9 +209,12 @@ Depends on: every other milestone
         Run the fresh check of new items. Report:
         `.context/instabox-env-one-call/follow-up-items-check-2.md`. Gate:
         `.context/instabox-env-one-call/gate-3.log`.
-- [ ] Merge `main` into the branch before the pull request.
-- [ ] When #748 merged into `main` before this pull request, merge `main`
-      and delete `plans/follow-ups/instabox-env-write-three-calls.md`.
+- [x] Merge `main` into the branch before the pull request. Merge commit
+      `deba1226c`, with no conflict.
+- [x] When #748 merged into `main` before this pull request, merge `main`
+      and delete `plans/follow-ups/instabox-env-write-three-calls.md`. #748
+      was still open, so this step did not apply. The pull request
+      description says what to do if #748 merges first.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request as the `finish-work` skill says. Its

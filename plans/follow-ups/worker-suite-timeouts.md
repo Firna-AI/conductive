@@ -11,6 +11,7 @@
   Also `worker/lifecycle/workspace-base.test.ts`.
   Also `worker/chat/history-order.test.ts`.
   Also `worker/app-api/boot.test.ts:138`, `worker/chat/stop-queue.test.ts:22`, `worker/lifecycle/continue-concurrency.test.ts:20`, `worker/lifecycle/disk-retention.test.ts:103`, `worker/members/archive-cleanup.test.ts:45`, `worker/operator/lift-native.test.ts:28`, `worker/operator/native-suspension.test.ts:25`, and `worker/chat/runner-file-parts.test.ts:167`.
+  Also `worker/chat/runner-native-delivery.test.ts:13`.
 - **Reason:** The failures occur on main or in code that matches it. Several focused reruns pass without source changes. Other cases also fail in focused runs of untouched main. The blocked awaits and causes remain unconfirmed.
 
 - **Background:**
@@ -171,6 +172,12 @@
     - The branch does not change the test file. The test runs a workspace start, which builds the sandbox environment that the branch changed.
     - Three runs of the file alone each passed, in about 4 seconds. No source, assertion, or timeout changed.
     - Memory load during the full run is the suspected source. The blocked await and the cause remain unknown.
+  - On 15 December 2026, `npm run check` of branch `calummoore/start-speed-one-instabox-environment-alo4`, after its merge of main commit `980f12128`, passed every static check. The suite ran 1,902 files in 1,330.05 seconds. It passed 6,701 tests and failed one test:
+    - `worker/chat/runner-native-delivery.test.ts:13`: `keeps delivery, repairs, ended turns and file ownership through the original socket wake` failed after 15,004 ms with `Error: Test timed out in 15000ms.`
+    - The branch does not change the test file or the chat code. It changes the env write of the Instabox and E2B sandbox clients.
+    - Three runs of the file alone, at the same path and commit, each passed. No source, assertion, or timeout changed.
+    - The cloud computer had 4 CPUs and about 8 GB of memory. The run of the same branch one commit earlier passed all 6,702 tests.
+    - The load of the unsharded local run is the suspected source. The blocked await and the cause remain unknown.
 - **Related:**
   - `plans/follow-ups/tests-time-out-under-machine-load.md` records the same class of timeout under the load of other work on the machine. The items share some tests, including those in `worker/lifecycle/disk-retention.test.ts` and `worker/chat/integration/failed-first-start-retry.test.ts`. Both items suspect machine load as a cause. That item asks how tests can stay correct on a busy machine. This item records the full-suite runs and tracks the task to find the source.
   - `plans/follow-ups/disk-retention-time-limit-timeout.md` records the same timeout of `worker/lifecycle/disk-retention-time-limit.test.ts`. That test timed out in several full runs that this item records.
