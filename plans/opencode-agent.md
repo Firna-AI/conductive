@@ -204,7 +204,7 @@ Changed by the options check: new option D, and the recommendation changed from 
 - **Wider fix:** None.
 - **Previous examples:** [Own endpoint logins: the model list](../docs/protocol/own-endpoint-logins.md).
 - **Related:** OpenCode decision 5. Under A and C, OpenCode entries reach the one model list that every client reads at start. OpenCode decision 9 covers two models with the same name.
-- **Recommendation:** C, changed from A. Each OpenCode login is an endpoint whose model IDs the operator cannot know, so A alone shows models that fail. The operator's entries still give known models their efforts. The options check also recommends C.
+- **Recommendation:** B, changed from C on 15 December 2026 after the user asked what is wrong with the full list. B shows exactly the models that the host serves. It puts no OpenCode entry into the shared model list, so older clients never meet one there. Its costs are a raw model ID where the host gives no name, one effort for each model, and a read limit above 1 MiB. C adds operator labels and efforts later, with no change to stored data. The options check recommended C, and before that the agent recommended A.
 - **Action:** ask the user, because the answer sets what members see in each picker.
 
 Risks of B, C, and D: OpenRouter's model list held 477 models in 927,044 bytes on 23 November 2026. That is 88% of the 1 MiB read limit. The label of the effort of an unknown model cannot say "None", because None means thinking off. A new effort value would break older readers.
