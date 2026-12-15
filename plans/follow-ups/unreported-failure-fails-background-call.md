@@ -31,7 +31,7 @@
     - The engine must not interrupt the agent for a marked update. Today `results.rs` interrupts the agent at each running update with no progress while input waits. A marked update is not a new tool call, as `runner/behavior.md` says for progress updates.
     - `TurnOutput` keeps the set of marked calls, and `finish` ends each running marked call as stopped.
     - `readOutput` builds each tool event field by field. It must read the new field, or a round trip in a helper test drops it.
-    - Update the end rules in `runner/behavior.md`. `crates/cnd-runner/README.md` links to them and holds no copy.
+    - Update the end rules in `runner/subagents.md`. `crates/cnd-runner/README.md` links to them and holds no copy.
     - The field never reaches the Worker, because the engine sends only the `ToolCall`. The helper and the runner ship in one release, so no older peer reads the field.
   - **C.** End every running call as stopped at each failure. Cost: an ordinary call that a failure cut then shows Stopped, not Failed. That changes the line of today's calls with no decision. Effort: Small.
   - **D.** Add the IDs of the calls whose task still runs to the existing `background` event of the helper. The helper sends that event at each `background_tasks_changed`, in `runner/sdk-helper/src/providers/claude-background.ts`. The engine ends each such running call as stopped. Cost: a task joins the list before `task_started` links it to its call, so the helper must also send the event at `task_started` and `task_updated`. Codex sends no such event, so only Claude gets the fix. Effort: Medium.

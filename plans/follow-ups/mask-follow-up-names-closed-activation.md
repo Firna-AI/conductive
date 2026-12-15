@@ -32,7 +32,9 @@
   - Change nothing until a branch fixes the mask item: each reader meets the missing file until then.
 - **Wider fix:** None. The rule in force covers this class. A change that removes a file searches `docs/`, `plans/`, and every `README.md` for its name, as the `documentation` and `git-commit` skills say.
 - **Previous examples:** `plans/follow-ups/preview-follow-up-stale-activity-example.md` records a follow-up item that kept a stale claim after `main` deleted a related item. `plans/follow-ups/split-literal-marker-in-answers.md:47` had the same stale path, as the background says.
-- **Related:** `plans/follow-ups/merged-masks-lose-literal-marker-boundaries.md` is the item that this work corrects. Its repair and its literal-marker decision do not wait for this item. When a branch deletes that item first, delete this item with no other change.
+- **Related:**
+  - `plans/follow-ups/merged-masks-lose-literal-marker-boundaries.md` is the item that this work corrects. Its repair and its literal-marker decision do not wait for this item. When a branch deletes that item first, delete this item with no other change.
+  - `plans/follow-ups/related-references-are-one-sided-or-stale.md`: the same fix for the whole class. Its option A audits each one-sided or stale Related link, and repairs it by hand. This item repairs one such stale link. When that audit lists the link of the mask item, this item owns its repair. No options conflict.
 - **Recommendation:** A. The mask item then states the current facts itself, so it stands alone with no link.
 - **Action:** fix after merge, apply A, because the stale lines came from `main`, and the branch that found them does not change the mask item.
 

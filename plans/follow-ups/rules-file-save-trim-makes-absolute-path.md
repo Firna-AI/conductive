@@ -32,5 +32,7 @@
 - **Related:**
   - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same saved path and the same code. Option C here needs its option E, so that the lookup finds `.//global/AGENTS.md`.
   - `plans/follow-ups/skills-copy-case-change.md`: the same file, `src/shared/skills-repository-settings.ts`, which also saves the repository name. Its option C changes how Save stores that name. The fixes are separate.
+  - `plans/follow-ups/rules-file-imports-unlike-claude.md`: the same code, `resolveCopyFile` in `runner/sdk-helper/src/providers/rules-file.ts`. It checks the saved path at `rules-file.ts:49-54`, and `readOrgRules` warns at `:116-120`. Option A of that item keeps the saved path as typed, because `resolveCopyFile` also checks it. Options B and C here change the saved path that it checks. No options conflict.
+  - `plans/follow-ups/claude-skips-large-rules-file.md`: a weak link. Both items name `runner/sdk-helper/src/providers/rules-file.ts`, but other lines. This item names the path check at `rules-file.ts:49-54` and `:116-120`, and that item names the size warning at `rules-file.ts:123-124`. The fixes are separate.
 - **Recommendation:** B. The stored path is then the path that the admin meant, and the lookup and the runner both find it with no other change. C keeps the typed text, but it shows a false notice until the shared path function lands.
 - **Action:** ask the user, because B changes the Save rule at `docs/protocol/org-skills-rules-file.md:97-98`, and no recorded user decision covers that change.
