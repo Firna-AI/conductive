@@ -81,9 +81,6 @@ def commit(temporary, directory="/run/ascii-secrets", ingress_path=None,
     os.replace(temporary, os.path.join(directory, "env.sh"))
 
 
-# environment_write runs as the machine's user and reads the values from its
-# standard input. Each root step gets no input, because a sudo policy can
-# record the input of a root command.
 def elevate(helper, config):
     subprocess.run(
         ["sudo", "-n", "/usr/bin/python3", "-c", helper,
@@ -93,6 +90,13 @@ def elevate(helper, config):
     )
 
 
+# The writer runs as the machine's user. It reads the input and checks its
+# size, runs the root environment_prepare step with sudo -n, writes the
+# prepared file as the user, and runs the root environment_commit step with
+# sudo -n. It runs the root environment_cleanup step after a failed write or
+# commit. The Worker cleans up after a failed prepare. The write config holds
+# the helper source for the root steps. Each root step receives no input
+# because a sudo policy can record the input of a root command.
 def write(config, source):
     size = config["sizeBytes"]
     data = source.read(size + 1)

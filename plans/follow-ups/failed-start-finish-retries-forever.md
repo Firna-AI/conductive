@@ -24,5 +24,6 @@
 - **Wider fix:** C. One limit ends every kind of permanent error in the finish, also an error that a later change adds.
 - **Previous examples:** The review of `calummoore/perth-5m3h` reproduced a permanent `FOREIGN KEY constraint failed` in the delete of a never-accepted parent.
 - **Related:** `plans/follow-ups/background-boat-retry-wait.md` gives Boat calls of background alarms a growing wait. It does not end a failed start, so this item stays separate.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: a current error that drives the same loop. A refused setup step makes each replay throw until the start time limit.
 - **Recommendation:** C. A time limit follows the rule of the start itself and needs no list of steps.
 - **Action:** fix after merge, apply C, because no current error is known to loop and the fix touches the start lifecycle outside this branch.

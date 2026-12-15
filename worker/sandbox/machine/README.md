@@ -20,7 +20,9 @@ machine identity after an uncertain allocation.
   `environment_prepare` call and a root `environment_commit` call of the
   helper. An input transport gives the env bytes to one `environment_write`
   call of the helper on its standard input. That call runs as the machine's
-  user. The helper runs its root steps through `sudo -n` with no input.
+  user. The helper runs its root steps through `sudo -n` with no input. An
+  input transport declares the byte limit of its input, and the writer
+  refuses a larger env file before any guest call.
 - `MachinePortTransport` checks readiness, returns the private credential
   of the requested port, and publishes preview ingress metadata. Its
   optional relay serves localhost mode. A transport without it keeps the

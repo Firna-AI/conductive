@@ -111,14 +111,11 @@ The route answers the range of an empty file with 200 and no body. A 200 with a 
 The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.
 The client reads that reply as an empty file too. It checks the path only when the reply names one.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
-One guest call of the shared [environment helper](../machine/environment.py) writes the env file `/run/ascii-secrets/env.sh`.
-The call runs the `environment_write` step as the machine's user, with the values on its command input.
-The helper checks the size of the input. Then it runs the root `environment_prepare` step, writes the protected temporary file as the user, and runs the root `environment_commit` step.
-After a failure, the helper runs the root `environment_cleanup` step.
-Each root step runs with `sudo -n` and gets no input. So no root command gets the values.
-The config of the call holds the helper source for the root steps.
-One guest call costs about 2 seconds, so the write uses one call.
-The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
+One guest call of the shared [environment helper](../machine/environment.py) writes the env file `/run/ascii-secrets/env.sh`, because one guest call costs about 2 seconds.
+The call runs as the machine's user, with the values on its command input. Its root steps run with `sudo -n` and get no input, so no root command gets the values.
+The comments of the helper and of the shared writer give the order of the steps and the cleanup after a failure.
+The values enter neither the arguments nor the output of a process.
+The command input is at most 1 MiB. The Worker refuses a larger env file before any guest call.
 
 ## Private ports and previews
 

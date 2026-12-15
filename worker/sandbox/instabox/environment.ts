@@ -1,4 +1,3 @@
-import { ProviderError } from '../errors'
 import {
   registerIngressAlias as registerMachineIngressAlias,
   writeEnvironment as writeMachineEnvironment,
@@ -23,6 +22,7 @@ function environmentTransport(
 ): MachineEnvironmentTransport {
   const guest = new InstaboxGuest(context, sandboxId)
   return {
+    inputLimit: INPUT_LIMIT,
     executePython: (source, config, budget, timeoutSeconds) =>
       guest.execute(source, config, budget, timeoutSeconds),
     async executePythonWithInput(
@@ -32,8 +32,6 @@ function environmentTransport(
       timeoutSeconds,
       input,
     ) {
-      if (input.byteLength > INPUT_LIMIT)
-        throw new ProviderError('invalid_request', 400)
       await guest.executeWithInput(
         source,
         config,

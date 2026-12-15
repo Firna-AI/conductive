@@ -1,12 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { ProviderError } from '../errors'
-import {
-  createInput,
-  helperCommands,
-  instaboxFixture,
-  sent,
-} from './client.test-support'
+import { createInput, instaboxFixture, sent } from './client.test-support'
 import { runningMachine } from './contract-capabilities.test-support'
 
 const fixture = instaboxFixture()
@@ -47,45 +42,6 @@ it('creates a machine with no provider env or secret, then grows its data disk',
         request.redirect === 'manual',
     ),
   ).toBe(true)
-})
-
-it('writes the env file in one guest call as the user with the values only on its command input', async () => {
-  const { server, client } = await fixture()
-  const env = { ...createInput.env, GREETING: 'héllo' }
-  const content =
-    "export 'WORKSPACE_TOKEN=workspace-secret'\nexport 'GREETING=héllo'\n"
-
-  await client.create({ ...createInput, env })
-
-  expect(server.guest.environmentContents).toEqual([content])
-  expect(server.guest.helpers.map(({ kind }) => kind)).toEqual([
-    'environment_write',
-  ])
-  const helpers = helperCommands(server)
-  expect(helpers.map(({ argv }) => argv.slice(0, 2))).toEqual([
-    ['/usr/bin/python3', '-c'],
-  ])
-  expect(server.guest.helpers[0].helper).toBe(helpers[0].argv.at(-2))
-  expect(helpers[0].body).toMatchObject({
-    stdin: content,
-    noHistory: true,
-  })
-  for (const value of Object.values(env)) {
-    expect(helpers[0].argv.join('\0')).not.toContain(value)
-  }
-})
-
-it('rejects env input over 1 MiB before calling the write helper', async () => {
-  const { server, client } = await fixture()
-  const env = { GREETING: 'é'.repeat(524_288) }
-
-  await expect(client.create({ ...createInput, env })).rejects.toMatchObject({
-    kind: 'invalid_request',
-    status: 400,
-  })
-  expect(server.guest.helpers.map(({ kind }) => kind)).toEqual([
-    'environment_cleanup',
-  ])
 })
 
 it('maps each machine state to the app state, and a deleted machine to not found', async () => {

@@ -83,8 +83,10 @@ call about `create_temporary`, and the assumption above:
   their size. It runs the existing root `environment_prepare` step through
   `sudo -n` with no input. It writes the protected temporary file as the
   user, as `file-input.py` did. It runs the root `environment_commit` step
-  in the same way. After a failure it runs the root `environment_cleanup`
-  step. `prepare` keeps its code from `main`.
+  in the same way. After a failed write or commit step, it runs the root
+  `environment_cleanup` step. After each failed guest call, the Worker
+  also runs that step in one more call. `prepare` keeps its code from
+  `main`.
 - `InstaboxGuest` gives command input only to a helper of the machine's
   user, so no caller can give input to a root helper.
 - Reason: a sudo policy with input logging records the input of a root
@@ -97,6 +99,19 @@ call about `create_temporary`, and the assumption above:
   global was rejected, because it ties the shared helper to the Instabox
   launcher.
 
+Design call, 15 December 2026, mine, after review findings 5 and 6. It
+replaces the call above that put the 1 MiB check in the Instabox input
+method:
+
+- The input transport declares the byte limit of its command input. The
+  shared writer refuses a larger env file with `invalid_request` before
+  any guest call. Reason: no guest work started, so the refusal needs no
+  cleanup call, which costs about 2 seconds on Instabox.
+- The order of the steps and the cleanup after a failure live in the code
+  comments of the helper and of the shared writer. The Instabox README
+  keeps only the rules of the area. Reason: the `documentation` skill puts
+  call order in the code.
+
 Contract owners:
 
 - [Startup script and env vars](../docs/protocol/startup-script-and-env-vars.md#env-vars).
@@ -107,8 +122,10 @@ Contract owners:
 Replaced ways:
 
 - The Instabox upload of the env bytes through `file-input.py` as the user,
-  between a root `prepare` and a root `commit` → one root
-  `environment_write` call with the bytes as its command input. Consumers:
+  between a root `prepare` and a root `commit` → one `environment_write`
+  call as the machine's user, with the bytes as its command input. It runs
+  the root `environment_prepare` and `environment_commit` steps through
+  `sudo -n` with no input. Consumers:
   the Instabox environment transport, the fake Instabox guest, the runtime
   test of `file-input.py`, the Instabox lifecycle test, and the Instabox
   README. Moved and deleted in Milestone 2.
@@ -177,6 +194,22 @@ Depends on: every other milestone
         that marks an allocated machine as rejected. Run the fresh check
         of new items. Report:
         `.context/instabox-env-one-call/follow-up-items-check.md`.
+  - [x] Round 2, finding 3, option E: a table test of a failed env write,
+        with a non-zero exit and a timed-out exit.
+  - [x] Round 2, finding 4, option A: an extra-byte case, a missing-file
+        case, and the owner calls of `prepare` in the runtime test.
+  - [x] Round 2, finding 5, option B: the input transport declares its
+        byte limit, and the writer refuses before any guest call.
+  - [x] Round 2, finding 6, option D: the README and plan part.
+  - [x] Round 2, finding 6, option D: the code comments. Evidence:
+        `.context/instabox-env-one-call/code-checks/fix-2/`.
+  - [x] Record the follow-up items: one exit rule for both providers, and
+        the mutation report that skips the Python helpers. Update the
+        Location of `plans/follow-ups/refused-setup-step-rejects-made-machine.md`.
+        Run the fresh check of new items. Report:
+        `.context/instabox-env-one-call/follow-up-items-check-2.md`. Gate:
+        `.context/instabox-env-one-call/gate-3.log`.
+- [ ] Merge `main` into the branch before the pull request.
 - [ ] When #748 merged into `main` before this pull request, merge `main`
       and delete `plans/follow-ups/instabox-env-write-three-calls.md`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the

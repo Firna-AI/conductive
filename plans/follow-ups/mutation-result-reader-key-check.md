@@ -50,5 +50,6 @@
   - `plans/follow-ups/mutation-report-typescript-original-text.md`: work that this check protects. That item adds an optional field to `MutationEntry`, which `parseMutant` must read back from `result.json`. With C in place, the typecheck names each place.
   - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the same code. Its option E makes `parseMutant` read `coveredBy`. If that work adds a field to `MutationEntry`, the same silent loss can happen.
   - `plans/follow-ups/mutation-test-choice-large-diffs.md`: work that this check protects. Its options G and H add an optional field to `LanguageResult`, which `parseLanguageResult` and `combineLanguageResults` must carry.
+  - `plans/follow-ups/mutation-report-skips-python-helpers.md`: its option A adds a third language field to `MutationRun`.
 - **Recommendation:** C. It finds every reader or merge that misses a new field at typecheck time, for six `satisfies` clauses, one in each of the five functions and one in `emptyLanguageResult`, and no dependency.
 - **Action:** ask the user, because C adds a new typecheck failure that catches every case of a defect class, a reader that drops a field, and the rules leave each new check of a whole class to the user.

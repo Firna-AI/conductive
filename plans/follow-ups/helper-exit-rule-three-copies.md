@@ -1,0 +1,31 @@
+# Three copies of the helper exit rule
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-one-instabox-environment-alo4`, the wider fix of review finding 3, which its finding check named option D.
+- **Location:** `worker/sandbox/instabox/process.ts:89-96` (`waitForSuccess`), `worker/sandbox/e2b/process.ts:124-145` (`executePython`), `worker/sandbox/machine/commands.ts:65-66` (`start`), `worker/sandbox/machine/process.ts` (`MachineProcessEvent`), `worker/sandbox/instabox/environment.ts:26-27`.
+- **Reason:** The fix changes the E2B adapter and the shared command code, outside the diff of the branch that found it.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Guest helper:** a Python program that the Worker runs in a cloud computer, such as the env helper `worker/sandbox/machine/environment.py`.
+  - **Exit rule:** a guest helper call succeeds only when the process exited by itself, with exit code 0. A killed or timed-out call fails, as each other exit code does.
+- **Background:**
+  - Both provider adapters turn the process stream of a helper into `MachineProcessEvent` values of `worker/sandbox/machine/process.ts`.
+  - Three places each read the `end` event and throw `ProviderError('unavailable', 503)` unless `exited` is true and `exitCode` is 0: `InstaboxGuest.waitForSuccess`, `executePython` of the E2B adapter, and `start` of the shared command code.
+  - The branch above added an Instabox test of a failed env write, with exit code 1 and with a timed-out exit, through `executeWithInput`, at `worker/sandbox/instabox/environment.test.ts:50-79`. It makes the env write call fail with `server.guest.response`. The E2B test "cancels the source without an upload when user preparation fails", at `worker/sandbox/e2b/file-write.test.ts:59`, guards the E2B copy.
+  - `InstaboxGuest.execute` has one caller, the Instabox env transport at `worker/sandbox/instabox/environment.ts:26-27`, for the `preview_ingress` and `environment_cleanup` calls. The writer ignores a failed cleanup. No test sends a failed exit through `InstaboxGuest.execute`, so a change that accepts a failed `preview_ingress` call of `registerIngressAlias` passes every test.
+- **Problem:** Three copies of one rule can drift apart, and the Instabox copy has a test only for the call that takes input.
+- **Impact if no action:** A drift lets a failed root helper on one provider look like a success. The preview alias or another root step is then missing, with no error.
+- **Root question:** How does each guest helper call of both providers use one exit rule that a test guards?
+- **Options:**
+  - **A.** Add a test of a failed `preview_ingress` call through `InstaboxGuest.execute`. It can copy the failed reply of `worker/sandbox/instabox/environment.test.ts:50-79` and the localhost port call of `worker/sandbox/instabox/ports.test.ts:68-87`. Keep the copies. Effort: Small.
+  - **B.** Move the rule into one function in `worker/sandbox/machine/process.ts`, and make `InstaboxGuest`, `executePython` of the E2B adapter, and `start` of the shared command code call it. The existing tests then guard the one rule. At commit `f96341e9c`, a scratch run of the finding check passed all 135 Instabox and E2B tests with this change for the two adapters, and the E2B test above failed when the shared rule accepted any exit code. Effort: Small.
+- **Left out:** Changing nothing, because the Instabox `execute` path then stays without a test of a failed exit.
+- **Wider fix:** B. One rule cannot drift, and the tests of both providers guard it.
+- **Previous examples:** `plans/follow-ups/e2b-runtime-settings-shared-writer.md`, `plans/follow-ups/draft-send-rule-one-helper.md`, and `plans/follow-ups/is-record-copies.md` each move copies of one rule into one helper.
+- **Related:**
+  - `plans/follow-ups/provider-fakes-copy-env-helper-kinds.md`: the same tests. Fakes that run the shipped helper can also make a failed exit.
+  - `plans/follow-ups/env-helper-unknown-kind-exits-zero.md`: the same rule. Its option A makes an unknown kind fail only through this exit rule.
+- **Recommendation:** B. It leaves one exit rule, which existing tests already guard.
+- **Action:** fix after merge, apply B, because it changes the E2B adapter and the shared command code outside the diff.

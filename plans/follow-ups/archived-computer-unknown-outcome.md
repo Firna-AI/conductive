@@ -56,6 +56,7 @@
 - **Related:**
   - Every option of `plans/follow-ups/unresolved-computer-request-ownership.md` keeps the ledger row of an unresolved create live until a confirmed delete or a refusal. The state `may-exist` reads that row, so a fix there must keep its meaning. That fix can also leave fewer records with the state `unknown`. Neither item waits for the other.
   - `plans/follow-ups/archived-computer-cleanup-publication.md` covers the same notice mapping after a cleanup changes the evidence. Its fix publishes a move to `unknown` but keeps this item's words. Neither item waits for the other.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: a cause of the `unknown` state. A refused setup step marks the ledger row rejected while the machine runs.
 - **Recommendation:** A. It reports the useful facts without a computer claim that the recorded evidence cannot support.
 - **Action:** ask the user, because each option adds a Removed notice state that no requirement covers, and A also drops the state of the cloud computer from that bar.
   - The work after the answer: draw the chosen state on `app/archive/removed`, and add its line to the section "Removed workspaces" of `docs/protocol/workspace-life.md`. Use the state for the Removed notice of `unknown`. Use it also for a reply without the field whose legacy `Workspace.restoreUntil` is null.

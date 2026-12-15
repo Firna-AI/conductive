@@ -2,6 +2,7 @@ import environmentSource from './environment.py?raw'
 import type { PreviewIngressIdentity } from '../../../src/shared/generated/PreviewIngressIdentity'
 import { PREVIEW_INGRESS_PATH } from '../../../src/shared/preview-ingress'
 import { shellArgument } from '../../terminal/privileged'
+import { ProviderError } from '../errors'
 import { ResponseBudget } from './budgets'
 
 interface EnvironmentHelper {
@@ -27,6 +28,7 @@ interface UploadEnvironmentTransport extends EnvironmentHelper {
  * The helper runs its root steps through sudo with no input.
  */
 interface InputEnvironmentTransport extends EnvironmentHelper {
+  readonly inputLimit: number
   executePythonWithInput(
     source: string,
     config: Record<string, unknown>,
@@ -60,6 +62,12 @@ export async function writeEnvironment(
     .map(([name, value]) => `export ${shellArgument(`${name}=${value}`)}\n`)
     .join('')
   const bytes = new TextEncoder().encode(content)
+  if (
+    'executePythonWithInput' in transport &&
+    bytes.byteLength > transport.inputLimit
+  )
+    throw new ProviderError('invalid_request', 400)
+
   const budget = new ResponseBudget('command')
   try {
     if ('executePythonWithInput' in transport) {
@@ -96,6 +104,8 @@ export async function writeEnvironment(
       30,
     )
   } catch (error) {
+    // A failed prepare, a killed helper, or a lost stream can leave the
+    // temporary file. Run the root cleanup step after a failed guest call.
     await transport
       .executePython(
         environmentSource,
