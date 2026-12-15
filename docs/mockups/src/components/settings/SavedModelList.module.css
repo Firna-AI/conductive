@@ -1,0 +1,12 @@
+/*
+ * The saved models of an own endpoint login, under its kind and its host,
+ * at the same inset and in the same muted text. The model IDs wrap as
+ * whole chips.
+ */
+.line {
+  margin: 0;
+  padding: 0 8px 10px 12px;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: 1.7;
+}

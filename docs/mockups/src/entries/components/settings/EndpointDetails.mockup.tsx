@@ -6,7 +6,7 @@ import {
 } from '../../../fixtures/endpointModels'
 import { endpointHost } from '../../../fixtures/logins'
 import {
-  agentKeySchema,
+  loginAgentSchema,
   endpointLoginSchema,
   loginOwnerSchema,
 } from './loginSchemas'
@@ -26,7 +26,7 @@ export const endpointDetails = defineComponent({
     additionalProperties: false,
     required: ['agent', 'login'],
     properties: {
-      agent: agentKeySchema,
+      agent: loginAgentSchema,
       login: endpointLoginSchema,
       /** Who owns the login: a member, or the org. */
       owner: loginOwnerSchema,

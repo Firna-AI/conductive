@@ -86,7 +86,7 @@ export function AutomationForm(props: {
   suspended: boolean
   viewer: PersonKey
   login: AutomationState['login']
-  modelMenu: boolean
+  modelMenu: AutomationState['modelMenu']
   /** The Capabilities icon of the owner, and its control when it is open. */
   capabilities?: CapabilitiesControl
   viewport: Viewport
@@ -130,7 +130,8 @@ export function AutomationForm(props: {
         choice={automation.choice}
         hiddenModels={hidden}
         loginWhose={logins?.login}
-        open={props.modelMenu}
+        allModels={props.modelMenu === 'all-models' ? 'agents' : undefined}
+        open={props.modelMenu !== 'closed'}
         prompt={automation.prompt}
         pullRequest={!props.suspended && hasPullRequestTrigger(triggers)}
         readOnly={readOnly}

@@ -91,7 +91,9 @@ refused. Its `connected` variant has both agents on an own endpoint, each
 with its host and its share switch on.
 `app/account/endpoint-models` shows option G of decision 10 of the own
 endpoint plan, which Cal chose on 10 November 2026: the pickers of the
-owner of a login hide each model that its endpoint does not list. Both
+owner of a login hide each model that its endpoint does not list. Under
+OpenCode decision 4 F of 15 December 2026, those pickers offer each model
+of the list, so the line stays. Both
 agents run on Cal's proxy, whose model list does not name Fable 5.1. The
 Claude row says that Fable 5.1 is hidden from Cal's model pickers, and
 why, with the model ID, the time of the last read of the list, and
@@ -105,3 +107,16 @@ chose on 13 November 2026:
   model list read failed, each with Refresh.
 - `read-failed-unlisted` has the same warning above the models that the
   last Claude list leaves out, with one Refresh beside the warning.
+
+`app/account/model-list` shows the Models field of the own endpoint form
+of Claude, from the design call "The model list of a login" of the
+OpenCode plan of 15 December 2026. The field holds two chosen models, and
+its menu suggests the model list of Cal's proxy, each model by its model
+ID. Its other states:
+
+- `typed` has a typed model ID that the list does not name, with the row
+  that adds it and the note on the risk.
+- `read-failed` has the warning after a read of the list that failed, and
+  two typed models.
+- `saved` has the Claude login after Connect, with the line that names
+  the saved models.

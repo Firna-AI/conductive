@@ -1,11 +1,15 @@
-import { agents, type AgentChoice, type AgentKey } from '../../fixtures/agents'
+import {
+  agents,
+  type AgentChoice,
+  type LoginAgentKey,
+} from '../../fixtures/agents'
 import { paths } from '../../paths'
 import { actionButton } from '../../entries/components/common/actions.mockup'
 import { notice } from '../../entries/components/common/Notice.mockup'
 import { ScreenLink } from '../common/ScreenLink'
 
 /** The account with the Connect form of each agent open. */
-const connectPaths: Readonly<Record<AgentKey, string>> = {
+const connectPaths: Readonly<Record<LoginAgentKey, string>> = {
   claude: paths.connectClaude,
   codex: paths.connectCodex,
 }

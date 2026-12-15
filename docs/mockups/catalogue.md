@@ -22,14 +22,14 @@ how a screen is built, and links to the other pages.
 | `app/command-palette` | The command palette over the list, with the keys of a browser tab: the All tab, then the other tabs with the Help group, searches and their states, and a search by number |
 | `app/feedback`      | The Feedback dialog that Send feedback opens over the list, then its states, the toast after a send, a send over the limit, and the files that it does not add |
 | `app/orgs`          | The org switcher of a phone, Create org with the account choice of an operator, the first org, new orgs, deleted, suspended, and the order of the orgs |
-| `app/account`       | General with the GitHub sign-in, the GitHub App, and the invite code, then Agents with the agent logins, own endpoints, and the lines of an org login, Preferences with the favourites, the model, its menu with Fast on, how New workspace opens, and the merge queue model with its menus and a failed save, Keyboard shortcuts in a browser, Stats with the person's own counts, the first run, the Connect forms with the ChatGPT sign-in of Codex, Codex on a ChatGPT plan and its sign-in that stopped working, a Codex API key that is not shared, and a share not saved |
+| `app/account`       | General with the GitHub sign-in, the GitHub App, and the invite code, then Agents with the agent logins, own endpoints with their model lists, and the lines of an org login, Preferences with the favourites, the model, its menu with Fast on, how New workspace opens, and the merge queue model with its menus and a failed save, Keyboard shortcuts in a browser, Stats with the person's own counts, the first run, the Connect forms with the ChatGPT sign-in of Codex, Codex on a ChatGPT plan and its sign-in that stopped working, a Codex API key that is not shared, and a share not saved |
 | `app/operator`      | The operator's Overview with the long runs of cloud computers, the Orgs, Users, Waitlist, Invite codes, Providers, and Settings tabs, the page of an org and of a user with Suspend, Lift, and Approve, the switch of the provider account of an org, the pause of sign-ups, the waitlist switch, and where an operator opens the section |
 | `app/banner`        | The pull request bar and Checks: no pull request, its other states, Merge, local work, the agent actions in the chat, Continue, and the merge queue |
 | `app/new-workspace` | An empty chat, the first build of a new org, a repository that waits for its build, its error, files on the first message, the Capabilities control, the model menu with Fast on and with All models open, the dialog, a start from another branch, a pasted workspace link, the start, a queued second message, the first turn, a failed start, Try again |
 | `app/automations` | The automations of the org, an automation with the Capabilities of its runs, its triggers, its runs, and a run workspace |
 | `app/org-settings`  | General with Delete org, the colour of the org in the rail, then Repositories and Cloud computer with the notice of a repository change, the first build of a new org, a build that waits for another update and a build that it stopped, the skills repository with its rules file, trust switch, list, and notices, Agents with the org logins, Secrets with Reveal for an admin and the view of a member, and Members |
 | `app/settings`      | The list of the tabs of Settings on a phone, in an Account group and an org group. A desktop opens Account › General in the Settings dialog |
-| `app/chat`          | A finished turn with its work folded, then running turns, turns that an agent stopped, waits for watched turns and their wakes, open work, tables in replies, lists and task lists in replies, headings in replies, quotes, rules, and emphasis in replies, code blocks in replies, links in chat text, Explain on chat text, lost data, lost updates, unread files, the time limit of background work, sub-agents and background commands that still run, a fast turn at standard speed, and menus that show whole over a box that scrolls |
+| `app/chat`          | A finished turn with its work folded, then running turns, turns that an agent stopped, waits for watched turns and their wakes, open work, tables in replies, lists and task lists in replies, headings in replies, quotes, rules, and emphasis in replies, code blocks in replies, links in chat text, Explain on chat text, lost data, lost updates, unread files, the time limit of background work, sub-agents and background commands that still run, a fast turn at standard speed, the models of an own endpoint, an OpenCode session, and menus that show whole over a box that scrolls |
 | `app/mac-commands`  | A command that an agent runs on the Mac of the sender, in the chat, and an older one that a workspace with Mac access off refused |
 | `app/secret-requests` | A request for secrets above the composer, two secrets, a mixed request, a temporary request with its sheet on a phone, the results in the chat, and a request that outlived its tool call or ended with no answer |
 | `app/sessions`      | A new session, the history, closing one while it works, and a linked session  |
@@ -40,7 +40,7 @@ how a screen is built, and links to the other pages.
 | `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, and the org login |
 | `app/capabilities`  | The Capabilities control of a workspace in a browser, with the approvals of the open session and its values, no Mac access part, the menu of a phone, and the note of a change in the chat of a session |
 | `app/fast-mode`     | The Fast switch of the model menu on and off, with its key, the trigger with Fast, and a model without fast mode |
-| `app/model-favourites` | The model menu with five favourites, its All models submenu, a changed effort, a favourite that an own endpoint leaves out, no favourites, the favourites of a new account, and the Favourites section of Preferences with Add a favourite, no favourite, a hidden favourite, and a failed save |
+| `app/model-favourites` | The model menu with five favourites, All models with the submenu of each agent and a search, a changed effort, a favourite that an own endpoint leaves out, no favourites, the favourites of a new account, and the Favourites section of Preferences with Add a favourite, no favourite, a hidden favourite, and a failed save |
 | `app/attachments`   | A file that uploads in the text, then a drop, a failed upload, a file over 1 GB, sent files, the file tab of a sent screenshot, its stored picture while the cloud computer is stopped, a first message with files, and a file that is no longer in the cloud computer |
 | `app/workspace-links` | Chips in a message and an answer, then Copy link and its failure, a pasted link, a link of another org, session chips, and messages that an agent sent |
 | `app/file-mentions` | The list of `@` with a query, then the list without one, its other states, a file that a limited list leaves out, the file chips of the composer and of a sent message, and the file chips and the screenshot picture of an answer, also from its stored picture while the cloud computer is stopped or the workspace is archived |
@@ -216,8 +216,10 @@ that sends feedback.
 
 `app/model-favourites` draws the model menu with favourites, which the user
 chose on 16 November 2026. The menu lists up to five favourites first, each
-as its model with its effort and Fast in the muted colour. All models opens
-a submenu with every model. Effort follows, with the current effort in the
+with the mark of its agent, then its model with its effort and Fast in the
+muted colour. All models opens the list of the agents, and each agent opens
+the submenu of its models, from OpenCode decision 9 D of 15 December 2026.
+Effort follows, with the current effort in the
 muted colour, and opens a submenu with the efforts, as the user chose on
 23 November 2026. The `effort` state of the model picker component shows
 that submenu. The Fast switch follows Effort. Every
@@ -231,16 +233,21 @@ setting `CONDUCTIVE_STARTING_FAVOURITES` gives the starting favourites. On
 picker opens its menu beside the picker, and a menu with no favourite
 starts with All models. Its child pages:
 
-- `all-models` opens the submenu: beside the menu on a computer, and in
-  place of the menu on a phone, with Back. `app/new-workspace/all-models`
-  shows the same submenu in the picker of New workspace.
+- `all-models` opens the list of the agents: beside the menu on a
+  computer, and in place of the menu on a phone, with Back.
+  `app/new-workspace/all-models` shows the same submenu in the picker of
+  New workspace, and its `opencode` variant the OpenCode models there.
+  Its `claude` variant opens the models of Claude beside
+  the Claude row, and its `opencode` variant the long list of the OpenCode
+  models, with a search at its top. Its `search` variant has words in the
+  search, and its `no-match` variant words that find no model.
 - `changed` has the menu after a change of the effort, which marks no
   favourite.
 - `endpoint` leaves out Fable 5.1 Low, because the model list of Cal's
   proxy does not name Fable 5.1.
 - `no-favourites` starts with All models, then Effort and Fast, with
-  no favourite. Its `all-models` variant opens the submenu, level with the
-  top of the menu on a computer.
+  no favourite. Its `all-models` variant opens All models with the models
+  of Claude, level with the top of the menu on a computer.
 - `new-account` lists the starting favourites.
 - `preferences` has the Favourites section of Preferences, with five
   favourites. Its child pages:

@@ -1,8 +1,9 @@
 import type { MentionTree } from '../../../components/chat/FileMentionList'
 import type { SkillSource } from '../../../components/chat/SkillMentionList'
 import { agentKeys } from '../../../fixtures/agents'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { pickerChoiceSchema } from '../workspaces/workspaceSchemas'
 import { attachmentSchema } from './chatBlockSchemas'
+import { allModelsSchema, loginModelsSchema } from './pickerSchemas'
 
 /** The file trees that the list of `@` finds, as `MentionTree` lists them. */
 export const mentionTrees = [
@@ -65,7 +66,7 @@ const composerMenuSchema = {
 /** The state of a message box, with the fields of `ComposerState`. */
 export const composerStateProperties = {
   /** The model and the effort of the next message. */
-  choice: agentChoiceSchema,
+  choice: pickerChoiceSchema,
   /** An agent turn runs, so a message steers it, and Stop ends it. */
   running: { type: 'boolean' },
   /** A message starts a new linked session, so it does not steer. */
@@ -86,15 +87,19 @@ export const composerStateProperties = {
    * The favourites of the model menu, by default those of the viewer. With
    * none, the menu starts with All models.
    */
-  favourites: { type: 'array', items: agentChoiceSchema },
-  /** The submenu of All models of the open model menu is open. */
-  allModels: { type: 'boolean' },
+  favourites: { type: 'array', items: pickerChoiceSchema },
+  /** The open level of All models of the open model menu. */
+  allModels: allModelsSchema,
+  /** The words in the search of a long list of models. */
+  search: { type: 'string' },
   /** The agent of the session, once it has messages. */
   sessionAgent: { enum: agentKeys },
   /** The picker of a session tab, whose Fast row shows its key. */
   fastKey: { type: 'boolean' },
   /** The models that the picker leaves out. */
   hiddenModels: { type: 'array', items: { type: 'string' } },
+  /** The models that only the model lists of the logins name. */
+  loginModels: loginModelsSchema,
   /** The text of an empty box. */
   placeholder: { type: 'string' },
   /** The screen that Send leads to. */

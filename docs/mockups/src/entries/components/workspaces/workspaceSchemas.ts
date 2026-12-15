@@ -1,7 +1,12 @@
 import type { GitHubSummary } from '../../../../../../src/shared/generated/GitHubSummary'
 import type { RowIndent } from '../../../components/workspaces/trees'
 import type { Role } from '../../../fixtures/members'
-import { agentKeys, type EffortKey } from '../../../fixtures/agents'
+import {
+  agentKeys,
+  loginAgentKeys,
+  type EffortKey,
+  type ListedEffort,
+} from '../../../fixtures/agents'
 import type { RepositoryKey } from '../../../fixtures/repositories'
 import { sectionKeys } from '../../../fixtures/sections'
 import type { ActivityStatus } from '../../../../../../src/ui/components/workspaces/activityStatus'
@@ -47,8 +52,8 @@ const repositoryKeys = [
   'marketing-site',
 ] as const satisfies readonly RepositoryKey[]
 
-/** The effort levels of the models, as `EffortKey` lists them. */
-const effortKeys = [
+/** The effort levels of the models of the operator, as `ListedEffort`. */
+const listedEfforts = [
   'none',
   'low',
   'medium',
@@ -56,10 +61,39 @@ const effortKeys = [
   'xhigh',
   'max',
   'ultra',
+] as const satisfies readonly ListedEffort[]
+
+/**
+ * The effort levels that a picker shows, as `EffortKey` lists them: those
+ * of the operator, and the default effort of a model that the operator
+ * does not list.
+ */
+const effortKeys = [
+  ...listedEfforts,
+  'default',
 ] as const satisfies readonly EffortKey[]
 
-/** The agent, the model, the effort, and the speed, as `AgentChoice`. */
+/**
+ * The agent, the model, the effort, and the speed of a model of the
+ * operator, as `AgentChoice`.
+ */
 export const agentChoiceSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['agent', 'model', 'effort'],
+  properties: {
+    agent: { enum: loginAgentKeys },
+    model: { type: 'string' },
+    effort: { enum: listedEfforts },
+    fast: { type: 'boolean' },
+  },
+} as const
+
+/**
+ * A choice that a model picker holds, as `PickerChoice`: also an OpenCode
+ * model, or a model that only the model list of a login names.
+ */
+export const pickerChoiceSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['agent', 'model', 'effort'],

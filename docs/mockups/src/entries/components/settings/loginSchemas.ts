@@ -1,11 +1,12 @@
 import type { EndpointEntry } from '../../../components/settings/EndpointFields'
+import type { ModelListEntry } from '../../../components/settings/ModelListField'
 import type { LoginOwner } from '../../../../../../src/ui/components/settings/EndpointModels'
 import { signInSteps } from '../../../../../../src/ui/components/settings/chatGptSignInCopy'
-import { agentKeys } from '../../../fixtures/agents'
+import { loginAgentKeys } from '../../../fixtures/agents'
 import { loginKinds } from '../../../fixtures/logins'
 
-/** The agents of the app, as `AgentKey` lists them. */
-export const agentKeySchema = { enum: agentKeys } as const
+/** The agents whose logins the mockups draw, as `LoginAgentKey` lists them. */
+export const loginAgentSchema = { enum: loginAgentKeys } as const
 
 /** What the address field of an own endpoint holds, as `EndpointEntry`. */
 const endpointEntries = [
@@ -16,6 +17,17 @@ const endpointEntries = [
 
 /** What the endpoint field of a Connect form holds. */
 export const endpointEntrySchema = { enum: endpointEntries } as const
+
+/** What the model list field of a form shows, as `ModelListEntry`. */
+const modelListEntries = [
+  'empty',
+  'suggestions',
+  'typed',
+  'read-failed',
+] as const satisfies readonly ModelListEntry[]
+
+/** What the model list field of an own endpoint form shows. */
+export const modelListEntrySchema = { enum: modelListEntries } as const
 
 /** Who owns an own endpoint login, as `LoginOwner` lists them. */
 const loginOwners = ['personal', 'org'] as const satisfies readonly LoginOwner[]
@@ -60,6 +72,8 @@ export const endpointLoginSchema = {
     readFailed: { type: 'boolean' },
     /** The save added `/v1` to the typed address. */
     addedV1: { type: 'boolean' },
+    /** The model IDs that the owner saved with the login. */
+    modelList: { type: 'array', items: { type: 'string' } },
   },
 } as const
 
@@ -89,11 +103,13 @@ const openAgentFormSchema = {
   additionalProperties: false,
   required: ['agent', 'connectTo', 'cancel'],
   properties: {
-    agent: agentKeySchema,
+    agent: loginAgentSchema,
     kind: { enum: loginKinds },
     connectTo: { type: 'string', minLength: 1 },
     cancel: { type: 'boolean' },
     endpoint: endpointEntrySchema,
+    /** What the model list field of the own endpoint kind shows. */
+    modelList: modelListEntrySchema,
     signIn: signInStepSchema,
     /** The form replaces a connected login, so its main button says Replace. */
     replace: { type: 'boolean' },
@@ -108,7 +124,7 @@ const unusableLoginSchema = {
   additionalProperties: false,
   required: ['agent', 'cause', 'signInTo'],
   properties: {
-    agent: agentKeySchema,
+    agent: loginAgentSchema,
     cause: { type: 'string' },
     signInTo: { type: 'string', minLength: 1 },
   },
@@ -123,8 +139,8 @@ export const loginSharesSchema = {
   additionalProperties: false,
   required: ['notSaved'],
   properties: {
-    notSaved: { enum: [...agentKeys, null] },
-    kept: agentKeySchema,
+    notSaved: { enum: [...loginAgentKeys, null] },
+    kept: loginAgentSchema,
   },
 } as const
 

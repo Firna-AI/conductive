@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
-import { effortLabels } from '../../../../../src/shared/agents'
 import { Button } from '@firna/ui/button'
 import { ChevronDown } from 'lucide-react'
-import { type AgentChoice, type AgentKey } from '../../fixtures/agents'
+import type { AgentKey, PickerChoice } from '../../fixtures/agents'
 import { favourites as savedFavourites } from '../../fixtures/favourites'
+import type { LoginModels } from '../../fixtures/modelLists'
 import { noop } from '../../../../../src/ui/noop'
 import { useShortcutHint } from '../common/ShortcutTip'
 import { useControlSizes } from '../../../../../src/ui/components/common/touch'
+import { effortLabel } from './effortLabel'
 import { FavouritesMenu, type PickerPlacement } from './FavouritesMenu'
+import type { AllModelsLevel } from './modelRows'
 import { pickerButtonStyle } from '../../../../../src/ui/components/chat/pickerButton'
 import styles from '../../../../../src/ui/components/chat/ModelPicker.module.css'
 
@@ -21,11 +23,13 @@ import styles from '../../../../../src/ui/components/chat/ModelPicker.module.css
  * `favourites` holds the favourites of the menu, by default those of the
  * viewer. With none, the menu starts with All models, as the picker of a
  * Favourites row does, because the row sets one favourite.
- * `allModels` opens the submenu of every model, and `effort` opens the
- * submenu of the efforts. `sessionAgent` is the
- * agent of a session with messages, whose other agent's models and
- * favourites open a new session. `hiddenModels` holds the models that its
- * menu leaves out, with each favourite on one of them. `fastKey` marks the
+ * `allModels` opens All models at one of its levels, with `search` in the
+ * search of a long list of models, and `effort` opens the submenu of the
+ * efforts. `sessionAgent` is the agent of a session with messages, whose
+ * other agents' models and favourites open a new session. `hiddenModels`
+ * holds the models that its menu leaves out, with each favourite on one of
+ * them. `loginModels` holds the models that only the model lists of the
+ * logins name, by default the OpenCode list. `fastKey` marks the
  * picker of a session tab, where the key of Fast mode runs, so its Fast row
  * shows that key on desktop. `menu` takes the place of the open menu, such
  * as nothing where the screen draws the menu above the page.
@@ -36,14 +40,16 @@ import styles from '../../../../../src/ui/components/chat/ModelPicker.module.css
  * the merge queue model before the member picks one.
  */
 export function ModelPicker(props: {
-  choice: AgentChoice
+  choice: PickerChoice
   open?: boolean
   placement?: PickerPlacement
   sessionAgent?: AgentKey
   hiddenModels?: readonly string[]
+  loginModels?: LoginModels
   fastKey?: boolean
-  favourites?: readonly AgentChoice[]
-  allModels?: boolean
+  favourites?: readonly PickerChoice[]
+  allModels?: AllModelsLevel
+  search?: string
   effort?: boolean
   menu?: ReactNode
   name?: string
@@ -52,7 +58,7 @@ export function ModelPicker(props: {
   const control = useControlSizes()
   const fastHint = useShortcutHint('fast-mode')
   const { choice } = props
-  const effort = effortLabels[choice.effort]
+  const effort = effortLabel(choice.effort)
   const speed = choice.fast ? ', Fast' : ''
   const value = props.followLabel ?? `${choice.model}, ${effort}${speed}`
   return (
@@ -92,7 +98,9 @@ export function ModelPicker(props: {
               fastKey={props.fastKey ? fastHint : undefined}
               favourites={props.favourites ?? savedFavourites}
               hiddenModels={props.hiddenModels}
+              loginModels={props.loginModels}
               placement={props.placement ?? 'above-start'}
+              search={props.search}
               sessionAgent={props.sessionAgent}
             />
           ))

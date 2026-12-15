@@ -22,7 +22,7 @@ export const sessions = defineScreen({
       slug: 'history',
       title: 'Session history',
       description:
-        'The clock after + opens the sessions whose tabs the user closed, the last closed first. Each row shows the mark of the agent of its last message, the title, the time since it closed, and the arrow that reopens it as a tab with its chat. Each title is the first line of the first message of its session, and the row shortens a long title. The oldest session has only a screenshot and no text, so it has no title and shows Untitled. On a phone the history is a sheet.',
+        'The clock after + opens the sessions whose tabs the user closed, the last closed first. Each row shows the mark of the agent of its last message, the title, the time since it closed, and the arrow that reopens it as a tab with its chat. The marks are CL for Claude, CX for Codex, and OC for OpenCode, whose session changed the field order. Each title is the first line of the first message of its session, and the row shortens a long title. The oldest session has only a screenshot and no text, so it has no title and shows Untitled. On a phone the history is a sheet.',
       props: { tab: 'session', overlay: 'history' },
     },
     {

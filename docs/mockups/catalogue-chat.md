@@ -196,18 +196,30 @@ could not read: a finished turn and a stopped turn
 without their changed files, All files with its saved list under a notice,
 and a new workspace with no list. The `tree` state draws the two states of
 All files.
-`app/chat/endpoint-models` shows option G of decision 10 of the own
-endpoint plan, which Cal chose on 10 November 2026: the pickers of the
-owner of a login hide each model that its endpoint does not list. In a
-session of Cal, the picker has All models open, with the models of the app
-without Fable 5.1, because the model list of Cal's proxy does not name it.
-The menu leaves out the favourite on Fable 5.1 too. Its `not-served`
-variant has a stopped turn on Fable 5.1, which the session kept as its
-model, and the notice names the model ID and no host. Its `member`
-variant has the same notice as Priya sees it. Its `org` variant has the
-open picker of Priya in a session on the org login of Acme, without Fable
-5.1, because the model list of the gateway of Acme does not name it, from
-decision 3 A of the org logins plan of 16 November 2026.
+`app/chat/endpoint-models` shows OpenCode decision 4 F of 15 December
+2026: on an own endpoint login, the picker offers each model of the model
+list of the endpoint. In a session of Cal, the picker has All models open
+with Claude, whose models are those of the list of Cal's proxy: Opus 5.5
+and Sonnet 5.5 with their labels, then `claude-haiku-5-5` by its model
+ID. Fable 5.1 is missing, because the list does not name it, and the menu
+leaves out the favourite on Fable 5.1 too. Its `not-served` variant has a
+stopped turn on Fable 5.1, which the session kept as its model, and the
+notice names the model ID and no host. Its `typed` variant has the same
+notice for a model ID that Cal typed into the model list of his login.
+Its `member` variant has the notice as Priya sees it. Its `org` variant
+has the open picker of Priya in a session on the org login of Acme,
+without Fable 5.1, because the model list of the gateway of Acme does not
+name it, from decision 3 A of the org logins plan of 16 November 2026. Its
+child page `saved-list` has the picker of Cal after he saved a model list
+with his login: it offers exactly the saved models.
+
+`app/chat/opencode` has an OpenCode session with the open picker. The
+picker shows the model ID of the session and Default, the one effort of a
+model that the operator does not list. Each favourite shows the mark of
+its agent. Its `all-models` variant has All models with the OpenCode
+models open, with their search. Its `claude` variant has the Claude models
+open, each with the external link icon, because a Claude model opens a
+new session.
 
 `app/chat/background-limit` draws a turn that waited for the background
 work of its agent, a watch of the checks of pull request #482. The checks

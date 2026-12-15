@@ -1,3 +1,4 @@
+import { agentKeys } from '../fixtures/agents'
 import { favouriteListKeys } from '../fixtures/favourites'
 import { composerStates } from './chatStates'
 
@@ -20,9 +21,10 @@ export const composerStateProperties = {
   /**
    * The model, the effort, and the speed of the next message: those of
    * the workspace, the same with fast mode on, Sonnet 5.5 High, a model
-   * that offers no fast mode, or the model of the workspace at Max.
+   * that offers no fast mode, the model of the workspace at Max, or the
+   * OpenCode model of an OpenCode session.
    */
-  modelChoice: { enum: ['workspace', 'fast', 'no-fast', 'max'] },
+  modelChoice: { enum: ['workspace', 'fast', 'no-fast', 'max', 'opencode'] },
   /**
    * The favourites of the model menu: the saved favourites of the viewer,
    * the first four of them, as a member who keeps four, the starting
@@ -30,8 +32,23 @@ export const composerStateProperties = {
    * member removed each one.
    */
   favourites: { enum: favouriteListKeys },
-  /** The submenu of All models of an open model menu: closed or open. */
-  allModels: { enum: ['closed', 'open'] },
+  /**
+   * All models of an open model menu: closed, open with the list of the
+   * agents, or open with the models of one agent beside it (OpenCode
+   * decision 9 D).
+   */
+  allModels: { enum: ['closed', 'agents', ...agentKeys] },
+  /**
+   * The search of a long list of models in All models: empty, with words
+   * that find models, or with words that find none.
+   */
+  modelSearch: { enum: ['empty', 'match', 'no-match'] },
+  /**
+   * The model list of Cal's Claude login on his proxy: none, so his pickers
+   * on it offer each model that the proxy lists, or the models that he
+   * saved with the login.
+   */
+  modelList: { enum: ['endpoint', 'saved'] },
 } as const
 
 export const composerStateKeys = [
@@ -40,11 +57,14 @@ export const composerStateKeys = [
   'modelChoice',
   'favourites',
   'allModels',
+  'modelSearch',
+  'modelList',
 ] as const
 
 /**
  * An empty composer, on the login of the starter, with the workspace model,
- * and the saved favourites with All models closed.
+ * and the saved favourites with All models closed and its search empty. An
+ * own endpoint login has no saved model list.
  */
 export const composerStateDefaults = {
   composer: 'empty',
@@ -52,4 +72,6 @@ export const composerStateDefaults = {
   modelChoice: 'workspace',
   favourites: 'saved',
   allModels: 'closed',
+  modelSearch: 'empty',
+  modelList: 'endpoint',
 } as const

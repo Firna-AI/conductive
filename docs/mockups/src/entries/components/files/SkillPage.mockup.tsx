@@ -3,9 +3,12 @@ import {
   SkillPage,
   type SkillTabView,
 } from '../../../components/files/SkillPage'
-import { agentKeys } from '../../../fixtures/agents'
+import type { Agent } from '../../../../../../src/shared/generated/Agent'
 import { paths } from '../../../paths'
 import { inPlace, placeHeightSchema } from '../common/ownPages'
+
+/** The agents whose skills a tab shows, as the wire type `Agent` lists them. */
+const skillAgents = ['claude', 'codex'] as const satisfies readonly Agent[]
 
 /** The views of a skill tab, as `SkillTabView` lists them. */
 const skillTabViews = [
@@ -38,7 +41,7 @@ export const skillPage = defineComponent({
     properties: {
       view: { enum: skillTabViews },
       /** The agent of the skill, which the header names after the name. */
-      agent: { enum: agentKeys },
+      agent: { enum: skillAgents },
       /** The way back to All files, on a phone. */
       back: {
         type: 'object',

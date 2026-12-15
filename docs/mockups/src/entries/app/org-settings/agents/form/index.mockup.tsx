@@ -22,7 +22,7 @@ export const orgAgentsForm = defineScreen({
       slug: 'endpoint',
       title: 'Own endpoint',
       description:
-        'Cal chose Own endpoint in the form of Codex. The form says that the endpoint must serve the OpenAI Responses API and the Codex models that the picker offers. The Endpoint field shows the example address with /v1, and its hint names where the requests go through the app. The API key field takes the key of the endpoint.',
+        'Cal chose Own endpoint in the form of Codex. The form says that the endpoint must serve the OpenAI Responses API. The Endpoint field shows the example address with /v1, and its hint names where the requests go through the app. The API key field takes the key of the endpoint. The Models field is empty, and its hint says that the model pickers on the login then offer each model that the endpoint lists, as app/org-settings/agents/model-list shows with models.',
       rationale:
         'The org form uses the fields of the own endpoint of the account, with the same address rule (decision 9 E of the own endpoint plan). The gateway of the app sends each model request to the endpoint with the key, so no cloud computer gets the address or the key.',
       props: { agentForm: 'endpoint' },

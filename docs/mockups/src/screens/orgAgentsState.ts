@@ -8,8 +8,10 @@ import {
   addedV1OrgLogins,
   keptListOrgLogins,
   readFailedOrgLogins,
+  savedListOrgLogins,
   unlistedOrgLogins,
 } from '../fixtures/orgLogins'
+import { modelListPaths } from '../modelListPaths'
 import { paths } from '../paths'
 import type { OrgSettingsState } from './orgSettingsState'
 
@@ -33,7 +35,8 @@ export const orgAgentsProperties = {
    * `read-failed`: the read of a Refresh of Cal failed, and
    * `read-failed-unlisted` also keeps a last list that lacks Fable 5.1. The
    * note and the warning show only in the page of the admin who saved or
-   * pressed Refresh.
+   * pressed Refresh. `model-list-saved`: Cal also connected Codex on the
+   * gateway with a model list, which every person of the tab sees.
    */
   orgModels: {
     enum: [
@@ -42,16 +45,26 @@ export const orgAgentsProperties = {
       'v1-added',
       'read-failed',
       'read-failed-unlisted',
+      'model-list-saved',
     ],
   },
   /**
    * The open form of the Agents tab: none, the Connect form of Codex on API
    * key, on own endpoint, with an address that the shared rule refused, or
-   * after a save that failed, or the form that Replace opens under the
-   * Claude login.
+   * after a save that failed, the form of Codex on own endpoint with a
+   * typed address and key and the suggestions of its model list field, or
+   * the form that Replace opens under the Claude login.
    */
   agentForm: {
-    enum: ['none', 'api-key', 'endpoint', 'refused', 'not-saved', 'replace'],
+    enum: [
+      'none',
+      'api-key',
+      'endpoint',
+      'refused',
+      'not-saved',
+      'model-list',
+      'replace',
+    ],
   },
   /**
    * The switch "Use for every member" under the Claude login of Acme: off,
@@ -84,6 +97,7 @@ const gatewayLogins: Readonly<
   'v1-added': addedV1OrgLogins,
   'read-failed': readFailedOrgLogins,
   'read-failed-unlisted': keptListOrgLogins,
+  'model-list-saved': savedListOrgLogins,
 }
 
 /**
@@ -100,7 +114,8 @@ function loginsOf(state: OrgSettingsState): AgentLogins {
 /**
  * The open form of a state. Connect of Codex with an API key leads to both
  * logins connected, and Connect of Codex on an own endpoint leads to Codex
- * on the gateway. Replace leads back to the tab.
+ * on the gateway, with its saved model list when the field holds models.
+ * Replace leads back to the tab.
  */
 function formOf(state: OrgSettingsState): OpenAgentForm | undefined {
   const codex = {
@@ -120,6 +135,13 @@ function formOf(state: OrgSettingsState): OpenAgentForm | undefined {
       return { ...codexEndpoint, endpoint: 'refused' }
     case 'not-saved':
       return { ...codex, kind: 'api-key', failed: shareNotSavedCause }
+    case 'model-list':
+      return {
+        ...codex,
+        endpoint: 'typed',
+        modelList: 'suggestions',
+        connectTo: modelListPaths.orgSaved,
+      }
     case 'replace':
       return {
         agent: 'claude',

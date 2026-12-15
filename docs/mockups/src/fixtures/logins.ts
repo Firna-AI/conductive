@@ -1,6 +1,7 @@
 import { chatGptSignInCopy } from '../../../../src/ui/components/settings/chatGptSignInCopy'
-import type { AgentKey } from './agents'
+import type { LoginAgentKey } from './agents'
 import { keptModelCheck, proxyModelCheck } from './endpointModels'
+import { savedClaudeList } from './modelLists'
 import { type ModelListCheck } from '../../../../src/ui/components/settings/modelListCheck'
 
 /**
@@ -30,16 +31,22 @@ export type EndpointLogin = {
    * lists the models. The page keeps the note until it reloads.
    */
   addedV1?: boolean
+  /**
+   * The model IDs that the owner saved with the login. The pickers on the
+   * login offer exactly these. Without them, they offer each model that the
+   * endpoint lists (OpenCode decision 4 F).
+   */
+  modelList?: readonly string[]
 }
 
 /** A connected login, as the account shows it: its kind, or an own endpoint. */
 export type AgentLogin = { kind: 'token' | 'api-key' } | EndpointLogin
 
 /** The agents that a user connected, and how. */
-export type AgentLogins = Readonly<Partial<Record<AgentKey, AgentLogin>>>
+export type AgentLogins = Readonly<Partial<Record<LoginAgentKey, AgentLogin>>>
 
 /** The logins of the account: Claude with a token, Codex with an API key. */
-export const accountLogins: Readonly<Record<AgentKey, AgentLogin>> = {
+export const accountLogins: Readonly<Record<LoginAgentKey, AgentLogin>> = {
   claude: { kind: 'token' },
   codex: { kind: 'api-key' },
 }
@@ -93,6 +100,15 @@ export const keptListLogins: AgentLogins = {
 }
 
 /**
+ * The logins after Cal connected Claude to the proxy with a model list:
+ * two models of the list of the proxy, and a model ID that he typed.
+ */
+export const savedListLogins: AgentLogins = {
+  claude: { kind: 'endpoint', host: endpointHost, modelList: savedClaudeList },
+  codex: { kind: 'endpoint', host: endpointHost },
+}
+
+/**
  * Whether a new login lets other members use it in the sessions of its
  * owner, by agent and kind (decisions 116, 171, and 175). A Claude
  * subscription is for one person, and the terms of OpenAI forbid making a
@@ -100,7 +116,7 @@ export const keptListLogins: AgentLogins = {
  * API key starts on, because its owner may let a team use it.
  */
 export const sharedByDefault: Readonly<
-  Record<AgentKey, Readonly<Record<LoginKind, boolean>>>
+  Record<LoginAgentKey, Readonly<Record<LoginKind, boolean>>>
 > = {
   claude: { token: false, 'api-key': true, endpoint: true },
   codex: { token: false, 'api-key': true, endpoint: true },
@@ -121,29 +137,28 @@ export const shareNotSavedCause = 'The request failed. Try again.'
  * the base address.
  */
 export const endpointApis: Readonly<
-  Record<AgentKey, { basePath: string; requestPath: string }>
+  Record<LoginAgentKey, { basePath: string; requestPath: string }>
 > = {
   claude: { basePath: '', requestPath: '/v1/messages' },
   codex: { basePath: '/v1', requestPath: '/responses' },
 }
 
 /**
- * The address of Cal's proxy as Cal types it for each agent, and the base
- * address that the form saves from it. One shared rule checks the address
- * and builds each request address from it. It keeps a query, and it drops
- * a fragment, a trailing slash, and a final `/v1` of a Claude address.
+ * The address of the endpoint at `host` as its owner types it for each
+ * agent, with a final `/v1/`, and the base address that the form saves from
+ * it. One shared rule checks the address and builds each request address
+ * from it. It keeps a query, and it drops a fragment, a trailing slash, and
+ * a final `/v1` of a Claude address.
  */
-export const typedEndpoints: Readonly<
-  Record<AgentKey, { typed: string; saved: string }>
-> = {
-  claude: {
-    typed: `https://${endpointHost}/v1/`,
-    saved: `https://${endpointHost}`,
-  },
-  codex: {
-    typed: `https://${endpointHost}/v1/`,
-    saved: `https://${endpointHost}/v1`,
-  },
+export function typedEndpoint(
+  agent: LoginAgentKey,
+  host: string,
+): { typed: string; saved: string } {
+  const origin = `https://${host}`
+  return {
+    typed: `${origin}/v1/`,
+    saved: `${origin}${endpointApis[agent].basePath}`,
+  }
 }
 
 /**

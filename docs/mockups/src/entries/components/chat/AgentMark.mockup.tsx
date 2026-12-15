@@ -10,7 +10,7 @@ export const agentMark = defineComponent({
   slug: 'agent-mark',
   title: 'Agent mark',
   description:
-    'The mark of an agent: its two letters on a small tile, in the label font, in place of a brand logo. Menus of agents and models show it. Screen readers hear the name of the agent. Its own page shows the mark of Claude.',
+    'The mark of an agent: its two letters on a small tile, in the label font, in place of a brand logo. Menus of agents and models show it: All models, the favourites of the model menu, and the session history. Screen readers hear the name of the agent. Its own page shows the mark of Claude.',
   relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
@@ -26,6 +26,13 @@ export const agentMark = defineComponent({
       title: 'Codex',
       description: 'The mark of Codex.',
       props: { agent: 'codex' },
+    },
+    {
+      slug: 'opencode',
+      title: 'OpenCode',
+      description:
+        'The mark of OpenCode: OC, on the same tile, with no brand logo.',
+      props: { agent: 'opencode' },
     },
   ],
 })

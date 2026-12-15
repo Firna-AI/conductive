@@ -1,86 +1,62 @@
-import { effortLabels } from '../../../../../src/shared/agents'
 import { defined } from '../../defined'
 import type { MenuEntryData } from '../../entries/components/common/menuEntries'
 import {
-  agentKeys,
-  agents,
   effortsFor,
   offersFast,
-  type AgentChoice,
   type AgentKey,
+  type PickerChoice,
 } from '../../fixtures/agents'
 import { sameChoice } from '../../fixtures/favourites'
 import type { Shortcut } from '../../../../../src/ui/components/common/KeyChips'
+import { effortLabel } from './effortLabel'
+import { modelRows, newSession, type ModelOffer } from './modelRows'
 
 export const divider: MenuEntryData = { kind: 'divider' }
 
 /**
- * The external link icon of a model that opens a new session, which a
- * screen reader says as "New session".
- */
-function newSession(opens: boolean) {
-  return opens
-    ? ({ trailingIcon: 'external-link', trailingLabel: 'New session' } as const)
-    : {}
-}
-
-/**
- * The models of each agent as a group under a line, with no brand name,
- * each as the row that `row` gives. The groups leave out each model of
- * `hiddenModels`.
- */
-function modelGroups(
-  hiddenModels: readonly string[],
-  row: (agent: AgentKey, model: string) => MenuEntryData,
-): MenuEntryData[] {
-  return agentKeys.flatMap((key, index): MenuEntryData[] => {
-    const shown = agents[key].models.filter(
-      (model) => !hiddenModels.includes(model.name),
-    )
-    return [
-      ...(index > 0 ? [divider] : []),
-      ...shown.map((model) => row(key, model.name)),
-    ]
-  })
-}
-
-/**
- * The models of each agent as a group, with no brand name, and the current
- * model marked: the rows of the submenu of All models. In a session with
- * messages, each model of the other agent opens a new session, and the
- * draft moves there (decision 51). The external link icon marks each of
- * those models, and a screen reader says "New session" for it.
+ * The rows of the submenu of one agent in All models, with the current
+ * model marked (OpenCode decision 9 D). In a session with messages, each
+ * model of another agent opens a new session, and the draft moves there
+ * (decision 51). The external link icon marks each of those models, and a
+ * screen reader says "New session" for it. `query` holds the words of the
+ * search of a long list.
  */
 export function modelEntries(
-  choice: AgentChoice,
-  sessionAgent?: AgentKey,
-  /** The labels of the models that the menu leaves out. */
-  hiddenModels: readonly string[] = [],
+  choice: PickerChoice,
+  agent: AgentKey,
+  options: { sessionAgent?: AgentKey; offer?: ModelOffer; query?: string },
 ): MenuEntryData[] {
-  return modelGroups(hiddenModels, (key, model): MenuEntryData => ({
-    kind: 'item',
-    label: model,
-    ...newSession(sessionAgent !== undefined && key !== sessionAgent),
-    checked: key === choice.agent && model === choice.model,
-  }))
+  const { sessionAgent } = options
+  return modelRows(
+    agent,
+    (model): MenuEntryData => ({
+      kind: 'item',
+      label: model,
+      ...newSession(sessionAgent !== undefined && agent !== sessionAgent),
+      checked: agent === choice.agent && model === choice.model,
+    }),
+    options.offer ?? {},
+    options.query,
+  )
 }
 
 /**
- * The list of Add a favourite in the Favourites section: every model in
- * the groups of All models, as model favourites decision 4 D says. The list
- * has no current choice, so it marks no model, and it has no efforts and
- * no Fast row. `pointed` is the model under the pointer.
+ * The models of one agent in the list of Add a favourite in the Favourites
+ * section, as the submenu of that agent in All models holds them (model
+ * favourites decision 4 D, OpenCode decision 9 D). The list has no current
+ * choice, so it marks no model, and it has no efforts and no Fast row.
+ * `pointed` is the model under the pointer.
  */
 export function addFavouriteEntries(
+  agent: AgentKey,
   pointed: string,
-  /** The labels of the models that the pickers of the member leave out. */
-  hiddenModels: readonly string[] = [],
+  offer: ModelOffer = {},
 ): MenuEntryData[] {
-  return modelGroups(hiddenModels, (_agent, model) => ({
-    kind: 'item',
-    label: model,
-    highlighted: model === pointed,
-  }))
+  return modelRows(
+    agent,
+    (model) => ({ kind: 'item', label: model, highlighted: model === pointed }),
+    offer,
+  )
 }
 
 /**
@@ -92,7 +68,7 @@ export function addFavouriteEntries(
  * (fast mode decision 258). `open` draws the submenu of Effort open.
  */
 function effortEntries(
-  choice: AgentChoice,
+  choice: PickerChoice,
   fastKey?: Shortcut,
   open?: boolean,
 ): MenuEntryData[] {
@@ -111,7 +87,7 @@ function effortEntries(
     {
       kind: 'item',
       label: 'Effort',
-      muted: effortLabels[choice.effort],
+      muted: effortLabel(choice.effort),
       submenu: open ? 'open' : 'closed',
     },
     ...fast,
@@ -120,12 +96,13 @@ function effortEntries(
 
 /**
  * The efforts of the chosen model, with the current effort marked: the
- * rows of the submenu of Effort.
+ * rows of the submenu of Effort. A model that the operator does not list
+ * has one row, Default.
  */
-export function effortChoices(choice: AgentChoice): MenuEntryData[] {
+export function effortChoices(choice: PickerChoice): MenuEntryData[] {
   return effortsFor(choice).map((effort): MenuEntryData => ({
     kind: 'item',
-    label: effortLabels[effort],
+    label: effortLabel(effort),
     checked: effort === choice.effort,
   }))
 }
@@ -133,7 +110,7 @@ export function effortChoices(choice: AgentChoice): MenuEntryData[] {
 /** What the model menu with favourites shows besides the current choice. */
 type FavouritesMenuOptions = {
   /** The favourites of the member, in the order of the menu. */
-  favourites: readonly AgentChoice[]
+  favourites: readonly PickerChoice[]
   /** The agent of a session with messages, as `modelEntries` says. */
   sessionAgent?: AgentKey
   /** The labels of the models that the menu leaves out. */
@@ -157,38 +134,41 @@ type FavouritesMenuOptions = {
  * name. The others stay saved.
  */
 export function shownFavourites(
-  favourites: readonly AgentChoice[],
+  favourites: readonly PickerChoice[],
   hiddenModels: readonly string[] = [],
-): readonly AgentChoice[] {
+): readonly PickerChoice[] {
   return favourites.filter(
     (favourite) => !hiddenModels.includes(favourite.model),
   )
 }
 
 /** The words after the model of a favourite: its effort, and Fast if on. */
-function favouriteWords(choice: AgentChoice): string {
-  return `${effortLabels[choice.effort]}${choice.fast ? ' Fast' : ''}`
+function favouriteWords(choice: PickerChoice): string {
+  return `${effortLabel(choice.effort)}${choice.fast ? ' Fast' : ''}`
 }
 
 /**
- * The model menu with favourites. Each favourite shows as its model, with
- * its effort and Fast in the muted colour, and the menu marks the one that
- * is the current choice exactly. A favourite of the other agent opens a new
- * session, as a model of that agent does. A line follows, then All models,
- * whose submenu holds the rows of `modelEntries`, then Effort, whose
- * submenu holds the efforts of the current model, and the Fast switch.
- * With no favourite to show, the menu starts with All models (model favourites decision 6), so it stays short
- * however many models the app offers. A menu that `follows` another choice
- * marks no row and ends with All models.
+ * The model menu with favourites. Each favourite shows the mark of its
+ * agent, then its model, with its effort and Fast in the muted colour
+ * (OpenCode decision 9 D). The menu marks the one that is the current
+ * choice exactly. A favourite of another agent opens a new session, as a
+ * model of that agent does. A line follows, then All models, whose submenu
+ * lists the agents, each with the submenu of its models. Effort follows,
+ * whose submenu holds the efforts of the current model, and the Fast
+ * switch. With no favourite to show, the menu starts with All models
+ * (model favourites decision 6), so it stays short however many models the
+ * app offers. A menu that `follows` another choice marks no row and ends
+ * with All models.
  */
 export function favouritesMenu(
-  choice: AgentChoice,
+  choice: PickerChoice,
   options: FavouritesMenuOptions,
 ): MenuEntryData[] {
   const rows = shownFavourites(options.favourites, options.hiddenModels).map(
     (favourite): MenuEntryData => ({
       kind: 'item',
       label: favourite.model,
+      mark: { kind: 'agent', agent: favourite.agent },
       muted: favouriteWords(favourite),
       ...newSession(
         options.sessionAgent !== undefined &&

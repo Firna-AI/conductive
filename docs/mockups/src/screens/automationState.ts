@@ -76,11 +76,12 @@ export const automationStateSchema = {
      */
     login: { enum: ['own', 'org'] },
     /**
-     * The model picker of the prompt: closed, or open. On the gateway of
+     * The model picker of the prompt: closed, open, or open with All models
+     * and the list of the agents (OpenCode decision 9 D). On the gateway of
      * Acme, it hides Fable 5.1, which the model list of the gateway does not
      * name (decision 3 A).
      */
-    modelMenu: { enum: ['closed', 'open'] },
+    modelMenu: { enum: ['closed', 'open', 'all-models'] },
     /**
      * The Capabilities control of the prompt, which only the owner opens:
      * closed, or open, above its icon on a computer and as a sheet on a

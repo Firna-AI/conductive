@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AgentChoice, AgentKey } from '../../fixtures/agents'
+import type { AgentKey, PickerChoice } from '../../fixtures/agents'
 import { favourites } from '../../fixtures/favourites'
 import { menu } from '../../entries/components/common/Menu.mockup'
 import type { MenuEntryData } from '../../entries/components/common/menuEntries'
@@ -23,7 +23,7 @@ import styles from './PlacedModelMenu.module.css'
  * first row, and it has no Effort and no Fast.
  */
 export function PlacedModelMenu(props: {
-  choice: AgentChoice
+  choice: PickerChoice
   placement: 'above' | 'below'
   sessionAgent?: AgentKey
   fastKey?: boolean

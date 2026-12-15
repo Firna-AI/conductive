@@ -3,8 +3,9 @@ import { AgentConnectForm } from '../../../components/settings/AgentConnectForm'
 import { loginKinds } from '../../../fixtures/logins'
 import { paths } from '../../../paths'
 import {
-  agentKeySchema,
+  loginAgentSchema,
   endpointEntrySchema,
+  modelListEntrySchema,
   signInStepSchema,
 } from './loginSchemas'
 
@@ -20,7 +21,7 @@ export const agentConnectForm = defineComponent({
     additionalProperties: false,
     required: ['agent', 'connectTo', 'cancel'],
     properties: {
-      agent: agentKeySchema,
+      agent: loginAgentSchema,
       /** The kind that the switch selects, by default the first of the agent. */
       kind: { enum: loginKinds },
       /** The screen that Connect, or the button that gets a code, leads to. */
@@ -31,6 +32,8 @@ export const agentConnectForm = defineComponent({
       signIn: signInStepSchema,
       /** The own endpoint kind, and what its address field holds. */
       endpoint: endpointEntrySchema,
+      /** What the model list field of the own endpoint kind shows. */
+      modelList: modelListEntrySchema,
       /** The org of an org login, such as `Acme`. */
       org: { type: 'string', minLength: 1 },
       /** The form replaces a connected login, so it says Replace. */
@@ -48,6 +51,7 @@ export const agentConnectForm = defineComponent({
       endpoint={props.endpoint}
       failed={props.failed}
       kind={props.kind}
+      modelList={props.modelList}
       org={props.org}
       replace={props.replace}
       signIn={props.signIn}

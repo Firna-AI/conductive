@@ -1,5 +1,9 @@
 import { useId } from 'react'
-import { agentKeys, agents, type AgentKey } from '../../fixtures/agents'
+import {
+  loginAgentKeys,
+  agents,
+  type LoginAgentKey,
+} from '../../fixtures/agents'
 import {
   shareNotSavedCause,
   sharedByDefault,
@@ -20,6 +24,7 @@ import { classes } from '../../../../../src/ui/components/common/classes'
 import { StatusText } from '../../../../../src/ui/components/common/StatusText'
 import { loginLabels } from '../../../../../src/ui/components/settings/agentConnectCopy'
 import type { EndpointEntry } from './EndpointFields'
+import type { ModelListEntry } from './ModelListField'
 import type { SignInStep } from '../../../../../src/ui/components/settings/chatGptSignInCopy'
 import type { UnusableLogin } from './LoginNotUsable'
 import {
@@ -49,11 +54,14 @@ export function Connected(props: { name: string }) {
  * `kept` names the agent whose switch the user turned off, which then shows
  * off whatever its kind.
  */
-export type LoginShares = { notSaved: AgentKey | null; kept?: AgentKey }
+export type LoginShares = {
+  notSaved: LoginAgentKey | null
+  kept?: LoginAgentKey
+}
 
 /** The Connect form that is open under the row of an agent. */
 export type OpenAgentForm = {
-  agent: AgentKey
+  agent: LoginAgentKey
   /** The kind that its switch selects, by default the first of the agent. */
   kind?: LoginKind
   /** Where the main button leads: Connect, or the button that gets a code. */
@@ -65,6 +73,8 @@ export type OpenAgentForm = {
    * Without it, the form shows the first kind of the agent.
    */
   endpoint?: EndpointEntry
+  /** What the model list field of the own endpoint kind shows. */
+  modelList?: ModelListEntry
   /** The step of the ChatGPT sign-in, when the switch selects it. */
   signIn?: SignInStep
   /** The form replaces a connected login, so its main button says Replace. */
@@ -100,7 +110,7 @@ export function AgentList(props: {
   const ids = useId()
   return (
     <ul aria-label="Agents" className={classes(styles.list, styles.agentList)}>
-      {agentKeys.map((key) => {
+      {loginAgentKeys.map((key) => {
         const login = props.logins[key]
         const unusable =
           login && props.unusable?.agent === key ? props.unusable : undefined
@@ -178,6 +188,7 @@ export function AgentList(props: {
                   kind: form.kind,
                   signIn: form.signIn,
                   endpoint: form.endpoint,
+                  modelList: form.modelList,
                 })}
               />
             ) : null}

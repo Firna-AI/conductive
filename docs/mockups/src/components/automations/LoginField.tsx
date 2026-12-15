@@ -63,7 +63,15 @@ function suggestionMenu(
   ]
 }
 
-function Chip(props: { label: string; unknown?: boolean; group?: boolean }) {
+/**
+ * One entry of a chip field, with × that removes it. `unknown` marks an
+ * entry that the field refused, and `group` the entry of every member.
+ */
+export function Chip(props: {
+  label: string
+  unknown?: boolean
+  group?: boolean
+}) {
   return (
     <span
       className={classes(

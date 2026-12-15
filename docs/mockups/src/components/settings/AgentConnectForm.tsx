@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Input } from '@firna/ui/input'
 import { SegmentedControl } from '@firna/ui/segmented'
 import { productName } from '../../../../../src/shared/brand'
-import { agents, type AgentKey } from '../../fixtures/agents'
+import { agents, type LoginAgentKey } from '../../fixtures/agents'
 import { pastedKey, type LoginKind } from '../../fixtures/logins'
 import { noop } from '../../../../../src/ui/noop'
 import { actionButton } from '../../entries/components/common/actions.mockup'
@@ -18,7 +18,9 @@ import {
 } from '../../../../../src/ui/components/settings/agentConnectCopy'
 import { chatGptSignIn } from '../../entries/components/settings/ChatGptSignIn.mockup'
 import { endpointFields } from '../../entries/components/settings/EndpointFields.mockup'
+import { defined } from '../../defined'
 import type { EndpointEntry } from './EndpointFields'
+import type { ModelListEntry } from './ModelListField'
 import type { SignInStep } from '../../../../../src/ui/components/settings/chatGptSignInCopy'
 import styles from '../../../../../src/ui/components/settings/AgentConnectForm.module.css'
 
@@ -43,7 +45,7 @@ type Ask = SecretAsk | { type: 'chatgpt-sign-in' } | { type: 'endpoint' }
  * An API key: a key of the own account of the user, or of the account of
  * the org, such as "Acme's", for an org login.
  */
-function keyAsk(agent: AgentKey, org: string | undefined): SecretAsk {
+function keyAsk(agent: LoginAgentKey, org: string | undefined): SecretAsk {
   const { key } = copy
   const whose = org ? key.whose.org(org) : key.whose.own
   return {
@@ -79,7 +81,7 @@ const tokenAsk: SecretAsk = {
 }
 
 /** What each agent asks for, by the kind that the switch selects. */
-function askOf(agent: AgentKey, kind: LoginKind, org?: string): Ask {
+function askOf(agent: LoginAgentKey, kind: LoginKind, org?: string): Ask {
   if (kind === 'endpoint') return { type: 'endpoint' }
   if (kind === 'api-key') return keyAsk(agent, org)
   return agent === 'claude' ? tokenAsk : { type: 'chatgpt-sign-in' }
@@ -87,7 +89,7 @@ function askOf(agent: AgentKey, kind: LoginKind, org?: string): Ask {
 
 /** What the end of a form needs. */
 type FormEndProps = {
-  agent: AgentKey
+  agent: LoginAgentKey
   connectTo: string
   cancel: boolean
   replace?: boolean
@@ -170,17 +172,20 @@ function SecretFields(props: { ask: SecretAsk; end: FormEndProps }) {
  *
  * `org` names the org of an org login, from decision 1 B of the org logins
  * plan: the switch then offers only an API key and an own endpoint, and the
- * words ask for a key of the account of the org. `replace` makes the form
+ * words ask for a key of the account of the org, and the model list field
+ * names the pickers on the login. `modelList` is what the model list field
+ * of the own endpoint kind shows. `replace` makes the form
  * replace a connected login, and `failed` gives the cause of a save that
  * failed, over the buttons.
  */
 export function AgentConnectForm(props: {
-  agent: AgentKey
+  agent: LoginAgentKey
   kind?: LoginKind
   connectTo: string
   cancel: boolean
   signIn?: SignInStep
   endpoint?: EndpointEntry
+  modelList?: ModelListEntry
   org?: string
   replace?: boolean
   failed?: string
@@ -216,6 +221,10 @@ export function AgentConnectForm(props: {
             entry={props.endpoint ?? 'empty'}
             keyHint={keepHint}
             moklyInstance="endpoint-fields"
+            {...defined({
+              modelList: props.modelList,
+              owner: props.org ? 'org' : undefined,
+            })}
           />
           <FormEnd {...end} />
         </>

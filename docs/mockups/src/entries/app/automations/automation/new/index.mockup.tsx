@@ -37,5 +37,14 @@ export const newAutomation = defineScreen({
         'The user chose decision 3 A of the org logins plan on 16 November 2026: each picker of a session or a new session on the org login follows the last model list of the org endpoint. The automation form does the same as the composer, as app/chat/endpoint-models/org shows, so a run does not fail on a model that the list leaves out. Only an admin sees the list itself, on the Agents tab of the org settings, as app/org-settings/agents/endpoint-models shows. The prompt box shows the favourites menu, as each model picker does, from the design calls of 16 November 2026 of the model favourites, and it leaves out each favourite on a model that the list does not name.',
       props: { viewer: 'member', login: 'org', modelMenu: 'open' },
     },
+    {
+      slug: 'all-models',
+      title: 'All models in the prompt',
+      description:
+        'The new automation of Cal, with the model picker open, and All models open in it. All models lists the agents, Claude, Codex, and OpenCode, each with its mark and the submenu of its models, as in a session. Each favourite shows the mark of its agent. A phone shows the list of the agents in place of the menu, with Back at its top. An automation has no session yet, so no model shows the external link icon. A pick of an OpenCode model makes the runs use OpenCode.',
+      rationale:
+        'OpenCode decision 9 D, which the user chose on 15 December 2026: each model picker of the app opens All models in the same way, also the prompt of an automation. The runs take the agent of the chosen model, so the path through the agent names the agent that the runs use.',
+      props: { modelMenu: 'all-models' },
+    },
   ],
 })

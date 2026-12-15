@@ -1,8 +1,9 @@
 import { Fragment, type ReactNode } from 'react'
 import { InputFrame } from '@firna/ui/input'
 import { KeyRound, Plug, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { effortLabels } from '../../../../../src/shared/agents'
 import type { AgentChoice } from '../../fixtures/agents'
+import { effortLabel } from '../chat/effortLabel'
+import type { AllModelsLevel } from '../chat/modelRows'
 import { defined } from '../../defined'
 import { noop } from '../../../../../src/ui/noop'
 import {
@@ -98,6 +99,8 @@ export function PromptBox(props: {
   /** The name of the agent of the model, such as "Claude". */
   agent: string
   open?: boolean
+  /** The open level of All models of the open model menu. */
+  allModels?: AllModelsLevel
   hiddenModels?: readonly string[]
   /** The Capabilities icon of the owner, and its control when it is open. */
   capabilities?: CapabilitiesControl
@@ -119,7 +122,7 @@ export function PromptBox(props: {
           <p className={styles.text}>{props.prompt}</p>
           <span className={styles.model}>
             {choice.model}{' '}
-            <span className={styles.effort}>{effortLabels[choice.effort]}</span>
+            <span className={styles.effort}>{effortLabel(choice.effort)}</span>
           </span>
         </div>
       ) : (
@@ -147,6 +150,7 @@ export function PromptBox(props: {
               choice={choice}
               moklyInstance="prompt-model"
               {...defined({
+                allModels: props.allModels,
                 hiddenModels: props.hiddenModels,
                 open: props.open,
               })}

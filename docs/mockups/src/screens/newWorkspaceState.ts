@@ -1,4 +1,5 @@
 import type { SchemaProps } from '@mokly/mokly'
+import type { AllModelsLevel } from '../components/chat/modelRows'
 import { firstBuildStates } from '../fixtures/computer'
 import { branchRefusals } from './newWorkspaceBranches'
 import { newWorkspaceFormProperties } from './newWorkspaceParts'
@@ -42,11 +43,12 @@ export const newWorkspaceSchema = {
     /** Only an admin gets the link to the Cloud computer tab. */
     viewer: { enum: ['admin', 'member'] },
     /**
-     * The menu of the model picker: closed, open with fast mode on, or open
-     * with the submenu of All models, which a phone shows in place of the
-     * menu.
+     * The menu of the model picker: closed, open with fast mode on, open
+     * with All models and the list of the agents, or open with the models
+     * of OpenCode beside it. A phone shows the deepest open submenu in place
+     * of the menu.
      */
-    modelMenu: { enum: ['closed', 'open-fast', 'all-models'] },
+    modelMenu: { enum: ['closed', 'open-fast', 'all-models', 'opencode'] },
   },
 } as const
 
@@ -69,4 +71,19 @@ export const newWorkspaceForm: NewWorkspaceState = {
   firstBuild: 'succeeded',
   viewer: 'admin',
   modelMenu: 'closed',
+}
+
+/** The level of All models that the model menu of a state opens, if any. */
+export function allModelsOf(
+  menu: NewWorkspaceState['modelMenu'],
+): AllModelsLevel | undefined {
+  switch (menu) {
+    case 'closed':
+    case 'open-fast':
+      return undefined
+    case 'all-models':
+      return 'agents'
+    case 'opencode':
+      return 'opencode'
+  }
 }

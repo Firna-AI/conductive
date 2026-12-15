@@ -1,11 +1,9 @@
-import { effortLabels } from '../../../../../src/shared/agents'
 import { CircleAlert, GripVertical } from 'lucide-react'
 import type { AgentChoice } from '../../fixtures/agents'
 import {
   favouriteLimit,
   favouritesInSection,
   noFavourites,
-  pickedModel,
   takenModel,
   type FavouriteSectionState,
 } from '../../fixtures/favourites'
@@ -14,23 +12,19 @@ import {
   actionButton,
   iconButton,
 } from '../../entries/components/common/actions.mockup'
-import { menu } from '../../entries/components/common/Menu.mockup'
-import { sheet } from '../../entries/components/common/Sheet.mockup'
 import {
   section,
   sectionText,
 } from '../../entries/components/settings/Section.mockup'
 import { instanceKey } from '../../instanceKey'
-import { addFavouriteEntries } from '../chat/pickers'
+import { effortLabel } from '../chat/effortLabel'
+import { addLabel, AddFavouriteList } from './AddFavouriteList'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { useTouch } from '../../../../../src/ui/components/common/touch'
 import styles from '../../../../../src/ui/components/settings/FavouritesSection.module.css'
 
 /** The error of a change whose save failed. The list keeps its saved value. */
 const changeNotSaved = "The change wasn't saved. Try again."
-
-/** The label of the button that adds a favourite, and the name of its list. */
-const addLabel = 'Add a favourite'
 
 /** The line in place of the list while the account has no favourite. */
 const emptyLine = 'Add a favourite to show it first in the model menu.'
@@ -50,26 +44,7 @@ function noFreeEffortLine(model: string): string {
 
 /** The words of a favourite: its model, its effort, and Fast if on. */
 function favouriteName(favourite: AgentChoice): string {
-  return `${favourite.model} ${effortLabels[favourite.effort]}${favourite.fast ? ' Fast' : ''}`
-}
-
-/**
- * The list of Add a favourite in a sheet, as a phone opens it. The list is
- * a menu of the section, not a model picker, so it stays a sheet on a
- * phone, as the other menus of the shell do (model favourites decision
- * 5 B). The row of `pickedModel` is under the finger.
- */
-export function AddFavouriteSheet(props: { hiddenModels?: readonly string[] }) {
-  return (
-    <sheet.Component moklyInstance="add-favourite-sheet" title={addLabel}>
-      <menu.Component
-        entries={addFavouriteEntries(pickedModel, props.hiddenModels)}
-        label={addLabel}
-        moklyInstance="add-favourite-list"
-        placement="sheet"
-      />
-    </sheet.Component>
-  )
+  return `${favourite.model} ${effortLabel(favourite.effort)}${favourite.fast ? ' Fast' : ''}`
 }
 
 /**
@@ -122,9 +97,9 @@ function FavouriteRow(props: {
  * change saves at once. With no favourite, a muted line takes the place of
  * the list (model favourites decision 6).
  *
- * Add a favourite opens the list of every model, in the groups of All
- * models, below the button on a computer. A phone opens the list in
- * `AddFavouriteSheet`, which the screen draws. A pick adds the model at the
+ * Add a favourite opens the list of the agents, each with the submenu of
+ * its models, as All models does, below the button on a computer. A phone
+ * opens the list in `AddFavouriteSheet`, which the screen draws. A pick adds the model at the
  * end of the list, as model favourites decision 4 D says, and the list
  * saves at once. A pick that adds nothing leaves a line under the list that
  * says why. Add a favourite is off while the list holds five. `favourites`
@@ -161,14 +136,7 @@ export function FavouritesSection(props: {
           >
             {addLabel}
           </actionButton.Component>
-          {open && !phone ? (
-            <menu.Component
-              entries={addFavouriteEntries(pickedModel, hidden)}
-              label={addLabel}
-              moklyInstance="add-favourite-list"
-              placement="below-start"
-            />
-          ) : null}
+          {open && !phone ? <AddFavouriteList hidden={hidden} /> : null}
         </span>
       }
       description="The model menu lists your favourites first, in this order."

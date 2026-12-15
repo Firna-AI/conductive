@@ -1,0 +1,31 @@
+/*
+ * A long list of models with its search, in the box of a menu. The menus
+ * inside the box take no box of their own. The search stays at the top,
+ * and the rows show about nine models, then scroll under it.
+ */
+.box {
+  gap: 4px;
+  width: 260px;
+}
+
+.box > [role='menu'] {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.box > [role='menu']:last-child {
+  max-height: calc((var(--ui-row-height) + 1px) * 9);
+  overflow-y: auto;
+}
+
+/* The line in place of the rows when no model matches the search. */
+.line {
+  margin: 0;
+  padding: 7px 8px;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+}

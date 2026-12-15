@@ -20,7 +20,8 @@ other pages.
   API key, ChatGPT plan, and Own endpoint for Codex. For a token or a key, the words above the field
   say what to paste and where to make it.
 - [Own endpoint login mockups](own-endpoint-logins.md) describes the fields,
-  connected host, model list, and address refusal for both agents. It also
+  the Models field, connected host, model list, and address refusal for
+  both agents. It also
   describes the note after a Codex save that added `/v1`, and the warning
   after a model list read that failed.
 - An admin connects an org login for each agent of an org, an API key or

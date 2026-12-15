@@ -11,18 +11,43 @@
   `src/components/settings/` draws the fields, as `app/account/own-endpoint`
   and its `codex` variant show.
   - The form says that the endpoint must serve the Anthropic Messages API
-    for Claude, or the OpenAI Responses API for Codex. It names the models
-    that the app offers. The app reads the model list of the endpoint, and
-    the owner's pickers hide each model of the app that the list does not
-    name (decision 10 G of that plan), as `app/account/endpoint-models`
-    and `app/chat/endpoint-models` show. On an org endpoint, every picker
-    of a session or a new session on the org login hides them (decision
-    3 A of the org logins plan), as `app/chat/endpoint-models/org` and
+    for Claude, or the OpenAI Responses API for Codex. It names no model,
+    because the pickers on the login offer the models of the endpoint, from
+    OpenCode decision 4 F, which the user chose on 15 December 2026 in
+    place of the hiding rule of decision 10 G of the own endpoint plan.
+    The app reads the model list of the endpoint, and the owner's pickers
+    offer each model of the list, as `app/account/endpoint-models` and
+    `app/chat/endpoint-models` show. A model that the operator also lists
+    keeps its label and its efforts. Each other model shows its model ID,
+    and it runs at its default effort, which shows as Default. On an org
+    endpoint, every picker of a session or a new session on the org login
+    follows the list (decision 3 A of the org logins plan), as
+    `app/chat/endpoint-models/org` and
     `app/automations/automation/new/org-models` show. The model menu also
-    leaves out each favourite on a hidden model, as
+    leaves out each favourite on a model that the list does not name, as
     `app/model-favourites/endpoint` shows. Preferences greys such a
     favourite only for an own endpoint of the member, as
     `app/model-favourites/preferences/hidden` shows.
+  - The Models field under the key holds the model list of the login, from
+    the design call "The model list of a login" of the OpenCode plan.
+    `ModelListField` in `src/components/settings/` draws it, as
+    `app/account/model-list` shows. Its menu suggests the models of the
+    endpoint list, each by its model ID, with the label of the operator
+    after a model that the operator lists. Its text field searches them. A
+    typed model ID that the list does not name gets one row that adds it,
+    with a note to add it if the endpoint serves it, as
+    `app/account/model-list/typed` shows. Such a turn fails with the
+    cause that names the model ID and no host, as
+    `app/chat/endpoint-models/typed` shows. When the form cannot read the
+    list, a warning takes the place of the hint, and the field takes typed
+    model IDs only, as `app/account/model-list/read-failed` shows.
+  - With models in the field, the pickers on the login offer exactly those,
+    as `app/chat/endpoint-models/saved-list` shows. With none, they offer
+    each model that the endpoint lists. A connected login shows its saved
+    models under its host, as `app/account/model-list/saved` shows, and
+    `SavedModelList.tsx` beside `ModelListField` draws the line. The list
+    is not a secret. The mockups draw the field on the forms of Claude and
+    Codex. The form of OpenCode waits for OpenCode decisions 2 and 3.
   - The address is the base address of the endpoint. The placeholder gives
     an example, without `/v1` for Claude, and with `/v1` for Codex. One
     shared rule checks the address and builds the exact address of each
@@ -79,7 +104,7 @@
     in order, and gives the row its one Refresh. The Agents tab of the org
     settings uses it too. There its `owner` is the org, so the model line
     names the pickers on the login, and its `readOnly` shows a member only
-    the kind and the host.
+    the kind, the host, and the saved models.
   - In a session on the own endpoint of another member, the bar of the
     composer names the login as for every login, such as "Cal's login".
     It names no host, because the members of an org trust each other with
@@ -98,7 +123,10 @@
   17 November 2026 in that plan also shows the admin the note after a
   Codex save that added `/v1`, and the warning after a model list read
   that failed, as the account shows them. The `v1-added`, `read-failed`,
-  and `read-failed-unlisted` variants of that page show them. A member
-  sees the kind and the host, and never the key, the full address, the
-  model list, the note, or the warning, as
-  `app/org-settings/agents/member/endpoints` shows.
+  and `read-failed-unlisted` variants of that page show them. An admin
+  fills the Models field of an org endpoint as on the account, as
+  `app/org-settings/agents/model-list` shows. A member sees the kind, the
+  host, and the saved models, and never the key, the full address, the
+  models that the endpoint list lacks, the note, or the warning, as
+  `app/org-settings/agents/member/endpoints` and
+  `app/org-settings/agents/model-list/member` show.

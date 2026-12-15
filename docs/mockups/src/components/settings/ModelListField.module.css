@@ -1,0 +1,28 @@
+/*
+ * The text field after the chips shows a model ID in full, so it moves to
+ * a line of its own when the chips leave less room, as on a phone.
+ */
+.entry {
+  min-width: min(100%, 14em);
+}
+
+/*
+ * The warning under the model list field after a read of the list that
+ * failed: an icon and the words, at the size of the hint of the field. The
+ * icon gives the kind of the line, so it never depends on colour alone.
+ */
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-xs);
+  line-height: 16.5px;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ui-warning);
+}

@@ -2,7 +2,7 @@ import { defineComponent } from '@mokly/mokly'
 import { LoginShare } from '../../../../../../src/ui/components/settings/LoginShare'
 import { loginKinds, shareNotSavedCause } from '../../../fixtures/logins'
 import { noop } from '../../../../../../src/ui/noop'
-import { agentKeySchema } from './loginSchemas'
+import { loginAgentSchema } from './loginSchemas'
 
 /**
  * The share setting of a connected login, registered with Mokly. Its
@@ -24,7 +24,7 @@ export const loginShare = defineComponent({
       /** The id of the element with the name of the agent. */
       nameId: { type: 'string', minLength: 1 },
       /** The agent of the login. */
-      agent: agentKeySchema,
+      agent: loginAgentSchema,
       /** The kind of the login, which decides whether the hint names images. */
       kind: { enum: loginKinds },
       shared: { type: 'boolean' },

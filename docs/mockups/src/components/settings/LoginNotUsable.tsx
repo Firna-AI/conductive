@@ -1,4 +1,4 @@
-import type { AgentKey } from '../../fixtures/agents'
+import type { LoginAgentKey } from '../../fixtures/agents'
 import { actionButton } from '../../entries/components/common/actions.mockup'
 import { ScreenLink } from '../common/ScreenLink'
 import { statusText } from '../../entries/components/common/StatusText.mockup'
@@ -10,7 +10,11 @@ import styles from '../../../../../src/ui/components/settings/LoginNotUsable.mod
  * sign-in that OpenAI did not renew: its agent, the cause from the field
  * `unusableCause` of the login status, and where Sign in again leads.
  */
-export type UnusableLogin = { agent: AgentKey; cause: string; signInTo: string }
+export type UnusableLogin = {
+  agent: LoginAgentKey
+  cause: string
+  signInTo: string
+}
 
 /** The state of the login in its row, in place of Connected. */
 export function SignedOutStatus() {

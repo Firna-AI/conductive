@@ -17,7 +17,6 @@ import {
 import { barRunningConversations } from '../fixtures/barConversations'
 import { capabilityRunningConversations } from '../fixtures/capabilityConversations'
 import { followUpDraft, steerDraft } from '../fixtures/conversations'
-import { unlistedChoice, unlistedLabels } from '../fixtures/endpointModels'
 import { favouriteLists } from '../fixtures/favourites'
 import { addedChipDraft, mentionChipsDraft } from '../fixtures/fileMentions'
 import { savedCartsDraft } from '../fixtures/newWorkspaceConversations'
@@ -28,7 +27,7 @@ import { wakeRunningConversations } from '../fixtures/wakeConversations'
 import { workspaceLinkDraft } from '../fixtures/workspaceLinkConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
-import { choiceOf } from './composerChoice'
+import { choiceOf, modelMenuOf } from './composerChoice'
 import { chipPointerOf } from './composerPointer'
 import { mentionListFor } from './mentionComposer'
 import { loginOwnerOf, otherStarter, sessionLoginFor } from './sessionStarter'
@@ -216,10 +215,7 @@ export function composerFor(
     !fresh && state.composer === 'file-added' && viewport === 'desktop'
       ? addedChipDraft.length
       : undefined
-  const choice =
-    state.conversation === 'model-not-served'
-      ? unlistedChoice
-      : choiceOf(state, workspace)
+  const choice = choiceOf(state, workspace)
   let draft = ''
   if (!fresh && state.conversation === 'steer') draft = steerDraft
   else if (drop) draft = drop.draft
@@ -250,16 +246,15 @@ export function composerFor(
       state.favourites === 'saved'
         ? undefined
         : favouriteLists[state.favourites],
-    allModels: state.allModels === 'open' ? true : undefined,
     // A session takes its agent at its first message.
     sessionAgent: noMessages(state) ? undefined : choice.agent,
     fastKey: true,
     // The pickers of the owner of a personal login and every picker on the
-    // org login follow its model list, and a session keeps its model.
-    hiddenModels:
-      unlistedPicker && (org || starter === undefined)
-        ? unlistedLabels.filter((label) => label !== choice.model)
-        : undefined,
+    // org login offer the model list of its endpoint.
+    ...modelMenuOf(state, choice, {
+      endpoint: unlistedPicker && (org || starter === undefined),
+      org,
+    }),
     sendTo,
     startsSession: opensLinked,
     blocked: needsLogin,

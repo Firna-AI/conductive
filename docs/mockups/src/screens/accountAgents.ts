@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react'
 import type { AgentsSection } from '../components/settings/AccountSections'
 import type { OpenAgentForm } from '../components/settings/AgentList'
+import type { ModelListEntry } from '../components/settings/ModelListField'
 import type { UnusableLogin } from '../components/settings/LoginNotUsable'
-import { agentKeys, type AgentKey } from '../fixtures/agents'
+import { loginAgentKeys, type LoginAgentKey } from '../fixtures/agents'
 import {
   accountLogins,
   addedV1Logins,
@@ -10,11 +11,13 @@ import {
   endpointLogins,
   keptListLogins,
   readFailedLogins,
+  savedListLogins,
   unlistedModelLogins,
   type AgentLogins,
   type AgentLogin,
 } from '../fixtures/logins'
 import { acmeLoginUse } from '../fixtures/orgLogins'
+import { modelListPaths } from '../modelListPaths'
 import { paths } from '../paths'
 import type { AccountState } from './accountState'
 
@@ -35,6 +38,39 @@ const ownEndpointLogins: Readonly<
   'v1-added': addedV1Logins,
   'read-failed': readFailedLogins,
   'read-failed-unlisted': keptListLogins,
+  'model-list': endpointLogins,
+  'model-list-typed': endpointLogins,
+  'model-list-read-failed': endpointLogins,
+  'model-list-saved': savedListLogins,
+}
+
+/** What an open own endpoint form shows, and where its Connect leads. */
+type EndpointForm = Required<Pick<OpenAgentForm, 'endpoint' | 'connectTo'>> &
+  Pick<OpenAgentForm, 'modelList'>
+
+/** A form with a typed address and key, whose Connect saves its model list. */
+function savedListForm(modelList: ModelListEntry): EndpointForm {
+  return {
+    endpoint: 'typed',
+    modelList,
+    connectTo: modelListPaths.accountSaved,
+  }
+}
+
+/**
+ * The own endpoint form of each state that opens one: what its address
+ * field and its model list field show. Connect leads to the logins after
+ * the connect, with the saved model list when the field holds models.
+ */
+const endpointForms: Readonly<
+  Partial<Record<AccountState['ownEndpoint'], EndpointForm>>
+> = {
+  form: { endpoint: 'empty', connectTo: paths.ownEndpointConnected },
+  typed: { endpoint: 'typed', connectTo: paths.ownEndpointConnected },
+  refused: { endpoint: 'refused', connectTo: paths.ownEndpointConnected },
+  'model-list': savedListForm('suggestions'),
+  'model-list-typed': savedListForm('typed'),
+  'model-list-read-failed': savedListForm('read-failed'),
 }
 
 /**
@@ -87,7 +123,7 @@ function signingInAgain(state: AccountState): boolean {
  * because he has no Claude login, Claude has none.
  */
 function loginsFor(state: AccountState): AgentLogins {
-  const logins: Partial<Record<AgentKey, AgentLogin>> = {}
+  const logins: Partial<Record<LoginAgentKey, AgentLogin>> = {}
   if (state.connections === 'not-connected') return logins
   const kinds: AgentLogins =
     state.ownEndpoint === 'none'
@@ -104,7 +140,7 @@ function loginsFor(state: AccountState): AgentLogins {
       ? null
       : openForms[state.form].agent
   const noOwn = state.orgLogin === 'no-own-login' ? 'claude' : null
-  for (const key of agentKeys) {
+  for (const key of loginAgentKeys) {
     if (key !== formAgent && key !== noOwn && kinds[key]) {
       logins[key] = kinds[key]
     }
@@ -120,21 +156,8 @@ function loginsFor(state: AccountState): AgentLogins {
 function formFor(state: AccountState): OpenAgentForm | undefined {
   if (state.form === 'none') return undefined
   const form = { ...openForms[state.form], signIn: state.codexSignIn }
-  const endpoint =
-    state.ownEndpoint === 'form'
-      ? 'empty'
-      : state.ownEndpoint === 'typed'
-        ? 'typed'
-        : state.ownEndpoint === 'refused'
-          ? 'refused'
-          : null
-  if (endpoint)
-    return {
-      ...form,
-      kind: 'endpoint',
-      endpoint,
-      connectTo: paths.ownEndpointConnected,
-    }
+  const endpoint = endpointForms[state.ownEndpoint]
+  if (endpoint) return { ...form, kind: 'endpoint', ...endpoint }
   if (state.form !== 'codex-token' || !signingInAgain(state)) return form
   return { ...form, connectTo: paths.codexSignInAgainCode }
 }
@@ -175,7 +198,8 @@ export function agentsFor(
 /**
  * The models that the pickers of the account leave out in a state: each
  * model of the app that the last model list of an own endpoint login does
- * not name (decision 10 G of the own endpoint plan).
+ * not name. On an own endpoint login, the pickers offer only the models of
+ * that list (OpenCode decision 4 F).
  */
 export function hiddenModelsFor(state: AccountState): readonly string[] {
   return Object.values(loginsFor(state)).flatMap((login) =>

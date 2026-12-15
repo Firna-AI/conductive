@@ -101,7 +101,7 @@ export function AutomationScreen(props: {
       edits={edits}
       login={state.login}
       menu={menu}
-      modelMenu={state.modelMenu === 'open'}
+      modelMenu={state.modelMenu}
       automation={automation}
       capabilities={
         owner

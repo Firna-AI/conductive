@@ -9,7 +9,7 @@
  */
 
 import type { RunState } from '../../../../src/ui/components/workspaces/activityStatus'
-import type { AgentKey } from './agents'
+import type { LoginAgentKey } from './agents'
 import type { Person } from './members'
 import type { Automation } from './automations'
 import type {
@@ -50,7 +50,7 @@ type FormerMember = { name: string }
  * agent, or a move of the automation to another owner (decision 508 E),
  * changes neither.
  */
-type RunActor = { agent: AgentKey; owner: Person | FormerMember }
+type RunActor = { agent: LoginAgentKey; owner: Person | FormerMember }
 
 /** The trigger of a run, and its time as the lists show it, such as "5m". */
 type RunBase = { key: string; trigger: RunTrigger; when: string }

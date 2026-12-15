@@ -37,7 +37,7 @@ import { branchSendTo } from './newWorkspaceBranchScreens'
 import { repositoryMenu, waitingNotice } from './newWorkspaceRepositories'
 import { newWorkspaceStart } from '../entries/components/screens/newWorkspaceStart.mockup'
 import { defined, plainData } from '../defined'
-import type { NewWorkspaceState } from './newWorkspaceState'
+import { allModelsOf, type NewWorkspaceState } from './newWorkspaceState'
 
 export {
   newWorkspaceForm,
@@ -100,10 +100,10 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
     branchSendTo(state) ??
     (state.files === 'ready' ? paths.attachmentsQueued : paths.creating)
   const fastMenu = state.modelMenu === 'open-fast'
-  const allModels = state.modelMenu === 'all-models'
+  const allModels = allModelsOf(state.modelMenu)
   const box = composerData({
     // Only an open submenu is named, so the props of the other states stay.
-    allModels: allModels ? true : undefined,
+    allModels,
     attachments: draft.files,
     capabilities: newWorkspaceCapabilities(
       state,
@@ -127,7 +127,7 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
     draft: text,
     // A phone shows a pick at the caret in place of the drag.
     drop: state.files === 'drop-over' && props.viewport === 'desktop',
-    picker: fastMenu || allModels,
+    picker: fastMenu || allModels !== undefined,
     placeholder: taskPlaceholder,
     running: false,
     sendTo:

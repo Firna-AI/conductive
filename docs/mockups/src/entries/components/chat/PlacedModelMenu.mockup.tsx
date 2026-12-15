@@ -12,7 +12,7 @@ import {
   mergeQueueModelName,
   sameAsDefaultModel,
 } from '../../../../../../src/ui/components/settings/mergeQueueModelCopy'
-import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
+import { pickerChoiceSchema } from '../workspaces/workspaceSchemas'
 
 /**
  * The open model menu that a screen draws above the page at its picker,
@@ -30,7 +30,7 @@ export const placedModelMenu = defineComponent({
     additionalProperties: false,
     required: ['choice', 'placement'],
     properties: {
-      choice: agentChoiceSchema,
+      choice: pickerChoiceSchema,
       /** The side of the picker that the menu opens on when it fits there. */
       placement: { enum: ['above', 'below'] },
       /** The agent of a session with messages. */

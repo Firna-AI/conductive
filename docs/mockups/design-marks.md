@@ -66,4 +66,8 @@ with Copy link.
     first turn failed, show a slash in rose. After a failed turn, the mark
     of the header shows a finished turn, which would hide the failure.
 - `AgentMark` in `src/components/chat/` marks the agent of a session with two
-  letters on a small tile, CL or CX, because the app draws no brand logo.
+  letters on a small tile, CL for Claude, CX for Codex, or OC for OpenCode,
+  because the app draws no brand logo. The session history shows it, and
+  the model menu shows it before each favourite and each agent of All
+  models, from OpenCode decision 9 D, as `app/model-favourites/all-models`
+  shows. Its spoken name and its tooltip give the name of the agent.

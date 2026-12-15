@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { AgentChoice, AgentKey } from '../../fixtures/agents'
+import type { AgentKey, PickerChoice } from '../../fixtures/agents'
 import type { Attachment } from '../../fixtures/attachments'
+import type { LoginModels } from '../../fixtures/modelLists'
 import {
   CapabilitiesButton,
   type CapabilitiesControl,
@@ -12,6 +13,7 @@ import { useTouch } from '../../../../../src/ui/components/common/touch'
 import { SendButton, StopButton } from './ComposerButtons'
 import { ComposerMenu, type ComposerMenuState } from './ComposerMenu'
 import type { MentionTree } from './FileMentionList'
+import type { AllModelsLevel } from './modelRows'
 import { fileMentionList } from '../../entries/components/chat/FileMentionList.mockup'
 import { mentionAnchor } from '../../entries/components/chat/MentionList.mockup'
 import { messageField } from '../../entries/components/chat/MessageField.mockup'
@@ -24,7 +26,7 @@ import styles from '../../../../../src/ui/components/chat/Composer.module.css'
 
 export type ComposerState = {
   /** The model and the effort of the next message. */
-  choice: AgentChoice
+  choice: PickerChoice
   /** An agent turn runs, so a message steers it, and Stop ends it. */
   running: boolean
   /**
@@ -64,9 +66,13 @@ export type ComposerState = {
    * The favourites of the model menu, by default those of the viewer. With
    * none, the menu starts with All models.
    */
-  favourites?: readonly AgentChoice[]
-  /** The submenu of All models of the open model menu is open. */
-  allModels?: boolean
+  favourites?: readonly PickerChoice[]
+  /**
+   * The open level of All models of the open model menu, with the words in
+   * the search of a long list of models.
+   */
+  allModels?: AllModelsLevel
+  search?: string
   /**
    * The agent of the session, once it has messages. A model of the other
    * agent opens a new session with the draft (decision 51).
@@ -83,6 +89,8 @@ export type ComposerState = {
    * not name.
    */
   hiddenModels?: readonly string[]
+  /** The models that only the model lists of the logins name. */
+  loginModels?: LoginModels
   /** The text of an empty box. */
   placeholder?: string
   /** The screen that Send leads to, when the mockups draw it. */
@@ -242,7 +250,9 @@ export function Composer(props: ComposerState & { lines?: number }) {
                   fastKey: props.fastKey,
                   favourites: props.favourites,
                   hiddenModels: props.hiddenModels,
+                  loginModels: props.loginModels,
                   open: props.picker,
+                  search: props.search,
                   sessionAgent: props.sessionAgent,
                 })}
               />

@@ -1,4 +1,4 @@
-import type { AgentChoice } from './agents'
+import type { AgentChoice, PickerChoice } from './agents'
 
 /** The most favourites that a member keeps. */
 export const favouriteLimit = 5
@@ -126,7 +126,7 @@ export const favouritesInSection: Readonly<
 }
 
 /** Two choices are the same: the same model, effort, and fast mode. */
-export function sameChoice(a: AgentChoice, b: AgentChoice): boolean {
+export function sameChoice(a: PickerChoice, b: PickerChoice): boolean {
   return (
     a.agent === b.agent &&
     a.model === b.model &&

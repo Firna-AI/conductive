@@ -1,5 +1,5 @@
 import { Ban, CircleCheck, CircleMinus } from 'lucide-react'
-import { agents } from '../../fixtures/agents'
+import { agentNames } from '../../fixtures/agents'
 import type { PersonKey } from '../../fixtures/members'
 import { orgWithLogin } from '../../fixtures/orgLogins'
 import { orgs } from '../../fixtures/orgs'
@@ -161,5 +161,5 @@ export function endLine(
     login.type === 'org'
       ? { type: 'org', name: orgWithLogin.name }
       : { type: 'personal', name: whoOf(login.starter, viewer).object }
-  return reconnectNote(who, owner, agents[delivery.agent].name)
+  return reconnectNote(who, owner, agentNames[delivery.agent])
 }

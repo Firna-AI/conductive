@@ -1,10 +1,11 @@
-import { agents, type AgentKey } from '../../fixtures/agents'
+import { agentNames, type AgentKey } from '../../fixtures/agents'
 import styles from '../../../../../src/ui/components/chat/AgentMark.module.css'
 
 /** Two letters for each agent, in place of a brand logo. */
 const letters: Readonly<Record<AgentKey, string>> = {
   claude: 'CL',
   codex: 'CX',
+  opencode: 'OC',
 }
 
 /**
@@ -14,10 +15,10 @@ const letters: Readonly<Record<AgentKey, string>> = {
 export function AgentMark(props: { agent: AgentKey }) {
   return (
     <span
-      aria-label={agents[props.agent].name}
+      aria-label={agentNames[props.agent]}
       className={styles.mark}
       role="img"
-      title={agents[props.agent].name}
+      title={agentNames[props.agent]}
     >
       {letters[props.agent]}
     </span>

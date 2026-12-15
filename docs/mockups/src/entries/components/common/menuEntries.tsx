@@ -132,19 +132,20 @@ type ItemData = Extract<MenuEntryData, { kind: 'item' }>
 
 /**
  * The mark of an item: the avatar of a person, or the mark of an agent.
- * `label` is the label of the item, which names the mark for Mokly.
+ * `name` is the label of the item with its muted words, which names the
+ * mark for Mokly, so that two favourites on one model get two names.
  */
-function markOf(mark: NonNullable<ItemData['mark']>, label: string) {
+function markOf(mark: NonNullable<ItemData['mark']>, name: string) {
   return mark.kind === 'person' ? (
     <personAvatar.Component
       initials={mark.initials}
-      moklyInstance={`mark-${instanceKey(label)}`}
+      moklyInstance={`mark-${instanceKey(name)}`}
       size={18}
     />
   ) : (
     <agentMark.Component
       agent={mark.agent}
-      moklyInstance={`mark-${instanceKey(label)}`}
+      moklyInstance={`mark-${instanceKey(name)}`}
     />
   )
 }
@@ -157,6 +158,9 @@ export function plainEntry(entry: MenuEntryData): MenuEntry {
     ...item,
     icon: icon === undefined ? undefined : icons[icon],
     trailingIcon: trailingIcon === undefined ? undefined : icons[trailingIcon],
-    mark: mark === undefined ? undefined : markOf(mark, item.label),
+    mark:
+      mark === undefined
+        ? undefined
+        : markOf(mark, `${item.label} ${item.muted ?? ''}`),
   }
 }

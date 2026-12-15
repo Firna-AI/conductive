@@ -35,6 +35,13 @@ the page shows only its canonical screen:
     whose model list read failed, with Refresh.
   - `read-failed-unlisted` has the same warning above the models that the
     last list leaves out, with one Refresh beside the warning.
+- `app/org-settings/agents/model-list` has the Connect form of Codex on
+  Own endpoint with a typed address and key, and the Models field with the
+  suggestions of the Codex list of the gateway, from the design call "The
+  model list of a login" of the OpenCode plan. Its `saved` variant has
+  Codex on the gateway after Connect, with the line that names the saved
+  models. Its `member` variant has the same tab as Priya sees it: the
+  saved models show, and Refresh does not.
 - `app/org-settings/agents/every-member` has the switch on, with its hint.
   Its `not-saved` variant has a change that the app did not save, with its
   cause beside the switch.

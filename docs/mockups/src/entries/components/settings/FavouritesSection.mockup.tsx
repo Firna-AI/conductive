@@ -1,8 +1,6 @@
 import { defineComponent } from '@mokly/mokly'
-import {
-  AddFavouriteSheet,
-  FavouritesSection,
-} from '../../../components/settings/FavouritesSection'
+import { AddFavouriteSheet } from '../../../components/settings/AddFavouriteList'
+import { FavouritesSection } from '../../../components/settings/FavouritesSection'
 import { unlistedLabels } from '../../../fixtures/endpointModels'
 import { favouriteSectionStates } from '../../../fixtures/favourites'
 
@@ -47,7 +45,7 @@ export const favouritesSection = defineComponent({
       slug: 'add',
       title: 'Add a favourite',
       description:
-        'Four favourites, so Add a favourite is on. Its list of every model is open below the button, with the pointer on Opus 5.5.',
+        'Four favourites, so Add a favourite is on. Its list of the agents is open below the button, with the models of Claude beside the Claude row, and the pointer on Opus 5.5.',
       props: { favourites: 'add-open' },
     },
     {
@@ -76,13 +74,13 @@ export const favouritesSection = defineComponent({
 
 /**
  * The list of Add a favourite in a phone sheet, registered with Mokly. Its
- * own page shows the list of every model.
+ * own page shows the models of Claude.
  */
 export const addFavouriteSheet = defineComponent({
   slug: 'add-favourite-sheet',
   title: 'Add favourite sheet',
   description:
-    'The list of Add a favourite in a phone sheet: every model in the groups of All models, with no mark, no efforts, and no Fast row. The list is a menu of the Favourites section, not a model picker, so it stays a sheet on a phone. The pointer is on Opus 5.5. Its own page shows each model of the app.',
+    'The list of Add a favourite in a phone sheet. It lists the agents, as All models does, and a press on an agent shows its models in their place, with Back at the top and the name of the agent under it. The models have no efforts and no Fast row. The list is a menu of the Favourites section, not a model picker, so it stays a sheet on a phone. Its own page shows the models of Claude, with the pointer on Opus 5.5.',
   relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: {
     type: 'object',

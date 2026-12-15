@@ -1,6 +1,7 @@
 /*
- * The menu beside its picker, and the open submenu of All models or of
- * Effort beside the menu, as the placements of `Menu.module.css` place a menu.
+ * The menu beside its picker, and the open submenus beside the menu: All
+ * models or Effort, then the models of the open agent beside All models,
+ * as the placements of `Menu.module.css` place a menu.
  */
 .pair {
   display: flex;
@@ -44,4 +45,38 @@
     (var(--ui-row-height) + 1px) * var(--submenu-rows, 5) + 7px *
       var(--submenu-lines, 1)
   );
+}
+
+/*
+ * The submenu of the models of an agent starts level with the row of that
+ * agent in All models: below the rows above All models, and below the rows
+ * of the agents before it.
+ */
+.deeper {
+  margin-top: calc(
+    (var(--ui-row-height) + 1px) *
+      (var(--submenu-rows, 5) + var(--agent-row, 0)) + 7px *
+      var(--submenu-lines, 1)
+  );
+}
+
+/*
+ * Above its picker, the menu ends just above the picker. A long list of
+ * models with its search does not fit below the row of its agent, so it
+ * ends level with the end of the menu, as a menu that does not fit below
+ * its row moves up. It then rises above the menu, and the menu keeps its
+ * place above the picker.
+ */
+.above-start .rise,
+.above-end .rise {
+  position: relative;
+  align-self: stretch;
+  margin-top: 0;
+}
+
+.above-start .rise > *,
+.above-end .rise > * {
+  position: absolute;
+  bottom: 0;
+  left: 0;
 }

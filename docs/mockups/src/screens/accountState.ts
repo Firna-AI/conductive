@@ -110,8 +110,12 @@ export const accountSchema = {
      * has them after a Codex save that added /v1 to the typed address, with
      * the note. `read-failed` has them after the last read of each model
      * list failed, and `read-failed-unlisted` also keeps a Claude list that
-     * lacks a Claude model of the app. Except for `none`, every connected
-     * login runs on Cal's proxy.
+     * lacks a Claude model of the app. The `model-list` states have the
+     * form with a typed address and key, and its model list field: with the
+     * suggestions of the endpoint list, with a typed model ID that the list
+     * lacks, or after a read of the list that failed. `model-list-saved` has
+     * the logins after a connect with a saved model list. Except for `none`,
+     * every connected login runs on Cal's proxy.
      */
     ownEndpoint: {
       enum: [
@@ -124,6 +128,10 @@ export const accountSchema = {
         'v1-added',
         'read-failed',
         'read-failed-unlisted',
+        'model-list',
+        'model-list-typed',
+        'model-list-read-failed',
+        'model-list-saved',
       ],
     },
     /**

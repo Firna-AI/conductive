@@ -1,5 +1,9 @@
 import { useId } from 'react'
-import { agentKeys, agents, type AgentKey } from '../../fixtures/agents'
+import {
+  loginAgentKeys,
+  agents,
+  type LoginAgentKey,
+} from '../../fixtures/agents'
 import {
   shareNotSavedCause,
   type AgentLogin,
@@ -27,8 +31,8 @@ import styles from '../../../../../src/ui/components/settings/OrgAgents.module.c
  * switch is on, and the agent whose last change the app did not save.
  */
 export type EveryMember = {
-  on: readonly AgentKey[]
-  notSaved: AgentKey | null
+  on: readonly LoginAgentKey[]
+  notSaved: LoginAgentKey | null
 }
 
 /** Where Connect and Replace lead in the catalogue. */
@@ -40,7 +44,7 @@ type RowLinks = { connectTo: string; replaceTo: string }
  * takes the place of its button.
  */
 function RowActions(props: {
-  agent: AgentKey
+  agent: LoginAgentKey
   login?: AgentLogin
   form?: OpenAgentForm
   links: RowLinks
@@ -138,7 +142,7 @@ export function OrgAgentsTab(props: {
         aria-label="Agents"
         className={classes(listStyles.list, listStyles.agentList)}
       >
-        {agentKeys.map((key) => {
+        {loginAgentKeys.map((key) => {
           const login = props.logins[key]
           const form = props.form?.agent === key ? props.form : undefined
           const nameId = `${ids}-${key}`
@@ -190,6 +194,7 @@ export function OrgAgentsTab(props: {
                   endpoint={form.endpoint}
                   failed={form.failed}
                   kind={form.kind}
+                  modelList={form.modelList}
                   org={props.org}
                   replace={form.replace}
                 />

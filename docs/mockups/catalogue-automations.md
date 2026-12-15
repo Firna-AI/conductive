@@ -13,8 +13,10 @@ New workspace opens. Its child pages:
   hint of its pull request triggers follows. Its child pages: `new` has a
   new automation, whose `org-login` variant has a
   new automation of Priya whose runs use the org login of Acme, from decision
-  5 A of the org logins plan, and whose `org-models` variant has its open
-  model picker without the favourite on Fable 5.1, from decision 3 A. `member` has
+  5 A of the org logins plan, whose `org-models` variant has its open
+  model picker without the favourite on Fable 5.1, from decision 3 A, and
+  whose `all-models` variant has All models open in the prompt, with the
+  list of the agents, from OpenCode decision 9 D. `member` has
   the view of a member, with the secrets of the runs read-only and the pull
   request hint, whose `org-login` variant has the runs of Cal on the org
   login of Acme: "Runs use Acme's Claude login and Cal's GitHub access.",

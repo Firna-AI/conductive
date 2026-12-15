@@ -22,6 +22,7 @@ export const conversationKeys = [
   'stopped-from-unknown',
   'failed',
   'model-not-served',
+  'typed-not-served',
   'queued',
   'queued-follow-up',
   'queued-retry',

@@ -139,7 +139,7 @@ export const closedSessions: readonly ClosedSession[] = [
     ...firstMessage(
       'Change the field order on small screens.\nPut the postcode first, so that the suggestions do not cover it.',
     ),
-    agent: 'claude',
+    agent: 'opencode',
     closed: '2d ago',
   },
   {

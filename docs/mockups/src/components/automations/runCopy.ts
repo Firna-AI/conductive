@@ -1,4 +1,4 @@
-import { agents, type AgentKey } from '../../fixtures/agents'
+import { agents, type LoginAgentKey } from '../../fixtures/agents'
 import type { PersonKey } from '../../fixtures/members'
 import type {
   FailedRun,
@@ -41,7 +41,7 @@ export function runTriggerLabel(trigger: RunTrigger): string {
 }
 
 /** The form of the account that connects each agent. */
-const connectPaths: Readonly<Record<AgentKey, string>> = {
+const connectPaths: Readonly<Record<LoginAgentKey, string>> = {
   claude: paths.connectClaude,
   codex: paths.connectCodex,
 }

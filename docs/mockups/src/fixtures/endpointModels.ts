@@ -4,6 +4,7 @@ import type {
 } from '../../../../src/ui/components/settings/modelListCheck'
 import type { AgentChoice } from './agents'
 import type { ChatItem } from './conversations'
+import { typedModel } from './modelLists'
 
 /** The Claude model that the list of Cal's proxy does not name. */
 const fable: UnlistedModel = { label: 'Fable 5.1', id: 'claude-fable-5-1' }
@@ -57,23 +58,28 @@ export const unlistedChoice: AgentChoice = {
  * The cause of a turn whose model the endpoint does not serve. It names the
  * model ID and no host, and every member of the org sees it.
  */
-const notServed = `The endpoint of this login does not serve ${fable.id}. Choose another model.`
+function notServed(id: string): string {
+  return `The endpoint of this login does not serve ${id}. Choose another model.`
+}
 
 /**
- * The chat after Cal sent the next message on Fable 5.1, which the list of
- * the proxy no longer names. The endpoint refused the model, so the turn
- * stopped before any work. `history` is the finished turn before it, and
- * `followUp` is the next message.
+ * The chat after Cal sent the next message on a model that the proxy does
+ * not serve: Fable 5.1, which the list of the proxy no longer names, or the
+ * model ID that Cal typed into the model list of the login. The endpoint
+ * refused the model, so the turn stopped before any work. `history` is the
+ * finished turn before it, and `followUp` is the next message.
  */
 export function endpointConversations(parts: {
   history: readonly ChatItem[]
   followUp: string
 }) {
+  const failed = (id: string): readonly ChatItem[] => [
+    ...parts.history,
+    { kind: 'user', id: 'follow-up', text: parts.followUp },
+    { kind: 'error', id: 'error', text: notServed(id) },
+  ]
   return {
-    'model-not-served': [
-      ...parts.history,
-      { kind: 'user', id: 'follow-up', text: parts.followUp },
-      { kind: 'error', id: 'error', text: notServed },
-    ],
+    'model-not-served': failed(fable.id),
+    'typed-not-served': failed(typedModel),
   } as const satisfies Record<string, readonly ChatItem[]>
 }

@@ -1,6 +1,7 @@
-import { agentKeys, type AgentKey } from './agents'
+import { loginAgentKeys, type LoginAgentKey } from './agents'
 import { gatewayModelCheck } from './endpointModels'
 import type { AgentLogins } from './logins'
+import { chosenModels } from './modelLists'
 import { orgs, type Org } from './orgs'
 
 /**
@@ -15,8 +16,8 @@ import { orgs, type Org } from './orgs'
 /** The org whose login the mockups draw. The labels name it: "Acme's login". */
 export const orgWithLogin: Org = orgs.acme
 
-/** The host of the gateway of Acme, which serves Claude. */
-const gatewayHost = 'llm.acme.example.com'
+/** The host of the gateway of Acme, which serves Claude and Codex. */
+export const gatewayHost = 'llm.acme.example.com'
 
 /** The org logins of Acme: Claude on the gateway of Acme, and no Codex login. */
 export const acmeOrgLogins: AgentLogins = {
@@ -39,6 +40,15 @@ export const unlistedOrgLogins: AgentLogins = {
 export const addedV1OrgLogins: AgentLogins = {
   claude: { kind: 'endpoint', host: gatewayHost },
   codex: { kind: 'endpoint', host: gatewayHost, addedV1: true },
+}
+
+/**
+ * The logins after Cal connected Codex on the gateway with a model list:
+ * two models of the Codex list of the gateway.
+ */
+export const savedListOrgLogins: AgentLogins = {
+  claude: { kind: 'endpoint', host: gatewayHost },
+  codex: { kind: 'endpoint', host: gatewayHost, modelList: chosenModels.codex },
 }
 
 /** The logins after the gateway refused the key at a Refresh of Cal. */
@@ -64,9 +74,11 @@ export const keptListOrgLogins: AgentLogins = {
  * Claude, from Acme. The account and Get started name these logins under
  * the agents.
  */
-export function acmeLoginUse(): Partial<Record<AgentKey, readonly string[]>> {
-  const use: Partial<Record<AgentKey, readonly string[]>> = {}
-  for (const key of agentKeys) {
+export function acmeLoginUse(): Partial<
+  Record<LoginAgentKey, readonly string[]>
+> {
+  const use: Partial<Record<LoginAgentKey, readonly string[]>> = {}
+  for (const key of loginAgentKeys) {
     if (acmeOrgLogins[key]) use[key] = [orgWithLogin.name]
   }
   return use

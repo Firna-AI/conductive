@@ -67,14 +67,15 @@ sessions as tabs above the chat, and four tabs at the bottom.
 - One `ModelPicker` in `src/components/chat/` sets the model and the effort
   in every composer, such as "Opus 5.5 High". It names no agent brand.
   [The model menu](design-model-menu.md) gives its menu, with the
-  favourites first.
+  favourites first, each with the mark of its agent, then All models,
+  which names the agents.
 - A workspace or a session that has no name yet shows "Untitled", in the
   style of a name, from decisions 182 and 185. The list, the header, the
   session tabs, and the session history show it, as
   `app/new-workspace/creating/first-second` and `app/sessions` show.
   "New session" names only the action that opens a session. The label of
   +, the heading of the empty chat that + opens, and the spoken name of
-  the icon on each model of the other agent say it.
+  the icon on each model of another agent say it.
 - A view runs no script, so a screen draws an open menu in place: `Menu` in
   [`src/ui/components/common/`](../../src/ui/components/common/) beside its
   button or its tab, at the pointer of a right click, or in a `Sheet` on a

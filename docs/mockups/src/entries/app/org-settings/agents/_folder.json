@@ -1,3 +1,10 @@
 {
-  "order": ["form", "connected", "endpoint-models", "every-member", "member"]
+  "order": [
+    "form",
+    "connected",
+    "endpoint-models",
+    "model-list",
+    "every-member",
+    "member"
+  ]
 }
