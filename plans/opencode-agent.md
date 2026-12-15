@@ -20,7 +20,9 @@ general ACP host.
 The prefix `OpenCode` names the decisions of this change, as
 [Decision numbers](../docs/architecture.md#decision-numbers) says. The
 options check of OpenCode decisions 2 to 7 ran on 23 November 2026. Its
-report is in `.context/opencode-agent/options-check.md`.
+report is in `.context/opencode-agent/options-check.md`. The options check
+of OpenCode decisions 10 to 14 ran on 15 December 2026. Its summary is in
+`.context/opencode-agent/options-check-10-14.md`.
 
 Contract owners:
 
@@ -333,6 +335,124 @@ Added after the options check, which found that this design call needs the user.
 - **Action:** ask the user, because the answer changes what members see in each picker.
 - **Chosen:** D, by the user on 15 December 2026, as recommended. The user proposed D.
 
+### OpenCode decision 10. The agent on a session tab
+
+Found by the mockups on 15 December 2026.
+
+- **Severity:** Medium. **Effort:** Medium.
+- **Source:** Implementation.
+- **Category:** Mockup.
+- **Location:** `src/ui/components/workspace/SessionTabIcon.tsx:5`, which the app and the mockups share.
+- **Background:** Each session tab shows a chat bubble, or a spinner while the agent works. The session history, the favourites, and All models show the agent mark.
+- **Problem:** A session tab does not show which agent runs the session.
+- **Impact if no action:** With three agents, a member cannot tell an OpenCode session from a Claude session by its tab.
+- **Root question:** How does a member see which agent runs a session before opening it? Changed by the options check, because the session chip also shows the icon of a session tab.
+- **Options:**
+  - **A.** Change nothing. The session history and the picker show the agent. Effort: Small.
+  - **B.** The agent mark replaces the chat bubble on every session tab. The spinner stays while the agent works. Effort: Medium.
+  - **C.** The agent mark follows the title of every session tab, and the chat bubble stays. Each tab gets about 24 px wider. Effort: Medium.
+  - **D.** Added by the options check. B, and the session chip shows the same mark in place of its bubble. One session icon part with the agent serves the tab and the chip. The chip data must carry the agent. Effort: Medium.
+- **Left out:** A mark only on OpenCode tabs, because Claude and Codex tabs would still look the same. A tooltip that names the agent, because it fails at a glance, and a phone has no hover.
+- **Wider fix:** D.
+- **Previous examples:** None found.
+- **Recommendation:** B. The mark is 20 px wide, close to the 13 px icon, so each tab names its agent and gets almost no wider. A narrow phone tab shows only its icon (`WorkspaceTabs.module.css:123`), so only B and D show the mark there. While the agent works, the spinner hides the mark. B must also reword the chip doc, or take D. The options check also recommends B.
+- **Action:** ask the user, because B replaces the chat bubble that every session tab shows on origin/main.
+
+### OpenCode decision 11. The current model in the top menu
+
+Found by the mockups on 15 December 2026.
+
+- **Severity:** Medium. **Effort:** Small.
+- **Source:** Design.
+- **Category:** Mockup.
+- **Location:** `favouritesMenu` in `docs/mockups/src/components/chat/pickers.ts`.
+- **Background:** OpenCode decision 9 D says that the favourites and the current model stay in the top menu. Today the top menu shows the current model only as a favourite that matches it. The trigger of the picker always names the current model.
+- **Problem:** When no favourite matches, the top menu has no row for the current model. The words of decision 9 D can also mean one extra row.
+- **Impact if no action:** If a row was meant, every model menu of the mockups misses it.
+- **Root question:** How does a member see the current model and its agent while choosing, when no favourite matches? Changed by the options check, because decision 9 D pairs the current model with its mark.
+- **Options:**
+  - **A.** Change nothing. The trigger names the current model. Effort: Small.
+  - **B.** One row with the agent mark and a check at the top of the menu, only when no favourite matches. Effort: Small.
+  - **C.** The current model is always the first row, also when a favourite matches. Effort: Small.
+  - **D.** Added by the options check. The All models row shows the agent mark and the current model in the muted colour, as Effort shows the current effort. The menu keeps one shape. A long OpenCode ID widens the row or gets cut. Effort: Small.
+  - **E.** Added by the options check. The trigger of the picker shows the agent mark before the model. The names rule bans the words Claude and Codex in the picker, not a mark. Effort: Small.
+- **Left out:** None.
+- **Wider fix:** None. `favouritesMenu` builds the rows of every model menu.
+- **Previous examples:** `app/model-favourites/changed` marks no favourite and adds no row.
+- **Recommendation:** B. It follows the words of decision 9 D, and the menu does not change when a favourite matches. Cost: a menu with no favourites no longer starts with All models, as model favourites decision 6 says. D avoids that change. The options check also recommends B.
+- **Action:** ask the user, because the words of decision 9 D allow both readings.
+
+### OpenCode decision 12. The model list before the save
+
+Found by the mockups on 15 December 2026.
+
+- **Severity:** Medium. **Effort:** Medium.
+- **Source:** Implementation.
+- **Category:** Docs or spec.
+- **Location:** `docs/mockups/src/components/settings/ModelListField.tsx`, at `app/account/model-list`.
+- **Background:** The Models field suggests models from the endpoint list. Today the Worker reads that list only at the save, at Refresh, and in the background when a turn starts, and it makes no other call to the endpoint. The mockups show suggestions in the Connect form, before the save.
+- **Problem:** Suggestions before the save need a new Worker route that reads the list with the typed address and key. No requirement covers it.
+- **Impact if no action:** Milestone 6 builds the route with no requirement, or the Connect form has no suggestions.
+- **Root question:** When does the owner of a new login see the models of the endpoint list?
+- **Options:**
+  - **A.** The Connect form reads the list through a new Worker route once the address and the key are filled in. The route uses the address rule of the save, and stores nothing. Effort: Medium.
+  - **B.** The Connect form accepts typed model IDs only. After Connect, the Models field suggests models from the list that the save read. Effort: Medium.
+  - **C.** The Connect form has no Models field. The owner chooses the models after Connect. Effort: Medium.
+  - **D.** Added by the options check. Connect saves the login, and the save response returns the model IDs that its read got. The same form then shows the Models step with those suggestions. Its Save uses OpenCode decision 13 B. No new read of the endpoint. A refused key shows only after the save. Effort: Medium.
+- **Left out:** A read from the browser, because the browser would send the key to the endpoint, and the app's content security policy allows only the app's own origins (`worker/security/content-security.ts:14`).
+- **Wider fix:** None. One route or one field serves every agent.
+- **Previous examples:** A Codex save already reads the list at the typed address and with `/v1` added.
+- **Related:** OpenCode decision 13. B and C need its option B.
+- **Recommendation:** A. The owner chooses the models in one step, the route makes the same read as the save, and a refused key or address shows before the save. A changes the sentence "The Worker makes no other call to the endpoint" in `own-endpoint-logins.md`. The options check also recommends A.
+- **Action:** ask the user, because A adds a read at the Worker boundary that no requirement covers.
+
+### OpenCode decision 13. A change of the models after Connect
+
+Found by the mockups on 15 December 2026.
+
+- **Severity:** Medium. **Effort:** Medium.
+- **Source:** Implementation.
+- **Category:** Docs or spec.
+- **Location:** `docs/mockups/src/components/settings/SavedModelList.tsx`, at `app/account/model-list/saved`.
+- **Background:** After Connect, the row of the login names the saved models. The address and the key stay write-only. The account has Remove. The org tab also has Replace, which opens empty fields.
+- **Problem:** No action changes the saved models of a connected login without the key.
+- **Impact if no action:** An owner must paste the key again to offer one more model.
+- **Root question:** How does the owner change the models of a connected login?
+- **Options:**
+  - **A.** Change nothing. The owner removes the login and connects it again, or an admin uses Replace. Effort: Small.
+  - **B.** Change models on the row of the login opens only the Models field, with suggestions from the last list, and Save. Effort: Medium.
+  - **C.** Replace keeps the saved address and key when their fields stay empty, so Replace can change only the models. Effort: Medium.
+- **Left out:** An edit of the whole login, because the form cannot show the write-only address and key.
+- **Wider fix:** None. One action serves every agent and every owner.
+- **Previous examples:** Replace at `app/org-settings/agents/form/replace`.
+- **Related:** OpenCode decision 12.
+- **Recommendation:** B. The owner keeps the key, and the field works as in the Connect form. The share setting already changes a saved login without the key, through PATCH. B must keep `updated_at`, as that change does, because the gateway ends a running turn when it changes (`worker/model-gateway/workspace.ts:156`). A and C end each running turn on the login. The account page has no Replace today, so C also needs one there. The options check also recommends B.
+- **Action:** ask the user, because B adds a change of a saved login that no requirement covers.
+
+### OpenCode decision 14. An OpenCode login with no models
+
+Found by the mockups on 15 December 2026.
+
+- **Severity:** Medium. **Effort:** Small.
+- **Source:** Implementation.
+- **Category:** Docs or spec.
+- **Location:** `offeredModels` in `docs/mockups/src/components/chat/modelRows.ts`.
+- **Background:** Before its first list that works, a Claude or Codex own endpoint offers every operator model of its agent. The operator lists no OpenCode model.
+- **Problem:** An OpenCode login with no readable list and an empty Models field gives the pickers no model. No requirement says what the OpenCode submenu shows then.
+- **Impact if no action:** A later milestone picks a behaviour that the user did not choose.
+- **Root question:** What does the OpenCode submenu show when no login gives it a model, with no OpenCode login or with a login that offers none? Changed by the options check, because a member without an OpenCode login also gets an empty submenu.
+- **Options:**
+  - **A.** The OpenCode submenu shows one line that says the login offers no models, with a link to the login. Effort: Small.
+  - **B.** All models leaves out OpenCode until its login offers a model. Effort: Small.
+  - **C.** The form refuses to save an OpenCode login with no readable list and an empty Models field. This is a new validation. Effort: Small.
+  - **D.** Brought back by the options check. The operator lists a few OpenCode models. A login with no list and no saved models offers them, as a Claude or Codex endpoint does before its first list. With no login, a pick shows the Connect notice. The IDs fit one host, so turns on other hosts fail with the named cause. Effort: Medium.
+  - **E.** Added by the options check. The empty submenu takes a typed model ID. A typing error fails the turn. Choices and favourites then hold IDs that no list names. Effort: Medium.
+- **Left out:** None. The operator model list was left out by a mockup choice, not by a requirement, so it is back as D.
+- **Wider fix:** None. One rule in the picker serves every agent.
+- **Previous examples:** When a list names no model of the app, the pickers show every model of that agent.
+- **Recommendation:** A. The member sees why OpenCode has no model, and one press leads to the fix. With no login, the line says to connect OpenCode. On an org login, a member who is not an admin reads that an admin adds the models. The options check also recommends A.
+- **Action:** ask the user, because the options have real trade-offs, and Milestone 2 writes the rule.
+
 ## Design calls
 
 These are the agent's calls, on 23 November 2026.
@@ -377,6 +497,12 @@ These are the agent's calls, on 23 November 2026.
 - The gateway base is `/v1/model/opencode`. It allows only HTTP, not
   WebSocket. It passes the body unchanged, and checks no client marker of
   another agent.
+- From the mockups, on 15 December 2026: Add a favourite follows the
+  levels of All models. A submenu gets a search at ten models or more. A
+  model that the operator does not list shows its raw ID, sorted by ID,
+  with fast mode off. A member who is not an admin sees the saved models
+  of an org login. One warning in the Models field covers a refused key
+  and an address with no list.
 - OpenCode endpoint logins follow the share setting of own endpoints,
   shared by default (own endpoint decision 4). The OpenCode login guide
   warns that the Console terms allow only the holder's own internal use.
@@ -422,23 +548,40 @@ the session tabs, New workspace, and the automation editor show OpenCode.
 - [ ] Add an OpenCode login card to the account page mockup
       (`docs/mockups/src/screens/AccountScreen.tsx`, `accountAgents.ts`),
       in the shape that OpenCode decisions 2 and 3 choose.
-- [ ] Draw the model list field of an own endpoint form, for each agent,
+- [x] Draw the model list field of an own endpoint form, for each agent,
       on Account settings and on the Agents tab of the org settings: the
       suggestions of the endpoint list, the search, a typed model ID, and
-      an empty field.
+      an empty field. Drawn for Claude and Codex. The OpenCode form waits
+      for the OpenCode login card.
 - [ ] Add OpenCode to the Agents tab mockup (`orgAgentsState.ts`).
-- [ ] Draw All models with one submenu for each agent, as OpenCode
+- [x] Draw All models with one submenu for each agent, as OpenCode
       decision 9 D says, with a search in a long submenu.
-- [ ] Draw OpenCode models in the model menu, with the shape of OpenCode
+- [x] Draw OpenCode models in the model menu, with the shape of OpenCode
       decisions 4 and 9.
-- [ ] Draw the OpenCode mark in `docs/mockups/src/components/chat/AgentMark.tsx`
-      and on a session tab.
-- [ ] Draw OpenCode in the pickers of New workspace and of an automation.
+- [x] Draw the OpenCode mark in `docs/mockups/src/components/chat/AgentMark.tsx`.
+- [ ] Draw the agent mark on a session tab, as OpenCode decision 10
+      chooses.
+- [x] Draw OpenCode in the pickers of New workspace and of an automation.
 - [ ] Draw the background wait of OpenCode decision 8, if B is chosen.
-- [ ] Draw the error states: no OpenCode login, a refused endpoint, and a
-      model that the endpoint does not serve.
+- [x] Draw the error states of a refused endpoint and of a model that the
+      endpoint does not serve.
+- [ ] Draw the notice of a missing OpenCode login, in the shape that
+      OpenCode decision 3 chooses.
+- [ ] Show the org login after Connect in the `saved` variant of
+      `app/org-settings/agents/model-list`, not the open Codex form. Found
+      by the options check on 15 December 2026.
+- [ ] Align `docs/mockups/design-model-menu.md`, which says that the
+      operator lists no OpenCode model, with Milestone 9 and OpenCode
+      decision 14.
+- [ ] Draw the current model row, the model list before the save, Change
+      models, and an OpenCode login with no models, as OpenCode decisions
+      11 to 14 choose.
 - [ ] Run the mockup check named in `AGENTS.md`. Smoke-test the changed pages.
-- [ ] Update the design and the TODOs of this plan for each problem that the
+      The first run passed on 15 December 2026, with lint and format, at
+      commit `642dd8c3a`. The screenshots are in
+      `.context/opencode-agent/mockups/final/`. Run it again after the
+      blocked TODOs.
+- [x] Update the design and the TODOs of this plan for each problem that the
       mockups show.
 
 ## Milestone 2: Documentation and protocol
