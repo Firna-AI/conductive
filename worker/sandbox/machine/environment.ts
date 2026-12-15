@@ -4,19 +4,37 @@ import { PREVIEW_INGRESS_PATH } from '../../../src/shared/preview-ingress'
 import { shellArgument } from '../../terminal/privileged'
 import { ResponseBudget } from './budgets'
 
-export interface MachineEnvironmentTransport {
+interface EnvironmentHelper {
   executePython(
     source: string,
     config: Record<string, unknown>,
     budget: ResponseBudget,
     timeoutSeconds: number,
   ): Promise<void>
+}
+
+/** Uploads the env bytes between two root helper calls. */
+interface UploadEnvironmentTransport extends EnvironmentHelper {
   uploadFile(
     path: string,
     body: ReadableStream<Uint8Array>,
     sizeBytes: number,
   ): Promise<void>
 }
+
+/** Sends the env bytes to a root helper on its standard input. */
+interface InputEnvironmentTransport extends EnvironmentHelper {
+  executePythonWithInput(
+    source: string,
+    config: Record<string, unknown>,
+    budget: ResponseBudget,
+    timeoutSeconds: number,
+    input: Uint8Array,
+  ): Promise<void>
+}
+
+export type MachineEnvironmentTransport =
+  UploadEnvironmentTransport | InputEnvironmentTransport
 
 export interface MachineEnvironmentIdentity {
   sandboxId: string
@@ -35,18 +53,29 @@ export async function writeEnvironment(
     aliases: {},
   }
   const config = { temporary, ingressPath: PREVIEW_INGRESS_PATH, ingress }
+  const content = Object.entries(env)
+    .map(([name, value]) => `export ${shellArgument(`${name}=${value}`)}\n`)
+    .join('')
+  const bytes = new TextEncoder().encode(content)
   const budget = new ResponseBudget('command')
   try {
+    if ('executePythonWithInput' in transport) {
+      await transport.executePythonWithInput(
+        environmentSource,
+        { ...config, kind: 'environment_write', sizeBytes: bytes.byteLength },
+        budget,
+        30,
+        bytes,
+      )
+      return
+    }
+
     await transport.executePython(
       environmentSource,
       { ...config, kind: 'environment_prepare' },
       budget,
       30,
     )
-    const content = Object.entries(env)
-      .map(([name, value]) => `export ${shellArgument(`${name}=${value}`)}\n`)
-      .join('')
-    const bytes = new TextEncoder().encode(content)
     await transport.uploadFile(
       temporary,
       new Blob([bytes]).stream(),

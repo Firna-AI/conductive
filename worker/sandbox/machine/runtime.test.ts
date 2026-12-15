@@ -107,3 +107,77 @@ print(json.dumps(dict(content=content, private=private, removedTemporary=not os.
     },
   })
 })
+
+it('writes a private env file, keeps ingress aliases, and preserves the file on failure', async () => {
+  const stored = {
+    content: 'héllo\n',
+    files: ['env.sh'],
+    envMode: 0o600,
+    ingressMode: 0o444,
+    identity: {
+      sandboxId: 'sandbox-one',
+      domain: 'instabox.tech',
+      aliases: { '7682': 41235 },
+    },
+  }
+
+  await expect(
+    pythonRuntime(
+      environment,
+      `
+from pathlib import Path
+from unittest.mock import ANY, call, patch
+
+storage = Path(directory, "secrets")
+storage.mkdir()
+env_file = storage / "env.sh"
+env_file.write_text("old value", encoding="utf-8")
+temporary = storage / ".pending"
+ingress = Path(directory, "preview", "ingress.json")
+ingress.parent.mkdir()
+identity = dict(sandboxId="sandbox-one", domain="instabox.tech", aliases={})
+ingress.write_text(json.dumps(dict(identity, aliases={"7682": 41235})), encoding="utf-8")
+owner = pwd.getpwuid(os.getuid())
+
+def write(size, data, ingress_path):
+    runtime.write(temporary, size, io.BytesIO(data), ingress_path, identity,
+                  directory=storage, owner=owner.pw_name, memory=False)
+
+def state():
+    return dict(content=env_file.read_text(encoding="utf-8"),
+                files=sorted(path.name for path in storage.iterdir()),
+                envMode=env_file.stat().st_mode & 0o777,
+                ingressMode=ingress.stat().st_mode & 0o777,
+                identity=json.loads(ingress.read_text(encoding="utf-8")))
+
+def failure(size, data, ingress_path):
+    try:
+        write(size, data, ingress_path)
+    except (ValueError, FileExistsError) as error:
+        return type(error).__name__
+    return None
+
+with (
+    patch.object(runtime.os, "geteuid", return_value=0),
+    patch.object(runtime.os, "chown") as chown,
+    patch.object(runtime.os, "fchown") as fchown,
+):
+    data = "héllo\\n".encode("utf-8")
+    write(len(data), data, ingress)
+    ownership = dict(directory=chown.call_args_list == [call(storage, owner.pw_uid, owner.pw_gid)],
+                     file=fchown.call_args_list == [call(ANY, owner.pw_uid, owner.pw_gid)])
+
+written = state()
+short = dict(error=failure(4, b"new", ingress), **state())
+failed_commit = dict(error=failure(3, b"new", env_file / "ingress.json"), **state())
+print(json.dumps(dict(written=written, ownership=ownership, short=short,
+                      failedCommit=failed_commit)))
+`,
+    ),
+  ).resolves.toEqual({
+    written: stored,
+    ownership: { directory: true, file: true },
+    short: { error: 'ValueError', ...stored },
+    failedCommit: { error: 'FileExistsError', ...stored },
+  })
+})

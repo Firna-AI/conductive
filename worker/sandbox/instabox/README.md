@@ -110,7 +110,9 @@ The route answers the range of an empty file with 200 and no body. A 200 with a 
 The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.
 The client reads that reply as an empty file too. It checks the path only when the reply names one.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
-The env file reaches its protected temporary file through the command input, with [file-input.py](file-input.py) as `user`.
+One root call of the shared [environment helper](../machine/environment.py) writes the env file.
+The helper reads the values from the command input, writes the protected temporary file, and replaces the env file.
+One guest call costs about 2 seconds, so the write uses one call.
 The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
 
 ## Private ports and previews
@@ -161,7 +163,7 @@ A failed operation and a streamed `error` event take the fixed status of their c
 Run `npm run test -- worker/sandbox/instabox` with Node 24.
 The shared contracts cover lifecycle, snapshots, commands, files, ports, and errors.
 Wire tests use [FakeInstabox](../../test-support/fake-instabox.ts) and real local D1.
-The runtime tests run the shipped launcher and input writer with `python3`.
+The runtime tests run the shipped launcher with `python3`.
 Real boot, `sudo`, the port proxy, and the download route need provider access.
 
 ### Key Code

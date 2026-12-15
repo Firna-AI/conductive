@@ -4,6 +4,7 @@ import pwd
 import secrets
 import subprocess
 import sys
+from contextlib import suppress
 
 
 def ensure_memory(path):
@@ -24,7 +25,7 @@ def ensure_memory(path):
                        stderr=subprocess.DEVNULL)
 
 
-def prepare(temporary, directory="/run/ascii-secrets", owner="user", memory=True):
+def create_temporary(temporary, directory, owner, memory):
     if memory:
         ensure_memory(directory)
     else:
@@ -38,8 +39,18 @@ def prepare(temporary, directory="/run/ascii-secrets", owner="user", memory=True
     try:
         if os.geteuid() == 0:
             os.fchown(descriptor, identity.pw_uid, identity.pw_gid)
-    finally:
-        os.close(descriptor)
+    except BaseException:
+        try:
+            os.close(descriptor)
+        finally:
+            with suppress(FileNotFoundError):
+                os.unlink(temporary)
+        raise
+    return descriptor
+
+
+def prepare(temporary, directory="/run/ascii-secrets", owner="user", memory=True):
+    os.close(create_temporary(temporary, directory, owner, memory))
 
 
 def ingress_metadata(path, identity, memory=True, preserve=False):
@@ -80,6 +91,28 @@ def commit(temporary, directory="/run/ascii-secrets", ingress_path=None,
     os.replace(temporary, os.path.join(directory, "env.sh"))
 
 
+def write(temporary, size, source, ingress_path, identity,
+          directory="/run/ascii-secrets", owner="user", memory=True):
+    data = source.read(size + 1)
+    if len(data) != size:
+        raise ValueError("The input size does not match.")
+
+    descriptor = create_temporary(temporary, directory, owner, memory)
+    try:
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(descriptor, view):]
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        commit(temporary, directory, ingress_path, identity, memory)
+    except BaseException:
+        with suppress(FileNotFoundError):
+            os.unlink(temporary)
+        raise
+
+
 def main(config):
     if config["kind"] == "preview_ingress":
         ingress_metadata(config["ingressPath"], config["ingress"])
@@ -90,6 +123,9 @@ def main(config):
     elif config["kind"] == "environment_commit":
         commit(temporary, ingress_path=config["ingressPath"],
                identity=config["ingress"])
+    elif config["kind"] == "environment_write":
+        write(temporary, config["sizeBytes"], sys.stdin.buffer,
+              config["ingressPath"], config["ingress"])
     elif config["kind"] == "environment_cleanup":
         if os.path.exists(temporary):
             os.unlink(temporary)

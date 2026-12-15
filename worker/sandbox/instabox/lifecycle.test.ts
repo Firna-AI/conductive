@@ -49,27 +49,42 @@ it('creates a machine with no provider env or secret, then grows its data disk',
   ).toBe(true)
 })
 
-it('writes the env file through the command input, never in an argument', async () => {
+it('writes the env file in one root helper call with the values only on its command input', async () => {
   const { server, client } = await fixture()
+  const env = { ...createInput.env, GREETING: 'héllo' }
+  const content =
+    "export 'WORKSPACE_TOKEN=workspace-secret'\nexport 'GREETING=héllo'\n"
 
-  await client.create(createInput)
+  await client.create({ ...createInput, env })
 
-  expect(server.guest.environmentContents).toEqual([
-    "export 'WORKSPACE_TOKEN=workspace-secret'\n",
+  expect(server.guest.environmentContents).toEqual([content])
+  expect(server.guest.helpers.map(({ kind }) => kind)).toEqual([
+    'environment_write',
   ])
   const helpers = helperCommands(server)
   expect(helpers.map(({ argv }) => argv.slice(0, 3))).toEqual([
     ['sudo', '-n', '/usr/bin/python3'],
-    ['/usr/bin/python3', '-c', expect.any(String)],
-    ['sudo', '-n', '/usr/bin/python3'],
   ])
-  expect(
-    helpers.every(({ argv }) => !argv.join(' ').includes('workspace-secret')),
-  ).toBe(true)
-  expect(helpers[1].body).toMatchObject({
-    stdin: "export 'WORKSPACE_TOKEN=workspace-secret'\n",
+  expect(helpers[0].body).toMatchObject({
+    stdin: content,
     noHistory: true,
   })
+  for (const value of Object.values(env)) {
+    expect(helpers[0].argv.join('\0')).not.toContain(value)
+  }
+})
+
+it('rejects env input over 1 MiB before calling the write helper', async () => {
+  const { server, client } = await fixture()
+  const env = { GREETING: 'é'.repeat(524_288) }
+
+  await expect(client.create({ ...createInput, env })).rejects.toMatchObject({
+    kind: 'invalid_request',
+    status: 400,
+  })
+  expect(server.guest.helpers.map(({ kind }) => kind)).toEqual([
+    'environment_cleanup',
+  ])
 })
 
 it('maps each machine state to the app state, and a deleted machine to not found', async () => {
