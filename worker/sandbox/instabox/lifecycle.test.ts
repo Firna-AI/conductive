@@ -49,7 +49,7 @@ it('creates a machine with no provider env or secret, then grows its data disk',
   ).toBe(true)
 })
 
-it('writes the env file in one root helper call with the values only on its command input', async () => {
+it('writes the env file in one guest call as the user with the values only on its command input', async () => {
   const { server, client } = await fixture()
   const env = { ...createInput.env, GREETING: 'héllo' }
   const content =
@@ -62,9 +62,10 @@ it('writes the env file in one root helper call with the values only on its comm
     'environment_write',
   ])
   const helpers = helperCommands(server)
-  expect(helpers.map(({ argv }) => argv.slice(0, 3))).toEqual([
-    ['sudo', '-n', '/usr/bin/python3'],
+  expect(helpers.map(({ argv }) => argv.slice(0, 2))).toEqual([
+    ['/usr/bin/python3', '-c'],
   ])
+  expect(server.guest.helpers[0].helper).toBe(helpers[0].argv.at(-2))
   expect(helpers[0].body).toMatchObject({
     stdin: content,
     noHistory: true,

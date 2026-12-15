@@ -64,17 +64,33 @@ export class InstaboxGuest implements MachineProcessRunner {
     budget: ResponseBudget,
     timeoutSeconds: number,
     user: MachineUser = 'root',
-    stdin?: string,
+  ): Promise<void> {
+    await this.waitForSuccess(
+      this.run(source, config, budget, timeoutSeconds, user),
+    )
+  }
+
+  /**
+   * Runs a helper with input as the machine's user. A sudo policy can record
+   * the input of a root command.
+   */
+  async executeWithInput(
+    source: string,
+    config: Record<string, unknown>,
+    budget: ResponseBudget,
+    timeoutSeconds: number,
+    input: string,
+  ): Promise<void> {
+    await this.waitForSuccess(
+      this.launch(source, config, budget, timeoutSeconds, 'user', input),
+    )
+  }
+
+  private async waitForSuccess(
+    events: AsyncIterable<MachineProcessEvent>,
   ): Promise<void> {
     let success = false
-    for await (const event of this.launch(
-      source,
-      config,
-      budget,
-      timeoutSeconds,
-      user,
-      stdin,
-    ))
+    for await (const event of events)
       if (event.kind === 'end') success = event.exited && event.exitCode === 0
     if (!success) throw new ProviderError('unavailable', 503)
   }

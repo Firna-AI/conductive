@@ -15,11 +15,12 @@ machine identity after an uncertain allocation.
 - `MachineProcessRunner` runs a guest helper and yields validated process
   events.
 - `MachineFileSession` reads file metadata, complete files, and byte ranges.
-- `MachineEnvironmentTransport` runs the environment helper as root. It has
-  two kinds. An upload transport uploads the env bytes between an
-  `environment_prepare` call and an `environment_commit` call of the helper.
-  An input transport gives the env bytes to one `environment_write` call of
-  the helper on its standard input.
+- `MachineEnvironmentTransport` runs the environment helper. It has two
+  kinds. An upload transport uploads the env bytes between a root
+  `environment_prepare` call and a root `environment_commit` call of the
+  helper. An input transport gives the env bytes to one `environment_write`
+  call of the helper on its standard input. That call runs as the machine's
+  user. The helper runs its root steps through `sudo -n` with no input.
 - `MachinePortTransport` checks readiness, returns the private credential
   of the requested port, and publishes preview ingress metadata. Its
   optional relay serves localhost mode. A transport without it keeps the

@@ -22,7 +22,10 @@ interface UploadEnvironmentTransport extends EnvironmentHelper {
   ): Promise<void>
 }
 
-/** Sends the env bytes to a root helper on its standard input. */
+/**
+ * Runs the helper as the machine's user with the env bytes on standard input.
+ * The helper runs its root steps through sudo with no input.
+ */
 interface InputEnvironmentTransport extends EnvironmentHelper {
   executePythonWithInput(
     source: string,
@@ -62,7 +65,12 @@ export async function writeEnvironment(
     if ('executePythonWithInput' in transport) {
       await transport.executePythonWithInput(
         environmentSource,
-        { ...config, kind: 'environment_write', sizeBytes: bytes.byteLength },
+        {
+          ...config,
+          kind: 'environment_write',
+          sizeBytes: bytes.byteLength,
+          helper: environmentSource,
+        },
         budget,
         30,
         bytes,

@@ -1,0 +1,39 @@
+# Provider fakes copy the env helper kinds
+
+- **Severity:** Medium. **Effort:** Large. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-one-instabox-environment-alo4`, the wider fix of review finding 2, which the finding check named option D.
+- **Location:** `worker/test-support/fake-instabox-guest.ts:96-142` (`helper`), `worker/test-support/fake-instabox.ts:107-111`, `worker/test-support/fake-e2b-envd.ts:36-103` and `:159-171`, `worker/sandbox/machine/environment.py:126-140` (`main`), `worker/sandbox/machine/runtime.test.ts`, `worker/sandbox/machine/runtime.test-support.ts:22-35` (`pythonRuntime`).
+- **Reason:** The fix reaches the E2B fake and the E2B tests, outside the diff of the branch that found it.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Env helper:** the Python program `worker/sandbox/machine/environment.py`. The Worker runs it in a cloud computer to write the env file `/run/ascii-secrets/env.sh` and the preview ingress file. Its `main` picks a step by the `kind` of its config.
+  - **Helper kind:** the `kind` of the config of the env helper: `environment_prepare`, `environment_commit`, `environment_cleanup`, `environment_write`, or `preview_ingress`.
+  - **Provider fake:** a fake server that the Worker tests call in place of a sandbox provider. `FakeInstaboxGuest` plays the commands of an Instabox machine. `FakeE2bEnvd` plays the process route and the file upload route of E2B.
+- **Background:**
+  - Both provider fakes handle each helper kind in TypeScript. They never run the shipped Python. `FakeE2bEnvd` also copies the `file_write_*` kinds of `worker/sandbox/e2b/file-write.py`, at `fake-e2b-envd.ts:36-59`.
+  - `FakeInstaboxGuest.exec` and its `helper` are synchronous and return a `Response`, at `fake-instabox.ts:107-111`. The E2B env write also uses the upload route of `FakeE2bEnvd`, at `fake-e2b-envd.ts:159-171`.
+  - The runtime tests run the Python through `pythonRuntime`. One test runs `main` for `environment_write`, with a stand-in for its root steps, and its stand-in runs `main` for `environment_cleanup`. No test runs `main` for `environment_prepare`, `environment_commit`, or `preview_ingress`.
+  - In `main`, `environment_prepare` uses the folder `/run/ascii-secrets`, the user `user`, and a memory mount. `environment_commit` replaces `/run/ascii-secrets/env.sh`, and `preview_ingress` mounts memory at the folder of its `ingressPath`. A test that runs these kinds as they are touches the machine that runs the tests.
+  - The Instabox `environment_write` kind runs as the machine's user and runs its root steps through `sudo -n`, in `elevate`.
+- **Problem:** A change of a kind name, a config key, or the way that the helper reads its input can pass every wire test, because each fake keeps its own copy of the helper kinds. The review of the branch above showed it: at commit `70a487a44`, with the `environment_write` branch of `main` removed, all 139 Instabox, E2B, and machine tests still passed. The branch then added a test of `main` for that kind. The same gap stays for `environment_prepare`, `environment_commit`, and `preview_ingress`.
+- **Impact if no action:** A mismatch between the Worker and the env helper can reach production. Each E2B or Instabox create and resume then fails, or ends with no new env file.
+- **Root question:** How do the wire tests prove that each helper call of the Worker works with the shipped env helper?
+- **Options:**
+  - **A.** Add a runtime test of `main` for `environment_prepare`, `environment_commit`, and `preview_ingress`, with the folders and the memory mount patched as the `environment_write` test does at `runtime.test.ts:194-198`. The fakes keep their copies. Effort: Small.
+  - **B.** Give `main` a folder seam: keyword parameters for the folder, the owner, and the memory mode, as `main` of `image/e2b/port-relay.py` takes `runtime_directory`. Then make `FakeInstaboxGuest` and `FakeE2bEnvd` run the helper source, the config, and the input that the Worker sends, with the guest paths in a test folder and a stand-in for `elevate`. Remove their TypeScript copies of the env helper kinds. The fakes then need a synchronous child process or an async route. The change reaches 18 test files that import the fake servers, ten of them outside `worker/sandbox/`, such as `worker/lifecycle/instabox-image-build.test.ts`. Effort: Large.
+  - **C.** Apply B to `FakeInstaboxGuest` alone. E2B keeps its copy. Effort: Medium.
+  - **D.** Test the shared writer `writeEnvironment` of `worker/sandbox/machine/environment.ts` with a local transport that runs `main` through the folder seam, on the config and the bytes that the writer builds. It catches a kind or a key that the Worker and a fake rename together. The fakes keep their copies. Effort: Medium.
+- **Left out:**
+  - Replaying a captured Worker request through the shipped launcher, because B runs the shipped helper on every wire test.
+  - A live provider check, because it needs credentials and is a one-time proof.
+  - More assertions on the fakes, because they still skip the shipped helper.
+  - Changing nothing, because a renamed kind or key then stays invisible to every test.
+- **Wider fix:** B. It removes the copies, so a renamed kind or key cannot drift from the shipped helper.
+- **Previous examples:** `worker/sandbox/e2b/file-write.test.ts:85` runs `operate` of `file-write.py` for each of its kinds, which is option A for that helper. `plans/follow-ups/terminal-links-wiring-test.md` is a test gap of production wiring. Commit `6c5b2a634` added a test for missing repository change wiring.
+- **Related:**
+  - `plans/follow-ups/env-helper-unknown-kind-exits-zero.md`: the same code. A kind that `main` does not know also passes as a success there.
+  - `plans/follow-ups/instabox-env-one-call-live-check.md`: the same cause. No local test runs the shipped helper on a real Instabox machine, so that live check covers the Instabox path until B lands.
+- **Recommendation:** B. Each env write of the wire tests then runs the shipped helper. A is the smallest step, and it fits when B waits.
+- **Action:** fix after merge, apply B, because it reaches the E2B fake and the E2B tests outside the diff.

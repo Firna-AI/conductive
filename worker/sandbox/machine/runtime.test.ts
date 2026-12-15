@@ -108,11 +108,20 @@ print(json.dumps(dict(content=content, private=private, removedTemporary=not os.
   })
 })
 
-it('writes a private env file, keeps ingress aliases, and preserves the file on failure', async () => {
+it('dispatches the env write, elevates file steps without input, and keeps the file on failure', async () => {
+  const prepare = { kind: 'environment_prepare', temporary: 'secrets/.pending' }
+  const commit = {
+    kind: 'environment_commit',
+    temporary: 'secrets/.pending',
+    ingressPath: 'preview/ingress.json',
+    ingress: { sandboxId: 'sandbox-one', domain: 'instabox.tech', aliases: {} },
+  }
+  const cleanup = { kind: 'environment_cleanup', temporary: 'secrets/.pending' }
   const stored = {
     content: 'héllo\n',
     files: ['env.sh'],
     envMode: 0o600,
+    ownedByUser: true,
     ingressMode: 0o444,
     identity: {
       sandboxId: 'sandbox-one',
@@ -126,7 +135,8 @@ it('writes a private env file, keeps ingress aliases, and preserves the file on 
       environment,
       `
 from pathlib import Path
-from unittest.mock import ANY, call, patch
+from types import SimpleNamespace
+from unittest.mock import patch
 
 storage = Path(directory, "secrets")
 storage.mkdir()
@@ -138,46 +148,101 @@ ingress.parent.mkdir()
 identity = dict(sandboxId="sandbox-one", domain="instabox.tech", aliases={})
 ingress.write_text(json.dumps(dict(identity, aliases={"7682": 41235})), encoding="utf-8")
 owner = pwd.getpwuid(os.getuid())
+helper = "guest helper source"
+steps = []
 
-def write(size, data, ingress_path):
-    runtime.write(temporary, size, io.BytesIO(data), ingress_path, identity,
-                  directory=storage, owner=owner.pw_name, memory=False)
+def elevated_step(source, step):
+    if source != helper or step["temporary"] != str(temporary):
+        raise AssertionError("Unexpected helper source or temporary path.")
+    steps.append(step.copy())
+    if step["kind"] == "environment_prepare":
+        runtime.prepare(temporary, directory=storage, owner=owner.pw_name, memory=False)
+    elif step["kind"] == "environment_commit":
+        path = Path(step["ingressPath"])
+        if not path.resolve().is_relative_to(Path(directory).resolve()):
+            raise AssertionError("Ingress path must stay in the test folder.")
+        runtime.commit(temporary, directory=storage, ingress_path=path,
+                       identity=step["ingress"], memory=False)
+    elif step["kind"] == "environment_cleanup":
+        runtime.main(step)
+    else:
+        raise AssertionError("Unexpected elevated step.")
 
-def state():
-    return dict(content=env_file.read_text(encoding="utf-8"),
+def request(size, data, ingress_path):
+    steps.clear()
+    config = dict(kind="environment_write", helper=helper, sizeBytes=size,
+                  temporary=str(temporary), ingressPath=str(ingress_path), ingress=identity)
+    error = None
+    with patch.object(runtime.sys, "stdin", SimpleNamespace(buffer=io.BytesIO(data))):
+        try:
+            runtime.main(config)
+        except (ValueError, FileExistsError) as failure:
+            error = type(failure).__name__
+    recorded = [
+        {key: os.path.relpath(value, directory) if key in ("temporary", "ingressPath") else value
+         for key, value in step.items()}
+        for step in steps
+    ]
+    metadata = env_file.stat()
+    return dict(error=error, steps=recorded, content=env_file.read_text(encoding="utf-8"),
                 files=sorted(path.name for path in storage.iterdir()),
-                envMode=env_file.stat().st_mode & 0o777,
+                envMode=metadata.st_mode & 0o777,
+                ownedByUser=metadata.st_uid == owner.pw_uid,
                 ingressMode=ingress.stat().st_mode & 0o777,
                 identity=json.loads(ingress.read_text(encoding="utf-8")))
 
-def failure(size, data, ingress_path):
-    try:
-        write(size, data, ingress_path)
-    except (ValueError, FileExistsError) as error:
-        return type(error).__name__
-    return None
-
 with (
-    patch.object(runtime.os, "geteuid", return_value=0),
-    patch.object(runtime.os, "chown") as chown,
-    patch.object(runtime.os, "fchown") as fchown,
+    patch.object(runtime, "elevate", new=elevated_step),
+    patch.object(runtime, "ensure_memory", side_effect=AssertionError("Use the test folder.")),
+    patch.object(runtime.subprocess, "run", side_effect=AssertionError("Use the stand-in.")),
 ):
     data = "héllo\\n".encode("utf-8")
-    write(len(data), data, ingress)
-    ownership = dict(directory=chown.call_args_list == [call(storage, owner.pw_uid, owner.pw_gid)],
-                     file=fchown.call_args_list == [call(ANY, owner.pw_uid, owner.pw_gid)])
+    written = request(len(data), data, ingress)
+    short = request(4, b"new", ingress)
+    failed_commit = request(3, b"new", env_file / "ingress.json")
 
-written = state()
-short = dict(error=failure(4, b"new", ingress), **state())
-failed_commit = dict(error=failure(3, b"new", env_file / "ingress.json"), **state())
-print(json.dumps(dict(written=written, ownership=ownership, short=short,
-                      failedCommit=failed_commit)))
+with patch.object(runtime.subprocess, "run") as run:
+    runtime.elevate(helper, dict(kind="environment_prepare", temporary="secrets/.pending"))
+    commands = [
+        dict(argv=args[0], options={
+            key: "DEVNULL" if value == runtime.subprocess.DEVNULL else value
+            for key, value in kwargs.items()
+        })
+        for args, kwargs in run.call_args_list
+    ]
+print(json.dumps(dict(written=written, short=short, failedCommit=failed_commit,
+                      commands=commands)))
 `,
     ),
   ).resolves.toEqual({
-    written: stored,
-    ownership: { directory: true, file: true },
-    short: { error: 'ValueError', ...stored },
-    failedCommit: { error: 'FileExistsError', ...stored },
+    written: { ...stored, error: null, steps: [prepare, commit] },
+    short: { ...stored, error: 'ValueError', steps: [] },
+    failedCommit: {
+      ...stored,
+      error: 'FileExistsError',
+      steps: [
+        prepare,
+        { ...commit, ingressPath: 'secrets/env.sh/ingress.json' },
+        cleanup,
+      ],
+    },
+    commands: [
+      {
+        argv: [
+          'sudo',
+          '-n',
+          '/usr/bin/python3',
+          '-c',
+          'guest helper source',
+          '{"kind":"environment_prepare","temporary":"secrets/.pending"}',
+        ],
+        options: {
+          stdin: 'DEVNULL',
+          stdout: 'DEVNULL',
+          stderr: 'DEVNULL',
+          check: true,
+        },
+      },
+    ],
   })
 })

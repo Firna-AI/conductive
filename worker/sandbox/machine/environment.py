@@ -25,7 +25,7 @@ def ensure_memory(path):
                        stderr=subprocess.DEVNULL)
 
 
-def create_temporary(temporary, directory, owner, memory):
+def prepare(temporary, directory="/run/ascii-secrets", owner="user", memory=True):
     if memory:
         ensure_memory(directory)
     else:
@@ -39,18 +39,8 @@ def create_temporary(temporary, directory, owner, memory):
     try:
         if os.geteuid() == 0:
             os.fchown(descriptor, identity.pw_uid, identity.pw_gid)
-    except BaseException:
-        try:
-            os.close(descriptor)
-        finally:
-            with suppress(FileNotFoundError):
-                os.unlink(temporary)
-        raise
-    return descriptor
-
-
-def prepare(temporary, directory="/run/ascii-secrets", owner="user", memory=True):
-    os.close(create_temporary(temporary, directory, owner, memory))
+    finally:
+        os.close(descriptor)
 
 
 def ingress_metadata(path, identity, memory=True, preserve=False):
@@ -91,14 +81,29 @@ def commit(temporary, directory="/run/ascii-secrets", ingress_path=None,
     os.replace(temporary, os.path.join(directory, "env.sh"))
 
 
-def write(temporary, size, source, ingress_path, identity,
-          directory="/run/ascii-secrets", owner="user", memory=True):
+# environment_write runs as the machine's user and reads the values from its
+# standard input. Each root step gets no input, because a sudo policy can
+# record the input of a root command.
+def elevate(helper, config):
+    subprocess.run(
+        ["sudo", "-n", "/usr/bin/python3", "-c", helper,
+         json.dumps(config, separators=(",", ":"))],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, check=True,
+    )
+
+
+def write(config, source):
+    size = config["sizeBytes"]
     data = source.read(size + 1)
     if len(data) != size:
         raise ValueError("The input size does not match.")
 
-    descriptor = create_temporary(temporary, directory, owner, memory)
+    temporary = config["temporary"]
+    helper = config["helper"]
+    elevate(helper, {"kind": "environment_prepare", "temporary": temporary})
     try:
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW)
         try:
             view = memoryview(data)
             while view:
@@ -106,10 +111,15 @@ def write(temporary, size, source, ingress_path, identity,
             os.fsync(descriptor)
         finally:
             os.close(descriptor)
-        commit(temporary, directory, ingress_path, identity, memory)
+        elevate(helper, {
+            "kind": "environment_commit",
+            "temporary": temporary,
+            "ingressPath": config["ingressPath"],
+            "ingress": config["ingress"],
+        })
     except BaseException:
-        with suppress(FileNotFoundError):
-            os.unlink(temporary)
+        with suppress(Exception):
+            elevate(helper, {"kind": "environment_cleanup", "temporary": temporary})
         raise
 
 
@@ -124,8 +134,7 @@ def main(config):
         commit(temporary, ingress_path=config["ingressPath"],
                identity=config["ingress"])
     elif config["kind"] == "environment_write":
-        write(temporary, config["sizeBytes"], sys.stdin.buffer,
-              config["ingressPath"], config["ingress"])
+        write(config, sys.stdin.buffer)
     elif config["kind"] == "environment_cleanup":
         if os.path.exists(temporary):
             os.unlink(temporary)

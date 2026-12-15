@@ -1,0 +1,38 @@
+# A refused setup step marks a made machine rejected
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-one-instabox-environment-alo4`, review round 1, outside its scope.
+- **Location:** `worker/lifecycle/resource-intents.ts:119-133`, `worker/lifecycle/computer-ledger.ts:50` and `:107-124`, `worker/sandbox/instabox/allocation.ts:96-105` and `:115-126`, `worker/sandbox/instabox/environment.ts:35-36`, `worker/sandbox/e2b/client.ts:57-59`, `worker/operator/computer-data.ts:30-31`, `worker/data/archived-computer.ts:12-13`.
+- **Reason:** The behaviour was on `main` before that branch, which kept the same refusal of an env file over 1 MiB.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Computer ledger:** the D1 table `computer_ledger`, with one row for each create request of a cloud computer. A row holds the sandbox ID after the create, and the flag `create_rejected`.
+  - **Setup step:** a provider call that a create makes after the machine exists. On Instabox they are the disk growth and the env write. On E2B it is the env write.
+- **Background:**
+  - An Instabox create makes the machine, waits until it is ready, grows its disk with a `PATCH` at `worker/sandbox/instabox/allocation.ts:96-105`, and writes the env file at `:125`. An E2B create writes the env file after the create, at `worker/sandbox/e2b/client.ts:57-59`.
+  - Such a setup step can refuse with a provider error. For example, the Instabox env write refuses an env file over 1 MiB with `ProviderError('invalid_request', 400)` before its guest call, at `worker/sandbox/instabox/environment.ts:35-36`. By then the machine exists.
+  - On the first dispatch of a create, `createSandboxResource` marks the ledger row `create_rejected = 1` for the error kinds `unauthorized`, `forbidden`, `payment_required`, `not_found`, and `invalid_request`, at `worker/lifecycle/resource-intents.ts:119-133`. `rejectComputerIntent` changes only a row with no sandbox ID.
+  - Two readers skip a rejected row. The operator lookup of the computers of an org or a user, for a suspension, at `worker/operator/computer-data.ts:30-31`. And the archived computer state, which gives an archived workspace the state `unknown`, at `worker/data/archived-computer.ts:12-13`. The app then says that its cloud computer is deleted.
+  - Until the start time limit, `worker/lifecycle/start-failure.ts:138-157` replays the create. Each replay clears the flag at `worker/lifecycle/computer-ledger.ts:50`, meets the same refusal, and sets the flag again.
+  - After the time limit, the deferred allocation cleanup finds the machine by its unique name. `attachComputer` then sets the sandbox ID and `create_rejected = 0`, at `worker/lifecycle/computer-ledger.ts:107`, and the cleanup deletes the machine.
+- **Problem:** Between a refused setup step and that cleanup, the ledger says that the create made no machine, while the machine runs.
+- **Impact if no action:** A suspension of the org or the user in that time does not see the machine, and an archived workspace says that its cloud computer is deleted, until the cleanup deletes the machine.
+- **Root question:** How does the ledger keep each machine that a create made, also when a later setup step of the create refuses?
+- **Options:**
+  - **A.** Check the size of the env file before the Instabox create dispatches, and refuse with the same `invalid_request` error. It must build the env bytes before `dispatchCreate`, at `worker/sandbox/instabox/allocation.ts:115`, in the same way as `worker/sandbox/machine/environment.ts:59-62`. No machine then exists. It covers only the 1 MiB case. Effort: Small.
+  - **B.** Give each refusal of a setup step the kind `unavailable`, so the ledger row stays open until the cleanup attaches the machine. The start then retries the create for up to 10 minutes, and each retry meets the same refusal. The start reports a provider failure instead of a bad request. Effort: Small.
+  - **C.** Mark a ledger row rejected only for a refusal of the create request itself, which proves that no machine exists. A refusal of a later setup step then leaves the row open. Effort: Medium.
+  - **D.** On a refusal of a setup step, delete the machine in the create path, then refuse. A failed delete still leaves the machine, so the ledger rule of C is still needed for that case. Effort: Medium.
+- **Left out:** None.
+- **Wider fix:** C. It covers each refusal after a machine exists, on each provider.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/long-org-env-vars-stop-sandbox-starts.md`: the same cause for Instabox, a long org env. Its option C keeps each env entry under 131,072 bytes and the total under 2,097,152 bytes, the Linux limits. The Instabox input limit is 1,048,576 bytes, so an env file can still pass it.
+  - `plans/follow-ups/unresolved-computer-request-ownership.md`: the same code and rule. A ledger request stays until a confirmed delete or a definite refusal.
+  - `plans/follow-ups/archived-computer-unknown-outcome.md`: the `unknown` state that this problem can show.
+  - `plans/follow-ups/archived-computer-cleanup-publication.md`: it describes the `create_rejected` flag and the cleanup states.
+  - `plans/follow-ups/instabox-failed-create-retry.md`: the same file `worker/sandbox/instabox/allocation.ts`, and the replay of a create with the same key.
+- **Recommendation:** C. It keeps the row of each machine that a create made, on each provider. A is the smallest fix for the 1 MiB case alone.
+- **Action:** fix after merge, apply C, because the refusal and the ledger code were on `main` before that branch.

@@ -94,6 +94,7 @@ throws `ProviderAllocationAbsent`.
 ## Commands and files
 
 Exec runs as the machine's user. A root helper runs with `sudo -n`, because the app's user has passwordless sudo.
+Only a helper of the machine's user gets command input, because a sudo policy with input logging records the input of a root command.
 Every command sends `noHistory: true`.
 A guest call first reads the machine. A machine that does not run gives 409, because a command or a file read would wake it.
 
@@ -110,8 +111,12 @@ The route answers the range of an empty file with 200 and no body. A 200 with a 
 The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.
 The client reads that reply as an empty file too. It checks the path only when the reply names one.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
-One root call of the shared [environment helper](../machine/environment.py) writes the env file.
-The helper reads the values from the command input, writes the protected temporary file, and replaces the env file.
+One guest call of the shared [environment helper](../machine/environment.py) writes the env file `/run/ascii-secrets/env.sh`.
+The call runs the `environment_write` step as the machine's user, with the values on its command input.
+The helper checks the size of the input. Then it runs the root `environment_prepare` step, writes the protected temporary file as the user, and runs the root `environment_commit` step.
+After a failure, the helper runs the root `environment_cleanup` step.
+Each root step runs with `sudo -n` and gets no input. So no root command gets the values.
+The config of the call holds the helper source for the root steps.
 One guest call costs about 2 seconds, so the write uses one call.
 The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
 

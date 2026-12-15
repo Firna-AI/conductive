@@ -14,9 +14,8 @@ const INPUT_LIMIT = 1_048_576
 
 /**
  * An input transport: one guest call writes the env file, because each guest
- * call costs about 2 seconds. The root helper reads the env bytes from the
- * command input, so they enter neither the arguments nor the output of a
- * process.
+ * call costs about 2 seconds. The helper reads the env bytes as the machine's
+ * user. It runs the root steps through sudo with no input.
  */
 function environmentTransport(
   context: InstaboxContext,
@@ -35,12 +34,11 @@ function environmentTransport(
     ) {
       if (input.byteLength > INPUT_LIMIT)
         throw new ProviderError('invalid_request', 400)
-      await guest.execute(
+      await guest.executeWithInput(
         source,
         config,
         budget,
         timeoutSeconds,
-        'root',
         new TextDecoder().decode(input),
       )
     },

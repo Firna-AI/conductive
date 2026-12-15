@@ -73,6 +73,30 @@ sudoers file only grants passwordless sudo, in
 launcher. A live Instabox check proves it on the template. That check needs
 the `instabox` key, the base snapshot ID, and a real machine.
 
+Design call, 15 December 2026, mine, after review finding 1. It replaces
+the calls above about a root `environment_write` that reads the input,
+writes through its own descriptor, and removes its own temporary file, the
+call about `create_temporary`, and the assumption above:
+
+- The one guest call runs the shared helper as the machine's user, not as
+  root. The helper reads the values from its command input and checks
+  their size. It runs the existing root `environment_prepare` step through
+  `sudo -n` with no input. It writes the protected temporary file as the
+  user, as `file-input.py` did. It runs the root `environment_commit` step
+  in the same way. After a failure it runs the root `environment_cleanup`
+  step. `prepare` keeps its code from `main`.
+- `InstaboxGuest` gives command input only to a helper of the machine's
+  user, so no caller can give input to a root helper.
+- Reason: a sudo policy with input logging records the input of a root
+  command. The template or an org install script can turn it on. So a
+  root reader could put the values in a log. Now root never gets the
+  values, and the steps are those of the three calls. Cal's decision chose
+  one guest call with the values on its input, and this keeps it.
+- The root steps need the helper source, so the config of the call holds
+  it. The call then sends the source twice, about 5 KB more. A launcher
+  global was rejected, because it ties the shared helper to the Instabox
+  launcher.
+
 Contract owners:
 
 - [Startup script and env vars](../docs/protocol/startup-script-and-env-vars.md#env-vars).
@@ -135,12 +159,24 @@ Depends on: every other milestone
 
 - [x] Run the targeted tests and the complete gate named in `CLAUDE.md`.
       Evidence: `.context/instabox-env-one-call/gate-1.log`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Commit with Conventional Commits and push the branch. Commit
+      `70a487a44`.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+  - [x] Finding 1, option E: one guest call as the user, with the root
+        steps through `sudo -n` and no input. Split `InstaboxGuest.execute`.
+  - [x] Finding 2, option A: a runtime test of the real `main` entry
+        point, with the root steps redirected to the test folder.
+  - [x] Update the READMEs for the new flow. Run the root smoke test again.
+        Evidence: `.context/instabox-env-one-call/root-smoke-final.log`.
+  - [x] Record the follow-up items: the wider fix of finding 2, the helper
+        that exits 0 for an unknown kind, and the 400 of a guest setup
+        that marks an allocated machine as rejected. Run the fresh check
+        of new items. Report:
+        `.context/instabox-env-one-call/follow-up-items-check.md`.
 - [ ] When #748 merged into `main` before this pull request, merge `main`
       and delete `plans/follow-ups/instabox-env-write-three-calls.md`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
@@ -155,5 +191,7 @@ Depends on: every other milestone
 
 - [ ] Run the Instabox live check of `image/instabox/live-check.md` with
       the merged code. Its `environment` and `coldCycle` steps must pass.
-      This proves that `sudo` on the template passes the input and that the
-      env file keeps mode 0600 and the owner of UID 1000.
+      This proves that the user's call runs the root steps through
+      `sudo -n` on the template, and that the env file keeps mode 0600 and
+      the owner of UID 1000. Follow-up item:
+      `plans/follow-ups/instabox-env-one-call-live-check.md`.
