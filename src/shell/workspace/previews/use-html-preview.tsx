@@ -60,10 +60,10 @@ type OpenFailure = Extract<HtmlPageView, { kind: 'failed' | 'older-software' }>
  * period is a show.
  *
  * While the cloud computer does not run, the hook builds no page from the
- * files preview record, which a Restart keeps. A tab keeps only the page
- * that it shows when Starting begins, and only while that show runs. Each
- * other tab, and a tab whose show ends, shows the state of the cloud
- * computer. Reload is then a show, and Open hides.
+ * files preview record, which the automatic restart keeps. A tab keeps
+ * only the page that it shows when Starting begins, and only while that
+ * show runs. Each other tab, and a tab whose show ends, shows the state of
+ * the cloud computer. Reload is then a show, and Open hides.
  *
  * The tab keeps the page that it showed after its files preview ends, such
  * as while the cloud computer stops, until a new files preview or a failed
@@ -231,10 +231,10 @@ export function useHtmlPreview(
       : labelName(tabLabel(snapshot, path, 'file'))
   const version =
     path === null || snapshot === null ? '' : versionOf(snapshot, path)
-  // While the cloud computer does not run, a Restart keeps the files
-  // preview record, but the hook builds no page from it. A tab keeps only
-  // the page that it shows, while that show runs, so each other tab shows
-  // the state of the cloud computer.
+  // While the cloud computer does not run, the automatic restart keeps the
+  // files preview record, but the hook builds no page from it. A tab keeps
+  // only the page that it shows, while that show runs, so each other tab
+  // shows the state of the cloud computer.
   const live: FramedPage | null =
     path !== null && preview !== null && ready
       ? { path, name, preview, version }

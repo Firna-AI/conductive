@@ -131,8 +131,8 @@ change can move the shared parts to the app's shared components.
   moves the address, as
   [the tools part](../shell/workspace/tools-part.md) says.
   Keep the object stable while it names the same terminals.
-- `links` is optional. It gives the app origin with the page check of the
-  router, and the `open` of each `TerminalLink`: a local address with its
+- `links` is optional. It gives the app origin with the reader of the
+  page of the app of an address, and the `open` of each `TerminalLink`: a local address with its
   port, an app page, or a web link. Without it, no link opens and no hint
   shows. The workspace screen gives it, as
   [the tools part](../shell/workspace/tools-part.md)

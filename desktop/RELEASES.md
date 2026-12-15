@@ -98,11 +98,14 @@ It takes the file names from `latest-mac.yml` and from the signed files, so it h
 `desktop/scripts/verify-release-tag.ts` checks the release tag.
 
 The Linux release jobs run on the GitHub-hosted `ubuntu-24.04` runner.
-The signing jobs and the Apple silicon Mac checks run on the [Blacksmith](https://docs.blacksmith.sh/blacksmith-runners/overview) runner `blacksmith-6vcpu-macos-15`.
-Blacksmith has no Intel Macs, so the Intel Mac checks use the GitHub-hosted `macos-15-intel` runner.
-The Blacksmith GitHub App must have access to this repository.
-Without it, the Blacksmith jobs wait in the queue and never start.
-To change the size of a Mac runner, change the `blacksmith-` label in the workflow file.
+The signing jobs and the Apple silicon Mac checks run on the [InstaBox CI](https://instabox.sh/docs/ci.md) runner `instabox-macos`, a macOS VM with 6 vCPUs and 8 GiB of memory.
+InstaBox has no Intel Macs, so the Intel Mac checks use the GitHub-hosted `macos-15-intel` runner.
+The InstaBox Mac image has no Google Chrome, so the Mac checks and the arm64 signing job install it before the Electron specs, which launch it.
+The InstaBox GitHub App must have access to this repository, and the InstaBox workspace must be on a paid plan.
+Without the app, the InstaBox jobs wait in the queue and never start.
+On the Free plan, InstaBox refuses macOS jobs, and GitHub shows them as queued.
+Run `instabox ci`, or open the **CI** page of the InstaBox dashboard, to see why a job waits or was refused.
+To use a whole Mac with 12 vCPUs and 16 GiB, change the label in the workflow file to `instabox-macos-large`.
 
 A release happens in these steps:
 
@@ -126,7 +129,7 @@ A release happens in these steps:
 
 The publish job uploads the two ZIP files, their block maps, the two DMG files, and `latest-mac.yml`.
 Each signed release names its DMGs `Conductive-mac-arm64.dmg` and `Conductive-mac-x64.dmg`, without the version.
-`desktop/scripts/release.ts` builds a DMG-only electron-builder override from `macDmgNames` in [the shared brand module](../docs/mockups/src/brand.ts).
+`desktop/scripts/release.ts` builds a DMG-only electron-builder override from `macDmgNames` in [the shared brand module](../src/shared/brand.ts).
 The ZIP files and their block maps keep the versioned names from `artifactName` in `electron-builder.yml`.
 `latest-mac.yml` keeps its name.
 Ad-hoc packages also keep the names from `artifactName`.
@@ -214,7 +217,7 @@ After that, the app updates itself.
 ## Updates
 
 electron-updater reads the GitHub releases of `Firna-AI/conductive`.
-The [shared brand file](../docs/mockups/src/brand.ts) holds that name for the update feed, the publish step, and the site's download links.
+The [shared brand file](../src/shared/brand.ts) holds that name for the update feed, the publish step, and the site's download links.
 The `publish` block of `electron-builder.yml` repeats it.
 Releases up to `v0.8.0` read the old name of the repository, `Firna-AI/remote-code`.
 GitHub redirects the old name to the new one.

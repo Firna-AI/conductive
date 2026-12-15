@@ -186,3 +186,74 @@ it('saves skills links as names, preserves other text, removes an empty setting,
   ).toBe(1)
   expect(fixture.github.requests).toEqual([])
 })
+
+it('saves a rules path with its repository and keeps it across older saves of the same repository', async () => {
+  const runtime = (fixture = await createOuterRuntime(bundle))
+  const path = orgSettingsPaths.settings(OUTER_ORG)
+  const save = async (body: unknown, cookie?: string) =>
+    runtime.request(path, {
+      method: 'PATCH',
+      headers: cookie === undefined ? undefined : { Cookie: cookie },
+      body: JSON.stringify(body),
+    })
+  expect(await (await runtime.request(path)).json()).toMatchObject({
+    settings: { skillsRulesFile: '' },
+  })
+  const first = await save({
+    skillsRepository: 'Owner/Skills',
+    skillsRulesFile: ' \n./global/Agent Rules.md\t ',
+  })
+  expect(first.status).toBe(200)
+  expect(await first.json()).toMatchObject({
+    settings: { skillsRulesFile: 'global/Agent Rules.md' },
+  })
+
+  const denied = await save(
+    { skillsRulesFile: 'member.md' },
+    runtime.cookies.memberCookie,
+  )
+  expect(denied.status).toBe(403)
+  expect(await denied.json()).toMatchObject({
+    error: { code: 'admin_required' },
+  })
+  const memberRead = await runtime.request(path, {
+    headers: { Cookie: runtime.cookies.memberCookie },
+  })
+  expect(await memberRead.json()).toMatchObject({
+    settings: { skillsRulesFile: 'global/Agent Rules.md' },
+  })
+
+  for (const [body, skillsRepository, skillsRulesFile] of [
+    [{ startupScript: 'echo start' }, 'Owner/Skills', 'global/Agent Rules.md'],
+    [
+      { skillsRepository: ' https://github.com/owner/SKILLS.git ' },
+      'owner/SKILLS',
+      'global/Agent Rules.md',
+    ],
+    [
+      {
+        skillsRepository: 'other/skills',
+        skillsRulesFile: 'global/Agent Rules.md',
+      },
+      'other/skills',
+      'global/Agent Rules.md',
+    ],
+    [{ skillsRepository: 'Owner/Skills' }, 'Owner/Skills', ''],
+    [{ skillsRulesFile: '../outside.md' }, 'Owner/Skills', '../outside.md'],
+    [{ skillsRulesFile: ' \n' }, 'Owner/Skills', ''],
+    [{ skillsRulesFile: 'Rules.md' }, 'Owner/Skills', 'Rules.md'],
+    [{ skillsRepository: '', skillsRulesFile: 'Rules.md' }, '', ''],
+  ] as const) {
+    const saved = await save(body)
+    expect(saved.status).toBe(200)
+    expect(await saved.json()).toMatchObject({
+      settings: { skillsRepository, skillsRulesFile },
+    })
+  }
+  const invalid = await save({ skillsRulesFile: 123 })
+  expect(invalid.status).toBe(400)
+  expect(await invalid.json()).toMatchObject({
+    error: { code: 'invalid_input' },
+  })
+  expect(runtime.github.requests).toEqual([])
+})

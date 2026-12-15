@@ -11,7 +11,7 @@ use crate::call::{Call, Name};
 use crate::cli_parse;
 use crate::client::{Client, Configuration, Dispatch};
 use crate::environment::Environment;
-use crate::error::{Error, ErrorResultExt, Result};
+use crate::error::{Error, ErrorResultExt, InputError, Result};
 use crate::input;
 use crate::lazy_client::EnvironmentClient;
 use crate::mcp::{Mcp, Server};
@@ -95,6 +95,13 @@ impl ToolProgram {
     }
 
     async fn command(&self, args: &[String]) -> Result<u8> {
+        if args
+            .get(..2)
+            .is_some_and(|args| args == ["images", "generate"])
+            && !self.client.image_tool_enabled()
+        {
+            return Err(Error::Input(InputError::ImageLogin));
+        }
         if args.first().is_some_and(|group| group == "services") {
             let services = self.services.as_ref().ok_or(Error::Services)?;
             let reply = services.cli(args, &self.runtime.request_id()).await?;

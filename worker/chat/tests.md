@@ -5,6 +5,7 @@ Their fixtures start an upload, write native or Node-compatible R2 parts, and co
 They cover exact bytes, ownership, expiry races, the shared copy owner and proof, path extensions, and Stop during a held transfer.
 `attachment-first-message.test.ts` admits a first-message file before a computer exists.
 It also covers the first-message file of a removed workspace: a new attempt can claim it, and it expires at its upload deadline.
+`attachment-pictures.test.ts`, `attachment-picture-cleanup.test.ts`, and a first-message case check the stored pictures of attached images, as [Stored chat pictures](pictures.md#verification) says.
 `attachment.test-support.ts` supplies the shared fixture and explicit fake preparation seams.
 `delivery-order.test.ts` holds a copy during a running turn.
 It checks that the later messages of that turn keep their order, and that Stop and another session do not wait.
@@ -28,11 +29,13 @@ It also checks that a restart sends the stored interrupts again, and that each l
 `integration/attachment-raw.test.ts` checks native fixed-length R2 writes, raw metadata and ownership, interrupted transfers, and desktop admission.
 `integration/attachment-cleanup.test.ts` runs the production scheduled handler through `/__test/scheduled`, with the native workspace object, D1, and R2.
 An expired claim without an accepted message loses its record and its object. An accepted file keeps both.
-`integration/failed-first-start-retry.test.ts` keeps the first-message file of a failed first start through the native `expireChatAttachment` RPC, a restart, and Try again in the same workspace. After the good first start of the retry, it runs the transferred-bytes sweep and checks that the stored copy is gone while the record stays.
+`integration/failed-first-start-retry.test.ts` keeps the first-message file of a failed first start through the native `expireChatAttachment` RPC, a restart, and Try again in the same workspace. After the good first start of the retry, it runs the transferred-bytes sweep and checks that the upload is gone while the record stays.
 Try again copies its exact bytes once, as [Outer Worker tests](integration/outer-worker-tests.md) says.
 The HTTP and security raw-upload tests check shared route budgets and admission before body reads.
 `attachment-multipart-storage.test.ts` checks membership and suspension changes during completion before publication.
 `integration/attachment-multipart-start.test.ts` checks the 1 GB declared-size limit before storage starts.
+The `picture-*.test.ts` files check the store of chat pictures, its read route, and its deletion with local D1 and R2, as [Stored chat pictures](pictures.md#verification) says.
+`answer-pictures.test.ts` checks the copies of agent pictures with local D1 and R2 and the real broker of runner file reads. `integration/answer-pictures.test.ts` checks them in the native workspace object, as [Stored chat pictures](pictures.md#verification) says.
 
 This guide belongs to the [chat backend](README.md). Run the tests from
 the repository root:
@@ -86,7 +89,12 @@ npm run typecheck
 - `native-store.test-support.ts` gives direct storage tests the native records of a production object.
   Pure storage owners can run locally over that native storage.
   `history-session-pages.test.ts` reads session pages of `HistoryPages` there with small limits, and checks where each limit ends a page.
-  `browser-subscription.test.ts` replays a tab there with a small budget of multibyte events. Its two cases use up the UTF-8 byte budget inside the short second page and at the last event of the full first page. Each checks the pages, one close, and that a tab after the last event gets the rest. A refused tab gets no page, one close, and no unhandled rejection.
+  `browser-subscription.test.ts` seeds multibyte events there in batches and replays them to a tab. Its two cases use up the UTF-8 byte budget inside the short second page, after a first page that reaches 4 MiB, and at the last event of a full storage list. Each checks the pages, one close, and that a tab after the last event gets the rest. A refused tab gets no page, one close, and no unhandled rejection.
+  The same file checks the byte budget for the complete changes event an older tab receives. It checks that a damaged changes list leaves the older tab connected and its replay continues.
+  `history-forward-limits.test.ts` also seeds native records in batches. It checks the exact 4 MiB limit with an emoji that crosses a storage chunk boundary.
+  `history-changes.test.ts` checks stored history, the newest changes key, and the old list's chunks after faults on both sides of commit and an eviction.
+  It also checks both commit boundaries when a delta replaces a delta and when a full list replaces both. It checks that an unknown chunked file event stays readable.
+  `historyMemory()` stages records for native storage seeds as `ChatData`.
 - `outputFixture` in `runner-output.test-support.ts` seeds an encrypted environment capture in D1 and starts a turn.
   `runner-output-durability.test.ts` fails the native commit of held text.
   It retries on the live object, then checks eviction, replay, and a gap.
@@ -215,6 +223,12 @@ npm run typecheck
   that a failed second page closes the socket, removes the tab, and logs
   one `unexpected_error`. A third case checks that an invalid cursor gets
   `400 invalid_input`.
+- `browser-native-check.test.ts` opens a real tab socket that asks for
+  checks. One case checks the answer before the history, that the object
+  sets no automatic answer, and the answer to a check frame after a sleep.
+  The `inspect` control gives the automatic answer of the object. A second
+  case moves the fixture clock past the grant and checks that the check
+  frame closes the socket with no answer.
 - `browser-native-access.test.ts` checks the tab access clocks through
   member fences and a wake, expiry while access and lifecycle work wait,
   and expiry with failed lifecycle reads and writes. `closeBrowserPeers`

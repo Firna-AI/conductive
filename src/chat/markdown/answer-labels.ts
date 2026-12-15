@@ -50,6 +50,21 @@ export function labelParts(nodes: readonly InlineNode[]): AnswerPart[] {
 }
 
 /**
+ * The parts of a label as plain text, such as the alternative text of a
+ * picture: the words without their marks, with a space for each line
+ * break, as the file preview shows alt text.
+ */
+export function plainLabel(parts: readonly AnswerPart[]): string {
+  return parts
+    .map((part) => {
+      if (part.kind === 'text' || part.kind === 'code') return part.text
+      if (part.kind === 'mark') return plainLabel(part.parts)
+      return part.kind === 'break' ? ' ' : ''
+    })
+    .join('')
+}
+
+/**
  * The words of a web link: its label, or its address in the readable form
  * when the label reads as an address or shows nothing, so a label cannot
  * hide where its link leads.

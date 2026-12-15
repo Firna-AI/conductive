@@ -12,15 +12,23 @@ export function continueStagingDirectory(id: string): string {
   return `/tmp/conductive-continue/${encodeURIComponent(id)}/source.git`
 }
 
-/** Only this isolated repository reads the member credential. Nothing logs its output. */
+/** The staged fetch uses the member credential and suppresses Git output. The move imports staged objects. */
 export function continueFetchCommand(
-  job: Pick<ContinueJob, 'id' | 'fetchId' | 'baseBranch' | 'binding'>,
+  job: Pick<
+    ContinueJob,
+    'id' | 'fetchId' | 'baseBranch' | 'binding' | 'directory' | 'localCommits'
+  >,
+  reuseTimeoutSeconds?: number,
 ): string {
   return baseChangeFetchCommand({
     stage: continueStagingDirectory(job.id),
     fetchId: job.fetchId,
     baseBranch: job.baseBranch,
     fullName: job.binding.fullName,
+    reuseTimeoutSeconds,
+    localObjects: job.localCommits
+      ? { directory: job.directory, commits: job.localCommits }
+      : undefined,
   })
 }
 

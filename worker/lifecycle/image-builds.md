@@ -12,7 +12,7 @@ files of the image code.
 
 - An ordinary build sandbox starts from the current org image. A first build uses a
   matching ready software image, or a new default sandbox without one.
-  A hidden switch build uses the same first-build path on its target
+  A switch build uses the same first-build path on its target
   account. It never starts from an older image of the org there.
   Its env holds only the folder variables.
 - Risk: a program with root access that an earlier install left in that
@@ -44,7 +44,7 @@ Suspended orgs get no disk retention restart, including after an owner change.
 
 `startImageBuild` in [`image-builds.ts`](image-builds.ts) records a build or
 refresh for an org admin and returns its ID. A request during a job gets
-its ID and schedules it again. During a hidden switch build, it records
+its ID and schedules it again. During a switch build, it records
 a waiting member build instead. [Provider switches](provider-switches.md)
 gives the queue, execution deadline, and input capture. Each alarm advances the job one step with
 `advanceBuildStep` in [`image-build-steps.ts`](image-build-steps.ts).
@@ -53,6 +53,14 @@ The software release includes the workspace CLI and MCP server.
 Builds need no separate tool source installation.
 D1 stores the step, output offsets, and log. Each row holds at most
 256 KiB of UTF-8 text, split between complete characters.
+
+Each step after the allocation, except the publish step, reads the build
+sandbox before its work. A broken sandbox fails the build. A sandbox that
+starts or stops makes the build wait. A save can stop the sandbox, so a
+stopped sandbox fails the build only before the save begins. The save
+begins when the snapshot step writes the snapshot name of the build, before
+its first save request. Only a running sandbox gets a new auto-stop
+deadline.
 
 `createShellOrg` in [`feature-org.ts`](../app-api/feature-org.ts) starts the
 first build after it saves the org and its repositories. A new build whose
@@ -77,18 +85,42 @@ settings. A successful build or refresh also gets an added build when its
 repositories lack a chosen repository and the newest build succeeded.
 Its `cleanup-build` phase keeps that work through coordinator
 reconstruction. `cleanupBuild` in [`build-execution.ts`](build-execution.ts)
-finishes resource cleanup before `startAddedImageBuild` in
+finishes resource cleanup before `startFollowingBuild` in
 [`first-image-build.ts`](first-image-build.ts) starts the added build.
 The added build uses the first admin who is not suspended. A failed start
 keeps the published image and writes one fixed warning. A failed build
 starts no added build. A refresh after a failed build gets none either.
 
+Build computer, Try again, and Done pass `requested: true` to `startImageBuild`.
+During a refresh, `requestBuildAfterRefresh` in
+[`build-request.ts`](build-request.ts) saves the admin in
+`image_build_jobs.requested_build_user_id`, only while the refresh runs.
+When the refresh ended after the first read, the click starts the build at
+once. `startFollowingBuild` in [`first-image-build.ts`](first-image-build.ts)
+runs where a job becomes `done`: at the end of `cleanupBuild`, and in the
+failure path without a provider. It takes the request once and starts the
+build for that admin, else the added build. A failed start writes the
+`requested_image_build_start_failed` warning. A new build that is not a
+switch build clears each saved request of the org in its insert batch, in
+`insertBuild` of [`build-admission-data.ts`](build-admission-data.ts), so a
+refresh that ends later starts no second build. The build readers return
+`buildRequested: true` for a running refresh with a request.
+
+A job that fails while the image coordinator advances it writes the
+`image_build_failed` warning, in `handleImageBuildFailure` of
+[`image-build-failure.ts`](image-build-failure.ts). Other paths that fail a
+build, such as a job that could not be scheduled, write none. When the job fails
+in the `sources` phase, the warning adds `sourceStep`, the fixed step of the
+repository load that failed, and `githubStatus`, the HTTP status of a GitHub
+reply that was not OK, or null. [`image-sources/failure.ts`](image-sources/failure.ts)
+gives the steps. A step that the code does not know gives `unknown`. The
+warning holds no token, no repository name, and no response text.
+
 `readBuildHistory` in [`build-data.ts`](build-data.ts) returns
-`BuildsResponse.changes` with the build history. It excludes operator
-switch builds. A hidden published image points the member reply at the
-newest visible successful build. A normal published pointer stays unchanged.
-`readBuildSnapshot` excludes hidden rows from both its header and its log
-query, so direct reads and streams expose neither a hidden build nor its log. `readBuildChanges` in
+`BuildsResponse.changes` with the build history. The history includes
+operator switch builds, and `currentImageBuildId` is the published image
+pointer. `readBuildSnapshot` reads any build of the org, so direct reads
+and streams give a switch build and its log as any build. `readBuildChanges` in
 [`build-changes-data.ts`](build-changes-data.ts) compares the raw saved
 install script with the newest successful build's script in the requested
 provider account. Before that account's first image, it uses the newest
@@ -161,6 +193,31 @@ step saved.
   `withImageSourceCleanup(env, fetch, hooks)` from `image-sources/members.ts`,
   as the [source loader](repository-layout.md#the-source-loader) says.
 
+## Free storage
+
+The save step of each build and refresh measures the free storage of the
+image, as [The org image](../../docs/protocol/org-image.md#the-org-image)
+requires. While the job has no snapshot name, `measureImageStorage` in
+[`image-storage.ts`](image-storage.ts) runs `df` on the disk that holds
+the home folder after the command journals are removed. `homeDiskPath` in
+[`accounts.ts`](../sandbox/accounts.ts) names it: `/` on Boat and E2B, and
+the grown `/data` disk on Instabox. On Boat, the root file system is
+available before the home folder restore ends. Build sandboxes get no disk
+line variable or hold.
+`saveImageStorage` writes the raw "Size", "Avail", and "Used" bytes to
+`image_builds.storage_total_bytes`, `storage_free_bytes`, and
+`storage_root_used_bytes`. A repeat of the step writes the same columns
+again. A failed or unreadable `df` records the `image_storage_unmeasured`
+warning and the image save continues.
+
+Build history, details, and log streams show storage only for good builds
+of the org's current provider account. For an account with a disk line,
+`readBuildStorage` uses the full current line as the total. It subtracts
+the measured used bytes from the line to get free space, with a minimum
+of zero. It returns null for both fields when the row has no root usage
+measurement. An account without a disk line uses the saved size and
+available bytes.
+
 ## Step records
 
 Each build and refresh writes the job step records of
@@ -232,9 +289,15 @@ A daily refresh sets the saved daily deadline 24 hours after its start.
 [`org-image-refresh-data.ts`](org-image-refresh-data.ts) is true when the
 published image holds a repository name or default branch that differs from
 the saved one, and the newest build succeeded. `readImageSchedule` then makes
-the next alarm due at once, and `runImageAlarm` and `refreshImagesForPush`
-start a build in place of a refresh. So a build follows each job or failed
-start that leaves old values in the image. The check reads no GitHub data,
+the next alarm due at once, and `admitImageBuild` starts a build in place of
+each refresh, also one that an admin starts. So a build follows each job or
+failed start that leaves old values in the image.
+In every other case, a refresh captures the repositories of the published
+image with their saved name and default branch, read by repository ID in
+`repositoriesWithSavedValues` of [`settings-data.ts`](settings-data.ts). It
+keeps the folders of the image. So a refresh after a rename or a move works
+also while the newest build failed, and the next build moves the folder. A
+switch build captures its repositories the same way. The check reads no GitHub data,
 so it cannot find a change whose webhook never saved it.
 `wakeImagesForRepositoryChange` in
 [`repository-change-builds.ts`](repository-change-builds.ts) wakes the

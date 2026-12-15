@@ -116,7 +116,8 @@ export function updateWorkspace(
 /**
  * Archive stops the cloud computer at once, with no check, and keeps it for
  * the 14 days of Restore. A failed first start has no cloud computer to
- * keep. A repeat changes nothing. The chat stays read-only.
+ * keep. A repeat changes nothing. The chat stays read-only. As on the
+ * Worker, the stop is cold, so the resume after a Restore boots cold.
  */
 export function archiveWorkspace(
   backend: DevBackend,
@@ -128,6 +129,8 @@ export function archiveWorkspace(
     const saved = org.starts.get(workspaceId)?.start ?? null
     const first = failedFirstStart(current, saved)
     cancelStart(org, workspaceId)
+    org.memory.delete(workspaceId)
+    backend.endPrograms(workspaceId)
     org.starts.set(workspaceId, { start: null, error: null })
     const at = backend.now()
     changeWorkspace(backend, org, {

@@ -120,6 +120,8 @@ describe('the steps of Get started', () => {
       completedAt: FAKE_TIME - 582_000,
       durationMs: 138_000,
       error: 'The cloud computer image could not build.',
+      storageTotalBytes: null,
+      storageFreeBytes: null,
     }
     const started: ImageBuild = {
       ...failed,
@@ -261,7 +263,7 @@ describe('the steps of Get started', () => {
       sent: await bodiesOf(server, 'PUT', agentLoginPath('claude')),
       claude: textOf(listItems(view.innerHTML, 'Agents')[0]),
       share: (view.textContent ?? '').includes(
-        'Let other members use this login',
+        "Let other members' messages use this login",
       ),
     }).toEqual({
       sent: [

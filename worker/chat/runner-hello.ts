@@ -23,6 +23,7 @@ export async function acceptRunnerHello(
     repairs: RepairDelivery
     moves: RepositoryMoves
     services: WorkspaceServices
+    changesDeltas: boolean
     publisher(workspaceId: string): ChatCallbackPublisher
   },
 ): Promise<boolean> {
@@ -40,6 +41,8 @@ export async function acceptRunnerHello(
   active.state.loginKinds = message.loginKinds
   active.state.repositoryFolder = message.repositoryFolder
   active.state.fileServer = message.fileServer
+  active.state.skillReads = message.skillReads
+  active.state.capabilityNotices = message.capabilityNotices
   await context.services.negotiate(active, message.services === true)
   active.state.ready =
     welcome.savedReady &&
@@ -53,6 +56,9 @@ export async function acceptRunnerHello(
     streamId: message.streamId,
     confirmedThrough: welcome.cursor,
     ...(active.state.services === true ? { services: true } : {}),
+    ...(context.changesDeltas && message.changesDeltas === true
+      ? { changesDeltas: true }
+      : {}),
     ...(message.completeToolDetails === true
       ? { completeToolDetails: true }
       : {}),

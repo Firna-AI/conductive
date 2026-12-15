@@ -1,5 +1,4 @@
 import type { SchemaProps } from '@mokly/mokly'
-import { pictureReads } from '../components/chat/chatPictures'
 import { foldStates } from '../components/chat/WorkFold'
 import { fileLists, treeStates } from '../components/files/FilesPanel'
 import { paletteViews } from '../components/palette/paletteViews'
@@ -7,7 +6,7 @@ import { previewStates } from '../components/tools/PortPreview'
 import { toolKeys } from '../components/workspace/tools'
 import { conversationKeys } from '../fixtures/conversationKeys'
 import { pathStates } from '../fixtures/maskedFiles'
-import { bannerStates } from '../fixtures/pullRequests'
+import { bannerStates } from '../../../../src/ui/components/workspace/barModel'
 import { runWorkspaceKeys } from '../fixtures/runWorkspaces'
 import { startErrorKeys } from '../fixtures/starting'
 import { terminalStates } from '../fixtures/terminals'
@@ -30,6 +29,7 @@ import {
   layoutStateKeys,
   layoutStateProperties,
 } from './layoutState'
+import { listsStateProperties } from './listsState'
 import { overlayStates } from './overlayStates'
 import {
   rowMenuStateDefaults,
@@ -46,6 +46,8 @@ import {
   serviceStateKeys,
   serviceStateProperties,
 } from './serviceState'
+import { stopStateProperties } from './stopState'
+import { answerPictureStates } from './workspacePictures'
 
 /**
  * The state of the workspace screen. Each catalogue entry of the screen is a
@@ -105,6 +107,7 @@ export const workspaceStateSchema = {
     sandbox: {
       enum: ['ready', 'starting', 'stopped', 'error', 'refused', 'archived'],
     },
+    ...stopStateProperties,
     /**
      * The message that the app saved for a start that failed, which the
      * error state shows: a failure, or the 20-minute limit of a start.
@@ -118,12 +121,10 @@ export const workspaceStateSchema = {
      */
     fold: { enum: foldStates },
     /**
-     * The pictures of the answers while the cloud computer runs (screenshot
-     * decision 2): shown, or the box of each label while the reads run. The
-     * chat reads no picture without a running cloud computer, so each
-     * Markdown image of a picture file then shows as its link.
+     * The pictures of the answers, as `answerPictureStates` says. Without a
+     * running cloud computer, the chat shows their stored pictures.
      */
-    pictures: { enum: pictureReads },
+    pictures: { enum: answerPictureStates },
     banner: { enum: bannerStates },
     /** The list of the files panel: All files, Changes, or Checks. */
     files: { enum: fileLists },
@@ -181,9 +182,9 @@ export const workspaceStateSchema = {
      * update the workspace asks for a fresh full report, and nothing shows.
      * `failed-repair` draws the notices that show when that report is lost
      * too: a file list's under the file lists, and the workspace name's
-     * under the header.
+     * under the header. `changes-repair` draws only the notice of Changes.
      */
-    lostUpdate: { enum: ['none', 'failed-repair'] },
+    lostUpdate: { enum: ['none', 'failed-repair', 'changes-repair'] },
     /**
      * The list of All files: the latest one, or the cloud computer could not
      * read the files. Then All files keeps the list that it saved before,
@@ -191,6 +192,7 @@ export const workspaceStateSchema = {
      * none. The next complete list returns to `latest`.
      */
     tree: { enum: treeStates },
+    ...listsStateProperties,
     /**
      * The paths of the files: plain, or two paths that hold the secret value
      * of an org env var. Each list, tab, and page then shows "[redacted]" in
@@ -275,3 +277,14 @@ export const checksWorkspace: WorkspaceState = {
   tool: 'preview',
   focus: 'files',
 }
+
+/**
+ * The part of the state that each page of the large branch shares: its
+ * limited lists, and the checks of its pull request. So its linked pages
+ * show the same lists and the same checks. No other page sets limited
+ * lists.
+ */
+export const largeBranchState = {
+  lists: 'limited',
+  banner: 'checks-failed',
+} as const satisfies Partial<WorkspaceState>

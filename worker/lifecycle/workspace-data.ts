@@ -9,6 +9,7 @@ import {
 } from '../data/archived-computer'
 import { workspaceNameColumn } from '../data/workspace-name'
 import { presentWorkspace } from '../data/workspace-link'
+import { programsKeptColumn, programsKeptFields } from './memory-data'
 import { requireActiveOrg } from '../data/user-access'
 import type { User } from '../../src/shared/api'
 import type { SendMessageRequest } from '../../src/shared/messages'
@@ -37,7 +38,7 @@ const columns = `w.id, w.number, w.org_id AS orgId, w.repository_id AS repositor
   w.sandbox_id AS sandboxId,
   w.provider_account AS providerAccount, w.state, w.github_summary AS github,
   w.created_at AS createdAt, w.updated_at AS updatedAt, w.archived_at AS archivedAt,
-  ${archivedComputerColumn('w')},
+  ${archivedComputerColumn('w')}, ${programsKeptColumn('w')},
   w.stopped_at AS stoppedAt, w.next_disk_keepalive_at AS nextDiskKeepaliveAt,
   w.task_number AS taskNumber, r.agent, r.model, r.effort, r.fast, r.session_id AS sessionId, r.first_turn_id AS firstTurnId`
 
@@ -101,6 +102,7 @@ export function workspaceRecord(row: WorkspaceRow): Omit<Workspace, 'link'> {
     updatedAt: row.updatedAt,
     archivedAt: row.archivedAt,
     restoreUntil: workspaceRestoreUntil(row.archivedAt, row.sandboxId),
+    ...programsKeptFields(row),
     ...archivedComputerFields(row),
   }
 }

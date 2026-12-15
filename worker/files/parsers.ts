@@ -1,6 +1,9 @@
 import type { BranchChangedFile } from '../../src/shared/generated/BranchChangedFile'
+import type { BrowserChangesResponse } from '../../src/shared/generated/BrowserChangesResponse'
 import type { ChangeKind } from '../../src/shared/generated/ChangeKind'
-import type { ChangesResponse } from '../../src/shared/generated/ChangesResponse'
+import type { ChangesDelta } from '../../src/shared/generated/ChangesDelta'
+import type { ChangesDeltaUpsert } from '../../src/shared/generated/ChangesDeltaUpsert'
+import type { ChangesResponseSummary } from '../../src/shared/generated/ChangesResponseSummary'
 import type { FileEntry } from '../../src/shared/generated/FileEntry'
 import type { FileTreeChange } from '../../src/shared/generated/FileTreeChange'
 import type { FileTreeResponse } from '../../src/shared/generated/FileTreeResponse'
@@ -47,6 +50,8 @@ export function parseTree(value: unknown): FileTreeResponse {
   if (
     !isRecord(value) ||
     !natural(value.revision) ||
+    (value.omittedEntryCount !== undefined &&
+      !natural(value.omittedEntryCount)) ||
     !Array.isArray(value.entries)
   ) {
     throw invalidFileResponse()
@@ -55,6 +60,9 @@ export function parseTree(value: unknown): FileTreeResponse {
     revision: value.revision,
     entries: value.entries.map(fileEntry),
     ...(value.unavailable === true ? { unavailable: true } : {}),
+    ...(value.omittedEntryCount === undefined
+      ? {}
+      : { omittedEntryCount: value.omittedEntryCount }),
   }
 }
 
@@ -76,7 +84,7 @@ function treeChange(value: unknown): FileTreeChange {
   throw invalidFileResponse()
 }
 
-function changedFile(value: unknown): BranchChangedFile {
+export function parseChangedFile(value: unknown): BranchChangedFile {
   if (
     !isRecord(value) ||
     !isFilePath(value.path) ||
@@ -105,19 +113,32 @@ function changedFile(value: unknown): BranchChangedFile {
   }
 }
 
-export function parseChanges(value: unknown): ChangesResponse {
+export function parseChangesSummary(
+  value: unknown,
+): ChangesResponseSummary | undefined {
   if (
     !isRecord(value) ||
+    !natural(value.files) ||
+    !natural(value.added) ||
+    !natural(value.removed)
+  )
+    return undefined
+  return { files: value.files, added: value.added, removed: value.removed }
+}
+
+function changesHeader(
+  value: Record<string, unknown>,
+): Omit<BrowserChangesResponse, 'revision' | 'files'> {
+  if (
     typeof value.baseBranch !== 'string' ||
     (value.unpushedCommits !== undefined && !natural(value.unpushedCommits)) ||
     (value.uncommittedFileCount !== undefined &&
-      !natural(value.uncommittedFileCount)) ||
-    !Array.isArray(value.files) ||
-    !isRecord(value.summary) ||
-    !natural(value.summary.files) ||
-    !natural(value.summary.added) ||
-    !natural(value.summary.removed)
+      !natural(value.uncommittedFileCount))
   )
+    throw invalidFileResponse()
+  const summary = parseChangesSummary(value.summary)
+  const omitted = parseChangesSummary(value.omitted)
+  if (!summary || (value.omitted !== undefined && !omitted))
     throw invalidFileResponse()
   return {
     baseBranch: value.baseBranch,
@@ -130,12 +151,51 @@ export function parseChanges(value: unknown): ChangesResponse {
     ...(typeof value.displayBaseBranch === 'string'
       ? { displayBaseBranch: value.displayBaseBranch }
       : {}),
-    files: value.files.map(changedFile),
-    summary: {
-      files: value.summary.files,
-      added: value.summary.added,
-      removed: value.summary.removed,
-    },
+    summary,
+    ...(omitted === undefined ? {} : { omitted }),
+  }
+}
+
+export function parseChanges(value: unknown): BrowserChangesResponse {
+  if (
+    !isRecord(value) ||
+    (value.revision !== undefined && !natural(value.revision)) ||
+    !Array.isArray(value.files)
+  )
+    throw invalidFileResponse()
+  return {
+    ...changesHeader(value),
+    ...(value.revision === undefined ? {} : { revision: value.revision }),
+    files: value.files.map(parseChangedFile),
+  }
+}
+
+function removePath(value: unknown): string {
+  if (!isFilePath(value)) throw invalidFileResponse()
+  return value
+}
+
+function changesUpsert(value: unknown): ChangesDeltaUpsert {
+  if (!isRecord(value) || !natural(value.index)) throw invalidFileResponse()
+  return { index: value.index, file: parseChangedFile(value.file) }
+}
+
+function parseChangesDelta(value: unknown): ChangesDelta {
+  if (
+    !isRecord(value) ||
+    !natural(value.revision) ||
+    !Array.isArray(value.removes) ||
+    !Array.isArray(value.upserts)
+  )
+    throw invalidFileResponse()
+  const header = changesHeader(value)
+  if (!header.omitted) throw invalidFileResponse()
+  return {
+    ...header,
+    revision: value.revision,
+    omitted: header.omitted,
+    removes: value.removes.map(removePath),
+    upserts: value.upserts.map(changesUpsert),
   }
 }
 
@@ -146,10 +206,14 @@ export function parseFileEvent(value: unknown): FileEvent {
     return { type: value.type, tree: parseTree(value.tree) }
   if (value.type === 'changes.updated')
     return { type: value.type, changes: parseChanges(value.changes) }
+  if (value.type === 'changes.changed')
+    return { type: value.type, delta: parseChangesDelta(value.delta) }
   if (
     value.type === 'files.changed' &&
     isRecord(value.delta) &&
     natural(value.delta.revision) &&
+    (value.delta.omittedEntryCount === undefined ||
+      natural(value.delta.omittedEntryCount)) &&
     Array.isArray(value.delta.changes)
   ) {
     return {
@@ -157,6 +221,9 @@ export function parseFileEvent(value: unknown): FileEvent {
       delta: {
         revision: value.delta.revision,
         changes: value.delta.changes.map(treeChange),
+        ...(value.delta.omittedEntryCount === undefined
+          ? {}
+          : { omittedEntryCount: value.delta.omittedEntryCount }),
       },
     }
   }

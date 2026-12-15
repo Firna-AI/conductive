@@ -11,10 +11,14 @@ type WebAddressLink = {
 
 export type WebAddressPart = { kind: 'text'; text: string } | WebAddressLink
 
-/** The caller supplies the app origin and the check for a page of the app. */
+/** The caller supplies the app origin and the page of the app of an address. */
 export interface WebLinkContext {
   appOrigin: string
-  isAppPage: (url: URL) => boolean
+  /**
+   * The address in the app of the page that an address at the app origin
+   * opens, or null when it opens none.
+   */
+  appPage: (url: URL) => string | null
 }
 
 /** Where an accepted web address leads. An app page has an internal address. */
@@ -52,9 +56,8 @@ export function webLink(
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined
   if (url.username !== '' || url.password !== '') return undefined
   if (url.origin === context.appOrigin) {
-    return context.isAppPage(url)
-      ? { kind: 'app', url, to: appAddress(url) }
-      : undefined
+    const to = context.appPage(url)
+    return to === null ? undefined : { kind: 'app', url, to }
   }
   if (localHosts.has(url.hostname)) {
     const port =

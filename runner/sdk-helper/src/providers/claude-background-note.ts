@@ -46,7 +46,7 @@ export class ClaudeBackgroundNote {
       'Run each server that must continue after your reply as a service.',
       'For example: conductive services start --name web -- npm run dev.',
       'Report the service name and port in your reply.',
-      'Say that it runs until Stop, its own process ends, or the cloud computer stops.',
+      'Say that it runs until Stop or its own process ends, and that a cold stop of the cloud computer ends it.',
       'Say that preview use adds no awake time.',
       'Services add no activity and hold no turn open.',
       'Keep builds, tests, and CI waits that must finish in this turn.',

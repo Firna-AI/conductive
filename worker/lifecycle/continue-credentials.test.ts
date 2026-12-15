@@ -6,6 +6,7 @@ import {
   TEST_TIME,
   type TestHarness,
 } from '../test-support/harness'
+import { continueCheckResult } from './continue-check'
 import { continueFixture } from './continue.test-support'
 
 let harness: TestHarness
@@ -17,6 +18,49 @@ beforeEach(async () => {
 })
 afterAll(async () => {
   await harness.dispose()
+})
+
+it('stores local commit IDs with the fetch scope closed and uses them after reconstruction', async () => {
+  const f = await continueFixture(harness)
+  const head = 'a'.repeat(64)
+  const base = 'b'.repeat(64)
+  f.boat.synchronousOutput = '\0' + `0\n${head}\n${base}\n`
+  await f.start()
+  const job = await f.advanceTo('check')
+  const senders: (string | null | undefined)[] = []
+  f.boat.beforeCommand = async () => {
+    senders.push(await f.coordinator.credentialSender(job.fetchId))
+  }
+  await f.advanceTo('fetch')
+  expect(senders).toEqual([null])
+  expect(
+    f.boat.commands.map((command) => command.includes(job.fetchId)),
+  ).toEqual([false])
+  expect(await f.active()).toMatchObject({
+    phase: 'fetch',
+    localCommits: [head, base],
+  })
+
+  f.boat.beforeCommand = undefined
+  f.reconstruct()
+  await f.coordinator.advance()
+  const [fetch] = f.boat.commandRequests.filter(({ detached }) => detached)
+  expect(fetch.command).toContain('--object-format=sha256')
+  expect(fetch.command).toContain('refs/conductive/have/1')
+  expect(fetch.command).toContain(head)
+  expect(fetch.command).toContain(base)
+  await f.finish()
+})
+
+it('keeps the local-work reply when commit discovery returns an invalid ID', () => {
+  expect(
+    continueCheckResult(
+      ' M with\nnewline.txt\0\0' + `2\n${'a'.repeat(40)}\n${'z'.repeat(40)}\n`,
+    ),
+  ).toEqual({
+    localWork: { uncommittedFiles: ['with\nnewline.txt'], unpushedCommits: 2 },
+    localCommits: undefined,
+  })
 })
 
 it('grants the clicking member only during its fetch and expires access after completion, cancellation, or reconstruction', async () => {

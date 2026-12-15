@@ -2,6 +2,12 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { WORKSPACE_ID } from '../chat/harness.test-support'
 import { createHarness, type TestHarness } from '../test-support/harness'
+import {
+  computerRestartLifecycle,
+  restartingLifecycle,
+} from './durable-restart'
+import { beginningLifecycleStart, initialLifecycle } from './durable-start'
+import { FIRST_MESSAGE } from './durable-test-support'
 import type { DurableLifecycleState } from './durable-types'
 import { repositoryChangeFixture } from './repository-change.test-support'
 import { readWorkspace } from './workspace-data'
@@ -78,13 +84,39 @@ it('refuses a change by a removed member, in a suspended org, in an archived wor
   await expect(
     f.start({ expectedBranch: 'stale/branch' }),
   ).rejects.toMatchObject({ status: 409, code: 'workspace_repository_changed' })
-  f.controls.lifecycle = {
-    state: 'starting',
-    softwareRestartAt: 1,
-  } as DurableLifecycleState
+  const ready: DurableLifecycleState = {
+    ...initialLifecycle(
+      {
+        workspaceId: WORKSPACE_ID,
+        orgId: f.org.id,
+        firstMessage: FIRST_MESSAGE,
+      },
+      1,
+    ),
+    state: 'ready',
+    runnerConnected: true,
+    startupPrepared: true,
+  }
+  // Restart after the admission of its start, and an automatic restart.
+  f.controls.lifecycle = beginningLifecycleStart(
+    computerRestartLifecycle(ready, WORKSPACE_ID, 2),
+    'resume',
+    3,
+    true,
+  )
   await expect(f.start()).rejects.toMatchObject({
     status: 409,
     code: 'workspace_restarting',
+    message: 'The cloud computer is restarting. Try again when it is ready.',
+  })
+  f.controls.lifecycle = {
+    ...restartingLifecycle(ready, WORKSPACE_ID, 2),
+    automaticRestartAt: 2,
+  }
+  await expect(f.start()).rejects.toMatchObject({
+    status: 409,
+    code: 'workspace_restarting',
+    message: 'The software is restarting. Try again when it is ready.',
   })
   expect(f.boat.commandRequests).toEqual([])
 })
@@ -105,13 +137,13 @@ it('refuses a change while a turn runs', async () => {
   runner.disconnect()
 })
 
-it('refuses a runner that cannot move with "Restart the software, then try again.", at admission and after a resume', async () => {
+it('refuses a runner that cannot move with "Restart the cloud computer, then try again.", at admission and after a resume', async () => {
   const f = await repositoryChangeFixture(harness)
   f.controls.runner = { state: 'hello', canMove: false }
   await expect(f.start()).rejects.toMatchObject({
     status: 409,
     code: 'workspace_software_outdated',
-    message: 'Restart the software, then try again.',
+    message: 'Restart the cloud computer, then try again.',
   })
   expect(await f.active()).toBeUndefined()
   await f.env.DB.prepare("UPDATE workspaces SET state = 'stopped' WHERE id = ?")
@@ -129,7 +161,7 @@ it('refuses a runner that cannot move with "Restart the software, then try again
   await expect(f.result(pending.changeId, f.ownerUser)).rejects.toMatchObject({
     status: 409,
     code: 'workspace_software_outdated',
-    message: 'Restart the software, then try again.',
+    message: 'Restart the cloud computer, then try again.',
   })
   expect(f.boat.commandRequests.filter(({ detached }) => detached)).toEqual([])
   expect(

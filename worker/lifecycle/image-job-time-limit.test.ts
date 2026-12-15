@@ -4,6 +4,7 @@ import { TEST_TIME } from '../test-support/harness'
 import { encrypt } from '../security/crypto'
 import { setupBackendTests } from './backend-test-hooks'
 import { readBuild } from './build-data'
+import { advanceImageBuild } from './image-builds'
 import { imageRetryFixture, statusFault } from './retry-test-support'
 import { readOrgImage } from './org-image-data'
 import {
@@ -17,6 +18,43 @@ import {
 const backendFixture = setupBackendTests()
 const FAILURE =
   'The cloud computer image did not build within the 60-minute limit. Check the log and try again.'
+
+function deadlineOnFirstOrgRead(fixture: ReturnType<typeof backendFixture>) {
+  let reachedDeadline = false
+  const wrap = (statement: D1PreparedStatement): D1PreparedStatement =>
+    new Proxy(statement, {
+      get(target, key) {
+        if (key === 'bind')
+          return (...values: unknown[]) => wrap(target.bind(...values))
+        if (key === 'first')
+          return async (...args: Parameters<D1PreparedStatement['first']>) => {
+            const result = await target.first(...args)
+            if (!reachedDeadline) {
+              reachedDeadline = true
+              await fixture.setTime(TEST_TIME + 3_600_000)
+            }
+            return result
+          }
+        const member: unknown = Reflect.get(target, key)
+        return typeof member === 'function' ? member.bind(target) : member
+      },
+    })
+  return new Proxy(fixture.images.env.DB, {
+    get(target, key) {
+      if (key === 'prepare')
+        return (sql: string) => {
+          const statement = target.prepare(sql)
+          // Match the first requireActiveOrg after advanceImageBuild checks the deadline.
+          return !reachedDeadline &&
+            sql.includes('FROM orgs WHERE id = ?) AS orgSuspendedAt')
+            ? wrap(statement)
+            : statement
+        }
+      const member: unknown = Reflect.get(target, key)
+      return typeof member === 'function' ? member.bind(target) : member
+    },
+  })
+}
 
 it('ends an install that never exits at the original build deadline after phase changes and reconstruction', async () => {
   const fixture = await backendFixture()
@@ -89,28 +127,64 @@ it('schedules and enforces the build deadline before a later provider retry', as
   ).toMatchObject({ error: FAILURE })
 })
 
-it('fails a build when its final provider read returns at the deadline before publication', async () => {
+it('fails a build when its final provider read before the save returns at the deadline', async () => {
   const fixture = await backendFixture()
   const image = await imageRetryFixture(fixture)
   for (let step = 0; step < 8; step++) {
-    if ((await image.job()).phase === 'publish') break
+    if ((await image.job()).phase === 'snapshot') break
     await image.tick(TEST_TIME + 3_000_000 + step * 1_000)
   }
-  const publishing = await image.job()
-  expect(publishing).toMatchObject({ phase: 'publish' })
+  expect(await image.job()).toMatchObject({
+    phase: 'snapshot',
+    snapshotName: null,
+  })
   fixture.boat.beforeSandboxRead = async () => {
     await fixture.setTime(TEST_TIME + 3_600_000)
   }
   await image.tick(TEST_TIME + 3_599_999)
 
-  expect(await image.job()).toMatchObject({ state: 'failed', phase: 'done' })
+  expect(await image.job()).toMatchObject({
+    state: 'failed',
+    phase: 'done',
+    snapshotName: null,
+  })
   expect(
     (await readBuild(fixture.runtime.env.DB, fixture.org.id, image.id)).build,
   ).toMatchObject({ error: FAILURE })
   expect(
     await readOrgImage(fixture.runtime.env.DB, fixture.org.id, 'boat'),
   ).toMatchObject({ imageName: 'last-good-image' })
-  expect(fixture.boat.deletedSnapshots).toEqual([publishing.snapshotName])
+  expect(fixture.boat.deletedSnapshots).toEqual([])
+})
+
+it('fails publication when the first org access read reaches the build deadline', async () => {
+  const fixture = backendFixture()
+  const { images, org, boat } = fixture
+  const db = images.env.DB
+  const image = await imageRetryFixture(fixture)
+  for (let step = 0; step < 8; step++) {
+    if ((await image.job()).phase === 'publish') break
+    await image.tick(TEST_TIME + 3_000_000 + step * 1_000)
+  }
+  const saved = await image.job()
+  expect(saved).toMatchObject({
+    phase: 'publish',
+    snapshotName: expect.stringMatching(/\S/u),
+  })
+
+  await fixture.setTime(TEST_TIME + 3_599_999)
+  await advanceImageBuild(
+    { ...images, env: { ...images.env, DB: deadlineOnFirstOrgRead(fixture) } },
+    org.id,
+    image.id,
+  )
+
+  expect(await image.job()).toMatchObject({ state: 'failed', phase: 'done' })
+  expect((await readBuild(db, org.id, image.id)).build.error).toBe(FAILURE)
+  expect(await readOrgImage(db, org.id, 'boat')).toMatchObject({
+    imageName: 'last-good-image',
+  })
+  expect(boat.deletedSnapshots).toEqual([saved.snapshotName])
 })
 
 it('publishes the build limit while retaining source cleanup until its encrypted token is revoked', async () => {

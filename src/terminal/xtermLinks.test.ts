@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { Terminal } from '@xterm/xterm'
 import { afterEach, describe, expect, it } from 'vitest'
+import { appAddress } from '../markdown/web-links'
 import type { TerminalLink, TerminalLinks } from './terminalLinks'
 import { watchLinks, type XtermLinks } from './xtermLinks'
 
@@ -21,7 +22,7 @@ function openTerminal(withLinks = true) {
   xterm.open(host)
   const opened: TerminalLink[] = []
   const links: TerminalLinks = {
-    context: { appOrigin: 'https://conductive.build', isAppPage: () => true },
+    context: { appOrigin: 'https://conductive.build', appPage: appAddress },
     open: (link) => opened.push(link),
   }
   const watched = watchLinks(xterm, {

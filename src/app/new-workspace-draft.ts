@@ -108,14 +108,15 @@ export function emptyDraft(messageId: string, keep?: Draft): Draft {
 }
 
 /**
- * Whether the draft can go: it has text, and each of its files is ready,
- * with no upload that runs or failed. Send and Try again both wait for it.
+ * Whether the draft can go: it has text or a file chip, and each of its
+ * files is ready, with no upload that runs or failed. A draft with only
+ * files can go, as a message in a chat can. Send and Try again both wait
+ * for it.
  */
 export function draftReady(draft: Draft): boolean {
-  return (
-    withoutMarks(draft.text).trim() !== '' &&
-    !filesWait(markedFiles(draft.text, draft.files))
-  )
+  const files = markedFiles(draft.text, draft.files)
+  const empty = withoutMarks(draft.text).trim() === '' && files.length === 0
+  return !empty && !filesWait(files)
 }
 
 /**

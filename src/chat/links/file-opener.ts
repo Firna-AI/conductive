@@ -29,7 +29,10 @@ export function fileOpener(
 }
 
 /** The title of a file or a folder, with the lines that the text names. */
-export function fileTitle(entry: FileEntry, lines: LineRange | null): string {
+export function fileTitle(
+  entry: Pick<FileEntry, 'kind' | 'path'>,
+  lines: LineRange | null,
+): string {
   if (entry.kind === 'directory') return `${entry.path}/`
   return lines ? `${entry.path}:${lineLabel(lines)}` : entry.path
 }

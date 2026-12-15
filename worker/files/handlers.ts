@@ -5,22 +5,24 @@ import {
   filterFileResponse,
   filterTree,
 } from '../../src/shared/output-fields'
-import { OutputSanitizer } from '../../src/shared/output-sanitizer'
 import type { AppEnv, HttpFetch } from '../env'
 import { errorResponse, HttpError, privateResponse } from '../http'
 import { gate } from '../security/gate'
 import { runningOutputSecrets } from '../lifecycle/output-secrets'
+import { secretTextFilter } from '../secrets/output-values'
 import { filesWorkspace } from './access'
 import type { FilesWorkspace } from './data'
 import { readBoatFile } from './boat'
 import { fileBytes } from './content'
 import { FileTooLargeError, fileUnavailable } from './errors'
+import type { FilesListRead, WorkspaceFileLists } from './list-reads'
 import { checkByteLimit, readFilePath } from './paths'
 import type { WorkspaceFilesPort } from './workspace'
 
 export interface FilesHandlerOptions {
   /** Required backend policy. Fixtures do not set the product limit. */
   maxFileBytes: number
+  fileLists: WorkspaceFileLists
   workspaceFiles: (
     workspace: FilesWorkspace,
   ) => WorkspaceFilesPort | Promise<WorkspaceFilesPort>
@@ -58,22 +60,21 @@ export function createFilesHandler(options: FilesHandlerOptions) {
         )
       }
       const workspace = await filesWorkspace(env, context, workspaceId)
-      const output = new OutputSanitizer()
-      for (const secret of await runningOutputSecrets(env, workspace))
-        output.add(secret)
-      const text = (value: string) => output.text(value)
-      const files = await options.workspaceFiles(workspace)
       const paths = filePaths
       let response: Response
       if (url.pathname === paths.tree(context.org.id, workspaceId)) {
-        const tree = await files.tree()
-        if (!tree) throw fileUnavailable()
-        response = Response.json(filterTree(tree, text))
+        response = fileListResponse(
+          await options.fileLists.tree(env, workspace, filterTree),
+        )
       } else if (url.pathname === paths.changes(context.org.id, workspaceId)) {
-        const changes = await files.changes()
-        if (!changes) throw fileUnavailable()
-        response = Response.json(filterChanges(changes, text))
+        response = fileListResponse(
+          await options.fileLists.changes(env, workspace, filterChanges),
+        )
       } else {
+        const text = secretTextFilter(
+          await runningOutputSecrets(env, workspace),
+        )
+        const files = await options.workspaceFiles(workspace)
         const path = readFilePath(url.searchParams.get('path'))
         if (
           url.pathname ===
@@ -149,6 +150,15 @@ export function createFilesHandler(options: FilesHandlerOptions) {
       )
     }
   }
+}
+
+function fileListResponse<List extends object>({
+  list,
+  stateRead,
+}: FilesListRead<List>): Response {
+  if (list) return Response.json({ ...list, stateRead })
+  const { status, code, message } = fileUnavailable()
+  return Response.json({ error: { code, message }, stateRead }, { status })
 }
 
 function downloadDisposition(path: string): string {

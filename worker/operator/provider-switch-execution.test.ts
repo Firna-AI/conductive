@@ -10,7 +10,7 @@ import {
 } from '../../src/shared/org-settings'
 import { createApp } from '../application'
 import { TEST_ORIGIN } from '../test-support/harness'
-import { readBuildJob, runningBuild } from '../lifecycle/build-data'
+import { readBuild, readBuildJob, runningBuild } from '../lifecycle/build-data'
 import {
   setupSwitchTests,
   SECONDARY_IMAGE_ACCOUNT,
@@ -46,7 +46,7 @@ it('starts the switch through its operator route and releases a member build whe
     state: 'building',
     toAccount: SECONDARY_IMAGE_ACCOUNT,
   })
-  const hidden = started.switch?.buildId ?? ''
+  const switchBuild = started.switch?.buildId ?? ''
   const memberResponse = await request(
     orgSettingsPaths.builds(fixture.org.id),
     'POST',
@@ -54,16 +54,19 @@ it('starts the switch through its operator route and releases a member build whe
   expect(memberResponse.status).toBe(202)
   const member: BuildResponse = await memberResponse.json()
   expect(member.build).toMatchObject({ kind: 'build', state: 'running' })
-  expect(member.build.id).not.toBe(hidden)
+  expect(member.build.id).not.toBe(switchBuild)
   expect(member.log[0]?.text).toBe(
     'Waiting for another update of the cloud computer to finish\n',
   )
   const stopped = await request(path, 'DELETE')
   expect(stopped.status).toBe(200)
   expect(await stopped.json()).toMatchObject({ switch: { state: 'stopped' } })
-  expect((await readBuildJob(env.DB, fixture.org.id, hidden)).state).toBe(
-    'failed',
-  )
+  expect(
+    (await readBuild(env.DB, fixture.org.id, switchBuild)).build,
+  ).toMatchObject({
+    state: 'failed',
+    error: 'This build was stopped. Try again.',
+  })
   expect(
     await readBuildJob(env.DB, fixture.org.id, member.build.id),
   ).toMatchObject({

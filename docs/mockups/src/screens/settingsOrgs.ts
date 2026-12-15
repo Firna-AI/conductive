@@ -125,6 +125,7 @@ function firnaBuilds(build: BuildState): Omit<OrgBuilds, 'logs'> {
       return { history: [endedBuild] }
     case 'building':
     case 'waiting':
+    case 'switching':
     case 'none':
       return { history: [] }
   }

@@ -6,23 +6,6 @@ use crate::call::Name;
 use crate::cli_parse::Arguments;
 use crate::error::{Error, InputError, Result};
 
-pub(crate) fn help(args: &[String]) -> bool {
-    if args.get(1).is_some_and(|argument| argument == "--help") {
-        return true;
-    }
-    let mut index = 2;
-    while let Some(argument) = args.get(index) {
-        if argument == "--" {
-            return false;
-        }
-        if argument == "--help" {
-            return true;
-        }
-        index += if argument.contains('=') { 1 } else { 2 };
-    }
-    false
-}
-
 pub(crate) fn parse(args: &[String]) -> Result<Arguments> {
     let invalid = || Error::Input(InputError::Secrets);
     if args.get(1).is_some_and(|verb| verb == "list") && args.len() == 2 {

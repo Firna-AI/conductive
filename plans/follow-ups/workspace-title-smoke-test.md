@@ -13,4 +13,4 @@
 - **Task:** Deploy the Worker. Then create one workspace with Claude and one with Codex, each with a clear first message.
 - **Impact if no action:** A deployment fault could leave new workspaces "Untitled" without being detected.
 - **Needs:** The deployed change, a signed-in app member with both agent logins, and access to the Worker logs.
-- **Done when:** Each new workspace shows "Untitled" for about a second, then a name of three to five words from its first message, while its sandbox still starts. The name has spaces between its words and no underscores. The first session tab shows the same name. The Worker log shows no title warning.
+- **Done when:** Each new workspace whose first message has text shows "Untitled" for about a second, then a name of three to five words from its first message, while its sandbox still starts. The name has spaces between its words and no underscores. The first session tab shows the same name. The Worker log shows no title warning.

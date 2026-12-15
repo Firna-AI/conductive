@@ -15,6 +15,8 @@ import {
   KeyRound,
   Laptop,
   ListChecks,
+  ListPlus,
+  ListX,
   LogIn,
   MessageSquareHeart,
   MessageSquarePlus,
@@ -29,8 +31,8 @@ import {
   Star,
   Users,
 } from 'lucide-react'
-import { GitHubMark } from '../../../docs/mockups/src/components/common/GitHubMark'
-import styles from '../../../docs/mockups/src/components/palette/CommandPalette.module.css'
+import { GitHubMark } from '../../ui/components/common/GitHubMark'
+import styles from '../../ui/components/palette/CommandPalette.module.css'
 import type {
   AccountSettingId,
   OfferedActionId,
@@ -53,6 +55,8 @@ const actionIcons: Readonly<Record<OfferedActionId | OwnActionId, LucideIcon>> =
     'go-to-desktop': Monitor,
     'new-terminal': SquarePlus,
     'merge-latest': GitMerge,
+    'add-to-merge-queue': ListPlus,
+    'remove-from-merge-queue': ListX,
     'archive-workspace': Archive,
     'restore-workspace': ArchiveRestore,
     'new-section': FolderPlus,

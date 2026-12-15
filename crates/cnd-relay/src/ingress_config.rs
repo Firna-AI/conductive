@@ -1,4 +1,5 @@
-//! One embedded authority for preview metadata and provider header names.
+//! One embedded authority for preview metadata, provider header names, port cookies,
+//! and the provider domains whose port proxy forwards the public host.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -10,6 +11,8 @@ use serde::Deserialize;
 pub(crate) struct Configuration {
     pub(crate) path: String,
     pub(crate) private_headers: BTreeMap<String, String>,
+    pub(crate) port_cookies: BTreeMap<String, String>,
+    pub(crate) forwarded_host_domains: Vec<String>,
 }
 
 pub(crate) fn configuration() -> Option<&'static Configuration> {

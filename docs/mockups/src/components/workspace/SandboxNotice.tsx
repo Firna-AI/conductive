@@ -8,13 +8,13 @@ import { emptyState } from '../../entries/components/common/EmptyState.mockup'
 import { iconKeyOf, type IconKey } from '../../entries/components/common/icons'
 import { notice } from '../../entries/components/common/Notice.mockup'
 import { ScreenLink } from '../common/ScreenLink'
-import { refusedIcon } from '../orgs/suspension'
-import styles from './SandboxNotice.module.css'
+import { refusedIcon } from '../../../../../src/ui/components/orgs/suspension'
+import styles from '../../../../../src/ui/components/workspace/SandboxNotice.module.css'
 import {
   archiveStage,
   type SandboxNoticeState,
   type SandboxProblem,
-} from './sandboxNoticeState'
+} from '../../../../../src/ui/components/workspace/sandboxNoticeState'
 
 type ArchivedNotice = Extract<SandboxNoticeState, { problem: 'archived' }>
 
@@ -81,6 +81,18 @@ const problems: Readonly<Record<Exclude<SandboxProblem, 'archived'>, Problem>> =
       tone: 'neutral',
     },
   }
+
+/**
+ * A stop that kept the running programs in memory, such as the servers of
+ * the services, so that they go on at the resume.
+ */
+const programsSaved = 'Your files, chat, and running programs are saved.'
+
+const stoppedWithMemory: Problem = {
+  ...problems.stopped,
+  body: programsSaved,
+  panelBody: programsSaved,
+}
 
 /** The files and the tools of a cloud computer that the app deleted. */
 const wentWith = 'The files and the tools went with the cloud computer.'
@@ -153,6 +165,7 @@ function archivedProblem(
 
 /** The words and the action of a sandbox that is not running. */
 function problemOf(state: BarNotice): Problem {
+  if (state.problem === 'stopped' && state.memory) return stoppedWithMemory
   if (state.problem !== 'archived') return problems[state.problem]
   return archivedProblem(state)
 }

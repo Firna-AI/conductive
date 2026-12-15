@@ -12,7 +12,7 @@ Members can use the files and tools of workspaces that are not archived.
 Their terminal access can reach credentials available on a workspace's cloud computer.
 
 Work in an org with people you trust with your code, agent logins, and GitHub access.
-A personal agent login's share setting controls whose messages spend that login.
+Your personal login's share setting controls whose messages can use it for model requests in the sessions you start with it.
 It does not hide credentials available to code or terminal users on the same computer.
 It does not stop them from using those credentials.
 Each member can spend the org login in sessions on it.
@@ -38,19 +38,26 @@ A wake that joins a running turn keeps that turn's sender.
 | Action | Account or person it uses |
 | --- | --- |
 | Agent model use | The session's personal or org login, including a chosen endpoint |
+| Image generation | The turn sender's default Codex login in the org, if it is an OpenAI API key or ChatGPT sign-in |
 | Git and GitHub CLI in a turn | The turn sender's GitHub account |
 | GitHub commands in any workspace terminal | The workspace owner's GitHub account |
 | GitHub CLI outside a turn | The workspace owner's GitHub account |
 | Merge from the pull request bar | The GitHub account of the member who selects Merge |
+| Automatic merge from the queue | The GitHub account of the member who added the last pull request that the queue asks GitHub to merge |
+| Cleanup of the queue's GitHub stack | The creator's GitHub account, then the member whose action caused the entry to leave, then the workspace owner |
+| Agent message sent by the merge queue | The member who added the pull request, in a new session that the queue starts for that member |
 | Ready for review from the pull request bar | The GitHub account of the member who selects Ready for review |
+| Mark a draft ready when adding it to the queue | The GitHub account of the member who adds it |
 | Continue's repository fetch | The GitHub account of the member who selects Continue |
 | A repository change's fetch | The GitHub account of the member who changes the repository |
 | Base branch fetch when no member starts the move | The workspace owner's GitHub account |
+| Base branch fetch for a queued pull request | The workspace owner's GitHub account |
 | Commit in an agent turn | The turn sender, as author and committer |
 | Commit outside a turn, including Terminal and scripts | The workspace owner by default, as author and committer |
 | A request to run a Mac command | The turn sender's connected Mac |
 | An answer to a request for a secret | Any member who sees the session |
 | Session created through agent tools | The calling turn's sender, as the session starter |
+| Session created by the merge queue | The member who added the pull request, as the session starter |
 | Message sent through agent tools | The calling turn's sender, under the receiving session's login rules |
 | Other changes through workspace tools | The calling turn's sender, under that member's app rights |
 
@@ -58,7 +65,7 @@ In a workspace with older cloud computer software, agent commits name the worksp
 [Apply setup changes](/docs/cloud-computer#apply-setup-changes) says how to get newer software.
 
 Each session keeps its starter's personal login or the org login.
-Other members' messages use a personal login while its owner shares it.
+Other members' messages can use a personal login for model requests while its owner shares it.
 Each member can send messages on a session's org login.
 
 If you cannot use the session's login, your message starts a new session when another usable login serves you.
@@ -73,14 +80,22 @@ That choice applies to every member's messages on the session's login.
 The agent can identify the member who sent each message.
 Another member's message during a turn does not change its GitHub account, commit author, or receiving Mac.
 
+During a turn, programs on the cloud computer and members with terminal access there can use workspace tools with the turn sender's rights.
+A message from another member that joins the turn can also steer the agent to use those tools.
+For example, the turn sender's default Codex login can pay for images even when sharing is off for that login.
+
 Every member using a workspace terminal uses the same owner identity for GitHub commands.
 GitHub access can include repositories outside the Conductive org.
 It reaches repositories that both the GitHub account and the GitHub App can reach.
 
-GitHub checks the clicking member's access and branch rules for a merge.
+GitHub checks the account that requests a merge and enforces the branch rules.
+Stack cleanup checks current org membership and GitHub write access before each attempt.
 GitHub also checks the clicking member's access for Ready for review.
 Every org member can Continue after a merge, but their GitHub account needs repository read access for its fetch.
 Every org member can also change a workspace's repository, and their GitHub account needs read access to the new repository for its fetch.
+
+- [Use the merge queue](/docs/pull-requests#merge-queue)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Understand what agents can reach
 
@@ -125,6 +140,7 @@ The tools can:
 - Create and delete sections.
 - Open and close private previews.
 - Run a command with a secret that the session may use, or ask members to allow it.
+- Make images with a usable OpenAI API key or ChatGPT sign-in as the turn sender's default Codex login.
 
 An agent can archive the workspace where it runs, which ends its turn.
 Tool messages follow the receiving session's login rules.
@@ -205,10 +221,11 @@ Removing a login from Account does not revoke a copy held elsewhere.
 Code on the computer can also obtain the GitHub credential available to that workspace.
 This includes the workspace owner's GitHub credential outside a running agent turn.
 Continue and a repository change also bring the member's GitHub token into the cloud computer during their branch fetch.
-Conductive also fetches a new base when GitHub deletes a workspace's base branch.
-A workspace that follows the default also gets this fetch when GitHub changes that default branch.
+Outside the queue, Conductive also fetches a new base when GitHub deletes a workspace's base branch.
+Conductive also fetches the new default for those workspaces when they follow that branch.
 When no member starts this move, the fetch brings the workspace owner's GitHub token into the cloud computer.
 This includes GitHub events, automatic retries, and resumes of stopped cloud computers.
+The merge queue also uses the workspace owner's GitHub token to fetch a new base.
 Code or members with terminal access can read these GitHub tokens while their fetches run.
 
 Removing a member ends their ordinary access to the org.
@@ -223,9 +240,9 @@ Use the provider's controls to revoke exposed logins or tokens.
 Archive stops its cloud computer and ends that workspace's connection access.
 It also revokes that workspace's token, including copies used to read other chats.
 The cloud computer keeps its disk files for 14 days.
-Those files can still hold copied credentials during that window.
+Those files can still hold copied credentials during that window, and so can the memory that an earlier stop kept.
 Restore leaves the computer stopped.
-Its next resume gives it a new workspace token.
+Its next resume starts the computer fresh and gives it a new workspace token.
 Archive and Restore do not revoke logins or GitHub tokens already copied elsewhere.
 
 - [Replace an agent login](/docs/agent-logins#replace-or-remove-a-login)
@@ -256,22 +273,27 @@ The author of a commit does not prove who made it.
 
 The **Secret** mark hides exact copies of a value in displayed agent output and start logs.
 It also hides them in server and service details and service logs in **Preview**.
-The same rule covers skill names and descriptions in the message box.
+The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
 It starts on for a new variable.
 Conductive hides these values before shortening program names, folders, and service details for display.
-Values and marks changed in settings apply at the computer's next start.
+Changed values reach the programs that start after the computer's next start or resume.
+Programs that kept running keep their old values.
+A changed mark applies at the next start or resume.
+A value that was secret at an earlier start stays hidden until a stop ends every program.
 Earlier chat and logs keep their text.
 
 Changed or encoded values can still appear.
-File content, pictures in agent replies, diff content, downloaded files, and Terminal do not hide secret values.
+File content, pictures in the chat, diff content, downloaded files and folders, and Terminal do not hide secret values.
 Some displayed path labels hide values, but the browser still receives real file paths.
+Merge queue controls and prompts hide these values in branch labels.
+Queue prompts use pull request numbers and commits in Git commands.
 
 - [Set environment variables](/docs/cloud-computer#set-environment-variables)
 
 ## Understand services
 
 A service is a named program that runs outside an agent turn.
-It uses the org environment values installed at this computer start, plus values supplied for that service.
+It uses the org environment values that the computer had when the service started, plus values supplied for that service.
 It does not inherit the agent's credentials, turn context, or secrets added to an approved command.
 Services run as the same computer user as the other programs.
 Their code can still read available files and credentials, including those of later turns.
@@ -288,7 +310,7 @@ A service can link to its originating session, or show **Local command**.
 This context does not prove which person started it and gives no control rights.
 
 - [Run and manage services](/docs/terminal-and-previews#run-a-server-as-a-service)
-- [Understand Restart access](/docs/workspaces#restart-the-software)
+- [Understand Restart access](/docs/workspaces#restart-the-cloud-computer)
 
 ## Understand secrets
 
@@ -319,7 +341,11 @@ Programs and members with terminal access can read it then.
 A command can also write it to a file.
 During a turn, a program on the computer can run its own command with each secret that the session may use.
 Conductive hides exact copies of a value in the command's output and in the text of the chat.
-Pictures in agent replies do not hide values.
+Pictures in the chat do not hide values.
+Conductive keeps a stored picture of each picture in the chat, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
+A screenshot that shows a value, such as a page with a key, keeps that value in its stored picture.
+Every member who can read the chat can see it until the workspace is removed.
+Scheduled cleanup then deletes the stored picture.
 Changed or encoded values can still appear, also to the agent and its model provider.
 
 - [Add secrets for agents](/docs/cloud-computer#add-secrets-for-agents)
@@ -359,7 +385,10 @@ Your browser can still keep the preview files that it loaded, as the preview app
 
 The page of an HTML file can load the files of the workspace's repository.
 It cannot load files whose names start with a dot, such as `.env`, or files in `.git`.
-Its scripts can read the files that it can load and send them to another site.
+Outside the repository folder, the preview serves only font files under `/usr/share/fonts` and `/usr/local/share/fonts` on the cloud computer.
+The page's scripts can read the files and the list of system fonts that the preview serves.
+They can send them to another site.
+This includes any licensed fonts that the preview serves.
 A secret in a file with another name, such as `key.pem`, stays readable to those scripts.
 Preview only HTML files whose scripts you trust.
 
@@ -403,8 +432,11 @@ Keep the app open and retry if a permission change takes effect but cannot save.
 
 A normal computer stop keeps its files and sessions.
 The chat stays readable while the computer is stopped.
-The stop ends all services and discards their saved commands, settings, and logs.
-Services do not restart themselves after a resume.
+It also shows its stored pictures then.
+On some cloud computers, a stop after a time without use can also keep the running programs and services.
+A stop that ends every program ends all services and discards their saved commands, settings, and logs.
+**Restart** in the workspace header does the same.
+Services do not restart themselves after such a stop.
 
 Archive stops the computer and keeps it and its files for 14 days.
 Its chat stays read-only, with no file lists or tools.
@@ -413,6 +445,7 @@ Restore returns the workspace stopped.
 
 Restore ends after 14 days.
 Conductive then deletes the computer and its files.
+The stored pictures of its chat become unavailable, and scheduled cleanup deletes them later.
 The workspace leaves **Archived**, the command palette, and the workspace counts of the org.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.

@@ -70,7 +70,7 @@ function openingOf(servers: boolean): LinkOpening {
   const ports = { href: (port: number) => `/preview/${port}`, open: () => {} }
   return {
     appOrigin: FAKE_ORIGIN,
-    isAppPage: () => false,
+    appPage: () => null,
     ports: servers ? ports : null,
   }
 }

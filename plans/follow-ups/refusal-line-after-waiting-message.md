@@ -22,5 +22,6 @@
 - **Left out:** None. The three options cover a move of the lost line, a move of the waiting message, and no move.
 - **Wider fix:** A. One placement rule then holds for every item of a running turn.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/chat-ended-call-shows-no-duration.md`, the same function `foldRefused`. Its option B passes the time of the end of a turn through `foldRefused`, and this item changes where the lost line goes. A fix of either item keeps the other in view.
 - **Recommendation:** A. A lost line then stays with the work that it belongs to.
 - **Action:** fix after merge, apply A, because the branch that found it did not change how a lost line is placed.

@@ -3,16 +3,25 @@
 This page belongs to [Screens](screens.md). It describes the account,
 agent login forms, and model lists in the web app.
 
+- Settings holds the account and the settings of the current org, as
+  [Settings](../../docs/protocol/settings.md) says. `useSettingsView` in
+  `../shell/settings/settings-view.tsx` shows a settings address: a desktop
+  keeps the last page of the tab mounted, with `SettingsDialog` over it,
+  and a phone shows the list at `/settings` and each tab as a screen.
 - The account has five tabs, General, Agents, Preferences, Keyboard
-  shortcuts, and Stats, as the org settings have. Each tab is a link with its own
-  address. General holds the sign-in, GitHub, and the invite
+  shortcuts, and Stats, as `AccountTabContent` draws them. Each tab is a
+  link with its own address. General holds the sign-in, GitHub, and the invite
   code. Agents, at `/account/agents`, holds the logins of Claude and
   Codex. The `?connect=` address of an agent opens its Connect form on
   Agents. An older `/account?connect=` link opens Agents too. Preferences holds the
   [Favourites section](../../docs/protocol/model-favourites.md#the-favourites-section),
   then the New workspaces section: Model and effort, and
-  [the choice of how New workspace opens](../../docs/protocol/create-a-workspace.md#the-preference).
-  On a phone, a tab that does not fit moves to a second line.
+  [the choice of how New workspace opens](../../docs/protocol/create-a-workspace-preference.md#the-choice).
+  The Merge queue section comes last, as
+  [The merge queue model](../../docs/protocol/create-a-workspace-preference.md#the-merge-queue-model)
+  says. `MergeQueueSection` in `../shell/account/PreferencesSections.tsx`
+  draws the shell `ModelPicker` with "Same as default model" as its first
+  row. A pick of that row saves `null`, which clears the saved model.
 - `FavouritesSection` in `../shell/account/` lists the favourites of the
   account in the order of the model menu. Each row has a handle, the shell
   `ModelPicker`, and ×.
@@ -59,10 +68,16 @@ agent login forms, and model lists in the web app.
   shows a notice with Try again and no number.
 - The account of the Mac app adds This Mac as its sixth tab, after Stats. A browser shows General at its address and asks no Mac.
 - Each connected login of the account shows its share switch, "Let other
-  members use this login", and Get started shows none. The switch saves
-  at once through `AccountModel.setNoReuse`. While it saves, it shows the
-  new value and takes no other change. A failed save shows its cause under
-  the switch until the next change, and the switch shows the saved value.
+  members' messages use this login", and Get started shows none. The hint
+  under the switch says what its value does. It also says that agents in
+  turns that the user starts can still use the login when another member's
+  message asks, with images as the example under an OpenAI API key or a
+  ChatGPT sign-in of Codex, as
+  [The share setting](../../docs/protocol/share-setting.md) says. The
+  switch saves at once through `AccountModel.setNoReuse`. While it saves,
+  it shows the new value and takes no other change. A failed save shows its
+  cause under the switch until the next change, and the switch shows the
+  saved value.
   A save or a Remove of the same login that starts while the switch saves
   waits until the share change ends. Then its own answer shows last, so a
   removed login stays removed, as [Login data](login-data.md#rules) says.
@@ -105,8 +120,8 @@ agent login forms, and model lists in the web app.
   `EndpointReads` in `endpoint-reads.ts` keeps them.
 - When Refresh moves between the warning and the line of the models, after
   a read that failed or worked, it keeps the keyboard focus.
-- The model pickers of the person follow these lists: the default model of
-  Preferences, New workspace, the automation editor, and the composer of a
+- The model pickers of the person follow these lists: the default model and
+  the merge queue model of Preferences, New workspace, the automation editor, and the composer of a
   message on the person's own login. New workspace and the automation
   editor follow, for each agent, the list of the login that a new session
   of the person takes in the org. That is the last list of the org
@@ -146,7 +161,7 @@ agent login forms, and model lists in the web app.
 - Under each agent, the account and Get started name each org whose org
   login the new sessions of the person take, such as "Your new sessions in
   Acme use Acme's login.", also under an own login. The words come from
-  `OrgLoginLines.tsx` of the mockups. With only an org login, the agent
+  the shared `OrgLoginLines.tsx`. With only an org login, the agent
   step of Get started says Ready, with the words of `getStartedCopy.ts`
   that name the org login.
 - After each change of a login of an agent, an own login or an org login,
@@ -162,7 +177,7 @@ agent login forms, and model lists in the web app.
   [The Agents tab](../../docs/protocol/org-logins.md#the-agents-tab)
   says. It reads the logins while it shows, again at each return to the
   page, and once a minute while an org endpoint is connected. Its words
-  come from `orgAgentsCopy.ts` of the mockups.
+  come from the shared `orgAgentsCopy.ts`.
 - An admin uses the parts of the account. `AgentConnectForm` with `org`
   offers only API key and Own endpoint, and its words ask for a key of
   the account of the org. Replace opens that form under the login, on the

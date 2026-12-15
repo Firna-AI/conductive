@@ -1,0 +1,18 @@
+/*
+ * The picker of the merge queue model with its helper line under it. The
+ * picker keeps its own width, and the line wraps in the width of the
+ * section.
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hint {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+}

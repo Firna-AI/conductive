@@ -1,0 +1,54 @@
+# Preference saves can cross after a tab switch
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, finding 10, with the wider fix that its check found. The check also found the same race in the four older preference saves.
+- **Location:** `AccountPreferenceWrites` in `src/app/account-preference-writes.ts:23-108`, with `setDefaultChoice` at `:32-40`, `setMergeQueueChoice` at `:47-56`, `setFavourites` at `:64-73`, `setNewWorkspaceView` at `:75-83`, and `saveShortcuts` at `:90-101`. `SendQueue` in `src/app/send-queue.ts`. `MergeQueueSection` in `src/shell/account/PreferencesSections.tsx:117-158`. `TabContent` in `src/shell/account/AccountTabContent.tsx:18-43`. The sentence "The account state queues no save" at `src/app/account-screens.md:47-48`. The test file `src/shell/account/merge-queue-model.test.tsx`.
+- **Reason:** The race needs a tab switch and a second change before the reply of the first save, and the fix changes the four older preference saves of `main` too.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Preference save:** a `PUT` of one account preference from Account settings: the default model, the merge queue model, the model favourites, the New workspace view, or the shortcut changes of one keyboard.
+  - **`AccountPreferenceWrites`:** the class in `src/app/account-preference-writes.ts` that sends each preference save. After the reply, it sets the field of the shown account to the value of the reply. `AccountModel` in `src/app/account-model.ts` passes each save to it.
+  - **`SendQueue`:** the class in `src/app/send-queue.ts` that runs one request at a time, in call order. A failed request does not stop the next one. `Resource` in `src/app/resource.ts` and the org moves of `OrgList` in `src/app/org-list.ts` use it.
+  - **`HeldRequests`:** the test helper in `src/app/test-kit.ts` that holds a request of the fake API until the test releases it: `hold` holds it before the server sees it, and `holdAnswer` holds its answer. `src/shell/account/merge-queue-model.test.tsx` and `src/shell/settings/skills-draft.test.tsx` use it.
+- **Background:**
+  - Each control of the Preferences tab of Account settings saves a change at once, and takes no other change while its save runs. The model pickers and the favourites show the new value during the save. The New workspace view choice, `NewWorkspaceViewChoice` in `src/shell/account/PreferencesSections.tsx:40-58`, shows the saved value and is off during the save. Each section keeps this pending state in React state, such as `requested` and `save.pending` in `MergeQueueSection`.
+  - `TabContent` in `AccountTabContent.tsx` draws only the shown tab. A switch to another Account tab unmounts the sections of the tab, so their pending state goes away while the save still runs. The Preferences tab holds the favourites, the default model, the New workspace view, and the merge queue model. The Shortcuts tab holds the shortcut changes.
+  - `AccountPreferenceWrites` sends each save at once, with no order against an earlier save of the same preference. Each reply sets the account field when it arrives.
+  - `src/app/account-screens.md:47-48` says: "The account state queues no save, so the section sends one save at a time." That holds only while the section stays mounted.
+  - `AccountLoginRequests` in `src/app/account-login-requests.ts` already orders the login requests of each agent through their reply. The org moves use a `SendQueue`.
+  - `createApiClient` in `src/app/api/client.ts` sets no time limit on a request.
+- **Problem:**
+  - A member can change the merge queue model, switch to another Account tab before the reply, come back, and pick a second model. Both saves are then in flight, and the account applies the replies in arrival order.
+  - The review reproduced it on 2026-12-11 in a DOM test: it held the first reply, let the second save finish, then released the first reply. The picker then showed the first model, although the member chose the second one last.
+  - The two `PUT` requests can also reach the Worker in either order, so the stored value can be the older choice.
+  - The default model, the favourites, the New workspace view, and the shortcuts use the same send path, so the same steps give the same race.
+- **Screenshot:** The review showed Preferences after the second save finished and the first reply arrived. The box marked the merge queue picker, which showed the first model.
+- **Impact if no action:** Preferences can show a model or a list that differs from the last choice of the member. The merge queue, a new workspace, or the keys can then use a value that the member replaced.
+- **Root question:** How does the app keep the last change of each preference, on screen and in storage, when the member leaves the tab during a save?
+- **Options:**
+  - **A.** Send one merge queue model save at a time from the account model. A later change waits for the current save. It leaves the other four preferences with the race. Effort: Small.
+  - **B.** Keep the pending choice and the save state of the merge queue picker in the account model. Each visit to Preferences reads that state and blocks the picker during the save. It covers only the merge queue picker, and each other control needs its own copy. Effort: Medium.
+  - **C.** Give each preference a version at the server, and apply only a current reply in the app. It also orders writes from two devices, but it changes the account API, the shared types, the dev routes, and probably the D1 schema. Effort: Large.
+  - **D.** Give each preference of `AccountPreferenceWrites` its own `SendQueue`. Run the `PUT` and the change of the account of each save inside `run`, so a later save of the same preference starts only after the earlier reply shows. Effort: Small.
+    - Use five queues: the default model, the merge queue model, the favourites, the New workspace view, and the shortcuts.
+    - Change "The account state queues no save" at `src/app/account-screens.md:47-48` to say that the account state sends the saves of each preference one at a time, in call order.
+    - Add a regression in `src/shell/account/merge-queue-model.test.tsx`. Its `mountMergeQueue` mounts `AccountTabContent` with the fixed tab `preferences`, and its fake API answers each `PUT` of a path with one fixed body. So the test needs three changes:
+      - Answer each `PUT` of `ACCOUNT_PATHS.mergeQueueModel` with its own body through `server.handle` of `FakeApiServer` in `src/test-support/fake-api.ts`, so two saves get two different replies.
+      - Leave the tab and come back with a small wrapper that switches the `tab` prop of `AccountTabContent`, or unmount the first view and mount a second one. Each gives the section fresh state, as a tab switch does.
+      - Hold the first save with `held.hold`, so that without the fix the server sees it after the second save.
+    - The test then picks a model, leaves the tab, comes back, picks a second model, and releases the first save. It asserts that the server got the two bodies in the order of the picks, and that the picker shows the second model.
+    - Cost: a later save waits for the earlier reply. A request that never answers blocks the later saves of that preference until a reload, because the client sets no time limit.
+  - **E.** Move the preference fields onto a `Resource` and save each one through `Resource.write`, with a commit that sets only the field of its answer. `Resource` sends all writes of one value through one `SendQueue` of its own, as `src/app/resource.ts:46-49` says. So E orders every preference save, also of two different preferences, and a slow save of one preference delays the others. It also guards against an older account read, but it changes how `AccountModel` holds the account. Effort: Medium.
+- **Left out:** Ignore an older reply in the app alone, because the older request can still reach storage last.
+- **Wider fix:** D. One queue for each preference orders every save of that preference, also for a preference that a later change adds to `AccountPreferenceWrites`.
+- **Previous examples:** `plans/follow-ups/get-started-reply-order.md`, where an older Get started reply can replace a later result. `AccountLoginRequests` in `src/app/account-login-requests.ts`, which fixed the same class for the login requests.
+- **Related:**
+  - `plans/follow-ups/account-model-guarded-refresh.md`: same writes. Its option B puts these saves through `Resource.write` against a late account read, which option E here also does. `Resource.write` already sends the writes of one value one at a time, so B there also closes this race, and the queues of D are then no longer needed. When D lands first, the branch of that item removes the queues of D as it moves the saves onto `Resource.write`.
+  - `plans/follow-ups/preferences-not-saved-words-copied.md`: same file, `src/shell/account/PreferencesSections.tsx`, at other lines. That item moves the words of the save errors.
+  - `plans/follow-ups/merge-queue-save-body-reader.md`: same file. It changes the reply reader of `setMergeQueueChoice`.
+  - `plans/follow-ups/merge-queue-model-missed-mutants.md`: same code. It adds a test that holds the save of a real model in the Merge queue section. Add that test before or with the queues of D.
+  - `plans/follow-ups/org-general-saves-cross.md`: the same race in the saves of the org name and the org colour. The same fix shape applies.
+- **Recommendation:** D. It closes the race for all five preferences with a small change that follows `AccountLoginRequests`, and it best protects the codebase.
+- **Action:** fix after merge, apply D, because the race needs a tab switch and a second change before the first reply, and D changes four preference saves of `main` outside this change.

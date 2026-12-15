@@ -68,6 +68,7 @@ The send button stays off while the selected repository waits for its build.
 
 **New workspace** selects the repository's default branch at first.
 The branch control sits beside the repository on the page and in the dialog.
+In the dialog, it shows only a branch icon while the default branch is selected.
 Open it to search the branches that your GitHub account can read.
 The default branch appears first.
 Conductive creates its own branch from the latest commit of the branch you select.
@@ -95,8 +96,8 @@ Select **Start from** followed by the default branch's name, or choose another b
 On a computer, a new account opens the dialog.
 Older accounts keep the page.
 
-1. Open **Account**.
-2. Open **Preferences**.
+1. Open **Settings**.
+2. Select **Preferences** under **Account**.
 3. Find **New workspaces**.
 4. Set **Open New workspace in** to **Page** or **Dialog**.
 
@@ -104,7 +105,7 @@ The setting saves at once.
 The dialog uses **Create** for its send button.
 A phone always opens the page.
 
-The dialog shows the org and section at the top right.
+The dialog shows the section at the top right.
 Select it to put the new workspace in another section.
 The page and dialog share the draft for the same org and section.
 Closing the dialog keeps that draft and its section.
@@ -114,6 +115,7 @@ Closing the dialog keeps that draft and its section.
 The header shows the repository, owner, and state of the agent or cloud computer.
 The workspace can show **Untitled** before it receives an automatic name.
 The name comes from the first message.
+When the first message holds only files, the name comes from a later message with text, and the workspace stays **Untitled** until then.
 
 The branch name uses a GitHub login, a city, and a short suffix.
 When the workspace receives its name before the cloud computer creates the branch, the city changes to the name.
@@ -142,11 +144,11 @@ The list mark shows the state of the pull request bar, in the colour of the bar:
 
 Archived workspaces keep a faint grey mark.
 
-A light runs around the mark while the agent works or the checks run.
+A light runs around the mark while the agent works, a message waits for the cloud computer to start, or the checks run.
 The moving light means that you do not need to act.
 The mark turns blue and pulses when the agent needs input.
 The pull request bar still shows the state of the pull request.
-With reduced motion, a still ring means the agent works.
+With reduced motion, a still ring means the agent works or a message waits for the start.
 A still blue middle column means it needs input.
 Bold workspace names mark unread output.
 
@@ -192,22 +194,31 @@ The default section stays available.
 
 A sub-workspace is a workspace nested under another workspace, its parent.
 A tree contains a top-level workspace and all sub-workspaces nested under it.
-Sub-workspaces follow their parent when it moves between sections.
+Sub-workspaces that are in sections follow their parent when it moves between sections.
 Each tree stays open in the list.
-Collapsing a section hides all workspaces in it.
+Collapsing a section hides the workspaces in it, except the workspace that you have open.
 
 Drag a top-level workspace to move its whole tree between sections.
 Drag the header of a section to move the section to another place in the list.
 On a phone, use a long press to lift a top-level row or a section header.
 With a keyboard, focus a top-level row and press **Alt+Up** or **Alt+Down**.
 On a Mac, use **Option** in place of **Alt**.
+The workspace that you have open in a collapsed section does not move this way. Use **Move to section** in its menu, or open the section first.
 Every member of the org sees the same order of sections.
 
 You can also select **Move to section** in the top-level row's menu.
 This moves the whole tree to the top of the section you choose.
-In the list, a nested row moves only with its top-level workspace.
+Between sections, a nested row moves with its top-level workspace.
 Its menu has no **Move to section**.
 To move a workspace under another parent, or out of its tree, ask an agent.
+
+Queued workspaces leave their sections and show in **Merge queue** at the top of the list.
+A queued sub-workspace has its own row in this group.
+When a parent joins, its sub-workspaces in sections show under the nearest workspace above them that is in a section.
+If none is in a section, they show at the top level.
+They return under their parent when it returns to its section.
+
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 ## Let an agent manage workspaces
 
@@ -281,14 +292,19 @@ The computer stops after a set time without user activity and without a running 
 An open tab alone does not keep it running.
 Using a port preview or the preview of an HTML file does not keep it running either.
 A normal stop keeps its files, sessions, and chat history.
+On some cloud computers, it also keeps the running programs, such as services, servers, and the commands in your terminals.
+They go on after **Resume**, and the stopped bar says that your running programs are saved.
+In a rare case, the cloud computer still starts fresh at that resume.
 Services do not count as activity and never keep the computer running.
-The stop ends every service and discards its saved command, settings, and logs.
-Start needed services again after **Resume**.
+A stop that ends every program ends every service and discards its saved command, settings, and logs.
+Archive, a suspension, the deletion of an org, and **Restart** in the workspace header always end every program.
+Start needed services again after such a stop.
 
 Open a stopped workspace to start its computer again.
-If it stops while the workspace is open, select **Resume**, or open a file or a change.
+If it stops while the workspace is open, select **Resume**, or open a file, a change, or a skill.
+A picture in the chat that has a stored picture opens without a start.
 The history remains readable while the computer starts.
-A file or change that you open then waits for the computer, then opens.
+A file, change, or skill that you open then waits for the computer, then opens.
 One that already shows stays.
 
 A message from an agent tool also starts a stopped workspace's computer.
@@ -307,38 +323,46 @@ An accepted watch wake can also start the computer.
 It returns to the session that set the watch.
 The start follows the same checks as opening the workspace.
 
+The merge queue can start the computer for an agent turn that rebases a pull request.
+That turn runs in a new session of the workspace.
+
 **Stop** in chat interrupts an agent turn.
 Services keep running after this Stop.
 It is separate from the computer's automatic stop.
 It also drops that session's earlier pending watch wakes.
 An automatic idle stop keeps those watches.
 
-## Restart the software
+## Restart the cloud computer
 
 Select the state in the workspace header, such as **Ready**, then **Restart**.
-Restart restarts Conductive's agent software, terminal software, and port previews in the running computer.
+Restart restarts the whole cloud computer.
+It ends every program, service, and terminal command, and every agent turn, for everyone in the workspace.
+Files, sessions, and chat history stay.
+Use it when an agent, a preview, or a program stops responding, or to apply a software update now.
 After a software update, Restart also brings terminal tabs to a workspace that had only one terminal.
-Use it when an agent or a preview stops responding, or to apply a software update now.
 Any member of an active org can restart a workspace while it is ready, working, needs input, or has unread output.
 Its owner must not be suspended.
+
+Restart always asks first, also while an agent works.
+Select **Restart** to confirm, or **Cancel** to change nothing.
 
 Restart first downloads the newest software, for up to 60 seconds.
 If that download fails, a message says so, and the restart uses the installed software.
 The header shows **Starting** until the agents are back.
-
-Restart stops each running agent turn, so it asks first while an agent works.
-Services keep running.
-The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back. Then select **Reconnect**.
-Files, sessions, and chat history stay.
+The start steps show that every program ends, that the computer starts fresh with your files, and that your startup script runs.
+The computer also gets the org's current settings, such as changed environment variables.
+An open terminal tab disconnects until the agents are back. Then select **Reconnect** to open a new shell.
+Start needed services again after the restart.
 If the restart fails, the workspace shows an error with **Try again**.
 
-Conductive can restart the software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
+Conductive can restart its software automatically when the cloud computer is running and the agent has been disconnected for at least 3 minutes.
 A message must have waited for at least 1 minute.
 The header shows **Starting** until the agent is ready to receive the message.
-The automatic restart stops each running agent turn without asking first.
+The automatic restart restarts only Conductive's agent software, terminal software, and port previews.
+It stops each running agent turn without asking first.
+Services keep running.
 The shells and commands in your terminals keep running.
-An open terminal tab disconnects until the agents are back, as with **Restart**.
+An open terminal tab disconnects until the agents are back. Then **Reconnect** returns to the same shell.
 
 ## Recover from a failed start
 
@@ -417,8 +441,8 @@ The question also lists the changed files in the folder of the new repository.
 These files move to the new branch.
 Without such work, the change starts at once.
 
-If the message says "Restart the software, then try again.", the computer needs newer software first.
-Use **Restart**, as [Restart the software](/docs/workspaces#restart-the-software) says, then change the repository again.
+If the message says "Restart the cloud computer, then try again.", the computer needs newer software first.
+Use **Restart**, as [Restart the cloud computer](/docs/workspaces#restart-the-cloud-computer) says, then change the repository again.
 
 The computer starts first if it is stopped.
 The new branch starts from the latest default branch of the new repository.
@@ -443,8 +467,9 @@ The pull request bar then follows the new branch without a pull request.
 Each idle shell in the old folder moves to the new folder, and a line that you typed but did not send is cleared.
 A shell that runs a command keeps its folder.
 File tabs of the old repository close.
-The startup script runs in the new folder at the next start.
+The startup script runs in the new folder at the next start or resume, unless its programs still run.
 The old branch, its pull request, and the files in the old folder stay.
+If the pull request was queued, it leaves the merge queue.
 
 If the change fails, the workspace keeps its repository and branch, and a message names the reason.
 If changed files in the new folder clash with its latest default branch, commit or discard them, then try again.
@@ -473,15 +498,17 @@ Archive works while the computer is running, stopped, starting, or has an error.
 Archive does not check for uncommitted files or unpushed commits.
 It asks no confirmation question.
 Archive stops the computer and its agent work at once.
+Archiving a queued workspace removes its pull request from the merge queue.
 
 Sub-workspaces that are not archived keep working when you archive their parent.
-They take the archived row's place in the list.
-They show under the nearest workspace above them that is not archived.
+If the parent was in a section, its sub-workspaces in that section take its place.
+Sub-workspaces in sections show under the nearest workspace above them that is in a section.
 If none remains above them, they show at the top level.
 
 Conductive keeps the computer and its files for 14 days after Archive.
 The workspace stays in **Archived** for those 14 days.
 Its chat is read-only.
+It still shows the stored pictures of the chat.
 File lists, Terminal, previews, and other workspace tools stay unavailable while it is archived.
 
 The notification after Archive names the workspace and offers **Restore**.
@@ -508,9 +535,9 @@ It also gives the day the workspace leaves the list, even when Restore is unavai
 
 Restore brings back the workspace with its files and agent sessions.
 A top-level workspace returns to its section and its place in the list.
-A restored sub-workspace shows under the nearest workspace above it that is not archived.
+A restored sub-workspace shows under the nearest workspace above it that is in a section.
 It shows at the top level when none remains above it.
-Restoring a parent puts its sub-workspaces that are not archived back under it.
+Restoring a parent puts its sub-workspaces in sections back under it.
 
 The workspace comes back stopped.
 Restore does not start its computer.
@@ -522,6 +549,7 @@ If that owner is suspended, ask an org admin to reassign the workspace before re
 
 Restore ends after 14 days, even while the computer's deletion is still in progress.
 Conductive deletes the cloud computer and the files on it.
+The stored pictures of the chat become unavailable, and scheduled cleanup deletes them later.
 The workspace leaves **Archived**, the command palette, and the workspace counts of the org.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.

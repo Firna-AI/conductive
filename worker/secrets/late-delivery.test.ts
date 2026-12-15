@@ -41,7 +41,7 @@ it('resumes a stopped computer for a late value answer and dispatches its turn a
     active.env,
     active.boat.fetch,
     workspace.providerAccount,
-  ).stop(workspace.sandboxId)
+  ).stop(workspace.sandboxId, 'cold')
   await closeSockets(active.runner.socket)
   await actor.lifecycleStopped()
   await active.runner.closed

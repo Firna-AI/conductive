@@ -9,7 +9,9 @@ import {
   speedCauses,
   turnEndReasons,
 } from './chatKeys'
+import { capabilityChangedItemSchema } from './capabilityItemSchemas'
 import { lateAnswerItemSchema, secretRunItemSchema } from './secretItemSchemas'
+import { toolProgressSchema } from './toolProgressSchema'
 import { wakeItemSchema } from './wakeItemSchemas'
 
 /** The kinds of a tool call, as `ToolKind` lists them. */
@@ -19,6 +21,7 @@ const toolKinds = [
   'create',
   'edit',
   'run',
+  'other',
 ] as const satisfies readonly ToolKind[]
 
 /** The states of a tool call, as `ToolCallItem` lists them. */
@@ -26,6 +29,7 @@ const toolStatuses = [
   'done',
   'running',
   'stopped',
+  'failed',
 ] as const satisfies readonly ToolCallItem['status'][]
 
 /** A command that the agent asks to run on a Mac, as `MacCommandRequest`. */
@@ -58,6 +62,8 @@ const userItem = {
     queued: { type: 'boolean' },
     /** Sent while a turn runs: it joins that turn as a new part. */
     during: { const: true },
+    /** The pointer is over its first skill chip, as a view cannot hover. */
+    pointer: { const: true },
   },
 } as const
 
@@ -87,6 +93,7 @@ export const toolCallSchema = {
     /** The size of output that the runner left out of `detail`. */
     omittedDetailBytes: { type: 'integer', minimum: 0 },
     status: { enum: toolStatuses },
+    progress: toolProgressSchema,
   },
 } as const
 
@@ -232,6 +239,7 @@ export const chatItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,
     wakeItemSchema,
@@ -252,6 +260,7 @@ export const singleItemSchema = {
     linkedItem,
     continuedItem,
     repositoryChangedItem,
+    capabilityChangedItemSchema,
     secretRunItemSchema,
     lateAnswerItemSchema,
     wakeItemSchema,

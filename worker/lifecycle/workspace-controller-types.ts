@@ -31,6 +31,8 @@ export interface WorkspaceController extends WorkspaceLifecycleEndpoint {
     computers: readonly ComputerIdentity[],
   ): Promise<ComputerIdentity[]>
   lifecycleActivity(checkOnly?: true): Promise<LifecycleActivityResult>
+  /** The cold stop of Restart, with the cleanup of each cold stop. */
+  stopForRestart(): Promise<void>
   /** One serial change of the lifecycle state, such as a Restart. */
   changeLifecycle(
     change: (state: DurableLifecycleState) => DurableLifecycleState,

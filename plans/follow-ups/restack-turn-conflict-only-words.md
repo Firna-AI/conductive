@@ -1,0 +1,45 @@
+# Docs and comments tie restack turns to conflicts
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 2, outside the scope: the check of finding 13 found the two protocol bullets, and the check of this item found the other places. Finding 13 fixed the same conflict-only words in Preferences, the guides, and some mockup texts.
+- **Location:**
+  - Protocol: the decision 321 bullet in "Restacks" of `docs/protocol/merge-queue-stack.md:91-94`, which starts "When a restack has a conflict". The bullet in "Failures" of `docs/protocol/merge-queue.md:226-228`, which starts "A conflict of a restack gets one restack turn". The bullet in "The bar of a queued workspace" of `docs/protocol/merge-queue-in-the-app.md:144-145`, "The rebase keeps its words until the restack turn of a conflict ends."
+  - Code comments: `queueSteps` at `src/ui/components/workspace/queueModel.ts:11-19`, `restackPrompt` at `src/ui/components/workspace/barCopy.ts:212-219`, and `queueLineText` at `src/ui/components/workspace/queueCopy.ts:115-122`.
+  - Mockups: the decision 321 bullet of `docs/mockups/design-bar.md:130-136`, the comment at `docs/mockups/src/queuePaths.ts:17-18`, and the comment at `docs/mockups/src/components/workspace/QueueBarParts.tsx:83-87`.
+- **Reason:** Each of these places was on `origin/main` with the same words before the merge queue model change, which did not touch them.
+
+- **Terms:**
+  - **Restack:** the move of a queued pull request onto a new base, such as the pull request below it after that one changed, or the trunk.
+  - **Restack turn:** the agent turn that the merge queue sends as the queuer, the member who added the pull request, to do a restack.
+  - **Resolve conflicts:** the main action of the bar of a workspace whose pull request has a conflict. It asks an agent to resolve the conflict.
+- **Background:**
+  - Decision 321 A, chosen by Cal on 23 November 2026: when the queue's own move of a layer has a conflict, the queue sends one agent turn as the queuer, with the restack prompt. When that turn does not resolve it, the entry waits in its place for a member.
+  - Cal chose decision 321 A while decision 319 B was in force. Under 319 B, a restack first asked GitHub for a server rebase, and sent an agent turn only on a conflict.
+  - On 25 November 2026 Cal chose decision 319 A in place of 319 B, after a live check showed that the server rebase replays the commits of a layer that was squash-merged below. Since then each restack is one restack turn, as `docs/protocol/merge-queue-stack.md:81-83` says. The rebase itself runs in that turn, so the turn starts before any conflict is known.
+  - The sync after GitHub rewrites the branch of a queued workspace can also send a restack turn, as `docs/protocol/merge-queue-stack.md:169-171` says.
+  - Decision 321 still decides two things: the queue sends no second turn when a conflict stays after the turn, and the entry then waits for a member with Resolve conflicts.
+- **Problem:**
+  - `docs/protocol/merge-queue-stack.md:91-94` says "When a restack has a conflict, the queue sends one restack turn as a message of the queuer (decision 321)." Ten lines above it, the 319 A bullet says that each restack is a restack turn.
+  - `docs/protocol/merge-queue.md:226-228` says "A conflict of a restack gets one restack turn".
+  - `docs/protocol/merge-queue-in-the-app.md:144-145` says the rebase keeps its words "until the restack turn of a conflict ends".
+  - The `queueSteps` comment says "GitHub's rebase makes the move (decision 319 B). On a conflict of the move, the queue sends one agent turn". So it also names the rejected decision 319 B as in force.
+  - The `restackPrompt` comment says the turn is sent when "the rebase of GitHub hit a conflict". The `queueLineText` comment and the two mockup comments say the turn is for a conflict of the move. The `design-bar.md` bullet says "A conflict of the queue's own move of a layer gets one agent turn".
+- **Impact if no action:** A reader can think that a restack without a conflict needs no turn and no login. A later doc, guide, or mockup can copy the wrong trigger again, as the Preferences words and the Pull requests guide did before this branch fixed them.
+- **Root question:** How do the docs and the comments state what decision 321 still decides, now that decision 319 A starts a turn for each restack?
+- **Options:**
+  - **A.** Reword each place in its own section and keep the decision numbers and the rejected ways. Effort: Small.
+    - For `merge-queue-stack.md`: "The restack turn also resolves each conflict of its rebase (decision 321). When that turn ends and a conflict stays, the queue sends no second turn."
+    - For `merge-queue.md`: "The restack turn of a restack resolves its conflicts, as Restacks says. When a conflict stays, the bar shows Resolve conflicts."
+    - For `merge-queue-in-the-app.md`: "The rebase keeps its words until its restack turn ends."
+    - For the `queueSteps` comment: "The restack turn of the queue makes the move (decision 319 A) and resolves each conflict (decision 321 A)."
+    - For the other comments and `design-bar.md`: name the restack turn of each move, and keep "a conflict that stays waits for a member".
+  - **B.** Fold the decision 321 bullet into the decision 319 A bullet of `merge-queue-stack.md`, as one rule: each restack is one restack turn, which also resolves each conflict, and a conflict that stays waits for a member. Reword the other places as in A. Effort: Small.
+  - **C.** Change nothing. The 319 A bullet already says that each restack is a turn. The comment that names decision 319 B as in force stays wrong. Effort: Small.
+- **Left out:** None. A, B, and C are the three distinct ways to treat the words: reword in place, merge the two decision bullets, or keep.
+- **Wider fix:** None. The `documentation` skill already requires each description to agree with the rule in its home. These places were left behind when decision 319 A replaced 319 B.
+- **Previous examples:** The Preferences helper in `src/ui/components/settings/mergeQueueModelCopy.ts`, the guide `src/marketing/docs/pull-requests.md`, and some mockup texts said that a conflict starts the restack session. The review of branch `calummoore/merge-queue-session-selection-zaeq` fixed them.
+- **Related:**
+  - `plans/follow-ups/token-wait-comments-say-merge-only.md`: same file. Both reword comments in `src/ui/components/workspace/queueModel.ts` and `src/ui/components/workspace/queueCopy.ts`, so one branch can take both.
+- **Recommendation:** A. It keeps the layout and the record of decision 321, and it fixes the trigger with small edits.
+- **Action:** fix after merge, apply A, because the change is wording only and keeps the behaviour, so it needs no decision.

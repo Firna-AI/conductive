@@ -5,6 +5,7 @@ import { memberSender } from './store'
 import { HttpError } from '../http'
 import { readJsonObject } from '../http/json-body'
 import { identifier } from '../chat/inputs'
+import { warnWorker } from '../warnings'
 
 export async function watchSessionFromTool(
   request: Request,
@@ -13,7 +14,9 @@ export async function watchSessionFromTool(
   services: AgentToolServices,
   workspaceId: string,
   sessionId: string,
+  now: () => number,
 ) {
+  const createdAt = now()
   const turnId = request.headers.get(TOOL_TURN_HEADER)
   const turn = turnId
     ? await services.callingWatchTurn(caller.workspaceId, turnId)
@@ -36,13 +39,26 @@ export async function watchSessionFromTool(
       'The workspace needs a current org member.',
     )
   const body = await readJsonObject(request)
-  return Response.json(
-    await services.watchSession({
-      orgId: caller.orgId,
-      workspaceId,
-      sessionId,
-      caller: turn,
-      ...(body.turnId !== undefined && { turnId: identifier(body.turnId) }),
-    }),
-  )
+  const result = await services.watchSession({
+    orgId: caller.orgId,
+    workspaceId,
+    sessionId,
+    caller: turn,
+    ...(body.turnId !== undefined && { turnId: identifier(body.turnId) }),
+  })
+  if (result.state === 'watching') {
+    try {
+      await services.recordSessionWatchWaiting({
+        caller: turn,
+        watchId: result.watchId,
+        watchedWorkspaceId: result.workspace.id,
+        watchedSession: result.session,
+        watchedTurnId: result.turnId,
+        createdAt,
+      })
+    } catch {
+      warnWorker({ kind: 'session_watch_waiting_write_failed' })
+    }
+  }
+  return Response.json(result)
 }

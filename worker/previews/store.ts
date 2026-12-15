@@ -1,5 +1,8 @@
 import type { Preview } from '../../src/shared/generated/Preview'
-import { previewPath } from '../../src/shared/previews'
+import {
+  previewPath,
+  type PreviewStateResponse,
+} from '../../src/shared/previews'
 import type { WorkspaceTarget } from './types'
 import { sandboxAccessPredicate } from '../data/sandbox-access'
 
@@ -73,6 +76,36 @@ export async function listPreviews(
     .bind(target.orgId, target.workspaceId, now)
     .all<PreviewRecord>()
   return results.map((row) => publicPreview({ ...target, ...row }, appOrigin))
+}
+
+/**
+ * The state of one port preview of the workspace, open or ended, or null
+ * when the workspace never had it. A revoke or an expiry keeps the row, so
+ * an ended preview still gives its port. The files preview has no port and
+ * gives null.
+ */
+export async function previewState(
+  db: D1Database,
+  target: WorkspaceTarget,
+  id: string,
+  now: number,
+  appOrigin: string,
+): Promise<PreviewStateResponse | null> {
+  const row = await db
+    .prepare(
+      `SELECT id, hostname, port, expires_at AS expiresAt,
+       (revoked_at IS NULL AND expires_at > ?) AS open FROM preview_hostnames
+     WHERE org_id = ? AND workspace_id = ? AND id = ? AND port <> 0`,
+    )
+    .bind(now, target.orgId, target.workspaceId, id)
+    .first<PreviewRecord & { open: number }>()
+  if (!row) return null
+  return row.open === 1
+    ? {
+        state: 'open',
+        preview: publicPreview({ ...target, ...row }, appOrigin),
+      }
+    : { state: 'ended', port: row.port }
 }
 
 export async function previewForLaunch(

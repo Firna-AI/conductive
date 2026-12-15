@@ -3,7 +3,7 @@ import { ProviderError } from '../errors'
 import type { E2bContext } from './context'
 import { completeCreateStatement } from './create-data'
 import { invalidResponse } from './errors'
-import { secretToken } from './identity'
+import { secretToken } from '../machine/identity'
 import { readTrafficCiphertext, trafficStatement } from './traffic-data'
 
 function tokenContext(account: string, sandboxId: string): string {

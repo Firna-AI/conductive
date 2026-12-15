@@ -36,6 +36,8 @@ conductive mac run --command TEXT --folder PATH --reason TEXT
   [--timeout-seconds SECONDS] [--longer-timeout-reason TEXT] [--request-id ID]
 conductive secrets list
 conductive secrets run --secret NAME [--secret NAME...] [--reason TEXT] -- <command>
+conductive images generate --prompt TEXT [--model MODEL] [--size SIZE] [--quality QUALITY]
+  [--reference PATH]... [--out PATH]
 
 Workspace and session calls reach every workspace in this org.
 An omitted --workspace names the calling workspace.
@@ -49,6 +51,7 @@ Close refuses a running turn unless --stop-running-turn is given.
 Stop with no running turn succeeds and reports idle.
 Delete moves the section's workspaces to General. The default section stays.
 Previews require sign-in. Open returns a private preview link.
+List previews first. Reuse an open preview of the port instead of opening another.
 Close of an already closed preview succeeds with closed: false.
 
 Create uses the calling workspace's org and owner.
@@ -101,6 +104,25 @@ Use names and returned links in normal answers. A session link holds workspace a
 A workspace link in a message names that workspace. Workspace and session links in an answer show as chips.
 A Sent by: line names the sending session. Do not reply only to confirm it.
 
+Use secrets list before you ask a member for an API key, a token, or another credential.
+Use secrets run for each command that needs a secret.
+
+Image generation
+
+Make one PNG image with OpenAI gpt-image-2.6-sunburst or gpt-image-2.6-flare. A call can take several minutes.
+The command needs an active turn whose sender has a Codex login for images.
+That login pays for the image.
+Use a prompt of 1 to 32,000 characters.
+The default model is gpt-image-2.6-sunburst for detailed work.
+Use gpt-image-2.6-flare for fast iteration.
+Size is auto or WIDTHxHEIGHT in pixels, such as 1024x1024.
+Quality is auto, low, medium, or high. Size and quality default to auto.
+Give up to four --reference paths to PNG, JPEG, or WebP files, up to 20 MiB together.
+Relative paths start in the current folder. Use --out to choose a new file.
+The default is a new PNG under .context/images/ in the repository folder.
+Without a known repository folder, the default uses the current folder.
+Show the saved image in your answer as a Markdown image with the absolute path from the reply.
+
 Session watches
 
 conductive sessions watch --session ID [--workspace ID] [--turn-id ID]
@@ -127,6 +149,7 @@ Secrets list gives each org secret's name, environmentVariable, description, and
 Read each value through its environmentVariable, also when the secret name has spaces.
 A running turn adds session approvals to availability. Without it, only org and workspace grants count.
 Secrets run needs an active turn. It puts approved values only in the command's environment.
+It uses approved secrets with no request. It requests approval for other names.
 Repeat --secret for more names. A missing name asks a member for a temporary value.
 Two names that need one environment key fail before any request. Run those names separately.
 Put the command and its arguments after --. To use shell syntax, run sh -c 'command'.
@@ -135,6 +158,11 @@ After the command ends, stderr gives environmentVariables: followed by the JSON 
 A request waits up to 90 seconds. Pending, denied, or not-answered prints the message and exits 1.
 After a late-answer notice, call secrets run again. A pending call never starts the command.
 Keep each value out of output, files, and answers. The filter hides only exact copies.
+
+Use mac run when the task needs the member's Mac.
+It needs an active calling turn.
+The request goes to the Mac of the member whose message started the turn.
+The Mac app asks before each command, unless a permission that its user chose there covers it.
 
 Local services
 
@@ -146,7 +174,8 @@ conductive services restart --name TEXT [--request-id ID]
 conductive services logs --name TEXT
 
 Services act only on this cloud computer. They need no workspace token or active turn.
-A service runs outside every turn until Stop, its own end, or the computer stop.
+A service runs outside every turn and keeps running after the agent replies.
+It runs until its Stop, the end of its own process, or a stop of the cloud computer that ends every program.
 It survives a restart of the agent runner. It never keeps the computer running.
 Start uses this call's current folder and preserves the exact name and arguments.
 A running exact name returns its current command unchanged. Other states use the new definition.

@@ -2,6 +2,7 @@ import { isFilePath } from '../../src/shared/file-path'
 import type {
   PreviewResponse,
   PreviewsResponse,
+  PreviewStateResponse,
 } from '../../src/shared/previews'
 import type { AppEnv } from '../env'
 import { HttpError, privateResponse } from '../http'
@@ -14,6 +15,7 @@ import {
   expirePreviews,
   previewExpiry,
   previewForLaunch,
+  previewState,
   revokeWorkspacePreviews,
 } from './store'
 import type { ToolDependencies } from './types'
@@ -31,12 +33,32 @@ export function createPreviewHandler(
     fetch: async (request: Request): Promise<Response> => {
       try {
         const now = dependencies.now()
-        const { context, target, tail } = await toolRequest(
+        const { context, target, tail, state } = await toolRequest(
           request,
           env,
           now,
           'previews',
         )
+        if (state) {
+          if (request.method !== 'GET' || tail === null)
+            throw new HttpError(404, 'not_found', 'The page is not available.')
+          const found = await previewState(
+            env.DB,
+            target,
+            tail,
+            now,
+            env.APP_ORIGIN,
+          )
+          if (!found)
+            throw new HttpError(
+              404,
+              'preview_not_found',
+              'The preview is not available.',
+            )
+          return privateResponse(
+            Response.json(found satisfies PreviewStateResponse),
+          )
+        }
         if (request.method === 'GET' && tail === null) {
           return privateResponse(
             Response.json({

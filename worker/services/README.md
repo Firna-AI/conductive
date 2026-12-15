@@ -46,10 +46,14 @@ Log reads run one at a time in the workspace. Each read has a new runner
 request ID. Its app response keeps the original browser request. Complete-text
 filtering precedes the line and UTF-8 byte cuts. There is no raw log cache.
 
-Computer Stop finishes pending controls as computer stopped, deletes every
-control record, clears the catalogue, and ends log reads. Software Restart
-keeps service storage. Its failure path also keeps it, while a runner
-disconnect still makes a pending control unconfirmed.
+A cold stop of the computer finishes pending controls as computer stopped,
+deletes every control record, clears the catalogue, and ends log reads.
+Restart in the header stops the computer cold, so it does the same. A stop
+that keeps memory keeps service storage, because each service goes on at
+the resume. The stop hooks learn which stop it was from the memory mark of
+the [lifecycle](../lifecycle/memory-stops.md). The automatic software
+restart keeps service storage too. Its failure path also keeps it, while a
+runner disconnect still makes a pending control unconfirmed.
 
 ## Development
 

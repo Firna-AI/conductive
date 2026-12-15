@@ -43,11 +43,19 @@ it.each(['expiry', 'removal', 'archive'] as const)(
     if (!source.start) throw new Error('Missing tool start')
     source.start.tool.target =
       'receipt-token db://user:short-token@host short-token'
+    const progress = { steps: 2, startedAt: 20, endedAt: null }
+    source.start.tool.progress = {
+      ...progress,
+      activity: source.start.tool.target,
+    }
     await active.emit(source)
     const actor = await active.secretActor()
     const arrival = await actor.savedToolDetail()
     expect
       .soft(arrival?.tool.target)
+      .toBe('[redacted] db://user:short-token@host short-token')
+    expect
+      .soft(arrival?.tool.progress?.activity)
       .toBe('[redacted] db://user:short-token@host short-token')
     expect.soft(Object.hasOwn(arrival ?? {}, 'values')).toBe(false)
     expect.soft(JSON.stringify(arrival)).not.toContain('receipt-token')
@@ -92,6 +100,9 @@ it.each(['expiry', 'removal', 'archive'] as const)(
     }
     const cleaned = await actor.savedToolDetail()
     expect.soft(cleaned?.tool.target).toBe('[redacted] [redacted] [redacted]')
+    expect
+      .soft(cleaned?.tool.progress?.activity)
+      .toBe('[redacted] [redacted] [redacted]')
     expect.soft(JSON.stringify(cleaned)).not.toContain('short-token')
     expect.soft(Object.hasOwn(cleaned ?? {}, 'values')).toBe(false)
     expect
@@ -120,6 +131,10 @@ it.each(['expiry', 'removal', 'archive'] as const)(
             detail: prefix + '[redacted]',
             state: 'done',
             omittedDetailBytes: 51,
+            progress: {
+              ...progress,
+              activity: '[redacted] [redacted] [redacted]',
+            },
           },
         }),
       ])

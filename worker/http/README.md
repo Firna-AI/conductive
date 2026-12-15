@@ -25,6 +25,8 @@ On an app API path, that response gets the same desktop CORS headers as other AP
 It returns `GITHUB_WEBHOOK_BODY_BYTES`, 27,262,976 bytes, only for a `POST` to `MACHINE_PATHS.githubWebhook`, which is `/v1/github/webhooks`, on the machine origin.
 It returns 100,000,000 bytes for a `POST` under either model gateway base on the machine origin.
 The gateway bases come from `MACHINE_PATHS.claudeGateway` and `MACHINE_PATHS.codexGateway`.
+It returns 22,000,000 bytes for a `POST` to `MACHINE_PATHS.generateImage` on the machine origin.
+Its [multipart body](../tools/README.md#image-calls) includes the raw reference files.
 A route that a later change adds gets the default without code of its own.
 A machine route that needs a higher limit declares it in `requestBodyBudget`.
 A raw upload route declares its limit in the [raw upload registry](#raw-upload-routes) instead.

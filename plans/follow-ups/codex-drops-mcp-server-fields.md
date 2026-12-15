@@ -19,5 +19,6 @@
 - **Left out:** No change, because the gap stays silent for each new field.
 - **Wider fix:** B. The type makes each new field a compile error until someone maps it.
 - **Previous examples:** Commit `26fb0ed6` replaced a fixed server URL with the sandbox's stdio settings. Finding 9 of review round 8 found that the same transfer dropped `env`.
+- **Related:** `plans/follow-ups/one-mcp-wait-for-both-agents.md` sets the tool wait of the `conductive` server in the same Codex settings of `runner/sdk-helper/src/providers/codex.ts`. B here can carry that wait value for both agents.
 - **Recommendation:** B. It keeps the Claude and Codex settings of one entry from drifting again.
 - **Action:** fix after merge, apply B, because it can change Codex on Boat, and Boat's real entry must be read first.

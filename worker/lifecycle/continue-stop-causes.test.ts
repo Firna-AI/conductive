@@ -9,7 +9,11 @@ import {
 } from 'vitest'
 
 import { WORKSPACE_ID } from '../chat/harness.test-support'
-import { createHarness, type TestHarness } from '../test-support/harness'
+import {
+  createHarness,
+  TEST_TIME,
+  type TestHarness,
+} from '../test-support/harness'
 import { continueFixture } from './continue.test-support'
 import {
   CONTINUE_JOB_KEY,
@@ -115,6 +119,7 @@ it('keeps an uncertain command start through reconstruction and never repeats it
     commandStarted: true,
     processId: null,
   })
+  expect(f.scheduled.at(-1)).toBe(TEST_TIME + 1_000)
   f.reconstruct()
   f.boat.commandExitCode = 125
   await f.finish()

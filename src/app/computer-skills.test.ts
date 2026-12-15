@@ -4,6 +4,7 @@ import { FakeApiServer } from '../test-support/fake-api'
 import { coreFixtures, FAKE_IDS } from '../test-support/fixtures/core'
 import { ComputerModel } from './computer-model'
 import { OrgModel } from './org-model'
+import { savedSkillsChoice, skillsDraft } from './skills-trust'
 import { valueOf } from './store'
 import {
   flushMicrotasks,
@@ -17,6 +18,11 @@ const settingsPath = orgSettingsPaths.settings(FAKE_IDS.org)
 const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
 const saved = coreFixtures().settings.settings
 const changed = { ...saved, skillsRepository: 'acme/new-skills' }
+/** The draft of an admin who typed acme/new-skills in place of the saved repository. */
+const newRepository = skillsDraft(
+  { repository: 'acme/new-skills', rulesFile: '', trusted: false },
+  savedSkillsChoice(saved),
+)
 const oldSkills = {
   repository: 'acme/agent-skills',
   skills: ['old-skill'],
@@ -56,10 +62,7 @@ async function openTab(holdSettings = false) {
 test('a reopened tab follows the repository saved by its closed tab', async () => {
   const { server, held, computer, open } = await openTab()
   held.hold('PATCH', settingsPath)
-  const saving = computer.saveSkillsRepository({
-    repository: 'acme/new-skills',
-    trusted: false,
-  })
+  const saving = computer.saveSkillsRepository(newRepository)
   computer.stop()
   const reopened = open()
   await flushMicrotasks()
@@ -101,6 +104,38 @@ test('a script save refreshes a repository changed by another admin and hides th
   }).toEqual({
     waiting: { state: 'loading' },
     skills: { state: 'ready', value: newSkills },
+    lookups: 2,
+  })
+})
+
+test('a script save that brings a rules file saved by another admin hides the old list and looks the skills up again', async () => {
+  const { server, held, computer } = await openTab()
+  const rulesFile = {
+    ...oldSkills,
+    hasDefaultRulesFile: true,
+    rulesFile: { path: 'global/AGENT.md', kind: 'missing' as const },
+  }
+  server.json('PATCH', settingsPath, {
+    settings: {
+      ...saved,
+      skillsRulesFile: 'global/AGENT.md',
+      startupScript: 'npm run dev',
+    },
+  })
+  server.json('GET', skillsPath, rulesFile)
+  held.holdAnswer('GET', skillsPath)
+  await computer.saveScript('startupScript', 'npm run dev')
+  await flushMicrotasks()
+  const waiting = computer.skills.get()
+  held.release('GET', skillsPath)
+  await flushMicrotasks()
+  expect({
+    waiting,
+    skills: computer.skills.get(),
+    lookups: reads(server, skillsPath),
+  }).toEqual({
+    waiting: { state: 'loading' },
+    skills: { state: 'ready', value: rulesFile },
     lookups: 2,
   })
 })
@@ -171,10 +206,7 @@ test('an older lookup cannot replace the lookup after a repository save', async 
   await flushMicrotasks()
   server.json('PATCH', settingsPath, { settings: changed })
   server.json('GET', skillsPath, newSkills)
-  await computer.saveSkillsRepository({
-    repository: 'acme/new-skills',
-    trusted: false,
-  })
+  await computer.saveSkillsRepository(newRepository)
   await flushMicrotasks()
   held.release('GET', skillsPath)
   await reading

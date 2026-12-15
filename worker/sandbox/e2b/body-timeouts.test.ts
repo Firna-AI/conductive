@@ -11,7 +11,7 @@ import {
   stalledReply,
   type StalledReply,
 } from '../body-timeout.test-support'
-import { ResponseBudget } from './budgets'
+import { ResponseBudget } from '../machine/budgets'
 import { E2bControl } from './control'
 import { EnvdSession } from './envd'
 

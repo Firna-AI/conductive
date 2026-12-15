@@ -1,29 +1,36 @@
-//! Native recursive Linux watches reopen the live path after a restore.
+//! Native recursive Linux watches, with folder retries and a reopen after a restore.
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::mem::MaybeUninit;
 use std::os::fd::OwnedFd;
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use rustix::fs::inotify::{self, CreateFlags, ReadFlags, WatchFlags};
+use rustix::fs::inotify::{self, CreateFlags, ReadFlags};
 use rustix::io::Errno;
 use tokio::io::unix::AsyncFd;
-use tokio::sync::{Mutex, watch};
+use tokio::sync::watch;
 
 use crate::error::{Error, ErrorResultExt, Result};
 
 use super::boundary::{RepositoryWatch, WatchDriver};
+use super::walk::Folders;
 
 /// Linux watch and Tokio timing implementation.
-pub struct LinuxWatchDriver;
+/// The watches that one driver opens share its warned folders, so that a try of a failed
+/// watch or a reopen after a restore does not warn again for the same folder.
+#[derive(Default)]
+pub struct LinuxWatchDriver {
+    warned: Arc<Mutex<BTreeSet<PathBuf>>>,
+}
 
 struct LinuxWatch {
     fd: AsyncFd<OwnedFd>,
     root: PathBuf,
-    paths: Mutex<BTreeMap<i32, PathBuf>>,
+    folders: Mutex<Folders>,
+    warned: Arc<Mutex<BTreeSet<PathBuf>>>,
     closed: watch::Sender<bool>,
 }
 
@@ -33,54 +40,9 @@ struct NativeEvent {
     name: Option<PathBuf>,
 }
 
-fn add_tree(fd: &OwnedFd, root: &Path, paths: &mut BTreeMap<i32, PathBuf>) -> Result<()> {
-    let mut folders = vec![root.to_path_buf()];
-    while let Some(folder) = folders.pop() {
-        let descriptor = match inotify::add_watch(
-            fd,
-            &folder,
-            WatchFlags::MODIFY
-                | WatchFlags::ATTRIB
-                | WatchFlags::CREATE
-                | WatchFlags::DELETE
-                | WatchFlags::DELETE_SELF
-                | WatchFlags::MOVE_SELF
-                | WatchFlags::MOVED_FROM
-                | WatchFlags::MOVED_TO
-                | WatchFlags::CLOSE_WRITE
-                | WatchFlags::ONLYDIR
-                | WatchFlags::DONT_FOLLOW,
-        ) {
-            Ok(descriptor) => descriptor,
-            Err(Errno::NOENT | Errno::NOTDIR) => continue,
-            Err(error) => return Err(Error::internal(error)),
-        };
-        paths.insert(descriptor, folder.clone());
-        let entries = match std::fs::read_dir(folder) {
-            Ok(entries) => entries,
-            Err(error) if vanished(&error) => continue,
-            Err(error) => return Err(Error::internal(error)),
-        };
-        for entry in entries {
-            let entry = entry.internal()?;
-            let kind = match entry.file_type() {
-                Ok(kind) => kind,
-                Err(error) if vanished(&error) => continue,
-                Err(error) => return Err(Error::internal(error)),
-            };
-            if kind.is_dir() {
-                folders.push(entry.path());
-            }
-        }
-    }
-    Ok(())
-}
-
-fn vanished(error: &std::io::Error) -> bool {
-    matches!(
-        error.kind(),
-        std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
-    )
+/// Lock a mutex, and keep its data after a panic of another holder.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn drain(fd: &OwnedFd) -> Result<Vec<NativeEvent>> {
@@ -103,6 +65,32 @@ fn drain(fd: &OwnedFd) -> Result<Vec<NativeEvent>> {
     Ok(events)
 }
 
+impl LinuxWatch {
+    /// Watch each new folder of a batch, or the whole tree again after lost events.
+    fn apply(&self, events: Vec<NativeEvent>) -> Result<()> {
+        let mut folders = lock(&self.folders);
+        let mut warned = lock(&self.warned);
+        for event in events {
+            if event.flags.contains(ReadFlags::QUEUE_OVERFLOW) {
+                folders.add_tree(self.fd.get_ref(), &self.root, &mut warned)?;
+            } else if event.flags.contains(ReadFlags::ISDIR)
+                && event
+                    .flags
+                    .intersects(ReadFlags::CREATE | ReadFlags::MOVED_TO)
+                && let Some(parent) = folders.folder(event.descriptor)
+                && let Some(name) = event.name
+            {
+                let folder = parent.join(name);
+                folders.add_tree(self.fd.get_ref(), &folder, &mut warned)?;
+            }
+            if event.flags.contains(ReadFlags::IGNORED) {
+                folders.forget(event.descriptor);
+            }
+        }
+        Ok(())
+    }
+}
+
 #[async_trait]
 impl RepositoryWatch for LinuxWatch {
     async fn changed(&self) -> Result<()> {
@@ -119,17 +107,7 @@ impl RepositoryWatch for LinuxWatch {
                     let events = drain(self.fd.get_ref())?;
                     ready.clear_ready();
                     if events.is_empty() { continue; }
-                    let mut paths = self.paths.lock().await;
-                    for event in events {
-                        if event.flags.contains(ReadFlags::QUEUE_OVERFLOW) {
-                            add_tree(self.fd.get_ref(), &self.root, &mut paths)?;
-                        } else if event.flags.contains(ReadFlags::ISDIR) && event.flags.intersects(ReadFlags::CREATE | ReadFlags::MOVED_TO)
-                            && let Some(parent) = paths.get(&event.descriptor).cloned()
-                            && let Some(name) = event.name {
-                                add_tree(self.fd.get_ref(), &parent.join(name), &mut paths)?;
-                            }
-                        if event.flags.contains(ReadFlags::IGNORED) { paths.remove(&event.descriptor); }
-                    }
+                    self.apply(events)?;
                     return Ok(());
                 },
             }
@@ -139,14 +117,22 @@ impl RepositoryWatch for LinuxWatch {
     async fn close(&self) {
         self.closed.send_replace(true);
     }
+
+    fn skipped(&self) -> bool {
+        lock(&self.folders).has_skipped()
+    }
+
+    fn retry(&self) -> Result<bool> {
+        let mut folders = lock(&self.folders);
+        folders.retry(self.fd.get_ref(), &mut lock(&self.warned))
+    }
 }
 
 #[async_trait]
 impl WatchDriver for LinuxWatchDriver {
     async fn open(&self, root: PathBuf) -> Result<Arc<dyn RepositoryWatch>> {
         let fd = inotify::init(CreateFlags::NONBLOCK | CreateFlags::CLOEXEC).internal()?;
-        let mut paths = BTreeMap::new();
-        add_tree(&fd, &root, &mut paths)?;
+        let folders = Folders::open(&fd, &root, &mut lock(&self.warned))?;
         #[expect(
             deprecated,
             reason = "OwnedFd owns the descriptor throughout the AsyncFd lifetime"
@@ -155,7 +141,8 @@ impl WatchDriver for LinuxWatchDriver {
         Ok(Arc::new(LinuxWatch {
             fd,
             root,
-            paths: Mutex::new(paths),
+            folders: Mutex::new(folders),
+            warned: self.warned.clone(),
             closed: watch::channel(false).0,
         }))
     }

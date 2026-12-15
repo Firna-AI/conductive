@@ -139,7 +139,12 @@ export function createApp(overrides: Partial<AppDependencies> = {}) {
             )
           if (isAgentToolPath(path))
             return respond(
-              await productionAgentTools(request, env, dependencies),
+              await productionAgentTools(
+                request,
+                env,
+                dependencies,
+                codexTasks,
+              ),
             )
           if (path === MACHINE_PATHS.githubWebhook)
             return respond(

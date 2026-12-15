@@ -21,7 +21,12 @@ The sandbox software includes these programs:
   the preview relay, the agent tools, the git credential helper, the
   updater, and the helper of each service. The runner runs as an always-on
   service. The relay listens on a private port. The runner also holds the
-  file server, which listens only on a loopback port.
+  file server, which listens only on a loopback port. At a memory resume,
+  the Worker runs one more subcommand. It makes the running runner read its
+  settings again in place, through a local socket that only the sandbox
+  user and root can open, as
+  [A memory resume](../protocol/startup-script-and-env-vars.md#a-memory-resume)
+  says.
 - The SDK helper, a Node program. It runs the Claude Agent SDK and the
   Codex SDK for the runner, because these SDKs exist only in TypeScript
   and Python. The runner starts it as a child process. The two programs
@@ -38,8 +43,9 @@ was left out, because the stream protocol of the `claude` program is not a
 published stable API.
 
 The agent tools are an MCP server and a CLI. They manage the workspaces,
-the sessions, the sections, and the port previews of the org, and they ask
-for Mac commands and run commands with the secrets of the org.
+the sessions, the sections, and the port previews of the org. They also
+ask for Mac commands, run commands with the secrets of the org, and make
+images.
 [Agent tools](../protocol/agent-tools.md) states their calls. They also
 control the services of their own sandbox through the service manager,
 with no Worker call, as [Service calls](../protocol/service-calls.md)
@@ -56,6 +62,12 @@ The program also installs the other parts of the software:
   helper
 - a udev rule that stops disk flushes at each boot, as
   [Disk flushes](../protocol/workspaces-and-sandboxes.md#disk-flushes) says
+- the root units of the disk hold, which run from each boot, keep the
+  disk under its line when the line applies, and keep a reserve for the
+  state saves of the runner, as
+  [The hold](../protocol/disk-line.md#the-hold) and
+  [Saves of the agent runner](../protocol/disk-line.md#saves-of-the-agent-runner)
+  say
 
 The image build installs the system packages, such as the terminal
 packages `ttyd` and `tmux`. It runs apt only when the image lacks a
@@ -109,8 +121,8 @@ in the `boat` account, when the deploy run asks. The software image holds
 the base image and a release of this software, and no org data. A build of
 an org on `boat` without an org image starts from it. That build then
 installs only the parts that a newer release changed. A first build of an
-org on another account, such as `e2b`, starts from the base image of that
-account, and installs this software.
+org on another account, such as `e2b` or `instabox`, starts from the base
+image of that account, and installs this software.
 
 ## Agents and ports
 
@@ -169,7 +181,8 @@ sandbox.
   the runner.
 - The definitions, the receipts, and the logs live only in runtime storage,
   in the memory of the sandbox. No disk, saved snapshot, or org image
-  holds them. A stop of the sandbox ends each unit and discards this data.
+  holds them. A cold stop of the sandbox ends each unit and discards this
+  data. A memory stop keeps them with the rest of the memory.
 - The runner reports the services, and it links each listening port to
   its service, as
   [Ports of services](../protocol/listening-ports.md#ports-of-services)

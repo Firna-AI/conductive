@@ -12,7 +12,7 @@ The [HTTP area](http/README.md) owns the request body limit at the Worker entry.
 The [sandbox area](sandbox/README.md) owns the provider accounts and the client of each provider kind.
 The `boat` account uses the app's Boat key, from the Worker secret `BOAT_API_KEY`.
 The Worker variable `BOAT_ORG_ID` names the app's Boat organization.
-Each other account, such as `e2b`, comes from the Worker secret `SANDBOX_PROVIDER_ACCOUNTS`, as [Sandbox provider accounts](../docs/sandbox-provider-accounts.md) says.
+Each other account, such as `e2b`, comes from the Worker variable `SANDBOX_PROVIDER_SETTINGS` and its own key secret, or from the older combined secret `SANDBOX_PROVIDER_ACCOUNTS`, as [Sandbox provider accounts](../docs/sandbox-provider-accounts.md) says.
 The [chat backend](chat/README.md) owns the sessions, the messages, and the event history of each workspace.
 The [lifecycle](lifecycle/README.md) records each image's runner version and copies it before each new computer allocation.
 The chat backend accepts only runner protocol version 2, which the packaged runner sends and each full image build records.
@@ -47,7 +47,7 @@ On the app hostname, the Worker serves these API routes:
 - The health check, GitHub sign-in and its callback, and the sign-in exchange of the Mac app.
 - The session, sign-out, the org list, a new org, and one org.
 - The waitlist state and code use, through the [waitlist backend](waitlist/README.md).
-- The account, its default model, its agent logins, the model list, and Get started.
+- The account, its default model, its merge queue model, its agent logins, the model list, and Get started.
 - The org login metadata for members, and admin writes and endpoint model
   refreshes, through [org login routes](app-api/org-agent-logins.ts).
 - The start and poll of a Codex ChatGPT device code sign-in, through
@@ -246,6 +246,7 @@ Call other parts of the app through a binding or an RPC method, not a global `fe
 - [waitlist/route.ts](waitlist/route.ts) reads the signed-in user's waitlist state and uses invite or referral codes.
 - [waitlist/grant.ts](waitlist/grant.ts) supplies the shared app access grant statements for D1 batches.
 - [app-api/README.md](app-api/README.md) names the entry points of the account, shell, and workspace routes.
+- [merge-queue/README.md](merge-queue/README.md) gives the repository coordinator, its entry writes, and the app reads.
 - [secrets/README.md](secrets/README.md) owns encrypted org secrets, their grants, and workspace capabilities.
 - [configuration.ts](configuration.ts): `appFrameSources` reads extra frame origins. Release admission reads validated newest-release metadata.
 - [chat/router.ts](chat/router.ts) forwards the browser chat routes and the runner socket to the Durable Object of their workspace. It records the [last active time](#last-active-time) of a sent message.

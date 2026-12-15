@@ -7,6 +7,7 @@ import { attachmentSchema } from './chatBlockSchemas'
 /** The file trees that the list of `@` finds, as `MentionTree` lists them. */
 export const mentionTrees = [
   'latest',
+  'limited',
   'loading',
   'unavailable',
 ] as const satisfies readonly MentionTree[]
@@ -108,6 +109,8 @@ export const composerStateProperties = {
   skills: { enum: skillSources },
   /** The pointer over the icon of the first chip of the text. */
   pointer: { type: 'boolean' },
+  /** The pointer over the name of the first chip, a skill chip. */
+  namePointer: { type: 'boolean' },
   /** The Capabilities icon beside the attach button. */
   capabilities: capabilitiesSchema,
   /** The menu of the one button of a phone, with Attach files. */

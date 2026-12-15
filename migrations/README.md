@@ -100,6 +100,12 @@ UI and wiring milestones normally need no migration. Their ranges stay reserved.
 | Agent workspace calls | `202611111200`–`202611111259` |
 | Parallel image sources | `202611161200`–`202611161259` |
 | Sub-workspaces | `202611161700`–`202611161759` |
+| Merge queue | `202611231200`–`202611231259` |
+| Build free storage | `202611261200`–`202611261259` |
+| Faster Continue | `202612021200`–`202612021259` |
+| Instabox adapter | `202612080900`–`202612080959` |
+| Instabox memory stop | `202612081000`–`202612081059` |
+| Stored chat pictures | `202612111200`–`202612111259` |
 
 ## Key code
 
@@ -593,7 +599,7 @@ and stop operator and time. A partial unique index allows one waiting or
 building switch per org. Org purge deletes its records. User deletion
 clears the actor references. Build deletion clears the job references.
 The migration also adds three nullable columns to `image_builds`:
-`operator_switch_id` identifies each hidden switch build attempt,
+`operator_switch_id` identifies each switch build attempt,
 `waiting_for_switch_id` identifies a member build that waits for a switch,
 and `execution_started_at` can hold when that build actually starts.
 These fields let the build code retain every switch attempt and keep a
@@ -621,3 +627,111 @@ one account. Existing rows keep null. The migration changes no existing
 column, default, or constraint, so the previous Worker keeps working.
 [Model favourites](../docs/protocol/model-favourites-account.md#the-starting-favourites)
 gives the rules for an account without a saved list.
+
+`202611231200_merge_queue.sql` adds the queue, entry, leave notice, and
+list facts tables. The queue stores the trunk and the last pull request
+seen on it. Entries keep the order, queuers, step times, and commits for
+restacks, syncs, and merges. A leave notice records the branch that a pull
+request still targets after a failed reset. List facts hold expiring
+repository facts and per-viewer write access. The previous Worker can
+keep writing the existing tables. The
+[merge queue backend](../worker/merge-queue/README.md) owns the new tables.
+
+`202611241623_image_source_failures.sql` adds the nullable columns
+`image_source_runs.failure_step` and `image_source_runs.failure_github_status`.
+They keep the step and the GitHub status of the first failure of a
+repository load. A failure that ends on a later alarm then still names
+them in the `image_build_failed` warning. They hold no token, no
+repository name, and no response text. Existing rows and previous Worker
+inserts get null. The migration changes no existing column, default, or
+constraint, so the previous Worker keeps working. The
+[source loader](../worker/lifecycle/repository-layout.md#the-source-loader)
+owns these records.
+
+`202611261200_image_build_storage.sql` adds the nullable integer columns
+`image_builds.storage_total_bytes` and `image_builds.storage_free_bytes`.
+They hold the size and the free space of the disk of a build, which the
+build measures before it saves the image. Existing rows keep null. The
+previous Worker does not read or write them, so it keeps working.
+[Image builds](../worker/lifecycle/image-builds.md#free-storage) says how
+the Worker fills them.
+
+`202611271200_image_build_root_used.sql` adds the nullable integer column
+`image_builds.storage_root_used_bytes`. It holds the used bytes of `/`
+when the build measures its disk. Existing rows and inserts from the
+previous Worker leave it null. The previous Worker can still read and
+write `storage_total_bytes` and `storage_free_bytes`.
+
+`202611261500_build_requests.sql` adds the nullable column
+`image_build_jobs.requested_build_user_id`. It holds the admin who selected
+Build computer during a refresh, until the build starts when the refresh
+ends. Existing rows and previous Worker inserts get null. The previous
+Worker ignores the column, so it keeps working. A request on a refresh that
+the previous Worker ends starts no build.
+[Image builds](../worker/lifecycle/image-builds.md#build-jobs) owns it.
+
+`202612011400_org_skills_rules_file.sql` adds `settings.skills_rules_file`
+with an empty text default. Existing rows and inserts from the previous
+Worker get empty text. The `settings_clear_replaced_skills_rules_file`
+trigger clears the path when a Worker changes or removes the repository.
+It compares the repository names without regard to letter case. The new
+Worker writes a path for a replacement after it writes the repository,
+in the same batch. [Rules file saves](../docs/protocol/org-skills-rules-file.md#save)
+gives the contract.
+
+`202612021200_continue_job_steps.sql` rebuilds `job_steps` to accept the
+`continue` job kind. It keeps every row, column, key, and index. The
+previous Worker can still write its job steps.
+
+`202612080900_instabox_provider_state.sql` adds `instabox_port_tokens` and
+`instabox_snapshots`. A port token row holds the encrypted token of one
+private port of one Instabox machine, with the key `(provider_account,
+sandbox_id, port)`. Before that token exists, the row holds the claim of the
+one caller that publishes the port, and the end of its lease in Unix
+milliseconds. So two first calls cannot store a token that Instabox already
+replaced. A snapshot row maps an app snapshot name to its
+Instabox snapshot ID, with its source machine and its state: `pending`,
+`ready`, or `deleted`. A deleted row stays as a tombstone. The migration
+adds only these tables, so the previous Worker keeps working. The
+[Instabox client](../worker/sandbox/instabox/README.md) owns these records.
+
+`202612081000_memory_stops.sql` adds `workspace_memory` and
+`workspace_kept_environments`. A memory row says that the sandbox of a
+workspace can hold the memory of its last stop, with the time `kept_at` of
+the start or the stop that wrote it. The next resume keeps that memory only
+while the workspace token from before `kept_at` is still the live token. A
+kept environment row holds the encrypted environment of an earlier start
+since the last cold boot, so that the output filters hide its secret
+values. Both tables reference `workspaces` with `ON DELETE CASCADE`, so an
+org purge removes their rows. The migration adds only these tables, so the
+previous Worker keeps working.
+[Memory stops](../worker/lifecycle/memory-stops.md) owns them.
+
+`202612111000_merge_queue_model.sql` adds four nullable columns to
+`user_preferences`: `merge_queue_agent`, `merge_queue_model`,
+`merge_queue_effort`, and `merge_queue_fast`. Together they hold the merge
+queue model of one account, the model of the session of each restack turn
+of the account. The save writes the four columns together, and null in
+all four means no saved choice. Existing rows and the inserts of the
+previous Worker get null in all four. The previous Worker does not read or
+write them, so it keeps working. The
+[app API](../worker/app-api/README.md) owns the reads and the save. A row
+without a readable agent, model, or effort counts as no saved choice, also
+when another of the four columns holds a value. Fast mode is on only for a
+`merge_queue_fast` of 1. Null and any other value read as off, and the
+rest of the choice stays.
+
+`202612111200_chat_pictures.sql` adds `chat_pictures`. Each row is one
+stored chat picture in the bucket `CHAT_ATTACHMENTS`: its object key, its
+org, its workspace, its kind (`attachment` or `answer`), its message ID,
+its source, its media type, its claim time, and the time when its object
+was written. The message ID of a picture of an answer is the ID of that
+message in the chat, which holds its turn. The unique key `(workspace_id, kind, message_id,
+source)` keeps one row for each picture. An attached image has an empty
+message ID, so each file has one row. No column has a foreign key, so the
+previous Worker, which does not know the table, can still delete an org.
+The sweep then deletes the rows of each workspace that is gone. An index
+serves the org purge, and a partial index serves the sweep of writes that
+did not finish. The migration adds only this table, so the previous Worker
+keeps working. [Stored chat pictures](../worker/chat/pictures.md) owns
+these rows.

@@ -1,3 +1,5 @@
+import { pictureType } from '../../files/page/file-view'
+import type { ChatPictureResponse } from '../../shared/chat-pictures'
 import type { FileResponse } from '../../shared/generated/FileResponse'
 import type { Attachment } from '../../shared/generated/Attachment'
 import { ATTACHMENTS_DIRECTORY } from '../../shared/attachment-paths'
@@ -23,6 +25,11 @@ class AttachmentFiles {
 
   retain(attachment: Attachment, bytes: ArrayBuffer): void {
     this.uploads.set(attachment.id, { attachment, bytes: bytes.slice(0) })
+  }
+
+  /** The upload of a file, which the dev fake keeps as its stored picture. */
+  upload(fileId: string): UploadedFile | undefined {
+    return this.uploads.get(fileId)
   }
 
   copy(
@@ -92,6 +99,23 @@ class AttachmentFiles {
       content: toBase64(new Uint8Array(file.bytes)),
     } satisfies FileResponse)
   }
+}
+
+/**
+ * The reply of the stored picture of an attached file, as the read route of
+ * the Worker gives it: the bytes of an uploaded picture file up to the read
+ * limit, else 404 `not_found`. Development only.
+ */
+export function storedUpload(owner: object, fileId: string): Response {
+  const file = attachmentFiles(owner).upload(fileId)
+  const mediaType = file && pictureType(file.attachment.name)
+  if (!file || !mediaType || file.bytes.byteLength > FILE_READ_MAX_BYTES) {
+    return json({ error: { code: 'not_found', message: 'Not found.' } }, 404)
+  }
+  return json({
+    mediaType,
+    content: toBase64(new Uint8Array(file.bytes)),
+  } satisfies ChatPictureResponse)
 }
 
 const backends = new WeakMap<object, AttachmentFiles>()

@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode } from 'react'
-import styles from '../../../docs/mockups/src/components/chat/ToolGroup.module.css'
+import styles from '../../ui/components/chat/ToolGroup.module.css'
 import { LostEventLine } from './LostEventLine'
 import { MessageLine } from './MessageLine'
 import { CallLine, FoldLine } from './ToolGroup'
@@ -68,7 +68,12 @@ export function WorkFold(props: { steps: readonly WorkStep<ReactNode>[] }) {
   const { calls, messages } = workSummary(steps)
   return (
     <details className={styles.group} {...fold.details}>
-      <FoldLine calls={calls} line={fold.line} messages={messages} />
+      <FoldLine
+        calls={calls}
+        line={fold.line}
+        messages={messages}
+        open={fold.details.open}
+      />
       <ul className={styles.calls}>
         {steps.map((step) => (
           <Step

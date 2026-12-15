@@ -1,0 +1,58 @@
+# TypeScript mutation entries do not show replaced code
+
+- **Severity:** Low. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726. It is the wider fix that the agent split off finding 8 of round 1, "Rust entries do not name the mutated function": option E of its finding check.
+- **Location:** `entryText` and `entryLine` at `tools/mutation-report/render-lists.ts:108-121`, which write each entry. `mutantList` at `tools/mutation-report/render-lists.ts:60-76`, which groups the entries by file. The size budget `fillBudget` at `tools/mutation-report/render-lists.ts:167-211`, with the limits `COMMENT_PLACE` at `tools/mutation-report/render.ts:28-32` and `SUMMARY_PLACE` at `tools/mutation-report/render.ts:35-39`. The code span helper `inlineCode` at `tools/mutation-report/markdown.ts:67-75`. `parseMutant` and `parseLocation` in `tools/mutation-report/result.ts`, which keep only the start line of a mutant. `MutationEntry` in `tools/mutation-report/types.ts`. The TypeScript run in `tools/mutation-report/stryker-run.ts`, where `normalizeMutantPaths` makes the paths of the events relative. The event writer `tools/mutation-report/stryker-reporter.ts`. The warning annotations of `typescriptWarnings` at `tools/mutation-report/annotations.ts:19-24`. The sentence about single mutants at `tools/mutation-report/README.md:144-147`, in the section "Read the report".
+- **Reason:** The fix adds a new read of source files to the TypeScript job, a feature beyond the Rust fix of the branch that found it.
+
+- **Source:** Implementation. **Category:** Product bug.
+- **Terms:**
+  - **Mutant:** a small change that a mutation tool makes in one place of the code, such as `a > b` to `false`. A missed mutant is one that no test caught.
+  - **StrykerJS:** the mutation tool of the TypeScript job. Its replacement text is the new code, but it gives no original code.
+  - **Plan event and tested event:** the lines of `stryker-events.jsonl` that `stryker-reporter.ts` writes. A plan event lists each mutant before the tests. A tested event gives one mutant with its status.
+- **Background:**
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs on each pull request. Its tool lives in `tools/mutation-report/`. On 2026-12-07, Cal decided that it is a report with no gate and no score limit.
+  - The report goes into one comment on the pull request and into the job summary. The comment has a limit of 64,000 characters, and the job summary a limit of 1,000,000 bytes.
+  - Each list gives one line for each file first, with its number of mutants and their lines. Then single mutants fill the rest of the limit, under their file lines: the missed mutants of both languages, then the no-coverage mutants, then the not-seen mutants. `fillBudget` in `render-lists.ts` chooses what fits. A list says how many files and mutants it leaves out.
+  - A single mutant is one line under its file line: "Line N", a link to the line, then its change. `entryText` writes the change. It shows the description alone in a code span when the entry has one. Otherwise it shows the mutator in a code span, then "Replacement" and the new code in a code span.
+  - StrykerJS sets no description, so a TypeScript entry shows only the mutator name and the new code.
+  - The job `Mutation report` also prints a GitHub warning annotation at each missed TypeScript mutant, through `tools/mutation-report/render-cli.ts`. `typescriptWarnings` in `tools/mutation-report/annotations.ts` writes "Missed mutation" and the mutator name, at the file and the line.
+  - On 2026-12-08, the branch that added this item changes the Rust entries. A Rust entry then shows the name that `cargo-mutants` gives the mutant in a code span, such as `replace RunnerLink::changes_delta_generation -> Option<u64> with Some(1)`. The TypeScript entries have no such text.
+- **Problem:**
+  - A TypeScript entry does not say which code the mutant replaced. In one posted comment of the branch, at the head commit `d324b2f1c`, 34 of the 232 TypeScript entries repeat the exact text of another entry.
+  - Five entries at `src/files/api/parse-changes.ts:65` all read "ConditionalExpression. Replacement `false`.". The reader cannot tell which condition each one changed. That comment used the entry format from before the size budget, but the current format gives the same text for these five entries: "Line 65", the mutator, and the same replacement.
+  - The warning annotations have the same gap. The five missed mutants at one line give five annotations with the same text, "Missed mutation ConditionalExpression".
+- **Screenshot:** None, because a later run replaced the comment of the head commit `d324b2f1c` on the pull request, and the problem is only text, which **Problem** quotes in full.
+- **Impact if no action:** A reader must open the file at each line and guess which part of it the mutant changed. With several mutants on one line, the guess can be wrong.
+- **Root question:** How does each listed TypeScript mutant show the reader exactly what code it changed?
+- **Options:**
+  - **A.** Change nothing. The reader opens the file link of each entry. Cost: the repeated entries stay. Effort: Small.
+  - **B.** Show the start column in the label of each entry, as "Line N, column M" in place of "Line N", for both languages. Both tools give the column. `parseMutant` must then keep the column, and `MutationEntry` needs a field for it. Cost: the reader learns where the mutant is, not what it changed. Effort: Small.
+  - **C.** Read the original text at the span of each listed mutant from the head commit, store it in the entry, and show "`original` → `replacement`" in code spans. Effort: Medium.
+    - Add an optional field for the original text to `MutationEntry`. Rust entries leave it unset. `parseMutant` must read it back from `result.json`, or the comment drops it.
+    - Keep the start and the end of the location in `parseMutant`. Today `parseLocation` keeps only the start line.
+    - Read the file with `git show <head>:<path>`, not from the working tree. StrykerJS changes files in place, and a forced kill at the time limit can leave a mutant in a file. The TypeScript job checks out the head commit with `fetch-depth: 0`, so the commit is there.
+    - Read the location of the tested event. The plan events use 0-based lines and columns, as the `Position` type of `@stryker-mutator/api` says. The tested events use the report schema of `mutation-testing-report-schema`: 1-based lines and columns, with the start inclusive and the end exclusive.
+    - Example from a local run on 2026-12-08: one mutant had the start line 23 and column 18 in its plan event, and line 24 and column 19 in its tested event.
+    - In the local runs of 2026-12-08, each missed and no-coverage mutant came from a tested event. Leave the original out of an entry with no tested location, and show the entry as today.
+    - The events give absolute file names. `normalizeMutantPaths` in `stryker-run.ts` makes them relative to the repository root. Use the relative path in `git show`.
+    - An original of more than one line needs a cut, such as its first line and "…". Also cap its length.
+    - Write the new text in `entryText` in `tools/mutation-report/render-lists.ts`. Show both texts with `inlineCode` from `tools/mutation-report/markdown.ts`, the code span helper that already shows the Rust name. It removes control characters, turns a line break into a space, and makes the fence longer than each backtick run inside. So a backtick, or text such as `<u64>`, does not break the Markdown. GitHub removes text that looks like an HTML tag from plain Markdown.
+    - Add the original text to the annotation of `typescriptWarnings` in `tools/mutation-report/annotations.ts`, so that the annotations of one line also differ.
+    - Update the sentence of `tools/mutation-report/README.md:144-147`, in the section "Read the report". It says that a single mutant shows "the mutator and the replacement text of a TypeScript mutant".
+    - Cost: the TypeScript job reads source files. The report cannot pass its limits, because `fillBudget` adds single mutants only while they fit. But each entry grows, so fewer single mutants fit in the comment. The example comment above was 53,072 characters long. Measure how many single mutants the comment shows on a large run, before and after the change.
+- **Left out:**
+  - The JSON report of StrykerJS, which holds the source of each file. StrykerJS writes it only when a run ends normally, not after the tool stops it at the time limit. The tool also does not turn that report on: `reporters` in `tools/mutation-report/stryker-config.ts` holds only `progress` and `mutation-report-events`. It fails the goal for a stopped run.
+  - The whole source line in place of the span. It does not mark which part of the line the mutant changed, so the five entries at one line would still read the same. It fails the goal.
+  - One line with a count for each group of repeated entries. The entry still does not say what changed, so it fails the goal.
+  - One diff for each mutant in the job summary. StrykerJS gives no diff, and C gives the same change in one line.
+- **Wider fix:** C. It reads the span for each StrykerJS mutator, so every TypeScript entry says what it changed.
+- **Previous examples:** The Rust entries had the same gap. The branch that found this item fixes them with the `cargo-mutants` name in `mapCargoMutant` in `tools/mutation-report/cargo-result.ts`.
+- **Related:**
+  - `plans/follow-ups/mutation-result-reader-key-check.md`: the same code, and a shared risk. C adds an optional field to `MutationEntry`. Without that item's key check, `parseMutant` can drop the field with no error.
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the same code. Its option E also changes `parseMutant`, to read `coveredBy`, and its "not seen" list uses the same `mutantList` and `entryText` in `render-lists.ts`. Both items change the section "Read the report" of `tools/mutation-report/README.md`. Do both in one pass when both are planned.
+  - `plans/follow-ups/mutation-diff-reader-hunk-state.md`: the same file. Its option F removes `--diff-file` from `tools/mutation-report/stryker-run.ts`, where C adds the read of source files. The edits are in different functions, so either can go first.
+  - `plans/follow-ups/mutation-test-choice-large-diffs.md`: the same code. Its option G changes `fileLine` in `tools/mutation-report/render-lists.ts`, where C changes `entryText`. Both make the lines of a list longer, so fewer single mutants fit in the size limit of the comment, and both change the section "Read the report" of the tool README.
+- **Recommendation:** C. It is the only option that tells apart the mutants of one line, and it brings the TypeScript entries level with the Rust entries.
+- **Action:** fix after merge, apply C, because it adds a new read of source files to the TypeScript job, and the gap costs a reader only time.

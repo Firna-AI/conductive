@@ -1,7 +1,6 @@
 import type { BuildJob } from './build-data'
 import { failBuild, readBuildJob, jobSoftware } from './build-data'
 import { finishUnscheduledBuild } from './build-admission-data'
-import { SWITCH_STOPPED_BUILD } from './build-switch-admission'
 import {
   buildSwitchState,
   readOpenProviderSwitch,
@@ -16,6 +15,9 @@ import { promoteWaitingImageBuild } from './waiting-image-data'
 import { suspendedUserError, userSuspended } from '../data/user-access'
 import { suspendedOrgError } from '../data/org-access'
 import { warnWorker } from '../warnings'
+
+/** The saved message of a switch build that Stop switch ended. */
+const SWITCH_BUILD_STOPPED_MESSAGE = 'This build was stopped. Try again.'
 
 export async function fenceSwitchBuild(
   runtime: ImageRuntime,
@@ -51,7 +53,7 @@ export async function fenceSwitchBuild(
         ? suspendedOrgError().message
         : wait
           ? suspendedUserError().message
-          : SWITCH_STOPPED_BUILD,
+          : SWITCH_BUILD_STOPPED_MESSAGE,
     runtime.dependencies.now(),
     wait ? { wait } : {},
   )
@@ -99,7 +101,7 @@ export async function stopProviderSwitchBuild(
     await failBuild(
       runtime.env.DB,
       row.id,
-      SWITCH_STOPPED_BUILD,
+      SWITCH_BUILD_STOPPED_MESSAGE,
       runtime.dependencies.now(),
     )
     await finishUnscheduledBuild(runtime.env.DB, row.id)

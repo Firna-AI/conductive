@@ -8,12 +8,12 @@
 
 - **Terms:**
   - **Switch:** an operator's change of an org's provider account, stored in `org_provider_switches`. It is `waiting` until its switch build starts, then `building`.
-  - **Switch build:** the hidden build of the org image on the new account.
+  - **Switch build:** the build of the org image on the new account that an operator's switch starts.
   - **Wake:** a request or an image alarm that checks whether a switch can start or continue. It calls `progressProviderSwitch`.
   - **Fence:** `fenceSwitchBuild`, which fails a switch build when its switch is no longer `building` with that build.
 - **Background:** Requests, Lift, Restore, the image alarm, the repair cron, and the repository-change webhook can all progress the same switch. Progression reads the switch and the running job in separate reads. Then it admits the switch build, or records a wait with `waitProviderSwitch`. The admission write already requires `state = 'waiting'`. The wait write does not check the state.
 - **Problem:** One wake reads the switch as `waiting`. A second wake then admits the switch build. The first wake sees that build as another job, and `waitProviderSwitch` moves the switch back to `waiting` with the reason `job`. The next advance of the build meets the fence and fails the valid switch build.
-- **Impact if no action:** The switch loses its build progress and starts again later. A member build that waited behind it runs first, on the old account. The operator sees a wait for the switch's own build.
+- **Impact if no action:** The switch loses its build progress and starts again later. A member build that waited behind it runs first, on the old account. The operator sees a wait for the switch's own build. Members see the failed attempt on the Cloud computer tab, with the Settings mark and Try again.
 - **Root question:** How does each progression write stay valid when another wake changed the switch after this wake read it?
 - **Options:**
   - **A.** In the wait write, exclude the switch's own build ID from a job wait. Add the interleaving as a regression test. It covers only the job wait. Effort: Small.

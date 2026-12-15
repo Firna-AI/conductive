@@ -2,8 +2,8 @@
 
 This page belongs to the [Worker backend](README.md#workspace-object-connections).
 It gives the socket roles of the `Workspace` class, the alarms of the
-object, the Mac heartbeat, the work that keeps the object active, and
-the wake tests.
+object, the Mac heartbeat, the tab check, the work that keeps the object
+active, and the wake tests.
 
 One `Workspace` class serves each workspace object and each Mac broker object.
 It accepts server sockets in three roles through the platform's [hibernation API](https://developers.cloudflare.com/durable-objects/best-practices/websockets/): the events socket of a browser tab, the runner socket, and the Mac device socket.
@@ -60,6 +60,15 @@ That automatic response applies to every hibernation socket of one object.
 So only a verified Mac broker object sets it, when it accepts or restores a Mac socket. The shared constructor never sets it.
 So no browser or runner socket gets a Mac pong. The runner checks the token of each frame, also a Mac ping, before it reads the frame.
 An automatic pong grants no command permission, and the session check still runs, as [Sleep and restore](devices/README.md#sleep-and-restore) says.
+
+## The tab check
+
+A tab that asks for checks with `checks=1` on its event socket gets the answer frame `{"type":"browser.pong"}` once, before its history.
+The tab role answers each exact check frame `{"type":"browser.ping"}` in its message handler, after the in-memory access check of the tab.
+A tab whose access ended gets no answer, and its socket closes.
+A workspace object sets no automatic response, so each runner frame still passes the token check first.
+So a check wakes a sleeping object. While a tab is open, the access check of its grant already wakes the object every 15 seconds.
+The tab closes its socket and connects again when an answer does not come, as [Workspace events](../docs/protocol/workspace-events.md#events) says.
 
 ## Work that keeps the object active
 

@@ -1,10 +1,13 @@
 # Agent instructions: how each agent gets them
 
 This doc holds the requirements and the decisions in force for the way
-that each agent gets the agent instructions. It belongs to
-[Agent instructions](agent-instructions.md), which states what the
-instructions hold and gives the terms. A decision number names a dated
-record, as [Decision numbers](../architecture.md#decision-numbers) says.
+that each agent gets the agent instructions. It also says why the rules
+file of the skills repository reaches the agents in another way. It
+belongs to [Agent instructions](agent-instructions.md), which states what
+the instructions hold and gives the terms. A decision number names a dated
+record, as [Decision numbers](../architecture.md#decision-numbers) says. A
+rules file decision number names a decision of the change that adds the
+[rules file](org-skills-rules-file.md), as that doc says.
 
 ## How each agent gets them
 
@@ -21,8 +24,7 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
     conversation can shorten or drop it, and it has less weight than
     system instructions.
   - Instruction files in the home folder of the agents. They have less
-    weight than system instructions, and Claude must then load the user
-    settings.
+    weight than system instructions.
   - An instruction file in the repository folder. Codex reads one such
     file in each folder, so the file would hide the repository's own agent
     rules.
@@ -32,7 +34,8 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
   - Instructions that the Worker builds and sends with each turn. The text
     of a session would then change with each fact. Each message carries
     only the current branches and the current repository folder, for the
-    branch line and the repository line.
+    branch line and the repository line. Each turn also carries the
+    capabilities of its session, for the instructions of a new session.
   - Text that a model gateway adds to each model request. No such gateway
     exists yet.
   - Text for Claude only. It leaves out Codex, which also takes system
@@ -41,3 +44,28 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
   instructions. Reason: the agent SDK sets the system instructions of the
   main agent only.
 - Risk: such a subagent does not know the rule that keeps the branch name.
+  It does not know the capabilities of its session either. The tool text
+  still says when to use each secret call, as
+  [The facts of a session](capabilities-agents.md#the-facts-of-a-session)
+  says.
+
+## The rules file of the skills repository
+
+- The rules file of the skills repository reaches each agent as a rules
+  file of that agent (rules file decision 1 B). The agent instructions do
+  not hold its text.
+  [How each agent gets it](org-skills-rules-file.md#how-each-agent-gets-it)
+  states the requirements.
+- So the rejection of instruction files in the home folder holds for the
+  agent instructions only. Reason: the two texts have different needs.
+- The agent instructions are the guidance of the product. They need the
+  weight of system instructions, and the same text for the life of a
+  session, as
+  [Session instructions](session-instructions.md#the-same-text-for-the-life-of-a-session)
+  says.
+- The rules file is the text of the org, which it writes to load as a
+  rules file. It follows each new commit of the copy at the next turn.
+  Most Claude subagents get it, and they get no agent instructions.
+- The text of the rules file in the agent instructions of each new
+  session was rejected (rules file decision 1). It would stay fixed for
+  the life of a session, and Claude subagents would not get it.

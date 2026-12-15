@@ -1,4 +1,5 @@
 import type { AppDependencies, AppEnv } from './env'
+import { sweepChatPictures } from './chat/picture-sweep'
 import { repairLifecycleAlarms } from './lifecycle/repair'
 import { imageRuntime, workspaceRuntime } from './lifecycle/runtime'
 import { latestSoftwareRelease } from './lifecycle/software-release'
@@ -22,6 +23,9 @@ export async function runScheduledMaintenance(
       dependencies,
       productionMembersHooks(env, dependencies),
     ),
+  )
+  await runScheduledStep('chat_picture_sweep_failed', () =>
+    sweepChatPictures(env, dependencies.now()),
   )
   await runScheduledStep('lifecycle_alarm_repair_failed', () =>
     repairLifecycleAlarms(

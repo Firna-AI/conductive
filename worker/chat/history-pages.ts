@@ -3,9 +3,17 @@ import type {
   NewestChatHistoryResponse,
   WorkspaceEventEnvelope,
 } from './workspace-events'
-import { jsonBytes } from '../../src/shared/event-limits'
 import { HistoryCompaction } from './history-compaction'
+import {
+  HISTORY_BATCH_SIZE,
+  HISTORY_PAGE_LIMITS,
+  readForwardHistory,
+} from './history-forward-pages'
 import { readNewestHistory } from './history-newest-pages'
+import {
+  loadChunkedPageEvent,
+  type HistoryPageEvent,
+} from './history-page-event'
 import { historySessionOf, SessionHistoryIndex } from './history-session-index'
 import { readSessionHistory } from './history-session-records'
 import {
@@ -13,14 +21,21 @@ import {
   loadHistoryEvent,
   type StoredWorkspaceEvent,
 } from './history-storage'
-import { CHAT_EVENT_PREFIX, chatEventKey, chatKey } from './storage-keys'
+import {
+  CHAT_EVENT_PREFIX,
+  CHAT_META,
+  chatEventKey,
+  chatKey,
+} from './storage-keys'
+import type { ChatMetadata } from './store-metadata'
 import type { ChatData } from './types'
 
-/** One storage list reads at most this many stored events. */
-const PAGE_SIZE = 32
 const INDEX_THROUGH = chatKey('history-index', 'through')
 const POSITION_THROUGH = chatKey('history-index', 'positions-through')
 const NEWEST_TREE = chatKey('history-index', 'tree')
+const NEWEST_CHANGES = chatKey('history-index', 'changes')
+const NEWEST_CHANGES_DELTA = chatKey('history-index', 'changes-delta')
+const CHANGES_CUTOVER = chatKey('history-index', 'changes-cutover')
 const NEWEST_SKILLS = chatKey('history-index', 'skills')
 
 /** The limits that end a newest-first page of the history. */
@@ -29,17 +44,6 @@ export interface PageLimits {
   scan: number
   /** The JSON bytes of shown events that end the page. */
   bytes: number
-}
-
-/**
- * A page of one session for a history request of the browser. Each page
- * costs the browser a round trip. The scan limit bounds the index reads
- * in the serial chat queue. The byte limit bounds the reply, which still
- * holds one event.
- */
-const BROWSER_PAGE_LIMITS: PageLimits = {
-  scan: 2_048,
-  bytes: 4_194_304,
 }
 
 /** The session whose events the page shows. */
@@ -51,6 +55,10 @@ export interface SessionPage {
 export interface ReadScope {
   /** The session whose events the page shows. Without it, every event shows. */
   sessionId?: string
+  /** A workspace replay can choose the form of an event before counting bytes. */
+  present?: (
+    envelope: WorkspaceEventEnvelope,
+  ) => Promise<WorkspaceEventEnvelope | null>
   /**
    * The UTF-8 JSON bytes that the reads may still show. Each read lowers it,
    * and ends its page after the shown event that uses it up.
@@ -87,12 +95,31 @@ export class HistoryPages {
     const event = envelope.event
     if (event.type === 'files.snapshot')
       await this.replace(NEWEST_TREE, envelope.eventNumber)
+    if (event.type === 'changes.updated')
+      await this.indexChanges(envelope.eventNumber)
+    if (event.type === 'changes.changed')
+      await this.replace(NEWEST_CHANGES_DELTA, envelope.eventNumber)
     // Only the latest skills event holds the lists of the workspace.
     if (event.type === 'skills.updated')
       await this.replace(NEWEST_SKILLS, envelope.eventNumber)
     await this.compaction.index(envelope)
     await this.data.put(INDEX_THROUGH, envelope.eventNumber)
     await this.data.put(POSITION_THROUGH, envelope.eventNumber)
+  }
+
+  private async indexChanges(eventNumber: number): Promise<void> {
+    let cutover = await this.data.get<number>(CHANGES_CUTOVER)
+    if (cutover === undefined) {
+      // A page can prepare an older cutoff than the committed workspace tip.
+      cutover = (await this.data.get<ChatMetadata>(CHAT_META))?.through ?? 0
+      await this.data.put(CHANGES_CUTOVER, cutover)
+    }
+    if (eventNumber > cutover) await this.replace(NEWEST_CHANGES, eventNumber)
+    const delta = await this.data.get<number>(NEWEST_CHANGES_DELTA)
+    if (delta !== undefined && delta < eventNumber) {
+      await deleteHistoryEvent(this.data, chatEventKey(delta))
+      await this.data.delete(NEWEST_CHANGES_DELTA)
+    }
   }
 
   /** Deletes the older event that a newer full event replaces. */
@@ -110,18 +137,12 @@ export class HistoryPages {
     )
     if (after >= through) return
     while (after < through) {
-      const records = await this.data.list<StoredWorkspaceEvent>({
-        prefix: CHAT_EVENT_PREFIX,
-        startAfter: chatEventKey(after),
-        end: `${chatEventKey(through)}\u0000`,
-        limit: PAGE_SIZE,
-      })
-      if (records.size === 0) break
+      const records = await this.list(after, through, HISTORY_BATCH_SIZE)
       const previous = after
-      for (const stored of records.values()) {
-        if (stored.eventNumber > through) break
+      for (const { eventNumber, stored } of records) {
+        if (eventNumber > through) break
         await this.indexCompaction(await loadHistoryEvent(this.data, stored))
-        after = stored.eventNumber
+        after = eventNumber
       }
       if (after === previous) break
     }
@@ -137,14 +158,14 @@ export class HistoryPages {
     )
     let after = Math.min(compacted, await this.sessions.through())
     if (after >= through) return true
-    const records = await this.list(after, through)
-    for (const stored of records) {
-      if (stored.eventNumber > compacted)
+    const records = await this.list(after, through, HISTORY_BATCH_SIZE)
+    for (const { eventNumber, stored } of records) {
+      if (eventNumber > compacted)
         await this.indexCompaction(await loadHistoryEvent(this.data, stored))
       if ('event' in stored) await this.sessions.add(stored)
-      after = stored.eventNumber
+      after = eventNumber
     }
-    const done = records.length < PAGE_SIZE || after >= through
+    const done = records.length < HISTORY_BATCH_SIZE || after >= through
     if (done) after = through
     await this.sessions.advance(after)
     if (after > compacted) {
@@ -182,18 +203,12 @@ export class HistoryPages {
       session.sessionId,
       before,
       through,
-      session.limits ?? BROWSER_PAGE_LIMITS,
+      session.limits ?? HISTORY_PAGE_LIMITS,
       (stored) => this.shown(stored, through),
     )
   }
 
-  /**
-   * Reads one storage list after `after`, through `through`. The events
-   * socket, workspace summary, Continue, and transcript copy use this read.
-   * A session filter reads the session index instead of the workspace list.
-   * A budget ends a page of the workspace list after the shown event that
-   * uses it up. The replay of a tab, which spends a budget, has no filter.
-   */
+  /** Reads a bounded page through the cutoff, using the session index when ready. */
   async read(
     after: number,
     through: number,
@@ -213,49 +228,37 @@ export class HistoryPages {
         after,
         through,
         (stored) => this.shown(stored, through),
+        scope.budget,
       )
     }
     await this.prepare(through)
-    const events: WorkspaceEventEnvelope[] = []
-    const records = await this.list(after, through)
-    let last = after
-    let more = records.length === PAGE_SIZE
-    for (const [index, stored] of records.entries()) {
-      if (stored.eventNumber > through) {
-        more = false
-        break
-      }
-      last = stored.eventNumber
-      const envelope = await this.shown(stored, through, sessionId)
-      if (!envelope) continue
-      events.push(envelope)
-      if (!scope.budget) continue
-      scope.budget.bytes -= jsonBytes(envelope)
-      if (scope.budget.bytes > 0) continue
-      more ||= index < records.length - 1
-      break
-    }
-    if (!more || last >= through) return { events, throughEventNumber: through }
-    return {
-      events,
-      throughEventNumber: through,
-      hasMore: true,
-      nextAfterEventNumber: last,
-    }
+    return readForwardHistory(
+      after,
+      through,
+      (last, limit) => this.list(last, through, limit),
+      async (stored) => {
+        const event = await this.shown(stored, through, sessionId)
+        if (!event || !scope.present) return event
+        const envelope = await scope.present(event.envelope)
+        if (envelope === null) return null
+        return envelope === event.envelope ? event : { envelope }
+      },
+      scope.budget,
+    )
   }
 
   /** The next stored events after `after`, through `through`, in order. */
-  private async list(
-    after: number,
-    through: number,
-  ): Promise<StoredWorkspaceEvent[]> {
+  private async list(after: number, through: number, limit: number) {
     const records = await this.data.list<StoredWorkspaceEvent>({
       prefix: CHAT_EVENT_PREFIX,
       startAfter: chatEventKey(after),
       end: `${chatEventKey(through)}\u0000`,
-      limit: PAGE_SIZE,
+      limit,
     })
-    return [...records.values()]
+    return [...records.values()].map((stored) => ({
+      eventNumber: stored.eventNumber,
+      stored,
+    }))
   }
 
   /** The envelope that a page shows for a stored event, or null. */
@@ -263,15 +266,17 @@ export class HistoryPages {
     stored: StoredWorkspaceEvent,
     through: number,
     sessionId?: string,
-  ): Promise<WorkspaceEventEnvelope | null> {
-    if (
-      sessionId !== undefined &&
-      (!('event' in stored) || historySessionOf(stored.event) !== sessionId)
-    )
+  ): Promise<HistoryPageEvent | null> {
+    if (!('event' in stored))
+      return sessionId === undefined
+        ? loadChunkedPageEvent(this.data, stored)
+        : null
+    if (sessionId !== undefined && historySessionOf(stored.event) !== sessionId)
       return null
-    return this.compaction.project(
+    const envelope = await this.compaction.project(
       await loadHistoryEvent(this.data, stored),
       through,
     )
+    return envelope === null ? null : { envelope }
   }
 }

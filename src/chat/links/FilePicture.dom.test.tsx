@@ -237,6 +237,31 @@ describe('the picture of a Markdown image in an answer', () => {
     })
   })
 
+  test('shows an SVG drawing with no size at 300 × 150, and a screenshot with no size as its link', async () => {
+    const view = await mountAnswer(
+      'Flow ![Flow](docs/flow.svg) and ![After](shots/after.png).',
+    )
+    view.near.come()
+    const drawing = 'data:image/svg+xml;base64,PHN2Zy8+'
+    await view.pictures.answer(0, { status: 'picture', address: drawing })
+    await view.pictures.answer(1, { status: 'picture', address: shotAddress })
+    view.decoded[0]?.draw(0, 0)
+    view.decoded[1]?.draw(0, 0)
+    const link = view.container.querySelector('a')
+    expect({
+      images: imagesIn(view.container),
+      width: link?.style.getPropertyValue('--picture-width'),
+      ratio: link?.style.getPropertyValue('--picture-ratio'),
+    }).toEqual({
+      images: [
+        { name: 'Flow', shows: 'picture', in: 'P', title: 'docs/flow.svg' },
+        { name: 'After', shows: 'link', in: 'P', title: 'shots/after.png' },
+      ],
+      width: '300px',
+      ratio: '300 / 150',
+    })
+  })
+
   test('aborts its read when it unmounts', async () => {
     const view = await mountAnswer()
     view.near.come()

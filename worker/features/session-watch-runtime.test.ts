@@ -177,7 +177,7 @@ describe('normal watch resume', () => {
       active.env,
       active.boat.fetch,
       row.providerAccount,
-    ).stop(row.sandboxId)
+    ).stop(row.sandboxId, 'cold')
     await closeSockets(active.sourceRunner.socket)
     await caller.lifecycleStopped()
   })

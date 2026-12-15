@@ -6,8 +6,11 @@
 
 import type { TextBlock } from '../../../../src/chat/markdown/agent-blocks'
 import type { TurnEndReason } from '../../../../src/shared/generated/TurnEndReason'
-import type { LostReason, LostWhat } from '../components/chat/lostCopy'
-import type { StandardSpeedCause } from '../components/chat/speedCopy'
+import type {
+  LostReason,
+  LostWhat,
+} from '../../../../src/ui/components/chat/lostCopy'
+import type { StandardSpeedCause } from '../../../../src/ui/components/chat/speedCopy'
 import { agentStopConversations } from './agentStopConversations'
 import { attachmentConversations } from './attachmentConversations'
 import type { Attachment } from './attachments'
@@ -25,7 +28,12 @@ import {
   type ContinuedItem,
   type RepositoryChangedItem,
 } from './barConversations'
+import {
+  capabilityConversations,
+  type CapabilitiesChangedItem,
+} from './capabilityConversations'
 import { chatLinkConversations } from './chatLinkConversations'
+import { codeBlockConversations } from './codeBlockConversations'
 import type { ChangedFile } from './files'
 import { formattingConversations } from './formattingConversations'
 import { headingConversations } from './headingConversations'
@@ -47,17 +55,21 @@ import { tableConversations } from './tableConversations'
 import { taskListConversations } from './taskListConversations'
 import { unavailableConversations } from './unavailableConversations'
 import { wakeConversations, type WakeItem } from './wakeConversations'
+import { waitingConversations } from './waitingConversations'
 import { workConversations } from './workConversations'
 import { conversationKeys } from './conversationKeys'
 import { answerFileConversations } from './answerFiles'
 import { fileMentionConversations } from './fileMentions'
 import { sessionLinkConversations } from './sessionLinkConversations'
 import { skillConversations } from './skills'
+import { subAgentConversations } from './subAgentConversations'
+import type { ShownProgress } from '../../../../src/ui/components/chat/shownProgress'
 import { workspaceLinkConversations } from './workspaceLinkConversations'
 
-export type ToolKind = 'read' | 'search' | 'create' | 'edit' | 'run'
+/** The kinds of a tool call. `other` is a tool of no known kind, such as `Agent`. */
+export type ToolKind = 'read' | 'search' | 'create' | 'edit' | 'run' | 'other'
 
-type ToolCallStatus = 'done' | 'running' | 'stopped'
+type ToolCallStatus = 'done' | 'running' | 'stopped' | 'failed'
 
 export type ChatItem =
   | {
@@ -70,6 +82,8 @@ export type ChatItem =
       queued?: boolean
       /** Sent while a turn runs: it joins that turn as a new part. */
       during?: true
+      /** The pointer is over its first skill chip, as a view cannot hover. */
+      pointer?: true
     }
   | {
       kind: 'agent'
@@ -89,6 +103,8 @@ export type ChatItem =
       /** The size of output that the runner left out of `detail`. */
       omittedDetailBytes?: number
       status: ToolCallStatus
+      /** The steps and the time of the sub-agent that the call runs. */
+      progress?: ShownProgress
     }
   | {
       /** A command that the agent asks to run on the Mac of the sender. */
@@ -169,6 +185,7 @@ export type ChatItem =
     }
   | ContinuedItem
   | RepositoryChangedItem
+  | CapabilitiesChangedItem
   | SecretRunItem
   | LateAnswerItem
   | WakeItem
@@ -221,12 +238,15 @@ export const conversations: Readonly<
   ...macConversations(history),
   ...secretConversations(history),
   ...secretValueConversations(history),
+  ...capabilityConversations(history),
   ...lostConversations(history),
   ...unavailableConversations({ history, cutOff: cutOffTurn }),
   ...speedConversations({ history, cutOff: cutOffTurn }),
   ...agentStopConversations(cutOffTurn),
   ...wakeConversations(history),
+  ...waitingConversations(history),
   ...backgroundConversations,
+  ...subAgentConversations,
   ...linkedConversations,
   ...attachmentConversations(history),
   ...workspaceLinkConversations(history),
@@ -245,6 +265,7 @@ export const conversations: Readonly<
   ...taskListConversations,
   ...headingConversations,
   ...formattingConversations,
+  ...codeBlockConversations,
   /** The chat of the removed workspace that a chip opens. */
   'postcode-history': postcodeHistory,
   ...chatLinkConversations(history),

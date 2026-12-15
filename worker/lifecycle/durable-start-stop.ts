@@ -27,7 +27,7 @@ export async function advanceStartStop(
   hooks: LifecycleHooks,
   now: () => number,
 ): Promise<DurableLifecycleState> {
-  const result = (await hooks.stop()) ?? 'stopped'
+  const result = (await hooks.stop('cold')) ?? 'stopped'
   return result === 'pending'
     ? state
     : {

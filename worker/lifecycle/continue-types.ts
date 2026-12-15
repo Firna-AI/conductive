@@ -1,5 +1,6 @@
 import type { Workspace } from '../../src/shared/generated/Workspace'
 import type { MessageSender } from '../../src/shared/generated/MessageSender'
+import { isGitCommitOid } from '../../src/shared/git-commit-oid'
 import type {
   ContinueWorkspaceRequest,
   ContinueWorkspaceResponse,
@@ -43,30 +44,60 @@ export const CONTINUE_PHASES = [
   'publish',
 ] as const
 
-export interface ContinueJob {
+type ContinuePhase = (typeof CONTINUE_PHASES)[number]
+
+export type LocalFetchCommits = readonly [head: string, base: string]
+
+function isLocalCommit(value: unknown): value is string {
+  return (
+    isGitCommitOid(value) ||
+    (typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value))
+  )
+}
+
+export function readLocalFetchCommits(
+  value: unknown,
+): LocalFetchCommits | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined
+  const [head, base]: unknown[] = value
+  if (isLocalCommit(head) && isLocalCommit(base) && head.length === base.length)
+    return [head, base]
+  return undefined
+}
+
+export interface ContinueSavedReply {
   id: string
   binding: GitHubWorkspace
+  member: MessageSender
+  outcome?: FeatureResult<StoredReply>
+  publication?: { after: number; through: number }
+  stopCause?: ContinueStopCause
+  failure?: { status: number; code: string; message: string }
+}
+
+export interface ContinueJob extends ContinueSavedReply {
   repositoryId: string
   sandboxId: string
   providerAccount: string
-  member: MessageSender
   request: ContinueWorkspaceRequest
   branch: string
   baseBranch: string
   defaultBranch: string
   directory: string
-  phase: (typeof CONTINUE_PHASES)[number]
+  localCommits?: LocalFetchCommits
+  phase: ContinuePhase
+  stepTiming?: {
+    starts: readonly { step: ContinuePhase; startedAt: number }[]
+    endedAt?: number
+  }
   processId: number | null
   commandStarted: boolean
+  commandStartedAt?: number
   resumeQueued: boolean
   fetchId: string
   stdoutOffset: number
   stderrOffset: number
-  publication?: { after: number; through: number }
-  failure?: { status: number; code: string; message: string }
-  stopCause?: ContinueStopCause
   cancelled?: true
-  outcome?: FeatureResult<StoredReply>
 }
 
 export interface ContinueOptions {
@@ -85,24 +116,47 @@ export interface ContinueOptions {
   activity(): Promise<void>
 }
 
+export function saveContinueReply(
+  storage: Pick<ChatData, 'put'>,
+  reply: ContinueSavedReply,
+): Promise<void> {
+  return storage.put<ContinueSavedReply>(continueJobKey(reply.id), {
+    id: reply.id,
+    binding: reply.binding,
+    member: reply.member,
+    outcome: reply.outcome,
+    publication: reply.publication,
+    stopCause: reply.stopCause,
+    failure: reply.failure,
+  })
+}
+
+export function readContinueReply(storage: Pick<ChatData, 'get'>, id: string) {
+  return storage.get<ContinueSavedReply>(continueJobKey(id))
+}
+
 export async function readContinueJob(
   storage: ContinueOptions['storage'],
-  key = CONTINUE_JOB_KEY,
 ): Promise<ContinueJob | null | undefined> {
   const job = await storage.get<
-    | (Omit<ContinueJob, 'providerAccount' | 'defaultBranch' | 'stopCause'> & {
+    | (Omit<
+        ContinueJob,
+        'providerAccount' | 'defaultBranch' | 'stopCause' | 'localCommits'
+      > & {
         providerAccount?: string
         defaultBranch?: string
         stopCause?: unknown
+        localCommits?: unknown
       })
     | null
-  >(key)
+  >(CONTINUE_JOB_KEY)
   return job
     ? {
         ...job,
         providerAccount: job.providerAccount ?? DEFAULT_PROVIDER_ACCOUNT,
         defaultBranch: job.defaultBranch ?? job.baseBranch,
         stopCause: readContinueStopCause(job.stopCause),
+        localCommits: readLocalFetchCommits(job.localCommits),
       }
     : job
 }

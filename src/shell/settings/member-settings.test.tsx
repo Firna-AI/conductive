@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { productName } from '../../../docs/mockups/src/brand'
+import { productName } from '../../shared/brand'
 import type { SettingsTab } from '../../app/router'
 import { valueOf } from '../../app/store'
 import { ManualDelay, requestLines } from '../../app/test-kit'
@@ -38,7 +38,7 @@ import { serveSuspendedAcme } from '../../test-support/suspended-org'
 import { mountScreen } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
 import { gatewayLogin, noLogin, serveOrgLogins, words } from './agents-test-kit'
-import { OrgSettingsScreen } from './OrgSettingsScreen'
+import { OrgTabContent } from './OrgTabContent'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
@@ -51,19 +51,8 @@ async function signedIn(server: FakeApiServer, delay = new ManualDelay()) {
   const acme = app.orgs.get().find((item) => item.id === org)
   if (boot.state !== 'ready' || !acme) throw new Error('The app did not start.')
   const settings = (tab: SettingsTab) =>
-    mountScreen(
-      app,
-      <OrgSettingsScreen org={acme} tab={tab} user={boot.user} />,
-    )
+    mountScreen(app, <OrgTabContent org={acme} tab={tab} user={boot.user} />)
   return { app, settings }
-}
-
-/** The labels of the settings tabs, in their order. */
-function tabLabels(html: string): string[] {
-  const nav = /<nav aria-label="Org settings"[^>]*>(.*?)<\/nav>/s.exec(html)
-  return Array.from((nav?.[1] ?? '').matchAll(/<a [^>]*>(.*?)<\/a>/g), (tab) =>
-    textOf(tab[1]),
-  )
 }
 
 function line(eventNumber: number, text: string): BuildLogEvent {
@@ -107,14 +96,6 @@ describe('the org settings of a member who is not an admin', () => {
       expect(html, page).not.toMatch(/<button|<input|<textarea|role="switch"/)
       expect(textOf(html), page).not.toMatch(/Save|Build computer|Delete org/)
     }
-    expect(tabLabels(pages.general)).toEqual([
-      'General',
-      'Repositories',
-      'Cloud computer',
-      'Agents',
-      'Secrets',
-      'Members',
-    ])
     expect(textOf(pages.general)).toContain(
       'Org Only an admin can change it. Name Acme Initials AC',
     )
@@ -127,13 +108,13 @@ describe('the org settings of a member who is not an admin', () => {
     )
     expect(listed).not.toContain('acme/admin-dashboard')
     expect(textOf(pages['cloud computer'])).toContain(
-      'Startup script Runs in the cloud computer of each workspace, at each start and resume. #!/usr/bin/env bash set -euo pipefail redis-server --daemonize yes',
+      'Startup script Runs in the cloud computer of each workspace when it starts or resumes, unless its programs still run. #!/usr/bin/env bash set -euo pipefail redis-server --daemonize yes',
     )
     expect(textOf(pages['cloud computer'])).toContain(
       'Install software Cloud computers run Ubuntu 24.04 and include Node.js 24, npm, pnpm, Bun, Python 3.12, uv, Go, Rust, Java, GCC, Clang, Docker, git, and gh. The install script runs only at a build of the computer.',
     )
     expect(textOf(pages['cloud computer'])).toContain(
-      `DATABASE_URL Secret •••••••• PLACES_API_KEY Secret •••••••• STRIPE_SECRET_KEY Secret •••••••• NEXT_PUBLIC_SITE_URL •••••••• ${productName} hides secret values in agent output and start logs. Changes apply at the next start.`,
+      `DATABASE_URL Secret •••••••• PLACES_API_KEY Secret •••••••• STRIPE_SECRET_KEY Secret •••••••• NEXT_PUBLIC_SITE_URL •••••••• ${productName} hides secret values in agent output and start logs. Changes reach programs that start after the next start or resume. Programs that kept running keep their old values.`,
     )
   })
 
@@ -185,6 +166,8 @@ describe('the org settings of a member who is not an admin', () => {
       state: 'succeeded',
       completedAt: FAKE_TIME,
       durationMs: 134_000,
+      storageTotalBytes: 50_100_000_000,
+      storageFreeBytes: 31_200_000_000,
     }
     server.json('GET', buildPath(org, running.id), { build: ended, log: more })
     server.json('GET', orgSettingsPaths.builds(org), history(ended))
@@ -201,7 +184,7 @@ describe('the org settings of a member who is not an admin', () => {
       head: expect.stringContaining('Building · 2m 14s') as unknown,
       followed: 'Cloning 3 repositories\nadded 1184 packages\n',
       ended: expect.stringContaining(
-        'Last build Just now Succeeded in 2m 14s',
+        'Last build Just now Succeeded in 2m 14s 31.2 GB free of 50.1 GB',
       ) as unknown,
     })
   })

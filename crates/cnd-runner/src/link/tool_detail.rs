@@ -8,7 +8,7 @@ use cnd_runner_interface::runner_tool_detail::{RunnerToolDetailPart, RunnerToolD
 
 use crate::error::Result;
 use crate::json::codec::{self, MAX_SAFE_INTEGER};
-use crate::limits::{bound_event, json_point_bytes};
+use crate::limits::{bound_activity, bound_event, json_point_bytes};
 
 pub(super) fn prepare(
     event: RunnerEvent,
@@ -17,7 +17,7 @@ pub(super) fn prepare(
     now: i64,
 ) -> Result<Vec<RunnerEvent>> {
     if !complete {
-        return Ok(vec![bound_event(event)?]);
+        return Ok(vec![bound_event(bound_activity(event))?]);
     }
     let RunnerEvent::AgentChatEvent(AgentChatEvent::ToolUpdated {
         turn_event_context,

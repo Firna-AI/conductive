@@ -48,7 +48,11 @@ it('retries encrypted private state after rollback and restart, releases expired
       if (cursor === 3) throw new Error('Injected private source rollback')
     },
   })
-  const first = f.runner.emit(part(f.context, 'ordinary command-private-', 1))
+  const progress = { steps: 2, startedAt: 20, endedAt: null }
+  const start = part(f.context, 'ordinary command-private-', 1)
+  if (!start.start) throw new Error('Missing tool start')
+  start.start.tool.progress = { ...progress, activity: 'Reading secretpass' }
+  const first = f.runner.emit(start)
   await expect(f.drain()).rejects.toThrow('Injected private source rollback')
   expect(
     await f.chat.store.read(WORKSPACE_ID, (view) =>
@@ -127,6 +131,7 @@ it('retries encrypted private state after rollback and restart, releases expired
         'ordinary command-private-value|command-private-value! [redacted]',
       target: '[redacted]',
       omittedDetailBytes: 17,
+      progress: { ...progress, activity: 'Reading [redacted]' },
     },
   })
   const replay = await f.tab()

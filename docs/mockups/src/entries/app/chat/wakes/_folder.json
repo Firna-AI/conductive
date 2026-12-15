@@ -1,0 +1,3 @@
+{
+  "order": ["waiting", "failed", "stopped", "other-workspace", "during-turn"]
+}

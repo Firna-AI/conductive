@@ -5,6 +5,13 @@
  */
 export const userKey = (messageId: string) => `user:${messageId}`
 
+/**
+ * The ID of an agent message in the chat: its turn and the message ID of
+ * the runner, which the runner can use again in a later turn. The stored
+ * pictures of an answer keep this ID in their rows, as the Worker writes
+ * them, so a change of its format loses the stored pictures of each older
+ * answer.
+ */
 export const agentKey = (turnId: string, messageId: string) =>
   `agent:${turnId}:${messageId}`
 

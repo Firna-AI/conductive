@@ -5,6 +5,7 @@ import type { UserMessage } from './generated/UserMessage'
 import type { RunnerEvent } from './generated/RunnerEvent'
 import type { AgentChatEvent } from './generated/AgentChatEvent'
 import type { TurnStopRequester } from './session-stop'
+import type { CapabilityChangeNote } from './capability-change'
 import type { SessionWatchNotice } from './generated/SessionWatchNotice'
 
 /**
@@ -12,6 +13,12 @@ import type { SessionWatchNotice } from './generated/SessionWatchNotice'
  * and JSON escapes. A 64 KiB excerpt keeps tool output below the event budget.
  */
 export const TOOL_DETAIL_MAX_BYTES = 65_536
+
+/**
+ * Maximum UTF-8 bytes of JSON.stringify(non-null activity) of a tool progress,
+ * including quotes and JSON escapes. The workspace cuts only after its filters.
+ */
+export const TOOL_ACTIVITY_MAX_BYTES = 256
 
 /** Bound the chat summary work. The Changes tab keeps the complete file list. */
 export const TURN_COMPLETED_MAX_FILES = 200
@@ -63,6 +70,7 @@ export interface RunnerEventRefused {
 
 export type ChatEvent =
   | AgentChatEvent
+  | CapabilityChangeNote
   | SessionWatchNotice
   | {
       type: 'workspace.continued'

@@ -10,10 +10,12 @@ import type {
   LifecycleStopResult,
   LifecycleRestoreResult,
 } from './durable-types'
-import type { Sandbox, SandboxProvider } from '../sandbox/provider'
+import type { Sandbox, SandboxProvider, StopMode } from '../sandbox/provider'
 import { ProviderError } from '../sandbox/errors'
 import { markTerminalRestoreEnded } from '../terminal/service'
 import { workspaceAutoStopSeconds } from './idle-stop'
+import { clearSandboxMemory, markSandboxMemory } from './memory-data'
+import { flushSandboxDisk, sandboxStopMode } from './memory-stop'
 
 export interface WorkspaceActionContext {
   env: AppEnv
@@ -67,12 +69,31 @@ export async function actionResources(context: WorkspaceActionContext) {
   return { row, provider, sandboxId: row.sandboxId }
 }
 
+/**
+ * Stops the sandbox of the workspace. A `memory` stop keeps the running
+ * programs when the provider can keep them, and the mark says so before
+ * the stop, so that a lost reply loses no mark. Every other stop is cold,
+ * and its mark goes first, so that the next resume boots cold.
+ * `beforeStop` runs after the mark and learns whether the stop keeps memory.
+ */
 export async function stopWorkspaceSandbox(
   context: WorkspaceActionContext,
+  requested: StopMode,
+  beforeStop?: (memory: boolean) => Promise<void>,
 ): Promise<LifecycleStopResult> {
-  const { provider, sandboxId } = await actionResources(context)
+  const { provider, sandboxId, row } = await actionResources(context)
+  const mode = sandboxStopMode(context.env, row.providerAccount, requested)
+  if (mode === 'memory')
+    await markSandboxMemory(
+      context.env.DB,
+      context.workspaceId,
+      context.dependencies.now(),
+    )
+  else await clearSandboxMemory(context.env.DB, context.workspaceId)
+  await beforeStop?.(mode === 'memory')
+  if (mode === 'memory') await flushSandboxDisk(provider, sandboxId)
   const sandbox = await replyOrCurrentState(provider, sandboxId, () =>
-    provider.stop(sandboxId),
+    provider.stop(sandboxId, mode),
   )
   const status = await reconcileReply(context, sandbox)
   if (status) return status
@@ -93,7 +114,7 @@ export async function stopAccessDeniedWorkspaceSandbox(
   let sandbox: Sandbox
   try {
     sandbox = await replyOrCurrentState(provider, sandboxId, () =>
-      provider.stop(sandboxId),
+      provider.stop(sandboxId, 'cold'),
     )
   } catch (error) {
     if (!(error instanceof ProviderError && error.kind === 'not_found'))

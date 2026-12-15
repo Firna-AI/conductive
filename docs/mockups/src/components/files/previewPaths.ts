@@ -6,6 +6,7 @@ export const previewPaths = {
   markdown: paths.markdown,
   image: paths.image,
   'image-not-drawn': paths.imageNotDrawn,
+  svg: paths.svg,
   screenshot: paths.imageFromAnswer,
   html: paths.html,
 } as const

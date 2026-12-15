@@ -7,8 +7,8 @@ import type {
 import {
   replacesList,
   type ArchiveRestore,
-} from '../components/workspace/sandboxNoticeState'
-import { orgSuspendedReason } from '../components/orgs/suspension'
+} from '../../../../src/ui/components/workspace/sandboxNoticeState'
+import { orgSuspendedReason } from '../../../../src/ui/components/orgs/suspension'
 import {
   archivedNow,
   postcodeArchive,
@@ -17,7 +17,9 @@ import {
 import { conversations, type ConversationKey } from '../fixtures/conversations'
 import { startErrors } from '../fixtures/starting'
 import { ownerSuspendedRefusal } from '../fixtures/startRefusals'
-import type { ActivityStatus, OpenableWorkspace } from '../fixtures/workspaces'
+import { watchedSessionKeys } from '../fixtures/waitingConversations'
+import type { OpenableWorkspace } from '../fixtures/workspaces'
+import type { ActivityStatus } from '../../../../src/ui/components/workspaces/activityStatus'
 import { isRunning } from './composerFor'
 import { explainActivity } from './explainModel'
 import { isNew } from './workspaceTabs'
@@ -43,13 +45,14 @@ export function activityOf(state: WorkspaceState): ActivityStatus {
   // A refused start leaves the sandbox stopped.
   if (state.sandbox === 'refused') return 'stopped'
   if (state.sandbox !== 'ready') return state.sandbox
-  // After Restart the workspace starts until the agents are back.
-  if (state.overlay === 'restarting') return 'starting'
-  if (state.overlay === 'restart-update-failed') return 'starting'
   if (conversations[state.conversation].some(waitsForAnswer)) return 'input'
   const explain = explainActivity(state)
   if (explain === 'input') return 'input'
-  const works = isRunning(state) || otherSessionWorks.has(state.conversation)
+  // A session of the workspace whose turn the open chat waits for works.
+  const works =
+    isRunning(state) ||
+    otherSessionWorks.has(state.conversation) ||
+    watchedSessionKeys(state.conversation).size > 0
   return works || explain === 'working' ? 'working' : 'ready'
 }
 
@@ -143,9 +146,10 @@ function beforeFirstStart(state: WorkspaceState): boolean {
  * The bar under the chat while the sandbox is not running. A refused start
  * shows the words of its cause: the org or the owner. A failed start
  * carries the message that the app saved for it. A failed first start
- * keeps the composer under its bar. An archived workspace says what it can
- * get back, what the app knows of its cloud computer, and when it leaves
- * the list or when it left it.
+ * keeps the composer under its bar. A stop that kept the running programs
+ * in memory says so. An archived workspace says what it can get back, what
+ * the app knows of its cloud computer, and when it leaves the list or when
+ * it left it.
  */
 export function sandboxNotice(state: WorkspaceState): BarNotice | undefined {
   switch (state.sandbox) {
@@ -164,7 +168,9 @@ export function sandboxNotice(state: WorkspaceState): BarNotice | undefined {
         firstStart: beforeFirstStart(state),
       }
     case 'stopped':
-      return { problem: 'stopped' }
+      return state.lastStop === 'memory'
+        ? { problem: 'stopped', memory: true }
+        : { problem: 'stopped' }
     case 'archived':
       return {
         problem: 'archived',

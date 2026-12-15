@@ -1,0 +1,31 @@
+# Other alarms run Continue before it is due
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-02, from the review of branch `calummoore/branch-continue-time-xna3`, round 1, finding 4, which its check moved outside the scope.
+- **Location:** `runWorkspaceAlarms` in `worker/workspace-alarms.ts` lines 69 to 70, the `continuation` task in `worker/features/workspace-alarm.ts` lines 110 to 112, `WorkspaceAlarms.run` in `worker/features/alarms.ts` lines 177 to 190, `worker/lifecycle/continue.md` lines 78 to 80, and `worker/lifecycle/alarm-scheduler.md` lines 28 to 48.
+- **Reason:** the behaviour is on `main` since commit `d7a8a0c97`, and the faster Continue change does not touch these files.
+
+- **Source:** Review. **Category:** Performance.
+- **Terms:**
+  - **Alarm source:** a named reason for the next alarm of the workspace Durable Object, such as `continue`, `previews`, or `session-watches`. `WorkspaceAlarms` stores each due time under `alarm:<source>` and sets the object alarm to the earliest one.
+  - **Continue:** the job that moves a workspace to a new branch after its pull request merged. `WorkspaceContinue` in `worker/lifecycle/continue.ts` runs it.
+- **Background:**
+  - In each regular alarm run, `runWorkspaceAlarms` calls `alarms.run('continue', startedAt, tasks.continuation)` first. The browser check runs before it (`worker/features/workspace-alarm.ts` lines 61 to 62), and the run ends early when the member receiver is inactive or the org fence fails (lines 92 to 104).
+  - The `continuation` task advances Continue whenever a job is pending. `WorkspaceAlarms.run` reads the due time of the source at lines 187 to 190 but runs the operation anyway.
+  - `worker/lifecycle/alarm-scheduler.md` line 48 says that each run runs the owners of the due times that have come. The Continue path does not follow this.
+  - Since the faster Continue change, Continue schedules its next poll 250 ms after a step while a fetch or move command runs for its first 5 seconds, then 1 second. On `main`, it scheduled 1 second after each step.
+  - Each other source wakes the object at most every 15 seconds (the browser and runner checks keep separate 15-second schedules: `CONNECTION_CHECK_MS` in `worker/security/connection-access.ts` line 60, `worker/chat/browser-tabs.ts` lines 73 to 76, `worker/chat/runner-connections.ts` line 283) or every 30 seconds (session watches). Together they can wake the object about twice in 15 seconds.
+- **Problem:** When another source wakes the object, Continue runs a step before its due time. That step makes one provider status call and one access check, and it moves the next poll later by less than one wait. Example: a preview alarm at 1100 runs Continue before its due time of 1250, and the next poll moves to 1350.
+- **Impact if no action:** A few extra provider calls during a Continue, and rarely a delay of less than one wait before Continue sees a command end.
+- **Root question:** How does Continue run only when its own poll is due?
+- **Options:**
+  - **A.** In the `continuation` task, skip the advance when the `continue` due time is in the future. Run it when the job has no stored due time, so that a job whose alarm write was lost still recovers. It adds a time check to one job only. Effort: Small.
+  - **B.** Give `WorkspaceAlarms` an operation that runs a source only when it is due or has no due time, and use it for `continue` and `repository-change`. Test an early preview wake through `runWorkspaceAlarms` in `worker/workspace-alarms.test.ts` (see the test at line 155). Update `worker/lifecycle/continue.md` lines 78 to 80 and `worker/lifecycle/alarm-scheduler.md`. It changes a shared scheduler that other jobs use. Effort: Small.
+  - **C.** Change nothing. The cost is a few calls for each Continue. Effort: Small.
+- **Left out:** Skipping every wake without a due `continue` alarm, because a job whose alarm write was interrupted then never runs again.
+- **Wider fix:** B, because each timed job source gets the same rule.
+- **Previous examples:** Commit `87805e31d` made Archive honor its saved retry time after early wakes (`worker/lifecycle/archive-state.ts`).
+- **Related:** `plans/follow-ups/background-boat-retry-wait.md`: same class, early wakes of timed jobs. It considered a scheduler check (its option B) and recommends a time check in each job, which conflicts with option B here. `plans/follow-ups/repository-change-step-gaps.md`: the repository change uses the same caller path. `plans/follow-ups/workspace-job-progress-writes.md`: each early poll of a repository change writes two unchanged records.
+- **Recommendation:** B. The scheduler owns the due time, so one check there serves each job, and its doc already states that rule.
+- **Action:** fix after merge, apply B, because the code is on `main` outside the faster Continue change.

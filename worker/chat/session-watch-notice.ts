@@ -1,9 +1,6 @@
 import type { UserMessage } from '../../src/shared/generated/UserMessage'
 import { sessionLink } from '../../src/shared/session-link'
-import {
-  wakeText,
-  wakeWords,
-} from '../../docs/mockups/src/components/chat/wakeCopy'
+import { wakeText, wakeWords } from '../../src/ui/components/chat/wakeCopy'
 import type { AppEnv } from '../env'
 import type { ChatOperation } from './operation'
 import type { ChatDependencies } from './types'
@@ -32,6 +29,11 @@ export async function acceptSessionWatchNotice(
       await view.watches.assertActive(generation)
       const receipt: WatchReceipt = { watch, state: 'suppressed' }
       await view.watches.saveReceipt(receipt)
+      const sessionId = watch.caller.sessionId
+      if (await view.watches.removeWaiting(sessionId, watch.id)) {
+        const session = await view.session(sessionId)
+        if (session) await view.emit({ type: 'session.updated', session })
+      }
       return receipt
     })
   await dependencies.sessionWatchAlarm?.(dependencies.now() + 30_000, true)
@@ -44,6 +46,8 @@ export async function acceptSessionWatchNotice(
   return operation.change(async (view) => {
     await view.watches.assertActive(generation)
     const { session, user } = admitted
+    if (await view.watches.removeWaiting(session.id, watch.id))
+      await view.refreshSessionWaiting(session)
     const turn = await new TurnLifecycle(view, session).select(
       user.id,
       dependencies.randomId,

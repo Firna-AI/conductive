@@ -9,7 +9,6 @@ import {
   type RepositoryOrderResponse,
   type Repository,
 } from '../../shared/org-settings'
-import { savedSkillsRepositorySettings } from '../../shared/skills-repository-settings'
 import {
   choice,
   count,
@@ -29,6 +28,7 @@ import {
   type Params,
   type Route,
 } from './router'
+import { savedSkillsSettings } from './skills-routes'
 import type { OrgState } from './state'
 
 /** A set without a mark replaces only the value, and keeps the mark. */
@@ -84,7 +84,8 @@ function envChanges(object: JsonObject, key: string) {
  * The scripts, the env vars, and the skills repository. Only the names and
  * the marks of env vars stay, so no reply holds a value. A changed install
  * script asks for a build. With `skillsSave=fail`, the first save that
- * names the skills repository or its trust fails and changes nothing.
+ * names the skills repository, its rules file, or its trust fails and
+ * changes nothing.
  */
 function updateSettings(
   backend: DevBackend,
@@ -94,15 +95,13 @@ function updateSettings(
   const fields = record(body)
   const installScript = optional(fields, 'installScript', text)
   const startupScript = optional(fields, 'startupScript', text)
-  const skillsRepository = optional(fields, 'skillsRepository', text)
-  const trustedSkillsRepository = optional(
-    fields,
-    'trustedSkillsRepository',
-    text,
-  )
+  const skills = {
+    skillsRepository: optional(fields, 'skillsRepository', text),
+    skillsRulesFile: optional(fields, 'skillsRulesFile', text),
+    trustedSkillsRepository: optional(fields, 'trustedSkillsRepository', text),
+  }
   const changes = optional(fields, 'envVars', envChanges) ?? []
-  const namesSkills =
-    skillsRepository !== undefined || trustedSkillsRepository !== undefined
+  const namesSkills = Object.values(skills).some((value) => value !== undefined)
   if (namesSkills && backend.state.skillsSaveFails) {
     backend.state.skillsSaveFails = false
     throw new Error('The save failed.')
@@ -114,10 +113,7 @@ function updateSettings(
     ...current,
     installScript: installScript ?? current.installScript,
     startupScript: startupScript ?? current.startupScript,
-    ...savedSkillsRepositorySettings(current, {
-      skillsRepository,
-      trustedSkillsRepository,
-    }),
+    ...savedSkillsSettings(current, skills),
     envVars: changes.reduce(applyEnvChange, current.envVars),
     updatedAt: backend.now(),
   }

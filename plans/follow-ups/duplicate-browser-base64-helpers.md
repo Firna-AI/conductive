@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-11, from branch `calummoore/composer-file-drag-and-drop`, item 2 of the report of its image file tab work.
-- **Location:** `src/files/page/file-view.ts:25`, `src/app/screenshots/strip-metadata.ts:29`, and `src/files/dev/dev-fixtures.ts:49`.
+- **Location:** `src/files/page/file-view.ts:65`, `src/app/screenshots/strip-metadata.ts:29`, and `src/files/dev/dev-fixtures.ts:64`.
 - **Reason:** The three copies are correct today, and one shared helper edits the screenshot code and the development fixtures, two feature areas outside the change that added pictures to the file tab.
 
 - **Terms:**

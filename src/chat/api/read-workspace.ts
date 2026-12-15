@@ -91,12 +91,16 @@ function readStep(value: unknown): StartStep {
 
 function readStart(value: unknown): WorkspaceStart {
   const source = record(value, 'start')
+  // Only the start after Restart sets it. An older Worker leaves it out,
+  // and a malformed value reads as no answer.
+  const fresh = typeof source.fresh === 'boolean' ? source.fresh : undefined
   return {
     kind: oneOf<WorkspaceStart['kind']>({ create: true, resume: true })(
       source.kind,
     ),
     startedAt: count(source.startedAt),
     steps: list(readStep)(source.steps),
+    ...(fresh !== undefined && { fresh }),
   }
 }
 

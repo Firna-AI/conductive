@@ -14,7 +14,8 @@ requirements.
   `tool-detail-records.ts`: the parse of each private `tool.detail.part`,
   `filterToolDetail`, and the encrypted header of the assembly of each
   runner stream in `runner-output-state.ts`. The header keeps the turn, the
-  tool with its target masked at receipt, and the cursor. It also keeps the
+  tool with its target and the activity of its progress masked at receipt,
+  and the cursor. It also keeps the
   source generation, the record count, the held end, and a random salt of
   the source. It keeps no value list.
 - `tool-detail-source.ts` and `tool-detail-source-records.ts`:
@@ -43,16 +44,18 @@ requirements.
   the source. The salt and the entries live only in the encrypted header,
   so a reader without the app key cannot test a guessed value.
 - At the last part, `filterToolDetail` scans all source records, the held
-  end, the new text, and the target again with the current values. Only
-  then does it cut the longest prefix, count the omitted bytes, and make the
-  one `tool.updated`.
+  end, the new text, the target, and the activity again with the current
+  values. Only then does it cut the longest prefix of the detail and of the
+  activity, count the omitted bytes of the detail, and make the one
+  `tool.updated`.
 - `tool-detail-cleanup.ts`: `maskOpenToolDetails`, which
   `RunnerOutputState.maskTools` runs with two value sets. The expiry,
   removal, and archive callers read the set before the change, change the
   temporary records, and read the set after it. One transaction holds these
   steps and the cleanup.
 - The cleanup rescans each open assembly with the set from before the
-  change. When nothing in the held end can continue into a later part, it
+  change. It masks the target and the activity in the header with that set
+  too. When nothing in the held end can continue into a later part, it
   finishes the end with that set. Otherwise it erases every whole copy of an
   ended value in the end. It keeps the entries of the remaining values and
   the marker whose match crosses a run. It writes a new source generation,

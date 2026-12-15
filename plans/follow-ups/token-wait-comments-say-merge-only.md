@@ -1,0 +1,44 @@
+# Token wait comments name only the merge
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 2, outside the scope: the check of finding 16 found it, and the check of this item found two more comments and one more source of the wait.
+- **Location:**
+  - The comments: `problemText` at `src/ui/components/workspace/queueCopy.ts:46`, `waitText` at `src/ui/components/workspace/queueCopy.ts:87-93`, `problemOf` at `src/github/queueView.ts:67`, `mergeProblems` at `src/ui/components/workspace/queueModel.ts:24-28`, and the field `problem` of `QueueLine` at `src/ui/components/workspace/queueModel.ts:87`.
+  - The token waits of a restack: `worker/merge-queue/fix-turns.ts:169-177`, `worker/merge-queue/restacks.ts:235-240`, and `worker/merge-queue/restack-layer.ts:221-222`.
+- **Reason:** The comments and the token waits of a restack were on `origin/main` before the merge queue model change, which did not touch them.
+
+- **Terms:**
+  - **Queuer:** the member who added a pull request to the merge queue. The queue reads GitHub and sends restack turns with the stored GitHub token of the queuer.
+  - **Token wait:** the stored wait `token` of a merge queue entry. The bar read gives it to the app, and the line under the bar of the workspace then shows the text of the merge problem `token-failed`.
+  - **Restack:** the move of a queued pull request onto a new base, which the queue does with one agent turn as the queuer.
+- **Background:**
+  - The app maps the wait `token` of the bar read to the merge problem `token-failed` in `problemOf` at `src/github/queueView.ts:68-72`. `waitText` in `src/ui/components/workspace/queueCopy.ts` then shows `problemText['token-failed']`: "The GitHub access of the member who added it stopped working."
+  - A case in `src/github/queueView.test.ts:87-88` asserts that text for a ready layer with the wait `token`.
+  - The Worker stores the wait `token` in four cases:
+    - The merge of a ready layer cannot use the token, at `worker/merge-queue/merge-choice.ts:106-107`.
+    - A restack turn waits on the token when `queueFixAccess` returns `token`, at `worker/merge-queue/fix-turns.ts:169-177`.
+    - The restack read gets `github_access_required` from GitHub, at `worker/merge-queue/restacks.ts:235-240`.
+    - The restack of a layer finds that the access of the queuer is `token`, at `worker/merge-queue/restack-layer.ts:221-222`. `worker/merge-queue/merge-read.ts:123-125` then gives that wait to the bar.
+  - The shown text is right in each case, because it says only that the GitHub access of the queuer stopped working.
+  - The protocol, in "The bar of a queued workspace" of `docs/protocol/merge-queue-in-the-app.md`, lists "a stored GitHub token of the queuer that stopped working" as a wait reason with no tie to the merge.
+- **Problem:**
+  - `queueCopy.ts:46` says "Why the queue could not merge a layer that is ready."
+  - `queueCopy.ts:87-93`, the comment of `waitText`, says the line gives "why the queue could not merge it".
+  - `queueView.ts:67` says "Why the queue could not merge a layer, when the bar read names it."
+  - `queueModel.ts:24-28` says "Why the queue could not merge a layer that is ready: the stored GitHub token of its queuer failed, or GitHub refused the merge."
+  - `queueModel.ts:87` says "Why the queue could not merge it, while it is ready."
+  - The same `token-failed` text also shows while a restack waits on the token, before any merge. So the five comments describe only the first of the four cases.
+- **Impact if no action:** A developer can read `token-failed` as a merge-only state. A later change can then show a merge-only text, such as one that offers Open on GitHub, to an entry that waits to restack.
+- **Root question:** How does the code say that the token text covers each wait on the GitHub token of the queuer, not only a failed merge?
+- **Options:**
+  - **A.** Reword the five comments. An example for `mergeProblems`: "Why the queue cannot go on with a layer: the stored GitHub token of its queuer failed for a restack or a merge, or GitHub refused the merge." Effort: Small.
+  - **B.** Move `token-failed` out of `mergeProblems` into its own wait kind of the app, such as a `queueWait` value `token`, with the same text. Then `mergeProblems` holds only `merge-refused`, and each comment stays true. Cost: a change of the queue line model, of `src/github/queueView.ts` and its test, and of the mockups that use `token-failed`: `docs/mockups/src/screens/queueBarStates.ts` and `docs/mockups/src/entries/app/banner/merge-queue/cannot-merge/index.mockup.tsx`. Effort: Medium.
+  - **C.** Change nothing. The shown text is right, and only the comments are narrow. Effort: Small.
+- **Left out:** None. A, B, and C are the three distinct ways: reword the comments, change the model so the comments fit, or keep both.
+- **Wider fix:** B. A separate wait kind stops a merge-only change from reaching the restack wait. It is not needed for the defect of today, which is only the comments.
+- **Previous examples:** `plans/follow-ups/view-switch-comment-names-markdown-only.md`: a comment that names one case of a value that covers more cases.
+- **Related:**
+  - `plans/follow-ups/restack-turn-conflict-only-words.md`: same files. Both reword comments in `src/ui/components/workspace/queueModel.ts` and `src/ui/components/workspace/queueCopy.ts`, so one branch can take both.
+- **Recommendation:** A. The text and the behaviour are right, so five comment edits fix the defect with no risk.
+- **Action:** fix after merge, apply A, because the change is to comments only and keeps the behaviour.

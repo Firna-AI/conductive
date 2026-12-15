@@ -8,6 +8,7 @@ export interface ShellSettingsRow {
   installScript: string
   startupScript: string
   skillsRepository: string
+  skillsRulesFile: string
   trustedSkillsRepository: string
   envVarsCiphertext: string | null
   revision: number
@@ -22,6 +23,7 @@ export async function readShellSettings(
     .prepare(
       `SELECT install_script AS installScript, startup_script AS startupScript,
        env_vars_ciphertext AS envVarsCiphertext, skills_repository AS skillsRepository,
+       skills_rules_file AS skillsRulesFile,
        trusted_skills_repository AS trustedSkillsRepository,
        revision, updated_at AS updatedAt
        FROM settings WHERE org_id = ?`,
@@ -42,6 +44,7 @@ export function shellSettingsView(
     installScript: row.installScript,
     startupScript: row.startupScript,
     skillsRepository: row.skillsRepository,
+    skillsRulesFile: row.skillsRulesFile,
     trustedSkillsRepository: row.trustedSkillsRepository,
     envVars: Object.entries(environment)
       .sort(([a], [b]) => (a === b ? 0 : a < b ? -1 : 1))
@@ -50,7 +53,7 @@ export function shellSettingsView(
   }
 }
 
-export function updateShellSettings(
+export async function updateShellSettings(
   db: D1Database,
   input: {
     orgId: string
@@ -59,13 +62,14 @@ export function updateShellSettings(
     installScript?: string
     startupScript?: string
     skillsRepository?: string
+    skillsRulesFile?: string
     trustedSkillsRepository?: string
     envVarsCiphertext?: string
     now: number
   },
 ) {
   const { before } = input
-  return db
+  const update = db
     .prepare(
       `UPDATE settings SET
        revision = revision + CASE WHEN install_script != ? THEN 1 ELSE 0 END,
@@ -73,7 +77,8 @@ export function updateShellSettings(
        skills_repository = ?, trusted_skills_repository = ?, updated_at = ?
        WHERE org_id = ? AND revision = ? AND startup_script = ?
          AND env_vars_ciphertext IS ? AND skills_repository = ?
-         AND trusted_skills_repository = ? AND ${activeAdminPredicate}
+         AND trusted_skills_repository = ? AND skills_rules_file = ?
+         AND ${activeAdminPredicate}
        RETURNING org_id AS orgId`,
     )
     .bind(
@@ -90,8 +95,22 @@ export function updateShellSettings(
       before.envVarsCiphertext,
       before.skillsRepository,
       before.trustedSkillsRepository,
+      before.skillsRulesFile,
       input.orgId,
       input.userId,
     )
-    .first<{ orgId: string }>()
+  if (input.skillsRulesFile === undefined)
+    return update.first<{ orgId: string }>()
+
+  // The trigger clears the old path before this batch saves the new one.
+  const [saved] = await db.batch<{ orgId: string }>([
+    update,
+    db
+      .prepare(
+        `UPDATE settings SET skills_rules_file = ?
+         WHERE org_id = ? AND changes() = 1 AND skills_repository != ''`,
+      )
+      .bind(input.skillsRulesFile, input.orgId),
+  ])
+  return saved.results[0] ?? null
 }

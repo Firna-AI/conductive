@@ -8,7 +8,7 @@ import { agentLoginContext } from './queries'
 
 export async function saveChatOrgLogin(
   harness: TestHarness,
-  fixture: ChatFixture,
+  fixture: Pick<ChatFixture, 'org' | 'ownerCookie'>,
   options: { agent?: Agent; secret?: string; endpoint?: string } = {},
 ) {
   const agent = options.agent ?? 'claude'
@@ -49,7 +49,7 @@ export async function saveChatOrgLogin(
 
 export async function preferChatOrgLogin(
   harness: TestHarness,
-  fixture: ChatFixture,
+  fixture: Pick<ChatFixture, 'org' | 'ownerCookie'>,
   value: boolean,
   agent: Agent = 'claude',
 ) {

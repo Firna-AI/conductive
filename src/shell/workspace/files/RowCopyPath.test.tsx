@@ -77,6 +77,7 @@ describe('Copy path in the row menu of the Files panel', () => {
     }).toEqual({
       items: [
         { name: 'Add to chat', off: false },
+        { name: 'Download', off: false },
         { name: 'Copy path', off: false },
       ],
       copied: [FAKE_FILE_PATH, 'src/lib'],

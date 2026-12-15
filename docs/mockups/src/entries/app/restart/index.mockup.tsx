@@ -6,47 +6,16 @@ import {
 } from '../../../screens/workspaceState'
 
 export const restart = defineScreen({
-  title: 'Restart the software of a workspace',
+  title: 'Restart the cloud computer',
   description:
-    'The header state of a ready workspace is a button. It opens a menu with Restart, and a note says that Restart restarts the agents and the port previews and installs updates, and that services keep running. On a phone the menu is a sheet.',
+    'The header state of a ready workspace is a button. It opens a menu with one item, Restart. The note under it says that Restart ends every program and service, installs updates, then starts the cloud computer again with the files. On a phone the menu is a sheet. The child pages show the question before Restart, the start after it, a failed update check, and a failed restart.',
   rationale:
-    "Cal asked on 16 November 2026 for a header state that opens a menu with a restart. Cal chose that Restart restarts the agent runner and the preview relay in the running cloud computer, and keeps the shells of the terminals. An open terminal tab disconnects until the agents are back, and offers Reconnect. Cal also chose that Restart first downloads the newest software, with a time limit. Every member of an org that is not suspended can restart. Starting, Stopped, Couldn't start, and Archived show the state as plain text. The services of app/tools/services run outside the agent runner, so Restart keeps them running, from services decision 19 A of 20 November 2026. The commands that agents started under the runner end with it.",
+    'Cal asked on 16 November 2026 for a header state that opens a menu with a restart, and chose that Restart first downloads the newest software, with a time limit. Every member of an org that is not suspended can restart. Starting, Stopped, Couldn\'t start, and Archived show the state as plain text. Cal chose instabox decision 10 A on 8 December 2026: "can we just have one reset button, we don\'t need 2". The one Restart restarts the whole cloud computer cold. It ends every program, service, terminal command, and agent turn, keeps the files and the chat, and installs updates. It replaces the Restart that kept the services and the shells of the terminals, and the second item Restart computer of instabox decision 10 B. A stop of some cloud computers keeps the running programs in memory (instabox decisions 3 and 6), so Restart is the way to a fresh computer. The automatic restart when the agents are away stays as it is. The words say what Restart does to this computer and name no provider, so they stay true on each cloud computer.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'restart' },
+  useCasePaths: ['user-flows/restart-the-computer'],
   render: (props, context) => (
     <WorkspaceScreen state={props} viewport={context.viewport} />
   ),
-  variants: [
-    {
-      slug: 'confirm',
-      title: 'Restart while an agent works',
-      description:
-        'An agent works when the member presses Restart. A question says that Restart stops its turn and the commands that agents started, and that services and the commands in the terminals keep running. Cancel keeps the agent working.',
-      rationale:
-        'A close of a session with a running turn asks first too. A restart is a main way out of a stuck turn, so the question does not refuse the restart.',
-      props: { overlay: 'restart-confirm', conversation: 'running' },
-    },
-    {
-      slug: 'restarting',
-      title: 'After Restart',
-      description:
-        'The header and the row show Starting until the agents are back. The chat stays, and the composer takes a message for later.',
-      props: { overlay: 'restarting' },
-    },
-    {
-      slug: 'update-check-failed',
-      title: 'The update check failed',
-      description:
-        'The cloud computer could not check for updates in time. A toast says so, and the restart goes on with the installed software.',
-      props: { overlay: 'restart-update-failed' },
-    },
-    {
-      slug: 'failed',
-      title: 'The restart failed',
-      description:
-        "The agents did not come back within 3 minutes, or the restart command failed. The workspace shows Couldn't start, with its message and Try again.",
-      props: { overlay: 'none', sandbox: 'error', startError: 'restart' },
-    },
-  ],
 })

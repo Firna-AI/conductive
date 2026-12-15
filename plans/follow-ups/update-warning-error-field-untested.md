@@ -1,0 +1,35 @@
+# Update warnings can drop their error unseen
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-02, from branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, the check of review finding 7.
+- **Location:** `crates/cnd-cli/src/update/engine.rs` (warnings at lines 85 and 97), `crates/cnd-cli/src/update/repair.rs` (warnings at lines 28, 46, and 59), `crates/cnd-cli/src/update/_tests_/warned_parts.rs` (`PartLayer` and `PartField`), `crates/cnd-cli/src/update/_tests_/warning_tests.rs`, `crates/cnd-cli/src/update/_tests_/repair_tests.rs`.
+- **Reason:** The branch that found it did not change the update code of `cnd-cli`, and on 7 December 2026 Cal chose C and asked to build it in a new workspace after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Update warning:** a `tracing::warn!` line that the sandbox update code of `cnd-cli` writes when a release check or a part repair fails. Most go to the journal of the runner service. The warning at `engine.rs` line 85 runs only under `update check --bootstrap`, whose output goes to the image build or to `/run/conductive/bootstrap.log`.
+- **Background:**
+  - Five update warnings carry the failure as the field `%error`, for example `tracing::warn!(%error, version, part = %part.name, "a missing release part could not be restored")` in `repair.rs`.
+  - Two of them have a test that triggers them: `engine.rs` line 97, through `warning_tests.rs`, and `repair.rs` line 46, through `a_failed_part_download_warns_and_keeps_the_later_parts_and_the_start` in `repair_tests.rs`. No test reaches `engine.rs` line 85, or `repair.rs` lines 28 and 59.
+  - `warning_tests.rs` counts warnings with an `AtomicUsize` and reads no field. `PartLayer` in `warned_parts.rs` keeps only warnings that have a `part` field, and its `PartField` visitor reads only that field.
+  - So a change that removes `%error` from any of these warnings leaves every test green.
+  - `Error::Internal` prints a debug form with a caller source location, so an exact check of the error text needs an error with fixed text, such as `DigestMismatch`.
+  - On 2 December 2026, the repository watcher fix added the same check for its own warning: `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checks both the folder and the error field.
+  - Since 2026-12-07, the `Mutation report` workflow in `.github/workflows/mutation.yml` reports the mutation score of the changed lines of each pull request, with no gate, as Cal chose on 7 December 2026. Its Rust job runs `cargo-mutants`. That report may not show a dropped field, because `cargo-mutants` may not change the arguments of a macro call such as `tracing::warn!`.
+- **Problem:** No test checks that an update warning keeps its error field, and three of the five warnings have no test at all.
+- **Impact if no action:** A later edit can drop the cause from an update warning. An operator then sees that an update step failed, but not why.
+- **Root question:** How does each update warning keep its cause?
+- **Options:**
+  - **A.** Record the `error` field in the two captures, and check it in the two tests that already trigger a warning. Make `PartLayer` keep warnings without a `part` field. The three warnings with no test stay unchecked. Effort: Small.
+  - **B.** A, and add tests that trigger the three other warnings, with mocks of `parts` and `has_part` that return an error with fixed text. Effort: Medium.
+  - **C.** Add one small macro for the update warnings that takes the error as its first argument and passes the rest to `tracing::warn!`, and use it at the five call sites. A call cannot then leave out the error, and the journal lines stay the same. A raw `tracing::warn!` elsewhere can still drop a field. Effort: Small.
+  - **D.** Change nothing. No protocol doc states the fields of these warnings, and the warning text still names the failed step. Effort: Small.
+- **Left out:** A shared warning capture for all crates, because each crate has its own small capture, and a shared helper adds a dependency between test crates for little gain.
+- **Wider fix:** C. It removes the wrong case at these call sites, so no test of the field is needed there.
+- **Previous examples:** The watcher warning for the incident of 2 December 2026, commit `2a11417a3` of 7 December 2026, now in `crates/cnd-runner/src/watcher/walk.rs`. Its tests missed the error field until the shared check `WarningLog::assert_one_for` in `crates/cnd-runner/tests/repository/watch_support.rs` checked it.
+- **Related:**
+  - `plans/follow-ups/update-parallel-part-repair.md`: its option B rewrites `restore_parts`, which holds the warnings at `repair.rs` lines 46 and 49, and the order that the `WarnedParts` tests check.
+- **Recommendation:** C. It keeps the cause in each update warning without new tests, at a Small cost, and C best protects the codebase.
+- **Action:** fix after merge, apply C, because Cal chose it on 7 December 2026.
+- **Answer:** On 7 December 2026, Cal chose the recommended option, C. A new workspace builds it after branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` merges.

@@ -64,24 +64,33 @@ async function formWithUploads() {
 }
 
 describe('marks in a New workspace draft', () => {
-  it('returns IDs immediately, needs words outside chips and sends mentions in chip order', async () => {
+  it('returns IDs immediately, waits for uploads, keeps blank text, and sends a draft of only chips in chip order', async () => {
     const { form, server, started, finish } = await formWithUploads()
     const messageId = form.draft.get().messageId
     expect(form.attach([note('one.txt'), note('two.txt')])).toEqual([
       'client-2',
       'client-3',
     ])
-    form.setText(
-      `${fileMark('client-3')} ${fileMark('client-2')} ${fileMark('client-3')}`,
-    )
+    const chips = `${fileMark('client-3')} ${fileMark('client-2')} ${fileMark('client-3')}`
+    form.setText(chips)
     await started(1)
     await finish(0, 'one')
     await started(2)
-    await finish(1, 'two')
-    expect(draftReady(form.draft.get())).toBe(false)
+    const uploading = draftReady(form.draft.get())
     expect(await form.send(defaults)).toBeNull()
-    form.setText(`Read ${form.draft.get().text}`)
+    await finish(1, 'two')
+    // Removing the chips leaves only the spaces between them.
+    form.setText('  ')
+    const blank = draftReady(form.draft.get())
+    expect(await form.send(defaults)).toBeNull()
+    form.setText(chips)
+    const uploaded = draftReady(form.draft.get())
     await form.send(defaults)
+    expect({ uploading, blank, uploaded }).toEqual({
+      uploading: false,
+      blank: false,
+      uploaded: true,
+    })
     const path = workspacesPath(FAKE_IDS.org)
     const sent = await Promise.all(
       server.requests
@@ -95,7 +104,7 @@ describe('marks in a New workspace draft', () => {
       {
         firstMessage: {
           id: messageId,
-          text: 'Read @returned/two @returned/one @returned/two',
+          text: '@returned/two @returned/one @returned/two',
           attachmentIds: ['two', 'one'],
         },
       },

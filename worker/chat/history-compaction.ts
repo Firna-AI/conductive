@@ -33,14 +33,16 @@ function firstPosition(
   const event = envelope.event
   if (event.type === 'assistant.delta')
     return { ...envelope, event: { ...event, text: '' } }
-  if (event.type === 'tool.updated')
+  if (event.type === 'tool.updated') {
+    const { id, kind, target, state } = event.tool
     return {
       ...envelope,
       event: {
         ...event,
-        tool: { ...event.tool, detail: null, omittedDetailBytes: 0 },
+        tool: { id, kind, target, detail: null, omittedDetailBytes: 0, state },
       },
     }
+  }
   return envelope
 }
 

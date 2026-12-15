@@ -1,7 +1,11 @@
 import { skills as sampleSkills } from '../../../docs/mockups/src/fixtures/skills'
 import { createFilesClient } from '../../files/api/files-client'
 import { devTree, registerDevFiles } from '../../files/dev/dev-fixtures'
-import { createPictureReads } from '../../files/page/picture-reads'
+import {
+  createPictureReads,
+  type ChatPictures,
+  type StoredPictures,
+} from '../../files/page/picture-reads'
 import type { SkillLists } from '../../shared/generated/SkillLists'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
@@ -9,6 +13,7 @@ import type { MentionSkills } from '../mentions/mention-skills'
 import type { ChatMentions } from '../mentions/MentionsContext'
 import type { DevOptions } from './dev-options'
 import { registerDevShots } from './dev-pictures'
+import { devStoredPicture } from './dev-stored'
 
 /**
  * How long each read of a picture takes, as a read over the network does,
@@ -46,19 +51,24 @@ function devSkills(option: DevOptions['skills']): MentionSkills {
  * The files of the fake workspace, for the list of `@` and the file chips:
  * the tree of the Files development page, with the screenshots of the
  * context folder, and the skill lists of the `skills` option for the list
- * of `/`. A press on a chip notes what the app opens.
+ * of `/`. A press on a chip notes what the app opens. `reads` reads the
+ * live screenshots and the stored pictures of the page: of the screenshots
+ * whose bytes the fake holds, and of each picture file that the page
+ * uploaded for `owner`, the backend of the page.
  */
 export function devMentions(
   note: (line: string) => void,
   skills: DevOptions['skills'],
-): ChatMentions {
+  owner: object,
+): { mentions: ChatMentions; reads: ChatPictures & StoredPictures } {
   const server = new FakeApiServer()
   registerDevFiles(server)
   const shots = registerDevShots(server)
   const client = createFilesClient({
     fetch: async (input, init) => {
       await new Promise((resolve) => setTimeout(resolve, readDelayMs))
-      return server.fetch(input, init)
+      const stored = devStoredPicture(owner, shots.bytes, String(input))
+      return stored ?? server.fetch(input, init)
     },
     orgId: FAKE_IDS.org,
     workspaceId: FAKE_IDS.workspace,
@@ -67,20 +77,21 @@ export function devMentions(
   const snapshot = {
     tree: {
       entries: new Map(
-        [...tree.entries, ...shots].map((entry) => [entry.path, entry]),
+        [...tree.entries, ...shots.entries].map((entry) => [entry.path, entry]),
       ),
     },
     treeError: null,
     treeUnavailable: false,
   }
   const skillSnapshot = devSkills(skills)
-  return {
+  const reads = createPictureReads(client)
+  const mentions: ChatMentions = {
     files: { subscribe: () => () => undefined, getSnapshot: () => snapshot },
     skills: {
       subscribe: () => () => undefined,
       getSnapshot: () => skillSnapshot,
     },
-    pictures: createPictureReads(client),
+    pictures: reads,
     openFile: (path, lines) =>
       note(
         lines
@@ -90,4 +101,5 @@ export function devMentions(
     showFolder: (path) => note(`The app shows ${path}/ in All files.`),
     href: (entry) => `#${entry.path}`,
   }
+  return { mentions, reads }
 }

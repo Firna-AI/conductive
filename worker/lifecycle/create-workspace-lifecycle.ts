@@ -18,6 +18,8 @@ import {
 } from './workspace-actions'
 import { keepWorkspaceDisk } from './disk-retention'
 import { IdleStopTime } from './idle-stop'
+import { startHeldAfterStop } from './start-after-stop'
+import { keepsSandboxMemory } from './memory-data'
 import {
   taskWorkspaceStorage,
   workspaceTaskAlarms,
@@ -56,15 +58,22 @@ export function createWorkspaceLifecycle(
             state.workspaceId,
             state.automaticRestartAt !== undefined && restartFailed,
             restartFailed,
+            state.state === 'stopped' &&
+              (await keepsSandboxMemory(env.DB, state.workspaceId)),
           )
         }
         return projected
       },
-      stop: async () => {
-        const state = await lifecycle.read()
-        if (state) await ctx.stopping?.(state.workspaceId)
+      stop: async (mode) => {
+        const context = await workspaceActionContext(
+          env,
+          dependencies,
+          lifecycle,
+        )
         const result = await stopWorkspaceSandbox(
-          await workspaceActionContext(env, dependencies, lifecycle),
+          context,
+          mode,
+          async (memory) => ctx.stopping?.(context.workspaceId, memory),
         )
         if (result !== 'pending') await turns.clear()
         return result
@@ -123,6 +132,7 @@ export function createWorkspaceLifecycle(
       },
       startPending: async () =>
         Boolean(await ctx.storage.get('job', 'lifecycle:start-job')),
+      startHeld: () => startHeldAfterStop(ctx.storage, dependencies.now()),
       lastTurnEndedAt: async (id) =>
         (await ctx.readChatRecovery?.(id))?.lastTurnEndedAt ?? null,
       recoverTurns: async (id) => {

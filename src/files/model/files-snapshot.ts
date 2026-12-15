@@ -1,4 +1,4 @@
-import type { ChangesResponse } from '../../shared/generated/ChangesResponse'
+import type { BrowserChangesResponse } from '../../shared/generated/BrowserChangesResponse'
 import type { FilesError } from '../api/files-errors'
 import type { FailedRepairs } from './failed-repairs'
 import type { FileTree } from './tree-model'
@@ -10,10 +10,10 @@ export interface FilesSnapshot {
   treeError: FilesError | null
   /**
    * The cloud computer could not read the files. `tree` is the saved tree,
-   * or empty when none was saved. Only a full tree of the stream clears it.
+   * or empty when none was saved. A newer full report or cutoff can clear it.
    */
   treeUnavailable: boolean
-  changes: ChangesResponse | null
+  changes: BrowserChangesResponse | null
   changesError: FilesError | null
   /** The folders that the user opened or closed in this page session. */
   folders: ReadonlyMap<string, boolean>
@@ -22,8 +22,8 @@ export interface FilesSnapshot {
   /** Grows for each path whose content an event may have changed. */
   versions: ReadonlyMap<string, number>
   /**
-   * The file lists whose fresh full report was lost too. Only a newer full
-   * report of the same list in the stream clears one.
+   * The file lists whose fresh full report was lost too. Each repair stays
+   * until a full report or a read with a newer cutoff ends it.
    */
   failedRepairs: FailedRepairs
   /**

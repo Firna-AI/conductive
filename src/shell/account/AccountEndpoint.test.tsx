@@ -2,7 +2,7 @@ import type { AgentModel } from '../../shared/generated/AgentModel'
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { productName } from '../../../docs/mockups/src/brand'
+import { productName } from '../../shared/brand'
 import { HeldRequests, requestLines } from '../../app/test-kit'
 import {
   ACCOUNT_PATHS,
@@ -28,7 +28,7 @@ import { bodiesOf } from '../automations/automation-test-kit'
 import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
 import { fieldNamed } from '../workspace/kept-test-kit'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 import { listItems } from './test-markup'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -81,7 +81,7 @@ async function mountGeneral(server: FakeApiServer, connect: 'claude' | null) {
   const app = await startedApp(server, { fetch: held.fetch })
   const view = mountScreen(
     app,
-    <AccountScreen connect={connect} tab="agents" user={fakeUser} />,
+    <AccountTabContent connect={connect} tab="agents" user={fakeUser} />,
   )
   await settle()
   return { view, held, claude: () => listItems(view.innerHTML, 'Agents')[0] }
@@ -222,7 +222,7 @@ describe('an own endpoint login on the account', () => {
           secret: 'key-of-the-proxy',
         },
       ],
-      row: 'Claude Connected Remove Own endpoint at proxy.example.com Fable 5.1 is hidden from your model pickers, because this endpoint does not list it. Its model ID is claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members use this login Their messages in your sessions use this login.',
+      row: "Claude Connected Remove Own endpoint at proxy.example.com Fable 5.1 is hidden from your model pickers, because this endpoint does not list it. Its model ID is claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
     })
   })
 
@@ -254,11 +254,11 @@ describe('an own endpoint login on the account', () => {
       after: textOf(claude()),
     }).toEqual({
       before:
-        'Claude Connected Remove Own endpoint at proxy.example.com Sonnet 5.5 and Fable 5.1 are hidden from your model pickers, because this endpoint does not list them. Their model IDs are claude-sonnet-5-5 and claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members use this login Their messages in your sessions use this login.',
+        "Claude Connected Remove Own endpoint at proxy.example.com Sonnet 5.5 and Fable 5.1 are hidden from your model pickers, because this endpoint does not list them. Their model IDs are claude-sonnet-5-5 and claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
       busy: 'true',
       refreshes: 1,
       after:
-        'Claude Connected Remove Own endpoint at proxy.example.com Let other members use this login Their messages in your sessions use this login.',
+        "Claude Connected Remove Own endpoint at proxy.example.com Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
     })
   })
 
@@ -271,7 +271,7 @@ describe('an own endpoint login on the account', () => {
     )
     const { claude } = await mountGeneral(server, null)
     expect(textOf(claude())).toBe(
-      'Claude Connected Remove Own endpoint at proxy.example.com Your model pickers show Opus 5.5, Sonnet 5.5, and Fable 5.1, but this endpoint lists none of them. Their model IDs are claude-opus-5-5 , claude-sonnet-5-5 , and claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members use this login Their messages in your sessions use this login.',
+      "Claude Connected Remove Own endpoint at proxy.example.com Your model pickers show Opus 5.5, Sonnet 5.5, and Fable 5.1, but this endpoint lists none of them. Their model IDs are claude-opus-5-5 , claude-sonnet-5-5 , and claude-fable-5-1 . Checked 1 minute ago. Refresh Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
     )
   })
 })

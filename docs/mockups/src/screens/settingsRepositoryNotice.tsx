@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { actionButton } from '../entries/components/common/actions.mockup'
 import { buildRuns, type BuildState } from '../components/settings/BuildSection'
-import type { RepositoryWait } from '../components/settings/repositoryChangeCopy'
+import type { RepositoryWait } from '../../../../src/ui/components/settings/repositoryChangeCopy'
 import { repositoryNotice } from '../entries/components/settings/RepositoryNotice.mockup'
 import { changedNames } from '../fixtures/repositories'
 import type { OrgSettingsState } from './orgSettingsState'
@@ -12,6 +12,7 @@ import { defined } from '../defined'
  * How the repository changes wait, from the builds of the org. The first
  * state that applies wins: a failed newest build while none runs, a build
  * that runs while an added repository waits, or else a wait for a build.
+ * A switch build adds no waiting repository, so it gives a wait for a build.
  */
 function waitOf(build: BuildState, added: boolean): RepositoryWait {
   switch (build) {
@@ -22,6 +23,8 @@ function waitOf(build: BuildState, added: boolean): RepositoryWait {
     case 'building':
     case 'waiting':
       return added ? 'building' : 'waiting'
+    case 'switching':
+      return 'waiting'
     case 'ready':
     case 'none':
       return 'waiting'

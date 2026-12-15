@@ -60,6 +60,13 @@ number names a dated record, as
   [Port previews](port-previews.md). Reason: Conductor's `preview set`
   opens a preview.
 - Each call opens a new preview, as each open in the app does.
+- The description of `open_preview` and the help of the CLI tell the
+  agent to list the previews first. When the port already has an open
+  preview, the agent gives its link and opens no new one (preview link
+  decision 4 E, as [Chat links](chat-links.md) names it). Reason: the desktop Preview tab of a port shows its
+  oldest open preview, so a second preview of a port gives a link that the
+  tab does not show. Guidance was chosen over a Worker that refuses a
+  second open, because that changes the rule of each open.
 - The reply gives the preview with its link. The link is the launch
   address of the preview on the app origin. So each load of the link needs
   a sign-in and access to the workspace, as

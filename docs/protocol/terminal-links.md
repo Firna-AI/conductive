@@ -23,6 +23,9 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
 - Reason: a local address in the terminal names the cloud computer, not
   the user's computer. A new tab with the preview was rejected, because
   the Preview tool keeps the user in the workspace.
+- The launch address of a preview, such as the link that
+  `conductive previews open` prints, opens that preview in the Preview
+  tool, as [Preview links](chat-links.md#preview-links) says.
 - A link under the mouse pointer shows an underline and a hint with the
   key, such as "⌘-click to open".
 - A touch on a link opens it with no key, on each screen size. A mouse

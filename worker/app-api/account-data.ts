@@ -9,9 +9,11 @@ import {
 } from '../../src/shared/account'
 
 import { agentLoginKind } from '../chat/login-kind'
+import type { AppEnv } from '../env'
 import { warnWorker } from '../warnings'
 import { choice } from '../chat/inputs'
 import { endpointModelList } from './account-models'
+import { configuredStartingFavourites } from './models'
 
 interface LoginRow {
   agent: Agent
@@ -86,7 +88,7 @@ export async function accountDefault(
   return row ? { ...row, fast: row.fast === 1 } : null
 }
 
-export async function accountFavourites(
+async function accountFavourites(
   db: D1Database,
   userId: string,
 ): Promise<AgentChoice[] | null> {
@@ -107,6 +109,27 @@ export async function accountFavourites(
     warnWorker({ kind: 'saved_favourites_unreadable' })
     return null
   }
+}
+
+/**
+ * The favourites of a person, in their order: the saved list, else the
+ * starting favourites. The account reply gives this list to each model
+ * menu.
+ */
+export async function accountFavouriteList(
+  env: Pick<
+    AppEnv,
+    | 'DB'
+    | 'CONDUCTIVE_MODELS'
+    | 'CONDUCTIVE_DEFAULT_CHOICE'
+    | 'CONDUCTIVE_STARTING_FAVOURITES'
+  >,
+  userId: string,
+): Promise<AgentChoice[]> {
+  return (
+    (await accountFavourites(env.DB, userId)) ??
+    configuredStartingFavourites(env)
+  )
 }
 
 export async function saveAccountFavourites(

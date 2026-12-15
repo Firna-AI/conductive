@@ -159,7 +159,7 @@ vars, and the revision, which all accounts of the org share.
   the coordinator from its saved job and refresh deadlines.
 - Build cleanup keeps an old snapshot while any `org_images` record names
   the same account and name, and while a lease holds it.
-- One org runs one job at a time, with one image coordinator. A member build can also wait for a hidden switch build. The
+- One org runs one job at a time, with one image coordinator. A member build can also wait for a switch build. The
   coordinator reads an older saved state without an account as `boat`.
 
 ## Org assignment

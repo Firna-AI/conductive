@@ -1,8 +1,10 @@
 # Sandbox provider
 
 This area owns the provider accounts, the lookup of the client of each
-account, and the Boat and E2B adapters. Both implement lifecycle, snapshots,
-commands, bounded file transfers, and private ports. E2B leaves desktop and fork unsupported.
+account, the shared machine layer, and the Boat, E2B, and Instabox adapters.
+Each adapter implements lifecycle, snapshots, commands, bounded file
+transfers, and private ports. E2B and Instabox leave desktop and fork
+unsupported.
 Each org runs on one provider account at a time.
 Each account uses the app's own provider project. A key does not keep orgs apart, so each caller
 authorizes its org and its resource before it asks for a provider, as
@@ -47,6 +49,14 @@ The Boat client puts the token of the port URL only in the header
 The E2B client uses the `e2b-traffic-access-token` header.
 It strips traffic, access, and routing headers through the port credential.
 Its localhost mode uses the private TCP relay and registers the exact shared preview alias.
+The Instabox client puts the token of the private port only in the header
+`Cookie: __Host-instabox_port_auth=<token>`. It strips that cookie and the
+`_token` query name, and it names no header to strip, so a previewed app
+keeps its own `Authorization` header.
+Both cookie names come from [port-cookies.ts](port-cookies.ts), which reads
+the `portCookies` list of
+[`preview-ingress-config.json`](../../src/shared/preview-ingress-config.json).
+The preview relay embeds the same list and drops each cookie in it.
 No credential goes to the browser. The
 [preview backend](../previews/README.md) applies the credential.
 
@@ -67,6 +77,7 @@ Both return `SandboxProvider`. Neither gives a key to its caller.
 The caller checks ownership before it passes a sandbox or saved snapshot ID.
 Allocation cleanup passes the internal `cleanup` mode to the provider factory.
 On E2B, this mode recovers identity without create, connect, or guest setup.
+On Instabox, it finds the machine by its unique name, or replays the same idempotent create, with no guest setup.
 Only `ProviderAllocationAbsent` proves that no allocation can still appear.
 Boat construction and its existing create replay behavior stay the same.
 
@@ -79,66 +90,60 @@ says.
 
 The `boat` account, `DEFAULT_PROVIDER_ACCOUNT` in
 [account-identity.ts](account-identity.ts), always uses `BOAT_API_KEY` and
-`BOAT_ORG_ID`. The optional `SANDBOX_PROVIDER_ACCOUNTS` Worker secret is JSON text.
-A Boat entry has `kind`, `apiKey`, and `orgId`.
-An E2B entry has `kind`, `apiKey`, `domain`, and `templateId`.
-[The E2B account](#the-apps-e2b-account) gives its setup.
+`BOAT_ORG_ID`. Each other account comes from three optional inputs, as
+[Provider settings and keys](../../docs/deployment/provider-settings-and-keys.md) says:
+
+- The Text variable `SANDBOX_PROVIDER_SETTINGS`: JSON settings keyed by
+  account ID, with no key. A Boat entry has `kind` and `orgId`. An E2B
+  entry has `kind`, `domain`, and `templateId`. An Instabox entry has
+  `kind` and `baseSnapshotId`.
+- The secret `SANDBOX_PROVIDER_KEY_<ID>`: the raw key of one account. The
+  ID is in uppercase, with each hyphen changed to an underscore.
+- The older combined secret `SANDBOX_PROVIDER_ACCOUNTS`: the same fields
+  and `apiKey` for each account.
+
+A new account needs complete settings and its own key. A valid entry of
+the combined secret supplies each missing field and key. It keeps its
+`kind`, its E2B `domain`, and its Boat `orgId`.
 The parser retains valid entries and warns safely about malformed entries.
+Invalid settings for an ID fall back to its valid legacy settings. A
+separately configured key stays active on the same legacy account.
 It always replaces a supplied `boat` entry with the pinned credentials.
 
 An account that the Worker does not configure throws `ProviderAccountError`
 before any provider request. That error is not a `ProviderError`, so no
 cleanup counts the record of an unknown account as already removed.
-Each switch over the provider kind is exhaustive. So the type check finds
-each place that a new kind must handle.
+Each switch over the provider kind is exhaustive: the client factory in
+[client.ts](client.ts), and `requiresDiskRestart`, `keepsMemory`, and
+`homeDiskPath` in [accounts.ts](accounts.ts).
+The lifecycle and members areas call `requiresDiskRestart` for each check of
+a stopped disk. So a new kind fails the type check until each of them handles
+it. The parser does not switch over the kind: it drops an entry of an unknown
+kind with a warning.
 
-## The app's Boat account
+## Stop modes
 
-The Worker reads two values. The root [Get started](../../README.md#get-started)
-says where to set them.
+`stop` and `resume` of `SandboxProvider` take a `StopMode`. A `cold` stop
+ends every process and keeps the disk. A `memory` stop keeps the processes
+for the resume. A `cold` resume boots from the disk, also when the sandbox
+holds memory. A `memory` resume brings that memory back when the sandbox
+holds it. `keepsMemory(kind)` says which kinds can keep memory:
 
-- `BOAT_API_KEY`: an API key for the app's own Boat organization. It is the
-  only Boat credential, and a Worker secret.
-- `BOAT_ORG_ID`: the ID of that organization. It is not a secret.
+| Kind | Memory stop | Cold resume of a sandbox that holds memory |
+| --- | --- | --- |
+| Boat | Refused with `invalid_request`, because a Boat stop keeps no memory | Not needed |
+| E2B | Pause with `memory: true`, which E2B reports as `pauseMode: "full"` | Connect with `memory: false`, a disk boot |
+| Instabox | `POST /suspend` | `POST /stop` with `discardMemory: true` once the paused state is saved, then a start |
 
-Make the organization and the key once, in the Boat dashboard:
+Snapshot saves never keep memory. [Memory stops](../lifecycle/memory-stops.md)
+says which stops of the lifecycle keep memory. A save can stop its sandbox,
+and the sandbox can stay stopped after the save.
 
-1. Use a Boat organization that holds only the app's sandboxes and saved
-   snapshots. Keep other Boat work in other organizations.
-2. Read its `id` once with `GET /orgs`, using an operator credential with
-   `account.read`. Set `BOAT_ORG_ID` to that value. The
-   [organization reference](https://docs.boat.dev/api/reference/account/list-organizations)
-   defines the reply. The [scope reference](https://docs.boat.dev/api-keys/scopes)
-   gives the lookup permission.
-3. Select that organization in the dashboard. Make an API key with Custom
-   actions, and add these actions:
-   `sandbox.create`, `sandbox.read`, `sandbox.update`, `sandbox.stop`,
-   `sandbox.resume`, `sandbox.fork`, `sandbox.delete`, `exec`,
-   `snapshot.read`, `snapshot.write`, `file.read`, `host`, and `desktop`.
-4. Limit the key to one environment. Give it a lifetime of 365 days, and
-   plan its replacement before that date.
+## The app's accounts
 
-Boat's `ci` preset deletes only the sandboxes that its own key created, so
-the key needs custom actions. The fixed routes in [routes.ts](routes.ts) set
-the actions. A new route can need a new action.
-To replace the key, put the new key in the Worker secret. The new key must
-reach the same organization, because the sandboxes and the org images
-stay there.
-
-## The app's E2B account
-
-Put each E2B entry in the JSON `SANDBOX_PROVIDER_ACCOUNTS` Worker secret.
-Use the same JSON text in `.dev.vars` for local development.
-The `domain` is the domain of the project's E2B cluster: `e2b.app` for E2B's default cluster.
-It gives the API host `api.<domain>` and the sandbox port hosts.
-The `templateId` names the app's prepared template.
-The API key stays inside the Worker.
-The E2B client also needs D1 and `BOAT_KEY_ENCRYPTION_KEY` for durable state and traffic-token encryption.
-
-Ask E2B for filesystem-only pause and snapshots, and the required disk size.
-Use E2B Pro before real org use.
-The [deployment guide](../../docs/deployment.md) gives the deployment inputs and requirements.
-The [E2B README](e2b/README.md) gives its fixed control routes and recovery rules.
+[The app's provider accounts](app-accounts.md) says how to make the app's
+Boat, E2B, and Instabox accounts, and which inputs the Worker reads for
+each one.
 
 ## Response byte limits
 
@@ -149,16 +154,18 @@ Control replies and errors use 1 MiB. Commands use 18 MiB.
 File reads use the caller's decoded byte limit.
 [Response limits](response-limits.md) gives the byte budget of each fixed
 Boat route, and the errors of a response that passes its budget.
-[The E2B client](e2b/README.md#response-budgets) gives its implemented route budgets.
+[The E2B client](e2b/README.md#response-budgets) and
+[the Instabox client](instabox/README.md#response-budgets) give their implemented route budgets.
 
 ## Response failures
 
-Both adapters return safe typed errors without copying provider message text.
+Each adapter returns safe typed errors without copying provider message text.
 An oversized control reply uses `sandbox_response_too_large` with HTTP 502.
 [Response failures](response-limits.md#response-failures) gives the errors
 and cancellation rules when a Boat response passes its byte budget, with its
 command and file fallback rules.
-[The E2B client](e2b/README.md#response-budgets) gives its control error mapping.
+[The E2B client](e2b/README.md#response-budgets) and
+[the Instabox client](instabox/README.md#response-budgets) give their error mapping.
 
 Each adapter sets the deadline of its own provider requests.
 A request that misses this deadline before the reply headers, or while the Worker reads a 2xx body, fails with `unavailable` and status 503.
@@ -176,10 +183,15 @@ On Boat, it uses the existing fixed `GET /sandboxes/{id}/files/info` route.
 The Boat adapter preserves typed provider errors, including 404 `not_found` and 503 `unavailable`.
 On E2B, it uses envd Stat, with the same path, size, and type checks, and typed provider errors.
 It returns directory metadata without a read of file content.
+On Instabox, it reads one byte of the file content route. The range reply
+gives the size, and `not_a_file` a folder. For an empty file, Instabox
+answers 200 with no body, and its API file gives 416 with the size 0. Both
+replies give an empty file.
 
 The [Boat file reader](boat-transport.md#file-reads) returns bytes or the reported size above the caller's limit.
 The [E2B file reader](e2b/README.md#commands-and-files) uses Stat and bounded binary download, then returns base64.
-Both preserve the caller's decoded byte limit and exact size result.
+The [Instabox file reader](instabox/README.md#commands-and-files) uses a one-byte range read and the bounded download route.
+Each preserves the caller's decoded byte limit and exact size result.
 
 ## Attachment downloads
 
@@ -196,14 +208,15 @@ The E2B client keeps its own atomic streamed writer for its provider and live op
 ## Development
 
 Run `npm run test -- worker/files worker/sandbox` from the repository root with Node 24.
-Tests use [FakeBoat, FakeE2b, and local storage](../test-support/README.md).
+Tests use [FakeBoat, FakeE2b, FakeInstabox, and local storage](../test-support/README.md).
 `FakeBoat.addAccount` gives the fake server a second organization with its own key, for a second account.
 The transport tests use counted streams to check exact budgets and early cancellation.
 
 ### Provider contract suite
 
 [provider-contract.test.ts](provider-contract.test.ts) runs one shared set of
-`SandboxProvider` assertions against the Boat and E2B adapters. The shared modules
+`SandboxProvider` assertions against the Boat adapter, and the entries beside
+the E2B and Instabox adapters run it against those adapters. The shared modules
 call only the public provider methods. They compare the values and the
 typed errors that callers use:
 
@@ -225,8 +238,8 @@ Await `given(reply)`. A driver can use it to prepare its D1 records.
 `createBoatContractFixture` in [boat-contract.test-support.ts](boat-contract.test-support.ts)
 is the Boat driver. With [boat-contract-replies.test-support.ts](boat-contract-replies.test-support.ts),
 it turns each `ContractReply` into `FakeBoat` replies. A Boat failure without its own provider code or retry wait gets `provider_code` and 3 seconds.
-The E2B driver uses documented stable machine codes and the same retry default.
-Its code mapping keeps the Boat-specific error assertions unchanged.
+The E2B and Instabox drivers use documented stable machine codes and the same retry default.
+Their code mappings keep the Boat-specific error assertions unchanged.
 
 Boat routes, headers, bodies, byte budgets, input checks, `fork`, and
 `hydrated` stay in the Boat tests beside the adapter. The suite leaves out
@@ -236,17 +249,20 @@ replay of a lost create, and the Files tests keep the production 5 MiB limit.
 A new adapter needs a factory and a driver that turn the same `ContractReply`
 values into replies of its own fake server, with the same failure defaults.
 Its entry calls the implemented `register…Contract` functions with that factory. Its wire
-tests stay beside the adapter. Both entries register lifecycle, snapshots, commands, files, ports, and all error contracts.
+tests stay beside the adapter. Each entry registers lifecycle, snapshots, commands, files, ports, and all error contracts.
 The Boat-specific create test keeps the exact two-request idempotency assertion.
 
 ### Key Code
 
 - [provider.ts](provider.ts) defines the server's sandbox and file read interface, with `PrivatePort` and `PortCredential`.
-- [The E2B client](e2b/README.md#key-code) owns envd, commands, protected env setup, identity-only cleanup, and private ports.
+- [The shared machine layer](machine/README.md) owns provider-neutral guest commands, protected environment files, port relay setup, bounded file reads, and allocation identity recovery.
+- [The E2B client](e2b/README.md#key-code) owns envd, E2B routes, provider credentials, snapshots, and its identity-only cleanup.
+- [The Instabox client](instabox/README.md#key-code) owns the Instabox routes, streamed commands, port tokens, the snapshot map, and its identity-only cleanup.
 - [boat.ts](boat.ts) forwards provider operations to the Boat helpers. It builds the Boat port credential.
+- [port-cookies.ts](port-cookies.ts) gives the port cookie name of each provider from the shared list that the preview relay embeds.
 - [provider-contract.test.ts](provider-contract.test.ts) runs the [provider contract suite](#provider-contract-suite) with the Boat driver, `createBoatContractFixture` in [boat-contract.test-support.ts](boat-contract.test-support.ts). Its port case checks the Boat port credential that `privatePort` returns.
 - [client.ts](client.ts) gives the client of an account with `providerForAccount`, and after the membership check with `orgProviderForAccount`.
-- [accounts.ts](accounts.ts) defines the provider kind, the account configuration, and `ProviderAccountError`.
+- [accounts.ts](accounts.ts) defines the provider kind, the account configuration, `requiresDiskRestart`, and `ProviderAccountError`.
 - [account-identity.ts](account-identity.ts) holds `DEFAULT_PROVIDER_ACCOUNT`, the `boat` account.
 - [accounts.test.ts](accounts.test.ts) checks that each account uses its own organization and key, that `boat` stays pinned, and that an unknown account fails before any request.
 - [routes.ts](routes.ts) holds the fixed Boat route list.

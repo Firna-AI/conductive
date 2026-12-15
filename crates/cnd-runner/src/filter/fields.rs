@@ -57,7 +57,13 @@ pub(super) fn file(mut event: RunnerFileEvent, text: &dyn Fn(&str) -> String) ->
                 changed(&mut file.changed_file, text);
             }
         }
-        _ => {}
+        RunnerFileEvent::ChangesChanged { delta } => {
+            label(&delta.base_branch, &mut delta.display_base_branch, text);
+            for upsert in &mut delta.upserts {
+                changed(&mut upsert.file.changed_file, text);
+            }
+        }
+        RunnerFileEvent::FilesUnavailable {} => {}
     }
     event
 }
@@ -99,6 +105,9 @@ pub(super) fn clean(mut event: RunnerEvent, text: &dyn Fn(&str) -> String) -> Ru
             AgentChatEvent::ToolUpdated { tool, .. } => {
                 tool.target = text(&tool.target);
                 tool.detail = tool.detail.as_deref().map(text);
+                if let Some(progress) = &mut tool.progress {
+                    progress.activity = progress.activity.as_deref().map(text);
+                }
             }
             AgentChatEvent::TurnCompleted { files, .. } => {
                 for file in files {

@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Post-merge task.
 - **Added:** 2026-11-21, from branch `calummoore/no-response-issue-l1pn`.
-- **Location:** `crates/cnd-runner/src/reports/files.rs`, `crates/cnd-runner/src/watcher/service.rs`, `crates/cnd-runner/src/repository/snapshot.rs`, `crates/cnd-runner/src/repository/identity_cache.rs`.
+- **Location:** `crates/cnd-runner/src/reports/files.rs`, `crates/cnd-runner/src/watcher/service.rs`, `crates/cnd-runner/src/watcher/monitor.rs`, `crates/cnd-runner/src/repository/snapshot.rs`, `crates/cnd-runner/src/repository/identity_cache.rs`.
 - **Reason:** The check needs the deployed runner release, and then one later deploy that publishes a newer release for the idle update.
 
 **Terms**

@@ -11,7 +11,7 @@
   - **Choice:** the agent, the model, and the effort that say how a session runs. The session record keeps it in `choice`.
   - **Starter:** the member who started a session. The starter never changes.
   - **Org login:** an API key or an own endpoint login that an admin connects for one agent of an org, on the Agents tab of the org settings. `docs/protocol/org-logins.md` states its rules.
-  - **Share switch:** the switch "Let other members use this login" under a connected personal login in Account.
+  - **Share switch:** the switch "Let other members' messages use this login" under a connected personal login in Account.
 - **Background:**
   - Each session runs on its login: the personal login of its starter, or the org login of its org. The user chose the login of the starter on 7 November 2026, and added the org login on 16 November 2026. `docs/protocol/agents-and-sessions.md` states the rule.
   - A new session takes the default login of its starter. The member's own login comes first, and the org login serves a member without one. While an admin turns on the switch "Use for every member" under the org login, the org login comes first. The user chose this order on 16 November 2026.

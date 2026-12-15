@@ -2,7 +2,7 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { chatGptSignInCopy as copy } from '../../../docs/mockups/src/components/settings/chatGptSignInCopy'
+import { chatGptSignInCopy as copy } from '../../ui/components/settings/chatGptSignInCopy'
 import { HeldRequests, ManualDelay, requestLines } from '../../app/test-kit'
 import { agentLoginPath, codexDevicePath } from '../../shared/account'
 import { byRole, byText, queryByRole } from '../../test-support/dom-queries'
@@ -18,7 +18,7 @@ import {
 } from '../../test-support/mount'
 import { AppProviders, startedApp } from '../test-render'
 import { fieldNamed } from '../workspace/kept-test-kit'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 import {
   agentItem,
   answerPolls,
@@ -71,7 +71,7 @@ describe('the Connect form', () => {
     }).toEqual({
       saves: [`PUT ${path}`],
       body: { agent: 'claude', kind: 'api-key', secret: 'claude-key' },
-      row: 'Claude Connected API key Remove Let other members use this login Their messages in your sessions use this login.',
+      row: "Claude Connected API key Remove Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks.",
     })
   })
 })
@@ -117,7 +117,10 @@ describe('the Connect form of Codex', () => {
       () => queryByRole('button', 'Remove Codex', view),
       'the connected Codex login',
     )
-    const share = byRole('switch', 'Codex Let other members use this login')
+    const share = byRole(
+      'switch',
+      "Codex Let other members' messages use this login",
+    )
     expect({
       first,
       intro,
@@ -190,7 +193,7 @@ describe('the Connect form of Codex', () => {
     const app = await startedApp(server, { delay: delay.delay })
     const page = await mount(
       <AppProviders app={app}>
-        <AccountScreen connect="codex" tab="agents" user={fakeUser} />
+        <AccountTabContent connect="codex" tab="agents" user={fakeUser} />
       </AppProviders>,
     )
     await press(byRole('radio', 'ChatGPT plan', page.container))

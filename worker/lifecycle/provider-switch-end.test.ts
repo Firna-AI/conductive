@@ -6,6 +6,7 @@ import { recordProviderSwitchStop } from '../operator/switch-write-data'
 import { SOFTWARE } from './backend-test-support'
 import {
   assignBuildSnapshot,
+  readBuild,
   readBuildJob,
   runningBuild,
   failBuild,
@@ -66,16 +67,18 @@ it.each([
     state: 'stopped',
     stoppedAt: TEST_TIME + 1,
     waitReason: null,
+    build: { state: 'failed', error: 'This build was stopped. Try again.' },
   },
   {
     action: 'deleted',
     state: 'waiting',
     stoppedAt: null,
     waitReason: 'deleted',
+    build: { state: 'failed' },
   },
 ] as const)(
   'prevents a $action switch from publishing a late snapshot and ends its build',
-  async ({ action, state, stoppedAt, waitReason }) => {
+  async ({ action, state, stoppedAt, waitReason, build }) => {
     const fixture = await fixtureForTest()
     const { images, org, user } = fixture
     const db = images.env.DB
@@ -102,7 +105,7 @@ it.each([
         .first('image_name'),
     ).toBe('secondary-image')
     await advanceImageBuild(images, org.id, id)
-    expect((await readBuildJob(db, org.id, id)).state).toBe('failed')
+    expect((await readBuild(db, org.id, id)).build).toMatchObject(build)
     expect(await record.read()).toMatchObject({
       state,
       stoppedAt,

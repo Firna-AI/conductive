@@ -9,7 +9,17 @@ Without `?conversation=`, a working workspace has a running recorded chat.
 Other recorded workspaces have a finished chat. An explicit conversation
 option overrides this default, including queued chats that show no spinner.
 `dev/options.ts` lists the values. The `wake-` values give the wakes of a
-watch, as the mockups draw them at `app/chat/wakes`.
+watch, as the mockups draw them at `app/chat/wakes`. The `wake-waiting`
+values give the same chats before the wake, with the waiting line of each
+watch that waits: one watch, two watches, and one watch while a turn runs,
+as the mockups draw them at `app/chat/wakes/waiting`. Only the session
+Address autocomplete, which set the watches, gets these chats, and only its
+record lists those watches. Each other session gets the chat of its
+workspace without the option.
+
+`dev/workspace-routes.ts` gives the detail and seed of a workspace with
+the cutoff of its own event log. Resume gives its event number. Each
+socket takes the events of its workspace after its own cursor.
 
 - The dev wiring in `dev/` keeps an in-memory state, so that an edit in the
   browser shows on the next read. Query options choose a preview state, for
@@ -55,9 +65,20 @@ watch, as the mockups draw them at `app/chat/wakes`.
   sign-in. Each repository starts untrusted. `?skillsTrust=trusted` makes
   Acme trust its saved repository, so a member and a suspended org see
   Trusted. `?skillsSave=fail` fails the first save of the page that names
-  the skills repository or its trust, and that save changes nothing. The
-  next save works, so Save repository can show a failed save and its
-  retry.
+  the skills repository, its rules file, or its trust, and that save
+  changes nothing. The next save works, so Save repository can show a
+  failed save and its retry.
+- The skills repository of Acme starts without a rules file, as each
+  repository does. Its file tree holds `global/AGENTS.md`, so the Rules
+  file field suggests that path. `?skillsRules=saved` saves
+  `global/AGENTS.md`, `?skillsRules=not-found` saves `global/AGENT.md`,
+  which the tree does not hold, and `?skillsRules=large` saves
+  `global/AGENTS.md` after it grew over 32 KiB. A save stores the path
+  with the rule of the Worker: it trims the path and a leading `./`,
+  another repository clears it, and a path in the same save becomes the
+  path of the new repository. The lookup gives what the tree holds at the
+  saved path, and a cut tree gives neither the suggestion nor the
+  notices, as in the Worker.
 - The branch list of New workspace gives the branches of the mockups for
   acme/storefront, newest commit first, and only the default branch for
   each other repository. `?branches=loading` never answers,
@@ -105,6 +126,17 @@ watch, as the mockups draw them at `app/chat/wakes`.
   as the Worker lists new workspaces, and each opens with the recorded
   chat, as the other rows do. Without the option, no workspace has a
   parent.
+- `?mergeQueue=one` gives Acme the queue of acme/storefront that the
+  mockup page `app/merge-queue` draws, with `checkout-autocomplete` at
+  place 4, whose bar names its place. `?mergeQueue=two` also queues a
+  member stack of acme/billing-service, so the blocks name their
+  repositories. `?mergeQueue=open` queues nothing, so the bar of
+  `checkout-autocomplete` offers Add to merge queue. With each value,
+  each open pull request has write access and targets main, except
+  Invoice PDF fonts, which targets a release branch, so its drag names
+  the reason that it cannot join. `dev/queue-routes.ts` answers Add,
+  Remove, and a move, and adds the queue state to the bar of a queued
+  workspace. Without the option, no record has a field of the queue.
 - The writes of the fake place the trees as the Worker does, with or
   without the option. A move of a top-level row, by a drag, by keys, or by
   Move to section, takes its whole tree, and writes the section of each
@@ -188,14 +220,14 @@ watch, as the mockups draw them at `app/chat/wakes`.
   join link, such as `/join/V7MKC-2QDXH?waiting=1`, uses its code at once.
   `?paused=1` pauses
   sign-ups: each use of a code, and the Accept of a person who waits, get
-  `signups_paused`. The Account page shows the pause, and the operator
+  `signups_paused`. Account settings show the pause, and the operator
   section shows its notice.
   `?waitlist=off` starts with the waitlist off, by the operator of the
   samples. Unless sign-ups are paused, a person who waits gets app access
   at the next request, with a new referral code and no use of a code, so
   Get started opens. The fake does this before each request, as the gate
   of the Worker does. The operator section shows the switch off, and Zed
-  K, who came back and got in by open sign-up. The Account page names
+  K, who came back and got in by open sign-up. Account settings name
   open sign-up.
   `?inviteCode=used-up` or `?inviteCode=disabled` sets the state of the
   invite code of a user with app access, also on the page of that user in
@@ -209,7 +241,7 @@ watch, as the mockups draw them at `app/chat/wakes`.
   not found. A code that works counts its use, and gives app access and a
   new invite code, so Get started opens. With `?operator=1`, a pause, a
   turn-off of the waitlist, or a Disable in the operator section shows on
-  the Account page of the operator.
+  Account settings of the operator.
 - The fake keeps its state in the page. A reload starts again from the
   options, so Sam waits again, and the codes, the pause, and the switch
   are those of the options. An operator never waits, so a pause, a change
@@ -285,6 +317,33 @@ watch, as the mockups draw them at `app/chat/wakes`.
   waits or is late gives the workspace the state `input`, so the header
   says Needs input. The last answer gives back the state from before
   (`followOpenRequests` of `dev/secret-store.ts`).
+- `?skillChips=1` puts a skills report and two sent messages of Cal with
+  skill chips into the history of `checkout-autocomplete`, after its
+  recorded chat, from `dev/skill-tab-routes.ts`. The report lists the
+  Claude skills `findings`, as an org skill, `plans`, as a skill of the
+  repository, and `review`, and the Codex skill `review`, with the texts
+  of `dev/skill-texts.ts`. The first message went to Claude and the second
+  to Codex, so the chip `review` of each opens the skill of its own agent.
+  The skill read route answers as the Worker does: the text, a refusal of
+  a skill that the fake does not hold, and the refusal of a cloud computer
+  that is stopped or starts. `?skillRead=<state>` also puts them in, and
+  gives each read its answer: `gone`, `too-large`, `older-software`,
+  `failed`, or `wait`, which never answers. With `gone`, the report also
+  leaves out `plans`, so its tab shows the name without a description.
+  With `failed`, Try again reads again and fails again, because the tab
+  also reads again after each skills report. Open a tab at its address,
+  such as
+  `http://127.0.0.1:5173/orgs/acme/workspaces/checkout-autocomplete/skills/claude/plans?skillRead=gone`.
+- `?capabilities=<state>` puts the notes of changes of the capabilities
+  into the session of `checkout-autocomplete`, from
+  `dev/capability-note-seed.ts`, as the pages of `app/capabilities/changed`
+  of the mockups draw them. `changed` has the pre-approval of VERCEL_TOKEN
+  by Priya, `removed` has two notes of two members, and `several` has one
+  note with the changes of one edit. The notes follow
+  the recorded chat: in its running turn with `conversation=running`, and
+  after its end otherwise. With `role=member`, the reader is Priya, so her
+  notes say "You". The notes change no capability of the workspace, so the
+  Capabilities control keeps its seeded state.
 
 The development fake keeps each org's workspace number counter.
 A create gets the next number and a web link on the fake API origin.
@@ -393,6 +452,24 @@ so its default applies.
 - `signedOut=1`: the Worker refuses the session, so the sign-in shows.
 - `stop=<seconds>`: an open workspace stops that many seconds after it
   opens, as a sandbox does that stops while its workspace is open.
+- `stopMemory=1`: that stop keeps the running programs in memory. The
+  stopped workspace says so with `programsKept: true`, and a cold stop
+  gives `false`. The next resume shows "Resuming with your files and
+  programs as you left them" and "Keeping your startup script running",
+  as a memory resume does. Archive ends the kept programs, so a Restore
+  gives `false`. Restart in the header state shows the steps of a fresh
+  start, with `fresh: true` in its start.
+- `services=running|ended|empty|load-failed`: the Preview tool of
+  `checkout-autocomplete` lists the services of `fake-services.ts` in
+  `src/test-support/`, as the
+  [development page](../shell/workspace/development-page.md) does. A stop
+  that keeps the running programs keeps the list, as
+  `app/tools/services/resume` draws it. A cold stop, Restart in the header
+  state, and Archive end every program, so the list is empty after the
+  next start, as `app/tools/services/resume/cold` draws it. For example,
+  `?services=running&stop=20&stopMemory=1` shows the kept list after
+  Resume, and `?services=running&stop=20` shows the empty list. Without
+  the option, the cloud computer has no services, as older software.
 - `upload=wait|fail`: no part of an upload gets an answer, so each file
   keeps uploading, or the first part of the page fails at each of its
   sends, so its chip fails once, after the waits of its retries of about
@@ -419,7 +496,7 @@ so its default applies.
   Unless sign-ups are paused, a person who waits gets app access at the
   next request, with no use of a code, so Get started opens. The operator
   section shows the switch off, and Zed K as a person who came back and
-  got in by open sign-up. The Account page names open sign-up.
+  got in by open sign-up. Account settings name open sign-up.
 - `inviteCode=used-up|disabled`: every invite of the code of the user is
   used, or an operator turned the code off. The operator section shows
   the same code.
@@ -433,3 +510,7 @@ so its default applies.
   switch of the provider account, as `switch-seed.ts` lists them.
 - `switchSave=fail`: each Switch account and Stop switch fails, so the
   question shows its error.
+- `skillChips=1`: `checkout-autocomplete` has a skills report and two sent
+  messages with skill chips, whose skill tabs read the texts of the fake.
+- `skillRead=gone|too-large|older-software|failed|wait`: as `skillChips=1`,
+  and each read of a skill gets that answer in place of its text.

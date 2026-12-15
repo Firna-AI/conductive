@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { Spinner } from '@firna/ui/spinner'
 import { useSharedUiTheme } from '@firna/ui/theme'
 import { CircleAlert, MessageSquarePlus } from 'lucide-react'
-import { EmptyState } from '../../../docs/mockups/src/components/common/EmptyState'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import itemStyles from '../../../docs/mockups/src/components/chat/ChatItemView.module.css'
-import waitStyles from '../../../docs/mockups/src/components/workspace/SandboxNotice.module.css'
+import { EmptyState } from '../../ui/components/common/EmptyState'
+import { Notice } from '../../ui/components/common/Notice'
+import itemStyles from '../../ui/components/chat/ChatItemView.module.css'
+import waitStyles from '../../ui/components/workspace/SandboxNotice.module.css'
 import {
   sessionState,
   type ChatSnapshot,
@@ -21,19 +21,6 @@ export function historyStatus(
   return state.hydration === 'loading' || state.hydration === 'failed'
     ? state.hydration
     : null
-}
-
-/**
- * The chat shows something: messages, a running turn, or the start steps.
- * `starting` says whether the start steps show.
- */
-export function showsContent(state: SessionState, starting: boolean): boolean {
-  return (
-    state.transcript.items.length > 0 ||
-    state.pending.length > 0 ||
-    state.transcript.turn !== null ||
-    starting
-  )
 }
 
 /**
@@ -109,16 +96,17 @@ export function Waiting(props: { text: string }) {
 /**
  * What takes the place of the transcript: the load of the chat, no open
  * session, the history of a session with nothing to show yet, or a new
- * session. A chat with content shows its history status beside it. The
- * start steps count as content while `starting` holds. A read-only chat
- * names only the session history, because it starts no session. A new
- * session names the workspace branch, by the label of `github` when it is
- * the GitHub state of that branch.
+ * session. `content` says whether the transcript of the open session draws
+ * a part, as `showsContent` of `TranscriptView` says. A chat with content
+ * shows its history status beside it. A read-only chat names only the
+ * session history, because it starts no session. A new session names the
+ * workspace branch, by the label of `github` when it is the GitHub state of
+ * that branch.
  */
 export function emptyView(props: {
   snapshot: ChatSnapshot
   controller: ChatController
-  starting: boolean
+  content: boolean
   readOnly?: boolean
   github?: GitHubBranch | null
 }): ReactNode {
@@ -153,9 +141,8 @@ export function emptyView(props: {
       />
     )
   }
-  const state = sessionState(snapshot, id)
-  if (showsContent(state, props.starting)) return null
-  const status = historyStatus(state)
+  if (props.content) return null
+  const status = historyStatus(sessionState(snapshot, id))
   if (status === 'loading') return <Waiting text="Loading the session" />
   if (status === 'failed') {
     return (

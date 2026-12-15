@@ -6,11 +6,12 @@ import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { memoryNavigation, NavigationContext } from '../../../app/navigation'
 import { ServicesContext } from '../../../app/services'
 import { testServices } from '../../../app/test-kit'
+import { previewPath } from '../../../shared/previews'
 import { FakeApiServer } from '../../../test-support/fake-api'
 import { FAKE_ORIGIN } from '../../../test-support/fixtures/core'
 import type { TerminalLinks } from '../../../terminal/terminalLinks'
 import { useTerminalLinks } from './terminal-links'
-import { previewPortHref } from './tool-address'
+import { previewLinkHref, previewPortHref } from './tool-address'
 
 /** The links of the terminal of workspace `w1` of org `acme`. */
 function mountLinks() {
@@ -57,10 +58,20 @@ describe('useTerminalLinks', () => {
     expect(tabs).toEqual(['https://github.com/acme'])
   })
 
-  test('gives the app origin and reads a page of the app with the router', () => {
+  test('gives the app origin and the page of the app of an address, also of the launch address of a preview', () => {
     const { links } = mountLinks()
-    expect(links.context.appOrigin).toBe(FAKE_ORIGIN)
-    expect(links.context.isAppPage(new URL(`${FAKE_ORIGIN}/`))).toBe(true)
-    expect(links.context.isAppPage(new URL(`${FAKE_ORIGIN}/%E0`))).toBe(false)
+    const pageOf = (path: string) =>
+      links.context.appPage(new URL(`${FAKE_ORIGIN}${path}`))
+    expect({
+      origin: links.context.appOrigin,
+      home: pageOf('/'),
+      broken: pageOf('/%E0'),
+      launch: pageOf(previewPath('acme', 'w1', 'p1')),
+    }).toEqual({
+      origin: FAKE_ORIGIN,
+      home: '/',
+      broken: null,
+      launch: previewLinkHref('acme', 'w1', 'p1'),
+    })
   })
 })

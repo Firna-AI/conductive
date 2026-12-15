@@ -53,7 +53,8 @@ export const wakeRunningConversations: readonly WakeConversationKey[] = [
 
 const { debounce } = autocompleteSessions
 
-function done(id: string, target: string, detail?: string): ChatItem {
+/** A finished run of `target` in the work of a turn. */
+export function done(id: string, target: string, detail?: string): ChatItem {
   return { kind: 'tool', id, tool: 'run', target, detail, status: 'done' }
 }
 
@@ -88,7 +89,7 @@ function handOff(ask: string, call: string, answer: TextBlock): ChatItem[] {
 }
 
 /** The debounce, given to the second session of the workspace. */
-const debounceHandOff = handOff(
+export const debounceHandOff = handOff(
   'Give the debounce of the address lookups to a new session. When its turn ends, check its work.',
   'conductive sessions create',
   p(
@@ -141,10 +142,10 @@ const failedAnswer: readonly ChatItem[] = [
 ]
 
 /**
- * A turn that Cal started after the hand-off. The watched turn finished
- * while it ran, so the line of the wake joins it as a new part.
+ * The start of a turn that Cal started after the hand-off: his message, the
+ * new test, and its run. The watched turn has not ended yet.
  */
-const postcodeTurn: readonly ChatItem[] = [
+export const postcodeStart: readonly ChatItem[] = [
   {
     kind: 'user',
     id: 'postcode-ask',
@@ -159,6 +160,14 @@ const postcodeTurn: readonly ChatItem[] = [
     status: 'done',
   },
   done('postcode-test', 'npm test -- checkout', '17 passed'),
+]
+
+/**
+ * The turn of Cal after the hand-off. The watched turn finished while it
+ * ran, so the line of the wake joins it as a new part.
+ */
+const postcodeTurn: readonly ChatItem[] = [
+  ...postcodeStart,
   wake(debounce, 'finished', { during: true }),
   ...reading('1m 52s'),
 ]

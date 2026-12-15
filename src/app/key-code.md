@@ -89,8 +89,8 @@ Each path is relative to `src/app/`, the folder of this page.
   `../shell/auth/SignInFrame.tsx`: the frame that the sign-in, the sign-in
   of a join link, and the waitlist share. `../shell/layout/Alone.tsx`: a
   page without the rail, and the wait of the first load.
-- [waitlistCopy.ts](../../docs/mockups/src/screens/waitlistCopy.ts) and
-  [inviteCodeCopy.ts](../../docs/mockups/src/components/settings/inviteCodeCopy.ts):
+- [waitlistCopy.ts](../ui/screens/waitlistCopy.ts) and
+  [inviteCodeCopy.ts](../ui/components/settings/inviteCodeCopy.ts):
   the words of the waitlist and of the invite code that the app and the
   mockups share.
 - `invitations-model.ts`: `InvitationsModel`, the pending invitations,
@@ -100,7 +100,7 @@ Each path is relative to `src/app/`, the folder of this page.
   `setup-steps.ts`: `setupSteps`, the steps that the screens show, and
   `setupOrg`, the org of Get started and of the address `/`. The agent
   step is complete with an own login or an org login that serves.
-- [getStartedCopy.ts](../../docs/mockups/src/screens/getStartedCopy.ts): the
+- [getStartedCopy.ts](../ui/screens/getStartedCopy.ts): the
   setup text that the app and mockups share.
 - `org-model.ts`: the sections, workspaces, repositories, builds, members,
   automations, computer settings, and org logins of one org, with `watch`.
@@ -180,8 +180,16 @@ Each path is relative to `src/app/`, the folder of this page.
   `default-logins.ts`: `newSessionLogin`, the login of a new session of
   the person in an org, from the default logins that the server names,
   and the readers of those default logins for the screens.
-- `panels.ts`: `PanelLayout`, the widths of the panels, whether the right
-  column shows, and `next`, the one rule of their steps.
+- `panels.ts`: `PanelLayout`, the widths of the panels, the split of the
+  right column (`column-split.ts`), the size of the Explain popovers
+  (`explain-size.ts`), and whether the sidebar and the right column show.
+  `stored-size.ts`: `StoredSize`, one size that the user chooses with a
+  handle and that the browser keeps, which each of them uses.
+  `panel-drag.ts`: `moveInRange`, the one rule of the steps of the
+  columns and of the popover, and `panelDrag`, the rule of one drag. Each
+  caller of `moveInRange` gives where Home and End go when its panel
+  shows outside its range: the columns keep the width that shows, and
+  the popover goes to the ends of its range, up to the room by its mark.
 - `resource.ts`: `Resource`, a server value with its confirmed changes and
   its waiting writes, and the errors that prove that the value no longer
   exists. `refresh.ts`: `Refresher`, the shared reads of a part while
@@ -197,26 +205,30 @@ Each path is relative to `src/app/`, the folder of this page.
   only the mark of a variable, and sends no value. `replaceEnvVar` changes
   only the value, and sends no mark, so the Worker keeps the stored mark.
   `setEnvVar` sends a value and a mark, for Add variable.
-  `saveSkillsRepository` saves the text of the Skills field and its trust
-  choice in one write, with a grant that names that same text, and then
+  `saveSkillsRepository` saves a Skills draft in one write: the text of
+  the Skills field, and the rules file path and the trust grant only when
+  the admin edited them. For another repository, the path goes only while
+  the field has text, and the grant only while the switch is on. Then it
   looks up the skills again. `loadSkills` is Try again of the lookup.
 - `skills-lookup.ts`: `SkillsLookup`, the reads of the lookup of the
   skills repository, of which only the newest answer shows, and
   `shownSkills`, the list or the notice that the Skills section shows for
   an answer. The tab of an admin and the read-only tab of the members UI
   share it.
-- `skills-trust.ts`: `SkillsChoice`, the skills repository and its trust
-  choice as one value. `sameSkillsChoice` is the equality of the draft of
-  the Skills section, so a newer saved value never pairs the trust of one
-  repository with the text of another. `savedSkillsChoice` and
+- `skills-trust.ts`: `SkillsChoice`, the skills repository with its rules
+  file and its trust choice as one value, and `SkillsDraft`, that choice
+  with a record of the controls that the admin edited. `skillsDraft`,
+  `followSkillsDraft`, and `settleSkillsDraft` keep that record, so each
+  control that the admin did not touch follows the newest saved value,
+  also after another admin saved the repository that the admin typed.
+  `skillsChoiceWrite` sends only the edited controls. `savedSkillsChoice` and
   `savedSkillsTrust` read the saved choice of the settings, and
   `namesSkillsRepository` says whether the text of the field has a trust
   choice. The tab of an admin and the read-only tab of the members UI
   share it.
 - `../shell/settings/SkillsSection.tsx`: the Skills section of an admin,
   with the field, the trust switch of `SkillsTrust.tsx`, Save repository,
-  and the list or its notices, from the pure parts and the words of the
-  mockups.
+  and the list or its notices, from the shared parts and words.
 - `../shell/settings/EnvVarsSection.tsx`, `EnvVarForms.tsx`, and
   `EnvVarMark.tsx`: the env var editor of an admin. The Secret switch of a
   row saves its mark at once, and Add variable starts secret. A new value
@@ -228,7 +240,13 @@ Each path is relative to `src/app/`, the folder of this page.
 - `events.ts`: the ordered event stream and its count of reconnects. Its
   `subscribe` tells the replayed events from the live ones.
 - `event-socket.ts`: the event socket of the Worker, and `openSocket`, the
-  terminal socket on the same origin as the events.
+  terminal socket on the same origin as the events. A lost connection of an
+  event socket counts as a drop, so its stream connects again.
+- `socket-check.ts`: `SocketCheck`, the mode that the first frame of a
+  socket picks, the check frames and their waits, and the missed checks
+  of a page that shows. `firstFrameWait` doubles the wait for the first
+  frame after each silent socket in a row. `windowWake` gives the show of
+  the page and the return of the network, which start a check at once.
 - `pointer-drag.ts`: `usePointerDrag`, the drag and drop of any pointer
   that the tab row of the chat, the workspace list, the org rail, and the
   org switcher use: the press, the start after a move of a mouse or a long
@@ -277,9 +295,11 @@ Each path is relative to `src/app/`, the folder of this page.
   `droppedItems`, the files and the folders of a drop in their order, by
   the entry of each item, and `intakeOf`, which turns each folder into its
   zip. `folder-zip.ts`: `zipFolder`, the zip of one dropped folder in the
-  browser, with `fflate`, which stops at the size limit of an attachment.
-  It moves the compressed bytes into blobs of about 8 MiB, so the page
-  never holds the whole zip.
+  browser, which stops at the size limit of an attachment.
+  `zip-writer.ts`: `ZipWriter`, which writes a zip with `fflate` up to a
+  size limit, for a dropped folder and for the download of a folder of
+  All files. It moves the compressed bytes into blobs of about 8 MiB, so
+  the page never holds the whole zip.
   `folder-entries.ts`: the parts of a dropped entry that the zip reads. `useFileDropGuard` cancels each drag of files that no part
   took, so the browser opens no file in place of the page. `App` and the
   chat development page mount it. The composer drop and the

@@ -35,8 +35,8 @@ An absent record reads as Terminal 1 with ID `workspace`.
 Its writes and full-list `terminals.updated` events share the chat transaction.
 The common workspace stream publishes only after that transaction commits.
 Replayed creates with the same ID and repeated removals add no second event.
-After Restart changes cached support, the same event path commits one
-full-list event with `several`. An unchanged support value emits no event.
+After the automatic restart changes cached support, the same event path
+commits one full-list event with `several`. An unchanged support value emits no event.
 `WorkspaceTerminals` keeps closing marks in memory while provider calls wait.
 It prevents concurrent closes from removing the last available terminal.
 A failed close clears its mark and keeps its entry.
@@ -84,8 +84,8 @@ The program downloads them in the background. The runner applies them at a
 later start, or in place when its workspace is idle. The running terminal
 services keep their old scripts until their next start.
 [Release installation](../../image/install.md#release-installation) says when
-a changed unit applies. Restart
-of the workspace software restarts ttyd after the runner applies the release.
+a changed unit applies. The automatic restart, which restarts only the
+workspace software, restarts ttyd after the runner applies the release.
 It keeps the shell server running. But each
 new terminal connection runs the bridge from `/opt/conductive/current` at
 once, under the old ttyd command line. So the bridge keeps its command-line
@@ -179,14 +179,16 @@ fixes such a shell, and it moves a shell only for the restore.
 
 Call `markTerminalRestoreEnded(provider, sandboxId)` when Boat reports the
 end of the restore of a create or a resume. It writes the restore marker
-`/run/conductive-terminal/restore-ended`. It runs `touch` as root, through
-the privileged-command helper and the provider's `runCommand`. It throws a
-provider error when the command fails or times out. The
+`/run/conductive-terminal/restore-ended`. It creates the terminal runtime
+directory if necessary, then runs `touch` as root. The privileged-command
+helper and the provider's `runCommand` run these steps. The function throws
+a provider error when the command fails or times out. The
 [restore watch](../lifecycle/workspace-object.md#creates-and-resumes) of
-the workspace object calls it. `/run` is memory, so each start begins
-without the marker. The agent runner reads the same marker to watch the
-live repository folder again, as the [runner guide](../../runner/README.md)
-says. The path lives in
+the workspace object calls it. The [workspace lifecycle](../lifecycle/README.md#provider-accounts)
+can write the marker before the terminal starts. The marker stays in memory
+on a kept machine and starts empty on a new machine. The agent runner reads
+the same marker to watch the live repository folder again, as the
+[runner guide](../../runner/README.md) says. The path lives in
 [`src/shared/restore-marker.ts`](../../src/shared/restore-marker.ts).
 E2B boots from the saved disk and omits the optional `hydrated` field.
 The common restore check then writes this marker as soon as the sandbox reports ready.
@@ -316,12 +318,13 @@ not fail the password read. D1 stores the result as `terminal_credentials.severa
 beside the encrypted password. Existing rows default to `0`.
 `terminalSeveral` reads it for the current sandbox and provider account.
 
-Restart shares the start probe and the bounded file reader. It removes
-the old support marker before it restarts only `conductive-terminal.service`.
-A failed service restart or probe prints a warning and leaves no marker,
-without failing Restart. A release with no attach program writes `0`.
-The workspace object then refreshes the encrypted password and support for
-the sandbox ID and provider account captured before Restart. A failed
+The automatic restart shares the start probe and the bounded file reader.
+It removes the old support marker before it restarts only
+`conductive-terminal.service`. A failed service restart or probe prints a
+warning and leaves no marker, without failing the automatic restart. A
+release with no attach program writes `0`. The workspace object then
+refreshes the encrypted password and support for the sandbox ID and
+provider account captured before the automatic restart. A failed
 read, including a missing support marker, warns and keeps the cached values.
 It emits no terminal list event. The cache comparison and update
 run in the workspace queue with the terminal list event. That event lets
@@ -489,9 +492,9 @@ Terminal status reads remain available.
 - [connections.ts](connections.ts) owns terminal registration, expiry, and scheduled access checks.
 - [The shared connection reader](../security/connection-access.ts) reads each session, membership, and sandbox identity in one batch.
 - [service.ts](service.ts) exports `terminalPackagesCommand`, which installs the apt packages without replacing release files. It also exports the setup command `terminalStartCommand`, the password and support read `startWorkspaceTerminal`, and the marker writer `markTerminalRestoreEnded`.
-- [support.ts](support.ts) shares the bounded support probe between start and Restart, and builds the terminal-only restart command.
+- [support.ts](support.ts) shares the bounded support probe between a start and the automatic restart, and builds the terminal-only restart command.
 - [service-files.ts](service-files.ts) reads and validates the bounded password and support files.
-- [refresh.ts](refresh.ts) refreshes the cache after Restart and publishes changed support through the list owner.
+- [refresh.ts](refresh.ts) refreshes the cache after the automatic restart and publishes changed support through the list owner.
 - [close.ts](close.ts) exports `closeWorkspaceTerminal`, which ends one terminal's session.
 - [The shared terminal contract](../../src/shared/terminal.ts) owns `TERMINAL_PORT`, `FIRST_TERMINAL_ID`, `TERMINAL_LIMIT`, `TERMINAL_ID_PATTERN`, and `isTerminalId`.
 - [scripts.ts](scripts.ts) builds the password program, attach program, launcher, and shell server with `credentialScript`, `attachScript`, `launcherScript`, and `sessionServerScript`. It also owns the terminal paths and attach program name, and builds the prompt hook with `terminalPromptCommand`.

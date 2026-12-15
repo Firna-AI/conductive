@@ -16,13 +16,24 @@ Its export command writes their TypeScript into `src/generated/`.
 Import each generated type directly. Never edit generated files.
 
 Requests start an agent, send input, change model, interrupt, close, warm the
-Claude binary, or scan skills. A scanner helper stays separate from agent
+Claude binary, scan skills, or read a skill. A scanner helper stays separate from agent
 helpers. It returns metadata and private skill paths. Rust filters and
 bounds that data before it saves a workspace report. Each agent send can
 carry the latest private Codex skill paths.
 Request IDs match response or error messages.
 Agent events stream while a request waits. Result message lists retain their exact IDs and order.
 Background note updates carry the work IDs that the active turn already named.
+
+The start request carries the original active turn's tool context in
+`options.tools`. Both adapters set `CONDUCTIVE_IMAGE_TOOL=1` for
+`imageTool: true` and remove any inherited value for other turns.
+Claude's stdio MCP child inherits the variable. Codex forwards it through
+the `conductive` server's `env_vars` setting.
+[Image generation](../agent-tools.md#image-generation) gives the timeouts.
+
+A `skill.read` request takes a private scanned path or a leased org copy.
+The helper selects the named org skill in that copy and gives the safe
+view for the selected agent. The byte limit is at most 1 MiB.
 
 Close cancels pending setup. It sends SIGTERM to each agent process.
 After five seconds, a process that still runs gets SIGKILL.
@@ -34,7 +45,7 @@ Agent events reach the runner's output filter before event storage or transmissi
 That filter keeps tokens and partial text across helper starts.
 Malformed or incomplete lines close the transport without reporting their contents.
 
-The [behavior guide](../behavior.md), [login guide](../agent-logins.md), [Codex guide](../codex-logins.md),
+The [behavior guide](../behavior.md), [subagents guide](../subagents.md), [fast mode guide](../fast-mode.md), [login guide](../agent-logins.md), [Codex guide](../codex-logins.md),
 [agent tools guide](../agent-tools.md), and [background work guide](../background-work.md)
 give the adapter behavior and its limits. The behavior guide gives the continue message after a dropped answer.
 
@@ -110,6 +121,15 @@ requirements, and
 [Repository trust](../../docs/protocol/org-skills-trust.md#what-claude-and-codex-get)
 gives the requirements of each trust policy.
 
+The skills scanner lists the same org skills. Each `skills` request can
+carry the `orgSkills` value with the leased current copy. The scanner makes
+the choice of an agent start, reads each chosen `SKILL.md` of the copy, and
+takes the name and the description from its safe view. It adds these skills
+after the skills of each agent's own folders. A failed read also fails an
+agent start, so the lists then hold no org skills, and the scanner warns. Each listed path is the `SKILL.md` of the copy. A
+Codex start gives an org skill of a message the path of the skill in its
+own view, by name, and leaves out an org skill that its view lacks.
+
 ## Development
 
 Run from the repository root with Node 24:
@@ -145,6 +165,13 @@ The runner selects the helper from its pinned release folder at startup.
 Development builds select `dist/sdk-helper/sdk-helper.mjs`.
 The Rust runner drives the helper directly. The release contains no separate runner archive.
 
+## Update the Claude Agent SDK
+
+The version of `@anthropic-ai/claude-agent-sdk` in `package.json` also pins
+the `claude` program. [Update the Claude Agent SDK](sdk-update.md) gives
+the checks of each update, the rules for a probe, and the places with
+facts of the pinned `claude` program.
+
 ## Key code
 
 - [main.ts](src/main.ts) connects private stdin and stdout and handles process shutdown.
@@ -154,8 +181,12 @@ The Rust runner drives the helper directly. The release contains no separate run
 - [process.ts](src/providers/process.ts) starts the Codex App Server and reads its output lines.
 - [read-request.ts](src/read-request.ts) and [read-output.ts](src/read-output.ts) validate boundary data.
 - [claude.ts](src/providers/claude.ts) and [codex.ts](src/providers/codex.ts) start the two adapters.
+- [claude-calls.ts](src/providers/claude-calls.ts) maps the tool calls of the main Claude agent, and the tasks that they start.
+- [codex-agents.ts](src/providers/codex-agents.ts) maps the subagents of a Codex turn to `Agent` call lines, with the steps of their threads.
+- [tool-work.ts](src/providers/tool-work.ts) keeps each call line whose work goes on, with its progress, for any adapter.
 - [skills.ts](src/skills.ts) caches skill discovery from Claude folders and the Codex app server or fallback folders.
-- [skill-input.ts](src/providers/skill-input.ts) selects explicit Codex skill input from each message.
+- [skill-org.ts](src/skill-org.ts) lists the org skills of the copy for each agent.
+- [skill-input.ts](src/providers/skill-input.ts) selects explicit Codex skill input from each message and maps org skills to the view of the start.
 - [lifetime.ts](src/providers/lifetime.ts) waits for agent exit and removes credentials.
 - [skill-view.ts](src/providers/skill-view.ts) exports and removes the safe org skills view.
 - [skill-metadata.ts](src/providers/skill-metadata.ts) reads names and limits exported metadata.

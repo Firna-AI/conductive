@@ -62,7 +62,7 @@ export async function advanceArchiveMaintenance(
     if (status === 'stopping') return state
     if (status === 'stopped') {
       // A maintenance start receives no workspace token or saved environment values.
-      await provider.resume(sandboxId, {}, 1_800)
+      await provider.resume(sandboxId, {}, 1_800, 'cold')
     }
     return { ...state, phase: 'wait' }
   }
@@ -78,7 +78,7 @@ export async function advanceArchiveMaintenance(
       state = { ...state, stopRequestedAt: now() }
       await save(state)
     }
-    status = providerState((await provider.stop(sandboxId)).state)
+    status = providerState((await provider.stop(sandboxId, 'cold')).state)
     if (status !== 'stopped') return state
   }
   return {

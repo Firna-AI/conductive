@@ -1,16 +1,9 @@
 import type { RestartWorkspaceResponse } from '../../src/shared/workspaces'
-import {
-  requireActiveOrg,
-  requireActiveWorkspaceOwner,
-} from '../data/user-access'
-import type { AppDependencies, AppEnv } from '../env'
-import { HttpError } from '../http'
-import { orgProviderForAccount } from '../sandbox/client'
 import type { CommandResult } from '../sandbox/provider'
 import type { WorkspaceTarget } from '../previews/types'
 import { terminalRestartCommand } from '../terminal/support'
+import { HttpError } from '../http'
 import { warnWorker } from '../warnings'
-import { requireOrgMember } from './access'
 import { continueBusy } from './continue-admission'
 import { pendingContinue, type ContinueOptions } from './continue-types'
 import {
@@ -18,15 +11,21 @@ import {
   repositoryChangeBusy,
 } from './repository-change-types'
 import {
+  computerRestartLifecycle,
   failedRestartLifecycle,
   restartingLifecycle,
-  workspaceNotRunning,
 } from './durable-restart'
 import type { WorkspaceController } from './workspace-controller-types'
-import { readWorkspace } from './workspace-data'
 
-/** Refresh uses the sandbox identity captured before the runner restart. */
-export type RestartStep = 'begin' | 'fail' | { terminal: WorkspaceTarget }
+/**
+ * The serial steps of a restart in the workspace object. `computer` begins
+ * Restart of the whole cloud computer, and `fail` ends a Restart whose start
+ * was not admitted. `begin` and `terminal` are the steps of the Restart of
+ * the earlier Worker, which restarted only the app's software. They stay
+ * for that Worker while a deploy runs.
+ */
+export type RestartStep =
+  'computer' | 'begin' | 'fail' | { terminal: WorkspaceTarget }
 
 /**
  * Download the newest release with the unit of the periodic check, so that
@@ -68,12 +67,16 @@ export async function changeRestart(
 ): Promise<void> {
   const { controller } = workspace
   if (step === 'fail')
-    return controller.changeLifecycle((state) => failedRestartLifecycle(state))
+    return controller.changeLifecycle((state) =>
+      failedRestartLifecycle(state, now),
+    )
   if (await pendingContinue(workspace.storage)) throw continueBusy()
   if (await pendingRepositoryChange(workspace.storage))
     throw repositoryChangeBusy()
   await controller.changeLifecycle((state) =>
-    restartingLifecycle(state, workspaceId, now),
+    step === 'computer'
+      ? computerRestartLifecycle(state, workspaceId, now)
+      : restartingLifecycle(state, workspaceId, now),
   )
 }
 
@@ -89,10 +92,18 @@ async function commandSucceeded(
   }
 }
 
+/** The newest release, downloaded before a restart. */
+export function updateCheckSucceeded(
+  run: (command: string) => Promise<CommandResult>,
+): Promise<boolean> {
+  return commandSucceeded(run, UPDATE_CHECK_COMMAND)
+}
+
+/** The automatic restart: the update check, then the restart of the software. */
 export async function runSoftwareRestart(
   run: (command: string) => Promise<CommandResult>,
 ): Promise<RestartWorkspaceResponse> {
-  const checked = await commandSucceeded(run, UPDATE_CHECK_COMMAND)
+  const checked = await updateCheckSucceeded(run)
   if (!(await commandSucceeded(run, RESTART_COMMAND))) throw restartFailed()
   return { updateCheck: checked ? 'ok' : 'failed' }
 }
@@ -106,54 +117,4 @@ export async function refreshAfterRestart(
   } catch {
     warnWorker({ kind: 'terminal_restart_refresh_failed' })
   }
-}
-
-/**
- * Restart of a running workspace by a member: the checks of a resume, then
- * Starting, the update check, and the restart of the runner, relay, and ttyd.
- * A failed restart shows the error state, whose Try again resumes it.
- */
-export async function restartWorkspaceSoftware(input: {
-  env: AppEnv
-  dependencies: Pick<AppDependencies, 'fetch'>
-  orgId: string
-  workspaceId: string
-  userId: string
-  step(step: RestartStep): Promise<void>
-}): Promise<RestartWorkspaceResponse> {
-  const { env, orgId, workspaceId, userId } = input
-  await requireActiveOrg(env.DB, orgId)
-  await requireOrgMember(env.DB, orgId, userId)
-  const row = await readWorkspace(env.DB, orgId, workspaceId)
-  const sandboxId = row.sandboxId
-  if (row.archivedAt !== null || !sandboxId) throw workspaceNotRunning()
-  await requireActiveWorkspaceOwner(env.DB, row.ownerUserId, orgId)
-  const provider = await orgProviderForAccount(
-    env,
-    userId,
-    orgId,
-    input.dependencies.fetch,
-    row.providerAccount,
-  )
-  await input.step('begin')
-  let result: RestartWorkspaceResponse
-  try {
-    result = await runSoftwareRestart((command) =>
-      provider.runCommand(sandboxId, command),
-    )
-  } catch (error) {
-    await input.step('fail')
-    throw error
-  }
-  await refreshAfterRestart(
-    {
-      orgId,
-      workspaceId,
-      sandboxId,
-      providerAccount: row.providerAccount,
-      state: row.state,
-    },
-    (terminal) => input.step({ terminal }),
-  )
-  return result
 }

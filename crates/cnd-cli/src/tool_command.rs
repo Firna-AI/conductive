@@ -29,6 +29,7 @@ pub(crate) fn selected(args: &[String]) -> bool {
                     | "previews"
                     | "mac"
                     | "secrets"
+                    | "images"
                     | "services"
             )
         })
@@ -51,7 +52,11 @@ async fn run(args: Vec<String>) -> Result<u8> {
         return Ok(0);
     }
     let runtime: Arc<dyn Runtime> = Arc::new(NativeRuntime);
-    let program = if args == ["mcp"] || args.first().is_some_and(|group| group == "services") {
+    let program = if args == ["mcp"]
+        || args
+            .first()
+            .is_some_and(|group| matches!(group.as_str(), "images" | "services"))
+    {
         ToolProgram::with_environment(
             Arc::new(NativeEnvironment::default()),
             Arc::new(NativeHttp::new()?),

@@ -1,0 +1,3 @@
+{
+  "order": ["confirm", "restarting", "update-check-failed", "refused", "failed"]
+}

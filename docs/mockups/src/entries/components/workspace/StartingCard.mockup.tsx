@@ -1,6 +1,11 @@
 import { defineComponent } from '@mokly/mokly'
 import { StartingCard } from '../../../components/workspace/StartingCard'
-import { creatingLog } from '../../../fixtures/starting'
+import {
+  creatingLog,
+  memoryResumingLog,
+  restartingLog,
+  resumingLog,
+} from '../../../fixtures/starting'
 import { startingLogSchema } from './sandboxSchemas'
 
 /** The start of a sandbox in the chat, registered with Mokly. */
@@ -18,4 +23,27 @@ export const startingCard = defineComponent({
   } as const,
   props: { log: creatingLog },
   render: (props) => <StartingCard log={props.log} />,
+  variants: [
+    {
+      slug: 'resume',
+      title: 'Resume',
+      description:
+        'A resume after a stop that ended every program: the files come back as the user left them.',
+      props: { log: resumingLog },
+    },
+    {
+      slug: 'memory',
+      title: 'Resume with its programs',
+      description:
+        'A resume after a stop that kept the running programs in memory: they come back with the files, and the startup script keeps running.',
+      props: { log: memoryResumingLog },
+    },
+    {
+      slug: 'restart',
+      title: 'Restart',
+      description:
+        'The start after Restart in the header state menu: every program ends, the computer starts fresh with its files, and the startup script runs again.',
+      props: { log: restartingLog },
+    },
+  ],
 })

@@ -137,6 +137,11 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   app would then open previews by itself. An agent tool that gives the
   preview address was rejected, because answers still copy local
   addresses from the output of servers.
+- The app can read the state of one port preview of a workspace: open,
+  with the preview, or ended, with its port. A preview that the workspace
+  never had gets HTTP 404 with the error code `preview_not_found`. The
+  read needs the same access as the list of previews, and gives no launch
+  grant. A [preview link](chat-links.md#preview-links) uses it.
 - Nothing opens by itself, and no notice of a server shows outside the
   Preview tool. A Preview tab that the user shows opens the preview of its
   port, as [Preview tabs and the end of a preview](#preview-tabs-and-the-end-of-a-preview)
@@ -148,7 +153,8 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   server that checks `Host`. Such a server works in a preview with no change
   to its repository (decision 218).
   [Port previews](terminal-previews-and-desktop.md#port-previews)
-  states the `Host` and the `Origin` that the server gets.
+  states the `Host` and the `Origin` that the server gets, and the port
+  credential of each provider, which no browser gets.
 - A workspace whose cloud computer has no running relay refuses previews.
   The user starts a new workspace after an admin runs Build computer.
 - The sandbox keeps port 7682 for the relay. A preview of port 7682 shows
@@ -190,7 +196,9 @@ the addresses in the terminal open, as [Terminal](terminal.md) says.
   and its storage after an end.
 - A show of a Preview tab resumes a stopped cloud computer, as the show of
   a file tab does. While the computer does not run, the tab shows its
-  state in place of the bar and the page.
+  state in place of the bar and the page. While a Resume runs, it shows
+  the wait of a start, as [The resume](stop-and-resume.md#the-resume)
+  says.
 - A page stays loaded while another tab shows, so a return does not load
   it again while its preview lives.
 - Close of a tab of the tool, Close preview in the centre bar, and an end

@@ -73,7 +73,7 @@ export async function checkResume(provider: E2bLiveSandbox, id: string) {
   })
   if (!before.running) throw new CheckError('The owned E2B job did not start.')
   await probe(provider, id, 'mark', ['pause'])
-  await provider.stop(id)
+  await provider.stop(id, 'cold')
   await ready(provider, id, true)
   await provider.resume(
     id,
@@ -82,6 +82,7 @@ export async function checkResume(provider: E2bLiveSandbox, id: string) {
       CONDUCTIVE_LIVE_PROBE: 'resumed',
     },
     1800,
+    'cold',
   )
   await ready(provider, id)
   const after = await provider.getCommandStatus(id, started.processId, {

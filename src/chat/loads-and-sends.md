@@ -15,13 +15,20 @@ of a draft.
   stream. One load runs at a time for each session, and a failed load waits
   for Try again or for the next selection.
 - The status of the stored history comes from its load alone. A chat with
-  content, such as live messages, a sent message, a running turn, or the
-  start steps, keeps it and shows a failed load as a notice by the composer,
-  with Try again. An empty chat shows the failure in place of the chat.
+  content, such as live messages, a sent message, the line of a watch that
+  waits, a running turn, or the start steps, keeps it and shows a failed
+  load as a notice by the composer, with Try again. An empty chat shows the
+  failure in place of the chat. `showsContent` of
+  `components/TranscriptView.tsx` decides whether a chat has content, for
+  the tab and for the popover of an explanation. A line that the chat adds
+  among the items, such as the source line of a linked session, is no
+  content.
 - The chat loads the session list, the view, and the workspace first. It
   then shows its records, its start steps, and its composer while the
   newest history page of the shown session loads. That session shows
-  "Loading the session" until its first page arrives. The newest page
+  "Loading the session" until its first page arrives. When the records
+  already give it content, such as a running turn or a watch that waits,
+  the content shows with "Loading earlier messages" above it. The newest page
   merges into the session log at once. Then the workspace and the session
   list load again. The stream starts after that page's
   `throughEventNumber`, while earlier pages still load. No change between
@@ -149,7 +156,7 @@ The session history stays open. The tab keeps its old name, and the sandbox bar 
   [Stops by the workspace tools](../../docs/protocol/messages-and-attachments.md#stops-by-the-workspace-tools)
   says. The line shows "Stopped from" and the chip of that session, then
   the notes of the turn. `components/TranscriptItem.tsx` draws each stop
-  line with the mockups' `StopLine`, and `SessionLinkText` of
+  line with the shared `StopLine`, and `SessionLinkText` of
   `links/LinkedText.tsx` draws the chip.
 - That chip finds its session and opens its page as the chip of a session
   link in a message does, as [Workspace chips](text-links.md#workspace-chips)

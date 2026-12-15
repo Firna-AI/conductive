@@ -5,7 +5,10 @@ import { readUser } from '../data/users'
 import { runnerTokenAllowed } from '../data/workspace-token-access'
 import { randomToken } from '../security/crypto'
 import { readConnectionAccess } from '../security/connection-access'
+import { SecretRequestRecords } from '../secrets/request-records'
+import { readSessionCapabilities } from '../secrets/session-capabilities'
 import { resolveDefaultLogin } from './default-login'
+import { resolveImageLogin } from './image-login'
 import { loginResolver } from './login-access'
 import {
   readLoginMetadata,
@@ -14,10 +17,11 @@ import {
 import { readAutomaticTitleWorkspace } from './queries'
 import { titleModelBinding } from './title-model'
 import { readRunnerProtocolVersion } from './runner-version-data'
-import type { ChatDependencies } from './types'
+import type { ChatData, ChatDependencies } from './types'
 import { resolveMessageAttachments } from './attachment-claims'
 import { prepareMessageAttachments } from './attachment-copy'
 import { finishAttachmentCopies } from './attachment-transfer-cleanup'
+import { AttachmentPictureCopies } from './attachment-pictures'
 import { attachmentWorkspace } from './attachment-claim-data'
 import { resolveAttachmentPaths } from './attachment-paths'
 import { filterRunnerOutput } from './runner-output'
@@ -32,8 +36,10 @@ import { readRunnerBranches, readRunnerRepository } from './branch-data'
 export function chatDependencies(
   env: AppEnv,
   workspaceId: () => string | null,
+  storage: ChatData,
   overrides: Partial<ChatDependencies> = {},
 ): ChatDependencies {
+  const pictures = new AttachmentPictureCopies(env, overrides.now ?? Date.now)
   return {
     normalizeChoice: (choice) => modelChoice(env, choice),
     refreshEndpointModels: async (owner, agent) => {
@@ -49,6 +55,15 @@ export function chatDependencies(
       )
     },
     readBranches: (id) => readRunnerBranches(env.DB, id),
+    readCapabilities: (id, sessionId) =>
+      readSessionCapabilities(
+        env.DB,
+        new SecretRequestRecords(storage),
+        id,
+        sessionId,
+      ),
+    hasImageLogin: async (id, senderId) =>
+      (await resolveImageLogin(env, id, senderId)) !== null,
     readRepository: (id) => readRunnerRepository(env.DB, id),
     readCommitAuthor: async (userId) => {
       const user = await readUser(env.DB, userId)
@@ -106,6 +121,7 @@ export function chatDependencies(
       ),
     completeAttachments: (id, attachments, sandboxId) =>
       finishAttachmentCopies(env, id, attachments, sandboxId),
+    copyAttachedPictures: (id, attachments) => pictures.copy(id, attachments),
     attachmentSandboxId: async (id, userId) =>
       (await attachmentWorkspace(env.DB, id, userId))?.sandboxId ?? null,
     resolveAttachmentPaths: (id, userId, attachments) =>

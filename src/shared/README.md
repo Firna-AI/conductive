@@ -18,6 +18,11 @@ Dates use Unix milliseconds. IDs and model names are opaque strings.
 `Workspace.link` is its absolute web link, with org and workspace IDs.
 `AgentWorkspaceSummary` gives the same number and link.
 `Workspace.github` is the GitHub summary of its pull request, or null.
+The list can also give `Workspace.mergeQueue`, `githubCanWrite`, and
+`githubPullBase`. A queue entry can include the planned removal base and
+the entries that leave with it. `mergeQueueLabels` holds filtered branch
+labels for the list's queue controls.
+The [merge queue paths](merge-queue.ts) build the member routes.
 `GitHubSummary` comes from `generated/`. `githubSummary` in `github.ts` gives
 it from a banner: the state of the bar, or null without a pull request and
 for a closed pull request.
@@ -105,6 +110,15 @@ The browser reader then keeps them absent, and New workspace takes the
 waiting repositories from the builds. An older copy of the app ignores the
 fields.
 
+`OrderedWorkspaceResponse` in [workspaces.ts](workspaces.ts) gives the
+workspace, start, error, and event number for GET and Resume. GET also
+gives `seed` from the same cutoff. The optional member supports older
+Workers. [The read types](workspace-state-read.ts) define its port and
+skills events and the first failure of each open notice. A null event
+means there is no stored report. A stored event can carry a null port or
+skills list. The file also defines `FilesStateRead`, with an event number,
+repository ID, and failed repair for a Files list.
+
 [Runner contracts](runner-contracts.md) gives the handshake, commands, events,
 confirmations, reports, and credentials.
 
@@ -132,6 +146,17 @@ Each file of an accepted message gives it too, and the browser builds no path.
 A file of a message stored before this field has no path.
 The browser and runner readers give null for it, and no mention matches it.
 
+`chat-pictures.ts` owns the read of a stored chat picture.
+`ChatPictureKey` names a picture by the file ID of an attached image, or by
+the ID of the agent message in the chat, with its turn as `agentKey` of
+`transcript/item-keys.ts` gives it, and the image address of a picture of
+an answer.
+`chatPicturePath` builds the read path with its query, and
+`readChatPictureKey` reads that query back, or gives null when the query
+names no picture. `ChatPictureResponse` gives `mediaType`, the one source
+of the format of the stored picture, and `content`, the bytes in base64.
+[Stored chat pictures](../../worker/chat/pictures.md) gives the route.
+
 `endpoint-address.ts` owns `readEndpointAddress`, the shared endpoint
 address builder for forms, saves, dispatch, and the model gateway.
 It takes the agent and an options object with an optional model route, request query, and extra refused domains.
@@ -145,7 +170,7 @@ Each form has plain, percent-encoded, and JSON-escaped variants, including escap
 Shorter parts match only inside a whole address form.
 `endpoint-host.ts` owns its public host check.
 It accepts only public host names and refuses every IPv4 and IPv6 address.
-It reads the product domain from `productDomain` in `docs/mockups/src/brand.ts`.
+It reads the product domain from `productDomain` in `src/shared/brand.ts`.
 Worker callers also pass `env.PREVIEW_DOMAIN` as an extra refused domain.
 The form and fake API use the same builder without preview configuration.
 The builder preserves queries, removes fragments and trailing slashes, and removes a final `/v1` for Claude.
@@ -182,10 +207,10 @@ Content and diff replies carry the same optional labels for direct opens.
 The field policy in `output-fields.ts` fills these labels on both runtimes.
 A move names its old path and its new entry.
 A directory move includes updates for its descendants.
-`FileEvent` contains complete browser reports and unavailable-tree marks.
-`RunnerFileEvent` sends full reports as numbered parts of one revision.
-Each part has a 256 KiB event payload budget.
-Tree deltas have the same byte budget and at most 512 changes.
+For the forms of `FileEvent` and `RunnerFileEvent` and the limits named by
+the constants in [`files.ts`](files.ts), see
+[Parts and revisions](../../docs/protocol/file-reports.md#parts-and-revisions)
+and [The delta](../../docs/protocol/changes-deltas.md#the-delta).
 Tree and changes revisions have independent sequences within each runner stream.
 A new stream starts with full reports. A reconnect keeps its revisions and parts.
 The workspace joins all parts before it publishes a full browser report.
@@ -277,15 +302,19 @@ a revoked ID again. The Preview tool hides revoked previews by their ID.
 The git credential payload is not defined yet.
 [GitHub tokens](../../docs/protocol/tokens-and-secrets.md#github-tokens) states its rule.
 
-`preview-ingress-config.json` holds the private relay metadata path and the
-E2B private header names. `preview-ingress.ts` reads it for the Worker, and
-the Rust preview relay embeds it. The generated `PreviewIngressIdentity`
+`preview-ingress-config.json` holds the private relay metadata path, the
+E2B private header names, `portCookies` with the port cookie of each
+provider that the proxies and the relay strip, and `forwardedHostDomains`
+with the port domains whose proxy names the public host in
+`X-Forwarded-Host`. `preview-ingress.ts` reads it for the Worker, and the
+Rust preview relay embeds it. The generated `PreviewIngressIdentity`
 type gives the shape of the record. This file transport stays on sandbox
 tmpfs between the Worker and the preview relay. It carries the exact
 per-target outer alias and no credential.
 
 ### Key Code
 
+- [Changes delta paths](changes-delta-paths.ts) checks path uniqueness and upsert order for the Worker and browser. It returns the paths named by removes and upserts.
 - [Workspace lifecycle helpers](workspaces.ts) share `WORKSPACE_RESTORE_MS`,
   `workspaceRestoreUntil`, and `workspaceRemovedAt` between the Worker and
   the app. `workspaceRemovedAt(archivedAt, now)` returns the removal time
@@ -295,7 +324,9 @@ per-target outer alias and no credential.
   makes its reader with `createWorkspaceReader`. Each area gives it its own
   JSON readers and its readers of the owner and the agent choice. Each area
   also gives its own error for an unknown state. `WORKSPACE_STATES` lists
-  the known workspace states.
+  the known workspace states. It keeps the optional answers
+  `messageWaiting` and `programsKept` only when each is a boolean, so a
+  reply without them, or with a malformed one, still reads.
 - [The archived computer reader](archived-computer-read.ts) reads the
   optional `Workspace.archivedComputer`. The workspace record reader and
   `createdWorkspace` in `worker/tools/workspace-replies.ts` use it.
@@ -303,6 +334,10 @@ per-target outer alias and no credential.
   cutoff time. It drops a missing, malformed, or future value, and it
   rejects no record for it. The record then keeps the older notice.
   `ARCHIVED_COMPUTER_STATES` lists the known states.
+- [The merge queue readers](merge-queue-read.ts) read the optional list
+  facts, repository metadata, bar state, and leave notice. Each reader
+  keeps the known fields when an optional field is missing or malformed.
+  [Merge queue paths](merge-queue.ts) give the member routes.
 - [Workspace views](workspace-view.ts) define the saved view and its
   `temporaryTab` field. The field names one file or diff by kind and path,
   without a display mode, or is null. The Worker and browser readers use

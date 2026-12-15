@@ -1,7 +1,8 @@
 # Architecture
 
 Conductive is a coding tool at `conductive.build`. Each workspace has its
-own cloud computer, a sandbox on Boat or E2B, and one branch at a time. It
+own cloud computer, a sandbox on Boat, E2B, or Instabox, and one branch at
+a time. It
 can hold one task after another. Agents powered by Claude and Codex work
 only in the sandbox. The user follows them in the browser or in the Mac
 app, which shows the web app. Automations also start agents without a
@@ -63,7 +64,9 @@ each feature.
   have: changed files that are not committed, also untracked files, and
   commits that no remote branch holds.
 - **Sender:** the person who sent the message of a turn. The GitHub token
-  and the Mac requests of the turn belong to its sender. The turn runs on
+  and the Mac requests of the turn belong to its sender. The
+  [image login](protocol/image-calls.md#terms) of the sender pays for the
+  images of the turn. The turn runs on
   the login of its session, which can belong to another member or to the
   org. A turn that a late answer to a secret request starts has the sender
   of the turn that asked, as
@@ -84,22 +87,23 @@ each feature.
 - **Default login:** the agent login that a new session of a member takes,
   as [The default login](protocol/org-logins.md#the-default-login) says.
 - **Provider account:** an account of the app with a sandbox provider:
-  `boat` with Boat, or `e2b` with E2B. Each org runs in one provider
-  account at a time, the account of the org. Each workspace keeps the
-  account that it started on. The Worker holds the credentials of each
-  account, and reaches it through its own client.
-- **Boat key** and **E2B key:** the one key of the app's account with Boat
-  or with E2B. Each key reaches every sandbox and every org image of the
-  orgs on its account. Each is a Worker secret.
+  `boat` with Boat, `e2b` with E2B, or `instabox` with Instabox. Each org
+  runs in one provider account at a time, the account of the org. Each
+  workspace keeps the account that it started on. The Worker holds the
+  credentials of each account, and reaches it through its own client.
+- **Boat key**, **E2B key**, and **Instabox key:** the one key of the
+  app's account with Boat, E2B, or Instabox. Each key reaches every
+  sandbox and every org image of the orgs on its account. Each is a
+  Worker secret.
 - **Weights:** the chance, in percent, that a new org gets each provider
   account. An operator sets them.
 - **Switch:** the change of the provider account of one org by an
   operator. Its switch build builds the org image on the new account, and
-  members do not see that build. New workspaces of the org start on the
+  members see that build as any build. New workspaces of the org start on the
   new account when that build succeeds, as
   [Switch account](protocol/switch-account.md) says.
-- **Sandbox:** the cloud computer of one workspace, on Boat or on E2B. The
-  product calls it a cloud computer or a sandbox.
+- **Sandbox:** the cloud computer of one workspace, on Boat, E2B, or
+  Instabox. The product calls it a cloud computer or a sandbox.
 - **Org image:** the saved snapshot that every new sandbox of an org starts
   from. It holds a prepared copy of each repository that the org chose
   when the build of the image began.
@@ -131,6 +135,16 @@ each feature.
 - **Background work:** the tasks that a Claude agent runs in the
   background, such as a command or a subagent, and the wake-ups that it
   schedules. A wake-up is a prompt for the agent at a later time.
+- **Upload:** the copy of a file that a member attaches to a message, in
+  the app's own storage, outside the sandbox. The app deletes it once the
+  sandbox has the file, as
+  [The upload](protocol/attachment-transfers.md#the-upload) says.
+- **Stored picture:** a copy of a picture of the chat in the app's own
+  storage, outside the sandbox. It is a copy of an attached picture file,
+  or of a picture file that an answer shows. The chat shows it while the
+  sandbox does not run, as
+  [Stored pictures in answers](protocol/answer-stored-pictures.md)
+  says.
 - **Workspace token:** a secret of one workspace. Its sandbox uses the
   token to call the Worker.
 - **Secret:** a named value of an org that agents use in one command at a
@@ -141,6 +155,14 @@ each feature.
 - **Start:** each create or resume of a sandbox, also the sandbox of a
   build, a refresh, or a software image build. Each provider account of
   the app limits the starts of its orgs.
+- **Memory stop** and **cold stop:** the two kinds of stop of a sandbox.
+  Both keep its disk. A memory stop also keeps its memory, so that its
+  running programs go on at the next resume, a memory resume. A cold stop
+  ends every process, as
+  [Memory stops and cold stops](protocol/stop-and-resume.md#memory-stops-and-cold-stops)
+  says.
+- **Cold boot:** a start in which no program from before goes on, such as
+  a create or a resume after a cold stop.
 - **Plan:** what an org pays for each month, with the cloud hours that it
   includes: Free, Plus, Pro, or Ultra. [Pricing](protocol/pricing.md)
   states the plans. Billing has not started, so no org has a plan yet.
@@ -159,15 +181,20 @@ each feature.
 - **Start branch:** the branch whose newest commit a new workspace branch
   starts from. It is the default branch of the repository, unless the
   create names another branch.
+- **Merge queue:** the ordered list of the queued workspaces of one
+  repository of an org. The app uses GitHub stacks to merge their pull
+  requests into the default branch, as
+  [Merge queue](protocol/merge-queue.md) says.
 
 ## Components
 
 The [components page](architecture/components.md) describes each
 component and its responsibilities. It covers the apps, the Worker and
 its storage, the sandbox providers, the sandbox software, and the external
-services. The [sandbox software page](architecture/sandbox-software.md)
-describes the two programs in each sandbox, their releases, and their
-updates.
+services. The [sandbox providers page](architecture/sandbox-providers.md)
+describes the providers, their accounts, and what each keeps at a stop.
+The [sandbox software page](architecture/sandbox-software.md) describes
+the two programs in each sandbox, their releases, and their updates.
 
 ## Hostnames
 

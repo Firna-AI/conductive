@@ -38,7 +38,10 @@ export function installScriptWithout(removed: readonly string[]): string {
     .join('\n')
 }
 
-/** It runs in each workspace's cloud computer at each start and resume. */
+/**
+ * It runs in each workspace's cloud computer when it starts or resumes,
+ * unless its programs still run.
+ */
 export const startupScript = `#!/usr/bin/env bash
 set -euo pipefail
 
@@ -95,6 +98,17 @@ export const invalidSkillsRepository = 'agent-skills'
 export const replacementSkillsRepository = 'acme/team-skills'
 
 /**
+ * The rules file of acme/agent-skills, as futex-ai/skills keeps it. The
+ * agents of every workspace follow it after an admin saves its path. The
+ * lookup suggests it while no path is saved, because it is a
+ * `global/AGENTS.md`.
+ */
+export const skillsRulesFile = 'global/AGENTS.md'
+
+/** The path of the rules file with a typo, which the file tree does not hold. */
+export const misspelledRulesFile = 'global/AGENT.md'
+
+/**
  * An env var of the org: its name, and its Secret mark. The chat and the
  * start logs hide the value of a secret variable. No screen shows a value.
  */
@@ -110,24 +124,50 @@ export const envVars: readonly EnvVar[] = [
 /** The variable that an admin adds, with the name typed and a value. */
 export const newEnvVar = { name: 'SENTRY_DSN', value: 'https://sentry.example' }
 
-type BuildResult = 'succeeded' | 'failed'
+type BuildResult = 'succeeded' | 'failed' | 'running'
 
-export type Build = { when: string; result: BuildResult; duration: string }
+/**
+ * A build in the history. A good build also gives the free storage that its
+ * image leaves for each new cloud computer, measured before the save. A
+ * build that runs has no length yet.
+ */
+export type Build = {
+  when: string
+  result: BuildResult
+  duration: string
+  storage?: string
+}
 
 /** The newest good build, which every workspace starts from. */
 export const lastBuild: Build = {
   when: '8 hours ago',
   result: 'succeeded',
   duration: '6m 41s',
+  storage: '31.2 GB free of 50.1 GB',
 }
 
 /** The builds of the computer, newest first. */
 export const buildHistory: readonly Build[] = [
   lastBuild,
-  { when: 'Yesterday', result: 'succeeded', duration: '6m 02s' },
+  {
+    when: 'Yesterday',
+    result: 'succeeded',
+    duration: '6m 02s',
+    storage: '31.6 GB free of 50.1 GB',
+  },
   { when: '3 Nov', result: 'failed', duration: '2m 18s' },
-  { when: '3 Nov', result: 'succeeded', duration: '5m 57s' },
-  { when: '28 Oct', result: 'succeeded', duration: '7m 13s' },
+  {
+    when: '3 Nov',
+    result: 'succeeded',
+    duration: '5m 57s',
+    storage: '33.0 GB free of 50.1 GB',
+  },
+  {
+    when: '28 Oct',
+    result: 'succeeded',
+    duration: '7m 13s',
+    storage: '33.4 GB free of 50.1 GB',
+  },
 ]
 
 /** The build that runs, in that state. */
@@ -135,11 +175,21 @@ export const runningBuild = { elapsed: '2m 14s' } as const
 
 /**
  * The build that an admin started while another update of the cloud
- * computer runs, which members do not see, such as the switch build of an
- * operator. It waits for that update. The tab shows it as a build that
- * runs, with its time from Build computer.
+ * computer runs, such as the switch build of an operator. It waits for that
+ * update. The tab shows it as a build that runs, with its time from its
+ * request.
  */
 export const waitingBuild = { elapsed: '1m 05s' } as const
+
+/**
+ * The other update that the waiting build waits for, such as the switch
+ * build of an operator. The history lists it as a build that runs.
+ */
+export const otherUpdate: Build = {
+  when: '6 minutes ago',
+  result: 'running',
+  duration: '',
+}
 
 /**
  * The first build of the cloud computer of a new org, which Create org
@@ -164,6 +214,7 @@ export const firstGoodBuild: Build = {
   when: '1 minute ago',
   result: 'succeeded',
   duration: '4m 52s',
+  storage: '41.8 GB free of 50.1 GB',
 }
 
 /**
@@ -205,9 +256,9 @@ export const timedOutBuild: FailedBuild = {
 
 /**
  * The build that an operator ended for another update of the cloud
- * computer, which members do not see, such as the switch build of an
- * operator. Members see a failed build with Try again, and its message
- * names no provider and no switch.
+ * computer, such as the switch build of an operator. Its message names no
+ * provider and no switch. The card shows it with Try again only while no
+ * newer build exists, such as in an org with no good build.
  */
 export const endedBuild: FailedBuild = {
   when: '3 minutes ago',

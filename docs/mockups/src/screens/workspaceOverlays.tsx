@@ -17,6 +17,7 @@ import { continueDialog } from '../entries/components/workspace/ContinueDialog.m
 import { reassignMenu } from '../components/workspace/OwnerPicker'
 import {
   RestartDialog,
+  RestartRefusedToast,
   RestartSheet,
   UpdateCheckToast,
 } from '../components/workspace/RestartParts'
@@ -31,11 +32,13 @@ import { valueSheet } from './requestSheets'
 import { explainOverlay } from './explainPopover'
 import { expandedPage } from './workspaceExpanded'
 import { headerMenuOf } from './workspaceHeaderMenu'
+import { RemoveQueueDialog } from './queueOverlays'
 import { capabilitiesSheet } from './workspaceCapabilities'
 import { openFile } from './workspaceFileTab'
 import { repositoryOverlay } from './workspaceRepositoryOverlay'
 import { rowMenuOf } from './workspaceRowMenu'
 import { serviceOverlay } from './workspaceServices'
+import { storedCopy } from './workspaceStoredCopy'
 import type { WorkspaceState } from './workspaceState'
 import { historyFor } from './workspaceTabs'
 
@@ -177,14 +180,14 @@ export function workspaceOverlay(
         serviceOverlay(state, viewport) ??
         (mobile ? rowMenuSheet(state, viewport) : null)
       )
-    case 'restarting':
-      return null
     case 'restart':
       return mobile ? <RestartSheet name={workspace.name} /> : null
     case 'restart-confirm':
       return <RestartDialog viewport={viewport} />
     case 'restart-update-failed':
       return <UpdateCheckToast viewport={viewport} />
+    case 'restart-refused':
+      return <RestartRefusedToast viewport={viewport} />
     case 'close-session':
       return <CloseSessionDialog viewport={viewport} />
     case 'continue-unpushed':
@@ -266,5 +269,16 @@ export function workspaceOverlay(
       return null
     case 'expanded-page':
       return mobile ? null : expandedPage(state)
+    case 'stored-picture':
+    case 'stored-attachment':
+      return storedCopy(state, state.overlay, viewport)
+    case 'remove-from-queue':
+      return (
+        <RemoveQueueDialog
+          state={state.queue}
+          viewport={viewport}
+          workspace={workspace}
+        />
+      )
   }
 }

@@ -75,6 +75,7 @@ export async function installDownloadFlow(page: Page, appOrigin: string) {
         readChanges: unavailable,
         readFile: unavailable,
         readDiff: unavailable,
+        readChatPicture: unavailable,
       }
       const download = module.fetchedDownload(
         (resource) => fetch(resource, { credentials: 'include' }),

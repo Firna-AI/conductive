@@ -1,0 +1,36 @@
+# The release workflow uses a Node.js 20 action
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-08, from the review of the branch `calummoore/mutation-score-report-on-pull-requests-9jvo`, pull request #726, as a problem outside the scope of the review.
+- **Location:** The two steps that use `actions/download-artifact@v6` in the job `publish` of `.github/workflows/release.yml`, at lines 107 and 111 at the time of writing.
+- **Reason:** GitHub still forces `actions/download-artifact@v6` to run on Node.js 24, so each release still publishes, and the change can wait for its own branch.
+
+- **Source:** Review. **Category:** Process.
+- **Background:**
+  - The workflow `Release`, in `.github/workflows/release.yml`, runs on each push to `main` and by hand. Its job `release-please` creates a desktop release when a release pull request merges.
+  - The job `publish` runs only when that job created a release, after the jobs `mac-x64` and `sign`. It runs on the GitHub-hosted runner `ubuntu-24.04`.
+  - `publish` downloads the artifacts `desktop-signed-packages-x64` and `desktop-signed-packages-arm64` with `actions/download-artifact@v6`. Then `desktop/scripts/merge-release.ts` joins them, and `desktop/scripts/publish.ts` publishes the signed files.
+  - The `action.yml` of a JavaScript action names the Node.js version that runs it, in `runs.using`.
+- **Problem:**
+  - The `action.yml` of `actions/download-artifact@v6` sets `runs.using: 'node20'`. GitHub deprecated Node.js 20 for actions. The `action.yml` of v7 and of v8 sets `node24`.
+  - Each run of `publish` shows a warning. The `publish` job of the run 47508051979, on 2026-12-05, showed this text: "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/".
+  - On 2026-12-08, I checked every action of every workflow in `.github/workflows/` with `gh api repos/<owner>/<action>/contents/action.yml?ref=<tag> -H 'Accept: application/vnd.github.raw'`. `actions/download-artifact@v6` is the only action that targets Node.js 20:
+    - `node24`: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v6`, `Swatinem/rust-cache@v2`, and `googleapis/release-please-action` at the pinned commit of v5.0.0.
+    - Composite, with no nested action: `dtolnay/rust-toolchain@stable` and `taiki-e/install-action@v2`.
+    - The local reusable workflows `desktop-mac-checks.yml` and `desktop-sign.yml` use only the actions above.
+  - The branch that found this item moves the two uses of `actions/download-artifact@v6` in `.github/workflows/mutation.yml` to v7. When `mutation.yml` still uses v6, move it in the same change.
+- **Impact if no action:** Each release run shows the warning. When GitHub stops forcing such actions onto Node.js 24 and removes Node.js 20, the download fails, and no desktop release publishes.
+- **Root question:** How does the release workflow download its artifacts on a Node.js version that GitHub supports?
+- **Options:**
+  - **A.** Change nothing. GitHub runs v6 on Node.js 24 for now. Cost: the warning stays, and a later runner change can stop the release. Effort: Small.
+  - **B.** Move both steps to `actions/download-artifact@v7`. Its release notes name only the new runtime, Node.js 24, and a minimum runner version of 2.327.1, which the GitHub-hosted runners meet. `mutation.yml` uses the same version. Cost: none known, but only the next release run proves it. Effort: Small.
+  - **C.** Move both steps to `actions/download-artifact@v8`. Its release notes name breaking changes: the action is an ESM module, a hash mismatch of a download now fails the step by default, and it no longer unzips a file that was not uploaded as a zip. Cost: more change than the fix needs, proved only on the next release run. Effort: Small.
+  - **D.** Do B, and add a Dependabot configuration for the `github-actions` ecosystem in `.github/dependabot.yml`. Dependabot then opens a pull request for each new version of an action. The repository has no Dependabot or Renovate configuration today. Cost: a stream of automatic pull requests to review, and each one runs the full CI and the `Mutation report` workflow. Effort: Small.
+- **Left out:** Pinning each action to a commit SHA. It does not change the runtime, so it fails the goal.
+- **Wider fix:** D. It finds each outdated action before GitHub deprecates its runtime. Its Dependabot part waits for the user, because its stream of pull requests is a trade-off that no rule settles. `plans/follow-ups/github-actions-version-updates.md` asks the user for it, with the other ways to keep the actions current.
+- **Previous examples:** The branch that found this item moves its own two uses in `.github/workflows/mutation.yml` from v6 to v7.
+- **Related:**
+  - `plans/follow-ups/github-actions-version-updates.md`: the blocked wider fix of this item. It asks the user how the repository keeps its actions current. B here does not wait for that answer.
+- **Recommendation:** B. It is the smallest change that runs the steps on Node.js 24, and the repository already uses v7. D best protects the repository.
+- **Action:** fix after merge, apply B, because the file is outside the branch that found it, and the change is one version in each of two steps.

@@ -1,7 +1,8 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, test, vi } from 'vitest'
 import { folderEntry } from '../test-support/folder-entries'
-import { zipFolder, ZipStopped } from './folder-zip'
+import { zipFolder } from './folder-zip'
+import { ZipStopped } from './zip-writer'
 
 const text = (name: string, body: string, lastModified?: number) =>
   new File([body], name, { lastModified })

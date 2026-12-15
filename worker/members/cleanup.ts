@@ -29,6 +29,7 @@ import {
   cleanupDraftAttachments,
   purgeOrgAttachments,
 } from '../chat/attachment-cleanup'
+import { deleteChatPictures } from '../chat/picture-store'
 import { warnWorker } from '../warnings'
 import type { WorkerWarning } from '../warning-types'
 import { cleanupOrgArchives } from './archive-cleanup'
@@ -147,6 +148,9 @@ export async function cleanupDeletedOrgs(
             )
           }
           await purgeOrgAttachments(env, org.id, () =>
+            keepCleanupLease(env, org.id, token, dependencies),
+          )
+          await deleteChatPictures(env, { orgId: org.id }, () =>
             keepCleanupLease(env, org.id, token, dependencies),
           )
           if (!(await purgeOrgRecords(env.DB, org.id, token)))

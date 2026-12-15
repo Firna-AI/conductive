@@ -9,6 +9,7 @@ use crate::runner_commands::RunnerCommand;
 use crate::runner_credentials::RunnerLoginKind;
 use crate::runner_files::RunnerFileResponse;
 use crate::runner_repository::RunnerRepositoryMoveRefused;
+use crate::runner_skills::RunnerSkillResult;
 use crate::services::transport::{RunnerServiceCommand, RunnerServiceMessage};
 use crate::wire::ReadonlyVec;
 
@@ -22,6 +23,8 @@ pub enum RunnerToWorkspace {
     RunnerEventEnvelope(RunnerEventEnvelope),
     /// RunnerFileResponse.
     RunnerFileResponse(RunnerFileResponse),
+    /// Skill read result outside the numbered outbox.
+    RunnerSkillResult(RunnerSkillResult),
     /// RunnerRepositoryMoveRefused.
     RunnerRepositoryMoveRefused(RunnerRepositoryMoveRefused),
     /// Optional private services traffic. Never retained in the numbered outbox.
@@ -66,10 +69,26 @@ pub enum RunnerHello {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         file_server: Option<bool>,
+        /// This runner answers skill reads.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        skill_reads: Option<bool>,
+        /// This runner can deliver app notes and acknowledge the lines read.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        capability_notices: Option<bool>,
         /// Offer independent service traffic. Absent means no service support.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         services: Option<bool>,
+        /// Offer changes deltas. Absent means full changes lists only.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            with = "changes_deltas"
+        )]
+        #[ts(optional, type = "boolean")]
+        changes_deltas: Option<bool>,
     },
 }
 
@@ -138,7 +157,43 @@ pub enum RunnerWelcome {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         services: Option<bool>,
+        /// Accept changes deltas only when hello also offered them.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            with = "changes_deltas"
+        )]
+        #[ts(optional, type = "boolean")]
+        changes_deltas: Option<bool>,
     },
+}
+
+/// Read a non-boolean changes delta capability as absent.
+mod changes_deltas {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer, de::IgnoredAny};
+
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Capability {
+        Boolean(bool),
+        Other(IgnoredAny),
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<bool>, D::Error> {
+        Ok(match Capability::deserialize(deserializer)? {
+            Capability::Boolean(flag) => Some(flag),
+            Capability::Other(_) => None,
+        })
+    }
+
+    pub(super) fn serialize<S: Serializer>(
+        flag: &Option<bool>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        flag.serialize(serializer)
+    }
 }
 
 /// A confirm covers contiguous stored events or their stored refusal markers.

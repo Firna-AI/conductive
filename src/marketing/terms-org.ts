@@ -1,4 +1,4 @@
-import { productName } from '../../docs/mockups/src/brand'
+import { productName } from '../shared/brand'
 import { list, text, type LegalDocument } from './legal-text'
 
 /**
@@ -11,7 +11,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
   title: 'Working in an org',
   blocks: [
     list(
-      text`Every member of an org sees all of its workspaces and automations.
+      text`Every member of an org sees all of its workspaces, automations,
+        and merge queues.
         A removed workspace opens by direct link or chat link, with
         read-only chat.
         In an active org, members can send messages in workspaces that are
@@ -36,6 +37,8 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can also make images when the sender's default Codex login
+        can pay for them.
         These actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
         in the app. The tools can also run a command with each secret that
@@ -62,15 +65,17 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         key or endpoint pays for model use, including automation runs.`,
       text`Each session keeps its starter's personal login or the org
         login. Each member can send messages on a session's org login.
-        Other members use a personal login only when its owner allows it.
+        Other members' messages use a personal login for model requests
+        only when its owner allows it.
         Otherwise, their message starts a new session under the login rule
         above. A message also starts a new session when the session's login
         cannot be used. If no usable login serves the sender, the message
         cannot run. Each turn's git calls use a GitHub token of the
         member whose message started the turn.
-        Pushes and pull requests show as that member. A merge from the app
-        uses the GitHub token of the member who clicks. GitHub shows that
-        member as the merger and checks their rights and the branch rules.
+        Pushes and pull requests show as that member. Selecting a merge
+        action uses the GitHub token of the member who selects it, including
+        in the queue. GitHub shows that member as the merger and checks
+        their rights and the branch rules.
         Ready for review of a draft pull request also uses the GitHub token
         of the member who clicks, and GitHub checks their rights.
         Outside an agent turn, the GitHub CLI uses the workspace owner's
@@ -79,13 +84,24 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
       text`That GitHub token reaches every repository where that person
         installed the GitHub App and has access, not only the
         repositories of the org.`,
-      text`Each personal login has a setting that lets other members use
-        it in the sessions that you start on it. For a Claude
+      text`Adding a pull request to the merge queue lets ${productName}
+        change its target, rebase its branch, and merge it when ready.
+        An automatic merge uses the stored GitHub token of the member who
+        added the last pull request that the queue asks GitHub to merge.
+        If the creator of the queue's GitHub stack cannot remove it,
+        ${productName} can use the token of the member whose action caused
+        a queue entry to leave, or the workspace owner's token. The member
+        must still belong to the org and have GitHub write access to the
+        repository.
+        The queue sends agent turns as the member who added the pull
+        request. The turn uses the session's agent login.`,
+      text`Your personal login's share setting controls whose messages can
+        use it for model requests in sessions you start on it. For a Claude
         subscription or a ChatGPT sign-in, the setting starts off. For an API key or an own
         endpoint, it starts on. An own endpoint can use personal
         subscriptions. Other members can spend those subscriptions until
         you turn sharing off. When you replace a login with one of the same
-        kind, the setting stays. You can change it on your account page.
+        kind, the setting stays. You can change it in Account settings.
         Share a login only when its provider's terms allow that use.`,
       text`Codex can use your ChatGPT plan through device code sign-in.
         ${productName} stores and renews that sign-in. OpenAI sends hosted
@@ -117,8 +133,9 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         program that can use the workspace token during a turn can also get
         the value of each secret that the session of that turn may use.`,
       text`A service is a named program that runs outside an agent turn.
-        Its environment uses the org values installed at this computer
-        start, plus values supplied for the service. It does not inherit
+        Its environment uses the org values that the cloud computer had
+        when the service started, plus values supplied for the service.
+        It does not inherit
         the agent's credentials, turn context, or secrets added to an
         approved command. Services run as the same computer user as other
         programs. Their code can still read available files and credentials,
@@ -143,6 +160,12 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         turn on a personal login also ends there if its owner loses org
         access.`,
       text`The setting of your personal login does not change these risks.
+        While a turn runs, programs on the cloud computer and members with
+        terminal access there can use workspace tools with the sender's
+        rights. A message from another member that joins the turn can steer
+        the agent to use those tools. These calls can spend a login of the
+        sender even when sharing is off for that login. For example, the
+        sender's default Codex login can pay for images.
         Work in an org only with people whom you trust with your logins.`,
       text`An automation runs an agent without a person, on a schedule or when
         a pull request opens, gets new commits, or merges. Each run starts
@@ -178,10 +201,13 @@ export const termsOrgSection: LegalDocument['sections'][number] = {
         when the automation has a pull request trigger and a chosen secret.
         Such text can also steer the agent to read and change work across
         the org, with that member's workspace tool rights.
+        It can also steer the agent to make images with the automation
+        owner's default Codex login.
         Messages follow the same session login rules.`,
       text`A tool message, an accepted late answer to a secret request,
         or an accepted watch wake can start a stopped workspace's cloud
         computer.
+        The merge queue can also start the computer for an agent turn.
         The start follows the same checks as opening the workspace. ${productName}
         sets no limit on how many sessions or messages agents create.
         Repeated replies can spend agent logins and keep computers running.

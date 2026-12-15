@@ -8,6 +8,7 @@ import {
 } from './accounts'
 import { BoatClient } from './boat'
 import { E2bClient } from './e2b/client'
+import { InstaboxClient } from './instabox/client'
 import type { ProviderAllocationMode, SandboxProvider } from './provider'
 
 type ProviderEnvironment = ProviderAccountEnvironment &
@@ -68,6 +69,18 @@ function createProvider(
       return new E2bClient({
         ...account,
         accountId,
+        db: env.DB,
+        encryptionKey: env.BOAT_KEY_ENCRYPTION_KEY,
+        fetch,
+        allocationMode,
+      })
+    case 'instabox':
+      if (!env.DB || !env.BOAT_KEY_ENCRYPTION_KEY)
+        throw new ProviderAccountError(accountId)
+      return new InstaboxClient({
+        accountId,
+        apiKey: account.apiKey,
+        baseSnapshotId: account.baseSnapshotId,
         db: env.DB,
         encryptionKey: env.BOAT_KEY_ENCRYPTION_KEY,
         fetch,

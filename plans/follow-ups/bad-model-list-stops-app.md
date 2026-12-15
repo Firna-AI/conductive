@@ -27,5 +27,6 @@
 - **Left out:** A fallback model list built into the Worker, because the deployment doc keeps the model list as operator data with no built-in list.
 - **Wider fix:** B. A reader that survives a bad value protects every way of editing it, also a later editor on the operator page.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/stored-choice-decoder.md`: same failure. A saved default with an effort that the app does not know reaches the account reply, and `readAccount` then stops the boot of the app. A fix here that lets the boot go on with a bad part also softens that item.
 - **Recommendation:** B. It follows the rule to warn and continue when input is recoverable, and it adds no rejection.
 - **Action:** ask the user, because B changes the documented start of the app, and C adds a build error.

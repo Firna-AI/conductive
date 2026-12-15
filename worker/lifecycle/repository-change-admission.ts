@@ -4,6 +4,7 @@ import { requireActiveWorkspaceOwner } from '../data/user-access'
 import { readMergeWorkspace } from '../github/merge-access'
 import { HttpError } from '../http'
 import { continueBusy } from './continue-admission'
+import { restartRuns } from './durable-restart'
 import { softwareOutdated } from './repository-change-errors'
 import { pendingContinue } from './continue-types'
 import { changeFolders, readChosenRepository } from './repository-change-target'
@@ -97,14 +98,14 @@ export async function reserveRepositoryChange(
       'Wait for the agent to finish, then try again.',
     )
   const lifecycle = await options.lifecycle()
-  if (
-    lifecycle?.state === 'starting' &&
-    lifecycle.softwareRestartAt !== undefined
-  )
+  if (lifecycle && restartRuns(lifecycle))
     throw new HttpError(
       409,
       'workspace_restarting',
-      'The software is restarting. Try again when it is ready.',
+      // The automatic restart restarts only the app's software.
+      lifecycle.automaticRestartAt === undefined
+        ? 'The cloud computer is restarting. Try again when it is ready.'
+        : 'The software is restarting. Try again when it is ready.',
     )
   const runner = await options.runner()
   if (runner.state === 'hello' && !runner.canMove) throw softwareOutdated()

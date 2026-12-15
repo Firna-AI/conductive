@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { WebLinkContext } from '../markdown/web-links'
+import { appAddress, type WebLinkContext } from '../markdown/web-links'
 import { linkHint, linkKey, terminalLink } from './terminalLinks'
 
 /** The app of `npm run dev`, whose origin is a local address. */
 const devApp: WebLinkContext = {
   appOrigin: 'http://127.0.0.1:5173',
-  isAppPage: () => true,
+  appPage: appAddress,
 }
 
 const app: WebLinkContext = {
   appOrigin: 'https://conductive.build',
-  isAppPage: (url) => url.pathname.startsWith('/o/'),
+  appPage: (url) => (url.pathname.startsWith('/o/') ? appAddress(url) : null),
 }
 
 describe('terminalLink', () => {

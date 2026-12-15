@@ -38,11 +38,18 @@ gives the create, read, resume, and activity routes of a workspace to
   sandbox and sessions.
 - Change the repository of a workspace to another repository that its
   sandbox holds, with the same sandbox and sessions.
-- Restart the runner, preview relay, and terminal service of a running workspace after
-  an update check. A member can use [Restart](routes.md#restart). The workspace
-  alarm can also start it for a runner that stays away while a message waits, as
+- Restart the whole cloud computer of a running workspace cold, after an update
+  check, when a member uses [Restart](routes.md#restart). The workspace alarm
+  restarts only the runner, preview relay, and terminal service for a runner that
+  stays away while a message waits, as
   [Automatic restart](../../docs/protocol/restart-the-software.md#automatic-restart) says.
+- Keep the memory of a sandbox at the idle stop on a provider that can keep it, and
+  resume its programs, as [Memory stops](memory-stops.md) says.
 - Give the GitHub CLI the workspace owner's token outside an agent turn.
+
+An accepted [merge queue fix message](../merge-queue/README.md) uses
+[`startAcceptedMessage`](accepted-message-start.ts) to resume a stopped
+computer as the member who queued the work.
 
 ## Integration points
 
@@ -75,6 +82,8 @@ The metadata command does not depend on the current HEAD, and a failed update do
 It leaves both settings unchanged when the new base has no remote-tracking reference.
 An unfinished base move uses [the saved move job](#moved-bases) before startup.
 That startup skips its ordinary metadata command, so it cannot apply an unfinished move before the fetch.
+The [merge queue](../merge-queue/README.md) also uses the saved move for
+an explicit base and uses the owner fetch for a guarded branch sync.
 Try again keeps the saved start and base branches with its new allocation.
 
 The browser create takes optional workspace capabilities.
@@ -108,13 +117,18 @@ and the publication of the events. It also gives the creates and resumes.
 when the next run comes, and when the start sets the provider auto-stop.
 [Turn recovery and the shown state](recovery-and-shown-state.md) gives the
 turn repair from the committed chat and the one writer of the shown state.
+Archive, Continue, and repository change use the prior workspace binding
+to remove its [merge queue entry](../merge-queue/README.md). They give the
+coordinator the member who caused the leave for the base reset.
 
 ### Continue
 
 [Continue](continue.md) gives the admission and reservation of Continue,
-its phases, the staged fetch and the branch move, the publication, the
-masked labels, and the recovery. [Continue routes](continue-routes.md)
-gives its routes, the labels of their replies, and their errors.
+its phases, the publication, the masked labels, the step records, and the
+recovery. [Continue commands](continue-commands.md) gives its local-work
+check, its staged fetch, and its branch move.
+[Continue routes](continue-routes.md) gives its routes, the labels of
+their replies, and their errors.
 [Continue failures](continue-failures.md) gives its failures, recovery, and stop causes.
 [Continue tests](continue-tests.md) gives its tests.
 [The git credential sender](git-credentials.md#continue) gives the grant
@@ -142,7 +156,7 @@ Saved jobs with the earlier named default still publish through the same path.
 
 [Image builds](image-builds.md) describes build sandboxes, the runner version of an image, suspension,
 provider retries, logs, snapshot leases, and refresh timers.
-[Provider switches](provider-switches.md) gives hidden switch builds, member
+[Provider switches](provider-switches.md) gives switch builds, member
 build waits, and the atomic publication of a new account.
 The [software image area](../software-image/README.md) builds the shared
 image that a build of an org without an org image starts from.
@@ -162,11 +176,12 @@ A normal workspace startup bootstraps a missing program in a detached root job.
 Downloads never hold the lock used by runner restarts.
 Activation shares `/run/conductive/bootstrap-activate.lock` with the restart.
 The first activation confirms its installation before it releases that lock.
-Restart applies a complete download in the runner's pre-start step under
-the same lock. It then restarts the relay and ttyd, with no restart of the
-terminal shell server. A terminal restart or support check failure warns
-and keeps Restart successful. The workspace object reads the terminal
-password and support again for the captured sandbox and provider account.
+The software restart of the automatic restart applies a complete download
+in the runner's pre-start step under the same lock. It then restarts the
+relay and ttyd, with no restart of the terminal shell server. A terminal
+restart or support check failure warns and keeps the restart successful.
+The workspace object reads the terminal password and support again for
+the captured sandbox and provider account.
 A failed read keeps its cache. Changed support commits one terminal list
 event with the new value, through the workspace event sequence.
 The release program includes the workspace CLI and MCP server.
@@ -178,15 +193,16 @@ Disk retention starts do not bootstrap or restart the runner.
 
 [`job-steps.ts`](job-steps.ts) holds the D1 statements of the job step
 records that [Step timing](../../docs/protocol/step-timing.md#job-step-records)
-requires: `job_steps` for the steps of builds, refreshes, creates, and
-resumes, and `job_runs` for the runs of a start. Each statement checks its
-org and is safe to repeat. `rememberWorkerVersion` keeps the Worker version
-of the isolate when a workspace object starts, and each row holds it. The
-15-minute cron calls `deleteOldJobRecords`, and `purgeOrgRecords` deletes
-the rows of a purged org.
+requires: `job_steps` for the steps of builds, refreshes, creates,
+resumes, and Continue jobs, and `job_runs` for the runs of a start. Each
+statement checks its org and is safe to repeat. `rememberWorkerVersion`
+keeps the Worker version of the isolate when a workspace object starts,
+and each row holds it. The 15-minute cron calls `deleteOldJobRecords`, and
+`purgeOrgRecords` deletes the rows of a purged org.
 
 - Builds and refreshes: [Step records](image-builds.md#step-records).
 - Starts: [Start step records](workspace-object.md#start-step-records).
+- Continue: [Step records](continue.md#step-records).
 
 ## Settings
 
@@ -219,6 +235,49 @@ The operator saves the stop time of idle sandboxes on the Settings tab, as
 each record and start job stores, the client that each call uses, and the
 [org image of each account](provider-accounts.md#org-images).
 
+The [provider account settings](../sandbox/accounts.ts) set a disk line
+for Boat. [Sandbox variables](sandbox-environment.ts) pass it as
+`CONDUCTIVE_DISK_LINE_BYTES` at create and resume, including the disk
+retention restart of a workspace that is not archived. The Worker drops
+any org value with that name for every account.
+
+The [archive maintenance restart](archive-maintenance.ts) and the
+[deleted-org disk restart](../members/retention.md) resume with no env
+values. So they get no disk line and write no restore marker, as
+[When the line applies](../../docs/protocol/disk-line.md#when-the-line-applies)
+says.
+
+The [command journal](command-intents.ts) uses `/run/conductive-lifecycle`
+for workspace commands. It can still recover existing journals in
+`/tmp/conductive-lifecycle`, which also holds image build journals.
+Before it runs a command, the workspace journal owner empties the output
+files of journals with results older than 30 minutes. It also writes a
+temporary result before the command starts. When the command ends, the
+owner overwrites the allocated bytes and renames the file to publish the
+exit status.
+
+The owner opens a root-owned lease for up to 25 minutes under
+`/run/conductive-disk/leases` and calls `conductive disk hold`. With a disk
+line, the command shares the ext4 root reserve with `user` and releases
+the hold during the lease. If the lease write or command fails, the owner
+uses the mount table to reset that device directly when a disk line is set.
+After it publishes the result, the owner removes the lease and calls
+`conductive disk hold` again. Replays read the saved journal. The disk
+commands are best effort.
+
+If the provider reports a completed restore at readiness, the first
+workspace command writes the restore marker on accounts with a disk line.
+If the restore is still in progress, the start checks it every 5 seconds,
+including while it waits for the runner. It writes the marker when the
+provider reports completion. A valid command lease keeps the hold released.
+The [lifecycle restore watch](workspace-object.md#creates-and-resumes)
+can still mark a restore after startup.
+Disk retention uses its existing provider status checks to mark a completed
+restore.
+
+[Free storage](image-builds.md#free-storage) describes how build reads
+use the full current disk line as the total when the account has a line.
+
 ## Development
 
 Run `npm run test -- worker/lifecycle` from the repository root with Node 24.
@@ -243,7 +302,9 @@ the persisted resource records and the retained computer ledger.
 - [accepted-message-start.ts](accepted-message-start.ts): applies the open resume policy after acceptance for tool messages, late secret notices, and Explain.
 - [software-release.ts](software-release.ts): reads and validates the newest release JSON.
 - [software-bootstrap.ts](software-bootstrap.ts): verifies downloads and serializes first activation with runner restarts.
-- [software-restart.ts](software-restart.ts): checks for updates, restarts the running services, and asks the workspace object to refresh terminal support.
+- [computer-restart.ts](computer-restart.ts): Restart in the header, which checks for updates and queues the start that stops the cloud computer cold and resumes it cold.
+- [software-restart.ts](software-restart.ts): checks for updates, restarts the running services for the automatic restart, and asks the workspace object to refresh terminal support.
+- [memory-resume.ts](memory-resume.ts) and [resume-mode.ts](resume-mode.ts): choose the resume mode, check what a memory resume kept, and make the runner read its settings again.
 - [settings-data.ts](settings-data.ts): reads the skills source and its
   trusted name with the scripts and encrypted org environment.
 - [sandbox-environment.ts](sandbox-environment.ts): supplies both reserved

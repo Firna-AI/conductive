@@ -19,10 +19,16 @@ The composer lists the files of the Files development page after `@`, and
 a press on a file chip notes what the app opens. It lists the skills of
 the `skills` option after `/`, for the agent of the chosen model. The page has no file tab,
 so a press on the chip of a sent attached file also only notes its path.
-The mentions also give a picture reader over the Files development
-fixtures, only while the sandbox runs, as the workspace screen does. So a
-stopped sandbox shows each picture of an answer as its link. The tree also
-holds two screenshots of the context folder, which `dev-pictures.ts`
+The mentions also give a live picture reader over the Files development
+fixtures, only while the sandbox runs, as the workspace screen does. The
+chat reads stored pictures in each state, through `dev-stored.ts`: the two
+screenshots that the fake holds have a stored picture for each message,
+and each picture file that the page uploaded has one by its file ID. So a
+stopped or archived sandbox shows those pictures, a press on them or on
+the chip of an attached image opens the stored picture, and the image
+whose read fails shows its link, or its label in an archived workspace.
+An archived workspace gives the chat no files, as in the app. The tree
+also holds two screenshots of the context folder, which `dev-pictures.ts`
 draws in the browser, and a third screenshot whose read fails. Each read
 of a picture waits 2.5 seconds, as a read over the network does, so the
 box of its label shows first. `public/hero.png` is a PNG fixture of one
@@ -44,7 +50,7 @@ The address chooses the state. The first value of each option is the default:
 
 | Option | Values |
 | --- | --- |
-| `scenario` | `history`, `running`, `steer`, `interrupted`, `failed`, `queued`, `first-turn`, `loss` (left-out output and files, lost events, and a lost turn end), `wake-finished`, `wake-failed`, `wake-stopped`, `wake-other-workspace`, `wake-during-turn` (the wakes of a watch, as the mockups draw them at `app/chat/wakes`) |
+| `scenario` | `history`, `running`, `steer`, `interrupted`, `failed`, `queued`, `first-turn`, `loss` (left-out output and files, lost events, and a lost turn end), `wake-finished`, `wake-failed`, `wake-stopped`, `wake-other-workspace`, `wake-during-turn` (the wakes of a watch, as the mockups draw them at `app/chat/wakes`), `wake-waiting`, `wake-waiting-two`, `wake-waiting-during-turn` (the watches that wait before the wake, as the mockups draw them at `app/chat/wakes/waiting`) |
 | `workspace` | `existing`, `new` (Untitled until its title comes, and it starts) |
 | `state` | `ready`, `working`, `input` (needs input), `unread`, `starting`, `stopped`, `error`, `archived` |
 | `role` | `admin`, `member` |
@@ -67,7 +73,7 @@ The address chooses the state. The first value of each option is the default:
 
 The desktop page keeps the mockup's columns, so the chat column is 718 px wide
 in a 1440 px window. The buttons of the page make the sandbox ready, stop it,
-fail its start, write the title of a workspace with no name, drop the
+fail its start, archive the workspace, write the title of a workspace with no name, drop the
 connection, resend the last event, send two parts out of order, and connect
 the Mac again under a new pairing, whose next read the page then makes. Writes of the page change the fake's state:
 new sessions, rename, close, reopen, messages, steer, Stop, Try again, model
@@ -86,8 +92,10 @@ the sessions on the org login, with the options of
 sends as the member of the `role` option, who also starts each new
 session. A model change opens its session under the ID that
 the chat chose. Stop and the close of a running tab
-record the member of the `role` option as the one who pressed Stop. Stop
-the sandbox ends a running turn with no Stop request. With `app=mac`, the
+record the member of the `role` option as the one who pressed Stop. They
+also drop the watches of the session that wait, as the Worker does, so
+their waiting lines go away. Stop the sandbox ends a running turn with no
+Stop request, so the watches still wait. With `app=mac`, the
 page's Mac acts on each answer: Deny ends the request, and the other choices
 run the command and keep the choice. The bar of a grant shows above the
 header while it runs. Keep until I stop in the bar of the 15 minutes turns
@@ -122,6 +130,8 @@ shows its quote, rule, and line break in the folded work. With
 answer of about 100 KiB. With `answer=tasks`, each part is one line or one
 blank line, and the folded work shows the boxes of the plan in its
 message line, as `app/chat/lists/tasks-work` of the mockups does. With
+`answer=code`, the plan and the answer hold a Rust code block, and the
+answer also holds a code block without a label and inline code. With
 `answer=pictures`, the plan holds a screenshot. So its closed message line
 in the folded work shows the link, and the open line shows the picture.
 

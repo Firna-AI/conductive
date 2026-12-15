@@ -49,7 +49,7 @@ export const filesHtml = defineScreen({
       description:
         'The cloud computer has older software, which cannot show the page. In place of the page, a notice says that the preview needs newer cloud computer software, and asks the member to select Restart in the workspace header. The notice has no button of its own. The header has no Reload and no Open, because no page loads. Source still shows the text of the file.',
       rationale:
-        'Restart in the workspace header downloads the newest software and restarts the agents, as app/restart shows. The workspace shows Starting until the agents are back. When it leaves Starting, the tab opens the preview again by itself, and the page shows. The agent runner also installs a newer release by itself while the workspace is idle. The page then shows at the next show of the tab. A design call of 18 November 2026 chose this, with no new event. The words follow the public guide, which asks to select Restart in the workspace header when Preview asks for newer software.',
+        'Restart in the workspace header downloads the newest software and restarts the cloud computer, as app/restart shows. The workspace shows Starting until the agents are back. When it leaves Starting, the tab opens the preview again by itself, and the page shows. The agent runner also installs a newer release by itself while the workspace is idle. The page then shows at the next show of the tab. A design call of 18 November 2026 chose this, with no new event. The words follow the public guide, which asks to select Restart in the workspace header when Preview asks for newer software.',
       props: { tab: 'html-older-software' },
     },
     {

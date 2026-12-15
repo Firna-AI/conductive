@@ -1,4 +1,5 @@
 import type { AgentLogin } from '../chat/login-kind'
+import type { CodexTokens } from '../codex-auth/tokens'
 
 const requestNames = new Set([
   'accept',
@@ -56,6 +57,11 @@ export function hasClaudeMarkers(headers: Headers): boolean {
       .split(',')
       .some((value) => value.trim() === 'claude-code-20250219')
   )
+}
+
+export function setCodexAccountHeaders(headers: Headers, tokens: CodexTokens) {
+  headers.set('authorization', `Bearer ${tokens.accessToken}`)
+  headers.set('chatgpt-account-id', tokens.accountId)
 }
 
 export function upstreamHeaders(headers: Headers, login: AgentLogin): Headers {

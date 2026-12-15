@@ -1,4 +1,5 @@
 import type { Workspace } from './generated/Workspace'
+import type { WorkspaceListRepository } from './generated/WorkspaceListRepository'
 
 import type { UserMessage } from './generated/UserMessage'
 import type { WorkspaceStart } from './generated/WorkspaceStart'
@@ -6,6 +7,7 @@ import { orgPath } from './api'
 
 import type { SendMessageRequest } from './messages'
 import type { WorkspaceCapabilities } from './secrets'
+import type { WorkspaceSeed } from './workspace-state-read'
 
 export const WORKSPACE_RESTORE_MS = 14 * 24 * 60 * 60 * 1_000
 
@@ -59,9 +61,11 @@ export interface WorkspaceResponse {
 export interface OrderedWorkspaceResponse extends WorkspaceResponse {
   /** The workspace event sequence when this read or resume reply was made. */
   eventNumber: number
+  seed?: WorkspaceSeed
 }
 export interface WorkspacesResponse {
   workspaces: readonly Workspace[]
+  repositories?: readonly WorkspaceListRepository[]
 }
 export interface CreateWorkspaceRequest {
   repositoryId: string

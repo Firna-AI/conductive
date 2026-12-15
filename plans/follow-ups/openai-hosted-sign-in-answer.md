@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Post-merge task.
 - **Added:** 2026-11-11, from the open option D of decision 170 on branch `calummoore/openai-subscription-token-support` (pull request #177). The user parked it on 11 November 2026, while in contact with OpenAI.
-- **Location:** `docs/protocol/tokens-and-secrets.md:136-138` and `src/marketing/terms-org.ts:52-53`.
+- **Location:** `docs/protocol/tokens-and-secrets.md:143-145` and `src/marketing/terms-org.ts:52-53`.
 - **Reason:** the answer comes from OpenAI, and only the user is in contact with OpenAI.
 
 - **Terms:**

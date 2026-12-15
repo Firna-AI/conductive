@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Viewport } from '@mokly/mokly'
 import type { ListeningPort } from '../../../../src/shared/generated/ListeningPort'
 import type { PreviewServices } from '../components/tools/PortPreview'
-import type { ServiceEntry } from '../components/tools/serviceCopy'
+import type { ServiceEntry } from '../../../../src/ui/components/tools/serviceCopy'
 import {
   ServiceLogView,
   type ServiceLogRead,
@@ -24,6 +24,7 @@ import {
 } from '../fixtures/previews'
 import {
   endedServices,
+  keptServices,
   memoryLog,
   memoryService,
   memoryServices,
@@ -51,6 +52,7 @@ const lists: Readonly<Record<ListState, readonly ServiceEntry[]>> = {
   // A first read that failed shows no row, so no port leaves Servers.
   'load-failed': [],
   running: runningServices,
+  kept: keptServices,
   ended: endedServices,
   memory: memoryServices,
   ports: severalPortsServices,

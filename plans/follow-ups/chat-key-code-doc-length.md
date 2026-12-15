@@ -1,0 +1,32 @@
+# The chat key code guide passes 300 lines
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from review round 1 of branch `calummoore/sub-agent-no-activity-8j1p`, finding 65. That branch split the chat and automations catalogue page, which it took past 300 lines, and left this guide for later.
+- **Location:** `src/chat/key-code.md` (341 lines). `src/chat/text-key-code.md`, the linked guide of an earlier split. The section "Key code" at `src/chat/README.md:195`, whose paragraph at lines 197-205 says what `key-code.md` covers.
+- **Reason:** The guide passed 300 lines on `origin/main`, with 331 lines, so its split moves entries that the change that found it does not need.
+
+- **Terms:**
+  - **Key code guide:** a Markdown page that names the files, the types, and the functions of an area that a reader opens first, with one entry for each.
+- **Background:**
+  - The always-on rules keep files near 200 lines and split a file that passes 300. The lint checks only JavaScript, TypeScript, and Astro files, so it does not report Markdown.
+  - `src/chat/key-code.md` is one list of entries, with paths relative to `src/chat/`. It covers the controller and its state, the tab row, the composer with its message field and its drop of files, the attached files, the workspace list of the chips, the transcript and its shared parts, the stream, the transcript copy, the chat routes, the Mac commands, and the development page.
+  - It had 331 lines on `origin/main` at `626662a4a`. The sub-agent progress change added the entry of `components/CallProgress.tsx` and longer entries for the tool group and the clock, and took it to 341.
+  - An earlier split moved the links, the chips, the mentions, the pictures, and the Markdown of chat text to `src/chat/text-key-code.md`. That guide starts with a sentence that links back to `key-code.md`, and `key-code.md` links it with one entry at line 100.
+  - The section "Key code" of `src/chat/README.md` says what `key-code.md` covers, and names `text-key-code.md`.
+  - Four follow-up items name `src/chat/key-code.md` or its entry of `components/reading-place.ts`, which a split can move. **Related** names them.
+- **Problem:** `src/chat/key-code.md` has 341 lines, past the 300-line limit.
+- **Impact if no action:** Readers scan one long list for an entry, and each new part of the chat makes it longer.
+- **Root question:** How does the chat key code stay near the length target, with each entry easy to find?
+- **Options:**
+  - **A.** Move one cohesive group of entries to a new linked guide, as `text-key-code.md` did. An example is the transcript, its items, the progress line, and the transcript copy, in a new `src/chat/transcript-key-code.md`. Link it from `key-code.md` with one entry. Update the section "Key code" of `src/chat/README.md`, and each follow-up item that names a moved entry. Effort: Small.
+  - **B.** Shorten the entries in place. It may not reach the limit, and it can drop facts. Effort: Small.
+  - **C.** Add Markdown files to the length check of the lint, as option D of `plans/follow-ups/runner-readme-length.md` records. It is a new lint, so it needs the user's approval. It finds a long file but splits none. Effort: Large.
+- **Left out:** Change nothing, because the length rule stays in force.
+- **Wider fix:** C, a detection fix for the class. It is blocked, because a new lint needs the user's approval, so it does not block A.
+- **Previous examples:** `src/chat/text-key-code.md`, the earlier split of the same guide. `plans/follow-ups/split-long-workspace-guides.md` and `plans/follow-ups/shorten-existing-guides.md` record other developer guides past the same limit.
+- **Related:**
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, `plans/follow-ups/chat-picture-guide-restates-place-rule.md`, `plans/follow-ups/chat-place-search-starts-inside-part.md`, and `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same file. Each names `src/chat/key-code.md` or its entry of `components/reading-place.ts`. A split that moves that entry updates them, and a fix of one of them edits the entry where it then stands.
+  - `plans/follow-ups/runner-readme-length.md`, the same length rule. Its option D, a length check for Markdown files, is option C here.
+- **Recommendation:** A. A linked guide by topic reaches the limit, as the text key code guide did. C best protects the codebase, but it needs the user's approval.
+- **Action:** fix after merge, apply A, because the guide passed the limit on `origin/main`, and the split moves entries that the change that found it does not need.

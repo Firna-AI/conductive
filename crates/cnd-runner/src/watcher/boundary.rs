@@ -1,4 +1,4 @@
-//! Injectable watch events and restore-marker checks.
+//! Injectable watch events, folder retries, and restore-marker checks.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -15,6 +15,17 @@ pub trait RepositoryWatch: Send + Sync {
     async fn changed(&self) -> Result<()>;
     /// Close the watch and unblock a pending wait.
     async fn close(&self);
+    /// Report whether a folder waits for its watch, because the watch could not read it.
+    /// A watch that never skips a folder keeps this default.
+    fn skipped(&self) -> bool {
+        false
+    }
+    /// Walk each skipped folder again on the calling task.
+    /// Return true when at least one of them got its watch back.
+    /// An error other than a denied or a vanished folder fails the whole watch.
+    fn retry(&self) -> Result<bool> {
+        Ok(false)
+    }
 }
 
 /// Filesystem and time boundary for restore handling and scheduled reports.

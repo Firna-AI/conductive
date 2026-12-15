@@ -22,10 +22,12 @@ says.
 - One software image belongs to each version of the app's own software. A
   change of any install step of that software makes a new version.
 - The software image lives in the `boat` account. An org on another
-  account, such as `e2b`, has none. Its first build starts from the base
-  image of its own account, as for a missing software image below
-  (e2b decision 222). Reason: a saved snapshot starts sandboxes only in its
-  own provider account.
+  account, such as `e2b` or `instabox`, has none. Its first build starts
+  from the base image of its own account, as for a missing software image
+  below (e2b decision 222). Reason: a saved snapshot starts sandboxes only
+  in its own provider account.
+- The base image of each account is the one that
+  [Base image](base-image.md) states.
 - A build of an org without an org image starts from the ready software
   image of the current version. It copies the repositories, installs the
   newest release, then runs the install script. A later build and a

@@ -13,6 +13,7 @@ it('writes the current environment on create and resume with fresh envd credenti
     'sandbox-one',
     { WORKSPACE_TOKEN: 'new-workspace-token', QUOTED: "a'b\nline" },
     900,
+    'cold',
   )
   expect(server.envd.environmentContents).toEqual([
     expect.stringContaining('workspace-secret'),
@@ -98,7 +99,7 @@ it('starts the root-only loopback relay within the same ten-second helper deadli
 it('does not wake a paused sandbox to return a private port', async () => {
   const { client, server } = fixture()
   await client.create(createInput)
-  await client.stop('sandbox-one')
+  await client.stop('sandbox-one', 'cold')
   await expect(
     client.privatePort('sandbox-one', 3000, 'network'),
   ).rejects.toMatchObject({ kind: 'conflict', status: 409 })
@@ -112,7 +113,7 @@ it('does not wake a paused sandbox to return a private port', async () => {
 it('returns a paused create replay without env bootstrap and still permits cleanup', async () => {
   const { client, server } = fixture()
   await client.create(createInput)
-  await client.stop('sandbox-one')
+  await client.stop('sandbox-one', 'cold')
   const before = server.requests.length
   const writes = server.envd.environmentContents.length
   await expect(client.create(createInput)).resolves.toEqual({

@@ -151,6 +151,8 @@ export function startWorkspace(
     branch,
     choice: first.choice,
     state: 'starting',
+    // The first message waits for the start, as the Worker reads it.
+    messageWaiting: true,
     github: null,
     createdAt: at,
     updatedAt: at,
@@ -162,7 +164,10 @@ export function startWorkspace(
   const plan = createPlan(org.org.name, repository, branch)
   const begun = fails
     ? failFirstStart(backend, org, id, plan)
-    : { start: runStart(backend, org, id, 'create', plan), error: null }
+    : {
+        start: runStart(backend, org, id, { kind: 'create' }, plan),
+        error: null,
+      }
   const sessionId = backend.newId()
   const attachments = first.attachmentIds.flatMap(
     (attachmentId) => backend.state.attachments.get(attachmentId) ?? [],

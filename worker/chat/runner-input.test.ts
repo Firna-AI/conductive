@@ -16,6 +16,12 @@ const tool = {
     state: 'done',
   },
 }
+const progress = {
+  steps: 14,
+  activity: 'Reading src/app.ts',
+  startedAt: 1_730_000_000_000,
+  endedAt: null,
+}
 const completed = {
   ...context,
   type: 'turn.completed',
@@ -180,9 +186,17 @@ it('keeps only a true file server announcement and warns without its invalid val
   }
 })
 
-it('preserves omission counts and a known optional turn end reason in runner chat events', () => {
+it('preserves omission counts, tool progress, and a known optional turn end reason in runner chat events', () => {
   for (const event of [
     tool,
+    { ...tool, tool: { ...tool.tool, state: 'running', progress } },
+    {
+      ...tool,
+      tool: {
+        ...tool.tool,
+        progress: { ...progress, activity: null, endedAt: 1_730_001_648_000 },
+      },
+    },
     completed,
     { ...completed, endReason: 'background_work_limit' },
   ]) {

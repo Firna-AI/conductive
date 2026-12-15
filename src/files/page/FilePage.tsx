@@ -3,7 +3,7 @@ import type { MarkedLines } from '../code/CodeView'
 import type { FilesClient } from '../api/files-client'
 import { labelName, pageLabel, tabHidesSecret } from '../model/file-labels'
 import type { WorkspaceFiles } from '../model/files-store'
-import { splitLines } from '../model/file-text'
+import { fileText, splitLines } from '../model/file-text'
 import type { FileTab, FilesLayout, FilesNavigation } from '../navigation'
 import { isMarkdown, showsAsPage } from '../code/file-kind'
 import { useFilesSnapshot } from '../panel/FilesPanel'
@@ -12,7 +12,7 @@ import { LoadingFile, ReadError } from '../ui/FileStates'
 import { LayoutRoot } from '../ui/layout'
 import type { FileActionTargets } from './file-actions'
 import { FileContent } from './FileBody'
-import { fileView } from './file-view'
+import { fileView, isDrawing } from './file-view'
 import type { HtmlPreview } from './html-preview'
 import { HtmlPageActions, HtmlPageBody } from './HtmlPagePreview'
 import { PageHeader } from './PageHeader'
@@ -24,7 +24,8 @@ import styles from './FilePage.module.css'
 const readFile = (client: FilesClient, path: string, signal: AbortSignal) =>
   client.readFile(path, signal)
 
-function lineCount(lines: number): string {
+/** The line count of a text in the header of a page, such as "24 lines". */
+export function lineCount(lines: number): string {
   return `${lines} ${lines === 1 ? 'line' : 'lines'}`
 }
 
@@ -33,12 +34,14 @@ function lineCount(lines: number): string {
  * of the Files tab on a phone, with a way back to All files. Markdown
  * shows rendered, and an HTML file shows its page in a frame, each with a
  * switch to its source. Other text shows with line numbers. An image file
- * shows as a picture, by its name. The page reads the file again when an
+ * shows as a picture, by its name. An SVG file shows as a picture too, with
+ * the switch to its source. The page reads the file again when an
  * event changes it.
  *
  * The view and the line count use the view text. Copy takes the original
  * text, with each byte order mark, and is off for a picture and for each
- * other file that is not text. Download reads the file with the same
+ * other file that is not text. An SVG file is text, so Copy gives its text
+ * also while it shows as a picture. Download reads the file with the same
  * limit as the page, so the page offers it only after a read that fits.
  * The header and the picture show the label of the path, and each read,
  * view, Copy, and Download uses the real path.
@@ -90,12 +93,19 @@ export function FilePage(props: {
     props.htmlPreview !== undefined &&
     showsAsPage(tab.path) &&
     !tabHidesSecret(tab.path, label)
-  const rendered = (markdown || html) && tab.mode === 'preview'
-  const view = useMemo(
-    () => (reply ? fileView(tab.path, reply) : null),
-    [tab.path, reply],
+  const svg = isDrawing(tab.path)
+  const rendered = (markdown || html || svg) && tab.mode === 'preview'
+  const source = useMemo(
+    () => (svg && reply ? fileText(reply) : null),
+    [svg, reply],
   )
-  const text = view?.kind === 'text' ? view : null
+  const view = useMemo(() => {
+    if (!reply) return null
+    if (source && tab.mode === 'source') return source
+    return fileView(tab.path, reply)
+  }, [tab.path, tab.mode, reply, source])
+  const text =
+    view?.kind === 'text' ? view : source?.kind === 'text' ? source : null
   const shownAsCode = text !== null && !rendered
   const download =
     state?.status === 'ready' && !placeholder ? actions.download : undefined
@@ -126,6 +136,7 @@ export function FilePage(props: {
         name={labelName(label)}
         onDownload={download}
         path={tab.path}
+        sourceShows={source?.kind === 'text'}
         view={view}
       />
     )
@@ -157,7 +168,7 @@ export function FilePage(props: {
         path={tab.path}
         status={actions.status}
         viewSwitch={
-          markdown || html ? (
+          markdown || html || svg ? (
             <ViewSwitch
               mode={tab.mode}
               onChange={(mode) =>

@@ -31,7 +31,7 @@ export const runLinks = defineComponent({
   title: 'Run links',
   description:
     'The line under the header of a run workspace, which links to its automation and to the pull request that started the run. A long automation name gives up its room first, and the number of the pull request always shows. Its own page shows a run of Review pull requests for #482.',
-  relatedDocs: ['docs/mockups/catalogue-chat-and-automations.md'],
+  relatedDocs: ['docs/mockups/catalogue-automations.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

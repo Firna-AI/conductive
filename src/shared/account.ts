@@ -13,6 +13,7 @@ export interface SessionResponse {
 export const ACCOUNT_PATHS = {
   account: '/api/account',
   defaultModel: '/api/account/default-model',
+  mergeQueueModel: '/api/account/merge-queue-model',
   favourites: '/api/account/favourites',
   newWorkspaceView: '/api/account/new-workspace-view',
   shortcuts: '/api/account/shortcuts',
@@ -166,6 +167,12 @@ export interface AccountResponse {
   user: User
   operator: boolean
   defaultChoice: AgentChoice
+  /**
+   * The saved merge queue model of the person, or null without one. A
+   * restack turn then takes `defaultChoice`. Older account replies omit
+   * this field, which reads as null.
+   */
+  mergeQueueChoice?: AgentChoice | null
   favourites: readonly AgentChoice[]
   newWorkspaceView: NewWorkspaceView
   shortcuts: ShortcutPreferences
@@ -200,6 +207,11 @@ export interface SetDefaultModelRequest {
   choice: AgentChoice
 }
 export type SetDefaultModelResponse = SetDefaultModelRequest
+/** A choice saves the merge queue model, and null clears it. */
+export interface SetMergeQueueModelRequest {
+  choice: AgentChoice | null
+}
+export type SetMergeQueueModelResponse = SetMergeQueueModelRequest
 export interface SetFavouritesRequest {
   favourites: readonly AgentChoice[]
 }

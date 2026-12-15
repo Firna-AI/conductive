@@ -8,6 +8,7 @@ import { tokenWorkspace } from './queries'
 import { record } from './inputs'
 import { sessionGate } from '../security/gate'
 import { attachmentRoute } from './attachment-routes'
+import { chatPictureRoute } from './picture-route'
 import { recordUserActivity } from '../data/user-activity'
 
 /** A chat message that the person sends, or sends again after a failure. */
@@ -46,6 +47,8 @@ export async function routeChat(
     dependencies.randomToken,
   )
   if (attachment) return attachment
+  const picture = await chatPictureRoute(request, env, now)
+  if (picture) return picture
   const path = new URL(request.url).pathname
   const match = path.match(
     /^\/api\/orgs\/([^/]+)\/workspaces\/([^/]+)\/(?:events|history|sessions(?:\/.*)?|secret-requests(?:\/[^/]+\/answer)?|secret-values\/[^/]+)$/,

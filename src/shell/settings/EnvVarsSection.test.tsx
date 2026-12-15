@@ -138,6 +138,7 @@ describe('the environment variables of the cloud computer', () => {
       'Install software',
       'Startup script',
       'Repository',
+      'Rules file',
     ])
     click(byRole('button', 'Add variable', view))
     expect({
@@ -238,6 +239,7 @@ describe('the environment variables of the cloud computer', () => {
         'Name',
         'Value',
         'Repository',
+        'Rules file',
       ],
       // The Secret switch of each row and of the new variable, and the
       // trust switch of the Skills section.

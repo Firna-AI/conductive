@@ -1,0 +1,38 @@
+# A reconnecting runner cancels a waiting Restart
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-09, from branch `calummoore/instabox-sandbox-provider-2bkv`, finding 343 of round 2 of its review.
+- **Location:** `worker/lifecycle/computer-restart.ts:51-64` (the route steps of Restart), `worker/lifecycle/durable-restart.ts:66-87` (`computerRestartLifecycle`) and `:102-111` (`awaitsComputerRestart`), `worker/lifecycle/durable-start.ts:74-106` (`readyLifecycle`), `worker/lifecycle/start-admission.ts:47` (the queue refuses a Restart start that no longer waits), `worker/lifecycle/runner-lifecycle.ts:31-33` (the step "Starting the agent" of a ready event).
+- **Reason:** The race needs a runner that connects again in a window of up to 60 seconds, and a second press of Restart works.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **Restart:** The control in the workspace header. It stops the whole cloud computer cold and starts it again, as instabox decision 10 A, which Cal chose on 8 December 2026, says.
+  - **Waiting Restart:** The time from the confirmation of a Restart until the start queue of the workspace admits its start. It lasts as long as the update check, at most 60 seconds.
+  - **Ready event:** The `runner.ready` event that the runner sends on each connection after its first reports.
+- **Background:**
+  - The Restart route first runs the step `computer`. `computerRestartLifecycle` sets the state Starting, sets `softwareRestartAt`, and saves a fresh start record with the step "Ending every program".
+  - The route then runs the update check in the sandbox, with a limit of 60 seconds. Then it asks the start queue to admit the start with `restart: 'stop'`.
+  - The queue admits that start only while `awaitsComputerRestart` holds: the state is Starting, `softwareRestartAt` is set, and the start record has the stop step. Otherwise the route runs the step `fail` and answers 409 `workspace_not_running`.
+  - A runner can connect again during the update check. An install at idle restarts the runner, and the runner checks for such an install every 60 seconds. A dropped connection also reconnects.
+  - At its ready event, `runner-lifecycle.ts` adds the step "Starting the agent" as completed, and `readyLifecycle` clears `softwareRestartAt`.
+- **Problem:** A ready event during a waiting Restart clears `softwareRestartAt`, so the queue refuses the start. The route answers 409, and the cloud computer does not restart. A scratch run of the real functions on 9 December 2026 showed the refusal. The start record also gets the step "Starting the agent" before "Ending every program" ends.
+- **Impact if no action:** In rare cases, a member who confirms Restart gets a refusal and must press Restart again.
+- **Root question:** How does a Restart keep its place from the confirmation until its start is admitted, whatever the runner does in that time?
+- **Options:**
+  - **A.** `computerRestartLifecycle` sets `startupPrepared` to false. Today `restartingLifecycle` keeps `startupPrepared` from the earlier start, so `readyLifecycle` sets Ready or Working at once (`durable-start.ts:90-96`). `readyLifecycle` then keeps `softwareRestartAt` and Starting while `awaitsComputerRestart` holds. The ready event adds no step "Starting the agent" to the start record of a waiting Restart. Add a test with a ready event between the step `computer` and the queue, which asserts the admission and the order of the steps. Effort: Small.
+  - **B.** On a refusal, the route runs the step `computer` again once and asks the queue again. A second reconnect in the window still refuses. Effort: Small.
+  - **C.** Run the update check before the step `computer`. The ready event then cannot land between the two steps. This changes the requirement that the header shows Starting from the confirmation of Restart, in `docs/protocol/restart-the-software.md`, so the user must choose it. Effort: Small.
+  - **D.** Give the waiting Restart a lifecycle field of its own, which only the Restart route sets and clears. No runner event or other lifecycle change then clears it. Add the same test as A. Effort: Medium.
+- **Left out:** Change nothing, because a confirmed Restart must restart the cloud computer, and the refusal gives no reason that the member can act on.
+- **Wider fix:** D, because a field of its own keeps every later lifecycle change from clearing the wait by accident.
+- **Previous examples:** `requiresFreshRunnerReady` in `worker/lifecycle/durable-restart.ts` keeps a saved ready flag from ending an automatic restart early. `plans/follow-ups/runner-readiness-per-process.md` records the wider class of a runner event that ends a restart too early.
+- **Related:**
+  - `plans/follow-ups/runner-readiness-per-process.md`: the same code, `readyLifecycle`. No options conflict. Make the second change on top of the first.
+  - `plans/follow-ups/remove-earlier-worker-restart-steps.md`: the same code, the steps of the Restart route in `worker/lifecycle/software-restart.ts` and `worker/workspace.ts`. Make the second change on top of the first.
+  - `plans/follow-ups/failed-restart-error-hidden-by-turn-end.md`: the same code, the step `fail` of the Restart route. No options conflict.
+  - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same class in `worker/lifecycle/computer-restart.ts`, a runner event in the window of a restart. One rule for runner events during a restart can serve both items.
+  - `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same code, `failedRestartLifecycle` and the step `fail`. No options conflict.
+- **Recommendation:** A. It closes the window with a small change and a test, and it keeps the requirement. D best protects the codebase.
+- **Action:** fix after merge, apply A, because the race is rare and a second press of Restart works.

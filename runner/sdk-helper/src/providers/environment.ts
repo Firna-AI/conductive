@@ -46,6 +46,8 @@ export function providerEnvironment(
   env[TOOL_ENV.machineOrigin] = tools.machineOrigin
   env[TOOL_ENV.workspaceToken] = tools.workspaceToken
   env[TOOL_ENV.turnId] = tools.turnId
+  if (tools.imageTool === true) env[TOOL_ENV.imageTool] = '1'
+  else delete env[TOOL_ENV.imageTool]
   if (author) Object.assign(env, commitAuthorEnvironment(author))
   return env
 }

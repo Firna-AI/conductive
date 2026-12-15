@@ -3,40 +3,30 @@ import {
   TOOL_ENV,
 } from '../../../../src/shared/agent-tools'
 
+import type { ProviderEvent } from '../generated/ProviderEvent'
 import { object, string } from '../parse'
 import { codexBinary } from './binaries'
+import { CodexAgents, otherThread } from './codex-agents'
 import { codexInput } from './codex-input'
-import { writeCodexCredentials } from './codex-credentials'
+import {
+  codexStorageHome,
+  prepareCodexSessionHome,
+  writeCodexCredentials,
+} from './codex-credentials'
 import { codexNotification } from './codex-events'
 import { codexStdioServer } from './codex-mcp'
 import { checkCodexGateway, codexSettings } from './codex-settings'
-import { prepareCodexSkills } from './codex-skills'
+import { prepareCodexRules, prepareCodexSkills } from './codex-skills'
 import { openCodexThread } from './codex-thread'
 import { readComputerServer } from './computer-mcp'
 import { prepareProviderHome } from './environment'
 import { failureCause } from './failure'
 import { ProviderLifetime } from './lifetime'
+import { InputReceipts } from './input-receipts'
 import { startProcess, type StartProcess } from './process'
 import { JsonRpc } from './rpc'
-import { noSkills, type SkillSource } from './skill-input'
+import { noSkills, withOrgSkillPaths, type SkillSource } from './skill-input'
 import type { ProviderFactory } from './types'
-
-/**
- * Codex runs each subagent in its own thread, and the App Server sends the
- * notifications of every thread. Only the conversation thread belongs to
- * this session. So a subagent's turn never replaces the active turn, ends
- * the session's turn, or adds an answer to the chat.
- */
-function otherThread(params: unknown, threadId: string | null): boolean {
-  return (
-    threadId !== null &&
-    typeof params === 'object' &&
-    params !== null &&
-    'threadId' in params &&
-    typeof params.threadId === 'string' &&
-    params.threadId !== threadId
-  )
-}
 
 /** `skills` gives the current Codex list at each send, also during a turn. */
 export function createCodexFactory(
@@ -61,31 +51,48 @@ export function createCodexFactory(
             options.credential.token,
             options.credential.account,
           )
-        : Promise.resolve(null)
-    lifetime.registerCleanup(() =>
-      preparation.then(
-        (value) => value?.remove(),
-        () => {},
-      ),
-    )
+        : null
+    if (preparation)
+      lifetime.registerCleanup(() =>
+        preparation.then(
+          (credential) => credential.remove(),
+          () => {},
+        ),
+      )
     const settings = codexSettings(options)
+    let sessionHome: string
     try {
-      const credential = await preparation
-      if (credential) settings.env.CODEX_HOME = credential.directory
+      sessionHome = preparation
+        ? (await preparation).directory
+        : await prepareCodexSessionHome(options.home, options.sessionId)
+      settings.env.CODEX_HOME = sessionHome
+      if (!settings.tokenMode)
+        settings.env.CODEX_SQLITE_HOME = codexStorageHome(options.home)
       options.signal?.throwIfAborted()
     } catch (error) {
       await lifetime.close()
       throw error
     }
     const orgSkills = await prepareCodexSkills(options, lifetime)
+    const inputs = withOrgSkillPaths(skills, options.home, orgSkills.inputs)
     let threadId: string | null = null
     let activeTurn: string | null = null
     let userIds: string[] = []
+    const receipts = new InputReceipts(options.event, 'input')
+    const agents = new CodexAgents((tool) =>
+      receipts.emit({ type: 'tool', tool }),
+    )
+    /** A result or a failure ends the turn, so each subagent line ends first. */
+    const emit = (event: ProviderEvent) => {
+      if (event.type === 'result' || event.type === 'failed') agents.stop()
+      receipts.emit(event)
+    }
     let choice = options.choice
     let activeChoice = choice
     let closed = false
     let rpc: JsonRpc
     try {
+      await prepareCodexRules(options, sessionHome)
       options.signal?.throwIfAborted()
       const args = [
         codexBinary(),
@@ -98,6 +105,8 @@ export function createCodexFactory(
         ...codexStdioServer('conductive', WORKSPACE_TOOLS_MCP),
         '-c',
         `mcp_servers.conductive.env_vars=${JSON.stringify(Object.values(TOOL_ENV))}`,
+        '-c',
+        'mcp_servers.conductive.tool_timeout_sec=600',
         ...(computer ? codexStdioServer('computer', computer) : []),
       ]
       rpc = new JsonRpc(
@@ -110,23 +119,35 @@ export function createCodexFactory(
           lifetime,
         }),
         (method, params) => {
-          if (otherThread(params, threadId)) return
+          if (otherThread(params, threadId)) {
+            agents.child(method, params)
+            return
+          }
           if (method === 'turn/started')
             activeTurn = string(object(object(params).turn).id)
-          codexNotification(method, params, userIds, options.event)
+          if (method === 'item/completed') {
+            const item = object(object(params).item)
+            if (
+              item.type === 'userMessage' &&
+              typeof item.clientId === 'string'
+            )
+              receipts.read([item.clientId])
+          }
+          agents.item(method, params)
+          codexNotification(method, params, userIds, emit)
           if (method === 'turn/completed') activeTurn = null
         },
         () => {
           void lifetime.close().then(
             () => {
               if (!closed)
-                options.event({
+                emit({
                   type: 'failed',
                   code: 'agent_exited',
                   message: 'The agent process ended.',
                 })
             },
-            (error: unknown) => options.event(failureCause(error)),
+            (error: unknown) => emit(failureCause(error)),
           )
         },
       )
@@ -139,12 +160,13 @@ export function createCodexFactory(
       closed = true
       activeTurn = null
       userIds = []
+      agents.close()
       options.signal?.removeEventListener('abort', abort)
       closing ??= rpc.close().finally(() => lifetime.close())
       return closing
     }
     const abort = () => {
-      void close().catch((error: unknown) => options.event(failureCause(error)))
+      void close().catch((error: unknown) => receipts.emit(failureCause(error)))
     }
     options.signal?.addEventListener('abort', abort, { once: true })
     if (options.signal?.aborted) abort()
@@ -182,30 +204,34 @@ export function createCodexFactory(
       options.event({ type: 'conversation', id: thread })
       return {
         send: async (command) => {
+          if (command.type === 'notice' && !activeTurn) return
+          if (!activeTurn) receipts.reset()
+          const inputId = receipts.add(command)
           if (activeTurn) {
             const before = [...userIds]
-            userIds.push(command.message.id)
+            if (command.type !== 'notice') userIds.push(inputId)
             try {
               await rpc.request('turn/steer', {
                 threadId: thread,
                 expectedTurnId: activeTurn,
-                clientUserMessageId: command.message.id,
-                input: codexInput(command, skills, options),
+                clientUserMessageId: inputId,
+                input: codexInput(command, inputs, options),
               })
             } catch (error) {
               userIds = before
+              receipts.discard(inputId)
               throw error
             }
           } else {
-            userIds = [command.message.id]
+            userIds = [inputId]
             activeChoice = choice
             if (choice.fast)
               options.event({ type: 'speed', speed: { state: 'fast' } })
             const result = object(
               await rpc.request('turn/start', {
                 threadId: thread,
-                input: codexInput(command, skills, options),
-                clientUserMessageId: command.message.id,
+                input: codexInput(command, inputs, options),
+                clientUserMessageId: inputId,
                 model: choice.model,
                 effort: choice.effort === 'none' ? 'none' : choice.effort,
                 serviceTierForTurn: choice.fast ? 'priority' : 'default',

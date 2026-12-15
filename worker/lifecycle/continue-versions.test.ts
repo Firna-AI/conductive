@@ -5,7 +5,6 @@ import { HEAD_SHA, repositoryPull } from '../github/fake-pull'
 import { createHarness, type TestHarness } from '../test-support/harness'
 import { storeContinuedBranch } from './continue-data'
 import { continueFixture } from './continue.test-support'
-import { continueJobKey, type ContinueJob } from './continue-types'
 
 let harness: TestHarness
 beforeAll(async () => {
@@ -47,12 +46,9 @@ it('gives each Continue the next version of the workspace name once', async () =
     f.inspectBranch(expectedBranch)
     const pending = await f.start({ expectedBranch })
     if (pending.state !== 'pending') throw new Error('Expected Continue.')
+    const job = await f.advanceTo('publish')
     await f.finish()
     expect((await f.result(pending.continueId)).state).toBe('continued')
-    const job = await f.storage.get<ContinueJob>(
-      continueJobKey(pending.continueId),
-    )
-    if (!job) throw new Error('Expected the saved Continue job.')
     return job
   }
 

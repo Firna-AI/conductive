@@ -8,11 +8,14 @@ use crate::cli::Cli;
 
 mod cli;
 mod command;
+mod disk_command;
 mod error;
 mod release;
+mod resume_command;
 mod runner_command;
 mod runner_round;
 mod runner_services;
+mod runner_socket;
 mod runner_start;
 mod sandbox_command;
 mod service_command;

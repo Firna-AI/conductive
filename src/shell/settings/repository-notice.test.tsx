@@ -18,7 +18,7 @@ import {
 } from '../../test-support/mount'
 import { click, mountScreen, settle } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
-import { OrgSettingsScreen } from './OrgSettingsScreen'
+import { OrgTabContent } from './OrgTabContent'
 import { buildOf, changed, imageBuilds, noticesOf } from './test-builds'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
@@ -35,9 +35,7 @@ async function signedIn(server: FakeApiServer, delay = new ManualDelay()) {
   const boot = app.boot.get()
   const acme = app.orgs.get().find((item) => item.id === org)
   if (boot.state !== 'ready' || !acme) throw new Error('The app did not start.')
-  const tab = (
-    <OrgSettingsScreen org={acme} tab="repositories" user={boot.user} />
-  )
+  const tab = <OrgTabContent org={acme} tab="repositories" user={boot.user} />
   return { app, tab }
 }
 
@@ -70,6 +68,10 @@ describe('the repository notice on the Repositories tab of an admin', () => {
       refresh: await adminNotices(
         imageBuilds([refresh], { ...added, ...removed }),
       ),
+      // A switch build takes no saved changes, so it adds no repository.
+      switchBuild: await adminNotices(
+        imageBuilds([{ ...running, takesSavedChanges: false }], added),
+      ),
       none: await adminNotices(imageBuilds([running])),
     }
     const notice = { danger: false, spinner: false }
@@ -84,7 +86,7 @@ describe('the repository notice on the Repositories tab of an admin', () => {
       ],
       failed: [
         {
-          text: 'acme/admin-dashboard is ready after a build succeeds The last build failed. Try again',
+          text: 'The last build failed acme/admin-dashboard is ready after a build succeeds. Try again',
           ...notice,
           danger: true,
           buttons: ['Try again'],
@@ -109,6 +111,13 @@ describe('the repository notice on the Repositories tab of an admin', () => {
           text: 'acme/admin-dashboard is ready after the next build acme/marketing-site leaves at the same build. Build computer',
           ...notice,
           buttons: ['Build computer'],
+        },
+      ],
+      switchBuild: [
+        {
+          text: 'acme/admin-dashboard is ready after the next build Build computer',
+          ...notice,
+          buttons: ['Build computer (off)'],
         },
       ],
       none: [],
@@ -197,7 +206,7 @@ describe('the repository notice on the Repositories tab of an admin', () => {
       buttons: view.querySelectorAll('button').length,
     }).toEqual({
       text: expect.stringContaining(
-        'Only an admin can change them. acme/admin-dashboard is ready after a build succeeds The last build failed. An admin can try it again.',
+        'Only an admin can change them. The last build failed acme/admin-dashboard is ready after a build succeeds. An admin can try it again.',
       ) as unknown,
       buttons: 0,
     })

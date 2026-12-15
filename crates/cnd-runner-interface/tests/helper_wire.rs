@@ -31,7 +31,7 @@ fn requests_keep_the_helper_wire_forms() -> Result<(), serde_json::Error> {
     insta::assert_json_snapshot!("start_native", request);
     for skills in [
         json!({"repository":"Owner/Skills"}),
-        json!({"repository":"Owner/Skills","trustedRepository":"owner/skills","directory":"/copies/skills"}),
+        json!({"repository":"Owner/Skills","trustedRepository":"owner/skills","directory":"/copies/skills","rulesFile":"global/AGENTS.md"}),
     ] {
         let with_skills = start.replace(r#""cwd":"#, &format!(r#""orgSkills":{skills},"cwd":"#));
         let request: HelperRequest = serde_json::from_str(&with_skills)?;

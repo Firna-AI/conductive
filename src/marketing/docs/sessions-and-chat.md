@@ -27,6 +27,9 @@ After 14 days, the workspace leaves **Archived** and the command palette.
 A direct link or a chat link still opens its read-only chat.
 The bar says **Removed on** followed by the removal date.
 Conductive keeps its chat history until the org is deleted.
+At the removal, the stored pictures of the chat become unavailable.
+Scheduled cleanup then deletes them.
+Cleanup delays can keep them longer.
 
 - [Create a workspace](/docs/workspaces#create-a-workspace-from-a-message)
 - [Connect an agent login](/docs/agent-logins)
@@ -46,6 +49,8 @@ Use **Shift+Enter** to add a line.
 On a phone, **Enter** adds a line.
 Your message appears in the chat at once.
 The chat scrolls down to it, also when you read an earlier part of the chat.
+When you read an earlier part of the chat, a round arrow button shows above the right end of the message box.
+Select it to go to the newest messages.
 If it cannot send, it goes back to the message box, and the chat shows the cause.
 If the message arrives later, the chat removes the cause and clears the message box, unless you changed the text.
 
@@ -58,7 +63,7 @@ That first build is separate from the start of an existing workspace's computer.
 
 ## Mention a repository file
 
-Use a mention for a file or folder already in the workspace.
+Use a mention for a file or folder that **All files** lists.
 
 1. Type `@` at the start of your message, or after a space or line break.
 2. Type part of the file or folder name.
@@ -68,8 +73,12 @@ The entry becomes a chip, a small box with its name, in the message field.
 Your message gives the agent its path, such as `@src/app.ts` or `@src/lib/`.
 Use **Attach files** for a file from your own computer.
 
-You can also select **Add to chat** from a row's menu in **All files** or **Changes**.
+When **All files** has a notice about files or folders left out, `@` says some files are outside the list if it finds no match.
+Type the path in your message or ask the agent to find it.
 
+A row's menu in **All files** or **Changes** offers **Add to chat** only if you can mention its path.
+
+- [Find files outside the lists](/docs/files-and-changes#find-files-outside-the-lists)
 - [Copy a path or add a file to chat](/docs/files-and-changes#copy-a-path-or-add-a-file-to-chat)
 
 ## Attach files
@@ -91,6 +100,8 @@ Undo takes the chip off, and the pasted text does not come back.
 To keep the text in the message, paste it in smaller parts.
 
 Each file can be up to 1 GB.
+A message can hold only files, with no text.
+This also works for the first message of a new workspace.
 Wait for uploads to finish before you send.
 If an upload fails, use **Try again** or remove its chip.
 Removing a chip takes its file off the draft.
@@ -104,16 +115,29 @@ If the browser cannot read the folder, use **Attach files** in the notice to pic
 
 Each chip keeps its place in the sent message.
 When the message reaches the agent, select its file chip to open the copy.
-The copy opens in the workspace's file view.
+The copy opens in the workspace's file view even if **All files** leaves out its path.
 This can start a stopped cloud computer.
-Restore an archived workspace within 14 days before opening its attached files.
+
+An attached PNG, JPEG, GIF, WebP, or SVG file of up to 5 MiB also has a stored picture.
+While the cloud computer does not run, its chip opens the stored picture, and the cloud computer stays stopped.
+On a computer, the picture opens in a large window over the app.
+On a phone, it opens on its own page.
+This also works in an archived workspace.
+While the cloud computer runs, the chip opens the file, as for other files.
+
+Restore an archived workspace within 14 days before opening its other attached files.
 After removal, the cloud computer and the attached files in it are deleted.
+The stored pictures become unavailable, and scheduled cleanup deletes them later.
 
 Attached files arrive in `.context/attachments/` in the workspace's repository folder.
 Conductive keeps each attached file until the workspace's cloud computer has it and its first start succeeds.
 It then deletes its own copy.
 The file stays in the cloud computer.
 Conductive deletes an unsent file 7 days after you upload it.
+
+For an attached picture file of up to 5 MiB, Conductive also keeps a stored picture, a separate copy, from the time it accepts the message.
+The stored picture is available until the workspace is removed, 14 days after Archive.
+A larger picture and other files have no stored picture.
 
 Each file keeps the same path when you retry its message.
 A later message or **Try again** uses the file already in the cloud computer.
@@ -122,9 +146,9 @@ Attach that file again in a new message.
 
 With current cloud computer software, workspaces also get a `.context/` folder for agent notes, screenshots, and files for other sessions.
 Git ignores the folder's files unless your repository already tracks them.
-**All files** lists them, so you can open them there.
+Look for the files in **All files**.
 **Changes** does not list them.
-An older workspace gets this folder and its file list with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
+An older workspace gets this folder with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
 
 - [Read files and pictures](/docs/files-and-changes#read-a-file)
 
@@ -142,7 +166,15 @@ If it cannot send while you stay in the workspace on the same branch, the chat o
 If you leave or change the branch before the failure arrives, your chosen page stays open.
 The cause waits in that session's message box, also if you return before the failure arrives.
 
+If the merge queue needs an agent to rebase a branch, it waits for all running turns in the workspace to end.
+When no turn runs, it starts a new session, such as **Restack #482**, and sends one message there.
+The member who added the pull request is the sender and the session's starter.
+The session uses that member's **Merge queue** model and login.
+Its tab opens at the end of the tab row.
+The tab that you read stays shown.
+
 - [Choose a pull request action](/docs/pull-requests#read-the-pull-request-state)
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 ## Delegate work to another session
 
@@ -202,9 +234,11 @@ Each row names those choices, such as **Opus 5.5 Max Fast**.
 
 1. Open the model menu in the message box.
 2. Choose a favourite, or open **All models** and choose another model.
-3. Adjust the effort or **Fast** in the menu if needed.
+3. Open **Effort** to change the effort if needed.
+   The **Effort** row shows the current effort.
+4. Turn **Fast** on or off if needed.
 
-On a phone, **All models** replaces the menu.
+On a phone, **All models** and **Effort** replace the menu.
 Select **Back** to return.
 With no favourites to show, the menu starts with **All models**.
 A favourite gets a mark only while all three settings match your current choice.
@@ -277,11 +311,29 @@ Send another message to guide the agent while it works.
 When your message uses the session's available login, it joins the running turn.
 A turn is one period of work by the agent.
 
+Agents powered by Claude and Codex can start a helper agent for a part of the task.
+While the helper works, its line says **Using Agent** with the helper's task and a spinner.
+A muted line under it shows the helper's current step, its number of steps, and a clock that counts up.
+When the helper ends, its line says **Used Agent** and keeps the number of steps and the time that the helper took.
+If the helper did not finish, the line also says **Failed** or **Stopped**.
+An agent powered by Codex can end its turn while a helper agent still works.
+When its turn ends while a helper still works, the helper stops, and its line says **Stopped**.
+
+While the agent works, each earlier run of tool calls closes into one line.
+When a call in a closed run still runs, the line of that run shows a spinner.
+
 An agent powered by Claude can leave work running in the background, such as a command that watches pull request checks.
 After its reply, the turn stays open while background tasks or scheduled wake-ups remain.
 The chat shows **Working**, and **Stop** stays available.
+A command that runs in the background keeps its **Running** line and spinner until the command ends.
+A helper agent's line keeps its spinner and clock until the helper ends.
 When a task ends or a wake-up arrives, the agent continues in the same turn.
+This also holds for a task that a helper agent of the agent started. If the helper does not continue within 2 minutes, the agent picks up its result.
 The turn ends when the agent finishes and no background work remains.
+
+The steps and the clock of a helper agent need current cloud computer software.
+The **Running** line of a background command needs it too.
+An older workspace gets it with an [automatic software update](/docs/cloud-computer#apply-setup-changes) at a later start or when it is idle.
 
 The time limit is 30 days from the start of the first wait.
 The agent's work after a notification also counts toward that limit.
@@ -301,6 +353,8 @@ Builds, tests, and waits for checks that must finish stay in the agent's work.
 Select **Stop** to interrupt the turn, including a wait for background work.
 Services keep running after this Stop.
 The chat records the stop.
+Each line that still runs ends with **Stopped**.
+A helper agent's line and a background command's line also end with **Stopped** when the time limit or an error ends the turn.
 You can send another message to continue the conversation.
 
 A stop through an agent's tools shows **Stopped from** and a link to the sending session.
@@ -318,15 +372,34 @@ A wide table scrolls sideways inside the message.
 The text around it keeps the width of the chat.
 
 Agents name the files of your repository as `@` and a path, such as `@src/app.ts`.
-Each one shows as a file chip.
-Code that holds only the path of a file of the workspace also shows as a file chip.
+An `@` mention shows as a file chip when **All files** lists its path.
+Code that holds only a listed file's path also shows as a file chip.
 Select a chip to open its file.
-A Markdown link or image to a file of the workspace shows as a link with its label.
+A Markdown link or image to a listed file shows as a link with its label.
 Select the link to open the file.
-While the cloud computer runs, an image of a PNG, JPEG, GIF, or WebP file, such as a screenshot that the agent took, shows as a small picture instead.
-Select the picture to open the file.
+An image of a listed PNG, JPEG, GIF, WebP, or SVG file, such as a screenshot that the agent took, shows as a small picture instead.
+
+When an agent message ends, Conductive copies each such picture file of up to 5 MiB from the cloud computer into a stored picture.
+The chat then shows the stored picture while the cloud computer starts, runs, or is stopped, and in an archived workspace.
+So a picture keeps the look that it had when the message ended, also when the agent later saves another picture under the same name.
+Conductive never starts the cloud computer to show a picture.
+A stored picture is available until the workspace is removed, 14 days after Archive.
+
+A picture without a stored picture, such as a larger file or a picture in an answer from before Conductive kept stored pictures, shows only while the cloud computer runs.
+At other times, it shows its label instead.
+
+Select a picture to open it.
+While the cloud computer runs, the file opens in the file view.
+While it does not run, the stored picture opens in a large window over the app, or on its own page on a phone, and the cloud computer stays stopped.
+
 A path can end with a line or a range of lines, such as `@src/app.ts:42` or `src/app.ts:42-50`.
 Its chip opens the file as text, with those lines in view and marked.
+
+For paths that **All files** leaves out, `@` mentions and Markdown links show as typed text, and paths in code stay as code.
+A Markdown image that points to one of these paths shows only its label, unless it has a stored picture.
+If the label is blank, an image of a picture file shows its file name or "Picture", and another image shows nothing.
+
+A code block shows syntax colours, as a file does, when the agent names its language after the opening backticks.
 To copy a code block, select **Copy code** in its top corner.
 With a mouse, the button shows when you point at the block.
 **Code copied** confirms the copy.
@@ -348,17 +421,35 @@ Its first message gives the agent the text, the text around it, and a link to th
 The agent can read the rest of that session when it needs more.
 The message asks for a short answer and no file changes.
 The agent still has the tools of any session, so it can change files.
-The new session uses your personal or org login, and the **Model and effort** of your **Preferences**.
+The new session uses your personal or org login, and the **Model and effort** of **New workspaces** in your **Preferences**.
 Its tab opens at the end of the tab row.
 The tab that you read stays shown.
 
-The answer shows in a small panel by the text.
+On a computer, the answer shows in a panel by the text.
+The panel leaves the marked text visible.
+To make the panel larger or smaller, drag an edge that is away from the marked text.
+Use the top or bottom edge to change the height.
+Use the side edge to change the width.
+Drag the corner between those edges to change both.
+
+Press **Tab** until an edge handle has focus.
+On the height handle, press **Up** or **Down**.
+On the width handle, press **Left** or **Right**.
+Hold **Shift** while you press an arrow key to move the handle further.
+Press **Home** for the smallest size or **End** for the largest.
+
+Your browser keeps the size you choose for future panels.
+
 On a phone, the panel is a sheet over half the screen.
 Drag its handle up to see more.
+
+When a turn ends, the panel shows the top of the answer, unless you read an earlier part of its chat.
+
 Ask a follow-up at the foot of the panel.
 A follow-up during a turn guides that turn.
 **Stop** ends the turn.
 Select **Expand** to open the session in its tab.
+On a computer, click outside the panel to close it.
 Closing the panel leaves the agent working.
 
 The text keeps a mark that every member sees.
@@ -384,11 +475,12 @@ On a phone, use a long press.
   With either close, if the shown tab closes, this tab shows.
 - Drag a tab to place it elsewhere in the row.
 
-File and diff tabs share the row on a computer.
+File, diff, and skill tabs share the row on a computer.
 A phone shows the session tabs there.
 
 Each tab in the row keeps your place when you open another tab or another workspace.
 A session tab returns to the message you read.
+If you read it inside a fold, the fold is closed again, and its line shows at the top of the chat.
 If you were at the end of the chat, it shows the newest messages.
 Closing a tab or reloading the page forgets these places.
 
@@ -438,7 +530,8 @@ Select the same copy option within one minute to retry.
 
 ## Know whose account a session uses
 
-Each session keeps one agent login: its starter's personal login or the org login.
+Each session keeps one agent login for model requests.
+It uses its starter's personal login or the org login.
 A new session uses the starter's usable personal login, or else the org login.
 An admin can give the org login priority for new sessions with **Use for every member**.
 Older sessions keep their login when that switch changes.
@@ -447,7 +540,9 @@ A subscription token or provider API key bills model use to its connected accoun
 On an own endpoint login, model use bills where the endpoint's owner runs it.
 The endpoint gets the messages, files, and command results of each turn on that login, whoever sent the message.
 
-If the starter shares a personal login, other members' messages use it too.
+When an agent makes an image, the default Codex login of the member whose message started the turn pays for it.
+
+If the starter shares a personal login, other members' messages can use it for model requests.
 Each member can send messages on a session's org login.
 The message box names another member's login or the org login when you use it.
 An org login shows the org's name, such as **Acme's login**.
@@ -482,6 +577,7 @@ A new session uses that sender's personal or org login under the same rule above
 A message to an existing session follows the same login rules as a message they send themselves.
 
 - [Choose who can use an agent login](/docs/agent-logins#choose-who-can-use-your-login)
+- [See how image billing works](/docs/agent-logins#generate-images)
 - [Understand account and credential access](/docs/security)
 
 ## Recover from an error

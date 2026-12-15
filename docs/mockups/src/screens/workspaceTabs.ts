@@ -2,25 +2,26 @@ import { nameLabel } from '../../../../src/shared/name-label'
 import type { MenuEntryData } from '../entries/components/common/menuEntries'
 import type { WorkspaceTab } from '../components/workspace/TabItem'
 import { historyEntries } from '../components/workspace/WorkspaceTabs'
-import {
-  linkedSession,
-  newSession,
-  startedSession,
-  workspaceSessions,
-} from '../fixtures/sessions'
+import { newSession, workspaceSessions } from '../fixtures/sessions'
 import { answerShot } from '../fixtures/answerFiles'
 import { screenshotCopy } from '../fixtures/attachments'
 import { detectedServers, openPort, openPorts } from '../fixtures/previews'
-import { previewTabLabel } from '../components/tools/previewCopy'
+import { previewTabLabel } from '../../../../src/ui/components/tools/previewCopy'
 import { branchPictures, splitPath } from '../fixtures/files'
 import { maskedDiffPath } from '../fixtures/maskedFiles'
+import { watchedSessionKeys } from '../fixtures/waitingConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { explainTabs } from './explainModel'
-import { htmlTab } from './workspaceFileTab'
+import { htmlTab, svgTab } from './workspaceFileTab'
+import { openedSessionTab } from './workspaceSessionTab'
+import { skillTab } from './workspaceSkillTab'
 import type { WorkspaceState } from './workspaceState'
 import { codeTabKey, moreTabs, withCodeMoved } from './workspaceTabRow'
-import { withTemporaryTab } from './workspaceTemporaryTab'
+import {
+  readmeBesideKeptSkill,
+  withTemporaryTab,
+} from './workspaceTemporaryTab'
 
 /**
  * A workspace that the create flow or an automation run made has one session,
@@ -133,7 +134,7 @@ function previewTabs(state: WorkspaceState): WorkspaceTab[] {
 
 /**
  * The tabs of the centre column: the sessions, the code file that stays
- * open, and the file, the diff, or the new session that the state opens.
+ * open, and the file, the diff, or the session that the state opens.
  * Each new tab opens at the end of the row, as the linked session does. A
  * full row holds more sessions and files before the tab that the state
  * opens, and a move puts the code file between the two sessions. A tab
@@ -146,9 +147,11 @@ function previewTabs(state: WorkspaceState): WorkspaceTab[] {
  * messages, or after an admin removed the org login of the session, the
  * first session leads to that view. After the second session sent its
  * messages, the second session can show, and each session tab leads to its
- * chat of that time. The file or the diff that the state opens can be the
- * temporary tab, as `withTemporaryTab` draws it. The Preview tabs show
- * after the code file. The tabs of the open explanations come last, as
+ * chat of that time. The file, the diff, or the skill that the state opens
+ * can be the temporary tab, as `withTemporaryTab` draws it. The tab of
+ * README.md after the kept skill tab of `plans` leads to the screen of
+ * that row, as `readmeBesideKeptSkill` says. The Preview tabs show after
+ * the code file. The tabs of the open explanations come last, as
  * `explainTabs` says.
  */
 export function tabsFor(
@@ -197,7 +200,7 @@ export function tabsFor(
   if (state.repositoryMove === 'changed') tabs.pop()
   if (state.tabRow === 'full') tabs.push(...moreTabs)
   if (state.tab === 'markdown') {
-    const to = paths.markdown
+    const to = readmeBesideKeptSkill(state) ?? paths.markdown
     tabs.push({
       key: 'readme',
       kind: 'markdown',
@@ -221,6 +224,10 @@ export function tabsFor(
   if (picture) tabs.push(picture)
   const html = htmlTab(state)
   if (html) tabs.push(html)
+  const svg = svgTab(state)
+  if (svg) tabs.push(svg)
+  const skill = skillTab(state)
+  if (skill) tabs.push(skill)
   tabs.push(...previewTabs(state))
   if (state.tab === 'unnamed-file') {
     tabs.push({
@@ -232,36 +239,8 @@ export function tabsFor(
       hidesPath: true,
     })
   }
-  if (state.tab === 'new-session') {
-    const { key, title } = newSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.sessions,
-      selected: true,
-    })
-  }
-  if (state.tab === 'linked-session') {
-    const { key, title } = linkedSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.linkedSession,
-      selected: true,
-    })
-  }
-  if (state.tab === 'started-session') {
-    const { key, title } = startedSession
-    tabs.push({
-      key,
-      kind: 'session',
-      title: nameLabel(title),
-      to: paths.orgLoginStartedSession,
-      selected: true,
-    })
-  }
+  const session = openedSessionTab(state)
+  if (session) tabs.push(session)
   const background = state.conversation === 'session-links'
   const active =
     (background ? tabs[0] : undefined) ??
@@ -270,9 +249,12 @@ export function tabsFor(
         tab.kind === 'session' && tab.selected && tab.key !== newSession.key,
     ) ??
     tabs[0]
+  // A session whose turn the open chat waits for works too.
+  const watched = watchedSessionKeys(state.conversation)
   const states = tabs.map((tab) => ({
     ...tab,
-    running: tab === active && (running || background),
+    running:
+      (tab === active && (running || background)) || watched.has(tab.key),
   }))
   const row = state.tabRow === 'moved' ? withCodeMoved(states) : states
   return withTemporaryTab(state, [...row, ...explainTabs(state)])

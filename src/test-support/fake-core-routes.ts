@@ -58,6 +58,9 @@ export function fakeCoreRoutes(routes: FakeRouteWriter, role: OrgRole) {
   routes.json('PUT', ACCOUNT_PATHS.defaultModel, {
     choice: data.account.defaultChoice,
   })
+  routes.json('PUT', ACCOUNT_PATHS.mergeQueueModel, {
+    choice: data.account.mergeQueueChoice ?? null,
+  })
   routes.json('PUT', ACCOUNT_PATHS.newWorkspaceView, {
     view: data.account.newWorkspaceView,
   })

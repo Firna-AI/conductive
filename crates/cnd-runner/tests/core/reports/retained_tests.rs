@@ -80,6 +80,7 @@ async fn refresh_selects_newest_pending_report_after_a_held_save_and_keeps_recei
             kind: WorkspaceStartKind::Resume,
             started_at: Timestamp(200),
             steps: vec![],
+            fresh: None,
         },
     });
     reopened.append(start.clone(), 200, None).await.unwrap();

@@ -6,10 +6,10 @@ import { workspaceStateSchema } from '../../../../../screens/workspaceState'
 export const endedServices = defineScreen({
   title: 'Ended and failed services',
   description:
-    'Runs that ended stay in the list until the cloud computer stops. seed ran to its end, so it shows Ended with exit code 0. The run of storybook failed with exit code 1, and the command of emails could not start. A failed run shows Failed in the danger colour, with an icon, so the state never depends on colour alone. The ports of an ended run leave its row. On desktop, port 6006 still has its Preview tab, so it shows under Servers by its number. Restart in the menu runs the saved command again. Nothing starts again by itself.',
+    'Runs that ended stay in the list until a stop that ends every program. seed ran to its end, so it shows Ended with exit code 0. The run of storybook failed with exit code 1, and the command of emails could not start. A failed run shows Failed in the danger colour, with an icon, so the state never depends on colour alone. The ports of an ended run leave its row. On desktop, port 6006 still has its Preview tab, so it shows under Servers by its number. Restart in the menu runs the saved command again. Nothing starts again by itself.',
   rationale:
     'Services decision 13 A restarts a service only after an explicit Start or Restart, and keeps exit results and failures visible. Decision 17 A adds no Remove: ended records stay until the computer run ends, and a Start with the same name uses the name again. Decision 11 A keeps the records only for the run of the cloud computer.',
-  relatedDocs: [],
+  relatedDocs: ['docs/protocol/services.md'],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, services: 'ended' },
   render: (props, context) => (

@@ -1,6 +1,6 @@
 import { warnWorker } from '../warnings'
 import type { DurableLifecycleState } from './durable-types'
-import { jobRunStatement, startStepStatement } from './job-steps'
+import { jobRunStatement, workspaceStepStatement } from './job-steps'
 import type { WorkspaceStorage } from './platform-storage'
 import {
   bufferedRows,
@@ -96,7 +96,7 @@ function collect(
       ...rows,
       statements: rows.unsent.map(([, entry]) =>
         entry.kind === 'step'
-          ? startStepStatement(db, entry.record)
+          ? workspaceStepStatement(db, entry.record)
           : jobRunStatement(db, entry.record),
       ),
     }

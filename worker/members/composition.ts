@@ -1,6 +1,9 @@
 import type { AppDependencies, AppEnv } from '../env'
 import { readOrgProviderAccount } from '../data/org-provider-account'
-import { configuredProviderAccount } from '../sandbox/accounts'
+import {
+  configuredProviderAccount,
+  requiresDiskRestart,
+} from '../sandbox/accounts'
 import {
   workspaceBinding,
   workspaceForViewer,
@@ -22,6 +25,7 @@ import {
 import type { LifecycleOwnership } from './lifecycle-contract'
 import { requireFeatureResult, type FeatureResult } from '../features/result'
 import { purgeWorkspaceAttachments } from '../chat/attachment-cleanup'
+import { deleteChatPictures } from '../chat/picture-store'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 
 async function apply(operation: Promise<FeatureResult<void>>): Promise<void> {
@@ -134,7 +138,9 @@ export function productionMembersHooks(
         const disk = input.workspaces.find((disk) => disk.workspaceId === id)
         const restoredDisk =
           disk &&
-          configuredProviderAccount(env, disk.providerAccount).kind !== 'boat'
+          !requiresDiskRestart(
+            configuredProviderAccount(env, disk.providerAccount).kind,
+          )
             ? { ...disk, nextKeepaliveAt: null }
             : (disk ?? null)
         await apply(
@@ -153,6 +159,7 @@ export function productionMembersHooks(
       )
       await ownership.renew()
       await purgeWorkspaceAttachments(env, workspaceId, () => ownership.renew())
+      await deleteChatPictures(env, { workspaceId }, () => ownership.renew())
       await apply(
         receiver(`org-image:${orgId}`).deleteMemberWorkspaceState(
           fence(ownership),

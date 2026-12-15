@@ -25,6 +25,8 @@ work.
   agent. The agent then works again in the same turn.
 - The turn ends when the agent is idle and no live work remains. The agent
   is idle when no reply runs and no message of the turn waits for an answer.
+  The work of a parked subagent can hold the turn open a little longer, as
+  [Work of a parked subagent](#work-of-a-parked-subagent) says.
 - That end has the state `finished`. Its duration and its files cover the
   whole turn, with each wait.
 - Each end of a Claude turn closes the agent program. The close ends its
@@ -45,6 +47,20 @@ work.
 - A [watch](session-watches.md#the-boundary-of-a-watch) keeps this rule.
   Only a running turn can set it, and only the Worker fires it, once, at
   the end of the watched turn.
+
+### The chat during a wait
+
+- The chat shows no separate line and no workspace state for a wait
+  (background work decision 3), as
+  [What the chat shows](chat-and-events.md#what-the-chat-shows) says.
+- The one exception: the line of each call whose subagent or background
+  command still runs stays running during the wait, until that work ends.
+  The user chose this exception on 2026-12-08.
+  [Subagents and background commands](subagents-and-background-commands.md)
+  states these lines and the reason.
+- When the time limit ends the turn, each such call ends as Stopped, as
+  [The end of a turn](subagents-and-background-commands.md#the-end-of-a-turn)
+  says.
 
 ### The note
 
@@ -71,6 +87,40 @@ work.
   background work keeps the promise of each tool.
 - A wait with no note was rejected, because a forgotten dev server would
   then hold each turn until the limit.
+
+### Work of a parked subagent
+
+- A subagent is an agent that the main agent of a Claude turn starts. A
+  subagent that ends its reply while its own task runs is parked. The
+  agent program wakes it when that task ends.
+- When a task that a parked subagent started ends, the turn stays open for
+  a grace time of 2 minutes, so that the agent program can wake the
+  subagent (background work decision 4).
+- The grace time ends early when the subagent runs again.
+- When the subagent does not run again in the grace time, the main agent
+  gets a note in the same turn. The note names the task, its subagent, how
+  the task ended, and where its output is. It asks the main agent to resume
+  the subagent or to finish the work itself.
+- Each run of a task gets its own grace time and at most one note in a
+  turn.
+- A task that an agent stopped gets no grace time and no note.
+- A subagent that a parked subagent started gets no grace time and no
+  note. Reason: the agent program sends its result to the main agent.
+- The turn stays open until the reply to the note ends. That reply is a
+  wake-up reply of the same turn. It answers no member message.
+- The note follows the rules of [The note](#the-note): the chat never
+  shows it, and it follows the naming rules.
+- Reason: the agent program sends the result of such a task only to its
+  subagent. Without the grace time, the turn could end while the agent
+  program wakes the subagent, and the work stopped halfway.
+- A note at once, with no grace time, was rejected, because the agent
+  program usually wakes the subagent itself. The note would then often be
+  a false alarm, and the same work could run twice.
+- A grace time with no note was rejected, because a wake that fails would
+  still end the turn with the work half done.
+- A rule that a subagent waits in the foreground for its own tasks was
+  rejected, because it depends on each agent, and a foreground wait stops
+  after 10 minutes.
 
 ### The time limit
 

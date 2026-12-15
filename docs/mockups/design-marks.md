@@ -7,7 +7,9 @@ automation runs. It also gives the mark of an agent.
 [The workspace](design-workspace.md) gives the label of a workspace number
 with Copy link.
 
-- `WorkspaceMark` in `src/components/workspaces/` draws the list mark of a
+- `WorkspaceMark` in
+  [`src/ui/components/workspaces/`](../../src/ui/components/workspaces/)
+  draws the list mark of a
   workspace, which the list, the rows of the command palette, and the
   workspace and session chips show. It is a 3 × 3 dot-matrix square in one colour for
   the GitHub state of the pull request, in the tone of the pull request
@@ -16,18 +18,23 @@ with Copy link.
   merge conflict, requested changes, and Blocked. While checks run and for
   a draft, the cells are lit grey. Without a GitHub state, every cell is
   dim grey. An archived workspace keeps faint grey cells, whatever its
-  GitHub state. A light runs around the ring while the agent works or the
-  checks run, and the centre cell stays dim. The whole square turns the
-  `primary` blue and pulses while the agent waits for the user, such as for
-  the approval of a command, whatever the GitHub state. Every other mark
-  is still, so only bold text marks unread output. With reduced motion,
-  the ring or the blue middle column stays lit, and the other cells stay
-  dim. A mark whose checks run while the agent does not work stays fully
-  lit without motion.
+  GitHub state. A light runs around the ring while the agent works, the
+  workspace starts with a message in its queue, or the checks run, and
+  the centre cell stays dim. The whole square turns the `primary` blue
+  and pulses while the agent waits for the user, such as for the approval
+  of a command, whatever the GitHub state. Every other mark is still, so
+  only bold text marks unread output. A start that no message waits on is
+  still too. With reduced motion, the ring or the blue middle column stays
+  lit, and the other cells stay dim. A workspace that starts with a
+  waiting message keeps the lit ring of a working agent. A mark whose
+  checks run while the agent does not work stays fully lit without
+  motion.
   `listMarkLabel` in `status.ts` beside it gives the words that screen
   readers hear, such as "Checks failed, Working". The mark imports no
   fixture value, so the app uses it too.
-  - `WorkspaceName` in `src/components/workspaces/` draws the text beside
+  - `WorkspaceName` in
+    [`src/ui/components/workspaces/`](../../src/ui/components/workspaces/)
+    draws the text beside
     the list mark: the name of a workspace, or the title of a session in a
     session chip. It gives that text the emphasis of the state of the
     workspace, such as bold text for unread output. It reads that emphasis

@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-21, from branch `calummoore/no-response-issue-l1pn`, review finding 9.
-- **Location:** `worker/chat/runner-channel.ts:176-211`, `worker/chat/late-events.test.ts:85-102`, `worker/lifecycle/automatic-restart.test.ts:147-189`.
+- **Location:** `worker/chat/runner-channel.ts:183-206`, `worker/chat/late-events.test.ts:85-102`, `worker/lifecycle/automatic-restart.test.ts:147-189`.
 - **Reason:** The shared assertion applies to receipt tests outside the automatic restart change.
 
 - **Source:** Review. **Category:** Test.

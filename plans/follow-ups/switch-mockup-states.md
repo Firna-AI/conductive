@@ -3,12 +3,12 @@
 - **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-20, from branch `calummoore/operator-switch-user-boat-e2b-rn5q`, Milestone 5 of the plan `plans/operator-provider-switch.md`.
-- **Location:** `docs/mockups/src/entries/app/operator/org/`, `docs/mockups/src/fixtures/operatorSwitch.ts`, `docs/mockups/src/components/operator/switchCopy.ts`.
+- **Location:** `docs/mockups/src/entries/app/operator/org/`, `docs/mockups/src/fixtures/operatorSwitch.ts`, `src/ui/components/operator/switchCopy.ts`.
 - **Reason:** The states are rare, the app already shows them with the words of `switchCopy.ts`, and the mockups need no change for the feature to work.
 
 - **Terms:**
   - **Provider account box:** the box on the page of an org in the operator section that gives the org's provider account, its switch, and Switch account or Stop switch.
-  - **Switch build:** the hidden build of the org image on the new account that an operator's switch starts.
+  - **Switch build:** the build of the org image on the new account that an operator's switch starts. Members see it as any build.
 - **Background:** The operator can switch an org to another provider account, as `docs/protocol/switch-account.md` says. The mockups under `docs/mockups/src/entries/app/operator/org/` draw the box in most switch states. The app in `src/shell/operator/AccountBox.tsx` also shows five states that no mockup draws. Their words are already in `switchCopy.ts`.
 - **Problem:** No mockup draws these states:
   - a switch build that waits for a running refresh, not a build

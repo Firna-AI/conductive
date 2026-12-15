@@ -3,13 +3,21 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { defined } from '../../defined'
 import type { Membership } from '../../fixtures/members'
 import { iconButton } from '../../entries/components/common/actions.mockup'
-import { classes } from '../common/classes'
+import { classes } from '../../../../../src/ui/components/common/classes'
 import { menu } from '../../entries/components/common/Menu.mockup'
 import { instanceKey } from '../../instanceKey'
 import { archivedGroup } from '../../entries/components/workspaces/ArchivedGroup.mockup'
+import { mergeQueueGroup } from '../../entries/components/workspaces/MergeQueueGroup.mockup'
 import type { DrawnRow } from './ArchivedGroup'
 import { sectionMenu, type SectionPlace } from './menus'
 import { mayArchiveWorkspace } from './permissions'
+import { queueEntries, shownBlocks } from './queue'
+import {
+  archivableEntries,
+  groupDropOf,
+  queueActionsOf,
+  type ListQueue,
+} from './queueList'
 import { RowDrop } from './RowDrop'
 import { rowControls, type RowContext, type RowFocus } from './rowControls'
 import type { RowControls } from './RowMenu'
@@ -22,7 +30,7 @@ import type {
 } from './sections'
 import { isNested, treeOf } from './trees'
 import { workspaceRow } from '../../entries/components/workspaces/WorkspaceRow.mockup'
-import styles from './SectionList.module.css'
+import styles from '../../../../../src/ui/components/workspaces/SectionList.module.css'
 
 type Variant = 'sidebar' | 'page'
 
@@ -101,9 +109,10 @@ function drawnOf(
 
 /**
  * The sections of the org, each a group of workspaces that the user made.
- * A collapsed section shows only its header and its count. A workspace
- * moves to another section by drag and drop, and a section moves to
- * another place by a drag of its header. A dragged section stays faint in
+ * A collapsed section shows its header and its count, and only the row of
+ * the open workspace when it holds that workspace. A workspace moves to
+ * another section by drag and drop, and a section moves to another place
+ * by a drag of its header. A dragged section stays faint in
  * its place, and a line between two sections shows where it lands. The sidebar uses compact
  * rows; the list page uses taller rows for touch. A sub-workspace shows
  * nested under the row of its parent. Only a top-level row drags, and its
@@ -113,21 +122,25 @@ function drawnOf(
  * drops the menus of the sections and of the rows, for a suspended org.
  * `viewer` is the person who looks at the list, whose role decides Archive
  * and the menu of each row. `focus` names the row whose menu, field, or
- * hover the view draws.
+ * hover the view draws. The props of `ListQueue` add the Merge queue group
+ * at the top, as `queueList.ts` says.
  */
-export function SectionList(props: {
-  sections: readonly SidebarSection[]
-  variant: Variant
-  menu?: ListMenu
-  menuStyle?: MenuStyle
-  drag?: ListDrag
-  archived?: readonly WorkspaceRow[]
-  archivedCollapsed?: boolean
-  readOnly?: boolean
-  viewer: Membership
-  focus?: RowFocus
-}) {
+export function SectionList(
+  props: {
+    sections: readonly SidebarSection[]
+    variant: Variant
+    menu?: ListMenu
+    menuStyle?: MenuStyle
+    drag?: ListDrag
+    archived?: readonly WorkspaceRow[]
+    archivedCollapsed?: boolean
+    readOnly?: boolean
+    viewer: Membership
+    focus?: RowFocus
+  } & ListQueue,
+) {
   const { viewer } = props
+  const groupDrop = groupDropOf(props)
   const drag = props.drag?.kind === 'workspace' ? props.drag : undefined
   const sectionDrag = props.drag?.kind === 'section' ? props.drag : undefined
   /** The dragged tree: its top-level row, then the rows under it. */
@@ -138,6 +151,10 @@ export function SectionList(props: {
     : []
   const dragged = tree.at(0)
   const moving = new Set(tree.map((row) => row.workspace.key))
+  // A row of a section over the group stays faint in its place.
+  if (groupDrop?.kind === 'add' || groupDrop?.kind === 'refused') {
+    moving.add(groupDrop.row.workspace.key)
+  }
   const liftedSection = props.sections.find(
     (item) => item.section.key === sectionDrag?.section,
   )
@@ -152,14 +169,43 @@ export function SectionList(props: {
     sections: props.sections.map((item) => item.section.key),
     readOnly: props.readOnly ?? false,
     sheet: props.menuStyle === 'sheet',
+    ...defined({ queue: queueActionsOf(props) }),
   }
   const controlsOf = (row: WorkspaceRow) =>
     rowControls(row, props.focus, context)
+  const { queue } = props
   return (
     <div className={styles.sections}>
+      {queue && shownBlocks(queue).length > 0 ? (
+        <mergeQueueGroup.Component
+          archivable={archivableEntries(queue, viewer, context.readOnly)}
+          moklyInstance="merge-queue"
+          queue={queue}
+          variant={props.variant}
+          {...defined({
+            drawn: drawnOf(
+              queueEntries(queue).map((entry) => entry.row),
+              controlsOf,
+            ),
+            drop: groupDrop,
+          })}
+        />
+      ) : null}
       {props.sections.map((item, position) => {
         const { section } = item
-        const target = drag?.section === section.key ? drag : undefined
+        // A collapsed section hides its rows, but the open row stays in
+        // sight, flat, as no other row of its tree shows.
+        const shown = section.collapsed
+          ? item.rows
+              .filter((row) => row.selected)
+              .map((row) => ({
+                ...row,
+                indent: 0 as const,
+                lines: { last: false, through: [], hasNested: false },
+              }))
+          : item.rows
+        const target =
+          !section.collapsed && drag?.section === section.key ? drag : undefined
         const lifted = item === liftedSection
         // A drop lands between two trees: before the top-level row at the
         // index of the drag, counted without the dragged tree, or after the
@@ -195,9 +241,9 @@ export function SectionList(props: {
                 readOnly={props.readOnly ?? false}
                 variant={props.variant}
               />
-              {section.collapsed ? null : (
+              {shown.length === 0 && section.collapsed ? null : (
                 <ul className={styles.rows}>
-                  {item.rows.map((row) => (
+                  {shown.map((row) => (
                     <Fragment key={row.workspace.key}>
                       {row === before ? drop : null}
                       <li>

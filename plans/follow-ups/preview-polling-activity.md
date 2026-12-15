@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-08, from PR #54, branch `conductor/boat-native-remote-workspaces-milestone-15i`, round 2, a new problem of the check of finding 20.
-- **Location:** the `recordActivity` call at `worker/previews/proxy.ts:99-102`, the activity paragraph at `worker/previews/README.md:171-175`, and "Stop and resume" at `docs/protocol/workspaces-and-sandboxes.md:202-209`.
+- **Location:** the `recordActivity` call at `worker/previews/proxy.ts:99-102`, the activity paragraph at `worker/previews/README.md:171-175`, and "The stop" at `docs/protocol/stop-and-resume.md:44-52`.
 - **Reason:** On 5 November 2026, the user chose that each request to a port preview counts as activity. A change of that rule needs the answer of the user.
 
 - **Terms:**
@@ -13,7 +13,7 @@
 - **Background:**
   - Decision 29, which the user chose on 5 November 2026, says that any user activity on a workspace keeps its sandbox running. The chosen option counts terminal input and requests to a port preview.
   - The options check of that decision kept open connections out, because the live-reload connection of a dev server would keep the sandbox running forever.
-  - "Stop and resume" in `docs/protocol/workspaces-and-sandboxes.md:202-209` states the rule and its reason. A forgotten tab must not keep a sandbox running, and a stop must not cut off real work.
+  - "The stop" in `docs/protocol/stop-and-resume.md:44-52` states the rule and its reason. A forgotten tab must not keep a sandbox running, and a stop must not cut off real work.
   - The proxy reports each preview HTTP request and each WebSocket handshake that passes its access checks, at `worker/previews/proxy.ts:102`.
   - The input owner then moves the idle stop to 30 minutes later. It also sets the auto-stop of the provider to 1,860 seconds, as "Input activity" in `worker/lifecycle/README.md` says.
   - The workspace screen shows a preview in a frame while its Preview tool shows, in `src/previews/PreviewFrame.tsx`. The "Open" link opens the same preview in a tab of its own, and the Mac app can open it in the default browser.

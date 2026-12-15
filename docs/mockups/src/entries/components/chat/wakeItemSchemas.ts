@@ -25,3 +25,33 @@ export const wakeItemSchema = {
     during: { const: true },
   },
 } as const
+
+/** A watch of the session that waits, as `WaitingWatch`. */
+export const waitingWatchSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'watchId',
+    'watchedWorkspaceId',
+    'watchedSession',
+    'watchedTurnId',
+    'createdAt',
+  ],
+  properties: {
+    watchId: { type: 'string', minLength: 1 },
+    watchedWorkspaceId: { type: 'string', minLength: 1 },
+    /** The watched session and its link, which shows as its chip. */
+    watchedSession: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['id', 'link'],
+      properties: {
+        id: { type: 'string', minLength: 1 },
+        link: { type: 'string', minLength: 1 },
+      },
+    },
+    watchedTurnId: { type: 'string', minLength: 1 },
+    /** When the agent set the watch, in Unix milliseconds. */
+    createdAt: { type: 'integer', minimum: 0 },
+  },
+} as const

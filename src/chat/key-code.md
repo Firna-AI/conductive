@@ -149,7 +149,7 @@ is relative to `src/chat/`, the folder of this guide.
   `FolderNotice`. `SentFiles` lists under a sent message the files without
   a chip in its text. `OversizeNotice` is the notice of the files of a pick
   or a drop over the size limit, also a zip of a folder. `FolderNotice` is
-  the notice of the one unreadable folder that `noticedFolder` gives. Both use the words of the mockups'
+  the notice of the one unreadable folder that `noticedFolder` gives. Both use the words of the shared
   `attachmentCopy.ts`. A file of a draft is a chip in the message field,
   which `components/chip-field/attached-file-chip.tsx` draws.
 - `state/archive-view.ts`: the tabs and the session history of a
@@ -190,14 +190,14 @@ is relative to `src/chat/`, the folder of this guide.
   source.
 - `components/TranscriptItem.tsx` and `components/LostEventLine.tsx`: each
   part of the chat, with the left-out counts and the plain words of a lost
-  event from the mockups' `lostCopy.ts`. The line of a stopped turn uses
-  the mockups' `StopLine`: the words of a member's Stop or of a stop
+  event from the shared `lostCopy.ts`. The line of a stopped turn uses
+  the shared `StopLine`: the words of a member's Stop or of a stop
   without one, or "Stopped from" and the chip of the stopping session,
   then the notes of the turn. `components/TurnEnd.tsx` draws the
-  end of a finished turn: the line of its end reason, from the mockups'
+  end of a finished turn: the line of its end reason, from the shared
   `EndReasonLine.tsx`, above its duration and its files, and the note of a
-  fast turn at standard speed, from the mockups' `StandardSpeedNote.tsx`,
-  beside its duration. The mockups' `TurnFileList.tsx` limits the files
+  fast turn at standard speed, from the shared `StandardSpeedNote.tsx`,
+  beside its duration. The shared `TurnFileList.tsx` limits the files
   that show before its Show more button, with the app's chips. `UserBubble`
   reads
   the parts of a sent message once, with `useChatParts`. It draws them with
@@ -207,19 +207,68 @@ is relative to `src/chat/`, the folder of this guide.
   of an ended turn with its steps, and the message line that grows to the
   full text. A message line with a table opens the table under the line.
 - `components/ToolGroup.tsx`: a run of tool calls, with `FoldLine` and
-  `CallLine`, which the work fold shares.
-- `components/reading-place.ts`: the keeper of the reader's place, which
-  `ChatPane` gives through `ChatKeeper`. While the reader is scrolled up, it
-  keeps the top row in view in place for every change of size of the
-  transcript. When that row folds away, the fold that took it keeps its
-  place. A new message that the user sends from the chat, which shows as a
-  pending message of the session, takes the chat to its bottom. At each
-  note it writes the place of the shown session, and a new keeper shows the
-  place that the session kept.
+  `CallLine`, which the work fold shares. `FoldLine` shows a spinner while
+  its fold is closed and a call in it runs. `CallLine` draws the target
+  with the shared `CallTarget`, and a call with `progress` with its
+  progress line under it.
+- `components/CallProgress.tsx`: `CallProgress`, the progress line of a
+  call whose work goes on, such as a sub-agent. It gives the shared
+  `ProgressLine` the steps, the current step while the work runs, and the
+  time since the start, or the duration once `endedAt` is set. While the
+  work runs, it keeps its own tick from `ChatClock`. A call that ended with
+  no `endedAt` shows no duration.
+- `components/reading-place.ts`: `useReadingPlace`, which makes the keeper
+  of the reader's place, and `ChatKeeper`, through which `ChatPane` gives
+  it. The keeper is `ReadingPlace` in `components/place-keeper.ts`. While
+  the reader is scrolled up, it keeps the point that the reader reads at
+  the top of the box in place for every change of size of the transcript,
+  such as a picture that comes higher up in the same long answer, or the
+  picture that the top of the box cuts. A change of width counts too,
+  because the text can wrap again at the same height. A `MutationObserver`
+  settles in the task of each change of the page, so a scroll of the
+  reader in the same frame stays, and the `ResizeObserver` settles each
+  other change of size. `readRows` of `components/place-marks.ts` finds
+  that point: the top row in view, then with `readPlace` at each level the
+  first element that ends under the top of the box, by a binary search
+  for blocks and in order for the inline parts of a paragraph. Then
+  `readPoint` of `components/place-point.ts` reads the first text, chip,
+  or picture in view under the top of the box, from the start of the
+  block that holds the last mark, so the text before a picture in the
+  same paragraph counts. A chip or a picture, in a `data-mention` span,
+  holds the point only when it starts under the top of the box, and the
+  label of the box of a picture never holds it. When the top row shows no
+  point, such as at a picture that the top cuts at the end of an answer,
+  the next row that shows one in the box holds the place. When no point
+  shows, such as when a picture fills the box, the deepest mark keeps the
+  place. `components/place-text.ts` holds `shows`, the rule of what the
+  page shows, `boxOf`, the box of an element, which takes in the boxes of
+  the children of an inline element, such as the span around a picture,
+  and the reads of a character. When the read row folds away, the fold
+  that took it keeps its place. A new message that the user sends from the
+  chat, which shows as a pending message of the session, takes the chat to
+  its bottom. At each note it writes the place of the shown session, and a
+  new keeper shows the place that the session kept. Each new `answer` of
+  `ChatPane`, which only the popover of an explanation gives, shows the
+  top of that message while the chat is at the bottom.
+- `components/scrolled-up.ts`: `useScrolledUp` says whether the reader
+  reads at least `scrolledUpFrom` above the bottom. While they do,
+  `ChatPane` shows the shared `ToBottomButton` above the footer, and a
+  press calls `bottom` of the keeper.
 - `components/chat-place.ts`: the place of a session tab, at the bottom or
   at a row by its `data-row` key, which `components/transcript-rows.tsx`
-  gives each row.
-  `ChatController.places` keeps the place of each session tab.
+  gives each row, with the steps from that row down to the element and the
+  point at the top of the box. `components/place-steps.ts` writes and
+  follows these steps. `showPlace` shows a kept place exactly, with that
+  point at its place, also when a picture above it draws its box again.
+  When the point no longer shows, such as in a fold that starts closed
+  again, the deepest element of the steps that shows takes its place. Its
+  top shows at the top of the box when `readsIn` of
+  `components/place-point.ts` finds no text, chip, or picture of it that
+  would show in the box at its place.
+  `revealRowTop` shows the top of a row only when it is above the box, as
+  the answer of the popover needs. `ChatController.places` keeps the place
+  of each session tab, and `PlaceMemory`, which only `placeMemory` builds,
+  reads and writes the place of one session there.
 - `components/useFold.ts`: `useFold` opens and closes a fold on a click on
   its line, and gives the line to the keeper, also at the bottom of the
   chat, so the line keeps its place.
@@ -234,7 +283,8 @@ is relative to `src/chat/`, the folder of this guide.
   it with the chat API of the controller.
 - `ui/clock.ts`: `Clock`, `useNow`, and `ChatClock`, the clock that
   `ChatBody` gives from its `clock`. Each part that shows a live time, such
-  as the row of a running turn and the start steps, reads `ChatClock` and
+  as the row of a running turn, the progress line of a call, and the start
+  steps, reads `ChatClock` and
   keeps its own tick while it shows, in a tab and in a popover alike. The
   sandbox bar of an archived workspace reads it with no tick, for the day
   when the workspace leaves the list. `ChatBody` ticks only for the session
@@ -248,6 +298,9 @@ is relative to `src/chat/`, the folder of this guide.
   `api/read-continued.ts` reads the note of Continue and the note of a
   repository change with their real branches and their optional labels,
   with the same `label` reader.
+  `api/read-capability-change.ts` reads the note of a change of the
+  capabilities. A change of an unknown kind makes the whole note
+  unreadable, so the chat skips it.
   `api/read-view.ts` reads the saved view of the view route, with each
   Preview tab at its place in the row and the shown terminal.
 - `components/`: the tabs, the chat, the composer, the model picker, and the
@@ -258,8 +311,10 @@ is relative to `src/chat/`, the folder of this guide.
 - `components/model-rows.ts`: `modelMenuRows`, the rows of the model menu,
   as [Model favourites](../../docs/protocol/model-favourites.md#the-model-menu)
   gives them: the favourites that the picker offers, All models with the
-  models of each agent, the efforts, and Fast. With no favourite to show,
-  the menu starts with All models. The rows name no menu component, so
+  models of each agent, Effort with the efforts of the model, and Fast.
+  With no favourite to show, the menu starts with All models. A picker
+  that follows another choice, such as the merge queue model while it
+  follows the default, marks no row and shows no Effort and no Fast. The rows name no menu component, so
   each model picker can draw them. `components/model-menu.ts` draws them as
   the entries of `ui/Menu.tsx` for the picker of a session, and
   `../shell/ui/ModelPicker.tsx` as the entries of the shell menu.

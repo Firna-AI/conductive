@@ -80,7 +80,7 @@ export async function toolRequest(
     !path.startsWith(`${API_PATHS.orgs}/`) ||
     parts[1] !== 'workspaces' ||
     parts[3] !== tool ||
-    parts.length > 5
+    (parts.length > 5 && !isPreviewState(tool, parts))
   ) {
     throw new HttpError(404, 'not_found', 'The page is not available.')
   }
@@ -95,7 +95,17 @@ export async function toolRequest(
     throw new HttpError(404, 'not_found', 'The page is not available.')
   }
   const target = await workspaceTarget(env, orgId, workspaceId, context.user.id)
-  return { context, target, tail }
+  return { context, target, tail, state: parts.length === 6 }
+}
+
+/** Whether the path is the state route of one preview: `previews/<id>/state`. */
+function isPreviewState(tool: string, parts: readonly string[]): boolean {
+  return (
+    tool === 'previews' &&
+    parts.length === 6 &&
+    parts[4] !== '' &&
+    parts[5] === 'state'
+  )
 }
 
 export function toolFailure(error: unknown): unknown {

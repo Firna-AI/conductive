@@ -33,6 +33,8 @@ The model gateway also records a terminal 401 after the allowed recovery.
 That write checks the failed access token and the stored ciphertext.
 It requires a null D1 refresh claim and never clears another request's claim.
 A newer sign-in or a renewal in flight therefore stays usable.
+The image route applies the same guarded write only when its account check
+rejects the renewed token. An image-route 401 alone never saves a sign-out.
 
 The gateway observes a concurrent rotation for up to 5 seconds through a
 read-only service with injected `wait` and `now` dependencies.

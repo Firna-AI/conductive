@@ -16,6 +16,7 @@ import {
   StopRow,
   ToolsRow,
   TurnEndRow,
+  WaitingRow,
   WorkingRow,
   WorkRow,
 } from './transcript-rows'
@@ -155,17 +156,8 @@ const TranscriptRows = memo(function TranscriptRows(props: RowsProps) {
   })
 })
 
-/**
- * The parts of a session's chat in order: messages, answers, folded tool
- * calls, the folded work of each ended turn, the end of each turn, and the
- * line of each lost event. Messages that the stream has not shown yet
- * follow, also while their send waits, then the running turn, then `children`, such as the steps of a
- * sandbox start. The agent message that the agent writes now closes its
- * open marks, as "While the agent writes" of `chat-markdown.md` says. Give
- * stable `inserts`, `readers`, `onRetry`, and `onOpenDiff`: a new value
- * draws each row that uses it again.
- */
-export function TranscriptView(props: {
+/** The inputs of `TranscriptView`. */
+export interface TranscriptViewProps {
   transcript: Transcript
   inserts?: readonly TranscriptInsert<ReactNode>[]
   readers: ChatReaders
@@ -181,8 +173,52 @@ export function TranscriptView(props: {
    */
   hide?: string | null
   children?: ReactNode
-}) {
-  const { turn } = props.transcript
+}
+
+/**
+ * Whether `TranscriptView` draws a part with these inputs: an item or a
+ * pending message that `hide` does not leave out, the line of a watch that
+ * waits, the running turn, or `children`, such as the steps of a sandbox
+ * start. An insert, such as the source line of a linked session, does not
+ * count. A chat whose view draws a part shows the status of its history
+ * beside it, also while the history loads or after its load failed.
+ */
+export function showsContent(
+  view: Pick<
+    TranscriptViewProps,
+    'transcript' | 'pending' | 'hide' | 'children'
+  >,
+): boolean {
+  const { transcript, pending, children } = view
+  const hide = view.hide ?? null
+  return (
+    transcript.items.some(
+      (item) => item.kind !== 'user' || item.message.id !== hide,
+    ) ||
+    pending.some((message) => message.id !== hide) ||
+    transcript.waitingWatches.length > 0 ||
+    transcript.turn !== null ||
+    (children !== null && children !== undefined)
+  )
+}
+
+/**
+ * The parts of a session's chat in order: messages, answers, folded tool
+ * calls, the folded work of each ended turn, the end of each turn, and the
+ * line of each lost event. Messages that the stream has not shown yet
+ * follow, also while their send waits, then the line of each watch of the
+ * session that waits, then the running turn, then `children`, such as the
+ * steps of a sandbox start. The transcript gives the watches that wait, as
+ * `Transcript.waitingWatches` says. So a new message shows above the
+ * waiting lines, and the wake line of a watch takes the place of its
+ * waiting line at once, also before the record of the session that leaves
+ * the watch out arrives. The agent message that the agent writes now
+ * closes its open marks, as "While the agent writes" of `chat-markdown.md`
+ * says. Give stable `inserts`, `readers`, `onRetry`, and `onOpenDiff`: a
+ * new value draws each row that uses it again.
+ */
+export function TranscriptView(props: TranscriptViewProps) {
+  const { turn, waitingWatches } = props.transcript
   const hide = props.hide ?? null
   return (
     <>
@@ -201,6 +237,9 @@ export function TranscriptView(props: {
         .map((message) => (
           <PendingRow key={`pending:${message.id}`} message={message} />
         ))}
+      {waitingWatches.map((watch) => (
+        <WaitingRow key={`waiting:${watch.watchId}`} watch={watch} />
+      ))}
       {turn ? (
         <WorkingRow startedAt={turn.startedAt} thinking={turn.thinking} />
       ) : null}

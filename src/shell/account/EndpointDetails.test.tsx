@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { productName } from '../../../docs/mockups/src/brand'
+import { productName } from '../../shared/brand'
 import { AppModel } from '../../app/app-model'
 import { memoryNavigation, NavigationContext } from '../../app/navigation'
 import { routes } from '../../app/router'
@@ -31,7 +31,7 @@ vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 const note = `${productName} added /v1 to the address, because the endpoint lists its models there.`
 const warning = `${productName} couldn't read the model list of this endpoint. Check the address and the key.`
 const share =
-  'Let other members use this login Their messages in your sessions use this login.'
+  "Let other members' messages use this login Their messages in your sessions use this login. Agents in turns you start can also use it when another member's message asks."
 
 /**
  * An own endpoint login of `agent` on Cal's proxy. With `missing`, its last

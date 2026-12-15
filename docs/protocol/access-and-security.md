@@ -13,7 +13,8 @@ files of up to 1 GB.
 These docs belong to this doc:
 
 - [Isolation of orgs and sandboxes](isolation.md): the checks that keep
-  the orgs apart, the app's Boat and E2B keys, what a sandbox holds, and
+  the orgs apart, the app's Boat, E2B, and Instabox keys, what a sandbox
+  holds, and
   the agent logins and the turn tokens in a sandbox.
 - [Tokens and secrets](tokens-and-secrets.md): the workspace token, the
   GitHub tokens, the secrets that users enter, and the agent logins that
@@ -27,7 +28,8 @@ These docs belong to this doc:
 - [Attachment uploads](attachment-uploads.md): the upload of an attached
   file in parts, with the gate rules and the body limit of its routes.
 - [Step timing](step-timing.md): the `Server-Timing` header of a reply,
-  and what it may hold, and the job step records of builds and starts.
+  and what it may hold, and the job step records of builds, starts, and
+  Continue.
 
 ## Sign-in
 
@@ -192,6 +194,13 @@ A lint was rejected because a read through another name escapes it.
   base64, as [The routes](feedback.md#the-routes) says.
 - Reason: a larger JSON body holds more memory, and an isolate has 128 MB
   for all of its requests.
+- The limit of `POST /v1/tools/images/generate` is 22 MB, or 22,000,000
+  bytes. Its multipart body carries up to 20 MiB of reference images as
+  raw bytes, as [The body](image-uploads.md#the-body) says.
+- Reason: the images and the prompt fit below that limit. Base64 text in
+  a JSON body would be a third larger. The Worker passes the images on to
+  OpenAI as they arrive, as [The stream](image-uploads.md#the-stream)
+  says.
 - The Worker counts the bytes that arrive. It does not rely on the
   `Content-Length` header for the limit.
 - The Worker stops reading a body as soon as the body passes its limit.

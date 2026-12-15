@@ -1,4 +1,5 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -10,13 +11,40 @@ import { testDirectory } from '../test-support/test-directory'
 import type { CommandResult } from '../sandbox/provider'
 import { FakeGitHubGit } from './fake-github-git-test-support'
 import { shellQuote } from './commands'
+import { continueCheckCommand, continueCheckResult } from './continue-check'
 import {
   continueFetchCommand,
   continueBranchCommand,
   continueMoveCommand,
   continueStagingDirectory,
 } from './continue-commands'
+import type { LocalFetchCommits } from './continue-types'
 import { localWorkCommand, localWorkResult } from './local-work'
+
+async function serveConfigPipe(path: string, env: NodeJS.ProcessEnv) {
+  // Each open allows Git to read an empty config when the descriptor closes.
+  const writer = spawn(
+    '/bin/sh',
+    ['-ec', `while :; do printf 'open\\n' 3>"$1"; done`, 'config-pipe', path],
+    { env, stdio: ['ignore', 'pipe', 'ignore'] },
+  )
+  let opens = 0
+  writer.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+    opens += chunk.split('\n').length - 1
+  })
+  const closed = new Promise<{ code: number | null; signal: string | null }>(
+    (resolve) =>
+      writer.once('close', (code, signal) => resolve({ code, signal })),
+  )
+  await once(writer, 'spawn')
+  return async () => {
+    writer.kill()
+    const { code, signal } = await closed
+    if (signal !== 'SIGTERM')
+      throw new Error(`The config pipe writer exited with status ${code}.`)
+    return opens
+  }
+}
 
 export async function continueNativeFixture(trackIgnored = false) {
   const files = await testDirectory('continue-')
@@ -112,11 +140,16 @@ export async function continueNativeFixture(trackIgnored = false) {
     },
   })
   const origin = await server.listen()
+  let stopConfigWriter: (() => Promise<number>) | undefined
   onTestFinished(async () => {
     try {
-      await server.close()
+      await stopConfigWriter?.()
     } finally {
-      await files.remove()
+      try {
+        await server.close()
+      } finally {
+        await files.remove()
+      }
     }
   })
   const helper = join(root, 'legacy-helper')
@@ -168,6 +201,16 @@ export async function continueNativeFixture(trackIgnored = false) {
       throw new Error('The native command keeps a production operation')
     return run('/bin/sh', ['-c', mapped])
   }
+  const fetchCommand = (
+    localCommits?: LocalFetchCommits,
+    reuseTimeoutSeconds?: number,
+  ) => continueFetchCommand({ ...job, localCommits }, reuseTimeoutSeconds)
+  const stage = map(continueStagingDirectory(job.id))
+  const readStage = (file: string) => readFile(join(stage, file), 'utf8')
+  const makePipe = async (path: string) => {
+    const result = await run('/usr/bin/mkfifo', [path])
+    if (result.exitCode !== 0) throw new Error(result.stderr)
+  }
   return {
     root,
     home,
@@ -184,7 +227,23 @@ export async function continueNativeFixture(trackIgnored = false) {
     write: (file: string, content: string) =>
       writeFile(join(directory, file), content),
     read: (file: string) => readFile(join(directory, file), 'utf8'),
-    fetch: () => execute(continueFetchCommand(job)),
+    workingPipe: (file: string) => makePipe(join(directory, file)),
+    watchConfigReads: async () => {
+      const pipe = join(root, 'working-config')
+      await makePipe(pipe)
+      await git('config', '--local', 'include.path', pipe)
+      stopConfigWriter = await serveConfigPipe(pipe, env)
+      return stopConfigWriter
+    },
+    check: async () => {
+      const result = await execute(
+        continueCheckCommand(directory, job.baseBranch),
+      )
+      if (result.exitCode !== 0) throw new Error(result.stderr)
+      return continueCheckResult(result.stdout)
+    },
+    fetch: (localCommits?: LocalFetchCommits, reuseTimeoutSeconds?: number) =>
+      execute(fetchCommand(localCommits, reuseTimeoutSeconds)),
     branch: () => execute(continueBranchCommand(job)),
     move: () => execute(continueMoveCommand(job)),
     work: async () => {
@@ -192,9 +251,10 @@ export async function continueNativeFixture(trackIgnored = false) {
       if (result.exitCode !== 0) throw new Error(result.stderr)
       return localWorkResult(result.stdout)
     },
-    stageConfig: () =>
-      readFile(join(map(continueStagingDirectory(job.id)), 'config'), 'utf8'),
-    command: () => continueFetchCommand(job),
+    stageConfig: () => readStage('config'),
+    readStage,
+    stageGit: (...args: string[]) => checked(stage, args),
+    command: fetchCommand,
     execute,
     quote: shellQuote,
   }

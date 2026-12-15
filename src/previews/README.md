@@ -24,9 +24,14 @@ the workspace screen draws, as
 
 ## The phone page
 
-- The tool lists the open previews from the API. It keeps the latest
-  `ports.updated` report of the workspace events, with the servers that
-  listen in the cloud computer. A null report means no report.
+- The tool lists the open previews from the API. It takes the latest
+  port report and its failed repair from the workspace seed. Later
+  `ports.updated` events give the servers that listen in the cloud computer.
+  A null list clears the report.
+- A new list read starts after the workspace seed applies. If a read
+  already started, the store discards its result and reads again. The API
+  leaves revoked and expired previews out of this list. The store keeps
+  revokes that arrive after the cutoff, including on a kept return.
 - With no preview, the tool shows the port form. "+" shows the same form
   beside the tabs of the open previews.
 - The form lists each reported server that has no tab, as a button with its
@@ -61,9 +66,9 @@ the workspace screen draws, as
 - After a failed repair of the list, a notice under the form gives the age
   of the failure, and the last list stays. A newer report, also a null one,
   ends it. The notice never shows over a preview in its frame.
-- The words, the tab label, and the row styles are those of the mockups:
+- The words, the tab label, and the row styles are shared with the mockups:
   `previewCopy.ts`, `PreviewTabs.module.css`, and `PortForm.module.css` in
-  `docs/mockups/src/components/tools/`, and `LostUpdateRow` for the notice.
+  `src/ui/components/tools/`, and `LostUpdateRow` for the notice.
 - Each preview has a tab. Tabs are links, so each preview has an address in
   the browser history. A plain click goes to the address in the page. Ctrl,
   Shift, and middle clicks keep the browser's own action.
@@ -76,6 +81,14 @@ the workspace screen draws, as
   object, and the tab goes when the server confirms it. The button waits
   while its request runs. A failed close shows its message under the tabs,
   with the port of the preview, also when that tab is not the shown tab.
+- A pressed preview link opens a link address, which the shell resolves.
+  `route.waiting` is true there, and the page shows "Loading previews"
+  from its first render, so the frame of another preview never shows
+  first. The shell reads the state of a preview that the list lacks with
+  `readPreviewState`, and sends `found` for an open one, which then joins
+  the list unless a revoke ended it meanwhile. A Worker without the route
+  answers 404, which reads as unknown. `preview-lookup.ts` holds the rule
+  of the reducer.
 - A `preview.revoked` event of the same workspace removes its preview. A
   later list does not bring it back, and neither does a new `subscribe`. An
   event of another workspace changes nothing. The preview reducer takes the
@@ -129,10 +142,11 @@ shell draws the part in `src/shell/workspace/previews/services/`, as
 - The form takes the part in a fixed slot above the servers, so a part
   that shows or goes keeps the port field, its text, its focus, and its
   selection.
-- The part takes the words, the rows, and the log view of the mockups:
-  `serviceCopy.ts`, `ServiceState.tsx`, `ServiceList.module.css`, and
-  `ServiceLog.module.css` in `docs/mockups/src/components/tools/`. It never
-  imports `ServiceList.tsx`, which draws registered Mokly parts. Each name,
+- The part takes the words, the rows, and the log view that it shares
+  with the mockups: `serviceCopy.ts`, `ServiceState.tsx`,
+  `ServiceList.module.css`, and `ServiceLog.module.css` in
+  `src/ui/components/tools/`. It never imports the mockups'
+  `ServiceList.tsx`, which draws registered Mokly parts. Each name,
   label, title, and log line shows as plain text.
 - The close of a preview stops no service, and no control of a service
   ends a preview.
@@ -160,8 +174,10 @@ port preview: no list and no tab of the Preview tool holds it.
   visit of the screen has ended, as `WorkspaceModel.opened` says. Before
   that open ends, the screen can show a saved state. The shell sends the
   action `running` at each start and each end of a running period. The
-  action ends the open that runs, but keeps the files preview, so a
-  Restart keeps the page that a tab shows.
+  action ends the open that runs, but keeps the files preview, so the
+  automatic restart keeps the page that a tab shows. Restart in the header
+  stops the cloud computer cold, and the Worker revokes each preview at
+  that stop, so its `preview.revoked` event ends the files preview.
 - The action `disconnected`, at the end of the connection of the screen,
   forgets the files preview and the open that runs. The count of the
   periods grows at each start and each end of a running period, and at
@@ -214,6 +230,8 @@ port preview: no list and no tab of the Preview tool holds it.
   tool for null, in place of the current address, with no new history
   entry. When the address names no preview, or one that is gone, the first
   tab shows.
+- `route.waiting` is true while the address is the link of a preview,
+  which the shell resolves. The page then waits.
 - `store` is optional. The shell gives the previews store that it keeps
   and connects for the workspace, which the Preview tabs read too. The tool
   then connects nothing. Without it, the tool makes and connects its own.
@@ -249,8 +267,10 @@ port preview: no list and no tab of the Preview tool holds it.
   desktop tool lists. `previewOfPort` gives the oldest preview of a port. The reducer takes the tool's actions and the
   events.
 - `previewsStore.ts`: the tool store, and the action of a failed repair.
-- `previewsApi.ts`: list, open, and close requests, and the open of the
-  files preview.
+- `preview-lookup.ts`: `withFound`, which adds a linked preview that the
+  read found open to the list.
+- `previewsApi.ts`: list, open, and close requests, the read of the state
+  of one preview, and the open of the files preview.
 - `services/servicesStore.ts`: `ServicesStore`, the services of one
   workspace in one running period, its reads, `watch`, `control`, and
   `readLog`. `services/servicesState.ts`: its state, `servicesView`, and

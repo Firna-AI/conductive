@@ -58,6 +58,7 @@ If the org login cannot be used, your usable personal login serves instead.
 Older sessions keep their login when the switch changes.
 
 Automation runs follow the same rule for their owner.
+A session that the merge queue starts follows it for the member who added the pull request.
 
 The message box names an org login, such as **Acme's login**.
 **Get started** shows **Ready** when the org login serves you.
@@ -72,8 +73,8 @@ Each member can send messages in sessions on it.
 
 ## Connect Claude
 
-1. Open **Account**.
-2. Open **Agents**.
+1. Open **Settings**.
+2. Select **Agents** under **Account**.
 3. Find Claude.
 4. Select **Connect**.
 5. Choose **Subscription token** or **API key**.
@@ -96,8 +97,8 @@ Conductive keeps the stored login hidden in Account.
 
 ## Connect Codex
 
-1. Open **Account**.
-2. Open **Agents**.
+1. Open **Settings**.
+2. Select **Agents** under **Account**.
 3. Find Codex.
 4. Select **Connect**.
 
@@ -113,11 +114,11 @@ Ask your ChatGPT admin if you cannot change that setting.
 2. Select **Get a code**.
 3. Open [OpenAI's sign-in page](https://auth.openai.com/codex/device).
 4. Sign in to ChatGPT.
-5. Enter only a code that the Conductive page shows.
+5. Enter only a code that Conductive shows in **Agents**.
 
 Never share the code.
 The code expires in 15 minutes.
-Keep the Conductive page open while it shows **Waiting for you to sign in**.
+Keep **Agents** open in **Settings** while it shows **Waiting for you to sign in**.
 If the code expires, select **Get a new code**.
 If ChatGPT refuses sign-in, check the security setting, then select **Get a code** again.
 
@@ -138,6 +139,30 @@ The row shows **Connected** after either connection succeeds.
 Choose a model for the connected agent when you send a message.
 The message box asks you to connect only when no usable personal or org login serves the agent.
 
+## Generate images
+
+Ask an agent powered by Claude or Codex to make an image.
+The tool uses OpenAI's `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare`, chosen by the call.
+The default is `gpt-image-2.6-sunburst`.
+When your message starts the turn, the tool uses your default Codex login for that org.
+This is the login that would serve you in a new Codex session.
+The tool is available only when that login is a usable OpenAI API key or ChatGPT sign-in.
+
+OpenAI bills the account of an API key per image.
+The org's OpenAI API key pays when it is your default Codex login, including in a Claude session.
+A ChatGPT sign-in uses the image limits of your plan.
+
+During your turn, programs on the cloud computer and members with terminal access can use the image tool.
+A message from another member that joins your turn can steer the agent to make images.
+Your default Codex login pays for these images even when sharing is off for that login.
+
+Conductive sends the prompt to OpenAI.
+It passes each reference image to OpenAI as it arrives.
+The image tool keeps no copy of those images.
+The image tool saves the result on the workspace's cloud computer.
+Conductive keeps no copy when it sends the image to the workspace.
+When an agent shows the image in an answer, Conductive keeps a stored picture of it, as [Read replies and tables](/docs/sessions-and-chat#read-replies-and-tables) says.
+
 ## Connect an own endpoint
 
 Connect the endpoint separately for each agent that will use it.
@@ -148,8 +173,8 @@ The endpoint must support the API and key format of that agent:
 | Claude | Anthropic Messages API | `x-api-key` header | `https://gateway.example.com` |
 | Codex | OpenAI Responses API | Bearer token | `https://gateway.example.com/v1` |
 
-1. Open **Account**.
-2. Open **Agents**.
+1. Open **Settings**.
+2. Select **Agents** under **Account**.
 3. Find the agent.
 4. Select **Connect**.
 5. Choose **Own endpoint**.
@@ -171,7 +196,7 @@ Conductive adds routes such as `/v1/messages` for Claude.
 For Codex, it adds `/responses` to the saved address.
 The saved Codex address can differ from the hint after Conductive checks the model list.
 
-After you connect, the account page shows **Connected** and **Own endpoint**, with the host below the agent.
+After you connect, the agent's row shows **Connected** and **Own endpoint**, with the host below the agent.
 It includes the port when the port is not the default.
 Conductive keeps the address and key encrypted.
 Your browser gets neither the saved key nor the full saved address back.
@@ -192,14 +217,14 @@ If that read fails, it also tries `<address>/v1/models` unless the address alrea
 It makes no second read if the endpoint gives no HTTP response.
 If only the second read works, Conductive saves the address with `/v1` added.
 
-The account page then shows this note under the Codex row:
+**Agents** then shows this note under the Codex row:
 
 > Conductive added /v1 to the address, because the endpoint lists its models there.
 
 The note stays until you reload the page.
 A new save or **Remove** also clears it.
 
-When that list omits an app model, the account page names the missing models, their IDs, and the last successful read.
+When that list omits an app model, **Agents** names the missing models, their IDs, and the last successful read.
 Select **Refresh** there to read the list again.
 Conductive also reads the list in the background when a turn on the login starts, at most once in 10 minutes.
 Refresh and background reads keep the saved address.
@@ -230,16 +255,19 @@ Your choices remain the models that Conductive offers.
 ## Choose who can use your login
 
 Each session keeps its starter's personal login or the org login.
-This share setting applies only to your personal login.
-Other members can spend it in sessions that you start on it when you allow them.
+The share setting applies only to personal logins.
+It controls whose messages can use your login for model requests in sessions you start with it.
 
-In **Account**, find **Let other members use this login** under the connected agent.
+In **Account**, find **Let other members' messages use this login** under the connected agent.
 The switch saves each change at once.
 
 | Setting | What another member's message does in your session |
 | --- | --- |
-| On | Uses your login and its connected account or endpoint |
+| On | Uses your login and its connected account or endpoint for model requests |
 | Off | Starts a new session on that member's personal or org login under the rule above |
+
+Agents in turns that you start can still use your logins when another member's message asks, even when sharing is off.
+For example, your default Codex login can pay for images, as [Generate images](#generate-images) describes.
 
 Sharing starts off for a new Claude subscription token or ChatGPT sign-in.
 It starts on for a new API key or own endpoint login.
@@ -256,10 +284,10 @@ Share a login only when the provider's terms allow that use.
 ## Replace or remove a login
 
 1. Open the agent's row in **Account**.
-2. Note your choice for **Let other members use this login** before you remove the login.
+2. Note your choice for **Let other members' messages use this login** before you remove the login.
 3. Select **Remove**.
 4. Select **Connect** if you want to save a replacement.
-5. After connecting a replacement, check **Let other members use this login**.
+5. After connecting a replacement, check **Let other members' messages use this login**.
 6. Set the switch to your preferred choice if needed.
 
 Removing a login keeps the session history.
@@ -278,6 +306,8 @@ The steps below manage your personal login in **Account**.
 
 Conductive shows **Signed out** in place of **Connected** when OpenAI no longer accepts your ChatGPT sign-in.
 This also applies after Conductive renewed it.
+For an image, Conductive signs you out only when OpenAI's account check refuses the renewed sign-in.
+A refusal from the image route alone does not sign you out.
 A turn on that sign-in stops with a login error.
 The row shows the cause, such as **ChatGPT access expired.**
 Select **Sign in again**.
@@ -289,11 +319,11 @@ You can also connect an OpenAI API key.
 
 Check the error from the provider.
 Make sure you connected the account you want to use.
-Note your choice for **Let other members use this login** before removing the login.
+Note your choice for **Let other members' messages use this login** before removing the login.
 Remove the saved login if you need to replace it.
 Then connect the correct token, key, or endpoint.
 
-Check **Let other members use this login** after connecting.
+Check **Let other members' messages use this login** after connecting.
 Set the switch to your preferred choice if needed.
 
 A failed token or API key save keeps the secret in its field.

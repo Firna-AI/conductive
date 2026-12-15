@@ -35,11 +35,23 @@ export async function resolveDefaultLogin(
   agent: Agent,
   excluded?: SessionLogin,
 ): Promise<SessionLogin | null> {
+  return defaultLogin(
+    await readDefaultLoginAccess(env, scope, userId, agent),
+    excluded,
+  )
+}
+
+export async function readDefaultLoginAccess(
+  env: AppEnv,
+  scope: LoginScope,
+  userId: string,
+  agent: Agent,
+): Promise<LoginAccess | undefined> {
   const access = await readLoginAccess(
     env,
     scope,
     [{ sessionId: 'default', userId, agent }],
     { senderId: userId },
   )
-  return defaultLogin(access.get('default'), excluded)
+  return access.get('default')
 }

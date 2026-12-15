@@ -13,7 +13,8 @@ In a workspace sandbox, this software starts the agent runner and the
 preview relay. It also
 gives git a fresh GitHub token for each operation. The release program also
 supplies the workspace CLI and MCP server. The folder also holds [developer scripts](developer-scripts.md) that no build installs: release
-packaging, a real-sandbox live check, and the E2B template builder.
+packaging, a real-sandbox live check, the E2B template builder, and the
+Instabox snapshot builder.
 
 ## Responsibilities
 
@@ -95,6 +96,18 @@ The runner requests a background check after each start. `conductive-update-chec
 30 seconds of boot and every 10 minutes. The root check service runs the program
 and then exits. No separate updater process remains resident.
 
+The root `conductive-disk-hold.service` sets the hold when the sandbox
+has a configured disk line. Its timer schedules a run 20 seconds after
+boot and every five minutes. Its path unit runs the service when the
+restore marker is created or touched. The timer covers a marker that
+exists before the path unit starts. A valid workspace command lease in
+`/run/conductive-disk/leases` keeps the default hold. The journal removes
+the lease and runs the hold command after it records the result.
+
+The hold command also maintains the root-owned reserve for runner state
+saves when the line applies and at least 1 GiB remains available to the
+sandbox user. See [Workspace disk hold](../crates/cnd-cli/README.md#workspace-disk-hold).
+
 A running runner also applies a staged release when its workspace is idle,
 as the [runner service guide](../runner/service/README.md) describes. It
 runs `update apply` through `sudo -n`, then executes the new
@@ -102,6 +115,10 @@ runs `update apply` through `sudo -n`, then executes the new
 restart. [Release installation](install.md#release-installation) says when
 a changed runner unit applies. A runner without this step applies a release
 only at its next start.
+At a resume that kept the memory of the sandbox, the runner executes the same
+launcher in place, with only the variables of the service start and its
+process-start ID as an argument. So it reads the env file again, as the
+runner service guide says. That relaunch applies no release.
 The relay and terminal processes keep their release until they start again.
 A new terminal connection runs the bridge from `current` under the command
 line of the running terminal service. So the bridge keeps its command-line
@@ -116,12 +133,25 @@ The next apply restores the previous release when confirmation did not occur.
 [The private Node runtime](runtime.md) gives the pinned Node release, its
 paths, and its update steps.
 
+## Shared Linux image
+
+The [shared Linux inputs](linux/) install the Ubuntu packages and the
+developer tools that every provider base image uses. They install the pinned
+Node runtime, pnpm, Bun, uv, Python, Go, Rust, Java, GCC, Clang, Docker, git,
+and gh. They also install Google Chrome, Xvfb, Openbox, and the Cua Driver
+computer tools. The installer creates `user` with UID 1000 and enables the
+Docker and computer services for the next system boot.
+
+The [Instabox base image](instabox/README.md) runs these inputs directly from
+`ubuntu:24.04`. The [E2B template](e2b/README.md) stages the same inputs and
+adds its private loopback relay.
+
 ## E2B base template
 
 The [E2B template](e2b/README.md) supplies Ubuntu 24.04 and the software of
 `BASE_IMAGE`, with 4 vCPU and 8192 MiB. Its developer builder uploads only
 public image inputs and prints the actual template ID.
-It installs a private TCP relay for web servers that listen on loopback.
+It adds a private TCP relay for web servers that listen on loopback.
 An enabled systemd service seeds that relay under `/run` at boot.
 The relay holds no credential. The template also supplies the `computer`
 MCP server through Cua Driver 0.54.0, with Google Chrome, Xvfb, and Openbox
@@ -178,6 +208,8 @@ Run `npm run test -- worker/chat/integration/runner-launcher.test.ts` for
 the shared shell launcher. It renders the template in a temporary folder
 and checks its Rust command, environment mapping, working folder, and gates.
 A build, a disk retention restart, and an unfinished start launch no runner.
+Run `cargo test -p cnd-cli --test runner_launcher_tests` for the arguments
+that the launcher passes to the runner.
 
 - Add release system files to `package-system.sh` and `install-system.sh`.
   The Worker downloads the release instead of staging individual files.

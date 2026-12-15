@@ -5,6 +5,7 @@ import { pictureReads } from '../../../components/chat/chatPictures'
 import { plainData } from '../../../defined'
 import { defaultChoice } from '../../../fixtures/agents'
 import { conversations, type ChatItem } from '../../../fixtures/conversations'
+import type { WaitingWatch } from '../../../fixtures/waitingConversations'
 import { creatingLog } from '../../../fixtures/starting'
 import { personKeys } from '../layout/railSchemas'
 import { viewports } from '../common/viewports'
@@ -15,6 +16,7 @@ import {
 import { withComposerPanel } from './capabilitiesSlot'
 import { chatItemSchema } from './chatItemSchemas'
 import { composerStateSchema } from './composerSchemas'
+import { waitingWatchSchema } from './wakeItemSchemas'
 
 /** An empty message box with the default model. */
 const composer = {
@@ -41,13 +43,18 @@ const propSchema = {
     fold: { enum: foldStates },
     /** The viewport of the screen, when it differs from the view. */
     viewport: { enum: viewports },
-    /** The reads of the pictures of the answers, while the computer runs. */
+    /** The pictures of the answers: their reads, or their stored pictures. */
     pictures: { enum: pictureReads },
+    /** The reader reads higher up, so the button to the bottom shows. */
+    scrolledUp: { type: 'boolean' },
+    /** The watches of the session that wait, each with its line. */
+    waiting: { type: 'array', items: waitingWatchSchema },
   },
 } as const
 
-type Props = Omit<SchemaProps<typeof propSchema>, 'items'> & {
+type Props = Omit<SchemaProps<typeof propSchema>, 'items' | 'waiting'> & {
   items: readonly ChatItem[]
+  waiting?: readonly WaitingWatch[]
 }
 
 const slots = ['empty', 'notice', 'capabilitiesPanel', 'pickerPart'] as const
@@ -64,7 +71,7 @@ export const chatPane = defineComponent<typeof propSchema, typeof slots, Props>(
     slug: 'chat-pane',
     title: 'Chat pane',
     description:
-      'The chat transcript, with the composer or a sandbox bar under it. When a turn ends, the work before each of its answers folds into one line. While the sandbox starts, its steps show at the end of the transcript. The commands that wait for approval on a Mac and the requests for secrets while their tool calls wait stay in view just above the composer. A request that outlived its tool call stays at its place, as a late request. An empty chat shows the content that the screen supplies. Its own page shows the finished turn of Checkout address autocomplete.',
+      'The chat transcript, with the composer or a sandbox bar under it. When a turn ends, the work before each of its answers folds into one line. While the sandbox starts, its steps show at the end of the transcript. Each watch of the session that waits shows its line below the last item. The commands that wait for approval on a Mac and the requests for secrets while their tool calls wait stay in view just above the composer. A request that outlived its tool call stays at its place, as a late request. An empty chat shows the content that the screen supplies. Its own page shows the finished turn of Checkout address autocomplete.',
     relatedDocs: ['docs/mockups/design-chat.md'],
     propSchema,
     slots,
@@ -82,8 +89,10 @@ export const chatPane = defineComponent<typeof propSchema, typeof slots, Props>(
         notice={props.notice}
         pictures={props.pictures}
         problem={props.problem}
+        scrolledUp={props.scrolledUp}
         starting={props.starting}
         viewer={props.viewer}
+        waiting={props.waiting}
         viewport={props.viewport ?? context.viewport}
       />
     ),
@@ -97,6 +106,13 @@ export const chatPane = defineComponent<typeof propSchema, typeof slots, Props>(
           items: plainData(conversations.running),
           composer: { ...composer, running: true },
         },
+      },
+      {
+        slug: 'scrolled-up',
+        title: 'Read higher up',
+        description:
+          'The reader reads an earlier part of the chat: a round button above the right end of the composer shows the bottom of the chat.',
+        props: { scrolledUp: true },
       },
       {
         slug: 'empty',

@@ -1,0 +1,34 @@
+# Cancelled workspace tool calls keep running
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, a problem outside the scope that the check of review finding 51 found.
+- **Location:** `Server::serve` in `crates/cnd-tools/src/mcp/server.rs:66`, with the map `images` and `Action::CancelImage`, the handling of `notifications/cancelled` in `prepare` in `crates/cnd-tools/src/mcp/protocol.rs:78`, the child process of `run_with_secrets` in `crates/cnd-tools/src/process.rs`, and the MCP server rules in `crates/cnd-tools/README.md`.
+- **Reason:** These calls ignored the cancel before the image call, and the branch that added the image call changed only that call.
+
+- **Terms:**
+  - **`notifications/cancelled`:** the MCP notification by which a client says that it no longer waits for a request. Its `requestId` names the request.
+  - **`run_with_secrets`:** the workspace tool call that runs a command with the values of org secrets in its environment, when a grant allows it.
+- **Background:**
+  - Codex 0.170.0 sends `notifications/cancelled` when it drops a pending MCP call, such as at its tool wait or at an interrupt. `codex-rs/rmcp-client/src/request_cancellation.rs` of the tag `rust-v0.170.0` holds that code.
+  - The `conductive` MCP server runs each call as its own task. It keeps a cancel handle only for image calls. The notification and the end of standard input cancel a pending image call.
+  - For each other call, the server ignores the notification. At the end of standard input, it waits for each other call to finish, then exits. `crates/cnd-tools/README.md` states this.
+  - `run_with_secrets` runs its command as a child process of the server, and the tool sets no time limit on it. `crates/cnd-tools/src/process.rs` starts the child with `kill_on_drop`, in the process group of the server.
+  - `run_mac_command` asks the Worker for the result until the Mac command ends, in the `pending_mac` loop of `execute` in `crates/cnd-tools/src/client.rs`. The command has a time limit of at most 30 minutes. The Worker ends the request when its turn ends.
+  - The MCP specification asks a server to stop the work of a request that its client cancels.
+- **Problem:** When an agent cancels a `run_with_secrets` call, its command keeps running with the secret values, and the agent gets no result. A cancelled `run_mac_command` call keeps asking the Worker, and the Mac command runs to its time limit.
+- **Impact if no action:** The agent can start the same command again while the first copy still runs, such as two deploys at once. The output of the first copy is lost.
+- **Root question:** What happens to the work of a workspace tool call that its agent cancels?
+- **Options:**
+  - **A.** Change nothing. Say in `crates/cnd-tools/README.md` and in the descriptions of the long calls that a cancelled call runs to its end. Cost: a cancelled command keeps its secret values until it ends, and the agent can start it again. Effort: Small.
+  - **B.** Give each pending call a cancel handle, as image calls have. On `notifications/cancelled`, end the call and send no reply. Start the child of `run_with_secrets` in its own process group, and stop that group with SIGTERM, then SIGKILL. `kill_on_drop` alone reaches only the direct child. Stop the wait of `run_mac_command`. Cost: a command can stop half done, and a write that already reached the Worker can still happen. Effort: Medium.
+  - **C.** Give `run_with_secrets` a time limit, as `run_mac_command` has. Its command then ends at that limit, whatever the agent does. Cost: a new input and a stop of long commands, which changes the call contract in `docs/protocol/secret-requests.md`. Effort: Medium.
+- **Left out:** A cancel only at the end of the turn: the Worker already ends a Mac request then, and `plans/follow-ups/codex-mcp-server-outlives-turn.md` covers the process. A cancel within a running turn still needs B.
+- **Wider fix:** B. One cancel handle for each call also covers each call that the server adds later.
+- **Previous examples:** On 2026-12-05, the branch that added the image call gave the cancel handle to image calls only, in `crates/cnd-tools/src/images/cancellation.rs`.
+- **Related:**
+  - `plans/follow-ups/one-mcp-wait-for-both-agents.md`: Codex cancels these calls at its 600-second wait. With B, that cancel stops a long command half done, so B waits for the answer there.
+  - `plans/follow-ups/codex-mcp-server-outlives-turn.md`: at the end of standard input, the server waits for these calls, so its process outlives the turn while they run.
+  - `plans/follow-ups/mcp-calls-skip-input-schema.md` changes the same function, `prepare` in `crates/cnd-tools/src/mcp/protocol.rs`, for the check of each `tools/call`.
+- **Recommendation:** B. It ends the work that the agent gave up, as the MCP specification asks, and it reuses the cancel of the image call.
+- **Action:** ask the user, because B can stop a command with secrets half done, and its safety depends on the open Codex wait of `plans/follow-ups/one-mcp-wait-for-both-agents.md`.

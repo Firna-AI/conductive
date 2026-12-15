@@ -1,6 +1,6 @@
 import type { UserMessage } from '../../src/shared/generated/UserMessage'
 import type { RunnerFileCommand } from '../../src/shared/generated/RunnerFileCommand'
-import type { WorkspaceEvent, WorkspaceEventEnvelope } from './workspace-events'
+import type { PublishWorkspaceEvents, WorkspaceEvent } from './workspace-events'
 import type {
   ToolSessionAccess,
   ToolSessionWrite,
@@ -23,16 +23,16 @@ import { authorizeChatRunner } from './runner-authorization'
 import { WorkspaceTitles } from './workspace-titles'
 import { WorkspaceOperations } from './workspace-operations'
 import { ChatWorkspaceBinding } from './workspace-binding'
-import type { ChatWorkspaceSummary } from './workspace-summary'
 import { ChatOperation } from './operation'
 import { RunnerChannel } from './runner-channel'
-import type { ChatStore, ChatTransaction } from './store'
+import type { ChatStore, ChatTransaction, QueuedWorkspaceRead } from './store'
 import type { QueueTurn } from './queue-turn'
 import { createWorkspaceChatStore } from './workspace-store'
 import { workspaceOperationRunner } from './workspace-operation'
 import { openBrowser } from './sockets'
 import { acceptSecretNotice } from './secret-notice'
 import type { StoredSecretRequest } from '../secrets/request-records'
+import type { BrowserEventsCursor } from './browser-event-forms'
 import type {
   BrowserPeer,
   ChatDependencies,
@@ -56,8 +56,8 @@ export class WorkspaceChat {
   private readonly titles: WorkspaceTitles
   private readonly binding: ChatWorkspaceBinding
 
-  async workspaceSummary(workspaceId?: string): Promise<ChatWorkspaceSummary> {
-    return this.operations.summary(workspaceId)
+  workspaceSummary(...input: Parameters<WorkspaceOperations['summary']>) {
+    return this.operations.summary(...input)
   }
 
   runLifecycle<T>(operation: (turn: QueueTurn) => Promise<T>): Promise<T> {
@@ -127,7 +127,8 @@ export class WorkspaceChat {
     this.binding = new ChatWorkspaceBinding(
       overrides.matchesObject ?? (() => true),
     )
-    this.dependencies = chatDependencies(env, () => this.binding.id, overrides)
+    const workspaceId = () => this.binding.id
+    this.dependencies = chatDependencies(env, workspaceId, storage, overrides)
     this.store = createWorkspaceChatStore(
       storage,
       env,
@@ -148,6 +149,7 @@ export class WorkspaceChat {
     )
     this.browsers = new BrowserConnections(
       this.store,
+      env,
       this.dependencies,
       (id) => this.operation(id),
       (id) => this.binding.bind(id),
@@ -162,10 +164,10 @@ export class WorkspaceChat {
     this.runner = new RunnerChannel(
       this.store,
       this.dependencies,
-      (events) => this.publish(events),
+      this.publish,
       (id, turnId, kind) => this.turnTokens.forRunningTurn(id, turnId, kind),
       (id) => this.binding.bind(id),
-      { native, env, storage },
+      { native, env, storage, browsers: this.browsers },
     )
     this.operations = new WorkspaceOperations({
       env,
@@ -174,7 +176,7 @@ export class WorkspaceChat {
       workspaceId: () => this.binding.id,
       bind: (id) => this.binding.bind(id),
       publish: (events) => this.publish(events),
-      closeRunner: (id) => this.runner.stop(id),
+      closeRunner: (id, memory) => this.runner.stop(id, memory),
       closeRunnerAfterRestartFailure: () => this.closeRunner(),
       flushRunner: () => this.runner.flush(),
     })
@@ -240,10 +242,10 @@ export class WorkspaceChat {
 
   readWorkspace<T>(
     workspaceId: string,
-    work: (view: ChatTransaction) => Promise<T>,
+    work: QueuedWorkspaceRead<T>,
   ): Promise<T> {
     this.binding.bind(workspaceId)
-    return this.store.run(() => this.store.read(workspaceId, work))
+    return this.store.readQueued(workspaceId, work)
   }
 
   /** Keep feature records, events, and publication in one serial task. */
@@ -273,12 +275,12 @@ export class WorkspaceChat {
 
   subscribe(
     access: BrowserAccess,
-    after: number,
+    cursor: BrowserEventsCursor,
     peer: BrowserPeer,
     socket?: WebSocket,
     registered?: () => void,
   ): Promise<() => void> {
-    return this.browsers.subscribe(access, after, peer, socket, registered)
+    return this.browsers.subscribe(access, cursor, peer, socket, registered)
   }
 
   operation(workspaceId: string): ChatOperation {
@@ -291,8 +293,8 @@ export class WorkspaceChat {
     )
   }
 
-  private publish = (events: readonly WorkspaceEventEnvelope[]): void => {
-    this.browsers.publish(events)
+  private publish: PublishWorkspaceEvents = (events, completeChanges) => {
+    this.browsers.publish(events, completeChanges)
     this.titles.accepted(events)
   }
 }

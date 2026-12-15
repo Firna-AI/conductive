@@ -14,7 +14,7 @@ import { fakeUser } from '../../test-support/fixtures/core'
 import { holdAnimationFrames } from '../../test-support/mount'
 import { click, mountScreen, settle } from '../test-mount'
 import { startedApp } from '../test-render'
-import { AccountScreen } from './AccountScreen'
+import { AccountTabContent } from './AccountTabContent'
 import { sectionTitled } from './test-markup'
 
 /** The Preferences tab of the account of the fake API, mounted. */
@@ -24,7 +24,7 @@ async function mountPreferences(server: FakeApiServer) {
   const app = await startedApp(server, { fetch: held.fetch })
   const view = mountScreen(
     app,
-    <AccountScreen connect={null} tab="preferences" user={fakeUser} />,
+    <AccountTabContent connect={null} tab="preferences" user={fakeUser} />,
   )
   return { view, held }
 }
@@ -71,11 +71,16 @@ describe('Model and effort of Preferences', () => {
     click(byRole('menuitemcheckbox', 'Fast'))
     await settle()
     const saving = modelMenu()
-    click(byRole('menuitemradio', 'Medium'))
+    click(byRole('menuitem', 'Effort High'))
     await settle()
-    expect({ saving, pressed: modelMenu() }).toEqual({
+    expect({
+      saving,
+      pressed: modelMenu(),
+      efforts: queryByRole('menu', 'Effort'),
+    }).toEqual({
       saving: { fast: 'true', off: true },
       pressed: { fast: 'true', off: true },
+      efforts: null,
     })
     held.release('PUT', path)
     await settle()
@@ -85,6 +90,7 @@ describe('Model and effort of Preferences', () => {
     }
     const medium = { ...fast, effort: 'medium', fast: false }
     server.json('PUT', path, { choice: medium })
+    click(byRole('menuitem', 'Effort High'))
     click(byRole('menuitemradio', 'Medium'))
     await settle()
     const writes = server.requests.filter((request) => request.method === 'PUT')

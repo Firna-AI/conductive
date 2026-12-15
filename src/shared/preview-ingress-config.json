@@ -5,5 +5,10 @@
     "accessToken": "x-access-token",
     "sandboxId": "e2b-sandbox-id",
     "sandboxPort": "e2b-sandbox-port"
-  }
+  },
+  "portCookies": {
+    "boat": "_port_auth",
+    "instabox": "__Host-instabox_port_auth"
+  },
+  "forwardedHostDomains": ["instabox.tech"]
 }

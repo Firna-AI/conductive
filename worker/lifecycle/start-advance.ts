@@ -8,6 +8,8 @@ import { runnerStartConnected } from './start-completion'
 import type { StartCall } from './start-guard'
 import type { StartJobStorage, WorkspaceStartJob } from './start-types'
 import type { WorkspaceController } from './workspace-controller-types'
+import { advanceRestartStop } from './restart-stop'
+import { WorkspaceStartError } from './workspace-start'
 
 export async function advanceStartPhases(input: {
   env: AppEnv
@@ -36,6 +38,25 @@ export async function advanceStartPhases(input: {
     await endpoint.beginLifecycleStart(job.kind)
   if (job.phase === 'runner') {
     return await finish()
+  }
+  if (
+    job.phase === 'machine' &&
+    (job.restart === 'stop' || job.restart === 'stopping')
+  ) {
+    const sandboxId = row.sandboxId ?? job.allocatedSandboxId
+    if (!sandboxId) throw new WorkspaceStartError(null)
+    if (
+      !(await advanceRestartStop({
+        endpoint,
+        provider,
+        sandboxId,
+        storage,
+        job,
+        call,
+      }))
+    )
+      await storage.retry(job.attempt, 'progress')
+    return false
   }
   if (job.phase === 'machine' || job.phase === 'ready') {
     const next = await advanceStartMachine(

@@ -37,6 +37,11 @@ impl ProcessStartupLog {
             ready: AtomicBool::new(false),
         }
     }
+
+    /// True after the first valid welcome of this process image.
+    pub fn has_welcomed(&self) -> bool {
+        self.welcomed.load(Ordering::Acquire)
+    }
 }
 
 impl StartupLog for ProcessStartupLog {
@@ -50,7 +55,7 @@ impl StartupLog for ProcessStartupLog {
     }
 
     fn welcomed(&self) {
-        if !self.welcomed.swap(true, Ordering::Relaxed) {
+        if !self.welcomed.swap(true, Ordering::AcqRel) {
             tracing::info!(
                 elapsed_ms = self.started.elapsed().as_millis(),
                 "The runner received its first welcome."

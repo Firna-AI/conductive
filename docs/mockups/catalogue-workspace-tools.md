@@ -1,6 +1,8 @@
 # Workspace links, file and skill mentions, and tools
 
-These pages are part of [the mockup catalogue](catalogue.md).
+These pages are part of [the mockup catalogue](catalogue.md). An instabox
+decision is a decision of the change that adds Instabox as the third
+sandbox provider.
 
 `app/workspace-links` draws the workspace numbers and the chips of
 decisions 211 and 212, and the session chips and the messages from agent
@@ -116,8 +118,9 @@ Preview tool, and the hidden Desktop:
   the preview again from the workspace.
 - `app/tools/services` has the services of the Preview tool, from
   services decision 19 A of 20 November 2026. A service is a named server
-  that runs outside every agent turn, until the cloud computer stops, and
-  that never keeps the cloud computer running. The tool lists the services
+  that runs outside every agent turn and that never keeps the cloud
+  computer running. [Lifetime](../protocol/services.md#lifetime) says how
+  long a service and its record last. The tool lists the services
   above its servers, under the heading Services, and the servers that no
   service runs under Servers. Each row has three lines. The first holds the
   exact name, the filtered label of the program and its folder, the scroll
@@ -137,8 +140,16 @@ Preview tool, and the hidden Desktop:
   - `app/tools/services/unavailable` has a report with no service, whose
     line asks the user to have the agent start one. Its `older-software`
     variant has software without services, which shows the tool as before,
-    and its `stopped` variant has a stopped cloud computer, whose tools show
-    the state of the cloud computer with Resume.
+    and its `stopped` variant has a cloud computer whose stop ended every
+    program, whose tools show the state of the cloud computer with Resume.
+  - `app/tools/services/resume` has the services after a resume that kept
+    the running programs in memory, from instabox decisions 3 and 6:
+    `storybook`, `web`, and `worker` run on with the times of their starts
+    before the stop, and `seed` keeps its record. Its `stopped` variant has
+    the Preview tool during such a stop, which says that the running
+    programs are saved, and its `cold` variant has the empty list after a
+    resume that follows a stop that ended every program, such as Restart
+    in the header state menu.
   - `app/tools/services/load-failed` has a first read of the list that
     failed. Under Services, the notice "The services didn't load", with the
     message of the server and Try again, takes the place of the rows. No
@@ -172,9 +183,11 @@ The flow `user-flows/stop-a-service` goes from the list of services,
 through the menu of `web` and the question, to `web` after the Stop. The
 flow `user-flows/restart-a-service` goes from the list, through the menu,
 to the new run of `web`. The flow `user-flows/read-a-failed-service-log`
-goes from the failed row of `storybook` to the end of its log.
-`app/restart` names the services too: Restart in the header keeps them
-running, and the commands that agents started end with the runner.
+goes from the failed row of `storybook` to the end of its log. The flow
+`user-flows/resume-with-programs` goes from the bar of a stop that kept the
+running programs, through the resume, to the services that run on.
+`app/restart` names the services too: Restart in the header ends them,
+with every other program, as `app/restart/confirm` says.
 
 `app/file-mentions` draws the list of `@` and the file chips of decisions
 213 to 217. Its canonical screen has the query `@addr` in Checkout address
@@ -184,7 +197,18 @@ pages:
 - `app/file-mentions/list` has the list without a query, folders first.
   Its `no-match` variant says "Nothing matches “zipcode”", its `loading`
   variant says "Loading files…", and its `unavailable` variant says that
-  the list of all files is unavailable.
+  the list of all files is unavailable. Its `limited` variant has the
+  limited lists of a large branch, from item 3 A of runner file report
+  limits, which Cal chose on 23 November 2026. The list of `@` reads the
+  one tree of All files, which leaves out `tsconfig.json`. So `@tsconfig`
+  finds nothing, and the line says "Nothing matches “tsconfig”. Some files
+  are not listed, so type the path or ask the agent." A typed path stays
+  text in the message. In an answer, a path that the tree leaves out stays
+  text or code, with no chip. A Markdown link to it shows as the text that
+  the agent typed, and it opens nothing. An image of it shows only its
+  label, or nothing when the label is blank. An attached file keeps its
+  chip. Only a direct read of the path, such as the address of a file tab,
+  opens the file. `app/files/limited` draws the same tree in All files.
 - `app/file-mentions/chips` has a file chip and a folder chip in the
   message box. Its `pointer` variant has the pointer over the icon of the
   file chip, where a × takes the place of the icon. Its `sent` variant has
@@ -205,12 +229,30 @@ pages:
   - `app/file-mentions/answers/loading` has the box of the label, as wide
     as the answer and 240 px high, while the read of the picture runs.
   - `app/file-mentions/answers/stopped` has the answer while the cloud
-    computer is stopped. The chat reads no picture then, so the image
-    shows as the link Postcode field on a phone.
+    computer is stopped. The answer shows the screenshot from its stored
+    picture, from stored picture item 1 C of 10 December 2026. A press on
+    the picture opens `app/file-mentions/answers/stored-copy`, with no
+    resume. Its `no-copy` variant has an answer from before the stored
+    pictures, so its image shows as the link Postcode field on a phone,
+    which opens the file tab.
+  - `app/file-mentions/answers/archived` has the same answer in an
+    archived workspace, from stored picture design call 3. The chat has
+    no file tree, so the mention and the paths show no chips, but the
+    screenshot shows from its stored picture.
+  - `app/file-mentions/answers/stored-copy` has the stored picture of
+    after.png that a press on the picture opens while the cloud computer
+    does not run, from stored picture design call 10. A desktop shows it
+    in the window of an expanded picture, as `app/files/image/expanded`
+    does. A phone shows it on its own page, with Chat to go back. Its
+    `archived` variant has the same window over the archived workspace.
   - `app/file-mentions/answers/work` has the open work of a finished turn
     with two screenshots. The closed line of the first message shows its
     image as a link, and the open line of the last message shows its
     picture.
+  - `app/file-mentions/answers/svg` has an answer with the Markdown image
+    of the SVG drawing `public/checkout-flow.svg`, which shows as a small
+    picture, from SVG decision 1 A of 1 December 2026. A press on it
+    opens `app/files/image/svg`.
 
 On a phone each chip of the composer keeps its icon and ends with a ×.
 The flow `user-flows/mention-a-file` goes from the query to the sent
@@ -221,12 +263,13 @@ lines, `app/files/code/at-line`. Then a press on the picture of the
 screenshot opens it in the file tab, `app/files/image/from-answer`.
 
 `app/skill-mentions` draws the list of `/` and the skill chip of the plan
-of the skill list. Its canonical screen has the query `/pl` at the start of
-a message in Checkout address autocomplete. The list lies above the message
-box, where the list of `@` lies. Each row has the skill icon, the name, and
-the description of a skill, muted and cut with an ellipsis. `plans` comes
-first and is highlighted, then the skills whose descriptions hold the
-query. Its child pages:
+of the skill list, and the skill tab of the skill tabs plan. Its canonical
+screen has the query `/pl` at the start of a message in Checkout address
+autocomplete. The list lies above the message box, where the list of `@`
+lies. Each row has the skill icon, the name, and the description of a
+skill, muted and cut with an ellipsis. `plans` comes first and is
+highlighted, then the skills whose descriptions hold the query. Its child
+pages:
 
 - `app/skill-mentions/list` has the list without a query, in name order.
   Its `loading` variant says "Loading skills…", its `unavailable` variant
@@ -234,9 +277,40 @@ query. Its child pages:
   "This repository has no skills" for `/` alone.
 - `app/skill-mentions/chips` has the skill chip `plans` at the start of
   the message box. Its `pointer` variant has the pointer over the icon of
-  the chip, where a × takes the place of the icon. Its `sent` variant has
-  the sent message with the chip, and the answer of the agent.
+  the chip, where a × takes the place of the icon. Its `name-pointer`
+  variant has the pointer over the name, which is underlined, as a press
+  on it opens the skill tab. Its `sent` variant has the sent message with
+  the chip, and the answer of the agent. Its `sent-pointer` variant has
+  the pointer over the sent chip, which takes the fill of a hover, as a
+  press on it opens the skill tab.
+- `app/skill-mentions/tab` has the skill tab that a press on the sent chip
+  opens, in the temporary tab at the end of the row, with the italic title
+  `plans` and the skill icon. Its header has the name of the skill in a
+  quiet chip, then "Claude skill", the agent of the skill, and the switch
+  between Preview and Source, with the description under them. Preview shows the Markdown body of the skill without its
+  front matter. On a phone the skill is a page of the Files tab, which
+  leads back to All files. The page shows only its canonical screen. Its
+  child pages:
+  - `app/skill-mentions/tab/source` has the Source view: the whole
+    `SKILL.md` with line numbers, and its line count in the header.
+  - `app/skill-mentions/tab/temporary` has the skill in the place of a
+    temporary README.md. Its `kept` variant has the kept skill tab, then
+    README.md in a new temporary tab. Its `menu` variant has the menu of
+    the temporary skill tab: Keep open, the moves, and the closes, without
+    Copy path. Its `return` variant has the kept skill shown again, with
+    README.md still in the temporary tab.
+  - `app/skill-mentions/tab/notices` has "Opening the skill" while the
+    text loads. Its `gone` variant has a skill that the list no longer
+    holds, its `too-large` variant a text over 1 MB, and its
+    `older-software` variant the notice that asks for Restart. Its
+    `failed` variant has "This skill didn't open" with Try again, for a
+    read that failed for another cause, as a file tab shows "This file
+    didn't open".
+  - `app/skill-mentions/tab/stopped` has the wait while the open starts a
+    stopped cloud computer. Its `before-text` variant has a skill tab that
+    shows no text yet when the cloud computer stops, with Resume.
 
 On a phone the skill chip keeps its icon and ends with a ×, as each chip
 of the composer does. The flow `user-flows/use-a-skill` goes from the
-query `/pl`, through the pick of `plans`, to the sent message.
+query `/pl`, through the pick of `plans` and the sent message, to the
+skill tab that a press on the sent chip opens.

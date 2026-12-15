@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { ChevronDown, RotateCw } from 'lucide-react'
 import { Button } from '@firna/ui/button'
 import { useToast } from '@firna/ui/toast'
-import { useControlSizes } from '../../../docs/mockups/src/components/common/touch'
-import styles from '../../../docs/mockups/src/components/workspace/HeaderState.module.css'
-import { restartCopy } from '../../../docs/mockups/src/components/workspace/restartCopy'
-import { StatusGlyph } from '../../../docs/mockups/src/components/workspaces/StatusGlyph'
-import { activityPresentation } from '../../../docs/mockups/src/components/workspaces/status'
+import { useControlSizes } from '../../ui/components/common/touch'
+import styles from '../../ui/components/workspace/HeaderState.module.css'
+import { restartCopy } from '../../ui/components/workspace/restartCopy'
+import { StatusGlyph } from '../../ui/components/workspaces/StatusGlyph'
+import { activityPresentation } from '../../ui/components/workspaces/status'
 import { errorMessage } from '../../app/api/client'
 import { readRestartWorkspaceResponse } from '../../app/api/read-workspaces'
 import { useServices } from '../../app/services'
@@ -31,11 +31,13 @@ function StateText(props: { state: WorkspaceState }) {
 /**
  * The state of the open workspace in its header. While the software of the
  * cloud computer runs, the state opens a menu with Restart, for every
- * member of an org that is not suspended. Restart restarts the agent
- * runner and the preview relay, after an update check. While an agent
- * works, it asks first. The state shows Starting from the press. A failed
- * update check and a failed restart each show a toast. Key it by the
- * workspace, so that a restart of one workspace never shows in another.
+ * member of an org that is not suspended. Restart restarts the whole cloud
+ * computer cold, after an update check. It ends every program for every
+ * member, so it always asks first, and it confirms in the danger tone, as
+ * the Stop of a service does. The state shows Starting from the
+ * confirm. A failed update check, and a restart that the app refused or
+ * that failed, each show a toast. Key it by the workspace, so that a
+ * restart of one workspace never shows in another.
  */
 export function HeaderState(props: {
   context: WorkspaceContext
@@ -88,8 +90,7 @@ export function HeaderState(props: {
       kind: 'item',
       label: restartCopy.item,
       icon: RotateCw,
-      onSelect: () =>
-        props.state === 'working' ? setConfirming(true) : restart(),
+      onSelect: () => setConfirming(true),
     },
     { kind: 'divider' },
     { kind: 'note', text: restartCopy.note },
@@ -127,7 +128,7 @@ export function HeaderState(props: {
       {confirming ? (
         <Dialog
           action={
-            <ActionButton icon={RotateCw} onPress={restart} tone="primary">
+            <ActionButton icon={RotateCw} onPress={restart} tone="danger">
               {restartCopy.confirmAction}
             </ActionButton>
           }

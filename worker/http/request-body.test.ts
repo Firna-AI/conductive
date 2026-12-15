@@ -221,7 +221,7 @@ it('gives no body to a WebSocket upgrade', async () => {
   expect(stream.observed.cancelled).toBe(1)
 })
 
-it('applies a raised JSON budget only to the declared host, method, and path', async () => {
+it('applies a raised budget only to the declared host, method, and path', async () => {
   const read = async (request: Request) =>
     Response.json({ value: (await readJsonObject(request)).value })
   const body = JSON.stringify({ value: 'accepted' }).padEnd(1_000_001, ' ')
@@ -236,12 +236,19 @@ it('applies a raised JSON budget only to the declared host, method, and path', a
       MACHINE_ORIGIN: machineOrigin,
     })
   }
-  const raised = await send(`${machineOrigin}${MACHINE_PATHS.githubWebhook}`)
-  expect(raised.status).toBe(200)
-  expect(await raised.json()).toEqual({ value: 'accepted' })
+  for (const path of [
+    MACHINE_PATHS.githubWebhook,
+    MACHINE_PATHS.generateImage,
+  ]) {
+    const raised = await send(`${machineOrigin}${path}`)
+    expect(raised.status, path).toBe(200)
+    expect(await raised.json()).toEqual({ value: 'accepted' })
+  }
   for (const [url, method] of [
     [`${TEST_ORIGIN}${MACHINE_PATHS.githubWebhook}`, 'POST'],
     [`${machineOrigin}${MACHINE_PATHS.githubWebhook}`, 'PUT'],
+    [`${TEST_ORIGIN}${MACHINE_PATHS.generateImage}`, 'POST'],
+    [`${machineOrigin}${MACHINE_PATHS.generateImage}`, 'PUT'],
     [`${machineOrigin}/new-machine-route`, 'POST'],
   ]) {
     const response = await send(url, method)

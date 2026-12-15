@@ -3,7 +3,7 @@ import {
   SandboxBar,
   SandboxPanel,
 } from '../../../components/workspace/SandboxNotice'
-import { orgSuspendedReason } from '../../../components/orgs/suspension'
+import { orgSuspendedReason } from '../../../../../../src/ui/components/orgs/suspension'
 import { archivedNow } from '../../../fixtures/archive'
 import { sandboxNoticeSchema, sandboxPanelSchema } from './sandboxSchemas'
 
@@ -23,6 +23,13 @@ export const sandboxBar = defineComponent({
   props: { state: { problem: 'stopped' } },
   render: (props) => <SandboxBar {...props.state} />,
   variants: [
+    {
+      slug: 'memory',
+      title: 'Stopped with its programs',
+      description:
+        'A stop that kept the running programs in memory, with Resume. The body says that the running programs are saved too.',
+      props: { state: { problem: 'stopped', memory: true } },
+    },
     {
       slug: 'error',
       title: "Couldn't start",
@@ -78,6 +85,13 @@ export const sandboxPanel = defineComponent({
     />
   ),
   variants: [
+    {
+      slug: 'memory',
+      title: 'Stopped with its programs',
+      description:
+        'The Preview tool of a stop that kept the running programs in memory, such as its services, with Resume on a phone.',
+      props: { state: { problem: 'stopped', memory: true }, place: 'preview' },
+    },
     {
       slug: 'starting',
       title: 'Starting',

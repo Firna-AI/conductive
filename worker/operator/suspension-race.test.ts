@@ -90,12 +90,15 @@ it('cancels a queued resume when its caller is suspended and its owner stays act
   const workspace = await completedWorkspace(fixture, 'owned-by-active-member')
   const member = await joinedMember(fixture)
   const endpoint = fixture.runtime.workspace(workspace.id)
-  await stopWorkspaceSandbox({
-    env: fixture.runtime.env,
-    dependencies: fixture.runtime.dependencies,
-    orgId: fixture.org.id,
-    workspaceId: workspace.id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: fixture.runtime.env,
+      dependencies: fixture.runtime.dependencies,
+      orgId: fixture.org.id,
+      workspaceId: workspace.id,
+    },
+    'cold',
+  )
   await endpoint.lifecycleStopped()
   const queued = fixture.nextQueued()
   const resuming = resumeCompletedWorkspace(
@@ -129,12 +132,15 @@ it('rejects a suspended resume caller after its queued job survives an actor res
     fixture.runtime.dependencies.now(),
   )
   const endpoint = fixture.runtime.workspace(workspace.id)
-  await stopWorkspaceSandbox({
-    env: fixture.runtime.env,
-    dependencies: fixture.runtime.dependencies,
-    orgId: fixture.org.id,
-    workspaceId: workspace.id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: fixture.runtime.env,
+      dependencies: fixture.runtime.dependencies,
+      orgId: fixture.org.id,
+      workspaceId: workspace.id,
+    },
+    'cold',
+  )
   await endpoint.lifecycleStopped()
   const queued = fixture.nextQueued()
   const resuming = resumeWorkspace(

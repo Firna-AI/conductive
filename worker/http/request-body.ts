@@ -1,4 +1,5 @@
 import { MACHINE_PATHS } from '../../src/shared/agent-tools'
+import { IMAGE_REQUEST_MAX_BYTES } from '../../src/shared/agent-images'
 import {
   FEEDBACK_BODY_MAX_BYTES,
   FEEDBACK_PATH,
@@ -14,17 +15,14 @@ import { attachmentTooLarge } from '../chat/attachment-record'
 
 function requestBodyBudget(request: Request, machineOrigin?: string): number {
   const url = new URL(request.url)
-  if (
-    request.method === 'POST' &&
-    url.origin === machineOrigin &&
-    gatewayPath(url.pathname)
-  )
-    return 100_000_000
-  return request.method === 'POST' &&
-    url.origin === machineOrigin &&
-    url.pathname === MACHINE_PATHS.githubWebhook
-    ? GITHUB_WEBHOOK_BODY_BYTES
-    : 1_000_000
+  if (request.method === 'POST' && url.origin === machineOrigin) {
+    if (gatewayPath(url.pathname)) return 100_000_000
+    if (url.pathname === MACHINE_PATHS.githubWebhook)
+      return GITHUB_WEBHOOK_BODY_BYTES
+    if (url.pathname === MACHINE_PATHS.generateImage)
+      return IMAGE_REQUEST_MAX_BYTES
+  }
+  return 1_000_000
 }
 
 /** Bound each body's stream before dispatch, including readers added later. */

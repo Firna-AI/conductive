@@ -3,6 +3,10 @@ import { conversations, type ChatItem } from '../fixtures/conversations'
 import { freshSessionPrompt } from '../fixtures/terminal'
 import { runWorkspaces, type RunWorkspaceKey } from '../fixtures/runWorkspaces'
 import type { StartingLog } from '../fixtures/starting'
+import {
+  waitingWatchesIn,
+  type WaitingWatch,
+} from '../fixtures/waitingConversations'
 import { postcodeLookup } from '../fixtures/archivedWorkspaces'
 import {
   checkoutAutocomplete,
@@ -31,10 +35,14 @@ const openableRecords: Readonly<Record<OpenableWorkspace, Workspace>> = {
   'postcode-lookup': postcodeLookup,
 }
 
-/** The open workspace, its chat, and the automation of its run, if any. */
+/**
+ * The open workspace, its chat, the watches of the session that wait, and
+ * the automation of its run, if any.
+ */
 export type OpenWorkspace = {
   record: Workspace
   items: readonly ChatItem[]
+  waiting?: readonly WaitingWatch[]
   run?: RunSource
 }
 
@@ -48,6 +56,7 @@ export function openWorkspace(state: WorkspaceState): OpenWorkspace {
     return {
       record: openableRecords[state.workspace],
       items: conversations[state.conversation],
+      waiting: waitingWatchesIn(state.conversation),
     }
   }
   const run = runWorkspaces[state.run]

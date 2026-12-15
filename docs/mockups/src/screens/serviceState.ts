@@ -14,7 +14,8 @@ export const serviceStateProperties = {
    * a Stop or a Restart of `web` runs, and after it. `ports` holds `dev`,
    * one service with nine ports, and `worker`. `read-only` is the list of
    * a viewer without the right to restart the software, whose rows have no
-   * Stop and no Restart.
+   * Stop and no Restart. `kept` is the list after a resume that kept the
+   * running programs in memory: each run and record from before the stop.
    */
   services: {
     enum: [
@@ -22,6 +23,7 @@ export const serviceStateProperties = {
       'empty',
       'load-failed',
       'running',
+      'kept',
       'ended',
       'memory',
       'ports',

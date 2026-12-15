@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import { PREVIEW_INGRESS_PATH } from '../../../src/shared/preview-ingress'
 import { PREVIEW_RELAY_PORT } from '../../../src/shared/previews'
 import { createInput, e2bFixture } from './client.test-support'
-import { execute, runtimeDirectory } from './runtime.test-support'
+import { execute, runtimeDirectory } from '../machine/runtime.test-support'
 
 const fixture = e2bFixture()
 
@@ -48,7 +48,7 @@ it('keeps the previous env file and removes the protected temp after a failed up
   const previous = server.envd.files.get('/run/ascii-secrets/env.sh')
   server.envd.uploadPath = '/home/user/wrong'
   await expect(
-    client.resume('sandbox-one', { CURRENT: 'new value' }, 60),
+    client.resume('sandbox-one', { CURRENT: 'new value' }, 60, 'cold'),
   ).rejects.toMatchObject({ kind: 'invalid_response', status: 502 })
   expect(server.envd.files.get('/run/ascii-secrets/env.sh')).toEqual(previous)
   expect(

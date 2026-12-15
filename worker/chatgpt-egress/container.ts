@@ -1,3 +1,5 @@
+import { ownedRequestSignal } from './request-signal'
+
 /** The port of the egress proxy in its container. */
 export const PROXY_PORT = 8080
 /** The key of the proxy image in the `images` map of the Wrangler config. */
@@ -10,7 +12,7 @@ const READY_WAIT_MS = 200
 const READY_PROBE_MS = 1000
 
 /** The members of a container that the egress Worker uses. */
-interface ProxyContainer {
+export interface ProxyContainer {
   readonly running: boolean
   readonly images: Record<string, string>
   start(options: ContainerStartupOptions): void
@@ -98,7 +100,12 @@ export function proxyFetch(
 ): (url: string, request: Request) => Promise<Response> {
   const ready = proxyStarter(container, options)
   return async (url, request) => {
+    const signal = ownedRequestSignal(request.signal)
+    signal.throwIfAborted()
     await ready()
-    return container.getTcpPort(PROXY_PORT).fetch(url, request)
+    signal.throwIfAborted()
+    return container
+      .getTcpPort(PROXY_PORT)
+      .fetch(url, new Request(request, { signal }))
   }
 }

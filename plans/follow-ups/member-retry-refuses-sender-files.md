@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-10, from the options check of the plan `plans/composer-file-drops.md` on branch `calummoore/composer-file-drag-and-drop`.
-- **Location:** `worker/chat/attachment-claims.ts:34`, `worker/chat/send-message.ts:89`, and `docs/protocol/isolation.md:47`.
+- **Location:** `worker/chat/attachment-claims.ts:34`, `worker/chat/send-message.ts:89`, and `docs/protocol/isolation.md:48`.
 - **Reason:** The fix changes which messages can use an uploaded file, a requirement in `docs/protocol/isolation.md`, which the user decides.
 
 - **Terms:**

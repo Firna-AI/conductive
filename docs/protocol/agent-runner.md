@@ -4,8 +4,9 @@ This doc holds the requirements and the decisions in force for the agent
 runner, our program in each sandbox. It covers the connection of the
 runner, its events and their limits, its turns, what an out-of-memory kill
 ends, the background work of Claude turns, its reports of the listening
-ports and of the skills, the repair of lost workspace updates, and the
-warnings of the Worker about the runner. It belongs to
+ports and of the skills, its reads of one skill, the repair of lost
+workspace updates, and the warnings of the Worker about the runner. It
+belongs to
 [Chat and events](chat-and-events.md), which covers the agents, the
 sessions, what the chat shows, and the events. The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
@@ -13,15 +14,16 @@ dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A gateway decision number names a decision of the change that adds
 the [model gateway](model-gateway.md), as that doc says. A background work
 decision number, such as background work decision 1, names a decision of
-the change that keeps a turn open for background work. An out-of-memory
-decision number, such as out-of-memory decision 1, names a decision of the
-change that keeps the runner and the terminal shells running after an
-out-of-memory kill. [Services](services.md) gives the named programs that
-run outside every turn, in units of their own.
+the change that keeps a turn open for background work.
+[Services](services.md) gives the named programs that run outside every
+turn, in units of their own.
 
 ## The agent runner
 
-- The runner starts with the sandbox, and starts again after each resume.
+- The runner starts with the sandbox, and starts again at each cold boot.
+  A memory stop keeps it running, and it reads its settings again at the
+  resume, as [A memory resume](startup-script-and-env-vars.md#a-memory-resume)
+  says.
 - The runner opens one outbound WebSocket to the Durable Object of its
   workspace, at `/v1/runner` on `api.conductive.build`, the hostname for
   machines. It proves itself with the workspace token.
@@ -41,6 +43,21 @@ run outside every turn, in units of their own.
 - The field needs no new protocol version, so the runner protocol version
   stays 2. Reason: the hello already announces the login kinds that the
   runner supports.
+- Each hello of a runner that gives
+  [change notes](capabilities-agents.md#where-the-note-goes) to its agents
+  also carries `capabilityNotices: true`. Any other hello announces no
+  change notes, also the hello of an older runner. A value of another type
+  does not refuse the hello. This field needs no new protocol version
+  either.
+- The Worker sends change notes only to a runner that announces them.
+- Each hello of a runner that answers `skill.read` also carries
+  `skillReads: true`, as [Skill reads](skill-tabs.md#skill-reads) says.
+  Any other hello announces no skill reads, also the hello of an older
+  runner. A value of another type does not refuse the hello. This field
+  needs no new protocol version either.
+- A hello and a welcome can also agree on changes deltas, each with
+  `changesDeltas: true`, as [The agreement](changes-deltas.md#the-agreement)
+  says. This field needs no new protocol version either.
 - Each build of the org image installs the newest runner. Each sandbox then
   updates its runner itself, at a later start or when its workspace is
   idle, as [Updates](sandbox-software.md#updates) says. Reason: a fix of
@@ -131,6 +148,8 @@ run outside every turn, in units of their own.
   A refusal of these events was rejected, because it lost real agent text.
 - A storage or network failure closes the connection without a confirmation.
   It remains retryable. It never becomes a permanent refusal.
+  Saved data that the workspace can read but that is damaged is not a
+  storage failure, as [Changes deltas](changes-deltas.md#checks-and-repairs) says.
 - The Durable Object forwards each message, each message during a turn,
   each interrupt, and each change of the model, the effort, or the fast
   mode to the runner.
@@ -147,6 +166,9 @@ run outside every turn, in units of their own.
 - Each turn also asks the runner for the fast mode of its choice. A runner
   that does not support fast mode ignores it, and the turn runs at standard
   speed, as [Fast mode](fast-mode.md#the-requests-of-the-agents) says.
+- Each turn also brings the capabilities of its session, for the agent
+  instructions of a new session, as
+  [The capabilities](agent-instructions-changes.md#the-capabilities) says.
 - Each turn that the runner accepts gets exactly one end: `turn.completed`
   or `turn.failed`. This holds also when Stop, a shutdown, or a crash of
   the runner comes before the agent starts.
@@ -183,31 +205,15 @@ run outside every turn, in units of their own.
   failure was rejected, because it loses each running turn, and a lasting
   failure repeats the exit.
 - The runner also reports the file tree and the changes of its workspace,
-  and reads files and diffs on request, as
+  within the limits that [File reports](file-reports.md#report-limits)
+  states, and reads files and diffs on request, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
   File results are not part of the chat history.
 
 ## Out of memory
 
-- When the sandbox has no free memory, the kernel ends one process. Such
-  an end is an out-of-memory kill.
-- An out-of-memory kill of a process that an agent started ends only that
-  process (out-of-memory decision 1). An example is a large build.
-- The runner, the other processes of the agents, and each running turn
-  keep running. The agent sees its command fail.
-- A process of a [service](services.md#out-of-memory) is the one
-  exception. Such a kill stops the whole service, which then shows Failed.
-- Reason: one command that uses too much memory must not end each running
-  turn of the workspace and its background work.
-- A stop and a restart of the whole runner at such a kill was rejected.
-  Reason: it ends each running turn in each session, and the chat gives no
-  cause.
-- A memory limit for the processes of the agents, below the size of the
-  sandbox, was not chosen. Reason: the kernel ends the process that uses
-  the most memory, and that is almost always the command.
-- Risk: the kernel can also end an agent program or the runner. That still
-  ends the turns of that program, or each running turn, as at a crash of
-  the runner.
+[Out of memory](out-of-memory.md) states what an out-of-memory kill in
+the sandbox ends, and its risks.
 
 ## Background work
 
@@ -234,6 +240,12 @@ its labels, its limits, and its full reports.
 [The skills report](skill-mentions.md#the-skills-report) gives the skill
 folders of each agent, the limits of the report, the filter of
 credentials, and when the runner sends the report.
+
+## Skill reads
+
+[Skill reads](skill-tabs.md#skill-reads) gives the `skill.read` command
+that reads the text of one skill for a skill tab, its result
+`skill.read.result`, and its errors.
 
 ## Lost workspace updates
 

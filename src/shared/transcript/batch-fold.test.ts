@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest'
+import type { Session } from '../generated/Session'
+import type { SessionWatchWaiting } from '../generated/SessionWatchWaiting'
 
 import {
   compacted,
@@ -164,4 +166,47 @@ it('folds a reply before its stream events at the record number and preserves re
     ['user:new', 70],
   ])
   expect(previous).toEqual(saved)
+})
+
+it('takes out the watch of a wake at its place among the records, so a record older than the wake that arrives after it brings back no waiting line', () => {
+  const waiting = (watchId: string): SessionWatchWaiting => ({
+    watchId,
+    watchedWorkspaceId: 'other',
+    watchedSession: { id: watchId, link: `https://app.example/${watchId}` },
+    watchedTurnId: `${watchId}-turn`,
+    createdAt: 1,
+  })
+  const debounce = waiting('debounce')
+  const cart = waiting('cart')
+  const listing = (...waitingWatches: SessionWatchWaiting[]): Session => ({
+    ...session,
+    waitingWatches,
+  })
+  const log = new SessionLog()
+  log.offer(listing(debounce, cart), 10)
+  log.merge([
+    envelope(12, {
+      type: 'session.watch-notice',
+      watchId: debounce.watchId,
+      messageId: `session-watch:${debounce.watchId}`,
+      sessionId: session.id,
+      turnId: 'woken',
+      watchedWorkspaceId: debounce.watchedWorkspaceId,
+      watchedSession: debounce.watchedSession,
+      watchedTurnId: debounce.watchedTurnId,
+      state: 'finished',
+      reason: null,
+    }),
+  ])
+  const woken = log.transcript.waitingWatches
+  // A reply with the state before the wake arrives after the wake.
+  log.offer(listing(debounce, cart), 11)
+  const older = log.transcript.waitingWatches
+  // The record that the Worker sends with the wake leaves the watch out.
+  log.merge([envelope(13, { type: 'session.updated', session: listing(cart) })])
+  expect({ woken, older, next: log.transcript.waitingWatches }).toEqual({
+    woken: [cart],
+    older: [cart],
+    next: [cart],
+  })
 })

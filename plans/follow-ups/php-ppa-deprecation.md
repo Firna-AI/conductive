@@ -19,7 +19,7 @@
     - The software image is the shared Boat image with the app's own software. Each deploy run builds it from the Boat base image, and the run fails when that build fails.
     - A build runs the software step with the apt part first, then the org install script, as `worker/lifecycle/image-builds.md` says. A refresh runs no install script.
     - The apt part runs `apt-get update` over every apt source of the image, also the PPA. Then it installs only `ttyd`, `tmux`, and `gh`. It upgrades no PHP package.
-    - On Boat, `gh` comes from the GitHub CLI source `https://cli.github.com/packages`, not from Ubuntu, as `plans/follow-ups/gh-package-source-claims.md` explains. On E2B, `image/e2b/install-base.sh` installs `gh` from the Ubuntu archive.
+    - On Boat, `gh` comes from the GitHub CLI source `https://cli.github.com/packages`, not from Ubuntu, as `plans/follow-ups/gh-package-source-claims.md` explains. On E2B and Instabox, `image/linux/install-base.sh` installs `gh` from the Ubuntu archive.
     - Each change of the apt part changes `imagePackagesVersion()` and the app software version. The next build or refresh from each older org image then runs the apt part once.
     - The E2B template starts `FROM ubuntu:24.04` in `image/e2b/Dockerfile`. It adds no PHP and no PPA. An org install script can still add the PPA to an org image.
     - `BASE_IMAGE` in `src/shared/base-image.ts` lists the base image software that members see. It names no PHP. The common software list does not promise a PHP version.
@@ -162,8 +162,8 @@
   - Turn on the Label option for every apt command, with a global apt setting. It covers only `Label` changes. A removal of the archive, or a change of its `Origin` or `Codename`, still fails. It also loosens the check for every apt command that members and agents run.
   - Remove PHP from each Boat image. It fails the goal for orgs that use PHP. Only the production inventory above can show whether any org uses it.
   - A base image of the app's own on Boat, like the E2B template. Boat's FAQ says that all customers get one image. B or E also gives the same result for this source at a lower cost.
-  - Let the apt part warn and continue when `apt-get update` fails. It breaks a requirement that stays. `docs/protocol/sandbox-software.md:209-213` says that a change of the apt part still upgrades the packages. After a failed update that only warns, the step can record the change but leave `tmux` or `gh` old.
-  - Ship `ttyd`, `tmux`, and `gh` in the app's release, and drop apt from builds. It breaks a requirement that stays. `docs/protocol/sandbox-software.md:206-208` says that the software step installs these packages with apt.
+  - Let the apt part warn and continue when `apt-get update` fails. It breaks a requirement that stays. `docs/protocol/sandbox-software.md:223-227` says that a change of the apt part still upgrades the packages. After a failed update that only warns, the step can record the change but leave `tmux` or `gh` old.
+  - Ship `ttyd`, `tmux`, and `gh` in the app's release, and drop apt from builds. It breaks a requirement that stays. `docs/protocol/sandbox-software.md:220-222` says that the software step installs these packages with apt.
   - Drop `apt-get update` from the apt part. It fails the goal, because the cached lists get old, and the install then fails on removed package files.
 - **Wider fix:** F. It stops a change in any apt source that the app's packages do not need from failing the apt part. It does not cover PHP fixes or plain apt commands in org scripts.
 - **Previous examples:**

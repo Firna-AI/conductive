@@ -11,6 +11,8 @@ function reportKind(
   switch (type) {
     case 'files.changed':
       return 'files.snapshot'
+    case 'changes.changed':
+      return 'changes.updated'
     case 'files.snapshot':
     case 'changes.updated':
     case 'start.updated':
@@ -76,7 +78,7 @@ export async function observeRepairPart(
   streamId: string,
   event: RunnerFileEvent,
 ): Promise<void> {
-  if (event.type === 'files.changed' || event.type === 'files.unavailable')
+  if (event.type !== 'files.snapshot' && event.type !== 'changes.updated')
     return
   const part = event.type === 'files.snapshot' ? event.tree : event.changes
   if (part.partNumber !== 1 || part.partCount === 1) return

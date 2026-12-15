@@ -8,6 +8,7 @@ import type {
   OrgSettings,
   Repository,
   SkillsRepositoryLookupResponse,
+  SkillsRulesFileLookup,
   RepositoryOrderResponse,
 } from '../../shared/org-settings'
 import type { SkillFolderClash } from '../../shared/skill-folders'
@@ -88,6 +89,9 @@ export function readSettings(value: unknown): OrgSettings {
     installScript: text(settings, 'installScript'),
     startupScript: text(settings, 'startupScript'),
     ...(skillsRepository === null ? {} : { skillsRepository }),
+    ...(settings.skillsRulesFile === undefined
+      ? {}
+      : { skillsRulesFile: text(settings, 'skillsRulesFile') }),
     trustedSkillsRepository:
       maybeText(settings, 'trustedSkillsRepository') ?? '',
     envVars: items(settings, 'envVars', readEnvVar),
@@ -116,6 +120,19 @@ function readSkillClash(value: unknown): SkillFolderClash {
   }
 }
 
+function readRulesFile(value: unknown): SkillsRulesFileLookup {
+  const file = record(value, 'skills rules file')
+  const path = text(file, 'path')
+  const kind = choice(file, 'kind', ['file', 'link', 'missing'])
+  return kind === 'file'
+    ? {
+        path,
+        kind,
+        sizeBytes: file.sizeBytes === null ? null : count(file, 'sizeBytes'),
+      }
+    : { path, kind }
+}
+
 /**
  * What the lookup of the saved skills repository found on GitHub: the
  * names of its skill folders, or the cause of a notice in place of them.
@@ -130,12 +147,26 @@ export function readSkillsLookup(
     notice:
       lookup.notice === null ? null : choice(lookup, 'notice', skillsNotices),
     clashes: items(lookup, 'clashes', readSkillClash),
+    ...(lookup.hasDefaultRulesFile === undefined
+      ? {}
+      : { hasDefaultRulesFile: flag(lookup, 'hasDefaultRulesFile') }),
+    ...(lookup.rulesFile === undefined
+      ? {}
+      : { rulesFile: readRulesFile(lookup.rulesFile) }),
   }
 }
 
 function readBuild(value: unknown): ImageBuild {
   const build = record(value, 'build')
+  const requested =
+    build.buildRequested === true ? { buildRequested: true } : {}
+  const keeps =
+    build.takesSavedChanges === false
+      ? { takesSavedChanges: false as const }
+      : {}
   return {
+    ...requested,
+    ...keeps,
     id: text(build, 'id'),
     orgId: text(build, 'orgId'),
     kind: choice(build, 'kind', ['build', 'refresh']),
@@ -144,6 +175,8 @@ function readBuild(value: unknown): ImageBuild {
     completedAt: maybeCount(build, 'completedAt'),
     durationMs: maybeCount(build, 'durationMs'),
     error: maybeText(build, 'error'),
+    storageTotalBytes: maybeCount(build, 'storageTotalBytes'),
+    storageFreeBytes: maybeCount(build, 'storageFreeBytes'),
   }
 }
 

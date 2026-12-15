@@ -1,8 +1,8 @@
 import { Fragment } from 'react'
 import { Check, Gauge, Plus } from 'lucide-react'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import orgDrag from '../../../docs/mockups/src/components/orgs/OrgDrag.module.css'
-import styles from '../../../docs/mockups/src/screens/WorkspaceListScreen.module.css'
+import { classes } from '../../ui/components/common/classes'
+import orgDrag from '../../ui/components/orgs/OrgDrag.module.css'
+import styles from '../../ui/screens/WorkspaceListScreen.module.css'
 import { routes } from '../../app/router'
 import { useStore } from '../../app/store'
 import type { User } from '../../shared/api'
@@ -97,7 +97,7 @@ export function OrgSwitcherSheet(props: {
         <AppLink
           className={styles.sheetRow}
           onClick={props.close}
-          to={routes.account()}
+          to={routes.settingsList()}
         >
           <PersonAvatar person={props.user} size={26} />
           <span className={styles.sheetLabel}>Account</span>

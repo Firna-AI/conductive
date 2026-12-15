@@ -90,6 +90,7 @@ it('starts and resumes ChatGPT turns from a credential file through the gateway'
       'chatgpt_base_url="https://machine.test/v1/model/codex/backend-api"',
       'openai_base_url="https://machine.test/v1/model/codex/backend-api/codex"',
       'features.enable_request_compression=false',
+      'features.image_generation=false',
       'cli_auth_credentials_store="file"',
       `sqlite_home=${JSON.stringify(codexStorageHome(h.options.home))}`,
     ])

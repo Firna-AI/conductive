@@ -1,0 +1,30 @@
+---
+source: crates/cnd-runner-interface/tests/wire_3.rs
+description: Current protocol JSON. Optional fields stay absent; nullable fields stay null.
+expression: message
+---
+{
+  "type": "event",
+  "streamId": "stream-1",
+  "eventNumber": 9007199254740991,
+  "occurredAt": 1730000000000,
+  "event": {
+    "type": "tool.updated",
+    "sessionId": "session-1",
+    "turnId": "turn-1",
+    "tool": {
+      "id": "tool-1",
+      "kind": "other",
+      "target": "Agent",
+      "detail": "Find the flaky test",
+      "omittedDetailBytes": 0,
+      "state": "running",
+      "progress": {
+        "steps": 14,
+        "activity": "Reading src/app.ts",
+        "startedAt": 1730000000000,
+        "endedAt": null
+      }
+    }
+  }
+}

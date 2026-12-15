@@ -1,0 +1,25 @@
+/*
+ * The page of a stored picture fills the whole phone screen, over the
+ * header and the tabs of the workspace, as a page of its own.
+ */
+.page {
+  display: flex;
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ui-surface);
+  container-type: inline-size;
+}
+
+/*
+ * The way back to the chat as a button of the app, which closes the page.
+ * It keeps the look of the way back of a file page.
+ */
+.backButton {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}

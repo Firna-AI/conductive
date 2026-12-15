@@ -21,9 +21,24 @@ pub(crate) struct EnvironmentClient {
 
 #[async_trait]
 impl Dispatch for EnvironmentClient {
+    fn image_tool_enabled(&self) -> bool {
+        self.environment
+            .variable("CONDUCTIVE_IMAGE_TOOL")
+            .as_deref()
+            == Some("1")
+    }
+
     async fn execute(&self, call: Call) -> Result<Reply> {
+        let mut configuration = self.environment.configuration()?;
+        if matches!(&call, Call::GenerateImage(_)) {
+            configuration.repository_dir = self
+                .environment
+                .variable("CONDUCTIVE_REPOSITORY_DIR")
+                .filter(|path| !path.is_empty())
+                .map(Into::into);
+        }
         let client: Arc<dyn Dispatch> = Arc::new(Client::new(
-            self.environment.configuration()?,
+            configuration,
             self.http.clone(),
             self.runtime.clone(),
             self.process.clone(),

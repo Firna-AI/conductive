@@ -22,6 +22,6 @@
   - **C.** Change nothing. Effort: Small.
 - **Left out:** None.
 - **Wider fix:** None. Each side draws History in one component.
-- **Previous examples:** The `building` and `build-failed` pages of `app/org-settings/cloud-computer`.
+- **Previous examples:** The `building` and `build-failed` pages of `app/org-settings/cloud-computer`. Since 8 December 2026, members also see the switch build of an operator. The `waiting` and `switching` variants of `app/org-settings/cloud-computer/building` list the other running build or the ended build, but not the build on the card. Under option A, a running switch build gets no row while a waiting build of an admin holds the card, so the tab then shows the switch build nowhere, against "What members see" in `docs/protocol/switch-account.md`.
 - **Recommendation:** A. A build that runs already shows in the head of the card, so a History row only repeats it.
 - **Action:** ask the user, because the choice decides which side of a mismatch between the mockups and the app is right.

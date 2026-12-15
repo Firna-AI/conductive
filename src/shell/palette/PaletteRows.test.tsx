@@ -2,7 +2,7 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import paletteStyles from '../../../docs/mockups/src/components/palette/CommandPalette.module.css'
+import paletteStyles from '../../ui/components/palette/CommandPalette.module.css'
 import { routes } from '../../app/router'
 import { requestLines } from '../../app/test-kit'
 import { workspacePaths } from '../../shared/workspaces'
@@ -136,6 +136,7 @@ describe('the rows of the command palette', () => {
     const server = new FakeApiServer({ workspaceState: 'archived' })
     await openPaletteTab(routes.org(org), { server })
     pressCommand('command-palette', 'other', document.body)
+    await settle()
     typeText(searchField(), '39')
     const number = {
       groups: groupLabels(),
@@ -222,9 +223,9 @@ describe('the rows of the command palette', () => {
     })
   })
 
-  test('the Account page works on the org that the tab opened last, and a change of the address closes the palette', async () => {
+  test('a page without an org works on the org that the tab opened last, and a change of the address closes the palette', async () => {
     const { navigation } = await openPaletteTab(routes.org('futex'))
-    act(() => navigation.push(routes.account()))
+    act(() => navigation.push('/not-a-page'))
     await settle()
     pressCommand('command-palette', 'other', document.body)
     click(byRole('tab', 'Settings'))

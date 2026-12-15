@@ -23,6 +23,10 @@ decision number names a decision of the change that adds
   the GitHub token and the env vars, or push them to a branch.
 - The sandbox of the run holds only a turn token, which spends that login
   through the gateway while the turn runs.
+- Risk: text that steers the agent can also make it create images that
+  the [image login](image-calls.md#terms) of the owner pays for. The
+  prompt and the reference images of each image go to OpenAI, as
+  [Risks](image-calls.md#risks) says.
 - Risk: a run on the org login spends it while no person watches. The
   account of the org key or of the org endpoint pays, as
   [Risks](org-logins.md#risks) says.

@@ -122,7 +122,7 @@ it('runs retention startup in Bash with its org environment without marking read
       orgId: fixture.org.id,
       workspaceId: created.workspace.id,
     }
-    await stopWorkspaceSandbox(context)
+    await stopWorkspaceSandbox(context, 'cold')
     await actor.lifecycleStopped()
     await saveOwnerDisplayName(fixture, '  Updated Owner  ')
     const results: CommandResult[] = []

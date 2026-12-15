@@ -1,6 +1,7 @@
 import type { Session } from '../generated/Session'
 import type { TranscriptBatch } from './transcript-batch'
 import { endLostTurn } from './turn-events'
+import { watchesOf } from './waiting-watches'
 
 /** Ends a known turn after a record or refusal says that its work ended. */
 export function endShownTurn(fold: TranscriptBatch, turnId: string): void {
@@ -17,12 +18,15 @@ export function startedTurn(
   return { turnId: activeTurnId, startedAt: activeTurnStartedAt }
 }
 
-/** Applies a session record at its place among the events. */
+/**
+ * Applies a session record at its place among the events: its running turn,
+ * its Try again, and its watches that wait.
+ */
 export function foldRecord(
   fold: TranscriptBatch,
   session: Pick<
     Session,
-    'activeTurnId' | 'activeTurnStartedAt' | 'retryMessageId'
+    'activeTurnId' | 'activeTurnStartedAt' | 'retryMessageId' | 'waitingWatches'
   >,
 ): boolean {
   let changed = false
@@ -51,5 +55,8 @@ export function foldRecord(
   }
   changed ||= fold.retryMessageId !== session.retryMessageId
   fold.retryMessageId = session.retryMessageId
+  const waiting = watchesOf(fold.waitingWatches, session)
+  changed ||= waiting !== fold.waitingWatches
+  fold.waitingWatches = waiting
   return changed
 }

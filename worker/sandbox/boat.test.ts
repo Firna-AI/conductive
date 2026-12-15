@@ -49,7 +49,7 @@ it('uses fixed lifecycle routes and confirms deletion with the sandbox id', asyn
   const server = new FakeBoat()
   const client = new BoatClient('boat-first', server.fetch, 'app-org')
   await client.get('bx_one')
-  await client.stop('bx_one')
+  await client.stop('bx_one', 'cold')
   await client.setAutoStop('bx_one', 1800)
   await client.delete('bx_one')
   expect(
@@ -87,6 +87,16 @@ it.each([true, false, undefined])(
     })
   },
 )
+
+it('refuses a memory stop, because a Boat stop keeps no memory', async () => {
+  const server = new FakeBoat()
+  const client = new BoatClient('boat-first', server.fetch, 'app-org')
+  await expect(client.stop('bx_one', 'memory')).rejects.toMatchObject({
+    kind: 'invalid_request',
+    status: 400,
+  })
+  expect(server.requests).toEqual([])
+})
 
 it('rejects a sandbox reply with a nonboolean hydrated field', async () => {
   const server = new FakeBoat()

@@ -7,6 +7,8 @@ import { CHAT_ROOT, chatKey } from './storage-keys'
 import type { ChatData, ModelSessionCreation, StoredTurn } from './types'
 import type { PendingCommand } from './pending-command'
 import type { ToolSessionRequest } from './tool-session-requests'
+import { QueueFixRecords } from './queue-fix-records'
+import { SessionWatchRecords } from './session-watch-records'
 
 const FIRST_SESSION_KEY = `${CHAT_ROOT}first-session`
 
@@ -17,9 +19,13 @@ interface FirstSession {
 
 export class ChatRecords {
   protected readonly data: ChatData
+  readonly queueFixes: QueueFixRecords
+  readonly watches: SessionWatchRecords
 
   constructor(data: ChatData) {
     this.data = data
+    this.queueFixes = new QueueFixRecords(data)
+    this.watches = new SessionWatchRecords(data)
   }
 
   async cursor(streamId: string): Promise<number> {
@@ -123,7 +129,14 @@ export class ChatRecords {
       ? await this.turn(session.activeTurnId)
       : undefined
     session.activeTurnStartedAt = active?.startedAt ?? null
+    await this.refreshSessionWaiting(session)
     return session
+  }
+
+  async refreshSessionWaiting(session: Session): Promise<void> {
+    const waiting = await this.watches.waiting(session.id)
+    if (waiting.length) session.waitingWatches = waiting
+    else delete session.waitingWatches
   }
 
   async message(id: string): Promise<UserMessage | undefined> {
@@ -167,7 +180,9 @@ export class ChatRecords {
       ? await this.turn(session.activeTurnId)
       : undefined
     session.activeTurnStartedAt = active?.startedAt ?? null
-    await this.data.put(chatKey('session', session.id), session)
+    const stored = { ...session }
+    delete stored.waitingWatches
+    await this.data.put(chatKey('session', session.id), stored)
   }
   modelSessionCreation(id: string): Promise<ModelSessionCreation | undefined> {
     return this.data.get(chatKey('model-session', id))

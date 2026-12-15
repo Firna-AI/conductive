@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, test, vi } from 'vitest'
-import { repositoryFailure } from '../../../../docs/mockups/src/components/workspace/repositoryMoveCopy'
+import { repositoryFailure } from '../../../ui/components/workspace/repositoryMoveCopy'
 import {
   byLabel,
   byRole,
@@ -179,7 +179,7 @@ describe('the question and the failure of a repository change', () => {
     [
       'an agent runner that cannot move yet',
       'outdated',
-      'Restart the software, then try again.',
+      'Restart the cloud computer, then try again.',
     ],
   ] as const)(
     'after %s, the workspace keeps its repository and a toast names the reason',

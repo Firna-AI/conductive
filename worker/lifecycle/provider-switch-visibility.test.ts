@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { TEST_TIME } from '../test-support/harness'
 import { setupBackendTests } from './backend-test-hooks'
-import { readBuild, readBuildHistory, readBuildJob } from './build-data'
+import { readBuild, readBuildHistory } from './build-data'
 import { buildEventsResponse } from './build-stream'
 import {
   publishVisibilityBuild,
@@ -11,69 +11,65 @@ import {
 
 const fixtureForTest = setupBackendTests()
 
-it('leaves running, failed, and successful switch builds out of member history and its newest build', async () => {
+it('shows running, failed, and successful switch builds in member history, marked as builds that take no saved changes', async () => {
   const fixture = fixtureForTest()
   for (const [index, state] of (
     ['running', 'failed', 'succeeded'] as const
   ).entries()) {
     await seedVisibilityBuild(fixture, {
-      id: `hidden-${state}`,
+      id: `switch-${state}`,
       state,
       now: TEST_TIME + index,
-      hidden: true,
+      switchBuild: true,
     })
   }
   const history = await readBuildHistory(fixture.images.env.DB, fixture.org.id)
-  expect(history.builds.map(({ id, state }) => ({ id, state }))).toEqual([
-    { id: 'published-image', state: 'succeeded' },
+  expect(
+    history.builds.map(({ id, state, takesSavedChanges }) => ({
+      id,
+      state,
+      takesSavedChanges,
+    })),
+  ).toEqual([
+    { id: 'switch-succeeded', state: 'succeeded', takesSavedChanges: false },
+    { id: 'switch-failed', state: 'failed', takesSavedChanges: false },
+    { id: 'switch-running', state: 'running', takesSavedChanges: false },
+    { id: 'published-image', state: 'succeeded', takesSavedChanges: undefined },
   ])
   expect(history.currentImageBuildId).toBe('published-image')
 })
 
-it('uses the newest visible good build only when the published image belongs to a switch', async () => {
+it('names the published switch build as the current build', async () => {
   const fixture = fixtureForTest()
   const db = fixture.images.env.DB
   await seedVisibilityBuild(fixture, {
-    id: 'newest-visible-good',
-    kind: 'refresh',
+    id: 'published-switch',
     state: 'succeeded',
     now: TEST_TIME,
+    switchBuild: true,
   })
   expect((await readBuildHistory(db, fixture.org.id)).currentImageBuildId).toBe(
     'published-image',
   )
-  await publishVisibilityBuild(fixture, 'newest-visible-good')
-  await seedVisibilityBuild(fixture, {
-    id: 'published-switch',
-    state: 'succeeded',
-    sourceBuildId: 'newest-visible-good',
-    now: TEST_TIME + 1,
-    hidden: true,
-  })
   await publishVisibilityBuild(fixture, 'published-switch')
   await seedVisibilityBuild(fixture, {
-    id: 'newest-visible-failure',
+    id: 'newest-failure',
     state: 'failed',
-    now: TEST_TIME + 2,
-  })
-  await seedVisibilityBuild(fixture, {
-    id: 'newest-visible-running',
-    state: 'running',
-    now: TEST_TIME + 3,
+    now: TEST_TIME + 1,
   })
   expect((await readBuildHistory(db, fixture.org.id)).currentImageBuildId).toBe(
-    'newest-visible-good',
+    'published-switch',
   )
 })
 
-it('rejects hidden and other-org build logs and streams while retaining the internal switch job', async () => {
+it('gives members the log of a switch build and rejects builds of other orgs', async () => {
   const fixture = fixtureForTest()
   const { images, org, user, runtime } = fixture
   await seedVisibilityBuild(fixture, {
-    id: 'hidden-build',
+    id: 'switch-build',
     state: 'failed',
     now: TEST_TIME,
-    hidden: true,
+    switchBuild: true,
   })
   await images.env.DB.prepare(
     `INSERT INTO orgs (id, name, creator_user_id, created_at)
@@ -87,38 +83,38 @@ it('rejects hidden and other-org build logs and streams while retaining the inte
     state: 'failed',
     now: TEST_TIME,
   })
-  expect(
-    await readBuildJob(images.env.DB, org.id, 'hidden-build'),
-  ).toMatchObject({
-    buildId: 'hidden-build',
-    operatorSwitchId: 'switch-hidden-build',
-    state: 'failed',
+  const read = await readBuild(images.env.DB, org.id, 'switch-build')
+  expect(read.build).toMatchObject({ id: 'switch-build', state: 'failed' })
+  expect(read.log.map((event) => event.text)).toEqual(['build output'])
+  const stream = await buildEventsResponse({
+    env: runtime.env,
+    orgId: org.id,
+    userId: user.id,
+    buildId: 'switch-build',
+    after: 0,
   })
-  for (const buildId of ['hidden-build', 'other-org-build']) {
-    await expect
-      .soft(readBuild(images.env.DB, org.id, buildId))
-      .rejects.toMatchObject({
-        status: 404,
-        code: 'build_not_found',
-      })
-    const stream = buildEventsResponse({
-      env: runtime.env,
-      orgId: org.id,
-      userId: user.id,
-      buildId,
-      after: 0,
-    }).then(async (response) => {
-      await response.body?.cancel()
-      return response
-    })
-    await expect.soft(stream).rejects.toMatchObject({
-      status: 404,
-      code: 'build_not_found',
-    })
-  }
+  expect(stream.status).toBe(200)
+  await stream.body?.cancel()
+  await expect
+    .soft(readBuild(images.env.DB, org.id, 'other-org-build'))
+    .rejects.toMatchObject({ status: 404, code: 'build_not_found' })
+  const otherStream = buildEventsResponse({
+    env: runtime.env,
+    orgId: org.id,
+    userId: user.id,
+    buildId: 'other-org-build',
+    after: 0,
+  }).then(async (response) => {
+    await response.body?.cancel()
+    return response
+  })
+  await expect.soft(otherStream).rejects.toMatchObject({
+    status: 404,
+    code: 'build_not_found',
+  })
 })
 
-it('keeps pending script and repository notices when a hidden switch publishes after a refresh', async () => {
+it('keeps pending script and repository notices when a switch publishes after a refresh', async () => {
   const fixture = fixtureForTest()
   const { images, org, repositoryId } = fixture
   const db = images.env.DB
@@ -159,7 +155,7 @@ it('keeps pending script and repository notices when a hidden switch publishes a
     sourceBuildId: 'published-refresh',
     installScript: '',
     now: TEST_TIME + 1,
-    hidden: true,
+    switchBuild: true,
   })
   await publishVisibilityBuild(fixture, 'published-switch')
   expect((await readBuildHistory(db, org.id)).changes).toEqual(expected)

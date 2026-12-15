@@ -13,14 +13,14 @@ export type TerminalLink =
 
 /** What the app does with the links of the terminal. */
 export interface TerminalLinks {
-  /** The app origin and the router's page check, for links to the app. */
+  /** The app origin and the page of the app of an address, for links to the app. */
   context: WebLinkContext
   /** Opens a link that the user pressed. */
   open: (link: TerminalLink) => void
 }
 
 /** A context that names no app page, so only the local hosts count. */
-const noApp: WebLinkContext = { appOrigin: '', isAppPage: () => false }
+const noApp: WebLinkContext = { appOrigin: '', appPage: () => null }
 
 /**
  * Where an address of the terminal leads, or undefined when it opens

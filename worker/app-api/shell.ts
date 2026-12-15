@@ -2,7 +2,7 @@ import { membersPath } from '../../src/shared/members'
 import { orgSettingsPaths } from '../../src/shared/org-settings'
 import { sectionsPath } from '../../src/shared/sections'
 import { workspaceViewPath } from '../../src/shared/workspace-view'
-import { viewReply, viewToWire } from '../../src/shared/workspace-view-wire'
+import { viewReply } from '../../src/shared/workspace-view-wire'
 import { workspacePaths, workspacesPath } from '../../src/shared/workspaces'
 import { counter } from '../chat/inputs'
 import type { AppDependencies, AppEnv } from '../env'
@@ -21,23 +21,20 @@ import {
   shellWorkspaces,
 } from './shell-data'
 import { workspaceChildId } from './workspace-path'
+import { listMergeQueueFields } from './list-merge-queue'
 import {
   requireWritableWorkspace,
   workspaceBinding,
   workspaceForViewer,
 } from './workspace-state'
-import {
-  savedWorkspaceView,
-  saveWorkspaceView,
-  keepsStoredPreviewTabs,
-  workspaceViewSave,
-} from './workspace-view'
+import { savedWorkspaceView, saveWorkspaceView } from './workspace-view'
 
 export async function shellRoute(
   request: Request,
   env: AppEnv,
   context: RequestContext,
   dependencies: AppDependencies,
+  execution?: Pick<ExecutionContext, 'waitUntil'>,
 ): Promise<Response | null> {
   if (!context.org) return null
   const orgId = context.org.id
@@ -56,18 +53,30 @@ export async function shellRoute(
       return Response.json(await listMembers(env.DB, orgId, userId))
     if (path === workspacesPath(orgId)) {
       const rows = await shellWorkspaces(env.DB, orgId, userId)
-      return Response.json({
+      const { fields, repositories, refresh } = await listMergeQueueFields(
+        env,
+        dependencies,
+        orgId,
+        userId,
+        rows,
+      )
+      const response = Response.json({
+        repositories,
         workspaces: await Promise.all(
-          rows.map((row) =>
-            workspaceForViewer(
+          rows.map(async (row) => ({
+            ...(await workspaceForViewer(
               env,
               userId,
               workspaceView(row, env.APP_ORIGIN),
               row.readThroughEventNumber,
-            ),
-          ),
+            )),
+            ...(await fields(row)),
+          })),
         ),
       })
+      if (refresh && execution)
+        execution.waitUntil(refresh().catch(() => undefined))
+      return response
     }
   }
   const workspaceId = workspaceChildId(path, orgId)
@@ -86,18 +95,11 @@ export async function shellRoute(
     })
   if (path === viewPath && request.method === 'PUT') {
     requireWritableWorkspace(workspace)
-    // An older copy of the app saves no Preview tab, so its save keeps the
-    // stored ones.
-    const stored = keepsStoredPreviewTabs(context.body)
-      ? (viewToWire(await savedWorkspaceView(env.DB, workspaceId, userId))
-          .previewTabs ?? [])
-      : []
-    const view = workspaceViewSave(context.body, stored)
-    await saveWorkspaceView(env.DB, {
+    const view = await saveWorkspaceView(env.DB, {
       workspaceId,
       orgId,
       userId,
-      view,
+      view: context.body,
       now: dependencies.now(),
     })
     return Response.json({

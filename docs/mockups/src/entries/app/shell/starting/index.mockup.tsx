@@ -31,5 +31,15 @@ export const sandboxStarting = defineScreen({
         'The user chose on 10 November 2026 that opening a file or a change starts the sandbox (decision 247). The tools wait until the sandbox is ready, and so does a file or a change that a member opens. The lists keep their saved copy. A read during the start fails, so a page that reads then shows an error and Try again for a problem that the start ends by itself. A press opens the diff in the temporary tab, from option B of decision 284, which the user chose on 11 November 2026.',
       props: { focus: 'files', tab: 'diff', temporary: 'opened' },
     },
+    {
+      slug: 'memory',
+      title: 'Resuming with its programs',
+      description:
+        'The last stop kept the running programs in memory. The first step says "Resuming with your files and programs as you left them". The programs of the startup script still run, so the next step says "Keeping your startup script running", and the script does not run again. The chat history and the saved lists show at once, and the tools wait, as at each resume.',
+      rationale:
+        'Today a resume shows that the files come back as the user left them. After a stop that kept memory, the running programs come back too, so the step names them (instabox decisions 3 and 6). Instabox decision 9 E runs the startup script again only when none of its programs still run, so its step says that it keeps running. A resume after a stop that ended every program keeps the step of app/shell/starting.',
+      props: { lastStop: 'memory' },
+      useCasePaths: ['user-flows/resume-with-programs'],
+    },
   ],
 })

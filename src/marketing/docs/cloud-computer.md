@@ -11,6 +11,10 @@ A build prepares your org's setup with its chosen repositories and installed sof
 Each new workspace starts its own cloud computer from that setup.
 Workspaces then have their own files and branches.
 
+Some cloud computers have room for about 50 GB of your own files.
+When your cloud computer reaches its storage limit, writes fail with "No space left on device".
+Delete build output that you can rebuild, such as Rust `target/` folders, to make room.
+
 Only an org admin can change repositories, scripts, environment variables, and the skills repository.
 Other members can read the settings without changing them.
 If you joined an org, its admin handles this setup for you.
@@ -41,7 +45,7 @@ You can keep a draft there while you wait.
 After the first successful build, use these steps to change its repositories:
 
 1. Open the org's **Settings**.
-2. Select **Repositories**.
+2. Select **Repositories** under the org's name.
 3. Select **Edit**.
 4. Add or remove the repositories you want in its setup.
 5. Select **Done**.
@@ -53,8 +57,18 @@ If you leave the tab before **Done**, nothing changes.
 The full list has **Manage access** for the GitHub App's access on GitHub.
 Your account and the app must both be able to reach a repository to select it.
 
+To remove one repository outside **Edit**, open its **More** menu on the **Repositories** tab and choose **Remove**.
+A question then says what the removal changes.
+**New workspace** no longer offers the repository.
+Its automations turn off, and only the owner of each can turn it on again.
+If it is the first repository, the next one becomes the default.
+Select **Remove** to confirm, or **Cancel** to keep the repository.
+The removal saves at once and starts no build.
+
 Selecting **Done** after you add repositories starts one build automatically, so you can add many repositories first.
-If a build or refresh is running, one more build usually starts after it succeeds.
+If a build is running, one more build usually starts after it succeeds.
+If that build moves new workspaces of your org to other cloud computers, the new build starts when it ends, also after a failure.
+If a refresh is running, the build starts when the refresh ends.
 When the repository notice offers **Try again**, the last build failed, and the repository waits for it.
 Select **Try again** to build it.
 A newly added repository goes at the end of the order.
@@ -65,11 +79,16 @@ When a repository gets a new name or default branch on GitHub, Conductive saves 
 After that build, the repository's folder uses its new name, such as `~/code/<new-name>`.
 Update each install or startup script that names the old folder.
 Existing workspaces keep their old folders.
-Workspaces that target the default branch fetch its new name and then target it.
+Outside the merge queue, workspaces that target the default branch fetch its new name and then target it.
 A stopped computer completes this move when it resumes.
-Workspaces that target another branch keep that target.
+Outside the merge queue, workspaces that target another branch keep that target.
+Renaming the default branch keeps the merge queue.
+Choosing a different default branch empties the queue.
+The pull request bar shows a wait while the queue verifies the change.
 If a build is running, the new build starts after it.
 If the last build failed, the change waits for **Try again**.
+A failed build that moves new workspaces to other cloud computers does not hold back the change.
+Until then, refreshes still fetch new commits, and the folder keeps its old name.
 
 When a repository moves to another owner on GitHub, Conductive follows the move like a new name.
 It does so only when the org already has another repository of the new owner.
@@ -109,7 +128,7 @@ Outside **Edit**, move a repository in one of these ways:
 
 ## Install software
 
-1. Open **Cloud computer** in the org's **Settings**.
+1. Open **Cloud computer** under the org's name in **Settings**.
 2. Enter an install script under **Install software**.
 3. Select **Save script**.
 4. Select **Build computer**.
@@ -131,7 +150,7 @@ Folders normally use `~/code/<repo>`.
 Repeated repository names get an owner prefix, such as `~/code/acme-storefront`.
 A remaining folder-name collision adds a numeric suffix.
 
-The page lists the software included before your install script runs.
+**Cloud computer** lists the software included before your install script runs.
 Builds do not get your org's environment variable values.
 Use startup commands for work that needs those values.
 
@@ -139,18 +158,23 @@ Use startup commands for work that needs those values.
 
 Use **Startup script** for commands needed when you start or resume a workspace.
 Bash runs it in the workspace's selected repository folder.
+It runs when a workspace starts or resumes, unless its programs still run.
+**Restart** in the workspace header always runs it again.
 
 1. Enter the commands under **Startup script**.
 2. Select **Save script**.
 
 The changed script applies when a workspace next starts or resumes.
+Programs that the old script started stop first if they still run.
 It does not rerun just because you saved it while a computer was running.
 Archive and Restore do not run this script.
 
 Use a [service](/docs/terminal-and-previews#run-a-server-as-a-service) for a server that you need after an agent replies.
-Services keep running through software updates and **Restart** in the workspace header.
-A computer stop discards their saved commands, settings, and logs.
-Services do not restore themselves after **Resume**.
+Services keep running through software updates and automatic restarts of Conductive's software.
+On some cloud computers, a stop after a time without use can keep the services, and they go on after **Resume**.
+A stop that ends every program discards their saved commands, settings, and logs.
+**Restart** in the workspace header does the same.
+Services do not restore themselves after such a stop.
 
 ## Set environment variables
 
@@ -164,11 +188,13 @@ A new variable starts with **Secret** on.
 Use a row's change action to replace its value.
 Saved values stay hidden in settings, including values without the **Secret** mark.
 
-Values and marks apply at the next start of each workspace's computer.
+Changed values reach the programs that start after the next start or resume of each workspace's computer.
+Programs that kept running keep their old values.
+A changed **Secret** mark applies at the next start or resume.
 Every workspace receives the org's environment values, except values with a name that Conductive sets itself.
 Agents and members with terminal access can read the values that the computer receives.
 
-Services use the org values installed at this computer start, plus values supplied for the service.
+Services use the org values that the computer had when the service started, plus values supplied for the service.
 They do not inherit the agent's credentials, turn context, or secrets added to an approved command.
 They still share the computer's files and available credentials, as [Understand services](/docs/security#understand-services) says.
 
@@ -187,19 +213,20 @@ The author of a commit does not prove who made it.
 
 The **Secret** mark hides exact copies of a value in displayed agent output and start logs.
 It also hides them in server and service details and service logs in **Preview**.
-The same rule covers skill names and descriptions in the message box.
-It does not hide values in file content, pictures in agent replies, diffs, or Terminal.
+The same rule covers skill names and descriptions in the message box, and the text of a skill that you open.
+It does not hide values in file content, pictures in the chat, diffs, or Terminal.
 
 ## Share agent skills across the org
 
 Agents powered by Claude and Codex use shared skills from one public GitHub repository in every workspace of the org.
+They can also follow one rules file from that repository.
 
 An org admin chooses one repository under **Skills** in **Settings**, on the **Cloud computer** tab.
 The repository must be public on GitHub.
 The **Repository** field accepts `owner/repository` or a link such as `https://github.com/owner/repository`.
 **Save repository** saves that choice as `owner/repository`.
 Save removes spaces and line breaks at the start and end of the text.
-Other members see the saved repository and its skills without being able to change it.
+Other members see the saved repository, its rules file, and its skills without being able to change them.
 An admin clears the field and saves to remove the repository.
 
 ### Prepare the skill folders
@@ -226,22 +253,55 @@ If a repository has no `skills/` folder and has a `SKILL.md` file at its root, t
 A skill's subfolders do not load as separate skills.
 Agents skip the `.git/` folder.
 
-The setting loads skills only.
-It loads no hooks, MCP servers, agents, rules files such as `AGENTS.md`, separate custom slash commands, or settings from that repository.
+The setting loads skills and the one rules file that an admin chooses.
+It loads no hooks, MCP servers, agents, other rules files, separate custom slash commands, or settings from that repository.
 Keep project instruction files in your workspace's own repository.
 A skill in the workspace's own repository takes priority over a shared skill with the same name.
 
+### Add a rules file
+
+A rules file holds rules that agents follow in every session.
+A skills repository can keep one for its skills, such as `global/AGENTS.md`.
+
+1. Open the org's **Settings**.
+2. Select **Cloud computer**.
+3. Under **Skills**, enter the file's path in **Rules file**.
+4. Select **Save repository**.
+
+The **Rules file** field shows when **Repository** names a repository.
+When the saved repository has `global/AGENTS.md`, the empty field suggests it.
+Select **Use this file** to fill the field, then save.
+Agents follow the file after an admin saves its path.
+Changing or removing the repository clears the rules file.
+To keep a rules file for a replacement, enter its path before you save.
+
+In a new session, agents read the shared rules file before the rules of the workspace's own repository.
+Agents follow it with trust on or off.
+A file over 32 KB still loads in full, and the section shows a notice about its size.
+
+A rules file can bring in another file of the same repository with `@` and its path, such as `@testing.md`.
+Agents then get the text of that file in place of the `@` path.
+A relative path starts from the folder of the rules file.
+An `@` path to a file outside the repository, or to no file, stays as plain text.
+
+Claude also follows `~/.claude/CLAUDE.md` in the cloud computer, and Codex follows `~/.codex/AGENTS.md`.
+Both read the shared rules file first.
+If you once copied shared rules into such a file by hand, remove that copy.
+That copy does not update, so agents would get old rules beside the current ones.
+
 ### Get skill updates
 
-A changed repository applies at the next start or resume of each workspace.
+A saved change to **Repository** or **Rules file** applies at the next start or resume of each workspace.
 The cloud computer copies the repository when it starts.
 It follows the repository's default branch and checks for new commits every 5 minutes.
 Agent turns do not wait for a copy or an update check.
-A turn that starts before the first copy finishes runs without the shared skills.
-Updated skills apply at the next turn of each session.
+A turn that starts before the first copy finishes runs without the shared skills and rules file.
+Updated skills and an updated rules file apply at the next turn of each session.
+The shared skills also show in the list that `/` opens in the message box, after the first copy finishes.
+That list shows updated skills soon after each new copy.
 A failed update keeps the last successful copy, including across a stop and resume.
 
-An older cloud computer needs software that supports org skills.
+An older cloud computer needs software that supports org skills and the rules file.
 
 - [Apply updated cloud computer software](/docs/cloud-computer#apply-setup-changes)
 
@@ -251,8 +311,9 @@ The section looks up the saved repository on GitHub when an admin saves it and e
 It shows the names of the skill folders that it finds.
 The list describes the current repository contents on GitHub.
 The list does not confirm which skills each workspace has copied.
+The list that `/` opens in a workspace shows the skills that its cloud computer copied.
 
-A private repository gives no skills.
+A private repository gives no skills or rules.
 Ask an admin to choose a public repository.
 If the repository is not found, ask an admin to check its name and save again.
 GitHub can also report a private repository as not found.
@@ -260,9 +321,14 @@ Text that is neither `owner/repository` nor a GitHub link still saves.
 It gives the notice that the repository was not found and supplies no skills.
 If no skills are found, check the folder layouts above.
 
+If the rules file is not found, ask an admin to check its path and save again.
+The path must name a file, not a folder.
+A rules file over 32 KB gives a notice, and agents still follow all of it.
+
 GitHub can cut short the file list of a large repository.
 The section then says that its skills list can be incomplete.
-Agents still get all skill folders from the full repository copy.
+It shows no notice or suggestion for the rules file.
+Agents still get all skill folders and the rules file from the full repository copy.
 If the list does not load, use **Try again**.
 A failed lookup keeps the saved repository.
 An expired GitHub sign-in shows a sign-in error instead.
@@ -304,7 +370,7 @@ The choice concerns Claude only.
 It does not change Codex's behavior.
 With no valid repository name saved, workspace skills keep their usual behavior.
 Trust permits automatic commands without forcing them or bypassing other restrictions.
-It still loads only skills, as [Prepare the skill folders](#prepare-the-skill-folders) explains.
+The setting loads the same skills and rules file with trust on or off, as [Prepare the skill folders](#prepare-the-skill-folders) explains.
 
 ### Apply or revoke trust
 
@@ -317,7 +383,7 @@ To revoke trust:
 
 1. Turn off **Trust this skills repository** under **Skills**.
 2. Select **Save repository**.
-3. Let each running computer stop, then resume it.
+3. Select **Restart** in the header of each running workspace, or let each running computer stop, then resume it.
 
 A computer stops after a set time without user activity and without a running agent turn.
 Use **Stop** in each session to end any running turn before you wait for the computer to stop.
@@ -326,9 +392,9 @@ To stop it at once, the workspace owner or an org admin can use **Archive**.
 Then use **Restore** within 14 days and select **Resume**.
 Archive ends its running agent work and programs.
 
-**Restart** restarts software inside a running computer.
-It keeps that computer's current repository and trust settings.
-Use a stop and resume to apply the saved choice.
+**Restart** in the workspace header stops the computer and starts it again, so it applies the saved choice.
+It also ends every program and agent turn in that workspace.
+An automatic restart of Conductive's software keeps the computer's current repository and trust settings.
 
 This choice needs updated cloud computer software.
 Automatic software updates bring that support to existing workspaces.
@@ -344,7 +410,7 @@ Use **Secrets** for a key that an agent should use only with a member's approval
 Use environment variables for values that every computer needs at each start.
 
 1. Open the org's **Settings**.
-2. Select **Secrets**.
+2. Select **Secrets** under the org's name.
 3. Select **Add secret**.
 4. Enter its **Name**, **Description**, and **Value**.
 5. Select **Save secret**.
@@ -390,16 +456,20 @@ An [automatic software update](#apply-setup-changes) adds support for these name
 
 A successful build updates the starting setup for new workspaces.
 A failed build keeps the last successful setup.
+A successful build can show the free storage it leaves under the storage limit for new workspaces, such as "34.7 GB free of 72.0 GB".
+Use it to check that your repositories and install script leave enough space.
 Existing workspaces keep their files.
 
 Selecting **Done** after you add repositories starts a build automatically.
+Conductive can also start a build itself, such as when it moves new workspaces of your org to other cloud computers.
+If such a build fails, new workspaces keep using the last successful setup.
 Each build installs the newest release of Conductive's own cloud computer software.
 **Continue** keeps that same computer and the software installed by the org's install script for the workspace's next task.
 A new build does not replace the existing computer.
 
 Conductive's own software updates itself in existing cloud computers.
 Fixes need no new workspace or manual install.
-The software checks for a newer release when it starts, including at each cloud computer start, and every 10 minutes while it runs.
+The software checks for a newer release when it starts, and every 10 minutes while it runs.
 It downloads a newer release in the background.
 A start never waits for a download of a newer release.
 If a software part of the release that starts is missing, the start downloads that part again first.
@@ -411,13 +481,13 @@ The update never interrupts a running turn.
 Agents keep their context.
 Programs that agents started, including development servers, keep running.
 Terminals keep running.
-Terminal and preview software update when Conductive [restarts its software](/docs/workspaces#restart-the-software), or at the next cloud computer start.
+Terminal and preview software update when Conductive [restarts its software](/docs/workspaces#restart-the-cloud-computer).
+They also update when the cloud computer starts after a stop that ended every program.
 
 To apply the newest release now, select the state in the workspace header, then **Restart**.
-Restart first downloads the newest release, for up to 60 seconds, as [Restart the software](/docs/workspaces#restart-the-software) says.
-Restart stops running turns and their ordinary agent commands.
-Services keep running during Restart.
-The shells and commands in your terminals keep running too.
+Restart first downloads the newest release, for up to 60 seconds, then restarts the whole cloud computer, as [Restart the cloud computer](/docs/workspaces#restart-the-cloud-computer) says.
+It ends every program, service, terminal command, and agent turn, and it asks first.
+Your files and chat stay.
 
 A failed check or download leaves the current release in use.
 Conductive checks each downloaded file against its expected digest and refuses a broken release.
@@ -443,6 +513,11 @@ New workspaces can keep using the last successful setup while a later build runs
 Changes during the first successful build get one extra build automatically.
 If that first build fails, **Try again** uses the saved settings.
 The build action stays unavailable while a build is running.
+
+While a refresh runs after a successful build, **Cloud computer** shows **Refreshing**, and **Build computer** stays available.
+Select it to build after the refresh ends.
+After a failed build, **Try again** during a refresh also builds after the refresh ends.
+The tab then says that a build starts when the refresh ends.
 
 ## Recover from a failed build
 

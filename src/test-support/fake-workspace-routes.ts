@@ -1,6 +1,8 @@
 import type { GitHubSummary } from '../shared/generated/GitHubSummary'
+import type { Session } from '../shared/generated/Session'
 import type { WorkspaceState } from '../shared/generated/WorkspaceState'
 import type { PathState } from '../../docs/mockups/src/fixtures/maskedFiles'
+import { workspaceAfterEvent } from '../app/workspace-detail'
 import { chatHistoryPath } from '../shared/events'
 
 import { workspaceOwnerPath } from '../shared/members'
@@ -24,8 +26,11 @@ import {
   workspacePath,
   workspacePaths,
   workspacesPath,
+  type OrderedWorkspaceResponse,
+  type WorkspaceResponse,
 } from '../shared/workspaces'
 import type { FakeRouteWriter } from './fake-api-routes'
+import type { FakeWorkspaceEvents } from './fake-events'
 import { FAKE_IDS, FAKE_TIME } from './fixtures/core'
 import { withSubWorkspaces } from './fixtures/sub-workspaces'
 import { workspaceFixtures } from './fixtures/workspaces'
@@ -34,10 +39,14 @@ import {
   withMaskedTurnFiles,
 } from './fixtures/masked-paths'
 import { recordedChatEvents, type RecordedChatScenario } from './recorded-chat'
+import { recordedWait } from './recorded-watches'
 
 /**
- * The recorded chats whose turn still runs at their end. Each session record
- * names that turn and its start, as the Worker does.
+ * The recorded chats whose first turn still runs at their end. Each session
+ * record names that turn and its start, as the Worker does. The record holds
+ * event number 0, before the turns of its chat, so it can name only the first
+ * turn. The chat `wake-waiting-during-turn` names its later turn with a
+ * record at its place in the chat.
  */
 const runningAtEnd: ReadonlySet<RecordedChatScenario> = new Set([
   'running',
@@ -46,10 +55,27 @@ const runningAtEnd: ReadonlySet<RecordedChatScenario> = new Set([
 ])
 
 /**
- * The event number of each recorded reply and read. The recorded state
- * holds before the events that a test sends, so each sent event is newer.
+ * The event number of each recorded session reply. The recorded session
+ * state holds before the events that a test sends.
  */
 const eventNumber = 0
+
+function recordedDetail(
+  detail: WorkspaceResponse,
+  events: FakeWorkspaceEvents,
+): WorkspaceResponse {
+  const history = events.history(0, detail.workspace.id)
+  return history.events.reduce((current, { event }) => {
+    switch (event.type) {
+      case 'workspace.updated':
+      case 'workspace.title':
+      case 'start.updated':
+        return workspaceAfterEvent(current, event)
+      default:
+        return current
+    }
+  }, detail)
+}
 
 export function fakeWorkspaceRoutes(
   routes: FakeRouteWriter,
@@ -61,6 +87,7 @@ export function fakeWorkspaceRoutes(
   workspaceStates?: ReadonlyMap<string, WorkspaceState>,
   /** The list has the sub-workspaces of the mockups too. */
   subWorkspaces = false,
+  events?: FakeWorkspaceEvents,
 ) {
   const data = workspaceFixtures(state, github)
   const org = FAKE_IDS.org
@@ -79,18 +106,30 @@ export function fakeWorkspaceRoutes(
         ? data.created
         : { ...data.detail, workspace }
     const workspaceState = workspaceStates?.get(id) ?? workspace.state
-    const scenario =
-      conversation ?? (workspaceState === 'working' ? 'running' : 'history')
-    const running = runningAtEnd.has(scenario)
-    const sessions = {
-      eventNumber,
-      sessions: data.sessions.sessions.map((session) => ({
+    const fallback = workspaceState === 'working' ? 'running' : 'history'
+    const scenario = conversation ?? fallback
+    // Only the session that set the watches of a chat of a wait gets that
+    // chat, and only its record lists the watches, as the Worker writes
+    // them. Each other session gets the chat of its workspace without the
+    // option.
+    const wait = recordedWait(scenario)
+    const chatOf = (sessionId: string): RecordedChatScenario =>
+      wait === null || wait.owner === sessionId ? scenario : fallback
+    const recordOf = (session: Session): Session => {
+      const chat = chatOf(session.id)
+      const running = runningAtEnd.has(chat)
+      return {
         ...session,
         workspaceId: id,
         activeTurnId: running ? 'turn-1' : null,
         activeTurnStartedAt: running ? FAKE_TIME : null,
-        retryMessageId: scenario === 'failed' ? data.message.id : null,
-      })),
+        retryMessageId: chat === 'failed' ? data.message.id : null,
+        ...(wait?.owner === session.id ? { waitingWatches: wait.watches } : {}),
+      }
+    }
+    const sessions = {
+      eventNumber,
+      sessions: data.sessions.sessions.map(recordOf),
       history: data.sessions.history.map((session) => ({
         ...session,
         workspaceId: id,
@@ -98,11 +137,13 @@ export function fakeWorkspaceRoutes(
     }
     if (workspace.id === data.created.workspace.id) {
       // The first session of a new workspace has no title until the title of
-      // the workspace comes.
+      // the workspace comes, and no turn or watch yet.
       sessions.sessions = [
         {
-          ...sessions.sessions[0],
-          id: data.created.sessionId,
+          ...recordOf({
+            ...data.sessions.sessions[0],
+            id: data.created.sessionId,
+          }),
           title: null,
           activeTurnId: null,
           activeTurnStartedAt: null,
@@ -118,10 +159,20 @@ export function fakeWorkspaceRoutes(
       start: detail.start,
       error: detail.error,
     }
-    const ordered = { ...reply, eventNumber }
-    routes.json('GET', workspacePath(org, id), ordered)
+    const ordered = (seed: boolean): OrderedWorkspaceResponse => {
+      if (!events) return { ...reply, eventNumber }
+      const current = recordedDetail(reply, events)
+      return seed
+        ? { ...current, ...events.stateRead(id) }
+        : { ...current, eventNumber: events.last(id) }
+    }
+    routes.handle('GET', workspacePath(org, id), async () =>
+      Response.json(ordered(true)),
+    )
     routes.json('PATCH', workspacePath(org, id), reply)
-    routes.json('POST', workspacePaths.resume(org, id), ordered)
+    routes.handle('POST', workspacePaths.resume(org, id), async () =>
+      Response.json(ordered(false)),
+    )
     routes.json('POST', workspacePaths.restart(org, id), { updateCheck: 'ok' })
     routes.empty('POST', workspacePaths.activity(org, id))
     routes.empty('PUT', workspacePaths.read(org, id))
@@ -202,7 +253,7 @@ export function fakeWorkspaceRoutes(
         state: 'stopping',
         eventNumber,
       })
-      const recorded = recordedChatEvents(scenario, id, session.id)
+      const recorded = recordedChatEvents(chatOf(session.id), id, session.id)
       const events =
         paths === 'masked'
           ? withMaskedTurnFiles(recorded, maskedChangedFiles())

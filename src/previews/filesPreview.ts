@@ -51,8 +51,8 @@ type FilesPreviewAction =
   | { type: 'ended'; previewId: string }
   /**
    * A running period starts or ends, as the screen confirms it. The files
-   * preview stays, so a Restart keeps the page that a tab shows, but the
-   * open that runs ends.
+   * preview stays, so the automatic restart keeps the page that a tab
+   * shows, but the open that runs ends.
    */
   | { type: 'running'; running: boolean }
   /**

@@ -4,12 +4,15 @@ This guide belongs to [the chat](README.md). It gives the rules of the code
 that formats the text of agent messages: in the chat, and in a message line
 of an open work fold.
 [Chat Markdown](../../docs/protocol/chat-markdown.md),
-[Chat tables](../../docs/protocol/chat-tables.md), and
+[Chat tables](../../docs/protocol/chat-tables.md),
+[Chat code blocks](../../docs/protocol/chat-code-blocks.md), and
 [Chat message lines](../../docs/protocol/chat-message-lines.md) state the
-requirements. Two linked guides hold the rest of the code:
+requirements. Three linked guides hold the rest of the code:
 
 - [Message lines](message-lines.md) gives the code of a message line in
   the work of a turn.
+- [Code blocks](code-blocks.md) gives the colours and the Copy code button
+  of code blocks.
 - [Text links](text-links.md) gives the web links, the workspace chips,
   and the file chips of sent messages and answers. Its linked guide
   [Pictures in answers](answer-pictures.md) gives the pictures of answers.
@@ -73,7 +76,13 @@ React.
   item, as [Lists](../../docs/protocol/chat-markdown.md#lists) says, and
   takes it out of the text.
 - A fence and an indented code block are `code` blocks, with their text
-  as the agent wrote it, without the line break at the end.
+  as the agent wrote it, without the line break at the end. A fence also
+  keeps its `label`. `fenceLabel` of `src/markdown/fence-label.ts` reads
+  it from the info string of the fence: the first word, in lower case.
+  White space or a comma ends the word. The file preview reads its labels
+  with the same function. An indented code block has no label, so its
+  `label` is `null`. The label is a string, so the block stays plain data
+  for `samePlainData`.
 - `answerParts` in `markdown/answer-parts.ts` reads the inline tree of one
   block with the context of the chat: the workspaces, the web links of the
   screen, and the file tree. [Text links](text-links.md) gives its rules.
@@ -95,15 +104,16 @@ React.
   order, and the open body of `MessageLine` shares it.
 - The app and the mockups share one renderer of the blocks, as they share
   `MarkdownTable`. `AgentBlocks` and `LineBlocks` live in
-  `docs/mockups/src/components/chat/`, typed with `TextBlock`. The mockup
+  `src/ui/components/chat/`, typed with `TextBlock`. The mockup
   fixtures write the same blocks and inline trees with the builders of
   `docs/mockups/src/fixtures/agentText.ts`. No builder reads Markdown, so
   the fixtures copy no bug of the chat adapter.
 - Each view gives the blocks an `AgentDrawing`, from `agentDrawing.ts`
   beside them. Its `text` draws an inline tree at its `TextPlace`: in a
   message line or not, and with pictures or not. Its `code` draws a code
-  block of an answer. Its `ShowsWords` draws a heading only while the
-  text of the heading shows words where it draws.
+  block of an answer with the colours of its label. `LineBlocks` gives an
+  open message line the same colours with `FenceText`. Its `ShowsWords` draws a heading
+  only while the text of the heading shows words where it draws.
 - `answerDrawing` in `components/answer-drawing.tsx` gives the drawing of
   the app for one message: `AnswerText`, `CodeBlock`, and `useShowsWords`,
   with the pictures of that message. The mockups give `fixtureDrawing`,
@@ -122,12 +132,12 @@ React.
 - `MarkdownItem` of `src/markdown/MarkdownItem.tsx` draws each list item,
   in an answer and in the file preview. An item of one paragraph draws its
   text alone. Another item draws its blocks. A task item draws the fixed
-  check box of the mockups' `TaskBox` at the start of its first paragraph,
+  check box of the shared `TaskBox` at the start of its first paragraph,
   so a task with sub-tasks keeps its box on the line of its words. The box
   is a disabled check box in the look of the design, from the `taskBox`
   class of `MarkdownProse.module.css`, so a press changes nothing.
 - A quote is a `blockquote` with its own blocks, and a rule is an `hr`.
-  The `prose` class of the mockups' `MarkdownProse.module.css` gives them
+  The `prose` class of the shared `MarkdownProse.module.css` gives them
   their look, and the look of bold text, emphasis, strikethrough, and task
   items. `AgentText` adds the class to the element around the blocks,
   beside the `agent` class of `ChatItemView.module.css`, which sets the
@@ -143,13 +153,8 @@ React.
   the `ol`. A message line writes each number from it. As in CommonMark, a
   number has one to nine digits, so a longer number starts no list.
 - In the app, `AgentBlocks` draws each code block through `CodeBlock`, the
-  `code` of `answerDrawing`. Inside a `CodeCopyProvider`, `CodeBlock` adds
-  a Copy code button beside the `<pre>`, so the text of the `<pre>` stays
-  the code alone. `ChatBody` in `WorkspaceChat` gives the provider around
-  the chat of the open session. Its copy uses the `copy` services of the
-  chat and shows a toast with the result. Outside a provider, a code block
-  has no button. The size of the button comes from the control sizes, so
-  the block keeps room for the 40 px button on a phone.
+  `code` of `answerDrawing`. [Code blocks](code-blocks.md) gives its
+  colours, its Copy code button, and the code blocks of a message line.
 - `AgentText`, `AnswerText`, and `MessageLine` draw React text and
   elements only, so no HTML of a message reaches the page. The parser
   reads HTML as text, apart from a line-break tag.
@@ -234,22 +239,22 @@ has. These parts read and draw the headings:
   text through `AnswerText`. It draws nothing for a heading whose parts
   show no words, so a screen reader meets no empty heading.
 - `MessageLine` draws a heading as a span with the `heading` class of the
-  mockups' `ToolGroup.module.css`. That class gives the heading weight,
+  shared `ToolGroup.module.css`. That class gives the heading weight,
   closed and open. Open, the span shows on its own line. Under an open
   line, a heading after the first table draws through `AgentBlocks` as a
   heading element. The `.messageBody` rules of `ToolGroup.module.css` give
   it the look of a heading of the open line. `LineBlocks` draws nothing
   for a heading whose parts show no words, also no space.
-- `MarkdownHeadings.module.css`, in `docs/mockups/src/components/common/`,
+- `MarkdownHeadings.module.css`, in `src/ui/components/common/`,
   gives the headings of an answer and of the file preview one look, under
   its `headings` class. It sets the size of each level, the weight, the
   colour, the letter spacing, the line height, and the line under `h1`.
   `AgentText` and the `MarkdownView` of the file preview add the class to
   the element around their blocks.
-- Each view sets the space around its headings. The mockups'
+- Each view sets the space around its headings. The shared
   `ChatItemView.module.css` sets it for an answer, also for a heading in a
   list item or a quote. `src/files/markdown/MarkdownView.module.css` sets
-  it for the file preview. The mockups' `ToolGroup.module.css` sets it for
+  it for the file preview. The shared `ToolGroup.module.css` sets it for
   a heading of a message line after a paragraph, a list, or a heading.
   `LineBlocks.module.css` beside it sets it after a code block, and for a
   heading in a list item under an open line.
@@ -277,7 +282,7 @@ mockups:
 - `table-rows.ts` imports no React. The mockup fixtures import its types,
   and the worker tests compile those fixtures without JSX. A fixture that
   imports a `.tsx` module fails `npm run typecheck` with TS6142.
-- `MarkdownTable`, in `docs/mockups/src/components/common/`, draws a table
+- `MarkdownTable`, in `src/ui/components/common/`, draws a table
   as a native table. The chat and the file preview draw their tables
   through it. Each caller draws the content of its cells. Cells
   past the width of the header do not show. The last cell of a short row

@@ -10,7 +10,12 @@ import {
   type StartupBootstrap,
 } from './software-bootstrap'
 import type { SoftwareRelease } from './software-release'
-import { savedScriptCommand, type SavedScript } from './saved-script'
+import {
+  savedScriptCommand,
+  stageSavedScript,
+  type SavedScript,
+} from './saved-script'
+import { startupUnitCommand } from './startup-unit'
 
 export interface ImageSoftwareArtifact {
   url: string
@@ -90,11 +95,57 @@ function ownerGitSettingsCommand(owner: CommitAuthor): string {
   ].join('\n')
 }
 
+/** Restarts the runner under the lock of each start. */
+export const RUNNER_RESTART_COMMAND =
+  'sudo -n flock /run/conductive/bootstrap-activate.lock systemctl restart conductive-runner.service'
+
+/** How one start treats the startup script and the runner. */
+export interface StartupRun {
+  /** The script runs in a unit of its own, on a provider that keeps memory. */
+  readonly unit: boolean
+  /** `keep`: the programs of its last run still run, so it does not run. */
+  readonly script: 'keep' | 'run'
+  /** The runner kept running through a memory stop and needs no restart. */
+  readonly runnerKept: boolean
+  /** The digest of the saved script, which the unit records. */
+  readonly digest: string
+}
+
+/** A start after a cold boot on a provider that keeps no memory. */
+const COLD_STARTUP_RUN: StartupRun = {
+  unit: false,
+  script: 'run',
+  runnerKept: false,
+  digest: '',
+}
+
+function startupScriptCommand(
+  path: string,
+  script: SavedScript,
+  run: StartupRun,
+): string[] {
+  if (run.script === 'keep') return []
+  if (run.unit)
+    return [
+      stageSavedScript(path, script),
+      startupUnitCommand(path, run.digest),
+    ]
+  return [
+    savedScriptCommand(path, script, [
+      'set -a',
+      '. /run/ascii-secrets/env.sh',
+      'set +a',
+      'cd "$CONDUCTIVE_REPOSITORY_DIR"',
+    ]),
+  ]
+}
+
 export function workspaceStartupCommand(
   script: SavedScript,
   owner: CommitAuthor | null,
   mode: 'workspace' | 'retention' = 'workspace',
   bootstrap?: StartupBootstrap,
+  run: StartupRun = COLD_STARTUP_RUN,
 ): string {
   const path =
     mode === 'retention'
@@ -107,17 +158,12 @@ export function workspaceStartupCommand(
     'sudo -n install -d -m 700 -o user -g user /run/conductive',
     // A start gives the terminal the folder of its variables again.
     `rm -f -- ${shellQuote(TERMINAL_FOLDER_FILE)}`,
-    savedScriptCommand(path, script, [
-      'set -a',
-      '. /run/ascii-secrets/env.sh',
-      'set +a',
-      'cd "$CONDUCTIVE_REPOSITORY_DIR"',
-    ]),
+    ...startupScriptCommand(path, script, run),
     ...(mode === 'workspace'
       ? [
           ...(bootstrap ? [startupBootstrap(bootstrap)] : []),
           'touch /run/conductive/workspace-ready',
-          'sudo -n flock /run/conductive/bootstrap-activate.lock systemctl restart conductive-runner.service',
+          ...(run.runnerKept ? [] : [RUNNER_RESTART_COMMAND]),
         ]
       : []),
   ].join('\n')

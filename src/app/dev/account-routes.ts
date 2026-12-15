@@ -8,15 +8,16 @@ import {
   type PollCodexDeviceResponse,
   type SetDefaultModelResponse,
   type SetFavouritesResponse,
+  type SetMergeQueueModelResponse,
   type SetNewWorkspaceViewResponse,
 } from '../../shared/account'
-import { chatGptSignInCopy } from '../../../docs/mockups/src/components/settings/chatGptSignInCopy'
+import { chatGptSignInCopy } from '../../ui/components/settings/chatGptSignInCopy'
 import {
   GET_STARTED_PATH,
   type GetStartedResponse,
 } from '../../shared/onboarding'
 import { coreFixtures } from '../../test-support/fixtures/core'
-import { items, nested, ParseError, record } from '../api/parse'
+import { items, maybeNested, nested, ParseError, record } from '../api/parse'
 import { AGENTS, readChoice, readNewWorkspaceView } from '../api/read-core'
 import { devAccountStats } from './account-stats'
 import { devDefaultLogins } from './default-logins'
@@ -137,6 +138,15 @@ export function accountRoutes(backend: DevBackend): Route[] {
         const saved = nested(record(body), 'choice', readChoice)
         state.account = { ...state.account, defaultChoice: saved }
         return json({ choice: saved } satisfies SetDefaultModelResponse)
+      },
+    },
+    {
+      method: 'PUT',
+      path: ACCOUNT_PATHS.mergeQueueModel,
+      answer: ({ body }) => {
+        const saved = maybeNested(record(body), 'choice', readChoice)
+        state.account = { ...state.account, mergeQueueChoice: saved }
+        return json({ choice: saved } satisfies SetMergeQueueModelResponse)
       },
     },
     {

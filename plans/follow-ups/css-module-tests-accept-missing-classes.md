@@ -18,5 +18,6 @@
 - **Left out:** A test for each class: it repeats the CSS and does not cover new classes.
 - **Wider fix:** B. It catches the class of problem without a test run.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/chat-place-search-starts-inside-part.md`, the same file: its regression needs the real display of the `img` of a picture, which option A gives by loading `AnswerPicture.module.css` in the tests.
 - **Recommendation:** A, if the test time stays about the same. Otherwise B.
 - **Action:** fix after merge, apply A, because the option is on `main` outside the review scope.

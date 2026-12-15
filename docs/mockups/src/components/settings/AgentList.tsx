@@ -16,14 +16,17 @@ import {
   signedOutStatus,
 } from '../../entries/components/settings/LoginNotUsable.mockup'
 import { loginShare } from '../../entries/components/settings/LoginShare.mockup'
-import { classes } from '../common/classes'
-import { StatusText } from '../common/StatusText'
-import { loginLabels } from './agentConnectCopy'
+import { classes } from '../../../../../src/ui/components/common/classes'
+import { StatusText } from '../../../../../src/ui/components/common/StatusText'
+import { loginLabels } from '../../../../../src/ui/components/settings/agentConnectCopy'
 import type { EndpointEntry } from './EndpointFields'
-import type { SignInStep } from './chatGptSignInCopy'
+import type { SignInStep } from '../../../../../src/ui/components/settings/chatGptSignInCopy'
 import type { UnusableLogin } from './LoginNotUsable'
-import { OrgLoginLines, type OrgLoginUse } from './OrgLoginLines'
-import styles from './AccountSections.module.css'
+import {
+  OrgLoginLines,
+  type OrgLoginUse,
+} from '../../../../../src/ui/components/settings/OrgLoginLines'
+import styles from '../../../../../src/ui/components/settings/AccountSections.module.css'
 
 /** The state of a connected login or of GitHub, in its row. */
 export const connected = <StatusText label="Connected" tone="success" />
@@ -43,8 +46,10 @@ export function Connected(props: { name: string }) {
  * The share setting under each connected login, as on the account. Each
  * login shows the value that a new login of its agent and kind starts with.
  * `notSaved` names the agent whose last change the app did not save.
+ * `kept` names the agent whose switch the user turned off, which then shows
+ * off whatever its kind.
  */
-export type LoginShares = { notSaved: AgentKey | null }
+export type LoginShares = { notSaved: AgentKey | null; kept?: AgentKey }
 
 /** The Connect form that is open under the row of an agent. */
 export type OpenAgentForm = {
@@ -75,7 +80,8 @@ export type OpenAgentForm = {
  * lines of its model list, with one Refresh, as `EndpointDetails` draws
  * them. `form` opens the Connect form of an agent under its row.
  * `removable` gives each connected login its Remove, and `shares` its share
- * setting, as on the account.
+ * setting, as on the account. The hint of the share setting names images
+ * under an OpenAI API key or a ChatGPT sign-in of Codex.
  * `unusable` names a connected login
  * that the app can no longer use: its row says Signed out, with the cause
  * and Sign in again. Sign in again opens the form in the place of the
@@ -177,9 +183,13 @@ export function AgentList(props: {
             ) : null}
             {login && props.shares ? (
               <loginShare.Component
+                agent={key}
+                kind={login.kind}
                 moklyInstance={`share-${key}`}
                 nameId={nameId}
-                shared={sharedByDefault[key][login.kind]}
+                shared={
+                  props.shares.kept !== key && sharedByDefault[key][login.kind]
+                }
                 {...defined({
                   error:
                     props.shares.notSaved === key

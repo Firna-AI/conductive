@@ -4,11 +4,14 @@
 
 use std::sync::atomic::Ordering;
 
+use cnd_runner_interface::api::Timestamp;
 use cnd_runner_interface::chat_events::{
     AgentChatEvent, ToolCall, ToolCallKind, ToolCallState, TurnEventContext,
 };
 use cnd_runner_interface::runner::RunnerEvent;
 use cnd_runner_interface::runner_handshake::RunnerEventEnvelope;
+use cnd_runner_interface::runner_tool_detail::RunnerToolDetailPart;
+use cnd_runner_interface::tool_progress::ToolProgress;
 
 use crate::error::Error;
 use crate::test_support::{Memory, title};
@@ -16,6 +19,10 @@ use crate::test_support::{Memory, title};
 use super::prepare;
 
 fn update(target: String, detail: String) -> RunnerEvent {
+    with_progress(target, detail, None)
+}
+
+fn with_progress(target: String, detail: String, progress: Option<ToolProgress>) -> RunnerEvent {
     RunnerEvent::AgentChatEvent(AgentChatEvent::ToolUpdated {
         turn_event_context: TurnEventContext {
             session_id: "session".into(),
@@ -28,8 +35,45 @@ fn update(target: String, detail: String) -> RunnerEvent {
             detail: Some(detail),
             omitted_detail_bytes: 17,
             state: ToolCallState::Done,
+            progress,
         },
     })
+}
+
+#[test]
+fn keeps_the_activity_whole_for_complete_details_and_cuts_it_like_the_detail_otherwise() {
+    let source = "\n".repeat(32_766) + "😀";
+    let progress = ToolProgress {
+        steps: 3,
+        activity: Some(source.clone()),
+        started_at: Timestamp(90),
+        ended_at: None,
+    };
+    for (detail, complete, activity) in [
+        ("short".to_owned(), false, "\n".repeat(32_766)),
+        ("short".to_owned(), true, source.clone()),
+        ("\u{01}".repeat(400_000), true, source.clone()),
+    ] {
+        let event = with_progress("Agent".into(), detail, Some(progress.clone()));
+        let tools: Vec<_> = prepare(event, complete, "stream", 100)
+            .unwrap()
+            .into_iter()
+            .filter_map(|event| match event {
+                RunnerEvent::AgentChatEvent(AgentChatEvent::ToolUpdated { tool, .. }) => Some(tool),
+                RunnerEvent::RunnerToolDetailPart(RunnerToolDetailPart::ToolDetailPart {
+                    start,
+                    ..
+                }) => start.map(|start| start.tool),
+                _ => None,
+            })
+            .map(|tool| (tool.progress, tool.omitted_detail_bytes))
+            .collect();
+        let expected = ToolProgress {
+            activity: Some(activity),
+            ..progress.clone()
+        };
+        assert_eq!(tools, vec![(Some(expected), 17)], "complete: {complete}");
+    }
 }
 
 #[tokio::test]

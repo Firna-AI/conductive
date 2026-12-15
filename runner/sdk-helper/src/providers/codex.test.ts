@@ -24,6 +24,7 @@ it('streams App Server partial text and sends steer, model, and interrupt contro
     expect.arrayContaining([
       'model_providers.conductive.requires_openai_auth=true',
       'cli_auth_credentials_store="ephemeral"',
+      'features.image_generation=false',
       'mcp_servers.computer.command="/fake/platform/computer-server"',
       'mcp_servers.computer.args=["--socket","/run/test-computer.sock"]',
     ]),

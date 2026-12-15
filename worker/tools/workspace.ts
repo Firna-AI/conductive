@@ -11,6 +11,10 @@ import type {
   ReadySessionWatch,
   ToolSessionWatch,
 } from '../chat/session-watch-records'
+import {
+  addSessionWatchWaiting,
+  type SessionWatchWaitingInput,
+} from '../chat/session-watch-waiting'
 
 export class AgentSessionWorkspace extends AgentSessionReadWorkspace {
   protected readonly sessionWatches = new SessionWatches(
@@ -39,6 +43,16 @@ export class AgentSessionWorkspace extends AgentSessionReadWorkspace {
       this.sessionWatches.register(input, () =>
         this.writeAccess({ ...input, senderUserId: input.caller.senderUserId }),
       ),
+    )
+  }
+
+  async recordSessionWatchWaiting(
+    input: SessionWatchWaitingInput,
+  ): Promise<void> {
+    const workspaceId = input.caller.workspaceId
+    if (!this.env.WORKSPACES.idFromName(workspaceId).equals(this.ctx.id)) return
+    await this.chat.changeWorkspace(workspaceId, (view) =>
+      addSessionWatchWaiting(view, input),
     )
   }
 

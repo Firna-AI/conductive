@@ -2,27 +2,23 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import type { Workspace } from '../../shared/generated/Workspace'
+import { fakeDecoder } from '../../files/page/picture-test-kit'
+import { fakeNearView } from '../../chat/links/picture-test-kit'
+import { openedPicture } from '../../chat/links/stored-picture-test-kit'
 import { routes } from '../../app/router'
 import { ManualDelay, requestLines } from '../../app/test-kit'
-import {
-  WORKSPACE_RESTORE_MS,
-  workspacePath,
-  workspacePaths,
-  workspacesPath,
-} from '../../shared/workspaces'
+import { WORKSPACE_RESTORE_MS, workspacePaths } from '../../shared/workspaces'
 import {
   accessibleName,
   byLabel,
   byRole,
   queryByRole,
 } from '../../test-support/dom-queries'
-import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS, FAKE_TIME } from '../../test-support/fixtures/core'
-import { workspaceFixtures } from '../../test-support/fixtures/workspaces'
 import {
   holdAnimationFrames,
   MOUNTED_TEST_TIMEOUT,
+  press as pressElement,
 } from '../../test-support/mount'
 import {
   openPaletteTab,
@@ -31,45 +27,18 @@ import {
 } from '../palette/palette-test-kit'
 import { pressCommand } from '../shortcuts/shortcut-test-kit'
 import { click, press, settle, typeText } from '../test-mount'
+import {
+  answerShows,
+  memberServer,
+  pictureServer,
+  shownPicture,
+  storedReads,
+} from './archived-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 const { org, workspace } = FAKE_IDS
 const open = routes.workspace(org, workspace)
-
-/**
- * The fake API of Priya Raman, a member who neither owns the archived open
- * workspace nor is an admin. Restore of the workspace ends at `restoreUntil`,
- * 14 days after its Archive, and the workspace then leaves the list.
- * `fields` change the archived record, such as its state of the cloud
- * computer.
- */
-function memberServer(
-  restoreUntil: number,
-  fields: Partial<Workspace> = {},
-): FakeApiServer {
-  const server = new FakeApiServer({
-    workspaceState: 'archived',
-    role: 'member',
-  })
-  const fixtures = workspaceFixtures('archived')
-  const kept = {
-    ...fixtures.detail.workspace,
-    archivedAt: restoreUntil - WORKSPACE_RESTORE_MS,
-    restoreUntil,
-    ...fields,
-  }
-  server.json('GET', workspacesPath(org), {
-    workspaces: fixtures.workspaces.workspaces.map((item) =>
-      item.id === workspace ? kept : item,
-    ),
-  })
-  server.json('GET', workspacePath(org, workspace), {
-    ...fixtures.detail,
-    workspace: kept,
-  })
-  return server
-}
 
 /**
  * The title and the text of the bar of the archived workspace, also after
@@ -220,6 +189,55 @@ describe('Restore of an archived workspace', () => {
         section: 'Checkout',
       },
       writes: [`POST ${workspacePaths.restore(org, workspace)}`],
+    })
+  })
+
+  test('the chat shows its stored picture until the last day of Restore, and at that time the picture and its window go, with no other event, and a later tab reads none', async () => {
+    holdAnimationFrames()
+    const near = fakeNearView()
+    const decoded = fakeDecoder()
+    let now = FAKE_TIME
+    const timers = new ManualDelay()
+    const clock = { now: () => now, delay: timers.delay }
+    const restoreUntil = FAKE_TIME + 60_000
+    const server = pictureServer(restoreUntil)
+    const { view } = await openPaletteTab(open, { server, clock })
+    near.come()
+    await settle()
+    decoded[0]?.draw(390, 844)
+    const picture = shownPicture(view)
+    if (picture) await pressElement(picture)
+    const kept = {
+      shows: answerShows(view),
+      window: openedPicture(document)?.name,
+      reads: storedReads(server),
+    }
+    now = restoreUntil
+    await act(async () => {
+      await timers.runAll()
+    })
+    await settle()
+    const ended = {
+      shows: answerShows(view),
+      window: openedPicture(document)?.name,
+      reads: storedReads(server),
+    }
+    const later = pictureServer(restoreUntil)
+    const opened = await openPaletteTab(open, { server: later, clock })
+    near.come()
+    await settle()
+    expect({
+      kept,
+      ended,
+      later: { shows: answerShows(opened.view), reads: storedReads(later) },
+    }).toEqual({
+      kept: { shows: 'picture', window: 'after.png', reads: 1 },
+      ended: {
+        shows: 'The phone view: Phone view',
+        window: undefined,
+        reads: 1,
+      },
+      later: { shows: 'The phone view: Phone view', reads: 0 },
     })
   })
 })

@@ -3,7 +3,7 @@
 - **Severity:** High. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-08, a new problem of the check of finding 5 of PR #45, branch `conductor/boat-native-remote-workspaces-milestone-15m`, round 1. The same gap after a removal from the org exists on the primary branch.
-- **Location:** `worker/chat/queries.ts:25` (`tokenWorkspace`), the git credential route, the agent tool routes, "Runner" in `docs/protocol/access-and-security.md:120`, and "What the session calls reach" in `docs/protocol/isolation.md`.
+- **Location:** `worker/chat/queries.ts:25` (`tokenWorkspace`), the git credential route, the agent tool routes, "Runner" in `docs/protocol/access-and-security.md:121`, and "What the session calls reach" in `docs/protocol/isolation.md`.
 
 - **Terms:**
   - **Workspace token:** the long-lived secret that the programs of a cloud computer use to reach the app: the runner connection, the git credential route, and the agent tools. The cloud computer holds it in its environment.

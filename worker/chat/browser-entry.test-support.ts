@@ -12,6 +12,12 @@ import { BROWSER_TEST_NOW } from './browser-clock.test-support'
 
 const CLOCK = '__test:browser-clock'
 
+/** The frame pair that the platform answers on the sockets of the object. */
+function autoResponseOf(context: DurableObjectState) {
+  const pair = context.getWebSocketAutoResponse()
+  return pair ? { request: pair.request, response: pair.response } : null
+}
+
 function signal() {
   let resolve: () => void = () => undefined
   const promise = new Promise<void>((done) => {
@@ -246,6 +252,7 @@ export class Workspace extends ProductionWorkspace {
       reads: this.ctx.storage.kv.get('__test:browser-access-reads') ?? 0,
       opened: this.ctx.storage.kv.get('__test:browser-opened') ?? 0,
       closed: this.ctx.storage.kv.get('__test:browser-closed') ?? 0,
+      autoResponse: autoResponseOf(this.ctx),
       sockets: this.ctx.getWebSockets().map((socket) => ({
         readyState: socket.readyState,
         attachment: socket.deserializeAttachment(),

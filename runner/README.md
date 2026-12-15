@@ -1,14 +1,15 @@
 # Agent runner
 
 The agent runner is the program of Conductive in each cloud computer, a
-sandbox on Boat or E2B. It runs the agents powered by Claude and Codex for one
+sandbox on Boat, E2B, or Instabox. It runs the agents powered by Claude and Codex for one
 workspace. It also reports the files and the changes of the workspace
 repository, the listening ports, and the skills of each agent.
 
 The runner opens one outbound WebSocket to the workspace Durable Object.
 It speaks runner protocol version 2. It sends numbered events. It gets
 turns, messages, interrupts, model changes, file requests, and report
-requests. [Agent runner](../docs/protocol/agent-runner.md) and
+requests. It also gets skill reads by agent and name.
+[Agent runner](../docs/protocol/agent-runner.md) and
 [Model gateway](../docs/protocol/model-gateway.md) state its requirements,
 and the [shared contracts](../src/shared/README.md) define its messages.
 
@@ -19,6 +20,11 @@ says.
 The `hello` advertises every login kind that this runner can run.
 The Worker checks that list before dispatching a turn or message.
 A login kind that a runner does not advertise gets no command, and the turn fails with recovery steps.
+
+The `hello` advertises `skillReads: true` so the Worker can send
+`skill.read`. The runner sends the result outside the chat history.
+[Skill reads](../docs/protocol/skill-tabs.md#skill-reads) gives the command
+and its result.
 
 The `hello` also names the repository folder of the runner, as
 `repositoryFolder`. Only such a runner gets `repository.move`, because an
@@ -43,6 +49,9 @@ streams files without their read limit. It refuses dot files and links to
 dot files, while files in dot folders remain available.
 
 The service runs `/opt/conductive/current/conductive runner`.
+At a resume that kept the memory of the sandbox, the runner reads its
+settings again in the same process, as the
+[runner service guide](service/README.md) says.
 The [Rust runner library](../crates/cnd-runner/README.md) owns the connection,
 saved state, turns, reports, and output filter. Its [SDK helper](sdk-helper/README.md)
 is a separate Node 24 package. The runner starts one helper child for each
@@ -57,11 +66,20 @@ A changed `current` link cannot mix their releases.
 
 [Runner behavior](behavior.md) describes turn execution, saved events,
 recovery, agent settings, filtering, and shutdown.
+[Runner subagents](subagents.md) describes the call line and the progress
+of subagents. [Runner fast mode](fast-mode.md) describes how each agent
+takes fast mode.
+
+Both agents get the workspace MCP server for each turn. The server offers
+image generation when the turn carries the image tool flag. A helper
+restart on the same turn keeps that flag.
+[Runner agent tools](agent-tools.md#workspace-tools) gives the tool settings.
 
 ## Background work
 
 [Background work](background-work.md) gives how a Claude turn waits for the
-background work of its agent, the note at the end of a reply, the time
+background work of its agent, the note at the end of a reply, the grace
+time and the note after the work of a parked subagent ends, the time
 limit of 30 days, the end reason, and their key code. A workspace gets
 this behavior when its software update applies.
 
@@ -76,10 +94,11 @@ A failed copy warns and stops no start or turn.
 Each helper start gets the optional `HelperOptions.orgSkills` value. It is
 absent when `CONDUCTIVE_SKILLS_REPOSITORY` holds no valid name. Otherwise
 its `OrgSkills` value carries the configured `repository`, `trustedRepository` from
-`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, and the leased current complete
-folder as `directory` when one exists. A present value keeps its trust
-policy also without a folder. [Runner configuration](configuration.md) gives both
-variables.
+`CONDUCTIVE_TRUSTED_SKILLS_REPOSITORY`, the optional `rulesFile` from
+`CONDUCTIVE_SKILLS_RULES_FILE`, and the leased current complete folder as
+`directory` when one exists. A present value keeps its trust policy also
+without a folder. [Runner configuration](configuration.md) gives the
+repository and trust variables.
 
 The helper uses the shared folder rule and compares names as each agent
 shows them. Workspace skills win. Duplicate org names keep the first path.
@@ -92,6 +111,36 @@ The Codex view does not depend on trust. The helper
 and the trust policy.
 Claude gets skill links in an additional directory. Codex gets extra skill
 roots. Existing turns keep their folders. The next turn gets updates.
+
+Before each turn, the helper reads and expands the rules file from the
+same copy. It writes the expanded text to `~/.conductive/claude/CLAUDE.md`
+for Claude, with a comment on the first line to mark it as generated.
+The helper replaces or removes only a file with that marker. If an
+unmarked file exists, the helper keeps it and logs that the turn skips
+the org rules. For a generated file, the helper enables the `user`
+setting source. It sets `cleanupPeriodDays: 36500` to keep transcripts
+for resumed sessions. Keep user settings, skills, agents, commands,
+output styles, and `rules/` out of `~/.conductive/claude`. Claude reads
+those entries when the `user` source is enabled. Probes of the pinned
+`claude` program 2.1.339, from Claude Agent SDK 0.3.339, showed that
+Claude then reads `CLAUDE.md`, `settings.json`, `skills/`, `agents/`,
+`commands/`, `output-styles/`, and `rules/` in that folder. With only the
+`project` source, it read none of them.
+
+API-key and ChatGPT turns use the same Codex home for a given session
+across resumes. Before each start, the helper links the top-level
+entries of the shared Codex home, including `sessions` and
+`archived_sessions`. A shared `config.toml` can use relative paths through
+those entries. The helper skips `AGENTS.md`, `AGENTS.override.md`,
+`auth.json`, `.auth-*`, and `session-homes`. It removes stale links it made
+and keeps existing session files. Codex uses the shared SQLite database
+by default.
+
+The helper writes the combined `AGENTS.md` only in the session home
+before it starts Codex. It reads member rules from the shared home as
+input. It reports rule warnings through the private runner log.
+[Org rules file](../docs/protocol/org-skills-rules-file.md) gives the
+read, import, and home rules requirements.
 
 The runner removes escaping and dangling links before publication.
 It reclaims retired copies after their last helper closes. Its startup
@@ -192,6 +241,8 @@ tools that time the first agent start after a resume.
 
 [Key code](key-code.md) lists the entry points of the runner, and the
 guides that give the entry points of each part.
+[Rules file](sdk-helper/src/providers/rules-file.ts) reads and expands
+the org rules and writes the files that the providers load.
 
 ## Related docs
 
@@ -200,11 +251,14 @@ guides that give the entry points of each part.
 - [Agent runner: background work](../docs/protocol/agent-runner.md#background-work)
 - [Agent runner: lost workspace updates](../docs/protocol/lost-workspace-updates.md)
 - [Agent runner: listening ports](../docs/protocol/agent-runner.md#listening-ports)
+- [Chat and events: subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
 - [Skill mentions: the skills report](../docs/protocol/skill-mentions.md#the-skills-report)
 - [Agents and sessions: agents](../docs/protocol/agents-and-sessions.md#agents)
 - [Agent instructions](../docs/protocol/agent-instructions.md)
 - [Access and security: agent logins in a sandbox](../docs/protocol/isolation.md#agent-logins-in-a-sandbox)
 - [Workspaces and sandboxes: files and changes](../docs/protocol/workspace-tools.md#files-and-changes)
+- [Files and changes: file reports](../docs/protocol/file-reports.md)
+- [Files and changes: repository watch](../docs/protocol/repository-watch.md)
 - [Agent tools: computer tools](../docs/protocol/agent-tools.md#computer-tools)
 - [Agent tools: workspace tools](../docs/protocol/agent-tools.md#workspace-tools)
 - [Shared contracts](../src/shared/README.md)

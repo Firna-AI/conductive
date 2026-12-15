@@ -1,0 +1,32 @@
+# Cleanup providers accept every active call
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-09, from branch `calummoore/instabox-sandbox-provider-2bkv`, finding 5, its wider fix of round 1 of its review.
+- **Location:** `providerForAccount` and its return type in `worker/sandbox/client.ts:38-43`, the Boat case at `worker/sandbox/client.ts:65`, `create` and `requireActive` in `worker/sandbox/instabox/client.ts:52-60` and `worker/sandbox/e2b/client.ts:50-61`, `recoverResourceForCleanup` in `worker/lifecycle/allocation-recovery.ts:7`, and its callers `worker/lifecycle/archive-allocation.ts:23`, `worker/lifecycle/start-allocation-cleanup.ts:36`, and `worker/lifecycle/build-execution.ts:110-120`.
+- **Reason:** The type change reaches every caller of `providerForAccount`, and the branch that found the gap fixed it only with two tests.
+
+- **Terms:**
+  - **Cleanup mode:** The allocation mode `'cleanup'` that `providerForAccount(env, fetch, accountId, 'cleanup')` passes to an adapter. Allocation cleanup then only finds and deletes a machine.
+  - **Active call:** A provider call that wakes, changes, or commands a machine, such as `resume`, `runCommand`, and `privatePort`.
+- **Background:**
+  - After an uncertain create, the Worker asks for a provider in cleanup mode to find and remove the machine.
+  - In cleanup mode, `create` of the E2B and Instabox adapters creates nothing. It calls `cleanupAllocation`, which only finds the machine of the idempotency key. `recoverResourceForCleanup` reaches it through `createResource`, then `provider.create`, in `worker/lifecycle/resource-intents.ts:107` and `:116`.
+  - The cleanup callers then call `delete`, and the build cleanup also calls `deleteSnapshot`, through `deleteSandboxIfPresent`.
+  - The E2B and Instabox adapters refuse each other active call in cleanup mode at run time, through `requireActive`: 12 calls on E2B and 11 on Instabox.
+  - Boat has no cleanup mode, so a Boat client built for cleanup accepts every call.
+  - The return type of `providerForAccount` is the full `SandboxProvider` in each mode.
+- **Problem:** A caller in cleanup mode can call `resume` or `runCommand`. Only a run-time check stops it, and on Boat nothing stops it. Two tests check the run-time refusals, `worker/sandbox/instabox/cleanup.test.ts` and `worker/sandbox/e2b/client.test.ts`. They find a removed refusal, but they do not stop a new caller from making the call.
+- **Impact if no action:** A later cleanup path can start guest work on an allocation that the Worker is removing.
+- **Root question:** How does the type of a cleanup provider allow only the calls that cleanup needs?
+- **Options:**
+  - **A.** Give `providerForAccount` an overload that returns a narrow `CleanupProvider` type for the cleanup mode. It holds only the calls that cleanup makes today: the lookup that `create` does in cleanup mode, `delete`, and `deleteSnapshot`. Check that list against the cleanup callers first. The lookup can get a name of its own, such as `findAllocation`, so that no reader takes it for a create. `recoverResourceForCleanup` and `deleteSandboxIfPresent` then take that type. Cost: the change reaches each caller of the two functions and the three adapters. Effort: Medium.
+  - **B.** Add a test for the class that calls every method of each adapter in cleanup mode. The `testing` skill asks for the user's approval of a class test. It finds a missed refusal, but it does not stop a caller. Effort: Medium.
+- **Left out:**
+  - Change nothing, because Boat already accepts every call in cleanup mode.
+  - Two tests for the two Instabox refusals, because the branch that found the gap already added them.
+- **Wider fix:** A, because the type removes the wrong call before the code runs.
+- **Previous examples:** `worker/sandbox/instabox/cleanup.test.ts` and `worker/sandbox/e2b/client.test.ts`, the run-time checks of the same rule.
+- **Related:** `plans/follow-ups/audit-cancelled-e2b-allocation-recovery.md`: the same code, the cleanup mode of `worker/sandbox/e2b/client.ts` and `worker/sandbox/client.ts`. No options conflict. Make the second change on top of the first.
+- **Recommendation:** A. The compiler then refuses each active call of a cleanup path.
+- **Action:** fix after merge, apply A, because the type change reaches callers outside the branch.

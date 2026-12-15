@@ -7,8 +7,8 @@ use ts_rs::{Config, TS};
 use cnd_runner_interface::{
     agents, api, chat_events, commit_author, file_changes, file_tree, files, messages, ports,
     preview_ingress, provider_events, runner, runner_commands, runner_credentials, runner_files,
-    runner_handshake, runner_repository, sdk_helper, sdk_helper_options, services, skills, tools,
-    workspaces,
+    runner_handshake, runner_repository, runner_skills, sdk_helper, sdk_helper_options, services,
+    skills, tools, workspaces,
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -32,6 +32,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     chat_events::TurnEventContext::export_all(&cfg)?;
     commit_author::CommitAuthor::export_all(&cfg)?;
     file_changes::BranchChangedFile::export_all(&cfg)?;
+    file_changes::BrowserChangesResponse::export_all(&cfg)?;
     file_changes::ChangeKind::export_all(&cfg)?;
     file_changes::ChangedFile::export_all(&cfg)?;
     file_changes::ChangesResponse::export_all(&cfg)?;
@@ -68,6 +69,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     runner::RunnerEvent::export_all(&cfg)?;
     runner_commands::RunnerAttachment::export_all(&cfg)?;
     runner_commands::RunnerBranches::export_all(&cfg)?;
+    runner_commands::RunnerCapabilities::export_all(&cfg)?;
     runner_commands::RunnerChangeModel::export_all(&cfg)?;
     runner_commands::RunnerCommand::export_all(&cfg)?;
     runner_commands::RunnerControlCommand::export_all(&cfg)?;
@@ -99,10 +101,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     runner_repository::RunnerRepositoryMove::export_all(&cfg)?;
     runner_repository::RunnerRepositoryMoveRefusal::export_all(&cfg)?;
     runner_repository::RunnerRepositoryMoveRefused::export_all(&cfg)?;
+    runner_skills::RunnerReadSkill::export_all(&cfg)?;
     workspaces::StartStep::export_all(&cfg)?;
     workspaces::WorkspaceStart::export_all(&cfg)?;
     tools::device::DeviceCommandInput::export_all(&cfg)?;
     tools::device::DeviceCommandResponse::export_all(&cfg)?;
+    tools::images::GenerateImageRequest::export_all(&cfg)?;
+    tools::images::GenerateImageResponse::export_all(&cfg)?;
     tools::secrets::ListSecretsResponse::export_all(&cfg)?;
     tools::secrets::RunWithSecretsRequest::export_all(&cfg)?;
     tools::secrets::RunWithSecretsResponse::export_all(&cfg)?;
@@ -132,6 +137,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     tools::session_actions::AgentRenameSessionRequest::export_all(&cfg)?;
     tools::session_actions::AgentCloseSessionRequest::export_all(&cfg)?;
     tools::session_actions::AgentStopSessionResponse::export_all(&cfg)?;
+    tools::session_actions::AgentGetMessageRequest::export_all(&cfg)?;
     tools::session_actions::AgentGetMessageResponse::export_all(&cfg)?;
     tools::session_reads::AgentListSessionsRequest::export_all(&cfg)?;
     tools::session_reads::AgentListSessionsResponse::export_all(&cfg)?;
@@ -139,6 +145,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     tools::session_reads::AgentReadSessionResponse::export_all(&cfg)?;
     tools::session_reads::AgentTranscriptWindow::export_all(&cfg)?;
     tools::workspaces::AgentCreateWorkspaceRequest::export_all(&cfg)?;
+    tools::github_merge::GitHubMergeRequest::export_all(&cfg)?;
+    tools::github_merge::GitHubMergeStack::export_all(&cfg)?;
+    tools::github_merge::RequestQueueStackMerge::export_all(&cfg)?;
+    tools::merge_queue::MergeQueueBarState::export_all(&cfg)?;
+    tools::merge_queue::MergeQueueLeaveNotice::export_all(&cfg)?;
+    tools::merge_queue::RequestQueueMerge::export_all(&cfg)?;
+    tools::merge_queue::ReorderMergeQueue::export_all(&cfg)?;
+    tools::merge_queue::WorkspaceListRepository::export_all(&cfg)?;
     tools::workspaces::AgentCreateWorkspaceResponse::export_all(&cfg)?;
     tools::workspaces::AgentListWorkspacesRequest::export_all(&cfg)?;
     tools::workspaces::AgentListWorkspacesResponse::export_all(&cfg)?;

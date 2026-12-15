@@ -1,4 +1,5 @@
 import { filterSecretText } from '../../src/shared/secret-text'
+import { filterTool } from '../../src/shared/tool-fields'
 import type { AppEnv } from '../env'
 import { randomToken } from '../security/crypto'
 import { counter } from './inputs'
@@ -32,10 +33,10 @@ export async function maskOpenToolDetails(
     const matchSalt = saved.matchSalt ?? randomToken()
     const state: ToolDetailState = {
       ...saved,
-      tool: {
-        ...saved.tool,
-        target: filterSecretText(saved.tool.target, true, values).text,
-      },
+      tool: filterTool(
+        saved.tool,
+        (text) => filterSecretText(text, true, values).text,
+      ),
       held: '',
       heldMatches: undefined,
       matchSalt,

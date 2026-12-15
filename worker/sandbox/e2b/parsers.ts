@@ -1,7 +1,8 @@
 import { isRecord } from '../../http'
 import type { Sandbox } from '../provider'
 import { invalidResponse } from './errors'
-import { sandboxId, secretToken, snapshotId } from './identity'
+import { sandboxId, secretToken } from '../machine/identity'
+import { snapshotId } from './identity'
 
 export function readSandbox(value: unknown, expected: string): Sandbox {
   if (!isRecord(value)) return invalidResponse()
@@ -20,6 +21,18 @@ export function readSandbox(value: unknown, expected: string): Sandbox {
     }
   }
   return invalidResponse()
+}
+
+/** The pause mode of a paused sandbox, or null for one that runs. */
+export function readPauseMode(
+  value: unknown,
+  expected: string,
+): 'full' | 'filesystem' | null {
+  readSandbox(value, expected)
+  if (!isRecord(value) || value.state !== 'paused') return null
+  return value.pauseMode === 'full' || value.pauseMode === 'filesystem'
+    ? value.pauseMode
+    : null
 }
 
 export function readAccess(value: unknown, expected?: string) {

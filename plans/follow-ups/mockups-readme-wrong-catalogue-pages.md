@@ -14,7 +14,7 @@
   - The section "The catalogue" of `docs/mockups/README.md` says which catalogue page gives which child pages.
   - Its sentence at lines 56-59 names the areas whose child pages `catalogue.md` gives. It names `marketing/docs`, `app/account`, `app/banner`, `app/chat`, `app/automations`, `app/workspace-menu`, `app/workspace-links`, and `app/tools`. It also names the New workspace dialog and the repositories that wait for a build.
   - `docs/mockups/catalogue.md` names `app/chat`, `app/automations`, `app/workspace-links`, and `app/tools` only in its table of paths and in its list of folder pages.
-  - `docs/mockups/catalogue-chat-and-automations.md` gives the child pages of `app/chat` from line 6, and of `app/automations` from line 41.
+  - `docs/mockups/catalogue-chat.md` gives the child pages of `app/chat` from line 6, and `docs/mockups/catalogue-automations.md` gives those of `app/automations` from line 6.
   - `docs/mockups/catalogue-workspace-tools.md` gives the child pages of `app/workspace-links` from line 5, and of `app/tools` from line 25.
   - The README names both of these pages in its next sentences, at lines 64-65 and 69-70.
   - The other items of the list are right. `catalogue.md` gives these child pages:

@@ -1,0 +1,34 @@
+# The draft send rule has five copies
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/attachment-sufficient-o7om`, review round 1, the wider fixes of findings 3 and 6.
+- **Location:** `src/app/new-workspace-draft.ts:116` (`draftReady`), `src/chat/state/message-actions.ts:88` (`sendDraft`, its `empty` check at line 97), `src/chat/components/Composer.tsx:156` and `src/chat/explain/FollowUpField.tsx:35` (the `empty` lines of the Send buttons), `docs/mockups/src/screens/newWorkspaceParts.tsx:178` (`hasMessage`), `src/app/draft-marks.ts` (`withoutMarks`, `draftParts`), `src/app/draft-file-state.ts:25` (`markedFiles`).
+- **Reason:** The helper reaches the chat send code and the two chat Send buttons, which the branch that found it did not change, and no member meets a difference between the copies in normal use.
+
+- **Terms:**
+  - **Draft:** the text and the attached files of a message before it goes. The text holds a mark for each file, which the field shows as a chip.
+  - **Mark:** the characters U+E000, the draft ID of a file, and U+E001 in the draft text. `fileMark` in `src/app/draft-marks.ts` writes one.
+  - **`markedFiles`:** the function at `src/app/draft-file-state.ts:25` that gives the files whose marks the draft text holds, in the order of their first marks.
+  - **`filesWait`:** the function at `src/app/draft-files.ts:123` that is true while one of the given files uploads or failed.
+- **Background:**
+  - Every composer follows one product rule. A message can hold only files, with no words beside their chips: `docs/protocol/message-field-files.md:191`. A message with no file needs words. Each file must finish its upload first: `docs/protocol/message-attachments.md:32-33`.
+  - The user chose on 2026-12-08 that a first message of a new workspace can hold only files, as a chat message already could.
+  - `draftReady` and `sendDraft` hold the same three lines: a `markedFiles` call, an `empty` check of `withoutMarks(text).trim() === '' && files.length === 0`, and a `filesWait` check. The New workspace `send` method at `src/app/new-workspace-model.ts:224` and the Create button, through `src/shell/new-workspace/useNewWorkspaceForm.ts:177`, read `draftReady`.
+  - The Send buttons of the chat composer and of the Explain follow-up field use a looser copy: `draft.text.trim() === '' && draft.files.length === 0`, with `filesWait(draft.files)` on the next line. That copy reads the raw text and every file of the draft.
+  - The mockups have their own copy: `hasMessage` in `docs/mockups/src/screens/newWorkspaceParts.tsx`, which `docs/mockups/src/screens/NewWorkspaceDialogScreen.tsx:202` calls for Create. `hasWords` at line 170 of the same file, which `docs/mockups/src/screens/NewWorkspaceScreen.tsx:139` calls, only picks where the page Send leads. The mockups hold fixtures of attached files, not app drafts with browser `File` objects and uploads.
+- **Problem:** One product rule has five copies: `draftReady`, `sendDraft`, the two chat Send buttons, and `hasMessage`. The New workspace copy kept an old rule after the chat rule changed, and that was the bug of 2026-12-08: Create stayed off for a first message of only files. The chat Send buttons already differ from `sendDraft`: a chip without its file turns their Send on, and a ready file without its chip turns it on too, but `sendDraft` then sends nothing.
+- **Impact if no action:** The next change to the rule, such as a new kind of chip, must find each copy. A missed copy brings back a bug like this one in one composer only.
+- **Root question:** How does every composer, and the mockups, read one rule for when a draft can go?
+- **Options:**
+  - **A.** Add one exported helper beside `markedFiles` in `src/app/draft-file-state.ts`, and call it from `draftReady` and `sendDraft`. The chat Send buttons and the mockups keep their copies. Effort: Small.
+  - **B.** Do A. Also call the helper from the two chat Send buttons and from `hasMessage`. The mockups then need app upload state that their fixtures do not hold. Effort: Medium.
+  - **C.** Do A. Also call the helper from the two chat Send buttons. Leave `hasMessage` as it is. Effort: Small.
+  - **D.** Add one function in `src/app/` that builds the outgoing message of a draft: the files of its chips, the message text, and the attachment IDs. It gives `null` when the draft cannot go. `sendDraft`, `createRequest` in `src/app/new-workspace-request.ts`, and each Send button call it. It changes the request code and the tests of both composers. `hasMessage` keeps its copy. Effort: Medium.
+  - **E.** Do B, but split the helper in two. Put an emptiness check in `src/app/draft-marks.ts`: true for words outside the marks, or for a mark of a file whose ID the caller gives. Keep the full check, which also waits for the marked files, beside `markedFiles`. The app calls the full check. `hasMessage` calls only the emptiness check, with its attachment IDs, from `src/app/draft-marks.ts`, which the mockups already import. Effort: Medium.
+- **Left out:** Change nothing, because the copies can drift, as the bug of 2026-12-08 shows. One draft type for the chat and New workspace, because the two drafts hold different fields, and a helper gives one rule with much less change. A shared Send button that calculates its own state, because `sendDraft` and the New workspace `send` run without that button. A ready flag that the store keeps on each draft, because it goes stale when an update does not set it, such as the end of an upload. A test or a lint that compares the copies, because E removes the copies.
+- **Wider fix:** E. It is a structural fix: one rule that every Send button, every send, and the mockups call.
+- **Previous examples:** The bug of 2026-12-08 itself, fixed in branch `calummoore/attachment-sufficient-o7om`. `plans/follow-ups/panel-default-sizes-one-source.md`, where the panel sizes have a CSS copy and a TypeScript copy.
+- **Related:** `plans/follow-ups/create-accepts-blank-first-message.md`, same rule: that item asks whether the Worker create route checks the same rule. `plans/follow-ups/pasted-text-chip-mockup.md`, same mockups: option E changes how they decide Send.
+- **Recommendation:** E. It reaches every composer and the mockups, and the mockups can call it without app upload state.
+- **Action:** fix after merge, apply E, because it reaches chat code outside the branch that found it, and the differences need a chip and a file that come apart, which normal use does not do.

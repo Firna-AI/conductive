@@ -32,10 +32,10 @@ export const buildFailed = defineScreen({
       slug: 'ended',
       title: 'Build that an update stopped',
       description:
-        'An operator ended the build of Cal for another update of the cloud computer, one that the tab does not list. The card shows a failed build with its saved message, "Another update of the cloud computer stopped this build. Try again.", the end of its log, and Try again. Workspaces still start from the last good build, and the Settings link in the sidebar shows a dot. Try again waits for that update, as app/org-settings/cloud-computer/building/waiting shows.',
+        'Firna has no good build yet. An operator ended its first build for another update of the cloud computer. Firna has no good image to copy, so no switch build follows. The card shows the failed build with its saved message, "Another update of the cloud computer stopped this build. Try again.", the end of its log, and Try again. The Settings link in the sidebar shows a dot. In an org with a good build, the switch build follows on the card, as app/org-settings/cloud-computer/building/switching shows.',
       rationale:
-        'The user chose switch decision 3 D on 20 November 2026: the switch question can end a build of the org that runs, and that build fails, as a build of a suspended user does. Members do not see the switch (switch decision 2 D), so the message names no provider and no switch. It uses the words of the waiting build, so that Try again reads as the next step.',
-      props: { build: 'ended' },
+        'The user chose switch decision 3 D on 20 November 2026: the switch question can end a build of the org that runs, and that build fails, as a build of a suspended user does. The message names no provider and no switch, because user-facing text never names a provider. It uses the words of the waiting build, so that Try again reads as the next step. Since switch decision 5 A of 8 December 2026, members also see the switch build, which then holds the card, so this page draws the case with no switch build.',
+      props: { build: 'ended', org: 'new' },
     },
   ],
 })

@@ -1,0 +1,37 @@
+# Org name and colour saves can cross
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, outside the scope: the check of finding 10 found the same race as that finding in the org General tab.
+- **Location:** `NameSection` at `src/shell/settings/GeneralTab.tsx:41-82` and `ColorSection` at `:90-113`. `TabBody` at `src/shell/settings/OrgTabContent.tsx:13-28`. The tests of overlapping org saves at `src/app/org-forms.test.ts:138-192`. `renameOrg` and `setOrgColor` at `src/app/app-model.ts:281-289`. `saveOrgPatch` at `src/app/org-writes.ts:33-42`. `OrgList.patch` at `src/app/org-list.ts:80-98`. `SendQueue` in `src/app/send-queue.ts`.
+- **Reason:** The org General tab and its saves were on `main` before the merge queue change, which did not touch them.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **General tab:** the first tab of the org settings, where an admin changes the org name, the initials, and the colour of the org tile in the rail.
+  - **`OrgList`:** the class in `src/app/org-list.ts` that holds the orgs of the user. `patch` sets only the fields of one save from its reply. Its org moves already go one at a time through a `SendQueue`.
+  - **`SendQueue`:** the class in `src/app/send-queue.ts` that runs one request at a time, in call order. A failed request does not stop the next one.
+- **Background:**
+  - `NameSection` saves the name and the initials with Save. While the save runs, the fields are read-only and Save is busy. `ColorSection` saves a colour at once, shows the new colour while it saves, and ignores a second choice during the save. Both keep this pending state in React state.
+  - `TabBody` in `src/shell/settings/OrgTabContent.tsx` draws only the shown tab of the org settings. A switch to another tab unmounts the General tab, so its pending state goes away while the save still runs.
+  - `renameOrg` and `setOrgColor` both call `saveOrgPatch`, which sends a `PATCH` of the org at once, with no order against an earlier save. `OrgList.patch` then applies the reply fields when the reply arrives.
+  - Commit `9dcdcf521` of pull request 535 made `patch` set only the fields of its own request, so a colour reply no longer puts back an older name. Two saves of the same field still apply in arrival order.
+- **Problem:**
+  - An admin can pick a colour, switch to another tab of the org settings before the reply, come back, and pick a second colour. Both saves are then in flight, and the rail and the tab show the colour of the reply that arrives last.
+  - The same steps with two renames give the same result for the name and the initials.
+  - The two `PATCH` requests can also reach the Worker in either order, so the stored value can be the older one.
+  - Nobody reproduced it. It follows from the code, and the same steps reproduced the race in the merge queue model of Account settings → Preferences on 2026-12-11.
+- **Impact if no action:** The rail and the General tab can show an org colour or name that the admin replaced, and the org can keep it.
+- **Root question:** How does the app keep the last change of the org name and colour, on screen and in storage, when the admin leaves the tab during a save?
+- **Options:**
+  - **A.** Give `OrgList` one `SendQueue` for each org and field group, the name with the initials, and the colour. Run the `PATCH` and `patch` of each save inside `run`, so a later save of the same fields starts only after the earlier reply shows. Add a regression to `src/app/org-forms.test.ts`, beside the tests "a held colour reply keeps the later trimmed name and an initials-only save" and "a held rename reply keeps the later colour and the trimmed name". They hold a `PATCH` reply with the local helper `holdPatchReply` of `startedOverDevRoutes`. The new test holds the first colour save, sends a second colour, releases the first reply, and asserts that the org shows and stores the second colour. Cost: a request that never answers blocks the later saves of those fields until a reload. Effort: Small.
+  - **B.** Keep the pending state of each save in the app model, and make the General tab read it on each visit and block its controls during the save. Effort: Medium.
+  - **C.** Give each org field a version at the server, and apply only a current reply in the app. It also orders saves of two admins, but it changes the org API, the shared types, the dev routes, and the D1 schema. Effort: Large.
+- **Left out:** Ignore an older reply in the app alone, because the older request can still reach storage last.
+- **Wider fix:** A. One queue for each field group orders every save of that group, the same fix shape as the preference saves.
+- **Previous examples:** `plans/follow-ups/preference-saves-cross-after-tab-switch.md`, the same race in the preference saves of Account settings. The org moves of `OrgList.move`, which already use a `SendQueue`.
+- **Related:**
+  - `plans/follow-ups/preference-saves-cross-after-tab-switch.md`: same race and same fix shape in `AccountPreferenceWrites`. One branch can fix both.
+  - `plans/follow-ups/org-name-editor-stale-draft.md`: same org name editor. That item keeps the edit of the admin in the draft, and this item orders the saves. The two fixes fit together.
+- **Recommendation:** A. It closes the race with a small change that follows the org moves.
+- **Action:** fix after merge, apply A, because the race needs a tab switch and a second change before the first reply, and the code was on `main` before the merge queue change.

@@ -7,9 +7,8 @@ import {
   mobileFrame,
 } from '../entries/components/layout/AppFrame.mockup'
 import { acmeRail } from '../components/layout/OrgRail'
-import { useMacApp } from '../components/mac/MacApp'
+import { useMacApp } from '../../../../src/ui/components/mac/MacApp'
 import { ChatMarks } from '../components/explain/chatMarks'
-import { suspendedOrgNotice } from '../entries/components/orgs/SuspendedOrgNotice.mockup'
 import { checksActions } from '../entries/components/workspace/BarActions.mockup'
 import { WorkspaceMobile } from './workspaceMobile'
 import { pullRequestBar } from '../entries/components/workspace/PullRequestBar.mockup'
@@ -20,18 +19,20 @@ import { workspaceTabs } from '../entries/components/workspace/WorkspaceTabs.moc
 import { defined, plainData } from '../defined'
 import { chatItemsFor } from '../fixtures/maskedFiles'
 import { memberViewer, people } from '../fixtures/members'
-import { orgs, suspendedOrg } from '../fixtures/orgs'
+import { suspendedOrg } from '../fixtures/orgs'
 import type { ShortcutChanges } from '../fixtures/shortcutChanges'
 import { paths } from '../paths'
 import { composerFor, isRunning } from './composerFor'
-import { composerNotice } from './composerNotice'
+import { chatNotice } from './composerNotice'
 import { centreOf } from './workspaceCentre'
 import { placeLostUpdate } from './lostUpdates'
+import { resizedColumns } from './layoutState'
 import { chatWorkspacesOf } from './orgWorkspaces'
 import { chatMarksOf } from './explainMarks'
 import { headerMenusOf } from './workspaceBar'
 import { headerMenuOf } from './workspaceHeaderMenu'
 import { workspaceOpen } from './workspaceOpen'
+import { chatPicturesOf } from './workspacePictures'
 import {
   filesContent,
   toolContent,
@@ -46,13 +47,8 @@ import { sandboxNotice } from './workspaceSandbox'
 import type { WorkspaceState } from './workspaceState'
 import { tabRowOf } from './workspaceTabRow'
 import { historyFor, noMessages, tabsFor } from './workspaceTabs'
-import styles from './WorkspaceScreen.module.css'
-
-/** The right column in the middle of a drag that widens it, in px. */
-const widenedRight = 560
-
-/** The share of the file lists in the middle of a drag that raises the split. */
-const raisedSplit = 35
+import { WorkspaceLinks } from './workspaceLinks'
+import styles from '../../../../src/ui/screens/WorkspaceScreen.module.css'
 
 /**
  * An open workspace: its header, its tabs of sessions and files, the pull
@@ -103,19 +99,10 @@ export function WorkspaceScreen(props: {
         rows,
         workspace,
         items: empty ? [] : chatItemsFor(open.items, state.paths),
+        waiting: empty ? undefined : open.waiting,
         composer: { ...composerFor(state, workspace, viewport), pickerPart },
-        // An archived workspace keeps its archived bar, so the notice of a
-        // suspended org shows above it.
-        notice:
-          archived && suspended ? (
-            <suspendedOrgNotice.Component
-              moklyInstance="suspended-org-notice"
-              org={{ name: orgs[suspendedOrg].name }}
-            />
-          ) : (
-            composerNotice(state, workspace)
-          ),
-        pictures: state.sandbox === 'ready' ? state.pictures : undefined,
+        notice: chatNotice(state, workspace, archived),
+        ...chatPicturesOf(state),
         problem,
         starting: startingLogFor(state),
         fold: state.fold,
@@ -231,67 +218,73 @@ export function WorkspaceScreen(props: {
       tool,
     }
     return (
-      <WorkspaceMobile
-        archived={archived}
-        bar={bar}
-        header={header}
-        overlay={overlay}
-        selected={state.focus === 'tool' ? state.tool : state.focus}
-        toast={toast}
-        body={
-          <div className={styles.mobileBody}>
-            {archived ? views.chat : views[state.focus]}
-          </div>
-        }
-      />
+      <WorkspaceLinks lists={state.lists}>
+        <WorkspaceMobile
+          archived={archived}
+          bar={bar}
+          header={header}
+          overlay={overlay}
+          selected={state.focus === 'tool' ? state.tool : state.focus}
+          toast={toast}
+          body={
+            <div className={styles.mobileBody}>
+              {archived ? views.chat : views[state.focus]}
+            </div>
+          }
+        />
+      </WorkspaceLinks>
     )
   }
   return (
-    <appFrame.Component
-      overlay={
-        <>
-          {palette ?? overlay}
-          {toast}
-        </>
-      }
-      rail={{
-        ...acmeRail,
-        ...(suspended ? { suspended: suspendedOrg } : {}),
-        ...(admin ? {} : { person: people[memberViewer] }),
-      }}
-      sidebarView={state.sidebar}
-      sidebar={workspaceSidebar({
-        state,
-        workspace,
-        status,
-        viewer: membership,
-        shortcuts: props.shortcuts,
-      })}
-    >
-      <workspaceBody.Component
-        center={centreOf(state, chat)}
-        files={files}
-        header={header}
-        moklyInstance="workspace-body"
-        pullRequest={
-          <pullRequestBar.Component
-            bar={plainData(bar)}
-            moklyInstance="pull-request-bar"
-            workspace={workspace}
-          />
+    <WorkspaceLinks lists={state.lists}>
+      <appFrame.Component
+        overlay={
+          <>
+            {palette ?? overlay}
+            {toast}
+          </>
         }
-        rightHidden={rightHidden}
-        tabs={tabRow}
-        {...defined({
-          filesShare: state.resize === 'split' ? raisedSplit : undefined,
-          rightWidth: state.resize === 'right' ? widenedRight : undefined,
-          tools: archived ? undefined : (
-            <toolsPanel.Component moklyInstance="tools-panel" tool={state.tool}>
-              {tool}
-            </toolsPanel.Component>
-          ),
+        rail={{
+          ...acmeRail,
+          ...(suspended ? { suspended: suspendedOrg } : {}),
+          ...(admin ? {} : { person: people[memberViewer] }),
+        }}
+        sidebarView={state.sidebar}
+        sidebar={workspaceSidebar({
+          state,
+          workspace,
+          status,
+          viewer: membership,
+          shortcuts: props.shortcuts,
         })}
-      />
-    </appFrame.Component>
+      >
+        <workspaceBody.Component
+          center={centreOf(state, chat)}
+          files={files}
+          header={header}
+          moklyInstance="workspace-body"
+          pullRequest={
+            <pullRequestBar.Component
+              bar={plainData(bar)}
+              moklyInstance="pull-request-bar"
+              workspace={workspace}
+            />
+          }
+          rightHidden={rightHidden}
+          tabs={tabRow}
+          {...defined({
+            ...resizedColumns(state.resize),
+            tools: archived ? undefined : (
+              <toolsPanel.Component
+                moklyInstance="tools-panel"
+                tool={state.tool}
+              >
+                {tool}
+              </toolsPanel.Component>
+            ),
+          })}
+        />
+      </appFrame.Component>
+    </WorkspaceLinks>
   )
 }

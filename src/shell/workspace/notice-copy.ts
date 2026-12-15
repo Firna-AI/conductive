@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
 import { Archive, CircleAlert, CirclePause } from 'lucide-react'
-import { refusedIcon } from '../../../docs/mockups/src/components/orgs/suspension'
+import { refusedIcon } from '../../ui/components/orgs/suspension'
 import {
   archiveStage,
   type SandboxNoticeState,
-} from '../../../docs/mockups/src/components/workspace/sandboxNoticeState'
+} from '../../ui/components/workspace/sandboxNoticeState'
 
 type ArchivedNotice = Extract<SandboxNoticeState, { problem: 'archived' }>
 
@@ -32,6 +32,14 @@ export interface ArchiveDays {
 }
 
 const saved = 'Your files and chat are saved.'
+
+/**
+ * A stop that kept the running programs in memory, such as the services,
+ * the commands of the terminals, and the dev servers, so that they go on at
+ * the resume. In a rare case the provider loses that memory, and the resume
+ * then starts cold, as docs/protocol/stop-and-resume.md says.
+ */
+const programsSaved = 'Your files, chat, and running programs are saved.'
 
 /**
  * A refused start can last until the disk of the sandbox is gone, so its
@@ -124,15 +132,17 @@ export function problemOf(
   days: ArchiveDays,
 ): Problem {
   switch (notice.problem) {
-    case 'stopped':
+    case 'stopped': {
+      const kept = notice.memory === true ? programsSaved : saved
       return {
         icon: CirclePause,
         title: 'Sandbox stopped',
-        body: saved,
-        panelBody: saved,
+        body: kept,
+        panelBody: kept,
         action: 'Resume',
         tone: 'neutral',
       }
+    }
     case 'error':
       return {
         icon: CircleAlert,

@@ -24,4 +24,6 @@
   4. Cut an answer on purpose, also once during a tool call, for example by a stop of the gateway connection. Check that the chat keeps the cut part, that the agent continues once and says that the connection dropped, and that the turn ends normally.
 - **Impact if no action:** A defect that only the real Claude program or a real object reset shows stays unknown until members meet it.
 - **Needs:** The merged and deployed change, a workspace with a Claude login, and access to the Worker logs.
+- **Related:**
+  - `plans/follow-ups/image-tool-docs-over-length.md`: its option B moves the section "Streams" of `docs/protocol/model-gateway-requests.md`, which this item cites, to a new page. The branch that applies B must point this item to that page.
 - **Done when:** One reset keeps a streaming answer alive, one cut answer continues once and ends normally, and the results are written in this item or in a new item for each defect.

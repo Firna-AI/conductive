@@ -5,8 +5,8 @@ stream cursor, the session logs, the transcript items and their counts,
 the end reason of a finished turn, the standard speed of a fast turn, the
 lost lines, the turns, the open run
 of tool calls of a running turn, the work fold of each ended turn, the
-wake lines, and Try again. Its [key code](#key-code) names the shared
-transcript modules and
+wake lines, the waiting lines, and Try again. Its [key code](#key-code)
+names the shared transcript modules and
 the parts of the chat that draw the transcript.
 
 - The stream cursor spans the whole workspace: every session, file, and
@@ -28,6 +28,15 @@ the parts of the chat that draw the transcript.
   These new counts are non-negative safe integers. Missing counts make an event unreadable.
 - Tool transcript items keep `tool.omittedDetailBytes`.
   `Transcript.turnCompletions` keeps each completion event by turn ID, including stopped completions and `omittedFileCount`.
+- A tool call with `progress`, such as a call that starts a sub-agent, shows a muted progress line under its line, as
+  [Subagents and background commands](../../docs/protocol/subagents-and-background-commands.md) says.
+  While the call runs and `endedAt` is null, the line gives the current step, the steps, and a clock that moves each second, such as "Reading src/app.ts · 14 steps · 12m 3s".
+  It leaves out a zero count and an empty step. After the end, it gives the steps and the duration from `startedAt` to `endedAt`.
+  The chat ends a running call itself when its turn ends with no final call update from the runner, such as after a runner crash.
+  Such a call has no `endedAt`, because no runner update ended it, so it gives no duration.
+  This is a known gap, which [its follow-up item](../../plans/follow-ups/chat-ended-call-shows-no-duration.md) records.
+  A copy of the transcript keeps the call line without the progress line.
+- The line of a closed run of tool calls, and of a closed work fold, shows a spinner while a call in it runs. An open one shows none, because each running call shows its own.
 - A tool call shows the size of output that the runner left out, such as "1.2 MB left out".
   A folded run of calls shows the total of its calls' current counts, so a finished run still names it. The work fold of an ended turn shows the total of its calls too.
 - A finished turn ends its file list with the files that the runner left out, such as "47 more files".
@@ -94,17 +103,21 @@ the parts of the chat that draw the transcript.
 - The Worker refuses an old Try again, such as from a second tab that missed newer events, with `409 retry_not_available`.
   The chat then shows the notice "The turn didn't restart" with the Worker's plain message.
 - Each `workspace.continued` event of a session becomes one `continued` item at its place among the events.
-  The line names the member who pressed Continue, "You" to that member, the new branch, and its base, with `ContinuedLine` of the mockups.
+  The line names the member who pressed Continue, "You" to that member, the new branch, and its base, with the shared `ContinuedLine`.
   Each branch shows by its label, which hides each secret value. A note without labels, such as a note of an older Worker, shows the real names.
   The item takes its ID from the real new branch, so a repeat of the note replaces it. It belongs to no turn, so it never folds into work.
   A closed session gets the note in its stored history, so a session that opens later shows it.
 - Each `workspace.repository-changed` event of a session becomes one `repository-changed` item in the same way.
-  The line names the member who changed the repository, "You" to that member, the new repository, and the new branch, with `RepositoryChangedLine` of the mockups.
+  The line names the member who changed the repository, "You" to that member, the new repository, and the new branch, with the shared `RepositoryChangedLine`.
   The new branch shows by its label, also in a copy. A note without a label, such as a note of an older Worker, shows the real name.
   The item takes its ID from the new repository and the real new branch. A copy of the session gives the note with no heading.
+- Each `capabilities.changed` event of a session becomes one `capabilities-changed` item in the same way, as [Capabilities: what agents learn](../../docs/protocol/capabilities-agents.md#in-the-chat) says.
+  The line names the member who changed the capabilities, "You" to that member, and each change of the write, with the shared `CapabilityChangeLine`.
+  The item takes its ID from the note, so a repeat of the note replaces it. It shows at its place also inside a running turn, and it never folds into work.
+  The reader makes a note with a change of an unknown kind unreadable, so the chat skips the whole note and its cursor still moves.
 - Each `session.watch-notice` event of a session becomes one `wake` item at its place among the events.
-  It is the line that wakes the session when a turn that it watched ends, as [The wake line](../../docs/protocol/session-watches.md#the-wake-line) says.
-  `WakeLine` of the mockups draws it with the words of `wakeCopy.ts` and the chip that `SessionLinkText` gives the watched session.
+  It is the line that wakes the session when a turn that it watched ends, as [The wake line](../../docs/protocol/session-watch-lines.md#the-wake-line) says.
+  The shared `WakeLine` draws it with the words of `wakeCopy.ts` and the chip that `SessionLinkText` gives the watched session.
   The item takes its ID from the watch, so a repeat of the notice replaces it.
   The notice reader keeps only a known end reason, and an unknown one reads as none, so the line still shows. A notice with an unknown end is unreadable.
 - A `wake` item belongs to the turn that takes its hidden message, as a message does: the turn that the message starts, the turn that it joins, or a continuation that takes it.
@@ -112,6 +125,17 @@ the parts of the chat that draw the transcript.
   While no turn has taken the message, the items of the turn that runs go before the line, as before a message that waits.
   The line starts a new part of its turn and never folds. An answer to its hidden message moves after the line, as after a message.
   A copy gives the same words, with the link of the notice in place of the chip, under the heading of the turn of the line and with no heading of a sender.
+- The record of a session lists each watch of the session that waits in `waitingWatches`, as [The waiting line](../../docs/protocol/session-watch-lines.md#the-waiting-line) says.
+  `readWaitingWatches` reads the list. A record without a readable list has none, and an entry that it cannot read is left out, so the record stays readable.
+- The fold keeps the list as `Transcript.waitingWatches`, beside `retryMessageId`. Each record sets it at its place in the event order, and each `session.watch-notice` takes out the watch with its `watchId`.
+  The Worker saves the wake and the record without the watch together, but sends them in two messages. So the waiting line goes at the wake, also when the record comes later, such as after a dropped connection.
+  A record that is older than the wake, such as a reply or a history page that arrives after it, folds before the wake, so it never brings the line back.
+  The list is live state, not an item of the transcript. So the work folds, a copy, and `read_session` never show it.
+  `TranscriptView` reads the list from the transcript and draws the shared `WaitingLine` for each watch, with the chip that `SessionLinkText` gives the watched session, as the wake line does.
+  The lines follow the pending messages and come before the running turn. So a new message shows above them, and the wake line of a watch shows in the place of its waiting line.
+  The record that the Worker sends at a Stop, or for a wake that it does not send, leaves the watch out, so its line goes away.
+- A chat whose `TranscriptView` draws a part has content, as `showsContent` says: an item, a pending message, a waiting line, the running turn, or the start steps.
+  So a waiting line that a record gives shows while the history of its session loads, and beside a failed load, as a running turn does. [History loads](loads-and-sends.md#history-loads) gives the rule.
 - Ordered history folding preserves these fields and lines across completion and failure events.
 
 ## Key code
@@ -123,6 +147,10 @@ the parts of the chat that draw the transcript.
   `TranscriptBatch`, the private working copy of one fold. It applies each
   event and record of a batch. Its `finish` publishes the transcript and its
   map of first times.
+- [`waiting-watches.ts`](../shared/transcript/waiting-watches.ts):
+  `watchesOf` gives the watches that wait after a record, and `withoutWatch`
+  the watches that wait after a wake. A record that lists the same watches
+  keeps the list, so it changes no transcript.
 - [`duration.ts`](../shared/transcript/duration.ts),
   [`tool-words.ts`](../shared/transcript/tool-words.ts), and
   [`turn-words.ts`](../shared/transcript/turn-words.ts): the pure format,
@@ -168,7 +196,9 @@ the parts of the chat that draw the transcript.
   its open state: while a turn runs, only the run with its newest call is
   open.
 - `components/TranscriptView.tsx`: `TranscriptView`, the parts of the chat
-  of a session in order, then its pending messages and its running turn.
+  of a session in order, then its pending messages, the line of each watch
+  that waits, and its running turn. `showsContent` says whether the view
+  draws a part with its inputs, for the tab and the popover.
   Its `TranscriptRows` draws the entries of `groupEntries` with the parts
   of `components/transcript-rows.tsx`, one part for each kind of row. Each
   part draws again only when its own data changes, as `sameData` of

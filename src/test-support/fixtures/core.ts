@@ -66,6 +66,7 @@ export function coreFixtures(role: OrgRole = 'admin') {
   const account: AccountResponse = {
     user: role === 'member' ? fakeUsers[1] : fakeUser,
     defaultChoice: { ...defaultChoice, fast: defaultChoice.fast ?? false },
+    mergeQueueChoice: null,
     favourites: favouriteLists.starting.map((choice) => ({
       ...choice,
       fast: choice.fast === true,
@@ -170,6 +171,8 @@ export function coreFixtures(role: OrgRole = 'admin') {
       completedAt: FAKE_TIME,
       durationMs: 401_000,
       error: null,
+      storageTotalBytes: 50_100_000_000,
+      storageFreeBytes: 31_200_000_000,
     },
     log: [
       {

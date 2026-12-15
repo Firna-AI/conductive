@@ -1,0 +1,48 @@
+# Missing merge queue choice acts as reset
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-11, from branch `calummoore/merge-queue-session-selection-zaeq`, review round 1, finding 11. Its check changed the category from product bug to code structure, and added option D.
+- **Location:** The Worker route at `worker/app-api/boot.ts:101-113`. The dev route at `src/app/dev/account-routes.ts:144-151`, which reads the body at `:147`. The app reply reader in `setMergeQueueChoice` at `src/app/account-preference-writes.ts:47-56`, which reads the reply at `:53`. `choice()` at `worker/chat/inputs.ts:60-69`. `maybeNested` at `src/app/api/parse.ts:74-81`. The types `SetMergeQueueModelRequest` and `SetMergeQueueModelResponse` at `src/shared/account.ts:210-214`. The contract at `docs/protocol/create-a-workspace-preference.md:108-111`. The test "refuses a malformed choice and an anonymous save, and keeps the saved model" in `worker/app-api/merge-queue-model.test.ts`.
+- **Reason:** The deployed Worker already refuses a save body with no `choice`, so only the dev route and a malformed success reply reach the gap.
+
+- **Source:** Review. **Category:** Code structure.
+- **Terms:**
+  - **Merge queue model:** the model, effort, and fast mode that a member saves in Account settings → Preferences for each session that the merge queue starts to rebase a pull request that the member added. No saved choice means "Same as default model".
+  - **Save body:** the JSON of `PUT /api/account/merge-queue-model`, request and reply, both `{ choice }`, where `choice` is a choice or `null`.
+  - **Dev route:** the fake API route of `npm run dev` in `src/app/dev/account-routes.ts`, which answers the app without the Worker.
+- **Background:**
+  - `docs/protocol/create-a-workspace-preference.md:108-111` says: "`PUT /api/account/merge-queue-model` takes `{ choice }`. A choice saves it, and `null` clears it. The route checks a choice as `PUT /api/account/default-model` checks one, and its reply gives the saved value."
+  - The Worker route reads `context.body?.choice`. A literal `null` clears the choice. Any other value goes through `choice()` of `worker/chat/inputs.ts`, which requires `agent` of `claude` or `codex`, a non-empty `model`, a known `effort`, and reads `fast` as `fast === true`. So a body of `{}` gets `400 invalid_input`. Then `modelChoice` of `worker/app-api/models.ts` turns fast mode off for a model without fast mode.
+  - The test "refuses a malformed choice and an anonymous save, and keeps the saved model" in `worker/app-api/merge-queue-model.test.ts` refuses `{}`, `{ choice: 'claude' }`, an unknown agent, an empty model, and an unknown effort.
+  - The dev route and the app reply reader both use `maybeNested(record(body), 'choice', readChoice)`. `maybeNested` returns `null` for a missing field as for `null`. `readChoice` of `src/app/api/read-core.ts` accepts an empty `model`.
+  - The account read also uses an optional reader for `mergeQueueChoice`, because an older Worker gives no such field. That reader must stay optional.
+  - `src/shared/shortcut-read.ts` is the pattern of one reader of a save body for all three places: the Worker route in `worker/app-api/boot.ts:19`, the dev route in `src/app/dev/shortcut-routes.ts:3`, and the app reader in `src/app/api/read-shortcuts.ts`.
+- **Problem:**
+  - Three readers of one save body use two rules. The Worker requires `choice`. The dev route and the app reply reader take a missing `choice` as a reset.
+  - So a success reply of `{}` changes the shown merge queue model to "Same as default model". The dev route also clears the saved choice on a request of `{}`, which the deployed Worker refuses.
+  - The dev route also saves an empty model, and keeps fast mode for a model without fast mode. The Worker refuses the first and clears the second.
+- **Screenshot:** The review showed Preferences after a save got a success reply of `{}`. The box marked the merge queue picker, which read "Same as default model".
+- **Impact if no action:** A malformed reply can look like a successful reset. The dev server can hide a request error that the deployed Worker refuses, so a local test passes and production fails. Each new reader of the body can pick a third rule.
+- **Root question:** How do all readers of the merge queue save body tell a deliberate reset from a missing or bad choice by one rule?
+- **Options:**
+  - **A.** Require `choice` in each of the dev route and the app reply reader, and accept a literal `null` there. Each reader keeps its own copy of the rule. Effort: Small.
+  - **B.** Add one required, nullable choice reader to `src/app/api/` for the app reply and the dev request. Keep the optional reader for the account read. The Worker keeps its own rule. Effort: Small.
+  - **C.** Add a separate route that clears the choice, and make `choice` of the save required and non-null. It changes the new API, its types, its callers, and the protocol doc. Effort: Medium.
+  - **D.** Add one reader of the save body to `src/shared/`, as `src/shared/shortcut-read.ts` does for the shortcuts. Effort: Small.
+    - It requires the `choice` field. A literal `null` is a reset.
+    - It reads a choice by the rule of `choice()` in `worker/chat/inputs.ts`: a known agent, a non-empty model, a known effort, and `fast === true`.
+    - `src/shared/` has no run-time list of the agents or the efforts. The Worker checks literals in `effort()` and `choice()` at `worker/chat/inputs.ts:46-69`. The app has `AGENTS` and a private `EFFORTS` at `src/app/api/read-core.ts:36-45`. `src/shared/generated/Effort.ts` is only a type. So move the two lists to `src/shared/`, and let the app reader and the new reader use them.
+    - It throws an error of its own type for a bad body, and each caller maps that error, as `ShortcutContractError` of `src/shared/shortcut-key.ts:18` does. The Worker maps it to `HttpError(400, 'invalid_input', …)` at `worker/app-api/boot.ts:141-142`, the dev route to `RouteError(400, 'invalid_input', …)` at `src/app/dev/shortcut-routes.ts:16-17`, and the app to `ParseError` at `src/app/api/read-shortcuts.ts:17-18`.
+    - The Worker route in `worker/app-api/boot.ts`, the dev route in `src/app/dev/account-routes.ts`, and the app reply reader in `src/app/account-preference-writes.ts` use it. The Worker still applies `modelChoice` after it. The dev route clears fast mode for a model without fast mode, with the fixture models, as its favourites route does at `src/app/dev/account-routes.ts:156-172`.
+    - Add a unit test of the reader for `{}`, `{ choice: null }`, an empty model, and a good choice. Keep that Worker test of `worker/app-api/merge-queue-model.test.ts`.
+- **Left out:** Take a missing `choice` as a reset everywhere, because an incomplete write then clears a preference, and it changes the Worker contract that the protocol doc states.
+- **Wider fix:** D. One reader gives the Worker, the dev server, and the app one rule for this body, so no reader can drift.
+- **Previous examples:** `plans/follow-ups/mcp-calls-skip-input-schema.md`, where a tool reader also took an omitted value and `null` as the same input. `src/shared/shortcut-read.ts`, which already shares the reader of the shortcut save body.
+- **Related:**
+  - `plans/follow-ups/preference-saves-cross-after-tab-switch.md`: same file. It orders the saves of `setMergeQueueChoice`, and this item changes its reply reader.
+  - `plans/follow-ups/dev-model-routes-skip-choice-rules.md`: same dev file and same rule. It covers the empty model and the fast mode of the dev default-model route, and of this dev route when D does not land first. A shared choice reader of D can serve both.
+  - `plans/follow-ups/unoffered-model-choice.md`: same Worker route. Its option E adds one Worker check for each route that sets or stores a choice. That check covers this route too, after the reader of D reads the body. Its list of routes does not name the merge queue model route yet.
+  - `plans/follow-ups/is-record-copies.md`: a new reader in `src/shared/` needs a JSON object check. Use the shared check of that item when it exists, and do not add one more copy.
+- **Recommendation:** D. It gives the three readers one rule and follows the shortcut reader that the Worker, the dev server, and the app already share.
+- **Action:** fix after merge, apply D, because the deployed Worker already requires the field, and the display defect needs a malformed success reply.

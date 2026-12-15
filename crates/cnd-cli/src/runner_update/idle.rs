@@ -12,7 +12,7 @@ use crate::update::error::Result;
 
 use super::ports::RunnerSwap;
 
-/// Permit one idle update attempt across every runner instance in this process.
+/// Permit one idle update attempt across every runner instance of this start of the program.
 pub struct IdleUpdates {
     releases: Arc<dyn ReleaseReadiness>,
     updater: Arc<dyn RunnerSwap>,

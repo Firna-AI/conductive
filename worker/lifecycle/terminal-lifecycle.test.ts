@@ -107,7 +107,7 @@ it('starts and caches the terminal after startup at create and resume while rete
     orgId: org.id,
     workspaceId: id,
   }
-  await stopWorkspaceSandbox(context)
+  await stopWorkspaceSandbox(context, 'cold')
   await endpoint.lifecycleStopped()
   await fixture.setTime(runtime.dependencies.now() + DISK_KEEPALIVE_MS)
   for (let step = 0; step < 5; step++) await endpoint.advance()

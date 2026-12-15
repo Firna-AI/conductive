@@ -82,25 +82,41 @@ The Skills section of the Cloud computer tab comes from decisions 1 to 3,
 It names one public GitHub repository, and the agents of every workspace
 use its skills. At Save and at each load, the section looks up the
 repository on GitHub. It lists the skills that it finds, or it shows a
-notice in place of the list. It is the last section of the tab, after the
-environment variables:
+notice in place of the list. Its Rules file field comes from decisions 1
+to 3 of the skills rules file plan, of 28 November 2026, which replace
+decision 3 A of the first plan. It is the last section of the tab, after
+the environment variables:
 
 - `app/org-settings/cloud-computer` has acme/agent-skills in the field of
-  an admin, with the switch "Trust this skills repository" off under the
-  field, and Save repository off until the field or the switch changes.
-  Its 12 skills show under the switch.
+  an admin, with its saved rules file global/AGENTS.md in the Rules file
+  field under it. The switch "Trust this skills repository" is off under
+  the fields, and Save repository is off until a field or the switch
+  changes. Its 12 skills show under the switch.
 - `app/org-settings/cloud-computer/skills` has Acme before an admin chose
-  a repository, with the placeholder in the empty field and no trust
-  switch. Its child pages show the other states of the section:
+  a repository, with the placeholder in the empty field, and no Rules file
+  field and no trust switch. Its child pages show the other states of the
+  section:
   - `trust` has a trusted repository, from decision 403 of the skills
     trust plan, of 17 and 18 November 2026. The hint of the switch says
     what the value does, and "How trust works" opens the guide. Its
     `unsaved` variant has the switch turned on before Save, its
     `replaced` variant has acme/team-skills typed in place of the trusted
-    repository, with the switch off, and its `member` variant has the
-    choice as read-only text.
-  - `pasted-link` has a link from GitHub in the field, with the trust
-    switch off and Save repository on.
+    repository, with the Rules file field cleared and the switch off, and
+    its `member` variant has the choice as read-only text.
+  - `rules-file` has the saved global/AGENTS.md, which the lookup finds.
+    Its child pages show the other states of the field:
+    - `suggested` has an empty field while the lookup found
+      global/AGENTS.md, with "Use this file" under the hint. Its `filled`
+      variant has the path in the field after that action, with Save
+      repository on.
+    - `not-found` has the notice of a saved path that the file tree does
+      not hold. Its `member` variant has the notice of a member, which
+      says that an admin can check the path, and its `suspended` variant
+      has the notice without an action.
+    - `large` has the notice of a saved file over 32 KB, which still
+      loads.
+  - `pasted-link` has a link from GitHub in the field, with the empty
+    Rules file field, the trust switch off, and Save repository on.
   - `private` has the notice of a private repository.
   - `not-found` has the notice of a repository that GitHub does not find.
   - `invalid` has the same notice for saved text that is not owner/name,
@@ -111,8 +127,9 @@ environment variables:
     with the note that the list can be incomplete.
   - `lookup-failed` has the notice of a list that did not load, with Try
     again.
-- `app/org-settings/cloud-computer/member` shows the repository and its
-  trust choice as text to a member, with the same list. Its `no-skills` variant has the empty text
+- `app/org-settings/cloud-computer/member` shows the repository, its
+  rules file, and its trust choice as text to a member, with the same
+  list. Its `no-skills` variant has the empty text
   of a member. Its `private-skills` and `skills-not-found` variants have
   the notices of a member, which say that an admin can act. The other
   notices read the same for a member as for an admin.

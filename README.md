@@ -15,8 +15,8 @@ Today the repository holds:
   requirements
 - the [mockup catalogue](docs/mockups/README.md), which draws every screen
   at phone and desktop sizes
-- the app package, with tests against fake GitHub, Boat, and E2B servers and
-  local D1 storage, and the complete gate, which GitHub Actions runs
+- the app package, with tests against fake servers for GitHub and each
+  sandbox provider and local D1 storage, and the complete gate, which GitHub Actions runs
 - the Mac app in `desktop/`, with signed packages and update support, as
   [Mac app](#mac-app) says
 
@@ -38,7 +38,7 @@ feature that is not complete yet says so.
   An operator can turn the waitlist off. Each new person then gets in at
   once, unless sign-ups are paused.
 - Every cloud computer runs in an account of the app with a sandbox
-  provider, Boat or E2B, so users need no provider account. Each org runs
+  provider, Boat, E2B, or Instabox, so users need no provider account. Each org runs
   in one provider account at a time.
 - A new workspace starts as an empty chat. The first message creates it,
   with its own cloud computer and branch.
@@ -69,7 +69,7 @@ feature that is not complete yet says so.
   workspace.
 - A command palette, on ⌘K or Ctrl+K, finds the workspaces of the org,
   runs the actions of the page, and opens the settings.
-- Keyboard shortcuts, which each person can change on the Account page.
+- Keyboard shortcuts, which each person can change in Settings.
 - Send feedback from the command palette, with screenshots. The team gets
   each message by email, and replies to the primary verified GitHub email.
 - The web app works on phones and on desktops.
@@ -161,6 +161,19 @@ each run one quarter of the Vitest files at the same time. The job
 job runs the four Rust commands above. A pull request into `main` needs
 both `Complete gate` and `Rust gate` to pass. CI does not deploy, as
 [Automatic deploys](docs/automatic-deploys.md) says.
+
+A separate workflow, `Mutation report`, runs on each pull request. It
+makes small changes, mutants, in the changed lines, and runs tests
+against each one. StrykerJS changes the TypeScript of the root Vitest
+project and of `runner/sdk-helper`. `cargo-mutants` changes the Rust code
+of the Cargo workspace. Each run stops after 20 minutes at most. One
+comment on the pull request gives the score and the mutants that no test
+catches: each file, and as many single mutants as fit, the missed mutants
+first. The summary of the workflow run lists more of them, up to
+1,000,000 bytes. The workflow does not fail because of a score, and a pull
+request into `main` does not need it.
+[tools/mutation-report/README.md](tools/mutation-report/README.md) gives
+its local commands.
 
 ## Mac app
 

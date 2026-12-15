@@ -13,7 +13,7 @@ type EgressEnv = Pick<
 /** Sends one chatgpt.com request on the egress path. */
 type EgressRoute = (target: URL, request: Request) => Promise<Response>
 
-function chatGptHost(hostname: string): boolean {
+export function chatGptHost(hostname: string): boolean {
   return hostname === 'chatgpt.com' || hostname.endsWith('.chatgpt.com')
 }
 

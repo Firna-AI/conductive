@@ -21,10 +21,16 @@ import { markCreationFailed } from './creation-attempt-data'
 import { failAutomationWorkspaceStart } from '../automations/run-outcome-data'
 import { startTimeLimitReached } from './start-provider-retry'
 import { JobTimeLimit } from './job-time-limit'
-import { WorkspaceStartError } from './workspace-start'
+import {
+  WORKSPACE_START_FAILED,
+  WorkspaceStartError,
+  workspaceResumeRefused,
+} from './workspace-start'
+import { providerRefusedResume } from './provider-retry'
 import { revokeWorkspaceToken } from './tokens'
 import { creationAdmissionResponse } from './creation-admission-response'
 import { detachFailedSandbox } from './failed-workspace-data'
+import { restartCopy } from '../../src/ui/components/workspace/restartCopy'
 
 export type ResumeStartFailure = (
   error: { code: string; message: string; log: null },
@@ -44,7 +50,11 @@ export function failedStartJob(
       ? new JobTimeLimit('start')
       : error
   const failure =
-    caught instanceof HttpError ? caught : new WorkspaceStartError(null)
+    caught instanceof HttpError
+      ? caught
+      : providerRefusedResume(caught)
+        ? workspaceResumeRefused()
+        : new WorkspaceStartError(null)
   const suspended = ['user_suspended', 'org_suspended'].includes(failure.code)
   return job.cancelled && !suspended
     ? job
@@ -53,7 +63,12 @@ export function failedStartJob(
         cancelled: job.cancelled || suspended,
         failure: job.failure ?? {
           code: failure.code,
-          message: failure.message,
+          // A failed start of Restart names the restart, unless the failure
+          // has words of its own, such as a resume that the provider refuses.
+          message:
+            job.restart && failure.message === WORKSPACE_START_FAILED
+              ? restartCopy.computerFailed
+              : failure.message,
           status: failure.status,
           timeLimit: caught instanceof JobTimeLimit,
         },

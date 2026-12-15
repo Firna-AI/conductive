@@ -4,7 +4,7 @@ import type { Role } from '../../../fixtures/members'
 import { agentKeys, type EffortKey } from '../../../fixtures/agents'
 import type { RepositoryKey } from '../../../fixtures/repositories'
 import { sectionKeys } from '../../../fixtures/sections'
-import type { ActivityStatus } from '../../../fixtures/workspaces'
+import type { ActivityStatus } from '../../../../../../src/ui/components/workspaces/activityStatus'
 import { personKeys } from '../layout/railSchemas'
 
 /**
@@ -101,6 +101,8 @@ export const workspaceSchema = {
     section: { enum: sectionKeys },
     choice: agentChoiceSchema,
     status: { enum: activityStatuses },
+    /** Whether a message waits for the cloud computer to start. */
+    messageWaiting: { type: 'boolean' },
     github: githubSchema,
     /** The time since the last activity, such as `2h`. */
     updated: { type: 'string' },

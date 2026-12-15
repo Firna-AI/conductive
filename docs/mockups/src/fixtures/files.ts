@@ -14,7 +14,7 @@ export type TreeEntry = {
   open?: boolean
   change?: ChangeKind
   /** The tab that opening this file shows, when the mockups draw one. */
-  preview?: 'code' | 'markdown' | 'image' | 'image-not-drawn' | 'html'
+  preview?: 'code' | 'markdown' | 'image' | 'image-not-drawn' | 'svg' | 'html'
 }
 
 export const fileTree: readonly TreeEntry[] = [
@@ -59,6 +59,8 @@ export const branchPictures = {
   picture: 'public/checkout-mobile.png',
   /** A file with the name of a picture whose bytes no browser can draw. */
   damaged: 'public/social-card.png',
+  /** The SVG drawing of the steps of the checkout, which an agent drew. */
+  diagram: 'public/checkout-flow.svg',
 } as const
 
 /**
@@ -92,12 +94,13 @@ function childFile(path: string, preview: TreeEntry['preview']): TreeEntry {
 }
 
 /**
- * The tree with the public folder open, with its two images. The tabs of
+ * The tree with the public folder open, with its three images. The tabs of
  * these images show the tree this way, with the row of the open image
  * marked.
  */
 export function withPublicOpen(tree: readonly TreeEntry[]): TreeEntry[] {
   return withRootFolderOpen(tree, 'public', [
+    childFile(branchPictures.diagram, 'svg'),
     childFile(branchPictures.picture, 'image'),
     childFile(branchPictures.damaged, 'image-not-drawn'),
   ])

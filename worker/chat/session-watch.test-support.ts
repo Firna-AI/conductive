@@ -121,6 +121,18 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
     )
   const watch = await register()
   if (watch.state !== 'watching') throw new Error('The watch was not recorded.')
+  const waitingEntry = (registered = watch, createdAt = f.clock.now()) => ({
+    watchId: registered.watchId,
+    watchedWorkspaceId: registered.workspace.id,
+    watchedSession: registered.session,
+    watchedTurnId: registered.turnId,
+    createdAt,
+  })
+  const recordWaiting = (registered = watch, createdAt = f.clock.now()) =>
+    f.actor.rpc.recordSessionWatchWaiting({
+      caller,
+      ...waitingEntry(registered, createdAt),
+    })
   const notices = async (): Promise<SessionWatchNotice[]> => {
     const result: SessionWatchNotice[] = []
     let after = 0
@@ -177,6 +189,8 @@ export async function watchFixture(harness: TestHarness, memberCaller = false) {
     watched,
     caller,
     watch,
+    waitingEntry,
+    recordWaiting,
     register,
     notices,
     fire,

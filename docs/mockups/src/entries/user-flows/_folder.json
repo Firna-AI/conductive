@@ -8,6 +8,7 @@
     "create-workspace-dialog",
     "retry-first-start",
     "reopen-stopped-workspace",
+    "resume-with-programs",
     "open-workspace-from-palette",
     "send-feedback",
     "archive-from-list",
@@ -29,6 +30,7 @@
     "open-a-local-server",
     "stop-a-service",
     "restart-a-service",
-    "read-a-failed-service-log"
+    "read-a-failed-service-log",
+    "restart-the-computer"
   ]
 }

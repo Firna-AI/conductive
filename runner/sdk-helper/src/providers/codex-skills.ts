@@ -1,7 +1,9 @@
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { codexStorageHome } from './codex-credentials'
 import type { ProviderLifetime } from './lifetime'
+import { readHomeRules, readOrgRules, writeRulesFile } from './rules-file'
 import { prepareSkillView } from './skill-view'
 import type { ProviderOptions } from './types'
 
@@ -33,13 +35,19 @@ export async function prepareCodexSkills(
 ) {
   try {
     const view = await prepareSkillView(options, 'codex', lifetime)
-    if (!view) return { extraRoots: [], args: [] }
+    if (!view) return { extraRoots: [], args: [], inputs: new Map() }
     const selected = view.skills
     const disabled = (
       await Promise.all(selected.map((skill) => nestedSkills(skill.path)))
     ).flat()
     return {
       extraRoots: selected.map((skill) => skill.path),
+      inputs: new Map(
+        selected.map((skill) => [
+          skill.shownName,
+          join(skill.path, 'SKILL.md'),
+        ]),
+      ),
       args: disabled.length
         ? [
             '-c',
@@ -51,6 +59,39 @@ export async function prepareCodexSkills(
     options.warn(
       'The org skills could not be prepared. The turn will continue.',
     )
-    return { extraRoots: [], args: [] }
+    return { extraRoots: [], args: [], inputs: new Map() }
   }
+}
+
+export async function prepareCodexRules(
+  options: ProviderOptions,
+  sessionHome: string,
+): Promise<void> {
+  const { home, warn } = options
+  const storage = codexStorageHome(home)
+  const [org, personal, override] = await Promise.all([
+    readOrgRules(options),
+    readHomeRules(join(home, '.codex', 'AGENTS.md'), 'Codex', warn),
+    readHomeRules(join(storage, 'AGENTS.override.md'), 'Codex', warn),
+  ])
+  const shared = override.exists
+    ? override
+    : await readHomeRules(join(storage, 'AGENTS.md'), 'Codex', warn)
+  if (org !== null && (personal.exists || shared.exists))
+    warn('Codex home rules exist alongside the org rules file.')
+  const texts = [
+    ...new Set(
+      [org, personal.text, shared.text].filter((text) => text !== null),
+    ),
+  ]
+  const rules =
+    texts.length > 1
+      ? texts
+          .map(
+            (text) =>
+              `<!-- ${text === org ? 'Org' : 'Home'} rules file -->\n${text}`,
+          )
+          .join('\n\n')
+      : (texts[0] ?? null)
+  await writeRulesFile(join(sessionHome, 'AGENTS.md'), rules, 'Codex', warn)
 }

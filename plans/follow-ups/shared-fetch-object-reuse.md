@@ -1,0 +1,34 @@
+# Three fetch flows still download the full history
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-02, from branch `calummoore/branch-continue-time-xna3`, the faster Continue change.
+- **Location:** `baseChangeFetchCommand` in `worker/lifecycle/base-change-commands.ts` line 19, `WorkspaceBaseFetches.fetch` in `worker/lifecycle/base-change-fetch.ts` line 20, `worker/lifecycle/workspace-base.ts` lines 106 to 123, `worker/lifecycle/queue-head-sync.ts` lines 76 to 96, and `repositoryChangeFetchCommand` in `worker/lifecycle/repository-change-commands.ts` lines 22 to 31.
+- **Reason:** each flow needs a token-free read of its local commits before its credential scope opens, and its own tests, outside the Continue change.
+
+- **Source:** Design. **Category:** Performance.
+- **Terms:**
+  - **Staging repository:** a new bare Git repository under `/tmp` that receives the fetch with the GitHub token, so that no Git setting or hook of the working repository runs with that token, as `docs/protocol/github-tokens-worker.md` requires.
+  - **Local commits:** commits that the working repository already holds. With them, `baseChangeFetchCommand` points the stage at the objects of the working repository with Git alternates, and GitHub sends only the new objects.
+  - **Credential scope:** the time while the Worker gives a token for the fetch ID of a trusted fetch job.
+- **Background:**
+  - `baseChangeFetchCommand` builds the fetch of four flows: Continue, a moved base, the head sync of the merge queue, and a repository change.
+  - Since commit `e6a83539c`, Continue reads `HEAD` and `refs/remotes/origin/<base>` in its `check` phase, before its credential scope opens (`continueCheckCommand` in `worker/lifecycle/continue-check.ts` lines 8 to 24). It passes them as `localObjects`. The fetch then sets `core.alternateRefsCommand=/bin/true`, `core.commitGraph=false`, and `core.multiPackIndex=false`, with a 120-second limit and a fallback to the full fetch.
+  - On the Conductive repository, a working copy 40 commits behind fetched 7.3 MB in 1.6 seconds, against 53 MB in 5.9 seconds for the full fetch.
+  - A moved base and the head sync both fetch through `WorkspaceBaseFetches.fetch`. Its line 20 opens the credential scope. A moved base works in the folder of `workspace-base.ts` lines 106 to 109, and reads `refs/remotes/origin/<new base>`. The head sync works in the folder of `queue-head-sync.ts` lines 76 to 79, and fetches the workspace's own branch (line 96), so it would read `refs/remotes/origin/<workspace branch>`. The head sync already runs a token-free command before its fetch (lines 81 to 87).
+  - A repository change fetches into a stage, then the move copies the staged objects into `job.target.directory`, the recorded folder of the new repository (`worker/lifecycle/repository-change-target.ts` lines 45 to 59). Its `check` phase already runs a command there (`worker/lifecycle/repository-change-work.ts` line 34). That folder can hold earlier commits of the new repository.
+  - `continueCheckCommand` combines the commit read with the local-work check. The other flows need only the commit read.
+  - The model tests are `worker/lifecycle/continue-fetch-native.test.ts` and `worker/lifecycle/continue-credentials.test.ts`.
+- **Problem:** A moved base, the head sync, and a repository change pass no local commits. Each still downloads the full history of its branch into an empty staging repository.
+- **Impact if no action:** These three flows stay slow on large repositories.
+- **Root question:** How do all fetch flows fetch only the new objects, and keep the token rule?
+- **Options:**
+  - **A.** Give each of the three flows its own token-free commit read before its credential scope opens, and pass the commits to `baseChangeFetchCommand`. Effort: Medium.
+  - **B.** Add one token-free commit read to `WorkspaceBaseFetches.fetch`, before line 20, for a moved base and the head sync. Add the read to the `check` phase of a repository change. Split the commit read out of `continueCheckCommand` into one shared command for all flows. Effort: Medium.
+  - **C.** Change nothing. Effort: Small.
+- **Left out:** A read inside the fetch command, because Git would then read the working settings after the credential scope opens.
+- **Wider fix:** B, because one shared read serves each flow that fetches into a stage.
+- **Previous examples:** Continue did the full fetch until commit `e6a83539c`.
+- **Related:** `plans/follow-ups/repository-change-step-gaps.md`: same job, another speed problem of a repository change. `plans/follow-ups/fetch-id-readable-in-sandbox.md`: same fetch command and the same four flows. `plans/follow-ups/repository-change-fetch-access-hint.md` and `plans/follow-ups/continue-stop-cause-copy.md`: their option C changes the same fetch command.
+- **Recommendation:** B. One read keeps the token rule in one place.
+- **Action:** fix after merge, apply B, because each flow needs its own tests outside the Continue change.

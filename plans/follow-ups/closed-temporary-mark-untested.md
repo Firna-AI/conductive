@@ -25,5 +25,6 @@
 - **Left out:** A browser test, because the mark needs no layout or real browser.
 - **Wider fix:** None new. The testing skill already says to see each test fail for the error that it names.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/key-code-guides-list-test-cases.md`, same file: it asks whether guides such as `src/chat/tests.md` list the cases of tests.
 - **Recommendation:** A. The mounted test already makes the save, so one more expected value covers the claim at no extra cost.
 - **Action:** fix after merge, apply A.

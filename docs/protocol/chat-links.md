@@ -18,7 +18,9 @@ decision number, such as chat link decision 1, names the dated record of
 one decision of the change that makes each web address of chat text a
 link. A Markdown parser decision, such as Markdown parser decision 5 A, is
 a decision of the change that reads Markdown with one parser, as
-[Chat Markdown](chat-markdown.md) says.
+[Chat Markdown](chat-markdown.md) says. A preview link decision, such as
+preview link decision 1 C, is a decision of the change that opens the
+launch address of a preview in the Preview tool.
 
 ## Links
 
@@ -46,8 +48,10 @@ a decision of the change that reads Markdown with one parser, as
   with its query and its hash. So a press never leads out of the app, also
   for an address with doubled slashes.
 - A click with a modifier key keeps the action of the browser.
-- An address at the app origin that names no page, such as an address of
-  the API, stays text.
+- The launch address of a preview is a link of the app too, as
+  [Preview links](#preview-links) says. Any other address at the app
+  origin that names no page, such as another address of the API, stays
+  text.
 - A press on a [local address](#local-addresses) opens the preview of its
   port. A press on any other link opens a new tab with
   `noopener noreferrer`, and the Mac app opens it in the default browser.
@@ -148,6 +152,62 @@ a decision of the change that reads Markdown with one parser, as
   app runs on a local host, as in development.
 - In a read-only workspace, such as an archived workspace, a local address
   stays text. Reason: no server runs there.
+
+### Preview links
+
+- The launch address of a port preview is the link that the agent tools
+  give for each preview, as
+  [Previews](section-and-preview-calls.md#previews) says. In chat text it
+  is a link of the app (preview link decision 1 C).
+- A press opens that preview in the Preview tool of its workspace, in the
+  same window. On a phone, the Preview page shows that preview. On
+  desktop, the Preview tab of its port shows. A preview that is still open
+  shows with no new open.
+- When a port has two open previews, the desktop Preview tab of the port
+  shows the oldest one, also for the link of the newer one (preview link
+  decision 4 A). Reason: the tab keeps the page of the member, with its
+  cookies and storage. A tab that follows each linked preview was
+  rejected, because it loads the page again on a new hostname at each
+  newer link. To keep the two in step, the agent tools ask agents to give
+  the open preview of a port, as
+  [Previews](section-and-preview-calls.md#previews) says.
+- A press goes first to the link page of that preview, an address of the
+  app that only a preview link gives (preview link decision 11 C). The
+  link page then puts the address of the result in its place, with no new
+  history entry. Only the link page reads the state of a preview. Reason:
+  a page whose preview ended, such as after Close, after a stop, or at a
+  remembered address, must open no new preview by itself. A mark on a
+  preview that showed once was rejected, because a later return to its
+  address would still open a new preview.
+- On a phone, the link page waits from its first render, so the frame of
+  another preview never shows first.
+- When the list of previews that the app holds lacks the preview, the app
+  asks for the state of that one preview (preview link decision 5 D).
+  Reason: no event announces a new preview, and a list of open previews
+  says nothing of an ended one. The link page waits for the answer.
+  - An open preview, such as one that the agent just opened, shows as
+    above.
+  - For an ended preview, the address of its port takes the place of the
+    address of the link. So the Preview tool opens a new preview of that
+    port with no notice, as for a [local address](#local-addresses).
+  - For a preview that the workspace never had, and after a failed
+    answer, the Preview tool shows its list.
+  - On desktop, the right column then shows, as for a local address.
+- Reason: one press then shows the linked server, also from an older
+  answer, because every preview ends when the cloud computer stops and
+  after 24 hours. A notice that the preview ended was rejected, because
+  it needs a second press to reach the same server.
+- A launch address of another workspace opens the Preview tool of that
+  workspace, as each link of the app to that workspace does.
+- The hash of the launch address does not carry over. A launch address
+  with a query, such as the path of a file, stays text. Reason: the
+  Preview tool shows no path.
+- Reason: an agent gives the launch address of each preview that it
+  opens, and the member then stays in the app. A new tab at the launch
+  address was rejected, because the member leaves the app. Agent
+  instructions that ask for a local address in its place were rejected,
+  and so was an app address in the reply of the tool. Older answers keep
+  their launch addresses, so both would leave those links as text.
 
 ### Links in code
 

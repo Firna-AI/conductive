@@ -1,6 +1,7 @@
-//! Keep the runner process ID while starting the newly installed release.
+//! Keep the runner process ID while starting the newly installed release or the same launcher.
 
 use std::convert::Infallible;
+use std::ffi::OsString;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{self, Stdio};
@@ -34,6 +35,21 @@ impl SwapProcesses for SystemSwap {
 
     fn exec(&self, start_script: &Path) -> Result<Infallible> {
         Err(process::Command::new(start_script)
+            .stdin(Stdio::null())
+            .exec())
+        .internal()
+    }
+
+    fn relaunch(
+        &self,
+        start_script: &Path,
+        environment: &[(OsString, OsString)],
+        arguments: &[OsString],
+    ) -> Result<Infallible> {
+        Err(process::Command::new(start_script)
+            .args(arguments)
+            .env_clear()
+            .envs(environment.iter().cloned())
             .stdin(Stdio::null())
             .exec())
         .internal()

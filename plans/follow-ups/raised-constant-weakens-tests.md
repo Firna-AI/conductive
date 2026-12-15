@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-11-10, the blocked wider fix of finding 40 of round 3 of the final review of branch `conductor/model-gateway-worker-model-proxy-decision-120`, option E of its check.
-- **Location:** The section "Prove that each test can fail" of the `testing` skill, in the shared skills repository `futex-ai/skills`. The examples in this repository: `worker/lifecycle/image-runner-version.test.ts`, the version write in `worker/lifecycle/build-admission-data.ts:66-68`, and `RUNNER_PROTOCOL_VERSION` in `src/shared/runner.ts:11`.
+- **Location:** The section "Prove that each test can fail" of the `testing` skill, in the shared skills repository `futex-ai/skills`. The examples in this repository: `worker/lifecycle/image-runner-version.test.ts`, the INSERT into `image_builds` at `worker/lifecycle/build-admission-data.ts:68-90`, which binds `RUNNER_PROTOCOL_VERSION` at line 81, and `RUNNER_PROTOCOL_VERSION` in `src/shared/runner.ts:3`.
 - **Reason:** The fix adds a rule to the shared `testing` skill, which lives outside this repository and applies to every repository of the user.
 
 - **Terms:**
@@ -20,20 +20,28 @@
   - No rule of the `testing` skill asks for a new break proof when a constant changes.
   - The Rust software port later changed refreshes to install software. The current test expects the installed protocol version. The older expectations above describe the historical defect, not a current refresh requirement.
   - The general constant-collision risk remains. The current test can still lose its distinction if its source and current versions become equal.
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, runs StrykerJS and `cargo-mutants` over the changed lines of each pull request. On 2026-12-07, Cal chose this report, with no score limit, over a gate that fails under a score limit. A run over the changed lines alone misses this class, because the change touches the constant, not the code that reads it.
+  - StrykerJS cannot switch mutants inside Miniflare, the local Workers runtime in which many Worker tests run a Worker bundle. So the report lists a survived or not covered mutant as "not seen" when a Worker runtime entry imports its file, and its score leaves that mutant out.
+  - Both example files are in that "not seen" set: `src/shared/runner.ts`, which holds the constant, and `worker/lifecycle/build-admission-data.ts`, which writes it.
 - **Problem:** A test that a break proof once protected can stop protecting its code when a later change raises a constant. No rule asks the author of that change to prove the test again.
 - **Impact if no action:** A regression can pass every test after a change of a version or a limit. In the example, a wrong version would make new workspaces refuse the runner that their image holds.
 - **Root question:** How does each test keep catching its break when a later change raises a constant that its code reads?
 - **Options:**
   - **A.** Add a rule to the section "Prove that each test can fail" of the `testing` skill. When a change raises a constant, find each test of the code that reads it. Make the break proof of each such test again. Cost: each agent must find those tests with a search, and each such change takes more time. Effort: Small.
   - **B.** Add a rule to the shared skills that code takes each version or limit constant as an input. Then each test sets its own current value, and a raised constant cannot change the test. Cost: each such constant needs a new input in its code. A test that reads the real constant still loses its proof. Effort: Medium.
-  - **C.** Run a mutation tool in the gate over the code that reads each changed constant. Such a tool, for example StrykerJS with its Vitest runner, changes one line at a time and runs the tests. Cost: a new dev dependency and a new gate step, which the user decides. Effort: Large.
+  - **C.** Run a mutation tool in the gate over the code that reads each changed constant. Such a tool, for example StrykerJS with its Vitest runner, changes one line at a time and runs the tests. Cost: the workflow `Mutation report` and its tool in `tools/mutation-report/` mutate only the changed lines, so C must also find the code that reads each changed constant, and mutate it. C also needs a gate step, which the user decides. Its score leaves out the mutants of both example files, because they are "not seen", until the work of `plans/follow-ups/mutation-runs-miss-miniflare-tests.md` is done. Effort: Large.
 - **Left out:**
   - A rule for distinct test values when a test is new, because the example test had distinct values when it was new. It lost them only when the constant rose.
   - Test values computed from the constant, such as the constant minus 1, because the `testing` skill asks for literal expected values.
 - **Wider fix:** A. C is its mechanical form.
 - **Previous examples:**
   - The refresh test in `worker/lifecycle/image-runner-version.test.ts`, which the background describes.
-  - When the packaged runner moved to version 2 on 10 November 2026, seven Worker test fixtures that stood for a version 1 runner or image still took their version from `RUNNER_PROTOCOL_VERSION`. Two of them are `worker/test-support/fake-runner.ts` and `worker/chat/integration/runner-socket.test-support.ts`. That change gave each fixture an explicit version 1.
-- **Related:** `plans/follow-ups/break-proof-misses-limits.md` adds a rule to the same section of the `testing` skill, for the first break proof of a limit or a step. One change of the skill can add both rules. `plans/follow-ups/mutation-check-of-changed-lines.md` has a shared wider fix. Its option B, a mutation run in CI over the lines that each pull request changes, is a form of option C here. A run over the changed lines alone misses this class, because the change touches the constant, not the code that reads it.
+  - When the packaged runner moved to version 2 on 10 November 2026, seven Worker test fixtures that stood for a version 1 runner or image still took their version from `RUNNER_PROTOCOL_VERSION`. Two of them are `worker/test-support/fake-runner.ts` and `worker/chat/integration/runner-socket.test-support.ts`. That change gave each fixture an explicit version 1. That fact is history now. On 13 November 2026, commit `b409ef7f2` removed protocol version 1. Both fixtures now default to the literal 2, at `worker/test-support/fake-runner.ts:62` and `worker/chat/integration/runner-socket.test-support.ts:80`.
+- **Related:**
+  - `plans/follow-ups/break-proof-misses-limits.md` adds a rule to the same section of the `testing` skill, for the first break proof of a limit or a step. One change of the skill can add both rules.
+  - `plans/follow-ups/concurrency-test-break-runs.md`: the same skill. It adds a rule for the break proof of a concurrency test to the `testing` skill. One change of the skill can add the rules of all three items.
+  - `plans/follow-ups/boundary-tests-use-product-constants.md`: the same class, with options that conflict. Option B here makes code take each constant as an input, and its option A puts literal values on both sides of each boundary.
+  - `plans/follow-ups/restart-limit-tests-use-the-constant.md`: the same class. Its tests compute both sides of a boundary from the constant, the pattern that **Left out** names here.
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: work that option C here waits for. Both example files are in the "not seen" set of the report until that item is done.
 - **Recommendation:** A. It costs one rule, and it reaches each repository that uses the shared skills. C protects the codebase best, at a large cost.
 - **Action:** ask the user, because the rule changes the shared `testing` skill in `futex-ai/skills`, a rule in force for every repository of the user, and no user decision covers that change.

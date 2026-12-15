@@ -1,27 +1,39 @@
 # The chat keeper checks the shown session by hand
 
 - **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
-- **Kind:** Wider fix.
-- **Added:** 2026-11-13, from review finding 8 on branch `calummoore/seoul-aki1`.
-- **Location:** `src/chat/components/reading-place.ts`, `useReadingPlace`, and `src/chat/components/ChatPane.tsx`.
-- **Reason:** The fix changes how the chat box mounts at each switch of session tabs. It needs its own browser check of the scroll and of the focus of the composer.
+- **Kind:** Fix after merge.
+- **Added:** 2026-11-13, from review finding 8 on branch `calummoore/seoul-aki1`, the wider fix that the branch split off.
+- **Location:** `src/chat/components/reading-place.ts`, `useReadingPlace`: the `seenMemory` ref at line 53, the effect of the keeper with its `memory` dependency at lines 54-78, and the effect of the sent IDs, with the `sameSession` check, at lines 79-85. `src/chat/components/ChatPane.tsx`: the hook at line 55, `useScrolledUp` at line 63, and `keeper.bottom` of the button to the bottom at line 88. `src/chat/components/SessionChat.tsx:106-109`, where `id` and the place of the session are known. `src/chat/explain/PopoverChat.tsx:179`, which draws `ChatPane` with no place. `src/chat/state/chat-store.ts:13`, `places`. `src/chat/state/message-send.ts:87`, which writes the bottom place at a send.
+- **Reason:** The fix mounts the scroll box of the chat again at each switch of session tabs, so it needs its own browser check of the scroll.
 
+- **Source:** Review. **Category:** Code structure.
 - **Terms:**
-  - **Keeper:** `useReadingPlace` and its `ReadingPlace`, which keep the row that the reader reads in place and write the place of the shown session.
+  - **Keeper:** `useReadingPlace` and its `ReadingPlace`, which keep the point that the reader reads at the top of the chat in place, and write the place of the shown session.
   - **Sent IDs:** the IDs of the messages that this chat sent and that wait for a reply. A new ID takes the chat to the bottom.
+  - **Place:** the `PlaceMemory` of a session, which `SessionChat` builds with `placeMemory` and gives `ChatPane` as its `place` prop.
 - **Background:**
   - All sessions of a workspace share one chat box, so the box stays mounted when the user changes session tabs.
-  - So the keeper compares the place memory with the one of its last run, through the `seenMemory` ref and the `sameSession` check. A switch then does not count the waiting messages of the new session as new sends.
+  - So the keeper compares the place with the one of its last run, through the `seenMemory` ref and the `sameSession` check. A switch then does not count the waiting messages of the new session as new sends.
   - `TabPlace.dom.test.tsx` tests a send after a switch, so a wrong check fails a test.
-- **Problem:** The keeper tracks the shown session by hand, beside the place memory that already names it.
+  - `SessionChat` builds one place for each session in a `useMemo`. `PlaceMemory` is a class that only `placeMemory` builds, so the typecheck rejects a place written by hand. A change of the mount must keep one place object for each session, or the keeper restarts at each render.
+- **Problem:** The keeper tracks the shown session by hand, through `seenMemory` at `reading-place.ts:53` and the `sameSession` check at line 80, beside the place that already names the session.
 - **Impact if no action:** A later change of the keeper can break the check again. The test catches it, but the check stays easy to get wrong.
 - **Root question:** How does the keeper start fresh for each session without a check by hand?
 - **Options:**
-  - **A.** Keep the check and its test. Effort: Small.
-  - **B.** Move the scroll box of `ChatPane` and `useReadingPlace` into an inner part that has the session ID as its key. Each session then gets a new keeper and a new set of seen IDs. Delete `seenMemory`, `sameSession`, and the `memory` dependency. Cost: the transcript box mounts again at each switch. Effort: Medium.
-  - **C.** Keep the sent IDs that each session handled in its place record in `ChatStore`, and delete the refs of the hook. Cost: the store holds bookkeeping of the view. Effort: Medium.
+  - **A.** Keep the check and its test. Cost: the check by hand stays, and the test alone guards it. Effort: Small.
+  - **B.** Move the scroll box of `ChatPane` and `useReadingPlace` into an inner part that has the session ID as its key. Each session then gets a new keeper and a new set of seen IDs. Delete `seenMemory`, `sameSession`, and the `memory` dependency of the effect of the sent IDs.
+    - `ChatPane` gets only `place` today, so it needs the session ID as a new prop from `SessionChat`, which knows it as `id`. `PopoverChat` draws `ChatPane` with no session, so it keeps one inner part.
+    - The footer of `ChatPane` uses the keeper for `keeper.bottom` and the scroll box for `useScrolledUp`, so the inner part gives both to the footer, such as through a ref or a callback.
+    - Cost: the transcript box mounts again at each switch. Effort: Medium.
+  - **C.** Keep the sent IDs that each session handled in its place record in the store of `src/chat/state/chat-store.ts`, beside `places`, and delete the refs of the hook. `message-send.ts:87` already writes the bottom place there at a send. Cost: the store holds bookkeeping of the view. Effort: Medium.
 - **Left out:** None.
 - **Wider fix:** B. It removes the check by hand.
-- **Previous examples:** None found.
+- **Previous examples:** Commit `a9b901b1f` on branch `calummoore/chat-auto-scroll-issue`, pull request #213, keyed the box of `ChatPane` by the session ID through a new `session` prop, an earlier form of B.
+- **Related:**
+  - `plans/follow-ups/chat-place-move-without-size-change.md`, the same file: it changes `src/chat/components/reading-place.ts` or the keeper that it makes.
+  - `plans/follow-ups/chat-place-script-scroll-snap-back.md` and `plans/follow-ups/explain-answer-top-after-resize.md`, the same file: they change the observers and the `answer` effect of `useReadingPlace`, which B moves.
+  - `plans/follow-ups/chat-place-wrong-paragraph-on-return.md`, the same test: it changes the restore that runs at each switch, in `TabPlace.dom.test.tsx`.
+  - `plans/follow-ups/chat-place-browser-test.md`, a shared check: its desktop spec can check the scroll at a switch of session tabs.
+  - `plans/follow-ups/chat-place-fallback-off-point-path.md`, the same test: it changes the restore that runs at each switch, in `TabPlace.dom.test.tsx`.
 - **Recommendation:** B. A key is the React way to give each session its own state.
 - **Action:** fix after merge, apply B, because it changes the mount of the chat box and needs a browser check.

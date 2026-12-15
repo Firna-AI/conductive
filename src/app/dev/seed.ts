@@ -98,6 +98,7 @@ export function seedState(options: DevOptions): DevState {
     githubAppInstalled: firstRun !== 'github-app',
     attachments: new Map(),
     stopAfterMs: options.stopAfterMs,
+    stopMemory: options.stopMemory,
     operator: operatorRecords(options, user),
     shareSaveFails: options.shareSaveFails,
     skillsSaveFails: options.skillsSaveFails,

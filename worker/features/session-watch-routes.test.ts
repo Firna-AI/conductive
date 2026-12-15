@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, expect, it } from 'vitest'
 
 import { agentSessionPaths } from '../../src/shared/agent-session-paths'
+import { chatHistoryPath } from '../../src/shared/events'
+import { sessionLink } from '../../src/shared/session-link'
 import { sessionPaths } from '../../src/shared/sessions'
 import { record, string } from '../chat/inputs'
 import {
@@ -33,6 +35,11 @@ it('records one exact watch for repeated intent and returns idle without a recor
     state: 'idle',
     session: { id: target },
   })
+  const idleCaller = (await active.browserSessions()).find(
+    ({ id }) => id === active.sourceSessionId,
+  )
+  expect(idleCaller?.id).toBe(active.sourceSessionId)
+  expect(idleCaller).not.toHaveProperty('waitingWatches')
   expect(
     (
       await active.request(
@@ -70,6 +77,42 @@ it('records one exact watch for repeated intent and returns idle without a recor
   expect(string(watched.watchId)).not.toBe('')
   expect(await (await active.post(path, {})).json()).toEqual(watched)
   expect(await (await active.post(path, { turnId })).json()).toEqual(watched)
+  const waitingWatches = [
+    {
+      watchId: watched.watchId,
+      watchedWorkspaceId: OUTER_WORKSPACE,
+      watchedSession: {
+        id: target,
+        link: sessionLink(
+          active.env.APP_ORIGIN,
+          OUTER_ORG,
+          OUTER_WORKSPACE,
+          target,
+        ),
+      },
+      watchedTurnId: turnId,
+      createdAt: expect.any(Number),
+    },
+  ]
+  const sessions = await active.browserSessions()
+  expect(
+    sessions.find(({ id }) => id === active.sourceSessionId),
+  ).toMatchObject({ waitingWatches })
+  expect(sessions.find(({ id }) => id === target)).not.toHaveProperty(
+    'waitingWatches',
+  )
+  const responseHistory = await active.request(
+    chatHistoryPath(OUTER_ORG, OUTER_WORKSPACE, active.sourceSessionId),
+  )
+  expect(responseHistory.status).toBe(200)
+  const { events } = record(await responseHistory.json())
+  if (!Array.isArray(events)) throw new Error('The history is missing.')
+  const eventsWithWaiting = events
+    .map((entry) => record(record(entry).event))
+    .filter((event) => event.type === 'session.updated')
+    .map((event) => record(event.session).waitingWatches)
+    .filter((waiting) => waiting !== undefined)
+  expect(eventsWithWaiting).toEqual([waitingWatches])
 })
 
 it('refuses the calling turn and stale callers and keeps exact turn lookup within its session', async () => {

@@ -7,6 +7,8 @@ installs them.
 - `package-system.sh` packages the system part.
 - `live-check.mjs` checks chat in a real sandbox and times the first agent start.
 - `e2b/build-template.mjs` builds the E2B base template from public inputs.
+- `instabox/build-snapshot.mjs` builds the Instabox base snapshot from
+  public inputs.
 
 Run commands from the repository root with Node 24. Run `npm ci --prefix runner`
 first. It installs the SDK helper packages and the live-check developer packages.
@@ -31,7 +33,9 @@ packages. Then it runs that file.
 The default mode uses Boat. The
 [E2B image/runtime mode](e2b/live-check.md) uses `--provider=e2b` and its own
 inputs. It checks clean disposable images and both preview relay layers.
-It does not run the Boat chat or placement measurements.
+It does not run the Boat chat or placement measurements. The
+[Instabox mode](instabox/live-check.md) uses `--provider=instabox`. It drives
+the real Instabox adapter against machines from the base snapshot.
 
 ```sh
 npm --prefix runner/sdk-helper run build
@@ -171,6 +175,15 @@ official CLI through `npm exec` and prints the actual template ID.
 [E2B base template](e2b/README.md) gives its software, output, private
 loopback relay, and required live checks.
 
+## Instabox snapshot builder
+
+Run `node image/instabox/build-snapshot.mjs --help` for its inputs.
+Run it with `--prepare` to pack only the public inputs and check the remote
+scripts, without a CLI call. A real build reads `INSTABOX_API_KEY` from the
+process environment. It uses the pinned CLI through `npm exec` and prints the
+snapshot ID. [Instabox base image and snapshot](instabox/README.md) gives its
+steps, its saved list, and its pins.
+
 ## Development
 
 - `npm run typecheck` does not check these TypeScript files. Check them
@@ -197,3 +210,7 @@ loopback relay, and required live checks.
   the comparison.
 - [`e2b/live-main.ts`](e2b/live-main.ts): the E2B image chain, probes,
   persistent local provider state, and cleanup.
+- [`instabox/snapshot-build.ts`](instabox/snapshot-build.ts): the Instabox
+  base snapshot build.
+- [`instabox/live-main.ts`](instabox/live-main.ts): the Instabox live check
+  steps, cleanup, and final sweep.

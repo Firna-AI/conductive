@@ -1,0 +1,38 @@
+# Codex stops long workspace tool calls early
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`: option E of review finding 83, merged with the problem outside the scope that the check of that finding found.
+- **Location:** the setting `mcp_servers.conductive.tool_timeout_sec=600` at `runner/sdk-helper/src/providers/codex.ts:116`, the `conductive` entry of `mcpServers` in `runner/sdk-helper/src/providers/claude.ts`, `WORKSPACE_TOOLS_MCP` at `src/shared/agent-tools.ts:27`, "The agent programs" in `docs/protocol/image-calls.md`, and `runner/agent-tools.md`.
+- **Reason:** A longer Codex wait also holds a turn longer on a call that hangs, so the user weighs the two costs.
+
+- **Terms:**
+  - **`conductive` server:** the stdio MCP server `/usr/local/bin/conductive mcp` that gives agents the workspace tools. `WORKSPACE_TOOLS_MCP` holds its command and its arguments.
+  - **Tool wait:** how long an agent program waits for one MCP call before it gives up. Codex calls it `tool_timeout_sec`. Claude calls it `timeout` on a server entry, or `MCP_TOOL_TIMEOUT`.
+- **Background:**
+  - Codex 0.170.0 has one tool wait for each MCP server, not for each tool. `runner/sdk-helper/src/providers/codex.ts` gives the `conductive` server 600 seconds.
+  - Without that setting, Codex 0.170.0 waits 300 seconds, from `DEFAULT_TOOL_TIMEOUT` in `codex-rs/codex-mcp/src/rmcp_client.rs` of the tag `rust-v0.170.0`. So before the image call, Codex stopped these calls after 300 seconds.
+  - Claude reads the `timeout` of each server entry, in milliseconds. It overrides `MCP_TOOL_TIMEOUT` for that server, and it raises the idle limit of that server to at least its value.
+  - Without these settings, Claude stops a stdio call that sends nothing for 30 minutes, and any call after about 28 hours. [Claude Code environment variables](https://code.claude.com/docs/en/env-vars) gives these defaults.
+  - The `conductive` server sends no progress notifications. So Claude waits about 30 minutes for its calls, unless the `conductive` entry in `runner/sdk-helper/src/providers/claude.ts` or `MCP_TOOL_TIMEOUT` sets another wait.
+  - The helper removes each inherited variable that starts with `CLAUDE_`, but it passes `MCP_TOOL_TIMEOUT` on from the sandbox.
+  - `run_mac_command` takes a time limit of up to 1,800 seconds, as "The request" in `docs/protocol/agent-tools.md` says. Its call also waits while the member approves the command on the Mac.
+  - `run_with_secrets` runs a command with the values of org secrets. The tool sets no time limit on that command.
+  - "The agent programs" in `docs/protocol/image-calls.md` requires a tool wait of at least 10 minutes in each agent. Its reason says that Codex stops an MCP call after 60 seconds by default, which is wrong for Codex 0.170.0.
+- **Problem:** Codex stops each call of the `conductive` server after 600 seconds, and Claude waits about 30 minutes. So in Codex, a Mac command with a longer time limit fails at 600 seconds, and so does a longer `run_with_secrets` command. The two waits come from different settings, so they can drift apart again. When Codex gives up, the command keeps running, and its output is lost.
+- **Impact if no action:** A Codex agent cannot use the 30-minute limit of a Mac command. It can start a long command again while the first copy still runs.
+- **Root question:** How long does each agent wait for a call of the `conductive` server, so that each call can use its own time limit?
+- **Options:**
+  - **A.** Change nothing. Say in the descriptions of `run_mac_command` and `run_with_secrets` that a Codex agent waits at most 10 minutes. Cost: a Codex agent still loses the result of a longer command. Effort: Small.
+  - **B.** Keep one wait value beside `WORKSPACE_TOOLS_MCP`, above the 30-minute limit of a Mac command, such as 35 minutes. Set Claude's `timeout` and Codex's `tool_timeout_sec` from it. Update the tests that pin each setting: `runner/sdk-helper/src/providers/codex-mcp.test.ts` and `runner/sdk-helper/src/providers/workspace-tools.test.ts`. Cost: a Codex turn waits up to 35 minutes on a call that hangs, not 10. A long wait for approval can still pass the value. Effort: Small.
+  - **C.** Keep the two waits. Give a pending reply to a call that runs longer than the shorter wait. Add a call that reads the later result, as `run_mac_command` does with the Worker. Cost: a new reply state and a new call for `run_with_secrets` in both tool adapters. Effort: Large.
+- **Left out:**
+  - A second MCP server with its own wait for the long calls: it changes the tool names that the chat and the agent instructions use. B gives the same wait with one server.
+  - A wait for each tool: Codex 0.170.0 has no setting for it.
+- **Wider fix:** B. One value then sets the wait of both agents, so the two cannot drift apart again.
+- **Previous examples:** `plans/follow-ups/codex-drops-mcp-server-fields.md` records the same drift for the `computer` server: Claude gets its `timeout`, and Codex does not.
+- **Related:**
+  - `plans/follow-ups/codex-drops-mcp-server-fields.md`: the same Codex server settings in `runner/sdk-helper/src/providers/codex.ts`. Its option B, one typed table of server fields, can carry this wait value.
+  - `plans/follow-ups/mcp-cancellation-of-other-calls.md`: Codex cancels a call at its wait, and the `conductive` server ignores that cancel for these calls. That item waits for the answer here.
+- **Recommendation:** B. Each agent can then wait for the full time limit of a Mac command and a short approval, and one value replaces two settings.
+- **Action:** ask the user, because B holds a hung Codex call more than three times longer, and A keeps the early stop, so neither is clearly best.

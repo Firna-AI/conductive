@@ -11,7 +11,7 @@ export async function seedVisibilityBuild(
     id: string
     state: ImageBuild['state']
     now: number
-    hidden?: boolean
+    switchBuild?: boolean
     kind?: ImageBuild['kind']
     orgId?: string
     sourceBuildId?: string
@@ -20,8 +20,8 @@ export async function seedVisibilityBuild(
 ): Promise<void> {
   const db = fixture.images.env.DB
   const orgId = input.orgId ?? fixture.org.id
-  const switchId = input.hidden ? `switch-${input.id}` : null
-  const providerAccount = input.hidden ? SECONDARY_IMAGE_ACCOUNT : 'boat'
+  const switchId = input.switchBuild ? `switch-${input.id}` : null
+  const providerAccount = input.switchBuild ? SECONDARY_IMAGE_ACCOUNT : 'boat'
   if (switchId) {
     await db
       .prepare(
@@ -82,7 +82,7 @@ export async function seedVisibilityBuild(
     db
       .prepare(
         `INSERT INTO image_build_logs (build_id, event_number, occurred_at, text)
-         VALUES (?, 1, ?, 'private build output')`,
+         VALUES (?, 1, ?, 'build output')`,
       )
       .bind(input.id, TEST_TIME),
     db

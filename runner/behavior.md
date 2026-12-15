@@ -17,27 +17,21 @@ These facts belong to this implementation, not to the protocol docs.
   [Agent logins](agent-logins.md#codex) gives both routes through the gateway.
   [Conversation continuation](codex-logins.md#conversation-continuation)
   gives the resume and fork sequence after a login kind change.
-- Codex runs each subagent in its own thread. The App Server sends the
-  notifications of all threads on one connection. The Codex adapter keeps
-  only the notifications of the conversation thread. So a subagent turn
-  does not change the turn that a message steers. It also does not end the
-  session's turn or add an answer to the chat. The Claude adapter also
-  ignores the events of a subagent.
-- Claude takes `fastMode` in its start settings and in `applyFlagSettings`.
-  Codex takes `serviceTierForTurn` on each `turn/start`: `priority` for fast
-  and `default` for standard. No thread setting keeps a tier across turns.
-- After each update of an agent SDK, check which models send the fast
-  fields. Check that Claude still turns on fast mode without its account
-  check under `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. The runner sets
-  no `CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK`. Use a local capture endpoint,
-  as [Fast mode](../docs/protocol/fast-mode.md#the-requests-of-the-agents)
-  describes the request requirements.
+- The [subagents guide](subagents.md) gives the call line and the progress
+  of subagents, and the task facts of the pinned `claude` program.
+- The [fast mode guide](fast-mode.md) gives how each agent takes fast mode,
+  and the fast mode facts of the pinned `claude` program.
 - Both agents request no approvals and the service user's rights. ChatGPT
   workspace rules can replace these Codex settings on a ChatGPT turn.
 - The runner configures the `conductive` MCP server for both agents, and
   the sandbox's `computer` MCP server when it exists. The
   [agent tools guide](agent-tools.md) gives their settings, runtime
   context, and process lifetime.
+- The helper sets `CONDUCTIVE_IMAGE_TOOL=1` when the original turn carries
+  `imageTool: true`. Each agent start takes the flag from that turn.
+- Codex runs with `features.image_generation=false` for each login kind.
+  Its `conductive` MCP calls get a 10-minute timeout.
+  Claude gives its `conductive` MCP calls a 30-minute timeout.
 - No command carries an agent login or a GitHub token. Each `turn` command
   carries a turn token for the model gateway, as [Agent logins](agent-logins.md)
   says. [GitHub tokens](../docs/protocol/github-tokens.md)
@@ -167,7 +161,10 @@ These facts belong to this implementation, not to the protocol docs.
   save of the pending state. That save sends the same numbered event. A
   failed `turn.started` save or start step ends the turn with its cause.
 - At a normal shutdown, the runner sends one stopped end for each running
-  turn, before it closes the connection. Each end lists the changed files
+  turn, before it closes the connection. A memory resume ends each running
+  turn in the same way, before the runner reads its settings again and
+  connects again, as the [runner service guide](service/README.md) says.
+  Each end lists the changed files
   when the runner can read them in time. Otherwise, it marks them as
   unavailable. After a restart, a turn with a saved end never runs again. An
   unfinished turn, such as after a crash, gets one stopped end, and no agent
@@ -176,8 +173,8 @@ These facts belong to this implementation, not to the protocol docs.
   A changed-file read failure also keeps the turn's completed state and
   marks its files as unavailable.
 - The [file reports guide](file-reports.md) gives the base of each
-  comparison, the counts of each changes report, and the limits of file
-  reads and diffs.
+  comparison, the counts of each changes report, the report limits, and
+  the limits of file reads and diffs.
 - Before it connects, the runner removes stale agent credentials and starts
   its file watches. Each agent start loads its own program.
 - After a start from a saved snapshot on Boat, the provider restores the

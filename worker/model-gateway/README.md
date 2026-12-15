@@ -42,6 +42,11 @@ The `/responses` suffix is for an OpenAI API key or own endpoint only.
 [ChatGPT egress](chatgpt-egress.md) describes the container binding,
 the fallback proxy, and the direct path.
 
+The [workspace image route](../tools/README.md#image-calls) also uses this transport for ChatGPT sign-ins.
+It uses account discovery, routing, and token renewal for the sender's Codex login.
+It authorizes the request with the workspace token and the stored calling turn.
+The turn-token route table above refuses the image paths.
+
 The gateway preserves the query and the request body.
 It refuses every other suffix and method locally, including the connection probe and model discovery.
 

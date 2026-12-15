@@ -6,6 +6,7 @@ use async_trait::async_trait;
 use cnd_runner_interface::file_tree::RunnerFileEvent;
 use cnd_runner_interface::runner::RunnerEvent;
 use cnd_runner_interface::runner_files::RunnerFileResponse;
+use cnd_runner_interface::runner_skills::{RunnerSkillResult, SkillReadOutcome};
 use tokio::sync;
 
 use crate::emitter::EventEmitter;
@@ -66,6 +67,13 @@ impl ReportFilter for CredentialFilter {
         let state = self.state.lock().or(Err(Error::InvalidCommand))?;
         Ok(fields::response(response, &|s| state.text(s)))
     }
+    fn skill_response(&self, mut response: RunnerSkillResult) -> Result<RunnerSkillResult> {
+        let RunnerSkillResult::Read { result, .. } = &mut response;
+        if let SkillReadOutcome::Success { text, .. } = result {
+            *text = self.text(text)?;
+        }
+        Ok(response)
+    }
 }
 
 /// Filters complete chat sources before the saving emitter applies byte limits.
@@ -88,6 +96,10 @@ impl FilteredEmitter {
 
 #[async_trait]
 impl EventEmitter for FilteredEmitter {
+    async fn changes_delta_generation(&self) -> Option<u64> {
+        self.next.changes_delta_generation().await
+    }
+
     async fn persist(&self) -> Result<()> {
         self.next.persist().await
     }

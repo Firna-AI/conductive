@@ -1,6 +1,8 @@
 # Runner configuration
 
 The [agent runner](README.md) reads these variables when the service starts.
+It reads them again at a memory resume, in the same process, as the
+[runner service guide](service/README.md) says.
 
 | Variable                             | Required | Value                                                                 |
 | ------------------------------------ | -------- | --------------------------------------------------------------------- |
@@ -93,8 +95,9 @@ The [agent runner](README.md) reads these variables when the service starts.
   policy. [Repository trust](../docs/protocol/org-skills-trust.md) states
   the policy. A changed value reaches the runner only at the next start or
   resume of the cloud computer, because the Worker supplies these
-  variables only then. Restart and a release update keep the values of
-  that start.
+  variables only then. A resume that kept the memory reads them again in
+  place. The automatic restart of the runner and a release update keep the
+  values of that start.
 - After a failed or dropped connection, the runner connects again in 1 second.
 
 When a required variable is missing or the state file cannot be read,

@@ -34,9 +34,11 @@ fn engine(state: RunnerState) -> AgentEngine {
                 workspace_branch: None,
                 skills_repository: None,
                 trusted_skills_repository: None,
+                skills_rules_file: None,
                 workspace_context: None,
                 repository_directories: BTreeMap::new(),
                 state_path: "/state".into(),
+                disk_hold_enabled: false,
             },
             store: Arc::new(Unimock::new(
                 EventStoreMock::snapshot

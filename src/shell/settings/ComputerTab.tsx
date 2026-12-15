@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Hammer } from 'lucide-react'
-import { Notice } from '../../../docs/mockups/src/components/common/Notice'
-import { TabIntro } from '../../../docs/mockups/src/components/settings/TabIntro'
+import { Notice } from '../../ui/components/common/Notice'
+import { startupScriptNote } from '../../ui/components/settings/envVarCopy'
+import { TabIntro } from '../../ui/components/settings/TabIntro'
 import { ComputerModel } from '../../app/computer-model'
 import { changedScriptNotice } from '../../app/first-build'
 import { latestBuild } from '../../app/org-model'
@@ -108,7 +109,7 @@ export function ComputerSettings(props: {
             />
             <ScriptSection
               computer={computer}
-              description="Runs in the cloud computer of each workspace, at each start and resume."
+              description={startupScriptNote}
               kind="startupScript"
               script={value.startupScript}
               title="Startup script"

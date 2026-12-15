@@ -23,6 +23,7 @@ import type {
 } from '../../shared/workspaces'
 import { FAKE_IDS, FAKE_ORIGIN, FAKE_TIME, fakeUser, fakeUsers } from './core'
 import { removedWorkspace } from './removed-workspace'
+import { repositoryFixtures } from './repositories'
 import { routes } from '../../app/router'
 
 /**
@@ -60,6 +61,9 @@ export function workspaceRecord(
     choice: { ...workspace.choice, fast: workspace.choice.fast ?? false },
     state: workspace.status,
     github: workspace.github,
+    ...(workspace.messageWaiting !== undefined && {
+      messageWaiting: workspace.messageWaiting,
+    }),
     ...times,
     restoreUntil: null,
     archivedAt: null,
@@ -103,6 +107,16 @@ export function workspaceFixtures(
   })
   const workspaces: WorkspacesResponse = {
     workspaces: [...listed, removedWorkspace()],
+    repositories: repositoryFixtures(
+      FAKE_IDS.org,
+    ).repositories.repositories.map(
+      ({ id, fullName, defaultBranch, selected }) => ({
+        id,
+        fullName,
+        defaultBranch,
+        selected,
+      }),
+    ),
   }
   const workspace = workspaces.workspaces.find(
     (item) => item.id === FAKE_IDS.workspace,
@@ -203,6 +217,8 @@ export function workspaceFixtures(
     branch: 'calummoore/lisbon-7k2q',
     sectionId: 'general',
     state: 'starting',
+    // The first message waits for the start, as the Worker reads it.
+    messageWaiting: true,
     github: null,
     createdAt: FAKE_TIME,
     updatedAt: FAKE_TIME,

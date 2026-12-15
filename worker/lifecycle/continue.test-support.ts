@@ -23,8 +23,10 @@ import {
 } from '../test-support/harness'
 import { LifecycleBoat } from './lifecycle-boat-test-support'
 import { WorkspaceContinue } from './continue'
+import { advanceContinue } from './continue-progress'
 import {
   CONTINUE_JOB_KEY,
+  readContinueJob,
   type ContinueJob,
   type ContinueOptions,
 } from './continue-types'
@@ -98,7 +100,7 @@ export async function continueFixture(harness: TestHarness) {
     createGitHubStatePort(chat.chat, WORKSPACE_ID, async () => {}),
   )
   const reads = {
-    now: () => TEST_TIME,
+    now: chat.clock.now,
     fetch: api.fetch,
     token: async () => 'server-read-token',
   }
@@ -107,7 +109,7 @@ export async function continueFixture(harness: TestHarness) {
     chat: chat.chat,
     storage: chat.storage,
     dependencies: {
-      now: () => TEST_TIME,
+      now: chat.clock.now,
       randomToken: () => `continue-${++next}`,
       fetch: (request) =>
         new URL(request.url).hostname === 'api.github.com'
@@ -174,10 +176,10 @@ export async function continueFixture(harness: TestHarness) {
   const active = () => chat.storage.get<ContinueJob | null>(CONTINUE_JOB_KEY)
   const advanceTo = async (phase: ContinueJob['phase']) => {
     for (let step = 0; step < 20; step++) {
-      const current = await active()
+      const current = await readContinueJob(chat.storage)
       if (current?.phase === phase) return current
       if (!current) throw new Error(`Continue ended before ${phase}.`)
-      await coordinator.advance()
+      await advanceContinue(options, coordinator, current)
     }
     throw new Error(`Continue did not reach ${phase}.`)
   }

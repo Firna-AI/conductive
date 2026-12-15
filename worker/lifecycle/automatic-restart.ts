@@ -132,7 +132,9 @@ export function createAutomaticRestart(input: {
           return true
         } catch {
           if (await currentRestart())
-            await controller.changeLifecycle(failedRestartLifecycle)
+            await controller.changeLifecycle((state) =>
+              failedRestartLifecycle(state, now()),
+            )
           return false
         }
       })

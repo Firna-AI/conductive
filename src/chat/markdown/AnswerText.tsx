@@ -8,6 +8,7 @@ import type { InlineText } from './agent-inline'
 import { answerParts, namesFiles, type AnswerPart } from './answer-parts'
 import { useAnswerReading } from './answer-reading'
 import { FileTextLink } from './FileTextLink'
+import { fileLinkView } from './file-link-view'
 
 /**
  * The element of each mark. Their look comes from the `prose` class of
@@ -26,21 +27,6 @@ interface Drawing {
 }
 
 /**
- * The label of a picture as plain text, for its alternative text and for
- * its box: the words of the label without their marks, with a space for
- * each line break, as the file preview shows alt text.
- */
-function plainLabel(parts: readonly AnswerPart[]): string {
-  return parts
-    .map((part) => {
-      if (part.kind === 'text' || part.kind === 'code') return part.text
-      if (part.kind === 'mark') return plainLabel(part.parts)
-      return part.kind === 'break' ? ' ' : ''
-    })
-    .join('')
-}
-
-/**
  * A line break. In a message line, a space comes before it: the closed line
  * hides the break, so it stays one line, and the space keeps the words
  * apart. The open line breaks the line.
@@ -56,34 +42,37 @@ function LineBreak(props: { line: boolean }) {
 }
 
 /**
- * A Markdown link or image to a file of the tree. With the pictures of its
- * message, the image of a picture file shows as its picture, else as its
- * link.
+ * A Markdown link or image to a file, as `fileLinkView` chooses: the label
+ * as text, the link of the file, or, with the pictures of its message, the
+ * picture of the image of a picture file.
  */
 function TreeFileLink(props: {
   part: Extract<AnswerPart, { kind: 'file-link' }>
   drawing: Drawing
 }) {
   const { part, drawing } = props
-  const { entry, lines, picture } = part
+  const { entry, lines } = part
+  const { pictures } = drawing
   const label = <AnswerParts drawing={drawing} parts={part.label} />
-  if (!picture || !drawing.pictures) {
+  const view = fileLinkView(part, pictures !== undefined)
+  if (view.kind === 'picture' && pictures) {
     return (
-      <FileTextLink entry={entry} lines={lines}>
+      <FilePicture
+        entry={entry}
+        lines={lines}
+        listed={part.listed}
+        pictures={pictures}
+        view={view}
+      >
         {label}
-      </FileTextLink>
+      </FilePicture>
     )
   }
+  if (view.kind !== 'link') return label
   return (
-    <FilePicture
-      entry={entry}
-      label={plainLabel(part.label)}
-      lines={lines}
-      message={drawing.pictures.message}
-      source={picture.source}
-    >
+    <FileTextLink entry={entry} lines={lines} title={view.title}>
       {label}
-    </FilePicture>
+    </FileTextLink>
   )
 }
 

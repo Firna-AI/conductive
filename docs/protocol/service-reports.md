@@ -62,12 +62,15 @@ design call of 20 November 2026 of that change.
   its chat records and its chat commands (design call). So the previous
   Worker never reads them as its own data.
 - Services add no D1 table and no D1 column (design call). Reason: their
-  data lives only for one run of the cloud computer.
+  data lives only from a cold boot of the cloud computer to its next cold
+  stop.
 - A report and a control belong to no turn, and they add no activity, as
   [Activity](services.md#activity) says.
 - When the cloud computer stops, the workspace clears its report and ends
-  each waiting control. Reason: an old list would offer services that the
-  stop ended.
+  each waiting control. Reason: an old list would offer services that a
+  cold stop ended, and a stopped cloud computer runs no control.
+- After a memory stop, the report that the runner sends after its next
+  accepted connection gives the services of the earlier run again.
 
 ## The Worker and the app
 

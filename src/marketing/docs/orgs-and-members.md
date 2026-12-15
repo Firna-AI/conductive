@@ -62,6 +62,17 @@ They stay after a reload and a restart, but not on other devices.
 When Conductive opens without a chosen org, it opens the last workspace that you opened.
 If its org is deleted, or you have no last workspace, it opens the first org in your list that is not deleted.
 
+## Open Settings
+
+**Settings** holds your account settings and the settings of the current org.
+On a computer, select **Settings** beside the org name, or your picture at the bottom of the org list.
+You can also press **⌘,** on a Mac or **Ctrl+,** on another computer.
+Settings opens over the page, with **Account** and the org's name on the left.
+Press **Escape** or select **Close** to go back to the page.
+
+On a phone, open the org switcher and select **Account**.
+Then select the setting that you want to change.
+
 ## Hide the workspace list
 
 On a computer, select **Hide the sidebar** beside **Settings** at the top of the workspace list.
@@ -111,9 +122,13 @@ Your usable personal login comes first unless an admin turns on **Use for every 
 Without a usable personal login, new sessions use the org login when available.
 You need no personal login when the org login serves you.
 Automation runs follow the same rule for their owner.
+A session that the merge queue starts follows it for the member who added the pull request.
 The org login stays when the admin who connected it leaves.
 
+The org's OpenAI API key pays for images if it is the default Codex login of the member whose message started the turn.
+
 - [Connect and manage an org login](/docs/agent-logins#use-an-org-login)
+- [See how image billing works](/docs/agent-logins#generate-images)
 
 ## Choose the org colour
 
@@ -133,7 +148,7 @@ An org that has no chosen colour shows blue.
 Only an admin can invite members.
 
 1. Open the org's **Settings**.
-2. Open **Members**.
+2. Select **Members** under the org's name.
 3. Enter the person's email under **Invite a member**.
 4. Select **Invite**.
 
@@ -149,7 +164,7 @@ The recipient can accept it later.
 
 ## Share access with an invite code
 
-Your **Account** page has an **Invite code** section.
+**General** under **Account** in **Settings** has an **Invite code** section.
 Use **Copy** to share its invite link while it has uses left.
 The section shows how many invites remain.
 
@@ -176,6 +191,7 @@ An org has two roles: **Admin** and **Member**.
 | Continue after a merge | All workspaces in the org | All workspaces in the org |
 | Change the repository of a workspace | All workspaces in the org | All workspaces in the org |
 | Merge from the pull request bar | With GitHub write access or more | With GitHub write access or more |
+| Add, remove, or re-order pull requests in the merge queue | With GitHub write access or more | With GitHub write access or more |
 | Mark a draft ready for review from the pull request bar | With GitHub write access or more | With GitHub write access or more |
 | Manage members and org settings, except secrets | Yes | Read-only |
 | Add a secret | Yes | Yes |
@@ -203,13 +219,16 @@ The workspace counts in **Members** leave out removed workspaces.
 Continue uses the GitHub account of the member who selects it for its branch fetch.
 That account needs read access to the repository.
 A repository change uses the GitHub account of the member who changes it in the same way, for the new repository.
-Merge uses the clicking member's GitHub account, and GitHub checks its branch rules.
+Selecting a merge action uses your GitHub account, including for a queued pull request.
+An automatic merge uses the GitHub account of the member who added the last pull request that the queue asks GitHub to merge.
+GitHub checks that the account has access and that the merge meets the branch rules.
 **Ready for review** also uses the clicking member's GitHub account.
 An org role does not add GitHub access.
 
 - [Continue after a merge](/docs/workspaces#continue-after-a-merge)
 - [Change the repository](/docs/workspaces#change-the-repository)
 - [Merge a pull request](/docs/pull-requests#merge-the-pull-request)
+- [Use the merge queue](/docs/pull-requests#merge-queue)
 
 To reassign a workspace, select its owner in the workspace header.
 Choose the member who will take responsibility for it.
@@ -221,7 +240,7 @@ It does not move an existing session to the new owner's agent login.
 Every member can see every workspace and chat in the org.
 Sessions share the files and branch of their workspace.
 Each session keeps its starter's personal login or the org login.
-The personal login's share setting controls whether other members can use it in that session.
+The personal login's share setting controls whose messages can use it for model requests in that session.
 Every member can send messages on a session's org login.
 
 Members with terminal access can read credentials available on the computer.
@@ -236,6 +255,7 @@ An admin can remove another member from **Members**.
 That member loses ordinary access to the org.
 Their workspaces stay in the org and move to the admin who removed them.
 This includes removed workspaces, although the member's workspace count leaves them out.
+Pull requests that the member added to the merge queue leave it.
 
 If you need to leave an active org, ask another admin to remove your membership.
 The last active admin must arrange another active admin or delete the org.
@@ -247,7 +267,7 @@ Use the security guide if you suspect a credential was exposed.
 
 Only an admin can delete the org.
 
-1. Open **General** in the org's **Settings**.
+1. Open **General** under the org's name in **Settings**.
 2. Select **Delete org**.
 3. Read the deletion date and consequences.
 4. Type the org's name to confirm.
@@ -260,8 +280,8 @@ Admins can restore it for seven days before deletion completes.
 
 To restore a deleted org:
 
-1. Open your **Account** settings.
-2. Find the org under **Deleted orgs** on the **General** tab.
+1. Open **Settings**.
+2. Find the org under **Deleted orgs** in **General** under **Account**.
 3. Select **Restore** beside the org.
 
 The org returns to the org list.

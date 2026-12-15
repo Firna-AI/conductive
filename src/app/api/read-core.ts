@@ -231,13 +231,15 @@ export function readDefaultLogins(
 
 /**
  * The account of the person signed in, with the default logins of each org
- * of the person, as `readDefaultLogins` says.
+ * of the person, as `readDefaultLogins` says. An older reply without
+ * `mergeQueueChoice` reads as no saved merge queue model.
  */
 export function readAccount(value: unknown): AccountResponse {
   const account = record(value, 'account')
   return {
     user: nested(account, 'user', readUser),
     defaultChoice: nested(account, 'defaultChoice', readChoice),
+    mergeQueueChoice: maybeNested(account, 'mergeQueueChoice', readChoice),
     favourites:
       account.favourites === undefined
         ? []

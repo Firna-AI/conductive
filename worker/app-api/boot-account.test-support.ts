@@ -6,6 +6,7 @@ import {
   type AgentLoginStatus,
   type SaveAgentLoginRequest,
   type SetDefaultModelRequest,
+  type SetMergeQueueModelRequest,
   type SetNewWorkspaceViewRequest,
 } from '../../src/shared/account'
 import { GET_STARTED_PATH } from '../../src/shared/onboarding'
@@ -84,6 +85,7 @@ export function isolationAccountStates(
   const empty: AccountState = {
     operator: false,
     defaultChoice: choice,
+    mergeQueueChoice: null,
     favourites: [choice],
     newWorkspaceView: 'dialog',
     shortcuts: { mac: [], other: [] },
@@ -94,6 +96,7 @@ export function isolationAccountStates(
   const firstConnected: AccountState = {
     operator: false,
     defaultChoice: choice,
+    mergeQueueChoice: null,
     favourites: [choice],
     newWorkspaceView: 'dialog',
     shortcuts: { mac: [], other: [] },
@@ -104,10 +107,12 @@ export function isolationAccountStates(
   const firstSaved: AccountState = {
     ...firstConnected,
     defaultChoice: otherChoice,
+    mergeQueueChoice: choice,
   }
   const otherConnected: AccountState = {
     operator: false,
     defaultChoice: choice,
+    mergeQueueChoice: null,
     favourites: [choice],
     newWorkspaceView: 'dialog',
     shortcuts: { mac: [], other: [] },
@@ -181,6 +186,7 @@ export async function putAccountValue(
   body:
     | SaveAgentLoginRequest
     | SetDefaultModelRequest
+    | SetMergeQueueModelRequest
     | SetNewWorkspaceViewRequest
     | SaveShortcutsRequest,
 ): Promise<void> {

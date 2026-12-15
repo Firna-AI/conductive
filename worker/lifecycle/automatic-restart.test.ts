@@ -246,11 +246,13 @@ it('stops the computer of a suspended owner without restarting its software', as
 it('leaves the computer with Continue while its job is pending', async () => {
   const f = await automaticRestartFixture(fixtureForTest())
   await f.send()
-  await f.reserveContinue()
+  const processId = await f.reserveContinue()
   await f.tick(180_000)
   expect(await f.actor.storage.get(CONTINUE_JOB_KEY)).toMatchObject({
-    phase: 'check',
+    phase: 'fetch',
+    processId,
   })
+  expect(f.fixture.boat.statusRequests.at(-1)?.processId).toBe(processId)
   expect(f.commands()).toEqual([])
 })
 

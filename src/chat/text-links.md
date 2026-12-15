@@ -37,8 +37,11 @@ which shows its Markdown as typed.
   others.
 - `webLink` checks an address and gives its kind: an app page, a local
   server with its port, or another web page. The caller supplies the app
-  origin and a page check built on `parseRoute`. `appAddress` joins the
-  raw path segments with one slash, then adds the query and hash.
+  origin and `appPage`, which gives the page of the app that an address
+  at the app origin opens. The workspace screen gives `appPageOf` of
+  `src/shell/workspace/app-page.ts`: a page of `parseRoute`, or the
+  Preview tool page of the launch address of a preview. `appAddress` joins
+  the raw path segments with one slash, then adds the query and hash.
 - A bare address shows as the text has it, also in its case, as
   [Bare addresses and Markdown links](../../docs/protocol/chat-links.md#bare-addresses-and-markdown-links)
   says. `bareAddressAt` gives the address as typed, and its link shows
@@ -142,14 +145,14 @@ text. These parts read and draw them:
   holds no link.
 - `AnswerText` and `useChatParts` take the `linkOf` of `useTextLinks`, from
   `src/shell/ui/text-links.tsx`, as the `web` reader. The workspace screen
-  gives that module the app origin, the page check, and the port previews
+  gives that module the app origin, the app page reader, and the port previews
   of the workspace, as
   [The chat of the workspace](../shell/workspace/screen-parts.md#the-chat-of-the-workspace)
   says. Without them, as on the development page, each link opens a new
   tab. Where no server runs, such as in a read-only workspace, a local
   address stays text, so a Markdown link to it shows as typed.
 - `ChatWebLink`, `WebLinkText`, and `CodeText` in `links/WebLinkText.tsx`
-  draw the links with the mockups' `TextLink` and the `opener` of
+  draw the links with the shared `TextLink` and the `opener` of
   `useTextLinks`. A link of the app is an `AppLink` of
   `src/shell/ui/AppLink.tsx`: a plain click opens its page in the same
   window, and replaces the address when that page already shows. A local
@@ -187,7 +190,7 @@ text. These parts read and draw them:
   says. The chip opens the page that the router read, with its tab path,
   query, and hash. `LinkChip` in `links/LinkedText.tsx` draws it.
 - A link whose path names a session that the reader knows shows as the
-  session chip of the mockups instead: `useLinkedSession` in
+  shared session chip instead: `useLinkedSession` in
   `links/session-links.ts` finds a live session of the chat's workspace,
   or a session from the one read of another workspace for the load of the
   chat. Its mark follows the workspace list, as a workspace chip does.

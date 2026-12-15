@@ -1,14 +1,17 @@
 import { memo, useContext, type ReactNode } from 'react'
 import { Spinner } from '@firna/ui/spinner'
 import { useSharedUiTheme } from '@firna/ui/theme'
+import type { SessionWatchWaiting } from '../../shared/generated/SessionWatchWaiting'
 import type { ToolCall } from '../../shared/generated/ToolCall'
-import styles from '../../../docs/mockups/src/components/chat/ChatItemView.module.css'
+import styles from '../../ui/components/chat/ChatItemView.module.css'
+import { WaitingLine } from '../../ui/components/chat/WaitingLine'
 import { formatDuration } from '../../shared/transcript/duration'
 import type { WorkStep } from '../../shared/transcript/transcript-entries'
 import { turnCopy, type ChatReaders } from '../../shared/transcript/turn-words'
+import { SessionLinkText } from '../links/LinkedText'
 import type { PendingMessage } from '../state/chat-snapshot'
 import { ChatClock, useNow } from '../ui/clock'
-import { rowKeyAttribute } from './chat-place'
+import { itemRowKey, rowKeyAttribute } from './chat-place'
 import local from './chat.module.css'
 import { sameData } from './same-data'
 import { ToolGroup } from './ToolGroup'
@@ -90,7 +93,7 @@ export const ItemRow = memo(function ItemRow(props: {
   live?: boolean
 }) {
   return (
-    <Row id={`item:${props.item.id}`}>
+    <Row id={itemRowKey(props.item.id)}>
       <ItemView
         actions={props.actions}
         item={props.item}
@@ -109,7 +112,7 @@ export const TurnEndRow = memo(function TurnEndRow(props: {
 }) {
   const { item, facts } = props
   return (
-    <Row id={`item:${item.id}`}>
+    <Row id={itemRowKey(item.id)}>
       <TurnEnd
         durationMs={item.durationMs}
         endReason={facts.endReason}
@@ -129,7 +132,7 @@ export const StopRow = memo(function StopRow(props: {
   facts: StopFacts
 }) {
   return (
-    <Row id={`item:${props.item.id}`}>
+    <Row id={itemRowKey(props.item.id)}>
       <StoppedLine facts={props.facts} />
     </Row>
   )
@@ -142,6 +145,30 @@ export const PendingRow = memo(function PendingRow(props: {
   return (
     <Row id={`pending:${props.message.id}`}>
       <UserBubble message={props.message} />
+    </Row>
+  )
+}, sameData)
+
+/**
+ * The line of a watch of the session that waits, with the chip of the
+ * watched session, as the wake line that takes its place at the wake shows
+ * that chip. It is live state of the session record, not an item of the
+ * transcript, so it never folds and a copy holds no text for it.
+ */
+export const WaitingRow = memo(function WaitingRow(props: {
+  watch: SessionWatchWaiting
+}) {
+  const { watch } = props
+  return (
+    <Row id={`waiting:${watch.watchId}`}>
+      <WaitingLine
+        session={
+          <SessionLinkText
+            sessionId={watch.watchedSession.id}
+            workspaceId={watch.watchedWorkspaceId}
+          />
+        }
+      />
     </Row>
   )
 }, sameData)

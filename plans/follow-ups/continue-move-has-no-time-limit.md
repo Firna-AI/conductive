@@ -1,0 +1,32 @@
+# The Continue move has no time limit
+
+- **Severity:** High. **Effort:** Large. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-02, from the check of review finding 1 on branch `calummoore/branch-continue-time-xna3`, a problem outside its scope.
+- **Location:** `baseReferenceCommands` (line 72) and `baseChangeInstallCommand` (line 122) in `worker/lifecycle/base-change-commands.ts`, `advanceContinueCommand` and `switchedBranch` in `worker/lifecycle/continue-progress.ts` (lines 227 to 232, 250 to 263, and 292), `continueBranchCommand` in `worker/lifecycle/continue-commands.ts` line 56, the retry in `worker/lifecycle/continue.ts` lines 214 to 226, and `worker/lifecycle/continue-failures.md` lines 39 to 48 and 74.
+- **Reason:** the move has no time limit on `main` too, and a limit adds a new failure of Continue and a new requirement, which the user decides.
+
+- **Source:** Review. **Category:** Security.
+- **Terms:**
+  - **Move:** the second detached command of Continue, after the local-work check and the fetch. It imports the staged objects into the working repository and checks out the new branch, with Git running in the working repository and no member token.
+  - **Reservation:** the stored Continue job. While it exists, Archive, Restart, software restart, and repository changes refuse as busy (`worker/lifecycle/workspace-jobs.ts` line 57, `worker/lifecycle/software-restart.ts` line 72, `worker/lifecycle/repository-change-admission.ts` line 62), and turns wait in the chat queue.
+- **Background:**
+  - Continue starts the move as a detached command and polls it until it ends. Neither provider gives detached commands a time limit: Boat sends `detached: true` with no timeout (`worker/sandbox/boat.ts` line 233, `worker/sandbox/README.md` line 29), and E2B gives none (`worker/sandbox/e2b/README.md` line 99). Waiting commands get 600 seconds on both (`boat.ts` line 221, `e2b/README.md` line 98). The job has no deadline of its own.
+  - Git reads the config, objects, and index of the working repository during the move. Agent code can change these files.
+  - A check with Git 2.43.0 showed that `git symbolic-ref` blocks on a FIFO named in a config `include.path`. A FIFO in the object store blocks object reads in the same way. The test `worker/lifecycle/continue-fetch-native.test.ts` lines 81 to 98 puts a FIFO at `.git/objects/info/alternates`, and the fixture `worker/lifecycle/continue-native.test-support.ts` lines 210 to 248 has `workingPipe`, `watchConfigReads`, and `move`, which a test of a blocked move can use.
+  - After a failed or lost move, Continue runs `switchedBranch`, which runs `git symbolic-ref --short HEAD` in the same repository. The same FIFO blocks it until its 600-second limit, `switchedBranch` throws, and the step retries every second, as `worker/lifecycle/continue-failures.md` lines 39 to 48 say.
+  - Only a member or org suspension and a lifecycle stop cancel the job (`worker/workspace.ts` lines 139 and 293). A cancelled move still settles its command, so the retries go on. A member cannot cancel it.
+  - The faster Continue change bounds only the object reuse of the fetch: one 120-second limit over the whole reuse attempt, with a fallback to the full fetch (`base-change-commands.ts` lines 56 to 66, commits `e6a83539c` and `4679898b5`).
+- **Problem:** When a file of the working repository blocks a Git read during the move, the move never ends, and the branch read after it blocks too. Continue then holds its reservation with no end, also after the cloud computer stops.
+- **Impact if no action:** Agent code, by accident or on purpose, can hold a workspace in "Continuing" with no end. Archive, Restart, repository changes, and new turns stay blocked, and no member action ends it.
+- **Root question:** How does Continue end when a command in the cloud computer never ends?
+- **Options:**
+  - **A.** Put a `timeout` of 5 minutes around the move command and around the branch read in the sandbox. A timed-out move ends Continue with `workspace_continue_failed` and a new stop cause. Risk: a timeout after the checkout leaves HEAD on the new branch before the metadata write (`base-change-commands.ts` lines 139 to 145), so the branch read must still decide which branch the workspace is on, or the rule "no new branch publishes with an old base" of `continue-failures.md` lines 47 to 48 breaks. Effort: Medium.
+  - **B.** Add a Worker deadline for each Continue command, counted from `commandStartedAt`, and an end rule after the move, as the repository change has (`AFTER_MOVE_LIMIT_MS`, 10 minutes, in `worker/lifecycle/repository-change-end.ts` line 16). After it, close the scope and end Continue with a failure that the user can retry. Neither provider can stop a command (`worker/sandbox/provider.ts` lines 103 to 137 has no stop, and `worker/lifecycle/command-journal.sh` uses `kill -0` only to check a process), so a stop is new work. The same base rule applies as in A. Effort: Large.
+  - **C.** Change nothing. Only a changed working repository causes the hold. Effort: Small.
+- **Left out:** A check of the files before the move, because a file can change after the check and before Git opens it.
+- **Wider fix:** B, because it bounds every Continue command, also future ones, and code in the sandbox cannot stop the Worker clock.
+- **Previous examples:** Commits `e6a83539c` and `4679898b5` bounded the object reuse of the fetch for the same class. The repository change already has a 10-minute end rule after its move.
+- **Related:** `plans/follow-ups/shared-branch-move-job.md`: same gap, Continue has no end rule after the move, and its option A adds one for both jobs. `plans/follow-ups/continue-stop-cause-copy.md`: options A and B add a stop cause, and that item decides the words of each stop cause. `plans/follow-ups/workspace-journal-supervisor.md`: its option B gives each journal one local owner, where a command stop would live.
+- **Recommendation:** B. It ends every stall from outside the sandbox and matches the rule that the repository change already has.
+- **Action:** ask the user, because each limit adds a new failure of Continue and a new time rule that `docs/protocol/continue.md` does not have yet.

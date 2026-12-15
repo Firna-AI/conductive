@@ -10,7 +10,7 @@
 - **Category:** Security.
 - **Terms:**
   - **Label:** the text that a screen shows for a path or a branch name. It hides each exact copy of a secret value, as `docs/protocol/tokens-and-secrets.md` says.
-  - **Running secrets:** the values of the secret env vars of the org that the cloud computer of a workspace got at its last start. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads them.
+  - **Running secrets:** the values of the secret env vars of the org that the cloud computer of a workspace got at each start since its last cold boot. A program that kept running through a memory stop can still print an older value. `runningOutputSecrets` in `worker/lifecycle/output-secrets.ts` reads them.
   - **Start step:** a progress line that a new workspace shows while its cloud computer starts, such as "Fetching develop of storefront".
 - **Background:**
   - `creationFetchLabel` gives the text of the fetch step: "Fetching <branch> of <repository>". On `main`, the branch is the base branch of a run of an automation. This branch adds the start branch of a create from another branch.
@@ -29,5 +29,6 @@
 - **Related:**
   - `plans/follow-ups/new-workspace-branch-names-unmasked.md`: New workspace names the same branch before the create, also without a label.
   - `plans/follow-ups/fetch-step-names-its-branch.md`: its option B names a branch in each fetch step, so this fix should come first.
+  - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md`: a shared fix. Its option B gives each screen label of a workspace one filter reader with the running secrets and each value that a run with secrets used. Label the start steps with that reader too.
 - **Recommendation:** B. It covers every step text in one place.
 - **Action:** fix after merge, apply B, because the same gap is on `main` for the runs of automations, and one change to the shared publication covers both.

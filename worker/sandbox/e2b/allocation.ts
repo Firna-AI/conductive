@@ -19,6 +19,7 @@ import { readAccess, sandboxMatch } from './parsers'
 import { readSnapshotRecord } from './snapshot-data'
 import { saveTrafficToken, trafficToken } from './traffic-tokens'
 import { getSandbox } from './lifecycle'
+import { recoverMachineIdentity } from '../machine/recovery'
 
 async function recoverCreate(
   context: E2bContext,
@@ -32,43 +33,54 @@ async function recoverCreate(
   if (!row) return invalidResponse()
   if (row.state === 'rejected' && preflightRefusal(row.rejectionStatus))
     return replayRejection(row)
-  if (row.state === 'deleted') throw new ProviderError('not_found', 404)
   const metadata = new URLSearchParams({
     conductive_account: context.accountId,
     conductive_request: input.idempotencyKey,
   })
-  const id =
-    row.sandboxId ??
-    (await inventoryMatch(
-      context.control,
-      'listSandboxes',
-      new URLSearchParams({
-        metadata: metadata.toString(),
-        state: 'running,paused',
-      }),
-      (value) => sandboxMatch(value, input.idempotencyKey, context.accountId),
-    ))
-  if (!id) return pendingOperation()
-  const sandbox = await getSandbox(context, id)
-  if (sandbox.state !== 'ready') {
-    await context.db.batch([
-      completeCreateStatement(
-        context.db,
-        context.accountId,
-        input.idempotencyKey,
-        id,
-      ),
-    ])
-    return sandbox
-  }
-  if (row.state === 'ready' && (await trafficToken(context, id))) return sandbox
-  const reply = await context.control.request(
-    { operation: 'connect', sandboxId: id },
-    { body: { timeout: input.ttlSeconds, memory: false } },
+  return recoverMachineIdentity(
+    { state: row.state, machineId: row.sandboxId },
+    {
+      findMachine: () =>
+        inventoryMatch(
+          context.control,
+          'listSandboxes',
+          new URLSearchParams({
+            metadata: metadata.toString(),
+            state: 'running,paused',
+          }),
+          (value) =>
+            sandboxMatch(value, input.idempotencyKey, context.accountId),
+        ),
+      getMachine: (id) => getSandbox(context, id),
+      completeMachine: async (id) => {
+        await context.db.batch([
+          completeCreateStatement(
+            context.db,
+            context.accountId,
+            input.idempotencyKey,
+            id,
+          ),
+        ])
+      },
+      recoverReadyMachine: async (sandbox) => {
+        const id = sandbox.id
+        if (row.state === 'ready' && (await trafficToken(context, id)))
+          return sandbox
+        const reply = await context.control.request(
+          { operation: 'connect', sandboxId: id },
+          { body: { timeout: input.ttlSeconds, memory: false } },
+        )
+        const access = readAccess(reply.value, id)
+        await saveTrafficToken(
+          context,
+          id,
+          access.trafficToken,
+          input.idempotencyKey,
+        )
+        return { id, state: 'ready' }
+      },
+    },
   )
-  const access = readAccess(reply.value, id)
-  await saveTrafficToken(context, id, access.trafficToken, input.idempotencyKey)
-  return { id, state: 'ready' }
 }
 
 export async function createSandbox(
@@ -106,7 +118,8 @@ export async function createSandbox(
           templateID: template,
           timeout: input.ttlSeconds,
           autoPause: true,
-          autoPauseMemory: false,
+          // The backstop pause keeps memory, as the idle stop does.
+          autoPauseMemory: true,
           autoResume: { enabled: false },
           network: { allowPublicTraffic: false },
           metadata: {

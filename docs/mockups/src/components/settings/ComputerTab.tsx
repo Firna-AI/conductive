@@ -8,12 +8,14 @@ import { buildOf } from './BuildHistory'
 import { scriptSection } from '../../entries/components/settings/EnvironmentSections.mockup'
 import { envVarsSection } from '../../entries/components/settings/EnvVarsSection.mockup'
 import type { EnvVarForm } from './EnvVarsSection'
-import type { ReadOnlyCause } from './OrgSections'
-import type { SkillsLookup } from './skillsCopy'
+import type { ReadOnlyCause } from '../../../../../src/ui/components/settings/readOnlyCause'
+import type { SkillsLookup } from '../../../../../src/ui/components/settings/skillsCopy'
 import { skillsSection } from '../../entries/components/settings/SkillsSection.mockup'
+import type { SkillsRules } from './skillsRules'
 import type { SkillsTrust } from './SkillsTrust'
 import { tabIntro } from '../../entries/components/settings/TabIntro.mockup'
 import { defined } from '../../defined'
+import { startupScriptNote } from '../../../../../src/ui/components/settings/envVarCopy'
 
 /**
  * The cloud computer of an org: its builds, its scripts, its env vars, and
@@ -83,7 +85,7 @@ function changedNotice(props: {
 /**
  * The cloud computer as the data of a Mokly part: each build without the
  * saved message of a failed build, because the data of a build holds only
- * its time, its result, and its length.
+ * its time, its result, its length, and the free storage of a good build.
  */
 export function computerData(computer: OrgComputer): OrgComputer {
   const { lastGood, ...rest } = computer
@@ -105,10 +107,10 @@ function buildsOf(computer: OrgComputer): OrgBuilds {
  * skills repository. `readOnly` shows them without edit fields and
  * actions, for a member who is not an admin (decision 57), and for
  * everyone in a suspended org. `envForm` opens a form of the env vars.
- * `skillsDraft` is the unsaved text of the Skills field, and `skillsTrust`
- * the trust choice of the repository that the section names.
- * `repositoryNotice` shows the repository changes that the computer does
- * not hold yet, under the intro.
+ * `skillsDraft` is the unsaved text of the Skills field, `skillsRules` the
+ * rules file, and `skillsTrust` the trust choice of the repository that the
+ * section names. `repositoryNotice` shows the repository changes that the
+ * computer does not hold yet, under the intro.
  */
 export function ComputerTab(props: {
   org: string
@@ -120,6 +122,8 @@ export function ComputerTab(props: {
   envForm?: EnvVarForm
   /** The text of the Skills field, when an admin changed it and has not saved. */
   skillsDraft?: string
+  /** The rules file, while the Skills section names a repository. */
+  skillsRules?: SkillsRules
   /** The trust choice, while the Skills section names a repository. */
   skillsTrust?: SkillsTrust
   /** The repository notice, while a repository change waits for a build. */
@@ -163,7 +167,7 @@ export function ComputerTab(props: {
         })}
       />
       <scriptSection.Component
-        description="Runs in the cloud computer of each workspace, at each start and resume."
+        description={startupScriptNote}
         moklyInstance="startup-script"
         readOnly={readOnly}
         script={computer.startupScript}
@@ -183,6 +187,7 @@ export function ComputerTab(props: {
           lookup: computer.skillsLookup,
           readOnly: props.readOnly,
           repository: computer.skillsRepository,
+          rules: props.skillsRules,
           trust: props.skillsTrust,
         })}
       />

@@ -1,4 +1,4 @@
-import { repositoryFailure } from '../../docs/mockups/src/components/workspace/repositoryMoveCopy'
+import { repositoryFailure } from '../../src/ui/components/workspace/repositoryMoveCopy'
 import { HttpError } from '../http'
 import type { RepositoryChangeJob } from './repository-change-types'
 
@@ -12,7 +12,7 @@ export function softwareOutdated(): HttpError {
   return new HttpError(
     409,
     'workspace_software_outdated',
-    'Restart the software, then try again.',
+    'Restart the cloud computer, then try again.',
   )
 }
 

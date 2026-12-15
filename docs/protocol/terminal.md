@@ -131,19 +131,21 @@ terminals at `app/tools` and its child pages.
 - Reason: a + there would open a copy of the first shell. A row with one
   tab, no close button, and no + gives the user nothing.
 - This lasts until the terminal service of a newer release starts, at a
-  later start of the sandbox or at a restart of the software (terminal
-  tabs decision 6 B). [Restart the software](restart-the-software.md)
-  gives each kind of restart that restarts the terminal service. An
-  automatic software update brings that release. An install while the
-  workspace is idle does not restart the terminal service, as
-  [Installs at idle](sandbox-software.md#installs-at-idle) says.
-- After a restart of the software, the Terminal tool shows the row of
-  terminal tabs with no reload when the new terminal service opens several
-  shells.
+  later cold boot of the sandbox or at a restart of the software (terminal
+  tabs decision 6 B). A [Restart](restart-the-software.md#restart) in the
+  workspace header is such a cold boot. The
+  [automatic restart](restart-the-software.md#automatic-restart) restarts
+  the terminal service. An automatic software update brings that release.
+  An install while the workspace is idle does not restart the terminal
+  service, as [Installs at idle](sandbox-software.md#installs-at-idle)
+  says.
+- After a Restart or an automatic restart, the Terminal tool shows the row
+  of terminal tabs with no reload when the new terminal service opens
+  several shells.
 - Reason: Restart is the control that a member presses to apply new
-  software, and it keeps every shell. Terminal tabs only at a later start
-  were rejected, because a member of a workspace that stays on then waits
-  for a stop and a resume.
+  software. The automatic restart keeps every shell. Terminal tabs only at
+  a later start were rejected, because a member of a workspace that stays
+  on then waits for a stop and a resume.
 - A restart of the terminal service alone, which the Worker starts by
   itself while no terminal is connected, was rejected. It needs a new
   privileged command, a block of new connections, and a notice to the

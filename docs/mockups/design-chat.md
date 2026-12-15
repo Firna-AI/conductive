@@ -24,10 +24,10 @@ Preferences.
   agent works. The spinner keeps the icon's size and stays visible on
   background tabs and while the user drags a tab. An idle tab shows the
   chat icon.
-- `DraftFileChip` in `src/components/chat/` draws each attached file of a
-  draft as a chip at its place in the text of the message box. It is one
-  unit of the text, as a file chip is, with the size of a file chip, from
-  decisions 262 and 263.
+- `DraftFileChip` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
+  draws each attached file of a draft as a chip at its place in the text
+  of the message box. It is one unit of the text, as a file chip is, with
+  the size of a file chip, from decisions 262 and 263.
   - Its icon cell shows the kind of the file, or its upload: a ring with the
     share of the file that the browser sent, such as "64%". Before the first
     measurement, the spinner of a working agent and "Uploading" show, so no
@@ -68,29 +68,39 @@ Preferences.
   the place of its mention: the icon of its kind, its name, and its size in
   a muted colour. A sent message holds `@` and the copy path of each file,
   and the chip finds its file by that path. A press opens the copy in the
-  temporary tab, as `app/attachments/open` shows. The chip of a message that
+  temporary tab, as `app/attachments/open` shows. While the cloud computer
+  does not run, a press on the chip of a picture file opens its stored
+  picture with no resume, as `app/attachments/stored-copy` shows, also in
+  an archived workspace. There each other chip opens nothing, and after
+  the workspace leaves the list every chip opens nothing. The chip takes
+  its press from `chipPress` of the app. The message
+  shows no picture of the file. The chip of a message that
   waits for the cloud computer opens nothing. `SentFiles` lists the files
   that the text does not show under the message, at the right, with
   `AttachmentChips.module.css` and `AttachmentStates.module.css`.
 - A later try of a sent message uses the copies of its files in the cloud
-  computer, because the app deletes its stored copy of each file once the
+  computer, because the app deletes its upload of each file once the
   cloud computer has it. When a copy is no longer there, the turn fails
   with the notice of a failed turn: "This turn stopped", the cause, and
   Try again. The cause names each file that is gone, and asks to attach it
   again in a new message, as `app/attachments/missing` shows. Only the
   newest failed turn of a session offers Try again. The `older` mark of an
   `error` item in `conversations.ts` draws an older failed turn without it.
-- Both chips of an attached file take no fixtures, so the app can use them.
+- The app uses both chips of an attached file too, so they live in
+  [`src/ui/components/chat/`](../../src/ui/components/chat/).
   The New workspace page and dialog use the same chips before the
   workspace exists, as `app/new-workspace/files` and
   `app/new-workspace/dialog/files` show. In the dialog, the notice of a
   file over 1 GB sits with its other notices, under the message.
-- `ImageView` in `src/components/files/` draws the picture of a PNG, JPEG,
-  GIF, or WebP file in its tab, from decision 265 B. The picture keeps its
+- `ImageView` in [`src/ui/components/files/`](../../src/ui/components/files/)
+  draws the picture of a picture file in its tab, from decision 265 B and
+  SVG decision 1 A. The picture keeps its
   proportions, in the middle of the tab, at its own size or smaller, so
-  that it fits the width and the height of the tab. The header keeps
-  Download, and Copy is off. An image that the browser cannot draw shows
-  "Download this file to open it", as `app/files/image/cannot-draw` shows.
+  that it fits the width and the height of the tab.
+  [Pictures in file tabs](../protocol/file-pictures.md) gives the actions
+  of the header and the state of a picture that the browser cannot draw.
+  `app/files/image/cannot-draw` shows that state for a PNG file, and
+  `app/files/image/svg` with its variants shows an SVG drawing.
 - [The Markdown of replies](design-markdown.md) gives `MarkdownTable`,
   `MarkdownHeadings.module.css`, and `MarkdownProse.module.css`. They give
   the tables, the headings, the quotes, the rules, the emphasis, and the
@@ -134,9 +144,23 @@ Preferences.
   - The `fold` state of the workspace opens the folds, and `open-message`
     also opens the last message line of each. A view runs no script, so a
     chat with open folds starts at its top.
+- A call that runs a sub-agent, such as a call of the `Agent` tool, has a
+  muted progress line under it: the current step, the count of steps, and
+  a clock, such as "Reading src/app.ts · 14 steps · 12m 3s". Once the
+  sub-agent ends, the line keeps the count and the duration. The shared
+  `ProgressLine` in
+  [`src/ui/components/chat/`](../../src/ui/components/chat/ProgressLine.tsx)
+  draws it, with `ToolProgress.module.css`. A short target of a call, such
+  as `Agent`, stays whole beside a long detail: the shared `CallTarget`
+  keeps the width of its first 16 characters. A
+  background command stays "Running" with a spinner until it ends. The
+  line of a folded run shows a spinner while a call in it runs. An open
+  run hides that spinner, because the call shows its own. The
+  `app/chat/sub-agents` page shows each state.
 - Data that the chat does not have shows in plain words, from decision 76.
-  `lostCopy.ts` in `src/components/chat/` holds the words. A tool call whose
-  output the runner shortened shows the size that it left out, such as "1.2 MB left out", and
+  `lostCopy.ts` in [`src/ui/components/chat/`](../../src/ui/components/chat/)
+  holds the words. A tool call whose output the runner shortened shows the
+  size that it left out, such as "1.2 MB left out", and
   the line of its fold shows the total. A turn with more than 200 files ends its
   list with plain text, such as "47 more files". A stopped turn shows no
   file list, so its line ends with the count, such as
@@ -159,9 +183,12 @@ the lists of `@` and `/`.
 ## Explain
 
 `app/chat/explain` draws the parts of Explain. They live in
-`src/components/explain/` and take no fixtures, so the app can use them
-too. `explainCopy.ts` beside them holds their words. The docs call the
-panel by the mark a popover, because "preview" names port previews.
+`src/components/explain/`. The app uses `MarkGlyph`, the words in
+`explainCopy.ts`, and the styles of `MarkedText`, `ExplainButton`,
+`ExplainPopover`, and `FollowUpField` too. These files live in
+[`src/ui/components/explain/`](../../src/ui/components/explain/). The
+docs call the panel by the mark a popover, because "preview" names port
+previews.
 
 - `MarkedText` draws a text of a message with the marks of its
   explanations and the selection of the member. `ChatMarks` gives the chat
@@ -211,15 +238,44 @@ panel by the mark a popover, because "preview" names port previews.
   leaves out the written prompt, which still starts the first turn, so the
   work of that turn folds. While the cloud computer starts, the steps of
   the start show in place of the turn.
-  - On a computer the popover is a panel 400 px wide by its mark, over the
-    app frame. It keeps to the anchor of the open mark through CSS anchor
+  - On a computer the popover is a panel by its mark, over the app frame.
+    It keeps to the anchor of the open mark through CSS anchor
     positioning. It opens below the mark, from the start of the mark, and
     above the mark when the frame has more room there, so it never covers
-    the marked text. Its highest height is 420 px, or the room on its side
-    of the mark less its 6 px margins. Its chat scrolls inside it, and its
-    newest line stays in view. It has the full hairline outline of a card
-    and the shadow of a menu. No dim lies over the app, because the parent
-    chat stays live around it.
+    the marked text. By default it is 400 px wide and at most 420 px high.
+    The room on its side of the mark, less its 6 px margins, also caps its
+    height. Its chat scrolls inside it. While a turn runs, its newest line
+    stays in view. When the turn has ended, the chat shows the top of the
+    answer, so the screens of an ended turn start at the top of the chat.
+    It has the full hairline outline of a card and the shadow of a menu.
+    No dim lies over the app, because the parent chat stays live around
+    it.
+  - `PopoverResize` draws the handles on the free edges of the panel, the
+    edges away from its mark: the edge above or below the chat, the edge
+    at its side, and the corner between them. A drag of a handle changes
+    the size of the panel: the width from 320 px to 720 px, and the
+    highest height from 200 px to 960 px. The browser keeps one size for
+    all popovers. From the first move of its height, by the edge above or
+    below the chat or by the corner, until the popover closes, the panel
+    keeps the moved height. A move starts from the size that shows, and
+    the room by the mark stops a move of the height. Each
+    edge handle is a separator in the order of Tab, after the follow-up
+    field. Its name is "Resize the height of the panel" or "Resize the
+    width of the panel". Up and Down move the height handle, and Left and
+    Right move the width handle. Shift takes a larger step, and Home and
+    End go to the ends of the range. The corner takes only the pointer.
+  - A handle lies inside the card, because the card cuts off what passes
+    its edge, and the pointer over it shows the resize cursor of its edge.
+    At rest it draws nothing. On hover, on focus, and while a drag runs,
+    it draws a hairline on its edge and a grip in its middle, as the
+    column handles do. Neither takes the accent, because they lie on the
+    edge of a card. The hairline takes the strong neutral border colour.
+    The grip takes the muted ink, so a handle with the focus stands out
+    from the card. The grip of an edge is a pill on the hairline, as the
+    handle of a sheet, and the grip of the corner follows the round corner
+    of the card. The panel of a computer below its mark has handles on its
+    bottom edge, its right edge, and their corner, as
+    `app/chat/explain/popover/resized` shows.
   - On a phone the popover is a sheet at half the height of the screen,
     with no dim, so the marked text stays in view above it. A drag of its
     handle takes it to full height, where it stops under the tab row.

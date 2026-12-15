@@ -22,7 +22,7 @@ export const switchOrgAccount = defineUseCase({
       screenPath: 'app/operator/org/switch-build',
       title: 'The switch build runs',
       description:
-        'Hexwave stays on boat until the build succeeds. Only this page shows the build, and members see no sign of it.',
+        'Hexwave stays on boat until the build succeeds. Members of Hexwave see the build on their Cloud computer tab, as any build.',
     },
     {
       screenPath: 'app/operator/org/switched',

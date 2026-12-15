@@ -22,7 +22,10 @@ export async function stopRetention(
           ...state,
           stopRequestedAt: context.dependencies.now(),
         })
-      if (providerState((await provider.stop(sandboxId)).state) !== 'stopped')
+      if (
+        providerState((await provider.stop(sandboxId, 'cold')).state) !==
+        'stopped'
+      )
         return { done: false, error }
     }
     await revokeWorkspacePreviews(

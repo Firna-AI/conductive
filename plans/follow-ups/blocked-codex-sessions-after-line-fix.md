@@ -9,7 +9,7 @@
 - **Terms:**
   - **SDK helper:** the Node program in each cloud computer that starts the Claude and Codex programs for the agent runner, in `runner/sdk-helper/`.
   - **Codex thread:** the saved conversation of a Codex session. Each new turn of the session resumes it.
-  - **Restart:** the action in the menu of the state in the workspace header. It downloads the newest release and restarts the agent runner. It ends each turn that still runs, as `docs/protocol/restart-the-software.md` says.
+  - **Restart:** the action in the menu of the state in the workspace header. It downloads the newest release, stops the whole cloud computer cold, and starts it again with the files and the chat. It ends each turn and each program that still runs, as `docs/protocol/restart-the-software.md` says.
 - **Background:**
   - Before commit `a1465dac8`, the SDK helper read the output of the Codex App Server with `node:readline`. `readline` also ends a line at U+2028 and U+2029. Codex writes both characters raw inside JSON strings.
   - A Codex message with one of these characters split into pieces that are not JSON. The helper then stopped Codex, and the turn failed with "The agent process ended."
@@ -22,7 +22,7 @@
     - The workspace "mokly sidecar bundle hot path", `g3rQA6Km_OA7Z7uxf9gjw17gZGPBxrnLy6rJEanlgtE`, failed the same way on 17 November 2026. It is archived, so it needs no check.
   - The cloud computer of "agent process ended (mokly)" keeps copies from the investigation. `/home/user/agent-stopped-evidence/` holds two Codex thread files with raw U+2028. `/home/user/code/remote-code/.context/boat/` holds the Codex logs and the runner state of "mokly bundle hot path 2". Both hold session text of the Mokly org.
 - **Task:**
-  1. After the deploy of commit `a1465dac8`, open "mokly bundle hot path 2". When its cloud computer did not install the newer release yet, press Restart. Restart ends the turns that still run.
+  1. After the deploy of commit `a1465dac8`, open "mokly bundle hot path 2". When its cloud computer did not install the newer release yet, press Restart. Restart ends the turns and the programs that still run.
   2. Send one message to its first session. Check that the turn gets a model answer.
   3. Close the failed review session of "agent process ended (mokly)", or send it one message to check it the same way.
   4. Delete `/home/user/agent-stopped-evidence/` and `/home/user/code/remote-code/.context/boat/` on the cloud computer of "agent process ended (mokly)".

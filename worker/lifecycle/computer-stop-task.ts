@@ -84,7 +84,7 @@ export class ComputerStopTask {
             computer.providerAccount,
           )
           const reply = await replyOrCurrentState(provider, id, () =>
-            provider.stop(id),
+            provider.stop(id, 'cold'),
           )
           confirmed = providerState(reply.state) === 'stopped'
         }

@@ -1,4 +1,5 @@
 import type { WorkspaceResponse } from '../../src/shared/workspaces'
+import type { AppEnv } from '../env'
 import { HttpError } from '../http'
 import {
   requireActiveOrg,
@@ -12,6 +13,8 @@ import type { WorkspaceRuntime } from './workspace-runtime'
 import { workspaceRepositoryLocations } from './repository-location-data'
 import { retryFailedCreation } from './retry-creation'
 import { creationStartBranch } from './creation-branch-data'
+import type { WorkspaceStartJob } from './start-types'
+import type { WorkspaceRow } from './workspace-row'
 
 export async function resumeWorkspace(
   runtime: WorkspaceRuntime,
@@ -31,6 +34,25 @@ export async function resumeWorkspace(
   await requireActiveWorkspaceOwner(env.DB, row.ownerUserId, orgId)
   if (await retryFailedCreation(runtime, row, userId))
     return workspaceResponse(runtime, orgId, workspaceId)
+  await endpoint.queueLifecycleStart(
+    await resumeStartJob(
+      env,
+      { orgId, workspaceId, userId },
+      row,
+      `resume-${workspaceId}-${dependencies.randomToken()}`,
+    ),
+  )
+  return workspaceResponse(runtime, orgId, workspaceId)
+}
+
+/** The start job that resumes the sandbox of a workspace. */
+export async function resumeStartJob(
+  env: AppEnv,
+  target: { orgId: string; workspaceId: string; userId: string },
+  row: WorkspaceRow,
+  attempt: string,
+): Promise<WorkspaceStartJob> {
+  const { orgId, workspaceId } = target
   if (!row.sandboxId)
     throw new HttpError(
       409,
@@ -39,12 +61,12 @@ export async function resumeWorkspace(
     )
   const settings = await readImageSettings(env.DB, orgId)
   const repository = await workspaceRepository(env.DB, orgId, row.repositoryId)
-  await endpoint.queueLifecycleStart({
+  return {
     workspaceId,
     orgId,
     kind: 'resume',
     providerAccount: row.providerAccount,
-    requestedByUserId: userId,
+    requestedByUserId: target.userId,
     imageName: null,
     startupScript: settings.startupScript,
     environmentCiphertext: settings.envVarsCiphertext,
@@ -56,12 +78,11 @@ export async function resumeWorkspace(
       workspaceId,
     ),
     turnId: row.firstTurnId,
-    attempt: `resume-${workspaceId}-${dependencies.randomToken()}`,
+    attempt,
     phase: 'machine',
     processId: null,
     stdoutOffset: 0,
     stderrOffset: 0,
     allocatedSandboxId: row.sandboxId,
-  })
-  return workspaceResponse(runtime, orgId, workspaceId)
+  }
 }

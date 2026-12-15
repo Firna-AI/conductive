@@ -1,0 +1,25 @@
+/* The Rules file field, then the suggestion of an empty field under it. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/*
+ * The file that the lookup found, then its action. The action follows the
+ * text, and a narrow section moves it to the next line.
+ */
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.found {
+  min-width: 0;
+  color: var(--ui-ink2);
+  font-size: var(--ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Post-merge task.
 - **Added:** 2026-11-13, from the post-merge task of the plan `plans/composer-file-drops.md`, which pull request #266 merged on 2026-11-11.
-- **Location:** `docs/protocol/message-attachments.md`, `docs/protocol/file-mentions.md`, the deployed app at `conductive.build`, and the agents in a workspace with a ready cloud computer.
+- **Location:** `docs/protocol/message-field-files.md`, `docs/protocol/file-mentions.md`, the deployed app at `conductive.build`, and the agents in a workspace with a ready cloud computer.
 - **Reason:** This check needs the deployed change, real agents, and a real cloud computer, and the tests run only in Node with fake servers.
 
 - **Terms:**

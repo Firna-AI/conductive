@@ -5,7 +5,7 @@ import { createInput, e2bFixture } from './client.test-support'
 
 const fixture = e2bFixture()
 
-it('creates once with private traffic and disk-only timeout and recovers a lost reply across clients', async () => {
+it('creates once with private traffic and a timeout pause that keeps memory, and recovers a lost reply across clients', async () => {
   const { client, server, options } = fixture()
   server.loseCreate = true
   expect(await client.create(createInput)).toEqual({
@@ -27,7 +27,7 @@ it('creates once with private traffic and disk-only timeout and recovers a lost 
     templateID: 'base-template',
     timeout: 1800,
     autoPause: true,
-    autoPauseMemory: false,
+    autoPauseMemory: true,
     autoResume: { enabled: false },
     network: { allowPublicTraffic: false },
     metadata: {
@@ -83,7 +83,7 @@ it('keeps an ambiguous missing create pending without posting again', async () =
 it('pauses disk-only, resumes explicitly, sets timeout, and deletes encrypted access', async () => {
   const { client, server, db, options } = fixture()
   await client.create(createInput)
-  expect(await client.stop('sandbox-one')).toEqual({
+  expect(await client.stop('sandbox-one', 'cold')).toEqual({
     id: 'sandbox-one',
     state: 'archived',
   })
@@ -100,7 +100,7 @@ it('pauses disk-only, resumes explicitly, sets timeout, and deletes encrypted ac
   expect(tokens.results).toHaveLength(1)
   expect(JSON.stringify(tokens.results)).not.toContain(server.trafficToken)
   server.trafficToken = 'rotated-token'
-  expect(await client.resume('sandbox-one', {}, 900)).toEqual({
+  expect(await client.resume('sandbox-one', {}, 900, 'cold')).toEqual({
     id: 'sandbox-one',
     state: 'ready',
   })
@@ -134,4 +134,34 @@ it('pauses disk-only, resumes explicitly, sets timeout, and deletes encrypted ac
   await expect(client.create(createInput)).rejects.toMatchObject({
     kind: 'not_found',
   })
+})
+
+it('pauses with memory at a memory stop and connects with memory at a memory resume', async () => {
+  const { client, server } = fixture()
+  await client.create(createInput)
+  await client.stop('sandbox-one', 'memory')
+  expect(server.sandboxes.get('sandbox-one')?.pauseMode).toBe('full')
+  await client.resume('sandbox-one', {}, 900, 'memory')
+  const body = (path: string) =>
+    server.bodies[
+      server.requests.findIndex((request) =>
+        new URL(request.url).pathname.endsWith(path),
+      )
+    ]
+  expect(body('/pause')).toEqual({ memory: true })
+  expect(body('/connect')).toEqual({ timeout: 900, memory: true })
+})
+
+it('boots from the disk at a memory resume of a sandbox whose pause kept no memory', async () => {
+  const { client, server } = fixture()
+  await client.create(createInput)
+  await client.stop('sandbox-one', 'cold')
+  await client.resume('sandbox-one', {}, 900, 'memory')
+  expect(
+    server.bodies[
+      server.requests.findIndex((request) =>
+        new URL(request.url).pathname.endsWith('/connect'),
+      )
+    ],
+  ).toEqual({ timeout: 900, memory: false })
 })

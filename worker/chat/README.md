@@ -73,13 +73,35 @@ gives their rules.
   a create. A repeat returns the same message and adds no history.
   Admission cleans an optional `firstSessionTitle` once and saves it before
   the message, in the same transaction.
-- `readChatWorkspaceSummary()` returns the last event number, the last
-  event number with visible output, and whether a dispatched turn runs.
-- `readChatWorkspaceResponse(orgId, workspaceId, appOrigin)` returns the reply of a
-  workspace read or Resume and that summary, as
-  [Browser routes](../lifecycle/README.md#browser-routes) says.
+- `readChatWorkspaceSummary(options?)` returns the last event number, the
+  last event number with visible output, and whether a dispatched turn
+  runs. With `{ messageWaiting: true }`, it also says whether a message
+  waits: a queued message that the runner has not received, or the first
+  message of a create that the chat has not accepted yet. The list read
+  asks this for each starting workspace. An object that runs older code
+  ignores the option and leaves the answer out, which reads as no waiting
+  message.
+- `readChatWorkspaceResponse(orgId, workspaceId, appOrigin, includeSeed)`
+  returns the ordered workspace reply and its chat summary. GET sets
+  `includeSeed`. [Browser routes](../lifecycle/routes.md#browser-routes)
+  gives both reply shapes.
 - `writeAgentSession(input)` accepts trusted tool requests after exact-object, org, archive, and current-sender checks inside the queue.
   The [tools README](../tools/README.md#session-writes) gives its machine routes and resume behavior.
+- `writeMergeQueueFix(fix)` accepts a restack request from the merge queue.
+  [Queue fix admission](queue-fix.ts) checks that no session runs a turn.
+  It then starts a new session of the queuer, and stores an ordinary
+  message from the queuer there. The session has the title
+  `Restack #<number>` from its first `session.updated`. The session takes
+  the model that [the restack choice](../merge-queue/fix-choice.ts) reads
+  from D1 before the transaction, and the default login of the queuer for
+  the agent of that model. Without such a login, the admission waits with
+  `agent-login` when the queuer saved the model. For the app default, it
+  takes the first favourite of the queuer whose agent has such a login,
+  with fast mode off, from the favourites that the restack choice also
+  reads before the transaction. Without such a favourite, it waits with
+  `agent-login`. The receipt of the message ID makes a repeat return the
+  same turn and start no second session. The turn's terminal transaction
+  saves its report for the workspace alarm.
 - `manageAgentSession(input, origin)` renames, closes, or stops a session for the stored sender of a tool call.
   It runs the same checks inside the queue, and it uses no admission or resume.
   [Queued management](../tools/sessions.md#queued-management) gives its routes and replies.
@@ -163,6 +185,39 @@ all call `TurnLifecycle.stop` with a `TurnStopRequester` from
   [Sends and Stop](../../src/chat/loads-and-sends.md#sends-and-stop) says.
   The copy gives its link instead.
 
+## Session watches
+
+[Session watches](../../docs/protocol/session-watches.md) states the watch
+call and its delivery. [Session watch lines](../../docs/protocol/session-watch-lines.md)
+states what the calling session shows.
+[Session watch key code](key-code-session-watches.md) names the files.
+
+The object of the calling workspace stores each waiting entry by session
+ID and watch ID. Each entry holds the Stop nonce of its calling turn.
+`ChatRecords.session` adds `waitingWatches` to the browser session. It
+omits entries with a wake receipt or an old Stop nonce. A session with no
+waiting records needs one prefix list and no other watch reads.
+`ChatRecords.saveSession` saves the base session fields.
+Each change of the waiting list emits `session.updated` for the open tabs.
+Only the browser receives the waiting list.
+
+- The calling workspace reads the calling turn in its queue before the
+  route registers the watch. The route takes the time from its clock
+  before it calls the watched workspace. After a `watching` result, the
+  route passes that time to `recordSessionWatchWaiting`. Entries with
+  equal times follow the order of their first writes.
+  [Watch route](../tools/session-watch-route.ts)
+- The waiting-entry transaction checks the receipt, the Stop nonce, and
+  that the session exists. A repeat keeps the earliest time for its watch
+  ID. An idle close keeps the watch eligible if the session reopens
+  before delivery. Delivery checks whether the session is open.
+- A failed add logs a warning. The route still gives the `watching`
+  reply, and the wake still comes.
+- `acceptSessionWatchNotice` removes the entry in the transaction that
+  saves the receipt, for an accepted and for a suppressed wake.
+- `invalidateSessionWatches` removes each entry of the session in the
+  transaction of the explicit session Stop.
+
 ## Message admission
 
 Send and Retry use the normal login and session checks during a first start.
@@ -176,9 +231,11 @@ Try again replaces the failed first computer without accepting the stored messag
 Its optional acceptance callback saves a tool request in the message transaction.
 `tool-session-write.ts` owns tool request replay and atomic creation with an optional first message.
 `explain-session.ts` checks the selected message and saves the anchored session with its first message in one transaction.
-It reads member messages from their stored records and finished agent answers from paged session history.
+It reads member messages from their stored records and finished agent answers from paged session history, with `agent-message.ts`.
+`get_message` uses the same lookup of finished agent answers.
 `explain-prompt.ts` builds the prompt with the canonical parent session link.
-`ChatRecords` stores each `ToolSessionRequest` beside its accepted session and message.
+`ChatRecords` stores each `ToolSessionRequest` with the accepted message
+and the tool session fields. The field pick also builds the tool reply.
 The workspace title request removes only the canonical final tool footer from its stored first-message input.
 
 ## Access
@@ -195,6 +252,9 @@ of the tab and runner sockets across a wake.
 [History and event order](history.md) gives the serial queue, the one
 publisher, the event numbers, the runner streams, and the order of the
 runner commands.
+
+[The workspace read state](history.md#the-workspace-read-state) gives the
+stored state and the recovery that the workspace GET uses.
 
 ## Retries
 
@@ -227,8 +287,21 @@ A chat without that alarm, as in some tests, gives the error to the caller, whic
 runner for one fresh full report after it refuses an update. It describes
 the stored records, the refusal checks, and the sends before each confirm.
 
+## Browser sockets
+
 `workspace-events.ts` defines the private saved event shape and presents browser events.
 Each authorized tab socket keeps its app origin and immutable workspace number in its attachment.
+`sockets.ts` reads the `forms` query parameter as a comma list.
+The attachment keeps the recognized forms across a wake.
+The socket gets `changes.changed` when it names that form.
+Each other socket gets a complete `changes.updated` list with the same event number.
+When an older socket is open, the runner receipt reads that list once from the projection in its commit task.
+The publisher sends it after the commit.
+For an older socket replay, the history reader uses the list only at the stored delta's revision.
+It leaves the delta out when the saved list is unreadable.
+The replay byte budget counts the form that the socket receives.
+[Workspace events](../../docs/protocol/workspace-events.md#events)
+
 Replay and live events get the same fields before they reach the browser.
 Older saved workspace updates can omit number and link.
 Presentation fills both fields while it keeps each saved name, state, time, and event number.
@@ -240,10 +313,11 @@ No origin is saved in the chat records or the history.
 
 The chat backend keeps the latest skill lists of the workspace, as
 [The list in the workspace](../../docs/protocol/skill-mentions.md#the-list-in-the-workspace)
-says. The lists are the latest `skills.updated` event of the history, so
-each tab gets them, also while the cloud computer sleeps. A runner report
-passes the output filter first. That filter leaves out each skill whose
-name held a secret value. Then `skill-reports.ts` cuts each description.
+says. The workspace seed carries the latest `skills.updated` event at its
+cutoff, also while the cloud computer sleeps. The history also keeps that
+event for socket replay. A runner report passes the output filter first.
+That filter leaves out each skill whose name held a secret value.
+Then `skill-reports.ts` cuts each description.
 `skill-state.ts` stores the result, and it publishes `skills: null` when the
 list is unavailable. [Chat backend key code](key-code.md) gives both files.
 
@@ -258,9 +332,11 @@ sandbox binding across a wake. Old connections without support stay readable.
 
 Service snapshots and control receipts use `services:v1:` records. They use
 no chat commands, cursors, repair records, browser socket kinds, or activity
-calls. Raw log assemblies live only in memory. Computer Stop clears service
-state through `RunnerChannel.stop` and `WorkspaceServices.stoppedHook`.
-Software Restart, including its failure path, keeps the service catalogue.
+calls. Raw log assemblies live only in memory. A cold stop of the computer,
+also the one of Restart in the header, clears service state through
+`RunnerChannel.stop` and `WorkspaceServices.stoppedHook`. A stop that keeps
+memory keeps it, because each service goes on at the resume. The automatic
+software restart, including its failure path, keeps the service catalogue.
 Its runner disconnect ends an outstanding control as unconfirmed.
 The catalogue, controls, and log reads use the
 [workspace feature routes](../features/README.md).
@@ -281,6 +357,7 @@ Restart keeps that storage, and disposal removes it.
 ## Seams for other milestones
 
 [Chat attachments](attachments.md) gives storage, message proofs, shared file transfers, the one-use machine download route, dispatch order, agent input, and cleanup.
+[Stored chat pictures](pictures.md) gives the picture store, its write, the copies of attached images and of agent pictures, its read route, and its deletion.
 Attachment copies use the provider account of the workspace record.
 Each copy checks that account and the sandbox ID before each file and after the last file.
 
@@ -316,7 +393,7 @@ The shared builder refuses every IPv4 and IPv6 address, the product domain, and 
 Dispatch still decrypts and checks the full saved address before it sends a turn.
 `session-login.ts` treats a refused endpoint as an unusable login for linked-session admission and dispatch.
 Its failed-turn cause requires a public HTTPS endpoint with a host name and names the owner and agent.
-A personal endpoint cause points to the account page.
+A personal endpoint cause points to Account settings.
 An org endpoint cause points to the Agents tab of the org settings.
 Runner delivery maps a valid endpoint to an API-key turn-token credential.
 `runner-gateway-command.ts` adds `promptCacheTtl: '1h'` only for a Claude own endpoint turn.

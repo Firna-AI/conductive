@@ -2,9 +2,10 @@
 
 This doc holds the requirements and the decisions in force for the life of a
 workspace. It covers the create, the start steps, the time limits, the
-states, the stop and resume, the restart of the software, the archive, the
-restore, the removal from the list after 14 days, and Continue of a
-workspace.
+states, the stop and resume, Restart and the automatic restart, the archive, the
+restore, and Continue of a workspace. Its linked page
+[Removed workspaces](removed-workspaces.md) covers the removal from the
+list after 14 days.
 It belongs to [Workspaces and sandboxes](workspaces-and-sandboxes.md),
 which covers the provider, the org image, and the startup script. The
 terms are those of the
@@ -15,7 +16,11 @@ A decision number names a dated record, as
 decision number, such as list mark decision 1, names the dated record of
 one decision. That decision belongs to the change that adds the list mark.
 Its plan keeps these records while the change is open. Its pull request
-keeps them after the merge.
+keeps them after the merge. An instabox decision number names a decision
+of the change that adds Instabox as the third sandbox provider, as
+[Workspaces and sandboxes](workspaces-and-sandboxes.md) says. A
+stored-picture decision number names a decision of the change that keeps
+a stored picture of each chat picture, a term of the architecture doc.
 
 ## Create a workspace
 
@@ -35,7 +40,18 @@ keeps them after the merge.
   after a merge.
   [The branch of a pull request run](base-branches.md#the-branch-of-a-pull-request-run)
   gives its steps.
-- A resume shows that the files come back as the user left them.
+- A resume shows that the files come back as the user left them. A memory
+  resume shows that the programs come back too, and that the startup
+  script keeps running when its programs still run (instabox decision 9
+  E). When the programs of the startup script no longer run, the startup
+  script runs again, as
+  [The startup script](startup-script-and-env-vars.md#the-startup-script)
+  says.
+- The start after a [Restart](restart-the-software.md#restart) shows the
+  steps "Ending every program", "Starting fresh with your files", and
+  "Applying your startup script" (instabox decision 10 A). It keeps the
+  title of a resume, because it is a resume with a mark of a fresh start,
+  and older apps know only a create and a resume.
 - The chat history shows at once while a sandbox starts. The tools wait
   until the sandbox is ready.
 - All files and Changes show the lists that the workspace saved while a
@@ -56,7 +72,9 @@ keeps them after the merge.
 - A build or a refresh of the org image has a time limit of 60 minutes
   (decision 128).
 - A start of a workspace's sandbox has a time limit of 20 minutes. This
-  holds at create, at resume, and at the restart near day 14 of a stop.
+  holds at create, at resume, at the start after a
+  [Restart](restart-the-software.md#restart), and at the restart near day
+  14 of a stop.
 - Each time limit covers the whole build, refresh, or start, from the
   moment that it began. Progress and provider retries do not reset it.
 - Reason: a time limit on the whole build or start ends it when it makes
@@ -108,11 +126,13 @@ keeps them after the merge.
 
 ## Restart the software
 
-- [Restart the software](restart-the-software.md) holds the requirements
-  of Restart in the workspace header: the states that offer it, what it
-  restarts, the download of the newest release, who may restart, and a
-  failed restart. It also holds the automatic restart, which the Worker
-  starts by itself when the agent runner stays away while a message waits.
+- [Restart](restart-the-software.md) holds the requirements of Restart in
+  the workspace header: the states that offer it, the cold restart of the
+  whole cloud computer, the question before it, the download of the newest
+  release, the start that follows, who may restart, and a failed restart
+  (instabox decision 10 A). It also holds the automatic restart, which the
+  Worker starts by itself when the agent runner stays away while a message
+  waits. The automatic restart restarts only the app's own software.
 
 ## Archive
 
@@ -142,9 +162,11 @@ keeps them after the merge.
   suspended org or without a kept sandbox. Reason: a workspace never
   leaves the list without a notice.
 - Restore ends 14 days after the Archive. The app then deletes the
-  sandbox, with its files and its agent sessions. The workspace leaves the
-  Archived group and the list, as
-  [Removed workspaces](#removed-workspaces) says (decision 518).
+  sandbox, with its files and its agent sessions. It stops serving the
+  stored pictures of the chat, and a scheduled cleanup deletes them later,
+  apart from the delete of the sandbox (stored-picture decision 2 B). The
+  workspace leaves the Archived group and the list, as
+  [Removed workspaces](removed-workspaces.md) says (decision 518).
 - The end of Restore does not wait for the delete. While the delete still
   retries, the sandbox can still exist, but the workspace offers no
   Restore. Reason: the last day of Restore on the bar stays true.
@@ -156,6 +178,10 @@ keeps them after the merge.
   can cause this. Until Restore ends, its bar then promises only its chat
   history. Reason: that cloud computer can still exist, but Restore cannot
   bring it back.
+- Each archived workspace shows the stored pictures of its chat until its
+  Restore ends, also without a kept sandbox. Reason: stored-picture
+  decision 2 B ties them to the end of Restore, not to the delete of the
+  cloud computer, as [Removed workspaces](removed-workspaces.md) says.
 - A sandbox that the app never deletes was rejected, because each archived
   workspace then uses about two starts a month for its restarts.
 - A saved snapshot at Archive was rejected, because the stopped sandbox
@@ -172,7 +198,9 @@ keeps them after the merge.
   workspace row offers it too, as [Archive](workspace-menu.md#archive)
   says.
 - An archived workspace has no file lists and no tools. A phone shows only
-  its chat.
+  its chat. The chat still shows its stored pictures, as
+  [Stored pictures in answers](answer-stored-pictures.md)
+  says.
 - [Orgs and members](orgs-and-members.md#members-and-roles) says who may
   archive a workspace.
 
@@ -199,7 +227,7 @@ keeps them after the merge.
   each stopped workspace.
 - A repeat of a Restore changes nothing.
 - After its 14 days, an archived workspace is removed and offers no
-  Restore, as [Removed workspaces](#removed-workspaces) says.
+  Restore, as [Removed workspaces](removed-workspaces.md) says.
 - An archived workspace without a kept sandbox offers no Restore either.
   Reason: nothing is left to bring back.
 - The app refuses a Restore after the 14 days, or without a kept sandbox,
@@ -213,76 +241,10 @@ keeps them after the merge.
 
 ## Removed workspaces
 
-- An archived workspace is removed when its Restore ends, 14 days after
-  the Archive (decision 518). It then leaves the workspace list, the count
-  of the Archived group, and each group of the command palette.
-- Reason: the Archived group then does not grow with no end, and no data
-  is lost.
-- The app deletes only the sandbox of a removed workspace, as
-  [Archive](#archive) says. It keeps all the other data: the record of the
-  workspace, the chat history of its sessions, and the record of each file
-  attached to its messages. They stay until the org is deleted, as
-  [Delete org](delete-org.md) says.
-- The removal deletes no attached file. The app deletes its stored copy of
-  each file after the sandbox has it, as
-  [The stored copy](attachment-transfers.md#the-stored-copy) says. So a
-  file that reached the sandbox goes with the sandbox at the end of the
-  14 days.
-- A delete of the chat and the files, at the end of the 14 days or later,
-  was rejected (decision 518). An org setting for the days in the list was
-  left out, because the list follows the end of Restore.
-- A removed workspace keeps the state archived. So each rule of an
-  archived workspace holds for it, unless a rule says otherwise for a
-  removed workspace.
-- Every archived workspace is removed at the end of its 14 days, also in a
-  suspended org and without a kept sandbox. Reason: the removal loses no
-  data, so no case needs an exception.
-- The removal does not wait for the delete of the sandbox, as the end of
-  Restore does not.
-- An open list leaves the workspace out from the end of its Restore, also
-  without a reload.
-- No action puts a removed workspace back in the list.
-- Only a direct link opens a removed workspace (decision 519). A workspace
-  link, its chip in a chat, a session link, and the run row of an
-  automation still open its read-only chat.
-- The last workspace of an org counts as a direct link (decision 522). So
-  the tile of the org, Switch to org, and the Switch to rows of the
-  palette still open a removed workspace that the person opened last, as
-  [Opening an org](org-rail-order.md#opening-an-org) says.
-- Reason: a link names the workspace by its ID, and the chat of the
-  workspace stays. The last workspace names it in the same way, and its
-  page says Removed.
-- Opening the list of the org in place of a removed last workspace was
-  rejected (decision 522), and so was forgetting the last workspace at
-  Archive. Both change the memory of the org for little gain.
-- While a removed workspace is open, no row of the list is selected, and
-  the Archived group does not open for it.
-- The agent tools read a removed workspace by its ID. Their workspace list
-  leaves it out unless the call asks for it, as
-  [List the workspaces](workspace-calls.md#list-the-workspaces) says.
-- A link that shows only that the workspace was removed, with agent tools
-  that act as if it does not exist, was rejected (decision 519). A link in
-  a chat would then lead nowhere.
-- A Removed view or filter in the list was rejected too, because the list
-  then keeps the old archives that the removal takes out. A group of
-  removed workspaces in the search of the palette was left out, as
-  [Tabs and groups](command-palette.md#tabs-and-groups) says.
-- The bar of a removed workspace has the title "Removed on" and the day of
-  the removal. It says that the workspace left the list, and that the chat
-  is read-only. It gives the state of the cloud computer, as
-  [Archive](#archive) says.
-- The file and tool panels of a removed workspace have the title Removed.
-- The header and the chips of a removed workspace keep the word and the
-  mark of Archived. Reason: its state stays archived, also in the agent
-  tools.
-- The app says that the workspace is removed, and never that it is
-  deleted (decision 520). Only its cloud computer is deleted. Reason: the
-  app keeps the data, and "deleted" can read as a promise that the data is
-  gone.
-- "Deleted" with a note on the Privacy page was rejected for that reason.
-  So was "deleted" with a real delete that an admin asks for. The title
-  "Archived on" with a line on the day when the workspace left the list
-  was rejected, because a reader can miss the change of state.
+- [Removed workspaces](removed-workspaces.md) holds the requirements of an
+  archived workspace after the end of its Restore: its removal from the
+  list, the data that the app deletes and keeps, the direct links that
+  still open it, and its bar.
 
 ## Continue
 

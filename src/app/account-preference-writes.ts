@@ -4,9 +4,10 @@ import {
   type AccountResponse,
   type NewWorkspaceView,
   type SetFavouritesRequest,
+  type SetMergeQueueModelRequest,
 } from '../shared/account'
 import type { SaveShortcutsRequest } from '../shared/shortcuts'
-import { items, nested, record } from './api/parse'
+import { items, maybeNested, nested, record } from './api/parse'
 import { readChoice, readNewWorkspaceView } from './api/read-core'
 import { readSavedShortcuts } from './api/read-shortcuts'
 import type { AppServices } from './services'
@@ -14,7 +15,7 @@ import type { Store } from './store'
 
 /**
  * The saves of the preferences of the account: the default model, the
- * model favourites, the New workspace view, and the shortcut changes. Each
+ * merge queue model, the model favourites, the New workspace view, and the shortcut changes. Each
  * save changes `account` only after its reply, to the value of the reply.
  * A failed save changes nothing, so the account keeps the saved value, and
  * the save fails with the error, which its caller shows.
@@ -36,6 +37,22 @@ export class AccountPreferenceWrites {
       (body) => nested(record(body), 'choice', readChoice),
     )
     this.change((account) => ({ ...account, defaultChoice: saved }))
+  }
+
+  /**
+   * Saves the merge queue model, or clears it with `null`, so the merge
+   * queue takes the default model again. The account then holds the choice
+   * of the reply.
+   */
+  async setMergeQueueChoice(choice: AgentChoice | null): Promise<void> {
+    const request: SetMergeQueueModelRequest = { choice }
+    const saved = await this.services.api.send(
+      'PUT',
+      ACCOUNT_PATHS.mergeQueueModel,
+      request,
+      (body) => maybeNested(record(body), 'choice', readChoice),
+    )
+    this.change((account) => ({ ...account, mergeQueueChoice: saved }))
   }
 
   /**

@@ -3,7 +3,7 @@
 This doc holds the requirements and the decisions in force for keyboard
 shortcuts. A shortcut is a key that runs a command of the app, such as ⌘K,
 which opens the command palette. Each person can change the keys of the
-commands on the Keyboard shortcuts tab of the Account page. The terms are
+commands on the Keyboard shortcuts tab of Account settings. The terms are
 those of the [architecture doc](../architecture.md#terms) and the terms
 below. A decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. A fast mode
@@ -119,7 +119,8 @@ app.
     [Opening an org](org-rail-order.md#opening-an-org) says.
   - Open workspace 1 to 9 opens the workspace at that place among the rows
     that the workspace list shows, counted from the top. A collapsed
-    section and a closed Archived group add no row.
+    section adds only the row of the open workspace, and a closed
+    Archived group adds no row.
   - Previous workspace and Next workspace open the workspace above or
     below the open workspace, among the rows that the list shows.
   - Next workspace that needs input opens the next workspace of the list

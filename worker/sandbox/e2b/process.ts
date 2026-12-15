@@ -1,16 +1,14 @@
 import { HttpError, isRecord } from '../../http'
 import { ProviderError } from '../errors'
-import { ResponseBudget } from './budgets'
+import { ResponseBudget } from '../machine/budgets'
 import { connectFrame, connectFrames } from './connect'
 import { connectFailure } from './envd-errors'
 import { EnvdSession } from './envd'
 import { invalidResponse } from './errors'
 import type { EnvdUser } from './envd-routes'
+import type { MachineProcessEvent } from '../machine/process'
 
-type ProcessEvent =
-  | { kind: 'start'; pid: number }
-  | { kind: 'data'; stream: 'stdout' | 'stderr'; bytes: Uint8Array }
-  | { kind: 'end'; exitCode: number; exited: boolean }
+type ProcessEvent = MachineProcessEvent
 
 function event(value: unknown): ProcessEvent | null {
   if (!isRecord(value) || !isRecord(value.event)) return invalidResponse()

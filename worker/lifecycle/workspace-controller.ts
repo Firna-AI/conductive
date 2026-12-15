@@ -34,6 +34,7 @@ import {
 import { ComputerStopTask } from './computer-stop-task'
 import { startGuard } from './start-guard'
 import { preparingCredentialSender } from './preparing-credential-sender'
+import { stopForRestart } from './restart-stop'
 
 export function createWorkspaceController(
   env: AppEnv & { GITHUB_APP_PRIVATE_KEY?: string },
@@ -130,10 +131,10 @@ export function createWorkspaceController(
     readLifecycle() {
       return lifecycle.read()
     },
-    async beginLifecycleStart(kind: WorkspaceStart['kind']) {
+    async beginLifecycleStart(kind: WorkspaceStart['kind'], keepStart) {
       if ((await platform.storage.get('job', 'lifecycle:start-job'))?.cancelled)
         return
-      await lifecycle.beginStart(kind)
+      await lifecycle.beginStart(kind, keepStart)
       const state = await lifecycle.read()
       if (state) await clearRetention(env.DB, state.workspaceId)
     },
@@ -186,6 +187,8 @@ export function createWorkspaceController(
       return (await accessStop.check(workspaceId, ownerUserId)) === true
     },
     changeLifecycle: (change) => lifecycle.update(change),
+    stopForRestart: () =>
+      stopForRestart({ env, dependencies, platform, lifecycle, turns }),
     async reconcileLifecycleAccess(workspaceId: string): Promise<void> {
       await archive.repair(workspaceId)
       await accessStop.ownerChanged(workspaceId)

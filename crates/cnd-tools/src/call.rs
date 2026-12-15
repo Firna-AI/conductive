@@ -17,14 +17,16 @@ use cnd_runner_interface::tools::{
     },
 };
 
+use crate::images::ImageInput;
 use crate::process::CommandInput;
 
-/// The 27 public tool identities.
+/// The 28 Worker tool identities.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Name {
     ListSecrets,
     RunWithSecrets,
+    GenerateImage,
     RunMacCommand,
     CreateWorkspace,
     ListWorkspaces,
@@ -57,6 +59,7 @@ pub(crate) enum Name {
 pub(crate) enum Call {
     ListSecrets,
     RunWithSecrets(RunWithSecretsRequest, CommandInput),
+    GenerateImage(ImageInput),
     RunMacCommand(DeviceCommandInput),
     CreateWorkspace(AgentCreateWorkspaceRequest),
     ListWorkspaces(AgentListWorkspacesRequest),
@@ -89,6 +92,7 @@ impl Call {
         match self {
             Self::ListSecrets => Name::ListSecrets,
             Self::RunWithSecrets(..) => Name::RunWithSecrets,
+            Self::GenerateImage(..) => Name::GenerateImage,
             Self::RunMacCommand(..) => Name::RunMacCommand,
             Self::CreateWorkspace(..) => Name::CreateWorkspace,
             Self::ListWorkspaces(..) => Name::ListWorkspaces,

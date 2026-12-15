@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::api::Timestamp;
 use crate::chat_events::TurnEndReason;
 
 use super::session_types::AgentSessionLink;
@@ -75,6 +76,22 @@ pub struct AgentWatchSessionResponse {
     /// Flattened registration or terminal state.
     #[serde(flatten)]
     pub result: AgentWatchSessionResult,
+}
+
+/// One watch that waits in the calling session.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionWatchWaiting {
+    /// Stable watch identity.
+    pub watch_id: String,
+    /// The watched workspace.
+    pub watched_workspace_id: String,
+    /// The watched session and its canonical web link.
+    pub watched_session: AgentSessionLink,
+    /// The exact watched turn.
+    pub watched_turn_id: String,
+    /// Time the Worker route began handling the watch, in Unix milliseconds.
+    pub created_at: Timestamp,
 }
 
 /// A Worker notice, separate from events that a runner can submit.

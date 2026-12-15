@@ -75,6 +75,18 @@ wire_message!(
 );
 
 wire_message!(
+    tool_with_progress,
+    RunnerToWorkspace,
+    r#"{"type":"event","streamId":"stream-1","eventNumber":9007199254740991,"occurredAt":1730000000000,"event":{"sessionId":"session-1","turnId":"turn-1","type":"tool.updated","tool":{"id":"tool-1","kind":"other","target":"Agent","detail":"Find the flaky test","omittedDetailBytes":0,"state":"running","progress":{"steps":14,"activity":"Reading src/app.ts","startedAt":1730000000000,"endedAt":null}}}}"#
+);
+
+wire_message!(
+    tool_with_ended_progress,
+    RunnerToWorkspace,
+    r#"{"type":"event","streamId":"stream-1","eventNumber":9007199254740991,"occurredAt":1730000000000,"event":{"sessionId":"session-1","turnId":"turn-1","type":"tool.updated","tool":{"id":"tool-1","kind":"other","target":"Agent","detail":null,"omittedDetailBytes":0,"state":"failed","progress":{"steps":9007199254740991,"activity":null,"startedAt":1730000000000,"endedAt":1730001648000}}}}"#
+);
+
+wire_message!(
     turn_completed,
     RunnerToWorkspace,
     r#"{"type":"event","streamId":"stream-1","eventNumber":9007199254740991,"occurredAt":1730000000000,"event":{"sessionId":"session-1","turnId":"turn-1","type":"turn.completed","state":"finished","durationMs":1000,"files":[{"path":"new.txt","displayPath":"masked.txt","previousPath":"old.txt","previousDisplayPath":"masked-old.txt","change":"renamed","added":2,"removed":1}],"omittedFileCount":2,"userMessageIds":["message-1"]}}"#

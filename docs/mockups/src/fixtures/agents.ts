@@ -82,6 +82,17 @@ export const noFastChoice: AgentChoice = {
   effort: 'high',
 }
 
+/**
+ * The merge queue model that Cal saved in Preferences, one of his
+ * favourites. Each restack session of a pull request that Cal queued starts
+ * with it.
+ */
+export const mergeQueueChoice: AgentChoice = {
+  agent: 'claude',
+  model: 'Sonnet 5.5',
+  effort: 'medium',
+}
+
 /** The effort levels of the chosen model. */
 export function effortsFor(choice: AgentChoice): readonly EffortKey[] {
   const model = agents[choice.agent].models.find(

@@ -4,20 +4,22 @@ import { skillsRepository } from '../../../fixtures/computer'
 import { readOnlyCauseSchema } from './computerSchemas'
 import {
   acmeSkillsLookup,
+  acmeSkillsRules,
   skillsLookupSchema,
+  skillsRulesSchema,
   skillsTrustSchema,
 } from './skillsSchemas'
 
 /**
  * The Skills section of the Cloud computer tab, registered with Mokly. Its
- * field is a plain Firna input. The trust switch, the list, the notices,
- * and the read-only details are registered parts.
+ * field is a plain Firna input. The Rules file field, the trust switch, the
+ * list, the notices, and the read-only details are registered parts.
  */
 export const skillsSection = defineComponent({
   slug: 'skills-section',
   title: 'Skills section',
   description:
-    'The public GitHub repository whose skills the agents of every workspace of the org use, at the end of the Cloud computer tab. An admin types owner/name or pastes a link from GitHub in the Repository field, sets the trust switch under it, and saves both with Save repository. Under them, the section lists the skills that the lookup of the saved repository found on GitHub, or a notice in place of the list. A member who is not an admin, and everyone in a suspended org, read the saved repository and its trust choice as text. Its own page shows the empty field of an org without a repository, as every org starts.',
+    'The public GitHub repository whose skills the agents of every workspace of the org use, at the end of the Cloud computer tab. An admin types owner/name or pastes a link from GitHub in the Repository field, sets the path of its rules file in the Rules file field and the trust switch under it, and saves them with Save repository. Under them, the section shows a notice of the saved rules file when the lookup gives one, and lists the skills that the lookup of the saved repository found on GitHub, or a notice in place of the list. A member who is not an admin, and everyone in a suspended org, read the saved repository, its rules file, and its trust choice as text. Its own page shows the empty field of an org without a repository, as every org starts.',
   relatedDocs: ['docs/protocol/org-skills.md'],
   propSchema: {
     type: 'object',
@@ -28,6 +30,8 @@ export const skillsSection = defineComponent({
       lookup: skillsLookupSchema,
       /** The text of the field, when an admin changed it and has not saved. */
       draft: { type: 'string' },
+      /** The rules file, while the field or the saved value names a repository. */
+      rules: skillsRulesSchema,
       /** The trust choice, while the field or the saved value names one. */
       trust: skillsTrustSchema,
       readOnly: readOnlyCauseSchema,
@@ -39,6 +43,7 @@ export const skillsSection = defineComponent({
       lookup={props.lookup}
       readOnly={props.readOnly}
       repository={props.repository}
+      rules={props.rules}
       trust={props.trust}
     />
   ),
@@ -47,10 +52,11 @@ export const skillsSection = defineComponent({
       slug: 'chosen',
       title: 'Chosen repository',
       description:
-        'acme/agent-skills in the field, with the trust switch off, and the 12 skills that the lookup found under it.',
+        'acme/agent-skills in the field, with its saved rules file global/AGENTS.md, the trust switch off, and the 12 skills that the lookup found under them.',
       props: {
         repository: skillsRepository,
         lookup: acmeSkillsLookup,
+        rules: acmeSkillsRules,
         trust: { saved: false },
       },
     },
@@ -62,6 +68,7 @@ export const skillsSection = defineComponent({
       props: {
         repository: skillsRepository,
         lookup: { result: 'found', skills: [] },
+        rules: { saved: '' },
         trust: { saved: false },
       },
     },
@@ -73,6 +80,7 @@ export const skillsSection = defineComponent({
       props: {
         repository: skillsRepository,
         lookup: { result: 'failed' },
+        rules: { saved: '' },
         trust: { saved: false },
       },
     },
@@ -80,10 +88,11 @@ export const skillsSection = defineComponent({
       slug: 'member',
       title: 'Seen by a member',
       description:
-        'The saved repository and its trust choice as text, with the hint of that choice and the list, without the field, the switch, and Save.',
+        'The saved repository, its rules file, and its trust choice as text, with the hint of that choice and the list, without the fields, the switch, and Save.',
       props: {
         repository: skillsRepository,
         lookup: acmeSkillsLookup,
+        rules: acmeSkillsRules,
         trust: { saved: false },
         readOnly: 'member',
       },

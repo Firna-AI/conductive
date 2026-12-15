@@ -3,8 +3,9 @@
 This guide gives how the runner compares the repository with its base, what
 each changes report counts, and the limits of file reads and diffs.
 [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes)
-states the requirements. [Event limits](event-limits.md) gives the parts of
-each report, and the [runner README](README.md) gives the rest of the runner.
+and [File reports](../docs/protocol/file-reports.md) state the
+requirements. [Event limits](event-limits.md) gives the parts of each
+report, and the [runner README](README.md) gives the rest of the runner.
 
 ## The comparison base
 
@@ -55,7 +56,10 @@ branch.
 ## Repository scans
 
 The scan collects tracked paths, untracked paths, and paths from the base
-commit. Ignored context files join the tree and its readable content
+commit. Each scan stays complete. Only the reports keep at most 50,000
+tree entries and 1,000 changed files, as
+[Report limits](../docs/protocol/file-reports.md#report-limits) says.
+Ignored context files join the tree and its readable content
 identities. They do not join the Git changes or checkpoint identities.
 Symlinks keep their Git link text and their readable target identities.
 Submodule directories keep their separate Git checkpoint identities.
@@ -93,12 +97,33 @@ scan still sends `files.unavailable` before `runner.ready`.
   but Changes has no row for it. The count is therefore not the number of
   rows, and not `summary.files`.
 - A change of only a count sends a new changes report, because the check
-  for a new report compares the whole report.
+  for a new report compares the complete scan before the report cuts its
+  list. So an edit of only omitted files also sends a new report.
+- Both counts use the complete scan, also when the report omits changed
+  files.
 - Each numbered part of a report repeats both counts, and the saved events
   keep them.
 - A sandbox can keep an older runner until its next release update. A
   report from an older runner can lack either count. The Worker and the
   browser keep that absence as unknown, rather than reporting zero.
+
+## Changes updates
+
+The runner offers `changesDeltas: true` in `hello`. It reads the latest
+welcome when it prepares a changes update. An accepting welcome lets the
+reporter compare the new listed rows with the last emitted list of that
+connection. The reporter compares the display labels after credential
+filtering. The delta carries the complete new header and the positions of
+the new and changed rows. A content edit can produce an empty delta.
+
+Each connection starts its new reports with full lists. The runner also
+sends a full changes list after a base change, a Git attribute file change,
+or a request to repair the changes list. A Git attribute file change is an
+addition, edit, or removal of a file named `.gitattributes` at any depth.
+A resend uses the saved event payload. For a scan that sends both reports,
+the changes delta or all full changes parts precede the tree update.
+[Changes deltas](../docs/protocol/changes-deltas.md) gives the agreement
+and the fallback rules.
 
 ## File reads and diffs
 
@@ -131,7 +156,7 @@ scan still sends `files.unavailable` before `runner.ready`.
 - [snapshot.rs](../crates/cnd-runner/src/repository/snapshot.rs) captures complete scans and content identities.
 - [changes.rs](../crates/cnd-runner/src/repository/changes.rs) computes branch changes and status counts.
 - [checkpoint.rs](../crates/cnd-runner/src/repository/checkpoint.rs) compares turn baselines.
-- [reports](../crates/cnd-runner/src/reports/) serializes scans and writes bounded report parts.
+- [reports](../crates/cnd-runner/src/reports/) serializes scans and writes changes deltas and bounded report parts.
 - [index.rs](../crates/cnd-runner/src/repository/index.rs) and
   [diff.rs](../crates/cnd-runner/src/repository/diff.rs) use private Git indexes and objects.
 - [access.rs](../crates/cnd-runner/src/repository/access.rs) and

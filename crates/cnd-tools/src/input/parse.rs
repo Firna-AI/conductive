@@ -14,6 +14,7 @@ use cnd_runner_interface::tools::workspaces::{
 
 use crate::call::{Call, Name};
 use crate::error::{Error, ErrorResultExt, InputError, Result};
+use crate::images::ImageInput;
 use crate::process::CommandInput;
 use crate::secrets::input;
 
@@ -30,6 +31,7 @@ pub(crate) fn parse(name: Name, fields: &Map<String, Value>, request_id: &str) -
             let command = CommandInput::Capture(input.command.clone());
             Call::RunWithSecrets(input, command)
         }
+        Name::GenerateImage => Call::GenerateImage(ImageInput::parse(fields)?),
         Name::RunMacCommand => Call::RunMacCommand(writes::mac(fields, request_id)?),
         Name::CreateWorkspace => Call::CreateWorkspace(writes::workspace(fields, request_id)?),
         Name::ListWorkspaces => Call::ListWorkspaces(lists::workspaces(fields)?),

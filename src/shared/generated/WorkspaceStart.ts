@@ -20,4 +20,11 @@ export type WorkspaceStart = {
    * steps.
    */
   steps: ReadonlyVec<StartStep>
+  /**
+   * Whether this start boots the cloud computer fresh, as the start after
+   * Restart does. It keeps the kind `resume`, because older apps accept
+   * only `create` and `resume`. Other starts, older Workers, and runner
+   * reports leave it out.
+   */
+  fresh?: boolean
 }

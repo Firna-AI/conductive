@@ -1,4 +1,4 @@
-import { productName } from '../../docs/mockups/src/brand'
+import { productName } from '../shared/brand'
 import { list, text, type LegalDocument } from './legal-text'
 
 /**
@@ -11,9 +11,10 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
     list(
       text`Cloudflare runs ${productName} and stores its data.
         If a workspace has no name, Cloudflare's AI model service can
-        write a short name from the text of its first message.
-        For that request, ${productName} removes each path mention of an
-        image attached to that message. It replaces each path mention of
+        write a short name from the text of its first message. When that
+        message has no text beside its files, the service uses the text of
+        a later message. For that request, ${productName} removes each path
+        mention of an image attached to that message. It replaces each path mention of
         another attached file with the file's original name. The model
         requests and answers of the agents pass through ${productName} on
         Cloudflare. Agent settings
@@ -27,10 +28,15 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         that name and address. Each workspace branch name starts with the
         GitHub login of the workspace owner. It can also hold a short form
         of the workspace name, which can come from the text of the first
-        message. A push sends the branch name to GitHub, and each reader of
-        the repository sees it. The Mac app also checks
-        GitHub for updates and downloads new versions. These requests
-        send your network address to GitHub.`,
+        message or of a later message, as the Cloudflare item says. A push
+        sends the branch name to GitHub, and each reader of the repository
+        sees it. The merge queue asks GitHub to change pull
+        request targets, update stacks, rebase branches, and merge pull
+        requests. For cleanup of its GitHub stack, the queue can use the
+        GitHub token of the member whose action caused an entry to leave.
+        It can also use the workspace owner's token. The Mac app checks
+        GitHub for updates and downloads new versions. These requests send
+        your network address to GitHub.`,
       text`Resend sends the org invitations, approval emails, and feedback
         emails of ${productName}. An invitation gives it the invited email
         address, org name, inviter's name, and invitation link. An approval
@@ -74,7 +80,9 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         changed or encoded value.
         With each message, they also get
         the GitHub login, the display name, and the ${productName} user ID of
-        its sender. They get the
+        its sender. They also get the names of secrets that a session uses
+        with no request, and the name of each member who changes the
+        capabilities of its workspace. They get the
         names of the workspace branch and the branch that a pull request
         targets. Later messages give the current names when either branch
         changes. Each workspace branch name starts with the GitHub login of
@@ -89,13 +97,16 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         login. Automation runs follow the same rule for their owner.
         An org endpoint gets the data of each turn on it, including
         automation runs. Each member can send messages on a session's org login.
-        Your messages on another member's personal login use it only while
-        that member shares it. Otherwise, your message starts a new session
-        under the rule above. A message does the same if the session's
+        Your messages use another member's personal login for model requests
+        only while that member shares it. Otherwise, your message starts a
+        new session under the rule above. A message does the same if the session's
         login cannot be used. The app refuses the message when no usable
         login serves its sender. The terms of that provider or endpoint apply.`,
       text`The members of your orgs see the workspaces of the org,
-        their chats, and each Mac command request and result. They can read
+        their chats, and each Mac command request and result.
+        Members also see the org's merge queues. The pull request bar can
+        say that another org queues a lower pull request. It gives no
+        details of that org or its queue. Members can read
         the service lists and logs with workspace read access. They also
         see the automations of the org, with their prompts, chosen secret names, and
         their runs. Only the automation's owner changes its chosen secrets.
@@ -107,10 +118,11 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         the GitHub token of a turn that runs there. They can also read the
         value of a secret while a command runs with it there. During Continue
         or a repository change, they can also read the GitHub token of the
-        member who started it, while the branch fetch runs. Outside an agent turn,
-        the GitHub CLI uses the workspace owner's account. Each member with
-        a terminal can get that owner's GitHub token without a running
-        turn.`,
+        member who started it, while the branch fetch runs. They can read
+        the workspace owner's GitHub token during a merge queue base fetch.
+        Outside an agent turn, the GitHub CLI uses the workspace owner's
+        account. Each member with a terminal can get that owner's GitHub
+        token without a running turn.`,
       text`A member with a terminal or a program in a cloud computer can
         read the temporary credential of a turn that runs there. Through
         ${productName}, that credential can use the session's personal or
@@ -121,14 +133,20 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         sessions that other members start. Agent settings in the repository
         can make the agent send its model requests, with their content and
         the credential of the turn, to another address. A commit, the agent,
-        or other code can change those settings. The setting that lets other
-        members use a personal login does not change this. After Stop, a
-        credential can start no new request. A request that still runs ends
-        at the first check of its turn that answers after the turn ends.
+        or other code can change those settings. The personal login's share
+        setting does not change this. After Stop, a credential can start no
+        new request. A request that still runs ends at the first check of its
+        turn that answers after the turn ends.
         ${productName} checks every 15 seconds. While no check answers, the
         request can run to the end of its answer. If the login is removed or
         changed, the turn ends at its next model request. A turn on a
         personal login also ends there if its owner loses org access.`,
+      text`While a turn runs, programs on the cloud computer and members with
+        terminal access there can use workspace tools with the sender's
+        rights. A message from another member that joins the turn can steer
+        the agent to use those tools. These calls can spend a login of the
+        sender even when sharing is off for that login. For example, the
+        sender's default Codex login can pay for images.`,
       text`The run of your automation for a pull request reads the comments,
         reviews, and descriptions of other GitHub accounts. Such text can
         steer the agent while the run uses its session's agent login, your
@@ -140,7 +158,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         chosen secret.
         Such text can also steer the agent to read and change work across
         the org, with your workspace
-        tool rights. Messages follow the same session login rules.`,
+        tool rights. It can also steer the agent to make images with your
+        default Codex login. Messages follow the same session login rules.`,
       text`A workspace token is a credential for the workspace tools.
         Any program with that token can read workspace, session, and
         message details, list sessions and previews, and read chats across
@@ -154,6 +173,8 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         They can create, rename, stop, and close sessions, send messages,
         and watch one turn of a session. They can create and delete
         sections, and open and close private previews.
+        They can also make images when the sender's default Codex login
+        can pay for them.
         The actions use that turn's sender, who must
         still belong to the org. Each action follows that member's rights
         in the app. The tools can also run a command with each secret that

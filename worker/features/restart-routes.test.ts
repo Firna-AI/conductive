@@ -76,10 +76,12 @@ it('restarts through the Worker route for a member, and refuses an outsider, a s
     status: 200,
     body: { updateCheck: 'ok' },
   })
-  expect(restarts()).toEqual([UPDATE_CHECK_COMMAND, RESTART_COMMAND])
+  // The cold Restart runs only the update check in the route. Its start
+  // stops and resumes the cloud computer, with no software restart.
+  expect(restarts()).toEqual([UPDATE_CHECK_COMMAND])
   expect(await restart(memberCookie)).toMatchObject({
     status: 409,
     body: { error: { code: 'workspace_not_running' } },
   })
-  expect(restarts()).toHaveLength(2)
+  expect(restarts()).toHaveLength(1)
 })

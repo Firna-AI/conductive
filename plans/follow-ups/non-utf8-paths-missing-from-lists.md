@@ -1,0 +1,31 @@
+# Paths that are not UTF-8 are missing from the lists
+
+- **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the `Outside the scope` list of review round 1 and the check of the new follow-up items.
+- **Location:** `crates/cnd-runner/src/repository/entries.rs` (`zero_paths`, lines 13 to 19), `crates/cnd-runner/src/repository/io.rs` (lines 140 to 147), `crates/cnd-runner/src/repository/snapshot.rs` (lines 80 to 82), `crates/cnd-runner/src/watcher/linux.rs` (`drain`, line 59, and `LinuxWatch::apply`, line 83).
+- **Reason:** `main` has the same behaviour, and the watch change that found it does not alter it.
+
+- **Source:** Review. **Category:** Product bug.
+- **Terms:**
+  - **File scan:** the runner's capture of the file tree and the changes list. Git lists the paths, and the runner then reads the metadata of each path.
+  - **Repository watch:** the inotify watch of the runner on the repository folder, which starts a file scan after each burst of changes.
+- **Background:**
+  - Linux paths are bytes, and Git can hold a path that is not valid UTF-8. The runner sends paths to the app as JSON strings, which must be UTF-8.
+  - The file scan reads the paths of `git ls-files -z` with `zero_paths`, which decodes them with `String::from_utf8_lossy`. A path that is not UTF-8 then gets U+FFFD in place of each bad byte sequence.
+  - The runner then reads the metadata of that changed path, which does not exist, so `io.rs` gives `PathKind::Absent` and `snapshot.rs` drops the path. Such a path is missing from All files and from Changes, with no warning.
+  - The repository watch builds the path of a new folder from the name in an inotify event, also with `to_string_lossy` in `drain`. A new folder with such a name then gets no watch and no warning. That has no visible effect today, because the scan drops the paths below it anyway.
+  - rustix 1.1.6 gives an event name as `&CStr`, so the raw bytes are `OsStr::from_bytes(name.to_bytes())`.
+  - No protocol doc says what the lists do with such a path.
+- **Problem:** A file or a folder whose path is not valid UTF-8 never shows in the lists, and nothing tells the member or the operator.
+- **Impact if no action:** A member cannot see or review such files in the app. Such names are rare in a Git repository.
+- **Root question:** How do the lists treat a path that is not valid UTF-8?
+- **Options:**
+  - **A.** Leave the code, and state in `docs/protocol/file-reports.md` that the lists leave out a path that is not valid UTF-8. A later change then does not guess. It adds a requirement, so it needs the user. Effort: Small.
+  - **B.** Keep the raw bytes in the runner, in the watch and in the scan, and send such a path with a lossy name and a mark, so that All files shows it. It changes the runner messages, the Worker, and the app, with a compatible rollout. It adds behaviour at a boundary, so it needs the user. Effort: Large.
+  - **C.** Leave it, with no rule. The gap stays silent. Effort: Small.
+- **Left out:** A fix of the watch alone, because the scan still drops the paths, so it changes nothing that a member sees.
+- **Wider fix:** None, because only the scan and the watch turn raw names into paths.
+- **Previous examples:** None found.
+- **Recommendation:** A. Such names are rare, and a stated rule costs one sentence, while B changes three components.
+- **Action:** ask the user, because option A adds a requirement to a protocol doc.

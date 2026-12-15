@@ -10,8 +10,10 @@ import { readStartJob, serializeStartJob } from './start-job-codec'
 import { START_ALLOCATION_CLEANUP_KEY } from './start-allocation-cleanup'
 import { startAlarmDeadline } from './start-provider-retry'
 import { readStartLog, START_LOG_PREFIX } from './start-log-storage'
+import { START_AFTER_STOP_KEY, startAfterStopStorage } from './start-after-stop'
 import type {
   StartJobStorage,
+  WorkspaceStartIntent,
   WorkspaceStartResult,
   WorkspaceCreationAdmission,
 } from './start-types'
@@ -23,6 +25,21 @@ const RESULT = START_RESULT_KEY
 const CREATE_RESULT = 'lifecycle:create-result'
 const PUBLICATION = 'lifecycle:create-publication'
 const LOG = START_LOG_PREFIX
+
+/**
+ * Whether a start drops the result of the last create, because it runs the
+ * create again. Each other start keeps it, also the start after Restart, so
+ * that a repeat of the create request still gets that result.
+ */
+function runsCreateAgain(intent: WorkspaceStartIntent): boolean {
+  switch (intent.kind) {
+    case 'continue':
+      return false
+    case 'retry-failed-create':
+    case 'resume-retained-create':
+      return true
+  }
+}
 
 export async function hasPendingStartWork(
   storage: WorkspaceStorage,
@@ -85,7 +102,8 @@ export function durableStartStorage(
           return false
         for (const key of old.keys()) await transaction.delete(key)
         await transaction.delete(RESULT)
-        if (intent && intent.kind !== 'continue') {
+        await transaction.delete(START_AFTER_STOP_KEY)
+        if (runsCreateAgain(intent)) {
           await transaction.delete(CREATE_RESULT)
           await transaction.delete(PUBLICATION)
           await taskWorkspaceTransaction(
@@ -107,6 +125,7 @@ export function durableStartStorage(
         return true
       })
     },
+    ...startAfterStopStorage(rawStorage, now),
     update: async (job) => {
       await storage.transaction(async (transaction) => {
         const current = await transaction.get('job', JOB)

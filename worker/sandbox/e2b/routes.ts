@@ -1,4 +1,5 @@
-import { sandboxSegment, snapshotId } from './identity'
+import { sandboxSegment } from '../machine/identity'
+import { snapshotId } from './identity'
 
 export type E2bRoute =
   | { operation: 'create' | 'listSandboxes' | 'listSnapshots' }

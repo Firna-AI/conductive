@@ -188,7 +188,7 @@ export const failedBuildLog: readonly TerminalLine[] = [
 
 /**
  * A build that an admin started while another update of the cloud computer
- * runs, which members do not see. Its first step waits for that update, so
+ * runs. Its first step waits for that update, so
  * the log names the wait as that step starts. The steps of the build follow
  * when the wait ends.
  */

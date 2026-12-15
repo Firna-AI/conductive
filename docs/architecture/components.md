@@ -6,8 +6,8 @@ its boundaries. It uses the terms of the
 describes how the components work together. A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A large-upload decision number names a decision of the change that
-lets a message carry files of up to 1 GB. An e2b decision number names a
-decision of the change that adds E2B as the second
+lets a message carry files of up to 1 GB. An instabox decision number
+names a decision of the change that adds Instabox as the third
 [sandbox provider](../protocol/workspaces-and-sandboxes.md#the-provider), as
 that doc says.
 
@@ -31,8 +31,8 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   [Operator section](../protocol/operator-section.md) states its rules.
 - Tabs are links, so each tool and each file view has its own address.
 - The browser stores only the panel sizes and the last workspaces. The
-  panel sizes are the widths of the sidebar and the right column, and the
-  split of the right column. The last workspaces are the address of the
+  panel sizes are the widths of the sidebar and the right column, the
+  split of the right column, and the size of the Explain popover. The last workspaces are the address of the
   last workspace page of each org, as
   [Opening an org](../protocol/org-rail-order.md#opening-an-org) says. All
   other state comes from the Worker. A tab keeps the chats that it showed in memory, as
@@ -48,8 +48,9 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 
 - One Cloudflare Worker serves the web app, the marketing site, the API,
   the proxies to sandboxes, and the GitHub webhook endpoint.
-- It holds the GitHub App key, the Boat key, the E2B key, the key that
-  signs the session cookies, and the key that encrypts the stored secrets.
+- It holds the GitHub App key, the Boat key, the E2B key, the Instabox
+  key, the key that signs the session cookies, and the key that encrypts
+  the stored secrets.
   The browser never holds them.
 - It runs the model gateway. The gateway takes the model requests of the
   agent programs in a sandbox, with the
@@ -60,8 +61,16 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   [Model gateway](../protocol/model-gateway.md) states its rules.
   It sends the requests of a ChatGPT sign-in through the
   [ChatGPT egress Worker](#chatgpt-egress-worker).
-- It reaches each provider through its own provider client, for Boat and
-  for E2B. It calls only a fixed list of routes of each provider.
+- It runs the image call of the agent tools. It asks OpenAI for each image
+  with the [image login](../protocol/image-calls.md#terms) of the sender,
+  and gives the sandbox only the image.
+- It reaches each provider through its own provider client, for Boat, for
+  E2B, and for Instabox. It calls only a fixed list of routes of each
+  provider.
+- The E2B and Instabox clients share one machine layer: the command
+  supervisor, the env file writer, the port helper, and the recovery of a
+  lost create (instabox decision 1 D). Reason: each later provider then
+  reuses that layer. A third client with no shared parts was rejected.
 - It calls each sandbox and each saved snapshot through the client of its
   provider account. It takes that account from its own records, as it
   takes the sandbox or the saved snapshot.
@@ -96,8 +105,8 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
 - A second Cloudflare Worker owns the egress container. It has no route
   and no public address. Only the Worker reaches it, through a service
   binding.
-- The egress container sends the ChatGPT requests of the model gateway to
-  OpenAI, because OpenAI refuses them from a Worker.
+- The egress container sends the ChatGPT requests of the model gateway and
+  of the image call to OpenAI, because OpenAI refuses them from a Worker.
   [Requests and answers](../protocol/model-gateway.md#requests-and-answers)
   states its rules.
 - It sees a ChatGPT login only in transit and keeps no copy.
@@ -170,42 +179,22 @@ The [marketing site page](marketing-site.md) gives the responsibilities and boun
   through the provider of the sandbox.
 - Once the sandbox has a file, the Worker deletes its bytes from the
   bucket, and D1 keeps its record (large-upload decision 3).
-- [Attachment transfers](../protocol/attachment-transfers.md#the-stored-copy)
+- [Attachment transfers](../protocol/attachment-transfers.md#the-upload)
   states how long the bucket keeps a file.
+- The same bucket holds the stored pictures of the chat, with their records
+  in D1. The Worker copies each attached picture file when it accepts the
+  message. It copies each picture of an answer from the sandbox when the
+  agent message ends, through the file read of the sandbox. The browser
+  reads a stored picture through a route of the Worker.
+- The Worker deletes the stored pictures of a workspace at the end of its
+  Restore, as [Removed workspaces](../protocol/removed-workspaces.md)
+  says.
 
 ## Sandbox providers
 
-- Boat and E2B run the sandboxes and keep the saved snapshots
-  (decision 2, and e2b decision 222). The app has one account with each.
-- Boat was the first choice (decision 2). Sprites on Fly.io was the other
-  option. Boat costs less, and it already has forks, saved snapshots, port
-  URLs, desktop streams, and environments.
-- E2B is the second provider, so that a Boat outage does not stop every
-  org (e2b decision 222).
-- Each org runs in one provider account at a time (decision 80, and e2b
-  decision 222). That account holds the org image and the sandboxes of the
-  new workspaces of the org.
-  Its plan limits apply to its orgs together.
-- A new org gets its account from the choice of an operator or from the
-  weights. An operator can later switch the org to another account. The
-  switch builds the org image on that account, and new workspaces start
-  there when that build succeeds.
-- Each workspace keeps its sandbox on the account that it started on. So
-  after a switch, one org can have sandboxes on two accounts, and an older
-  org image on the old account.
-- The records name the account of each org, each sandbox, and each saved
-  snapshot.
-- The app does not depend on provider webhooks. The agent runner reports
-  when a sandbox is ready. The Worker reads the state of a sandbox from the
-  API of its provider when it needs it.
-- A stop ends every process. Each provider keeps the disk and the enabled
-  system services, and starts those services again after each resume. The
-  [services](../protocol/services.md) of a workspace run in transient
-  units, not enabled ones, so no resume starts them.
-- E2B runs in its default cluster, in the United States, in an E2B project
-  that holds only the app's work. Each E2B sandbox has private traffic.
-- On E2B, the template gives the agents the same computer tools as on
-  Boat (e2b decision 216). An E2B sandbox has no desktop stream.
+The [sandbox providers page](sandbox-providers.md) describes the
+providers, the provider accounts of the app, and what each provider keeps
+at a stop.
 
 ## Sandbox software
 
@@ -223,7 +212,8 @@ services that it runs, and the software image.
   the org for an org login. The model requests of a turn reach them
   through the model gateway of the Worker. A settings file in the
   repository can send the requests of Claude to another address instead.
-  The gateway keeps no copy of a request or an answer.
+  The gateway keeps no copy of a request or an answer. The images of a
+  turn spend the image login of its sender instead, through the image call.
 - **Own endpoints:** an own endpoint is a gateway or a proxy that a user
   chose, such as a proxy that pools subscriptions. A member can connect
   one as a personal login of Claude or of Codex. An admin can connect one
@@ -236,10 +226,11 @@ services that it runs, and the software image.
   [Own endpoints](../protocol/model-gateway-requests.md#own-endpoints)
   state the rules.
 - **Workers AI:** the Cloudflare model service writes a title for a
-  workspace that has no name, from its first message. Its use bills to the
+  workspace that has no name, from its first message, or from a later
+  message when the first message has no text beside its files. Its use bills to the
   Cloudflare account of the app (decision 184).
-- **Boat and E2B:** the app's accounts with them pay for every sandbox and
-  every saved snapshot. Use of the app is free until billing starts, as
+- **Boat, E2B, and Instabox:** the app's accounts with them pay for every
+  sandbox and every saved snapshot. Use of the app is free until billing starts, as
   [Pricing](../protocol/pricing.md) says.
 - **Resend:** the email service sends every email of the app, from
   `mail.conductive.build`. These are the org invitations, the approval

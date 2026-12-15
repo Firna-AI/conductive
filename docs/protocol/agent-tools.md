@@ -18,6 +18,8 @@ the calls of the workspace tools:
   the sections and of the port previews.
 - [Secret requests](secret-requests.md): the calls that list the secrets
   of the org and run a command with secrets.
+- [Image calls](image-calls.md): the call that makes an image with the
+  Codex login of the sender.
 - [Names from the workspace tools](tool-names.md): the rule for each name
   and title that a call gives.
 
@@ -28,14 +30,16 @@ decision number names a decision of the change that adds
 [secrets](secrets.md), as that doc says. An e2b decision number names a
 decision of the change that adds E2B as the second
 [sandbox provider](workspaces-and-sandboxes.md#the-provider), as that doc
-says. A Mac access decision names a decision of the change that makes
+says. An instabox decision number names a decision of the change that adds
+Instabox as the third sandbox provider, as that doc says. A Mac access
+decision names a decision of the change that makes
 [Mac access](mac-access.md) allow all commands, as that doc says.
 
 ## Workspace tools
 
 - Every sandbox has two workspace tools: an MCP server and a CLI.
 - Both tools give each call. Reason: the two tools stay equal.
-- The tools have 27 calls of the Worker:
+- The tools have 28 calls of the Worker:
   - 9 workspace calls: create, list, get, rename, move, and archive a
     workspace, and list the repositories, the sections, and the models
     that a create call takes
@@ -47,6 +51,8 @@ says. A Mac access decision names a decision of the change that makes
     secrets, as [Secret requests](secret-requests.md) says
   - 1 call that asks to run a command on a Mac, as
     [Mac commands](#mac-commands) says
+  - 1 call that makes an image, only in a turn whose sender has an
+    [image login](image-calls.md#terms)
 - The tools also have 5 service calls: start, list, stop, and restart a
   service, and read its log. They act only on the cloud computer of the
   tools, and they call no Worker route, as
@@ -111,12 +117,17 @@ says. A Mac access decision names a decision of the change that makes
   - that a write acts with the rights of the sender in the app, so only the
     workspace owner or an admin can archive a workspace
   - which links each reply gives
+  - when to use the secret calls and the Mac command call, whose Mac gets
+    a Mac command, and when the Mac app asks first, as
+    [The facts of a session](capabilities-agents.md#the-facts-of-a-session)
+    says
 - [Tool descriptions](session-calls.md#tool-descriptions) states the
   other text of the session calls.
   [Run a command with secrets](secret-requests.md#run-a-command-with-secrets)
   states the text of the secret calls.
   [Agent guidance](services.md#agent-guidance) states the text of the
-  service calls.
+  service calls. [Tool descriptions](image-calls.md#tool-descriptions)
+  states the text of the image call.
 
 ## Create and list calls
 
@@ -250,6 +261,9 @@ a choice of that person covers the command, as
   with Chrome, as on Boat.
 - An E2B org image has the tools only when it comes from a template build
   that has them. Until then, its agents keep the workspace tools only.
+- On Instabox, the agents get the same computer tools. The base image
+  there has the install steps of the E2B template (instabox decision 2 G),
+  so it has the Cua Driver as the MCP server `computer`.
 - The agent runner gives the computer tools to the agents when the
   sandbox has them.
 - The agents use the computer tools for browser work on the desktop of the

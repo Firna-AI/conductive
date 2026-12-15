@@ -102,12 +102,15 @@ it('replays a lost allocation and resumes its disk through the stored secondary 
       )
       .map((request) => request.headers.get('X-Boat-Org')),
   ).toEqual(['second-org', 'second-org'])
-  await stopWorkspaceSandbox({
-    env: runtime.env,
-    dependencies: runtime.dependencies,
-    orgId: org.id,
-    workspaceId: id,
-  })
+  await stopWorkspaceSandbox(
+    {
+      env: runtime.env,
+      dependencies: runtime.dependencies,
+      orgId: org.id,
+      workspaceId: id,
+    },
+    'cold',
+  )
   await runtime.workspace(id).lifecycleStopped()
   expect(
     await fixture.run(() =>

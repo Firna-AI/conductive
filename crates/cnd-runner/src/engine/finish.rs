@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use cnd_runner_interface::chat_events::{
     AgentChatEvent, AgentChatEventTurnCompletedState, AgentChatEventTurnFailedError, ToolCallState,
-    TurnEventContext,
+    TurnEndReason, TurnEventContext,
 };
 use cnd_runner_interface::provider_events::ProviderResultState;
 use cnd_runner_interface::runner::RunnerEvent;
@@ -68,6 +68,7 @@ impl Session {
             files_unavailable: None,
             omitted_file_count: 0,
             user_message_ids: vec![],
+            notice_ids: vec![],
         }])
         .await
     }
@@ -87,14 +88,22 @@ impl Session {
         let duration_ms = now.saturating_sub(turn.started_at).max(0) as u64;
         let stopped =
             turn.control.stopped() || matches!(&end, End::Result(ProviderResultState::Stopped, _));
-        let tool_state = if stopped {
+        let limit = matches!(
+            &end,
+            End::Result(_, Some(TurnEndReason::BackgroundWorkLimit))
+        );
+        let tool_state = if stopped || limit {
             ToolCallState::Stopped
         } else if matches!(&end, End::Failed(_)) {
             ToolCallState::Failed
         } else {
             ToolCallState::Done
         };
-        if self.emit(turn.output.finish(tool_state)).await.is_err() {
+        if self
+            .emit(turn.output.finish(tool_state, now))
+            .await
+            .is_err()
+        {
             tracing::warn!("The final agent output could not be saved.");
         }
         self.generation += 1;
@@ -138,12 +147,18 @@ impl Session {
             }
         }
         let stopped = stopped || turn.control.stopped();
+        let notice_ids = turn
+            .notice_ids
+            .into_iter()
+            .filter(|id| turn.read_notice_ids.contains(id))
+            .collect();
         let event = match end {
             End::Failed(error) if !stopped => AgentChatEvent::TurnFailed {
                 turn_event_context: context,
                 error: failure(error),
                 retry_message_id: turn.retry_message_id,
                 duration_ms,
+                notice_ids,
             },
             end => {
                 let end_reason = match end {
@@ -168,6 +183,7 @@ impl Session {
                     files_unavailable: unavailable.then_some(WireTrue),
                     omitted_file_count: 0,
                     user_message_ids: turn.message_ids,
+                    notice_ids,
                 }
             }
         };

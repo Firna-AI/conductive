@@ -53,6 +53,7 @@ fn bounds_escaped_tool_details_without_splitting_unicode_and_counts_source_bytes
                 detail,
                 omitted_detail_bytes: 0,
                 state: ToolCallState::Done,
+                progress: None,
             },
         });
         let RunnerEvent::AgentChatEvent(AgentChatEvent::ToolUpdated { tool, .. }) =

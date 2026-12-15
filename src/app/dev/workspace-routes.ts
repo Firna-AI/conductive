@@ -3,6 +3,7 @@ import {
   workspacePaths,
   workspacesPath,
   type OrderedWorkspaceResponse,
+  type RestartWorkspaceResponse,
   type WorkspacesResponse,
 } from '../../shared/workspaces'
 import { choice, count, record } from '../api/parse'
@@ -14,7 +15,7 @@ import {
   type DevBackend,
 } from './backend'
 import { ID, json, noContent, type Params, type Route } from './router'
-import { resumeWorkspace, stopLater } from './start-steps'
+import { restartWorkspace, resumeWorkspace, stopLater } from './start-steps'
 import type { OrgState } from './state'
 import {
   archiveWorkspace,
@@ -26,10 +27,14 @@ function orderedDetailReply(
   backend: DevBackend,
   org: OrgState,
   workspaceId: string,
+  includeSeed = false,
 ): Response {
+  const order = includeSeed
+    ? backend.events.stateRead(workspaceId)
+    : { eventNumber: backend.events.last(workspaceId) }
   return json({
     ...workspaceDetail(org, workspaceId),
-    eventNumber: backend.eventNumber,
+    ...order,
   } satisfies OrderedWorkspaceResponse)
 }
 
@@ -43,7 +48,7 @@ function readWorkspace(
   if (current.state !== 'stopped' && backend.state.stopAfterMs !== null) {
     stopLater(backend, org, workspaceId, backend.state.stopAfterMs)
   }
-  return orderedDetailReply(backend, org, workspaceId)
+  return orderedDetailReply(backend, org, workspaceId, true)
 }
 
 /** Output that the open workspace shows counts as read. */
@@ -77,6 +82,14 @@ export function workspaceRoutes(backend: DevBackend): Route[] {
       answer: ({ params }) =>
         json({
           workspaces: orgOf(params).workspaces,
+          repositories: orgOf(params).repositories.map(
+            ({ id, fullName, defaultBranch, selected }) => ({
+              id,
+              fullName,
+              defaultBranch,
+              selected,
+            }),
+          ),
         } satisfies WorkspacesResponse),
     },
     {
@@ -98,6 +111,14 @@ export function workspaceRoutes(backend: DevBackend): Route[] {
         const org = orgOf(params)
         resumeWorkspace(backend, org, params.workspace)
         return orderedDetailReply(backend, org, params.workspace)
+      },
+    },
+    {
+      method: 'POST',
+      path: workspacePaths.restart(ID.org, ID.workspace),
+      answer: ({ params }) => {
+        restartWorkspace(backend, orgOf(params), params.workspace)
+        return json({ updateCheck: 'ok' } satisfies RestartWorkspaceResponse)
       },
     },
     {

@@ -1,0 +1,34 @@
+# Watcher retry rules lack a model test
+
+- **Severity:** Low. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e`, the wider fix that review round 1 split off its finding 1.
+- **Location:** `crates/cnd-runner/src/watcher/walk.rs` (`Folders`: `forget` line 67, `retry` line 78, `add_folder` line 110, `skip` line 167), `crates/cnd-runner/tests/repository/watch_recovery_tests.rs` and `watch_warning_tests.rs`, and `crates/cnd-runner/tests/repository/watch_support.rs` (`UnreadableFolder`).
+- **Reason:** The direct fix of the finding already catches each known break, and a model test is Medium work.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Skipped folder:** a folder of the repository that the runner cannot read, so its watch adds no watch on it or below it.
+  - **Retry:** the walk of each skipped folder again, about every 30 seconds. It returns true when a skipped folder got its watch back, and the runner then scans once.
+  - **Model test:** a test that runs generated sequences of steps and compares the result after each step with a small model of the rules.
+- **Background:**
+  - `docs/protocol/repository-watch.md` gives the rules: the runner skips each folder that it cannot read, with one warning for each folder until it gets its watch. It tries each skipped folder again about every 30 seconds, and scans once when one comes back. The rules hold for the repository folder too.
+  - `Folders` in `walk.rs` builds them. A folder that is gone leaves the skipped set and the warning history, and a later skip warns again.
+  - The native tests in `watch_recovery_tests.rs` and `watch_warning_tests.rs` check these rules with real folders and real inotify, as fixed examples.
+  - Review round 1 found three edits that passed every test: a result that only the last walked folder set, the same for the last retried folder, and a vanished folder that stayed in the skipped set. Its check found three more: a retry loop that stops after the first folder that came back, a vanished folder that kept its warning, and an empty `forget`. The fix extended the existing tests until each edit fails one of them, and it replaced the result folds with one flag.
+  - The workflow `Mutation report`, in `.github/workflows/mutation.yml`, with its tool in `tools/mutation-report/`, lists the mutants on the changed lines of each pull request that no test catches. It reports and never fails a pull request.
+  - Its Rust tool, `cargo-mutants`, replaces whole function bodies, so it can make the empty `forget`. It deletes no single statement inside a body, as its book `book/src/mutants.md` says, so it makes none of the other edits. So a mutation run finds the empty `forget` but not the other edits, and a model test complements it.
+  - `UnreadableFolder` makes a folder unreadable also for root, by removing `CAP_DAC_OVERRIDE` and `CAP_DAC_READ_SEARCH` from the test thread, so each step must run on that thread.
+  - The `testing` skill says to propose a new property-test library to the user, not to add it alone. The workspace has none.
+- **Problem:** The example tests catch the breaks that a reviewer thought of. A new form of the same break can still pass them.
+- **Impact if no action:** A later change to the walk can break a retry rule while every test passes. Members then see old lists after a repair, or operators miss a warning.
+- **Root question:** How does the suite check the retry rules of skipped folders in forms of the code that no reviewer thought of?
+- **Options:**
+  - **A.** Keep the example tests, and add a named example test for each new break that a review finds. Effort: Small for each case.
+  - **B.** A model test with `proptest`, a new dev dependency: generated sequences of deny, repair, delete, create again, and retry steps on up to four real folders, each with or without a subfolder, compared after each retry with the model. `proptest` shrinks a failure to a short sequence and saves it in a `proptest-regressions` file. It needs the user's approval of the library. Effort: Medium.
+  - **C.** The same model test with no new library: a fixed list of seeds drives a small generator of step sequences, so each run is the same. It has no shrinking. Effort: Medium.
+- **Left out:** A fake file system under `Folders`, because the walk depends on the exact kernel errors of `inotify_add_watch` and `read_dir`. Every sequence up to a fixed length, because four folders and five steps give thousands of sequences of real file calls in each run.
+- **Wider fix:** B, a detection fix that checks the rules in any order of steps. It is blocked until the user approves `proptest`, so C is the best option that is not blocked.
+- **Previous examples:** On 2 December 2026, the review of branch `calummoore/runner-watcher-skips-unreadable-folders-oihr`, which merged as commit `2a11417a3`, found five edits of the repository watcher by hand mutation that the tests passed. The watcher tests passed with the `add_tree` call for a new folder removed, with a skip that logged no warning, and with a skip that dropped the rest of its event batch. All 288 runner tests passed with the error arm of `skip_reason`, which fails the watch for any other error, changed to a silent skip. Both permission tests passed with the `error` field removed from the skip warning. That branch added tests in `crates/cnd-runner/tests/repository/watch_tests.rs`, with the shared check `WarningLog` in `crates/cnd-runner/tests/repository/watch_support.rs`, so that each of these edits fails a test. The code of these edits is now in `Folders::add_tree`, `Folders::skip`, and `gap` in `crates/cnd-runner/src/watcher/walk.rs`, and in `LinuxWatch::apply` in `crates/cnd-runner/src/watcher/linux.rs`.
+- **Recommendation:** C. It needs no approval and runs the same sequences each time. B best protects the codebase, because it shrinks each failure, but it needs Cal's approval of `proptest`.
+- **Action:** fix after merge, apply C, because the direct fix of the finding already catches each known break. If Cal approves `proptest`, apply B in place of C.

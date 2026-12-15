@@ -1,0 +1,54 @@
+/**
+ * The SVG drawing of the mockups: the steps of the checkout of Checkout
+ * address autocomplete, which an agent drew as `public/checkout-flow.svg`.
+ * The app draws the bytes of an SVG file from a `data:` address. Mokly
+ * takes no `data:` address, so the mockups draw the same shapes as JSX,
+ * and `flowDiagramSource` gives the text of the file for its Source view.
+ */
+
+import { boxX, steps } from './flowDiagramSource'
+
+/** The picture of the SVG file, drawn as the browser draws its bytes. */
+export function FlowDiagram(props: { label: string }) {
+  const font = "-apple-system, 'SF Pro Text', Inter, sans-serif"
+  return (
+    <svg
+      aria-label={props.label}
+      fontFamily={font}
+      role="img"
+      viewBox="0 0 340 120"
+    >
+      <rect fill="#ffffff" height="120" width="340" />
+      <text fontSize="15" fontWeight="600" textAnchor="middle" x="170" y="26">
+        Checkout flow
+      </text>
+      {steps.map((step, index) => (
+        <g key={step}>
+          <rect
+            fill={step === 'Address' ? '#dbeafe' : '#f3f4f6'}
+            height="40"
+            rx="8"
+            stroke={step === 'Address' ? '#2563eb' : '#9ca3af'}
+            width="70"
+            x={boxX(index)}
+            y="44"
+          />
+          <text fontSize="13" textAnchor="middle" x={boxX(index) + 35} y="69">
+            {step}
+          </text>
+        </g>
+      ))}
+      {steps.slice(1).map((step, index) => (
+        <path
+          d={`M${boxX(index) + 70} 64 h14`}
+          key={step}
+          stroke="#6b7280"
+          strokeWidth="2"
+        />
+      ))}
+      <text fill="#6b7280" fontSize="11" textAnchor="middle" x="170" y="106">
+        Suggestions open under the postcode field
+      </text>
+    </svg>
+  )
+}

@@ -31,15 +31,24 @@ it('rolls back the account and image pin if a waiting build cannot enter executi
   const db = images.env.DB
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId ?? ''
+  const switchBuild = (await record.read())?.buildId ?? ''
   const queued = await startImageBuild(images, {
     orgId: org.id,
     userId: user.id,
     kind: 'build',
     software: SOFTWARE,
   })
-  await assignBuildSnapshot(db, hidden, 'new-image', SECONDARY_IMAGE_ACCOUNT)
-  await publishBuild(db, await readBuildJob(db, org.id, hidden), TEST_TIME + 1)
+  await assignBuildSnapshot(
+    db,
+    switchBuild,
+    'new-image',
+    SECONDARY_IMAGE_ACCOUNT,
+  )
+  await publishBuild(
+    db,
+    await readBuildJob(db, org.id, switchBuild),
+    TEST_TIME + 1,
+  )
   await db
     .prepare(
       `CREATE TRIGGER test_wait_execution_failure BEFORE UPDATE OF waiting_for_switch_id ON image_builds
@@ -71,13 +80,13 @@ it('rolls back the account and image pin if a waiting build cannot enter executi
   })
 })
 
-it('records one visible waiting build and runs its saved inputs on the new account after the hidden build', async () => {
+it('records one visible waiting build and runs its saved inputs on the new account after the switch build', async () => {
   const fixture = await fixtureForTest()
   const { images, org, user } = fixture
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId
-  expect(hidden).toEqual(expect.any(String))
+  const switchBuild = (await record.read())?.buildId
+  expect(switchBuild).toEqual(expect.any(String))
   await images.env.DB.prepare(
     "UPDATE settings SET install_script = 'echo member', revision = 4 WHERE org_id = ?",
   )
@@ -93,7 +102,7 @@ it('records one visible waiting build and runs its saved inputs on the new accou
     startImageBuild(images, input),
     startImageBuild(images, input),
   ])
-  expect(first).not.toBe(hidden)
+  expect(first).not.toBe(switchBuild)
   expect(repeated).toBe(first)
   expect(await readBuildJob(images.env.DB, org.id, first)).toMatchObject({
     state: 'running',
@@ -110,14 +119,14 @@ it('records one visible waiting build and runs its saved inputs on the new accou
       text: 'Waiting for another update of the cloud computer to finish\n',
     },
   ])
-  expect(await runningBuild(images.env.DB, org.id)).toBe(hidden)
+  expect(await runningBuild(images.env.DB, org.id)).toBe(switchBuild)
   expect(
     (await readOperatorOverview(images.env.DB, TEST_TIME)).running.builds,
   ).toBe(1)
   expect(
     (await readOperatorOrg(images.env.DB, org.id, TEST_TIME)).running.builds,
   ).toBe(1)
-  await finishImageBuild(fixture, hidden ?? '')
+  await finishImageBuild(fixture, switchBuild ?? '')
   expect(await runningBuild(images.env.DB, org.id)).toBe(first)
   expect(await readBuildJob(images.env.DB, org.id, first)).toMatchObject({
     waitingForSwitchId: null,
@@ -142,14 +151,14 @@ it('keeps a waiting build outside its time limit and admits execution once after
   const { images, org, user, boat } = fixture
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId
+  const switchBuild = (await record.read())?.buildId
   const id = await startImageBuild(images, {
     orgId: org.id,
     userId: user.id,
     kind: 'build',
     software: SOFTWARE,
   })
-  expect(id).not.toBe(hidden)
+  expect(id).not.toBe(switchBuild)
   await fixture.setTime(TEST_TIME + IMAGE_BUILD_TIME_LIMIT_MS + 1)
   expect(await advanceImageBuild(images, org.id, id)).toBe(false)
   expect((await readBuild(images.env.DB, org.id, id)).build.state).toBe(
@@ -165,7 +174,7 @@ it('keeps a waiting build outside its time limit and admits execution once after
   ).toBeNull()
   await failBuild(
     images.env.DB,
-    hidden ?? '',
+    switchBuild ?? '',
     'The build failed.',
     images.dependencies.now(),
   )

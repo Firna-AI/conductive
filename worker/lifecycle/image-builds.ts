@@ -20,6 +20,11 @@ import {
 } from './image-retry-data'
 import { readSourceJob } from './image-sources/source-data'
 import { imageSourceFailure } from './image-sources/materialize'
+import {
+  readSourceRun,
+  saveSourceRunFailure,
+  sourceRunFailure,
+} from './image-sources/run-data'
 import { advanceBuildStep } from './image-build-steps'
 import { cleanupBuildImageSources } from './image-sources/cleanup'
 import type { SourceCommandPort } from './image-sources/source-commands'
@@ -31,6 +36,7 @@ import { handleImageBuildFailure } from './image-build-failure'
 import { firstOrgAdmin, type SelectedRepository } from './settings-data'
 import type { RepositoryLocation } from './repository-locations'
 import { admitImageBuild } from './image-build-start'
+import { requestBuildAfterRefresh } from './build-request'
 import {
   waitingImageBuild,
   promoteWaitingImageBuild,
@@ -74,6 +80,11 @@ export async function startImageBuild(
     kind: ImageBuild['kind']
     software: ImageSoftwareArtifact
     dailyRefresh?: boolean
+    /**
+     * Build computer asks for this build. During a refresh, the request
+     * waits on the refresh, and the build starts when it ends.
+     */
+    requested?: boolean
   },
 ): Promise<string> {
   const { env, dependencies } = runtime
@@ -102,6 +113,14 @@ export async function startImageBuild(
     : null
   if (executing && !executing.operatorSwitchId) {
     const job = executing
+    if (
+      input.requested &&
+      job.kind === 'refresh' &&
+      !(await requestBuildAfterRefresh(env.DB, job.buildId, input.userId)) &&
+      !(await runningBuild(env.DB, input.orgId))
+    )
+      // The refresh ended after the first read, so the build starts now.
+      return admitImageBuild(runtime, input, null)
     await runtime.scheduler.schedule(
       input.orgId,
       jobSoftware(job),
@@ -143,10 +162,16 @@ export async function advanceImageBuild(
     if (job.phase === 'sources' && job.state === 'running' && !expired) {
       const source = await readSourceJob(env.DB, buildId)
       if (source && (source.failed || source.phase === 'abort')) {
+        const run = await readSourceRun(env.DB, buildId)
+        const failure = sourceRunFailure(run)
+        if (run && run.failureStep === null && source.phase === 'revoke') {
+          failure.sourceStep = 'copy'
+          await saveSourceRunFailure(env.DB, buildId, failure)
+        }
         await clearImageRetryStatement(env.DB, buildId).run()
         if (!(await cleanupBuildImageSources(env, dependencies.fetch, buildId)))
           return false
-        throw imageSourceFailure()
+        throw imageSourceFailure(false, failure)
       }
     }
     if (activeWork) await requireActiveOrg(env.DB, orgId)

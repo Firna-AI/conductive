@@ -13,12 +13,19 @@ import {
   completeEmptyProviderSwitch,
 } from './provider-switch-data'
 import { switchBuildInputs } from './provider-switch-inputs'
-import { firstActiveOrgAdmin, readRepositories } from './settings-data'
+import {
+  firstActiveOrgAdmin,
+  readRepositories,
+  repositoriesWithSavedValues,
+} from './settings-data'
 import { capturedRepositoryLocations } from './repository-locations'
 import { latestSoftwareRelease } from './software-release'
 import { softwareVersion } from '../software-image/version'
-import { SWITCH_STOPPED_BUILD } from './build-switch-admission'
 import { repairEndedProviderSwitch } from './provider-switch-repair'
+
+/** The saved message of a member job that the switch question ended. */
+const ENDED_FOR_SWITCH_MESSAGE =
+  'Another update of the cloud computer stopped this build. Try again.'
 
 export async function progressProviderSwitch(
   runtime: ImageRuntime,
@@ -40,7 +47,7 @@ export async function progressProviderSwitch(
     await failBuild(
       env.DB,
       context.runningJob.id,
-      SWITCH_STOPPED_BUILD,
+      ENDED_FOR_SWITCH_MESSAGE,
       dependencies.now(),
     )
     await finishUnscheduledBuild(env.DB, context.runningJob.id)
@@ -65,8 +72,15 @@ export async function progressProviderSwitch(
     await waitProviderSwitch(env.DB, item.id, 'admin')
     return true
   }
-  const repositories = readRepositories(JSON.parse(source.repositoriesJson))
   const software = await latestSoftwareRelease(env, dependencies.fetch)
+  const capturedRepositories = readRepositories(
+    JSON.parse(source.repositoriesJson),
+  )
+  const repositories = await repositoriesWithSavedValues(
+    env.DB,
+    orgId,
+    capturedRepositories,
+  )
   const id = dependencies.randomToken()
   const inserted = await insertBuild(env.DB, {
     id,
@@ -82,7 +96,7 @@ export async function progressProviderSwitch(
     repositories,
     repositoryLocations: capturedRepositoryLocations(
       source.repositoryLocationsJson,
-      repositories,
+      capturedRepositories,
     ),
     previousRepositoryLocations: [],
     previousImageName: null,

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { Terminal } from '@xterm/xterm'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { appAddress } from '../markdown/web-links'
 import type { TerminalLink } from './terminalLinks'
 import { watchLinks } from './xtermLinks'
 import { XtermScreen } from './xtermScreen'
@@ -67,7 +68,7 @@ async function showing(output: string) {
     links: () => ({
       context: {
         appOrigin: 'https://app.conductive.test',
-        isAppPage: () => true,
+        appPage: appAddress,
       },
       open: (link) => opened.push(link),
     }),

@@ -5,16 +5,26 @@ import type { BannerState } from '../../shared/github'
 import type { GetStartedStep } from '../../shared/onboarding'
 import { WORKSPACE_STATES } from '../../shared/workspace-read'
 import type { FakeApiOptions } from '../../test-support/fake-api'
+import {
+  fakeServiceStates,
+  type FakeServiceState,
+} from '../../test-support/fake-services'
 import type { RecordedChatScenario } from '../../test-support/recorded-chat'
 import { getStartedOrder } from '../get-started'
 import type { DevUploadMode } from './attachment-routes'
+import {
+  CAPABILITY_SCENARIOS,
+  type CapabilityScenario,
+} from './capability-note-seed'
 import {
   DEV_BRANCH_CHECKS,
   DEV_BRANCH_LISTS,
   type DevBranchCheck,
   type DevBranchList,
 } from './branch-routes'
+import type { DevQueue } from './queue-routes'
 import { SECRET_SCENARIOS, type SecretScenario } from './secret-request-seed'
+import { DEV_SKILL_READS, type DevSkillRead } from './skill-tab-routes'
 
 const ROLES = ['admin', 'member'] as const satisfies readonly OrgRole[]
 
@@ -33,6 +43,9 @@ const CONVERSATIONS = [
   'wake-stopped',
   'wake-other-workspace',
   'wake-during-turn',
+  'wake-waiting',
+  'wake-waiting-two',
+  'wake-waiting-during-turn',
 ] as const satisfies readonly RecordedChatScenario[]
 
 /** The run lists of Review pull requests that the mockups also draw. */
@@ -59,6 +72,12 @@ const BANNERS = [
 
 const PATHS = ['plain', 'masked'] as const
 
+const MERGE_QUEUES = [
+  'open',
+  'one',
+  'two',
+] as const satisfies readonly DevQueue[]
+
 /** Endpoint model lists and hosts for save and Refresh previews. */
 const MODEL_LISTS = ['unlisted', 'none', 'v1-only', 'read-failed'] as const
 
@@ -82,7 +101,10 @@ const SKILLS = [
   'expired',
 ] as const
 
-export type DevSkills = (typeof SKILLS)[number]
+type DevSkills = (typeof SKILLS)[number]
+
+/** The saved rules file of Acme, as the pages of the mockups name them. */
+const SKILLS_RULES = ['saved', 'not-found', 'large'] as const
 
 type DevInviteCode = (typeof INVITE_CODES)[number]
 
@@ -119,6 +141,9 @@ export interface DevOptions {
   signedOut: boolean
   /** The wait before an open workspace stops, or `null` for no stop. */
   stopAfterMs: number | null
+  stopMemory: boolean
+  /** The services of `checkout-autocomplete`, or `null` for none. */
+  services: FakeServiceState | null
   /** What each file upload does. */
   upload: DevUploadMode
   shareSaveFails: boolean
@@ -139,6 +164,8 @@ export interface DevOptions {
   skills: DevSkills | null
   /** Acme trusts its saved skills repository. */
   skillsTrusted: boolean
+  /** The saved rules file of Acme, or `null` for none, as orgs start. */
+  skillsRules: (typeof SKILLS_RULES)[number] | null
   /** How the branch list answers. */
   branches: DevBranchList
   /** How the branch check of a create answers a named branch. */
@@ -149,6 +176,17 @@ export interface DevOptions {
   switchSaveFails: boolean
   /** The state of the secret requests of `checkout-autocomplete`, or null. */
   secrets: SecretScenario | null
+  /** The merge queue of Acme, or null for none, as `seedMergeQueue` says. */
+  mergeQueue: DevQueue | null
+  /** The notes of capability changes in `checkout-autocomplete`, or null. */
+  capabilities: CapabilityScenario | null
+  /**
+   * `checkout-autocomplete` has a skills report and two sent messages with
+   * skill chips, whose skill tabs read the texts of the dev fake.
+   */
+  skillChips: boolean
+  /** The answer of each skill read in place of the text, or null. */
+  skillRead: DevSkillRead | null
 }
 
 /** The value of `key` when it is one of `values`. */
@@ -195,6 +233,8 @@ export function readDevOptions(search: string): DevOptions {
     operator,
     signedOut: params.get('signedOut') === '1',
     stopAfterMs: stopAfter(params.get('stop')),
+    stopMemory: params.get('stopMemory') === '1',
+    services: pick(params, 'services', fakeServiceStates) ?? null,
     upload: pick(params, 'upload', UPLOADS) ?? 'ready',
     shareSaveFails: params.get('shareSave') === 'fail',
     skillsSaveFails: params.get('skillsSave') === 'fail',
@@ -208,6 +248,7 @@ export function readDevOptions(search: string): DevOptions {
     inviteCode: pick(params, 'inviteCode', INVITE_CODES) ?? 'left',
     skills: pick(params, 'skills', SKILLS) ?? null,
     skillsTrusted: params.get('skillsTrust') === 'trusted',
+    skillsRules: pick(params, 'skillsRules', SKILLS_RULES) ?? null,
     branches: pick(params, 'branches', DEV_BRANCH_LISTS) ?? 'list',
     branchCheck: pick(params, 'branchCheck', DEV_BRANCH_CHECKS) ?? 'found',
     providers: pick(params, 'providers', PROVIDER_PRESETS) ?? 'two',
@@ -215,6 +256,12 @@ export function readDevOptions(search: string): DevOptions {
     switches: params.get('switches') === '1',
     switchSaveFails: params.get('switchSave') === 'fail',
     secrets: pick(params, 'secrets', SECRET_SCENARIOS) ?? null,
+    mergeQueue: pick(params, 'mergeQueue', MERGE_QUEUES) ?? null,
+    capabilities: pick(params, 'capabilities', CAPABILITY_SCENARIOS) ?? null,
+    skillChips:
+      params.get('skillChips') === '1' ||
+      pick(params, 'skillRead', DEV_SKILL_READS) !== undefined,
+    skillRead: pick(params, 'skillRead', DEV_SKILL_READS) ?? null,
   }
 }
 

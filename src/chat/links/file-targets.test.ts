@@ -10,6 +10,7 @@ const entries: FileEntry[] = [
   { path: 'README.md', name: 'README.md', kind: 'file', change: null },
   { path: 'Makefile', name: 'Makefile', kind: 'file', change: null },
   { path: '.context/a.png', name: 'a.png', kind: 'file', change: null },
+  { path: 'docs/flow.svg', name: 'flow.svg', kind: 'file', change: null },
   {
     path: 'docs/My notes.md',
     name: 'My notes.md',
@@ -47,6 +48,7 @@ describe('codeTarget', () => {
     [`${root}/src/app.ts#L7`, 'src/app.ts', { start: 7, end: 7 }],
     ['Makefile:3', 'Makefile', { start: 3, end: 3 }],
     ['.context/a.png:3', '.context/a.png', null],
+    ['docs/flow.svg:12', 'docs/flow.svg', { start: 12, end: 12 }],
   ])('reads %s', (text, path, lines) => {
     expect(code(text)).toEqual({ path, lines })
   })

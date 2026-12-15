@@ -15,6 +15,11 @@ export function serializeSavedScript(script: SavedScript): string {
   return script[scriptText]
 }
 
+/** Stages saved text for a caller that runs it in its own way. */
+export function stageSavedScript(path: string, script: SavedScript): string {
+  return writeFileCommand(path, script[scriptText])
+}
+
 /** Stages saved text, preserves the caller's setup, and runs Bash explicitly. */
 export function savedScriptCommand(
   path: string,

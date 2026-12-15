@@ -32,6 +32,14 @@ it('reads the instruction folder of start options and the repository of input', 
   }
   const older = { type: 'start', requestId: 'older', options }
   expect(readRequest(older)).toEqual(older)
+  for (const imageTool of [true, false]) {
+    const request = {
+      type: 'start',
+      requestId: 'images',
+      options: { ...options, tools: { ...fakeToolContext, imageTool } },
+    }
+    expect(readRequest(request)).toEqual(request)
+  }
   for (const input of [
     { ...turn(), repository },
     { ...duringTurn(turn()), repository },

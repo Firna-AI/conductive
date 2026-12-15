@@ -8,6 +8,9 @@ import type { RepositoryLocation } from './repository-locations'
 import type { SavedScript } from './saved-script'
 import type { ProviderRetryState } from './provider-retry'
 import type { FirstWorkspaceMessage } from './workspace-runtime'
+import type { StartAfterStop } from './start-after-stop'
+import type { StopMode } from '../sandbox/provider'
+import type { KeptMemory } from './memory-resume'
 
 interface WorkspaceStartData {
   workspaceId: string
@@ -27,6 +30,10 @@ interface WorkspaceStartData {
   commandAttempt?: string
   /** A retained create rebuilds runtime files from this phase after readiness. */
   afterReadyPhase?: 'fetch' | 'branch' | 'startup'
+  /** Publish the restore marker from the first command of this machine. */
+  markRestoreEnded?: boolean
+  /** Next restore check when the ready machine is still restoring. */
+  restorePollAt?: number
   creation?: WorkspaceCreation
   processId: number | null
   stdoutOffset: number
@@ -45,6 +52,18 @@ interface WorkspaceStartData {
   deadlineAt?: number
   waitStartedAt?: number
   autoStopSetAt?: number
+  /**
+   * A resume keeps the memory of the last stop, or boots cold. The first
+   * machine phase chooses it once, before the start renews a token.
+   */
+  resumeMode?: StopMode
+  /** What a resume with memory found in the ready machine. */
+  keptMemory?: KeptMemory
+  /**
+   * The start after Restart: `stop` ends every program with a cold stop,
+   * `stopping` waits for it, then `start` boots the computer cold.
+   */
+  restart?: 'stop' | 'stopping' | 'start'
 }
 
 /** Admission intent is transient. Saved starts always continue their progress. */
@@ -122,9 +141,17 @@ export interface StartJobStorage {
   begin(
     job: WorkspaceStartJob,
     epoch: number,
-    intent?: WorkspaceStartIntent,
+    intent: WorkspaceStartIntent,
   ): Promise<boolean>
   stop(): Promise<boolean>
+  /** Keeps a start that a pending stop refused, for the end of that stop. */
+  holdAfterStop(
+    job: WorkspaceStartJob,
+    intent: WorkspaceStartIntent,
+    epoch: number,
+  ): Promise<void>
+  heldAfterStop(): Promise<StartAfterStop | undefined>
+  clearAfterStop(): Promise<void>
   update(job: WorkspaceStartJob): Promise<void>
   retry(
     attempt: string,

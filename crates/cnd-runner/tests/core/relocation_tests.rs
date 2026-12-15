@@ -92,6 +92,7 @@ async fn start(root: tempfile::TempDir) -> Harness {
         workspace_branch: Some("alice/cart-v1-ab12".into()),
         skills_repository: None,
         trusted_skills_repository: None,
+        skills_rules_file: None,
         repository_directories: BTreeMap::from([
             ("CONDUCTIVE_REPOSITORY_BILLING_DIR".into(), billing.clone()),
             (
@@ -105,6 +106,7 @@ async fn start(root: tempfile::TempDir) -> Harness {
         ]),
         workspace_context: None,
         state_path: root.path().join("state.json"),
+        disk_hold_enabled: false,
     };
     std::fs::create_dir_all(billing.join(".git")).unwrap();
     std::fs::create_dir_all(root.path().join("empty")).unwrap();

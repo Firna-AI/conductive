@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest'
+import type { ChatEvent } from '../chat-events'
+import type { Session } from '../generated/Session'
 import type { SessionWatchNotice } from '../generated/SessionWatchNotice'
+import { SessionMarkdown } from './session-markdown'
 import { markdownFixture } from './session-markdown.test-support'
 
 it('copies a wake as one line of the app with the link that the agent got, and no heading of a sender', () => {
@@ -70,4 +73,88 @@ it('copies a wake as one line of the app with the link that the agent got, and n
       '',
     ].join('\n'),
   )
+})
+
+it('copies no line for a watch that waits, which the record of the session and its updates list', () => {
+  const { document } = markdownFixture()
+  const link = 'https://app.example/orgs/org/workspaces/other/sessions/debounce'
+  const waiting: Session = {
+    ...document.session,
+    activeTurnId: null,
+    activeTurnStartedAt: null,
+    waitingWatches: [
+      {
+        watchId: 'watch-1',
+        watchedWorkspaceId: 'other',
+        watchedSession: { id: 'debounce', link },
+        watchedTurnId: 'debounce-turn',
+        createdAt: 2_000,
+      },
+    ],
+  }
+  const builder = new SessionMarkdown({
+    ...document,
+    session: waiting,
+    commands: [],
+  })
+  const turn = { sessionId: waiting.id, turnId: 'hand-off' }
+  const events: ChatEvent[] = [
+    {
+      ...turn,
+      type: 'turn.started',
+      senderId: 'cal',
+      choice: waiting.choice,
+      startedAt: 0,
+      messageIds: [],
+    },
+    // The watch call adds the watch to the record while the turn runs.
+    {
+      type: 'session.updated',
+      session: {
+        ...waiting,
+        activeTurnId: turn.turnId,
+        activeTurnStartedAt: 0,
+      },
+    },
+    {
+      ...turn,
+      type: 'assistant.completed',
+      messageId: 'handed-off',
+      text: 'This session goes on when its turn ends.',
+      userMessageIds: [],
+    },
+    {
+      ...turn,
+      type: 'turn.completed',
+      state: 'finished',
+      durationMs: 18_000,
+      files: [],
+      omittedFileCount: 0,
+      userMessageIds: [],
+    },
+  ]
+  builder.merge(
+    events.map((event, index) => ({
+      event,
+      eventNumber: index + 1,
+      occurredAt: (index + 1) * 1000,
+    })),
+  )
+  const expected = [
+    '# Untitled',
+    '',
+    'W-395 · Untitled · https://app.example/orgs/org/workspaces/workspace',
+    'Copied 9 November 2026, 18:40 UTC',
+    '',
+    '## Agent · GPT-6.1 Sol Extra high',
+    '',
+    'This session goes on when its turn ends.',
+    '',
+    '_Finished in 18s_',
+    '',
+  ].join('\n')
+  expect([builder.render('concise'), builder.render('full')]).toEqual([
+    expected,
+    expected,
+  ])
 })

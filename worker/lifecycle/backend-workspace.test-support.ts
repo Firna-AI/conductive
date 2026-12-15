@@ -90,6 +90,7 @@ export async function seededCompletedWorkspace(
     env.DB,
     id,
     input.environmentCiphertext ?? null,
+    'cold',
   )
   const endpoint = runtime.workspace(id)
   await endpoint.initializeLifecycle({

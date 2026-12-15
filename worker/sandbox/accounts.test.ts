@@ -5,6 +5,11 @@ import { configuredProviderAccounts, ProviderAccountError } from './accounts'
 import { providerForAccount } from './client'
 import { ProviderError } from './errors'
 
+const boatDiskLine = { bytes: 72_000_000_000 }
+
+// The `boat-third` account comes from the settings and its own key secret.
+// Breaks: its key or organization does not reach the provider, or a `boat`
+// entry of the settings or a `boat` key secret replaces the pinned account.
 it('uses each account organization and key while keeping the default account pinned', async () => {
   const server = new FakeBoat()
   const secondary = {
@@ -13,6 +18,8 @@ it('uses each account organization and key while keeping the default account pin
     apiKey: 'boat-second',
   } as const
   server.addAccount(secondary)
+  server.addAccount({ orgId: 'third-org', apiKey: 'boat-third' })
+  const third = { kind: 'boat', orgId: 'third-org' }
   const env = {
     BOAT_API_KEY: 'boat-first',
     BOAT_ORG_ID: 'app-org',
@@ -20,10 +27,17 @@ it('uses each account organization and key while keeping the default account pin
       boat: secondary,
       'boat-second': secondary,
     }),
+    SANDBOX_PROVIDER_SETTINGS: JSON.stringify({
+      boat: third,
+      'boat-third': third,
+    }),
+    SANDBOX_PROVIDER_KEY_BOAT: 'boat-third',
+    SANDBOX_PROVIDER_KEY_BOAT_THIRD: 'boat-third',
   }
 
   await providerForAccount(env, server.fetch, 'boat').get('bx_one')
   await providerForAccount(env, server.fetch, 'boat-second').get('bx_one')
+  await providerForAccount(env, server.fetch, 'boat-third').get('bx_one')
 
   expect(
     server.requests.map((request) => [
@@ -33,6 +47,7 @@ it('uses each account organization and key while keeping the default account pin
   ).toEqual([
     ['app-org', 'Bearer boat-first'],
     ['second-org', 'Bearer boat-second'],
+    ['third-org', 'Bearer boat-third'],
   ])
 })
 
@@ -49,8 +64,18 @@ it('reads JSON secret accounts and retains valid entries when another entry is m
     }),
   }
   expect(configuredProviderAccounts(env)).toEqual({
-    boat: { kind: 'boat', apiKey: 'pinned-key', orgId: 'pinned-org' },
-    good: { kind: 'boat', apiKey: 'other-key', orgId: 'other-org' },
+    boat: {
+      kind: 'boat',
+      apiKey: 'pinned-key',
+      orgId: 'pinned-org',
+      diskLine: boatDiskLine,
+    },
+    good: {
+      kind: 'boat',
+      apiKey: 'other-key',
+      orgId: 'other-org',
+      diskLine: boatDiskLine,
+    },
   })
   expect(warning.mock.calls).toEqual([
     [
@@ -70,7 +95,12 @@ it('recovers malformed JSON secrets with pinned Boat and a safe warning', () => 
     SANDBOX_PROVIDER_ACCOUNTS: '{sensitive-invalid-key',
   }
   expect(configuredProviderAccounts(env)).toEqual({
-    boat: { kind: 'boat', apiKey: 'pinned-key', orgId: 'pinned-org' },
+    boat: {
+      kind: 'boat',
+      apiKey: 'pinned-key',
+      orgId: 'pinned-org',
+      diskLine: boatDiskLine,
+    },
   })
   expect(warning.mock.calls).toEqual([
     [
@@ -96,9 +126,49 @@ it('reads a configured E2B account from the JSON secret beside pinned Boat', () 
       SANDBOX_PROVIDER_ACCOUNTS: JSON.stringify({ e2b: account }),
     }),
   ).toEqual({
-    boat: { kind: 'boat', apiKey: 'boat-key', orgId: 'boat-org' },
+    boat: {
+      kind: 'boat',
+      apiKey: 'boat-key',
+      orgId: 'boat-org',
+      diskLine: boatDiskLine,
+    },
     e2b: account,
   })
+})
+
+it('reads a configured Instabox account and drops an entry with an unsafe snapshot ID', () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const account = {
+    kind: 'instabox',
+    apiKey: 'instabox-secret',
+    baseSnapshotId: 'sn_base',
+  }
+  expect(
+    configuredProviderAccounts({
+      BOAT_API_KEY: 'boat-key',
+      BOAT_ORG_ID: 'boat-org',
+      SANDBOX_PROVIDER_ACCOUNTS: JSON.stringify({
+        instabox: account,
+        broken: { ...account, baseSnapshotId: '../sn_base' },
+      }),
+    }),
+  ).toEqual({
+    boat: {
+      kind: 'boat',
+      apiKey: 'boat-key',
+      orgId: 'boat-org',
+      diskLine: boatDiskLine,
+    },
+    instabox: account,
+  })
+  expect(warning.mock.calls).toEqual([
+    [
+      {
+        kind: 'provider_accounts_invalid',
+        message: 'Some sandbox provider accounts are not configured correctly.',
+      },
+    ],
+  ])
 })
 
 it('fails unknown accounts before a provider request with a separate typed error', () => {

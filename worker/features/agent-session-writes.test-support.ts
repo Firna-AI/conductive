@@ -56,6 +56,16 @@ export async function agentWriteFixture(
     expect(response.status).toBe(201)
     return string(record(record(await response.json()).session).id)
   }
+  const browserSessions = async () => {
+    const response = await active.request(
+      sessionsPath(OUTER_ORG, OUTER_WORKSPACE),
+    )
+    expect(response.status).toBe(200)
+    const { sessions } = record(await response.json())
+    if (!Array.isArray(sessions))
+      throw new Error('The session list is missing.')
+    return sessions.map(record)
+  }
   const connect = async (id = OUTER_WORKSPACE, token = OUTER_TOKEN) => {
     const response = await requestRunner(active, token)
     if (!response.webSocket) throw new Error('The runner socket is missing.')
@@ -133,6 +143,7 @@ export async function agentWriteFixture(
     },
     actor,
     createSession,
+    browserSessions,
     connect,
     start,
     post,

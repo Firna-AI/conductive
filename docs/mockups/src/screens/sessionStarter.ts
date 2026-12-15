@@ -1,4 +1,4 @@
-import type { SessionLogin } from '../components/chat/SessionLogin'
+import type { SessionLogin } from '../../../../src/ui/components/chat/SessionLogin'
 import { memberViewer, people, you, type PersonKey } from '../fixtures/members'
 import { orgWithLogin } from '../fixtures/orgLogins'
 import {
@@ -7,6 +7,7 @@ import {
   workspaceSessions,
 } from '../fixtures/sessions'
 import { explanations } from '../fixtures/explanations'
+import { restackSession } from '../fixtures/mergeQueue'
 import type { Workspace } from '../fixtures/workspaces'
 import { isNew } from './workspaceTabs'
 import type { WorkspaceState } from './workspaceState'
@@ -20,7 +21,8 @@ export function viewerOf(state: WorkspaceState): PersonKey {
  * The starter of the open session. The viewer starts a new session with +,
  * and the creator of a new workspace started its one session. Cal started
  * both sessions of Checkout address autocomplete, and the empty session
- * that the viewer opens from his tab.
+ * that the viewer opens from his tab. The merge queue started the restack
+ * session as Cal, who queued the pull request.
  */
 function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
   switch (state.tab) {
@@ -32,6 +34,8 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
       return workspaceSessions[1].starter
     case 'started-session':
       return startedSession.starter
+    case 'restack-session':
+      return restackSession.starter
     case 'explanation':
       return explanations.count.starter
     case 'session':
@@ -42,6 +46,9 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
     case 'unnamed-file':
     case 'image':
     case 'image-not-drawn':
+    case 'svg':
+    case 'svg-source':
+    case 'svg-not-drawn':
     case 'attachment':
     case 'screenshot':
     case 'html':
@@ -51,6 +58,13 @@ function starterOf(state: WorkspaceState, workspace: Workspace): PersonKey {
     case 'html-failed':
     case 'preview':
     case 'preview-behind':
+    case 'skill':
+    case 'skill-source':
+    case 'skill-loading':
+    case 'skill-gone':
+    case 'skill-too-large':
+    case 'skill-older-software':
+    case 'skill-failed':
       return isNew(state) ? workspace.owner : workspaceSessions[0].starter
   }
 }

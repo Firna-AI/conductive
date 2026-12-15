@@ -5,7 +5,7 @@ use ts_rs::TS;
 
 use crate::agents::AgentChoice;
 use crate::commit_author::CommitAuthor;
-use crate::runner_commands::{RunnerBranches, RunnerMessageDuringTurn, RunnerTurn};
+use crate::runner_commands::{RunnerBranches, RunnerMessageDuringTurn, RunnerNotice, RunnerTurn};
 use crate::runner_credentials::{RunnerLogin, RunnerTurnCredential};
 use crate::wire::ReadonlyVec;
 
@@ -36,6 +36,10 @@ pub struct WorkspaceToolContext {
     pub workspace_token: String,
     /// Original active turn identity.
     pub turn_id: String,
+    /// The original active turn has a Codex login for images.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub image_tool: Option<bool>,
 }
 
 /// Input accepted by an agent adapter.
@@ -46,6 +50,8 @@ pub enum ProviderInput {
     Turn(RunnerTurn),
     /// Later input of the same turn.
     Message(RunnerMessageDuringTurn),
+    /// App notes with no member message or sender.
+    Notice(RunnerNotice),
 }
 
 /// Configured org source and trust policy, independent of copy availability.
@@ -62,6 +68,10 @@ pub struct OrgSkills {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional = nullable)]
     pub directory: Option<String>,
+    /// Saved path of the optional rules file, relative to the copy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub rules_file: Option<String>,
 }
 
 /// Serializable agent start configuration. It is never persisted by the helper.

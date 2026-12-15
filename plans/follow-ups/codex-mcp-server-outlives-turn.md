@@ -1,0 +1,38 @@
+# A Codex MCP server can outlive its turn
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-05, from branch `calummoore/openai-image-generation-limitation-3c36`, a problem outside the scope that the check of review finding 51 found.
+- **Location:** `ChildLifetime.close` at `runner/sdk-helper/src/providers/lifetime.ts:30`, `startProcess` at `runner/sdk-helper/src/providers/process.ts:24`, the stop of the helper's process group at `crates/cnd-runner/src/helper/process.rs:76`, and the MCP process rule at `tools/README.md:131`.
+- **Reason:** The process cleanup of a turn predates the image call, and its fix changes how every turn ends.
+
+- **Terms:**
+  - **Helper:** the Node program in `runner/sdk-helper/` that the Rust runner starts for the agent work of a turn. It starts the agent program, Claude or Codex.
+  - **Process group:** a set of processes that one signal can reach together. A process that starts a new group leaves the group of its parent.
+  - **`conductive` server:** the stdio MCP server `/usr/local/bin/conductive mcp` that gives agents the workspace tools.
+- **Background:**
+  - `tools/README.md` says that the runner must start a new MCP process for each active turn, and stop it when the turn ends.
+  - At the end of a turn, the runner asks the helper to close. It then sends SIGTERM to the whole process group of the helper, and SIGKILL after 10 seconds.
+  - The helper stops the agent with `ChildLifetime.close`. It sends SIGTERM to the PID of the agent only, then SIGKILL after 5 seconds.
+  - When Node has `process.execve`, as Node 24 does, the Codex launcher replaces Node with the native program. So that PID is Codex itself.
+  - Codex 0.170.0 starts each stdio MCP server in a new process group, with `ProcessMode::NewGroup` in `codex-rs/rmcp-client/src/stdio_server_launcher.rs` of the tag `rust-v0.170.0`. When Codex shuts down in order, it stops each such group, with a grace of 2 seconds.
+  - At the end of its standard input, the `conductive` server cancels each pending image call. It lets each other call finish, then exits.
+- **Problem:** No signal of the helper or the runner reaches the group of a Codex MCP server. When Codex ends without its own shutdown, such as on SIGKILL, the `conductive` server keeps running after the turn. It runs until each pending call ends, such as a long `run_with_secrets` command. Nobody has checked whether Codex runs its shutdown on SIGTERM, or how Claude starts its MCP servers.
+- **Impact if no action:** A `run_with_secrets` command can keep running with secret values after its turn ended. The process of the old turn also keeps each wait for a Mac command.
+- **Root question:** How does each MCP process of a turn end when the turn ends, whatever the agent program does?
+- **Options:**
+  - **A.** The helper also stops the process groups of the MCP servers of the agent. Before it signals the agent, it reads the child processes of the agent from `/proc`. After the agent ends, it sends SIGTERM to each of their groups, then SIGKILL. Cost: reads that work only on Linux, and a server that starts after the read is missed. Effort: Medium.
+  - **B.** The `conductive` server watches its parent. When the parent ends, it cancels each pending call, stops the child process of each `run_with_secrets` call, and exits. Cost: a check every few seconds in each server, and it covers only this server. Effort: Medium.
+  - **C.** The runner starts each helper in its own cgroup, such as a systemd scope, and stops the whole cgroup at the end of the turn. Each process of the turn then ends, whatever its group or session. Cost: the runner needs cgroup rights on both providers, and services and terminals must stay outside that cgroup. Effort: Large.
+- **Left out:**
+  - Change nothing: it breaks the rule of `tools/README.md`.
+  - Keep the Codex MCP servers in the group of the helper: Codex 0.170.0 always starts a new group, and no setting changes that.
+- **Wider fix:** C. A cgroup holds every process of the turn, also shell commands that start their own session.
+- **Previous examples:** `plans/follow-ups/terminal-restart-server-lifetime.md` records that a plain Claude `command &` left the process group of the helper in a test on 18 November 2026. It also records that Codex 0.167.0 starts shell commands with `setsid`.
+- **Related:**
+  - `plans/follow-ups/terminal-restart-server-lifetime.md`: the same process-group cleanup in `crates/cnd-runner/src/helper/process.rs`. C here also settles which servers outlive a turn.
+  - `plans/follow-ups/mcp-cancellation-of-other-calls.md`: at the end of its standard input, the server waits for these calls, so its process lives as long as they run.
+  - `plans/follow-ups/image-attempt-after-turn-end.md`: a tool connection that outlives its turn. That item makes the Worker end a paid image attempt whatever the tool process does.
+  - `plans/follow-ups/agent-end-cause-not-recorded.md`: the same stop path of the agent in `runner/sdk-helper/src/providers/process.ts` and `crates/cnd-runner/src/helper/process.rs`. A change of that path for one item must keep the other working.
+- **Recommendation:** A. It ends each MCP server of the agent from one place, and the rules of the tools stay as they are. C best protects the codebase.
+- **Action:** fix after merge, apply A, because the cleanup predates the image call, and `tools/README.md` already requires the stop.

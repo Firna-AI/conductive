@@ -1,0 +1,10 @@
+[Unit]
+Description=Remove the provider notes from the home folder
+After=instabox-data-init.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/conductive-instabox/provider-notes.py
+
+[Install]
+WantedBy=multi-user.target

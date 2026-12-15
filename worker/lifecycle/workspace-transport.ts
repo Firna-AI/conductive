@@ -66,7 +66,8 @@ export function workspaceLifecycleEndpoint(
   return {
     initializeLifecycle: (input) => transport.initializeLifecycle(input),
     readLifecycle: () => transport.readLifecycle(),
-    beginLifecycleStart: (kind) => transport.beginLifecycleStart(kind),
+    beginLifecycleStart: (kind, keepStart) =>
+      transport.beginLifecycleStart(kind, keepStart),
     lifecycleStep: (id, label, state) =>
       transport.lifecycleStep(id, label, state),
     lifecyclePrepared: () => transport.lifecyclePrepared(),

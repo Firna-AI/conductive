@@ -14,7 +14,7 @@ async function readyFixture() {
   return fixture
 }
 
-it('stops an idle sandbox after a shorter stop time', async () => {
+it('stops an idle sandbox after a shorter stop time, with a stop that keeps memory', async () => {
   const fixture = await readyFixture()
   const startedAt = fixture.now()
   fixture.hooks.idleMs.mockResolvedValue(15 * MINUTE)
@@ -22,9 +22,29 @@ it('stops an idle sandbox after a shorter stop time', async () => {
   expect(fixture.alarmAt()).toBe(startedAt + 15 * MINUTE)
   fixture.setTime(startedAt + 15 * MINUTE)
   await fixture.lifecycle.alarm()
-  expect(fixture.hooks.stop).toHaveBeenCalledTimes(1)
+  expect(fixture.hooks.stop.mock.calls).toEqual([['memory']])
   expect(await fixture.lifecycle.read()).toMatchObject({ state: 'stopped' })
 })
+
+it.each([
+  { code: 'restart_failed', stops: [['memory']] },
+  { code: 'workspace_start_failed', stops: [] },
+])(
+  'stops the idle sandbox of a failed restart, and of no other error: $code',
+  async ({ code, stops }) => {
+    const fixture = await readyFixture()
+    const startedAt = fixture.now()
+    await fixture.lifecycle.runnerReady()
+    await fixture.lifecycle.update((state) => ({
+      ...state,
+      state: 'error',
+      error: { code, message: 'Try again.', log: null },
+    }))
+    fixture.setTime(startedAt + 30 * MINUTE)
+    await fixture.lifecycle.alarm()
+    expect(fixture.hooks.stop.mock.calls).toEqual(stops)
+  },
+)
 
 it('keeps a running sandbox to a longer stop time and extends its provider stop', async () => {
   const fixture = await readyFixture()

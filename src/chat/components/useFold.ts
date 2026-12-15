@@ -43,7 +43,9 @@ function selectsText(line: HTMLElement): boolean {
  * and cancels the default toggle before any handler that runs while the
  * click bubbles, and the state alone opens or closes the fold. A click on a
  * link in the line, such as a workspace chip in a message, stays with the
- * link, so a click with a modifier key opens a new tab as on any link.
+ * link, so a click with a modifier key opens a new tab as on any link. A
+ * click on a button in the line, such as a stored picture, stays with the
+ * button.
  * A click that ends a selection of text in the line keeps the fold as it
  * is, so the text of an open message line can be selected.
  */
@@ -70,7 +72,7 @@ export function useFold(open: boolean, setOpen: (open: boolean) => void): Fold {
       onClickCapture: (event) => {
         const link =
           event.target instanceof Element
-            ? event.target.closest('a[href]')
+            ? event.target.closest('a[href], button')
             : null
         if (link && event.currentTarget.contains(link)) return
         event.preventDefault()

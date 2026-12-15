@@ -4,9 +4,10 @@ This page belongs to [the design](design.md), which gives the style, the
 layouts, the design tokens, and the shared parts. This page gives the
 Markdown of a reply of the chat and of the Markdown preview of a file: the
 tables, the headings, the quotes, the rules, the marks, the task boxes,
-the line breaks, and the pictures. It also gives how a message line in the
-work of a turn shows each part. [The chat](design-chat.md) gives the work
-fold, and [Links in text](design-links.md) gives the links.
+the line breaks, the pictures, and the code blocks. It also gives how a
+message line in the work of a turn shows each part.
+[The chat](design-chat.md) gives the work fold, and
+[Links in text](design-links.md) gives the links.
 
 The user chose one `markdown-it` parser for both views on 16 November
 2026, with item 3 C of the Markdown plan, and on 17 November 2026, with
@@ -20,7 +21,8 @@ reader of the app.
 
 ## The parts
 
-- `AgentBlocks` and `LineBlocks` in `src/components/chat/` draw the blocks
+- `AgentBlocks` and `LineBlocks` in
+  [`src/ui/components/chat/`](../../src/ui/components/chat/) draw the blocks
   of an agent message, typed with `TextBlock` of the app. `AgentBlocks`
   draws an answer and the blocks under an open message line. `LineBlocks`
   draws the blocks in a message line, and its `holdsTable` finds where the
@@ -31,17 +33,20 @@ reader of the app.
     draws a code block, and says whether a heading shows words. The place
     says whether the text is in a message line, and whether a picture can
     show there.
-  - `fixtureDrawing.tsx` gives the drawing of the mockups. It draws the
-    text with `AnswerText`, a code block with `CodeBlock`, and a heading
-    only when `answerShowsWords` of the app finds words in its text.
+  - `fixtureDrawing.tsx` in `src/components/chat/` gives the drawing of
+    the mockups. It draws the text with `AnswerText`, a code block with
+    `CodeBlock`, in the colours that [Code blocks](#code-blocks) gives,
+    and a heading only when `answerShowsWords` of the app finds words in
+    its text.
   - `agentText.ts` in `src/fixtures/` gives the builders of the blocks and
     of the inline text, such as `p`, `heading`, `bullets`, `task`,
     `strong`, and `link`. A string is a text node with exactly its
     characters. No builder reads Markdown, so a fixture copies no bug of
     the reader of the app.
-- `MarkdownTable` in `src/components/common/` draws each Markdown table of
-  a reply and of the Markdown preview of a file as a native table. It
-  imports no fixture, so the app can use it too. Each caller draws the
+- `MarkdownTable` in
+  [`src/ui/components/common/`](../../src/ui/components/common/) draws each
+  Markdown table of a reply and of the Markdown preview of a file as a
+  native table. The app uses `MarkdownTable` too. Each caller draws the
   content of the cells, such as inline code and line breaks.
   - The header row has the raised fill and the strong weight. One 1 px line
     in the border colour stands between two cells and around the table.
@@ -69,7 +74,8 @@ reader of the app.
     preview, so a cell of one line stays level with the first line of a
     higher cell. The user chose this on 18 November 2026, with item 12 B
     of the Markdown plan.
-- `MarkdownHeadings.module.css` in `src/components/common/` gives the
+- `MarkdownHeadings.module.css` in
+  [`src/ui/components/common/`](../../src/ui/components/common/) gives the
   Markdown headings of a reply and of the Markdown preview of a file one
   look, under its `headings` class. It sets the size, the weight, the
   colour, and the letter spacing of each level, and the line under a
@@ -98,11 +104,12 @@ reader of the app.
     the file has no space above it.
   - The text of a heading shows inline code, the marks, and workspace
     chips, as a paragraph does. A heading with no text draws nothing.
-- `MarkdownProse.module.css` in `src/components/common/` gives the quotes,
-  the rules, the bold text, the emphasis, the strikethrough, and the task
-  boxes of a reply and of the Markdown preview of a file one look, under
-  its `prose` class. Each view sets the space above and below its quotes
-  and rules, as `app/chat/formatting` and `app/files/markdown` show.
+- `MarkdownProse.module.css` in
+  [`src/ui/components/common/`](../../src/ui/components/common/) gives the
+  quotes, the rules, the bold text, the emphasis, the strikethrough, and
+  the task boxes of a reply and of the Markdown preview of a file one look,
+  under its `prose` class. Each view sets the space above and below its
+  quotes and rules, as `app/chat/formatting` and `app/files/markdown` show.
   - A quote has a 2 px line in the strong border colour at its left, 12 px
     from its text, and its text is muted. It has no fill and no other
     border, so the line is no accent. A quote holds blocks, such as
@@ -125,9 +132,10 @@ reader of the app.
     paragraph of the item, as on GitHub, so it stays on the line of its
     words, as the last task of `app/chat/lists/tasks` shows.
     `app/files/markdown` shows the box in the file preview.
-    `markdownTasks.ts` reads the box at the start of an item of the file
-    preview, and `TaskBox` draws it, both in `src/components/common/`. A
-    fixture of a reply writes the state of the box with `task` of
+    `markdownTasks.ts` in `src/components/common/` reads the box at the
+    start of an item of the file preview. `TaskBox` in
+    [`src/ui/components/common/`](../../src/ui/components/common/) draws
+    it. A fixture of a reply writes the state of the box with `task` of
     `agentText.ts`.
   - The box has the look of the design, not of the browser, in both views
     and in a message line, from item 82 B of the Markdown plan. The
@@ -206,6 +214,39 @@ reader of the app.
   Markdown plan of 18 November 2026. `PreviewText` draws it with
   `WebImagePart` of the chat, as the picture of the suggestions in
   `app/files/markdown` shows.
+
+## Code blocks
+
+A code block of a reply and of the Markdown preview of a file shows its
+text in a box in the mono font, with the `block` look of
+[MarkdownView.module.css](../../src/ui/components/files/MarkdownView.module.css).
+The user chose on 26 November 2026, with A of code colours decision 1,
+that the fence label of a block, the word after its opening fence, gives
+its colours.
+
+- A block whose label names a known language, such as `rust` or `ts`,
+  shows the colours of a file tab of that language. Keywords, types,
+  strings, and numbers take their code colours, and comments are italic.
+  `highlightLines` and the language families of
+  [`src/files/code/`](../../src/files/code/) give the colours, and
+  `TokenSpans` of its code view draws them, so the same code looks the
+  same in a reply and in a file tab. `app/chat/code-blocks` shows a Rust
+  block, and `app/files/markdown` shows a TypeScript block.
+- A block without a label, with a label of no known language, or with a
+  label for text, such as `text`, `console`, or `log`, stays plain, from
+  design call 4 of the code colours plan, as the requests of
+  `app/chat/code-blocks` and the test commands of `app/files/markdown`
+  show. No block shows the name of its language.
+- The colours are spans inside the one `pre` of the block, with the line
+  feeds of its text, so the block keeps its text as written, and Copy code
+  copies that text.
+- `FenceText` and `CodeText` of the app, in `src/files/code/CodeText.tsx`,
+  draw the text of a block for `CodeBlock` of the chat and for
+  `MarkdownView` of the file preview. A code block of a fixture holds its
+  fence label, such as `rust`, as the blocks of the app do.
+- An open message line in the work of a turn shows its code blocks in
+  colour too, and a closed line shows a code block as plain text in the
+  line, as the shared `LineBlocks` draws them.
 
 ## In the work of a turn
 

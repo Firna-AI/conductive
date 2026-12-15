@@ -7,7 +7,8 @@ sessions, what the chat shows, and the events.
 [Message attachments](message-attachments.md) holds the files that a
 message carries.
 [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
-holds the title that a new workspace takes from its first message. The
+holds the title that a new workspace takes from its first message, or
+from a later message when the first message has no text. The
 terms are those of the [architecture doc](../architecture.md#terms). A
 decision number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. An own
@@ -195,7 +196,7 @@ change that adds the org logins, as
   older message again. The agent would then answer out of order.
 - [The title of a new workspace](workspace-and-session-names.md#the-title-of-a-new-workspace)
   states how a small model of Workers AI names a workspace that has no
-  name, from its first message (decision 184).
+  name, from its first message or a later message (decision 184).
 
 ### Fast mode
 
@@ -247,9 +248,9 @@ change that adds the org logins, as
 
 [Message attachments](message-attachments.md#attachments) states the size
 limit, the upload, the storage, the copy into the cloud computer, and the
-deletion of the files of a message. It also states the files in the
-message field, their drop, their place in the text, and the files of a
-sent message.
+deletion of the files of a message, and the files of a sent message.
+[Files in the message field](message-field-files.md) states the files in
+the message field, their drop, and their place in the text.
 
 ## Workspace links
 

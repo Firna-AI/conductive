@@ -14,7 +14,7 @@ import { routeFetch } from './router'
 import { seedState } from './seed'
 import { settingsRoutes } from './settings-routes'
 
-it('keeps repository trust bound to named saves in the development API without starting a build', async () => {
+it('keeps repository trust and the rules file bound to named saves in the development API without starting a build', async () => {
   const server = new FakeApiServer()
   const backend = createBackend(
     seedState(readDevOptions('')),
@@ -37,10 +37,12 @@ it('keeps repository trust bound to named saves in the development API without s
   expect(
     await save({
       skillsRepository: ' https://github.com/Owner/Skills.git ',
+      skillsRulesFile: ' ./global/AGENTS.md\n',
       trustedSkillsRepository: 'OWNER/SKILLS',
     }),
   ).toMatchObject({
     skillsRepository: 'Owner/Skills',
+    skillsRulesFile: 'global/AGENTS.md',
     trustedSkillsRepository: 'owner/skills',
   })
   expect(
@@ -50,8 +52,32 @@ it('keeps repository trust bound to named saves in the development API without s
     }),
   ).toMatchObject({
     skillsRepository: 'Owner/Skills',
+    skillsRulesFile: 'global/AGENTS.md',
     trustedSkillsRepository: 'owner/skills',
   })
+  expect(
+    await save({ skillsRepository: 'https://github.com/OWNER/SKILLS' }),
+  ).toMatchObject({
+    skillsRepository: 'OWNER/SKILLS',
+    skillsRulesFile: 'global/AGENTS.md',
+  })
+  expect(await save({ skillsRepository: 'other/skills' })).toMatchObject({
+    skillsRepository: 'other/skills',
+    skillsRulesFile: '',
+    trustedSkillsRepository: '',
+  })
+  expect(
+    await save({
+      skillsRepository: 'owner/skills',
+      skillsRulesFile: 'rules/AGENTS.md',
+    }),
+  ).toMatchObject({
+    skillsRepository: 'owner/skills',
+    skillsRulesFile: 'rules/AGENTS.md',
+  })
+  expect(
+    await save({ skillsRepository: '', skillsRulesFile: 'rules/AGENTS.md' }),
+  ).toMatchObject({ skillsRepository: '', skillsRulesFile: '' })
   expect(await save({ skillsRepository: 'other/skills' })).toMatchObject({
     skillsRepository: 'other/skills',
     trustedSkillsRepository: '',

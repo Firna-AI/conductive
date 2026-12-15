@@ -17,16 +17,17 @@ export async function applyLifecycleTurn(
   if (change.running) sessions.add(change.sessionId)
   else sessions.delete(change.sessionId)
   const lastTurnEndedAt = await hooks.lastTurnEndedAt?.(state.workspaceId)
+  // A restart of the software shows Starting until the new runner is ready,
+  // and a start, also the one after Restart, until it is prepared.
+  const starting =
+    state.softwareRestartAt !== undefined ||
+    (state.state === 'starting' &&
+      state.start !== null &&
+      !state.startupPrepared)
   return {
     ...state,
     runningSessions: [...sessions],
-    // A Restart shows Starting until the new runner is ready.
-    state:
-      state.softwareRestartAt !== undefined
-        ? 'starting'
-        : sessions.size
-          ? 'working'
-          : 'ready',
+    state: starting ? 'starting' : sessions.size ? 'working' : 'ready',
     lastActivityAt: Math.max(state.lastActivityAt, lastTurnEndedAt ?? 0),
   }
 }

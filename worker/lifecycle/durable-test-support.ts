@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 
 import type { SendMessageRequest } from '../../src/shared/messages'
+import type { StopMode } from '../sandbox/provider'
 import { DurableLifecycle } from './durable'
 import {
   IDLE_MS,
@@ -59,7 +60,9 @@ export function lifecycleFixture() {
   const hooks = {
     idleMs: vi.fn<() => Promise<number>>().mockResolvedValue(IDLE_MS),
     changed: vi.fn<(state: DurableLifecycleState) => void>(),
-    stop: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+    stop: vi
+      .fn<(mode: StopMode) => Promise<void>>()
+      .mockResolvedValue(undefined),
     keepalive: vi
       .fn<(deadlineAt: number) => Promise<DiskRetentionResult>>()
       .mockImplementation(async () => ({

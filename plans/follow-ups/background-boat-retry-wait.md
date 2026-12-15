@@ -28,6 +28,6 @@
 - **Left out:** A cap on the number of retries, because background work would then stop with no notice, and a disk, a stop, or a cleanup could be lost. A longer fixed interval, because it keeps one fixed rate and still ignores `Retry-After`.
 - **Wider fix:** A. One helper at every site removes the fixed retry, and a new site copies the helper with the pattern.
 - **Previous examples:** The archive loop of 2026-11-19 in `worker/lifecycle/archive-state.ts`, which the same branch fixed. `plans/follow-ups/failed-start-finish-retries-forever.md` records a start finish that retries every 30 seconds.
-- **Related:** `plans/follow-ups/failed-start-finish-retries-forever.md` has the same fixed 30-second retry. Its root question is how a failed start ends, so it stays a separate item.
+- **Related:** `plans/follow-ups/failed-start-finish-retries-forever.md` has the same fixed 30-second retry. Its root question is how a failed start ends, so it stays a separate item. `plans/follow-ups/continue-polled-by-other-alarms.md`: same class, early wakes of timed jobs; its recommended scheduler check conflicts with the per-job time check here.
 - **Recommendation:** A. It reuses the tested archive wait, and each site keeps its own error handling. B also protects future alarm owners, but it changes the shared scheduler of every owner.
 - **Action:** fix after merge, apply A, because the user chose on 2026-11-19 to ship the archive hotfix first and this wider change after the merge.

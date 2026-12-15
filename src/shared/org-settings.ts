@@ -125,6 +125,8 @@ export interface OrgSettings {
   startupScript: string
   /** Older replies may omit the skills repository. */
   skillsRepository?: string
+  /** Empty text means no saved rules file. Older replies may omit it. */
+  skillsRulesFile?: string
   /** An absent name means untrusted, also in older replies. */
   trustedSkillsRepository?: string
   /** A stored value never goes back to the browser. */
@@ -138,6 +140,7 @@ export interface UpdateOrgSettingsRequest {
   installScript?: string
   startupScript?: string
   skillsRepository?: string
+  skillsRulesFile?: string
   trustedSkillsRepository?: string
   envVars?: readonly (
     | { operation: 'set'; name: string; value: string; secret?: boolean }
@@ -149,11 +152,19 @@ export interface UpdateOrgSettingsRequest {
 type SkillsRepositoryNotice =
   'private' | 'not-found' | 'no-skills' | 'incomplete' | 'failed'
 
+export type SkillsRulesFileLookup =
+  | { path: string; kind: 'file'; sizeBytes: number | null }
+  | { path: string; kind: 'link' | 'missing' }
+
 export interface SkillsRepositoryLookupResponse {
   repository: string
   skills: readonly string[]
   notice: SkillsRepositoryNotice | null
   clashes: readonly SkillFolderClash[]
+  /** Present when the lookup read a complete tree. */
+  hasDefaultRulesFile?: boolean
+  /** Present when the lookup checked a saved path in a complete tree. */
+  rulesFile?: SkillsRulesFileLookup
 }
 
 export interface ImageBuild {
@@ -165,6 +176,27 @@ export interface ImageBuild {
   completedAt: Timestamp | null
   durationMs: number | null
   error: string | null
+  /**
+   * The size and the free space in bytes of the disk that a good build
+   * leaves for each new cloud computer. Null while the build runs, after a
+   * failure, when the measurement failed, for a build of another provider
+   * account, and from an older Worker, which leaves them out.
+   */
+  storageTotalBytes: number | null
+  storageFreeBytes: number | null
+  /**
+   * True on a running refresh during which an admin asked for a build,
+   * with Build computer, Try again, or Done after an add. The build starts
+   * when the refresh ends. Older Workers leave it out.
+   */
+  buildRequested?: boolean
+  /**
+   * False on a build that does not take the saved changes of the org, such
+   * as the switch build of an operator, which copies the inputs of the last
+   * good image. Such a build adds no waiting repository. Other builds and
+   * older Workers leave it out.
+   */
+  takesSavedChanges?: false
 }
 export interface BuildLogEvent {
   eventNumber: number

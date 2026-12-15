@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { classes } from '../../../docs/mockups/src/components/common/classes'
-import { SuspendedOrgNotice } from '../../../docs/mockups/src/components/orgs/SuspendedOrgNotice'
-import styles from '../../../docs/mockups/src/screens/WorkspaceListScreen.module.css'
+import { classes } from '../../ui/components/common/classes'
+import { SuspendedOrgNotice } from '../../ui/components/orgs/SuspendedOrgNotice'
+import styles from '../../ui/screens/WorkspaceListScreen.module.css'
 import type { User } from '../../shared/api'
 import type { OrgSummary } from '../../shared/orgs'
 import { useOrgAccess } from '../context'
@@ -39,9 +39,7 @@ export function ListHeader(props: {
         <span className={styles.orgName}>{props.org.name}</span>
         <ChevronDown aria-hidden className={styles.chevron} size={15} />
       </button>
-      {props.settings ? (
-        <SettingsLink current={false} orgId={props.org.id} />
-      ) : null}
+      {props.settings ? <SettingsLink orgId={props.org.id} /> : null}
       {open ? (
         <OrgSwitcherSheet
           close={() => setOpen(false)}

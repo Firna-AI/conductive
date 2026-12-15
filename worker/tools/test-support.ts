@@ -180,8 +180,11 @@ export async function toolFixture(harness: TestHarness) {
     ),
   }))
   const services = {
+    generateImage: vi.fn<AgentToolServices['generateImage']>(),
     callingWatchTurn: vi.fn<AgentToolServices['callingWatchTurn']>(),
     watchSession: vi.fn<AgentToolServices['watchSession']>(),
+    recordSessionWatchWaiting:
+      vi.fn<AgentToolServices['recordSessionWatchWaiting']>(),
     writeSection: vi.fn<AgentToolServices['writeSection']>(),
     previewCall: vi.fn<AgentToolServices['previewCall']>(),
     replayWorkspaceCreation: vi

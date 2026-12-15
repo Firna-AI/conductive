@@ -18,5 +18,6 @@
 - **Left out:** A lint for Markdown length. It is a new gate, which needs the user.
 - **Wider fix:** None. The rule is in force.
 - **Previous examples:** This branch split `src/terminal/README.md` and `src/shell/workspace/screen-parts.md` for the same rule.
+- **Related:** `plans/follow-ups/runner-readme-length.md`: the same rule for `crates/cnd-runner/README.md`. One change can split both with the same pattern.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the file is outside the diff.

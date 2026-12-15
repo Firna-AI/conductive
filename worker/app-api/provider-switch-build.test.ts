@@ -12,7 +12,7 @@ import { shellRepositoryId } from './feature-repositories-data'
 
 const fixtureForTest = setupSwitchTests()
 
-it('records a member build for a repository added during a hidden switch build', async () => {
+it('records a member build for a repository added during a switch build', async () => {
   const fixture = await fixtureForTest()
   const { images, runtime, org, user } = fixture
   const fetch = runtime.dependencies.fetch
@@ -53,7 +53,7 @@ it('records a member build for a repository added during a hidden switch build',
   }
   const record = await requestSwitch(fixture)
   await progressProviderSwitch(images, org.id)
-  const hidden = (await record.read())?.buildId
+  const switchBuild = (await record.read())?.buildId
   const repositoryId = shellRepositoryId(org.id, 2)
   const response = await changeShellRepository(
     runtime.env,
@@ -66,7 +66,7 @@ it('records a member build for a repository added during a hidden switch build',
   expect(response.status).toBe(200)
   const waiting = await waitingImageBuild(runtime.env.DB, org.id)
   expect(waiting?.id).toEqual(expect.any(String))
-  expect(waiting?.id).not.toBe(hidden)
+  expect(waiting?.id).not.toBe(switchBuild)
   const member = await readBuildJob(runtime.env.DB, org.id, waiting?.id ?? '')
   expect(member).toMatchObject({
     kind: 'build',
@@ -80,5 +80,5 @@ it('records a member build for a repository added during a hidden switch build',
     fullName: 'example/added',
     defaultBranch: 'main',
   })
-  expect(await runningBuild(runtime.env.DB, org.id)).toBe(hidden)
+  expect(await runningBuild(runtime.env.DB, org.id)).toBe(switchBuild)
 })

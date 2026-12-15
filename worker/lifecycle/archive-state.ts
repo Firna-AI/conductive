@@ -2,7 +2,10 @@ import type { ArchiveContext } from './archive-context'
 import { finishArchiveRestore } from './archive-restore-state'
 import { WORKSPACE_RESTORE_MS } from '../../src/shared/workspaces'
 import { providerForAccount } from '../sandbox/client'
-import { configuredProviderAccount } from '../sandbox/accounts'
+import {
+  configuredProviderAccount,
+  requiresDiskRestart,
+} from '../sandbox/accounts'
 import { warnWorker } from '../warnings'
 import { errorSummary, WarningId } from '../warning-values'
 import { beginWorkspaceArchive } from './archive-begin'
@@ -213,7 +216,9 @@ export class WorkspaceArchive {
           dependencies.now,
           (next) => this.save(next),
           () => readArchiveResource(env.DB, state.workspaceId),
-          configuredProviderAccount(env, state.providerAccount).kind === 'boat',
+          requiresDiskRestart(
+            configuredProviderAccount(env, state.providerAccount).kind,
+          ),
         )
         await this.save(state)
         await writeArchiveDisk(env.DB, row, state.sandboxId, state.stoppedAt)
@@ -241,7 +246,9 @@ export class WorkspaceArchive {
           state,
           row,
           dependencies.now(),
-          configuredProviderAccount(env, state.providerAccount).kind === 'boat',
+          requiresDiskRestart(
+            configuredProviderAccount(env, state.providerAccount).kind,
+          ),
         )
         await scheduleArchiveRepair(env.DB, row, at)
         await storage.setAlarm(at)

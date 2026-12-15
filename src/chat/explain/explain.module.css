@@ -2,8 +2,10 @@
  * The rules of Explain that only the app has: the highlights that draw the
  * marks, the slots and the buttons of their states, the box of the open
  * mark, and the places of Explain and of the popover. The look comes from
- * the mockups' `MarkedText`, `ExplainButton`, `ExplainPopover`, and
- * `FollowUpField` modules.
+ * the shared `MarkedText`, `ExplainButton`, `ExplainPopover`, and
+ * `FollowUpField` modules. The places of the popover set the custom
+ * properties that the shared `.panel` reads, so they apply whatever the
+ * order of the two style sheets.
  */
 
 /*
@@ -21,7 +23,7 @@
 }
 
 /*
- * The mark of an explanation, with the fills of the mockups' `.mark`: its
+ * The mark of an explanation, with the fills of the shared `.mark`: its
  * quote on the soft amber fill, deeper under the pointer, while its popover
  * is open, and where two marks overlap. The text keeps its colour.
  */
@@ -89,10 +91,31 @@
   z-index: 5;
 }
 
-/* A panel whose mark does not show stands at the top right of the frame. */
+/*
+ * A panel whose mark does not show stands at the top right of the frame.
+ * Its height stops above the bottom of the frame, so its follow-up field
+ * stays in view: it leaves 64 px above it, its top margin of 6 px, and the
+ * space under it that the app sets as `--explain-foot-gap`. The room of its
+ * height handle keeps the same space.
+ */
 .unanchored {
+  --explain-gap: calc(64px + 6px + var(--explain-foot-gap));
   top: 64px;
   right: 16px;
+}
+
+/*
+ * From a move of its width until it closes, a panel that ends at the end of
+ * its mark tries that side first. So a narrower panel does not jump to the
+ * start of the mark, and each arrow key keeps its direction.
+ */
+.endFirst {
+  --explain-area: block-end span-inline-start;
+}
+
+/* The root of the popover and the menu, which draws no box of its own. */
+.layer {
+  display: contents;
 }
 
 /* The handle of the phone sheet takes a drag in a zone a finger can reach. */

@@ -25,14 +25,14 @@ export const fileRowMenuSchema = {
 } as const
 
 /**
- * The menu of a row at the pointer of a right click, with Add to chat and
- * Copy path, for the own pages of the lists.
+ * The menu of a file row at the pointer of a right click, with Add to chat,
+ * Download, and Copy path, for the own pages of the lists.
  */
 export function pointerMenu(path: string): FileRowMenu {
   return {
     path,
     name: splitPath(path).name,
-    entries: rowMenuEntries(true),
+    entries: rowMenuEntries({ addToChat: true, download: 'file' }),
     at: 'pointer',
   }
 }
