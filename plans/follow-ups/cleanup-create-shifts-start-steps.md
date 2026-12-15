@@ -27,6 +27,5 @@
 - **Related:**
   - `plans/follow-ups/cleanup-provider-narrow-type.md`: a shared fix. Its option A is option B here.
   - `plans/follow-ups/retried-create-request-step-merges.md`: the same `requests` count. Its option A numbers `computer:request` with this count, so the count must exclude cleanup requests first.
-  - `plans/follow-ups/start-record-parts-for-image-builds.md`: its option D passes the observer at `createSandboxResource`, close to option E here, and also fixes this item.
 - **Recommendation:** E. It fixes the part numbers, `computer:request`, and `computer:boot` at about the cost of C. A is the smallest fix and also removes the cleanup marks.
 - **Action:** fix after merge, apply E, because the defect is rare and affects only the timing rows that operators read.

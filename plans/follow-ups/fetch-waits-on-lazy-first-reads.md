@@ -25,4 +25,4 @@
   - `plans/follow-ups/old-disk-view-after-restore.md`: the same Boat restore. Its report to Boat can carry option C.
   - `plans/follow-ups/restored-git-index-full-reread.md`: the same restore. Its option C also needs Boat.
 - **Recommendation:** A. It is the cheapest option, and members see no change. C protects the codebase best, but it depends on Boat.
-- **Action:** ask the user, because option A is the read-ahead that Cal rejected for now on 14 December 2026, and only the user can say whether this measurement meets the condition.
+- **Action:** Cal chose option B on 15 December 2026. The workspace "Start speed: image keeps only the default branch" builds it in its own pull request, which deletes this item.

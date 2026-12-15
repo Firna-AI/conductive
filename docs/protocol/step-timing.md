@@ -52,8 +52,9 @@ added these records. On 1 December 2026, Cal chose records for Continue
 too (faster-Continue decision C). A faster-Continue decision names a
 decision of the change that made Continue faster. On 14 December 2026,
 Cal chose records of the parts of a create request (start-speed decision
-2B). A start-speed decision names a decision of the change that measured
-why cloud computers start slowly.
+2B). On 15 December 2026, Cal chose that only workspace starts record
+these parts (start-speed decision 4A). A start-speed decision names a
+decision of the change that measured why cloud computers start slowly.
 
 - The app records the begin and the end of each step of each build,
   refresh, create, and resume of a workspace (step decision 2). It also
@@ -62,16 +63,20 @@ why cloud computers start slowly.
   the wait until that computer is ready, and each start step that the
   workspace shows (step decision 3). For Continue, a step is each phase of
   the job: verify, resume, check, fetch, move, and publish.
-- A step is also each part of the create request for a cloud computer
-  that its provider reports (start-speed decision 2B). Instabox reports
-  the snapshot lookup, the create call, the wait until the machine is
-  ready, the disk size change, and the environment write. Boat and E2B
-  report no parts yet.
-- Each retry of a create request gets its own step for each part, so the
-  record of each call keeps its own begin, end, and outcome. A part that
-  fails ends as failed.
+- In a workspace create or resume, a step is also each part of the
+  create request for a cloud computer that its provider reports
+  (start-speed decision 2B). Builds and refreshes record no parts
+  (start-speed decision 4A). Instabox reports the snapshot lookup, the
+  create call, the wait until the machine is ready, the disk size change,
+  and the environment write. Boat and E2B report no parts yet.
+- Each retry of a create request in a workspace start gets its own step
+  for each part, so the record of each call keeps its own begin, end, and
+  outcome. A part that fails ends as failed.
 - Reason: one Instabox create on 14 December 2026 spent 37 seconds in its
   create request. Its records could not show which part took the time.
+- Reason for starts only: members wait for a workspace start, not for an
+  image build. Parts for builds and refreshes were rejected, because they
+  need a second place that keeps and writes the part marks of a build.
 - Each run of a start also gets one record. A run is one piece of the
   start work, from the time that it was due to the real end of its work.
   The record gives its waits for the chat queue, the count and the time of

@@ -24,4 +24,4 @@
   - `plans/follow-ups/instabox-create-queue-wait.md`: the same create. The two options C conflict: option C here removes the write, and option C there starts it earlier.
   - `plans/follow-ups/long-org-env-vars-stop-sandbox-starts.md`: the env text in `worker/sandbox/machine/environment.ts:46-48` that options B and C move.
 - **Recommendation:** B. It saves about 5 s of each Instabox create and resume, and the values still stay out of arguments and output.
-- **Action:** ask the user, because option B is the kind of single guest command for one provider that Cal rejected for the status read on 14 December 2026.
+- **Action:** Cal chose option B on 15 December 2026. The workspace "Start speed: one Instabox environment write" builds it in its own pull request, which deletes this item.

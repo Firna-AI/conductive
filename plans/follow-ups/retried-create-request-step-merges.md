@@ -24,6 +24,5 @@
   - `plans/follow-ups/continue-step-records-lost-on-reset.md`: the same merge through `patchSteps` and `job-steps.ts`.
   - `plans/follow-ups/late-build-phase-opens-steps.md`: the build step writer that keeps one build `computer:request` row across retries.
   - `plans/follow-ups/cleanup-create-shifts-start-steps.md`: the `requests` count also counts the `create` of an allocation cleanup. Option A here numbers `computer:request` with that count, so that fix must come first.
-  - `plans/follow-ups/start-record-parts-for-image-builds.md`: both change the retry bullet in `docs/protocol/step-timing.md`. Its option B adds numbered retry rows for builds.
 - **Recommendation:** A. The count already exists, so the change is small and makes the request rows of a start true, once `plans/follow-ups/cleanup-create-shifts-start-steps.md` keeps cleanup requests out of the count.
 - **Action:** decide after merge, because option A changes the step list of `docs/protocol/step-timing.md`, which Cal chose on 18 November 2026 and on 14 December 2026, so the user must choose.

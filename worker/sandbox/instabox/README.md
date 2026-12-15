@@ -62,7 +62,7 @@ The client then waits for the operation with bounded long polls.
 It grows `/data` to 55 GiB with `PATCH` when the disk is smaller.
 It writes the env file and returns `ready`.
 The create reports five parts to the `CreateObserver` of the caller: `snapshot`, `dispatch`, `boot`, `disk`, and `environment`.
-`boot` holds the operation wait, the machine read, and the check that the machine is ready. The job step records save each part, as [Step timing](../../../docs/protocol/step-timing.md#job-step-records) says.
+`boot` holds the operation wait, the machine read, and the check that the machine is ready. The job step records of a workspace start save each part, and builds save none, as [Step timing](../../../docs/protocol/step-timing.md#job-step-records) says.
 A replay that finds the machine stopped returns that state without guest setup.
 A machine that still boots after the wait gives 503, and the caller tries the create again.
 Instabox replays a failed create operation for the same key.
