@@ -1,8 +1,9 @@
 # Repository folders
 
 This doc holds the requirements and the decisions in force for the folder
-and the shell variable of each repository in a sandbox, and for the
-context folder of each workspace. It belongs to
+and the shell variable of each repository in a sandbox, for the branches
+and the tags of each repository copy, and for the context folder of each
+workspace. It belongs to
 [Workspaces and sandboxes](workspaces-and-sandboxes.md), which covers the
 org image, the startup script, and the start of a workspace. The terms are
 those of the [architecture doc](../architecture.md#terms). A decision
@@ -60,6 +61,38 @@ number names a dated record, as
   them, also after a later build or a change of the chosen repositories.
 - A repository change adds no folder. It moves the workspace to a folder
   that its sandbox already holds.
+
+## Branches and tags of each copy
+
+- The copy of each repository in the org image holds only the default
+  branch of the repository: the local default branch, the remote-tracking
+  branch `origin/<default>`, and `origin/HEAD`, which points at
+  `origin/<default>`. The copy holds no other branch of GitHub and no tag.
+- A build and a refresh start from the last org image. They remove each
+  other remote-tracking branch of `origin` and each tag that the earlier
+  image holds. Local branches stay, such as a branch that the install
+  script made.
+- The install script of a build sees the same copy, with only the default
+  branch and no tag.
+- The fetch rule of `origin` still names every branch of GitHub. So a
+  `git fetch` in a workspace gets the other branches, and the tags that
+  point into the history that it fetches.
+- The start of a new workspace fetches only its start branch and its base
+  branch, with no tags, as
+  [The branch and the name](create-a-workspace.md#the-branch-and-the-name)
+  says. So a new workspace holds only the default branch, the start
+  branch, and the base branch of GitHub, and no tag, until a fetch in the
+  workspace gets more.
+- Reason: the fetch step of a new workspace then reads a few refs, not
+  hundreds. On a new sandbox on Boat, each read of a ref can wait for
+  files that the
+  [background restore of the disk](terminal-shell.md#the-shell) has not
+  downloaded yet. The user chose this on 15 December 2026.
+- These ways were rejected:
+  - A read of the Git programs and the Git files right after the start.
+    Its gain on the fetch is not proven.
+  - A restore order for the first files, which the provider sets. It
+    depends on the provider.
 
 ## The context folder
 

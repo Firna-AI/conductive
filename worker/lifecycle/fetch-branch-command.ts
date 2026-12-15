@@ -4,7 +4,7 @@ export function fetchBranchCommand(
   branch: string,
   missingExit: number,
 ): string {
-  return `if git fetch origin ${shellQuote(`+refs/heads/${branch}:refs/remotes/origin/${branch}`)}; then
+  return `if git fetch origin ${shellQuote(`+refs/heads/${branch}:refs/remotes/origin/${branch}`)} --no-tags; then
   :
 else
   conductive_fetch_status=$?

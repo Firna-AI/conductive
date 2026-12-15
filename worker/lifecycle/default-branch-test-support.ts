@@ -147,6 +147,7 @@ export async function defaultBranchFixture(
     return {
       root,
       directory,
+      remote,
       github,
       auth,
       git,

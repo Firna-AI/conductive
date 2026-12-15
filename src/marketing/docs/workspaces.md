@@ -126,6 +126,14 @@ To see the checked-out branch, run this command in **Terminal**:
 git branch --show-current
 ```
 
+A new workspace holds only the branches that it needs from GitHub: the default branch, the starting branch, and the target.
+It holds no tags.
+To get the other branches and their tags, run this command in **Terminal**, or ask the agent to run it:
+
+```bash
+git fetch
+```
+
 Keep the workspace's branch name when you push.
 Renaming it can stop the pull request bar from following the work.
 Use **Continue** after a merge to start a new branch that the bar follows.

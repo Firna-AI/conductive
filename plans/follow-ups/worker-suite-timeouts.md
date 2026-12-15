@@ -11,6 +11,7 @@
   Also `worker/lifecycle/workspace-base.test.ts`.
   Also `worker/chat/history-order.test.ts`.
   Also `worker/app-api/boot.test.ts:138`, `worker/chat/stop-queue.test.ts:22`, `worker/lifecycle/continue-concurrency.test.ts:20`, `worker/lifecycle/disk-retention.test.ts:103`, `worker/members/archive-cleanup.test.ts:45`, `worker/operator/lift-native.test.ts:28`, `worker/operator/native-suspension.test.ts:25`, and `worker/chat/runner-file-parts.test.ts:167`.
+  Also `worker/features/restored-creation-runner.test.ts:36` and `worker/lifecycle/continue.test.ts:148`.
 - **Reason:** The failures occur on main or in code that matches it. Several focused reruns pass without source changes. Other cases also fail in focused runs of untouched main. The blocked awaits and causes remain unconfirmed.
 
 - **Background:**
@@ -74,7 +75,7 @@
     - `worker/lifecycle/retention-dates.test.ts`: `keeps the real disk date when maintenance resume is refused through its original deadline`. The runner reported failure after 17,337 ms.
     - `worker/lifecycle/retention-dates.test.ts`: `renews disk retention from its own saved stop request across stopping replies, reconstruction, and external confirmation`. The runner reported failure after 17,449 ms.
     - `worker/features/agent-tools-routes.test.ts`: `uses the active stored sender and inherited owner when a machine tool creates a workspace with a cleaned name`. The runner reported failure after 15,439 ms.
-    - `worker/lifecycle/image-sources/local-materialize.test.ts`: `clones default history and tags natively and refreshes captured clean folders without losing dependencies`. The runner reported failure after 16,586 ms.
+    - `worker/lifecycle/image-sources/local-materialize.test.ts`: `clones default history and tags natively and refreshes captured clean folders without losing dependencies`. The runner reported failure after 16,586 ms. On 15 December 2026, this test got the name `imports only the default branch and removes old remote refs and tags on refresh while keeping local work`.
     - `worker/chat/stop-queue.test.ts`: `keeps post-Stop messages queued until stopped, failed, and finished turns end`. The runner reported failure after 16,341 ms.
     - `worker/lifecycle/account-routing.test.ts`: `replays a lost allocation and resumes its disk through the stored secondary account`. The runner reported failure after 16,536 ms.
     - `worker/lifecycle/account-routing.test.ts`: `uses the cleanup account and retains an unknown account without a provider request`. The runner reported failure after 30,435 ms.
@@ -104,7 +105,7 @@
     - `worker/lifecycle/retention-dates.test.ts`: `clears suspended maintenance on confirmed stop and starts a fresh overdue attempt after delayed reassignment`. It failed after 1,603 ms with `Error: The workspace is not available.` from `joinCreation` in `worker/lifecycle/workspaces.ts`. It ran directly after the timeout of the test above.
     - `worker/lifecycle/retention-dates.test.ts`: `renews disk retention from its own saved stop request across stopping replies, reconstruction, and external confirmation`. `Error: Test timed out in 15000ms.`
     - `worker/chat/integration/workspace-title-recovery.test.ts`: `keeps hello and live text available during a title write failure and repairs the next workspace update`. `Error: Test timed out in 15000ms.`
-    - `worker/lifecycle/image-sources/local-materialize.test.ts`: `clones default history and tags natively and refreshes captured clean folders without losing dependencies`. `Error: Test timed out in 15000ms.`
+    - `worker/lifecycle/image-sources/local-materialize.test.ts`: `clones default history and tags natively and refreshes captured clean folders without losing dependencies`. `Error: Test timed out in 15000ms.` This test now has the name `imports only the default branch and removes old remote refs and tags on refresh while keeping local work`.
   - That branch changes only a systemd unit file and Markdown, so no failed file depends on it. One focused rerun of the five files at the same commit passed all 14 tests. The command was `npx vitest run` followed by the five file paths. No source, assertion, or timeout changed.
   - On 18 November 2026, merging main `c0f496e6c` into branch `calummoore/bern-3jpp`, from source tip `5379b0baa`, ran `npm run check` with Node 24.22.1. All static checks passed. The full suite passed 4,341 tests and failed 10 across 1,334 files, with no skips, in 2,126.29 seconds. The failures were:
     - `worker/members/membership.test.ts`: `keeps email invites pending until a verified recipient accepts and lets only admins cancel`. `Error: Test timed out in 15000ms.`
@@ -171,6 +172,13 @@
     - The branch does not change the test file. The test runs a workspace start, which builds the sandbox environment that the branch changed.
     - Three runs of the file alone each passed, in about 4 seconds. No source, assertion, or timeout changed.
     - Memory load during the full run is the suspected source. The blocked await and the cause remain unknown.
+  - On 15 December 2026, branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, on main `9aff78c57`, ran `npm run check` on a cloud computer. All static checks passed. The suite ran 1,902 files in 1,931.44 seconds. 6,697 tests passed and 3 failed, with no skips. Each failure was `Error: Test timed out in 15000ms.`:
+    - `worker/features/restored-creation-runner.test.ts:36`: `rebuilds a restored runner-phase runtime after losing /run without repeating fetch or branch and still waits for runner readiness`.
+    - `worker/lifecycle/continue-concurrency.test.ts:20`: `holds dispatch and a second Continue until cancelled fetch or move commands settle`.
+    - `worker/lifecycle/continue.test.ts:148`: `keeps the branch and chat unchanged when the move fails and expires its fetch credential scope`.
+    - The branch changes the image import command and the fetch step of a create. It changes none of these three files, and none of them checks those commands.
+    - One rerun of the three files alone passed all 9 tests in 21.80 seconds. No source, assertion, or timeout changed.
+    - The suspected source is the load of the unsharded local run. The blocked awaits and the cause remain unknown.
 - **Related:**
   - `plans/follow-ups/tests-time-out-under-machine-load.md` records the same class of timeout under the load of other work on the machine. The items share some tests, including those in `worker/lifecycle/disk-retention.test.ts` and `worker/chat/integration/failed-first-start-retry.test.ts`. Both items suspect machine load as a cause. That item asks how tests can stay correct on a busy machine. This item records the full-suite runs and tracks the task to find the source.
   - `plans/follow-ups/disk-retention-time-limit-timeout.md` records the same timeout of `worker/lifecycle/disk-retention-time-limit.test.ts`. That test timed out in several full runs that this item records.

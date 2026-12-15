@@ -117,8 +117,8 @@ each feature.
   version in the `boat` account. A build of an org on that account without
   an org image starts from it.
 - **Refresh:** an update of the org image that fetches the new commits of
-  each repository that the org image holds. It does not run the install
-  script.
+  the default branch of each repository that the org image holds. It does
+  not run the install script.
 - **Sandbox software:** the app's own software in each sandbox. It is the
   program `conductive` and the parts that the program installs. Each deploy
   from `main` publishes a release of it. Each sandbox updates it by itself,

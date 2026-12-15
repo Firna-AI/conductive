@@ -53,13 +53,13 @@ async function sourceFiles(directory: string | Buffer): Promise<Buffer[]> {
   return files
 }
 
-it('clones default history and tags natively and refreshes captured clean folders without losing dependencies', async () => {
+it('imports only the default branch and removes old remote refs and tags on refresh while keeping local work', async () => {
   const fixture = await localSourceFixture(harness, privateKey)
   try {
-    const firstTags = await fixture.remoteGit(
-      'for-each-ref',
-      '--format=%(refname) %(objectname)',
-      'refs/tags/',
+    await fixture.remoteGit(
+      'update-ref',
+      'refs/heads/feature/other',
+      fixture.firstOid,
     )
     await expect(fixture.finish()).resolves.toBeUndefined()
     expect((await fixture.git('rev-parse', 'HEAD')).toString()).toBe(
@@ -78,13 +78,37 @@ it('clones default history and tags natively and refreshes captured clean folder
     expect((await fixture.git('remote', 'get-url', 'origin')).toString()).toBe(
       'https://github.com/example/source-repository.git\n',
     )
-    expect(
-      await fixture.git(
-        'for-each-ref',
-        '--format=%(refname) %(objectname)',
-        'refs/tags/',
-      ),
-    ).toEqual(firstTags)
+    expect
+      .soft({
+        refs: (await fixture.git('for-each-ref', '--format=%(refname)'))
+          .toString()
+          .trimEnd()
+          .split('\n'),
+        fetch: (
+          await fixture.git('config', '--get-all', 'remote.origin.fetch')
+        ).toString(),
+      })
+      .toEqual({
+        refs: [
+          "refs/heads/feature/reader's-default",
+          'refs/remotes/origin/HEAD',
+          "refs/remotes/origin/feature/reader's-default",
+        ],
+        fetch: '+refs/heads/*:refs/remotes/origin/*\n',
+      })
+    await fixture.git('update-ref', 'refs/remotes/origin/feature/other', 'HEAD')
+    await fixture.git('update-ref', 'refs/remotes/origin/old/nested', 'HEAD')
+    await fixture.git(
+      'tag',
+      '--force',
+      '--annotate',
+      'v1.0.0',
+      '-m',
+      'Release version one.',
+    )
+    await fixture.git('tag', 'old-lightweight')
+    await fixture.git('branch', 'kept-local')
+    await fixture.git('update-ref', 'refs/remotes/upstream/main', 'HEAD')
     await mkdir(join(fixture.directory, 'node_modules'))
     await fixture.write('node_modules/installed', 'installed dependencies')
     await fixture.write('source.txt', 'dirty tracked content')
@@ -114,18 +138,17 @@ it('clones default history and tags natively and refreshes captured clean folder
       ).toString(),
     ).toBe(`refs/remotes/origin/${SOURCE_BRANCH}\n`)
     expect(
-      await fixture.git(
-        'for-each-ref',
-        '--format=%(refname) %(objectname)',
-        'refs/tags/',
-      ),
-    ).toEqual(
-      await fixture.remoteGit(
-        'for-each-ref',
-        '--format=%(refname) %(objectname)',
-        'refs/tags/',
-      ),
-    )
+      (await fixture.git('for-each-ref', '--format=%(refname)'))
+        .toString()
+        .trimEnd()
+        .split('\n'),
+    ).toEqual([
+      "refs/heads/feature/reader's-default",
+      'refs/heads/kept-local',
+      'refs/remotes/origin/HEAD',
+      "refs/remotes/origin/feature/reader's-default",
+      'refs/remotes/upstream/main',
+    ])
     await expect(
       readFile(join(fixture.directory, 'node_modules/installed'), 'utf8'),
     ).resolves.toBe('installed dependencies')

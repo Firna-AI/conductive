@@ -126,15 +126,27 @@ A terminal error waits for those calls too, then runs cleanup for the whole job.
 6. The finalization commands start only after every copy has ended and
    GitHub has confirmed every revocation of the job. The call that confirms the
    last revocation also starts the finalization commands that fit the budget.
-   Each one copies the
-   branches and the tags from the token-free bare clone into the repository
-   folder. A new folder takes the object format of that clone. An existing
-   folder keeps its local Git settings and untracked files, such as installed
-   dependencies. The command sets only the URL and the fetch rule of `origin`
-   and the upstream of the default branch. It resets the tracked files to the
-   captured default branch. An empty repository gets an unborn default branch,
-   and one with refs but not that branch fails. Then the command deletes the
-   staging folder.
+   Each one is `finalizeSourceCommand` from
+   [`native-command.ts`](image-sources/native-command.ts). In the repository
+   folder, it first deletes in one ref transaction each ref under
+   `refs/remotes/origin/`, except `refs/remotes/origin/HEAD` and
+   `refs/remotes/origin/<default>`, and each ref under `refs/tags/`. So a
+   build or a refresh from an earlier image with every branch keeps none of
+   them. The delete never follows the `origin/HEAD` symbolic ref. Local
+   branches stay, such as a branch that an install script made. The command
+   then copies only the default branch from the token-free bare clone into
+   `refs/remotes/origin/<default>`, with `--no-tags`, and points
+   `refs/remotes/origin/HEAD` at that ref. A new folder takes the object
+   format of that clone. An existing folder keeps its local Git settings and
+   untracked files, such as installed dependencies. The command sets only the
+   URL and the fetch rule of `origin` and the upstream of the default branch.
+   The fetch rule still names every branch, so a later `git fetch` in a
+   workspace gets the other branches. The command resets the tracked files to
+   the captured default branch. An empty repository gets an unborn default
+   branch, and one with refs but not that branch fails. Then the command
+   deletes the staging folder.
+   [Branches and tags of each copy](../../docs/protocol/repository-folders.md#branches-and-tags-of-each-copy)
+   states the requirements.
 
 A command succeeds only with exit code 0 and no reported timeout. A missing
 timeout flag is not a timeout. Each start first saves a `-starting` phase.
@@ -230,9 +242,12 @@ status with the production `readCommandStatus`, and its replies omit
 `NativeGitHubAccess` in `native-github-test-support.ts` stands in for GitHub
 token mints, size reads, and revokes, and tracks each token's scope and life.
 
-- `image-sources/local-materialize.test.ts` clones default history, tags, and
-  an empty repository. Refreshes keep installed dependencies and local Git
-  settings. The test fails when a checkout starts while a token is active.
+- `image-sources/local-materialize.test.ts` copies the default history with
+  no other branch and no tag, and an empty repository. A refresh of a folder
+  with older `origin` branches and tags removes them. It keeps local
+  branches, the refs of another remote, installed dependencies, and local
+  Git settings. The test fails when a checkout starts while a token is
+  active.
 - `image-sources/credential.test.ts` checks the one-repository read token,
   a replayed or concurrent grant claim, the current owner, and the private
   response with no cookie, `Origin`, or CORS.

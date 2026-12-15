@@ -155,14 +155,20 @@ the change that adds the [disk line](disk-line.md).
   image, at most once in 30 minutes. A daily timer refreshes it too. Each
   automatic refresh needs an admin who is not suspended, as
   [Operator actions](operator-actions.md#starts-stops-and-builds) says.
-- A refresh fetches the new commits of each repository that the org image
-  holds. It uses the saved name of each repository, as
+- A refresh fetches the new commits of the default branch of each
+  repository that the org image holds. It uses the saved name of each
+  repository, as
   [Repository changes on GitHub](repository-changes-on-github.md#the-org-image)
   says. It does not run the install script, and it adds or removes no
   repository. It installs the newest release of the sandbox software, as
   [Installs in a build](sandbox-software.md#installs-in-a-build) says.
 - Reason: a new workspace then needs only a small fetch. The limit of one
   refresh in 30 minutes saves starts, because each refresh is a start.
+- Each repository copy of the org image holds only the default branch of
+  the repository, with no other branch of GitHub and no tag. A build and
+  a refresh remove the other branches and the tags of the earlier image,
+  as [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
+  says.
 
 ### The first build
 
