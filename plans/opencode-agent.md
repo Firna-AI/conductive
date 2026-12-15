@@ -202,12 +202,13 @@ Changed by the options check: new option D, and the recommendation changed from 
   - **D.** The owner of a personal login, or an admin for an org login, picks which models of the endpoint's list the pickers show. The efforts are those of B. It needs a selection list with search on the account page and the Agents tab, and a stored subset in D1. Effort: Large.
   - **E.** C, and an operator entry also matches a host's model ID by its last part, so `moonshotai/kimi-k3` gets the label and the efforts of `kimi-k3`. A LiteLLM alias does not match. Effort: Large.
   - **F.** Proposed by the user on 15 December 2026. B for every own endpoint login, also the Claude and Codex ones. The picker of a session on such a login offers every model of the endpoint list. The hiding rule of `own-endpoint-logins.md` then goes for own endpoints. Logins that are not own endpoints keep the operator's model list. All models gets one submenu for each agent, as OpenCode decision 9 D says. A Claude or Codex model that the operator does not list runs at its default effort, and the Claude and Codex programs may run it less well. Effort: Large.
-- **Left out:** A model ID that the member types by hand. B covers it with less risk of a typing error. Efforts from OpenCode's own model catalogue, because the runner never learns the host of an own endpoint (gateway decision 10).
+- **Left out:** A model ID that the member types by hand. B covers it with less risk of a typing error. The user brought this back on 15 December 2026, as part of the chosen option. Efforts from OpenCode's own model catalogue, because the runner never learns the host of an own endpoint (gateway decision 10).
 - **Wider fix:** None.
 - **Previous examples:** [Own endpoint logins: the model list](../docs/protocol/own-endpoint-logins.md).
 - **Related:** OpenCode decision 5. Under A and C, OpenCode entries reach the one model list that every client reads at start. OpenCode decision 9 covers two models with the same name.
 - **Recommendation:** F, changed from B on 15 December 2026 after the user's proposal. One rule then serves every own endpoint, and a Claude or Codex endpoint, such as a LiteLLM proxy, offers each model that it serves. An operator model that the endpoint also serves keeps its label and efforts. Before that, on the same day: B, changed from C after the user asked what is wrong with the full list. B shows exactly the models that the host serves. It puts no OpenCode entry into the shared model list, so older clients never meet one there. Its costs are a raw model ID where the host gives no name, one effort for each model, and a read limit above 1 MiB. C adds operator labels and efforts later, with no change to stored data. The options check recommended C, and before that the agent recommended A.
 - **Action:** ask the user, because the answer sets what members see in each picker.
+- **Chosen:** F, by the user on 15 December 2026, as recommended. The user proposed F. The user added on the same day: when a member or an admin sets up an own endpoint, they can give the list of models of the login. The design call "The model list of a login" says how.
 
 Risks of B, C, and D: OpenRouter's model list held 477 models in 927,044 bytes on 23 November 2026. That is 88% of the 1 MiB read limit. The label of the effort of an unknown model cannot say "None", because None means thinking off. A new effort value would break older readers.
 
@@ -330,6 +331,7 @@ Added after the options check, which found that this design call needs the user.
 - **Previous examples:** None found.
 - **Recommendation:** D, changed from A on 15 December 2026 after the user's proposal. The agent name tells the member which agent and which login a pick uses. One submenu for each agent also keeps a list of hundreds of endpoint models out of the way of the other agents. Before that, the agent recommended A.
 - **Action:** ask the user, because the answer changes what members see in each picker.
+- **Chosen:** D, by the user on 15 December 2026, as recommended. The user proposed D.
 
 ## Design calls
 
@@ -381,6 +383,33 @@ These are the agent's calls, on 23 November 2026.
   Reason: [The share setting](../docs/protocol/share-setting.md) already
   leaves this choice to the owner of each login.
 
+### The model list of a login
+
+The agent's call, on 15 December 2026, after the user asked that the
+setup of a provider can give its list of models.
+
+- The form of each own endpoint login, personal or org, of each agent has
+  a model list field. A member fills it for a personal login, and an admin
+  for an org login.
+- The field offers the models of the endpoint list, with a search. It
+  also accepts a model ID that the owner types, for a model that the
+  endpoint list does not name.
+- When the field holds models, the picker offers exactly those models, and
+  the endpoint list only suggests models in the field. When the field is
+  empty, the picker offers the whole endpoint list, as OpenCode decision 4
+  F says.
+- Reason: the owner sees the models that they chose. An endpoint without a
+  readable model list, which today gets only a warning, then still works.
+  A host that serves a model that its list does not name works too. An
+  endpoint list of hundreds of models also stays short in the picker.
+- A typed model ID that the endpoint does not serve fails in its turn,
+  with the cause that names the model ID, as today
+  (own endpoint decision 5).
+- A model in the field that the operator also lists keeps its label and
+  its efforts. Each other model runs at its default effort.
+- The Agents tab shows the saved list with the login. The key and the
+  address stay write-only, as today. The list is not a secret.
+
 ## Milestone 1: Mockups
 
 Tags: mockup
@@ -393,7 +422,13 @@ the session tabs, New workspace, and the automation editor show OpenCode.
 - [ ] Add an OpenCode login card to the account page mockup
       (`docs/mockups/src/screens/AccountScreen.tsx`, `accountAgents.ts`),
       in the shape that OpenCode decisions 2 and 3 choose.
+- [ ] Draw the model list field of an own endpoint form, for each agent,
+      on Account settings and on the Agents tab of the org settings: the
+      suggestions of the endpoint list, the search, a typed model ID, and
+      an empty field.
 - [ ] Add OpenCode to the Agents tab mockup (`orgAgentsState.ts`).
+- [ ] Draw All models with one submenu for each agent, as OpenCode
+      decision 9 D says, with a search in a long submenu.
 - [ ] Draw OpenCode models in the model menu, with the shape of OpenCode
       decisions 4 and 9.
 - [ ] Draw the OpenCode mark in `docs/mockups/src/components/chat/AgentMark.tsx`
@@ -494,6 +529,11 @@ Depends on: 5
 
 - [ ] Save, read, and remove OpenCode logins, as OpenCode decisions 2 and
       3 choose.
+- [ ] Save, read, and show the model list of each own endpoint login, as
+      the design call "The model list of a login" says.
+- [ ] Offer the full endpoint list, or the saved model list, in the
+      pickers of every own endpoint login, as OpenCode decision 4 F says.
+      Remove the hiding rule for own endpoints.
 - [ ] Read the model list of an OpenCode endpoint. Check the 1 MiB read
       limit against large lists, such as OpenRouter's.
 - [ ] Add the `/v1/model/opencode` base, its routes, and its turn tokens.
