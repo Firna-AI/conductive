@@ -65,8 +65,10 @@ A changed `current` link cannot mix their releases.
 ## What it does
 
 [Runner behavior](behavior.md) describes turn execution, saved events,
-recovery, agent settings, filtering, the progress of subagents, and
-shutdown.
+recovery, agent settings, filtering, and shutdown.
+[Runner subagents](subagents.md) describes the call line and the progress
+of subagents. [Runner fast mode](fast-mode.md) describes how each agent
+takes fast mode.
 
 Both agents get the workspace MCP server for each turn. The server offers
 image generation when the turn carries the image tool flag. A helper
@@ -119,7 +121,11 @@ the org rules. For a generated file, the helper enables the `user`
 setting source. It sets `cleanupPeriodDays: 36500` to keep transcripts
 for resumed sessions. Keep user settings, skills, agents, commands,
 output styles, and `rules/` out of `~/.conductive/claude`. Claude reads
-those entries when the `user` source is enabled.
+those entries when the `user` source is enabled. Probes of the pinned
+`claude` program 2.1.339, from Claude Agent SDK 0.3.339, showed that
+Claude then reads `CLAUDE.md`, `settings.json`, `skills/`, `agents/`,
+`commands/`, `output-styles/`, and `rules/` in that folder. With only the
+`project` source, it read none of them.
 
 API-key and ChatGPT turns use the same Codex home for a given session
 across resumes. Before each start, the helper links the top-level

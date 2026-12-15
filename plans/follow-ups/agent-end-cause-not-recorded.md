@@ -28,5 +28,6 @@
 - **Related:**
   - `plans/follow-ups/codex-unreadable-output-cause.md` gives the text of a stop by the helper itself. Both items help an operator name the cause of an agent end.
   - `plans/follow-ups/codex-mcp-server-outlives-turn.md` changes the same stop path, so that the MCP servers of the agent end with it. A change of that path for one item must keep the other working.
+  - `plans/follow-ups/claude-start-needs-on-each-provider.md`: the same cause of a hidden failure, the error output set to `ignore` at `runner/sdk-helper/src/providers/claude-process.ts:24`. That item asks whether the pinned `claude` program starts on each provider. Its option I writes only the exit code and the signal of a program that exits before its first message, with no error text. Its option D writes the first lines of error output at a start failure. Option A here covers both, for every agent end. A fix of either item keeps the other in view. No options conflict.
 - **Recommendation:** B. The exit code and the signal stay after the cloud computer stops, and they tell a crash from a kill.
 - **Action:** ask the user, because option B changes the runner messages and stop diagnostics decision 4, and no decision covers that change.
