@@ -83,7 +83,12 @@ The Codex settings turn off its built-in image tool and set
 `timeout: 1_800_000` on the Conductive MCP entry. This gives image calls
 the required ten minutes even when the environment sets a shorter global
 MCP timeout. [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
-gives the global setting.
+gives the global setting. The SDK sends the MCP servers to the program
+over stdin. Probes of the pinned `claude` program 2.1.339, from Claude
+Agent SDK 0.3.339, showed that the program applies the `timeout` of the
+entry. With `timeout: 1_800_000` and `MCP_TOOL_TIMEOUT=3000`, a tool call
+of 8 seconds answered. Without the `timeout`, the same call failed after
+3 seconds.
 
 ## Local service tools
 

@@ -37,7 +37,10 @@
   - A check of section names in plain text, because no pattern tells a section name from other words.
 - **Wider fix:** B, a detection fix for the class.
 - **Previous examples:** The citation in `src/chat/components/WorkFold.tsx`, which the background describes. On 2 December 2026, branch `calummoore/runner-watcher-skips-unreadable-folders-oihr` added `plans/follow-ups/unreadable-folder-watch-requirement.md`, whose draft protocol text linked `agent-runner.md#the-agent-runner` from `plans/follow-ups/`, where no such file exists. Its review found the link, and the fix uses `../../docs/protocol/agent-runner.md#the-agent-runner`, which resolves from `plans/follow-ups/` and from `docs/protocol/`. That item is in the tree of commit `2a11417a3` (pull request #719). Branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` closed it, and the protocol text that it drafted now lives in `docs/protocol/repository-watch.md`, with the short link `agent-runner.md#the-agent-runner`.
-- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, shared fix: its option B adds a check for protocol docs with no index entry to this reference check.
+- **Related:**
+  - `plans/follow-ups/protocol-docs-index-generated.md`, shared fix: its option B adds a check for protocol docs with no index entry to this reference check.
+  - `plans/follow-ups/follow-up-line-references-go-stale.md`: the same class for line references, such as `` `path:N` ``, in follow-up items. A line reference can point to other text after another branch moves it. Its option D is a developer script that reports moved line references, and it never fails a gate. One tool can check both.
+  - `plans/follow-ups/section-move-stale-citations.md`: the same class for protocol citations in items. That item names this one under its previous examples. Its option E cites a protocol section as a heading link, so that a link check sees a move. That option needs the check of option B here. One check serves both.
 - **Recommendation:** B. It finds each broken link and code citation in the gate, with no manual step.
 - **Action:** fix after merge, apply B, because the user chose on 10 November 2026 to add this check after the merge of the model gateway branch.
 - **Answer:** On 10 November 2026, the user chose B, after the merge of the model gateway branch, and approved the new gate.
@@ -59,8 +62,10 @@
   - `worker/chat/integration/README.md:142` keeps that anchor in HTML: `<a id="milestone-9-files"></a>`. The heading under it is `## Files`, with the anchor `#files`.
   - Both files are the same on captured main `f5eb804fcc2007b3348fa76d67d759363d01fb3d`.
   - A check that reads only headings reports this link as missing. This note closes the report. It changes no file and adds no gate.
+  - Commit `4fdb5bc7d` of 24 November 2026 removed that link from `worker/files/README.md`. The working tree holds no link to `#milestone-9-files`. The HTML anchor is now at `worker/chat/integration/README.md:178`. So this false positive no longer exists in the repository. Option B still must read HTML anchors such as this one.
 - **Evidence update, 2026-11-20:** the watch protocol audit found an existing wrong anchor on captured main `a3cb5f457`.
   - `docs/protocol/html-file-preview.md:43` links `file-mentions.md#line-targets`.
   - The heading is in `docs/protocol/file-mentions-answers.md`. The intended target is `file-mentions-answers.md#line-targets`.
   - The watch branch leaves this unrelated link unchanged. It adds no reference gate.
-  - The same audit again flagged the link from `worker/files/README.md` to `../chat/integration/README.md#milestone-9-files`. That target still exists as an explicit HTML anchor in `worker/chat/integration/README.md`. It remains a checker false positive, not a second broken link.
+  - The same audit again flagged the link from `worker/files/README.md` to `../chat/integration/README.md#milestone-9-files`. On that day, the target existed as an explicit HTML anchor in `worker/chat/integration/README.md`. It was a checker false positive, not a second broken link.
+  - Both cases are closed now. PR #563, merged as commit `1f2f6fe79` on 20 November 2026, fixed the line target link. `docs/protocol/html-file-preview.md:46` now links `file-mentions-answers.md#line-targets`. The link to `#milestone-9-files` is gone, as the evidence update of 2026-11-11 says.

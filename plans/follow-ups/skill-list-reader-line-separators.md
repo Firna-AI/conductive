@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-25, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), review round 1, a problem outside the scope from the check of finding 3, and review round 2, finding 72, which its check moved outside the scope.
-- **Location:** `runner/sdk-helper/src/skill-front-matter.ts:15` (`KEY`) and `:24-51` (`readFrontMatter`), `runner/sdk-helper/src/skill-read.ts:13-51` (`readClaudeSkill`, `claudeSkill`) and `:57-84` (`readCodexSkill`, `codexSkill`), `runner/sdk-helper/src/skill-read.ts:86-108` (`orgSkillEntry`), `runner/sdk-helper/src/providers/skill-metadata.ts:35-65` (`skillMetadata`), `src/chat/mentions/skill-rows.ts:45-52` (`offeredSkills`).
+- **Location:** `runner/sdk-helper/src/skill-front-matter.ts:15` (`KEY`) and `:24-51` (`readFrontMatter`), `runner/sdk-helper/src/skill-read.ts:17-55` (`readClaudeSkill`, `claudeSkill`), `:57-67` (`readCodexSkill`), and `:86-105` (`codexSkill`), `runner/sdk-helper/src/skill-read.ts:107-129` (`orgSkillEntry`), `runner/sdk-helper/src/providers/skill-metadata.ts:35-65` (`skillMetadata`), `src/chat/mentions/skill-rows.ts:45-52` (`offeredSkills`).
 - **Reason:** The two readers disagreed on `origin/main` before the skill tabs change, which moved only the org skills of the list to the YAML reader.
 
 - **Source:** Review. **Category:** Product bug.
@@ -16,24 +16,26 @@
 - **Background:**
   - The list reader matches each line of the front matter with `KEY`, `/^([A-Za-z0-9_][\w.-]*)[ \t]*:(?:[ \t]+(.*))?$/` (line 15). Its `(.*)` stops at a line separator, so the line does not match.
   - The reader then marks the whole front matter as not valid, with no fields (lines 31-34 and 43-44).
-  - With a front matter that is not valid, a Claude workspace skill takes the name of its folder and the first line of its body. The reader then checks neither `user-invocable` nor `disable-model-invocation` (`claudeSkill`, `skill-read.ts:29-51`).
-  - A Codex workspace skill with such a front matter leaves the fallback list (`codexSkill`, `skill-read.ts:66-84`).
+  - With a front matter that is not valid, a Claude workspace skill takes the name of its folder and the first line of its body. The reader then checks neither `user-invocable` nor `disable-model-invocation` (`claudeSkill`, `skill-read.ts:33-55`).
+  - A Codex workspace skill with such a front matter leaves the fallback list (`codexSkill`, `skill-read.ts:87-105`).
   - The YAML reader reads the same front matter. The workspace precedence uses it (`runner/sdk-helper/src/providers/skills.ts:34`).
   - The list rules:
     - The name and the description come from the front matter, and the list holds every skill that the agent loads (`docs/protocol/skill-sources.md:70-83`).
     - The Claude list leaves out a skill whose `user-invocable` Claude does not read as true (`docs/protocol/skill-sources.md:30-32`). Claude hides such a skill from the menu of its user.
     - The list of `/` offers a manual-only Claude skill, one with `disable-model-invocation: true`, only when `/` starts the text (`docs/protocol/skill-mentions.md:72-84`, `offeredSkills` in `src/chat/mentions/skill-rows.ts:45-52`).
-  - On 25 November 2026, the skill tabs change moved the org skills of the list to the YAML reader. Each org skill takes its entry from the metadata that its selection read (`orgSkillEntry`, `skill-read.ts:86-108`, commit `7a952095e`).
-  - On `origin/main`, `listOrgSkills` in `runner/sdk-helper/src/skill-org.ts` writes the safe form of each org skill with the `yaml` package, and reads it back with the list reader. The `yaml` package writes a line separator into the safe form as it is.
+  - On 25 November 2026, the skill tabs change moved the org skills of the list to the YAML reader. Each org skill takes its entry from the metadata that its selection read, in `orgSkillEntry` at `skill-read.ts:107-129`. The change merged on 26 November 2026 as commit `f5933c3c4`, PR #690.
+  - Before that change, `listOrgSkills` in `runner/sdk-helper/src/skill-org.ts` wrote the safe form of each org skill with the `yaml` package, and read it back with the list reader. The `yaml` package writes a line separator into the safe form as it is.
+  - Since that change, `skill-org.ts` does not call the list reader, on `origin/main` and on this branch. The only callers of `readFrontMatter` are `claudeSkill` at `skill-read.ts:38` and `codexSkill` at `skill-read.ts:92`. So the problem now reaches only workspace skills.
 - **Problem:**
-  - A run on 25 November 2026 at commit `c459e6971` of the branch used a front matter of `name: declared-name` and a description with U+2028. It gave these results:
+  - A run on 25 November 2026 at commit `c459e6971` of the skill tabs branch used a front matter of `name: declared-name` and a description with U+2028. It gave these results:
     - A workspace skill in the Claude list: the name `folder-name`, and the description "Body heading", the first line of the body.
     - The same workspace skill with `user-invocable: false`: in the Claude list.
     - The same workspace skill with `disable-model-invocation: true`: in the Claude list, without its manual-only mark.
     - The same workspace skill in the Codex fallback list: left out.
     - An org skill: its name, its description, and both settings, in the Claude list and in the Codex list.
-  - Before commit `7a952095e`, an earlier run of the same day gave an org skill in the Claude list the description "Body heading". Its name was right. The Codex list left it out, while the agent start still selected it.
-  - Before that commit, an org skill in the Claude list also lost `user-invocable` and `disable-model-invocation`, because the list reader rejected its safe form. `origin/main` reads the safe form in the same way, so its org skills lose the two settings until this branch merges.
+  - Before the branch moved the org skills of the list to the YAML reader, an earlier run of the same day gave an org skill in the Claude list the description "Body heading". Its name was right. The Codex list left it out, while the agent start still selected it.
+  - Before that move, an org skill in the Claude list also lost `user-invocable` and `disable-model-invocation`, because the list reader rejected its safe form. PR #690 merged the move, so the org skills of `origin/main` keep the two settings now.
+  - The commits `c459e6971`, `7a952095e`, and `315b5cbca` of this item are commits of the skill tabs branch. The squash merge of PR #690 replaced them with `f5933c3c4`, so a clone of `origin/main` does not have them.
   - U+2029 gives the same results.
 - **Impact if no action:**
   - A workspace skill can show under another name or description than the agent uses, or miss from the Codex list while the agent loads it. Its chip can then name a skill that the agent does not know.
@@ -45,16 +47,18 @@
     - Add cases for a workspace skill, for Claude and for Codex, also with `user-invocable` and `disable-model-invocation`.
     - Effort: Small.
   - **B.** Read the front matter of every skill with the YAML reader alone.
-    - The org skills of the list already take their entry from it, since commit `7a952095e`. Give the workspace skills of the Claude list and of the Codex fallback list the same reader.
+    - The org skills of the list already take their entry from it, since PR #690, merged as commit `f5933c3c4`. Give the workspace skills of the Claude list and of the Codex fallback list the same reader.
     - The list, the tab, the workspace precedence, and the agent start then use one reader.
     - Map its values to the kinds of field that the list needs. Keep each existing list test.
     - Cost: the list then follows the `yaml` package for other unusual inputs too. Nobody checked which reader each agent uses for each input.
     - Effort: Medium.
 - **Left out:**
   - Change nothing. The list then breaks the rules of `docs/protocol/skill-sources.md:70-83` for these skills.
-  - An escape of the line separators when the safe form is written. It reaches only the org skills, which the branch already moved to the YAML reader. A workspace skill keeps its own file.
+  - An escape of the line separators when the safe form is written. It reaches only the org skills, which PR #690 already moved to the YAML reader. A workspace skill keeps its own file.
 - **Wider fix:** B. With one reader, no input can give the list and the agent start two different results.
-- **Previous examples:** The skill tabs change fixed the org skill name in the Claude list in commit `315b5cbca`. It moved each org skill of the list to the YAML reader in commit `7a952095e`. `plans/follow-ups/claude-reserved-skill-identities.md` records other cases where the helper and Claude disagree on a skill name.
-- **Related:** `plans/follow-ups/claude-reserved-skill-identities.md`. Its option B gives the shared Claude metadata reader one result for each skill identity. Option B here makes the list use that reader. Do both in one branch, or keep that result when B lands. No options conflict.
+- **Previous examples:** The skill tabs change fixed the org skill name in the Claude list in its branch commit `315b5cbca`. It moved each org skill of the list to the YAML reader in its branch commit `7a952095e`. PR #690 merged both as commit `f5933c3c4`. `plans/follow-ups/claude-reserved-skill-identities.md` records other cases where the helper and Claude disagree on a skill name.
+- **Related:**
+  - `plans/follow-ups/claude-reserved-skill-identities.md`. Its option B gives the shared Claude metadata reader one result for each skill identity. Option B here makes the list use that reader. Do both in one branch, or keep that result when B lands. No options conflict.
+  - `plans/follow-ups/linked-claude-skill-loses-precedence.md`: the same fix. Its option D changes how the workspace precedence reads a linked Claude `SKILL.md`, at `runner/sdk-helper/src/providers/skills.ts:34`. Its option C gives the list, the tab, and the precedence one discovery result. Option B here gives them one reader. The fixes overlap, so a change that lands second builds on the other.
 - **Recommendation:** B. One reader keeps the list, the tab, and the agent start on the same fields for every input.
 - **Action:** fix after merge, apply B, because the input is rare, the problem is on `origin/main`, and the fix costs the same later.
