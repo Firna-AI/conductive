@@ -39,8 +39,8 @@ and the credential helper of the image.
    `refs/remotes/origin/<start branch>`. A different base branch gets its
    own fetch into `refs/remotes/origin/<base branch>`. Each fetch is
    `fetchBranchCommand` from [`fetch-branch-command.ts`](fetch-branch-command.ts),
-   with `--no-tags`. The org image holds only the default branch and no tag,
-   as [Branches and tags of each copy](../../docs/protocol/repository-folders.md#branches-and-tags-of-each-copy)
+   with `--no-tags`. The import of the org image leaves only the default
+   branch and no tag, as [Branches and tags of each copy](../../docs/protocol/repository-folders.md#branches-and-tags-of-each-copy)
    says. So this step fetches each other start or base branch from GitHub.
    A fetch with an explicit refspec follows each tag whose commit is local.
    Without `--no-tags`, each create would then download and write every tag

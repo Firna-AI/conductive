@@ -80,6 +80,14 @@ Each call is mine, from 15 December 2026.
 - Local branches and refs outside `refs/remotes/origin/` and `refs/tags/`
   stay, such as a branch that an install script made. Reason: the image job
   does not write them, and a delete could remove work of an install script.
+- Replaced on 15 December 2026, by review finding 2: the import also
+  deletes each local branch other than the default whose last commit a
+  branch of the staging clone holds. A local branch with a commit that
+  GitHub lacks stays, and refs of other remotes stay. Reason: without its
+  remote-tracking branch, a kept local branch, such as a former default,
+  made the local-work count of each new workspace count published commits
+  as unpushed. The delete loses no commit. The earlier call failed for the
+  former default, which an earlier import made.
 - Every tag goes, also a tag that an install script made. Reason: the
   import already pruned each tag that GitHub did not hold, and the goal is
   no tags.
@@ -88,7 +96,10 @@ Each call is mine, from 15 December 2026.
   branch, and the install script runs after the import. Risk: an install
   script that needs a tag, such as `git describe --tags` with no fallback,
   fails its build. The install script has no GitHub token to fetch tags of
-  a private repository. The pull request names this risk.
+  a private repository. The pull request names this risk. Review finding 1
+  made this an open decision for the user, on 15 December 2026:
+  `plans/follow-ups/install-script-refs-before-save.md`. Until the answer,
+  the code stays as this call says.
 - The fetch step puts `--no-tags` after the refspec. Reason: two tests find
   the fetch of the create by its text, `git fetch origin '+refs/heads/...'`,
   and Git reads an option after the refspec. The native test of the step
@@ -118,7 +129,10 @@ fetches it first. None needs a change.
 - The runner compares with `refs/remotes/origin/<gh-merge-base>`, which the
   fetch step writes, or else with the local branch. The count of commits
   that no remote branch holds stays the same in a new workspace, because
-  each local branch starts at a fetched commit.
+  each local branch starts at a fetched commit. Review finding 2 showed
+  that this failed for a local branch that an earlier import kept, such as
+  a former default branch. The import now deletes each such branch when
+  GitHub holds its last commit.
 - A retained create resumes on its own computer, which holds the refs of
   its fetch step. A retained create on a new computer would skip the fetch
   step, but only an archive purge detaches the computer of such a create,

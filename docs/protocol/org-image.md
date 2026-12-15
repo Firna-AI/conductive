@@ -164,10 +164,10 @@ the change that adds the [disk line](disk-line.md).
   [Installs in a build](sandbox-software.md#installs-in-a-build) says.
 - Reason: a new workspace then needs only a small fetch. The limit of one
   refresh in 30 minutes saves starts, because each refresh is a start.
-- Each repository copy of the org image holds only the default branch of
-  the repository, with no other branch of GitHub and no tag. A build and
-  a refresh remove the other branches and the tags of the earlier image,
-  as [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
+- The import of each build and each refresh leaves only the default
+  branch of each repository, with no other branch of GitHub and no tag. It
+  also removes the other branches and the tags of the earlier image, as
+  [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
   says.
 
 ### The first build

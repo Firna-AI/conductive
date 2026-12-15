@@ -138,12 +138,9 @@ branch that is not the default branch.
   create names another branch, as
   [Start from a branch](start-from-a-branch.md) says.
 - The start fetches only the start branch and the base branch of the
-  workspace from GitHub, with no tags. The org image holds only the
-  default branch. So a new workspace holds only the default branch, the
-  start branch, and the base branch of GitHub, and no tag, until a fetch
-  in the workspace gets more, as
+  workspace from GitHub, with no tags.
   [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
-  says.
+  says which refs a new workspace holds.
 - Reason: a fetch with tags gets each tag in the history of these
   branches. It then adds back the refs that the org image leaves out.
 - The run of a pull request creates its branch from that pull request, as

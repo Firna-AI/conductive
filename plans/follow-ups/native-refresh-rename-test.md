@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-24, from `calummoore/repo-load-issue-e68j`, review round 2, finding 10, option B.
-- **Location:** `worker/lifecycle/image-sources/local-source-test-support.ts`, `worker/lifecycle/image-sources/native-process-test-support.ts`, `worker/lifecycle/image-sources/local-materialize.test.ts`.
+- **Location:** `worker/lifecycle/image-sources/local-source-test-support.ts`, `worker/lifecycle/image-sources/native-process-test-support.ts`, `worker/lifecycle/image-sources/local-materialize-refresh.test.ts`, which holds the native refresh test since 15 December 2026.
 - **Reason:** The native fixture serves tests outside the change that found the gap, and smaller tests already cover the folder map.
 
 - **Terms:**

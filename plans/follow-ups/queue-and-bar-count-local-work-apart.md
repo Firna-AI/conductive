@@ -1,0 +1,36 @@
+# The queue and the bar count local work apart
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, review round 1, the check of finding 2.
+- **Location:** `worker/merge-queue/local-work.ts:30-50` (`queueLocalClean`), `worker/lifecycle/local-work.ts:6` (`localWorkCommand`), `src/github/barView.ts:146-152` (`localWorkOf`), `crates/cnd-runner/src/repository/changes.rs:93`, and `src/ui/components/workspace/queueCopy.ts:108`.
+- **Reason:** The problem is outside the scope of the branch that found it, which changes the image import step, not the merge queue or the pull request bar.
+
+- **Terms:**
+  - **Local work:** the changed files that are not committed, and the commits that no remote branch holds. The term in `docs/architecture.md:63-65` covers every local branch.
+  - **Worker count:** `git rev-list --count HEAD --branches --not --remotes`, from `localWorkCommand`. It counts the commits of `HEAD` and of every local branch.
+  - **Runner count:** `rev-list --count HEAD --not --remotes`, in `crates/cnd-runner/src/repository/changes.rs:93`. It counts the commits of `HEAD` only. It goes into the Changes report as `unpushedCommits`, which only `localWorkOf` of the pull request bar reads.
+  - **Merge queue:** the app feature that checks and merges a stack of pull requests, one layer at a time.
+  - **Continue:** the workspace action that starts the next task on a new branch after a merge. It keeps the commits of the earlier task on their local branch.
+- **Background:**
+  - "A layer whose cloud computer holds local work is not ready", as `docs/protocol/merge-queue.md` says. The queue then waits for the workspace to have no unpushed work, and the bar puts Commit and push or Push in place of the merge.
+  - The bar counts the local work of the current branch only, as `docs/protocol/github-banner.md:149-150` says.
+  - For a running cloud computer, `queueLocalClean` reads the Worker count through `readContinueWork`. For a stopped or errored one, it reads the Changes report, with the runner count.
+  - Only the queue calls `readContinueWork` for this. Continue (`worker/lifecycle/continue-check.ts:23`) and a repository change (`worker/lifecycle/repository-change-work.ts:33`) also use `localWorkCommand`, and they must keep it.
+  - An org image can also give each new workspace such a branch: the import step keeps a local branch with a commit that GitHub lacks (`worker/lifecycle/image-sources/native-command.ts:84-89`).
+- **Problem:** When a local branch other than `HEAD` holds commits that no remote branch holds, the queue of a running computer waits, and its line says "The queue waits for its local work to be pushed." The bar shows no such work and offers no push.
+- **Impact if no action:** The queue waits for a push that the member cannot find on the bar, until the member pushes or deletes the other branch.
+- **Root question:** Which local work holds a queued merge, so that the member can see and push it?
+- **Options:**
+  - **A.** Make the queue of a running computer wait only on the work of `HEAD`, as the bar and a stopped computer count. Read a count of `HEAD` in `queueLocalClean`, and leave `localWorkCommand` as it is. Commits on an earlier branch then do not hold the merge. Effort: Small.
+  - **B.** Make the bar show the work of the other local branches, with a way to push it. It changes the requirement of the bar in `docs/protocol/github-banner.md`. Effort: Medium.
+  - **C.** Name the other local branches with unpushed commits in the queue line of `queueCopy.ts`, so that the member knows what to push. Effort: Small.
+- **Left out:** A count of only `HEAD` for Continue too, because Continue must report the commits that an earlier task left, as `docs/protocol/continue.md` says.
+- **Wider fix:** A. One count for each reader of the merge decision.
+- **Previous examples:** Commit `e44c3e691` (pull request #341) fixed a pull request action that misled members because of how the bar read local work.
+- **Related:**
+  - `plans/follow-ups/default-branch-change-blocked-by-local-branch.md`: the same source, a local branch with commits that no remote branch holds.
+  - `plans/follow-ups/bar-merge-from-out-of-date-changes.md`: the same reader, `localWorkOf`.
+  - `plans/follow-ups/merge-queue-wake-sources.md`: the same queue check, `queueLocalClean`.
+- **Recommendation:** A. The work of the queued branch is the work that a merge leaves behind, and the bar and a stopped computer already count it so.
+- **Action:** decide after merge, because the merge-queue requirement does not say whether other local branches hold a merge, the term "Local work" in `docs/architecture.md` covers every branch while the bar counts the current branch only, and option B changes the bar requirement.

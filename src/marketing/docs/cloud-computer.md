@@ -135,7 +135,7 @@ Outside **Edit**, move a repository in one of these ways:
 
 Bash runs the install script during a build.
 The build copies the chosen repositories before it runs that script.
-Each copy holds only the repository's default branch, with no tags.
+Each copy holds the repository's default branch, with no other GitHub branches and no tags.
 So a command in the script that reads tags, such as `git describe --tags`, finds none.
 Use the install script for dependencies and shared software.
 
@@ -539,7 +539,7 @@ Other members must ask an admin to change the setup or retry a build.
 Conductive refreshes the prepared repositories after default-branch pushes and with a daily timer.
 Push refreshes run at most once per 30 minutes.
 A refresh fetches the new commits of each repository's default branch without running the install script.
-Each prepared repository holds only its default branch, with no other branches and no tags.
+After a refresh, each prepared repository holds its default branch, with no other GitHub branches and no tags.
 A refresh also installs the newest release of Conductive's own cloud computer software.
 
 Use a new build when changed dependencies need the install script again.

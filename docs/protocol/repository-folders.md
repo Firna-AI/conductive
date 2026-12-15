@@ -64,25 +64,36 @@ number names a dated record, as
 
 ## Branches and tags of each copy
 
-- The copy of each repository in the org image holds only the default
-  branch of the repository: the local default branch, the remote-tracking
-  branch `origin/<default>`, and `origin/HEAD`, which points at
-  `origin/<default>`. The copy holds no other branch of GitHub and no tag.
-- A build and a refresh start from the last org image. They remove each
-  other remote-tracking branch of `origin` and each tag that the earlier
-  image holds. Local branches stay, such as a branch that the install
-  script made.
+- The import of each build and each refresh leaves only the default
+  branch of GitHub in the copy of each repository: the local default
+  branch, the remote-tracking branch `origin/<default>`, and `origin/HEAD`,
+  which points at `origin/<default>`. The import leaves no other branch of
+  GitHub and no tag.
+- A build and a refresh start from the last org image. Their import
+  removes each other remote-tracking branch of `origin` and each tag that
+  the earlier image holds.
+- The import also removes each local branch other than the default branch
+  when a branch of GitHub holds the last commit of that local branch. A
+  local branch with a commit that GitHub does not hold stays, so the
+  import loses no commit.
+- Reason: [Local work](continue.md#local-work) counts the commits that no
+  remote branch holds, on every local branch. A local branch without its
+  remote-tracking branch, such as a former default branch, would then
+  count its published commits as not pushed.
 - The install script of a build sees the same copy, with only the default
   branch and no tag.
 - The fetch rule of `origin` still names every branch of GitHub. So a
-  `git fetch` in a workspace gets the other branches, and the tags that
-  point into the history that it fetches.
-- The start of a new workspace fetches only its start branch and its base
-  branch, with no tags, as
+  `git fetch` with GitHub access, such as a fetch that an agent runs in
+  its turn, gets the other branches, and the tags that point into the
+  history that it fetches.
+  [Git and the GitHub CLI](github-tokens.md#git-and-the-github-cli) says
+  when Git has GitHub access.
+- A new workspace holds the refs of the org image that it starts from,
+  plus its start branch and its base branch. The start fetches these two
+  branches with no tags, as
   [The branch and the name](create-a-workspace.md#the-branch-and-the-name)
-  says. So a new workspace holds only the default branch, the start
-  branch, and the base branch of GitHub, and no tag, until a fetch in the
-  workspace gets more.
+  says. A workspace from an older org image can hold more branches and
+  tags.
 - Reason: the fetch step of a new workspace then reads a few refs, not
   hundreds. On a new sandbox on Boat, each read of a ref can wait for
   files that the
