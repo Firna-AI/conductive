@@ -16,5 +16,6 @@
   - **A.** Change the sentence to "A switch to an org opens the last workspace that the person opened there, else its list." Effort: Small.
 - **Left out:** Only one approach is real, because the protocol doc settles the behaviour.
 - **Wider fix:** None. The `documentation` skill already covers this class.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: the same class of stale mockup text. `plans/follow-ups/mockup-description-rule-audit.md`: its pass covers the description that this item fixes.
 - **Recommendation:** A. The description then matches the protocol.
 - **Action:** fix after merge, apply A, because the text is outside the scope of the branch that found it.

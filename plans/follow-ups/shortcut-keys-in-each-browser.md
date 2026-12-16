@@ -27,3 +27,4 @@
 - **Impact if no action:** A wrong table dims a key that works, or runs a command on a key that the browser also acts on.
 - **Needs:** The deployed app after the merge, a Mac with Safari, Chrome, Edge, and Firefox, and a Windows computer with Chrome, Edge, and Firefox.
 - **Done when:** Each claim has a result, and a fix pull request corrects each table entry that the result contradicts.
+- **Related:** `plans/follow-ups/backspace-text-key-mismatch.md`: its answer sets which text keys are fixed, in the same section of the doc.

@@ -909,9 +909,7 @@ The mockups show each new screen and flow before any code changes.
 - [x] Apply the answers to secrets decisions 10 to 12 to the mockups.
       Show the agent's own tool call line beside each run card, as the
       real chat does.
-- [ ] Apply secrets decision 16 G to the phone composer mockups. Change
-      the rationale of the suspended settings mockup, which says that a
-      reveal changes nothing, for secrets decision 14 B.
+- [ ] Apply secrets decision 16 G to the phone composer mockups.
 
 ## Milestone 2: Documentation and protocol
 

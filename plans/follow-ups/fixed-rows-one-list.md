@@ -22,5 +22,6 @@
   - **B.** Put the label, the group, the keys, and the search words of each fixed row in one module under `src/shared/`, and build both the app rows and the mockup rows from it. The mockups turn the key names into their glyphs. Effort: Medium.
 - **Left out:** A comment that asks for both edits. It prevents nothing.
 - **Wider fix:** B. One source removes the drift.
+- **Related:** `plans/follow-ups/backspace-text-key-mismatch.md`: its answer can change the words of the Text group note.
 - **Recommendation:** B. It removes the second copy, so the two lists cannot differ.
 - **Action:** fix after merge, apply B, because it changes every fixed row of the app and of the mockups.

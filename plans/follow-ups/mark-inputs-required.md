@@ -20,5 +20,6 @@
   - A lint that requires `markOf`: A removes the case without a new lint.
 - **Wider fix:** A. The type then cannot hold mark inputs without the answer.
 - **Previous examples:** Commit `88d665940` fixed the mockup palette, which drew the mark without the waiting answer.
+- **Related:** `plans/follow-ups/mockup-mark-colour-words.md`: its option A also edits `docs/mockups/src/entries/components/workspaces/WorkspaceMark.mockup.tsx`, so one branch can do both.
 - **Recommendation:** A. It removes the wrong case at the type level.
 - **Action:** fix after merge, apply A.

@@ -8,9 +8,7 @@ import {
 export const secretResults = defineScreen({
   title: 'Results',
   description:
-    'Cal allowed PROD_DATABASE_URL for this session while the agent waited. The card left the composer, and the run shows at its place in the chat: the secret, Allowed, the command that the agent says it will run, and "Allowed for this session by you". The tool call line of the agent above it says that the call ran. The agent gives the count and keeps working.',
-  rationale:
-    'Secrets decision 11 D: the run call sends the command text, and the Worker gets no output and no time of the command. So the card shows the names, the command that the agent says it will run, and what let it run, with no output and no duration. The tool call line of the agent, which the runner sends with its target and its state, says whether the command runs or ran, as for every tool call. An approval lasts for its session, through each later turn and sender. The run folds with the work of its turn, as app/secret-requests/in-work shows.',
+    'Cal allowed PROD_DATABASE_URL for this session while the agent waited. The card left the composer, and the run shows at its place in the chat: the secret, Allowed, the command that the agent says it will run, and "Allowed for this session by you". The tool call line of the agent above it says that the call ran. The agent gives the count and keeps working. The card shows no output and no duration, because the app gets neither. The approval lasts for the session, through each later turn and sender.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'secret-done' },

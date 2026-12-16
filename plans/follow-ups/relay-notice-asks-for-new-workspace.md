@@ -27,6 +27,9 @@
 - **Left out:** A Restart button in the message. Restart lives in the workspace header, and the message only names it.
 - **Wider fix:** None, because this is one stale text, not a class of defect.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/preview-relay-install-docs.md`: the same facts, when the relay runs a new release. Its fix changes `image/install.md` and the public guide too, so make the second change on top of the first. `plans/follow-ups/preview-relay-smoke-test.md` and `plans/follow-ups/preview-port-detection-deployed-smoke.md`: deployed checks of the relay that can run the check of A in the same session.
+- **Related:**
+  - `plans/follow-ups/preview-relay-install-docs.md`: the same facts, when the relay runs a new release. Its fix changes `image/install.md` and the public guide too, so make the second change on top of the first.
+  - `plans/follow-ups/preview-relay-smoke-test.md` and `plans/follow-ups/preview-port-detection-deployed-smoke.md`: deployed checks of the relay that can run the check of A in the same session.
+  - `plans/follow-ups/stale-mockup-texts.md`: it corrects the line numbers of the **Location** of this item.
 - **Recommendation:** A. A Restart is faster for the member than a new workspace, the guide already asks for it, and the cold boot of the new Restart makes it more likely to work.
 - **Action:** ask the user, because A changes the step that `docs/protocol/port-previews.md` states for a cloud computer without a running relay, and no recorded user decision covers that change.
