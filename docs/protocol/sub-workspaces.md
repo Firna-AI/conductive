@@ -22,6 +22,10 @@ plan keeps these records while the change is open. Its pull request keeps
 them after the merge. A nesting guidance decision number, such as nesting
 guidance decision 1, names the dated record of one decision of the change
 that says when to nest. The pull request of that change keeps its records.
+A repository nesting decision number, such as repository nesting decision
+1, names the dated record of one decision of the change that nests a
+workspace for each other repository of a task. The pull request of that
+change keeps its records.
 A parent-move decision number names a decision of the change that adds
 parent changes, as [Parent changes](parent-changes.md) says.
 
@@ -92,7 +96,7 @@ parent changes, as [Parent changes](parent-changes.md) says.
   the member. Reason: the cases are guidance, not a rule of the create
   call.
 - When the task changes another repository, the agent nests a new
-  workspace for each such repository (nesting guidance decision 2). The
+  workspace for each such repository (repository nesting decision 1). The
   create call names that repository. The first message gives the complete
   change, and the agent watches the session of the new workspace.
 - The agent reads the folders of other repositories in its own cloud
@@ -102,8 +106,9 @@ parent changes, as [Parent changes](parent-changes.md) says.
   So the app showed no pull request bar and no state for that change. In
   its own workspace, each change gets its own pull request bar.
 - When `list_repositories` does not list a repository, the agent asks the
-  member before it changes the folder of that repository. Reason: the
-  agent cannot nest a workspace for that repository.
+  member before it changes, commits, or pushes in the folder of that
+  repository. Reason: the agent cannot nest a workspace for that
+  repository.
 - At the deepest depth, the agent creates a sibling in place of a
   sub-workspace, as [The sibling advice](#the-sibling-advice) says.
 - Reason for the cases: the user asked that agents group the workspaces

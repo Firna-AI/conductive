@@ -66,7 +66,8 @@ follow-up work that the task starts, work in another repository for the same tas
 or a change that needs its own pull request. Each separate pull request needs its own workspace.
 Omit --parent for unrelated work. When a member names the place, follow the member.
 For changes in another repository, nest a workspace for each such repository,
-and give the complete change in its first message. Do not commit or push in the folder of another repository.
+and give the complete change in its first message. Do not commit or push in the folder of another repository
+unless a member agrees.
 Agents usually pass their own workspace ID from their instructions.
 The new workspace joins its parent's section. --section has no effect with --parent.
 Nesting stops at depth 3. A create under a workspace at depth 3 fails with nesting_limit.

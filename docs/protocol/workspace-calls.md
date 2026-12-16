@@ -68,8 +68,9 @@ says. A secrets decision number names a decision of the change that adds
 - The help of the CLI and the description of `create_workspace` say when
   to name a parent, with the cases of
   [When to nest](sub-workspaces.md#when-to-nest). They also say to nest
-  a workspace for each other repository that the task changes, and not to
-  commit or push in the folder of another repository. They also give the
+  a workspace for each other repository that the task changes. They say
+  not to commit or push in the folder of another repository without the
+  consent of a member. They also give the
   deepest depth, the sibling advice, and the section of a sub-workspace.
 - The agent of the new workspace starts on the first message at once.
 - The sender of the calling turn sends the first message. So the GitHub
