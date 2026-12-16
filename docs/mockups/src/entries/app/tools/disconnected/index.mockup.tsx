@@ -8,9 +8,7 @@ import {
 export const terminalDisconnected = defineScreen({
   title: 'Terminal disconnected',
   description:
-    'The connection of Terminal 2 ended. The screen keeps its output, so the user can still select and copy it, and it takes no input. The bar under it shows Disconnected and Reconnect, in the place of the keys on a phone. Reconnect returns to the same shell, with its running commands.',
-  rationale:
-    'Each terminal keeps its shell when its connection drops (decision 118), and each terminal shows its own connection. The other terminals keep their own connections.',
+    'The connection of Terminal 2 ended. The screen keeps its output, so the user can still select and copy it, and it takes no input. The bar under it shows Disconnected and Reconnect, in the place of the keys on a phone. Reconnect returns to the same shell, with its running commands. Each terminal has its own connection, so the other terminals stay connected.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {

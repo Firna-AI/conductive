@@ -8,9 +8,7 @@ import {
 export const chatTablesWide = defineScreen({
   title: 'Wide table',
   description:
-    'A table of ten columns is wider than the chat. It scrolls sideways inside the reply, and the paragraphs before and after it keep the width of the chat. A phone shows the first columns, and a swipe shows the rest.',
-  rationale:
-    'Moved here from a saved state of Tables in replies, with the same path, so that page shows only its canonical screen. A table never makes the chat or the workspace wider than the window. The table keeps the columns as the agent wrote them, so a reader can compare the rows.',
+    'A table of ten columns is wider than the chat. It keeps its columns as the agent wrote them, so a reader can compare the rows. It scrolls sideways inside the reply, and the paragraphs before and after it keep the width of the chat. A phone shows the first columns, and a swipe shows the rest.',
   relatedDocs: [
     'docs/protocol/chat-tables.md',
     'docs/protocol/chat-markdown.md',

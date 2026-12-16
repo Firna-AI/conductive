@@ -7,9 +7,7 @@ import {
 export const operatorCodesSearch = defineScreen({
   title: 'Search codes',
   description:
-    'The search finds a code by its text, an invite code by its label, and a referral code by the GitHub login of its owner. Here the text of a code finds the invite code Launch week, with who made it, its uses, and its state.',
-  rationale:
-    'A report of misuse often names only a code, so the search takes the text of any code. An operator also remembers a label or a person, so it takes those too. The page of a user who came in with an invite code links here.',
+    'The search finds a code by its text, an invite code by its label, and a referral code by the GitHub login of its owner. A report of misuse often names only a code, so the search takes the text of any code. Here the text of a code finds the invite code Launch week, with who made it, its uses, and its state.',
   relatedDocs: [],
   propSchema: operatorCodesSchema,
   props: { list: 'invite', dialog: 'none', signUps: 'open', waitlist: 'on' },

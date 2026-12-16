@@ -44,5 +44,6 @@
   - `plans/follow-ups/runner-relative-state-path.md`: the same code. Its option B drops one org env var name in the filter at `worker/lifecycle/sandbox-environment.ts:83-87`, which option C here also changes.
   - `plans/follow-ups/org-node-options-reach-sandbox-software.md`: the same cause. Every org env var reaches each program of the sandbox through the env file and `image/runner-start.sh`. That item covers a value that stops the SDK helper. This item covers a value that is too long to pass at all.
   - `plans/follow-ups/org-env-turns-off-agent-tls-checks.md`: the same cause and file, `image/runner-start.sh:3`. That item covers values that weaken the TLS checks of the agents.
+  - `plans/follow-ups/org-settings-admin-rule-reason.md`: it edits the same section of `docs/protocol/workspaces-and-sandboxes.md`.
 - **Recommendation:** C. Each cloud computer then starts, and the start log names each value that it left out. A keeps every start of the org failing, and B also needs the user's approval and leaves the stored values.
 - **Action:** ask the user, because C adds an exception to decision 17, that each sandbox gets the org's env vars, and no recorded user decision covers it.

@@ -7,9 +7,7 @@ import {
 export const operatorUserAccessOperator = defineScreen({
   title: 'Operator',
   description:
-    '@ellie-w came in as an operator: the sign-in gives app access to each user in the operator list of the Worker.',
-  rationale:
-    'An operator must reach the waitlist, also with a new account. An operator from before the waitlist shows the way in of an existing account. Moved here from a saved state of the Ways in page, with the same path, so that page shows only its canonical screen.',
+    '@ellie-w came in as an operator: the sign-in gives app access to each user in the operator list of the Worker, because an operator must reach the waitlist, also with a new account.',
   relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'operator', dialog: 'none' },

@@ -15,5 +15,6 @@
 - **Left out:** Fewer than three approaches are real, because the line must match the page.
 - **Wider fix:** None, because this is one line.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: the same class of stale mockup text.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because the line is outside the scope of the Settings branch.
