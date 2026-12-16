@@ -87,6 +87,7 @@ pub(super) fn build(
             None => "This is a top-level workspace at depth 0.".into(),
         });
         lines.push("Nest a new workspace under this one when its work belongs to the task of this workspace: a part of a large task that can run in parallel, follow-up work that the task starts, work in another repository for the same task, or a change that needs its own pull request. A workspace has one branch at a time, so each separate pull request needs its own workspace. Create a top-level workspace for unrelated work. When a member names the place of a new workspace, follow the member.".into());
+        lines.push("When the task needs changes in another repository, nest a new workspace for each such repository. Pass the repositoryId from list_repositories, give the complete change in firstMessage, and watch its session. Each workspace has its own branch and pull request, so the app then shows the pull request of each repository. Read the folders of other repositories in this cloud computer as you need, but do not commit or push in them. When list_repositories does not list a repository, ask the member before you change its folder.".into());
         if context.depth < context.max_depth {
             lines.push(format!(
                 "Nesting stops at depth {}. To nest a new workspace under this one, pass {} as parentId to create_workspace.",

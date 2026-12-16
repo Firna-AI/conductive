@@ -91,6 +91,19 @@ parent changes, as [Parent changes](parent-changes.md) says.
 - When a member names the place of the new workspace, the agent follows
   the member. Reason: the cases are guidance, not a rule of the create
   call.
+- When the task changes another repository, the agent nests a new
+  workspace for each such repository (nesting guidance decision 2). The
+  create call names that repository. The first message gives the complete
+  change, and the agent watches the session of the new workspace.
+- The agent reads the folders of other repositories in its own cloud
+  computer as it needs. It does not commit or push in them.
+- Reason: agents changed a second repository in its folder, and gave only
+  a link to its branch. A workspace follows one branch of one repository.
+  So the app showed no pull request bar and no state for that change. In
+  its own workspace, each change gets its own pull request bar.
+- When `list_repositories` does not list a repository, the agent asks the
+  member before it changes the folder of that repository. Reason: the
+  agent cannot nest a workspace for that repository.
 - At the deepest depth, the agent creates a sibling in place of a
   sub-workspace, as [The sibling advice](#the-sibling-advice) says.
 - Reason for the cases: the user asked that agents group the workspaces

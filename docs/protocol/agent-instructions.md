@@ -125,6 +125,10 @@ says.
     belongs to the task of this workspace. It makes a top-level workspace
     for other work. [When to nest](sub-workspaces.md#when-to-nest) gives
     the cases.
+  - When the task changes another repository, the agent nests a new
+    workspace for each such repository. It does not commit or push in the
+    folder of another repository, as
+    [When to nest](sub-workspaces.md#when-to-nest) says.
   - To nest a new workspace under this workspace, the agent passes the ID
     of this workspace as the parent of the create call.
   - At the deepest depth, the agent creates a sibling in place of a

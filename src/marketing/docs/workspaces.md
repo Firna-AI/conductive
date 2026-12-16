@@ -244,6 +244,9 @@ An agent puts related work in a sub-workspace of the current workspace:
 - Work in another repository for the same task.
 - Each change that needs its own pull request.
 
+When a task changes more than one repository, the agent makes a sub-workspace for each other repository.
+Each one gets its own branch and pull request, so you can follow the state of each change.
+
 Unrelated work goes in a top-level workspace.
 You can tell the agent where to put a new workspace.
 
