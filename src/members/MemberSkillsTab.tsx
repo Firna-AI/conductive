@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { savedSkillsRulesFile, savedSkillsTrust } from '../app/skills-trust'
 import type { SkillsRepositoryLookupResponse } from '../shared/org-settings'
 import type { MembersApi } from './api/client'
-import { SkillsSection } from './SkillsSection'
+import { MemberSkillsView } from './MemberSkillsView'
 import { useResource } from './useResource'
 import { ViewportScope, type Viewport } from './ui/controls'
 import { Loading, LoadFailure } from './ui/Loading'
 
 /**
  * The Skills tab of a member who is not an admin, with its data read at
- * opening from the API: the saved skills repository with its rules file
- * and trust choice, and the skills that its lookup found. The lookup of
+ * opening from the API: a convenience around `MemberSkillsView`. The lookup of
  * the skills loads on its own, so a lookup that fails never keeps the tab
  * from showing. A lookup for another repository stays hidden and rereads
  * the settings once. Mount it in the page column of the org settings.
@@ -68,15 +66,12 @@ export function MemberSkillsTab(props: {
       ? { status: 'loading' as const }
       : skills
   return (
-    <ViewportScope viewport={props.viewport}>
-      <SkillsSection
-        lookup={shownSkills}
-        onRetry={retrySkills}
-        repository={settings.skillsRepository ?? ''}
-        rulesFile={savedSkillsRulesFile(settings)}
-        suspended={props.suspended === true}
-        trusted={savedSkillsTrust(settings)}
-      />
-    </ViewportScope>
+    <MemberSkillsView
+      lookup={shownSkills}
+      onRetry={retrySkills}
+      settings={settings}
+      suspended={props.suspended}
+      viewport={props.viewport}
+    />
   )
 }

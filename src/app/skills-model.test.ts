@@ -57,7 +57,7 @@ async function openTab(holdSettings = false) {
   if (holdSettings) held.holdAnswer('GET', settingsPath)
   const model = open()
   await flushMicrotasks()
-  /** A save of the startup script, as the Cloud model tab sends it. */
+  /** A save of the startup script, as the Cloud computer tab sends it. */
   const saveScript = (script: string) =>
     new ComputerModel(org, new ManualDelay().delay).saveScript(
       'startupScript',

@@ -87,7 +87,7 @@ Four pages belong to this doc:
 - Reason: the person asked for a tab of its own. The skills change the
   work of the agents, not the software of the cloud computer.
 - A Skills section at the end of the Cloud computer tab was rejected for
-  that reason. It was the earlier place of the section.
+  that reason.
 - An org has at most one skills repository. A new org has none.
 - The section holds the repository as `owner/name`. The field also takes
   a link from GitHub, such as `https://github.com/owner/name`. Save stores

@@ -283,7 +283,7 @@ of the data that the screens read and write.
   over an older one. An answer after the tab closed changes nothing. A
   failed lookup shows its notice in the Skills section only, and the other
   settings still show.
-- While the tab shows, `ComputerModel` owns one `BuildLogFollower` for the
+- While the Cloud computer tab shows, `ComputerModel` owns one `BuildLogFollower` for the
   log of the newest build that runs or failed. A newer build replaces the
   follower, so an answer for an older build changes neither the log nor
   the timer. When the builds show the end of the build before the log

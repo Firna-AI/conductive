@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-10, a new problem that the check of finding 1 of review round 1 found, branch `calummoore/new-repo-build-recreation`, plan `plans/added-repository-builds.md`.
-- **Location:** `src/app/settings-actions.ts:24`, `src/app/computer-model.ts:152`, the resource and refresher code under `src/app/` that joins a running read.
+- **Location:** `src/app/settings-actions.ts:24`, `src/app/computer-model.ts:121`, the resource and refresher code under `src/app/` that joins a running read.
 - **Reason:** the stale answer needs a builds read that is already running at the moment of the save, and the next poll corrects it.
 
 - **Source:** Review. **Category:** Product bug.

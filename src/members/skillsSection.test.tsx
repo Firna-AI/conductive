@@ -3,10 +3,8 @@ import type {
   OrgSettings,
   SkillsRepositoryLookupResponse,
 } from '../shared/org-settings'
-import { savedSkillsRulesFile, savedSkillsTrust } from '../app/skills-trust'
 import { check } from './markupCheck'
-import { SkillsSection } from './SkillsSection'
-import { ViewportScope } from './ui/controls'
+import { MemberSkillsView } from './MemberSkillsView'
 
 const on =
   "Claude can run automatic commands from this repository's skills, including future updates, with the workspace's access."
@@ -57,31 +55,21 @@ function tab(
     lookup?: Partial<SkillsRepositoryLookupResponse>
   } = {},
 ) {
-  const stored = settings(
-    repository,
-    saved.trusted ?? '',
-    saved.rulesFile ?? '',
-  )
   return (
-    <ViewportScope viewport="desktop">
-      <SkillsSection
-        lookup={{
-          status: 'ready',
-          value: {
-            repository,
-            skills: [],
-            notice,
-            clashes: [],
-            ...saved.lookup,
-          },
-        }}
-        onRetry={() => undefined}
-        repository={repository}
-        rulesFile={savedSkillsRulesFile(stored)}
-        suspended={suspended}
-        trusted={savedSkillsTrust(stored)}
-      />
-    </ViewportScope>
+    <MemberSkillsView
+      lookup={{
+        status: 'ready',
+        value: { repository, skills: [], notice, clashes: [], ...saved.lookup },
+      }}
+      onRetry={() => undefined}
+      settings={settings(
+        repository,
+        saved.trusted ?? '',
+        saved.rulesFile ?? '',
+      )}
+      suspended={suspended}
+      viewport="desktop"
+    />
   )
 }
 

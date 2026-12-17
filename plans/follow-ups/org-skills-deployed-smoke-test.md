@@ -7,11 +7,11 @@
 - **Reason:** The test needs the merged change on the deployment and cloud computer software that supports org skills and repository trust.
 
 - **Terms:**
-  - **Org skills repository:** one public GitHub repository of agent skills that an org admin names in the Skills section of the Cloud computer tab. `docs/protocol/org-skills.md` states its rules.
+  - **Org skills repository:** one public GitHub repository of agent skills that an org admin names on the Skills tab of the org settings. `docs/protocol/org-skills.md` states its rules.
   - **Runner:** the app's program in each workspace's cloud computer. It copies the skills repository and gives its skills to Claude and Codex.
 - **Background:** The runner copies the repository at its start and checks it every 5 minutes. Before the change, this org cloned `futex-ai/skills` from its install script into `~/.futex/skills`, but the agents of the app did not read that copy.
 - **Task:**
-  1. After updated runner and helper software arrives, set the org skills repository to `futex-ai/skills` on the Cloud computer tab. Existing automatic software updates can supply it. A new image build is unnecessary.
+  1. After updated runner and helper software arrives, set the org skills repository to `futex-ai/skills` on the Skills tab. Existing automatic software updates can supply it. A new image build is unnecessary.
   2. Check that the section lists its skills.
   3. Start a new Claude session and a new Codex session in a new workspace. Check that each lists the skills of the repository.
   4. Push a change to a skill, wait 5 minutes, and check that a next turn sees it.

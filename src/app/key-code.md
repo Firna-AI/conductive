@@ -233,7 +233,7 @@ Each path is relative to `src/app/`, the folder of this page.
   share it.
 - `../shell/settings/SkillsTab.tsx`: the Skills tab, which keeps one
   `SkillsModel` while it shows. An admin gets `SkillsSettings`, and
-  everyone else the read-only section of the members UI.
+  everyone else the read-only `MemberSkillsView` of the members UI.
 - `../shell/settings/SkillsSection.tsx`: the Skills section of an admin,
   with the field, the trust switch of `SkillsTrust.tsx`, Save repository,
   and the list or its notices, from the shared parts and words.

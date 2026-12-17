@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-10, from branch `calummoore/routines-feature-brainstorm`: a new problem of the check of finding 101 of its review, and a new problem of the check of finding 106 of its second review. Updated 2026-11-18 from branch `calummoore/oslo-3u7a`: implementation finding 409 of the trust change and its independent check merged into this item. The update raised the severity from Low and the effort from Small, and changed the kind from Outside the scope. Options A and B of finding 409 are F and G here. Its option C and the check's options D and E keep their letters.
-- **Location:** `src/shell/ui/useSavedDraft.ts:38` (`untouched`), `:53` (`wholeValue`), `:78` (`eachField`), and `:119` (`save`), `src/shell/settings/GeneralTab.tsx:44`, `src/shell/settings/ScriptSection.tsx:30`, `src/shell/settings/SkillsSection.tsx:51` (`skillsDraftMode`) and `:163`, `src/shell/automations/AutomationEditor.tsx:70`, `src/shell/automations/useAutomationSave.ts:58-64`, `src/app/computer-model.ts:156`, `:172`, and `:191`, `src/app/app-model.ts:282`, and `src/app/screens.md:177-192`.
+- **Location:** `src/shell/ui/useSavedDraft.ts:38` (`untouched`), `:53` (`wholeValue`), `:78` (`eachField`), and `:119` (`save`), `src/shell/settings/GeneralTab.tsx:44`, `src/shell/settings/ScriptSection.tsx:30`, `src/shell/settings/SkillsSection.tsx:51` (`skillsDraftMode`) and `:163`, `src/shell/automations/AutomationEditor.tsx:70`, `src/shell/automations/useAutomationSave.ts:58-64`, `src/app/org-settings-write.ts:13`, `src/app/computer-model.ts:134`, `src/app/skills-model.ts:86`, `src/app/app-model.ts:282`, and `src/app/screens.md:177-192`.
 - **Reason:** Each loss needs a rare overlap of edits and saves, and the fix reaches the shared hook and three editors outside the trust change.
 
 - **Terms:**
@@ -11,7 +11,7 @@
   - **Whole-value mode:** the default mode of the hook, which treats the draft as one value.
   - **Per-field mode:** the mode `eachField`, in which each field of a form follows the saved value on its own.
   - **Equality check:** `untouched` in the hook, which counts a value as unchanged while it equals the earlier saved value or what went out for a save.
-  - **Trust switch:** the switch "Trust this skills repository" under the Repository field of the Skills section, in the Cloud computer tab of the org settings.
+  - **Trust switch:** the switch "Trust this skills repository" under the Repository field of the Skills section, on the Skills tab of the org settings.
 - **Background:**
   - The General tab of the org settings edits the org name and the initials as one whole-value draft, at `GeneralTab.tsx:44`. Its fields are read-only while a rename waits.
   - The script editor edits one script as a whole-value draft, at `ScriptSection.tsx:30`. Its field stays editable while a save waits.
@@ -27,7 +27,7 @@
   - "Save" in `docs/protocol/org-skills-trust.md` requires that the field and the switch form one draft. Save repository saves both in one request, and a failed Save keeps the draft.
   - On 2026-11-18, the trust change kept the pair in the whole-value mode, as a design call. Reason: the two values must follow a saved reply together. A per-field pair could join a newer saved grant to typed text for another repository.
   - A GitHub link that names the saved repository settles the field to `owner/name` after Save, and Save turns off. The test at `SkillsSection.test.tsx:132` covers it.
-  - `saveSkillsRepository` runs the skills lookup after each Save, also a Save that changes only trust, at `computer-model.ts:198`. A design call of 2026-11-18 chose this, so that one saved-settings path owns the list refresh.
+  - `saveSkillsRepository` runs the skills lookup after each Save, also a Save that changes only trust, at `skills-model.ts:86`. A design call of 2026-11-18 chose this, so that one saved-settings path owns the list refresh.
   - The trust and Repository cases below are inside the scope of the trust change on branch `calummoore/oslo-3u7a`. The org name, script, and automation cases are code of `main`, outside the scope of the automations change, where this item started.
 - **Problem:** Three cases lose an edit:
   - **Overwrite:** When another admin renames the org or changes its initials during an edit, the hook keeps the whole old draft, so Save writes the other field's old value back.

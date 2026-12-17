@@ -13,13 +13,13 @@
 - **Category:** Repository rule.
 - **Location:** `src/shell/settings/SkillsSection.tsx:79`, `src/shell/settings/ComputerTab.tsx:51`, and `src/members/ComputerSections.tsx:209`. The full doc comments are at `SkillsSection.tsx:77-96`, `ComputerTab.tsx:48-57`, and `ComputerSections.tsx:207-215`.
 - **Terms:**
-  - **Skills section:** The part of the Cloud computer tab of the org settings where an admin saves one public GitHub repository of agent skills.
+  - **Skills section:** The Skills tab of the org settings, where an admin saves one public GitHub repository of agent skills.
   - **Decision label:** A decision number in a comment, such as `decision 57` or `skills decision 2 A`. Each number names the dated record of one user decision.
   - **Protocol doc:** A page under `docs/protocol/` that holds the product requirements and the decisions in force.
   - **Mockup:** The visual spec of a screen, in TypeScript and React under `docs/mockups/src/`.
 - **Background:**
   - An org admin saves one public GitHub repository of skills in the Skills section. The agents of every workspace of the org use its skills.
-  - Three doc comments say who sees and changes this repository. They belong to the two `SkillsSection` components, for admins and for members, and to the admin Cloud computer tab.
+  - Three doc comments say who sees and changes this repository. They belong to the two `SkillsSection` components, for admins and for members, and to the Skills tab.
   - Commit `6a50fc0b5` added the decision label `skills decision 2 A` to each of the three comments.
   - The shared `documentation` skill keeps dated decisions in the plan of a change, then in its pull request description.
   - A protocol doc holds the decision in force, and it can cite its number next to the requirement.

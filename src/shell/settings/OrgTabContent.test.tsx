@@ -134,6 +134,7 @@ describe('OrgTabContent', () => {
       repositories: screen('repositories'),
       'cloud computer': screen('cloud-computer'),
       agents: screen('agents'),
+      skills: screen('skills'),
       members: screen('members'),
     }
     for (const [tab, html] of Object.entries(tabs)) {
@@ -144,6 +145,7 @@ describe('OrgTabContent', () => {
       repositories: tabs.repositories,
       'cloud computer': tabs['cloud computer'],
       agents: tabs.agents,
+      skills: tabs.skills,
     }
     for (const [page, html] of Object.entries(pages)) {
       expect(html, page).not.toMatch(/<button|<input|<textarea|role="switch"/)

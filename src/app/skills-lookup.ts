@@ -100,8 +100,8 @@ interface LookupInput {
 }
 
 /**
- * The lookup of the skills repository of an org, which the Skills section
- * of the Cloud computer tab shows. Nothing stores its list, so each read
+ * The lookup of the skills repository of an org, which the Skills tab
+ * shows. Nothing stores its list, so each read
  * asks the Worker, which reads the saved repository on GitHub. Only the
  * answer of the newest read shows, so the read after a Save wins over an
  * older read. A failed read shows its error in place of the last answer.

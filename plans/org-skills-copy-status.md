@@ -5,7 +5,7 @@ Status: Active. No branch yet. Cal chose 404 B on 2026-11-18, and approved this 
 Conductive gives the agents of every workspace the skills of one public
 GitHub repository that an org admin names. The agent runner in each cloud
 computer copies that repository at its start, then checks it every five
-minutes. The Skills section of the Cloud computer tab lists the skills
+minutes. The Skills tab lists the skills
 that a GitHub lookup finds. It shows nothing about the copies. A failed
 copy writes a warning only to the runner log.
 

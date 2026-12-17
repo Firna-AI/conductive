@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react'
 import { mayChangeSettings } from '../../app/permissions'
 import { SkillsModel } from '../../app/skills-model'
-import {
-  savedSkillsChoice,
-  savedSkillsRulesFile,
-  savedSkillsTrust,
-} from '../../app/skills-trust'
+import { savedSkillsChoice } from '../../app/skills-trust'
 import { useStore, type Loadable } from '../../app/store'
 import type { Resource } from '../../members/useResource'
-import { SkillsSection as MemberSkillsSection } from '../../members/SkillsSection'
-import { ViewportScope } from '../../members/ui/controls'
+import { MemberSkillsView } from '../../members/MemberSkillsView'
 import type { SkillsRepositoryLookupResponse } from '../../shared/org-settings'
 import type { OrgSummary } from '../../shared/orgs'
 import { useOrgAccess, useOrgModel } from '../context'
@@ -36,7 +31,7 @@ function skillsOf(
 
 /**
  * The Skills tab of a member who is not an admin, and of everyone in a
- * suspended org: the read-only section of the members UI, with the saved
+ * suspended org: the read-only view of the members UI, with the saved
  * settings and the lookup of the model. Its one button is Try again of a
  * lookup of the skills that did not load, which anyone can use.
  */
@@ -46,24 +41,21 @@ function MemberSkills(props: { model: SkillsModel; suspended: boolean }) {
   const skills = useStore(model.skills)
   const viewport = useMembersViewport()
   return (
-    <ViewportScope viewport={viewport}>
-      <Loaded
-        failure="The skills repository did not load"
-        retry={() => model.load()}
-        value={settings}
-      >
-        {(saved) => (
-          <MemberSkillsSection
-            lookup={skillsOf(skills)}
-            onRetry={() => void model.loadSkills()}
-            repository={saved.skillsRepository ?? ''}
-            rulesFile={savedSkillsRulesFile(saved)}
-            suspended={props.suspended}
-            trusted={savedSkillsTrust(saved)}
-          />
-        )}
-      </Loaded>
-    </ViewportScope>
+    <Loaded
+      failure="The skills repository did not load"
+      retry={() => model.load()}
+      value={settings}
+    >
+      {(saved) => (
+        <MemberSkillsView
+          lookup={skillsOf(skills)}
+          onRetry={() => void model.loadSkills()}
+          settings={saved}
+          suspended={props.suspended}
+          viewport={viewport}
+        />
+      )}
+    </Loaded>
   )
 }
 

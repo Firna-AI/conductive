@@ -75,7 +75,7 @@ with the message of the API.
 | `MemberRepositoriesTab` | The Repositories tab of a member who is not an admin       | `api`, `org`, `viewport`, optional `suspended` and `builds`, the builds of the org for the repository notice           |
 | `MemberComputerView`    | The Cloud computer tab of a member, with data from the caller | `org`, `settings`, `builds`, `log`, `viewport`, `now`, optional `timeZone` and `suspended`. It loads nothing and holds no state. |
 | `MemberComputerTab`     | The same tab, with its data loaded once from the API       | `api`, `org`, `viewport`, `now`, optional `timeZone`                                                                   |
-| `SkillsSection`         | The Skills tab of a member, with data from the caller      | `repository`, `rulesFile`, optional `trusted`, `lookup`, `onRetry`, `suspended`. It loads nothing and holds no state.  |
+| `MemberSkillsView`      | The Skills tab of a member, with data from the caller      | `settings`, `lookup`, `onRetry`, `viewport`, optional `suspended`. It loads nothing and holds no state.                |
 | `MemberSkillsTab`       | The same tab, with its data loaded once from the API       | `api`, `org`, `viewport`, optional `suspended`                                                                         |
 
 - `now` is the time in Unix milliseconds. It sets the age of each invite, the
@@ -156,8 +156,8 @@ admin does. The view shows no Build computer.
 
 ### The Skills tab
 
-`SkillsSection` is the read-only Skills tab. It shows the saved skills
-repository as text, without a field or Save, as
+`MemberSkillsView` is the read-only Skills tab. It shows the saved skills
+repository of `settings` as text, without a field or Save, as
 [The Skills section](../../docs/protocol/org-skills.md#the-skills-section)
 says. `lookup` gives what the lookup of that repository found:
 `loading`, `failed` with the message of the API, or `ready` with the
@@ -314,7 +314,7 @@ callbacks and `FakeApiServer`. The other test files run in Node.
   vars. `parseSkillsLookup` reads the lookup of the skills repository.
 - `ComputerSections.tsx`: the read-only scripts and env vars of the Cloud
   computer tab.
-- `SkillsSection.tsx`: the read-only Skills tab, with its Rules file and Trust rows, its list, and its notices. It
+- `SkillsSection.tsx`: the read-only Skills section, with its Rules file and Trust rows, its list, and its notices. It
   takes the words of the section from the shared `skillsCopy.ts`,
   `skillsRulesFileCopy.ts`, and `skillsTrustCopy.ts`, and the choice of
   a notice from `shownSkills` and `rulesFileNotice` in
@@ -323,6 +323,7 @@ callbacks and `FakeApiServer`. The other test files run in Node.
 - `actionOwners.ts`: the owner of each action, and `keepExistingOwners`,
   the owner rule that the store applies after each state change.
 - `MemberComputerView.tsx`: the controlled read-only Cloud computer tab.
+- `MemberSkillsView.tsx`: the controlled read-only Skills tab.
 - `MemberSkillsTab.tsx`: the read-only Skills tab, with its data loaded
   once from the API.
 - `OwnerChoices.tsx`: `useOwnerChoices`, the members as choices of a new
