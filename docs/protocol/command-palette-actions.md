@@ -165,9 +165,9 @@ actions at `app/command-palette/actions`, and the settings at
 
 ## Settings
 
-- The Settings tab shows two groups. The first group holds the six tabs
+- The Settings tab shows two groups. The first group holds the seven tabs
   of the org settings: General, Repositories, Cloud computer, Agents,
-  Secrets, and Members. Its label is the name of the org and "settings",
+  Skills, Secrets, and Members. Its label is the name of the org and "settings",
   such as "Acme settings".
 - The second group, Account, holds five sections of [Account settings](settings.md):
   Sign-in, GitHub, Agents, Favourites, and New workspaces. It also holds

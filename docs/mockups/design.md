@@ -306,7 +306,7 @@ sessions as tabs above the chat, and four tabs at the bottom.
   sidebar under its scrim. Its left column, in the colour of the sidebar,
   lists the tabs in two groups, from `SettingsNav`: Account, with General,
   Agents, Preferences, Keyboard shortcuts, and Stats, then the org, with
-  General, Repositories, Cloud computer, Agents, Secrets, and Members. The Mac app
+  General, Repositories, Cloud computer, Agents, Skills, Secrets, and Members. The Mac app
   adds This Mac as the last tab of Account. The open tab fills the rest,
   under a bar with its name, its group, and Close. Each tab is a link with
   its own address. The dialog lies below the dialogs that a tab opens,

@@ -142,12 +142,17 @@ export const orgSettings: readonly (CommandText & { tab: SettingsTab })[] = [
   {
     tab: 'cloud-computer',
     label: 'Cloud computer',
-    words: ['install', 'startup script', 'env', 'build', 'sandbox', 'skills'],
+    words: ['install', 'startup script', 'env', 'build', 'sandbox'],
   },
   {
     tab: 'agents',
     label: 'Agents',
     words: ['claude', 'codex', 'org login', 'api key', 'endpoint'],
+  },
+  {
+    tab: 'skills',
+    label: 'Skills',
+    words: ['skills repository', 'rules', 'agents.md', 'trust'],
   },
   {
     tab: 'secrets',

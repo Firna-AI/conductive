@@ -273,7 +273,7 @@ of the data that the screens read and write.
   not the settings, say which saved changes the org image lacks, in
   `BuildsResponse.changes`. They read again while a build runs and at
   its end, so the end of a build reads no settings.
-- Each opening of the Cloud computer tab looks up the skills repository
+- Each opening of the Skills tab looks up the skills repository
   on GitHub, through the Worker, beside the read of the settings. Nothing
   keeps the list after the tab closes, as
   [The list of skills](../../docs/protocol/org-skills-list.md#the-list-of-skills)

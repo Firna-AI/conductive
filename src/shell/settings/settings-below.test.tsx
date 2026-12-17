@@ -78,6 +78,7 @@ describe('Settings over the last page', () => {
             'Repositories',
             'Cloud computer',
             'Agents',
+            'Skills',
             'Secrets',
             'Members',
           ],

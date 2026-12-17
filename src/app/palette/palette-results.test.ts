@@ -67,6 +67,7 @@ describe('the All tab of the palette', () => {
           'Repositories · Acme settings',
           'Cloud computer · Acme settings',
           'Agents · Acme settings',
+          'Skills · Acme settings',
           'Secrets · Acme settings',
           'Members · Acme settings',
           ...accountRows.map((row) => `${row} · Account`),

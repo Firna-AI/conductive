@@ -3,8 +3,7 @@
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import skillListStyles from '../../ui/components/settings/SkillList.module.css'
-import { ComputerModel } from '../../app/computer-model'
-import { ManualDelay } from '../../app/test-kit'
+import { SkillsModel } from '../../app/skills-model'
 import type { SkillsRepositoryLookupResponse } from '../../shared/org-settings'
 import { byRole } from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
@@ -15,7 +14,7 @@ import {
 } from '../../test-support/mount'
 import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
-import { ComputerSettings } from './ComputerTab'
+import { SkillsSettings } from './SkillsTab'
 import { noticesOf } from './test-builds'
 import {
   field,
@@ -152,23 +151,17 @@ describe('the Skills section of an admin', () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     const app = await startedApp(server)
-    const acme = app.orgs.get().find((item) => item.id === org)
-    if (!acme) throw new Error('The fake org is missing.')
-    await app.org(org).reload('builds')
-    const computer = new ComputerModel(app.org(org), new ManualDelay().delay)
-    await computer.load()
-    const view = mountScreen(
-      app,
-      <ComputerSettings computer={computer} org={acme} />,
-    )
+    const model = new SkillsModel(app.org(org))
+    await model.load()
+    const view = mountScreen(app, <SkillsSettings model={model} />)
     // The notices in the section, and the text of the list of skills.
     const shown = async (answer: SkillsRepositoryLookupResponse) => {
       server.json('GET', settingsPath, {
         settings: { ...saved, skillsRepository: answer.repository },
       })
-      await act(() => computer.load())
+      await act(() => model.load())
       server.json('GET', skillsPath, answer)
-      await act(() => computer.loadSkills())
+      await act(() => model.loadSkills())
       const list = skillsOf(view).querySelector(`.${skillListStyles.skills}`)
       return {
         notices: noticesOf(skillsOf(view)),
@@ -212,14 +205,14 @@ describe('the Skills section of an admin', () => {
     })
   })
 
-  test('an expired GitHub sign-in shows its message in place of the list, the settings still show, and Try again looks the skills up again', async () => {
+  test('an expired GitHub sign-in shows its message in place of the list, the field still shows, and Try again looks the skills up again', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     server.json('GET', skillsPath, expired, 401)
     const view = await mountedTab(server)
     const failed = {
       notices: noticesOf(skillsOf(view)),
-      script: byRole('textbox', 'Install software', view) !== null,
+      field: byRole('textbox', 'Repository', view) !== null,
     }
     server.json('GET', skillsPath, lookup({ skills: ['testing'] }))
     click(byRole('button', 'Try again', skillsOf(view)))
@@ -238,7 +231,7 @@ describe('the Skills section of an admin', () => {
             buttons: ['Try again'],
           },
         ],
-        script: true,
+        field: true,
       },
       retried: { notices: [], skills: ['testing'] },
       lookups: 2,

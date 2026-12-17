@@ -134,12 +134,7 @@ describe('the environment variables of the cloud computer', () => {
     await settle()
     click(byRole('button', `Delete ${secondName}`, view))
     await settle()
-    expect(fields(view)).toEqual([
-      'Install software',
-      'Startup script',
-      'Repository',
-      'Rules file',
-    ])
+    expect(fields(view)).toEqual(['Install software', 'Startup script'])
     click(byRole('button', 'Add variable', view))
     expect({
       newMark,
@@ -238,12 +233,9 @@ describe('the environment variables of the cloud computer', () => {
         `New value of ${firstName}`,
         'Name',
         'Value',
-        'Repository',
-        'Rules file',
       ],
-      // The Secret switch of each row and of the new variable, and the
-      // trust switch of the Skills section.
-      openSwitches: names.length + 2,
+      // The Secret switch of each row and of the new variable.
+      openSwitches: names.length + 1,
       fields: [],
       buttons: 0,
       switches: 0,

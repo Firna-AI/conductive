@@ -3,10 +3,11 @@ import type {
   OrgSettings,
   SkillsRepositoryLookupResponse,
 } from '../shared/org-settings'
+import { savedSkillsRulesFile, savedSkillsTrust } from '../app/skills-trust'
 import { check } from './markupCheck'
-import { MemberComputerView } from './MemberComputerView'
+import { SkillsSection } from './SkillsSection'
+import { ViewportScope } from './ui/controls'
 
-const now = Date.UTC(2026, 10, 17, 12)
 const on =
   "Claude can run automatic commands from this repository's skills, including future updates, with the workspace's access."
 const off =
@@ -56,34 +57,31 @@ function tab(
     lookup?: Partial<SkillsRepositoryLookupResponse>
   } = {},
 ) {
+  const stored = settings(
+    repository,
+    saved.trusted ?? '',
+    saved.rulesFile ?? '',
+  )
   return (
-    <MemberComputerView
-      builds={{
-        builds: [],
-        currentImageBuildId: null,
-        changes: {
-          installScript: false,
-          addedRepositories: [],
-          removedRepositories: [],
-        },
-      }}
-      log={[]}
-      now={now}
-      onRetrySkills={() => undefined}
-      org={{ id: 'acme', name: 'Acme', role: suspended ? 'admin' : 'member' }}
-      settings={settings(
-        repository,
-        saved.trusted ?? '',
-        saved.rulesFile ?? '',
-      )}
-      skills={{
-        status: 'ready',
-        value: { repository, skills: [], notice, clashes: [], ...saved.lookup },
-      }}
-      suspended={suspended}
-      timeZone="UTC"
-      viewport="desktop"
-    />
+    <ViewportScope viewport="desktop">
+      <SkillsSection
+        lookup={{
+          status: 'ready',
+          value: {
+            repository,
+            skills: [],
+            notice,
+            clashes: [],
+            ...saved.lookup,
+          },
+        }}
+        onRetry={() => undefined}
+        repository={repository}
+        rulesFile={savedSkillsRulesFile(stored)}
+        suspended={suspended}
+        trusted={savedSkillsTrust(stored)}
+      />
+    </ViewportScope>
   )
 }
 

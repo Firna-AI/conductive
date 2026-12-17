@@ -270,8 +270,8 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 [Orgs and members](orgs-and-logins.md#orgs-and-members) gives what the
 screens show of orgs and members: the roles, the logins of the sessions,
 the owners of the workspaces, the menu of a workspace row, Archive and
-Restore, and Delete org. It also gives the env vars and the Skills section
-of the Cloud computer tab, the secrets of an org, and the file paths that
+Restore, and Delete org. It also gives the env vars of the Cloud computer
+tab, the Skills tab, the secrets of an org, and the file paths that
 hold a secret value.
 
 ## Logins

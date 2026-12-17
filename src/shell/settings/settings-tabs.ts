@@ -8,6 +8,7 @@ import {
   KeyRound,
   Laptop,
   SlidersHorizontal,
+  SquareSlash,
   UserRound,
   Users,
   type LucideIcon,
@@ -55,6 +56,7 @@ const orgTabs: readonly {
   { tab: 'repositories', label: 'Repositories', icon: FolderGit2 },
   { tab: 'cloud-computer', label: 'Cloud computer', icon: Cloud },
   { tab: 'agents', label: 'Agents', icon: Bot },
+  { tab: 'skills', label: 'Skills', icon: SquareSlash },
   { tab: 'secrets', label: 'Secrets', icon: KeyRound },
   { tab: 'members', label: 'Members', icon: Users },
 ]

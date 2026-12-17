@@ -14,7 +14,7 @@ such as trust decision 403, names the dated record of one decision of the
 change that adds repository trust. Its plan keeps these records while the
 change is open. Its pull request keeps them after the merge. The
 [mockup catalogue](../mockups/catalogue.md) draws the choice at
-`app/org-settings/cloud-computer/skills/trust` and its variants.
+`app/org-settings/skills/trust` and its variants.
 
 ## Terms
 

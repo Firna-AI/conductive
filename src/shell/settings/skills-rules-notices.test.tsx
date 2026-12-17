@@ -4,8 +4,7 @@ import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import noticeStyles from '../../ui/components/common/Notice.module.css'
 import skillListStyles from '../../ui/components/settings/SkillList.module.css'
-import { ComputerModel } from '../../app/computer-model'
-import { ManualDelay } from '../../app/test-kit'
+import { SkillsModel } from '../../app/skills-model'
 import type { SkillsRepositoryLookupResponse } from '../../shared/org-settings'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
@@ -15,7 +14,7 @@ import {
 } from '../../test-support/mount'
 import { mountScreen } from '../test-mount'
 import { startedApp, textOf } from '../test-render'
-import { ComputerSettings } from './ComputerTab'
+import { SkillsSettings } from './SkillsTab'
 import {
   fileAt,
   lookup,
@@ -45,31 +44,22 @@ describe('the notices of the rules file of an admin', () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
     const app = await startedApp(server)
-    const acme = app.orgs.get().find((item) => item.id === FAKE_IDS.org)
-    if (!acme) throw new Error('The fake org is missing.')
-    await app.org(FAKE_IDS.org).reload('builds')
-    const computer = new ComputerModel(
-      app.org(FAKE_IDS.org),
-      new ManualDelay().delay,
-    )
-    await computer.load()
-    const view = mountScreen(
-      app,
-      <ComputerSettings computer={computer} org={acme} />,
-    )
+    const model = new SkillsModel(app.org(FAKE_IDS.org))
+    await model.load()
+    const view = mountScreen(app, <SkillsSettings model={model} />)
     // The results under the fields, and the suggestion of the field.
     const shown = async (
       path: string,
       answer: Partial<SkillsRepositoryLookupResponse>,
     ) => {
       server.json('GET', settingsPath, settingsWith(path))
-      await act(() => computer.load())
+      await act(() => model.load())
       server.json(
         'GET',
         skillsPath,
         lookup({ skills: ['databases'], ...answer }),
       )
-      await act(() => computer.loadSkills())
+      await act(() => model.loadSkills())
       return {
         results: resultsOf(skillsOf(view)),
         suggestion: rulesOf(view)?.suggestion ?? null,

@@ -2,8 +2,8 @@
 
 import { act } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { ComputerModel } from '../../app/computer-model'
-import { HeldRequests, ManualDelay } from '../../app/test-kit'
+import { SkillsModel } from '../../app/skills-model'
+import { HeldRequests } from '../../app/test-kit'
 import { byRole } from '../../test-support/dom-queries'
 import { FakeApiServer } from '../../test-support/fake-api'
 import { FAKE_IDS } from '../../test-support/fixtures/core'
@@ -13,11 +13,11 @@ import {
 } from '../../test-support/mount'
 import { click, mountScreen, settle, typeText } from '../test-mount'
 import { startedApp } from '../test-render'
-import { ComputerSettings } from './ComputerTab'
+import { SkillsSettings } from './SkillsTab'
 import {
   field,
   lookup,
-  mountedTab,
+  openedTab,
   rulesField,
   rulesOf,
   saveOff,
@@ -33,22 +33,16 @@ import {
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 
 /**
- * The tab of Acme with a computer model of the test, so that the test can
+ * The tab of Acme with a skills model of the test, so that the test can
  * read the settings again while a save waits.
  */
 async function tabWithModel(server: FakeApiServer, held: HeldRequests) {
   const app = await startedApp(server, { fetch: held.fetch })
-  const acme = app.orgs.get().find((item) => item.id === FAKE_IDS.org)
-  if (!acme) throw new Error('The fake org is missing.')
-  await app.org(acme.id).reload('builds')
-  const computer = new ComputerModel(app.org(acme.id), new ManualDelay().delay)
-  await computer.load()
-  await computer.loadSkills()
-  const view = mountScreen(
-    app,
-    <ComputerSettings computer={computer} org={acme} />,
-  )
-  return { computer, view }
+  const model = new SkillsModel(app.org(FAKE_IDS.org))
+  await model.load()
+  await model.loadSkills()
+  const view = mountScreen(app, <SkillsSettings model={model} />)
+  return { model, view }
 }
 
 describe('the Skills draft of an admin while another admin saves', () => {
@@ -57,7 +51,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
     const server = new FakeApiServer()
     server.json('GET', settingsPath, settingsWith('old.md'))
     server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
-    const view = await mountedTab(server)
+    const { app, view } = await openedTab(server)
     click(byRole('switch', 'Trust this skills repository', view))
     // Another admin saved new.md, and the answer of the script save has it.
     server.json(
@@ -65,8 +59,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
       settingsPath,
       settingsWith('new.md', { startupScript: script }),
     )
-    saveStartupScript(view)
-    await settle()
+    await saveStartupScript(app)
     const shown = { rules: rulesOf(view)?.value, trust: trustOf(view)?.on }
     server.json(
       'PATCH',
@@ -99,7 +92,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
       settingsWith('', { trustedSkillsRepository: 'acme/agent-skills' }),
     )
     server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
-    const view = await mountedTab(server)
+    const { app, view } = await openedTab(server)
     const input = rulesField(view)
     if (!input) throw new Error('The Rules file field is missing.')
     typeText(input, 'global/AGENTS.md')
@@ -109,8 +102,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
       settingsPath,
       settingsWith('', { startupScript: script }),
     )
-    saveStartupScript(view)
-    await settle()
+    await saveStartupScript(app)
     const shown = { rules: rulesOf(view)?.value, trust: trustOf(view)?.on }
     server.json(
       'PATCH',
@@ -140,7 +132,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
       settingsWith('', { trustedSkillsRepository: 'acme/agent-skills' }),
     )
     server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
-    const view = await mountedTab(server)
+    const { app, view } = await openedTab(server)
     const input = rulesField(view)
     if (!input) throw new Error('The Rules file field is missing.')
     typeText(input, 'global/AGENTS.md')
@@ -156,8 +148,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
       skillsPath,
       lookup({ repository: 'acme/team-skills', skills: ['release-notes'] }),
     )
-    saveStartupScript(view)
-    await settle()
+    await saveStartupScript(app)
     const shown = {
       repository: field(view).value,
       rules: rulesOf(view)?.value,
@@ -193,7 +184,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
     const held = new HeldRequests(server)
     server.json('GET', settingsPath, settingsWith('old.md'))
     server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
-    const { computer, view } = await tabWithModel(server, held)
+    const { model, view } = await tabWithModel(server, held)
     click(byRole('switch', 'Trust this skills repository', view))
     server.json(
       'PATCH',
@@ -205,7 +196,7 @@ describe('the Skills draft of an admin while another admin saves', () => {
     click(byRole('button', 'Save repository', view))
     // Another admin saved new.md, and a read of the settings brings it.
     server.json('GET', settingsPath, settingsWith('new.md'))
-    await act(() => computer.load())
+    await act(() => model.load())
     held.release('PATCH', settingsPath)
     await settle()
     expect({

@@ -21,8 +21,8 @@ list of Acme. Send feedback comes last among its actions. Its child pages:
   Its `archived` variant has the tab over an archived workspace, as Priya,
   a member who is not an admin, sees it: Session history and Restore workspace.
 - `app/command-palette/settings` has the Settings tab. The group of the
-  settings of Acme lists its six tabs, with Agents and Secrets after Cloud
-  computer.
+  settings of Acme lists its seven tabs, with Agents, Skills, and Secrets
+  after Cloud computer.
   Its Account group has Favourites before New workspaces, as the
   Preferences tab has them, and ends with Keyboard shortcuts, which opens
   `app/account/shortcuts`.

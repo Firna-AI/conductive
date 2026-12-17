@@ -27,8 +27,15 @@ export const suspendedOrgSettings = defineScreen({
       slug: 'cloud-computer',
       title: 'Cloud computer',
       description:
-        'The last build, the scripts, the env vars, and the skills repository of Acme with its rules file, its trust choice, and the skills that its lookup found, without Build computer, the trust switch, and edit fields. No build runs while the org is suspended.',
+        'The last build, the scripts, and the env vars of Acme, without Build computer and edit fields. No build runs while the org is suspended.',
       props: { tab: 'computer' },
+    },
+    {
+      slug: 'skills',
+      title: 'Skills',
+      description:
+        'The skills repository of Acme with its rules file, its trust choice, and the skills that its lookup found, without the fields, the trust switch, and Save repository, also for Cal, an admin.',
+      props: { tab: 'skills' },
     },
     {
       slug: 'members',

@@ -8,6 +8,7 @@ import {
   Server,
   Settings2,
   SlidersHorizontal,
+  SquareSlash,
   Star,
   Users,
 } from 'lucide-react'
@@ -41,6 +42,12 @@ export const orgSettings: readonly Command[] = [
     lead: icon(Bot),
     words: ['claude', 'codex', 'org login', 'api key', 'endpoint'],
     to: paths.orgAgents,
+  },
+  {
+    label: 'Skills',
+    lead: icon(SquareSlash),
+    words: ['skills repository', 'rules', 'agents.md', 'trust'],
+    to: paths.orgSkills,
   },
   {
     label: 'Secrets',

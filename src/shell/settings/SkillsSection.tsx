@@ -11,8 +11,8 @@ import {
   type NoSkillsCause,
 } from '../../ui/components/settings/skillsCopy'
 import { RulesFileNotice } from '../../ui/components/settings/SkillsRulesFile'
-import type { ComputerModel } from '../../app/computer-model'
 import { rulesFileNotice, shownSkills } from '../../app/skills-lookup'
+import type { SkillsModel } from '../../app/skills-model'
 import {
   followSkillsDraft,
   namesSkillsRepository,
@@ -154,16 +154,16 @@ function LookupResults(props: {
  * such as an untrusted repository when the Worker saved no grant.
  */
 export function SkillsSection(props: {
-  computer: ComputerModel
+  model: SkillsModel
   /** The saved owner/name, or empty text, its rules file, and its trust. */
   saved: SkillsChoice
 }) {
-  const { computer, saved } = props
+  const { model, saved } = props
   const { field } = useControlSizes()
   const draft = useSavedDraft(skillsDraft(saved, saved), skillsDraftMode)
-  const lookup = useStore(computer.skills)
+  const lookup = useStore(model.skills)
   const save = useAction(
-    () => draft.save((sent) => computer.saveSkillsRepository(sent)),
+    () => draft.save((sent) => model.saveSkillsRepository(sent)),
     'The skills repository was not saved',
   )
   const choice = draft.draft
@@ -174,7 +174,7 @@ export function SkillsSection(props: {
   const submit = () => {
     if (changed) save.run()
   }
-  const retry = () => computer.loadSkills()
+  const retry = () => model.loadSkills()
   return (
     <Section
       actions={

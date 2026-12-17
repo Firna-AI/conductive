@@ -12,7 +12,7 @@ import { click, settle, typeText } from '../test-mount'
 import {
   field,
   lookup,
-  mountedTab,
+  openedTab,
   rulesField,
   rulesOf,
   saveOff,
@@ -34,9 +34,9 @@ vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
 async function typedTab(server: FakeApiServer, text: string) {
   server.json('GET', settingsPath, settingsWith('global/AGENTS.md'))
   server.json('GET', skillsPath, lookup({ skills: ['databases'] }))
-  const view = await mountedTab(server)
+  const { app, view } = await openedTab(server)
   typeText(field(view), text)
-  return view
+  return { app, view }
 }
 
 /**
@@ -66,14 +66,16 @@ describe('the Skills draft of a new repository while another admin saves it', ()
   test('a typed repository without a path or trust choice takes the path and the trust that another admin saved for it since, and Save sends neither', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
-    const view = await typedTab(server, 'https://github.com/acme/team-skills')
+    const { app, view } = await typedTab(
+      server,
+      'https://github.com/acme/team-skills',
+    )
     const typed = { rules: rulesOf(view)?.value, trust: trustOf(view)?.on }
     teamSaved(server, 'team.md', {
       startupScript: script,
       trustedSkillsRepository: 'acme/team-skills',
     })
-    saveStartupScript(view)
-    await settle()
+    await saveStartupScript(app)
     const shown = {
       rules: rulesOf(view)?.value,
       trust: trustOf(view)?.on,
@@ -100,7 +102,7 @@ describe('the Skills draft of a new repository while another admin saves it', ()
   test('a typed repository without a path or trust choice sends neither, also when another admin saved it with both and the tab never read them, and then shows them', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
-    const view = await typedTab(server, 'acme/team-skills')
+    const { view } = await typedTab(server, 'acme/team-skills')
     // The Worker keeps both, because the Save names the repository it holds.
     teamSaved(server, 'team.md', {
       trustedSkillsRepository: 'acme/team-skills',
@@ -123,14 +125,13 @@ describe('the Skills draft of a new repository while another admin saves it', ()
   test('a path typed and trust turned on for a typed repository stay after another admin saved it with another path and no trust, and Save sends both', async () => {
     holdAnimationFrames()
     const server = new FakeApiServer()
-    const view = await typedTab(server, 'acme/team-skills')
+    const { app, view } = await typedTab(server, 'acme/team-skills')
     const input = rulesField(view)
     if (!input) throw new Error('The Rules file field is missing.')
     typeText(input, 'docs/AGENTS.md')
     click(byRole('switch', 'Trust this skills repository', view))
     teamSaved(server, 'team.md', { startupScript: script })
-    saveStartupScript(view)
-    await settle()
+    await saveStartupScript(app)
     const shown = { rules: rulesOf(view)?.value, trust: trustOf(view)?.on }
     click(byRole('button', 'Save repository', view))
     await settle()

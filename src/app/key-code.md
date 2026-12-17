@@ -201,15 +201,20 @@ Each path is relative to `src/app/`, the folder of this page.
   client that reports its refusals, also the replies of its fetch, and the
   rules of what a person may change.
 - `computer-model.ts`: the scripts, the env vars with their Secret marks,
-  the skills repository, the builds, and the log. `classifyEnvVar` changes
-  only the mark of a variable, and sends no value. `replaceEnvVar` changes
-  only the value, and sends no mark, so the Worker keeps the stored mark.
-  `setEnvVar` sends a value and a mark, for Add variable.
-  `saveSkillsRepository` saves a Skills draft in one write: the text of
-  the Skills field, and the rules file path and the trust grant only when
-  the admin edited them. For another repository, the path goes only while
-  the field has text, and the grant only while the switch is on. Then it
-  looks up the skills again. `loadSkills` is Try again of the lookup.
+  the builds, and the log of the Cloud computer tab. `classifyEnvVar`
+  changes only the mark of a variable, and sends no value.
+  `replaceEnvVar` changes only the value, and sends no mark, so the Worker
+  keeps the stored mark. `setEnvVar` sends a value and a mark, for Add
+  variable.
+- `skills-model.ts`: the saved skills repository and its lookup, for the
+  Skills tab. `saveSkillsRepository` saves a Skills draft in one write:
+  the text of the Skills field, and the rules file path and the trust
+  grant only when the admin edited them. For another repository, the path
+  goes only while the field has text, and the grant only while the switch
+  is on. Then it looks up the skills again. `loadSkills` is Try again of
+  the lookup.
+- `org-settings-write.ts`: `writeOrgSettings`, the one save of the
+  settings of an org that the Cloud computer and Skills tabs share.
 - `skills-lookup.ts`: `SkillsLookup`, the reads of the lookup of the
   skills repository, of which only the newest answer shows, and
   `shownSkills`, the list or the notice that the Skills section shows for
@@ -226,6 +231,9 @@ Each path is relative to `src/app/`, the folder of this page.
   `namesSkillsRepository` says whether the text of the field has a trust
   choice. The tab of an admin and the read-only tab of the members UI
   share it.
+- `../shell/settings/SkillsTab.tsx`: the Skills tab, which keeps one
+  `SkillsModel` while it shows. An admin gets `SkillsSettings`, and
+  everyone else the read-only section of the members UI.
 - `../shell/settings/SkillsSection.tsx`: the Skills section of an admin,
   with the field, the trust switch of `SkillsTrust.tsx`, Save repository,
   and the list or its notices, from the shared parts and words.

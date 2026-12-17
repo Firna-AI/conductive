@@ -10,6 +10,7 @@ const devViews = [
   'general',
   'repositories',
   'computer',
+  'skills',
   'members',
   'deleted',
   'workspace',

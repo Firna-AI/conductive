@@ -4,6 +4,7 @@
     "repositories",
     "cloud-computer",
     "agents",
+    "skills",
     "secrets",
     "members",
     "delete",

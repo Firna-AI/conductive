@@ -9,6 +9,7 @@ import { DeletedOrgPage } from '../DeletedOrgPage'
 import { DeleteOrgSection } from '../DeleteOrgSection'
 import { MemberComputerTab } from '../MemberComputerTab'
 import { MemberRepositoriesTab } from '../MemberRepositoriesTab'
+import { MemberSkillsTab } from '../MemberSkillsTab'
 import { MembersTab } from '../MembersTab'
 import { OwnerPicker } from '../OwnerPicker'
 import { deletionTime } from '../time'
@@ -75,6 +76,12 @@ function SettingsBody(props: {
           org={org}
           viewport={options.viewport}
         />
+      )
+    case 'skills':
+      return member ? (
+        <MemberSkillsTab api={api} org={org} viewport={options.viewport} />
+      ) : (
+        <DevNote>The app shell draws the Skills tab of an admin.</DevNote>
       )
     default:
       return (

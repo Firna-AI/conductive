@@ -27,6 +27,7 @@ import {
   Settings2,
   SlidersHorizontal,
   SquarePlus,
+  SquareSlash,
   SquareTerminal,
   Star,
   Users,
@@ -73,6 +74,7 @@ const orgSettingIcons: Readonly<Record<SettingsTab, LucideIcon>> = {
   repositories: FolderGit2,
   'cloud-computer': Server,
   agents: Bot,
+  skills: SquareSlash,
   secrets: KeyRound,
   members: Users,
 }
