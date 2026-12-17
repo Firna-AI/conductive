@@ -13,7 +13,7 @@ export type FeedbackScreenshot = {
  * the Preview tab, and a screenshot that Cal pasted into it.
  */
 export const feedbackMessage =
-  'After I restart the dev server, the Preview tab stays blank until I reload the page.'
+  'After I restart the dev server, the Preview tab stays blank. It shows again only when I reload the whole page.'
 
 /** The screenshot that Cal pasted, a capture of the screen of a Mac. */
 export const feedbackScreenshot: FeedbackScreenshot = {
