@@ -8,9 +8,7 @@ import {
 export const signInJoinFailed = defineScreen({
   title: 'Join link that did not work',
   description:
-    'Sam opened an invite link whose code is used up, and signed in with GitHub. The account exists without app access, so the waitlist opens. A notice above the empty field says that the link is used up, and asks for another invite. A code that an operator disabled, or a code that does not exist, names its own reason.',
-  rationale:
-    'The sign-in creates the account before it uses the code, so a code that does not work still leaves the person on the waitlist, with an email to come at an approval. The notice names the reason, so the person knows whether to ask for another invite or to check the link.',
+    'Sam opened an invite link whose code is used up, and signed in with GitHub. The account exists without app access, so the waitlist opens. The sign-in creates the account before it uses the code, so Sam still gets an email at an approval. A notice above the empty field says that the link is used up, and asks for another invite. The notice names the reason, so Sam knows whether to ask for another invite or to check the link. A code that an operator disabled, or a code that does not exist, names its own reason.',
   relatedDocs: [],
   address: appDomain,
   propSchema: waitlistSchema,
@@ -28,9 +26,7 @@ export const signInJoinFailed = defineScreen({
       slug: 'paused',
       title: 'Sign-ups paused',
       description:
-        'Sam opened the invite link while sign-ups are paused. The code of the link stays unused, and the notice asks Sam to open the link again later.',
-      rationale:
-        'A code that the pause stopped stays unused, also in a link. A signed-in person who waits and opens the link again uses its code at once.',
+        'Sam opened the invite link while sign-ups are paused. The code of the link stays unused, and the notice asks Sam to open the link again later. A signed-in person who waits and opens the link again after the pause uses its code at once.',
       props: { code: 'paused' },
     },
   ],

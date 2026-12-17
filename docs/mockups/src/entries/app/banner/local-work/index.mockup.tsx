@@ -8,9 +8,7 @@ import {
 export const localWork = defineScreen({
   title: 'Local work',
   description:
-    'The pull request is ready to merge, but the sandbox has changed files that are not committed. Commit and push takes the place of Merge, and asks the agent to commit the changes and push the branch. When the sandbox has only commits that are not pushed, the button says Push.',
-  rationale:
-    'The user chose decision 228: while the sandbox has local work, Commit and push takes the place of Merge and of the fixes, so no merge leaves work behind in the sandbox. Local work is changed files that are not committed, also an untracked file, or commits that no remote branch holds. The user chose on 12 November 2026 that the button says Push when only commits are left, because nothing is left to commit. A closed or merged pull request has no Commit and push and no Push.',
+    'The pull request is ready to merge, but the sandbox has changed files that are not committed. Commit and push takes the place of Merge, so no merge leaves work behind in the sandbox. It asks the agent to commit the changes and push the branch. When the sandbox has only commits that are not pushed, the button says Push. A closed or merged pull request offers neither button.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', localWork: 'changes' },

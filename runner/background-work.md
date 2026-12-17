@@ -17,9 +17,15 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - The root Stop hook gets the scheduled wake-ups in `session_crons`. Each
   call of the hook replaces that snapshot. One-time and repeating wake-ups
   both count.
-- The adapter sets `CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS=1`. Without it,
-  the pinned program sends no `system/session_state_changed` message, and
-  so no idle state. The flag adds no user setting.
+- The adapter sets `CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS=1`. The flag
+  adds no user setting.
+- The SDK sets `CLAUDE_CODE_SDK_READS_SESSION_STATE=1`. So the pinned
+  `claude` program sends each `system/session_state_changed` message also
+  without the flag. Without the flag, the program marks each such message
+  `sdk_host_only`, and the SDK keeps it for its own use. So without the
+  flag, the adapter gets no idle state. A probe of the pinned `claude`
+  program 2.1.339, from Claude Agent SDK 0.3.339, through the SDK
+  `query()`, showed this. 2.1.318 did the same.
 - A result that answers each sent member message ends no turn while live
   work remains. The turn then waits. The agent process, its profile with
   the turn token, the turn ID, the file baseline, and the output stay.
@@ -48,7 +54,7 @@ states the line of the chat at the limit. An automatic update gives existing wor
 - The adapter keeps the line of each call whose task runs in the
   background running during the wait, and sends the progress of a subagent
   call. The engine accepts and sends these updates during the wait, as any
-  update of the turn. [Runner behavior](behavior.md) gives the rules.
+  update of the turn. [Runner subagents](subagents.md) gives the rules.
 - A call that still runs when the turn starts to wait is part of the
   background work. When the turn or its agent process ends first, such a
   call ends as stopped, as each call with progress does.
@@ -79,8 +85,13 @@ states the requirement.
 
 - The adapter keeps the description, the run ID, and the owner of each
   listed task until its agent process ends. The owner is the
-  `parent_task_id` of the entry. The pinned program can drop that field
-  once the owner stops, so the adapter keeps the first value it saw.
+  `parent_task_id` of the entry. The types of Claude Agent SDK 0.3.339 say
+  that the pinned `claude` program leaves out that field when it no longer
+  tracks the owner. So the adapter keeps the first value it saw.
+- A probe of the pinned `claude` program 2.1.339, through the SDK
+  `query()`, did not show such a drop. The entry of the shell of a parked
+  subagent kept the field, also 38 seconds after the run of its owner
+  ended. 2.1.318 did the same.
 - It reads `task_started` for the tool use ID of each subagent, and
   `task_notification` for the end status and the output file of each task
   run.
@@ -88,9 +99,10 @@ states the requirement.
   then starts the grace time for that task run, unless the run ended as
   `stopped`, or an earlier note of the turn named the run. A task of the
   type `local_agent` gets no grace time.
-- The pinned program stops each command of a foreground subagent when that
-  subagent ends its reply, and reports the command as `stopped`. So only a
-  subagent in the background can be parked.
+- The pinned `claude` program stops each command of a foreground subagent
+  when that subagent ends its reply, and reports the command as `stopped`.
+  So only a subagent in the background can be parked. A probe of 2.1.339,
+  through the SDK `query()`, showed this. 2.1.318 did the same.
 - While a grace time runs, `ClaudeBackground.live` is true. So the engine
   keeps the turn open with its current rules, and the Rust engine needs no
   change.
@@ -106,10 +118,13 @@ states the requirement.
 - `live` stays true until a result names the note message. A result that
   answers only note messages is a wake-up reply, also after a member
   message arrived during that reply. It answers no member message.
-- A probe with the pinned program, 0.3.318, showed this order: the shell
-  of a parked subagent leaves the list, and the subagent joins the list
-  again 10 ms later with a new run ID. Check it again after each SDK
-  update.
+- A probe with the pinned `claude` program 2.1.339, from Claude Agent SDK
+  0.3.339, through the SDK `query()`, showed this order: the shell of a
+  parked subagent leaves the list, and the subagent joins the list again a
+  few milliseconds later with a new run ID. Check it again after each SDK
+  update, as
+  [Update the Claude Agent SDK](sdk-helper/sdk-update.md)
+  says.
 
 ## The time limit
 
