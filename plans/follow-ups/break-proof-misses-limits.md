@@ -31,5 +31,6 @@
   - `plans/follow-ups/boundary-tests-use-product-constants.md`: a shared wider fix. That item names option A here as its wider fix, because its tests compute both sides of each boundary from the constant.
   - `plans/follow-ups/restart-limit-tests-use-the-constant.md`: a shared wider fix. Option A here, one break of each stated limit, would show that its tests pass with a changed limit.
   - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: work that option B here waits for. `worker/lifecycle/archive-retry.ts` is in the "not seen" set of the report until that item is done.
+  - `plans/follow-ups/env-input-limit-boundary-test.md`: another case of this class. No test pins the exact edge of the env input limit of the shared env writer.
 - **Recommendation:** A. It costs one rule, and it reaches each repository that uses the shared skills.
 - **Action:** ask the user, because the rule changes the shared `testing` skill in `futex-ai/skills`, a rule in force for every repository of the user, and no user decision covers that change.

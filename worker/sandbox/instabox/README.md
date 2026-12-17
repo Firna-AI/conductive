@@ -96,6 +96,7 @@ throws `ProviderAllocationAbsent`.
 ## Commands and files
 
 Exec runs as the machine's user. A root helper runs with `sudo -n`, because the app's user has passwordless sudo.
+Only a helper of the machine's user gets command input, because a sudo policy with input logging records the input of a root command.
 Every command sends `noHistory: true`.
 A guest call first reads the machine. A machine that does not run gives 409, because a command or a file read would wake it.
 
@@ -113,8 +114,11 @@ The route answers the range of an empty file with 200 and no body. A 200 with a 
 The API file of Instabox gives 416 with `Content-Range: bytes */0` for that range, and no path header.
 The client reads that reply as an empty file too. It checks the path only when the reply names one.
 A process stat file reports size 0 on the download route, so a `cat` command reads it.
-The env file reaches its protected temporary file through the command input, with [file-input.py](file-input.py) as `user`.
-The values enter neither the arguments nor the output of a process. The input is at most 1 MiB.
+One guest call of the shared [environment helper](../machine/environment.py) writes the env file `/run/ascii-secrets/env.sh`, because one guest call costs about 2 seconds.
+The call runs as the machine's user, with the values on its command input. Its root steps run with `sudo -n` and get no input, so no root command gets the values.
+The comments of the helper and of the shared writer give the order of the steps and the cleanup after a failure.
+The values enter neither the arguments nor the output of a process.
+The command input is at most 1 MiB. The Worker refuses a larger env file before any guest call.
 
 ## Private ports and previews
 
@@ -164,7 +168,7 @@ A failed operation and a streamed `error` event take the fixed status of their c
 Run `npm run test -- worker/sandbox/instabox` with Node 24.
 The shared contracts cover lifecycle, snapshots, commands, files, ports, and errors.
 Wire tests use [FakeInstabox](../../test-support/fake-instabox.ts) and real local D1.
-The runtime tests run the shipped launcher and input writer with `python3`.
+The runtime tests run the shipped launcher with `python3`.
 Real boot, `sudo`, the port proxy, and the download route need provider access.
 
 ### Key Code

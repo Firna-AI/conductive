@@ -4,6 +4,7 @@ import pwd
 import secrets
 import subprocess
 import sys
+from contextlib import suppress
 
 
 def ensure_memory(path):
@@ -80,6 +81,52 @@ def commit(temporary, directory="/run/ascii-secrets", ingress_path=None,
     os.replace(temporary, os.path.join(directory, "env.sh"))
 
 
+def elevate(helper, config):
+    subprocess.run(
+        ["sudo", "-n", "/usr/bin/python3", "-c", helper,
+         json.dumps(config, separators=(",", ":"))],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, check=True,
+    )
+
+
+# The writer runs as the machine's user. It reads the input and checks its
+# size, runs the root environment_prepare step with sudo -n, writes the
+# prepared file as the user, and runs the root environment_commit step with
+# sudo -n. It runs the root environment_cleanup step after a failed write or
+# commit. The Worker cleans up after a failed prepare. The write config holds
+# the helper source for the root steps. Each root step receives no input
+# because a sudo policy can record the input of a root command.
+def write(config, source):
+    size = config["sizeBytes"]
+    data = source.read(size + 1)
+    if len(data) != size:
+        raise ValueError("The input size does not match.")
+
+    temporary = config["temporary"]
+    helper = config["helper"]
+    elevate(helper, {"kind": "environment_prepare", "temporary": temporary})
+    try:
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW)
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(descriptor, view):]
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        elevate(helper, {
+            "kind": "environment_commit",
+            "temporary": temporary,
+            "ingressPath": config["ingressPath"],
+            "ingress": config["ingress"],
+        })
+    except BaseException:
+        with suppress(Exception):
+            elevate(helper, {"kind": "environment_cleanup", "temporary": temporary})
+        raise
+
+
 def main(config):
     if config["kind"] == "preview_ingress":
         ingress_metadata(config["ingressPath"], config["ingress"])
@@ -90,6 +137,8 @@ def main(config):
     elif config["kind"] == "environment_commit":
         commit(temporary, ingress_path=config["ingressPath"],
                identity=config["ingress"])
+    elif config["kind"] == "environment_write":
+        write(config, sys.stdin.buffer)
     elif config["kind"] == "environment_cleanup":
         if os.path.exists(temporary):
             os.unlink(temporary)

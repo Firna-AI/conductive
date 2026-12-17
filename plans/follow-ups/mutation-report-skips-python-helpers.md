@@ -1,0 +1,34 @@
+# The mutation report skips the Python helpers
+
+- **Severity:** Medium. **Effort:** Large. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-one-instabox-environment-alo4`, the finding check of review finding 4, outside its scope.
+- **Location:** `tools/mutation-report/README.md:46-50`, `tools/mutation-report/types.ts:1` and `:51-52`, `.github/workflows/mutation.yml`, the shipped helpers `worker/sandbox/machine/environment.py`, `worker/sandbox/machine/command-supervisor.py`, `worker/sandbox/instabox/launcher.py`, and `worker/sandbox/e2b/file-write.py`.
+- **Reason:** A mutation run for Python is a new check in CI, which the `dependencies` skill lists under "When the user decides".
+
+- **Source:** Review. **Category:** Process.
+- **Terms:**
+  - **Mutation report:** the workflow `Mutation report`. It makes small changes, mutants, in the changed lines of a pull request, and runs the tests against each one. A mutant that no test catches shows in the report.
+  - **Shipped helper:** a Python program that the Worker bundle holds as text, through a `?raw` import, and runs in each cloud computer.
+- **Background:**
+  - The report runs StrykerJS on the changed lines of `.ts` and `.tsx` files, and `cargo-mutants` on the changed lines of Rust. No tool mutates a `.py` file. The report tool knows only these two languages: `MutationLanguage` is `'typescript' | 'rust'`, and `MutationRun` holds one result for each.
+  - The Worker ships four helpers this way, as the Location lists. The runtime tests run them with `python3` from Vitest, in `worker/sandbox/machine/runtime.test.ts`, `worker/sandbox/instabox/runtime.test.ts`, and `worker/sandbox/e2b/file-write.test.ts`.
+  - In the review of the branch above, each test gap of `environment.py` came from a change by hand, and each change passed every test: a removed branch of `main`, `read(size)` in place of `read(size + 1)`, and `O_CREAT` on the open of the staging file. The branch then added test cases, and these three changes now fail `worker/sandbox/machine/runtime.test.ts`.
+- **Problem:** An untested line of a shipped helper never shows in the mutation report of its pull request.
+- **Impact if no action:** Test gaps of the guest helpers stay hidden until a reviewer mutates the code by hand. A gap there can stop each start on a provider.
+- **Root question:** How does a pull request show the untested lines of the shipped Python helpers?
+- **Options:**
+  - **A.** Add a Python job to the workflow. Use a mutation tool that runs a given test command, such as `cosmic-ray` with its `test-command` setting and its `cr-filter-git` filter for the changed lines. The command runs the Vitest runtime tests. Add a third language to the report tool, in `MutationLanguage` and `MutationRun`. It reports only, as the other jobs do. It adds a dependency and a new check in CI. Effort: Large.
+  - **B.** Add a rule to the `## Review focus` of `CLAUDE.md`: a reviewer changes each changed line of a shipped helper by hand and runs its tests. It adds no dependency, but it depends on each reviewer. Effort: Small.
+  - **C.** Change nothing, and rely on the reviews. Effort: Small.
+- **Left out:** A gate that fails a pull request on a missed Python mutant, because the mutation report never fails a pull request, as `tools/mutation-report/README.md` says.
+- **Wider fix:** A. It finds each such gap on each pull request, with no reviewer.
+- **Previous examples:** The three changes by hand in the Background, in the review of the branch above.
+- **Related:**
+  - `plans/follow-ups/provider-fakes-copy-env-helper-kinds.md`: the same class of gap. Its fakes do not run the shipped helpers, so a mutant there also passes the wire tests.
+  - `plans/follow-ups/env-helper-unknown-kind-exits-zero.md`: the same file. Its fall-through is why the removed branch of `main` passed.
+  - `plans/follow-ups/mutation-result-reader-key-check.md`: the same code. Option A adds a field to `MutationRun`.
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the same class of cause, a kind of code that the runs do not see.
+  - `plans/follow-ups/mutation-test-choice-large-diffs.md`: the same jobs of `mutation.yml` and the same time limit.
+- **Recommendation:** A. It shows each untested helper line in the report that reviewers already read. B is the smallest step when A waits.
+- **Action:** decide after merge, because option A adds a dependency and a new check in CI, which the `dependencies` skill leaves to the user.

@@ -120,6 +120,7 @@
     - It changes the `suspendOrg` contract in `worker/members/lifecycle-hooks.md` and the alarm suspension that `worker/members/README.md` describes. It also needs fencing between the workspace object, the cleanup lease, and the purge at day 7. Those need their own contract decisions. Its effort is Large.
     - It is option E of an earlier follow-up item, at [this permalink](https://github.com/Firna-AI/conductive/blob/456e53237c38ff800dbf076fb004f36b5c287554/plans/follow-ups/pre-purge-step-failure-blocks-others.md?plain=1#L51-L55).
   - `plans/follow-ups/audit-cancelled-e2b-allocation-recovery.md` covers the same cleanup owners. A shared owner must preserve identity-only E2B recovery. Neither item waits for the other.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: the same ledger rule. A refused setup step marks the request rejected while its machine runs.
 - **Recommendation:** I. On 10 November 2026 the root changed the provisional D to I, the best structural option that is not blocked.
   - The options check showed that I keeps every current owner, adds the shared backup, and removes no functionality, so it needs no user decision.
   - D as one owner replaces live cleanup code on `origin/main`. The earlier provisional D was never put to the user as a question, and D stays blocked unless the user later chooses a replacement explicitly.

@@ -1,0 +1,37 @@
+# The env input limit has no edge test
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-15, from pull request #750, branch `calummoore/start-speed-one-instabox-environment-alo4`, its mutation report, after its two review fix rounds.
+- **Location:** `worker/sandbox/machine/environment.ts:65-69`, `worker/sandbox/instabox/environment.ts:12` and `:25`, `worker/sandbox/instabox/environment.test.ts:39-48`, `worker/sandbox/instabox/README.md:118`.
+- **Reason:** Step 6 of the `implementation-review` skill allows no third fix round without the user, and the branch had used its two rounds.
+
+- **Source:** Review. **Category:** Test.
+- **Terms:**
+  - **Env file:** `/run/ascii-secrets/env.sh` in a cloud computer, with one `export '<name>=<value>'` line for each env var.
+  - **Guest call:** a call that runs inside the machine, such as an exec, which costs about 2 seconds on Instabox.
+  - **Input transport:** a transport of the shared env writer that gives the env bytes to one guest call on its standard input.
+  - **Mutation report:** the workflow that changes the changed lines of a pull request and runs the tests against each change.
+- **Background:**
+  - The shared env writer refuses an env file over the input limit of an input transport with `ProviderError('invalid_request', 400)`, before any guest call, at `worker/sandbox/machine/environment.ts:65-69`. The check is `bytes.byteLength > transport.inputLimit`, so an env file of exactly 1,048,576 bytes goes through.
+  - The Instabox transport declares the limit 1,048,576 at `worker/sandbox/instabox/environment.ts:12` and `:25`. The Instabox README says that the command input is at most 1 MiB.
+  - The test "rejects env input over 1 MiB before sending any guest command", at `worker/sandbox/instabox/environment.test.ts:39-48`, sends one line with the value `'é'.repeat(524_288)`. Its env file has 1,048,595 bytes: 19 bytes of `export 'GREETING=`, the closing quote, and the newline, and 1,048,576 bytes of value. No test sends exactly 1,048,576 bytes.
+  - The mutation report of pull request #750 listed the mutant `bytes.byteLength >= transport.inputLimit` as not seen, because the file is in the Worker bundles that Miniflare tests run. A check by hand found that no test catches it.
+- **Problem:** A change of `>` to `>=` refuses an env file of exactly 1 MiB, and every test still passes.
+- **Impact if no action:** A later change can refuse env files at the limit, which the Instabox README allows, and no test shows it.
+- **Root question:** How do the tests pin the edge of the env input limit?
+- **Options:**
+  - **A.** Replace the case of 1,048,595 bytes with two cases in the Instabox test, and name the test for both. An env file of exactly 1,048,576 bytes, with the value `'a'.repeat(1_048_557)`, makes one `environment_write` call. One of 1,048,577 bytes, with the value `'é'.repeat(524_279)`, makes no guest call. The fake Instabox guest has no size limit, so the first case succeeds. The test then makes two creates with a body of about 1 MiB each. Effort: Small.
+  - **B.** Test `writeEnvironment` of `worker/sandbox/machine/environment.ts` directly, with a stub input transport that has a small `inputLimit`, such as 64 bytes. It is cheap and covers each later input transport, but it does not pin the Instabox value 1,048,576. Effort: Small.
+- **Left out:** A test of the limit inside the Instabox transport alone, because the refusal lives in the shared writer, which both options reach.
+- **Wider fix:** None in force. `plans/follow-ups/break-proof-misses-limits.md` records that the `testing` skill asks for no case on each side of a limit. Its option A is the open wider fix for this class.
+- **Previous examples:** `plans/follow-ups/break-proof-misses-limits.md` lists earlier cases, such as the refresh-group tests that missed their exact 512-operation edge. `worker/http/request-body.test.ts:62` shows the fix: it accepts the exact limit and refuses the first extra byte.
+- **Related:**
+  - `plans/follow-ups/break-proof-misses-limits.md`: the shared wider fix. Its option A would catch this gap.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: the same code and refusal. Its option A adds a second size check before the create, which would need the same edge cases.
+  - `plans/follow-ups/mutation-runs-miss-miniflare-tests.md`: the cause of the "not seen" listing. Its options C, D, and E would report this mutant as missed.
+  - `plans/follow-ups/provider-fakes-copy-env-helper-kinds.md`: the same code. Its option D tests `writeEnvironment` through a local transport, like option B here.
+  - `plans/follow-ups/helper-exit-rule-three-copies.md`: the same test file. Option A here shifts the lines that it cites.
+  - `plans/follow-ups/instabox-env-one-call-live-check.md`: the same limit. The live check has not confirmed on a real machine that Instabox accepts an input of exactly 1 MiB.
+- **Recommendation:** A. It pins both sides of the Instabox edge in the test that already covers the limit.
+- **Action:** fix after merge, apply A, because the branch that found it had used its two review fix rounds.

@@ -1,6 +1,3 @@
-import { BodyBudgetExceeded, readBoundedBody } from '../../http/bounded-body'
-import { ProviderError } from '../errors'
-import { ResponseBudget } from '../machine/budgets'
 import {
   registerIngressAlias as registerMachineIngressAlias,
   writeEnvironment as writeMachineEnvironment,
@@ -8,7 +5,6 @@ import {
   type MachineEnvironmentTransport,
 } from '../machine/environment'
 import type { InstaboxContext } from './context'
-import fileInputSource from './file-input.py?raw'
 import { hostLabel, INSTABOX_PORT_DOMAIN } from './identity'
 import { InstaboxGuest } from './process'
 
@@ -16,54 +12,34 @@ import { InstaboxGuest } from './process'
 const INPUT_LIMIT = 1_048_576
 
 /**
- * Writes bytes to a file that a root helper made for the machine's user,
- * through the command input. The bytes enter neither the
- * arguments nor the output of a process.
+ * An input transport: one guest call writes the env file, because each guest
+ * call costs about 2 seconds. The helper reads the env bytes as the machine's
+ * user. It runs the root steps through sudo with no input.
  */
-async function writeInput(
-  guest: InstaboxGuest,
-  path: string,
-  body: ReadableStream<Uint8Array>,
-  sizeBytes: number,
-): Promise<void> {
-  if (
-    !Number.isSafeInteger(sizeBytes) ||
-    sizeBytes < 0 ||
-    sizeBytes > INPUT_LIMIT
-  ) {
-    await body.cancel().catch(() => undefined)
-    throw new ProviderError('invalid_request', 400)
-  }
-  let text: string
-  try {
-    const bytes = await readBoundedBody(body, sizeBytes)
-    if (bytes.byteLength !== sizeBytes) throw new BodyBudgetExceeded()
-    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
-      bytes,
-    )
-  } catch {
-    throw new ProviderError('invalid_request', 400)
-  }
-  await guest.execute(
-    fileInputSource,
-    { kind: 'file_input', path, sizeBytes },
-    new ResponseBudget('command'),
-    30,
-    'user',
-    text,
-  )
-}
-
 function environmentTransport(
   context: InstaboxContext,
   sandboxId: string,
 ): MachineEnvironmentTransport {
   const guest = new InstaboxGuest(context, sandboxId)
   return {
+    inputLimit: INPUT_LIMIT,
     executePython: (source, config, budget, timeoutSeconds) =>
       guest.execute(source, config, budget, timeoutSeconds),
-    uploadFile: (path, body, sizeBytes) =>
-      writeInput(guest, path, body, sizeBytes),
+    async executePythonWithInput(
+      source,
+      config,
+      budget,
+      timeoutSeconds,
+      input,
+    ) {
+      await guest.executeWithInput(
+        source,
+        config,
+        budget,
+        timeoutSeconds,
+        new TextDecoder().decode(input),
+      )
+    },
   }
 }
 

@@ -1,21 +1,23 @@
-import { readFile, stat, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath, URL as NodeURL } from 'node:url'
 
 import { expect, it } from 'vitest'
 
-import { execute, runtimeDirectory } from '../machine/runtime.test-support'
+import { execute } from '../machine/runtime.test-support'
 
-async function helper(name: 'launcher.py' | 'file-input.py') {
-  return readFile(fileURLToPath(new NodeURL(name, import.meta.url)), 'utf8')
+async function launcher() {
+  return readFile(
+    fileURLToPath(new NodeURL('launcher.py', import.meta.url)),
+    'utf8',
+  )
 }
 
-/** Runs a shipped helper with its arguments and optional standard input. */
-async function run(source: string, args: string[], input = '') {
+/** Runs the shipped launcher with its arguments and no standard input. */
+async function run(source: string, args: string[]) {
   const pending = execute('python3', ['-B', '-c', source, ...args], {
     encoding: 'utf8',
   })
-  pending.child.stdin?.end(input)
+  pending.child.stdin?.end()
   try {
     const result = await pending
     return { code: 0, pid: pending.child.pid, lines: result.stdout.split('\n') }
@@ -32,7 +34,7 @@ const probe =
   'import json, os, sys\nprint(json.dumps({"pid": os.getpid(), "sid": os.getsid(0), "config": json.loads(sys.argv[1])}), flush=True)'
 
 it('prints the process ID of the helper first and passes its config', async () => {
-  const result = await run(await helper('launcher.py'), [
+  const result = await run(await launcher(), [
     'wait',
     probe,
     '{"kind":"probe"}',
@@ -47,7 +49,7 @@ it('prints the process ID of the helper first and passes its config', async () =
 })
 
 it('detaches the helper into a session of its own and relays its ready line', async () => {
-  const result = await run(await helper('launcher.py'), [
+  const result = await run(await launcher(), [
     'detach',
     probe,
     '{"kind":"probe"}',
@@ -62,35 +64,5 @@ it('detaches the helper into a session of its own and relays its ready line', as
     pid: start.pid,
     sid: start.pid,
     config: { kind: 'probe' },
-  })
-})
-
-it('writes the exact input to an existing file and refuses another size or a missing file', async () => {
-  const directory = await runtimeDirectory()
-  const path = join(directory, 'env.sh')
-  await writeFile(path, 'old', { mode: 0o600 })
-  const source = await helper('file-input.py')
-
-  const written = await run(
-    source,
-    [JSON.stringify({ path, sizeBytes: 6 })],
-    'héllo',
-  )
-  const mismatch = await run(
-    source,
-    [JSON.stringify({ path, sizeBytes: 9 })],
-    'hi',
-  )
-  const missing = await run(
-    source,
-    [JSON.stringify({ path: join(directory, 'missing'), sizeBytes: 2 })],
-    'hi',
-  )
-
-  expect([written.code, mismatch.code, missing.code]).toEqual([0, 1, 1])
-  expect(await readFile(path, 'utf8')).toBe('héllo')
-  expect((await stat(path)).mode & 0o777).toBe(0o600)
-  await expect(stat(join(directory, 'missing'))).rejects.toMatchObject({
-    code: 'ENOENT',
   })
 })
