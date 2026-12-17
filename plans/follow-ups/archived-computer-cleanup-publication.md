@@ -99,6 +99,7 @@
 - **Related:**
   - `plans/follow-ups/archived-computer-unknown-outcome.md` owns the words of `unknown` and of a record without `archivedComputer`. E publishes a move to `unknown`, and the bar then shows the words that that item keeps. Neither item waits for the other.
   - `plans/follow-ups/unresolved-computer-request-ownership.md` plans a shared cleanup driver, which is one more writer of `deleted_at` and refusals. E follows that writer with no extra call. Neither item waits for the other.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: the same `create_rejected` flag. A refused setup step sets it while the machine runs.
 - **Recommendation:** E. It follows every writer through the existing Archive publisher, with no change of cleanup ownership or of `updatedAt`. The first pass of the review recommended B.
 - **Action:** fix after merge, apply E, because this rare notice defect reaches Archive maintenance outside the branch that found it, and needs no wire-format change.
   - No user decision is needed. The fix rule selects E as the best structural option that is not blocked. E adds no requirement. It makes the bar follow the evidence that the requirements above describe.

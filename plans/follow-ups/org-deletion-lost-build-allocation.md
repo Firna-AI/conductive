@@ -62,6 +62,8 @@
 - **Previous examples:**
   - Commit `6ae0ffd`, "fix(lifecycle): recover recorded snapshot intents", recovered snapshots after uncertain provider replies.
   - `cleanupBuild` in `worker/lifecycle/build-execution.ts` keeps the saved request of a failed build through every failure exit, for the same class at the build's own exits.
+- **Related:**
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: the same cause. Delete org misses a machine whose setup step refused, until its cleanup attaches the machine.
 - **Recommendation:** B. It keeps Delete org right whatever the hook implementation does, and the other sandboxes still stop at once. A is smaller, if the branch that writes the hook keeps the members code as it is.
 - **Action:** fix after merge, apply B, because the gap is in Delete org code that predates the time-limit work.
 - **Evidence update, 2026-11-10:** the computer ledger now exists. It is the D1 table `computer_ledger`, from `migrations/202611100900_computer_ledger.sql`.

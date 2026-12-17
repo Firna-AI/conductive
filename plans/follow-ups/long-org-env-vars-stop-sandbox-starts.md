@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-01, from branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository). It holds the wider fix D of review finding 4, and a problem on `main` that the same review found outside its scope.
-- **Location:** `worker/app-api/feature-settings.ts:27-46`, `worker/lifecycle/sandbox-environment.ts:59-124`, `worker/lifecycle/image-software.ts:133-140`, `worker/lifecycle/startup-unit.ts:26`, `image/runner-start.sh:3-7`, `worker/sandbox/machine/environment.ts:46-48`, `docs/protocol/startup-script-and-env-vars.md:53-55`, `src/marketing/docs/cloud-computer.md:189-192`.
+- **Location:** `worker/app-api/feature-settings.ts:27-46`, `worker/lifecycle/sandbox-environment.ts:59-124`, `worker/lifecycle/image-software.ts:133-140`, `worker/lifecycle/startup-unit.ts:26`, `image/runner-start.sh:3-7`, `worker/sandbox/machine/environment.ts:61-63`, `docs/protocol/startup-script-and-env-vars.md:53-55`, `src/marketing/docs/cloud-computer.md:189-192`.
 - **Reason:** The fix must choose what a cloud computer does with an org env var that Linux cannot pass to a program, and no requirement says it.
 
 - **Terms:**
@@ -14,7 +14,7 @@
   - `docs/protocol/startup-script-and-env-vars.md:53-55` says that each sandbox gets the org's env vars at create and at each resume (decision 17). That decision is in the protocol docs since their first commit, `f9f027e04` of 6 November 2026. The public guide says the same at `src/marketing/docs/cloud-computer.md:189-192`.
   - `environmentChanges` (`worker/app-api/feature-settings.ts:27-46`) accepts any text as the value of an org env var. The only bound is the request body limit of 1,000,000 bytes (`worker/http/request-body.ts:25`). More saves can add more values.
   - `sandboxEnvironment` (`worker/lifecycle/sandbox-environment.ts:59-124`) puts every org env var into the sandbox environment, with no size check. Its filter at lines 83-87 already drops some names.
-  - The provider puts the sandbox environment into the env file. Boat gets the values in its create, resume, and fork requests (`worker/sandbox/boat.ts:136`, `worker/sandbox/boat.ts:168`, `worker/sandbox/boat.ts:181`). For E2B and Instabox, the shared `writeEnvironment` writes one `export` line for each value (`worker/sandbox/machine/environment.ts:46-48`).
+  - The provider puts the sandbox environment into the env file. Boat gets the values in its create, resume, and fork requests (`worker/sandbox/boat.ts:136`, `worker/sandbox/boat.ts:168`, `worker/sandbox/boat.ts:181`). For E2B and Instabox, the shared `writeEnvironment` writes one `export` line for each value (`worker/sandbox/machine/environment.ts:61-63`).
   - The startup command sources the env file with `set -a`, then starts `bash` for the startup script (`worker/lifecycle/image-software.ts:133-140`). On E2B and Instabox, the startup script runs in a unit of its own, whose command sources the env file the same way (`worker/lifecycle/startup-unit.ts:26`). So each later program gets every variable. The runner launcher sources the env file again before it starts the runner (`image/runner-start.sh:3-7`).
   - Linux refuses to start a program when one `NAME=value` entry holds 131,072 bytes (128 KiB) or more, not counting its end byte. It also refuses when all arguments and entries together pass 2,097,152 bytes, with the default stack limit of 8 MiB.
   - A run on a cloud computer on 2026-12-01 started a program with an entry of 131,071 bytes. With an entry of 131,072 bytes, the start failed with `Argument list too long`.
@@ -44,7 +44,7 @@
   - `plans/follow-ups/runner-relative-state-path.md`: the same code. Its option B drops one org env var name in the filter at `worker/lifecycle/sandbox-environment.ts:83-87`, which option C here also changes.
   - `plans/follow-ups/org-node-options-reach-sandbox-software.md`: the same cause. Every org env var reaches each program of the sandbox through the env file and `image/runner-start.sh`. That item covers a value that stops the SDK helper. This item covers a value that is too long to pass at all.
   - `plans/follow-ups/org-env-turns-off-agent-tls-checks.md`: the same cause and file, `image/runner-start.sh:3`. That item covers values that weaken the TLS checks of the agents.
-  - `plans/follow-ups/instabox-env-write-three-calls.md`: its options move the same env text.
+  - `plans/follow-ups/refused-setup-step-rejects-made-machine.md`: the same cause on Instabox. An env file over 1,048,576 bytes makes the Instabox env write refuse after the machine exists. Option C here keeps the Linux limits, so such a file can still pass that limit.
   - `plans/follow-ups/org-settings-admin-rule-reason.md`: it edits the same section of `docs/protocol/workspaces-and-sandboxes.md`.
 - **Recommendation:** C. Each cloud computer then starts, and the start log names each value that it left out. A keeps every start of the org failing, and B also needs the user's approval and leaves the stored values.
 - **Action:** ask the user, because C adds an exception to decision 17, that each sandbox gets the org's env vars, and no recorded user decision covers it.

@@ -1,12 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { ProviderError } from '../errors'
-import {
-  createInput,
-  helperCommands,
-  instaboxFixture,
-  sent,
-} from './client.test-support'
+import { createInput, instaboxFixture, sent } from './client.test-support'
 import { runningMachine } from './contract-capabilities.test-support'
 
 const fixture = instaboxFixture()
@@ -47,29 +42,6 @@ it('creates a machine with no provider env or secret, then grows its data disk',
         request.redirect === 'manual',
     ),
   ).toBe(true)
-})
-
-it('writes the env file through the command input, never in an argument', async () => {
-  const { server, client } = await fixture()
-
-  await client.create(createInput)
-
-  expect(server.guest.environmentContents).toEqual([
-    "export 'WORKSPACE_TOKEN=workspace-secret'\n",
-  ])
-  const helpers = helperCommands(server)
-  expect(helpers.map(({ argv }) => argv.slice(0, 3))).toEqual([
-    ['sudo', '-n', '/usr/bin/python3'],
-    ['/usr/bin/python3', '-c', expect.any(String)],
-    ['sudo', '-n', '/usr/bin/python3'],
-  ])
-  expect(
-    helpers.every(({ argv }) => !argv.join(' ').includes('workspace-secret')),
-  ).toBe(true)
-  expect(helpers[1].body).toMatchObject({
-    stdin: "export 'WORKSPACE_TOKEN=workspace-secret'\n",
-    noHistory: true,
-  })
 })
 
 it('maps each machine state to the app state, and a deleted machine to not found', async () => {

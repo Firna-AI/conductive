@@ -96,7 +96,6 @@ export class FakeInstaboxGuest {
   private helper(config: Record<string, unknown>, stdin: string): Response {
     this.helpers.push(config)
     const encode = (value: string) => new TextEncoder().encode(value)
-    const temporary = text(config.temporary)
     switch (config.kind) {
       case 'command':
         this.setJob({
@@ -115,15 +114,12 @@ export class FakeInstaboxGuest {
           0,
           this.chunkBytes,
         )
-      case 'environment_prepare':
-        this.files.set(temporary, new Uint8Array())
-        break
-      case 'environment_commit': {
-        const bytes = this.files.get(temporary)
-        if (!bytes) throw new Error('Missing fake environment upload.')
-        this.environmentContents.push(new TextDecoder().decode(bytes))
+      case 'environment_write': {
+        const bytes = encode(stdin)
+        if (bytes.byteLength !== config.sizeBytes)
+          return fakeHelperEvents('', 1, this.chunkBytes)
+        this.environmentContents.push(stdin)
         this.files.set('/run/ascii-secrets/env.sh', bytes)
-        this.files.delete(temporary)
         this.files.set(
           text(config.ingressPath),
           encode(JSON.stringify(config.ingress)),
@@ -131,18 +127,13 @@ export class FakeInstaboxGuest {
         break
       }
       case 'environment_cleanup':
-        this.files.delete(temporary)
+        this.files.delete(text(config.temporary))
         break
       case 'preview_ingress':
         this.files.set(
           text(config.ingressPath),
           encode(JSON.stringify(config.ingress)),
         )
-        break
-      case 'file_input':
-        if (!this.files.has(text(config.path)))
-          return fakeHelperEvents('', 1, this.chunkBytes)
-        this.files.set(text(config.path), encode(stdin))
         break
       default:
         throw new Error('Unknown fake Instabox helper.')
