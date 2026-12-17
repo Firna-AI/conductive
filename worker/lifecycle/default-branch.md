@@ -37,7 +37,14 @@ and the credential helper of the image.
    push came first, and the step continues.
 4. Each successful path fetches the start branch into
    `refs/remotes/origin/<start branch>`. A different base branch gets its
-   own fetch into `refs/remotes/origin/<base branch>`.
+   own fetch into `refs/remotes/origin/<base branch>`. Each fetch is
+   `fetchBranchCommand` from [`fetch-branch-command.ts`](fetch-branch-command.ts),
+   with `--no-tags`. The import of the org image leaves only the default
+   branch and no tag, as [Branches and tags of each copy](../../docs/protocol/repository-folders.md#branches-and-tags-of-each-copy)
+   says. So this step fetches each other start or base branch from GitHub.
+   A fetch with an explicit refspec follows each tag whose commit is local.
+   Without `--no-tags`, each create would then download and write every tag
+   in the history of the fetched branches.
 5. The command points `refs/remotes/origin/HEAD` at the base reference.
    The branch step creates the workspace branch from the start commit of
    a pull request run when it exists. Otherwise it uses the start branch's
@@ -78,6 +85,9 @@ says.
   quoting, an empty remote, and branches deleted before the fetch.
 - `start-branch-retry.test.ts` checks the public named failure and keeps
   both branches through Try again, object restart, and an ordinary resume.
+- `start-fetch-tags.test.ts` runs the fetch step on a folder with only the
+  default branch, as in the org image. The start and base refs reach their
+  commits, and no tag arrives, also when tags point at those commits.
 
 ## Key code
 

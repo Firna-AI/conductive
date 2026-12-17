@@ -31,7 +31,7 @@
   - **H.** Also move the shell before each command, with a Bash `DEBUG` trap. It closes the gap of the first command after the marker. The commands before the marker still run in the old view. It conflicts with the user's own `DEBUG` traps, and it adds work before each command.
 - **Impact if no action:** If the old view is a separate copy, the commands of an early shell until its first prompt after the marker, the programs of the startup script, and an early agent turn work on files that the live folder does not get. Users can then lose work.
 - **Needs:** the deployed change of branch `calummoore/directory-path-length`, an org image built after the deploy, and a running workspace sandbox.
-- **Related:** `plans/follow-ups/restored-git-index-full-reread.md` and `plans/follow-ups/fetch-waits-on-lazy-first-reads.md`: one report to Boat can carry their options C.
+- **Related:** `plans/follow-ups/restored-git-index-full-reread.md`: one report to Boat can carry its option C.
 - **Done when:** this item records the results, and the user chose an option for the programs that the hook does not cover.
 
 Run the check in the Terminal tab, after the restore has ended. Replace

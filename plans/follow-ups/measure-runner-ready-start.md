@@ -39,4 +39,4 @@
 - **Done when:** Cal has the measured times of 3 creates and 3 resumes, and has said whether more work is needed.
 - **Related:**
   - `plans/follow-ups/measure-workspace-create-time.md` measures the create reply of the Worker. This item measures the start after that reply.
-  - `plans/follow-ups/restored-git-index-full-reread.md` and `plans/follow-ups/fetch-waits-on-lazy-first-reads.md`: the same Boat lazy restore.
+  - `plans/follow-ups/restored-git-index-full-reread.md`: the same Boat lazy restore.

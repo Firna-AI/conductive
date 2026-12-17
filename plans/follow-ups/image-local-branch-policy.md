@@ -1,0 +1,44 @@
+# Image jobs can break linked worktrees
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, review round 2, finding 6.
+- **Location:** `worker/lifecycle/image-sources/native-command.ts:79-98` (the ref delete of `finalizeSourceCommand`), `docs/protocol/repository-folders.md` (section "Branches and tags of each copy"), and `worker/lifecycle/source-loader.md` (step 6).
+- **Reason:** Only the user can approve which local branches the import step deletes, because `origin/main` keeps them all, and the answer holds the merge of the branch that found it.
+
+- **Terms:**
+  - **Org image:** the saved snapshot that every new cloud computer of an org starts from. It holds a copy of each chosen repository.
+  - **Install script:** the Bash script of an admin that prepares the org image. Only a build runs it, after the import step.
+  - **Import step:** `finalizeSourceCommand`, the command of each build and each refresh of the org image. It copies a repository from a bare staging clone of GitHub into its folder, and then checks out the default branch. A refresh, and each later build except a switch build, start from the last org image, so the folder can hold the branches of earlier jobs and of an install script.
+  - **Linked worktree:** a second checkout of a repository, made with `git worktree add`, that shares its branches and commits.
+  - **Worker count:** `git rev-list --count HEAD --branches --not --remotes`, from `worker/lifecycle/local-work.ts`. Continue, a repository change, and the merge queue of a running computer use it. It counts the commits of each local branch that no remote-tracking branch holds. Continue is the workspace action that starts the next task on a new branch after a merge.
+- **Background:**
+  - On 15 December 2026, Cal chose that the org image keeps only the default-branch ref of each repository, and no tags. Branch `calummoore/start-speed-image-keeps-only-the-default-rxc7` builds it: the import step deletes each remote-tracking branch of `origin` other than the default branch.
+  - With only that delete, a kept local branch, such as a former default branch, lost its remote-tracking branch, and the Worker count counted its published commits as unpushed. A replay of a change of the default from `develop` to `main` counted 3 with that delete, and 0 with the import of `origin/main`.
+  - So the same branch also makes the import step delete each local branch other than the default whose last commit a branch of the staging clone holds. It uses one raw `git update-ref --no-deref --stdin` transaction, before the fetch and the checkout of the default branch. A local branch with a commit that GitHub lacks stays. With this delete, the replay counted 0.
+  - `git update-ref` does not protect a branch that a checkout uses. `git branch -D` refuses such a branch with `cannot delete branch '<name>' used by worktree at '<path>'`, also during a stopped rebase.
+  - `origin/main` keeps every local branch, also a published branch that an install script made.
+- **Problem:** A refresh or a later build deletes a published local branch that a linked worktree of the install script checks out. In a replay with Git 2.43.0, an install script made two linked worktrees on local branches at published commits, for example with `git worktree add ../repo-wt`, which makes the branch `repo-wt` at the checked-out commit. Then a refresh ran, and it exited 0. Both worktrees then named a deleted branch: `git log -1` gave `fatal: your current branch 'repo-wt' does not have any commits yet`, `git status` showed every file as new, and a commit there made a root commit. The import of `origin/main` kept both worktrees valid. The delete also removes each published branch that an install script made and no checkout uses, which `origin/main` keeps.
+- **Impact if no action:** Each refresh and later build saves a broken checkout into the image, and a later fix does not bring the deleted branch back. Git commands that need the commit of that checkout fail in each new workspace of that org.
+- **Root question:** Which local branches may the import step delete, so that no checkout or other use that an install script made loses its branch?
+- **Options:**
+  - **A.** Leave out of the delete each branch that a linked worktree checks out. It misses a branch that a stopped rebase uses. A kept published branch still counts its commits that the default branch lacks, because the import step deletes its remote-tracking branch, as `plans/follow-ups/image-commits-count-as-local-work.md` says. Effort: Small.
+  - **B.** Detach each affected linked worktree at its commit before the delete. A script that uses the branch name of the worktree can then fail. Effort: Medium.
+  - **C.** Detach the main checkout with `git update-ref --no-deref HEAD <commit>`, then run `git branch -D -- <name>` for each published branch, and keep each branch that Git refuses. A replay with Git 2.43.0 showed that this works. Git then protects each branch in use, also during a stopped rebase. Cost: it still deletes each published branch that an install script made and no checkout uses. A kept branch in use still counts its commits that the default branch lacks, as in A. Effort: Small.
+  - **D.** Delete only the branch that the main checkout holds when the import step starts, when it is not the default branch and a branch of the staging clone holds its last commit. That is the branch that the earlier import checked out, such as a former default. Keep every other local branch, as `origin/main` does. Cost: each other published local branch stays and counts its published commits, also a former default that an image of before this change already left. A kept former default can also block a nested new default name, as `plans/follow-ups/default-branch-change-blocked-by-local-branch.md` says. Effort: Small.
+  - **E.** D, together with option A, B, D, or E of `plans/follow-ups/image-commits-count-as-local-work.md`. The count then covers each kept branch, so no branch needs the broad delete, and no branch that an install script made can break. Effort: Medium.
+- **Left out:**
+  - The current raw delete fails the goal.
+  - Delete no local branch, as `origin/main` does: the count error of a former default branch, and the nested-name failure of a rename, come back.
+  - A refresh that fails when a worktree uses a published branch adds a build error, and C keeps both the refresh and the checkout.
+  - A guide sentence that tells admins to use `git worktree add --detach` fails the goal for each existing script and image.
+- **Wider fix:** E. It stays correct for each use of a branch, such as a linked worktree, a stopped rebase, or a script that names the branch. Without the record of the other item, C is the widest.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/image-commits-count-as-local-work.md`: the same cause and the same code. Only option E of this item waits for its answer.
+  - `plans/follow-ups/install-script-refs-before-save.md`: a cleanup before the save from that item runs after the install script, so it must apply the answer of this item.
+  - `plans/follow-ups/default-branch-change-blocked-by-local-branch.md`: the same delete removes the old local default branch before the checkout, which a rename to a nested name needs.
+  - `plans/follow-ups/queue-and-bar-count-local-work-apart.md`: the same Worker count. Options A, C, and D keep published branches whose commits then make the queue of a running computer wait.
+  - `plans/follow-ups/import-fails-with-two-origin-fetch-rules.md`: the same function and the same cause, the state that an install script leaves in the folder.
+- **Recommendation:** C. It is the smallest change that keeps each branch in use, and it removes each other published branch from the count.
+- **Action:** ask the user, because the severity is High, and each option that keeps the fix of the count deletes local branches that `origin/main` keeps, while the options that delete less need a record that changes the Local work requirement.

@@ -24,6 +24,19 @@ import { createGitHubImageSourceMaterializer } from './materialize'
 import { SourceCommandPort } from './source-commands'
 import { SOFTWARE } from '../backend-test-support'
 
+/**
+ * The commands that the local builder ran, with the fixture home hidden.
+ * Only an image path that remains after mapping counts as unmapped.
+ */
+export function unmappedCommands(fixture: {
+  home: string
+  provider: { mappedCommands: readonly string[] }
+}): string {
+  return fixture.provider.mappedCommands
+    .join('\n')
+    .replaceAll(fixture.home, '<fixture home>')
+}
+
 /** Real Git, a local bare GitHub repository, and the real private claim handler. */
 export async function localSourceFixture(
   harness: TestHarness,
@@ -194,6 +207,7 @@ export async function localSourceFixture(
       root,
       home,
       directory,
+      remote,
       access,
       provider,
       github,

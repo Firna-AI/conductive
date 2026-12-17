@@ -36,8 +36,8 @@ protocol docs.
   workspace, a base branch that GitHub deleted, the base of a queued
   workspace, and the branch of a pull request run.
 - [Repository folders](../protocol/repository-folders.md): the folder and the
-  shell variable of each repository in a sandbox, and the context folder
-  of each workspace.
+  shell variable of each repository in a sandbox, the branches and the
+  tags of each repository copy, and the context folder of each workspace.
 - [Startup script and env vars](../protocol/startup-script-and-env-vars.md):
   who changes the scripts and the env vars, when the startup script runs,
   the values that a sandbox gets, and what a memory resume applies.

@@ -60,10 +60,10 @@ export function finalizeSourceCommand(input: {
   const directory = shellQuote(input.directory)
   const staging = shellQuote(sourceStagingDirectory(input.buildId, input.index))
   const branch = shellQuote(input.repository.defaultBranch)
-  const localRef = shellQuote(`refs/heads/${input.repository.defaultBranch}`)
-  const remoteRef = shellQuote(
-    `refs/remotes/origin/${input.repository.defaultBranch}`,
-  )
+  const localBranchRef = `refs/heads/${input.repository.defaultBranch}`
+  const originBranchRef = `refs/remotes/origin/${input.repository.defaultBranch}`
+  const localRef = shellQuote(localBranchRef)
+  const remoteRef = shellQuote(originBranchRef)
   const url = shellQuote(sourceRepositoryUrl(input.repository.fullName))
   return isolatedSourceCommand(
     [
@@ -75,8 +75,29 @@ export function finalizeSourceCommand(input: {
       `cd ${directory}`,
       `${GIT} config --local remote.origin.url ${url}`,
       `${GIT} config --local remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'`,
-      `${GIT} -c protocol.file.allow=always fetch --quiet --no-recurse-submodules --prune --prune-tags --tags ${staging} '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'`,
-      `if ${GIT} show-ref --verify --quiet ${remoteRef}; then`,
+      // Delete old refs before a nested ref can block the default branch fetch.
+      `refs="$(${GIT} for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin/ refs/tags/ refs/heads/)"`,
+      'refs_to_delete="$(',
+      `  while IFS=' ' read -r ref oid; do`,
+      '    case "$ref" in',
+      `      ''|refs/remotes/origin/HEAD|${remoteRef}|${localRef}) continue ;;`,
+      '      refs/heads/*)',
+      // Keep the branch when its tip is missing from the clone or its branch history.
+      `        if published="$(${GIT} --git-dir=${staging} for-each-ref --count=1 --format='%(refname)' --contains "$oid" refs/heads/)" && [ -n "$published" ]; then`,
+      `          printf 'delete %s %s\\n' "$ref" "$oid"`,
+      '        fi',
+      '        ;;',
+      `      *) printf 'delete %s\\n' "$ref" ;;`,
+      '    esac',
+      '  done <<EOF',
+      '$refs',
+      'EOF',
+      ')"',
+      `if [ -n "$refs_to_delete" ]; then`,
+      `  printf '%s\\n' "$refs_to_delete" | ${GIT} update-ref --no-deref --stdin`,
+      'fi',
+      `if ${GIT} --git-dir=${staging} show-ref --verify --quiet ${localRef}; then`,
+      `  ${GIT} -c protocol.file.allow=always fetch --quiet --no-recurse-submodules --no-tags ${staging} ${shellQuote(`+${localBranchRef}:${originBranchRef}`)}`,
       `  ${GIT} symbolic-ref refs/remotes/origin/HEAD ${remoteRef}`,
       `  ${GIT} checkout --force -B ${branch} ${remoteRef} --`,
       'else',

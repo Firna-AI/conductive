@@ -1,0 +1,38 @@
+# A local branch can block a new default branch
+
+- **Severity:** High. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-15, from branch `calummoore/start-speed-image-keeps-only-the-default-rxc7`, review round 1, the checks of findings 1, 2, and 5.
+- **Location:** `worker/lifecycle/image-sources/native-command.ts:102` (the `checkout --force -B` of `finalizeSourceCommand`) and `worker/lifecycle/image-sources/native-command.ts:79-98` (its ref delete).
+- **Reason:** The failure is outside the scope of the branch that found it: `origin/main` has it too, and that branch changed which refs the import step deletes and fetches, not its checkout.
+
+- **Terms:**
+  - **Import step:** `finalizeSourceCommand`, the command of each build and refresh of the org image that copies a repository from a bare clone of GitHub into its folder, and checks out the saved default branch.
+  - **Default branch change:** a new default branch of a repository on GitHub. It starts a build of the org image, as `docs/protocol/repository-changes-on-github.md` says.
+  - **Worker count:** `git rev-list --count HEAD --branches --not --remotes`, from `worker/lifecycle/local-work.ts`. Continue, a repository change, and the merge queue of a running computer use it.
+- **Background:**
+  - The import step checks out the saved default branch with `git checkout --force -B <default> refs/remotes/origin/<default> --`.
+  - Git cannot hold both `refs/heads/release` and `refs/heads/release/current`, because one name is a folder of the other.
+  - On `origin/main`, the import step keeps every local branch. So after a change of the default from `release` to `release/current`, the local `release` of the earlier import stays. The checkout then fails with `cannot lock ref 'refs/heads/release/current': 'refs/heads/release' exists`. A replay with Git 2.43 showed this, also with the command of `origin/main`.
+  - Since the branch above, the import step deletes each local branch other than the default whose last commit a branch of GitHub holds. A rename of `release` to `release/current` keeps the commits in the new branch. So that delete removes the old local branch, and the checkout works.
+  - A refresh also uses the saved new default branch, as "The org image" in `docs/protocol/repository-changes-on-github.md` says.
+  - A create takes its default branch from the published image (`worker/lifecycle/creation-plan-statements.ts:25`).
+- **Problem:** The failure stays when the old local branch holds a commit that no branch of GitHub holds, and its name conflicts with the new default branch.
+- **Impact if no action:** Each build and each refresh of that org fails at the import step, and the install script cannot fix it, because it runs after the import step. After a rename on GitHub, the image keeps the old default branch, so each create on the default branch fails with "The branch `release` is no longer on GitHub." (`worker/lifecycle/fetch-branch-command.ts:16`).
+- **Root question:** How can the import step check out a new default branch whose name conflicts with a local branch that holds work that GitHub lacks?
+- **Options:**
+  - **A.** Before the checkout, rename each conflicting local branch to a free name, such as `conductive/kept/<name>`, so that its commits stay and the build goes on. Cost: the kept branch goes into each new workspace. The Worker count then counts its commits, so Continue asks about them, and the merge queue of a running computer waits for them. Effort: Small.
+  - **B.** Delete each conflicting local branch, also when it holds commits that GitHub lacks. Those commits go. Effort: Small.
+  - **C.** Fail the build with a log line that names the conflicting branch, so that an admin knows the cause. The org still cannot build or refresh. Effort: Small.
+- **Left out:** A check of the name at the default branch change on GitHub, because the conflict is in the image, not on GitHub.
+- **Wider fix:** A. It handles each conflict of a kept local branch with a name that the import step writes.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/install-script-refs-before-save.md`: the same import step. A cleanup before the save from that item must keep the rule for local branches: delete each local branch other than the default whose last commit a branch of GitHub holds.
+  - `plans/follow-ups/queue-and-bar-count-local-work-apart.md`: the same source. Both come from a local branch with commits that no remote branch holds.
+  - `plans/follow-ups/image-local-branch-policy.md`: the delete of published local branches removes the old local default branch, which this item needs. Its answer can change that delete.
+  - `plans/follow-ups/image-commits-count-as-local-work.md`: option A of this item keeps a renamed local branch, and that count then counts its commits.
+  - `plans/follow-ups/import-fails-with-two-origin-fetch-rules.md`: the same class, a leftover of the last org image that stops each later import step.
+  - `plans/follow-ups/image-refresh-at-default-branch-change.md`: both start at a new default branch. This failure makes the old default branch of the image permanent, and a refresh of that item fails at the same import step.
+- **Recommendation:** A. It keeps every commit and lets each build go on.
+- **Action:** decide after merge, because each option adds behaviour at a boundary that no requirement covers: what the image does with a local branch that blocks the default branch.

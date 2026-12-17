@@ -137,6 +137,12 @@ branch that is not the default branch.
 - The start branch is the default branch of the repository, unless the
   create names another branch, as
   [Start from a branch](start-from-a-branch.md) says.
+- The start fetches only the start branch and the base branch of the
+  workspace from GitHub, with no tags.
+  [Branches and tags of each copy](repository-folders.md#branches-and-tags-of-each-copy)
+  says which refs a new workspace holds.
+- Reason: a fetch with tags gets each tag in the history of these
+  branches. It then adds back the refs that the org image leaves out.
 - The run of a pull request creates its branch from that pull request, as
   [The branch of a pull request run](base-branches.md#the-branch-of-a-pull-request-run)
   says (decision 505 A).
