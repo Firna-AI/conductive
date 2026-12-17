@@ -27,6 +27,11 @@ export interface StartRecordMeta {
   workspaceId: string
   beganAt: number
   runs: number
+  /**
+   * The create and resume requests that the job made. A meta that an older
+   * Worker saved has none, which counts as 0.
+   */
+  requests?: number
 }
 
 export type StartRecordJob = Pick<

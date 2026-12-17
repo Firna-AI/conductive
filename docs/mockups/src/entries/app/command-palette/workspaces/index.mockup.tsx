@@ -7,9 +7,7 @@ import {
 export const paletteWorkspaces = defineScreen({
   title: 'Workspaces tab',
   description:
-    'Every workspace of Acme, by section, in the order of the list. The collapsed Infra section shows its workspaces here too. The two filters choose the repository and the state, Active or Archived.',
-  rationale:
-    'The filters follow the project and archive filters of Conductor. A section of Conductive is not a repository, so the repository is a filter, and the sections stay the groups that the person knows from the list.',
+    'Every workspace of Acme, by section, in the order of the list. The collapsed Infra section shows its workspaces here too. The two filters choose the repository and the state, Active or Archived. A section is not a repository, so the repository is a filter, and the sections stay the groups of the list.',
   relatedDocs: [],
   propSchema: commandPaletteSchema,
   props: { over: 'list', view: 'workspaces' },

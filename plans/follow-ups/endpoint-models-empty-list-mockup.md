@@ -16,5 +16,6 @@
 - **Left out:** Change nothing, because the mockups stay incomplete.
 - **Wider fix:** A. The mockup part then holds every state of the app's part.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/stale-mockup-texts.md`: it corrects four mockup notes that state the same picker rule without this case.
 - **Recommendation:** A.
 - **Action:** fix after merge, apply A, because it changes account pages outside the org login change.

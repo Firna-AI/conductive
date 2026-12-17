@@ -8,9 +8,7 @@ import {
 export const schedules = defineScreen({
   title: 'Schedules',
   description:
-    'Hourly asks for the minute of each hour. The time zone of the automation shows under the triggers, and the owner can change it.',
-  rationale:
-    'The user chose option B of decision 503: a schedule runs at most once an hour, so Hourly is the most frequent preset. @firna/ui has no time input, so a time is a select for the hour and one for the minute. Each automation has one time zone, so that "Daily at 09:00" means 09:00 for its owner, and a custom cron uses it too.',
+    'Hourly asks for the minute of each hour. A schedule runs at most once an hour, so Hourly is the most frequent preset. The time zone of the automation shows under the triggers, and the owner can change it. Each automation has one time zone, so "Daily at 09:00" means 09:00 for its owner, and a custom cron uses it too.',
   relatedDocs: [],
   propSchema: automationStateSchema,
   props: {
@@ -40,9 +38,7 @@ export const schedules = defineScreen({
       slug: 'custom-refused',
       title: 'Custom cron refused',
       description:
-        'A custom cron that runs every 15 minutes in working hours. The form refuses it and says why under the field. Save stays off until the first field names one minute.',
-      rationale:
-        'The user chose option B of decision 503 on 8 November 2026, and kept it on 9 November 2026. A custom cron needs five fields, and its minute field must name one minute, so one frequent automation cannot use up the daily starts of every org.',
+        'A custom cron that runs every 15 minutes in working hours. The form refuses it and says why under the field. Save stays off until the first field names one minute, so one frequent automation cannot use up the daily starts that the orgs of one provider account share.',
       props: { triggers: 'custom-refused' },
     },
   ],

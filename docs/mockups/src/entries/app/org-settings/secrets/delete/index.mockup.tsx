@@ -8,9 +8,7 @@ import {
 export const deleteSecret = defineScreen({
   title: 'Delete a secret',
   description:
-    'Cal, an admin, chose Delete on VERCEL_TOKEN. The dialog asks first: agents can no longer use the secret, and its approvals end in every workspace. On a phone it is a sheet.',
-  rationale:
-    'A deleted secret ends each of its grants, and its value cannot come back, so Delete asks first with the dialog of the app. A member sees Delete only on the secrets that they added (secrets decision 3 B).',
+    'Cal, an admin, chose Delete on VERCEL_TOKEN. The dialog asks first: agents can no longer use the secret, and its approvals end in every workspace. It asks, because the value of a deleted secret cannot come back. On a phone it is a sheet.',
   relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'secrets', dialog: 'delete-secret' },

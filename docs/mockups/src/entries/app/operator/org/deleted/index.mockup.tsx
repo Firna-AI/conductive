@@ -9,8 +9,6 @@ export const operatorOrgDeleted = defineScreen({
   title: 'Deleted org',
   description:
     'An org that an admin deleted shows the day of the delete and the day when everything is deleted. The operator can still suspend it. Its questions say what the deletion changes, and they promise its members nothing that they cannot open.',
-  rationale:
-    'A deleted org hides from its members, and only its admins can restore it, until everything of it is deleted. A suspension stops that restore, and a lift leaves the org deleted, as the operator protocol says. So each text of a deleted org says so, and no text says that its members can open, read, or change it.',
   relatedDocs: [],
   propSchema: operatorOrgSchema,
   props: { ...hexwavePage, status: 'deleted' },

@@ -2,6 +2,7 @@ import type { HttpFetch } from '../../env'
 import { ProviderError } from '../errors'
 import type {
   CommandOffsets,
+  CreateObserver,
   PortMode,
   ProviderAllocationMode,
   SandboxProvider,
@@ -53,10 +54,10 @@ export class InstaboxClient implements SandboxProvider {
     if (this.context.allocationMode === 'cleanup') unsupported()
   }
 
-  create(input: SandboxStart) {
+  create(input: SandboxStart, observer?: CreateObserver) {
     if (this.context.allocationMode === 'cleanup')
       return cleanupAllocation(this.context, input)
-    return createSandbox(this.context, input)
+    return createSandbox(this.context, input, observer)
   }
 
   get(sandboxId: string) {

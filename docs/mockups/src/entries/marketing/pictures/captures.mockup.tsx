@@ -16,8 +16,7 @@ function capturePage(key: MarketingPictureKey) {
   return defineScreen({
     path: capturePagePath(key),
     title: `${key.charAt(0).toUpperCase()}${key.slice(1)} picture`,
-    description: `The part of the screen that the ${key} picture of the home page shows, at its own size and without a frame. Desktop: ${desktop.label}. Phone: ${mobile.label}.`,
-    rationale: `The capture command opens this page at the size of its screen, and saves the part at the top left corner as the file of the picture, so it reads no markup of the screens. The list in marketingPictureList.ts gives the screen, the part, the scale, and the label of each layout, and the home page and the site read the same list.${shared ? ' Both layouts show the same part of the same screen, so the command saves one file from the mobile view.' : ''}`,
+    description: `The part of the screen that the ${key} picture of the home page shows, at its own size and without a frame. Desktop: ${desktop.label}. Phone: ${mobile.label}. The capture command saves the part at the top left corner as the file of the picture, so it reads no markup of the screens.${shared ? ' Both layouts show the same part of the same screen, so the command saves one file from the mobile view.' : ''}`,
     relatedDocs: [],
     tags: ['picture-capture'],
     props: {},

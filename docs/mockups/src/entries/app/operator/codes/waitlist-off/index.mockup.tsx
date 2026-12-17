@@ -22,9 +22,7 @@ const waitlistOffSchema = {
 export const operatorCodesWaitlistOff = defineScreen({
   title: 'Turn off the waitlist',
   description:
-    'Turn off the waitlist in the Sign-ups box asks first. The question says that each new sign-in gets app access at once. It gives the number of people who wait, 38, and says that each of them gets app access at their next visit, with no email. It also says that nobody loses app access when the waitlist turns on again.',
-  rationale:
-    'The user chose option A of decision 230 on 9 November 2026: a switch beside Pause sign-ups lets every new person in. Each grant of open sign-up is final, so Turn off asks first. Turn on brings back the usual state, so it acts at once, as Resume sign-ups does. A person who waits gets app access at their next request, while they are at the app, so no email goes out. The plan keeps no cap and no end time.',
+    'Turn off the waitlist in the Sign-ups box asks first, because each grant of open sign-up is final. The question says that each new sign-in gets app access at once. It gives the number of people who wait, 38, and says that each of them gets app access at their next visit, with no email. It also says that nobody loses app access when the waitlist turns on again. Turn on the waitlist acts at once, because it brings back the usual state.',
   relatedDocs: [],
   propSchema: waitlistOffSchema,
   props: {
@@ -65,8 +63,6 @@ export const operatorCodesWaitlistOff = defineScreen({
       title: 'Waitlist off',
       description:
         'While the waitlist is off, the notice at the top of the tab names the operator and the time, says that each new sign-in gets app access at once and that people on the waitlist get it at their next visit, and has Turn on the waitlist. The Sign-ups box below it says Open, with Pause sign-ups.',
-      rationale:
-        'The notice holds Turn on the waitlist, as the notice of the pause holds Resume sign-ups. The box says Open only now, during open sign-up, so Open never reads as open sign-up while new people wait. The pause stays an emergency stop in both states of the switch.',
       props: { dialog: 'none', waitlist: 'off' },
     },
     {
@@ -87,9 +83,7 @@ export const operatorCodesWaitlistOff = defineScreen({
       slug: 'paused',
       title: 'Waitlist off while sign-ups are paused',
       description:
-        'The operator turned off the waitlist, then paused sign-ups. Both notices show, the notice of the pause first. The notice of the switch says that each new sign-in gets app access when sign-ups resume. The Sign-ups box does not show, because each notice holds its own action.',
-      rationale:
-        'The pause wins over the switch, so its notice comes first and decides who gets in. Resume sign-ups returns to open sign-up, and Turn on the waitlist keeps the pause on.',
+        'The operator turned off the waitlist, then paused sign-ups. Both notices show, the notice of the pause first, because the pause wins over the switch. The notice of the switch says that each new sign-in gets app access when sign-ups resume. The Sign-ups box does not show, because each notice holds its own action. Resume sign-ups returns to open sign-up, and Turn on the waitlist keeps the pause on.',
       props: { dialog: 'none', waitlist: 'off', signUps: 'paused' },
     },
   ],
