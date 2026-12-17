@@ -24,6 +24,8 @@
 - **Left out:** retry the state and the rows together until they pass, because a bad row would then hold back the state.
 - **Wider fix:** C. A row leaves the buffer only after D1 holds its latest copy, or after two failures.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/continue-step-records-lost-on-reset.md`: its option C sends Continue rows through the same buffer and sender.
+- **Related:**
+  - `plans/follow-ups/continue-step-records-lost-on-reset.md`: its option C sends Continue rows through the same buffer and sender.
+  - `plans/follow-ups/retried-create-request-step-merges.md`: the same code in `start-record-patches.ts` and `start-record-buffer.ts`.
 - **Recommendation:** C. It keeps good rows through a short error and still drops a bad row.
 - **Action:** fix after merge, apply C, because the case needs a failed D1 batch, and the rows feed only operator queries.

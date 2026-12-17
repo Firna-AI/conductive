@@ -37,4 +37,6 @@
 - **Impact if no action:** Nobody knows how much faster the start became, or which wait to remove next.
 - **Needs:** The merged change in a runner release, an org image built after that release, and access to the journals of the new sandboxes.
 - **Done when:** Cal has the measured times of 3 creates and 3 resumes, and has said whether more work is needed.
-- **Related:** `plans/follow-ups/measure-workspace-create-time.md` measures the create reply of the Worker. This item measures the start after that reply.
+- **Related:**
+  - `plans/follow-ups/measure-workspace-create-time.md` measures the create reply of the Worker. This item measures the start after that reply.
+  - `plans/follow-ups/restored-git-index-full-reread.md` and `plans/follow-ups/fetch-waits-on-lazy-first-reads.md`: the same Boat lazy restore.

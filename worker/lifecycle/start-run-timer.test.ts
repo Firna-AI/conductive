@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 
 import type { QueueTurn } from '../chat/queue-turn'
 import type { SandboxProvider } from '../sandbox/provider'
+import { computerMarkPatches } from './start-record-patches'
 import { StartRunTimer } from './start-run-timer'
 import { timedDatabase } from './timed-d1'
 import { timedProvider } from './timed-provider'
@@ -125,7 +126,7 @@ it('counts the D1 calls of the open run, gives a batch views of the real stateme
   })
 })
 
-it('counts command status reads as polls and leaves computer marks for requests and ready reads', async () => {
+it('counts command status reads as polls and leaves computer marks for requests, their parts, and ready reads', async () => {
   const clock = manualClock(2_000)
   const timer = new StartRunTimer(clock.now)
   const unused = () => Promise.reject(new Error('Not used by this test.'))
@@ -134,8 +135,11 @@ it('counts command status reads as polls and leaves computer marks for requests 
     desktop: unused,
     fileInfo: unused,
     readFile: unused,
-    create: async () => {
-      clock.at += 3
+    create: async (_input, observer) => {
+      clock.at += 1
+      await observer?.part('boot', async () => {
+        clock.at += 2
+      })
       return { id: 'bx_1', state: 'provisioning' }
     },
     get: async () => {
@@ -191,8 +195,28 @@ it('counts command status reads as polls and leaves computer marks for requests 
   })
   expect(closed?.marks).toEqual([
     { kind: 'request-started', at: 2_000 },
+    { kind: 'part-started', part: 'boot', at: 2_001 },
+    { kind: 'part-ended', part: 'boot', outcome: 'done', at: 2_003 },
     { kind: 'request-ended', at: 2_003 },
     { kind: 'ready', at: 2_004 },
+  ])
+  expect(
+    computerMarkPatches(closed?.marks ?? [], 0).patches.filter(
+      (patch) => patch.step === 'computer:request:boot',
+    ),
+  ).toEqual([
+    {
+      step: 'computer:request:boot',
+      startedAt: 2_001,
+      endedAt: null,
+      outcome: null,
+    },
+    {
+      step: 'computer:request:boot',
+      startedAt: 2_003,
+      endedAt: 2_003,
+      outcome: 'done',
+    },
   ])
 })
 

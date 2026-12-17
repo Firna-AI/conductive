@@ -1,5 +1,6 @@
 import type { WorkspaceStart } from '../../src/shared/generated/WorkspaceStart'
 import type { StartRecordMeta, StepPatch } from './start-record-buffer'
+import type { CreatePart } from '../sandbox/provider'
 import type { ComputerMark } from './start-run-timer'
 import type { WorkspaceStartJob } from './start-types'
 
@@ -53,11 +54,32 @@ export function startStepPatches(
 }
 
 /**
+ * The step of one part of a create request. The first request of a job
+ * keeps the plain name. Each retry gets its own number, so that the rows of
+ * two calls never merge into one long step.
+ */
+function partStep(part: CreatePart, request: number): string {
+  const step = `computer:request:${part}`
+  return request > 1 ? `${step}:${request}` : step
+}
+
+/**
  * `computer:request` lasts from the start of a create or resume request to
  * its reply. `computer:boot` lasts from that reply to the first read that
- * shows a ready sandbox.
+ * shows a ready sandbox. A `computer:request:<part>` step lasts for one
+ * part of create request number `request` that the provider reports.
  */
-export function computerPatches(mark: ComputerMark): StepPatch[] {
+function computerPatches(mark: ComputerMark, request: number): StepPatch[] {
+  if (mark.kind === 'part-started')
+    return [openStep(partStep(mark.part, request), mark.at)]
+  if (mark.kind === 'part-ended')
+    return [
+      {
+        ...openStep(partStep(mark.part, request), mark.at),
+        endedAt: mark.at,
+        outcome: mark.outcome,
+      },
+    ]
   if (mark.kind === 'request-started')
     return [openStep('computer:request', mark.at)]
   if (mark.kind === 'request-ended')
@@ -77,4 +99,21 @@ export function computerPatches(mark: ComputerMark): StepPatch[] {
       ifOpen: true,
     },
   ]
+}
+
+/**
+ * The patches of the marks, in order, after `requests` earlier requests of
+ * the job. Each request mark counts one more request. The result gives the
+ * new count for the record meta.
+ */
+export function computerMarkPatches(
+  marks: readonly ComputerMark[],
+  requests: number,
+): { patches: StepPatch[]; requests: number } {
+  let count = requests
+  const patches = marks.flatMap((mark) => {
+    if (mark.kind === 'request-started') count++
+    return computerPatches(mark, Math.max(1, count))
+  })
+  return { patches, requests: count }
 }
