@@ -128,7 +128,8 @@ function LookupResults(props: {
 
 /**
  * The public GitHub repository whose skills the agents of every workspace
- * of the org use. Only an admin changes it (skills decision 2 A), in a
+ * of the org use. Only an admin changes it, because it changes the work
+ * of every agent of the org. The admin changes it in a
  * field that takes owner/name or a link from GitHub, which the Worker
  * saves as owner/name. An empty Save removes the repository. The field
  * stays mounted through its saves, so it keeps the text typed while a save

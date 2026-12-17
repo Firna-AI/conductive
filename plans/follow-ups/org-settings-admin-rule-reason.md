@@ -20,6 +20,6 @@
 - **Previous examples:** None found.
 - **Related:**
   - `plans/follow-ups/long-org-env-vars-stop-sandbox-starts.md`: its option C adds a sentence to the same section of `docs/protocol/workspaces-and-sandboxes.md`, so one branch can do both.
-  - `plans/follow-ups/skills-comment-decision-labels.md`: its option A replaces labels of this decision in code comments with its reason or a link to this rule.
+  - The branch `calummoore/move-skills-settings-4z4v` replaced the labels of this decision in the Skills code comments with their reason, and deleted the item `skills-comment-decision-labels.md`.
 - **Recommendation:** B. The reason then states the right time of the scripts, and one link serves both docs.
 - **Action:** decide after merge, because option B changes the recorded reason of a decision in a protocol doc, and only the user changes the text of a decision.

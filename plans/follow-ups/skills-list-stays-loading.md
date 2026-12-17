@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-17, from branch `calummoore/oslo-3u7a`, review finding 401. On 2026-12-01, it took in review finding 8 of branch `calummoore/using-optional-path-to-global-agents-md-h5oz` (the rules file of the skills repository). The option E of that finding is option G here. The fresh check of this item on 2026-12-01 found that option D needs no D1 change. So option H, which holds the wider fix D, replaced G as the action.
-- **Location:** `src/app/skills-lookup.ts:76-94`, `src/app/skills-lookup.ts:126-132`, `src/app/skills-lookup.ts:183-196`, `src/members/MemberSkillsTab.tsx:29-69`, `src/app/skills-model.test.ts:193-207`, `worker/app-api/feature-skills.ts:19-32`, `worker/app-api/skills-github.ts:119-132`, `worker/app-api/feature-settings-data.ts:52`, `src/shared/org-settings.ts:159`, `src/app/api/read-settings.ts:140-157`.
+- **Location:** `src/app/skills-lookup.ts:76-94`, `src/app/skills-lookup.ts:126-132`, `src/app/skills-lookup.ts:183-196`, `src/members/MemberSkillsTab.tsx:27-67`, `src/app/skills-model.test.ts:193-207`, `worker/app-api/feature-skills.ts:19-32`, `worker/app-api/skills-github.ts:119-132`, `worker/app-api/feature-settings-data.ts:52`, `src/shared/org-settings.ts:159`, `src/app/api/read-settings.ts:140-157`.
 - **Reason:** Both races need an admin's save during the first reads of the tab, reopening the tab recovers, and the fix does not get harder after the merge.
 
 - **Terms:**
@@ -14,7 +14,7 @@
   - The tab reads the settings and starts the lookup at the same time. An admin's save can land between the two reads.
   - The section hides a lookup answer that names another repository than the saved one (`src/app/skills-lookup.ts:126-132`). Then it reads the settings again once (`reconcile`, lines 183-196). `reconcile` compares the repository names only.
   - The section shows the rules file notice only when the `rulesFile.path` of the lookup equals the saved path. `rulesFileNotice` checks this with `file.path !== saved` (`src/app/skills-lookup.ts:76-94`, the check at line 81).
-  - `SkillsModel` (`src/app/skills-model.ts`) serves the admin and member views of the app. The dev-only `MemberSkillsTab` (`src/members/MemberSkillsTab.tsx:29-69`), which `src/members/dev/DevHost.tsx` uses, copies the same rule.
+  - `SkillsModel` (`src/app/skills-model.ts`) serves the admin and member views of the app. The dev-only `MemberSkillsTab` (`src/members/MemberSkillsTab.tsx:27-67`), which `src/members/dev/DevHost.tsx` uses, copies the same rule.
   - The settings answer already holds `updatedAt`, the time of the last save (`worker/app-api/feature-settings-data.ts:52`). Each save of the settings sets `updated_at` in D1 (line 77, and `worker/app-api/feature-repositories-data.ts:24`).
   - The lookup reads the saved settings at `worker/app-api/feature-skills.ts:19-20`, but its answer holds no such time today.
   - Repository race: on a first opening, a save can make the lookup read repository A while the settings read B. The reread returns B again, and no request looks up B. A failed reread also keeps the older settings and reads nothing more.

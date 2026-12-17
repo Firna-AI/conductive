@@ -61,8 +61,8 @@ function MemberSkills(props: { model: SkillsModel; suspended: boolean }) {
 
 /**
  * The Skills tab of an admin, as the model holds it: the section with its
- * field, switch, and Save repository, which only an admin changes (skills
- * decision 2 A), and nobody in a suspended org.
+ * field, switch, and Save repository. Only an admin changes the skills
+ * repository, and nobody in a suspended org.
  */
 export function SkillsSettings(props: { model: SkillsModel }) {
   const { model } = props

@@ -24,7 +24,7 @@
   - **D.** Ask the owner of the shared skills to add one sentence to the documentation skill: the comment rule also covers mockup code. The cause of the copying is not proven. Effort: Small.
 - **Left out:** A test of comment text. The `testing` skill gives doc prose no test. Moving the labels to a README. A README cannot hold them either.
 - **Wider fix:** C. It catches the class at the gate.
-- **Previous examples:** `plans/follow-ups/skills-comment-decision-labels.md` holds the PR #426 case. It left the lint out because the rule was in force and a lint needs approval.
-- **Related:** `plans/follow-ups/skills-comment-decision-labels.md`, same class. Its fix removes three labels. It does not wait for this answer. `plans/follow-ups/protocol-docs-hold-dated-decisions.md`, the same class in protocol docs. Its options D and E and this lint can be one lint.
+- **Previous examples:** The PR #426 case: three Skills comments with `skills decision 2 A`. Its item left the lint out because the rule was in force and a lint needs approval. The branch `calummoore/move-skills-settings-4z4v` removed those labels and deleted that item.
+- **Related:** `plans/follow-ups/protocol-docs-hold-dated-decisions.md`, the same class in protocol docs. Its options D and E and this lint can be one lint.
 - **Recommendation:** C with D. C stops the class at the gate, and D tells mockup writers the rule before they write.
 - **Action:** ask the user, because the recommended option adds a new lint, and the user decides each new lint.

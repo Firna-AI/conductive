@@ -119,6 +119,10 @@ describe('OrgTabContent', () => {
     const server = new FakeApiServer()
     serveSuspendedAcme(server)
     serveOrgLogins(server, [gatewayLogin('claude'), noLogin('codex')])
+    // Without a skills repository, the Skills tab names no admin.
+    server.json('GET', orgSettingsPaths.settings(FAKE_IDS.org), {
+      settings: { ...coreFixtures().settings.settings, skillsRepository: '' },
+    })
     const { app, org, user, model } = await signedIn(server)
     await model.reload('repositories')
     await model.reload('builds')
@@ -140,6 +144,7 @@ describe('OrgTabContent', () => {
     for (const [tab, html] of Object.entries(tabs)) {
       expect(textOf(html), tab).toContain(notice)
     }
+    expect(textOf(tabs.skills)).toContain('No repository chosen.')
     const pages = {
       general: tabs.general,
       repositories: tabs.repositories,
