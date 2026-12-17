@@ -27,6 +27,5 @@
   - `plans/follow-ups/measure-runner-ready-start.md`: the same restore. Options A and C help only the runner's `git status` on the real index, not its private index refresh.
   - `plans/follow-ups/old-disk-view-after-restore.md`: the same Boat restore and its swap of the disk view. Its report to Boat can carry option C.
   - `plans/follow-ups/image-index-racily-clean.md`: the smaller reread that Instabox still pays, for another reason.
-  - `plans/follow-ups/fetch-waits-on-lazy-first-reads.md`: the same restore. Its option C also needs Boat, so one request to Boat can cover both.
 - **Recommendation:** A. One config change removes both full reads. C protects the codebase best, but it depends on Boat.
 - **Action:** ask the user, because option A changes how git finds edits on every Boat cloud computer, which no requirement covers.
