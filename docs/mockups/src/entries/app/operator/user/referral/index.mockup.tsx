@@ -8,8 +8,6 @@ export const operatorUserReferral = defineScreen({
   title: 'Disable a referral code',
   description:
     'Disable code on the referral code of a user asks first. The question names the code, says that the people who used it keep their app access, and says that Disable is final.',
-  rationale:
-    'The operator can disable a referral code that leaked or that an abuser shares. Disable is final, as for an invite code.',
   relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'active', dialog: 'disable' },

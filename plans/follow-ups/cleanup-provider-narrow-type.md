@@ -27,6 +27,8 @@
   - Two tests for the two Instabox refusals, because the branch that found the gap already added them.
 - **Wider fix:** A, because the type removes the wrong call before the code runs.
 - **Previous examples:** `worker/sandbox/instabox/cleanup.test.ts` and `worker/sandbox/e2b/client.test.ts`, the run-time checks of the same rule.
-- **Related:** `plans/follow-ups/audit-cancelled-e2b-allocation-recovery.md`: the same code, the cleanup mode of `worker/sandbox/e2b/client.ts` and `worker/sandbox/client.ts`. No options conflict. Make the second change on top of the first.
+- **Related:**
+  - `plans/follow-ups/audit-cancelled-e2b-allocation-recovery.md`: the same code, the cleanup mode of `worker/sandbox/e2b/client.ts` and `worker/sandbox/client.ts`. No options conflict. Make the second change on top of the first.
+  - `plans/follow-ups/cleanup-create-shifts-start-steps.md`: option A here is its option B.
 - **Recommendation:** A. The compiler then refuses each active call of a cleanup path.
 - **Action:** fix after merge, apply A, because the type change reaches callers outside the branch.

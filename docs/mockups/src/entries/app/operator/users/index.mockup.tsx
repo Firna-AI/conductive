@@ -7,9 +7,7 @@ import {
 export const operatorUsers = defineScreen({
   title: 'Users',
   description:
-    'The Users tab lists every user, newest first, 20 at a time with Show more. Each row gives the join day, the orgs, the workspaces that the user owns, and the state of a suspended user or of a person who waits: Suspended or Waiting, under the login. Each login opens the page of the user. The search finds a user by GitHub login, name, or numeric GitHub ID.',
-  rationale:
-    'The user asked on 8 November 2026 that the operator can search users and open a page for each, in decision 147. The list shows no email address, so that the section holds the least personal data. A person who waits has an account, so the list counts them as a user, as the Overview does, and names their state.',
+    'The Users tab lists every user, newest first, 20 at a time with Show more. Each row gives the join day, the orgs, the workspaces that the user owns, and the state of a suspended user or of a person who waits: Suspended or Waiting, under the login. A person who waits has an account, so the list counts them as a user, as the Overview does. The list shows no email address, so the section holds the least personal data. Each login opens the page of the user. The search finds a user by GitHub login, name, or numeric GitHub ID.',
   relatedDocs: [],
   propSchema: operatorUsersSchema,
   props: { search: 'newest' },

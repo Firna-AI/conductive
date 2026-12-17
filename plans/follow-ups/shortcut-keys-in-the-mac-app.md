@@ -21,3 +21,4 @@
 - **Impact if no action:** A wrong key route in the Mac app stays unseen until a person meets it.
 - **Needs:** A Mac with the Mac app built from `main` after the merge.
 - **Done when:** Each key does what the task says, or a fix pull request or a decision item records the difference.
+- **Related:** `plans/follow-ups/backspace-text-key-mismatch.md`: its answer sets which text keys are fixed, in the same list.

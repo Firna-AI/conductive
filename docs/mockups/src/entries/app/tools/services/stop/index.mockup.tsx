@@ -8,9 +8,7 @@ const flow = ['user-flows/stop-a-service']
 export const stopService = defineScreen({
   title: 'Stop a service',
   description:
-    'Stop in the menu of web asks "Stop web?" first, because the stop ends the service for everyone in the workspace. Desktop shows a dialog, and a phone shows a sheet. Cancel changes nothing. Stop names the run that the list shows.',
-  rationale:
-    'Services decision 15 C confirms Stop, as the close of a terminal asks first. Decision 16 E: each control names the run that the member saw, so a Stop for a run that already ended changes nothing.',
+    'Stop in the menu of web asks "Stop web?" first, because the stop ends the service for everyone in the workspace. Desktop shows a dialog, and a phone shows a sheet. Cancel changes nothing. Stop names the run that the list shows, so a Stop for a run that already ended changes nothing.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, serviceView: 'stop' },
@@ -31,9 +29,7 @@ export const stopService = defineScreen({
       slug: 'stopped',
       title: 'After Stop',
       description:
-        'web shows Stopped, and it listens on no port. The Preview tab of port 3000 stays in the centre row with the page that it loaded, and the list shows port 3000 under Servers by its number. A Reload of the tab shows that nothing answers. Restart in the menu runs web again with its saved command. On a phone the preview of port 3000 stays open too.',
-      rationale:
-        'A Stop or a Restart closes no Preview tab and no preview, so the member can reload the page after a Restart.',
+        'web shows Stopped, and it listens on no port. The Preview tab of port 3000 stays in the centre row with the page that it loaded, and the list shows port 3000 under Servers by its number. A Reload of the tab shows that nothing answers. Restart in the menu runs web again with its saved command. A Stop or a Restart closes no Preview tab and no preview, so the member can reload the page after a Restart. On a phone the preview of port 3000 stays open too.',
       props: { services: 'stopped', serviceView: 'none' },
       useCasePaths: flow,
     },

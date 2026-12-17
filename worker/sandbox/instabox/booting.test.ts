@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 
 import type { FakeInstabox } from '../../test-support/fake-instabox'
+import type { CreateObserver } from '../provider'
 import { createInput, instaboxFixture, sent } from './client.test-support'
 
 const fixture = instaboxFixture()
@@ -51,4 +52,26 @@ it('gives 503 while a started machine still boots, and the retry finds it ready 
   })
 
   expect(sent(server, 'POST', '/v1/machines/sandbox-one/start')).toHaveLength(1)
+})
+
+it('reports each part of a create in order, and no setup part while the machine boots', async () => {
+  const { server, client } = await fixture()
+  const parts: string[] = []
+  const observer: CreateObserver = {
+    part: async (name, call) => {
+      parts.push(name)
+      return call()
+    },
+  }
+  server.stillBooting = true
+
+  await expect(client.create(createInput, observer)).rejects.toMatchObject({
+    status: 503,
+  })
+  expect(parts).toEqual(['snapshot', 'dispatch', 'boot'])
+  bootEnds(server)
+  parts.length = 0
+  await client.create(createInput, observer)
+
+  expect(parts).toEqual(['snapshot', 'dispatch', 'boot', 'disk', 'environment'])
 })

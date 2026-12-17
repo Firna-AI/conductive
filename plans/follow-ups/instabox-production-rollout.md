@@ -30,6 +30,7 @@
   - `plans/follow-ups/build-free-storage-live-check.md`: work that waits for this task. Its Instabox check needs a good build on an Instabox test org, so it waits for step 4.
   - `plans/follow-ups/services-production-smoke.md`: the same check. It runs the same idle stop and resume on an Instabox test workspace as step 5.
   - `plans/follow-ups/providers-tab-doc-three-accounts.md`: the same screen. Steps 3 and 7 use the Providers tab with three accounts, whose weight fields that item states in the protocol doc.
+  - `plans/follow-ups/instabox-create-queue-wait.md`: its gain waits for real orgs on Instabox.
 - **Task:**
   1. Check that the Deploy workflow passed for commit `d2acc0bb9`, "feat(sandbox): separate provider keys from settings (#738)", of 13 December 2026.
   2. Confirm that the current base snapshot in "The current base snapshot" of `image/instabox/README.md` is ready in the app's Instabox account:

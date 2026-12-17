@@ -1,4 +1,4 @@
-import type { Sandbox, SandboxStart } from '../provider'
+import type { CreateObserver, Sandbox, SandboxStart } from '../provider'
 import { ProviderAllocationAbsent, ProviderError } from '../errors'
 import type { InstaboxContext } from './context'
 import { writeEnvironment } from './environment'
@@ -104,25 +104,43 @@ async function growDisk(context: InstaboxContext, id: string): Promise<void> {
   readMachine(reply.value, id)
 }
 
+/** Runs each part with no timing, for a create that nobody measures. */
+const UNOBSERVED: CreateObserver = { part: (_name, call) => call() }
+
+/**
+ * Creates and sets up one machine. Each part reports to the observer, so
+ * that the step records show which part of a create takes the time.
+ */
 export async function createSandbox(
   context: InstaboxContext,
   input: SandboxStart,
+  observer: CreateObserver = UNOBSERVED,
 ): Promise<Sandbox> {
   if (!Number.isSafeInteger(input.ttlSeconds) || input.ttlSeconds < 1)
     throw new ProviderError('invalid_request', 400)
   const name = await machineName(context, input)
-  const snapshotId = await snapshotFor(context, input)
-  const dispatched = await dispatchCreate(context, input, name, snapshotId)
-  const operation = await awaitOperation(context, dispatched.id, CREATE_POLLS)
-  requireSucceeded(operation)
-  if (operation.state !== 'succeeded') return pendingOperation()
-  const machine = await operationMachine(context, operation)
+  const snapshotId = await observer.part('snapshot', () =>
+    snapshotFor(context, input),
+  )
+  const dispatched = await observer.part('dispatch', () =>
+    dispatchCreate(context, input, name, snapshotId),
+  )
+  const machine = await observer.part('boot', async () => {
+    const operation = await awaitOperation(context, dispatched.id, CREATE_POLLS)
+    requireSucceeded(operation)
+    if (operation.state !== 'succeeded') return pendingOperation()
+    const created = await operationMachine(context, operation)
+    // A machine that runs but still boots ends the boot part as failed.
+    if (created.state === 'running' && !created.ready) return pendingOperation()
+    return created
+  })
   // A replay of an older create returns a stopped machine without setup.
   if (machine.state !== 'running') return sandboxOf(machine)
-  if (!machine.ready) return pendingOperation()
   if (machine.persistentDiskGiB < DATA_DISK_GIB)
-    await growDisk(context, machine.id)
-  await writeEnvironment(context, machine.id, input.env ?? {})
+    await observer.part('disk', () => growDisk(context, machine.id))
+  await observer.part('environment', () =>
+    writeEnvironment(context, machine.id, input.env ?? {}),
+  )
   return { id: machine.id, state: 'ready' }
 }
 

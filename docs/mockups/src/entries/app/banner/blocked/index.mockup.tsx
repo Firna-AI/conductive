@@ -8,9 +8,7 @@ import {
 export const blocked = defineScreen({
   title: 'Blocked or closed',
   description:
-    'The pull request has a merge conflict with main, so GitHub blocks the merge. The bar names the conflict, and Resolve conflicts asks the agent to merge main into the branch and resolve each conflict. Its number leads to the pull request on GitHub. The Checks tab keeps the checks of the last push.',
-  rationale:
-    'The user chose decision 18: the bar shows each state that blocks a merge, so a member without write access on GitHub still sees it. Decision 220 gives the agent a fixed prompt for a conflict and for requested changes. Decision 64 adds Blocked for each other reason that GitHub blocks a merge, and it shows only when no other state applies. On 17 November 2026 the user chose Ready for review as the action of a draft, which the app runs as the member, as it merges. A closed pull request and Blocked get no action of their own, only Open on GitHub. A conflict, requested changes, and Blocked wait for someone to act, so they tint the bar amber, with an icon and words. A draft and a closed pull request stay neutral.',
+    'The pull request has a merge conflict with main, so GitHub blocks the merge. The bar names the conflict, and Resolve conflicts asks the agent to merge main into the branch and resolve each conflict. Its number leads to the pull request on GitHub. The Checks tab keeps the checks of the last push. The bar shows each state that blocks a merge, so a member without write access on GitHub also sees it. A conflict, requested changes, and Blocked tint the bar amber, because they wait for someone to act.',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'conflict' },
@@ -64,14 +62,14 @@ export const blocked = defineScreen({
       slug: 'closed',
       title: 'Closed without a merge',
       description:
-        'The pull request was closed without a merge a day ago. The bar says so, and offers neither Continue nor Archive, because they follow a merge, as decisions 16 and 223 say.',
+        'The pull request was closed without a merge a day ago. The bar says so, and offers neither Continue nor Archive, because they follow a merge.',
       props: { banner: 'closed' },
     },
     {
       slug: 'blocked',
       title: 'Blocked',
       description:
-        'Every check passed, but GitHub blocks the merge for another reason, here a missing approval. The bar says Blocked, names no reason, and offers no Merge. Its number leads to the pull request on GitHub, where GitHub names it.',
+        'Every check passed, but GitHub blocks the merge for another reason, here a missing approval. The bar says Blocked, names no reason, and offers no Merge. Its number leads to the pull request on GitHub, where GitHub names it. Blocked shows only when no other state applies.',
       props: { banner: 'blocked' },
     },
   ],

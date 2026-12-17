@@ -40,7 +40,15 @@ the transport implementations and verify the existing behavior.
 ### Key Code
 
 - [commands.ts](commands.ts) supervises waiting and detached commands.
-- [command-status.ts](command-status.ts) reads output from saved byte offsets.
+- [command-status.ts](command-status.ts) reads the state of a detached
+  command. It reads the command record and the exit record at the same
+  time, because one file read on Instabox takes about 2 seconds. A
+  missing command record gives `lost` at once. The exit read, and its
+  error, count only when the command record is valid.
+- [command-output.ts](command-output.ts) reads stdout and stderr from saved
+  byte offsets, after the exit record. It reads the sizes of both streams
+  at the same time, then the new bytes of both streams at the same time.
+  So a final status still holds all the output.
 - [command-paths.ts](command-paths.ts) gives the guest paths of the
   supervisor's files and of a process stat file.
 - [command-supervisor.py](command-supervisor.py) runs the detached process and

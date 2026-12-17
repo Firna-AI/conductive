@@ -8,9 +8,7 @@ import {
 export const capabilitiesChangedYou = defineScreen({
   title: 'As the member who made the change',
   description:
-    'Priya, who pre-approved VERCEL_TOKEN, opens the session of Cal while its turn runs. The note says "You pre-approved VERCEL_TOKEN." Every other member reads her name. Cal lets other members use his login, so the bar of the composer says "Cal\'s login".',
-  rationale:
-    'The chat names the viewer "You", as the note of Continue and the line of a late answer do. The agent gets the name of the member who made the change.',
+    'Priya, who pre-approved VERCEL_TOKEN, opens the session of Cal while its turn runs. The note says "You pre-approved VERCEL_TOKEN." Every other member reads her name, and the agent gets it too. Cal lets other members use his login, so the bar of the composer says "Cal\'s login".',
   relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {

@@ -19,7 +19,7 @@ import {
   type StepPatch,
 } from './start-record-buffer'
 import {
-  computerPatches,
+  computerMarkPatches,
   openStep,
   phasePatches,
   startStepPatches,
@@ -225,8 +225,21 @@ export class StartJobRecords {
     job = this.running,
     marks: readonly ComputerMark[] = this.timer.takeMarks(),
   ): Promise<void> {
-    if (job && marks.length)
-      await this.patch(job.jobId, marks.flatMap(computerPatches))
+    if (!job || !marks.length) return
+    await this.storage.transaction(async (transaction) => {
+      const meta = await readStartRecordMeta(transaction)
+      if (meta?.jobId !== job.jobId) return
+      const { patches, requests } = computerMarkPatches(
+        marks,
+        meta.requests ?? 0,
+      )
+      if (requests !== (meta.requests ?? 0))
+        await transaction.put('startRecordMeta', START_RECORD_META_KEY, {
+          ...meta,
+          requests,
+        })
+      await patchSteps(transaction, meta, patches)
+    })
   }
 
   private patch(jobId: string, patches: readonly StepPatch[]): Promise<void> {

@@ -5,11 +5,12 @@ import type { StartRunTimer } from './start-run-timer'
 /**
  * Times each provider call for the open start run. A command status read
  * counts as a poll. A create or resume request, and each read that shows a
- * ready sandbox, also leave a computer mark for the run.
+ * ready sandbox, also leave a computer mark for the run. So does each part
+ * of a create request that the provider reports.
  */
 export function timedProvider(
   provider: SandboxProvider,
-  timer: Pick<StartRunTimer, 'time' | 'mark'>,
+  timer: Pick<StartRunTimer, 'time' | 'mark' | 'partStarted' | 'partEnded'>,
 ): SandboxProvider {
   const time = <T>(name: string, call: () => Promise<T>) =>
     timer.time('provider', `provider.${name}`, call)
@@ -27,7 +28,23 @@ export function timedProvider(
       time('fileInfo', () => provider.fileInfo(sandboxId, path)),
     readFile: (sandboxId, path, maxBytes) =>
       time('readFile', () => provider.readFile(sandboxId, path, maxBytes)),
-    create: (input) => request('create', () => provider.create(input)),
+    create: (input) =>
+      request('create', () =>
+        provider.create(input, {
+          // A part that throws ends as failed, so a retry starts clean.
+          part: async (name, call) => {
+            timer.partStarted(name)
+            try {
+              const result = await call()
+              timer.partEnded(name, 'done')
+              return result
+            } catch (error) {
+              timer.partEnded(name, 'failed')
+              throw error
+            }
+          },
+        }),
+      ),
     get: async (sandboxId) => {
       const sandbox = await time('get', () => provider.get(sandboxId))
       if (providerState(sandbox.state) === 'ready') timer.mark('ready')

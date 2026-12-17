@@ -1,10 +1,11 @@
 import { isRecord } from '../../http'
 import { ProviderError } from '../errors'
 import type { CommandOffsets, CommandStatus } from '../provider'
-import { ResponseBudget, responseOverflow } from './budgets'
+import type { ResponseBudget } from './budgets'
 import { enforceCommandJson } from './command-json'
+import { commandOutputs } from './command-output'
 import type { MachineFileSession } from './file-content'
-import { fileSlice, jsonFile, statFile } from './file-content'
+import { jsonFile } from './file-content'
 
 export type CommandFileName = 'meta.json' | 'exit.json' | 'stdout' | 'stderr'
 
@@ -31,56 +32,6 @@ function lost(processId: number): CommandStatus {
     stdoutNextOffset: 0,
     stderrNextOffset: 0,
     more: false,
-  }
-}
-
-function completeBytes(bytes: Uint8Array, final: boolean): number {
-  if (final || !bytes.byteLength) return bytes.byteLength
-  let lead = bytes.byteLength - 1
-  while (
-    lead >= 0 &&
-    (bytes[lead] & 0xc0) === 0x80 &&
-    bytes.byteLength - lead < 4
-  )
-    lead--
-  if (lead < 0) return bytes.byteLength
-  const value = bytes[lead]
-  const expected =
-    value >= 0xc2 && value <= 0xdf
-      ? 2
-      : value >= 0xe0 && value <= 0xef
-        ? 3
-        : value >= 0xf0 && value <= 0xf4
-          ? 4
-          : 1
-  return bytes.byteLength - lead < expected ? lead : bytes.byteLength
-}
-
-async function output(
-  session: MachineFileSession,
-  path: string,
-  requested: number,
-  budget: ResponseBudget,
-  final: boolean,
-  complete: boolean,
-) {
-  if (!Number.isSafeInteger(requested) || requested < 0)
-    throw new ProviderError('invalid_request', 400)
-  const size = await statFile(session, path, budget)
-  const offset = requested > size ? 0 : requested
-  const count = Math.min(
-    size - offset,
-    complete ? budget.remaining() : 1_048_576,
-    budget.remaining(),
-  )
-  if (!count && size > offset) return responseOverflow('command')
-  const bytes = await fileSlice(session, path, offset, count, budget)
-  const used = completeBytes(bytes, final && offset + bytes.byteLength >= size)
-  return {
-    text: new TextDecoder().decode(bytes.subarray(0, used)),
-    offset,
-    next: offset + used,
-    more: offset + used < size,
   }
 }
 
@@ -118,6 +69,17 @@ export async function commandStatus(
   budget: ResponseBudget,
   complete = false,
 ): Promise<CommandStatus> {
+  // Both records are read at the same time, because each file read of
+  // some providers takes seconds. The command record decides first: the
+  // exit read, and its error, count only when that record is valid.
+  const exitRead = jsonFile(
+    session,
+    paths.commandFile(processId, 'exit.json'),
+    budget,
+  ).then(
+    (value) => ({ value }),
+    (error: unknown) => ({ error }),
+  )
   const meta = await jsonFile(
     session,
     paths.commandFile(processId, 'meta.json'),
@@ -134,11 +96,9 @@ export async function commandStatus(
     !/^\d+$/.test(meta.startTicks)
   )
     return invalidResponse()
-  let end = await jsonFile(
-    session,
-    paths.commandFile(processId, 'exit.json'),
-    budget,
-  )
+  const exit = await exitRead
+  if ('error' in exit) throw exit.error
+  let end = exit.value
   let state: CommandStatus['state'] = 'running'
   let exitCode: number | null = null
   let timedOut: boolean | null = null
@@ -172,18 +132,13 @@ export async function commandStatus(
     exitCode = end.exitCode
     timedOut = end.timedOut
   }
-  const stdout = await output(
+  const { stdout, stderr } = await commandOutputs(
     session,
-    paths.commandFile(processId, 'stdout'),
-    offsets.stdoutOffset,
-    budget,
-    state !== 'running',
-    complete,
-  )
-  const stderr = await output(
-    session,
-    paths.commandFile(processId, 'stderr'),
-    offsets.stderrOffset,
+    {
+      stdout: paths.commandFile(processId, 'stdout'),
+      stderr: paths.commandFile(processId, 'stderr'),
+    },
+    offsets,
     budget,
     state !== 'running',
     complete,
