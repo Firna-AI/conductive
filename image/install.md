@@ -175,6 +175,10 @@ into the private folder `parts/<sha256>.partial-<process ID>`. It holds
 it keeps a part that is present. Collection removes a private folder
 that an interrupted unpack leaves.
 
+`update repair` runs the same repair for the release of its own
+executable, under the apply lock. The runner calls it when an agent start
+finds its SDK helper files missing while the runner runs.
+
 Apply calls `current/system/install-system.sh`. That script installs all
 release units into `/etc/systemd/system`, copies the udev rule, sets the
 system Git credential helper, and links the `gh` wrapper. It also links

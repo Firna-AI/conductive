@@ -128,6 +128,14 @@ impl UpdateEngine for Engine {
         Ok(())
     }
 
+    async fn repair(&self, running_version: &str) -> Result<()> {
+        let Some(_lock) = self.store.apply_lock()? else {
+            return Err(Error::ApplyBusy);
+        };
+        self.restore_parts(running_version).await;
+        Ok(())
+    }
+
     fn started(&self, running_version: &str) -> Result<()> {
         let Some(_lock) = self.store.apply_lock()? else {
             return Ok(());

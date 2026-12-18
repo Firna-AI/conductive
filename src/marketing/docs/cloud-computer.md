@@ -477,6 +477,8 @@ It downloads a newer release in the background.
 A start never waits for a download of a newer release.
 If a software part of the release that starts is missing, the start downloads that part again first.
 If that download fails, the start goes on, and the next start tries again.
+If a part goes missing while the software runs, the next agent turn downloads it again before the agent starts.
+If that download fails, the turn fails and asks you to use **Restart** in the workspace header.
 A downloaded release applies at the software's next start or when the workspace has been idle for 2 minutes.
 The workspace is idle when no agent turn runs in any session and no message waits.
 

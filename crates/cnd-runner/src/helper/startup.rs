@@ -6,11 +6,11 @@ use std::process::Stdio;
 
 use async_trait::async_trait;
 use tokio::fs;
-use tokio::process::Command;
 
 use crate::error::{Error, ErrorResultExt, Result};
 
 use super::boundary::Startup;
+use super::release::privileged_update;
 
 /// Host operations invoked once by the turn handler, never on reconnect.
 pub struct RunnerStartup {
@@ -71,18 +71,7 @@ impl Startup for RunnerStartup {
     }
 
     async fn welcomed(&self) -> Result<()> {
-        let status = Command::new("/usr/bin/sudo")
-            .arg("-n")
-            .arg("--")
-            .arg(&self.executable)
-            .args(["update", "started"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .await
-            .internal()?;
-        if !status.success() {
+        if !privileged_update(&self.executable, "started", Stdio::null()).await? {
             return Err(Error::ReleaseConfirmation);
         }
         Ok(())

@@ -152,3 +152,53 @@ async fn stalled_parts_end_within_the_repair_limit() -> Result<(), Box<dyn std::
     assert_eq!(warnings.parts(), ["node", "system"]);
     Ok(())
 }
+
+#[tokio::test]
+async fn repair_downloads_the_missing_parts_of_the_running_release()
+-> Result<(), Box<dyn std::error::Error>> {
+    let engine = engine(
+        Unimock::new((
+            StoreMock::apply_lock
+                .next_call(matching!())
+                .returns(Ok(locked())),
+            StoreMock::parts
+                .next_call(matching!("0.0.4"))
+                .answers(&|_, _| parts().map_err(|_| Error::InvalidRelease)),
+            StoreMock::has_part
+                .each_call(matching!(_))
+                .answers(&|_, part| Ok(part.name != "node")),
+            StoreMock::unpack
+                .next_call(matching!((part, bytes) if part.name == "node" && *bytes == b"node"))
+                .returns(Ok(())),
+        )),
+        Unimock::new(
+            ClientMock::download
+                .next_call(matching!((asset) if asset.download_url == "https://releases.test/node.tar.gz" && asset.version == "0.0.4"))
+                .returns(Ok(b"node".to_vec())),
+        ),
+        Unimock::new(()),
+        Unimock::new(()),
+    );
+    engine.repair("0.0.4").await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn repair_waits_for_the_next_try_while_apply_holds_the_store()
+-> Result<(), Box<dyn std::error::Error>> {
+    let engine = engine(
+        Unimock::new(
+            StoreMock::apply_lock
+                .next_call(matching!())
+                .returns(Ok(None)),
+        ),
+        Unimock::new(()),
+        Unimock::new(()),
+        Unimock::new(()),
+    );
+    assert!(matches!(
+        engine.repair("0.0.4").await,
+        Err(Error::ApplyBusy)
+    ));
+    Ok(())
+}

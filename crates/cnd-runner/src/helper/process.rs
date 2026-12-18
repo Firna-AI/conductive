@@ -1,6 +1,7 @@
 //! Private Node child with bounded JSON framing and process-group cleanup.
 
 use std::collections::BTreeMap;
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::Arc;
@@ -17,7 +18,9 @@ use crate::config::Configuration;
 use crate::error::{Error, ErrorResultExt, Result};
 use crate::json::codec;
 
-use super::boundary::{Helper, HelperEvents, HelperFactory, HelperPort, HelperPorts};
+use super::boundary::{
+    Helper, HelperEvents, HelperFactory, HelperPort, HelperPorts, ReleaseRepair,
+};
 use super::driver::HelperConnection;
 
 /// Pinned paths resolved once by the composition root.
@@ -28,6 +31,8 @@ pub struct NodeHelpers {
     pub program: PathBuf,
     /// Variables that replace inherited values, such as the folder after a move.
     pub environment: BTreeMap<String, String>,
+    /// Restores the release parts when a disk restore lost the helper files.
+    pub repair: Arc<dyn ReleaseRepair>,
 }
 
 impl NodeHelpers {
@@ -47,11 +52,13 @@ impl NodeHelpers {
         }
         environment
     }
-}
 
-impl HelperPorts for NodeHelpers {
-    fn port(&self) -> Result<Arc<dyn HelperPort>> {
-        let mut child = Command::new(&self.node)
+    /// Start one helper, or report its missing files as `HelperMissing`.
+    fn spawn(&self) -> Result<Arc<dyn HelperPort>> {
+        if !self.program.try_exists().internal()? {
+            return Err(Error::HelperMissing);
+        }
+        let spawned = Command::new(&self.node)
             .arg(&self.program)
             .envs(&self.environment)
             .stdin(Stdio::piped())
@@ -59,8 +66,12 @@ impl HelperPorts for NodeHelpers {
             .stderr(Stdio::null())
             .process_group(0)
             .kill_on_drop(true)
-            .spawn()
-            .internal()?;
+            .spawn();
+        let mut child = match spawned {
+            Ok(child) => child,
+            Err(error) if error.kind() == ErrorKind::NotFound => return Err(Error::HelperMissing),
+            Err(error) => return Err(error).internal(),
+        };
         let input = child.stdin.take().ok_or(Error::HelperExited)?;
         let output = child.stdout.take().ok_or(Error::HelperExited)?;
         let pid = child
@@ -92,9 +103,30 @@ impl HelperPorts for NodeHelpers {
     }
 }
 
+#[async_trait]
+impl HelperPorts for NodeHelpers {
+    /// A start with missing files repairs the running release once, then tries again.
+    async fn port(&self) -> Result<Arc<dyn HelperPort>> {
+        match self.spawn() {
+            Err(Error::HelperMissing) => {}
+            result => return result,
+        }
+        tracing::warn!(
+            node = %self.node.display(),
+            program = %self.program.display(),
+            "The SDK helper files are missing. The runner restores the parts of its release."
+        );
+        if let Err(error) = self.repair.repair().await {
+            tracing::warn!(%error, "The runner could not restore the parts of its release.");
+        }
+        self.spawn()
+    }
+}
+
+#[async_trait]
 impl HelperFactory for NodeHelpers {
-    fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
-        Ok(Arc::new(HelperConnection::new(self.port()?, output)))
+    async fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
+        Ok(Arc::new(HelperConnection::new(self.port().await?, output)))
     }
 }
 

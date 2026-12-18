@@ -124,7 +124,7 @@ impl NodeSkillScanner {
         let port = match state {
             Some(port) => port.clone(),
             None => {
-                let port = self.ports.port()?;
+                let port = self.ports.port().await?;
                 *state = Some(port.clone());
                 port
             }
@@ -227,10 +227,12 @@ pub struct SkillHelpers {
     pub skills: Arc<dyn SkillInputs>,
 }
 
+#[async_trait]
 impl HelperFactory for SkillHelpers {
-    fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
+    async fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
         Ok(Arc::new(
-            HelperConnection::new(self.ports.port()?, output).with_skills(self.skills.clone()),
+            HelperConnection::new(self.ports.port().await?, output)
+                .with_skills(self.skills.clone()),
         ))
     }
 }

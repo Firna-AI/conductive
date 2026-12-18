@@ -12,6 +12,7 @@ use cnd_runner::engine::dependencies::{EngineDependencies, GitTurnRepositories, 
 use cnd_runner::engine::handler::AgentEngine;
 use cnd_runner::filter::service::{CredentialFilter, Credentials, FilteredEmitter};
 use cnd_runner::helper::process::NodeHelpers;
+use cnd_runner::helper::release::ReleaseRepairCommand;
 use cnd_runner::helper::startup::RunnerStartup;
 use cnd_runner::ports::proc::{DiskProcReader, ProcPortScanner};
 use cnd_runner::ports::reporter::{PortReporter, PortReports};
@@ -60,6 +61,7 @@ pub(crate) async fn run_once(
         node: helper.node.clone(),
         program: helper.program.clone(),
         environment: NodeHelpers::workspace_environment(&configuration),
+        repair: Arc::new(ReleaseRepairCommand::new(executable.clone())),
     });
     let clock = Arc::new(SystemClock);
     let store: Arc<dyn EventStore> = Arc::new(DurableStore::new(

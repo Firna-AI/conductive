@@ -76,6 +76,8 @@ pub trait UpdateEngine: Send + Sync {
     /// Activate the newest complete release or restore a failed start.
     /// First download again each missing part of the release that starts.
     async fn apply(&self) -> Result<()>;
+    /// Download again each missing part of the running release while its runner runs.
+    async fn repair(&self, running_version: &str) -> Result<()>;
     /// Confirm only the running release after its first valid Worker welcome.
     fn started(&self, running_version: &str) -> Result<()>;
 }

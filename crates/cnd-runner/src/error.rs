@@ -50,6 +50,14 @@ pub enum Error {
     /// The helper exited before a pending request completed.
     #[error("[cnd-runner/helper] The SDK helper process ended.")]
     HelperExited,
+    /// The files of the SDK helper are missing, also after a repair of the running release.
+    #[error(
+        "[cnd-runner/helper] The SDK helper is missing from this cloud computer. Use Restart in the workspace header to install it again."
+    )]
+    HelperMissing,
+    /// The privileged repair of the running release did not finish.
+    #[error("[cnd-runner/helper] The missing release parts could not be restored.")]
+    ReleaseRepair,
     /// The helper returned malformed framing or a missing model result.
     #[error("[cnd-runner/helper] The SDK helper returned an invalid response.")]
     HelperResponse,

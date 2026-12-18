@@ -15,6 +15,8 @@ mod support;
 mod tool_end_tests;
 
 mod helper_process_tests;
+mod helper_repair_tests;
+mod release_repairs;
 
 mod builders;
 mod memory;

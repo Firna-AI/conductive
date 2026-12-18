@@ -3,4 +3,5 @@
 pub mod boundary;
 pub mod driver;
 pub mod process;
+pub mod release;
 pub mod startup;

@@ -42,6 +42,8 @@ enum Operation {
     Apply,
     /// Confirm that the runner has started. Requires root.
     Started,
+    /// Restore the missing parts of this release while its runner runs. Requires root.
+    Repair,
     /// Print the parts embedded in this executable.
     Parts,
 }
@@ -79,6 +81,7 @@ pub(crate) async fn execute(args: UpdateArgs) -> Result<()> {
         }
         Operation::Apply => engine.apply().await.internal(),
         Operation::Started => engine.started(release::VERSION).internal(),
+        Operation::Repair => engine.repair(release::VERSION).await.internal(),
         Operation::Parts => Ok(()),
     }
 }

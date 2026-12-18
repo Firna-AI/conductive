@@ -124,8 +124,9 @@ pub(super) struct Helpers {
     pub start_gate: Arc<Gate>,
     pub opened: Notify,
 }
+#[async_trait]
 impl HelperFactory for Helpers {
-    fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
+    async fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>> {
         let mut processes = self.processes.lock().or(Err(Error::InvalidCommand))?;
         let process = Arc::new(Process {
             output,

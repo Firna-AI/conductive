@@ -123,6 +123,13 @@ Collection defers when a check holds the download lock.
 All update operations accept `--root PATH` and `--server URL`.
 The defaults are `/opt/conductive` and `https://runner.conductive.build`.
 Checks, apply, and confirmation run as root in an installed sandbox.
+`update repair` downloads again each missing part of this executable's
+release, with the repair of `update apply`. The runner calls it through
+`sudo -n` when an agent start finds its SDK helper files missing. It
+holds the apply lock, so it never runs at the same time as apply or as
+the collection of `update started`. When another process holds that
+lock, it fails, and the runner logs a warning.
+
 `update parts` prints this program's embedded parts as JSON.
 `update parts` fails for a release build whose list lacks Node, the SDK helper, or system files.
 Development builds keep their empty list. Older updaters use the new program's
@@ -255,7 +262,7 @@ The musl build needs a C compiler for musl. On Ubuntu, install the
 - [build.rs](build.rs) validates and embeds the release inputs.
 - [release.rs](src/release.rs) reads the embedded version and parts.
 - [update/engine.rs](src/update/engine.rs) owns download, activation, and fallback policy.
-- [update/repair.rs](src/update/repair.rs) downloads the missing parts of the release that apply starts.
+- [update/repair.rs](src/update/repair.rs) downloads the missing parts of the release that apply starts, or of the running release for `update repair`.
 - [update/presence.rs](src/update/presence.rs) says when an unpacked part counts as present.
 - [update/ports.rs](src/update/ports.rs) defines disk, process, and updater boundaries.
 - [update/disk.rs](src/update/disk.rs) stores complete versions and locks.

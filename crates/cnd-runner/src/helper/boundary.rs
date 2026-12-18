@@ -27,9 +27,10 @@ pub trait Helper: Send + Sync {
 
 /// Creates one helper per agent start. Opening registers output before start.
 #[cfg_attr(test, unimock::unimock(api = HelperFactoryMock))]
+#[async_trait]
 pub trait HelperFactory: Send + Sync {
     /// Start private pipes. No request content may enter diagnostics.
-    fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>>;
+    async fn open(&self, output: Arc<dyn HelperEvents>) -> Result<Arc<dyn Helper>>;
 }
 
 /// Process boundary used by the correlated JSON-line driver.
@@ -64,7 +65,16 @@ pub trait HelperEvents: Send + Sync {
 
 /// Opens private helper processes for agent starts and skill scans.
 #[cfg_attr(test, unimock::unimock(api = HelperPortsMock))]
+#[async_trait]
 pub trait HelperPorts: Send + Sync {
     /// Open a process with private stdin and stdout.
-    fn port(&self) -> Result<Arc<dyn HelperPort>>;
+    async fn port(&self) -> Result<Arc<dyn HelperPort>>;
+}
+
+/// Privileged restore of the running release, for helper files that a disk restore lost.
+#[cfg_attr(test, unimock::unimock(api = ReleaseRepairMock))]
+#[async_trait]
+pub trait ReleaseRepair: Send + Sync {
+    /// Download again each missing part of the running release.
+    async fn repair(&self) -> Result<()>;
 }

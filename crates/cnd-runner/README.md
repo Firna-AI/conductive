@@ -285,6 +285,11 @@ Its startup hook starts watches before the first connection attempt.
 Compose `AgentEngine` with `EngineDependencies` and the loaded state.
 Supply `CredentialFilter` to reports and `FilteredEmitter` around the saving
 emitter. Supply `NodeHelpers`, `GitTurnRepositories`, and `RunnerStartup`.
+Give `NodeHelpers` a `ReleaseRepairCommand` for the pinned executable.
+When the Node binary or the helper program is missing, a helper start runs
+`conductive update repair` once and then tries again. A start that still
+finds them missing fails with `Error::HelperMissing`, whose text tells the
+member to use Restart.
 `NodeHelpers::workspace_environment` gives each helper, and so each agent
 command, the folder and branch variables of the current round.
 Use the engine as the next handler of `ReportCommandHandler`.
@@ -374,6 +379,7 @@ and connection drops. It does not run the Worker.
 - [registry.rs](src/filter/registry.rs): keeps one canonical value per credential and resolves historical matches for retained suffixes.
 - [driver.rs](src/helper/driver.rs): `HelperConnection` correlates requests while agent events stream.
 - [process.rs](src/helper/process.rs): `NodeHelpers` owns private pipes and process-group cleanup.
+- [release.rs](src/helper/release.rs): `ReleaseRepairCommand` restores the parts of the running release through the updater.
 - [startup.rs](src/helper/startup.rs): `RunnerStartup` clears stale agent credentials before the first connection and confirms a welcome.
 - [service.rs](src/skills/service.rs): `SkillsCopy` owns the background copy schedule and current complete folder.
 - [disk.rs](src/skills/disk.rs): `DiskSkills` owns selection cleanup and atomic publication of Git snapshots.
