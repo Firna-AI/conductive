@@ -37,6 +37,8 @@ import { branchSendTo } from './newWorkspaceBranchScreens'
 import { repositoryMenu, waitingNotice } from './newWorkspaceRepositories'
 import { newWorkspaceStart } from '../entries/components/screens/newWorkspaceStart.mockup'
 import { defined, plainData } from '../defined'
+import { dictationPaths } from '../dictationPaths'
+import { dictationControl } from './dictationState'
 import type { NewWorkspaceState } from './newWorkspaceState'
 
 export {
@@ -140,6 +142,10 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
         ? undefined
         : created,
     sessionLogin: formLoginLabel(state),
+    dictation:
+      state.dictation === undefined
+        ? undefined
+        : dictationControl(state.dictation, dictationPaths.page),
   })
   return (
     <chatPane.Component

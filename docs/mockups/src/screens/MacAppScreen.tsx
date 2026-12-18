@@ -16,6 +16,7 @@ import type { MacAppState } from './macAppState'
 import { NewWorkspaceScreen, newWorkspaceForm } from './NewWorkspaceScreen'
 import { WaitlistScreen, type WaitlistState } from './WaitlistScreen'
 import { WorkspaceScreen } from './WorkspaceScreen'
+import { defined } from '../defined'
 import { readyWorkspace, type WorkspaceState } from './workspaceState'
 
 /** The chat behind a command: the request waits, or it ran. */
@@ -72,6 +73,8 @@ function pageFor(state: MacAppState): ReactNode {
             composer,
             palette: state.palette,
             sidebar: state.sidebar ?? 'shown',
+            // A Mokly part takes this state, and it refuses an undefined value.
+            ...defined({ dictation: state.dictation }),
           }}
           viewport="desktop"
         />

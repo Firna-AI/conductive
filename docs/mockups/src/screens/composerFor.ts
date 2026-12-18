@@ -28,8 +28,10 @@ import { wakeRunningConversations } from '../fixtures/wakeConversations'
 import { workspaceLinkDraft } from '../fixtures/workspaceLinkConversations'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
+import { dictationPaths } from '../dictationPaths'
 import { choiceOf } from './composerChoice'
 import { chipPointerOf } from './composerPointer'
+import { dictatedDraft, dictationControl } from './dictationState'
 import { mentionListFor } from './mentionComposer'
 import { loginOwnerOf, otherStarter, sessionLoginFor } from './sessionStarter'
 import { skillChipFor, skillListFor } from './skillComposer'
@@ -186,6 +188,8 @@ export function isRunning(state: WorkspaceState): boolean {
  *
  * The Capabilities icon beside the attach button opens what the agents of
  * the workspace can use. A phone holds both in the menu of one button.
+ * The pages of dictation draw Dictate before Send, its recording, its
+ * transcription, or the text that it put into the empty field.
  */
 export function composerFor(
   state: WorkspaceState,
@@ -210,6 +214,7 @@ export function composerFor(
   const mention = fresh ? undefined : mentionListFor(state)
   const skills = fresh ? undefined : skillListFor(state.composer)
   const chips = fresh ? undefined : chipDraft(state.composer)
+  const spoken = dictatedDraft(state.dictation, viewport)
   // After Add to chat, the field takes the focus on desktop only, so only
   // desktop draws the caret, after the chip and its space.
   const addedCaret =
@@ -228,6 +233,7 @@ export function composerFor(
   else if (mention) draft = mention.draft
   else if (skills) draft = skills.draft
   else if (chips) draft = chips
+  else if (spoken) draft = spoken.draft
   else if (!fresh && state.composer === 'draft') {
     draft = isNew(state) ? savedCartsDraft : followUpDraft
   }
@@ -270,9 +276,13 @@ export function composerFor(
       drop !== undefined &&
       state.composer === 'drop-over' &&
       viewport === 'desktop',
-    caret: drop?.caret ?? addedCaret,
+    caret: drop?.caret ?? addedCaret ?? spoken?.caret,
     ...chipPointerOf(state.composer, fresh),
     capabilities: workspaceCapabilities(state, viewport),
     menu: { open: state.composer === 'menu', to: paths.capabilitiesMenu },
+    dictation:
+      state.dictation === undefined
+        ? undefined
+        : dictationControl(state.dictation, dictationPaths.chat),
   }
 }

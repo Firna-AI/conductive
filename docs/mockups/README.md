@@ -66,7 +66,9 @@ of [the operator section](design-operator.md), of
 [secrets and Capabilities](design-secrets.md),
 [the links in text](design-links.md),
 [the Markdown of replies](design-markdown.md), and
-[the end of a turn](design-turn-ends.md).
+[the end of a turn](design-turn-ends.md). The page of
+[dictation](catalogue-dictation.md#dictate) gives Dictate in the bar of a
+composer.
 
 ## The catalogue
 
@@ -107,6 +109,9 @@ page gives the child pages of `app/workspace-menu`, `app/sub-workspaces`,
 and `app/merge-queue`. The
 [first build and waiting repositories](catalogue-org-builds.md) page gives
 the first build of a new org and the repositories that wait for a build.
+The [dictation](catalogue-dictation.md) page gives Dictate in the
+composers, the child pages of `app/composer/dictate`, the notice of the
+Mac app, and the flow `user-flows/dictate-a-message`.
 
 `app/attachments` shows each attached file as a chip at its place in the
 text of the message box. `app/attachments/drop` shows a drop of files into
@@ -163,7 +168,7 @@ as [`src/ui/components/chat/`](../../src/ui/components/chat/).
 | `src/components/`         | Layout and parts that only the mockups use, where `@firna/ui` has none |
 | `src/fixtures/`           | The sample orgs, members, workspaces, agents, chats, and files, and the drawn screenshots of the image files |
 | `src/render.tsx`          | The renderer: the Firna theme and the tokens of the colour scheme   |
-| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/restartPaths.ts` for Restart in the header state menu, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/skillPaths.ts` for the skill tab, and `src/storedPicturePaths.ts` for the stored pictures of chat pictures |
+| `src/paths.ts`            | The catalogue paths that screens link to, with `src/bannerPaths.ts` for the pull request bar, `src/branchPaths.ts` for a start from another branch, `src/servicePaths.ts` for the services of the Preview tool, `src/restartPaths.ts` for Restart in the header state menu, `src/queuePaths.ts` for the merge queue, `src/limitedListPaths.ts` for limited file lists, `src/skillPaths.ts` for the skill tab, `src/storedPicturePaths.ts` for the stored pictures of chat pictures, and `src/dictationPaths.ts` for dictation |
 | `src/defined.ts`, `src/instanceKey.ts` | Helpers for the wrappers of registered parts: props without undefined values, and instance names |
 | `../../src/ui/`           | The shared UI: the parts that the app uses too, with the screen styles and words, the design tokens in `design/`, the theme in `theme.ts`, the global stylesheet `render.css`, and Inter with its licence in `fonts/`. Its [README](../../src/ui/README.md) gives the folders |
 | `../../src/shared/brand.ts` | The name "Conductive", its domains, its repository, and DMG names |

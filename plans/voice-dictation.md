@@ -307,19 +307,32 @@ report is in `.context/voice-dictation/options-check-report.md`.
 These calls are mine, made on 11 December 2026 under the decision test.
 Each one follows from the answers above, or costs little to change later.
 The options check of the same day corrected some of them. Its report is in
-`.context/voice-dictation/options-check-report.md`.
+`.context/voice-dictation/options-check-report.md`. The mockups of
+Milestone 1 decided the place of Dictate on a phone on 18 December 2026,
+and the calls marked "Mockups, 18 December 2026" are mine from that work.
 
 - The button is named Dictate. Its tooltip and spoken name are "Dictate a
   message". The UI names no provider, as the
   [chat README](../src/chat/README.md) says for model text.
-- On a computer, Dictate sits just before Send. On a phone, it sits just
-  before Send when the bar of 320 px still shows the model and the login
-  label. The mockups decide. When it does not fit, Dictate takes the place
-  of Send while the draft is empty.
+- On a computer, Dictate sits just before Send, and in the New workspace
+  dialog just before Create. On a phone, Dictate takes the place of Send
+  while the draft has no text and no file. The mockups decided this on
+  18 December 2026: with Dictate just before Send, the bar of 320 px kept
+  only 53 to 83 px for the model picker beside a login label, so the model
+  did not show. A recording and its transcription keep that place until
+  the text goes in, and then Send shows. The keyboard of the phone can
+  still dictate into a draft with text.
 - A press starts a recording, and a second press stops it. While it
   records, the button shows Stop and the time, such as "0:12". A ×
   beside it, and Escape in the field, discard the recording. There is no
   push-to-talk and no keyboard shortcut in this change.
+- Mockups, 18 December 2026: Stop shows a filled square and the time in
+  rose, so it does not look like Stop of a turn. × stands just before
+  Stop, so Stop keeps the place of Dictate, and a second press at the same
+  place stops the recording. While a recording runs on a narrow phone, the
+  model picker gives way first, as the rule of the bar says. With a
+  running turn and a login label, it shows no name until the recording
+  ends.
 - Twenty seconds before the cap, the time shows the time that is left. At
   five minutes the page stops the recording and sends it. The page also
   stops and sends when the recording reaches the byte limit of the route,
@@ -330,12 +343,27 @@ The options check of the same day corrected some of them. Its report is in
   a chip, and the text is one step of undo. Dictated text never becomes an
   attached file, also past the 2,000 characters or 40 lines at which a
   paste does. The app never sends the message by itself.
+- Mockups, 18 December 2026: the tooltip and the spoken name of the
+  spinner say "Turning your speech into text", and a press does nothing.
+  When the text goes in, the field takes the focus on a computer, with the
+  caret after the text, as after Add to chat. A phone keeps its keyboard
+  closed.
 - Send waits while a recording runs or a transcription runs, as it waits
-  for uploads. The field stays editable.
+  for uploads. Create of the New workspace dialog waits in the same way.
+  The field stays editable.
 - A transcription with no text shows the notice "No speech was heard".
 - A failed transcription shows a notice with Try again. The tab keeps the
   recording in memory until Try again, a discard, a new recording, or the
   close of the tab. The app keeps no copy of the audio on the server.
+- Mockups, 18 December 2026: each notice of dictation stands over the
+  composer, as the notices of attached files do, until the next press of
+  Dictate, Try again, its ×, or a send. The notices of a failed
+  transcription and of another dictation that still runs offer Try again
+  and ×, which discards the kept recording. A send discards it too. The
+  titles are "The microphone is blocked", "The recording wasn't turned
+  into text", "No speech was heard", and "Another dictation is still being
+  turned into text". The body of no speech asks the member to check the
+  microphone.
 - A denied microphone shows a notice that says where to allow it: the site
   settings of the browser, or the Microphone list of Privacy & Security in
   System Settings on a Mac. In the Mac app, the notice also says that a
@@ -404,7 +432,12 @@ The options check of the same day corrected some of them. Its report is in
 - `worker/chat/transcription-model.ts` and
   `worker/app-api/transcriptions.ts`: the model call and the route.
 - `src/chat/dictation/`: the recorder hook and the client call.
-- `src/chat/components/DictateButton.tsx`: the button and its states.
+- `src/ui/components/chat/Dictate.tsx` and `dictationCopy.ts`: the shared
+  buttons of dictation, which are Dictate, Stop with the time, and ×, and
+  the words of the buttons and the notices. Milestone 1 added them, and
+  the mockups draw them too.
+- `src/chat/components/DictateButton.tsx`: Dictate in a composer, with its
+  states and notices, from the recorder hook and the shared buttons.
 - `FieldHandle.insertText` in
   `src/chat/components/chip-field/focus-plugins.tsx`.
 - `desktop/src/permissions.ts`, `desktop/entitlements.mac.plist`, and
@@ -419,31 +452,58 @@ Depends on: none
 Draw Dictate in the chat composer and in the New workspace composer, on a
 computer and on a phone, with each state of the design calls.
 
-- [ ] Add a Dictate button part beside the shared composer parts in
+- [x] Add a Dictate button part beside the shared composer parts in
       `src/ui/components/chat/`, after a check of `@firna/ui` and
       `src/ui/`, as the [UI README](../src/ui/README.md) says. The app
       uses it too, so it lives in `src/ui/`.
-- [ ] Add the page `app/composer/dictate`, with these screens on both
+- [x] Add the page `app/composer/dictate`, with these screens on both
       sizes:
-  - [ ] The bar with Dictate before Send, with an empty draft and with
+  - [x] The bar with Dictate before Send, with an empty draft and with
         text.
-  - [ ] A recording at 0:12, with Stop and ×.
-  - [ ] A recording 15 seconds before the cap.
-  - [ ] A transcription that runs, with Send off.
-  - [ ] The text in the field after Stop.
-  - [ ] The notices: a denied microphone in a browser and in the Mac app,
+  - [x] A recording at 0:12, with Stop and ×.
+  - [x] A recording 15 seconds before the cap.
+  - [x] A transcription that runs, with Send off.
+  - [x] The text in the field after Stop.
+  - [x] The notices: a denied microphone in a browser and in the Mac app,
         a failed transcription with Try again, and no speech heard.
-- [ ] Draw Dictate in the New workspace composer and in the New workspace
+- [x] Draw Dictate in the New workspace composer and in the New workspace
       dialog.
-- [ ] Draw the notice of a member whose other dictation still runs, by
+- [x] Draw the notice of a member whose other dictation still runs, by
       dictation decision 4 D, with Try again.
-- [ ] Add the user flow `user-flows/dictate-a-message`: Dictate, the
+- [x] Add the user flow `user-flows/dictate-a-message`: Dictate, the
       recording, the transcription, then the text in the field.
-- [ ] Update `docs/mockups/catalogue.md` for the new page and the flow.
-- [ ] Run `npm run mockups:check`. Smoke-test the changed pages on both
+- [x] Update `docs/mockups/catalogue.md` for the new page and the flow.
+- [x] Run `npm run mockups:check`. Smoke-test the changed pages on both
       sizes with `npm run mockups:serve`.
-- [ ] Update the design and the TODOs of this plan for each problem that
+- [x] Update the design and the TODOs of this plan for each problem that
       the mockups show.
+
+Result: on a phone, Dictate takes the place of Send while the draft is
+empty, as the design calls say. The phone measurements, the smoke-test
+screenshots, and the check logs are in `.context/voice-dictation/mockups/`.
+
+## Milestone 1a: Dictate in every composer mockup
+
+Tags: mockup
+
+Depends on: 1
+
+Milestone 1 drew Dictate only on the new dictation pages, so that no
+existing screen changed. The app shows Dictate in every composer where the
+browser can record. So every composer screen of the catalogue shows it
+too. My call, on 18 December 2026: the mockups are the visual spec, and a
+spec that differs from the product on about 250 screens misleads each
+later change.
+
+- [ ] Make Dictate the default of the composer state helpers in
+      `docs/mockups/src/screens/`, so that each composer screen shows it,
+      with the phone placement of Milestone 1.
+- [ ] Update the catalogue text that says the other pages leave Dictate
+      out.
+- [ ] Recapture each marketing picture that shows a composer, as the
+      mockups skill says.
+- [ ] Run `npm run mockups:check`. Smoke-test a sample of the changed
+      pages on both sizes.
 
 ## Milestone 2: Documentation and protocol
 
@@ -553,7 +613,7 @@ Let the Mac app's own page record audio, by dictation decision 2 B.
 
 Tags: ui
 
-Depends on: 1, 3, 4
+Depends on: 1, 1a, 3, 4
 
 Build Dictate in the chat composer and in both New workspace composers.
 
@@ -566,14 +626,20 @@ Build Dictate in the chat composer and in both New workspace composers.
       microphone at each end and at unmount.
 - [ ] Add the client call, with the errors of the route.
 - [ ] Add `DictateButton` with its states and notices, from the mockups.
+      It draws the shared buttons of `src/ui/components/chat/Dictate.tsx`
+      and the words of `dictationCopy.ts`, which Milestone 1 added.
 - [ ] Use it in `src/chat/components/Composer.tsx`,
       `src/shell/new-workspace/Composer.tsx`, and
       `src/shell/new-workspace/NewWorkspaceDialog.tsx`. Make Send wait
-      while a recording or a transcription runs.
+      while a recording or a transcription runs. On a phone, put Dictate in
+      the place of Send while the draft has no text and no file. In the
+      dialog, put Dictate just before Create.
 - [ ] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
       and × discard, the cap stops and sends, Send waits, Try again, a
       denied microphone, no speech, another dictation that still runs,
-      and no button without `MediaRecorder`. Run each new asynchronous test 10 times.
+      and no button without `MediaRecorder`. On a phone, Dictate takes the
+      place of Send only while the draft is empty. Run each new
+      asynchronous test 10 times.
 - [ ] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
       computer and at phone size. Test system dictation in the field by
       hand where the desktop allows it. Save screenshots under
@@ -581,7 +647,7 @@ Build Dictate in the chat composer and in both New workspace composers.
 
 ## Milestone 6: Verification, commit, review, and pull request
 
-Depends on: 1, 2, 3, 4, 5
+Depends on: 1, 1a, 2, 3, 4, 5
 
 - [ ] Run the targeted tests, the Rust checks if a Rust file changed, and
       the complete gate `npm run check`.

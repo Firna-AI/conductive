@@ -92,6 +92,13 @@ The parts and styles that the app shares live in
   `mac-app/capabilities` and `mac-app/new-workspace` draw them, and
   [secrets and Capabilities](catalogue-secrets.md) lists their child pages
   and variants. A browser shows no Mac access part.
+- Dictate records only on the own page of the Mac app, from dictation
+  decision 2 B, so no port preview or other frame can hear the member. The
+  first press of Dictate waits for the question of macOS. When macOS
+  blocks the microphone, the notice over the composer names the
+  Microphone list of Privacy & Security in System Settings, and says that
+  the change takes effect after the app restarts, as `mac-app/dictate`
+  shows. [Dictation](catalogue-dictation.md) gives the other states.
 - The web app shows a waiting request without the choices, because only
   the Mac app can allow a command on the Mac. Once answered, the command
   shows as a card at its place in the chat: denied, done with its output,

@@ -25,7 +25,7 @@ how a screen is built, and links to the other pages.
 | `app/account`       | General with the GitHub sign-in, the GitHub App, and the invite code, then Agents with the agent logins, own endpoints, and the lines of an org login, Preferences with the favourites, the model, its menu with Fast on, how New workspace opens, and the merge queue model with its menus and a failed save, Keyboard shortcuts in a browser, Stats with the person's own counts, the first run, the Connect forms with the ChatGPT sign-in of Codex, Codex on a ChatGPT plan and its sign-in that stopped working, a Codex API key that is not shared, and a share not saved |
 | `app/operator`      | The operator's Overview with the long runs of cloud computers, the Orgs, Users, Waitlist, Invite codes, Providers, and Settings tabs, the page of an org and of a user with Suspend, Lift, and Approve, the switch of the provider account of an org, the pause of sign-ups, the waitlist switch, and where an operator opens the section |
 | `app/banner`        | The pull request bar and Checks: no pull request, its other states, Merge, local work, the agent actions in the chat, Continue, and the merge queue |
-| `app/new-workspace` | An empty chat, the first build of a new org, a repository that waits for its build, its error, files on the first message, the Capabilities control, the model menu with Fast on and with All models open, the dialog, a start from another branch, a pasted workspace link, the start, a queued second message, the first turn, a failed start, Try again |
+| `app/new-workspace` | An empty chat, the first build of a new org, a repository that waits for its build, its error, files on the first message, the Capabilities control, the model menu with Fast on and with All models open, Dictate, the dialog, a start from another branch, a pasted workspace link, the start, a queued second message, the first turn, a failed start, Try again |
 | `app/automations` | The automations of the org, an automation with the Capabilities of its runs, its triggers, its runs, and a run workspace |
 | `app/org-settings`  | General with Delete org, the colour of the org in the rail, then Repositories and Cloud computer with the notice of a repository change, the first build of a new org, a build that waits for another update and a build that it stopped, Agents with the org logins, Skills with the skills repository, its rules file, trust switch, list, and notices, Secrets with Reveal for an admin and the view of a member, and Members |
 | `app/settings`      | The list of the tabs of Settings on a phone, in an Account group and an org group. A desktop opens Account › General in the Settings dialog |
@@ -37,7 +37,7 @@ how a screen is built, and links to the other pages.
 | `app/repository-change` | The repository menu of the header, the question before a change, the change that runs, a change that stopped, and the workspace after it |
 | `app/restart`       | The menu of the header state with one Restart, the question before Restart, also while an agent works, the start after Restart, a failed update check, a refused restart, and a failed restart |
 | `app/archive`       | An archived workspace with Restore, the toast after Archive, the Archived group, the restored workspace, an archive whose unresolved create request can still hold a cloud computer, an archive after the delete of its cloud computer, and a workspace that left the list after its 14 days |
-| `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, and the org login |
+| `app/composer`      | Two uploaded files in a sentence, then the picker, a missing agent, another member's login, a login that is not shared, the org login, and Dictate with its recording, its transcription, its text, and its notices |
 | `app/capabilities`  | The Capabilities control of a workspace in a browser, with the approvals of the open session and its values, no Mac access part, the menu of a phone, and the note of a change in the chat of a session |
 | `app/fast-mode`     | The Fast switch of the model menu on and off, with its key, the trigger with Fast, and a model without fast mode |
 | `app/model-favourites` | The model menu with five favourites, its All models submenu, a changed effort, a favourite that an own endpoint leaves out, no favourites, the favourites of a new account, and the Favourites section of Preferences with Add a favourite, no favourite, a hidden favourite, and a failed save |
@@ -50,13 +50,13 @@ how a screen is built, and links to the other pages.
 | `app/transcripts`   | Copy a transcript from the tab menu: the toast after a copy, a failed copy, and the menu of an archived workspace |
 | `app/tools`         | The terminal tabs and their states, a link in the terminal under the pointer and a size that another viewer set, then the Preview tool with its detected servers, the Preview tabs of the centre row, and its failed list repair, the services of the Preview tool with their states, menu, Stop, Restart, results, and log, and after a resume, and the hidden Desktop, kept for its return |
 | `app/panels`        | The right column, widened by the handle on its inner edge, and then hidden; the hidden sidebar, and its workspace list as a popover of the org tile |
-| `mac-app`           | The Mac app: its window, the waitlist, its device commands, the Capabilities of a workspace and of New workspace with the Mac access switch of this Mac, This Mac, Keyboard shortcuts, and the palette with keys |
-| `user-flows`        | Sign up, sign up during open sign-up, join with an invite link, create a workspace, create one in the dialog, reopen it, resume one with its programs, open one from the palette, send feedback, archive one from its row, open a removed workspace, create an org, switch the account of an org, run a Mac command, answer a secret request later, create an automation, link a workspace, open a session link, open a terminal link, merge and continue, mention a file, use a skill, open a file from an answer, explain chat text, drop a file, open a local server, stop a service, restart a service, read the log of a failed service, restart the cloud computer |
+| `mac-app`           | The Mac app: its window, the waitlist, its device commands, the Capabilities of a workspace and of New workspace with the Mac access switch of this Mac, a microphone that macOS blocks, This Mac, Keyboard shortcuts, and the palette with keys |
+| `user-flows`        | Sign up, sign up during open sign-up, join with an invite link, create a workspace, create one in the dialog, reopen it, resume one with its programs, open one from the palette, send feedback, archive one from its row, open a removed workspace, create an org, switch the account of an org, run a Mac command, answer a secret request later, create an automation, link a workspace, open a session link, open a terminal link, merge and continue, mention a file, use a skill, open a file from an answer, explain chat text, drop a file, dictate a message, open a local server, stop a service, restart a service, read the log of a failed service, restart the cloud computer |
 
 A folder page shows at most five screens, saved states included. A folder
 with child folders shows only its canonical screen, as `marketing`, `marketing/docs`, `app`,
 `app/sign-in`, `app/sign-in/get-started`, `app/sign-in/waitlist`, `app/sign-in/join`, `app/shell`, `app/workspace-menu`, `app/sub-workspaces`, `app/merge-queue`, `app/command-palette`, `app/command-palette/search`, `app/feedback`, `app/orgs`,
-`app/orgs/new`, `app/orgs/suspended`, `app/account`, `app/account/preferences`, `app/account/connect-codex`, `app/composer`, `app/new-workspace`,
+`app/orgs/new`, `app/orgs/suspended`, `app/account`, `app/account/preferences`, `app/account/connect-codex`, `app/composer`, `app/composer/dictate`, `app/new-workspace`,
 `app/new-workspace/dialog`, `app/new-workspace/start-branch`,
 `app/new-workspace/start-branch/missing`, `app/model-favourites`, `app/model-favourites/preferences`, `app/org-settings`,
 `app/org-settings/cloud-computer`, `app/org-settings/skills`, `app/org-settings/skills/rules-file`, `app/org-settings/agents`, `app/org-settings/secrets`, `app/secret-requests`, `app/secret-requests/temporary`, `app/secret-requests/late`, `app/capabilities`, `app/capabilities/changed`, `app/operator`, `app/operator/org`, `app/operator/user`, `app/operator/user/access`, `app/operator/codes`, `app/operator/providers`, `app/banner`, `app/banner/merge-queue`, `app/chat`, `app/chat/wakes`, `app/chat/tables`, `app/chat/explain`, `app/chat/explain/popover`, `app/restart`, `app/archive`, `app/workspace-links`, `app/automations`, `app/automations/automation`,
@@ -145,8 +145,9 @@ good build, with the notice and Create off. `section` shows the open menu of the
 the top right. The other child pages show files that upload, a
 drop of files on the whole dialog card, a draft with uploaded files and
 the notice of a missing agent login, a
-create request that failed, an org without chosen repositories, and a
-pasted workspace link as a chip. The dialog uses the file chips of
+create request that failed, an org without chosen repositories, a
+pasted workspace link as a chip, and Dictate before Create, as
+[dictation](catalogue-dictation.md) gives. The dialog uses the file chips of
 `app/new-workspace/files`. A phone always opens the page, so each phone
 view shows the New workspace page in the same state.
 `user-flows/create-workspace-dialog` goes from Preferences through the
@@ -171,7 +172,9 @@ other states are child pages: `picker` has the open model picker,
 "Cal's login" in a session of Cal, and `not-shared` the notice of a message
 that starts a new session, because Cal keeps his login for his own
 messages. `org-login` has a session on the org login of Acme, with its
-variants, as [org logins](catalogue-org-logins.md) gives.
+variants, as [org logins](catalogue-org-logins.md) gives. `dictate` has
+Dictate before Send, with its child pages, as
+[dictation](catalogue-dictation.md) gives.
 
 [Org logins](catalogue-org-logins.md) gives `app/org-settings/agents` and
 its child pages, and the states of the account, Get started, the composer,

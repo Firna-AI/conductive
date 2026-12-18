@@ -9,7 +9,8 @@ import { ScreenLink } from '../common/ScreenLink'
 import { iconButton } from '../../entries/components/common/actions.mockup'
 import { classes } from '../../../../../src/ui/components/common/classes'
 import { useTouch } from '../../../../../src/ui/components/common/touch'
-import { SendButton, StopButton } from './ComposerButtons'
+import { StopButton } from './ComposerButtons'
+import { ComposerEnd, type ComposerDictation } from './ComposerDictation'
 import { ComposerMenu, type ComposerMenuState } from './ComposerMenu'
 import type { MentionTree } from './FileMentionList'
 import { fileMentionList } from '../../entries/components/chat/FileMentionList.mockup'
@@ -131,6 +132,11 @@ export type ComposerState = {
    * Capabilities (secrets decision 16 G). A computer has no such menu.
    */
   menu?: ComposerMenuState
+  /**
+   * Dictate before Send, with its recording or its transcription, as
+   * `ComposerEnd` places it. Only the pages of dictation draw it.
+   */
+  dictation?: ComposerDictation
 }
 
 /**
@@ -160,7 +166,8 @@ function queryAfter(draft: string, mark: '@' | '/'): string {
  * chip, and the draft keeps the plain link. `@` opens the list of the
  * files and folders of the workspace above the box, and a pick puts a file
  * chip into the text. `/` opens the list of skills in the same place, and
- * a pick puts a skill chip into the text.
+ * a pick puts a skill chip into the text. On the pages of dictation,
+ * Dictate sits just before Send, as `ComposerEnd` says.
  */
 export function Composer(props: ComposerState & { lines?: number }) {
   const steers = props.running && props.startsSession !== true
@@ -255,13 +262,13 @@ export function Composer(props: ComposerState & { lines?: number }) {
             ) : null}
             <span className={styles.spacer} />
             {props.running ? <StopButton /> : null}
-            {props.sendTo && !off ? (
-              <ScreenLink asChild to={props.sendTo}>
-                <SendButton draft={props.draft} />
-              </ScreenLink>
-            ) : (
-              <SendButton blocked={off} draft={props.draft} />
-            )}
+            <ComposerEnd
+              dictation={props.dictation}
+              draft={props.draft}
+              empty={props.draft === '' && props.attachments.length === 0}
+              off={off}
+              sendTo={props.sendTo}
+            />
           </div>
         </div>
       </mentionAnchor.Component>

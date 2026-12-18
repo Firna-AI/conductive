@@ -1,0 +1,20 @@
+/* The tooltip of a button of dictation draws no box, so the bar keeps its layout. */
+.tip {
+  display: contents;
+}
+
+/*
+ * The mark of a recording on Stop: a filled square in the rose of the
+ * button, so Stop of a recording does not look like Stop of a turn.
+ */
+.stopIcon {
+  flex-shrink: 0;
+  color: var(--ui-rose);
+}
+
+/* Try again and × of a notice that keeps the recording, on one line. */
+.noticeActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

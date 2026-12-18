@@ -1,11 +1,12 @@
 import { favouriteListKeys } from '../fixtures/favourites'
 import { composerStates } from './chatStates'
+import { dictationProperty } from './dictationState'
 
 /**
  * The parts of the workspace state that draw the composer of the open
  * session: its state, the login that a message runs on, the model of the
- * next message, and the model menu of an open picker. `workspaceState.ts`
- * adds them to the state of the screen.
+ * next message, the model menu of an open picker, and dictation.
+ * `workspaceState.ts` adds them to the state of the screen.
  */
 export const composerStateProperties = {
   /** The composer, as `composerStates` says. */
@@ -32,6 +33,12 @@ export const composerStateProperties = {
   favourites: { enum: favouriteListKeys },
   /** The submenu of All models of an open model menu: closed or open. */
   allModels: { enum: ['closed', 'open'] },
+  /**
+   * Dictate before Send, as `dictationStates` says. Only the pages of
+   * dictation set it, so it is not required, and the composer of every
+   * other page draws no Dictate.
+   */
+  dictation: dictationProperty,
 } as const
 
 export const composerStateKeys = [

@@ -22,6 +22,8 @@ import { orgs, suspendedOrg } from '../fixtures/orgs'
 import type { Workspace } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import { plainData } from '../defined'
+import { DictationNotice } from './dictationNotice'
+import { isDictationProblem } from './dictationState'
 import { loginOwnerOf } from './sessionStarter'
 import { explainNotice } from './explainMarks'
 import type { WorkspaceState } from './workspaceState'
@@ -112,11 +114,15 @@ function folderNotice() {
  * available sees the notice that asks to connect. A viewer whose default
  * login is the org login sees no such notice (decision 4 of the org logins
  * plan). While text of the chat is selected, a phone shows Explain there
- * instead, as `explainNotice` says.
+ * instead, as `explainNotice` says. The pages of dictation show its notices,
+ * as `DictationNotice` says.
  */
 function composerNotice(state: WorkspaceState, workspace: Workspace) {
   const explain = explainNotice(state)
   if (explain) return explain
+  if (isDictationProblem(state.dictation)) {
+    return <DictationNotice problem={state.dictation} />
+  }
   if (state.composer === 'too-large' && state.tab !== 'new-session') {
     return tooLargeNotice()
   }

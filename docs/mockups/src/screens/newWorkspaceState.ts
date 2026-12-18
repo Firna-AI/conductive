@@ -1,5 +1,6 @@
 import type { SchemaProps } from '@mokly/mokly'
 import { firstBuildStates } from '../fixtures/computer'
+import { formDictationProperty } from './dictationState'
 import { branchRefusals } from './newWorkspaceBranches'
 import { newWorkspaceFormProperties } from './newWorkspaceParts'
 
@@ -47,6 +48,12 @@ export const newWorkspaceSchema = {
      * menu.
      */
     modelMenu: { enum: ['closed', 'open-fast', 'all-models'] },
+    /**
+     * Dictate before Send: at rest, or with a recording at 0:12. Only the
+     * pages of dictation set it, so the composer of every other page draws
+     * no Dictate.
+     */
+    dictation: formDictationProperty,
   },
 } as const
 

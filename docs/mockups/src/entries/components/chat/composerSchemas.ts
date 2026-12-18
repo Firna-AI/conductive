@@ -62,6 +62,41 @@ const composerMenuSchema = {
   },
 } as const
 
+/** A catalogue path that a press leads to. */
+const pathSchema = { type: 'string', minLength: 1 } as const
+
+/**
+ * Dictate before Send, as `ComposerDictation`: at rest, a recording with its
+ * time so far, or the recording that turns into text.
+ */
+export const dictationSchema = {
+  anyOf: [
+    {
+      type: 'object',
+      additionalProperties: false,
+      required: ['state'],
+      properties: { state: { const: 'idle' }, to: pathSchema },
+    },
+    {
+      type: 'object',
+      additionalProperties: false,
+      required: ['state', 'seconds'],
+      properties: {
+        state: { const: 'recording' },
+        seconds: { type: 'integer', minimum: 0 },
+        to: pathSchema,
+        discardTo: pathSchema,
+      },
+    },
+    {
+      type: 'object',
+      additionalProperties: false,
+      required: ['state'],
+      properties: { state: { const: 'transcribing' } },
+    },
+  ],
+} as const
+
 /** The state of a message box, with the fields of `ComposerState`. */
 export const composerStateProperties = {
   /** The model and the effort of the next message. */
@@ -115,6 +150,8 @@ export const composerStateProperties = {
   capabilities: capabilitiesSchema,
   /** The menu of the one button of a phone, with Attach files. */
   menu: composerMenuSchema,
+  /** Dictate before Send, with its recording or its transcription. */
+  dictation: dictationSchema,
 } as const
 
 /** The required fields of the state of a message box. */

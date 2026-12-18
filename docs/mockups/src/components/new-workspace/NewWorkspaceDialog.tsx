@@ -6,6 +6,10 @@ import {
   CapabilitiesButton,
   type CapabilitiesControl,
 } from '../capabilities/CapabilitiesButton'
+import {
+  DictationControl,
+  type ComposerDictation,
+} from '../chat/ComposerDictation'
 import { messageField } from '../../entries/components/chat/MessageField.mockup'
 import { modelPicker } from '../../entries/components/chat/ModelPicker.mockup'
 import type { SessionLogin } from '../../../../../src/ui/components/chat/SessionLogin'
@@ -169,6 +173,12 @@ export type NewWorkspaceDialogProps = {
    * it is open, above the icon (secrets decision 6).
    */
   capabilities?: CapabilitiesControl
+  /**
+   * Dictate just before Create, as in the bar of a composer. Create waits
+   * while its recording or its transcription runs. Only the pages of
+   * dictation draw it.
+   */
+  dictation?: ComposerDictation
 }
 
 /**
@@ -183,7 +193,8 @@ export type NewWorkspaceDialogProps = {
  * workspace of the org shows as a chip, as in the composer. The attach
  * button, the Capabilities icon, and the model picker sit at the bottom
  * left, with the label of the org login after the model picker when the
- * first message runs on it. Create sits at the bottom right. The attach
+ * first message runs on it. Create sits at the bottom right, and on the
+ * pages of dictation Dictate sits just before it. The attach
  * button puts each picked file at the caret. The whole card takes a drop
  * of files, and its full border shows the drop state while they hover over
  * it. A phone always opens the page instead. The files show the chips of
@@ -193,6 +204,8 @@ export type NewWorkspaceDialogProps = {
  */
 export function NewWorkspaceDialog(props: NewWorkspaceDialogProps) {
   const uploads = props.attachments.some((file) => file.state !== undefined)
+  const dictating =
+    props.dictation !== undefined && props.dictation.state !== 'idle'
   return (
     <div className={dialog.layer}>
       <div aria-hidden className={dialog.scrim} />
@@ -257,7 +270,10 @@ export function NewWorkspaceDialog(props: NewWorkspaceDialogProps) {
             />
           ) : null}
           <span className={styles.spacer} />
-          <CreateButton ready={props.ready && !uploads} />
+          {props.dictation ? (
+            <DictationControl dictation={props.dictation} />
+          ) : null}
+          <CreateButton ready={props.ready && !uploads && !dictating} />
         </div>
       </section>
     </div>

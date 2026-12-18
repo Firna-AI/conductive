@@ -9,6 +9,7 @@
     "extend",
     "capabilities",
     "new-workspace",
+    "dictate",
     "this-mac",
     "shortcuts",
     "command-palette"

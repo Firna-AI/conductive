@@ -1,6 +1,7 @@
 import type { SchemaProps, Viewport } from '@mokly/mokly'
 import { appFrame } from '../entries/components/layout/AppFrame.mockup'
-import { defined } from '../defined'
+import { defined, plainData } from '../defined'
+import { dictationPaths } from '../dictationPaths'
 import { newWorkspaceDialog } from '../entries/components/new-workspace/NewWorkspaceDialog.mockup'
 import { chooseRepositoriesNotice } from '../entries/components/new-workspace/notices.mockup'
 import { formWait } from '../../../../src/ui/components/new-workspace/waitingRepository'
@@ -32,6 +33,7 @@ import {
   waits,
 } from './newWorkspaceParts'
 import { branchControl, branchRefusal } from './newWorkspaceBranches'
+import { dictationControl, formDictationProperty } from './dictationState'
 import { repositoryMenu, waitingNotice } from './newWorkspaceRepositories'
 import { WorkspaceScreen } from './WorkspaceScreen'
 import { readyWorkspace, type WorkspaceState } from './workspaceState'
@@ -75,6 +77,8 @@ export const newWorkspaceDialogSchema = {
      * instead.
      */
     result: newWorkspaceSchema.properties.result,
+    /** Dictate before Create, as on the New workspace page. */
+    dictation: formDictationProperty,
   },
 } as const
 
@@ -219,6 +223,12 @@ export function NewWorkspaceDialogScreen(props: {
             })
           : undefined,
         caret: ownDraft ? undefined : draft.caret,
+        dictation:
+          state.dictation === undefined
+            ? undefined
+            : plainData(
+                dictationControl(state.dictation, dictationPaths.dialog),
+              ),
         login: formLoginLabel(state),
         notices: notices.length > 0 ? notices : undefined,
         repository: chosen ? page.repository.name : undefined,

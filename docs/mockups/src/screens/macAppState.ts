@@ -2,6 +2,7 @@ import type { SchemaProps } from '@mokly/mokly'
 import { shortcutSearches } from '../components/settings/shortcutSearch'
 import { keyChanges } from '../components/settings/ShortcutsSections'
 import { composerStateProperties } from './composerState'
+import { dictationProperty } from './dictationState'
 import { newWorkspaceFormProperties } from './newWorkspaceParts'
 
 /**
@@ -93,6 +94,12 @@ export const macAppSchema = {
      * Without it, the composer is empty.
      */
     composer: composerStateProperties.composer,
+    /**
+     * Dictate in the composer of a workspace page, as `dictationStates`
+     * says, such as the notice of a microphone that macOS blocks. Without
+     * it, the composer draws no Dictate.
+     */
+    dictation: dictationProperty,
     /**
      * The Capabilities control of New workspace, as the property of its
      * form says. Without it, the control is closed.

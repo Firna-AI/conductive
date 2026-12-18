@@ -10,7 +10,11 @@ import {
 import { repositories } from '../../../fixtures/repositories'
 import { sections } from '../../../fixtures/sections'
 import { withPanel } from '../chat/capabilitiesSlot'
-import { capabilitiesSchema, sessionLoginSchema } from '../chat/composerSchemas'
+import {
+  capabilitiesSchema,
+  dictationSchema,
+  sessionLoginSchema,
+} from '../chat/composerSchemas'
 import { menuSchema, type MenuEntryData } from '../common/menuEntries'
 import { agentChoiceSchema } from '../workspaces/workspaceSchemas'
 
@@ -95,6 +99,8 @@ export const newWorkspaceDialog = defineComponent({
       login: sessionLoginSchema,
       /** The Capabilities icon beside the attach button. */
       capabilities: capabilitiesSchema,
+      /** Dictate before Create, with its recording or its transcription. */
+      dictation: dictationSchema,
     },
   } as const,
   slots: ['notices', 'capabilitiesPanel', 'branch'],
@@ -114,6 +120,7 @@ export const newWorkspaceDialog = defineComponent({
       capabilities={withPanel(props.capabilities, props.capabilitiesPanel)}
       caret={props.caret}
       choice={props.choice}
+      dictation={props.dictation}
       drop={props.drop}
       login={props.login}
       notices={props.notices}
