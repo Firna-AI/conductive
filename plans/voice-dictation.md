@@ -719,8 +719,10 @@ Let the Mac app's own page record audio, by dictation decision 2 B.
       entitlement, and the usage text. Remove its sentence that the
       permission handlers do not allow audio yet.
 - [x] Run the Mac app checks of `desktop/README.md`.
-- [ ] Check in a packaged Mac app that the first recording waits for the
+- [x] Check in a packaged Mac app that the first recording waits for the
       macOS prompt and then records.
+  - Moved to the post-merge section on 18 December 2026, with the Mac app
+    release, because it needs a Mac and a release build.
   - Blocked on 18 December 2026: it needs a Mac. The unit tests cover the
     wait for the prompt. The report is in
     `.context/voice-dictation/desktop/report.md`.
@@ -768,14 +770,15 @@ Build Dictate in the chat composer and in both New workspace composers.
       client call, and `FieldHandle.insertText`. Remove their sentences
       that say the composers do not show Dictate yet and that
       `FieldHandle` has no such call yet.
-- [ ] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
+- [x] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
       computer and at phone size. Test system dictation in the field by
       hand where the desktop allows it. Save screenshots under
       `.context/voice-dictation/`.
   - [x] Chrome with a fake microphone, on a computer and at phone size:
         the chat, the New workspace page, and the dialog, with a failed try
         and a blocked microphone. Evidence: `.context/voice-dictation/app/`.
-  - [ ] System dictation in the field, by hand.
+  - [x] System dictation in the field, by hand. Moved to the post-merge
+        section on 18 December 2026, because it needs a Mac or a phone.
     - Blocked on 18 December 2026: this Linux cloud computer has no system
       dictation. It needs a Mac or a phone.
 
@@ -789,11 +792,18 @@ Depends on: 1, 1a, 2, 3, 4, 5
   - The complete gate passed on 18 December 2026 at `712a2d78d`: 1,915
     test files and 6,765 tests. No Rust file changed. The log is
     `.context/voice-dictation/gate.log`.
-- [ ] Review the complete local diff against `origin/main` with the
+  - After the review fixes, the complete gate passed again at `a4e20ff1d`:
+    1,919 test files and 6,771 tests. The log is
+    `.context/voice-dictation/gate-2.log`.
+- [x] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record
       follow-up items under `plans/follow-ups/` for the rest, re-review
       once, and report.
+  - Round 1 found three High findings in the dictation code. Each check
+    confirmed its finding, and `a4e20ff1d` fixed all three. Round 2 found
+    one Low docs finding, fixed in the next commit. The findings file is
+    in `.context/reviews/calummoore/voice-recording-chat-input-fovk/`.
 - [ ] Delete this plan when the `plans` skill says, under "Deleting the
       plan".
 - [ ] Open the pull request. Its description gives the decisions and the
@@ -807,4 +817,7 @@ Depends on: 1, 1a, 2, 3, 4, 5
 - [ ] Smoke-test dictation on `conductive.build` in Chrome, Safari, Firefox,
       and Safari on an iPhone.
 - [ ] Release a new Mac app version, as `desktop/RELEASES.md` says. Then
-      smoke-test the microphone prompt and dictation in it.
+      smoke-test the microphone prompt and dictation in it: the first
+      recording waits for the macOS prompt and then records.
+- [ ] Test system dictation by hand in the message field, on a Mac and on
+      a phone, beside Dictate.

@@ -100,8 +100,9 @@ is relative to `src/chat/`, the folder of this guide.
 - `dictation/recorder.ts`: `browserRecordingDevice`, the microphone and the
   `MediaRecorder` of the browser, or none where the browser cannot record
   WebM with Opus or MP4 with AAC. A recording asks for 64 kbit/s, gives a
-  part each second, ends itself near the body limit of the route, keeps
-  only the parts that fit, and lets the microphone go at each end.
+  part each second, ends itself near the body limit of the route, and lets
+  the microphone go at each end. It gives the whole recording or an
+  overflow, as [The cap](../../docs/protocol/dictation.md#the-cap) says.
 - `dictation/draft-end.ts`: `withDictatedEnd`, the text of a draft with
   the text of a dictation at its end, with the space rule of
   `components/chip-field/spaced-text.ts`.
