@@ -63,6 +63,7 @@ On the app hostname, the Worker serves these API routes:
 - `GET /api/orgs/<orgId>/workspaces/<workspaceId>/terminal/socket`, the legacy terminal socket.
 - Org secret settings, workspace capabilities, and secret request answers, through the [secrets backend](secrets/README.md).
 - The Mac device routes.
+- `POST /api/orgs/<orgId>/transcriptions`, raw audio to text through Workers AI, as [Dictation: the route](../docs/protocol/dictation-route.md) says.
 - `GET /api/feedback`, the reply address of feedback, and `POST /api/feedback`, the send of feedback, as [Feedback routes](app-api/feedback.md) says.
 - `GET /api/operator/overview`, the app-wide numbers for operators.
 - `GET` and `PUT /api/operator/providers`, configured accounts, org counts,

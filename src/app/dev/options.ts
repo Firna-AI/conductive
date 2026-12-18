@@ -150,6 +150,7 @@ export interface DevOptions {
   /** The first save of the skills repository fails. */
   skillsSaveFails: boolean
   feedback: (typeof FEEDBACK)[number]
+  transcriptionFails: boolean
   /** The run list of Review pull requests in place of its newest runs. */
   reviewRuns: (typeof REVIEW_RUNS)[number] | null
   /** The run whose workspace `checkout-autocomplete` is, or null. */
@@ -239,6 +240,7 @@ export function readDevOptions(search: string): DevOptions {
     shareSaveFails: params.get('shareSave') === 'fail',
     skillsSaveFails: params.get('skillsSave') === 'fail',
     feedback: pick(params, 'feedback', FEEDBACK) ?? 'ready',
+    transcriptionFails: params.get('transcription') === 'fail',
     reviewRuns: pick(params, 'runs', REVIEW_RUNS) ?? null,
     runWorkspace: pick(params, 'run', RUN_WORKSPACES) ?? null,
     waiting,

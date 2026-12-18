@@ -1,4 +1,8 @@
 import { ATTACHMENT_PART_BYTES } from '../../src/shared/messages'
+import {
+  TRANSCRIPTION_CONTENT_TYPES,
+  TRANSCRIPTION_MAX_BYTES,
+} from '../../src/shared/transcriptions'
 import { HttpError } from '../http'
 import { attachmentTooLarge } from '../chat/attachment-record'
 
@@ -9,6 +13,8 @@ const RAW_UPLOAD_ROUTES = [
     pattern:
       /^\/api\/orgs\/[^/]+\/attachments\/uploads\/(?<uploadId>[^/]+)\/parts\/(?<partNumber>[^/]+)$/,
     maxBytes: ATTACHMENT_PART_BYTES,
+    contentTypes: ['application/octet-stream'],
+    tooLarge: attachmentTooLarge,
   },
   {
     method: 'PUT',
@@ -16,16 +22,35 @@ const RAW_UPLOAD_ROUTES = [
     pattern:
       /^\/api\/orgs\/[^/]+\/workspaces\/(?<workspaceId>[^/]+)\/attachments\/uploads\/(?<uploadId>[^/]+)\/parts\/(?<partNumber>[^/]+)$/,
     maxBytes: ATTACHMENT_PART_BYTES,
+    contentTypes: ['application/octet-stream'],
+    tooLarge: attachmentTooLarge,
+  },
+  {
+    method: 'POST',
+    kind: 'transcription',
+    pattern: /^\/api\/orgs\/[^/]+\/transcriptions$/,
+    maxBytes: TRANSCRIPTION_MAX_BYTES,
+    contentTypes: TRANSCRIPTION_CONTENT_TYPES,
+    tooLarge: recordingTooLarge,
   },
 ] as const
 
-export type RawUploadRoute = {
-  kind: 'part'
-  workspaceIdSegment: string | null
+interface RawUploadPolicy {
   maxBytes: number
-  uploadIdSegment: string
-  partNumberSegment: string
+  contentTypes: readonly string[]
+  tooLarge: () => HttpError
 }
+
+export type RawUploadRoute = RawUploadPolicy &
+  (
+    | {
+        kind: 'part'
+        workspaceIdSegment: string | null
+        uploadIdSegment: string
+        partNumberSegment: string
+      }
+    | { kind: 'transcription' }
+  )
 
 /** The gate, entry budget, and feature dispatch use this same exact registry. */
 export function rawUploadRoute(
@@ -37,13 +62,17 @@ export function rawUploadRoute(
       request.method === route.method ? path.match(route.pattern) : null
     if (!match) continue
     const base = {
-      workspaceIdSegment: match.groups?.workspaceId ?? null,
       maxBytes: route.maxBytes,
+      contentTypes: route.contentTypes,
+      tooLarge: route.tooLarge,
     }
+    if (route.kind === 'transcription')
+      return { ...base, kind: 'transcription' }
     if (match.groups?.uploadId && match.groups.partNumber)
       return {
         ...base,
         kind: 'part',
+        workspaceIdSegment: match.groups?.workspaceId ?? null,
         uploadIdSegment: match.groups.uploadId,
         partNumberSegment: match.groups.partNumber,
       }
@@ -51,16 +80,38 @@ export function rawUploadRoute(
   return null
 }
 
-export function rawUploadLength(request: Request, maxBytes: number): number {
-  if (
-    request.headers.get('Content-Type')?.trim().toLowerCase() !==
-    'application/octet-stream'
+export function rawUploadHeaders(
+  request: Request,
+  route: RawUploadRoute,
+): number | undefined {
+  const value = request.headers.get('Content-Type')?.trim().toLowerCase()
+  const type = route.kind === 'part' ? value : value?.split(';')[0].trim()
+  if (!type || !route.contentTypes.includes(type))
+    throw route.kind === 'part'
+      ? new HttpError(
+          415,
+          'file_content_type_required',
+          'Send the file as application/octet-stream.',
+        )
+      : new HttpError(
+          415,
+          'recording_type_unsupported',
+          'The recording format is not supported. Record a new message.',
+        )
+  return route.kind === 'part'
+    ? rawUploadLength(request, route.maxBytes)
+    : undefined
+}
+
+function recordingTooLarge(): HttpError {
+  return new HttpError(
+    413,
+    'recording_too_large',
+    'The recording is too large. Record a shorter message.',
   )
-    throw new HttpError(
-      415,
-      'file_content_type_required',
-      'Send the file as application/octet-stream.',
-    )
+}
+
+function rawUploadLength(request: Request, maxBytes: number): number {
   const declared = request.headers.get('Content-Length')
   if (declared === null)
     throw new HttpError(

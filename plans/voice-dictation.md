@@ -595,33 +595,33 @@ development backend.
     limits of dictation decision 3.
   - When the model refuses a clip for its size, stop and add a decision.
     A lower bit rate or option B of dictation decision 3 can fix it.
-- [ ] Add `src/shared/transcriptions.ts`.
-- [ ] Add the transcription kind to the raw upload registry, with its
+- [x] Add `src/shared/transcriptions.ts`.
+- [x] Add the transcription kind to the raw upload registry, with its
       5 MB limit, its audio content types, and its errors. Make the gate,
       the entry budget, the dispatch, and the CORS headers of the Worker
       entry accept it.
-- [ ] Add the migration of `transcription_leases` under `migrations/`, as
+- [x] Add the migration of `transcription_leases` under `migrations/`, as
       [the migrations README](../migrations/README.md) says. Claim the row
       before the body read, and delete it at the end, by dictation
       decision 4 D.
   - The deletion of an account deletes its row, as for the feedback send
     records, by
     [The record of a running transcription](../docs/protocol/dictation-route.md#the-record-of-a-running-transcription).
-- [ ] Add `worker/chat/transcription-model.ts`, with the model call behind
+- [x] Add `worker/chat/transcription-model.ts`, with the model call behind
       a dependency, as `titleModelBinding` does.
-- [ ] Add the route in `worker/app-api/transcriptions.ts`, and register it
+- [x] Add the route in `worker/app-api/transcriptions.ts`, and register it
       in `worker/routes.ts`.
-- [ ] Add `CONDUCTIVE_TRANSCRIPTION_MODEL` to `wrangler.jsonc` and to the
+- [x] Add `CONDUCTIVE_TRANSCRIPTION_MODEL` to `wrangler.jsonc` and to the
       environment type in `worker/env.ts`.
-- [ ] Add Worker tests: a recording gives text, a member of another org
+- [x] Add Worker tests: a recording gives text, a member of another org
       gets 404, a suspended org refuses, an oversize body gets 413, a
       wrong content type gets 415, a missing model gets 503, a failed or
       late model call gets 502, a second request while one runs gets 429,
       an expired row counts as free, the row goes after a failure, and no
       log line holds the text.
-- [ ] Add the route to the development backend in `src/app/dev/`, with a
+- [x] Add the route to the development backend in `src/app/dev/`, with a
       fixed sentence and an option that fails the first try. Add its test.
-- [ ] Update the docs of the code that this milestone changes:
+- [x] Update the docs of the code that this milestone changes:
       `worker/http/README.md` and `worker/security/README.md` for the new
       raw kind, [The development fake](../src/app/dev-fake.md) for the
       fake route and its option, and Production values of

@@ -12,7 +12,7 @@ import { verify } from './crypto'
 import { DESKTOP_ORIGIN, DESKTOP_SESSION_COOKIE } from './desktop-contract'
 import { trustedOrigin } from './desktop-origin'
 import { isPreviewLaunchPath } from './preview-launch-path'
-import { rawUploadLength, rawUploadRoute } from '../http/raw-upload-routes'
+import { rawUploadHeaders, rawUploadRoute } from '../http/raw-upload-routes'
 
 export interface RequestContext {
   user: User
@@ -118,7 +118,7 @@ export async function gate(
     return {
       ...access,
       body: null,
-      rawUploadBytes: rawUploadLength(originalRequest, raw.maxBytes),
+      rawUploadBytes: rawUploadHeaders(originalRequest, raw),
     }
   const body = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
     ? null

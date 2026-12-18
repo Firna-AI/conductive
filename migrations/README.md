@@ -735,3 +735,12 @@ serves the org purge, and a partial index serves the sweep of writes that
 did not finish. The migration adds only this table, so the previous Worker
 keeps working. [Stored chat pictures](../worker/chat/pictures.md) owns
 these rows.
+
+## Transcription leases
+
+`202612181200_transcription_leases.sql` adds `transcription_leases`.
+Each user can hold one expiring row with a random token and no audio or text.
+The foreign key deletes the row with its user, as `feedback_sends` does.
+The migration changes no table or value that the previous Worker uses.
+[Dictation: the record](../docs/protocol/dictation-route.md#the-record-of-a-running-transcription)
+states what the row holds and when it goes.

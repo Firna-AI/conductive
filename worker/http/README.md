@@ -33,6 +33,7 @@ A raw upload route declares its limit in the [raw upload registry](#raw-upload-r
 For a matching raw route on the app host, the entry uses that route's `maxBytes`.
 A part PUT has a limit of 67,108,864 bytes.
 It gives 413 `attachment_too_large` on overflow.
+A transcription POST has a limit of 5,000,000 bytes and gives 413 `recording_too_large`.
 Beside that raw upload selection, `requestBodyEntry` selects `FEEDBACK_BODY_MAX_BYTES`, 10,000,000 bytes, for a `POST` to `FEEDBACK_PATH`, which is `/api/feedback`, on the app host.
 Both names come from [`src/shared/feedback.ts`](../../src/shared/feedback.ts).
 That JSON body keeps the 413 `body_too_large` error of the default.
@@ -66,7 +67,8 @@ The entry then returns the shared 413 error, including after an early upstream a
 | Input | HTTP status | Error code | Message |
 | --- | --- | --- | --- |
 | Body above its budget | 413 | `body_too_large` | The request is too large. Send less data. |
-| Body above the budget of a raw upload route | 413 | `attachment_too_large` | Each file can be up to 1 GB. |
+| Body above the budget of an attachment part | 413 | `attachment_too_large` | Each file can be up to 1 GB. |
+| Recording above its budget | 413 | `recording_too_large` | The recording is too large. Record a shorter message. |
 
 Tests call `requestBodyEntry`, also for a handler that `createApp` does not mount.
 They pass the machine origin in the environment, so the entry selects the raised budget.
@@ -74,10 +76,16 @@ They pass the machine origin in the environment, so the entry selects the raised
 ## Raw upload routes
 
 `raw-upload-routes.ts` holds the one registry of the raw upload routes.
-Each entry has a method, a path pattern, and `maxBytes`.
-The two entries are PUTs to `/api/orgs/{orgId}/attachments/uploads/{uploadId}/parts/{partNumber}` and `/api/orgs/{orgId}/workspaces/{workspaceId}/attachments/uploads/{uploadId}/parts/{partNumber}`.
+Each entry has a method, a path pattern, `maxBytes`, content types, and an overflow error.
+The two attachment entries are PUTs to `/api/orgs/{orgId}/attachments/uploads/{uploadId}/parts/{partNumber}` and `/api/orgs/{orgId}/workspaces/{workspaceId}/attachments/uploads/{uploadId}/parts/{partNumber}`.
 They use `ATTACHMENT_PART_BYTES`, 67,108,864 bytes, from the shared attachment contract.
 The JSON start and complete calls get no raw exception.
+The transcription entry is `POST /api/orgs/{orgId}/transcriptions`.
+It uses the byte limit and audio types of [`src/shared/transcriptions.ts`](../../src/shared/transcriptions.ts).
+It accepts `audio/webm` and `audio/mp4`, including codec parameters.
+It requires no `Content-Length` header. The entry counts the audio bytes.
+A missing or unsupported content type gives 415 `recording_type_unsupported`.
+The [transcription route](../../docs/protocol/dictation-route.md) states its access, errors, and model rules.
 
 `raw-upload-routes.ts` exports these functions:
 
@@ -86,17 +94,24 @@ rawUploadRoute(
   request: Pick<Request, 'url' | 'method'>,
 ): RawUploadRoute | null
 
-rawUploadLength(request: Request, maxBytes: number): number
+rawUploadHeaders(request: Request, route: RawUploadRoute): number | undefined
 ```
 
 `rawUploadRoute` matches the method and path, then returns the route policy or `null`.
-Its `kind` is `part`.
-It gives `workspaceIdSegment`, `maxBytes`, `uploadIdSegment`, and `partNumberSegment`.
+Its `kind` is `part` or `transcription`.
+Both kinds give `maxBytes`, `contentTypes`, and `tooLarge`.
+The part kind also gives `workspaceIdSegment`, `uploadIdSegment`, and `partNumberSegment`.
 The Worker entry, the [request gate](../security/README.md#json-request-bodies), and the feature dispatch use it.
 So a route gets the raw exception only with its own limit, and a route that a later change adds gets neither.
 
-`rawUploadLength` checks the headers of a raw request and returns its declared length.
+`rawUploadHeaders` checks the headers for the selected kind without reading the body.
+For a part, it checks the exact content type and returns the declared length.
+The private helper `rawUploadLength` owns its length checks.
 The gate puts that length in `RequestContext.rawUploadBytes`.
+For a transcription, it checks the audio content type and returns no length.
+The route claims its D1 lease before it reads the body.
+
+The attachment part kind keeps these header errors:
 
 | Input | HTTP status | Error code | Message |
 | --- | --- | --- | --- |
@@ -106,7 +121,7 @@ The gate puts that length in `RequestContext.rawUploadBytes`.
 | A `Content-Length` above `maxBytes` | 413 | `attachment_too_large` | Each file can be up to 1 GB. |
 
 The content type check removes surrounding spaces and converts the value to lowercase.
-It accepts no parameter, so `application/octet-stream; charset=binary` gets the 415 error.
+For an attachment part, it accepts no parameter, so `application/octet-stream; charset=binary` gets the 415 error.
 
 `fixed-upload-body.ts` exports `fixedUploadBody(request, sizeBytes)`.
 It pipes the body that the entry counted into a native `FixedLengthStream` of the declared length, because R2 needs a stream of known length.
@@ -206,7 +221,8 @@ Run `npm run test -- worker/files worker/sandbox worker/http/bounded-body.test.t
 - [request-body.test.ts](request-body.test.ts) checks the default limit, the raised webhook budget, overflow answers, and WebSocket upgrades.
 - [../model-gateway/upload.test.ts](../model-gateway/upload.test.ts) checks the gateway budget and an overflow after an early upstream answer.
 - [request-body.test-support.ts](request-body.test-support.ts) builds streamed requests that count pulls, bytes, and cancellations.
-- [raw-upload-routes.ts](raw-upload-routes.ts) holds the registry of raw upload routes and exports `rawUploadRoute` and `rawUploadLength`.
+- [raw-upload-routes.ts](raw-upload-routes.ts) holds the registry of raw upload routes and exports `rawUploadRoute` and `rawUploadHeaders`.
+- [../app-api/transcriptions-body.test.ts](../app-api/transcriptions-body.test.ts) checks the audio byte limit, desktop CORS, and lease release after overflow.
 - [fixed-upload-body.ts](fixed-upload-body.ts) exports `fixedUploadBody`, which gives R2 a stream of the declared length.
 - [raw-upload-body.test.ts](raw-upload-body.test.ts) checks the part limit at the entry, and the JSON limit of other methods and routes.
 - [../app-api/feedback-body.test.ts](../app-api/feedback-body.test.ts) checks the exact feedback budget, with and without `Content-Length`.

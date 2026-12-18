@@ -1,8 +1,9 @@
 # App API
 
 This folder holds the browser routes of the app shell, of the workspace
-lifecycle, and of feedback. `route` in [`routes.ts`](../routes.ts) tries them after the app
+lifecycle, of feedback, and of dictation. `route` in [`routes.ts`](../routes.ts) tries them after the app
 request gate, so each handler gets the parsed body and the signed-in user.
+The transcription route reads raw audio after it claims a per-user D1 lease.
 Each handler returns `null` for a path that it does not own. The
 [Worker routes](../README.md#routes) list every route of the Worker.
 
@@ -20,6 +21,7 @@ Each handler returns `null` for a path that it does not own. The
 | `archiveRoute` in [`archive.ts`](archive.ts) | `POST` of a workspace’s `archive` and `restore` |
 | `mergeQueueRoute` in [`merge-queue.ts`](merge-queue.ts) | `POST` and `DELETE` of a workspace's `merge-queue`. `PUT` of its `merge-queue/order`. `POST` of its `merge-queue/merge`. |
 | `chatLifecycleRoute` in [`lifecycle.ts`](lifecycle.ts) | `POST` of the workspace list, which creates a workspace. `GET` of a workspace, `POST` of its `resume` and `activity`, and image build, refresh, and log routes |
+| `transcriptionsRoute` in [`transcriptions.ts`](transcriptions.ts) | `POST /api/orgs/:orgId/transcriptions` turns raw audio into text. [Dictation: the route](../../docs/protocol/dictation-route.md) states its rules |
 | `feedbackRoute` in [`feedback.ts`](feedback.ts) | `GET` and `POST` of `/api/feedback`. [Feedback routes](feedback.md) gives their checks, their errors, and the email |
 | `secretsRoute` in [`secrets.ts`](secrets.ts) | `GET` and `POST /api/orgs/:orgId/secrets`, `PATCH` and `DELETE` of `/:secretId`, and `PUT` of `/:secretId/all-agents` |
 | `capabilitiesRoute` in [`capabilities.ts`](capabilities.ts) | `GET` and `PATCH /api/orgs/:orgId/workspaces/:workspaceId/capabilities` |
@@ -466,6 +468,10 @@ local D1, Durable Objects, and WebSockets, with fake Boat and GitHub.
 [App API tests](tests.md) lists the cases and their test helpers.
 
 ### Key code
+
+- [`transcriptions.ts`](transcriptions.ts): the raw audio route and lease lifetime.
+  [`transcription-lease-data.ts`](transcription-lease-data.ts) claims and releases the D1 row.
+  [`../chat/transcription-model.ts`](../chat/transcription-model.ts) makes one bounded Workers AI call.
 
 - [`secrets.ts`](secrets.ts) and [`capabilities.ts`](capabilities.ts): org
   secret settings and workspace capabilities, over the [secrets data](../secrets/README.md).

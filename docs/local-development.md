@@ -93,6 +93,11 @@ sandboxes.
 `https://api.conductive.build`, and `PREVIEW_DOMAIN` is `conductive.page`.
 It sets `CONDUCTIVE_TITLE_MODEL` for automatic workspace names, as
 [The title model](deployment.md#the-title-model) says.
+It sets `CONDUCTIVE_TRANSCRIPTION_MODEL` to
+`@cf/openai/whisper-large-v3-turbo` for dictation, as
+[The transcription model](deployment/models.md#the-transcription-model) says.
+Workers AI does not run locally. The development fake returns fixed text,
+and `?transcription=fail` fails the first try. Dictation fails in `npm run preview`.
 It also holds the model list, the app default, and the starting favourites
 in `CONDUCTIVE_MODELS`, `CONDUCTIVE_DEFAULT_CHOICE`, and
 `CONDUCTIVE_STARTING_FAVOURITES`. Edit these values in the repository.

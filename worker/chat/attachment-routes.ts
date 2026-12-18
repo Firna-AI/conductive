@@ -13,6 +13,6 @@ export async function attachmentRoute(
   const multipart = await attachmentMultipartRoute(request, env, now, newId)
   if (multipart) return multipart
   const route = rawUploadRoute(request)
-  if (!route) return null
+  if (route?.kind !== 'part') return null
   return attachmentPartRoute(request, env, route, now)
 }

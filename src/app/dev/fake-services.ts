@@ -27,6 +27,7 @@ import { buildRoutes } from './build-routes'
 import { seedCapabilityNotes } from './capability-note-seed'
 import { createRoutes } from './create-routes'
 import { feedbackRoutes } from './feedback-routes'
+import { transcriptionRoutes } from './transcription-routes'
 import { APP_VERSION } from '../version'
 import { operatorRoutes } from './operator-routes'
 import { readDevOptions } from './options'
@@ -107,6 +108,7 @@ export function createFakeServices(search: string): AppServices {
     ...sessionLoginRoutes(options.sessionLogin, server.fetch, state),
     ...waitlistRoutes(backend),
     ...feedbackRoutes(backend, options),
+    ...transcriptionRoutes(backend, options),
     ...accountRoutes(backend),
     devOrgOrderRoute(backend),
     ...orgRoutes(backend),

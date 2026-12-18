@@ -23,6 +23,7 @@ import { automationRunsRoute } from './automations/run-route'
 import { hasAppAccess } from './waitlist/data'
 import { waitlistRoute } from './waitlist/route'
 import { feedbackRoute } from './app-api/feedback'
+import { transcriptionsRoute } from './app-api/transcriptions'
 import { branchesRoute } from './app-api/branches'
 import { secretsRoute } from './app-api/secrets'
 import { capabilitiesRoute } from './app-api/capabilities'
@@ -57,6 +58,13 @@ export async function route(
   if (codexDevice) return codexDevice
   const feedback = await feedbackRoute(request, env, context, dependencies)
   if (feedback) return feedback
+  const transcription = await transcriptionsRoute(
+    request,
+    env,
+    context,
+    dependencies,
+  )
+  if (transcription) return transcription
   const waitlist = await waitlistRoute(request, env, context, dependencies)
   if (waitlist) return waitlist
   const operator = await handleOperatorRequest(

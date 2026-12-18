@@ -394,6 +394,13 @@ person that were not skipped, by the rules of the Worker. Its reply keeps
 the removed workspaces in `archived` and counts them again in `removed`,
 as the Worker does. So Cal's tab shows Postcode lookup in its Removed row.
 
+The dictation route `POST /api/orgs/{orgId}/transcriptions` answers raw audio
+with the fixed sentence "Please add a search field to the workspace list."
+It uses `dev/transcription-routes.ts` and makes no model call.
+With `?transcription=fail`, the first try gets 502 `transcription_failed`.
+The next try succeeds. Reload the page to reset this failure.
+[Dictation: the route](../../docs/protocol/dictation-route.md) states the production rules.
+
 ## Dev preview query options
 
 The preview state of the dev fake, from the query string of the page,

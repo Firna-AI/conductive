@@ -106,6 +106,12 @@ function warningFields(warning: WorkerWarning) {
         phase: warning.phase,
         error: errorFields(warning.error),
       }
+    case 'transcription_request_failed':
+      return {
+        kind: warning.kind,
+        message: 'The transcription request failed.',
+        error: errorFields(warning.error),
+      }
     case 'workspace_title_request_failed':
       return {
         kind: warning.kind,

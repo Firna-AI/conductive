@@ -2,6 +2,7 @@ import type { InvitationMailer } from './invitation-mailer'
 import type { ProviderAccountEnvironment } from './sandbox/accounts'
 import type { ConnectionScheduler } from './security/connection-access'
 import type { Workspace } from './workspace'
+import type { TranscriptionModelCall } from './chat/transcription-model'
 
 export interface AppEnv extends ProviderAccountEnvironment {
   DB: D1Database
@@ -15,6 +16,7 @@ export interface AppEnv extends ProviderAccountEnvironment {
   WORKSPACES?: DurableObjectNamespace<Workspace>
   AI?: Ai
   CONDUCTIVE_TITLE_MODEL?: string
+  CONDUCTIVE_TRANSCRIPTION_MODEL?: string
   CONDUCTIVE_MODELS?: string
   CONDUCTIVE_DEFAULT_CHOICE?: string
   CONDUCTIVE_STARTING_FAVOURITES?: string
@@ -47,6 +49,7 @@ export interface AppDependencies {
   fetch: HttpFetch
   now: () => number
   randomToken: () => string
+  transcriptionModel?: TranscriptionModelCall
   invitationMailer?: InvitationMailer
   scheduleGatewayCheck?: ConnectionScheduler
 }

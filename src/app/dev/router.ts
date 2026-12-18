@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from '../../shared/api'
+import { transcriptionContentType } from '../../shared/transcriptions'
 import { FAKE_ORIGIN } from '../../test-support/fixtures/core'
 import type { FetchLike } from '../api/client'
 import { count, items, ParseError, text, type JsonObject } from '../api/parse'
@@ -31,7 +32,7 @@ interface RouteRequest {
   query: URLSearchParams
   /**
    * The JSON body, or `null` when the request has none. The raw body of a
-   * part of an uploaded file is its bytes.
+   * part of an uploaded file or a recording is its bytes.
    */
   body: unknown
 }
@@ -135,7 +136,10 @@ export function match(
 }
 
 async function readBody(request: Request): Promise<unknown> {
-  if (request.headers.get('Content-Type') === 'application/octet-stream') {
+  if (
+    request.headers.get('Content-Type') === 'application/octet-stream' ||
+    transcriptionContentType(request.headers.get('Content-Type'))
+  ) {
     return request.arrayBuffer()
   }
   const body = await request.text()

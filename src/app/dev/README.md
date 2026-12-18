@@ -17,3 +17,7 @@ The Orgs search finds each sample cloud computer ID.
 The fake org detail sets `switchAvailable: true`. Switch account stays
 available locally while production admission is off. `?operator=1&switches=1`
 shows the full sample switch flow.
+
+`transcription-routes.ts` answers raw recordings with fixed text.
+`?transcription=fail` fails the first try and lets the next try succeed.
+The fake calls no speech model. The shared router reads its audio as bytes.

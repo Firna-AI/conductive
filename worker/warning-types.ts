@@ -114,7 +114,10 @@ export type WorkerWarning =
       phase: 'move' | 'publish'
     }
   | {
-      kind: 'workspace_title_request_failed' | 'workspace_title_save_failed'
+      kind:
+        | 'workspace_title_request_failed'
+        | 'workspace_title_save_failed'
+        | 'transcription_request_failed'
       error: ErrorSummary
     }
   | {

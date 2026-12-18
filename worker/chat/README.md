@@ -375,6 +375,11 @@ tests through the production Worker entry.
 
 ## Key code
 
+- [`transcription-model.ts`](transcription-model.ts) calls Workers AI through an injected model function.
+  It returns text only and logs only safe error summaries.
+  The [app-level route](../app-api/transcriptions.ts) keeps no recording or text.
+  [Dictation: the route](../../docs/protocol/dictation-route.md) states its requirements.
+
 [Chat backend key code](key-code.md) names the files, the types, and the
 functions of the chat backend that a reader opens first.
 

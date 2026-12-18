@@ -11,7 +11,6 @@ import { errorResponse, HttpError, privateResponse } from '../http'
 import { gatewayPath } from '../model-gateway/paths'
 import { desktopCors } from '../security/desktop-origin'
 import { rawUploadRoute } from './raw-upload-routes'
-import { attachmentTooLarge } from '../chat/attachment-record'
 
 function requestBodyBudget(request: Request, machineOrigin?: string): number {
   const url = new URL(request.url)
@@ -133,13 +132,17 @@ export function requestBodyEntry(
             ? FEEDBACK_BODY_MAX_BYTES
             : requestBodyBudget(request, env?.MACHINE_ORIGIN),
         (bounded) => handle(bounded, env, context),
-        raw ? attachmentTooLarge : oversizedRequest,
+        raw ? raw.tooLarge : oversizedRequest,
       )
     } catch (error) {
       const response = privateResponse(errorResponse(error, request))
       return env &&
         error instanceof HttpError &&
-        ['body_too_large', 'attachment_too_large'].includes(error.code) &&
+        [
+          'body_too_large',
+          'attachment_too_large',
+          'recording_too_large',
+        ].includes(error.code) &&
         hostSurface(request, env) === 'app' &&
         new URL(request.url).pathname.startsWith('/api/')
         ? desktopCors(request, response)
