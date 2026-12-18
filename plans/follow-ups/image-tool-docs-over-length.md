@@ -1,4 +1,4 @@
-# Three docs pass their length target
+# Two docs pass their length target
 
 - **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
@@ -8,7 +8,7 @@
 
 - **Terms:**
   - **Protocol doc:** a doc under `docs/protocol/` that holds the requirements and the decisions in force for one area.
-  - **Protocol docs index:** `docs/architecture/protocol-docs.md` and its child pages `protocol-docs-chat.md` and `protocol-docs-workspaces.md`. They list each protocol doc and its linked pages.
+  - **Protocol docs index:** `docs/architecture/protocol-docs.md` and its child pages `protocol-docs-chat.md`, `protocol-docs-workspaces.md`, and `protocol-docs-app.md`. They list each protocol doc and its linked pages.
   - **Stub section:** a short section that keeps the heading of a moved section and links to its new page. Each old link to that heading then still works.
 - **Background:**
   - The `documentation` skill says: "Keep each doc short, about 250 lines. When you touch a doc that passes the target, split it into linked pages in the same change." Architecture docs have the same target.
@@ -22,18 +22,19 @@
     - It moved "What a sandbox holds" of `isolation.md` to `docs/protocol/what-a-sandbox-holds.md`, with a stub section. `isolation.md` then had 252 lines, at the merge commit `aaba198eb`.
     - It moved "Sandbox providers" of `components.md` to `docs/architecture/sandbox-providers.md`, with a stub section. `components.md` then had 232 lines, so it no longer passed the target. The stored chat pictures branch later grew it to 240 lines, still under the target.
     - It grew `docs/architecture/protocol-docs.md` to 285 lines. `model-gateway-requests.md` still has 258 lines, and `image-calls.md` has 262.
-  - On 2026-12-11, the branch `calummoore/store-chat-images-locally-muem`, which keeps stored chat pictures, split `isolation.md` once more, so that doc needs no part of this item now. It moved "What the workspace tools reach" of `isolation.md` to `docs/protocol/workspace-tool-reach.md`, with a stub section. `isolation.md` now has 220 lines, so it no longer passes the target. The same branch added one entry to `docs/architecture/protocol-docs.md`, which now has 288 lines.
+  - On 2026-12-11, the branch `calummoore/store-chat-images-locally-muem`, which keeps stored chat pictures, split `isolation.md` once more, so that doc needs no part of this item now. It moved "What the workspace tools reach" of `isolation.md` to `docs/protocol/workspace-tool-reach.md`, with a stub section. `isolation.md` now has 220 lines, so it no longer passes the target. The same branch added one entry to `docs/architecture/protocol-docs.md`, which then had 288 lines.
   - In `model-gateway-requests.md`, "Own endpoints" has 38 lines, and five files link to it. "Streams" has 68 lines, and five other files link to it. The doc itself links once to each of the two sections.
+  - On 2026-12-18, branch `calummoore/switch-shared-rust-agent-runner-firna-ai-o5hj` moved the app-wide entries of `protocol-docs.md` to `docs/architecture/protocol-docs-app.md`, and the entry "Agents and sessions" to `protocol-docs-chat.md`. `protocol-docs.md` then has 252 lines, about the target, so it needs no further split for now.
   - In `protocol-docs.md`, the entry "Access and security" and its child entries run from line 17 to line 78, 62 lines. The entries "Workspaces and sandboxes" and "Chat and events" already moved their child entries to the child pages.
   - In `image-calls.md`, "Inputs and limits" runs from line 81 to line 106, 26 lines. "The model" has 23 lines, and "The upstream" has 6.
   - The image call branch also grew `docs/protocol/agent-tools.md` and `docs/protocol/tokens-and-secrets.md`. Other items hold those two docs, as **Related** says.
-- **Problem:** Three docs still pass the length target: `model-gateway-requests.md`, `protocol-docs.md`, and `image-calls.md`.
+- **Problem:** Two docs still pass the length target: `model-gateway-requests.md` and `image-calls.md`. `protocol-docs.md` has 252 lines, about the target.
 - **Impact if no action:** Readers must scan long docs to find one rule. Each later change to these docs meets the split rule again.
-- **Root question:** How do these three docs get back to about 250 lines without a change of any requirement?
+- **Root question:** How do these docs get back to about 250 lines without a change of any requirement?
 - **Options:**
   - **A.** Move one cohesive part of each doc to a new linked page, and keep a stub section at each old heading. Measure each doc again first, because other changes move the counts.
     - `model-gateway-requests.md`: "Own endpoints", to a page such as `docs/protocol/model-gateway-own-endpoints.md`. The doc then has about 225 lines.
-    - `protocol-docs.md`: the child entries of "Access and security", to a child page such as `docs/architecture/protocol-docs-access.md`. The index then has about 230 lines.
+    - `protocol-docs.md`, only when it passes the target again: the child entries of "Access and security", to a child page such as `docs/architecture/protocol-docs-access.md`.
     - `image-calls.md`: "Inputs and limits", to a page such as `docs/protocol/image-call-inputs.md`, if the doc still passes the target.
     - Give each new protocol page the opening paragraph of a protocol doc, with a link to its parent doc. Add it to the protocol docs index under its parent. Update the topic list in the opening paragraph of each split doc.
     - Check each relative link of each changed file, because no command checks the links in Markdown.

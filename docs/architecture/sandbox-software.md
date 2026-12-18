@@ -1,5 +1,7 @@
 # Sandbox software
 
+Status: the shared runner in the program `conductive` is not built yet. [Milestone 10](../../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) replaces the SDK helper with the release part of the agent programs.
+
 This page describes the app's own software in each sandbox: its programs
 and parts, its releases and updates, its message types, the services that
 it runs, and the software image. It uses the terms of the
@@ -19,28 +21,29 @@ The sandbox software includes these programs:
 
 - `conductive`, one Rust program. Its subcommands run the agent runner,
   the preview relay, the agent tools, the git credential helper, the
-  updater, and the helper of each service. The runner runs as an always-on
-  service. The relay listens on a private port. The runner also holds the
+  updater, and the helper of each service. The runner runs the shared
+  runner of `Firna-AI/agent-runner`, as
+  [Agent runner: the shared runner](../protocol/shared-runner.md) says. It
+  runs as an always-on service. The relay listens on a private port. The runner also holds the
   file server, which listens only on a loopback port. At a memory resume,
   the Worker runs one more subcommand. It makes the running runner read its
   settings again in place, through a local socket that only the sandbox
   user and root can open, as
   [A memory resume](../protocol/startup-script-and-env-vars.md#a-memory-resume)
   says.
-- The SDK helper, a Node program. It runs the Claude Agent SDK and the
-  Codex SDK for the runner, because these SDKs exist only in TypeScript
-  and Python. The runner starts it as a child process. The two programs
-  exchange JSON lines.
+- The agent programs `claude` and `codex`. The runner starts one agent
+  process for each turn, with no Node helper between them, as
+  [Agents](../protocol/agents-and-sessions.md#agents) says.
 - The terminal bridge, a Node program. Each terminal connection runs it
   between ttyd and tmux. It sends the raw shell output to the browser, so
   the browser can keep and select the output history.
 
 Reason: one program then holds one update path for each part. The preview
-relay and the git credential helper need no npm package. The SDK helper
-and the terminal bridge share the release's private Node. Rust only later,
-a Rust installer only, and a Rust installer with only the workspace CLI were rejected. A runner with no Node
-was left out, because the stream protocol of the `claude` program is not a
-published stable API.
+relay and the git credential helper need no npm package. The terminal
+bridge uses the release's private Node. Rust only later,
+a Rust installer only, and a Rust installer with only the workspace CLI were rejected. The stream protocol of the `claude` program is not a
+published stable API, so each release names the versions of the agent
+programs that it supports.
 
 The agent tools are an MCP server and a CLI. They manage the workspaces,
 the sessions, the sections, and the port previews of the org. They also
@@ -54,8 +57,7 @@ operation.
 
 The program also installs the other parts of the software:
 
-- the SDK helper, with its private Node, its packages, and the agent
-  programs
+- the private Node, and the agent programs `claude` and `codex`
 - the units of the runner and the preview relay
 - the scripts, bridge, and units of the terminal service, on a private port
 - the wrapper of the GitHub CLI, and the Git setting of the credential
@@ -107,10 +109,13 @@ says.
 
 ## Message types
 
-Rust owns the messages between the runner, the SDK helper, the agent
-tools, and the Worker (sandbox software decision 8). The TypeScript code
-of the Worker and the apps uses the types that `ts-rs` generates from the
-Rust types. Reason: one source then defines each message for both
+Rust owns the messages between the runner, the agent tools, and the
+Worker (sandbox software decision 8). The crate `runner-protocol` of
+`Firna-AI/agent-runner` owns the messages of the shared protocol.
+Conductive's own crate keeps the messages of runner protocol version 2,
+for older runners, and the Device types of the Mac app. The TypeScript
+code of the Worker and the apps uses the types that `ts-rs` generates
+from the Rust types. Reason: one source then defines each message for both
 languages. Hand-written Rust copies, TypeScript or runtime schemas as the
 source, and a separate source for each boundary were rejected.
 
@@ -126,24 +131,23 @@ image of that account, and installs this software.
 
 ## Agents and ports
 
-The SDK helper runs Claude through the Claude Agent SDK, with the agent
-program that the SDK bundles at its own version. A pinned version guards
-against a change in how the agent program reads its credential and its
-model address. It runs Codex through the Codex SDK or the Codex App Server
-(decision 36).
+The runner starts Claude as the `claude` program and Codex as
+`codex app-server`, from the release part of the agent programs. The
+supported versions guard against a change in how an agent program reads
+its credential and its model address.
 
 The Rust runner owns the public org skills copy and its five-minute
 background checks. It removes escaping and dangling links before it
 publishes complete commit folders outside the workspace repository.
-Each SDK helper leases its captured folder. The background job reclaims
-retired folders after their last helper closes. Its startup sweep removes
+Each agent process leases its captured folder. The background job
+reclaims retired folders after their last agent process closes. Its startup sweep removes
 crash leftovers and prunes unreachable Git objects.
-The helper uses the shared folder rule and each agent's displayed names.
+The runner uses the shared folder rule and each agent's displayed names.
 It exports a safe view without executable metadata. The view keeps inline
 shell commands inert, except in Claude's view of a trusted repository.
 The Worker gives the runner the configured and trusted repository names at
-each start and resume. The runner passes both to each helper start. For an
-untrusted repository, the helper also turns on Claude's own inline shell
+each start and resume. The runner applies both at each agent start. For an
+untrusted repository, the runner also turns on Claude's own inline shell
 restriction for the whole session. Claude gets links in an additional
 directory. Codex gets extra skill roots.
 [Org skills](../protocol/org-skills.md) states what loads and when a

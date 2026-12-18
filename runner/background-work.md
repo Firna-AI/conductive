@@ -1,5 +1,7 @@
 # Agent runner: background work
 
+Status: the shared runner replaces the SDK helper code that keeps a Claude turn open on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 This page belongs to the [agent runner](README.md). It says how the runner
 keeps a Claude turn open while the background work of its agent runs. It
 also gives the note at the end of a reply, the time limit, the end reason,

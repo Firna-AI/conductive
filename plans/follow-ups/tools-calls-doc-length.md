@@ -22,6 +22,6 @@
   - **B.** Move each call group to its own page, and keep `tools/calls.md` as an index. More files, and each link changes. Effort: Medium.
 - **Left out:** Shortening the text in place is left out, because the rules forbid compacting text to meet a limit.
 - **Wider fix:** None. A length check for Markdown would be a new gate, which needs the user.
-- **Previous examples:** `plans/follow-ups/split-agent-runner-and-secrets-docs.md` holds the same kind of split for two docs.
+- **Previous examples:** `plans/follow-ups/split-agent-runner-and-secrets-docs.md` holds the same kind of split for `docs/protocol/tokens-and-secrets.md`.
 - **Recommendation:** A. It brings the page under 300 lines with the fewest moved links.
 - **Action:** fix after merge, apply A, because the split changes no call and serves no requirement of the image call.

@@ -1,5 +1,7 @@
 # Model gateway
 
+Status: the gateway address in each turn of the route `/v1/agent-runner` is not built yet. [Milestone 9](../../plans/shared-agent-runner.md#milestone-9-worker-turns-events-and-commands) builds it.
+
 This doc holds the requirements and the decisions in force for the model
 gateway. The gateway keeps the agent logins out of the sandbox. It adds
 the login of a turn to each model request of the agents, and sends the
@@ -132,44 +134,8 @@ through a slow turn check. Its pull request keeps these records.
 - For an OpenAI API key or a Codex own endpoint, Codex gets the gateway address in its settings,
   and the turn token in its login request. Neither is in its environment.
 - For a ChatGPT sign-in, Codex runs its own ChatGPT mode through the
-  gateway (decisions 173 and 175).
-- Each session has its own Codex login file. It holds the turn token in
-  place of the access token, a placeholder refresh token, and public
-  account claims. It holds no real sign-in token.
-- Only the sandbox user can read the file. The runner removes it after
-  the agent exits, including after Stop or a failed start.
-- Neither the turn token nor the gateway address is in the environment
-  of Codex or its helpers. The gateway address is in its settings.
-- Only the Worker renews the real sign-in. It saves each rotated refresh
-  token before using the new access token. Each login has one renewal at a time.
-- A renewal and its credential writes continue after the initiating request ends,
-  within the Worker's background-task limit.
-  Uploads and model answers keep their own request lifetime.
-- After an OpenAI 401, a turn can claim one renewal for all its requests.
-  The app saves the claim before renewal. Concurrent calls and resends
-  share that claim, including after a restart.
-- Concurrent 401s for one access token share the turn's claimed renewal.
-  A request can use the newer login when that renewal finishes.
-  It starts no further renewal.
-- A request waits at most 5 seconds for that renewal. If renewal still
-  runs, the request gets HTTP 502 with no saved cause.
-- A body-less metadata request can replay once after renewal.
-- Each `POST /backend-api/codex/responses` upload goes to OpenAI once.
-  After its 401, the gateway cancels the answer, renews, and returns
-  HTTP 502 with `model_upstream_unavailable`. Codex sends the upload again
-  with the renewed login.
-- A failed renewal returns a terminal login error with HTTP 403.
-- A further 401 returns that terminal error only after recovery ends
-  without a newer login. The app saves its reconnect cause only if the
-  stored access token still matches the failed token and no renewal runs.
-- Reason: a final 401 would make Codex try to renew its placeholder.
-- Codex reads the rules of the ChatGPT workspace through the gateway.
-  A rule that moves Codex off the gateway fails the turn with a cause.
-- The gateway follows the account routing of that workspace in the Worker.
-  It gives Codex no routed origin. Codex stays on the gateway.
-- The email, account ID, and workspace name of the signed-in account reach the
-  sandbox. [Isolation](isolation.md#agent-logins-in-a-sandbox) states the
-  risk of commands from a ChatGPT workspace rule.
+  gateway, as [Model gateway: ChatGPT sign-ins](model-gateway-chatgpt.md)
+  says.
 
 ## Addresses
 
@@ -179,6 +145,17 @@ through a slow turn check. Its pull request keeps these records.
   upstream, not the address.
 - One address for each upstream was rejected, because the runner would
   then need to know the upstream.
+- On the runner route `/v1/agent-runner`, each turn command names the
+  base address of its agent on the gateway, with the turn token. The
+  address is `/v1/model/claude` or `/v1/model/codex` on
+  `api.conductive.build`.
+- Reason: the shared runner takes the address from its backend, as
+  [The turn credential](https://github.com/Firna-AI/agent-runner/blob/28ad3d809769ef96014f0bc1c6177854af1fd808/docs/credential-sidecar.md#the-turn-credential)
+  of `Firna-AI/agent-runner` says. The gateway of the shared runner, its
+  credential sidecar, was rejected, because the Worker already serves
+  these routes and keeps the logins.
+- A runner of version 2, on `/v1/runner`, takes the base address from the
+  origin of its runner route.
 - [Hostnames and gates](access-and-security.md#hostnames-and-gates) states
   the credential that the gateway routes accept.
   [Request bodies](access-and-security.md#request-bodies) states the size
@@ -195,6 +172,9 @@ through a slow turn check. Its pull request keeps these records.
   sandbox can read the workspace token, also between turns.
 - A token for each session was rejected, because it also works in the
   later turns of the session.
+- The runner calls no route at the end of a turn to end its token. The
+  Worker serves no such route. Reason: the token already stops working
+  when its turn ends, as above.
 - A request carries the turn token only in a header, never in the path or
   the query of its address. Reason: the logs of the Worker keep the
   address of each request.

@@ -227,7 +227,7 @@ focus, and its size on a computer.
 - A notice over the follow-up field says that a follow-up or Expand
   reopens the explanation.
 - A follow-up or Expand there reopens the explanation, as a
-  [session link](agents-and-sessions.md#session-links) reopens a closed
+  [session link](session-links.md) reopens a closed
   session. Its tab opens again at the end of the row, for every member.
 
 ## Read-only workspaces

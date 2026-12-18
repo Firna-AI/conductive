@@ -21,6 +21,6 @@
 - **Left out:** Shortening the text in place was left out, because each sentence holds a requirement.
 - **Wider fix:** None, because the skill already sets the rule.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same manual step: a generated index would add the index entry of the split page.
+- **Related:** `plans/follow-ups/protocol-docs-index-generated.md`, same manual step: a generated index would add the index entry of the split page. `plans/follow-ups/split-agent-runner-and-secrets-docs.md`, same cause and fix for `docs/protocol/tokens-and-secrets.md`.
 - **Recommendation:** A. The GitHub App section is the part that other docs link to, so its own page is the clearest home.
 - **Action:** fix after merge, apply A, because the split is outside the scope of the branch.

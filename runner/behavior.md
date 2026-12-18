@@ -1,5 +1,7 @@
 # Runner behavior
 
+Status: the shared runner replaces the engine and the SDK helper that this page describes, and starts the agent programs with no Agent SDK. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 These facts belong to this implementation, not to the protocol docs.
 
 - Claude runs through the Claude Agent SDK, with the `claude` program from

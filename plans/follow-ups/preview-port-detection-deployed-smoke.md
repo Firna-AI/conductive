@@ -27,6 +27,7 @@
   6. Before any restart, confirm that the older workspace shows its manual port field when its runner supplies no report. With a running relay, open a server there by typing its port. In a separate disposable test workspace, stop the relay service and socket. Confirm HTTP 409 `preview_relay_unavailable` and its current recovery message. Restore both units after the check.
 - **Impact if no action:** Local tests and CI do not prove the deployed sandbox release, image build, workspace event connection, and browser flow together. A rollout defect could hide the list or break the manual fallback.
 - **Needs:** The deployed release, a signed-in test account, and a workspace with that release active. The older-runner case needs a still-running protocol 2 process without port reports. Record a blocker if none remains.
+- **Related:** `plans/follow-ups/end-the-runner-protocol-2-route.md` decides when the Worker stops accepting runner protocol version 2. The fallback check of this item needs a still-running runner of version 2, so run it before that end.
 - **Done when:** The updated workspace lists and opens the server within five seconds with the expected name and folder. An older running workspace retains manual entry. A deliberately unavailable relay returns the required recovery message. Record release versions, process start times, and results.
 
 The requirements live in [Port previews](../../docs/protocol/workspace-tools.md#port-previews) and [Listening ports](../../docs/protocol/agent-runner.md#listening-ports).

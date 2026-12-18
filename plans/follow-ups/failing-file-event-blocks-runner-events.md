@@ -3,7 +3,7 @@
 - **Severity:** High. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-11-27, from branch `calummoore/changes-list-deltas-aedi`, review round 1, finding 102.
-- **Location:** `worker/chat/runner-receipt.ts:259`, `worker/chat/runner-connections.ts:71`, `worker/files/bucket-delta.ts:156`, `worker/files/bucket-write.ts:107`, "The agent runner" in `docs/protocol/agent-runner.md`, and "Runner work that did not finish" in `docs/protocol/runner-warnings.md`.
+- **Location:** `worker/chat/runner-receipt.ts:259`, `worker/chat/runner-connections.ts:71`, `worker/files/bucket-delta.ts:156`, `worker/files/bucket-write.ts:107`, "Refusals" in `docs/protocol/runner-events.md`, and "Runner work that did not finish" in `docs/protocol/runner-warnings.md`.
 - **Reason:** The fix changes how the workspace takes every file event, also the tree delta path of `origin/main`, which the changes deltas branch did not change.
 
 - **Terms:**
@@ -15,7 +15,7 @@
   - The workspace takes runner events only in event-number order (`worker/chat/runner-receipt.ts:48`).
   - It refuses a file event only when a contract check throws `InvalidRunnerReport`, in the file report branch of `applyRunnerEvent`. That branch starts at `worker/chat/runner-receipt.ts:239`, and its `catch` is at `:258-261`. It rethrows each other error.
   - A rethrown error rolls back the receipt, and the runner connection closes with no confirmation (`worker/chat/runner-connections.ts:71-75`). After its next hello, the runner sends the same events again from its outbox (`crates/cnd-runner/src/link/connection.rs:134`).
-  - "The agent runner" in `docs/protocol/agent-runner.md` says: "A storage or network failure closes the connection without a confirmation. It remains retryable. It never becomes a permanent refusal."
+  - "Refusals" in `docs/protocol/runner-events.md` says: "A storage or network failure closes the connection without a confirmation. It remains retryable. It never becomes a permanent refusal."
   - The rule before it rejects the refusal of late chat events, because that refusal lost real agent text. The same page says that one bad event must not stop all later events (decision 76).
   - The review of this branch found the block for a changes delta whose saved changes list could not be read. Two receipt attempts left the cursor at 1, and the full report at event 3 could not pass event 2. Since this branch, such a delta drops the unreadable list and gets a refusal with its repair.
   - A full report does not always rebuild a damaged list. `writeBucket` (`worker/files/bucket-write.ts:107-118`) skips each bucket whose digest, chunk count, and row count match the new rows.
@@ -31,7 +31,7 @@
     - After a bound, such as 3 attempts across 1 minute, refuse the event with the existing marker and repair request, and confirm it.
     - Drop the saved list of that kind, so that the requested full report writes each bucket from empty.
     - Apply the bound only to the report kinds that `docs/protocol/lost-workspace-updates.md` repairs. Chat events keep retrying, because their refusal loses agent text.
-    - Change the retry rule of `docs/protocol/agent-runner.md`. A count beside the record of the runner work watch also changes a rule of `docs/protocol/runner-warnings.md`: the record changes no handling of the work.
+    - Change the retry rule of `docs/protocol/runner-events.md`. A count beside the record of the runner work watch also changes a rule of `docs/protocol/runner-warnings.md`: the record changes no handling of the work.
     - Cost: a storage outage longer than the bound costs one extra full report. Effort: Medium.
   - **C.** Do A and B. A ends each known damage case at once, and B ends each other repeated failure, such as a storage operation that keeps failing. Effort: Large.
 - **Left out:**
@@ -47,8 +47,8 @@
   - `plans/follow-ups/bounded-legacy-chunk-reads.md`: the same code. `readTreeBucket` and `retainOrder` in `worker/files/bucket-delta.ts` and `readOrderText` in `worker/files/bucket-write.ts` hold the damage checks that option A must read as one result. B, which Cal chose, does not read them. So share those checks first, or in the same change, only if a later change applies A or C.
   - `plans/follow-ups/typed-files-list-state.md`: the same damaged saved list, seen in the browser. While the sandbox starts, the browser shows the HTTP 502 read of such a list as "Waiting for the sandbox".
   - `plans/follow-ups/damaged-changes-list-stays-after-reads.md`: the same cause. That item drops a damaged saved Changes list when a read finds the damage. The same drop for the tree waits for this item, because a tree delta with no saved tree blocks the runner stream.
-  - `plans/follow-ups/split-agent-runner-and-secrets-docs.md`: the same doc. That split can move the retry rule of "The agent runner" in `docs/protocol/agent-runner.md` to a new page. The branch that applies B then changes the rule at its new place.
   - `plans/follow-ups/tree-delta-skips-damaged-order.md`: work that waits for this fix. Its fix reads the tree order text on each tree delta. Until this item is fixed, that read makes each edit over a damaged order block the runner stream.
+  - `plans/follow-ups/end-the-runner-protocol-2-route.md`: the fix of this item is in `worker/chat/runner-receipt.ts`. While the version 2 route stays, both runner receivers need the fix.
 - **Recommendation:** B. It ends the block for each file event that fails on every retry. Its cost is one extra full report in a long storage outage. Choose A if the retry rule must stay, because A keeps that rule and ends the known damage cases.
-- **Decision:** Cal, 28 November 2026: B. The branch that applies it changes the retry rule of "The agent runner" in `docs/protocol/agent-runner.md` in the same change, with this decision and its date.
+- **Decision:** Cal, 28 November 2026: B. The branch that applies it changes the retry rule of "Refusals" in `docs/protocol/runner-events.md` in the same change, with this decision and its date.
 - **Action:** fix after merge, apply B, because it changes the receipt of every file event, also on the tree path of `origin/main`, outside the changes deltas branch.

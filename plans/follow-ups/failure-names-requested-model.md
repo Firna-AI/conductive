@@ -26,5 +26,6 @@
 - **Left out:** A separate model change event, because B gives the same fact with no second state. Generic failure text, because the protocol requires the model ID. An ID read from the error text of the endpoint, because many endpoints omit it, and that text can carry secrets of the saved address.
 - **Wider fix:** C. Only C names the model of the refused request itself, also when an agent program changes how it switches models.
 - **Previous examples:** None found.
+- **Related:** `plans/follow-ups/end-the-runner-protocol-2-route.md`: option B here keeps the current lookup as the fallback for runners on older images. After the end of the version 2 route, only the shared protocol needs that fallback.
 - **Recommendation:** B. It needs no user decision. C best protects the codebase, but the user must first approve the change to the no-copy rule of the gateway.
 - **Action:** fix after merge, apply B, because it changes the runner event contract and must keep the current lookup for older runners.

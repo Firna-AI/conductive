@@ -124,8 +124,8 @@ each feature.
   from `main` publishes a release of it. Each sandbox updates it by itself,
   as [Sandbox software](protocol/sandbox-software.md) says.
 - **Agent runner:** the part of the sandbox software that runs the agents.
-  It runs them through the agent SDKs, and it reports the files, the
-  changes, and the listening ports of its workspace. Its file server
+  It runs the agent programs of Claude and Codex, and it reports the
+  files, the changes, and the listening ports of its workspace. Its file server
   serves the files of the repository for the preview of an HTML file.
 - **Session:** one agent conversation in a workspace. It shows as a tab.
 - **Turn:** the work of the agent on a message, from the message to the

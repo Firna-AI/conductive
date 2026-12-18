@@ -25,9 +25,9 @@ This page lists each protocol doc and what it covers.
     - [What the workspace tools reach](../protocol/workspace-tool-reach.md):
       the reach of the workspace tools of a sandbox across the workspaces
       of its org, and the risks of that reach.
-    - [Version pins](../protocol/version-pins.md): the runner version that
-      a workspace accepts, the version pin, and the risks of the turn
-      token in a sandbox.
+    - [Version pins](../protocol/version-pins.md): the runner routes and
+      versions that a workspace accepts, the version pin, and the risks of
+      the turn token in a sandbox.
     - [The share setting](../protocol/share-setting.md): whether the
       messages of other members can run on a personal login, its default,
       its checks, and its risks.
@@ -84,6 +84,9 @@ This page lists each protocol doc and what it covers.
   - [Model gateway: long waits](../protocol/model-gateway-long-waits.md):
     the error that ends a Codex turn when the upstream asks for a long
     wait.
+  - [Model gateway: ChatGPT sign-ins](../protocol/model-gateway-chatgpt.md):
+    the login file of Codex, the renewal of a ChatGPT sign-in, and the
+    rules of the ChatGPT workspace.
 - [GitHub banner](../protocol/github-banner.md): the pull request bar, its
   actions, Merge, and its events.
   - [The GitHub state](../protocol/github-summary.md): the four summary
@@ -175,33 +178,9 @@ This page lists each protocol doc and what it covers.
     live counts of the Overview, and the long runs of cloud computers.
   - [Waitlist tabs of the operator section](../protocol/operator-waitlist-tabs.md):
     the Waitlist tab, Approve, the Invite codes tab, and the pause.
-- [Command palette](../protocol/command-palette.md): the key and the search
-  that finds the workspaces, the actions, and the settings.
-- [Command palette: empty and unavailable states](../protocol/command-palette-states.md):
-  what the palette shows while its workspace data loads or did not load,
-  and when a tab or a search has no row.
-- [Command palette: actions and settings](../protocol/command-palette-actions.md):
-  the actions that the palette offers, their order and their groups, the
-  Help group with Send feedback, and the rows of the Settings tab.
-- [Feedback](../protocol/feedback.md): the Feedback dialog that Send
-  feedback opens, its screenshots and context, the reply address, the
-  routes, and the email to the team inbox.
-  - [Feedback: the send limit](../protocol/feedback-send-limit.md): how
-    often a person can send feedback, the repeats of one draft, the
-    notice of a refused send, and the record of each send.
-- [Keyboard shortcuts](../protocol/keyboard-shortcuts.md): the commands that
-  keys run, where a key goes, and where the changes of a person live.
-  - [Keyboard shortcuts: the keys](../protocol/keyboard-shortcuts-keys.md)
-    - [Keyboard shortcuts: the keys of the browsers](../protocol/keyboard-shortcuts-browser-keys.md)
-  - [Keyboard shortcuts: fixed keys and text keys](../protocol/keyboard-shortcuts-fixed-keys.md)
-  - [Keyboard shortcuts: the hosts](../protocol/keyboard-shortcuts-hosts.md)
-  - [Keyboard shortcuts: matching a press](../protocol/keyboard-shortcuts-matching.md)
-  - [Keyboard shortcuts: the settings tab](../protocol/keyboard-shortcuts-tab.md)
-- [Settings](../protocol/settings.md): the one place for Account settings
-  and the org settings, as a dialog on a desktop and as screens on a
-  phone, with its addresses and its ways in.
-- [Account stats](../protocol/account-stats.md): the Stats tab of
-  Account settings, its counts of the person signed in, and its reads.
+- [App-wide protocol docs](protocol-docs-app.md) lists the docs of the
+  command palette, feedback, keyboard shortcuts, settings, and account
+  stats.
 - [Org image](../protocol/org-image.md): the org image, its builds and its
   refreshes, and the first build of a new org.
   - [Base image](../protocol/base-image.md): the operating system and the
@@ -210,21 +189,6 @@ This page lists each protocol doc and what it covers.
   - [Repository changes of the org image](../protocol/org-image-repositories.md):
     the waiting and the removed repositories, the adds and the removals of
     an admin, their builds, and the repository notice.
-- [Agents and sessions](../protocol/agents-and-sessions.md): the agents and
-  their logins, the sessions, and the names of workspaces and sessions.
-  - [The tab row](../protocol/tab-row.md): the order of the tabs of the
-    centre column, their moves, the scroll of the row, the place that each
-    tab keeps, and the tab menu.
-  - [Workspace and session names](../protocol/workspace-and-session-names.md):
-    the missing and the automatic names of workspaces and sessions, and
-    the title that a small model gives a new workspace.
-  - [Explain](../protocol/explain.md): Explain on a selection of chat
-    text, its key, the written prompt, the explanation and its anchor, the
-    marks in the parent chat, the popover, a closed explanation, and
-    read-only workspaces.
-    - [The Explain popover](../protocol/explain-popover.md): the place of
-      the popover, its follow-up field, Expand and Close, its keys and
-      focus, and its size on a computer.
 - [Model favourites](../protocol/model-favourites.md): the favourites of
   each member, the rows and the marks of the model menu, All models, the
   hidden favourites, and the Favourites section of Preferences.

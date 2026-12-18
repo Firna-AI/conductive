@@ -12,7 +12,7 @@
   - **`create_workspace`:** the agent tool that starts a new workspace. It can give the title of the first session, as `docs/protocol/workspace-calls.md:85-89` says.
   - **`session.updated`:** the workspace event that carries the whole record of a session. Each open tab of the workspace applies it, and the history of the workspace keeps it.
 - **Background:**
-  - A new session has no title and shows "Untitled". A `create_session` call can give the new session a title, as `docs/protocol/agents-and-sessions.md:138-139` says. A `create_workspace` call can give its first session a title.
+  - A new session has no title and shows "Untitled". A `create_session` call can give the new session a title, as `docs/protocol/agents-and-sessions.md:152-153` says. A `create_workspace` call can give its first session a title.
   - `createSession` in `worker/chat/sessions.ts` saves a new session and emits a `session.updated`. Its optional last parameter `title` sets the title before both. A caller that passes no title saves `title: null`.
   - The restack session of the merge queue passes its title `Restack #<number>` to that parameter in `worker/chat/queue-fix.ts`, so its first `session.updated` already holds the title. Cal chose this on 11 December 2026. `worker/merge-queue/fix-turns.test.ts` asserts it with the stored history of the session.
   - For a call with a title, `worker/chat/tool-session-write.ts:146-163` and `worker/chat/first-message.ts:140-157` then set the title from `sessionTitleFrom`, save the session again, and emit a second `session.updated`.

@@ -4,7 +4,7 @@ This doc holds the requirements and the decisions in force for the secret
 values in a long tool detail. It belongs to
 [Tokens and secrets](tokens-and-secrets.md), which covers the values that
 the Durable Object hides.
-[The agent runner](agent-runner.md#the-agent-runner) states the limit of a
+[Event limits](runner-events.md#event-limits) states the limit of a
 tool detail, and how a runner sends complete tool details. The terms are
 those of the [architecture doc](../architecture.md#terms).
 

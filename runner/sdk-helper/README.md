@@ -1,5 +1,7 @@
 # SDK helper
 
+Status: the shared runner of `Firna-AI/agent-runner` starts the agent programs with no SDK helper. [Milestone 10](../../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes this package.
+
 The SDK helper runs Conductive's agents powered by Claude and Codex.
 It is a Node 24 package below the [agent runner](../README.md).
 The runner starts one helper child for each agent start.

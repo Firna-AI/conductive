@@ -1,5 +1,7 @@
 # Runner agent tools
 
+Status: the shared runner replaces the SDK helper code that registers the MCP servers on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 The [agent runner](README.md) registers two stdio MCP servers for each
 agent process. The [agent-tool requirements](../docs/protocol/agent-tools.md)
 define their behavior.

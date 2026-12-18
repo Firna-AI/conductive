@@ -1,27 +1,34 @@
-# Split two protocol docs over the length target
+# Split the tokens and secrets protocol doc
 
-- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Severity:** Low. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
 - **Kind:** Fix after merge.
-- **Added:** 2026-11-24, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), docs milestone item 4. Extended on 2026-12-05 from branch `calummoore/openai-image-generation-limitation-3c36`, which grew `tokens-and-secrets.md` again.
-- **Location:** `docs/protocol/agent-runner.md`, `docs/protocol/tokens-and-secrets.md`
-- **Reason:** The split moves many requirements and anchors that have nothing to do with skill tabs, so it does not belong in that change.
+- **Added:** 2026-11-24, from branch `calummoore/skill-widget-tab-page-dtzl` (skill tabs), docs milestone item 4. Extended on 2026-12-05 from branch `calummoore/openai-image-generation-limitation-3c36`, which grew `tokens-and-secrets.md` again. Narrowed on 2026-12-18 to `tokens-and-secrets.md`. The file name still names `agent-runner.md`, because five other items link to this path.
+- **Location:** `docs/protocol/tokens-and-secrets.md`, 273 lines, and its index entries at `docs/architecture/protocol-docs.md:34-68`.
+- **Reason:** The split moves many requirements and anchors that have nothing to do with the branches that touched the doc, so it does not belong in those changes. On 2026-12-18, branch `calummoore/switch-shared-rust-agent-runner-firna-ai-o5hj` touched the doc only to point one link to `model-gateway-chatgpt.md#the-sign-in-in-a-sandbox`. The split moves about 200 lines of secret and login rules that the shared runner change does not change, so a reviewer can check it better as its own change.
 
-- **Source:** Implementation.
-- **Category:** Docs or spec.
-- **Background:** The `documentation` skill sets a target of about 250 lines for each protocol doc. It says to split a doc that passes the target into linked pages when you touch it. The skill tabs change added only pointer lines to these two docs, and put the details in `docs/protocol/skill-tabs.md`. The changes deltas change moved the section "Out of memory" of `agent-runner.md` to `docs/protocol/out-of-memory.md`, with a stub heading at its old place. Since branch `calummoore/runner-watch-recovery-and-watch-rules-vd5e` merged, `docs/protocol/repository-watch.md` links the section "The agent runner" of `agent-runner.md`, in the reason for its rule on folders that the runner cannot read. When the split moves that section, update that link.
-- **Problem:** On 2026-12-09, `agent-runner.md` has 261 lines and `tokens-and-secrets.md` has 273 lines. Both pass the target. On 2026-12-05, the branch that added the image call grew `tokens-and-secrets.md` to 260 lines and split nothing. The branch that adds Instabox as a third sandbox provider grew both docs again and split neither.
-- **Impact if no action:** The two docs get harder to read and to review, and each new rule makes the later split larger.
-- **Root question:** How do these two docs return under the length target without breaking the links into them?
+- **Terms:**
+  - **Protocol doc:** a doc under `docs/protocol/` that holds requirements and the decisions in force.
+  - **The target:** the length target of about 250 lines for each protocol doc, which the `documentation` skill sets.
+  - **Stub section:** a short section that stays at the old heading of a moved section, with a link to its new page, so that each old link to that anchor still works.
+- **Background:**
+  - The `documentation` skill says to split a doc that passes the target into linked pages when you touch it.
+  - The skill tabs change added only pointer lines to `tokens-and-secrets.md` and to `agent-runner.md`, and put the details in `docs/protocol/skill-tabs.md`.
+  - On 2026-12-18, the shared runner branch moved the event limits, the turn ends, and the refusals of `agent-runner.md` to the new page `runner-events.md`, and wrote the new page `shared-runner.md`. `agent-runner.md` now has 202 lines, so this item no longer covers it.
+  - The sections of `tokens-and-secrets.md`: "The workspace token" at lines 28-69, "GitHub tokens" at 70-73, "Secrets that users enter" at 74-174 (101 lines), and "Agent logins" at 175-273 (99 lines).
+- **Problem:** On 2026-12-18, `tokens-and-secrets.md` has 273 lines, and passes the target. The image call merge `626662a4a` of 2026-12-08 took it from 255 to 266 lines and split nothing. The Instabox merge `aaba198eb` of 2026-12-10 grew it again, and grew `agent-runner.md` from 258 to 261 lines, and split neither.
+- **Impact if no action:** The doc gets harder to read and to review, and each new rule makes the later split larger.
+- **Root question:** How does this doc return under the length target without breaking the links into it?
 - **Options:**
-  - **A.** Split each doc into linked pages by topic, as other protocol docs do (for example `skill-mentions.md` and `skill-sources.md`). Keep each moved anchor reachable: update each link in `docs/`, the READMEs, `src/marketing/docs/`, and the code comments that point to a moved section. Effort: Medium.
-  - **B.** Shorten the docs in place by removing repeated reasons and history. Risk: few lines are repeated, so B may not reach the target. Effort: Small.
+  - **A.** Split the doc into linked pages by topic, as other protocol docs do (for example `skill-mentions.md` and `skill-sources.md`). Move "Secrets that users enter" or "Agent logins" to its own page, and keep a stub section at the old heading. Update the index entries at `protocol-docs.md:34-68`, and each link in `docs/`, the READMEs, `src/marketing/docs/`, and the code comments that points to a moved section. Effort: Medium.
+  - **B.** Shorten the doc in place by removing repeated reasons and history. Risk: few lines are repeated, so B may not reach the target. B must not compact text, which `plans/follow-ups/image-tool-docs-over-length.md` rejects in its Left out. Effort: Small.
 - **Left out:** Change nothing, because the length rule stays in force.
 - **Wider fix:** None. The `documentation` skill already holds the rule.
-- **Previous examples:** `docs/protocol/github-banner.md` (about 320 lines) and `docs/protocol/explain.md` (about 312 lines) also pass the target.
+- **Previous examples:** The split of `agent-runner.md` into `agent-runner.md` and `runner-events.md` on 2026-12-18. `docs/protocol/github-banner.md`, with 254 lines, also passes the target, as `plans/follow-ups/github-banner-doc-length.md` says.
 - **Related:**
-  - `plans/follow-ups/failing-file-event-blocks-runner-events.md`: the same doc. Cal chose its option B on 28 November 2026, which changes the retry rule of "The agent runner" in `agent-runner.md`. When the split moves that rule, update the section name in that item.
   - `plans/follow-ups/diff-and-file-labels-miss-used-secrets.md` and `plans/follow-ups/open-tab-labels-miss-new-secrets.md`: the same doc. Both name "Secrets that users enter" of `tokens-and-secrets.md`. When the split moves that section, update its name and path in both items.
-  - `plans/follow-ups/image-tool-docs-over-length.md`: three other docs that pass the target after the image call branch grew them. One branch can split them with these two docs.
-  - `plans/follow-ups/scan-fails-below-unreadable-folder.md`: the same doc. Cal chose its option B on 7 December 2026, which changes the rules of decision 109 in "The agent runner". When the split moves that section, update the place of those rules in that item.
+  - Other items that cite a section or a line of `tokens-and-secrets.md`, which the split can move: `split-literal-marker-in-answers.md`, `doc-references-unchecked.md`, `chat-parser-decodes-past-secret-filter.md`, `fixed-prompts-show-raw-branch-names.md`, `openai-hosted-sign-in-answer.md`, `protocol-docs-hold-dated-decisions.md`, `github-token-readable-in-sandbox.md`, `org-control-of-own-endpoints.md`, `share-setting-spans-all-orgs.md`, `agent-tool-text-skips-secret-mask.md`, `workspace-title-from-sandbox-unchecked.md`, and `older-runner-tool-detail-fragments.md`, all under `plans/follow-ups/`. Update each citation in the same change.
+  - `plans/follow-ups/image-tool-docs-over-length.md`: two other docs that pass the target after the image call branch grew them. One branch can split them with this doc. Its Left out rejects a shortening in place by compacting text, which limits option B here.
+  - `plans/follow-ups/service-adjacent-doc-length.md`, `plans/follow-ups/github-banner-doc-length.md`, `plans/follow-ups/tools-calls-doc-length.md`, and `plans/follow-ups/split-long-workspace-guides.md`: the same cause and the same fix for other docs. One branch can split several of them.
+  - `plans/follow-ups/protocol-docs-index-generated.md`: the same index. A generated index would add the entry of each new page.
 - **Recommendation:** A. A split by topic reaches the target and follows the pattern of the other protocol docs.
-- **Action:** fix after merge, apply A, because the split is unrelated to skill tabs.
+- **Action:** fix after merge, apply A, because the split is unrelated to the branches that touched the doc.

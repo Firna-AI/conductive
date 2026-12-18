@@ -44,7 +44,7 @@ for background work, as [Background work](background-work.md) says.
   [Tool detail secrets](tool-detail-secrets.md) says.
 - After those filters, the chat keeps the longest start of the current step
   that fits 256 bytes. The count is that of the detail of a tool call in
-  [The agent runner](agent-runner.md#the-agent-runner). The cut never splits
+  [Event limits](runner-events.md#event-limits). The cut never splits
   a character, and nothing counts the rest. Reason: the current step is one
   line, and each change of the progress is a stored event. The 64 KiB
   limit of the detail was rejected, because one line needs no more.

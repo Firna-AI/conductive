@@ -42,5 +42,6 @@
   - `plans/follow-ups/restart-hold-delivery-after-submission.md`: the same code and a shared wider fix. One rule can serve both items. A ready event before the restart command is submitted cancels the restart. After the submission, only the ready event of a process that connected after the command ends the restart. Test the two fixes together.
   - `plans/follow-ups/reconnect-cancels-waiting-restart.md` and `plans/follow-ups/failed-restart-keeps-running-sessions.md`: the same code, `readyLifecycle` and the failure of a restart. No options conflict. Make the second change on top of the first.
   - `plans/follow-ups/worker-stopped-ends-mark-files-unavailable.md`: only its option C waits for this item, because C needs a fresh readiness signal.
+  - `plans/follow-ups/end-the-runner-protocol-2-route.md`: it decides when the version 2 route ends. After that end, only the shared protocol needs the compatible path of option B.
 - **Recommendation:** B. It ends the false proof on each path, and it keeps the readiness of a reconnect of the same process. C is the smallest step for the two restarts.
 - **Action:** ask the user, because B changes how Restart and each resume on `origin/main` decide readiness, and it changes the rule in `docs/protocol/runner-warnings.md` that the process-start ID serves only the warnings. No recorded user decision covers either change.

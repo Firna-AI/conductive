@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-12, from the branch `calummoore/add-new-chat-gpt-models-mf9r`, review finding 1.
-- **Location:** `docs/protocol/agents-and-sessions.md:103-108`, the Efforts section. `src/marketing/docs/sessions-and-chat.md:267-271`, the public guide. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`.
+- **Location:** `docs/protocol/agents-and-sessions.md:117-122`, the Efforts section. `src/marketing/docs/sessions-and-chat.md:267-271`, the public guide. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`.
 - **Reason:** The recommended option changes a requirement that the user chose on 2026-11-18, so the user must choose before the merge.
 
 - **Terms:**
@@ -35,5 +35,6 @@
   - `plans/follow-ups/codex-0-177-real-login-check.md`: its last point checks this gap with a real ChatGPT sign-in on older software. Under B, a check that shows no gap restores the sentence.
   - `plans/follow-ups/codex-persistent-effort.md`: the same model, the same `wrangler.jsonc` entry, and the same Efforts section. Option C delays the entry that it depends on.
   - `plans/follow-ups/chat-guide-too-long.md`: it splits and moves `src/marketing/docs/sessions-and-chat.md`, which option B edits. Edit the paragraph where it lives then.
+  - `plans/follow-ups/end-the-runner-protocol-2-route.md`: option D here needs a compatible path for older runners. After the end of the version 2 route, only the shared protocol needs that path.
 - **Recommendation:** B. The doc and the guide must describe what ships, and "can" stays true whatever OpenAI's server does. D protects the codebase best, because each later model with a new minimum version meets the same gap.
 - **Action:** ask the user, because the recommended option B changes the requirement that the user chose in older software decision 1, and the diff very likely makes that requirement false now.

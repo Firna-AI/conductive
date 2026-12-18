@@ -35,6 +35,7 @@
   - `plans/follow-ups/rules-file-path-spellings-show-missing.md`: the same notice file and the same lookup. Option E here can use the shared path function of its option E to find the files that imports name.
   - `plans/follow-ups/skills-list-stays-loading.md`: the same notice. That item decides when the large-file notice shows (`src/app/skills-lookup.ts:76-94`), and option A here changes its text.
   - `plans/follow-ups/rules-file-save-trim-makes-absolute-path.md`: a weak link. Both items name `runner/sdk-helper/src/providers/rules-file.ts`, but other lines. That item names the path check at `rules-file.ts:49-54` and `:116-120`, and this item names the size warning at `rules-file.ts:123-124`. The fixes are separate.
+  - `plans/follow-ups/end-the-runner-protocol-2-route.md`: option D here needs a compatible path for older runners. After the end of the version 2 route, only the shared protocol needs that path.
 - **Recommendation:** A, with the runner warning on the delivered size, and the notice, the guide, and the protocol doc naming the context window. It makes the promise true and keeps the permissive Save that the user chose. D best protects the org, because it shows each skipped load in the session.
 - **Action:** ask the user, because A changes the promise in `docs/protocol/org-skills-rules-file.md:144-145` and in the large-file notice that agents follow all of a file over 32 KiB, and no recorded user decision covers that change.
 

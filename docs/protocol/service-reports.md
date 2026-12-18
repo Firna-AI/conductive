@@ -24,7 +24,7 @@ design call of 20 November 2026 of that change.
   stay as they are (design call).
 - Reason: after a rollback, the previous Worker must get no service message
   that it cannot read. A Worker refuses a runner event of an unknown type,
-  as [The agent runner](agent-runner.md#the-agent-runner) says.
+  as [Refusals](runner-events.md#refusals) says.
 - Each report holds the full list of the services of the cloud computer,
   also when it is empty. It carries the boot ID of the current run of the
   cloud computer, and a revision.
@@ -40,7 +40,7 @@ design call of 20 November 2026 of that change.
   repeated delivery of one control acts at most once. The runner answers
   with the result of the control and a new report.
 - Each service message meets the
-  [envelope limit](agent-runner.md#the-agent-runner) of the runner. A
+  [envelope limit](runner-events.md#event-limits) of the runner. A
   larger report or log read goes in private parts or pages. A part can
   split the source text of a field, such as a long name.
 - The Worker joins the parts into the complete text of each field before

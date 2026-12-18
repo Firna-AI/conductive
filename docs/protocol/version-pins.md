@@ -1,32 +1,60 @@
 # Version pins
 
+Status: the route `/v1/agent-runner` of the shared protocol is not built yet. [Milestone 8](../../plans/shared-agent-runner.md#milestone-8-worker-receiver-on-the-new-route) builds it in the workspace, and [Milestone 10](../../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds the runner that connects on it.
+
 This page belongs to [Isolation of orgs and sandboxes](isolation.md). It
-states which runner protocol version a workspace accepts, the version pin
-of a workspace, and the risks of the turn token in a sandbox.
+states which runner routes and protocol versions a workspace accepts, the
+version pin of a workspace, and the risks of the turn token in a sandbox.
 [Agent logins in a sandbox](isolation.md#agent-logins-in-a-sandbox) states
 the other login rules, and [The share setting](share-setting.md) states
 the share setting of a personal login. The terms are those of the
 [architecture doc](../architecture.md#terms). A decision number names a
 dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A gateway decision number names a decision of the change that adds
-the [model gateway](model-gateway.md), as that doc says.
+the [model gateway](model-gateway.md), as that doc says. A shared runner
+decision number, such as shared runner decision 1, names a decision of the
+change that moves the runner to the shared runner of `Firna-AI/agent-runner`,
+as [Agent runner: the shared runner](shared-runner.md) says.
 
 ## Runner versions
 
-- The [runner connection](agent-runner.md#the-agent-runner) carries a
-  protocol version. The workspace accepts only runner protocol version 2,
-  the version of the current runner (the user's decision of 12 November
-  2026).
-- Reason: that version runs each turn through the
+- A workspace serves two runner routes on `api.conductive.build`, the
+  hostname for machines (shared runner decision 1 C):
+  - `/v1/agent-runner` accepts only version 1 of the shared protocol, as
+    [Versions](https://github.com/Firna-AI/agent-runner/blob/28ad3d809769ef96014f0bc1c6177854af1fd808/docs/protocol.md#versions)
+    of `Firna-AI/agent-runner` states it. The runner of each new release
+    connects on this route.
+  - `/v1/runner` accepts only runner protocol version 2, the own protocol
+    of Conductive. Older runners connect on this route.
+- Reason: Conductive and Mokly then run one runner with one protocol, and
+  each older runner keeps working until it updates. A sandbox can resume
+  weeks later with an old runner, as
+  [Updates](sandbox-software.md#updates) says.
+- A runner of either route runs each turn through the
   [model gateway](model-gateway.md), with a turn token. So no agent login
   reaches a sandbox.
-- The workspace refuses a runner of any other version, whatever the
-  version pin of the workspace. It closes that connection before the
-  `welcome` and before any command. So the runner gets no credential.
+- A bridge in the sandbox that speaks version 2 to the Worker was
+  rejected. Reason: each event then passes two saved stages in the
+  sandbox, and the bridge must follow both protocols for good.
+- When the version 2 route ends is an open decision, as
+  [End the runner protocol 2 route](../../plans/follow-ups/end-the-runner-protocol-2-route.md)
+  says. Until then, the workspace keeps that route.
+- Each route refuses a runner of any other version of its protocol,
+  whatever the version pin of the workspace. It closes that connection
+  before the `welcome` and before any command. So the runner gets no
+  credential.
 - Reason: any process with the workspace token can open a runner
   connection and claim any version.
-- When the workspace refuses a runner below version 2, each turn of the
-  workspace that waits or runs fails with the code
+- A runner of the shared protocol never sends a `hello` on `/v1/runner`.
+  Reason: the version 2 route fails each waiting turn of the workspace for
+  a `hello` that names the workspace and claims a version below 2, as the
+  rules below say.
+- When the Worker does not serve `/v1/agent-runner`, the runner waits and
+  connects again. No turn and no start fails because of it. Reason: the
+  previous Worker answers that route with 404, and a sandbox can get the
+  new release before the Worker that serves the route runs.
+- When the version 2 route refuses a runner below version 2, each turn of
+  the workspace that waits or runs fails with the code
   `runner_protocol_unsupported`. The cause says that the cloud computer
   can no longer run agents. It tells the member to ask an admin to build
   the org image again, and then to start a new workspace.
@@ -37,12 +65,13 @@ the [model gateway](model-gateway.md), as that doc says.
 - Reason: a new cloud computer from a rebuilt org image starts with the
   newest runner at once. Existing computers follow the
   [sandbox software update rules](sandbox-software.md#updates).
-- The refusal of a runner above version 2 changes no turn and no start.
-  Reason: only a later release of the app accepts such a runner, so the
-  cause above does not help.
+- The refusal of a runner above version 2 on `/v1/runner`, or of a runner
+  of any other shared protocol version on `/v1/agent-runner`, changes no
+  turn and no start. Reason: only a later release of the app accepts such
+  a runner, so the cause above does not help.
 - After a restart of the workspace, a saved connection of another version
-  closes in the same way. A saved connection that sent its `hello` but has
-  no recorded version counts as a version below 2.
+  closes in the same way. A saved connection of the version 2 route that
+  sent its `hello` but has no recorded version counts as a version below 2.
 
 ## The version pin
 
@@ -71,6 +100,14 @@ the [model gateway](model-gateway.md), as that doc says.
   below the runner of its image.
 - A pin by the first connection was rejected, because a program that the
   org image or the startup script starts can connect first.
+- The version pin applies only to the version 2 route. The
+  `/v1/agent-runner` route compares no version with the pin. So a runner
+  of the shared protocol works in a workspace with any pin.
+- Reason: the shared protocol numbers its versions apart from runner
+  protocol version 2. A pin across both routes would also refuse the
+  runner of a rollback release, which speaks version 2 again, in each
+  workspace whose org image holds the shared runner (shared runner
+  decision 2 A).
 
 ## Turn tokens in a sandbox
 

@@ -87,7 +87,7 @@ complete.
   A long wait for Codex is the one other exception, as
   [Model gateway: long waits](model-gateway-long-waits.md) says.
 - For a ChatGPT sign-in, the gateway never passes on an OpenAI 401.
-  [How the agents reach the gateway](model-gateway.md#how-the-agents-reach-the-gateway)
+  [Model gateway: ChatGPT sign-ins](model-gateway-chatgpt.md)
   states its recovery and terminal answers.
 - On a model route of Codex, the gateway refuses a `POST` request whose
   body is not one JSON object, or is encoded. It also refuses a request

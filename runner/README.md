@@ -1,5 +1,7 @@
 # Agent runner
 
+Status: the shared runner of `Firna-AI/agent-runner` replaces the engine of `cnd-runner` and the SDK helper that this guide describes, and connects on `/v1/agent-runner`. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it in `conductive runner`. [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the SDK helper and its release part.
+
 The agent runner is the program of Conductive in each cloud computer, a
 sandbox on Boat, E2B, or Instabox. It runs the agents powered by Claude and Codex for one
 workspace. It also reports the files and the changes of the workspace
@@ -248,6 +250,8 @@ the org rules and writes the files that the providers load.
 
 - [Architecture: sandbox software](../docs/architecture/components.md#sandbox-software)
 - [Agent runner](../docs/protocol/agent-runner.md)
+- [Agent runner: events and refusals](../docs/protocol/runner-events.md)
+- [Agent runner: the shared runner](../docs/protocol/shared-runner.md)
 - [Agent runner: background work](../docs/protocol/agent-runner.md#background-work)
 - [Agent runner: lost workspace updates](../docs/protocol/lost-workspace-updates.md)
 - [Agent runner: listening ports](../docs/protocol/agent-runner.md#listening-ports)

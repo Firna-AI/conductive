@@ -1,5 +1,7 @@
 # Runner reports
 
+Status: the shared runner replaces the engine and the SDK helper code of the reports on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 This guide belongs to the [agent runner](README.md).
 
 The workspace sends a `report.refresh` command when it needs a fresh full

@@ -1,5 +1,7 @@
 # Agent runner: key code
 
+Status: the shared runner replaces the engine and the SDK helper that this list names. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes them.
+
 This guide belongs to the [agent runner](README.md).
 
 - [runner_command.rs](../crates/cnd-cli/src/runner_command.rs) composes the installed Rust runtime.

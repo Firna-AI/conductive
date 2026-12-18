@@ -1,5 +1,7 @@
 # Agent logins
 
+Status: the shared runner replaces the SDK helper code that writes the agent logins on this page, and takes the gateway address from each turn. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 This page belongs to the [agent runner](README.md). It gives the facts of
 this implementation about agent logins and turn tokens.
 [How the agents reach the gateway](../docs/protocol/model-gateway.md#how-the-agents-reach-the-gateway)

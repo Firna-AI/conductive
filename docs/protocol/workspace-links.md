@@ -43,7 +43,7 @@ doc gives the rules of the other links in chat text. The
   same link, as [Copy link](workspace-menu.md#copy-link) says.
 - The tab menu of each session tab has Copy link too. It copies the link
   of that session, as
-  [Session links](agents-and-sessions.md#session-links) says.
+  [Session links](session-links.md) says.
 
 ## Chips
 
@@ -79,7 +79,7 @@ doc gives the rules of the other links in chat text. The
     [removed workspace](workspace-life.md#removed-workspaces).
 - In this doc, a workspace link is a link that meets these rules.
 - A session link is a workspace link whose path names one session of that
-  workspace, as [Session links](agents-and-sessions.md#session-links)
+  workspace, as [Session links](session-links.md)
   says. It shows as a [session chip](#session-chips).
 - Reason: people also copy the address bar, which can hold the path of a
   tab.
@@ -123,7 +123,7 @@ doc gives the rules of the other links in chat text. The
 - A link to a session that its workspace does not hold shows the chip of
   that workspace. Reason: the link still opens that workspace.
 - A press on a session chip opens its session, and reopens it when it is
-  closed, as [Session links](agents-and-sessions.md#session-links) says.
+  closed, as [Session links](session-links.md) says.
 - In the message field, a session chip works as the chip of a workspace
   does.
 - Reason: a `Sent by:` line must name the session that sent its message,

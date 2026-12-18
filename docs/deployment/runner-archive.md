@@ -1,5 +1,7 @@
 # Conductive releases and software image
 
+Status: a release part that holds the `claude` and `codex` programs replaces the `sdk-helper` part on this page. [Milestone 12](../../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) builds it.
+
 This page belongs to [Deployment inputs](../deployment.md). It describes
 release publication and the software image of each deploy from `main`.
 

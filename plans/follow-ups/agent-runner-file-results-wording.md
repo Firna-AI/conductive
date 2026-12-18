@@ -3,14 +3,14 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-23, from branch `calummoore/object-memory-history-and-files-state-14g5` (Milestone 1 docs check).
-- **Location:** `docs/protocol/agent-runner.md:207-211`, the sentence at `:208`
+- **Location:** `docs/protocol/agent-runner.md:142-146`, the sentence at `:146`
 - **Reason:** The sentence is older than the history retention change and changes no requirement of that change.
 
 **Terms**
 - **File report:** a full tree (`files.snapshot`), a tree delta (`files.changed`), a changes list (`changes.updated`), or a changes delta (`changes.changed`) that the runner sends. The stored chat history keeps some of them, as `docs/protocol/chat-history.md` says.
 - **File read:** the content of one file or one diff that the runner sends on request.
 
-**Background:** `docs/protocol/agent-runner.md` says: "The runner also reports the file tree and the changes of its workspace, and reads files and diffs on request, as Files and changes says. File results are not part of the chat history." Cal read it on 23 November 2026 as the results of direct file and diff reads.
+**Background:** `docs/protocol/agent-runner.md` says: "The runner also reports the file tree and the changes of its workspace, within the limits that File reports states, and reads files and diffs on request, as Files and changes says. File results are not part of the chat history." Cal read it on 23 November 2026 as the results of direct file and diff reads.
 
 **Problem:** "File results" can also mean the file reports, which the chat history does keep.
 

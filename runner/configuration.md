@@ -1,5 +1,7 @@
 # Runner configuration
 
+Status: the runner of the shared runner connects on `/v1/agent-runner`, not on the route of `CONDUCTIVE_RUNNER_URL` below. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it.
+
 The [agent runner](README.md) reads these variables when the service starts.
 It reads them again at a memory resume, in the same process, as the
 [runner service guide](service/README.md) says.

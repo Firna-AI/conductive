@@ -105,7 +105,7 @@ adds the menu of the rows of All files and Changes, as
   holds the same items as the tab menu of a Preview tab. It has no Copy
   path, because a skill tab has no path.
 - Copy link copies the link of the session of its tab, as
-  [Session links](agents-and-sessions.md#session-links) says. The user
+  [Session links](session-links.md) says. The user
   added it on 12 November 2026.
 - The tab menu of the temporary tab holds four groups, with a line between
   them: Keep open (decision 286 B), then Copy path, then Move left and

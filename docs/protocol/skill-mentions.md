@@ -125,7 +125,7 @@ order of the list.
   of secret values, before it keeps or sends the list.
 - Each list holds at most 200 skills: the first 200 in the order of the
   names. Reason: the report stays within the
-  [envelope limit](agent-runner.md#the-agent-runner) of a runner event.
+  [envelope limit](runner-events.md#event-limits) of a runner event.
 - The runner hides the workspace token and the turn token in each
   description, as
   [Tokens and secrets](tokens-and-secrets.md#secrets-that-users-enter)

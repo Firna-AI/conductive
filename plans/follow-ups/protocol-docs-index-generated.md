@@ -3,12 +3,12 @@
 - **Severity:** Low. **Effort:** Large. **Confidence:** High. **Harder later:** Yes.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-08, from branch `calummoore/attachment-sufficient-o7om`, review round 1, the blocked wider fix of finding 4.
-- **Location:** `docs/architecture/protocol-docs.md`, `docs/architecture/protocol-docs-chat.md`, `docs/architecture/protocol-docs-workspaces.md`, and each page under `docs/protocol/` except `docs/protocol/README.md`.
+- **Location:** `docs/architecture/protocol-docs.md`, `docs/architecture/protocol-docs-chat.md`, `docs/architecture/protocol-docs-workspaces.md`, `docs/architecture/protocol-docs-app.md`, and each page under `docs/protocol/` except `docs/protocol/README.md`.
 - **Reason:** Each option that removes the manual step adds a CI failure, and the always-on agent rules in the user's `~/.claude/CLAUDE.md`, section Safety, reserve each new gate for the user.
 
 - **Terms:**
   - **Protocol doc:** a page under `docs/protocol/` that holds the requirements and the decisions in force for one area.
-  - **Protocol doc index:** `docs/architecture/protocol-docs.md` and its parts `docs/architecture/protocol-docs-chat.md` and `docs/architecture/protocol-docs-workspaces.md`. They list each protocol doc and what it covers.
+  - **Protocol doc index:** `docs/architecture/protocol-docs.md` and its parts `docs/architecture/protocol-docs-chat.md`, `docs/architecture/protocol-docs-workspaces.md`, and `docs/architecture/protocol-docs-app.md`. They list each protocol doc and what it covers.
   - **Drift check:** a CI step that runs a generator and fails when its output differs from the committed files. The `Rust gate` job already does this for `src/shared/generated/`.
 - **Background:** Authors write the index by hand. The intro of the index says that it lists each protocol doc. A new page or a split page must get its entry by hand in the same change. Most protocol docs start with a sentence that says which page they belong to, such as `It belongs to [Message attachments](message-attachments.md)`. 28 of the 188 protocol docs, not counting `docs/protocol/README.md`, have no such sentence. On 2026-11-10 the user chose to add a reference check to `npm run check` after a later merge, as `plans/follow-ups/doc-references-unchecked.md` records. That check fails on a relative link that names a missing page or heading.
 - **Problem:** The index drifts. Four protocol docs on `main` are on no index page: `link-previews.md` from pull request 228, `repository-change-after.md` from 644, `skill-input.md` from 358, and `suspension-workspaces.md` from 182. In branch `calummoore/attachment-sufficient-o7om`, the split of `docs/protocol/message-attachments.md` into a second page, `docs/protocol/message-field-files.md`, missed the index at first too.

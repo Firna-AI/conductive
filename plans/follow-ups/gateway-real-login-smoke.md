@@ -21,4 +21,5 @@
   - An upload with no `Content-Length` reaches each upstream.
 - **Impact if no action:** A defect of the deployed runtime, such as a held-back stream or a refused upload, shows only when users meet it.
 - **Needs:** The merged and deployed change, a workspace from an org image with a runner of protocol version 2, and a real login of each kind.
+- **Related:** `plans/follow-ups/end-the-runner-protocol-2-route.md` decides when the Worker stops accepting runner protocol version 2. This check needs a workspace whose org image holds a runner of version 2, so run it before that end, or change it at the end.
 - **Done when:** Each point has a recorded result, and each failure has its own follow-up item.

@@ -38,3 +38,5 @@ Do not rebuild an image, change stored data, or move a workspace as part of this
 **Needs:** Read-only access to production D1 and the available runner connection records.
 
 **Done when:** A report gives the counts of unsupported connections and old org images, with each missing source stated.
+
+**Related:** `plans/follow-ups/end-the-runner-protocol-2-route.md` decides when the Worker stops accepting runner protocol version 2. This inventory counts connections below version 2 and old org images, not version 2 connections. That decision needs a count of version 2 connections from the connect warnings, so extend this inventory or run a second query after the release of the shared runner.

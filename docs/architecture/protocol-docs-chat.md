@@ -50,10 +50,16 @@ This page lists the protocol docs that belong to
     skill chip opens, the read of its text with the `skill.read` command
     of the runner, its view, its notices, and its address.
 - [Agent runner](../protocol/agent-runner.md): the connection of the runner,
-  its events and their limits, its turns, what an out-of-memory kill ends,
+  its two routes, its turns, what an out-of-memory kill ends,
   the background work of Claude turns with its note and its time limit,
   its port reports, its skills report, its skill reads, and the repair of
   lost workspace updates.
+  - [Agent runner: events and refusals](../protocol/runner-events.md): the
+    limits of each runner event, the data of a turn end, and the refusal
+    of an event.
+  - [Agent runner: the shared runner](../protocol/shared-runner.md): the
+    shared runner of `Firna-AI/agent-runner` that the runner runs, and the
+    parts that stay the own parts of Conductive.
   - [Background work of Claude turns](../protocol/background-work.md):
     the wait of a Claude turn for background work, its note, and its time
     limit.
@@ -85,3 +91,20 @@ This page lists the protocol docs that belong to
   older apps.
 - [Chat history](../protocol/chat-history.md): how the stored history
   keeps agent messages, tool calls, and file reports.
+- [Agents and sessions](../protocol/agents-and-sessions.md): the agents and
+  their logins, the sessions, and the names of workspaces and sessions.
+  - [The tab row](../protocol/tab-row.md): the order of the tabs of the
+    centre column, their moves, the scroll of the row, the place that each
+    tab keeps, and the tab menu.
+  - [Workspace and session names](../protocol/workspace-and-session-names.md):
+    the missing and the automatic names of workspaces and sessions, and
+    the title that a small model gives a new workspace.
+  - [Session links](../protocol/session-links.md): the link of each
+    session, what it opens, and Copy link in the tab menu.
+  - [Explain](../protocol/explain.md): Explain on a selection of chat
+    text, its key, the written prompt, the explanation and its anchor, the
+    marks in the parent chat, the popover, a closed explanation, and
+    read-only workspaces.
+    - [The Explain popover](../protocol/explain-popover.md): the place of
+      the popover, its follow-up field, Expand and Close, its keys and
+      focus, and its size on a computer.

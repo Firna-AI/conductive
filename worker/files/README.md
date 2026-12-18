@@ -303,7 +303,7 @@ The D1 workspace schema holds the base branch.
 
 See the [shared contracts](../../src/shared/README.md),
 [backend fakes](../test-support/README.md),
-[runner event rules](../../docs/protocol/agent-runner.md#the-agent-runner),
+[runner event rules](../../docs/protocol/runner-events.md),
 [lost workspace updates](../../docs/protocol/agent-runner.md#lost-workspace-updates),
 [file requirements](../../docs/protocol/workspace-tools.md#files-and-changes), and
 [file report requirements](../../docs/protocol/file-reports.md).

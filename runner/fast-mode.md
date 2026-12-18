@@ -1,5 +1,7 @@
 # Runner fast mode
 
+Status: the shared runner replaces the SDK helper code that sets fast mode on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 These facts belong to this implementation, not to the protocol docs.
 [Fast mode](../docs/protocol/fast-mode.md) states the requirements.
 

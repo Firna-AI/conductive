@@ -1,10 +1,12 @@
 # Event limits
 
+Status: the shared runner replaces the engine code that keeps the limits on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it.
+
 This guide belongs to the [agent runner](README.md). It gives the limits
 that the runner keeps for each event, and the file reports.
 
 The runner keeps each event within the limits that
-[Agent runner](../docs/protocol/agent-runner.md) and
+[Agent runner: events and refusals](../docs/protocol/runner-events.md) and
 [File reports](../docs/protocol/file-reports.md)
 state. The [shared contracts](../src/shared/README.md) hold the constants.
 No variable changes them.

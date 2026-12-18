@@ -217,7 +217,7 @@ that adds Instabox as the third sandbox provider, as
 - A late 401 for a token that a newer renewal or sign-in replaced saves
   no cause.
 - A concurrent 401 never ends a renewal in flight. It waits for the
-  newer login as [the model gateway](model-gateway.md#how-the-agents-reach-the-gateway) says.
+  newer login as [the model gateway](model-gateway-chatgpt.md#the-sign-in-in-a-sandbox) says.
 - A copied login file was rejected. Its single-use refresh token would
   compete with the member's own Codex for renewal.
 - Risk: OpenAI sends hosted apps to its Sign in with ChatGPT waitlist.

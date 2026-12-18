@@ -1,5 +1,7 @@
 # Runner subagents
 
+Status: the shared runner replaces the SDK helper code of the subagents on this page, and the Worker folds its subagent threads into the progress line. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds the runner, [Milestone 9](../plans/shared-agent-runner.md#milestone-9-worker-turns-events-and-commands) builds the fold, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 These facts belong to this implementation, not to the protocol docs.
 [Subagents and background commands](../docs/protocol/subagents-and-background-commands.md)
 states the call line and its progress.

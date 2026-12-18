@@ -3,7 +3,7 @@
 - **Severity:** Low. **Effort:** Large. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Needs decision.
 - **Added:** 2026-12-12, from the branch `calummoore/add-new-chat-gpt-models-mf9r`, which added GPT-6.3 Astra with the efforts Low to Ultra.
-- **Location:** `crates/cnd-runner-interface/src/agents.rs:32-56`, the `Effort` enum. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`. `docs/protocol/agents-and-sessions.md:88`, the Efforts section. `docs/deployment/models.md:24-27`, the efforts of a model entry. Option B lists the other files.
+- **Location:** `crates/cnd-runner-interface/src/agents.rs:32-56`, the `Effort` enum. `wrangler.jsonc:41`, `CONDUCTIVE_MODELS`. `docs/protocol/agents-and-sessions.md:102`, the Efforts section. `docs/deployment/models.md:24-27`, the efforts of a model entry. Option B lists the other files.
 - **Reason:** The model works without the effort, and the effort adds new behaviour at the boundary that no requirement covers, so the user decides it after the merge.
 
 - **Terms:**

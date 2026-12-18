@@ -16,4 +16,5 @@
 - **Task:** Read the Workers Logs record of a gateway request on the deployed Worker. Confirm that it holds no turn token and no login. Count the records of one turn, and add the count to `plans/follow-ups/request-records-in-logs.md`.
 - **Impact if no action:** A turn token in a log record would stay unknown, and the request-record decision would lack its count.
 - **Needs:** The merged and deployed change, a turn on a workspace from an org image with a runner of protocol version 2, and access to the Workers Logs of the Cloudflare account.
+- **Related:** `plans/follow-ups/end-the-runner-protocol-2-route.md` decides when the Worker stops accepting runner protocol version 2. This check needs a workspace whose org image holds a runner of version 2, so run it before that end, or change it at the end.
 - **Done when:** The record shows no turn token and no login, and the count is in `plans/follow-ups/request-records-in-logs.md`.

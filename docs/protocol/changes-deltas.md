@@ -145,7 +145,7 @@ says.
 - When a delta finds the saved changes list damaged, the workspace drops
   that list and refuses the delta. The next full changes list replaces
   the list in full. A failed storage operation is not damage, so it stays
-  retryable, as [The agent runner](agent-runner.md#the-agent-runner) says.
+  retryable, as [Refusals](runner-events.md#refusals) says.
 - Reason: a damaged list would otherwise fail the delta on each resend,
   and each later runner event would wait behind it.
 - While the saved changes list is damaged, a tab that does not name the

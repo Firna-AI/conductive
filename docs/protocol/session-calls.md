@@ -43,7 +43,7 @@ at `app/workspace-links/sent-by`.
 - Each call takes a workspace ID. A call without one names the calling
   workspace.
 - Each call except `list_sessions` and `create_session` also takes a
-  session ID. A [session link](agents-and-sessions.md#session-links) holds
+  session ID. A [session link](session-links.md) holds
   both IDs.
 - Reason: a `Sent by:` line gives a session link, and the lists give the
   IDs.

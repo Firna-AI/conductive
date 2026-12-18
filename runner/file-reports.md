@@ -1,5 +1,7 @@
 # File reports
 
+Status: the shared runner replaces the engine code of the file reports on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it.
+
 This guide gives how the runner compares the repository with its base, what
 each changes report counts, and the limits of file reads and diffs.
 [Files and changes](../docs/protocol/workspace-tools.md#files-and-changes)

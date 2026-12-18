@@ -145,7 +145,7 @@ the requirements.
   and saves no view, also for a tab that never showed.
 - Copy link copies the link of the session of its tab, with the origin of
   the link of the workspace, as
-  [Session links](../../docs/protocol/agents-and-sessions.md#session-links)
+  [Session links](../../docs/protocol/session-links.md)
   says. The menu closes, and a toast says "Link copied", or "The link
   didn't copy. Try again." It sends no request and selects no tab. Before
   the workspace loads, the chat knows no origin, so the menu has no Copy

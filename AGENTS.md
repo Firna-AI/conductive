@@ -215,12 +215,20 @@ InstaBox has no Intel Macs. Keep the Apple silicon Mac jobs on InstaBox.
   [Website docs](docs/protocol/website-docs.md) gives the rules for the
   words of a guide.
 
-- Rust owns the runner messages and their dependent types in
-  `crates/cnd-runner-interface/`. `ts-rs` writes their TypeScript into
-  `src/shared/generated/`. Import each generated type directly. Commit
-  generated files. Never edit them by hand. Runtime constants and readers
-  stay in `src/shared/`. The `Rust gate` job runs the generator and fails
-  when `src/shared/generated/` then differs from Git.
+- Rust owns the runner messages and their dependent types.
+  - The messages of the shared protocol, on `/v1/agent-runner`, come from
+    the crate `runner-protocol` of `Firna-AI/agent-runner`, which
+    `Cargo.toml` pins by git revision. Its `ts-rs` export writes their
+    TypeScript into `src/shared/generated/agent-runner/`. Change these
+    messages upstream, never in Conductive.
+  - `crates/cnd-runner-interface/` keeps the Device types of the Mac app
+    and the messages of runner protocol version 2, which older runners
+    use on `/v1/runner`. `ts-rs` writes their TypeScript into
+    `src/shared/generated/`.
+  - Import each generated type directly. Commit generated files. Never
+    edit them by hand. Runtime constants and readers stay in
+    `src/shared/`. The `Rust gate` job runs the generators and fails when
+    `src/shared/generated/` then differs from Git.
 - Wire 64-bit integers use JSON numbers and TypeScript `number`. Values
   must stay within JavaScript's safe integer range, from -(2^53 - 1) to
   2^53 - 1. Counts are non-negative. Wire dates use Unix milliseconds.

@@ -1,5 +1,7 @@
 # Agent input
 
+Status: the shared runner replaces the SDK helper code that builds the agent input on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 The runner prepares the workspace context folder and builds the input of
 both agents: the instructions of each session, the lines that it adds
 to each message, and the skill inputs of Codex. Its [key code](#key-code)

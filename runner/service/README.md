@@ -1,5 +1,7 @@
 # Runner service
 
+Status: the shared runner replaces the private Node and the SDK helper that this guide names. [Milestone 10](../../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 The [agent runner](../README.md) runs as an unprivileged systemd service.
 The [release installer](../../image/install.md#release-installation) installs
 its unit. Installation enables services and starts none.

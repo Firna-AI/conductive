@@ -1,5 +1,7 @@
 # Codex logins
 
+Status: the shared runner replaces the SDK helper code that starts Codex on this page. [Milestone 10](../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds it, and [Milestone 12](../plans/shared-agent-runner.md#milestone-12-release-parts-and-removal-of-the-old-runner) removes the helper.
+
 This page gives the Codex settings and start sequence of the
 [agent runner](README.md). [Agent logins](agent-logins.md) gives the shared
 credential and environment rules. The
@@ -88,7 +90,7 @@ states the conversation continuity requirement.
   the placeholder refresh token.
 - After the retryable 502 of `POST /backend-api/codex/responses`, pinned
   Codex must send the request again. Each pin update checks that resend.
-  [How the agents reach the gateway](../docs/protocol/model-gateway.md#how-the-agents-reach-the-gateway)
+  [Model gateway: ChatGPT sign-ins](../docs/protocol/model-gateway-chatgpt.md)
   gives the gateway recovery rule.
 - Closing or stopping the process removes its `auth.json` after exit.
   Failed setup and canceled file writes use the same removal path.

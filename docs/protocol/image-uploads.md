@@ -27,7 +27,7 @@ change that adds the image call, as [Image calls](image-calls.md) says.
   sign-in: the egress container, the workspace backend that OpenAI
   selects, the account headers, and the renewal of the login, as
   [Requests and answers](model-gateway-requests.md#requests-and-answers)
-  and [How the agents reach the gateway](model-gateway.md#how-the-agents-reach-the-gateway)
+  and [Model gateway: ChatGPT sign-ins](model-gateway-chatgpt.md)
   say. The answer to a refused login is the one exception, as
   [Renewal during a call](#renewal-during-a-call) says.
 - Each request to OpenAI names the model of the call, the prompt, the

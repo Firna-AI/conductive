@@ -57,7 +57,7 @@ record, as [Decision numbers](../architecture.md#decision-numbers) says.
    the message from the attachment storage, through a route of the
    Worker. An action of the pull request bar sends its fixed prompt in the
    same way.
-2. The runner gives the message to the agent through the SDK. It numbers
+2. The runner gives the message to the agent program. It numbers
    each agent event and sends it to the Durable Object.
 3. The agent sends each model request to the model gateway of the Worker,
    with the turn token. The gateway checks the token with the Durable

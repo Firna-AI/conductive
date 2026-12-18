@@ -1,11 +1,15 @@
 # Agent runner
 
+Status: the route `/v1/agent-runner` is not built yet. [Milestone 8](../../plans/shared-agent-runner.md#milestone-8-worker-receiver-on-the-new-route) builds the route in the workspace. [Milestone 9](../../plans/shared-agent-runner.md#milestone-9-worker-turns-events-and-commands) builds its turns, events, and commands. [Milestone 10](../../plans/shared-agent-runner.md#milestone-10-the-shared-runtime-in-conductive-runner) builds the runner that connects on it.
+
 This doc holds the requirements and the decisions in force for the agent
 runner, our program in each sandbox. It covers the connection of the
-runner, its events and their limits, its turns, what an out-of-memory kill
-ends, the background work of Claude turns, its reports of the listening
-ports and of the skills, its reads of one skill, the repair of lost
-workspace updates, and the warnings of the Worker about the runner. It
+runner, its turns, the shared runner, what an out-of-memory kill ends, the
+background work of Claude turns, its reports of the listening ports and of
+the skills, its reads of one skill, the repair of lost workspace updates,
+and the warnings of the Worker about the runner.
+[Agent runner: events and refusals](runner-events.md) gives its events
+and their limits. It
 belongs to
 [Chat and events](chat-and-events.md), which covers the agents, the
 sessions, what the chat shows, and the events. The terms are those of the
@@ -25,16 +29,25 @@ turn, in units of their own.
   resume, as [A memory resume](startup-script-and-env-vars.md#a-memory-resume)
   says.
 - The runner opens one outbound WebSocket to the Durable Object of its
-  workspace, at `/v1/runner` on `api.conductive.build`, the hostname for
-  machines. It proves itself with the workspace token.
+  workspace, on `api.conductive.build`, the hostname for machines. It
+  proves itself with the workspace token.
+- A runner of the shared protocol connects at `/v1/agent-runner`. A
+  runner of runner protocol version 2 connects at `/v1/runner`.
+- Each rule of this doc holds on both routes, unless the rule names one
+  route.
 - The runner connection carries a protocol version.
-  [Runner versions](version-pins.md#runner-versions) states which version
-  a workspace accepts, and what a refused runner and its turns get.
+  [Runner versions](version-pins.md#runner-versions) states which versions
+  each route accepts, and what a refused runner and its turns get.
   [The version pin](version-pins.md#the-version-pin) states the lowest
-  version that each workspace accepts.
+  version that each workspace accepts on the version 2 route.
 - Each hello of the runner also carries the process-start ID of its
   runner start, for the warnings of the Worker, as
   [Process starts](runner-warnings.md#process-starts) says.
+- The `hello` fields below, and each `hello` field of version 2 that
+  another doc names, belong to the `/v1/runner` route. On
+  `/v1/agent-runner`, the runner offers each such feature as a capability
+  of the shared protocol or as an extension of Conductive. The workspace
+  uses such a feature only when its `welcome` accepts it.
 - Each hello of a runner whose
   [file server](file-server.md) listens also carries
   `fileServer: true`. Any other hello announces no file server, also the
@@ -69,87 +82,9 @@ turn, in units of their own.
 - The runner numbers each event, and keeps it until the Durable Object
   confirms it.
 - A dropped connection loses no event. A resent event shows once.
-- A complete numbered runner event envelope holds at most 1 MiB, or
-  1,048,576 bytes, of compact UTF-8 JSON (decision 76).
-- The limit measures `JSON.stringify` of the complete runner event envelope.
-  It includes the stream ID, event number, timestamp, payload, escapes, and delimiters.
-- The limit excludes WebSocket framing and the workspace storage wrapper.
-  Reason: the remaining storage value budget holds that wrapper.
-- Each tool detail holds at most 64 KiB, or 65,536 bytes, of serialized UTF-8 JSON.
-  The count includes its surrounding quotes and JSON escapes.
-- The longest detail prefix that fits that limit stays.
-  Lone UTF-16 surrogates become U+FFFD before the count and the cut.
-- A runner that supports complete tool details says so in its `hello`.
-  When the `welcome` of the workspace accepts them, the runner sends the
-  complete source of each detail, with no cut.
-- Otherwise the runner keeps the prefix before it sends the event, as an
-  older runner does.
-  [Tool detail secrets](tool-detail-secrets.md#older-runners-and-fallback-connections)
-  gives the risk of that cut.
-- With complete tool details, the Durable Object hides each exact copy of a
-  secret value in the complete source before it keeps the prefix, as
-  [Secrets that users enter](tokens-and-secrets.md#secrets-that-users-enter)
-  and [The exact-copy filter](secret-requests.md#the-exact-copy-filter) say.
-  So its cut never splits such a copy.
-- Reason: a cut before that filter can leave the start of a secret value,
-  and the filter cannot match a part of a value.
-- When the runner sends a complete source in private parts, each part fits
-  the envelope limit above.
-- A dropped connection, or a restart of the runner or of the Durable Object,
-  loses no part. A resent part changes nothing.
-- A failed save in the runner never loses only some parts of a source.
-- No part reaches a browser or the stored chat. The tool update shows once,
-  after its last part.
-- A refused part follows the refusal rules below, but its marker names
-  `tool.updated` as its event type. No text of its source shows.
-- Reason: an older copy of the app cannot read a marker with an unknown type.
-- A prefix never splits a Unicode code point.
-  The omitted detail count measures source UTF-8 bytes before JSON escaping.
-- The count applies to the complete source detail of that tool update.
-  It does not add the counts of previous updates.
-- A null detail stays null and has an omitted count of zero.
-  A complete detail also has an omitted count of zero.
-- A detail has no inserted omission notice. Its count carries that information.
-- An end-of-turn file list keeps a prefix of at most 200 unique-path entries.
-  Its serialized UTF-8 JSON array also holds at most 256 KiB, or 262,144 bytes.
-- That byte count includes brackets, commas, and escapes.
-  Each entry stays whole. The omitted file count equals the full count minus the kept count.
-- Both omission counts are non-negative safe integers.
-  Reason: bounded excerpts keep tool output and turn summaries within the event budget.
-- A `turn.completed` event carries `filesUnavailable: true` when the runner
-  cannot tell which files the turn changed (decision 109). Examples are a
-  failed read of the repository, and a restart that ends a started turn.
-- With the mark, `files` is empty and `omittedFileCount` is 0. These values
-  then mean an unknown list. Without the mark, the same values mean that
-  the turn changed no files.
-- The mark never changes the state of the end, `finished` or `stopped`.
-- A `turn.completed` event of a turn with fast mode on carries its speed
-  when known, with the cause of a standard speed, as
-  [The speed of a turn](fast-mode.md#the-speed-of-a-turn) says. The speed
-  never changes the state of the end either.
-- A permanent refusal has one of three reasons: too large, invalid, or turn not active.
-  The workspace stores one small refusal marker before it confirms that runner event.
-- The marker names the runner stream, runner event number, event type, and reason.
-  An invalid discriminator uses `unknown` as its type.
-- A marker includes verified session and turn IDs, or null when no verified context exists.
-  It never copies the refused payload.
-- The marker belongs only to workspace chat events. The runner cannot send it.
-- A confirmed marker advances the runner cursor and removes that event from its outbox.
-  A duplicate produces no second marker and no second chat line.
-- Reason: one bad event must not stop all later events (decision 76).
-- A refused end-of-turn event still ends its active turn.
-  The marker shows that the terminal data was lost.
-- Turn not active means that the event names a turn that never started (decision 104).
-  The workspace stores each valid late event of a turn that started and has ended, in that turn.
-- A late event never reopens its turn or changes its end.
-  The active turn of its session stays the same.
-- The chat shows that turn as ended. A tool that was running in it shows as stopped.
-- Reason: after a resume, the runner sends the unconfirmed events of an ended turn again.
-  A refusal of these events was rejected, because it lost real agent text.
-- A storage or network failure closes the connection without a confirmation.
-  It remains retryable. It never becomes a permanent refusal.
-  Saved data that the workspace can read but that is damaged is not a
-  storage failure, as [Changes deltas](changes-deltas.md#checks-and-repairs) says.
+- [Agent runner: events and refusals](runner-events.md) states the
+  limits of each event, the data of a turn end, and the refusal of an
+  event.
 - The Durable Object forwards each message, each message during a turn,
   each interrupt, and each change of the model, the effort, or the fast
   mode to the runner.
@@ -209,6 +144,12 @@ turn, in units of their own.
   states, and reads files and diffs on request, as
   [Files and changes](workspace-tools.md#files-and-changes) says.
   File results are not part of the chat history.
+
+## The shared runner
+
+[Agent runner: the shared runner](shared-runner.md) states the shared
+runner of `Firna-AI/agent-runner` that the runner runs, and the parts
+that stay the own parts of Conductive.
 
 ## Out of memory
 

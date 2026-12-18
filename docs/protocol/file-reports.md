@@ -31,7 +31,7 @@ says.
 - Runner file reports hold at most 256 KiB, or 262,144 bytes, of compact UTF-8 JSON per event.
   This includes the event type, metadata, escapes, and delimiters. It excludes the runner envelope.
 - The complete runner envelope also meets the
-  [runner event limit](agent-runner.md#the-agent-runner).
+  [runner event limit](runner-events.md#event-limits).
   Reason: paths have no fixed byte length, so an item count cannot bound an event.
 - A complete tree report of a new runner holds at most 50,000 entries.
   Files and folders count together, and each path counts once.
@@ -54,7 +54,7 @@ says.
   512-change limit of a tree delta. So a report within its count limit
   can still take many parts.
 - The end-of-turn file list keeps its own limit of 200 unique paths, as
-  [The agent runner](agent-runner.md#the-agent-runner) says.
+  [Event limits](runner-events.md#event-limits) says.
 
 ## Parts and revisions
 
