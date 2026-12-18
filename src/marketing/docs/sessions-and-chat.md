@@ -80,6 +80,7 @@ The text appears after recording stops.
 Conductive never sends the message by itself.
 You can edit the field while recording or while your speech turns into text.
 **Send** and **Create** wait until that work ends.
+They also wait while your browser or macOS asks for microphone access.
 Dictated text stays in the field even when it is long.
 
 A recording lasts at most five minutes.
@@ -89,6 +90,8 @@ In the last 20 seconds, the button shows the time left.
 
 Select **×**, named **Discard recording**, to discard a recording.
 You can also press **Escape** in the message field while recording.
+In the **New workspace** dialog, **Escape** anywhere in the dialog discards a running recording.
+Press **Escape** again to close the dialog.
 
 Opening another session tab stops the recording and starts its transcription.
 The text goes at the end of the draft where recording started.
@@ -99,6 +102,9 @@ Conductive drops the text if you already sent or deleted that draft.
 If **The microphone is blocked** appears, allow access in your browser's site settings.
 Then select **Dictate a message** again.
 The Mac app uses the microphone setting described in its guide below.
+
+If **The microphone could not start** appears, check that a microphone is connected and not in use.
+Then select **Dictate a message** again.
 
 If **No speech was heard** appears, check the microphone before you record again.
 If **The recording wasn't turned into text** appears, select **Try again** when offered.

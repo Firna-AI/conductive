@@ -17,6 +17,13 @@ export const composerDictateNotices = defineScreen({
   ),
   variants: [
     {
+      slug: 'unavailable',
+      title: 'Microphone could not start',
+      description:
+        'Cal pressed Dictate, and the microphone could not start for a cause other than a block, such as no microphone or one that another app uses. The notice asks Cal to check that a microphone is connected and not in use. No recording started, so nothing is kept, and a press of Dictate asks for the microphone again.',
+      props: { dictation: 'unavailable' },
+    },
+    {
       slug: 'failed',
       title: 'Not turned into text',
       description:

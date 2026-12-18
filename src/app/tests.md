@@ -32,7 +32,8 @@ dictation of `../chat/dictation/dictation-test-kit.tsx`.
 New workspace. In the dialog, Dictate stands just before Create, Create
 waits while a recording runs, and Escape drops the recording before a
 second Escape closes the dialog. A close of the dialog during a recording
-sends it, and its text goes to the end of the draft that the dialog keeps.
+sends it, and its text goes to the end of the draft that the dialog keeps,
+after a space.
 On the page, Dictate is off while a create runs.
 
 `../shell/new-workspace/NewWorkspaceDrops.test.tsx` drops files on the

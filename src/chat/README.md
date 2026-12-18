@@ -165,7 +165,9 @@ code that draws them.
   recording goes into the field of a composer that shows its draft, with
   `FieldHandle.insertText`. When no composer shows the draft, the owner
   puts the text at the end of the draft: `ChatController.appendDictation`
-  in the chat, and `useFormDictation` in New workspace. A draft that the
+  in the chat, and `useFormDictation` in New workspace. Both use
+  `withDictatedEnd`, which puts a space before the text after a word, a
+  punctuation mark, or a chip, as the field does. A draft that the
   chat no longer holds takes nothing. When the last composer of a draft
   goes while its recording runs, such as at a switch of session tab or a
   close of the dialog, the recording stops and goes. The page holds the

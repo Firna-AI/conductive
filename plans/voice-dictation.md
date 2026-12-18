@@ -439,6 +439,43 @@ and the calls marked "Mockups, 18 December 2026" are mine from that work.
   - A 413 or 415 shows the failed notice without Try again, and drops the
     recording, because the same recording fails again.
 
+- My calls, on 18 December 2026, from the questions of the ui implementor
+  after Milestone 5:
+  - The dictated text gets one space before it where it would join a word
+    or a punctuation mark before it, and one space after it where a word
+    follows the caret. It gets none at the start of the field, after a
+    space, or after a new line. The same rule holds at the end of a draft
+    that no composer shows. This changes the call of 11 December that the
+    text goes in "as a paste of plain text does" for its spaces only.
+    Reason: spoken words never join the words beside them. The text exactly
+    as a paste was rejected, because it joined the first word to the text
+    before the caret.
+  - A microphone that cannot start for a cause other than a block, such as
+    no device or a device in use, gets its own notice: "The microphone could
+    not start", then "Check that a microphone is connected and not in use,
+    then dictate again." The notice of no speech and the notice of a
+    blocked microphone were rejected, because the first has a wrong title
+    and the second names the wrong fix.
+  - In the New workspace dialog, Escape anywhere in the dialog drops a
+    running recording first, and a second Escape closes the dialog. Escape
+    in the field alone was rejected, because an Escape elsewhere in the
+    dialog would close it and send the recording.
+  - Send waits also while the browser asks for the microphone, from the
+    press of Dictate. A wait only from the start of the recording was
+    rejected, because a send before the text would split the message.
+
+- Calls of the ui implementor, on 18 December 2026, for the calls above:
+  - A chip beside the caret counts as a word for the space rule, on either
+    side. Reason: a chip shows as a word, and the draft text already gets a
+    space beside a chip whose link the text would join.
+  - The failed notice of a 413 or 415 gets its own page,
+    `app/composer/dictate/refused`, with one screen. Reason: a sixth screen
+    on `app/composer/dictate/notices` breaks the limit of five screens of a
+    page.
+  - Dictate off is a variant of the Dictate button. Reason: a screen of a
+    running create needs a busy Send or Create, which no mockup part draws
+    yet, so it needs more than one new screen state.
+
 ## Components
 
 - `src/shared/transcriptions.ts`: the route path, the byte limit, the

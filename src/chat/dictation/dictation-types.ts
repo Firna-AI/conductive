@@ -5,12 +5,13 @@ import type { Transcription } from './transcription'
 
 /**
  * A problem of dictation, which a notice over the composer shows: the
- * microphone is blocked, the recording had no speech, its transcription
- * failed or met another one of the member, or the route refused it. After
- * `failed` and `busy`, the tab keeps the recording for Try again.
+ * microphone is blocked, or it could not start for another cause, the
+ * recording had no speech, its transcription failed or met another one of
+ * the member, or the route refused it. After `failed` and `busy`, the tab
+ * keeps the recording for Try again.
  */
 export type DictationProblem =
-  'denied' | 'no-speech' | 'failed' | 'busy' | 'refused'
+  'denied' | 'unavailable' | 'no-speech' | 'failed' | 'busy' | 'refused'
 
 /** What dictation does now in the tab, for the draft of `owner`. */
 export type DictationState =

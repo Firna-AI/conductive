@@ -58,11 +58,13 @@ export interface FieldHandle {
    * Puts plain text at the caret that the field kept, else at the end, as a
    * paste of plain text does, such as the text of a dictation: it takes the
    * place of a selected text, each workspace link of it becomes a chip, and
-   * it is one step of undo. It never becomes an attached file, also when it
-   * is long. With `focus`, the field takes the focus, and the caret stands
-   * after the text. Without it, a field without the focus keeps no caret,
-   * as after `insertMention`. It says whether the field took the text. A
-   * field that takes no change takes none.
+   * it is one step of undo. It gets one space where it would join a word or
+   * a punctuation mark before it, or a word after it, as `spacedText` says.
+   * It never becomes an attached file, also when it is long. With `focus`,
+   * the field takes the focus, and the caret stands after the text. Without
+   * it, a field without the focus keeps no caret, as after `insertMention`.
+   * It says whether the field took the text. A field that takes no change
+   * takes none.
    */
   insertText(text: string, focus: boolean): boolean
   /**
@@ -111,7 +113,7 @@ export function HandlePlugin(props: {
       insertText: (text, focus) => {
         if (!editor.isEditable()) return false
         insertAtCaret(editor, focus, () =>
-          $insertText($pastedNodes(text, sources.current)),
+          $insertText(text, (spaced) => $pastedNodes(spaced, sources.current)),
         )
         return true
       },

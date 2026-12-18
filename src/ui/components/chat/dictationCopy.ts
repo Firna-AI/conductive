@@ -30,6 +30,13 @@ export const dictationCopy = {
    */
   deniedMacBody: `Allow ${productName} in System Settings › Privacy & Security › Microphone. The change takes effect after ${productName} restarts.`,
   /**
+   * The title of the notice when the microphone could not start for a cause
+   * other than a block, such as no microphone or one that is in use.
+   */
+  unavailableTitle: 'The microphone could not start',
+  unavailableBody:
+    'Check that a microphone is connected and not in use, then dictate again.',
+  /**
    * The title of the notice of a transcription that failed. The tab keeps
    * the recording, so Try again sends it again, and × drops it.
    */

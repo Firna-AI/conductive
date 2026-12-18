@@ -95,11 +95,13 @@ function KeptRecording(props: { dictation: ComposerDictation }) {
  * The notice of a problem of dictation over the composer, as the notices
  * of attached files stand there, until the next press of Dictate, Try
  * again, its ×, or a send. A blocked microphone names where to allow it: the
- * site settings of the browser, or System Settings in the Mac app. A failed
- * transcription, and one that meets another dictation of the member, keep
- * the recording, so their notices offer Try again and ×. A recording that
- * the route refused for its size or its type gives the failed notice with
- * neither, because the tab dropped it.
+ * site settings of the browser, or System Settings in the Mac app. A
+ * microphone that could not start for another cause, such as no device or
+ * a device in use, asks the member to check it. A failed transcription, and
+ * one that meets another dictation of the member, keep the recording, so
+ * their notices offer Try again and ×. A recording that the route refused
+ * for its size or its type gives the failed notice with neither, because
+ * the tab dropped it.
  */
 export function DictationNotice(props: { dictation: ComposerDictation }) {
   const mac = useMacApp() !== null
@@ -115,6 +117,14 @@ export function DictationNotice(props: { dictation: ComposerDictation }) {
           }
           icon={MicOff}
           title={dictationCopy.deniedTitle}
+        />
+      )
+    case 'unavailable':
+      return (
+        <Notice
+          body={dictationCopy.unavailableBody}
+          icon={MicOff}
+          title={dictationCopy.unavailableTitle}
         />
       )
     case 'no-speech':

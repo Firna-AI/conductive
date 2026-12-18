@@ -68,6 +68,23 @@ describe('Dictate in the chat composer', () => {
     })
   })
 
+  test('Send waits while the browser asks for the microphone, and the recording starts when the member allows it', async () => {
+    const view = await mountDictatingChat()
+    typeMessage(view.field, 'Fix the form.')
+    const allow = view.holdMicrophone()
+    await press(view.dictate())
+    const asking = {
+      sendOff: isOff(view.send()),
+      dictate: view.shows('Dictate a message'),
+    }
+    await allow()
+    await view.until(stopAt('0:00'))
+    expect({ asking, sendOff: isOff(view.send()) }).toEqual({
+      asking: { sendOff: true, dictate: true },
+      sendOff: true,
+    })
+  })
+
   test('Escape in the field and × drop a recording: nothing goes, Dictate comes back, and the microphone goes', async () => {
     const view = await mountDictatingChat()
     typeMessage(view.field, 'Fix the form.')
@@ -193,9 +210,9 @@ describe('Dictate in the chat composer', () => {
     }).toEqual({ dictate: false, end: ['Send'] })
   })
 
-  test('a switch of session tab stops the recording and sends it, its text goes to the end of its own draft, and Dictate stays off in the other session until the text comes', async () => {
+  test('a switch of session tab stops the recording and sends it, its text goes to the end of its own draft after a space, and Dictate stays off in the other session until the text comes', async () => {
     const view = await mountDictatingChat()
-    typeMessage(view.field, 'Fix the form. ')
+    typeMessage(view.field, 'Fix the form.')
     await press(view.dictate())
     await view.until(stopAt('0:00'))
     await press(byRole('button', debounce))

@@ -25,26 +25,34 @@ it as a typed message.
   not show. The keyboard of the phone can still dictate into a draft with
   text.
 - Dictate is off while the field takes no input, such as while a new
-  workspace is created, as a drop of files is. No page draws a composer
-  in that state.
+  workspace is created, as a drop of files is. It is off too in each other
+  composer of the tab while a recording or its transcription runs. The
+  `off` variant of `components/chat/dictate-button` draws it. No page
+  draws a whole composer in that state.
 - A press starts a recording. Stop takes the place of Dictate, with a
   filled square and the time, such as "0:12", in rose, so it does not look
   like Stop of a turn. × stands just before it. A second press at the same
-  place stops the recording. × and Escape in the field drop it. From 20
-  seconds before the cap of five minutes, the time shows the time that is
-  left, such as "0:15 left".
+  place stops the recording. × and Escape in the field drop it. In the New
+  workspace dialog, Escape anywhere in the dialog drops it, and a second
+  Escape closes the dialog. From 20 seconds before the cap of five
+  minutes, the time shows the time that is left, such as "0:15 left".
 - After Stop, a spinner takes the place of the microphone while the
   recording turns into text, and a press does nothing. Send, or Create,
-  waits while a recording or a transcription runs. The field stays
-  editable.
+  waits from the press of Dictate, also while the browser asks for the
+  microphone, until the text goes in. The field stays editable.
 - The text goes in at the caret, or at the end, as a paste of plain text
-  does. On a computer the field then takes the focus, with the caret after
-  the text. A phone keeps its keyboard closed.
+  does, with one space where it would join a word, a punctuation mark, or
+  a chip before it, or a word after it. A text for a draft that no
+  composer shows goes to the end of that draft, with the same space. On a
+  computer the field then takes the focus, with the caret after the text.
+  A phone keeps its keyboard closed.
 - A notice over the composer shows each problem, until the next press of
   Dictate, Try again, its ×, or a send: a microphone that the browser or
-  macOS blocks, a recording that did not turn into text, a recording with
-  no speech, and another dictation of the member that still runs. After a
-  failed transcription and beside another dictation, the tab keeps the
+  macOS blocks, a microphone that could not start for another cause, a
+  recording that did not turn into text, a recording that the route
+  refused for its size or its type, a recording with no speech, and
+  another dictation of the member that still runs. After a failed
+  transcription and beside another dictation, the tab keeps the
   recording, so these two notices offer Try again and ×. The notice of a
   blocked microphone says where to allow it, and a press of Dictate asks
   again.
@@ -79,10 +87,16 @@ only its canonical screen:
   field.
 - `app/composer/dictate/notices` has the notice of a microphone that the
   browser blocks, which names the site settings of the browser. Its
-  `failed` variant has a recording that did not turn into text, its
-  `no-speech` variant "No speech was heard", and its `busy` variant
-  "Another dictation is still being turned into text", from dictation
-  decision 4 D.
+  `unavailable` variant has a microphone that could not start for a cause
+  other than a block, such as no microphone or one in use. Its `failed`
+  variant has a recording that did not turn into text, its `no-speech`
+  variant "No speech was heard", and its `busy` variant "Another dictation
+  is still being turned into text", from dictation decision 4 D.
+- `app/composer/dictate/refused` has the notice of a recording that the
+  route refused for its size or its type: the notice of a failed
+  transcription, without Try again and ×, because the tab drops the
+  recording. It has its own page, because the notices page holds five
+  screens.
 
 `mac-app/dictate` has the notice of a microphone that macOS blocks, in the
 Mac app. It names the Microphone list of Privacy & Security in System

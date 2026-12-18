@@ -194,7 +194,10 @@ that those chips show, from the attach to the send.
 - The text of a dictation goes into the field with `insertText(text,
   focus)`, as a paste of plain text does: at the caret, or at the end when
   the field has no caret, as one step of undo. It takes the place of a
-  selected text. A workspace link in it becomes a chip, through
+  selected text. It gets one space where it would join a word, a
+  punctuation mark, or a chip before it, or a word or a chip after it, as
+  `spacedText` of `spaced-text.ts` says. The start of the field, a space,
+  and a new line take none. A workspace link in it becomes a chip, through
   `$pastedNodes`. It never becomes an attached file, also when it is
   large, as [The text](../../docs/protocol/dictation.md#the-text) says.
   An update at the answer of a request has no event of the field, so the
@@ -255,7 +258,8 @@ that those chips show, from the attach to the send.
   rule. `field-plugins.tsx` holds the value, Enter, Escape, editable, and
   reconcile plugins. `clipboard-plugins.tsx` holds the copy, the cut, the
   paste, the drag, and the drop. `pasted-text.ts` decides which paste is
-  large and names its file. `focus-plugins.tsx` holds `FieldHandle`,
+  large and names its file. `spaced-text.ts` gives the spaces around the
+  text of `insertText`. `focus-plugins.tsx` holds `FieldHandle`,
   `HandlePlugin`, and the plugin of the `caretAtEnd` option. At each focus
   without a press of the pointer, such as from Tab, that plugin puts the
   caret back where it was, or at the end of a kept draft. The chat

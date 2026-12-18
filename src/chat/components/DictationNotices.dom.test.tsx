@@ -52,30 +52,56 @@ async function answered(response: Response) {
 }
 
 describe('the notices of Dictate in the chat composer', () => {
+  /** A microphone that the browser or macOS blocks. */
+  const blocked = new DOMException('Permission denied', 'NotAllowedError')
   test.each([
     {
-      host: 'a browser',
+      problem: 'a blocked microphone in a browser',
       wrap: undefined,
+      fault: blocked,
+      title: dictationCopy.deniedTitle,
       body: dictationCopy.deniedBrowserBody,
     },
     {
-      host: 'the Mac app',
+      problem: 'a blocked microphone in the Mac app',
       wrap: inMacApp,
+      fault: blocked,
+      title: dictationCopy.deniedTitle,
       body: dictationCopy.deniedMacBody,
     },
+    {
+      problem: 'a microphone that is not there',
+      wrap: undefined,
+      fault: new DOMException('Requested device not found', 'NotFoundError'),
+      title: dictationCopy.unavailableTitle,
+      body: dictationCopy.unavailableBody,
+    },
+    {
+      problem: 'a recorder that could not start',
+      wrap: undefined,
+      fault: 'recorder' as const,
+      title: dictationCopy.unavailableTitle,
+      body: dictationCopy.unavailableBody,
+    },
   ])(
-    'a blocked microphone in $host says where to allow it, and the next press of Dictate asks again and ends the notice',
-    async ({ wrap, body }) => {
+    '$problem shows its notice, the page holds no microphone, and the next press of Dictate asks again and ends the notice',
+    async ({ wrap, fault, title, body }) => {
       const view = await mountDictatingChat({ wrap })
-      view.block(new DOMException('Permission denied', 'NotAllowedError'))
+      if (fault === 'recorder') view.failRecorder(true)
+      else view.block(fault)
       await press(view.dictate())
-      await waitFor(() => shown(dictationCopy.deniedTitle), 'the notice')
-      const notice = { body: shown(body), tryAgain: button('Try again') }
+      await waitFor(() => shown(title), 'the notice')
+      const notice = {
+        body: shown(body),
+        tryAgain: button('Try again'),
+        released: view.released(),
+      }
+      view.failRecorder(false)
       view.block(null)
       await press(view.dictate())
       await view.until(stopAt('0:00'))
-      expect({ notice, after: shown(dictationCopy.deniedTitle) }).toEqual({
-        notice: { body: true, tryAgain: false },
+      expect({ notice, after: shown(title) }).toEqual({
+        notice: { body: true, tryAgain: false, released: true },
         after: false,
       })
     },

@@ -32,7 +32,8 @@ function linkTo(to: string | undefined): ButtonLink | undefined {
 
 /**
  * Dictate in the bar of a composer, registered with Mokly. Its pages show
- * the button, and its spinner while a recording turns into text.
+ * the button, its spinner while a recording turns into text, and the button
+ * off.
  */
 export const dictateButton = defineComponent({
   slug: 'dictate-button',
@@ -46,12 +47,19 @@ export const dictateButton = defineComponent({
     properties: {
       /** The recording turns into text: a spinner, and a press does nothing. */
       busy: { type: 'boolean' },
+      /** The field takes no input, or another dictation of the tab runs. */
+      disabled: { type: 'boolean' },
       to: toSchema,
     },
   } as const,
   props: {},
   render: (props) => (
-    <DictateButton busy={props.busy} link={linkTo(props.to)} onPress={noop} />
+    <DictateButton
+      busy={props.busy}
+      disabled={props.disabled}
+      link={linkTo(props.to)}
+      onPress={noop}
+    />
   ),
   variants: [
     {
@@ -60,6 +68,13 @@ export const dictateButton = defineComponent({
       description:
         'After Stop, a spinner takes the place of the icon while the recording turns into text, and a press does nothing.',
       props: { busy: true },
+    },
+    {
+      slug: 'off',
+      title: 'Off',
+      description:
+        'Dictate is off while the field takes no input, such as while a new workspace is created, as a drop of files is. It is off too in every other composer of the tab while a recording or its transcription runs, because a tab sends one recording at a time.',
+      props: { disabled: true },
     },
   ],
 })

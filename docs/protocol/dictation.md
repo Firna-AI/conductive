@@ -111,18 +111,28 @@ transcription at a time.
 - × stands just before Stop, so Stop keeps the place of Dictate. Its
   tooltip is "Discard recording".
 - × and Escape in the field discard the recording.
+- In the New workspace dialog, Escape anywhere in the dialog discards a
+  recording that runs, and a second Escape closes the dialog. Reason: the
+  dialog is modal, and Escape ends its newest part first. Escape in the
+  field alone was rejected, because an Escape elsewhere in the dialog
+  would close the dialog and send the recording.
 - Dictate has no push-to-talk and no keyboard shortcut.
-- Send waits while a recording or a transcription runs, as it waits for an
-  upload. Create of the New workspace dialog waits in the same way. The
-  field stays editable.
+- Send waits from the press of Dictate until the text goes in: while the
+  browser asks for the microphone, while the recording runs, and while it
+  turns into text, as Send waits for an upload. Create of the New workspace
+  dialog waits in the same way. The field stays editable. Reason: the
+  press starts the dictation of the draft, and a send before its text
+  would split the message.
 - Dictate is off while the field takes no input, such as while a new
   workspace is created, as a drop of files is.
 - When the member leaves the composer while a recording runs, such as for
   another session tab, the page stops the recording and sends it. The text
   then goes into the draft that started it, at its end, as the attached
-  files of a draft stay with the draft. A text that arrives after that
-  draft was sent or deleted is dropped. Reason: no speech is lost, and the
-  text never goes into another draft.
+  files of a draft stay with the draft. A space goes before it when the
+  draft ends in a word, a punctuation mark, or a chip, as
+  [The text](#the-text) says. A text that arrives after that draft was
+  sent or deleted is dropped. Reason: no speech is lost, and the text never
+  goes into another draft.
 - The page records WebM with Opus where the browser can, and MP4 with AAC
   otherwise. Reason: Chrome, Edge, and Firefox record WebM, and Safari
   records MP4, so the route needs only two types.
@@ -158,6 +168,12 @@ transcription at a time.
 - The text goes in at the caret, or at the end when the field has no
   caret, as a paste of plain text does. So a workspace link in the text
   becomes a chip, and the text is one step of undo.
+- One space goes before the text where it would join a word, a punctuation
+  mark, or a chip before it. One space goes after the text where a word or
+  a chip follows the caret. No space goes at the start of the field, after
+  a space, or after a new line. Reason: spoken words never join the words
+  beside them. The text exactly as a paste was rejected, because it joined
+  the first spoken word to the text before the caret.
 - Dictated text never becomes an attached file, also past the 2,000
   characters or 40 lines at which a
   [large paste](message-field-files.md#large-pastes) does. Reason: about
@@ -182,6 +198,11 @@ transcription at a time.
     Privacy & Security › Microphone. The change takes effect after
     Conductive restarts." Reason: macOS gives the Mac app a change of that
     setting only when the app starts again.
+- When the microphone cannot start for another cause, such as no
+  microphone or a microphone in use, the notice says "The microphone could
+  not start", then "Check that a microphone is connected and not in use,
+  then dictate again." A new press of Dictate asks for the microphone
+  again.
 - A transcription with no text shows "No speech was heard", then "Check
   the microphone, then dictate again."
 - A failed transcription shows "The recording wasn't turned into text",

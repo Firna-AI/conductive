@@ -53,17 +53,36 @@ function DeniedNotice() {
  * The notice of dictation over the composer, until the next press of
  * Dictate, Try again, × of the notice, or a send. A failed transcription,
  * and another transcription of the member that still runs, keep the
- * recording, so their notices offer Try again and ×. A recording with no
- * speech in it keeps nothing.
+ * recording, so their notices offer Try again and ×. A microphone that
+ * could not start, a recording that the route refused for its size or its
+ * type, and a recording with no speech in it keep nothing.
  */
 export function DictationNotice(props: { problem: DictationProblem }) {
   switch (props.problem) {
     case 'denied':
       return <DeniedNotice />
+    case 'unavailable':
+      return (
+        <notice.Component
+          body={dictationCopy.unavailableBody}
+          icon="mic-off"
+          moklyInstance="dictation-notice"
+          title={dictationCopy.unavailableTitle}
+        />
+      )
     case 'failed':
       return (
         <notice.Component
           action={<KeptRecordingActions />}
+          icon="circle-alert"
+          moklyInstance="dictation-notice"
+          title={dictationCopy.failedTitle}
+          tone="danger"
+        />
+      )
+    case 'refused':
+      return (
+        <notice.Component
           icon="circle-alert"
           moklyInstance="dictation-notice"
           title={dictationCopy.failedTitle}

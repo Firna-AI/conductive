@@ -1,3 +1,10 @@
 {
-  "order": ["draft", "recording", "transcribing", "inserted", "notices"]
+  "order": [
+    "draft",
+    "recording",
+    "transcribing",
+    "inserted",
+    "notices",
+    "refused"
+  ]
 }

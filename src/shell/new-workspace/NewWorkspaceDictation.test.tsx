@@ -101,9 +101,9 @@ describe('Dictate in New workspace', () => {
     })
   })
 
-  test('a close of the dialog during a recording sends it, and its text goes to the end of the draft that the dialog keeps', async () => {
+  test('a close of the dialog during a recording sends it, and its text goes to the end of the draft that the dialog keeps, after a space', async () => {
     const view = await dictatingDialog()
-    typeText(messageIn(view.dialog()), 'Fix the form. ')
+    typeText(messageIn(view.dialog()), 'Fix the form.')
     click(byRole('button', 'Dictate a message', view.dialog()))
     await waitFor(
       () => queryByRole('button', 'Stop recording, 0:00', view.dialog()),

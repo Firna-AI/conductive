@@ -12,10 +12,11 @@ import {
  * Send, a recording at 0:12, a recording 15 seconds before the cap, the
  * recording that turns into text, or the text in the field after Stop. The
  * other states draw a notice over the composer, with Dictate at rest: a
- * blocked microphone, a failed transcription, a recording with no speech,
- * or another dictation of the member that still runs (dictation decision
- * 4 D). Every composer shows Dictate at rest, and only the pages of
- * dictation set the other states.
+ * blocked microphone, a microphone that could not start, a failed
+ * transcription, a recording that the route refused for its size or its
+ * type, a recording with no speech, or another dictation of the member that
+ * still runs (dictation decision 4 D). Every composer shows Dictate at
+ * rest, and only the pages of dictation set the other states.
  */
 const dictationStates = [
   'idle',
@@ -24,7 +25,9 @@ const dictationStates = [
   'transcribing',
   'inserted',
   'denied',
+  'unavailable',
   'failed',
+  'refused',
   'no-speech',
   'busy',
 ] as const
@@ -34,7 +37,7 @@ type DictationState = (typeof dictationStates)[number]
 /** The states of dictation that have a notice over the composer. */
 export type DictationProblem = Extract<
   DictationState,
-  'denied' | 'failed' | 'no-speech' | 'busy'
+  'denied' | 'unavailable' | 'failed' | 'refused' | 'no-speech' | 'busy'
 >
 
 /** The workspace property of dictation, which is at rest by default. */
@@ -88,7 +91,9 @@ export function isDictationProblem(
 ): state is DictationProblem {
   return (
     state === 'denied' ||
+    state === 'unavailable' ||
     state === 'failed' ||
+    state === 'refused' ||
     state === 'no-speech' ||
     state === 'busy'
   )

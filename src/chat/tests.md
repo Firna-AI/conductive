@@ -370,7 +370,12 @@ selected text, its workspace link becomes a chip, and it is one step of
 undo. With `focus`, the field takes the focus with the caret after the
 text. Without it, a field with no caret takes the text at the end, and no
 focus. A long text stays text, and a field that takes no change takes no
-text.
+text. A table checks the spaces around the text: one space after a word
+or a punctuation mark, and before a word, and none at the start of the
+field, after a space, after a new line, or before a punctuation mark. A
+chip on either side of the caret gets a space in the field too, which the
+test reads beside the chip, because the draft text gets that space from
+the separator rule anyway.
 `components/chip-field/AttachedFiles.dom.test.tsx` attaches files and puts
 their chips at the caret in the same event: in order, each with a space,
 as one step of undo, with the focus. A point over the text puts the chips
@@ -596,7 +601,8 @@ bar puts the chips at the caret.
 `components/dictation-chat-test-kit.tsx`, which dictates with the fake
 microphone, recorder, clock, and route of `dictation/dictation-test-kit.tsx`.
 It records with the time on Stop, sends the audio at Stop, and puts its
-text into the field with the focus, while Send waits. It checks the
+text into the field with the focus, while Send waits, also while the
+browser asks for the microphone. It checks the
 format and the bit rate of the recorder, and that the microphone goes at
 Stop. Escape in the field and × drop a recording, and nothing goes. The cap
 stops and sends a recording, and Stop shows the time that is left in the
@@ -605,9 +611,11 @@ the parts that fit. On a phone, Dictate takes the place of Send while the
 draft is empty, and a recording keeps that place until its text goes in,
 with no focus. A browser without a recorder, or without a format of the
 route, shows no Dictate. A switch of session tab sends the recording, and
-its text goes to the end of its own draft.
+its text goes to the end of its own draft, after a space.
 `components/DictationNotices.dom.test.tsx` checks the notices: a blocked
-microphone in a browser and in the Mac app, no speech, a failed
+microphone in a browser and in the Mac app, a microphone that is not
+there, and a recorder that could not start, after which the page holds no
+microphone, then no speech, a failed
 transcription with Try again, which sends the same audio again, another
 dictation that still runs, whose × drops the recording, a refusal of the
 recording itself with 413 or 415, which offers neither, and the end of a

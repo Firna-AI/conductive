@@ -74,7 +74,8 @@ export class Dictation {
         if (this.run !== run) microphone.release()
         else this.record(run, () => microphone.record(() => this.end(run)))
       },
-      (error: unknown) => this.fail(run, isBlocked(error) ? 'denied' : null),
+      (error: unknown) =>
+        this.fail(run, isBlocked(error) ? 'denied' : 'unavailable'),
     )
   }
 
@@ -135,16 +136,14 @@ export class Dictation {
   }
 
   /**
-   * A recording that could not start. A blocked microphone shows its
-   * notice. Any other failure of the microphone or the recorder shows the
-   * notice of no speech, whose words ask the member to check the
-   * microphone.
+   * A recording that could not start: the browser or macOS blocked the
+   * microphone, or it could not start for another cause, such as no device
+   * or a device in use. Each has its notice.
    */
-  private fail(run: Run, problem: 'denied' | null): void {
+  private fail(run: Run, problem: 'denied' | 'unavailable'): void {
     if (this.run !== run) return
     this.run = null
-    const owner = run.target.owner
-    this.set({ kind: 'notice', owner, problem: problem ?? 'no-speech' })
+    this.set({ kind: 'notice', owner: run.target.owner, problem })
   }
 
   /** The recording runs: the time counts each second up to the cap. */
@@ -153,7 +152,7 @@ export class Dictation {
     try {
       run.live = start()
     } catch {
-      this.fail(run, null)
+      this.fail(run, 'unavailable')
       return
     }
     const started = now()

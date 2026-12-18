@@ -97,6 +97,9 @@ is relative to `src/chat/`, the folder of this guide.
   WebM with Opus or MP4 with AAC. A recording asks for 64 kbit/s, gives a
   part each second, ends itself near the body limit of the route, keeps
   only the parts that fit, and lets the microphone go at each end.
+- `dictation/draft-end.ts`: `withDictatedEnd`, the text of a draft with
+  the text of a dictation at its end, with the space rule of
+  `components/chip-field/spaced-text.ts`.
 - `dictation/transcription.ts`: `requestTranscription`, the call of the
   route with the raw audio and its content type, through the fetch of the
   API client of the org. `Transcription` is the outcome of one try: text,

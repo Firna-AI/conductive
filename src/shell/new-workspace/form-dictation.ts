@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
-import { literalText } from '../../app/draft-marks'
 import type { NewWorkspaceModel } from '../../app/new-workspace-model'
 import type { FieldHandle } from '../../chat/components/chip-field/focus-plugins'
+import { withDictatedEnd } from '../../chat/dictation/draft-end'
 import { requestTranscription } from '../../chat/dictation/transcription'
 import {
   useComposerDictation,
@@ -32,6 +32,7 @@ export function useFormDictation(options: {
     editable: options.editable,
     transcribe: (recording) =>
       requestTranscription(api.fetch, orgId, recording),
-    append: (text) => model.setText(model.draft.get().text + literalText(text)),
+    append: (text) =>
+      model.setText(withDictatedEnd(model.draft.get().text, text)),
   })
 }

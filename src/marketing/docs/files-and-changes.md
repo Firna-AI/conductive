@@ -61,7 +61,7 @@ This applies to **All files**, **Changes**, and file chips in chat.
 A skill that you select in a message also opens in that tab, with the text that the agent reads.
 If a file or a skill already has a tab, a click shows that tab.
 Press **Escape** to close the temporary tab while it shows.
-Escape first closes an open menu or dialog, and it does nothing in the message field.
+Escape first closes an open menu or dialog, and it does not close the tab from the message field.
 
 On a phone, each file opens within **Files**.
 Use its back action to return to **All files**.

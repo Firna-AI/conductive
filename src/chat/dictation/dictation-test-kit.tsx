@@ -50,7 +50,13 @@ export function fakeDictation(options: {
   const types = options.types ?? ['audio/webm;codecs=opus']
   const recorders: FakeRecorder[] = []
   const tracks: { stopped: boolean }[] = []
-  const blocked: { error: unknown } = { error: null }
+  // What goes wrong at the next press: the microphone is blocked, the
+  // recorder cannot start, or the browser asks until the test answers.
+  const faults: {
+    block: unknown
+    recorder: boolean
+    question: Promise<void> | null
+  } = { block: null, recorder: false, question: null }
   class FakeRecorder extends EventTarget {
     static isTypeSupported(type: string) {
       return types.includes(type)
@@ -61,6 +67,12 @@ export function fakeDictation(options: {
     readonly options: MediaRecorderOptions | undefined
     constructor(_stream: unknown, recorderOptions?: MediaRecorderOptions) {
       super()
+      if (faults.recorder) {
+        throw new DOMException(
+          'The recorder could not start.',
+          'NotSupportedError',
+        )
+      }
       this.options = recorderOptions
       recorders.push(this)
     }
@@ -91,7 +103,8 @@ export function fakeDictation(options: {
     configurable: true,
     value: {
       getUserMedia: async () => {
-        if (blocked.error !== null) throw blocked.error
+        if (faults.question !== null) await faults.question
+        if (faults.block !== null) throw faults.block
         const track = { stopped: false, stop: () => (track.stopped = true) }
         tracks.push(track)
         return { getTracks: () => [track] }
@@ -133,9 +146,31 @@ export function fakeDictation(options: {
   return {
     requests,
     recorders,
-    /** The next press of Dictate meets a microphone that `error` blocks. */
+    /**
+     * The next press of Dictate meets a microphone that `error` keeps from
+     * the page, such as a block or a missing device. Null ends the fault.
+     */
     block: (error: unknown) => {
-      blocked.error = error
+      faults.block = error
+    },
+    /** Whether the recorder of the browser fails to start. */
+    failRecorder: (fails: boolean) => {
+      faults.recorder = fails
+    },
+    /**
+     * The browser asks the member for the microphone at the next press, and
+     * waits until the test runs the result, which allows it.
+     */
+    holdMicrophone: () => {
+      let allow = () => {}
+      faults.question = new Promise((resolve) => {
+        allow = resolve
+      })
+      return () =>
+        act(async () => {
+          faults.question = null
+          allow()
+        })
     },
     /** Whether the page holds no microphone. */
     released: () => tracks.every((track) => track.stopped),
