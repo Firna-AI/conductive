@@ -560,12 +560,12 @@ of the Mac app, and the new byte limit.
       entry of `docs/architecture/components.md`, the data table of
       `docs/architecture/data-and-trust.md`, and the `AI` binding, the
       new variable, and its section in `docs/deployment.md`.
-- [ ] Read both legal pages in full, `src/marketing/terms.ts` and
+- [x] Read both legal pages in full, `src/marketing/terms.ts` and
       `src/marketing/privacy.ts` with its parts. Add that Cloudflare's AI
       model service turns a recording into text, and that the app keeps
       no copy of the audio. Update each other sentence that restates a
       changed fact.
-- [ ] Read each public guide in `src/marketing/docs/` in full. Add a
+- [x] Read each public guide in `src/marketing/docs/` in full. Add a
       "Speak a message" section to `sessions-and-chat.md`, with system
       dictation. Add the microphone prompt to `mac-app.md`. Update each
       other sentence that restates a changed fact, as
@@ -575,9 +575,9 @@ of the Mac app, and the new byte limit.
   - It lists no model use, so it needs no change.
 - [x] Update `src/chat/README.md`, `src/chat/message-field.md`, and
       `desktop/README.md`.
-- [ ] Check each relative link of each changed Markdown file.
+- [x] Check each relative link of each changed Markdown file.
   - [x] The internal docs and the READMEs.
-  - [ ] The public guides, after their change.
+  - [x] The public guides, after their change.
 
 ## Milestone 3: The transcription route
 

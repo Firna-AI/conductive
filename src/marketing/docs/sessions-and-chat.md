@@ -61,6 +61,62 @@ The workspace keeps accepted messages for the agent.
 The org must have a successful build before you create a new workspace.
 That first build is separate from the start of an existing workspace's computer.
 
+## Speak a message
+
+Use **Dictate a message** to speak in a chat or in **New workspace**.
+The button shows when your browser can record audio.
+On a phone, it replaces **Send** while your draft has no text or files.
+Use system dictation to add speech to a phone draft that already has text or files.
+
+1. Select **Dictate a message**.
+2. Allow microphone access if your browser or macOS asks.
+3. Speak your message.
+4. Select **Stop recording**, the square button with the recording time.
+5. Wait for the text to appear in the message field.
+6. Read and edit the text.
+7. Select **Send**, or **Create** in the **New workspace** dialog.
+
+The text appears after recording stops.
+Conductive never sends the message by itself.
+You can edit the field while recording or while your speech turns into text.
+**Send** and **Create** wait until that work ends.
+Dictated text stays in the field even when it is long.
+
+A recording lasts at most five minutes.
+It can stop earlier if it reaches the recording size limit.
+Conductive then turns the recording into text.
+In the last 20 seconds, the button shows the time left.
+
+Select **×**, named **Discard recording**, to discard a recording.
+You can also press **Escape** in the message field while recording.
+
+Opening another session tab stops the recording and starts its transcription.
+The text goes at the end of the draft where recording started.
+Conductive drops the text if you already sent or deleted that draft.
+
+### If dictation needs attention
+
+If **The microphone is blocked** appears, allow access in your browser's site settings.
+Then select **Dictate a message** again.
+The Mac app uses the microphone setting described in its guide below.
+
+If **No speech was heard** appears, check the microphone before you record again.
+If **The recording wasn't turned into text** appears, select **Try again** when offered.
+If another dictation still runs in another tab or device, wait for it to finish.
+Then select **Try again**.
+Select **×** on the notice to discard the recording.
+Closing the tab also discards it.
+
+### Use system dictation
+
+You can also use your operating system's dictation in a text field.
+Use macOS Dictation on a Mac, or the microphone key on a phone's keyboard.
+This also works in fields that have no **Dictate a message** button.
+Read and edit the text before you send it.
+
+- [Allow the microphone in the Mac app](/docs/mac-app#allow-the-microphone-for-dictation)
+- [Read the Privacy notice](/privacy)
+
 ## Mention a repository file
 
 Use a mention for a file or folder that **All files** lists.

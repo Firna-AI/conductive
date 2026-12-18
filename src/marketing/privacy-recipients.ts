@@ -15,7 +15,11 @@ export const privacyRecipientsSection: LegalDocument['sections'][number] = {
         message has no text beside its files, the service uses the text of
         a later message. For that request, ${productName} removes each path
         mention of an image attached to that message. It replaces each path mention of
-        another attached file with the file's original name. The model
+        another attached file with the file's original name.
+        Cloudflare's AI model service also turns your dictation recordings
+        into text. Cloudflare does not keep the recording or text after it
+        answers, except where its legal obligations or agreements require
+        it. It does not use them to train AI models. The model
         requests and answers of the agents pass through ${productName} on
         Cloudflare. Agent settings
         in the repository can send these requests to another address

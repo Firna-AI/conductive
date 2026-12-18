@@ -156,6 +156,14 @@ export const privacyUsesSection: LegalDocument['sections'][number] = {
         on an own endpoint login to that endpoint, with its key. The endpoint
         gets the messages, the files, and the command results of each turn
         on the login, whoever sent the message.`,
+      text`Dictation: ${productName} turns your recording into text that
+        you can edit before you send it. It keeps no copy of the audio on
+        a server. It returns the text to your message field without storing
+        or logging the audio or text on a server. Sending the message adds
+        its text to the chat history. To limit you to about one
+        transcription at a time, ${productName} keeps a short record.
+        The record holds your user ID, a random token, and an expiry time
+        90 seconds after the request starts. It holds no audio or text.`,
       text`Your work: ${productName} keeps your messages, including those
         sent by pull request bar actions and by Explain, and the answers of
         the agents as the chat history of each workspace.

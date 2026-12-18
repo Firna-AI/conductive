@@ -55,6 +55,23 @@ The next time that the Mac app starts, it opens the last workspace that you open
 Back and Forward move between pages in the window.
 Links to other websites open in your default browser.
 
+## Allow the microphone for dictation
+
+Use **Dictate a message** to speak in a chat or in **New workspace**.
+macOS asks for microphone access the first time you record.
+Allow access to start recording.
+
+If **The microphone is blocked** appears, allow **Conductive** in **System Settings › Privacy & Security › Microphone**.
+Quit Conductive.
+Open it again for the change to take effect.
+In the Mac app, previews cannot use your microphone.
+
+An older copy of the Mac app has no **Dictate a message** button.
+Check for an update if the button is missing.
+
+- [Speak a message](/docs/sessions-and-chat#speak-a-message)
+- [Update the Mac app](#update-or-use-the-browser)
+
 ## Review a Mac command request
 
 A turn is one period of work by an agent.
