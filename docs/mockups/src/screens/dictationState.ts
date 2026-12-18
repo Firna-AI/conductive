@@ -14,8 +14,8 @@ import {
  * other states draw a notice over the composer, with Dictate at rest: a
  * blocked microphone, a failed transcription, a recording with no speech,
  * or another dictation of the member that still runs (dictation decision
- * 4 D). Only the pages of dictation set it, so the other pages draw no
- * Dictate.
+ * 4 D). Every composer shows Dictate at rest, and only the pages of
+ * dictation set the other states.
  */
 const dictationStates = [
   'idle',
@@ -37,13 +37,13 @@ export type DictationProblem = Extract<
   'denied' | 'failed' | 'no-speech' | 'busy'
 >
 
-/** The workspace property of dictation, which only its pages set. */
+/** The workspace property of dictation, which is at rest by default. */
 export const dictationProperty = { enum: dictationStates } as const
 
 /**
  * The dictation of a New workspace form, on the page and in the dialog:
- * Dictate at rest, or a recording at 0:12. Only the pages of dictation set
- * it.
+ * Dictate at rest, as every form has it, or a recording at 0:12, as the
+ * pages of dictation draw.
  */
 export const formDictationProperty = { enum: ['idle', 'recording'] } as const
 

@@ -8,7 +8,7 @@ import {
 export const chatTurns = defineScreen({
   title: 'Running turn',
   description:
-    'The agent works: the current run of tool calls shows each call, and the elapsed time shows. The work folds only when the turn ends, so the user sees each step while the agent works. Stop sits beside Send, and the composer steers the turn.',
+    'The agent works: the current run of tool calls shows each call, and the elapsed time shows. The work folds only when the turn ends, so the user sees each step while the agent works. Stop sits before Dictate and Send, and the composer steers the turn.',
   relatedDocs: [],
   movedFrom: 'app/chat/running',
   propSchema: workspaceStateSchema,

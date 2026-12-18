@@ -52,7 +52,8 @@ export {
  * before the workspace exists, and Send waits for them. A failed create
  * keeps the message for Try again. A suspended org shows the refused bar.
  * Before the first good build, and while the repository of the form waits
- * for its build, the draft stays and Send is off.
+ * for its build, the draft stays and Send is off. Dictate stands just before
+ * Send, as in the chat of a workspace.
  */
 function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
   const { state } = props
@@ -142,10 +143,7 @@ function NewChat(props: { state: NewWorkspaceState; viewport: Viewport }) {
         ? undefined
         : created,
     sessionLogin: formLoginLabel(state),
-    dictation:
-      state.dictation === undefined
-        ? undefined
-        : dictationControl(state.dictation, dictationPaths.page),
+    dictation: dictationControl(state.dictation, dictationPaths.page),
   })
   return (
     <chatPane.Component

@@ -188,8 +188,11 @@ export function isRunning(state: WorkspaceState): boolean {
  *
  * The Capabilities icon beside the attach button opens what the agents of
  * the workspace can use. A phone holds both in the menu of one button.
- * The pages of dictation draw Dictate before Send, its recording, its
- * transcription, or the text that it put into the empty field.
+ *
+ * Dictate stands just before Send. On a phone, it takes the place of Send
+ * while the draft has no text and no file. A press leads to the recording
+ * of the pages of dictation, which also draw the transcription, the text
+ * that it put into the empty field, and the notices.
  */
 export function composerFor(
   state: WorkspaceState,
@@ -280,9 +283,6 @@ export function composerFor(
     ...chipPointerOf(state.composer, fresh),
     capabilities: workspaceCapabilities(state, viewport),
     menu: { open: state.composer === 'menu', to: paths.capabilitiesMenu },
-    dictation:
-      state.dictation === undefined
-        ? undefined
-        : dictationControl(state.dictation, dictationPaths.chat),
+    dictation: dictationControl(state.dictation, dictationPaths.chat),
   }
 }

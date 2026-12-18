@@ -295,8 +295,9 @@ sessions as tabs above the chat, and four tabs at the bottom.
   The attach button, the Capabilities icon, and the model picker sit at
   the bottom left. The org login label follows the model picker when the
   first message uses it. Create, with the hint of the Enter key, sits at
-  the bottom right. A phone always opens the page, so the dialog has no
-  phone layout.
+  the bottom right, with Dictate just before it, as
+  [dictation](catalogue-dictation.md#dictate) gives. A phone always opens
+  the page, so the dialog has no phone layout.
 - [New workspace](design-new-workspace.md) gives the branch control of the
   page and of the dialog, its dropdown with the parts Start from and
   Target, and the refusals of the branch check.

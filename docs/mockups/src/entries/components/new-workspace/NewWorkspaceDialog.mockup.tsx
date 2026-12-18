@@ -64,7 +64,7 @@ export const newWorkspaceDialog = defineComponent({
   slug: 'new-workspace-dialog',
   title: 'New workspace dialog',
   description:
-    'New workspace as a wide, compact dialog over the dimmed app, for a computer: the repository picker and the branch control close right of it at the top left, with no chevrons and only a muted branch icon on the default branch, the section at the top right, the message in the middle with a chip for each of its files, and the model picker, the label of the org login when the first message runs on it, the Capabilities icon, the attach button, and Create at the bottom. The whole card takes a drop of files. The page supplies its notices, which show above the footer. Its own page shows the dialog as it opens.',
+    'New workspace as a wide, compact dialog over the dimmed app, for a computer: the repository picker and the branch control close right of it at the top left, with no chevrons and only a muted branch icon on the default branch, the section at the top right, the message in the middle with a chip for each of its files, and the model picker, the label of the org login when the first message runs on it, the Capabilities icon, the attach button, Dictate, and Create at the bottom. The whole card takes a drop of files. The page supplies its notices, which show above the footer. Its own page shows the dialog as it opens.',
   relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
@@ -112,6 +112,7 @@ export const newWorkspaceDialog = defineComponent({
     placeholder: 'Describe the task',
     choice: defaultChoice,
     ready: false,
+    dictation: { state: 'idle' },
   },
   render: (props) => (
     <NewWorkspaceDialog

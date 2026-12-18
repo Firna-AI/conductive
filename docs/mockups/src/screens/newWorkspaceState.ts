@@ -28,6 +28,7 @@ export const newWorkspaceSchema = {
     'firstBuild',
     'viewer',
     'modelMenu',
+    'dictation',
   ],
   properties: {
     ...newWorkspaceFormProperties,
@@ -49,9 +50,8 @@ export const newWorkspaceSchema = {
      */
     modelMenu: { enum: ['closed', 'open-fast', 'all-models'] },
     /**
-     * Dictate before Send: at rest, or with a recording at 0:12. Only the
-     * pages of dictation set it, so the composer of every other page draws
-     * no Dictate.
+     * Dictate before Send: at rest, as every form has it, or with a
+     * recording at 0:12, as the pages of dictation draw.
      */
     dictation: formDictationProperty,
   },
@@ -76,4 +76,5 @@ export const newWorkspaceForm: NewWorkspaceState = {
   firstBuild: 'succeeded',
   viewer: 'admin',
   modelMenu: 'closed',
+  dictation: 'idle',
 }

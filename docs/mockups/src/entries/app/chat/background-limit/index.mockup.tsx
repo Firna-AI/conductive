@@ -24,7 +24,7 @@ export const backgroundLimit = defineScreen({
       slug: 'waiting',
       title: 'While background work runs',
       description:
-        'The agent ended its reply, and its watch of the checks still runs. The turn stays open and shows as any running turn: its work, its answer, Working with the time since the turn started, and Stop beside Send.',
+        'The agent ended its reply, and its watch of the checks still runs. The turn stays open and shows as any running turn: its work, its answer, Working with the time since the turn started, and Stop before Dictate and Send.',
       props: { conversation: 'background-waiting' },
     },
   ],

@@ -11,9 +11,12 @@ it as a typed message.
 
 ## Dictate
 
-- Dictate is a microphone icon in the bar of a composer. Its tooltip and
-  its spoken name are "Dictate a message". On a computer it sits just
-  before Send, and in the New workspace dialog just before Create.
+- Dictate is a microphone icon in the bar of a composer: the chat of a
+  workspace, the New workspace page, and the New workspace dialog. Its
+  tooltip and its spoken name are "Dictate a message". On a computer it
+  sits just before Send, and in the New workspace dialog just before
+  Create. The follow-up field of the Explain popover and the other fields,
+  such as the message box of the Feedback dialog, have no Dictate.
 - On a phone, Dictate takes the place of Send while the draft has no text
   and no file. A recording and its transcription keep that place until
   the text goes in, and then Send shows. The mockups of 18 December 2026
@@ -21,6 +24,9 @@ it as a typed message.
   53 to 83 px for the model picker beside a login label, so the model did
   not show. The keyboard of the phone can still dictate into a draft with
   text.
+- Dictate is off while the field takes no input, such as while a new
+  workspace is created, as a drop of files is. No page draws a composer
+  in that state.
 - A press starts a recording. Stop takes the place of Dictate, with a
   filled square and the time, such as "0:12", in rose, so it does not look
   like Stop of a turn. × stands just before it. A second press at the same
@@ -92,5 +98,9 @@ opens the page, so each phone view of the dialog shows the page.
 and its transcription, to the text in the field.
 
 The `dictation` control of the workspace screen, of the New workspace page
-and dialog, and of the Mac app screen draws these states. Only the pages
-above set it, so the composers of the other pages draw no Dictate.
+and dialog, and of the Mac app screen draws these states. Its default is
+Dictate at rest, so the composer of every other page shows Dictate too:
+just before Send or Create on a computer, and on a phone in the place of
+Send while the draft is empty. A press of it leads to the recording of the
+matching page above. The part pages of the composer, the chat pane, and
+the dialog show Dictate at rest too.

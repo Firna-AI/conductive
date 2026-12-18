@@ -57,6 +57,7 @@ export const newWorkspaceDialogSchema = {
     'org',
     'firstBuild',
     'viewer',
+    'dictation',
   ],
   properties: {
     ...newWorkspaceFormProperties,
@@ -103,6 +104,7 @@ export const emptyDialog: NewWorkspaceDialogState = {
   org: 'active',
   firstBuild: 'succeeded',
   viewer: 'admin',
+  dictation: 'idle',
 }
 
 /** The sections of the org in the order of the list, with General checked. */
@@ -199,6 +201,9 @@ export function NewWorkspaceDialogScreen(props: {
     <newWorkspaceDialog.Component
       attachments={draft.files}
       choice={page.choice}
+      dictation={plainData(
+        dictationControl(state.dictation, dictationPaths.dialog),
+      )}
       drop={state.files === 'drop-over'}
       moklyInstance="new-workspace-dialog"
       section={sections[defaultSection].name}
@@ -223,12 +228,6 @@ export function NewWorkspaceDialogScreen(props: {
             })
           : undefined,
         caret: ownDraft ? undefined : draft.caret,
-        dictation:
-          state.dictation === undefined
-            ? undefined
-            : plainData(
-                dictationControl(state.dictation, dictationPaths.dialog),
-              ),
         login: formLoginLabel(state),
         notices: notices.length > 0 ? notices : undefined,
         repository: chosen ? page.repository.name : undefined,

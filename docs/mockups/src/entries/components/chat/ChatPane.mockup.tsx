@@ -18,12 +18,13 @@ import { chatItemSchema } from './chatItemSchemas'
 import { composerStateSchema } from './composerSchemas'
 import { waitingWatchSchema } from './wakeItemSchemas'
 
-/** An empty message box with the default model. */
+/** An empty message box with the default model and Dictate at rest. */
 const composer = {
   choice: defaultChoice,
   running: false,
   draft: '',
   attachments: [],
+  dictation: { state: 'idle' },
 } as const
 
 const propSchema = {

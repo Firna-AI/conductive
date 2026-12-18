@@ -97,7 +97,7 @@ export const macAppSchema = {
     /**
      * Dictate in the composer of a workspace page, as `dictationStates`
      * says, such as the notice of a microphone that macOS blocks. Without
-     * it, the composer draws no Dictate.
+     * it, Dictate is at rest.
      */
     dictation: dictationProperty,
     /**

@@ -34,9 +34,8 @@ export const composerStateProperties = {
   /** The submenu of All models of an open model menu: closed or open. */
   allModels: { enum: ['closed', 'open'] },
   /**
-   * Dictate before Send, as `dictationStates` says. Only the pages of
-   * dictation set it, so it is not required, and the composer of every
-   * other page draws no Dictate.
+   * Dictate before Send, as `dictationStates` says. Every composer shows
+   * Dictate at rest, and the pages of dictation set its other states.
    */
   dictation: dictationProperty,
 } as const
@@ -47,11 +46,12 @@ export const composerStateKeys = [
   'modelChoice',
   'favourites',
   'allModels',
+  'dictation',
 ] as const
 
 /**
  * An empty composer, on the login of the starter, with the workspace model,
- * and the saved favourites with All models closed.
+ * the saved favourites with All models closed, and Dictate at rest.
  */
 export const composerStateDefaults = {
   composer: 'empty',
@@ -59,4 +59,5 @@ export const composerStateDefaults = {
   modelChoice: 'workspace',
   favourites: 'saved',
   allModels: 'closed',
+  dictation: 'idle',
 } as const

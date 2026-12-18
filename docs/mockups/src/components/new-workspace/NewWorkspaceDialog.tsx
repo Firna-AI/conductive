@@ -175,8 +175,8 @@ export type NewWorkspaceDialogProps = {
   capabilities?: CapabilitiesControl
   /**
    * Dictate just before Create, as in the bar of a composer. Create waits
-   * while its recording or its transcription runs. Only the pages of
-   * dictation draw it.
+   * while its recording or its transcription runs. Each screen draws it,
+   * at rest unless a page of dictation draws another state.
    */
   dictation?: ComposerDictation
 }
@@ -193,11 +193,10 @@ export type NewWorkspaceDialogProps = {
  * workspace of the org shows as a chip, as in the composer. The attach
  * button, the Capabilities icon, and the model picker sit at the bottom
  * left, with the label of the org login after the model picker when the
- * first message runs on it. Create sits at the bottom right, and on the
- * pages of dictation Dictate sits just before it. The attach
- * button puts each picked file at the caret. The whole card takes a drop
- * of files, and its full border shows the drop state while they hover over
- * it. A phone always opens the page instead. The files show the chips of
+ * first message runs on it. Create sits at the bottom right, with Dictate
+ * just before it. The attach button puts each picked file at the caret.
+ * The whole card takes a drop of files, and its full border shows the drop
+ * state while they hover over it. A phone always opens the page instead. The files show the chips of
  * every composer, and Create waits for their uploads, as Send does. A
  * dialog taller than the room of the window keeps its header and its
  * footer, and the message and the notices scroll between them.

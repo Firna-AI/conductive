@@ -509,15 +509,17 @@ too. My call, on 18 December 2026: the mockups are the visual spec, and a
 spec that differs from the product on about 250 screens misleads each
 later change.
 
-- [ ] Make Dictate the default of the composer state helpers in
+- [x] Make Dictate the default of the composer state helpers in
       `docs/mockups/src/screens/`, so that each composer screen shows it,
       with the phone placement of Milestone 1.
-- [ ] Update the catalogue text that says the other pages leave Dictate
+- [x] Update the catalogue text that says the other pages leave Dictate
       out.
-- [ ] Recapture each marketing picture that shows a composer, as the
+- [x] Recapture each marketing picture that shows a composer, as the
       mockups skill says.
-- [ ] Run `npm run mockups:check`. Smoke-test a sample of the changed
+- [x] Run `npm run mockups:check`. Smoke-test a sample of the changed
       pages on both sizes.
+- Evidence: `.context/voice-dictation/mockups-1a/`. 448 of 1014 screens
+  now draw Dictate.
 
 ## Milestone 2: Documentation and protocol
 

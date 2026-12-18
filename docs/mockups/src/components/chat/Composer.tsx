@@ -134,7 +134,8 @@ export type ComposerState = {
   menu?: ComposerMenuState
   /**
    * Dictate before Send, with its recording or its transcription, as
-   * `ComposerEnd` places it. Only the pages of dictation draw it.
+   * `ComposerEnd` places it. Each screen draws it, at rest unless a page of
+   * dictation draws another state. Without it, the bar shows Send alone.
    */
   dictation?: ComposerDictation
 }
@@ -166,8 +167,9 @@ function queryAfter(draft: string, mark: '@' | '/'): string {
  * chip, and the draft keeps the plain link. `@` opens the list of the
  * files and folders of the workspace above the box, and a pick puts a file
  * chip into the text. `/` opens the list of skills in the same place, and
- * a pick puts a skill chip into the text. On the pages of dictation,
- * Dictate sits just before Send, as `ComposerEnd` says.
+ * a pick puts a skill chip into the text. Dictate sits just before Send,
+ * and on a phone in the place of Send while the draft is empty, as
+ * `ComposerEnd` says.
  */
 export function Composer(props: ComposerState & { lines?: number }) {
   const steers = props.running && props.startsSession !== true
