@@ -123,6 +123,11 @@ transcription at a time.
   dialog waits in the same way. The field stays editable. Reason: the
   press starts the dictation of the draft, and a send before its text
   would split the message.
+- Each view of the draft waits in the same way, also the follow-up field
+  of an Explain popover, which shows no Dictate: its Send and Enter wait.
+- A recording, its transcription, and its notices belong to the draft
+  that started it. Another composer, also of another workspace, shows
+  Dictate off while it runs, and never takes its text.
 - Dictate is off while the field takes no input, such as while a new
   workspace is created, as a drop of files is.
 - When the member leaves the composer while a recording runs, such as for
@@ -130,9 +135,11 @@ transcription at a time.
   then goes into the draft that started it, at its end, as the attached
   files of a draft stay with the draft. A space goes before it when the
   draft ends in a word, a punctuation mark, or a chip, as
-  [The text](#the-text) says. A text that arrives after that draft was
-  sent or deleted is dropped. Reason: no speech is lost, and the text never
-  goes into another draft.
+  [The text](#the-text) says. Each send of the draft waits while its
+  dictation runs, so the text never arrives after a send of its draft. A
+  text for a draft that the chat no longer holds, such as after a sign-out,
+  is dropped. Reason: no speech is lost, and the text never goes into
+  another draft.
 - The page records WebM with Opus where the browser can, and MP4 with AAC
   otherwise. Reason: Chrome, Edge, and Firefox record WebM, and Safari
   records MP4, so the route needs only two types.
@@ -148,6 +155,12 @@ transcription at a time.
 - The page asks the browser for audio at 64 kbit/s. It also stops and
   sends the recording when the recording reaches the body limit of the
   route, 5 MB. Reason: a browser can ignore the requested bit rate.
+- A recording that still passes the body limit, such as after a large late
+  part from the browser, goes nowhere, and the composer shows the notice
+  of a failed transcription without Try again and ×. The page never sends
+  a part of a recording. Reason: a recording plays only as a whole. The
+  part that fits, with a notice of its own, was rejected, because a cut
+  recording may not play, and the case is rare.
 - These limits were rejected (dictation decision 3):
   - No cap, with long audio split into parts, because it adds code and
     failure cases.
@@ -215,7 +228,9 @@ transcription at a time.
 - After those two notices, the tab keeps the recording in memory. Try again
   sends it again, and × discards it.
 - The tab keeps it until a try gives text or no speech, a discard, a new
-  recording, a send, or the close of the tab.
+  recording, a send from a composer that shows the notice, or the close of
+  the tab. A send from the follow-up field of an Explain popover keeps it,
+  because the popover shows no notice.
 
 ## The Mac app
 

@@ -160,15 +160,21 @@ code that draws them.
 - The tab keeps one `Dictation` of `dictation/`, which every composer reads
   through `DictationContext`. It runs at most one recording or
   transcription at a time, so Dictate is off in the other composers while
-  one runs. Each composer names its draft as `owner`: `Draft.id` in the
-  chat, and the model of the form in New workspace. The text of a
-  recording goes into the field of a composer that shows its draft, with
-  `FieldHandle.insertText`. When no composer shows the draft, the owner
-  puts the text at the end of the draft: `ChatController.appendDictation`
-  in the chat, and `useFormDictation` in New workspace. Both use
-  `withDictatedEnd`, which puts a space before the text after a word, a
-  punctuation mark, or a chip, as the field does. A draft that the
-  chat no longer holds takes nothing. When the last composer of a draft
+  one runs. Each composer gives Dictate the `DictationOwner` of its draft,
+  and dictation takes no other identity: `ChatController.dictationOwner`
+  makes one for each draft ID of the chat, and `useFormOwner` one for each
+  New workspace form. So two chats whose drafts have equal local IDs never
+  share a dictation. The text of a recording goes into the field of a
+  composer that shows its draft, with `FieldHandle.insertText`. When no
+  composer shows the draft, the owner puts the text at the end of the
+  draft, with `withDictatedEnd`, which puts a space before the text after
+  a word, a punctuation mark, or a chip, as the field does. A draft that
+  the chat no longer holds takes nothing. While a dictation runs, the
+  owner marks the chat draft with `dictating`, and each send of the draft
+  waits on that mark, as it waits for an upload: `sendDraft`, the
+  composer, and the follow-up field of Explain. A send from a composer
+  that shows the notice of the draft drops a kept recording, and a send
+  from the follow-up field keeps it. When the last composer of a draft
   goes while its recording runs, such as at a switch of session tab or a
   close of the dialog, the recording stops and goes. The page holds the
   microphone only while a recording runs. The route call goes through the

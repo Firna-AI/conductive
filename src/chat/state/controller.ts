@@ -9,7 +9,7 @@ import type { WorkspaceTab, WorkspaceView } from '../../shared/workspace-view'
 import { answerCommand, refreshDevices } from '../device/device-actions'
 import { answerSecret } from '../secrets/secret-actions'
 import type { MentionTarget } from '../mentions/MentionsContext'
-import type { Recording } from '../dictation/recorder'
+import { dictationOwners } from '../dictation/dictation-owner'
 import { requestTranscription } from '../dictation/transcription'
 import { copyTranscript, type CopyServices } from '../transcript-copy'
 import { showAddressSession } from './address-session'
@@ -17,7 +17,7 @@ import { closeLocally, showLocally } from './archive-view'
 import { attachFiles } from './attachment-actions'
 import { ChatRuns } from './chat-runs'
 import type { MentionRequest } from './chat-snapshot'
-import { appendDictation } from './dictation-actions'
+import { appendDictation, setDraftDictating } from './dictation-actions'
 import { hydrate } from './history'
 import type { SendingView } from './linked-replies'
 import {
@@ -108,16 +108,23 @@ export class ChatController extends ChatRuns {
     )
   readonly send = (sessionId: string) =>
     this.write(() => sendDraft(this.context, sessionId))
-  /** Turns a recording of Dictate into text, in the org of the chat. */
-  readonly transcribe = (recording: Recording) =>
-    requestTranscription(this.client.fetch, this.target.orgId, recording)
   /**
-   * Puts the text of a dictation at the end of its draft, as
-   * `appendDictation` says. A read-only workspace takes none.
+   * The dictation owner of a draft identity: one object for each draft ID
+   * of this chat, which the composer of the draft gives Dictate. Its
+   * recording goes to the route of the org of the chat. Its text goes to
+   * the end of the draft while no composer shows the draft, as
+   * `appendDictation` says, and a read-only workspace takes none. Each
+   * send of the draft waits while its dictation runs, as
+   * `setDraftDictating` says.
    */
-  readonly appendDictation = (draftId: string, text: string): void => {
-    if (!this.readOnly()) appendDictation(this.context, draftId, text)
-  }
+  readonly dictationOwner = dictationOwners((draftId) => ({
+    transcribe: (recording) =>
+      requestTranscription(this.client.fetch, this.target.orgId, recording),
+    append: (text) => {
+      if (!this.readOnly()) appendDictation(this.context, draftId, text)
+    },
+    dictating: (running) => setDraftDictating(this.context, draftId, running),
+  }))
   /** Sends a fixed prompt to the session of the chat, as `sendPrompt` says. */
   readonly sendPrompt = (text: string): Promise<PromptOutcome | null> =>
     this.readOnly()

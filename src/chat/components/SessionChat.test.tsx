@@ -19,6 +19,7 @@ import {
   senderSnapshot,
   workspaceFixtures,
 } from '../../test-support/fixtures/workspaces'
+import { DictationOwner } from '../dictation/dictation-owner'
 import { blankDraft } from '../state/chat-snapshot'
 import { loginGone, withSessions } from '../state/linked-kit'
 import { historyEntries } from './ChatOverlays'
@@ -245,10 +246,13 @@ describe('session parts', () => {
             effort: 'high',
             fast: false,
           }}
-          dictation={{
-            transcribe: async () => ({ kind: 'failed' }),
-            append: () => undefined,
-          }}
+          dictation={
+            new DictationOwner({
+              transcribe: async () => ({ kind: 'failed' }),
+              append: () => undefined,
+              dictating: () => undefined,
+            })
+          }
           draft={{
             ...blankDraft('draft'),
             text: `See the screenshot. ${files.map(({ id }) => fileMark(id)).join(' ')}`,

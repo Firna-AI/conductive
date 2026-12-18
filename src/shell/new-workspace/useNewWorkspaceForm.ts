@@ -32,6 +32,7 @@ import { useThisMac } from '../mac/this-mac'
 import { useGo } from '../ui/AppLink'
 import type { Focusable } from '../ui/Overlay'
 import { createFailure } from './create-failure'
+import { useFormOwner } from './form-dictation'
 import { useBlockingNotice, useFirstBuildNotice } from './notices'
 import { waitingNotice } from './waiting'
 
@@ -127,7 +128,7 @@ export function useNewWorkspaceForm(
   const draft = useStore(model.draft)
   const create = useStore(model.create)
   const access = useOrgAccess(org)
-  const dictation = useDraftDictation(model)
+  const dictation = useDraftDictation(useFormOwner(org.id, model))
   const mac = useThisMac()
   useEffect(() => orgModel.watch('repositories', 'builds', 'list'), [orgModel])
   // When the repositories reply shows a good image, builds that show none

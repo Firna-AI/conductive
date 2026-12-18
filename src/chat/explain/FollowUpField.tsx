@@ -18,7 +18,10 @@ import styles from '../../ui/components/explain/FollowUpField.module.css'
  * while a turn runs it steers that turn. The field keeps the draft of the
  * session, which its tab shows too. It has no model picker and no attach
  * button, because Expand gives the whole composer of the tab. Stop the
- * agent stops the turn of this session while the field shows it.
+ * agent stops the turn of this session while the field shows it. Send and
+ * Enter wait while a file of the draft uploads, and while a dictation of
+ * the draft runs in its tab, so a follow-up never goes without its spoken
+ * text. The field shows no Dictate and no notice of dictation.
  */
 export function FollowUpField(props: {
   draft: Draft
@@ -33,7 +36,12 @@ export function FollowUpField(props: {
 }) {
   const { draft } = props
   const empty = draft.text.trim() === '' && draft.files.length === 0
-  const off = empty || props.blocked || draft.sending || filesWait(draft.files)
+  const off =
+    empty ||
+    props.blocked ||
+    draft.sending ||
+    draft.dictating ||
+    filesWait(draft.files)
   const sendKey = useSendKey(!off, props.onSend)
   useShortcutOffer(
     'stop-agent',

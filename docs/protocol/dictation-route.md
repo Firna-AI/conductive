@@ -61,8 +61,10 @@ variant.
   transcription, with Try again.
 - For HTTP 413 and 415, the composer shows the same notice without Try
   again, and discards the recording. Reason: the same recording fails
-  again. The page never sends such a recording, because it stops at the
-  body limit and sends a known type.
+  again. The page never sends such a recording: it stops at the body limit
+  and sends a known type, and a recording that still passes the limit gets
+  the same notice with no request, as
+  [The cap](dictation.md#the-cap) says.
 
 ## The model call
 

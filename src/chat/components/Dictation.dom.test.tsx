@@ -115,51 +115,6 @@ describe('Dictate in the chat composer', () => {
     })
   })
 
-  test('a recording stops at the cap of five minutes and goes, and Stop shows the time that is left from 20 seconds before the cap', async () => {
-    const view = await mountDictatingChat()
-    await press(view.dictate())
-    await view.until(stopAt('0:00'))
-    await view.advance(279_000)
-    const before = view.shows(stopAt('4:39'))
-    await view.advance(1_000)
-    const left = view.shows(stopAt('0:20 left'))
-    await view.advance(19_000)
-    const last = { stop: view.shows(stopAt('0:01 left')), sent: view.sent() }
-    await view.advance(1_000)
-    const request = await view.request()
-    expect({
-      before,
-      left,
-      last,
-      audio: request.audio,
-      spinner: view.shows('Turning your speech into text'),
-    }).toEqual({
-      before: true,
-      left: true,
-      last: { stop: true, sent: 0 },
-      audio: spokenAudio,
-      spinner: true,
-    })
-  })
-
-  test('a recording that nears the body limit of the route stops and goes with the parts that fit in the limit', async () => {
-    const view = await mountDictatingChat()
-    await press(view.dictate())
-    await view.until(stopAt('0:00'))
-    const [recorder] = view.recorders
-    if (!recorder) throw new Error('No recorder runs.')
-    act(() => recorder.give(new Blob([new Uint8Array(1_600_000)])))
-    const records = view.shows(stopAt('0:00'))
-    // The part of the end would pass the limit of 5,000,000 bytes.
-    recorder.last = new Blob([new Uint8Array(2_000_000)])
-    act(() => recorder.give(new Blob([new Uint8Array(1_600_000)])))
-    const request = await view.request()
-    expect({ records, bytes: request.bytes }).toEqual({
-      records: true,
-      bytes: 3_200_000,
-    })
-  })
-
   test('on a phone, Dictate takes the place of Send while the draft is empty, a recording and its transcription keep that place until the text goes in, and the text takes no focus', async () => {
     const view = await mountDictatingChat({ viewport: 'mobile' })
     const empty = view.barEnd(1)

@@ -602,16 +602,26 @@ bar puts the chips at the caret.
 microphone, recorder, clock, and route of `dictation/dictation-test-kit.tsx`.
 It records with the time on Stop, sends the audio at Stop, and puts its
 text into the field with the focus, while Send waits, also while the
-browser asks for the microphone. It checks the
-format and the bit rate of the recorder, and that the microphone goes at
-Stop. Escape in the field and × drop a recording, and nothing goes. The cap
-stops and sends a recording, and Stop shows the time that is left in the
-last 20 seconds. A recording that nears the body limit stops and goes with
-the parts that fit. On a phone, Dictate takes the place of Send while the
-draft is empty, and a recording keeps that place until its text goes in,
-with no focus. A browser without a recorder, or without a format of the
-route, shows no Dictate. A switch of session tab sends the recording, and
-its text goes to the end of its own draft, after a space.
+browser asks for the microphone. It checks the format and the bit rate of
+the recorder, and that the microphone goes at Stop. Escape in the field
+and × drop a recording, and nothing goes. On a phone, Dictate takes the
+place of Send while the draft is empty, and a recording keeps that place
+until its text goes in, with no focus. A browser without a recorder, or
+without a format of the route, shows no Dictate. A switch of session tab
+sends the recording, and its text goes to the end of its own draft, after
+a space.
+`components/DictationLimits.dom.test.tsx` checks the limits of a
+recording. The cap stops and sends a recording, and Stop shows the time
+that is left in the last 20 seconds. A recording that nears the body limit
+stops early and goes whole. A recording that passes the limit with its
+first part or with its last part sends nothing and shows the failed
+notice without Try again and ×, never "No speech was heard".
+`components/DictationOwners.dom.test.tsx` mounts two chats whose drafts
+have the same local ID. A dictation of the first never reaches the field
+of the second, which shows Dictate off while it runs, and its text goes to
+the end of its own draft.
+`state/dictation-wait.test.ts` checks that the send of the controller
+waits while the owner of the draft marks a dictation, and goes after it.
 `components/DictationNotices.dom.test.tsx` checks the notices: a blocked
 microphone in a browser and in the Mac app, a microphone that is not
 there, and a recorder that could not start, after which the page holds no

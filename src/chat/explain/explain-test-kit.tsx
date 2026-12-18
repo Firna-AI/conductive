@@ -1,4 +1,4 @@
-import { act, type ReactNode } from 'react'
+import { act, type ReactElement, type ReactNode } from 'react'
 import { onTestFinished, vi } from 'vitest'
 import type { Session } from '../../shared/generated/Session'
 import type { SessionAnchor } from '../../shared/generated/SessionAnchor'
@@ -76,6 +76,7 @@ export const recordEvent = (session: Session): WorkspaceEvent => ({
  * of the fake after its recorded events, such as the records of
  * explanations. `clock` gives the time of the chat. `panels` gives the
  * panel layout of the app, whose storage keeps the size of the popover.
+ * `wrap` puts the chat inside providers of the test, such as its dictation.
  */
 export async function mountChat(
   options: FakeApiOptions & {
@@ -85,6 +86,7 @@ export async function mountChat(
     clock?: Clock
     panels?: PanelLayout
     setup?: (server: FakeApiServer) => void
+    wrap?: (chat: ReactElement) => ReactElement
   } = {},
 ) {
   holdAnimationFrames()
@@ -110,17 +112,20 @@ export async function mountChat(
       </PanelContext.Provider>
     </ShortcutContext.Provider>
   )
+  const wrap = options.wrap ?? ((chat: ReactElement) => chat)
   const view = await mount(
     element(
-      <WorkspaceChat
-        client={createApiClient(server.fetch)}
-        clock={options.clock}
-        orgId={FAKE_IDS.org}
-        readOnly={options.readOnly}
-        subscribe={subscribe}
-        viewport={options.viewport ?? 'desktop'}
-        workspaceId={FAKE_IDS.workspace}
-      />,
+      wrap(
+        <WorkspaceChat
+          client={createApiClient(server.fetch)}
+          clock={options.clock}
+          orgId={FAKE_IDS.org}
+          readOnly={options.readOnly}
+          subscribe={subscribe}
+          viewport={options.viewport ?? 'desktop'}
+          workspaceId={FAKE_IDS.workspace}
+        />,
+      ),
     ),
   )
   return { server, offers, view }

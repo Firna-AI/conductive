@@ -7,15 +7,11 @@ import {
 } from 'react'
 import { useTouch } from '../../ui/components/common/touch'
 import { browserDelay } from '../../app/events'
-import type { FieldOwner } from '../components/chip-field/field-plugins'
 import type { FieldHandle } from '../components/chip-field/focus-plugins'
 import { useLatest } from '../components/chip-field/use-latest'
 import { Dictation } from './dictation'
-import type {
-  DictationProblem,
-  DictationState,
-  DictationTarget,
-} from './dictation-types'
+import type { DictationOwner } from './dictation-owner'
+import type { DictationProblem, DictationState } from './dictation-types'
 import { browserRecordingDevice } from './recorder'
 
 /**
@@ -31,9 +27,6 @@ export const DictationContext = createContext(
   }),
 )
 
-/** What a composer gives dictation for its draft, as `DictationTarget` says. */
-export type DraftDictation = Pick<DictationTarget, 'transcribe' | 'append'>
-
 /** Dictate in a composer: what its bar and its notice show, and its actions. */
 export interface ComposerDictation {
   /** The browser can record audio that the route takes, so Dictate shows. */
@@ -48,8 +41,8 @@ export interface ComposerDictation {
     | { kind: 'transcribing' }
   /**
    * A recording of the draft or its transcription runs, also while the page
-   * waits for the microphone. Send waits, and on a phone Dictate keeps the
-   * place of Send.
+   * waits for the microphone. On a phone Dictate keeps the place of Send.
+   * The draft waits with its send meanwhile, through its owner.
    */
   readonly runs: boolean
   /** The problem that the notice over the composer shows, or null. */
@@ -62,7 +55,7 @@ export interface ComposerDictation {
   discard(): void
   /** Try again: sends the kept recording again. */
   retry(): void
-  /** A send of the draft ends its notice and its kept recording. */
+  /** A send from this composer ends the notice and its kept recording. */
   sent(): void
   /** Escape in the field: drops a recording. Says whether it took the key. */
   escape(): boolean
@@ -84,7 +77,7 @@ function busy(state: DictationState): state is Busy {
 }
 
 /** Whether a recording or a transcription of the draft of `owner` runs. */
-function runsFor(state: DictationState, owner: FieldOwner): boolean {
+function runsFor(state: DictationState, owner: DictationOwner): boolean {
   return busy(state) && state.owner === owner
 }
 
@@ -97,7 +90,7 @@ function useDictationState(dictation: Dictation): DictationState {
  * workspace: whether it runs, so the send waits, and the end of its notice
  * at a send.
  */
-export function useDraftDictation(owner: FieldOwner): {
+export function useDraftDictation(owner: DictationOwner): {
   runs: boolean
   sent: () => void
 } {
@@ -107,19 +100,18 @@ export function useDraftDictation(owner: FieldOwner): {
 }
 
 /**
- * Dictate in the composer of the draft of `owner`. The composer shows the
+ * Dictate in the composer of the draft of `owner`, which the chat controller
+ * or the New workspace form of the draft gives. The composer shows the
  * draft while it mounts with this owner. The text goes into `field` at its
  * caret. A computer gives the field the focus, and a phone keeps its
  * keyboard closed.
  */
-export function useComposerDictation(
-  options: DraftDictation & {
-    owner: FieldOwner
-    field: RefObject<FieldHandle | null>
-    /** Whether the field takes input now. Dictate is off while it takes none. */
-    editable: boolean
-  },
-): ComposerDictation {
+export function useComposerDictation(options: {
+  owner: DictationOwner
+  field: RefObject<FieldHandle | null>
+  /** Whether the field takes input now. Dictate is off while it takes none. */
+  editable: boolean
+}): ComposerDictation {
   const dictation = useContext(DictationContext)
   const state = useDictationState(dictation)
   const latest = useLatest({ ...options, phone: useTouch() })
@@ -149,8 +141,7 @@ export function useComposerDictation(
     runs: runsFor(state, owner),
     problem: mine && state.kind === 'notice' ? state.problem : null,
     press: () => {
-      const { transcribe, append, editable } = latest.current
-      if (editable) dictation.start({ owner, transcribe, append })
+      if (latest.current.editable) dictation.start(owner)
     },
     stop: () => dictation.stop(owner),
     discard: () => dictation.discard(owner),

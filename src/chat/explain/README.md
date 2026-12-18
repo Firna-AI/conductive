@@ -138,7 +138,11 @@ for the screens.
   of the last part of the newest ended turn, and `ChatPane` shows its top
   through `answer`, only while the chat is at the bottom and the top of
   the answer is above the box. Its follow-up field edits the draft of the
-  session, which its tab shows too. A follow-up of a closed explanation
+  session, which its tab shows too. Its Send and Enter wait while a file
+  of the draft uploads, and while a dictation of the draft runs in its
+  tab, as the `dictating` mark of the draft says. The field shows no
+  Dictate and no notice of dictation, so its send keeps a recording that
+  a failed try kept. A follow-up of a closed explanation
   reopens it first, with no change of the shown tab. A follow-up or a Try
   again that the Worker puts in a linked session shows that session in the
   popover, with the draft, as a tab follows it. The popover follows only
@@ -178,6 +182,11 @@ for the screens.
   their menu opens, and a press on a row of the menu keeps it until the
   row opens its own popover. On a
   phone, the sheet stays open.
+- `ExplainDictation.dom.test.tsx` dictates in the tab of an explanation.
+  While the transcription runs, the follow-up field of its popover keeps
+  Send off and takes no Enter, and the text then comes into its field. A
+  send from the popover keeps a recording that a failed try kept, so the
+  tab still offers Try again.
 - `PopoverChat.dom.test.tsx` shows the bar of a stopped cloud computer in
   place of the follow-up field, and moves the time of a running
   explanation on with a fake clock while its parent session is idle.

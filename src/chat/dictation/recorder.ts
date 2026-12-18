@@ -27,10 +27,18 @@ export interface Recording {
   readonly type: string
 }
 
+/**
+ * The end of a recording: its whole audio, or an overflow when the audio
+ * passes the body limit of the route. The page drops no part of a
+ * recording, because a recording plays only as a whole.
+ */
+export type Capture =
+  { kind: 'complete'; recording: Recording } | { kind: 'overflow' }
+
 /** A recording that runs. */
 export interface LiveRecording {
-  /** Ends the recording, and gives its audio. The microphone goes. */
-  finish(): Promise<Recording>
+  /** Ends the recording, and gives its capture. The microphone goes. */
+  finish(): Promise<Capture>
   /** Ends the recording, and drops its audio. The microphone goes. */
   drop(): void
 }
@@ -55,27 +63,13 @@ export interface RecordingDevice {
 }
 
 /**
- * The parts of a recording that fit in the body limit of the route, from
- * the first. The page stops a recording before the limit, so this drops a
- * part only when the last parts came much larger than the earlier ones.
- */
-function fitted(parts: readonly Blob[]): Blob[] {
-  const kept: Blob[] = []
-  let bytes = 0
-  for (const part of parts) {
-    if (bytes + part.size > TRANSCRIPTION_MAX_BYTES) break
-    kept.push(part)
-    bytes += part.size
-  }
-  return kept
-}
-
-/**
  * A recording of `recorder` in parts, so the page knows the size of the
  * recording as it grows. The recording ends by itself when one more part
  * could pass the body limit of the route, with room for the part that the
- * end gives. A browser can ignore the bit rate that the page asks for, so
- * the page counts the bytes too. `release` lets the microphone go.
+ * end gives. A browser can ignore the bit rate that the page asks for, and
+ * it can give a large part late, so the page counts the bytes too. A
+ * recording whose parts still pass the limit ends as an overflow, whole or
+ * not at all. `release` lets the microphone go.
  */
 function liveRecording(
   recorder: MediaRecorder,
@@ -93,7 +87,7 @@ function liveRecording(
     done = true
     ended()
   }
-  const audio = new Promise<Recording>((resolve) => {
+  const capture = new Promise<Capture>((resolve) => {
     recorder.addEventListener('dataavailable', (event) => {
       parts.push(event.data)
       bytes += event.data.size
@@ -102,7 +96,14 @@ function liveRecording(
     })
     recorder.addEventListener('stop', () => {
       release()
-      resolve({ audio: new Blob(fitted(parts), { type }), type })
+      resolve(
+        bytes > TRANSCRIPTION_MAX_BYTES
+          ? { kind: 'overflow' }
+          : {
+              kind: 'complete',
+              recording: { audio: new Blob(parts, { type }), type },
+            },
+      )
       end()
     })
   })
@@ -114,7 +115,7 @@ function liveRecording(
   return {
     finish: () => {
       stop()
-      return audio
+      return capture
     },
     drop: () => {
       parts.length = 0

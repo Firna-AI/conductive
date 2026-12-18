@@ -12,6 +12,7 @@ import {
   typeMessage,
 } from '../../test-support/message-field'
 import { mount, MOUNTED_TEST_TIMEOUT, press } from '../../test-support/mount'
+import { DictationOwner } from '../dictation/dictation-owner'
 import { blankDraft, type Draft } from '../state/chat-snapshot'
 import type { FieldFiles } from './chip-field/attached-files'
 import { Composer } from './Composer'
@@ -24,6 +25,13 @@ import {
 } from './tab-drag-test-kit'
 
 vi.setConfig({ testTimeout: MOUNTED_TEST_TIMEOUT })
+
+/** The dictation owner of the draft, which these tests do not use. */
+const unusedOwner = new DictationOwner({
+  transcribe: async () => ({ kind: 'failed' }),
+  append: () => undefined,
+  dictating: () => undefined,
+})
 
 /** The files of a draft that holds none. */
 const noFiles: FieldFiles = {
@@ -66,10 +74,7 @@ async function mountComposer() {
           effort: 'high',
           fast: false,
         }}
-        dictation={{
-          transcribe: async () => ({ kind: 'failed' }),
-          append: () => undefined,
-        }}
+        dictation={unusedOwner}
         draft={shown.draft}
         files={noFiles}
         models={[]}

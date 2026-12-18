@@ -3,7 +3,7 @@ import type { Agent } from '../../shared/generated/Agent'
 import type { AgentChoice } from '../../shared/generated/AgentChoice'
 import type { IntakeRefusals } from '../../app/draft-files'
 import type { SessionLogin } from '../../ui/components/chat/SessionLogin'
-import type { DraftDictation } from '../dictation/use-dictation'
+import type { DictationOwner } from '../dictation/dictation-owner'
 import type { Draft, MentionRequest } from '../state/chat-snapshot'
 import type { FieldFiles } from './chip-field/attached-files'
 import type { ComposerTool } from './ComposerTools'
@@ -72,9 +72,9 @@ export interface ComposerProps {
   /** The field took the chip of `mention`. */
   onMentionTaken?: (request: MentionRequest) => void
   /**
-   * Dictate of the draft: the route that turns a recording into text, and
-   * the end of the draft for a text that comes after the composer showed
-   * another draft. Its draft is the draft at the press of Dictate.
+   * The dictation owner of the draft, from `ChatController.dictationOwner`
+   * for `draft.id`. Dictate records for this owner, and its text goes to
+   * this draft only, also from another chat whose draft has an equal ID.
    */
-  dictation: DraftDictation
+  dictation: DictationOwner
 }

@@ -44,7 +44,8 @@ export const privacyRetentionSection: LegalDocument['sections'][number] = {
       of your open tab. The recording stays there if you need to try the
       transcription again. The app clears it after text or a no-speech
       result, when you discard it, or when you start another recording.
-      Sending a message or closing the tab also clears it.`,
+      Sending a message from the message field that shows the notice, or
+      closing the tab, also clears it.`,
     paragraph`${productName} deletes the record of a running transcription
       when the transcription ends, also after a failure. Its expiry ends
       the limit after 90 seconds. If a request ends without an answer, the

@@ -70,10 +70,12 @@ function useComposerKeys(props: {
  * caret in the field when it shows. The chip of Add to chat goes into the
  * field when it shows, before the focus of a request of the same render.
  * Dictate sits just before Send, and on a phone in the place of Send while
- * the draft is empty, as `ComposerEnd` says. Send waits while a recording
- * or its transcription runs, Escape in the field drops a recording, and
- * the text of a recording goes into the field as `useComposerDictation`
- * says. The notice of a problem of dictation stands over the box.
+ * the draft is empty, as `ComposerEnd` says. It records for the dictation
+ * owner of the draft. Send waits while a dictation of the draft runs, as
+ * the draft says. Escape in the field drops a recording, and the text of a
+ * recording goes into the field as `useComposerDictation` says. The notice
+ * of a problem of dictation stands over the box, and a send from this box
+ * ends it.
  */
 export function Composer(props: ComposerProps) {
   const picker = useRef<HTMLInputElement>(null)
@@ -86,8 +88,7 @@ export function Composer(props: ComposerProps) {
     stop: props.running && !props.stopping ? props.onStop : null,
   })
   const dictation = useComposerDictation({
-    ...props.dictation,
-    owner: draft.id,
+    owner: props.dictation,
     field,
     editable: true,
   })
@@ -97,7 +98,7 @@ export function Composer(props: ComposerProps) {
     props.blocked ||
     props.sending ||
     filesWait(draft.files) ||
-    dictation.runs
+    draft.dictating
   const send = () => {
     dictation.sent()
     props.onSend()

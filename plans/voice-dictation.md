@@ -476,6 +476,35 @@ and the calls marked "Mockups, 18 December 2026" are mine from that work.
     running create needs a busy Send or Create, which no mockup part draws
     yet, so it needs more than one new screen state.
 
+- Review fix, 18 December 2026, findings 1 to 3 of review round 1:
+  - A dictation belongs to a typed owner of its draft, not to the ID of
+    the draft. Each chat controller makes one owner for each draft ID, and
+    keeps it. A New workspace form makes one for its model. Dictation
+    takes only that type for the recording, the composers that show a
+    draft, the text, Try again, and the send wait. Reason: two chats can
+    give drafts equal local IDs, so an ID alone put the speech of one
+    workspace into another. IDs scoped to the workspace were rejected,
+    because the next scope gap would bring the bug back. A dictation state
+    for each chat was rejected, because it changes more lifecycle code.
+  - The wait for a dictation belongs to the draft, as the wait for an
+    upload does. The owner marks the chat draft while its dictation runs,
+    the send of the controller waits on that mark, and each view reads it,
+    also the follow-up field of an Explain popover. A send from the popover
+    keeps a recording that a failed try kept, because the popover shows no
+    notice. Only a send from a composer that shows the notice drops it.
+    Each send now waits, so a text never arrives after a send of its
+    draft, and a text for a draft that the chat no longer holds is
+    dropped. Reason: a view that missed the wait sent a message without
+    its spoken text. A wait only in the popover was rejected, because the
+    next view could miss it again.
+  - The recorder gives a whole recording or an overflow, and drops no part.
+    An overflow shows the notice of a refused recording, the failed notice
+    without Try again and ×, and makes no request. The early stop near the
+    limit stays. Reason: a cut recording lost speech with no notice, or
+    showed "No speech was heard". Sending the part that fits, with a new
+    notice, was rejected, because a cut recording may not play, and the
+    case is rare.
+
 ## Components
 
 - `src/shared/transcriptions.ts`: the route path, the byte limit, the
@@ -754,9 +783,12 @@ Build Dictate in the chat composer and in both New workspace composers.
 
 Depends on: 1, 1a, 2, 3, 4, 5
 
-- [ ] Run the targeted tests, the Rust checks if a Rust file changed, and
+- [x] Run the targeted tests, the Rust checks if a Rust file changed, and
       the complete gate `npm run check`.
-- [ ] Commit with Conventional Commits and push the branch.
+- [x] Commit with Conventional Commits and push the branch.
+  - The complete gate passed on 18 December 2026 at `712a2d78d`: 1,915
+    test files and 6,765 tests. No Rust file changed. The log is
+    `.context/voice-dictation/gate.log`.
 - [ ] Review the complete local diff against `origin/main` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record

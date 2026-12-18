@@ -95,7 +95,7 @@ Press **Escape** again to close the dialog.
 
 Opening another session tab stops the recording and starts its transcription.
 The text goes at the end of the draft where recording started.
-Conductive drops the text if you already sent or deleted that draft.
+**Send** waits for the text, so it reaches that draft unless the draft no longer exists, such as after you sign out.
 
 ### If dictation needs attention
 

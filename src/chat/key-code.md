@@ -80,6 +80,11 @@ is relative to `src/chat/`, the folder of this guide.
   Send while the draft is empty. `DictationNotice` is the notice of a
   problem over the composer, with Try again and × while the tab keeps the
   recording. The page and the dialog of New workspace use them too.
+- `dictation/dictation-owner.ts`: `DictationOwner`, the typed owner of
+  the draft of a dictation, which carries the route call, the end of the
+  draft, and the mark of a dictation that runs, and `dictationOwners`,
+  one owner for each draft ID of a chat, behind
+  `ChatController.dictationOwner`.
 - `dictation/dictation.ts`: `Dictation`, the one recording or
   transcription of the tab. It asks for the microphone, counts the time to
   the cap, and sends the recording at Stop, at the cap, or near the body
@@ -105,10 +110,11 @@ is relative to `src/chat/`, the folder of this guide.
   API client of the org. `Transcription` is the outcome of one try: text,
   no speech, another dictation that runs, a failure, or a refusal of the
   recording itself.
-- `state/dictation-actions.ts`: `appendDictation`, behind
-  `ChatController.appendDictation`, which puts a text at the end of the
-  draft that started it while no composer shows that draft.
-  `ChatController.transcribe` sends a recording in the org of the chat.
+- `state/dictation-actions.ts`: `appendDictation`, which puts a text at
+  the end of the draft that started it while no composer shows that draft,
+  and `setDraftDictating`, which marks the draft while its dictation runs.
+  The owners of `ChatController.dictationOwner` call both, and send a
+  recording in the org of the chat.
 - `components/ComposerTools.tsx`: `ComposerTool`, a tool of the host, such
   as Capabilities, and `ToolButton`, its icon with its label as a native
   tooltip, whose control opens above the icon on a computer. A second

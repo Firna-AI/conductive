@@ -74,7 +74,8 @@ export function setDraftText(
  * the chat at once, while its send waits. The workspace queues messages
  * during its first start, after a failed first start, and during Resume.
  * During a turn, a message steers the agent. Send waits while a file uploads
- * or has failed. It sends only the IDs of ready files. A failed send gives
+ * or has failed, and while a dictation of the draft runs, for each view of
+ * the draft. It sends only the IDs of ready files. A failed send gives
  * the message back to its draft with its client ID, so Send again is the same
  * message, as `failSend` says.
  *
@@ -95,7 +96,7 @@ export async function sendDraft(
   const { draft } = sessionState(snapshot, sessionId)
   const files = markedFiles(draft.text, draft.files)
   const empty = withoutMarks(draft.text).trim() === '' && files.length === 0
-  const busy = draft.sending || filesWait(files)
+  const busy = draft.sending || draft.dictating || filesWait(files)
   if (!session || busy || empty || sendBlock(snapshot, sessionId)) return
   const request: SendMessageRequest = {
     id: draft.sendId ?? context.newId(),

@@ -49,6 +49,8 @@ export interface Draft {
   sendId: string | null
   /** A send of this draft waits for its answer. */
   sending: boolean
+  /** A dictation of this draft runs, so each send of the draft waits. */
+  dictating: boolean
 }
 
 /**
@@ -189,6 +191,7 @@ export function blankDraft(id: string): Draft {
     refusedFolders: [],
     sendId: null,
     sending: false,
+    dictating: false,
   }
 }
 

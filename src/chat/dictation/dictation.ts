@@ -1,17 +1,21 @@
 import { DICTATION_MAX_DURATION_MS } from '../../shared/transcriptions'
-import type { FieldOwner } from '../components/chip-field/field-plugins'
+import type { DictationOwner } from './dictation-owner'
 import type {
   DictationServices,
   DictationState,
-  DictationTarget,
   DictationView,
 } from './dictation-types'
-import { isBlocked, type LiveRecording, type Recording } from './recorder'
+import {
+  isBlocked,
+  type Capture,
+  type LiveRecording,
+  type Recording,
+} from './recorder'
 import type { Transcription } from './transcription'
 
 /** A recording from the press of Dictate to Stop or a discard. */
 interface Run {
-  readonly target: DictationTarget
+  readonly owner: DictationOwner
   live: LiveRecording | null
   /** Stops the tick of the time and the cap. */
   stopTimers: () => void
@@ -19,15 +23,26 @@ interface Run {
 
 const idle: DictationState = { kind: 'idle' }
 
+/** The owner whose recording or transcription runs in a state, or null. */
+function busyOwner(state: DictationState): DictationOwner | null {
+  return state.kind === 'starting' ||
+    state.kind === 'recording' ||
+    state.kind === 'transcribing'
+    ? state.owner
+    : null
+}
+
 /**
  * The dictation of the tab: at most one recording or transcription at a
- * time, for the draft of one composer. So one tab never sends two
- * recordings at once. The text of a transcription goes into the field of a
- * composer that shows its draft, else to the end of the draft. When the
- * last composer of a draft goes while its recording runs, such as at a
- * switch of session tab, the recording stops and goes. A failed try keeps
- * the recording in memory until a try gives text or no speech, a discard,
- * a new recording, or a send of its draft.
+ * time, for the draft of one owner. So one tab never sends two recordings
+ * at once. The text of a transcription goes into the field of a composer
+ * that shows its draft, else to the end of the draft through its owner.
+ * The owner hears when a dictation of its draft starts and ends, so each
+ * send of the draft waits meanwhile. When the last composer of a draft goes
+ * while its recording runs, such as at a switch of session tab, the
+ * recording stops and goes. A failed try keeps the recording in memory
+ * until a try gives text or no speech, a discard, a new recording, or a
+ * send from a composer that shows its notice.
  */
 export class Dictation {
   private readonly services: DictationServices
@@ -35,7 +50,7 @@ export class Dictation {
   private readonly listeners = new Set<() => void>()
   private readonly views: DictationView[] = []
   private run: Run | null = null
-  private kept: { target: DictationTarget; recording: Recording } | null = null
+  private kept: { owner: DictationOwner; recording: Recording } | null = null
 
   constructor(services: DictationServices) {
     this.services = services
@@ -58,16 +73,14 @@ export class Dictation {
    * notice and drops a kept recording. It does nothing while a recording or
    * a transcription of the tab runs.
    */
-  start(target: DictationTarget): void {
-    const { kind } = this.state
-    if (kind === 'starting' || kind === 'recording' || kind === 'transcribing')
-      return
+  start(owner: DictationOwner): void {
+    if (busyOwner(this.state) !== null) return
     const device = this.services.device()
     if (device === null) return
     this.kept = null
-    const run: Run = { target, live: null, stopTimers: () => undefined }
+    const run: Run = { owner, live: null, stopTimers: () => undefined }
     this.run = run
-    this.set({ kind: 'starting', owner: target.owner })
+    this.set({ kind: 'starting', owner })
     device.open().then(
       (microphone) => {
         // A discard, or a leave of the composer, while the browser asked.
@@ -80,17 +93,17 @@ export class Dictation {
   }
 
   /** Stop: ends the recording of the draft of `owner`, and sends it. */
-  stop(owner: FieldOwner): void {
-    if (this.run?.target.owner === owner) this.end(this.run)
+  stop(owner: DictationOwner): void {
+    if (this.run?.owner === owner) this.end(this.run)
   }
 
   /**
    * × or Escape: drops the recording of the draft of `owner`, or the notice
    * of the draft and its kept recording. Nothing goes.
    */
-  discard(owner: FieldOwner): void {
+  discard(owner: DictationOwner): void {
     const { run } = this
-    if (run?.target.owner === owner) {
+    if (run?.owner === owner) {
       this.run = null
       run.stopTimers()
       run.live?.drop()
@@ -102,15 +115,18 @@ export class Dictation {
   }
 
   /** Try again: sends the kept recording of the draft of `owner` again. */
-  retry(owner: FieldOwner): void {
+  retry(owner: DictationOwner): void {
     const { kept } = this
-    if (kept === null || kept.target.owner !== owner) return
+    if (kept === null || kept.owner !== owner) return
     this.kept = null
-    void this.send(kept.target, kept.recording)
+    void this.send(owner, kept.recording)
   }
 
-  /** A send of the draft of `owner` ends its notice and its kept recording. */
-  sent(owner: FieldOwner): void {
+  /**
+   * A send from a composer that shows the notice of the draft of `owner`
+   * ends that notice and its kept recording.
+   */
+  sent(owner: DictationOwner): void {
     if (this.state.kind !== 'notice' || this.state.owner !== owner) return
     this.kept = null
     this.set(idle)
@@ -128,7 +144,7 @@ export class Dictation {
       if (at < 0) return
       this.views.splice(at, 1)
       const { run } = this
-      if (run?.target.owner !== view.owner) return
+      if (run?.owner !== view.owner) return
       if (this.views.some((item) => item.owner === view.owner)) return
       if (run.live) this.end(run)
       else this.discard(view.owner)
@@ -143,7 +159,7 @@ export class Dictation {
   private fail(run: Run, problem: 'denied' | 'unavailable'): void {
     if (this.run !== run) return
     this.run = null
-    this.set({ kind: 'notice', owner: run.target.owner, problem })
+    this.set({ kind: 'notice', owner: run.owner, problem })
   }
 
   /** The recording runs: the time counts each second up to the cap. */
@@ -159,11 +175,8 @@ export class Dictation {
     let stopTick = () => {}
     const tick = () => {
       const elapsed = now() - started
-      this.set({
-        kind: 'recording',
-        owner: run.target.owner,
-        seconds: Math.floor(elapsed / 1000),
-      })
+      const seconds = Math.floor(elapsed / 1000)
+      this.set({ kind: 'recording', owner: run.owner, seconds })
       stopTick = delay(1000 - (elapsed % 1000), tick)
     }
     stopTick = delay(1000, tick)
@@ -172,45 +185,63 @@ export class Dictation {
       stopTick()
       stopCap()
     }
-    this.set({ kind: 'recording', owner: run.target.owner, seconds: 0 })
+    this.set({ kind: 'recording', owner: run.owner, seconds: 0 })
   }
 
-  /** Ends a recording that runs, and sends it. */
+  /**
+   * Ends a recording that runs, and sends it. A recording that passes the
+   * body limit of the route goes nowhere: it gets the notice of a refused
+   * recording, as a refusal of the route does.
+   */
   private end(run: Run): void {
     if (this.run !== run || run.live === null) return
     this.run = null
     run.stopTimers()
-    this.set({ kind: 'transcribing', owner: run.target.owner })
-    void run.live.finish().then((recording) => this.send(run.target, recording))
+    const { owner } = run
+    this.set({ kind: 'transcribing', owner })
+    void run.live.finish().then((capture: Capture) => {
+      if (capture.kind === 'complete') void this.send(owner, capture.recording)
+      else this.set({ kind: 'notice', owner, problem: 'refused' })
+    })
   }
 
   /** Sends a recording, then puts its text in or shows its notice. */
   private async send(
-    target: DictationTarget,
+    owner: DictationOwner,
     recording: Recording,
   ): Promise<void> {
-    const { owner } = target
     this.set({ kind: 'transcribing', owner })
     const outcome: Transcription =
       recording.audio.size === 0
         ? { kind: 'no-speech' }
-        : await target
+        : await owner
             .transcribe(recording)
             .catch((): Transcription => ({ kind: 'failed' }))
     if (outcome.kind === 'text') {
-      this.set(idle)
+      // The text goes in before the draft can go, so no send misses it.
       const view = this.views.findLast((item) => item.owner === owner)
-      if (!view?.insert(outcome.text)) target.append(outcome.text)
+      if (!view?.insert(outcome.text)) owner.append(outcome.text)
+      this.set(idle)
       return
     }
     if (outcome.kind === 'failed' || outcome.kind === 'busy') {
-      this.kept = { target, recording }
+      this.kept = { owner, recording }
     }
     this.set({ kind: 'notice', owner, problem: outcome.kind })
   }
 
+  /**
+   * Takes a new state. The owner whose dictation starts or ends hears it
+   * first, so its draft waits with its send while the dictation runs.
+   */
   private set(state: DictationState): void {
+    const before = busyOwner(this.state)
+    const after = busyOwner(state)
     this.state = state
+    if (before !== after) {
+      before?.dictating(false)
+      after?.dictating(true)
+    }
     for (const listener of [...this.listeners]) listener()
   }
 }
