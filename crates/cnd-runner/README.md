@@ -286,7 +286,8 @@ Compose `AgentEngine` with `EngineDependencies` and the loaded state.
 Supply `CredentialFilter` to reports and `FilteredEmitter` around the saving
 emitter. Supply `NodeHelpers`, `GitTurnRepositories`, and `RunnerStartup`.
 Give `NodeHelpers` a `ReleaseRepairCommand` for the pinned executable.
-When the Node binary or the helper program is missing, a helper start runs
+When the Node binary or the helper program is missing, a helper start, for
+an agent or for a skill scan, runs
 `conductive update repair` once and then tries again. A start that still
 finds them missing fails with `Error::HelperMissing`, whose text tells the
 member to use Restart.

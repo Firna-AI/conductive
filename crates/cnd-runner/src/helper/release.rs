@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::Arc;
 
 use async_trait::async_trait;
 use tokio::process::Command;
@@ -36,7 +37,7 @@ pub(super) async fn privileged_update(
 /// Restores the parts of the running release through `conductive update repair`.
 pub struct ReleaseRepairCommand {
     executable: PathBuf,
-    repairing: Mutex<()>,
+    repairing: Arc<Mutex<()>>,
 }
 
 impl ReleaseRepairCommand {
@@ -44,7 +45,7 @@ impl ReleaseRepairCommand {
     pub fn new(executable: PathBuf) -> Self {
         Self {
             executable,
-            repairing: Mutex::new(()),
+            repairing: Arc::new(Mutex::new(())),
         }
     }
 }
@@ -52,9 +53,18 @@ impl ReleaseRepairCommand {
 #[async_trait]
 impl ReleaseRepair for ReleaseRepairCommand {
     /// One repair runs at a time, so a second turn waits and then finds the parts present.
+    ///
+    /// The repair runs in its own task, which holds the lock until the root
+    /// command ends. A Stop of the waiting turn then leaves the lock held, so
+    /// the next start waits for that repair instead of meeting a busy store.
     async fn repair(&self) -> Result<()> {
-        let _repairing = self.repairing.lock().await;
-        if !privileged_update(&self.executable, "repair", Stdio::inherit()).await? {
+        let repairing = self.repairing.clone().lock_owned().await;
+        let executable = self.executable.clone();
+        let repair = tokio::spawn(async move {
+            let _repairing = repairing;
+            privileged_update(&executable, "repair", Stdio::inherit()).await
+        });
+        if !repair.await.internal()?? {
             return Err(Error::ReleaseRepair);
         }
         Ok(())

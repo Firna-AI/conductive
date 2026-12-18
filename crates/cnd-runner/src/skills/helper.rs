@@ -124,7 +124,11 @@ impl NodeSkillScanner {
         let port = match state {
             Some(port) => port.clone(),
             None => {
-                let port = self.ports.port().await?;
+                let port = tokio::select! {
+                    biased;
+                    _ = stopped.wait_for(|value| *value) => Err(Error::Canceled),
+                    port = self.ports.port() => port,
+                }?;
                 *state = Some(port.clone());
                 port
             }
