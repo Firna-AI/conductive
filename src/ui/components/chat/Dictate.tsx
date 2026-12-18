@@ -31,11 +31,13 @@ function WithTip(props: {
  * Dictate, in the bar of a composer just before Send, or in the place of
  * Send on a phone while the draft is empty: a press starts a recording of
  * the voice of the member. While the recording turns into text, `busy`
- * puts a spinner in the place of its icon, and a press does nothing. Its
- * tooltip and its spoken name say what it does.
+ * puts a spinner in the place of its icon, and a press does nothing. It is
+ * off while the field takes no input, or while another dictation of the tab
+ * runs. Its tooltip and its spoken name say what it does.
  */
 export function DictateButton(props: {
   busy?: boolean
+  disabled?: boolean
   onPress: () => void
   link?: ButtonLink
 }) {
@@ -46,6 +48,7 @@ export function DictateButton(props: {
       accessibilityLabel={label}
       boxSize={control.height}
       busy={props.busy}
+      disabled={props.disabled}
       iconNode={<Mic className={actions.icon} size={15} />}
       onPress={props.onPress}
       shape="square"

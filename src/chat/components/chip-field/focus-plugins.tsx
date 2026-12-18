@@ -9,17 +9,19 @@ import {
   HISTORY_PUSH_TAG,
   mergeRegister,
   SKIP_DOM_SELECTION_TAG,
+  type LexicalEditor,
 } from 'lexical'
 import { mentionText } from '../../../shared/mention-text'
 import {
   findMentioned,
-  useMentionTree,
   type MentionTarget,
 } from '../../mentions/MentionsContext'
-import { heldFile, useFieldFiles } from './attached-files'
+import { heldFile } from './attached-files'
 import type { DropCaretControl } from './drop-caret'
 import { focusField, isFocused, releasePageCaret } from './field-focus'
-import { $insertFiles, $insertMention } from './insert-files'
+import { $pastedNodes } from './field-nodes'
+import { $insertFiles, $insertMention, $insertText } from './insert-files'
+import { useFieldSources } from './mention-plugins'
 import type { FieldPoint } from './point-caret'
 import { useLatest } from './use-latest'
 
@@ -53,6 +55,17 @@ export interface FieldHandle {
    */
   insertMention(target: MentionTarget, focus: boolean): void
   /**
+   * Puts plain text at the caret that the field kept, else at the end, as a
+   * paste of plain text does, such as the text of a dictation: it takes the
+   * place of a selected text, each workspace link of it becomes a chip, and
+   * it is one step of undo. It never becomes an attached file, also when it
+   * is long. With `focus`, the field takes the focus, and the caret stands
+   * after the text. Without it, a field without the focus keeps no caret,
+   * as after `insertMention`. It says whether the field took the text. A
+   * field that takes no change takes none.
+   */
+  insertText(text: string, focus: boolean): boolean
+  /**
    * Draws the drop caret at the place under `point` while files hover over
    * the text, and hides it while the point is elsewhere. The caret and the
    * selection of the field do not change. A field that takes no change draws
@@ -69,8 +82,7 @@ export function HandlePlugin(props: {
   dropCaret: RefObject<DropCaretControl | null>
 }) {
   const [editor] = useLexicalComposerContext()
-  const files = useLatest(useFieldFiles())
-  const tree = useLatest(useMentionTree())
+  const sources = useLatest(useFieldSources())
   const { dropCaret } = props
   useImperativeHandle(
     props.handle,
@@ -79,7 +91,8 @@ export function HandlePlugin(props: {
       insertFiles: (ids, point) => {
         dropCaret.current?.clear()
         if (!editor.isEditable()) return
-        const held = ids.filter((id) => heldFile(files.current, id))
+        const { files } = sources.current
+        const held = ids.filter((id) => heldFile(files, id))
         if (held.length === 0) return
         editor.update(() => $insertFiles(editor, held, point), {
           discrete: true,
@@ -88,24 +101,19 @@ export function HandlePlugin(props: {
         focusField(editor)
       },
       insertMention: ({ path, folder }, focus) => {
-        const offered = tree.current
+        const offered = sources.current.tree
         if (!editor.isEditable() || !offered) return
         if (!findMentioned(offered, path, folder)) return
-        const caret = focus || isFocused(editor)
-        editor.update(
-          () => {
-            $insertMention(mentionText(path, folder))
-            if (!caret) $setSelection(null)
-          },
-          {
-            discrete: true,
-            tag: caret
-              ? [HISTORY_PUSH_TAG]
-              : [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG],
-          },
+        insertAtCaret(editor, focus, () =>
+          $insertMention(mentionText(path, folder)),
         )
-        if (focus) focusField(editor)
-        else releasePageCaret(editor)
+      },
+      insertText: (text, focus) => {
+        if (!editor.isEditable()) return false
+        insertAtCaret(editor, focus, () =>
+          $insertText($pastedNodes(text, sources.current)),
+        )
+        return true
       },
       showDropCaret: (point) => {
         if (editor.isEditable()) dropCaret.current?.show(point)
@@ -113,9 +121,37 @@ export function HandlePlugin(props: {
       },
       clearDropCaret: () => dropCaret.current?.clear(),
     }),
-    [editor, files, tree, dropCaret],
+    [editor, sources, dropCaret],
   )
   return null
+}
+
+/**
+ * Makes one change at the caret as its own step of undo. With `focus`, the
+ * field then takes the focus, with the caret after the change. Without it,
+ * a field without the focus keeps no caret, and the caret of the page
+ * leaves it, as `insertMention` says.
+ */
+function insertAtCaret(
+  editor: LexicalEditor,
+  focus: boolean,
+  insert: () => void,
+): void {
+  const caret = focus || isFocused(editor)
+  editor.update(
+    () => {
+      insert()
+      if (!caret) $setSelection(null)
+    },
+    {
+      discrete: true,
+      tag: caret
+        ? [HISTORY_PUSH_TAG]
+        : [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG],
+    },
+  )
+  if (focus) focusField(editor)
+  else releasePageCaret(editor)
 }
 
 /**

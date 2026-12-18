@@ -178,6 +178,10 @@ export function SessionChat(props: SessionChatProps) {
         <Composer
           blocked={block !== null}
           choice={session.choice}
+          dictation={{
+            transcribe: controller.transcribe,
+            append: (text) => controller.appendDictation(state.draft.id, text),
+          }}
           draft={state.draft}
           favourites={snapshot.account?.favourites}
           files={files}

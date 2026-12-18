@@ -66,6 +66,10 @@ async function mountComposer() {
           effort: 'high',
           fast: false,
         }}
+        dictation={{
+          transcribe: async () => ({ kind: 'failed' }),
+          append: () => undefined,
+        }}
         draft={shown.draft}
         files={noFiles}
         models={[]}

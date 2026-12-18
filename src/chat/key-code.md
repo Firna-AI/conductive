@@ -70,7 +70,42 @@ is relative to `src/chat/`, the folder of this guide.
   Its whole box takes a drop of files. `components/SessionChat.tsx` gives
   the zips and the refused folders of a drop to `controller.attachFiles`,
   and keeps one
-  source for each `Draft.id`, in `useDraftFiles`.
+  source for each `Draft.id`, in `useDraftFiles`. It also gives the
+  composer the dictation of its draft. `components/composer-props.ts`
+  holds `ComposerProps`.
+- `components/ComposerDictation.tsx`: Dictate in a composer, from the
+  shared buttons of `../ui/components/chat/Dictate.tsx`.
+  `DictationControl` is Dictate, × and Stop with the time, or the spinner.
+  `ComposerEnd` places Dictate before Send, or on a phone in the place of
+  Send while the draft is empty. `DictationNotice` is the notice of a
+  problem over the composer, with Try again and × while the tab keeps the
+  recording. The page and the dialog of New workspace use them too.
+- `dictation/dictation.ts`: `Dictation`, the one recording or
+  transcription of the tab. It asks for the microphone, counts the time to
+  the cap, and sends the recording at Stop, at the cap, or near the body
+  limit. It keeps a failed recording for Try again, and it notes the
+  composers that show each draft, so it stops a recording whose last
+  composer goes, and it puts the text into a shown field or at the end of
+  the draft. `dictation/dictation-types.ts` holds its states, the target
+  of a press, and the view of a composer.
+- `dictation/use-dictation.ts`: `DictationContext`, the dictation of the
+  tab, which a test replaces with its own clock. `useComposerDictation` is
+  Dictate in one composer. `useDraftDictation` gives a form that shares its
+  draft, such as New workspace, the wait of its send.
+- `dictation/recorder.ts`: `browserRecordingDevice`, the microphone and the
+  `MediaRecorder` of the browser, or none where the browser cannot record
+  WebM with Opus or MP4 with AAC. A recording asks for 64 kbit/s, gives a
+  part each second, ends itself near the body limit of the route, keeps
+  only the parts that fit, and lets the microphone go at each end.
+- `dictation/transcription.ts`: `requestTranscription`, the call of the
+  route with the raw audio and its content type, through the fetch of the
+  API client of the org. `Transcription` is the outcome of one try: text,
+  no speech, another dictation that runs, a failure, or a refusal of the
+  recording itself.
+- `state/dictation-actions.ts`: `appendDictation`, behind
+  `ChatController.appendDictation`, which puts a text at the end of the
+  draft that started it while no composer shows that draft.
+  `ChatController.transcribe` sends a recording in the org of the chat.
 - `components/ComposerTools.tsx`: `ComposerTool`, a tool of the host, such
   as Capabilities, and `ToolButton`, its icon with its label as a native
   tooltip, whose control opens above the icon on a computer. A second

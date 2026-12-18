@@ -245,6 +245,10 @@ describe('session parts', () => {
             effort: 'high',
             fast: false,
           }}
+          dictation={{
+            transcribe: async () => ({ kind: 'failed' }),
+            append: () => undefined,
+          }}
           draft={{
             ...blankDraft('draft'),
             text: `See the screenshot. ${files.map(({ id }) => fileMark(id)).join(' ')}`,

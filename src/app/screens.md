@@ -250,8 +250,10 @@ the Help row of the command palette opens.
   the address, also
   while its create runs. A phone frame has no dialog.
 - Escape and a press outside close the dialog, except while the create
-  runs. An action of the dialog that opens another page, such as Connect
-  or Choose repositories, closes the dialog first.
+  runs. While a recording of Dictate runs in the dialog, Escape drops the
+  recording first, and the next Escape closes the dialog. An action of the
+  dialog that opens another page, such as Connect or Choose repositories,
+  closes the dialog first.
 - The dialog and the page of one org and section share one draft:
   `OrgModel.newWorkspace(sectionId)`. So a close keeps the message, its
   files, and its branch. The menu of General, the default section, opens New workspace
@@ -283,7 +285,8 @@ the Help row of the command palette opens.
   again, and Enter read one readiness: the text outside the chips of its
   files, the files of its chips, a login that serves the agent in the org,
   the own login or the org login, the image of the org, the
-  repository and its build, the model, and an org that is not suspended.
+  repository and its build, the model, an org that is not suspended, and
+  no recording of Dictate of the draft or its transcription that runs.
   In a suspended org, the refused bar takes the place of the composer of
   the dialog, as on the page.
 - While the builds of the org show no good image, New workspace shows the

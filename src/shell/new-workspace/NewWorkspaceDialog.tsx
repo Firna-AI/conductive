@@ -15,6 +15,10 @@ import {
 import { ChipTextField } from '../../chat/components/chip-field/ChipTextField'
 import type { FieldHandle } from '../../chat/components/chip-field/focus-plugins'
 import { useComposerDrop } from '../../chat/components/composer-drop'
+import {
+  DictationControl,
+  DictationNotice,
+} from '../../chat/components/ComposerDictation'
 import { ToolButton } from '../../chat/components/ComposerTools'
 import { useSendKey } from '../../chat/components/send-key'
 import type { OrgSummary } from '../../shared/orgs'
@@ -22,6 +26,7 @@ import { draftCapabilities } from '../capabilities/DraftCapabilities'
 import { useApp, useOrgAccess, useOrgModel } from '../context'
 import { IconButton } from '../ui/actions'
 import { useGo } from '../ui/AppLink'
+import { useEscapeLayer } from '../ui/escape-layer'
 import { ModelPicker } from '../ui/ModelPicker'
 import { Overlay, useModalLayer } from '../ui/Overlay'
 import { trapTab } from '../ui/Sheet'
@@ -29,6 +34,7 @@ import ui from '../ui/ui.module.css'
 import { orgRefusal, RefusedBar } from '../workspace/SandboxNotice'
 import { ChooseRepositoriesNotice } from './notices'
 import { CreateButton, DialogHeader } from './dialog-parts'
+import { useFormDictation } from './form-dictation'
 import local from './new-workspace.module.css'
 import { OrgLinks } from './OrgLinks'
 import { useNewWorkspaceForm } from './useNewWorkspaceForm'
@@ -44,7 +50,10 @@ import { useNewWorkspaceForm } from './useNewWorkspaceForm'
  * upload before the workspace exists, with the chips and the notices of the
  * workspace chat, as on the page. The card is the message box of the
  * dialog, so the whole card takes a drop of files, as `useComposerDrop`
- * says, and its full border shows the drop state.
+ * says, and its full border shows the drop state. Dictate stands just
+ * before Create, and Create waits while a recording or its transcription
+ * runs. While a recording runs, Escape drops it before Escape can close the
+ * dialog. The notice of a problem of dictation joins the notices.
  */
 function DialogCard(props: {
   org: OrgSummary
@@ -78,6 +87,14 @@ function DialogCard(props: {
     { initial: message, moved: () => navigation.href() !== openedAt },
   )
   const sendKey = useSendKey(form.ready, form.send)
+  const dictation = useFormDictation({
+    orgId: org.id,
+    model,
+    field: message,
+    editable: !sending && !suspended,
+  })
+  // A recording takes Escape before the dialog does.
+  useEscapeLayer(dictation.control.kind === 'recording', dictation.discard)
   const drop = useComposerDrop({
     field: message,
     // A suspended org shows no composer, so its card takes no drop.
@@ -93,6 +110,7 @@ function DialogCard(props: {
     form.notice !== null ||
     oversize ||
     folder !== null ||
+    dictation.problem !== null ||
     unchosen
   return (
     <section
@@ -152,6 +170,7 @@ function DialogCard(props: {
                 {form.notice}
                 <OversizeNotice onAttach={pick} refused={form.draft.refused} />
                 <FolderNotice folder={folder} onAttach={pick} />
+                <DictationNotice dictation={dictation} />
                 {unchosen ? (
                   <ChooseRepositoriesNotice open={leave} org={org} />
                 ) : null}
@@ -193,6 +212,9 @@ function DialogCard(props: {
             ) : null}
             {form.login ? <SessionLoginLabel {...form.login} /> : null}
             <span className={styles.spacer} />
+            {dictation.shows ? (
+              <DictationControl dictation={dictation} />
+            ) : null}
             <CreateButton
               busy={sending}
               create={form.send}

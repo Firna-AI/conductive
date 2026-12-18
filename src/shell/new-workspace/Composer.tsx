@@ -20,6 +20,10 @@ import {
 import { ChipTextField } from '../../chat/components/chip-field/ChipTextField'
 import type { FieldHandle } from '../../chat/components/chip-field/focus-plugins'
 import { useComposerDrop } from '../../chat/components/composer-drop'
+import {
+  ComposerEnd,
+  DictationNotice,
+} from '../../chat/components/ComposerDictation'
 import { ComposerStart } from '../../chat/components/ComposerMenu'
 import type { ComposerTool } from '../../chat/components/ComposerTools'
 import { useSendKey } from '../../chat/components/send-key'
@@ -27,6 +31,7 @@ import { useSendKey } from '../../chat/components/send-key'
 import { IconButton } from '../ui/actions'
 import { ModelPicker } from '../ui/ModelPicker'
 import ui from '../ui/ui.module.css'
+import { useFormDictation } from './form-dictation'
 
 /**
  * The composer of a new workspace: the text, with a chip for each attached
@@ -42,9 +47,13 @@ import ui from '../ui/ui.module.css'
  * as in every composer: on a computer, Enter sends and Shift+Enter adds a
  * line. While the create runs, the text, the attach button, and the drop
  * are off. A kept message shows with the cursor at its end. A pasted
- * workspace link shows as a chip, which `OrgLinks` finds.
+ * workspace link shows as a chip, which `OrgLinks` finds. Dictate sits just
+ * before Send, and on a phone in the place of Send while the draft is
+ * empty, as `ComposerEnd` says. It is off while the create runs.
  */
 export function Composer(props: {
+  /** The org of the form, whose route turns a recording into text. */
+  orgId: string
   model: NewWorkspaceModel
   choice: AgentChoice | undefined
   /** The login of the first message when it is not the person's own. */
@@ -66,6 +75,12 @@ export function Composer(props: {
   const picker = useRef<HTMLInputElement>(null)
   const { field } = props
   const sending = create.state === 'sending'
+  const dictation = useFormDictation({
+    orgId: props.orgId,
+    model: props.model,
+    field,
+    editable: !sending,
+  })
   const sendKey = useSendKey(props.ready, props.send)
   const drop = useComposerDrop({
     field,
@@ -77,6 +92,7 @@ export function Composer(props: {
     <>
       <OversizeNotice onAttach={pick} refused={draft.refused} />
       <FolderNotice folder={noticedFolder(draft)} onAttach={pick} />
+      <DictationNotice dictation={dictation} />
       <div className={styles.wrap}>
         <div
           className={classes(styles.composer, drop.dropping && styles.dropping)}
@@ -93,6 +109,7 @@ export function Composer(props: {
             onAttach={(files) => props.model.attach(files)}
             onChangeText={(text) => props.model.setText(text)}
             onEnter={sendKey}
+            onEscape={dictation.escape}
             owner={props.model}
             placeholder="Describe the task"
             value={draft.text}
@@ -134,16 +151,22 @@ export function Composer(props: {
             ) : null}
             {props.login ? <SessionLoginLabel {...props.login} /> : null}
             <span className={styles.spacer} />
-            <Button
-              accessibilityLabel="Send"
-              boxSize={control.height}
-              busy={sending}
-              disabled={!props.ready}
-              icon={ArrowUp}
-              onPress={props.send}
-              shape="square"
-              size="sm"
-              tone={props.ready ? 'primary' : 'secondary'}
+            <ComposerEnd
+              dictation={dictation}
+              empty={draft.text.trim() === '' && draft.files.length === 0}
+              send={
+                <Button
+                  accessibilityLabel="Send"
+                  boxSize={control.height}
+                  busy={sending}
+                  disabled={!props.ready}
+                  icon={ArrowUp}
+                  onPress={props.send}
+                  shape="square"
+                  size="sm"
+                  tone={props.ready ? 'primary' : 'secondary'}
+                />
+              }
             />
           </div>
         </div>

@@ -5,8 +5,10 @@ import {
   $setSelection,
   CLEAR_HISTORY_COMMAND,
   COMMAND_PRIORITY_HIGH,
+  COMMAND_PRIORITY_LOW,
   HISTORY_MERGE_TAG,
   KEY_ENTER_COMMAND,
+  KEY_ESCAPE_COMMAND,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
 import { useChatLinks } from '../../links/LinksContext'
@@ -98,6 +100,31 @@ export function EnterPlugin(props: {
         COMMAND_PRIORITY_HIGH,
       ),
     [editor, onEnter],
+  )
+  return null
+}
+
+/**
+ * Escape goes to the owner, such as a composer that drops its recording,
+ * which says whether it took the key. A list of the field, such as the list
+ * of `@`, takes Escape first while it shows. A key that the owner takes
+ * stops the own action of the browser.
+ */
+export function EscapePlugin(props: { onEscape?: () => boolean }) {
+  const [editor] = useLexicalComposerContext()
+  const onEscape = useLatest(props.onEscape)
+  useEffect(
+    () =>
+      editor.registerCommand(
+        KEY_ESCAPE_COMMAND,
+        (event) => {
+          if (onEscape.current?.() !== true) return false
+          event.preventDefault()
+          return true
+        },
+        COMMAND_PRIORITY_LOW,
+      ),
+    [editor, onEscape],
   )
   return null
 }

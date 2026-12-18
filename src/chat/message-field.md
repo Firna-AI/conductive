@@ -179,8 +179,8 @@ that those chips show, from the attach to the send.
   Outside each box and its drop area, `useFileDropGuard` of the app makes a drop of files do
   nothing, as [Composition](../app/README.md#composition) says.
 - `FieldHandle` gives `focus()`, `insertFiles(ids, point?)`,
-  `insertMention(target, focus)`, `showDropCaret(point)`, and
-  `clearDropCaret()`.
+  `insertMention(target, focus)`, `insertText(text, focus)`,
+  `showDropCaret(point)`, and `clearDropCaret()`.
   A `FieldPoint` is a point of the page, from `clientX` and `clientY` of a
   pointer event.
   `insertFiles` puts a chip for each file of `ids` that `files()` gives.
@@ -191,12 +191,24 @@ that those chips show, from the attach to the send.
   takes the focus. A caret that selects text keeps the text, and the chips
   go to its focus. A field without the focus keeps its caret for
   `insertFiles`. A field that takes no change puts no chip.
-- The text of a dictation goes into the field as a paste of plain text
-  does: at the caret, or at the end when the field has no caret, as one
-  step of undo. A workspace link in it becomes a chip. It never becomes an
-  attached file, also when it is large, as
-  [The text](../../docs/protocol/dictation.md#the-text) says. `FieldHandle`
-  has no call that inserts plain text yet.
+- The text of a dictation goes into the field with `insertText(text,
+  focus)`, as a paste of plain text does: at the caret, or at the end when
+  the field has no caret, as one step of undo. It takes the place of a
+  selected text. A workspace link in it becomes a chip, through
+  `$pastedNodes`. It never becomes an attached file, also when it is
+  large, as [The text](../../docs/protocol/dictation.md#the-text) says.
+  An update at the answer of a request has no event of the field, so the
+  editor keeps the caret of the last change of the field while the caret
+  of the page stands outside it. With `focus`, the field takes the focus,
+  and the caret stands after the text. Without it, a field without the
+  focus keeps no caret, as after `insertMention`. A composer gives `focus`
+  on a computer, so a phone keeps its keyboard closed. A field that takes
+  no change takes no text, and the call says so. The composer then puts
+  the text at the end of the draft, as [the chat README](README.md) says.
+- Escape goes to `onEscape` of the owner, after a list of the field, such
+  as the list of `@`, took it while it shows. The chat composer and the
+  page of New workspace drop a recording of Dictate with it. The field
+  stops the own action of the browser for a key that the owner takes.
 - `insertMention(target, focus)` puts the chip of a file or a folder, for
   Add to chat, as a pick from the list of `@` puts it: at the caret, else
   at the end, with a space after it unless a space or a line break follows,
@@ -240,7 +252,7 @@ that those chips show, from the attach to the send.
   holds the list of `/`. `undo-plugin.tsx` holds the undo history,
   which starts from the content at mount, so the first change is one step
   of undo. `field-text.ts` joins the parts of a text with the separator
-  rule. `field-plugins.tsx` holds the value, Enter, editable, and
+  rule. `field-plugins.tsx` holds the value, Enter, Escape, editable, and
   reconcile plugins. `clipboard-plugins.tsx` holds the copy, the cut, the
   paste, the drag, and the drop. `pasted-text.ts` decides which paste is
   large and names its file. `focus-plugins.tsx` holds `FieldHandle`,
@@ -254,7 +266,7 @@ that those chips show, from the attach to the send.
   is its mark, and `attached-file-chip.tsx` draws its live chip.
   `owned-files.ts` takes the chip of a file that leaves the draft out of
   the text. `insert-files.ts` puts the chips of `insertFiles` and
-  `insertMention` in place.
+  `insertMention`, and the text of `insertText`, in place.
   `point-caret.ts` finds the caret and the box of the drop caret at a
   point. `drop-caret.tsx` draws the drop caret, and `drop-move.ts` puts
   the nodes of a drop in place. `field-focus.ts` and `use-latest.ts` hold

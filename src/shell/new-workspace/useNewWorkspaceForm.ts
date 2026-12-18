@@ -23,6 +23,7 @@ import {
 } from '../../app/repository-changes'
 import { routes } from '../../app/router'
 import { useStore, valueOf } from '../../app/store'
+import { useDraftDictation } from '../../chat/dictation/use-dictation'
 
 import type { Repository } from '../../shared/org-settings'
 import type { OrgSummary } from '../../shared/orgs'
@@ -126,6 +127,7 @@ export function useNewWorkspaceForm(
   const draft = useStore(model.draft)
   const create = useStore(model.create)
   const access = useOrgAccess(org)
+  const dictation = useDraftDictation(model)
   const mac = useThisMac()
   useEffect(() => orgModel.watch('repositories', 'builds', 'list'), [orgModel])
   // When the repositories reply shows a good image, builds that show none
@@ -168,6 +170,7 @@ export function useNewWorkspaceForm(
   // no notice can say why, such as before the first good build while the
   // builds load.
   const defaults =
+    !dictation.runs &&
     !access.suspended &&
     notice === null &&
     buildNotice === null &&
@@ -179,6 +182,7 @@ export function useNewWorkspaceForm(
       : null
   const send = () => {
     if (!defaults) return
+    dictation.sent()
     // The draft empties after the create, so the switch is read at the send.
     const starts = model.draft.get().allowThisMac ? mac : null
     void model.send(defaults, (created) => {

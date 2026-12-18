@@ -64,7 +64,3 @@ export async function transcriptionFixture(harness: TestHarness) {
     },
   }
 }
-
-export type TranscriptionFixture = Awaited<
-  ReturnType<typeof transcriptionFixture>
->

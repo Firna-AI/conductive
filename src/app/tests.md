@@ -25,6 +25,15 @@ clicks, types, and lets the answers of the fake API settle.
 `../shell/new-workspace/dialog-test-kit.tsx` mounts the whole app in a tab
 for the tests of New workspace as a page or a dialog, and of its send key.
 Its `markOf` gives the mark of a file of the draft by the name of the file.
+Its `wrap` puts the app inside providers of the test, such as the
+dictation of `../chat/dictation/dictation-test-kit.tsx`.
+
+`../shell/new-workspace/NewWorkspaceDictation.test.tsx` checks Dictate in
+New workspace. In the dialog, Dictate stands just before Create, Create
+waits while a recording runs, and Escape drops the recording before a
+second Escape closes the dialog. A close of the dialog during a recording
+sends it, and its text goes to the end of the draft that the dialog keeps.
+On the page, Dictate is off while a create runs.
 
 `../shell/new-workspace/NewWorkspaceDrops.test.tsx` drops files on the
 page and on the dialog card. A drop on the text of the page puts the files

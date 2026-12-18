@@ -363,6 +363,14 @@ the caret after the chip. Without it, a field with no caret takes the chip
 at the end, and a later commit of the editor gives the field no focus, also
 with the caret rule of Chrome from `chromeFocusOnCaret`. A folder chip ends
 with `/`, and an entry that the list does not offer gets no chip.
+`components/chip-field/InsertText.dom.test.tsx` puts the text of a
+dictation with `insertText` at the caret that the field kept, also after
+the caret of the page left the field. The text takes the place of the
+selected text, its workspace link becomes a chip, and it is one step of
+undo. With `focus`, the field takes the focus with the caret after the
+text. Without it, a field with no caret takes the text at the end, and no
+focus. A long text stays text, and a field that takes no change takes no
+text.
 `components/chip-field/AttachedFiles.dom.test.tsx` attaches files and puts
 their chips at the caret in the same event: in order, each with a space,
 as one step of undo, with the focus. A point over the text puts the chips
@@ -583,6 +591,27 @@ gets no chip, and its notice names it. An empty file attaches, and Attach
 files of the notice opens the file picker. The box takes a drop during a
 send, after the sent text left, and during an upload, and a drop on the
 bar puts the chips at the caret.
+
+`components/Dictation.dom.test.tsx` mounts the chat with the composer of
+`components/dictation-chat-test-kit.tsx`, which dictates with the fake
+microphone, recorder, clock, and route of `dictation/dictation-test-kit.tsx`.
+It records with the time on Stop, sends the audio at Stop, and puts its
+text into the field with the focus, while Send waits. It checks the
+format and the bit rate of the recorder, and that the microphone goes at
+Stop. Escape in the field and × drop a recording, and nothing goes. The cap
+stops and sends a recording, and Stop shows the time that is left in the
+last 20 seconds. A recording that nears the body limit stops and goes with
+the parts that fit. On a phone, Dictate takes the place of Send while the
+draft is empty, and a recording keeps that place until its text goes in,
+with no focus. A browser without a recorder, or without a format of the
+route, shows no Dictate. A switch of session tab sends the recording, and
+its text goes to the end of its own draft.
+`components/DictationNotices.dom.test.tsx` checks the notices: a blocked
+microphone in a browser and in the Mac app, no speech, a failed
+transcription with Try again, which sends the same audio again, another
+dictation that still runs, whose × drops the recording, a refusal of the
+recording itself with 413 or 415, which offers neither, and the end of a
+notice at a send.
 
 `state/refused-folders.test.ts` gives a chat draft the names of
 unreadable folders with no files, and checks that the draft keeps a copy of the names with no upload.

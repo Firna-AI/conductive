@@ -150,12 +150,28 @@ code that draws them.
 - [Dictation](../../docs/protocol/dictation.md) states Dictate in each
   composer: the recording, its cap, the text in the field, and the
   notices. [Dictation: the route](../../docs/protocol/dictation-route.md)
-  states the route that turns a recording into text. Dictate draws the
-  shared buttons of
+  states the route that turns a recording into text. The chat composer and
+  the page and the dialog of New workspace show Dictate where the browser
+  can record. They draw the shared buttons of
   [`Dictate.tsx`](../ui/components/chat/Dictate.tsx) and the words of
   [`dictationCopy.ts`](../ui/components/chat/dictationCopy.ts), which the
   mockups draw too. No word of dictation names the speech model or its
-  company. The composers do not show Dictate yet.
+  company.
+- The tab keeps one `Dictation` of `dictation/`, which every composer reads
+  through `DictationContext`. It runs at most one recording or
+  transcription at a time, so Dictate is off in the other composers while
+  one runs. Each composer names its draft as `owner`: `Draft.id` in the
+  chat, and the model of the form in New workspace. The text of a
+  recording goes into the field of a composer that shows its draft, with
+  `FieldHandle.insertText`. When no composer shows the draft, the owner
+  puts the text at the end of the draft: `ChatController.appendDictation`
+  in the chat, and `useFormDictation` in New workspace. A draft that the
+  chat no longer holds takes nothing. When the last composer of a draft
+  goes while its recording runs, such as at a switch of session tab or a
+  close of the dialog, the recording stops and goes. The page holds the
+  microphone only while a recording runs. The route call goes through the
+  fetch of the API client of the org, so a refusal of a suspended org
+  reaches the app.
 - Reusable code imports no fixture data and no fake. Fixtures, replays, and
   stateful fakes live in `dev/` and in test files only.
 - The parts reuse the shared parts and CSS Modules of the
@@ -208,8 +224,8 @@ its row, and the focus return after Escape. Run
 
 [Chat key code](key-code.md) names the files, the types, and the
 functions of the chat that a reader opens first. It covers the controller
-and its state, the tab row, and the composer with its message field and
-its drop of files. Its other entries are the attached files and the
+and its state, the tab row, and the composer with its message field, its
+drop of files, and Dictate. Its other entries are the attached files and the
 workspace list of the chips. It also
 covers the transcript and its shared parts, the stream, the transcript
 copy, the chat routes, the Mac commands, and the development page. Its

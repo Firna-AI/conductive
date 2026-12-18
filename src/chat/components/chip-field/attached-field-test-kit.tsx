@@ -1,5 +1,6 @@
 import { act, useEffect, useState } from 'react'
 import type { FileEntry } from '../../../shared/generated/FileEntry'
+import type { Workspace } from '../../../shared/generated/Workspace'
 import { ApiError } from '../../../app/api/client'
 import type { DraftFile } from '../../../app/draft-files'
 import { Store } from '../../../app/store'
@@ -93,13 +94,6 @@ export function failedFile(id: string, name: string, size = 2048): DraftFile {
 }
 
 /**
- * The workspaces of the org, the same at each render, as the store of the
- * app gives them. A new list at each render would make the field bring its
- * chips in line with it after each change.
- */
-const links = { orgId: FAKE_IDS.org, workspaces: [] }
-
-/**
  * The files of the workspace, which the list of `@` offers and the file
  * chips find, or null for a field that takes no mentions, such as the
  * message of New workspace.
@@ -151,8 +145,14 @@ export async function mountAttachedField(
     files?: readonly DraftFile[]
     tree?: readonly FileEntry[]
     attach?: AttachMode
+    /** The workspaces of the org, whose links become chips. */
+    workspaces?: readonly Workspace[]
   } = {},
 ) {
+  // The workspaces of the org, the same at each render, as the store of the
+  // app gives them. A new list at each render would make the field bring
+  // its chips in line with it after each change.
+  const links = { orgId: FAKE_IDS.org, workspaces: options.workspaces ?? [] }
   const store = new DraftFilesStore(options.files ?? [])
   const attached: File[] = []
   const attach = options.attach && attachOf(store, attached, options.attach)

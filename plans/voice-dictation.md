@@ -667,24 +667,27 @@ Depends on: 1, 1a, 3, 4
 
 Build Dictate in the chat composer and in both New workspace composers.
 
-- [ ] Add `insertText` to `FieldHandle`. It inserts plain text at the
+- [x] Add `insertText` to `FieldHandle`. It inserts plain text at the
       caret, or at the end, as a paste of plain text does, in one step of
       undo. Long text never becomes an attached file. Add its DOM test.
-- [ ] Add the recorder hook in `src/chat/dictation/`: microphone access,
+- [x] Add the recorder hook in `src/chat/dictation/`: microphone access,
       `MediaRecorder` at 64 kbit/s, the time,
       the cap, the stop at the byte limit, discard, and the release of the
       microphone at each end and at unmount.
-- [ ] Add the client call, with the errors of the route.
-- [ ] Add `DictateButton` with its states and notices, from the mockups.
+- [x] Add the client call, with the errors of the route.
+- [x] Add `DictateButton` with its states and notices, from the mockups.
       It draws the shared buttons of `src/ui/components/chat/Dictate.tsx`
       and the words of `dictationCopy.ts`, which Milestone 1 added.
-- [ ] Use it in `src/chat/components/Composer.tsx`,
+  - The parts are `DictationControl`, `ComposerEnd`, and
+    `DictationNotice` in `src/chat/components/ComposerDictation.tsx`, as
+    the mockups name them, because the shared button is `DictateButton`.
+- [x] Use it in `src/chat/components/Composer.tsx`,
       `src/shell/new-workspace/Composer.tsx`, and
       `src/shell/new-workspace/NewWorkspaceDialog.tsx`. Make Send wait
       while a recording or a transcription runs. On a phone, put Dictate in
       the place of Send while the draft has no text and no file. In the
       dialog, put Dictate just before Create.
-- [ ] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
+- [x] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
       and × discard, the cap stops and sends, Send waits, Try again, a
       denied microphone, no speech, another dictation that still runs,
       a switch of session tab that sends the recording into its own draft,
@@ -693,7 +696,8 @@ Build Dictate in the chat composer and in both New workspace composers.
       and no button without `MediaRecorder`. On a phone, Dictate takes the
       place of Send only while the draft is empty. Run each new
       asynchronous test 10 times.
-- [ ] Update `src/chat/README.md`, `src/chat/key-code.md`, and
+  - 21 tests, each 10 of 10 runs: `.context/voice-dictation/app/repeat/`.
+- [x] Update `src/chat/README.md`, `src/chat/key-code.md`, and
       `src/chat/message-field.md` for Dictate, the recorder hook, the
       client call, and `FieldHandle.insertText`. Remove their sentences
       that say the composers do not show Dictate yet and that
@@ -702,6 +706,12 @@ Build Dictate in the chat composer and in both New workspace composers.
       computer and at phone size. Test system dictation in the field by
       hand where the desktop allows it. Save screenshots under
       `.context/voice-dictation/`.
+  - [x] Chrome with a fake microphone, on a computer and at phone size:
+        the chat, the New workspace page, and the dialog, with a failed try
+        and a blocked microphone. Evidence: `.context/voice-dictation/app/`.
+  - [ ] System dictation in the field, by hand.
+    - Blocked on 18 December 2026: this Linux cloud computer has no system
+      dictation. It needs a Mac or a phone.
 
 ## Milestone 6: Verification, commit, review, and pull request
 

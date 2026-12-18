@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, type ReactElement } from 'react'
 import { createApiClient } from '../../app/api/client'
 import type { FilesNavigation } from '../../files/navigation'
 import {
@@ -77,6 +77,8 @@ export async function mountChat(options: {
   renderTab?: RenderTab
   copy?: CopyServices
   readOnly?: boolean
+  /** Puts the chat inside providers of the test, such as its dictation. */
+  wrap?: (chat: ReactElement) => ReactElement
 }) {
   holdAnimationFrames()
   const { server } = options
@@ -91,18 +93,20 @@ export async function mountChat(options: {
   const subscribe: SubscribeToWorkspace = (_target, after, listener) =>
     server.events.subscribe(after, (message) => listener.message(message))
   const client = createApiClient(server.fetch)
-  const render = (readOnly = options.readOnly) => (
-    <WorkspaceChat
-      client={client}
-      copy={options.copy}
-      orgId={FAKE_IDS.org}
-      readOnly={readOnly}
-      renderTab={options.renderTab}
-      subscribe={subscribe}
-      viewport={options.viewport}
-      workspaceId={FAKE_IDS.workspace}
-    />
-  )
+  const wrap = options.wrap ?? ((chat: ReactElement) => chat)
+  const render = (readOnly = options.readOnly) =>
+    wrap(
+      <WorkspaceChat
+        client={client}
+        copy={options.copy}
+        orgId={FAKE_IDS.org}
+        readOnly={readOnly}
+        renderTab={options.renderTab}
+        subscribe={subscribe}
+        viewport={options.viewport}
+        workspaceId={FAKE_IDS.workspace}
+      />,
+    )
   const mounted = await mount(render())
   await waitFor(() => queryByText(debounce), 'the session tabs')
   return {

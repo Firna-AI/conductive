@@ -9,12 +9,15 @@ import type { WorkspaceTab, WorkspaceView } from '../../shared/workspace-view'
 import { answerCommand, refreshDevices } from '../device/device-actions'
 import { answerSecret } from '../secrets/secret-actions'
 import type { MentionTarget } from '../mentions/MentionsContext'
+import type { Recording } from '../dictation/recorder'
+import { requestTranscription } from '../dictation/transcription'
 import { copyTranscript, type CopyServices } from '../transcript-copy'
 import { showAddressSession } from './address-session'
 import { closeLocally, showLocally } from './archive-view'
 import { attachFiles } from './attachment-actions'
 import { ChatRuns } from './chat-runs'
 import type { MentionRequest } from './chat-snapshot'
+import { appendDictation } from './dictation-actions'
 import { hydrate } from './history'
 import type { SendingView } from './linked-replies'
 import {
@@ -105,6 +108,16 @@ export class ChatController extends ChatRuns {
     )
   readonly send = (sessionId: string) =>
     this.write(() => sendDraft(this.context, sessionId))
+  /** Turns a recording of Dictate into text, in the org of the chat. */
+  readonly transcribe = (recording: Recording) =>
+    requestTranscription(this.client.fetch, this.target.orgId, recording)
+  /**
+   * Puts the text of a dictation at the end of its draft, as
+   * `appendDictation` says. A read-only workspace takes none.
+   */
+  readonly appendDictation = (draftId: string, text: string): void => {
+    if (!this.readOnly()) appendDictation(this.context, draftId, text)
+  }
   /** Sends a fixed prompt to the session of the chat, as `sendPrompt` says. */
   readonly sendPrompt = (text: string): Promise<PromptOutcome | null> =>
     this.readOnly()

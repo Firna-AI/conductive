@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, type ReactElement } from 'react'
 import type { FetchLike } from '../../app/api/client'
 import { fileMark } from '../../app/draft-marks'
 import { memoryNavigation, NavigationContext } from '../../app/navigation'
@@ -79,6 +79,8 @@ export async function openTab(
     viewport?: Viewport
     fetch?: FetchLike
     macApp?: boolean
+    /** Puts the shell inside providers of the test, such as its dictation. */
+    wrap?: (shell: ReactElement) => ReactElement
   } = {},
 ) {
   holdAnimationFrames()
@@ -92,9 +94,10 @@ export async function openTab(
       <Shell />
     </NavigationContext.Provider>
   )
+  const wrap = options.wrap ?? ((screen: ReactElement) => screen)
   const view = mountScreen(
     app,
-    options.macApp ? <MacApp window={macWindow}>{shell}</MacApp> : shell,
+    wrap(options.macApp ? <MacApp window={macWindow}>{shell}</MacApp> : shell),
     { viewport: options.viewport },
   )
   await settle()

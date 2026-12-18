@@ -1,3 +1,4 @@
+import type { ApiClient } from '../../app/api/client'
 import { createChatApi, type WorkspaceTarget } from '../api/client'
 import type { SessionReads } from '../links/session-reads'
 import { browserTimers } from '../stream/workspace-stream'
@@ -44,6 +45,8 @@ export class ChatRuns {
    */
   readonly workspaceList: WorkspaceList
   private readonly options: ChatControllerOptions
+  /** The JSON client of the app, which an org route of the chat uses too. */
+  protected readonly client: ApiClient
   protected readonly store = new ChatStore()
   /** The reader's place in each session tab, while the app keeps the chat. */
   readonly places = this.store.places
@@ -57,6 +60,7 @@ export class ChatRuns {
 
   constructor(options: ChatControllerOptions) {
     this.options = options
+    this.client = options.client
     this.target = options.target
     this.context = this.createContext(this.run)
     const { sources, client, target } = options

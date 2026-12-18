@@ -132,7 +132,9 @@ the folder of this page.
   Start from part, as [Start from a branch](start-branch.md) says.
   `create-failure.tsx`: the notice of a failed create. `dialog-parts.tsx`:
   the header and Create of the dialog. `waiting.tsx`: the notice of a
-  repository that waits for its build.
+  repository that waits for its build. `form-dictation.ts`:
+  `useFormDictation`, Dictate of the page and the dialog, which share the
+  draft of the model, as [the chat README](../chat/README.md) says.
   The model of each form is the `owner` of its chip field. The shared chip
   field supplies their focus handle. `CaretAtEndPlugin`
   restores the saved caret position when keyboard focus enters. Without a

@@ -95,3 +95,18 @@ export function $insertFiles(
 export function $insertMention(source: string): void {
   $insertChips($caretOrEnd(), [$createFileMentionNode(source)])
 }
+
+/**
+ * Puts the nodes of a plain text at the caret, else at the end, as a paste
+ * does: they take the place of a selected text, and the caret then stands
+ * after them. An update outside an event of the field, such as at the
+ * answer of a request, keeps the caret of the last change of the field
+ * while the caret of the page stands outside it.
+ */
+export function $insertText(nodes: readonly LexicalNode[]): void {
+  const selection = $getSelection()
+  const caret = $isRangeSelection(selection)
+    ? selection
+    : $getRoot().selectEnd()
+  caret.insertNodes([...nodes])
+}

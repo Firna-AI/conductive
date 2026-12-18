@@ -28,6 +28,7 @@ import { UndoPlugin } from './undo-plugin'
 import {
   EditablePlugin,
   EnterPlugin,
+  EscapePlugin,
   ReconcilePlugin,
   ValuePlugin,
   type FieldOwner,
@@ -64,6 +65,11 @@ export interface ChipTextFieldProps {
   editable?: boolean
   /** Enter, which the owner can take, such as to send. See `EnterPlugin`. */
   onEnter?: (event: KeyboardEvent) => boolean
+  /**
+   * Escape, which the owner can take, such as to drop a recording of
+   * Dictate. See `EscapePlugin`.
+   */
+  onEscape?: () => boolean
   /**
    * The handle that moves the focus into the field, puts the chips of
    * attached files into its text, and draws its drop caret.
@@ -199,6 +205,7 @@ export function ChipTextField(props: ChipTextFieldProps) {
             owner={props.owner}
           />
           <EnterPlugin onEnter={props.onEnter} />
+          <EscapePlugin onEscape={props.onEscape} />
           <EditablePlugin editable={editable} />
           <ReconcilePlugin />
           <HandlePlugin dropCaret={dropCaret} handle={props.handle} />

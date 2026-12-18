@@ -171,6 +171,7 @@ export function NewWorkspaceScreen(props: {
                   login={form.login}
                   model={model}
                   models={form.models}
+                  orgId={org.id}
                   ready={form.ready}
                   send={form.send}
                   tools={[draftCapabilities(org, model)]}
