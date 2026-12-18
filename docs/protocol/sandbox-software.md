@@ -93,8 +93,8 @@ step of a build.
   before the runner starts its work.
 - Before the agent runner starts, the program checks that each part of
   the release that starts is on the disk. It downloads each missing part
-  again, with the digest check of an update. Only such a start waits for
-  a download.
+  again, with the digest check of an update. Only such a start, and a
+  helper start with a missing part, wait for a download.
 - When that download fails, the program logs a warning, and the start goes
   on. The next start tries again. Reason: the start then fails no more
   often than with no check.
@@ -103,6 +103,16 @@ step of a build.
   because a lost part then blocks the workspace until an operator acts. A
   check by the Worker at each start was rejected, because it needs
   changes in the Worker and in the program for the same result.
+- When a start of the SDK helper, for an agent or for a skill list, finds
+  a part of the running release missing, the runner downloads each missing
+  part of that release again, with the same digest check and time limit.
+  Then it starts the helper once more.
+- When the part is still missing, the turn fails. Its message tells the
+  member to use Restart in the workspace header.
+- Reason: a sandbox provider can also lose files while the runner runs.
+  An error with no repair was rejected, because each turn then fails until
+  a member acts. A restart of the runner was rejected, because it stops
+  the running turns of other sessions.
 - While the sandbox runs, the runner also installs a newer release when
   its workspace is idle, as [Installs at idle](#installs-at-idle) says.
 - The program never restarts the runner service to apply an update.

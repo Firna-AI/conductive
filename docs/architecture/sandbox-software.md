@@ -99,7 +99,9 @@ says.
    terminal run a new release from their next start.
 6. Before the runner starts a release, the updater downloads again each
    part of that release that is missing from the disk, as
-   [Updates](../protocol/sandbox-software.md#updates) says.
+   [Updates](../protocol/sandbox-software.md#updates) says. When a
+   start of the SDK helper finds a part missing while the runner runs,
+   the runner asks the updater for the same repair of the running release.
 7. Each build of an org image or of the software image installs the newest
    release through the same program. When the image already holds the
    program, the build uses its updater, which downloads only the parts

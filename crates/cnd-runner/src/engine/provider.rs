@@ -50,11 +50,13 @@ impl Session {
         let saved = self.saved.as_ref().ok_or(Error::InvalidCommand)?;
         let turn = self.active.as_mut().ok_or(Error::InvalidCommand)?;
         let control = turn.control.clone();
-        let helper = self.dependencies.helpers.open(Arc::new(ForwardOutput {
-            mailbox: self.mailbox.clone(),
-            generation: self.generation,
-            control: control.clone(),
-        }))?;
+        let helper = control
+            .run(self.dependencies.helpers.open(Arc::new(ForwardOutput {
+                mailbox: self.mailbox.clone(),
+                generation: self.generation,
+                control: control.clone(),
+            })))
+            .await?;
         turn.helper = Some(helper.clone());
         let mut origin = Url::parse(&self.dependencies.configuration.request.url).internal()?;
         if origin.scheme() == "wss" {

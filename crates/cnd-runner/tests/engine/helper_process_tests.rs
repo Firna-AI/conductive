@@ -18,6 +18,7 @@ use tokio::sync::mpsc;
 use super::builders::turn;
 use super::helpers::Helpers;
 use super::memory::Memory;
+use super::release_repairs::{Repairs, fixture_program};
 use super::support::{Fixture, TestResult};
 
 struct Output(mpsc::UnboundedSender<HelperOutput>);
@@ -29,8 +30,9 @@ impl HelperEvents for Output {
 fn helpers() -> Arc<NodeHelpers> {
     Arc::new(NodeHelpers {
         node: PathBuf::from("node"),
-        program: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sdk-helper.mjs"),
+        program: fixture_program(),
         environment: Default::default(),
+        repair: Arc::new(Repairs::failing()),
     })
 }
 async fn options(model: &str) -> std::result::Result<HelperOptions, Box<dyn std::error::Error>> {
@@ -64,8 +66,9 @@ async fn gives_the_helper_the_folder_and_branch_of_the_current_round() -> TestRe
                 "alice/cart-v2-cd34".into(),
             ),
         ]),
+        repair: Arc::new(Repairs::failing()),
     };
-    let helper = HelperConnection::new(moved.port()?, Arc::new(Output(sender)));
+    let helper = HelperConnection::new(moved.port().await?, Arc::new(Output(sender)));
     helper.start(options("environment").await?).await?;
     assert_eq!(
         receiver.recv().await,
@@ -81,7 +84,7 @@ async fn gives_the_helper_the_folder_and_branch_of_the_current_round() -> TestRe
 async fn correlates_out_of_order_replies_and_preserves_partial_utf8_events() -> TestResult {
     let (sender, mut receiver) = mpsc::unbounded_channel();
     let helper = Arc::new(HelperConnection::new(
-        helpers().port()?,
+        helpers().port().await?,
         Arc::new(Output(sender)),
     ));
     let starting = helper.clone();
@@ -131,7 +134,7 @@ async fn correlates_out_of_order_replies_and_preserves_partial_utf8_events() -> 
 async fn closes_a_pending_start_and_fails_all_requests_after_exit_or_malformed_output() -> TestResult
 {
     for model in ["hold", "exit", "malformed"] {
-        let port = helpers().port()?;
+        let port = helpers().port().await?;
         let (sender, mut receiver) = mpsc::unbounded_channel();
         let helper = Arc::new(HelperConnection::new(
             port.clone(),

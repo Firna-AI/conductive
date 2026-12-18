@@ -9,6 +9,9 @@ pub enum Error {
     /// Another background check owns the download lock. Installation checks wait.
     #[error("[cnd-cli/update] another update check is running. Try again later.")]
     Busy,
+    /// Apply or a start confirmation holds the release store, so a repair waits for the next try.
+    #[error("[cnd-cli/update] another apply or start confirmation is running. Try again later.")]
+    ApplyBusy,
     /// Releases and parts require a valid digest.
     #[error("[cnd-cli/update] missing or invalid digest")]
     MissingDigest,

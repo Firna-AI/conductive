@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use cnd_runner_interface::sdk_helper::{HelperOutput, HelperRequest};
 use cnd_runner_interface::sdk_helper_options::OrgSkills as HelperOrgSkills;
@@ -9,8 +10,9 @@ use cnd_runner_interface::skills::HelperSkillLists;
 use tokio::sync::Notify;
 use unimock::{MockFn, Unimock, matching};
 
+use crate::error::Error;
 use crate::filter::service::CredentialFilter;
-use crate::helper::boundary::{HelperPort, HelperPortMock, HelperPortsMock};
+use crate::helper::boundary::{HelperPort, HelperPortMock, HelperPorts, HelperPortsMock};
 use crate::skills::boundary::{OrgSkillsMock, SkillScanner};
 use crate::skills::helper::{NodeSkillScanner, ScannedOrgSkills};
 use crate::skills::lease::SkillsLease;
@@ -82,5 +84,35 @@ async fn a_scan_names_the_current_org_skills_copy() -> crate::error::Result<()> 
 async fn a_scan_before_the_first_copy_names_the_org_skills_without_a_folder()
 -> crate::error::Result<()> {
     scanner(scan_request(None), None).scan(true).await?;
+    Ok(())
+}
+
+/// A helper start that never ends, as a slow release repair does.
+struct HeldStart(Arc<Notify>);
+
+#[async_trait::async_trait]
+impl HelperPorts for HeldStart {
+    async fn port(&self) -> crate::error::Result<Arc<dyn HelperPort>> {
+        self.0.notify_one();
+        std::future::pending().await
+    }
+}
+
+#[tokio::test]
+async fn close_ends_a_scan_that_waits_for_its_helper_start() -> crate::error::Result<()> {
+    let entered = Arc::new(Notify::new());
+    let scanner = Arc::new(NodeSkillScanner::new(
+        Arc::new(HeldStart(entered.clone())),
+        Arc::new(CredentialFilter::default()),
+        "/repo".into(),
+        "/home/user".into(),
+    ));
+    let scanning = scanner.clone();
+    let scan = tokio::spawn(async move { scanning.scan(false).await });
+    entered.notified().await;
+    tokio::time::timeout(Duration::from_secs(30), scanner.close())
+        .await
+        .or(Err(Error::HelperExited))?;
+    assert!(matches!(scan.await, Ok(Err(Error::Canceled))));
     Ok(())
 }
