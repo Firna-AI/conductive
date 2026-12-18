@@ -229,6 +229,9 @@ services that it runs, and the software image.
   workspace that has no name, from its first message, or from a later
   message when the first message has no text beside its files. Its use bills to the
   Cloudflare account of the app (decision 184).
+  It also turns the recording of each dictation into text, through a
+  route of the Worker, as [Dictation](../protocol/dictation.md) says. The
+  app keeps no copy of the recording.
 - **Boat, E2B, and Instabox:** the app's accounts with them pay for every
   sandbox and every saved snapshot. Use of the app is free until billing starts, as
   [Pricing](../protocol/pricing.md) says.

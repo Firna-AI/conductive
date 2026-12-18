@@ -31,6 +31,8 @@ and the separate preview domain.
 | A copy of the [GitHub state](../protocol/github-banner.md#the-github-state) of each workspace, for the lists | D1 |
 | Files attached to chat messages | The attachment storage, an R2 bucket, until the sandbox has them. Then the home folder of the sandbox |
 | The records of attached files | D1 |
+| The [recording of a dictation](../protocol/dictation.md#a-recording) | The memory of the tab. The Worker passes it to Workers AI, and keeps no copy |
+| The [record of a running transcription](../protocol/dictation-route.md#the-record-of-a-running-transcription) | D1 |
 | The [stored pictures](../protocol/answer-stored-pictures.md) of the chat, of attached picture files and of the pictures of answers, up to 5 MiB each | The attachment storage, until the end of Restore of the workspace, 14 days after its Archive |
 | The records of the stored pictures | D1 |
 | The [merge record](../protocol/account-stats.md#the-merge-record) of each merged pull request of a workspace branch | D1 |

@@ -2,7 +2,8 @@
 
 This page belongs to [Deployment inputs](../deployment.md). It gives the
 variables that choose the models of the app: the model list, the default
-choice, the starting favourites, and the title model.
+choice, the starting favourites, the title model, and the transcription
+model.
 
 ## Models
 
@@ -156,3 +157,35 @@ says. It is operator data. The Worker has no built-in title model.
 - Workers AI runs only on the network of Cloudflare. `npm run dev` and
   `npm run preview` do not reach it. So they need no Cloudflare login, and
   no automatic title is written locally.
+
+## The transcription model
+
+`CONDUCTIVE_TRANSCRIPTION_MODEL` names the model that turns the recording
+of a dictation into text, as [Dictation](../protocol/dictation.md) says.
+It is operator data. The Worker has no built-in transcription model.
+
+- The value is the model ID of a speech recognition model of Workers AI.
+  The [Workers AI models](https://developers.cloudflare.com/workers-ai/models/)
+  catalogue lists them. Its production value in
+  [`wrangler.jsonc`](../../wrangler.jsonc) is
+  `@cf/openai/whisper-large-v3-turbo`.
+- Choose a model that the catalogue marks as Cloudflare-hosted, with zero
+  data retention, as
+  [The model call](../protocol/dictation-route.md#the-model-call) says.
+  Reason: the data processing terms of Cloudflare do not cover a model on
+  the infrastructure of another provider.
+- Choose a model that detects the language of the speech, because
+  dictation has no language setting.
+- Before a change of the model, check it with a recording from Chrome and
+  one from Safari. Reason: the model must take the audio formats that
+  browsers record, such as WebM from Chrome and MP4 from Safari.
+- The Worker calls the model through the `AI` binding, on the Cloudflare
+  account of the Worker. Each request counts toward the Workers AI use of
+  that account.
+- Without the binding or the variable, the transcription route answers
+  HTTP 503 with `transcription_unavailable`, and no dictation works.
+- The Worker logs a warning for a failed request, with the summary of the
+  error only. It never logs a recording or its text.
+- `npm run preview` does not reach Workers AI, so a dictation fails there.
+  The development fake of `npm run dev` answers each recording with a fixed
+  sentence.

@@ -58,8 +58,9 @@ popover. Its pull request keeps the record.
 - A follow-up is a message of the explanation, so it follows the rules of
   [Messages](messages-and-attachments.md#messages). During a turn, it
   steers that turn, as each message of a session does.
-- The field has no model picker and no attach button. Reason: Expand gives
-  the whole composer of the tab.
+- The field has no model picker, no attach button, and no
+  [Dictate](dictation.md#where-dictate-shows). Reason: Expand gives the
+  whole composer of the tab.
 - While the cloud computer does not run, the bar that takes the place of the
   composer in a tab, such as the bar with Resume, takes the place of the
   follow-up field. Reason: the popover and the tab of the explanation then

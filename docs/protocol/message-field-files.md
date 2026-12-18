@@ -121,6 +121,8 @@ dated record, as
   paste changes nothing. The notice of the composer names the file.
 - The Feedback dialog takes no attached files, so a large paste there stays
   text.
+- The text of a [dictation](dictation.md#the-text) never becomes a file,
+  also when it is large.
 
 ## The chip in the field
 

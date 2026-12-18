@@ -104,7 +104,7 @@ examples.
 | `ASSETS` | Static assets | The pages of the web app | The client build of `npm run build`. |
 | `WORKSPACES` | Durable Object namespace | Chat, the events socket, the runner socket, Mac commands, the workspace routes, the workspace list, the read mark, the git credential route, and image builds | The `Workspace` class of `worker/workspace.ts`. |
 | `CHAT_ATTACHMENTS` | R2 bucket | Chat attachments: each upload, each message or create with files, the copy of the files when a turn starts, and their deletion. Stored chat pictures under `chat-pictures/` | The bucket `conductive-chat-attachments`, as [The attachment bucket](deployment/attachment-bucket.md) says. |
-| `AI` | Workers AI | The title of a workspace that has no name | Workers AI on the Cloudflare account of the Worker, as [The title model](deployment/models.md#the-title-model) says. |
+| `AI` | Workers AI | The title of a workspace that has no name, and the text of each dictation | Workers AI on the Cloudflare account of the Worker, as [The title model](deployment/models.md#the-title-model) and [The transcription model](deployment/models.md#the-transcription-model) say. |
 | `CHATGPT_EGRESS` | Service binding | The ChatGPT requests of the model gateway | The Worker `conductive-chatgpt-egress`, as the [ChatGPT egress README](../worker/chatgpt-egress/README.md) says. It must exist before the first deploy of the Worker. |
 | `CF_VERSION_METADATA` | Version metadata | The software image route of the deploy run | The ID, the tag, and the creation time of the running Worker version. `wrangler.jsonc` sets it. Without it, the route answers 404, as [The software image](deployment/runner-archive.md#the-software-image) says. |
 
@@ -124,6 +124,7 @@ examples.
 | `CONDUCTIVE_DEFAULT_CHOICE` | [Default choice dependencies](deployment/models.md#configuration-failures) | The JSON default choice, as [Models](deployment/models.md#models) says. |
 | `CONDUCTIVE_STARTING_FAVOURITES` | The account reads of the accounts that never saved favourites | Optional. The JSON starting favourites, as [Starting favourites](deployment/models.md#starting-favourites) says. Without it, or with a bad value, such an account gets only the app default as a favourite, and the Worker logs a warning. It is not a secret. |
 | `CONDUCTIVE_TITLE_MODEL` | The title of a workspace that has no name | Optional. The Workers AI model ID of the title model, as [The title model](deployment/models.md#the-title-model) says. Without it, the app shows "Untitled" until a name is set. It is not a secret. |
+| `CONDUCTIVE_TRANSCRIPTION_MODEL` | Dictation, through the transcription route | Optional. The Workers AI model ID of the transcription model, as [The transcription model](deployment/models.md#the-transcription-model) says. Without it, the route answers `503 transcription_unavailable`, and no dictation works. It is not a secret. |
 | `CONDUCTIVE_RELEASE_SERVER` | Image builds, refreshes, and workspace bootstrap | Optional release base URL. The default is `https://runner.conductive.build`. |
 | `CONDUCTIVE_DEPLOY_TOKEN_SHA256` | The software image route of the deploy run | The SHA-256 digest of the deploy token of the deploy run that made the Worker version, as 64 hexadecimal characters. Each deploy from `main` sets it, as [The software image](deployment/runner-archive.md#the-software-image) says. It is not a secret. |
 | `CONDUCTIVE_FRAME_SOURCES` | The Desktop tab, through the content security policy of each page of the app | Optional. The trusted HTTPS origins of the desktop streams, separated by spaces, as [Frame sources](deployment/frame-sources.md) says. It is not a secret. |
@@ -199,6 +200,12 @@ starting favourites of `CONDUCTIVE_STARTING_FAVOURITES`.
 
 [The title model](deployment/models.md#the-title-model) gives the model
 that `CONDUCTIVE_TITLE_MODEL` names, and what happens without it.
+
+## The transcription model
+
+[The transcription model](deployment/models.md#the-transcription-model)
+gives the model that `CONDUCTIVE_TRANSCRIPTION_MODEL` names, and what
+happens without it.
 
 ## Conductive release files
 

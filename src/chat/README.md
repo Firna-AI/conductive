@@ -147,6 +147,15 @@ code that draws them.
 - [Explain](explain/README.md) holds the rules of Explain by a selection,
   its key, the marks of explanations, their menu, and the popover with its
   follow-up field.
+- [Dictation](../../docs/protocol/dictation.md) states Dictate in each
+  composer: the recording, its cap, the text in the field, and the
+  notices. [Dictation: the route](../../docs/protocol/dictation-route.md)
+  states the route that turns a recording into text. Dictate draws the
+  shared buttons of
+  [`Dictate.tsx`](../ui/components/chat/Dictate.tsx) and the words of
+  [`dictationCopy.ts`](../ui/components/chat/dictationCopy.ts), which the
+  mockups draw too. No word of dictation names the speech model or its
+  company. The composers do not show Dictate yet.
 - Reusable code imports no fixture data and no fake. Fixtures, replays, and
   stateful fakes live in `dev/` and in test files only.
 - The parts reuse the shared parts and CSS Modules of the
@@ -223,6 +232,8 @@ the mentions, the pictures, and the Markdown of chat text.
   messages and answers.
 - [Agent runner](../../docs/protocol/agent-runner.md): the limits of the
   runner events, their refusal markers, and the late events of a turn.
+- [Dictation](../../docs/protocol/dictation.md): Dictate in each composer,
+  and [its route](../../docs/protocol/dictation-route.md).
 - [Workspaces and sandboxes](../../docs/protocol/workspaces-and-sandboxes.md):
   start steps, stop and resume, and archive.
 - [Architecture](../../docs/architecture.md)

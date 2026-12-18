@@ -18,6 +18,9 @@ A Mac access decision names a decision of the change that makes
 [Mac access](mac-access.md) allow all commands. Its plan keeps the dated
 record while the change is open. Its pull request keeps it after the merge.
 
+A dictation decision names a decision of the change that adds
+[Dictation](dictation.md), as that doc says.
+
 ## Permissions
 
 - The page runs in a sandbox, with context isolation and without Node. It
@@ -47,9 +50,24 @@ record while the change is open. Its pull request keeps it after the merge.
   such a Mac app never sends a start.
 - Only the main frame on the desktop origin can use a sanitized clipboard
   write. Reason: the copy actions of the web app need it.
+- Only the main frame on the desktop origin can record audio from the
+  microphone (dictation decision 2 B). The Mac app refuses a request that
+  also asks for video. Reason: [Dictation](dictation.md) needs the
+  microphone, and no port preview or other frame can then hear the member.
+- Before the Mac app allows a recording, it asks macOS for the microphone
+  and waits for the answer. macOS asks the user only the first time.
+  Reason: the first recording then does not fail while macOS asks.
+- The question of macOS names Conductive. It says that the microphone
+  records a message only after a press of Dictate.
+- These ways were rejected (dictation decision 2):
+  - The microphone for every frame, because sandbox code in a port preview
+    could then hear the member.
+  - A recorder in the main process, because it gives the same result
+    through a new path to the main process.
+  - No microphone in the Mac app, because its members then get no Dictate.
 - The Mac app denies every other permission to the page and its frames.
-  This includes clipboard reads, notifications, the camera, the microphone,
-  screen capture, and devices.
+  This includes clipboard reads, notifications, the camera, the microphone
+  in any other frame or address, screen capture, and devices.
 
 ## Mac commands
 

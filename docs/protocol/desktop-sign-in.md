@@ -91,6 +91,7 @@ says.
   request header outside the CORS safelist.
 - The gate then needs a JSON body, or raw bytes on the two attachment
   part routes, as [Attachment uploads](attachment-uploads.md) says
-  (decision 144).
+  (decision 144). The transcription route takes raw audio, as
+  [The route](dictation-route.md#the-route) says.
 - The hostname for machines, `api.conductive.build`, and the preview
   domain, `conductive.page`, never accept the desktop origin.

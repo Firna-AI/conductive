@@ -8,7 +8,8 @@ dated record, as [Decision numbers](../architecture.md#decision-numbers)
 says. A gateway decision number names a decision of the change that adds
 the [model gateway](model-gateway.md), as that doc says. A large-upload
 decision number names a decision of the change that lets a message carry
-files of up to 1 GB.
+files of up to 1 GB. A dictation decision number names a decision of the
+change that adds [Dictation](dictation.md), as that doc says.
 
 These docs belong to this doc:
 
@@ -93,7 +94,11 @@ These docs belong to this doc:
   says (decision 161).
 - The two attachment part routes take raw bytes in place of a JSON body
   (decision 144). [Attachment uploads](attachment-uploads.md) states their
-  conditions. Every other write needs a JSON body.
+  conditions.
+- The transcription route takes the raw audio of a recording in place of
+  a JSON body (dictation decision 3 A).
+  [The route](dictation-route.md#the-route) states its conditions.
+- Every other write needs a JSON body.
 - The health check and GitHub sign-in with its callback need no sign-in.
   The callback checks its `state` value instead.
 - The Mac app's public sign-in exchange also needs no sign-in.
@@ -194,6 +199,15 @@ A lint was rejected because a read through another name escapes it.
   base64, as [The routes](feedback.md#the-routes) says.
 - Reason: a larger JSON body holds more memory, and an isolate has 128 MB
   for all of its requests.
+- The limit of `POST /api/orgs/{orgId}/transcriptions` is 5 MB, or
+  5,000,000 bytes (dictation decision 3 A). Its body carries one recording
+  of at most five minutes, as [The route](dictation-route.md#the-route)
+  says. A larger body gets HTTP 413 with the error code
+  `recording_too_large`, in place of `body_too_large`.
+- Reason: five minutes of speech at 64 kbit/s, the bit rate that the page
+  asks for, take about 2.4 MB. A bit rate of about 20 kbit/s within the
+  default limit was rejected, because Safari may not keep it, and the text
+  may be worse.
 - The limit of `POST /v1/tools/images/generate` is 22 MB, or 22,000,000
   bytes. Its multipart body carries up to 20 MiB of reference images as
   raw bytes, as [The body](image-uploads.md#the-body) says.

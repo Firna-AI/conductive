@@ -51,6 +51,11 @@ that keeps a turn open for background work, as
 [Messages from the bar](messages-and-attachments.md#messages-from-the-bar)
 holds how an agent action of the pull request bar sends its fixed prompt.
 
+### Dictation
+
+[Dictation](dictation.md) holds Dictate in each composer, which turns a
+recording into text in the message field.
+
 ## Workspace links
 
 - [Workspace links](workspace-links.md) says how chat text and the message

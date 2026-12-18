@@ -52,8 +52,10 @@ rejected, because one upload of 25 MB then uses about 100 MB of memory.
 
 ### The parts
 
-- Only the two part routes take raw bytes in place of a JSON body, and
-  only they have a higher body limit. A route added later gets neither.
+- Only the two part routes take the raw bytes of a file in place of a
+  JSON body, and only they have the body limit of a part. A route added
+  later gets neither. The [transcription route](dictation-route.md#the-route)
+  takes raw audio, with a limit of its own.
 - A part needs the content type `application/octet-stream`. The gate
   refuses a request with no content type or with another content type.
 - A part needs a `Content-Length` header. The Worker refuses a request

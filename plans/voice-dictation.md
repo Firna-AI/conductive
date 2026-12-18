@@ -26,8 +26,8 @@ system keeps working in the field beside the button.
 
 Contract owners:
 
-- A new protocol doc, `docs/protocol/dictation.md`, which Milestone 2
-  adds.
+- A new protocol doc, `docs/protocol/dictation.md`, with its linked page
+  `docs/protocol/dictation-route.md`, which Milestone 2 adds.
 - [Desktop commands](../docs/protocol/desktop-commands.md), for the
   permissions of the Mac app.
 - [Access and security](../docs/protocol/access-and-security.md), for the
@@ -425,6 +425,20 @@ and the calls marked "Mockups, 18 December 2026" are mine from that work.
   `systemPreferences.askForMediaAccess('microphone')`, so the first
   recording does not fail while macOS asks.
 
+- My calls, on 18 December 2026, from the questions of the docs agent:
+  - When the member leaves the composer during a dictation, the page stops
+    the recording and sends it. The text goes to the end of the draft that
+    started it. A text for a draft that is gone is dropped. Reason: no
+    speech is lost, as attached files stay with their draft. Discard was
+    rejected because the member loses the speech. A recording that keeps
+    running while the member reads another session was rejected because
+    the microphone stays on out of sight.
+  - Dictate is off while the field takes no input, as a drop of files is.
+  - The page asks for WebM with Opus, then MP4 with AAC. Firefox records
+    WebM, so the model check of Milestone 3 covers each browser.
+  - A 413 or 415 shows the failed notice without Try again, and drops the
+    recording, because the same recording fails again.
+
 ## Components
 
 - `src/shared/transcriptions.ts`: the route path, the byte limit, the
@@ -512,23 +526,40 @@ Depends on: 1
 State the requirements and the decisions of dictation, the new permission
 of the Mac app, and the new byte limit.
 
-- [ ] Add `docs/protocol/dictation.md`: the requirements of decisions 1, 2,
+- [x] Add `docs/protocol/dictation.md`: the requirements of decisions 1, 2,
       and 3, the design calls that a reader can observe, and the route.
       Define the dictation decision number. Link it from
       `docs/protocol/README.md`.
-- [ ] `docs/protocol/desktop-commands.md`: allow audio capture for the main
+  - The route is on its linked page `docs/protocol/dictation-route.md`.
+    `docs/protocol/README.md` lists no doc. It points to the index in
+    `docs/architecture/protocol-docs.md`, so
+    `docs/architecture/protocol-docs-chat.md` lists both pages.
+- [x] `docs/protocol/desktop-commands.md`: allow audio capture for the main
       frame on the desktop origin, by dictation decision 2 B. Keep every
       other permission denied.
-- [ ] `docs/protocol/access-and-security.md`: name the 5 MB limit of the
+- [x] `docs/protocol/access-and-security.md`: name the 5 MB limit of the
       transcription route, by dictation decision 3 A.
-- [ ] `docs/protocol/dictation.md`: state the limit of one transcription
+- [x] `docs/protocol/dictation.md`: state the limit of one transcription
       at a time for each member, by dictation decision 4 D, with the
       reason and the rejected options.
-- [ ] `docs/deployment/models.md`: add a section on
+  - It is on the linked page `docs/protocol/dictation-route.md`.
+- [x] `docs/deployment/models.md`: add a section on
       `CONDUCTIVE_TRANSCRIPTION_MODEL`, as for the title model.
-- [ ] Check the Workers AI terms of Cloudflare on the retention of model
+- [x] Check the Workers AI terms of Cloudflare on the retention of model
       inputs. Write no claim about it in the Privacy page that the terms
       do not state. Save the source under `.context/voice-dictation/`.
+  - Result: the Workers AI data usage page and the Developer Platform
+    terms of Cloudflare say that Workers AI keeps no input or output of a
+    standard request after it answers, apart from legal exceptions, and
+    trains no model on them. Automated tools can scan them for abuse. The
+    quotes and links are in `.context/voice-dictation/workers-ai-retention.md`.
+- [x] Update the other internal docs that restate a changed fact: the
+      raw-body rules of `access-and-security.md`, `attachment-uploads.md`,
+      and `desktop-sign-in.md`, links from `chat-and-events.md`,
+      `explain-popover.md`, and `message-field-files.md`, the Workers AI
+      entry of `docs/architecture/components.md`, the data table of
+      `docs/architecture/data-and-trust.md`, and the `AI` binding, the
+      new variable, and its section in `docs/deployment.md`.
 - [ ] Read both legal pages in full, `src/marketing/terms.ts` and
       `src/marketing/privacy.ts` with its parts. Add that Cloudflare's AI
       model service turns a recording into text, and that the app keeps
@@ -539,11 +570,14 @@ of the Mac app, and the new byte limit.
       dictation. Add the microphone prompt to `mac-app.md`. Update each
       other sentence that restates a changed fact, as
       [Website docs](../docs/protocol/website-docs.md) says.
-- [ ] Read `docs/protocol/pricing.md`. Update it if it lists the model use
+- [x] Read `docs/protocol/pricing.md`. Update it if it lists the model use
       that the app pays for.
-- [ ] Update `src/chat/README.md`, `src/chat/message-field.md`, and
+  - It lists no model use, so it needs no change.
+- [x] Update `src/chat/README.md`, `src/chat/message-field.md`, and
       `desktop/README.md`.
 - [ ] Check each relative link of each changed Markdown file.
+  - [x] The internal docs and the READMEs.
+  - [ ] The public guides, after their change.
 
 ## Milestone 3: The transcription route
 
@@ -570,6 +604,9 @@ development backend.
       [the migrations README](../migrations/README.md) says. Claim the row
       before the body read, and delete it at the end, by dictation
       decision 4 D.
+  - The deletion of an account deletes its row, as for the feedback send
+    records, by
+    [The record of a running transcription](../docs/protocol/dictation-route.md#the-record-of-a-running-transcription).
 - [ ] Add `worker/chat/transcription-model.ts`, with the model call behind
       a dependency, as `titleModelBinding` does.
 - [ ] Add the route in `worker/app-api/transcriptions.ts`, and register it
@@ -584,6 +621,11 @@ development backend.
       log line holds the text.
 - [ ] Add the route to the development backend in `src/app/dev/`, with a
       fixed sentence and an option that fails the first try. Add its test.
+- [ ] Update the docs of the code that this milestone changes:
+      `worker/http/README.md` and `worker/security/README.md` for the new
+      raw kind, [The development fake](../src/app/dev-fake.md) for the
+      fake route and its option, and Production values of
+      `docs/local-development.md` for `CONDUCTIVE_TRANSCRIPTION_MODEL`.
 
 ## Milestone 4: The microphone in the Mac app
 
@@ -605,6 +647,9 @@ Let the Mac app's own page record audio, by dictation decision 2 B.
 - [ ] Add unit tests: audio in the main frame on the desktop origin is
       allowed. Video, audio with video, a subframe, and another origin are
       denied.
+- [ ] Update `desktop/README.md` for the audio permission, the
+      entitlement, and the usage text. Remove its sentence that the
+      permission handlers do not allow audio yet.
 - [ ] Run the Mac app checks of `desktop/README.md`.
 - [ ] Check in a packaged Mac app that the first recording waits for the
       macOS prompt and then records.
@@ -637,9 +682,17 @@ Build Dictate in the chat composer and in both New workspace composers.
 - [ ] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
       and × discard, the cap stops and sends, Send waits, Try again, a
       denied microphone, no speech, another dictation that still runs,
+      a switch of session tab that sends the recording into its own draft,
+      no Try again after 413 or 415, Dictate off while the field takes no
+      input,
       and no button without `MediaRecorder`. On a phone, Dictate takes the
       place of Send only while the draft is empty. Run each new
       asynchronous test 10 times.
+- [ ] Update `src/chat/README.md`, `src/chat/key-code.md`, and
+      `src/chat/message-field.md` for Dictate, the recorder hook, the
+      client call, and `FieldHandle.insertText`. Remove their sentences
+      that say the composers do not show Dictate yet and that
+      `FieldHandle` has no such call yet.
 - [ ] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
       computer and at phone size. Test system dictation in the field by
       hand where the desktop allows it. Save screenshots under

@@ -20,6 +20,12 @@ This page lists the protocol docs that belong to
     turn that cannot run fast.
   - [Dropped answers](../protocol/dropped-answers.md): the continue
     message of a Claude turn after its model answer drops.
+  - [Dictation](../protocol/dictation.md): Dictate in each composer, the
+    recording and its cap, the text in the message field, the notices, and
+    the microphone of the Mac app.
+    - [Dictation: the route](../protocol/dictation-route.md): the route
+      that turns a recording into text, its errors, what the app keeps,
+      and the limit of one transcription at a time.
 - [The scroll of the chat](../protocol/chat-scroll.md): the part that
   stays in view, the scroll after a send, and the place that each tab
   keeps.

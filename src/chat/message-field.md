@@ -191,6 +191,12 @@ that those chips show, from the attach to the send.
   takes the focus. A caret that selects text keeps the text, and the chips
   go to its focus. A field without the focus keeps its caret for
   `insertFiles`. A field that takes no change puts no chip.
+- The text of a dictation goes into the field as a paste of plain text
+  does: at the caret, or at the end when the field has no caret, as one
+  step of undo. A workspace link in it becomes a chip. It never becomes an
+  attached file, also when it is large, as
+  [The text](../../docs/protocol/dictation.md#the-text) says. `FieldHandle`
+  has no call that inserts plain text yet.
 - `insertMention(target, focus)` puts the chip of a file or a folder, for
   Add to chat, as a pick from the list of `@` puts it: at the caret, else
   at the end, with a space after it unless a space or a line break follows,

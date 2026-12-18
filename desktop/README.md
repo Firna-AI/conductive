@@ -8,6 +8,8 @@ The desktop renderer composes the shared React app shell with desktop services.
 The shell uses `conductive-app://desktop`.
 It has no preload script or privileged renderer bridge.
 Only the bundled main frame can use a sanitized clipboard write.
+[Permissions](../docs/protocol/desktop-commands.md#permissions) also lets that frame record audio for dictation, after macOS allows the microphone.
+The permission handlers do not allow audio yet.
 All other permissions are denied.
 
 The Download action fetches an authorized file response before it creates a memory blob.
