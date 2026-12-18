@@ -13,7 +13,7 @@
 - **Category:** Product bug.
 - **Location:** `src/shared/skill-folders.ts:74`.
 - **Terms:**
-  - **Org skills repository:** the one public GitHub repository of skills that an org admin names on the Cloud computer tab. `docs/protocol/org-skills.md` states its rules.
+  - **Org skills repository:** the one public GitHub repository of skills that an org admin names on the Skills tab of the org settings. `docs/protocol/org-skills.md` states its rules.
   - **Shown name:** the name under which an agent lists a skill, read from the `SKILL.md` frontmatter with each agent's rules.
 - **Background:** The shared selector `findSkillFolders` finds the skill folders of the copy and drops a later folder that repeats a folder name. The SDK helper then drops a later folder that repeats a shown name. The protocol says that, for two folders with the same shown name, the first in path order loads.
 - **Problem:** The selector sorts by folder name before the helper applies the shown-name rule, so the wrong folder can win. The selector also drops a folder that repeats only a folder name, so Codex loses a skill whose shown name is unique, for example `skills/.curated/review` and `skills/.system/review`. The lookup also returns a `clashes` field that no screen shows.

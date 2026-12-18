@@ -17,10 +17,9 @@ the merge. A trust decision number names a decision of the change that
 adds [repository trust](org-skills-trust.md), as that doc says. A rules
 file decision number names a decision of the change that adds the
 [rules file](org-skills-rules-file.md), as that doc says. The
-[mockup catalogue](../mockups/catalogue.md) draws the Skills section at
-`app/org-settings/cloud-computer` and
-`app/org-settings/cloud-computer/skills`, and its rules file at
-`app/org-settings/cloud-computer/skills/rules-file`.
+[mockup catalogue](../mockups/catalogue.md) draws the Skills tab at
+`app/org-settings/skills`, and its rules file at
+`app/org-settings/skills/rules-file`.
 
 Four pages belong to this doc:
 
@@ -83,8 +82,12 @@ Four pages belong to this doc:
 
 ## The Skills section
 
-- The Cloud computer tab of the org settings ends with a Skills section,
-  after the env vars. It names the skills repository of the org.
+- The Skills tab of the org settings holds the Skills section. It names
+  the skills repository of the org. The tab follows the Agents tab.
+- Reason: the person asked for a tab of its own. The skills change the
+  work of the agents, not the software of the cloud computer.
+- A Skills section at the end of the Cloud computer tab was rejected for
+  that reason.
 - An org has at most one skills repository. A new org has none.
 - The section holds the repository as `owner/name`. The field also takes
   a link from GitHub, such as `https://github.com/owner/name`. Save stores

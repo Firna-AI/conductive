@@ -23,7 +23,7 @@ export type NoSkillsCause = 'private' | 'not-found' | 'without-skills'
 export type SkillsNoticeText = { title: string; body: string }
 
 /**
- * The words of the Skills section of the Cloud computer tab. The section
+ * The words of the Skills section of the Skills tab. The section
  * names one public GitHub repository, and the agents of every workspace of
  * the org use its skills. The cloud computer copies the repository when it
  * starts and then checks it for new commits every 5 minutes, so a running

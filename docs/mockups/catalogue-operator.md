@@ -50,7 +50,7 @@ shows stopped. Its child pages:
   the Files tab of a phone, whose panel shows the words of the org.
 - `app/orgs/suspended/new-workspace` has the New workspace page, which an
   old tab can still open. The refused bar takes the place of the composer.
-- `app/orgs/suspended/settings` has the six tabs, read-only also for an
+- `app/orgs/suspended/settings` has the seven tabs, read-only also for an
   admin. Its child page `app/orgs/suspended/settings/agents` has the
   Agents tab of the org logins.
 - `app/orgs/suspended/automations` has the automations of the org under its

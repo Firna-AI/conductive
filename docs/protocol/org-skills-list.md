@@ -12,9 +12,9 @@ names a decision of the change that adds the
 number names a dated record, as
 [Decision numbers](../architecture.md#decision-numbers) says. The
 [mockup catalogue](../mockups/catalogue.md) draws the list and its notices
-under `app/org-settings/cloud-computer/skills`. It draws the suggestion
+under `app/org-settings/skills`. It draws the suggestion
 and the notices of the rules file under
-`app/org-settings/cloud-computer/skills/rules-file`.
+`app/org-settings/skills/rules-file`.
 
 ## The list of skills
 
@@ -63,8 +63,8 @@ and the notices of the rules file under
 - A lookup that fails, such as in a GitHub outage, gives the notice that
   the app shows for each part that did not load. Its title is "The list of
   skills did not load", and it has Try again. Try again loads the section
-  again. The saved repository stays. Reason: the Cloud computer tab shows
-  each failed load in this way.
+  again. The saved repository stays. Reason: the settings show each
+  failed load in this way.
 - Members see the list and each notice too. Reason: the lookup runs for
   each viewer. So a member whose agents get no skills learns why, as with
   the

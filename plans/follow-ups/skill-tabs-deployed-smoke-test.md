@@ -9,7 +9,7 @@
 - **Terms:**
   - **Skill chip:** the chip that shows a skill, such as `/findings`, in the message box and in a sent message of a workspace chat.
   - **Skill tab:** the tab of the centre column that a press on a skill chip opens. It shows the text of the `SKILL.md` that the agent reads.
-  - **Org skill:** a skill of the org skills repository, which an org admin names in the Skills section of the Cloud computer tab.
+  - **Org skill:** a skill of the org skills repository, which an org admin names on the Skills tab of the org settings.
 - **Background:**
   - The skill tabs change makes a press on a skill chip open its skill in the temporary tab. `docs/protocol/skill-tabs.md` states the rules.
   - The browser asks the Worker for the skill by its agent and its name. The Worker sends the runner command `skill.read`, hides the secret values in the text, and gives the text to the app.

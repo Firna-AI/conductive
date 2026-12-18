@@ -57,7 +57,6 @@ import {
 import { type Workspace, workspaceList } from '../fixtures/workspaces'
 import { paths } from '../paths'
 import type { OrgSettingsState } from './orgSettingsState'
-import { acmeSkillsComputer } from './settingsSkills'
 
 /** The org whose settings show, and what its tabs hold. */
 export type SettingsOrg = {
@@ -195,29 +194,16 @@ function acmeAfter(change: RepositoryChange): SettingsOrg {
 }
 
 /**
- * Acme in a state of its skills repository, with what the lookup of the
- * saved repository found, as `settingsSkills.ts` gives them.
- */
-function acmeWithSkills(state: OrgSettingsState): SettingsOrg {
-  const settings = acmeAfter(state.repositoryChange)
-  return {
-    ...settings,
-    computer: { ...settings.computer, ...acmeSkillsComputer(state) },
-  }
-}
-
-/**
  * The org of the settings: Acme in use, Acme suspended, or Firna. Acme
- * shows the saved change of its repositories and its skills repository
- * of the state.
+ * shows the saved change of its repositories of the state.
  */
 export function settingsOrg(state: OrgSettingsState): SettingsOrg {
   switch (state.org) {
     case 'active':
-      return acmeWithSkills(state)
+      return acmeAfter(state.repositoryChange)
     case 'suspended':
       return {
-        ...acmeWithSkills(state),
+        ...acmeAfter(state.repositoryChange),
         list: paths.suspendedOrg,
         sections: suspendedSections(),
         links: suspendedSettingsLinks,

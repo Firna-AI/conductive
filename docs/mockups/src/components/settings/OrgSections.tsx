@@ -13,7 +13,13 @@ import { defined } from '../../defined'
 import styles from '../../../../../src/ui/components/settings/OrgSections.module.css'
 
 export type SettingsTab =
-  'general' | 'repositories' | 'computer' | 'agents' | 'secrets' | 'members'
+  | 'general'
+  | 'repositories'
+  | 'computer'
+  | 'agents'
+  | 'skills'
+  | 'secrets'
+  | 'members'
 
 /** The page of each tab of the org settings. */
 export const settingsLinks: Readonly<Record<SettingsTab, string>> = {
@@ -21,6 +27,7 @@ export const settingsLinks: Readonly<Record<SettingsTab, string>> = {
   repositories: paths.repositories,
   computer: paths.cloudComputer,
   agents: paths.orgAgents,
+  skills: paths.orgSkills,
   secrets: paths.secrets,
   members: paths.members,
 }
@@ -31,6 +38,7 @@ export const suspendedSettingsLinks: Readonly<Record<SettingsTab, string>> = {
   repositories: paths.suspendedRepositories,
   computer: paths.suspendedComputer,
   agents: paths.suspendedAgents,
+  skills: paths.suspendedSkills,
   secrets: paths.suspendedSecrets,
   members: paths.suspendedMembers,
 }

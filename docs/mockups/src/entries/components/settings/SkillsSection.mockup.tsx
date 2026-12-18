@@ -11,7 +11,7 @@ import {
 } from './skillsSchemas'
 
 /**
- * The Skills section of the Cloud computer tab, registered with Mokly. Its
+ * The Skills section, the one section of the Skills tab, registered with Mokly. Its
  * field is a plain Firna input. The Rules file field, the trust switch, the
  * list, the notices, and the read-only details are registered parts.
  */
@@ -19,7 +19,7 @@ export const skillsSection = defineComponent({
   slug: 'skills-section',
   title: 'Skills section',
   description:
-    'The public GitHub repository whose skills the agents of every workspace of the org use, at the end of the Cloud computer tab. An admin types owner/name or pastes a link from GitHub in the Repository field, sets the path of its rules file in the Rules file field and the trust switch under it, and saves them with Save repository. Under them, the section shows a notice of the saved rules file when the lookup gives one, and lists the skills that the lookup of the saved repository found on GitHub, or a notice in place of the list. A member who is not an admin, and everyone in a suspended org, read the saved repository, its rules file, and its trust choice as text. Its own page shows the empty field of an org without a repository, as every org starts.',
+    'The public GitHub repository whose skills the agents of every workspace of the org use, on the Skills tab of the org settings. An admin types owner/name or pastes a link from GitHub in the Repository field, sets the path of its rules file in the Rules file field and the trust switch under it, and saves them with Save repository. Under them, the section shows a notice of the saved rules file when the lookup gives one, and lists the skills that the lookup of the saved repository found on GitHub, or a notice in place of the list. A member who is not an admin, and everyone in a suspended org, read the saved repository, its rules file, and its trust choice as text. Its own page shows the empty field of an org without a repository, as every org starts.',
   relatedDocs: ['docs/protocol/org-skills.md'],
   propSchema: {
     type: 'object',

@@ -224,7 +224,7 @@ It does not hide values in file content, pictures in the chat, diffs, or Termina
 Agents powered by Claude and Codex use shared skills from one public GitHub repository in every workspace of the org.
 They can also follow one rules file from that repository.
 
-An org admin chooses one repository under **Skills** in **Settings**, on the **Cloud computer** tab.
+An org admin chooses one repository on the **Skills** tab in **Settings**.
 The repository must be public on GitHub.
 The **Repository** field accepts `owner/repository` or a link such as `https://github.com/owner/repository`.
 **Save repository** saves that choice as `owner/repository`.
@@ -267,8 +267,8 @@ A rules file holds rules that agents follow in every session.
 A skills repository can keep one for its skills, such as `global/AGENTS.md`.
 
 1. Open the org's **Settings**.
-2. Select **Cloud computer**.
-3. Under **Skills**, enter the file's path in **Rules file**.
+2. Select **Skills**.
+3. Enter the file's path in **Rules file**.
 4. Select **Save repository**.
 
 The **Rules file** field shows when **Repository** names a repository.
@@ -352,8 +352,8 @@ Everyone sees a read-only choice in a suspended org.
 To trust a repository:
 
 1. Open the org's **Settings**.
-2. Select **Cloud computer**.
-3. Enter or check the repository under **Skills**.
+2. Select **Skills**.
+3. Enter or check the repository in **Repository**.
 4. Turn on **Trust this skills repository**.
 5. Select **Save repository**.
 
@@ -384,7 +384,7 @@ It still checks for repository updates every 5 minutes.
 
 To revoke trust:
 
-1. Turn off **Trust this skills repository** under **Skills**.
+1. Turn off **Trust this skills repository** on the **Skills** tab.
 2. Select **Save repository**.
 3. Select **Restart** in the header of each running workspace, or let each running computer stop, then resume it.
 

@@ -12,9 +12,8 @@ import {
 import type { OrgSettingsState } from './orgSettingsState'
 
 /**
- * The parts of the state of the org settings that the Skills section of
- * the Cloud computer tab shows. `orgSettingsState.ts` adds them to the
- * state of the screen.
+ * The parts of the state of the org settings that the Skills tab shows.
+ * `orgSettingsState.ts` adds them to the state of the screen.
  */
 export const skillsProperties = {
   /**
@@ -61,7 +60,7 @@ export const skillsDefaults = {
 } as const
 
 /** A saved skills repository, and what its lookup found on GitHub. */
-type SavedSkills = { repository?: string; lookup?: SkillsLookup }
+export type SavedSkills = { repository?: string; lookup?: SkillsLookup }
 
 /**
  * The skills repository of Acme in each state of the Skills section. Acme
@@ -103,15 +102,12 @@ const acmeSkills: Readonly<Record<OrgSettingsState['skills'], SavedSkills>> = {
 }
 
 /**
- * The skills repository of Acme in a state, as the fields of its cloud
- * computer: the saved owner/name and the result of its lookup.
+ * The skills repository of the org in a state: the saved owner/name and
+ * the result of its lookup. Acme, also suspended, saves the repository of
+ * the state. Firna, a new org, has none.
  */
-export function acmeSkillsComputer(state: OrgSettingsState): {
-  skillsRepository?: string
-  skillsLookup?: SkillsLookup
-} {
-  const saved = acmeSkills[state.skills]
-  return { skillsRepository: saved.repository, skillsLookup: saved.lookup }
+export function savedSkills(state: OrgSettingsState): SavedSkills {
+  return state.org === 'new' ? {} : acmeSkills[state.skills]
 }
 
 /** Whether the saved value of Acme names a repository as owner/name. */

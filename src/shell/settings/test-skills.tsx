@@ -1,6 +1,8 @@
 import rulesStyles from '../../ui/components/settings/SkillsRulesFile.module.css'
 import trustStyles from '../../ui/components/settings/SkillsTrust.module.css'
-import { requestLines } from '../../app/test-kit'
+import { act } from 'react'
+import { ComputerModel } from '../../app/computer-model'
+import { ManualDelay, requestLines } from '../../app/test-kit'
 import {
   orgSettingsPaths,
   type OrgSettingsResponse,
@@ -10,9 +12,9 @@ import {
 import { byRole, queryByRole } from '../../test-support/dom-queries'
 import type { FakeApiServer } from '../../test-support/fake-api'
 import { coreFixtures, FAKE_IDS } from '../../test-support/fixtures/core'
-import { click, mountScreen, settle, typeText } from '../test-mount'
+import { mountScreen, settle } from '../test-mount'
 import { startedApp } from '../test-render'
-import { ComputerTab } from './ComputerTab'
+import { SkillsTab } from './SkillsTab'
 
 /** The lookup route of the skills of Acme. */
 export const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
@@ -20,19 +22,26 @@ export const skillsPath = orgSettingsPaths.skills(FAKE_IDS.org)
 /** The settings route of Acme, which saves the skills repository. */
 export const settingsPath = orgSettingsPaths.settings(FAKE_IDS.org)
 
-/** The startup script that the admin saves while the Skills draft waits. */
+/**
+ * The startup script that the admin saves on the Cloud computer tab while
+ * the Skills draft waits.
+ */
 export const script = 'npm run dev'
 
+type App = Awaited<ReturnType<typeof startedApp>>
+
 /**
- * Saves the startup script of the tab. The answer of its save gives the
- * settings that the server holds, also the save of another admin.
+ * Saves the startup script of Acme, as the Cloud computer tab does. The
+ * answer of its save gives the settings that the server holds, also the
+ * save of another admin, and every tab of the org shares them.
  */
-export function saveStartupScript(view: HTMLElement): void {
-  const editor = byRole('textbox', 'Startup script', view)
-  const section = editor.closest('section')
-  if (!section) throw new Error('The Startup script section is missing.')
-  typeText(editor, script)
-  click(byRole('button', 'Save script', section))
+export async function saveStartupScript(app: App): Promise<void> {
+  const computer = new ComputerModel(
+    app.org(FAKE_IDS.org),
+    new ManualDelay().delay,
+  )
+  await act(() => computer.saveScript('startupScript', script))
+  await settle()
 }
 
 /** A lookup of acme/agent-skills that found these skills, or a notice. */
@@ -69,19 +78,28 @@ export function fileAt(
 }
 
 /**
- * The Cloud computer tab of Acme, for the person of the server. `overrides`
- * changes the services of the app, such as a fetch that holds requests.
+ * The Skills tab of Acme, for the person of the server, with its app.
+ * `overrides` changes the services of the app, such as a fetch that holds
+ * requests.
  */
+export async function openedTab(
+  server: FakeApiServer,
+  overrides: Parameters<typeof startedApp>[1] = {},
+): Promise<{ app: App; view: HTMLElement }> {
+  const app = await startedApp(server, overrides)
+  const acme = app.orgs.get().find((item) => item.id === FAKE_IDS.org)
+  if (!acme) throw new Error('The fake org is missing.')
+  const view = mountScreen(app, <SkillsTab org={acme} />)
+  await settle()
+  return { app, view }
+}
+
+/** The Skills tab of Acme, as `openedTab` gives it, without its app. */
 export async function mountedTab(
   server: FakeApiServer,
   overrides: Parameters<typeof startedApp>[1] = {},
 ): Promise<HTMLElement> {
-  const app = await startedApp(server, overrides)
-  const acme = app.orgs.get().find((item) => item.id === FAKE_IDS.org)
-  if (!acme) throw new Error('The fake org is missing.')
-  const view = mountScreen(app, <ComputerTab org={acme} />)
-  await settle()
-  return view
+  return (await openedTab(server, overrides)).view
 }
 
 /** The Skills section of the tab. */

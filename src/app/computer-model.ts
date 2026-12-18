@@ -1,17 +1,13 @@
-import {
-  orgSettingsPaths,
-  type BuildsResponse,
-  type ImageBuild,
-  type OrgSettings,
-  type SkillsRepositoryLookupResponse,
-  type UpdateOrgSettingsRequest,
+import type {
+  BuildsResponse,
+  ImageBuild,
+  OrgSettings,
+  UpdateOrgSettingsRequest,
 } from '../shared/org-settings'
-import { readSettings } from './api/read-settings'
 import { BuildLogFollower, type BuildLog } from './build-log-follower'
 import type { Delay } from './events'
 import { latestBuild, type OrgModel } from './org-model'
-import { SkillsLookup } from './skills-lookup'
-import { skillsChoiceWrite, type SkillsDraft } from './skills-trust'
+import { writeOrgSettings } from './org-settings-write'
 import { Store, type Loadable, type Readable } from './store'
 
 export type ScriptKind = 'installScript' | 'startupScript'
@@ -31,17 +27,11 @@ interface Following {
 
 /**
  * The Cloud computer tab: the scripts, the env var names with their Secret
- * marks, the skills repository, the builds, and the log of the newest
- * build. Env var values are write-only: a write carries a value, and no
+ * marks, the builds, and the log of the newest build. Env var values are write-only: a write carries a value, and no
  * answer brings one back.
  */
 export class ComputerModel {
   readonly settings: Readable<Loadable<OrgSettings>>
-  /**
-   * What the lookup of the saved skills repository found on GitHub. Each
-   * opening of the tab looks it up again, because nothing stores the list.
-   */
-  readonly skills: Readable<Loadable<SkillsRepositoryLookupResponse>>
   private readonly shownLog = new Store<BuildLog | null>(null)
   /**
    * The log of the newest build while it runs or after it failed, as the
@@ -50,7 +40,6 @@ export class ComputerModel {
   readonly log: Readable<BuildLog | null> = this.shownLog
   private readonly org: OrgModel
   private readonly delay: Delay
-  private readonly lookup: SkillsLookup
   /** `stop` counts one up, so an older request knows that its tab closed. */
   private generation = 0
   private following: (() => void)[] = []
@@ -60,12 +49,6 @@ export class ComputerModel {
     this.org = org
     this.delay = delay
     this.settings = org.resources.settings.store
-    this.lookup = new SkillsLookup(org.services.api, org.orgId, this.saved)
-    this.skills = this.lookup.store
-  }
-
-  private get api() {
-    return this.org.services.api
   }
 
   /** The settings of the org, which every opening of the tab shares. */
@@ -74,8 +57,7 @@ export class ComputerModel {
   }
 
   /**
-   * The tab shows. It reads the settings and looks up the skills
-   * repository, and it follows the builds of the org and the log of the
+   * The tab shows. It reads the settings, and it follows the builds of the org and the log of the
    * newest build until `stop`. The builds, not the settings, say which
    * saved changes the org image lacks, such as a changed install script.
    * They read again while a build runs and at its end, so the end of a
@@ -83,15 +65,12 @@ export class ComputerModel {
    */
   start(): void {
     this.unfollow()
-    const run = this.generation
     this.following = [
       this.org.watch('builds'),
       this.org.builds.subscribe(() => this.followLog()),
-      this.lookup.follow(() => run === this.generation),
     ]
     this.followLog()
     void this.load()
-    void this.loadSkills()
   }
 
   /**
@@ -102,16 +81,6 @@ export class ComputerModel {
   load(): Promise<void> {
     const run = this.generation
     return this.saved.read(() => run === this.generation)
-  }
-
-  /**
-   * Looks up the skills of the saved skills repository on GitHub, such as
-   * for Try again. A failed lookup never stops the settings. An answer
-   * after `stop` changes nothing.
-   */
-  loadSkills(): Promise<void> {
-    const run = this.generation
-    return this.lookup.read(() => run === this.generation)
   }
 
   /**
@@ -153,15 +122,8 @@ export class ComputerModel {
     return this.logFollowing?.follower.read() ?? Promise.resolve()
   }
 
-  private async write(request: UpdateOrgSettingsRequest): Promise<void> {
-    await this.saved.save(() =>
-      this.api.send(
-        'PATCH',
-        orgSettingsPaths.settings(this.org.orgId),
-        request,
-        readSettings,
-      ),
-    )
+  private write(request: UpdateOrgSettingsRequest): Promise<void> {
+    return writeOrgSettings(this.org, request)
   }
 
   /**
@@ -176,26 +138,6 @@ export class ComputerModel {
     }
     await this.write({ installScript: script })
     void this.org.reload('builds')
-  }
-
-  /**
-   * Saves the skills repository as the admin typed it, in one write with
-   * the rules file and the trust choice that the draft records as edited,
-   * as `skillsChoiceWrite` says. While the write names the repository that
-   * the Worker holds, the Worker keeps each other value, also a value that
-   * another admin saved after this tab read the settings. A write of
-   * another repository clears the saved path and trust. A grant names the
-   * repository of the same write, so it never trusts another repository.
-   * The Worker stores a link from GitHub as owner/name, empty text removes
-   * the repository, and the answer gives the choice that took effect. The
-   * list belongs to the saved repository, so after the save the list of the
-   * old repository goes, and the lookup runs again while the tab shows.
-   */
-  async saveSkillsRepository(draft: SkillsDraft): Promise<void> {
-    const run = this.generation
-    await this.write(skillsChoiceWrite(draft))
-    if (run !== this.generation) return
-    this.lookup.afterSave(() => run === this.generation)
   }
 
   /**

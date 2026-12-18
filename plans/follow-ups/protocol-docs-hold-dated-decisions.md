@@ -23,7 +23,7 @@
   - **E.** Add the lint of D with an allow list that names each existing dated record, so that it rejects only new records and does not wait for the cleanup. Cost: a new gate, which the user must approve. A list of whole files would exempt up to 67 of 177 docs, so the list must name each record. Effort: Small.
 - **Left out:** A decision log page under `docs/`, because each protocol doc already holds its reason and the plan or the pull request holds the record, so a page adds a third place for one fact.
 - **Wider fix:** E. The rule of the skill alone did not stop a new copy in December 2026, and E stops new copies before the cleanup ends.
-- **Previous examples:** The first commit of branch `calummoore/sandbox-concurrency-x8vk` added a dated sentence to `docs/protocol/workspace-events.md`, and its review removed it. `plans/follow-ups/skills-comment-decision-labels.md` makes the same split between current behaviour and decision history in code comments.
+- **Previous examples:** The first commit of branch `calummoore/sandbox-concurrency-x8vk` added a dated sentence to `docs/protocol/workspace-events.md`, and its review removed it. The branch `calummoore/move-skills-settings-4z4v` made the same split between current behaviour and decision history in the Skills code comments.
 - **Related:**
   - `plans/follow-ups/decision-numbers-across-plans.md`: the same area, the decision citations of the protocol docs. Its answer decides how option C names a record.
   - `plans/follow-ups/comment-decision-label-lint.md`: the same class in code comments. Its lint and options D and E can be one lint, and it already offers an allow list.

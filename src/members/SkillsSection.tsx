@@ -190,7 +190,7 @@ function SavedTrustHint(props: { trusted: boolean }) {
 
 /**
  * The skills repository of the org as text, without a field or Save, for a
- * member who is not an admin (skills decision 2 A), and for everyone in a
+ * member who is not an admin, and for everyone in a
  * suspended org. A saved rules file shows as the Rules file row, with its
  * path as code. A repository named as owner/name has a trust choice, which
  * shows as the Trust row with its hint, without a switch. Under them, the

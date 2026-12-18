@@ -24,10 +24,11 @@ import { plainData } from '../defined'
 /**
  * The settings of an org, as the org group of Settings: its name and
  * initials, the repositories that it uses, its cloud computer, its org
- * logins, its secrets, and its members. The Account group holds the
- * personal logins and the other app-wide connections. Only an admin changes the members, the org logins, and deletes
- * the org. Every member adds secrets. A suspended org shows its notice
- * first, and nobody changes its settings.
+ * logins, its skills repository, its secrets, and its members. The Account
+ * group holds the personal logins and the other app-wide connections. Only
+ * an admin changes the members, the org logins, and deletes the org. Every
+ * member adds secrets. A suspended org shows its notice first, and nobody
+ * changes its settings.
  */
 export function OrgSettingsScreen(props: {
   state: OrgSettingsState

@@ -77,25 +77,28 @@ Acme, which adds acme/admin-dashboard and removes acme/marketing-site:
 
 ## The skills repository
 
-The Skills section of the Cloud computer tab comes from decisions 1 to 3,
+The Skills tab comes from decisions 1 to 3,
 6, and 7 of the org skills repository plan, of 13 and 16 November 2026.
 It names one public GitHub repository, and the agents of every workspace
 use its skills. At Save and at each load, the section looks up the
 repository on GitHub. It lists the skills that it finds, or it shows a
 notice in place of the list. Its Rules file field comes from decisions 1
 to 3 of the skills rules file plan, of 28 November 2026, which replace
-decision 3 A of the first plan. It is the last section of the tab, after
-the environment variables:
+decision 3 A of the first plan. The section first was the last section
+of the Cloud computer tab. It now has its own Skills tab of the org
+settings, after Agents, and the tab holds only the section. Each page
+that moved from `app/org-settings/cloud-computer/skills` declares
+`movedFrom`:
 
-- `app/org-settings/cloud-computer` has acme/agent-skills in the field of
-  an admin, with its saved rules file global/AGENTS.md in the Rules file
+- `app/org-settings/skills` has acme/agent-skills in the field of an
+  admin, with its saved rules file global/AGENTS.md in the Rules file
   field under it. The switch "Trust this skills repository" is off under
   the fields, and Save repository is off until a field or the switch
-  changes. Its 12 skills show under the switch.
-- `app/org-settings/cloud-computer/skills` has Acme before an admin chose
-  a repository, with the placeholder in the empty field, and no Rules file
-  field and no trust switch. Its child pages show the other states of the
-  section:
+  changes. Its 12 skills show under the switch. Its child pages show the
+  other states of the section:
+  - `none` has Acme before an admin chose a repository, with the
+    placeholder in the empty field, and no Rules file field and no trust
+    switch.
   - `trust` has a trusted repository, from decision 403 of the skills
     trust plan, of 17 and 18 November 2026. The hint of the switch says
     what the value does, and "How trust works" opens the guide. Its
@@ -127,11 +130,12 @@ the environment variables:
     with the note that the list can be incomplete.
   - `lookup-failed` has the notice of a list that did not load, with Try
     again.
-- `app/org-settings/cloud-computer/member` shows the repository, its
-  rules file, and its trust choice as text to a member, with the same
-  list. Its `no-skills` variant has the empty text
-  of a member. Its `private-skills` and `skills-not-found` variants have
-  the notices of a member, which say that an admin can act. The other
-  notices read the same for a member as for an admin.
-- A new org has no repository, as `app/org-settings/cloud-computer/first-build`
-  shows.
+  - `member` shows the repository, its rules file, and its trust choice
+    as text to a member, with the same list. Its `no-skills` variant has
+    the empty text of a member. Its `private-skills` and
+    `skills-not-found` variants have the notices of a member, which say
+    that an admin can act. They moved from the variants of the same
+    names of `app/org-settings/cloud-computer/member`. The other notices
+    read the same for a member as for an admin.
+- `app/orgs/suspended/settings/skills` shows the section read-only in a
+  suspended org, also to an admin.

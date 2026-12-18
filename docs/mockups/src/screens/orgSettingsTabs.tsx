@@ -29,7 +29,8 @@ import { orgAgentsFor } from './orgAgentsState'
 import type { OrgSettingsState } from './orgSettingsState'
 import { settingsOrg } from './settingsOrgs'
 import { settingsRepositoryNotice } from './settingsRepositoryNotice'
-import { skillsDraft, skillsTrust } from './settingsSkills'
+import { savedSkills, skillsDraft, skillsTrust } from './settingsSkills'
+import { skillsSection } from '../entries/components/settings/SkillsSection.mockup'
 import { skillsRules } from './settingsSkillsRules'
 import { defined, plainData } from '../defined'
 
@@ -185,14 +186,27 @@ export function TabBody(props: {
             readOnly,
             repositoryNotice:
               settingsRepositoryNotice(state, settings) ?? undefined,
-            skillsDraft: skillsDraft(state),
-            skillsRules: plainData(skillsRules(state, readOnly !== undefined)),
-            skillsTrust: skillsTrust(state, readOnly !== undefined),
           })}
         />
       )
     case 'agents':
       return <OrgAgentsTab {...orgAgentsFor(state, org.name, readOnly)} />
+    case 'skills': {
+      const saved = savedSkills(state)
+      return (
+        <skillsSection.Component
+          moklyInstance="skills"
+          {...defined({
+            draft: skillsDraft(state),
+            lookup: saved.lookup,
+            readOnly,
+            repository: saved.repository,
+            rules: plainData(skillsRules(state, readOnly !== undefined)),
+            trust: skillsTrust(state, readOnly !== undefined),
+          })}
+        />
+      )
+    }
     case 'secrets':
       return (
         <SecretsTab

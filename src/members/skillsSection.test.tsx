@@ -4,9 +4,8 @@ import type {
   SkillsRepositoryLookupResponse,
 } from '../shared/org-settings'
 import { check } from './markupCheck'
-import { MemberComputerView } from './MemberComputerView'
+import { MemberSkillsView } from './MemberSkillsView'
 
-const now = Date.UTC(2026, 10, 17, 12)
 const on =
   "Claude can run automatic commands from this repository's skills, including future updates, with the workspace's access."
 const off =
@@ -57,31 +56,18 @@ function tab(
   } = {},
 ) {
   return (
-    <MemberComputerView
-      builds={{
-        builds: [],
-        currentImageBuildId: null,
-        changes: {
-          installScript: false,
-          addedRepositories: [],
-          removedRepositories: [],
-        },
+    <MemberSkillsView
+      lookup={{
+        status: 'ready',
+        value: { repository, skills: [], notice, clashes: [], ...saved.lookup },
       }}
-      log={[]}
-      now={now}
-      onRetrySkills={() => undefined}
-      org={{ id: 'acme', name: 'Acme', role: suspended ? 'admin' : 'member' }}
+      onRetry={() => undefined}
       settings={settings(
         repository,
         saved.trusted ?? '',
         saved.rulesFile ?? '',
       )}
-      skills={{
-        status: 'ready',
-        value: { repository, skills: [], notice, clashes: [], ...saved.lookup },
-      }}
       suspended={suspended}
-      timeZone="UTC"
       viewport="desktop"
     />
   )

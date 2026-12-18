@@ -1,0 +1,15 @@
+{
+  "order": [
+    "none",
+    "trust",
+    "rules-file",
+    "pasted-link",
+    "private",
+    "not-found",
+    "invalid",
+    "without-skills",
+    "incomplete",
+    "lookup-failed",
+    "member"
+  ]
+}

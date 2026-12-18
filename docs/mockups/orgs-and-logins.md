@@ -27,7 +27,7 @@ plan limits.
   choice, and the org logins, from decisions 54 and 57, decision 2 of the
   org skills repository plan, the design of the skills rules file plan,
   and decision 403 of the skills trust plan. A member sees the General,
-  Repositories, Cloud computer, and Agents tabs read-only: the values, without edit
+  Repositories, Cloud computer, Agents, and Skills tabs read-only: the values, without edit
   fields, Save, Build computer, or Connect. The General tab of a member is the child
   page `app/org-settings/member`, because `app/org-settings` has child
   pages. `DetailList` in
@@ -37,7 +37,7 @@ plan limits.
   finds, and each notice in place of that list, from decision 7 of the
   org skills repository plan. A notice that asks for a change of the
   repository says that an admin can make it, as
-  `app/org-settings/cloud-computer/member/private-skills` shows.
+  `app/org-settings/skills/member/private-skills` shows.
 - Every member adds secrets on the Secrets tab, and replaces or deletes
   the secrets that they added, from secrets decision 3. Only an admin
   switches the mark for all agents and reveals a value, as
@@ -186,9 +186,9 @@ shares both.
 `app/org-settings/cloud-computer`, its `add-variable` and `change-value`
 pages, and its `member` page show them.
 
-The Skills section of the Cloud computer tab names the public GitHub
-repository whose skills the agents of every workspace use. An admin edits
-it in a field, and a member sees it as text. Under it, the section lists
+The Skills tab of the org settings holds one section, Skills. It names
+the public GitHub repository whose skills the agents of every workspace
+use. An admin edits it in a field, and a member sees it as text. Under it, the section lists
 the skills that a lookup on GitHub finds, or it shows a notice in place of
 the list. `src/components/settings/SkillsSection.tsx` draws the section.
 `SkillList.tsx` in

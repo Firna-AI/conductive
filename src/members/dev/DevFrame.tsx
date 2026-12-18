@@ -29,6 +29,7 @@ const settingsTabs: readonly { view: DevView; label: string }[] = [
   { view: 'general', label: 'General' },
   { view: 'repositories', label: 'Repositories' },
   { view: 'computer', label: 'Cloud computer' },
+  { view: 'skills', label: 'Skills' },
   { view: 'members', label: 'Members' },
 ]
 

@@ -41,6 +41,7 @@ export const orgSettingsSchema = {
         'repositories',
         'computer',
         'agents',
+        'skills',
         'secrets',
         'members',
       ],

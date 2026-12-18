@@ -13,7 +13,7 @@
 - **Category:** Product bug.
 - **Location:** `crates/cnd-runner/src/skills/disk.rs:83`. The related path checks are at lines 41-61 of the same file.
 - **Terms:**
-  - **Org skills repository:** The one public GitHub repository of skills that an org admin saves as `owner/name` in the Skills section of the Cloud computer tab.
+  - **Org skills repository:** The one public GitHub repository of skills that an org admin saves as `owner/name` on the Skills tab of the org settings.
   - **Runner:** The Rust program `conductive` in each cloud computer, which starts the agents and keeps the copy store.
   - **Copy store:** The folder `~/.conductive/skills/`, where the runner keeps the copies of the org skills repository for the agents.
   - **Helper:** The Node program under `runner/sdk-helper/` that gives the selected org skills to Claude or Codex.

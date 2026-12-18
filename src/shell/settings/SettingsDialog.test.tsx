@@ -29,6 +29,7 @@ const orgRows = [
   'Repositories',
   'Cloud computer',
   'Agents',
+  'Skills',
   'Secrets',
   'Members',
 ]

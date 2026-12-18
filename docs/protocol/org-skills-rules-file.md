@@ -15,7 +15,7 @@ number names the dated record of one decision of the change that adds the
 rules file. An example is rules file decision 2 C. Its plan keeps these
 records while the change is open. Its pull request keeps them after the
 merge. The [mockup catalogue](../mockups/catalogue.md) draws the field at
-`app/org-settings/cloud-computer/skills/rules-file` and its child pages.
+`app/org-settings/skills/rules-file` and its child pages.
 
 ## Terms
 
