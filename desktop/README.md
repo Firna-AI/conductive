@@ -9,8 +9,14 @@ The shell uses `conductive-app://desktop`.
 It has no preload script or privileged renderer bridge.
 Only the bundled main frame can use a sanitized clipboard write.
 [Permissions](../docs/protocol/desktop-commands.md#permissions) also lets that frame record audio for dictation, after macOS allows the microphone.
-The permission handlers do not allow audio yet.
+Both permission handlers allow audio only for that frame and origin.
+They deny video, including requests for audio and video together.
+The request handler waits for the macOS microphone answer before it allows recording.
 All other permissions are denied.
+
+Signed releases include the `com.apple.security.device.audio-input` entitlement from [entitlements.mac.plist](entitlements.mac.plist).
+The `mac.extendInfo` of [electron-builder.yml](electron-builder.yml) sets `NSMicrophoneUsageDescription`.
+It names Conductive and says that the microphone records a message only after a press of Dictate.
 
 The Download action fetches an authorized file response before it creates a memory blob.
 The main process permits that blob only from the active app window's exact main frame.
@@ -240,7 +246,7 @@ The package includes only `dist/app/` and `dist/bundle/`.
 - [Navigation](src/navigation.ts) keeps remote pages outside the main frame.
 - [Downloads](src/downloads.ts) allows file response blobs from the bundled main frame only.
 - [Preview launch](src/preview.ts) exchanges an authenticated launcher for a short browser handoff.
-- [Permissions](src/permissions.ts) denies unapproved browser access.
+- [Permissions](src/permissions.ts) allows clipboard writes and audio only for the bundled main frame, and waits for macOS microphone access.
 - [Bundle server](src/export-handler.ts) serves only admitted local files.
 - [Chrome](renderer/chrome.ts) makes the `MacWindow` from Window Controls Overlay, the Navigation API, and the browser history.
 - [Shell window controls](../src/shell/mac/) hold `MacApp`, the bar, the strip, and the drag styles.

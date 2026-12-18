@@ -40,7 +40,7 @@ export async function previewHost(
   const moduleUrl = (name: string) =>
     pathToFileURL(resolve(desktop, 'dist/app', name)).href
   const source = `
-import {app,BrowserWindow,protocol,session} from 'electron';
+import {app,BrowserWindow,protocol,session,systemPreferences} from 'electron';
 import {readFile,realpath,stat} from 'node:fs/promises';
 import {createWindow} from ${JSON.stringify(moduleUrl('desktop/src/window.js'))};
 import {registerScheme,exportHandler} from ${JSON.stringify(moduleUrl('desktop/src/export-handler.js'))};
@@ -53,7 +53,7 @@ registerScheme(protocol);
 app.setPath('userData',${JSON.stringify(directory)});
 void app.whenReady().then(async()=>{
 const jar=session.fromPartition('persist:conductive');
-installPermissions(jar);
+installPermissions(jar,{platform:process.platform,ask:()=>systemPreferences.askForMediaAccess('microphone')});
 jar.protocol.handle('conductive-app',exportHandler({read:readFile,realpath,stat},${JSON.stringify(web)},contentSecurityPolicy({appOrigin:configuration.appOrigin,frameSources:configuration.frames,updates:'unpublished'})));
 await jar.cookies.set({url:configuration.appOrigin,name:'__Host-conductive-desktop-session',value:'mac-session',secure:true,httpOnly:true,sameSite:'no_restriction',expirationDate:Date.now()/1000+3600});
 const window=createWindow({create:options=>new BrowserWindow(options),readState:()=>'',saveState:()=>{},visible:()=>true,warn:()=>{}});

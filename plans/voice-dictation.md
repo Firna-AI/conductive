@@ -633,26 +633,29 @@ Depends on: 2
 
 Let the Mac app's own page record audio, by dictation decision 2 B.
 
-- [ ] `desktop/src/permissions.ts`: allow `media` when every media type is
+- [x] `desktop/src/permissions.ts`: allow `media` when every media type is
       audio, the frame is the main frame, and the address is the desktop
       origin. Answer the permission check in the same way. Wait for
       `systemPreferences.askForMediaAccess('microphone')` before the
       answer.
-- [ ] Add `com.apple.security.device.audio-input` to
+- [x] Add `com.apple.security.device.audio-input` to
       `desktop/entitlements.mac.plist`.
-- [ ] Add `NSMicrophoneUsageDescription` through `mac.extendInfo` in
+- [x] Add `NSMicrophoneUsageDescription` through `mac.extendInfo` in
       `desktop/electron-builder.yml`. The text names "Conductive" from the
       brand, and says that the microphone records a message only after a
       press of Dictate.
-- [ ] Add unit tests: audio in the main frame on the desktop origin is
+- [x] Add unit tests: audio in the main frame on the desktop origin is
       allowed. Video, audio with video, a subframe, and another origin are
       denied.
-- [ ] Update `desktop/README.md` for the audio permission, the
+- [x] Update `desktop/README.md` for the audio permission, the
       entitlement, and the usage text. Remove its sentence that the
       permission handlers do not allow audio yet.
-- [ ] Run the Mac app checks of `desktop/README.md`.
+- [x] Run the Mac app checks of `desktop/README.md`.
 - [ ] Check in a packaged Mac app that the first recording waits for the
       macOS prompt and then records.
+  - Blocked on 18 December 2026: it needs a Mac. The unit tests cover the
+    wait for the prompt. The report is in
+    `.context/voice-dictation/desktop/report.md`.
 
 ## Milestone 5: Dictate in the composers
 

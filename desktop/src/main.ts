@@ -10,6 +10,7 @@ import {
   screen,
   session,
   shell,
+  systemPreferences,
 } from 'electron'
 import electronUpdater from 'electron-updater'
 import { productName } from '../../src/shared/brand.js'
@@ -97,7 +98,10 @@ startDesktop({
         resolve(app.getAppPath(), 'dist/bundle/conductive-icon-1024.png'),
       )
     const rendererSession = session.fromPartition('persist:conductive')
-    installPermissions(rendererSession)
+    installPermissions(rendererSession, {
+      platform: process.platform,
+      ask: () => systemPreferences.askForMediaAccess('microphone'),
+    })
     installDownloads(rendererSession, () =>
       active && !active.isDestroyed() ? active.webContents : undefined,
     )
