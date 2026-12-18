@@ -10,7 +10,11 @@ the page records the voice, the Worker turns it into text with Workers AI,
 and the text goes into the message field. The member reads and edits the
 text, then sends it as a typed message. Cal also chose to allow the
 microphone in the Mac app for its own page only (dictation decision 2 B),
-and a cap of five minutes on each recording (dictation decision 3 A).
+and a cap of five minutes on each recording (dictation decision 3 A). On
+18 December 2026 Cal kept 3 A after the options check, and chose a rate
+limit for each member (dictation decision 4 B). In the same message thread
+he changed it to about one transcription at a time for each member,
+because a person speaks one message at a time (dictation decision 4 D).
 
 The change adds a Dictate button to the chat composer and to both New
 workspace composers, on computers and phones. It adds one Worker route that
@@ -187,8 +191,7 @@ report is in `.context/voice-dictation/options-check-report.md`.
 ### 3. Limits on a recording
 
 - **Answer:** A, on 11 December 2026. The options check of the same day
-  then recommended the new option C. This decision waits for the user
-  again.
+  then recommended the new option C. Cal kept A on 18 December 2026.
 - **Severity:** Low. **Likelihood:** Common. **Effort:** Small.
 - **Source:** Design.
 - **Category:** Product bug.
@@ -246,6 +249,9 @@ report is in `.context/voice-dictation/options-check-report.md`.
 
 ### 4. A script can run up the speech model
 
+- **Answer:** D, on 18 December 2026. Cal first answered B, then gave D
+  in a later message of the same day: "just allow roughly one in parallel
+  because use can only talk one at a time anyway".
 - **Severity:** Medium. **Effort:** Medium.
 - **Source:** Design. The options check split it from decision 3 on
   11 December 2026.
@@ -280,6 +286,11 @@ report is in `.context/voice-dictation/options-check-report.md`.
     the feedback send limit counts sends. The route refuses more with
     HTTP 429 and a retry time. It needs a migration, a notice with its
     mockup, and a protocol section. Effort: Large.
+  - **D.** Given by Cal. Allow about one transcription at a time for each
+    member. A second request while one runs gets HTTP 429. A script can
+    still send one recording after another. Each call takes a few seconds,
+    so it costs about $3 an hour at most. It needs a small table and a
+    migration. Effort: Medium.
 - **Left out:** A cap for the whole app: one script then still blocks every
   member.
 - **Wider fix:** None.
@@ -339,15 +350,33 @@ The options check of the same day corrected some of them. Its report is in
   the gate refuse a person outside the org and a write to a suspended org,
   as it does for each org route. Any member of the org can use it.
 - The page sends the raw audio as the body, with its audio content type,
-  such as `audio/webm` or `audio/mp4`. The bit rate and the byte limit
-  wait for dictation decision 3: 64 kbit/s and 5 MB for A, or about
-  20 kbit/s and the default 1 MB for C.
-- With A, the route joins the raw upload registry of
+  such as `audio/webm` or `audio/mp4`. It asks `MediaRecorder` for
+  64 kbit/s, and the route reads at most 5 MB, by dictation decision 3 A.
+- The route joins the raw upload registry of
   `worker/http/raw-upload-routes.ts`, so the gate, the body limit, and the
   dispatch read the same entry. That registry accepts only
   `application/octet-stream` and answers `attachment_too_large`, so the
   entry gets its own content types and its own errors. The Worker entry
   adds the CORS headers of the Mac app to the new errors too.
+- By dictation decision 4 D, each member runs one transcription at a
+  time. A D1 table `transcription_leases` holds one row for each member
+  with a running transcription: the user ID, a random token, and an
+  expiry 90 seconds after the start. The route claims the row before it
+  reads the body, and deletes its own row at the end, also after a
+  failure. A row past its expiry counts as free, so a crashed request
+  blocks the member for 90 seconds at most. That makes the limit "about
+  one", as Cal asked. Reason: the rate limit binding counts apart in each
+  location, and a new Durable Object class costs more than one table.
+- A request while another runs gets HTTP 429 with
+  `transcription_in_progress`, and no model call. The page keeps the
+  recording and shows "Another dictation is still being turned into
+  text", with Try again. One tab never sends two at once, because Dictate
+  is off while its transcription runs.
+- The table holds at most one row for each member, and the route deletes
+  each row when it ends. So it needs no cleanup job. The new table does
+  not change what the previous Worker reads, as
+  [Keep the previous Worker working](../migrations/README.md#keep-the-previous-worker-working)
+  says.
 - The answer is `{ "text": string }`. The errors are
   `recording_too_large` (413), `recording_type_unsupported` (415),
   `transcription_unavailable` (503) when the binding or the model variable
@@ -390,8 +419,10 @@ Depends on: none
 Draw Dictate in the chat composer and in the New workspace composer, on a
 computer and on a phone, with each state of the design calls.
 
-- [ ] Add a Dictate button part to the composer mockup parts in
-      `docs/mockups/src/components/`, after a check of `@firna/ui`.
+- [ ] Add a Dictate button part beside the shared composer parts in
+      `src/ui/components/chat/`, after a check of `@firna/ui` and
+      `src/ui/`, as the [UI README](../src/ui/README.md) says. The app
+      uses it too, so it lives in `src/ui/`.
 - [ ] Add the page `app/composer/dictate`, with these screens on both
       sizes:
   - [ ] The bar with Dictate before Send, with an empty draft and with
@@ -404,8 +435,8 @@ computer and on a phone, with each state of the design calls.
         a failed transcription with Try again, and no speech heard.
 - [ ] Draw Dictate in the New workspace composer and in the New workspace
       dialog.
-- [ ] Waits for dictation decision 4. With B or C, draw the notice of a
-      member over the limit.
+- [ ] Draw the notice of a member whose other dictation still runs, by
+      dictation decision 4 D, with Try again.
 - [ ] Add the user flow `user-flows/dictate-a-message`: Dictate, the
       recording, the transcription, then the text in the field.
 - [ ] Update `docs/mockups/catalogue.md` for the new page and the flow.
@@ -428,10 +459,11 @@ of the Mac app, and the new byte limit.
 - [ ] `docs/protocol/desktop-commands.md`: allow audio capture for the main
       frame on the desktop origin, by dictation decision 2 B. Keep every
       other permission denied.
-- [ ] `docs/protocol/access-and-security.md`: with dictation decision 3 A,
-      name the 5 MB limit of the transcription route. With C, no change.
-- [ ] Waits for dictation decision 4: state the limit that it chooses in
-      `docs/protocol/dictation.md`.
+- [ ] `docs/protocol/access-and-security.md`: name the 5 MB limit of the
+      transcription route, by dictation decision 3 A.
+- [ ] `docs/protocol/dictation.md`: state the limit of one transcription
+      at a time for each member, by dictation decision 4 D, with the
+      reason and the rejected options.
 - [ ] `docs/deployment/models.md`: add a section on
       `CONDUCTIVE_TRANSCRIPTION_MODEL`, as for the title model.
 - [ ] Check the Workers AI terms of Cloudflare on the retention of model
@@ -464,21 +496,20 @@ development backend.
       that a member approves. Send a WebM Opus clip from Chrome and an MP4
       AAC clip from Safari, each of about five minutes. Save the results
       under `.context/voice-dictation/`.
-  - Also send each clip at about 20 kbit/s, and compare the text with the
-    64 kbit/s clip, for dictation decision 3.
   - When the model refuses a format, stop and add a decision to this plan.
     16 kHz WAV needs about 10 MB for five minutes, which breaks both
     limits of dictation decision 3.
   - When the model refuses a clip for its size, stop and add a decision.
     A lower bit rate or option B of dictation decision 3 can fix it.
 - [ ] Add `src/shared/transcriptions.ts`.
-- [ ] Waits for dictation decision 3. With A, add the transcription kind
-      to the raw upload registry, with its byte limit, its audio content
-      types, and its errors. Make the gate, the entry budget, the
-      dispatch, and the CORS headers of the Worker entry accept it. With
-      C, the route keeps the default limit.
-- [ ] Waits for dictation decision 4. Add the limit that it chooses, with
-      its protocol rule and its test.
+- [ ] Add the transcription kind to the raw upload registry, with its
+      5 MB limit, its audio content types, and its errors. Make the gate,
+      the entry budget, the dispatch, and the CORS headers of the Worker
+      entry accept it.
+- [ ] Add the migration of `transcription_leases` under `migrations/`, as
+      [the migrations README](../migrations/README.md) says. Claim the row
+      before the body read, and delete it at the end, by dictation
+      decision 4 D.
 - [ ] Add `worker/chat/transcription-model.ts`, with the model call behind
       a dependency, as `titleModelBinding` does.
 - [ ] Add the route in `worker/app-api/transcriptions.ts`, and register it
@@ -488,7 +519,9 @@ development backend.
 - [ ] Add Worker tests: a recording gives text, a member of another org
       gets 404, a suspended org refuses, an oversize body gets 413, a
       wrong content type gets 415, a missing model gets 503, a failed or
-      late model call gets 502, and no log line holds the text.
+      late model call gets 502, a second request while one runs gets 429,
+      an expired row counts as free, the row goes after a failure, and no
+      log line holds the text.
 - [ ] Add the route to the development backend in `src/app/dev/`, with a
       fixed sentence and an option that fails the first try. Add its test.
 
@@ -528,7 +561,7 @@ Build Dictate in the chat composer and in both New workspace composers.
       caret, or at the end, as a paste of plain text does, in one step of
       undo. Long text never becomes an attached file. Add its DOM test.
 - [ ] Add the recorder hook in `src/chat/dictation/`: microphone access,
-      `MediaRecorder` at the bit rate of dictation decision 3, the time,
+      `MediaRecorder` at 64 kbit/s, the time,
       the cap, the stop at the byte limit, discard, and the release of the
       microphone at each end and at unmount.
 - [ ] Add the client call, with the errors of the route.
@@ -539,7 +572,7 @@ Build Dictate in the chat composer and in both New workspace composers.
       while a recording or a transcription runs.
 - [ ] Add DOM tests with a fake `MediaRecorder`: record and insert, Escape
       and × discard, the cap stops and sends, Send waits, Try again, a
-      denied microphone, no speech, the limit of dictation decision 4,
+      denied microphone, no speech, another dictation that still runs,
       and no button without `MediaRecorder`. Run each new asynchronous test 10 times.
 - [ ] Smoke-test with `npm run dev` in Chrome with a fake microphone, on a
       computer and at phone size. Test system dictation in the field by
