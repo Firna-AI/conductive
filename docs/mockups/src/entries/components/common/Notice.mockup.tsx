@@ -15,7 +15,6 @@ export const notice = defineComponent({
   title: 'Notice',
   description:
     'A short message in a box with a full border and a tinted fill: an icon, a title, an optional body, and an optional action. A danger notice has a rose border and fill. A notice of work that runs shows a spinner in place of its icon. Its own page shows a neutral notice with a title.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

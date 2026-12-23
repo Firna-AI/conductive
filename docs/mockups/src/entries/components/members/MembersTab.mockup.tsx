@@ -15,7 +15,6 @@ export const membersTab = defineComponent({
   title: 'Members tab',
   description:
     'The Members tab of the org settings: an invite by email for an admin, then each member with their role. Admins manage the members and who owns each workspace. A member who is not an admin sees the members and their roles, without the invite and without actions. Its own page shows the tab of Acme for an admin.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

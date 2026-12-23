@@ -9,7 +9,6 @@ export const connectCodexChatGpt = defineScreen({
   title: 'Connect Codex with a ChatGPT plan',
   description:
     'The user chose ChatGPT plan in the switch of the Codex form. The form has no field. Its words say that Codex runs on the ChatGPT plan of the user after a sign-in. They say to turn on device code sign-in in the security settings of ChatGPT first, or to ask an admin of ChatGPT, who turns it on for a Business or Enterprise plan. Device code sign-in works with each ChatGPT plan, also Plus and Pro, once that setting is on. They quote no label, so they stay true when OpenAI renames the setting. The link Open ChatGPT settings follows them, and opens chatgpt.com/settings/security in a new tab. Get a code leads to app/account/connect-codex/chatgpt/code.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountAgents, form: 'codex-token' },
   render: (props, context) => (

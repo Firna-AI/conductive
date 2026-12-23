@@ -6,7 +6,6 @@ export const agents = defineScreen({
   title: 'Agents',
   description:
     'The Agents tab of the account holds the Claude and Codex logins that every org uses. Each login shows its kind and Remove: a subscription token for Claude, and an API key for Codex. A login never goes back to the browser, so the row shows no key. Under each login, the switch "Let other members\' messages use this login" says whether the messages of other members can use it in the sessions of the user. The Claude subscription token starts off, because a Claude subscription is for one person. The Codex API key starts on, because the owner of an API key can let a team use it. The hint under each switch also says that agents in turns that the user starts can still use the login when another member\'s message asks. Under the Codex API key, it names images as the example, as app/account/agents/codex-not-shared shows with the switch off. The link of a missing login, such as the Connect notice of New workspace, opens this tab with the form of that agent, as app/account/connect-claude shows.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: accountAgents,
   render: (props, context) => (

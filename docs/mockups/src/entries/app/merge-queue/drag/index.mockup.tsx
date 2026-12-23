@@ -8,7 +8,6 @@ export const mergeQueueDrag = defineScreen({
   title: 'Drags',
   description:
     'Cal drags Checkout address autocomplete from place 3 to place 2 of acme/storefront. The row lifts under the pointer as in a section, a faint copy stays at place 3, and the drop line falls between Upgrade to Next.js 16 and Apple Pay button, where the line that joins the marks opens. On a phone a long press lifts the row. Every member sees one order. The drop line falls only inside the block of the row, because each block is the stack of one repository.',
-  relatedDocs: ['docs/protocol/merge-queue-in-the-app.md'],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

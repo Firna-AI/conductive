@@ -8,7 +8,6 @@ export const operatorUserReferral = defineScreen({
   title: 'Disable a referral code',
   description:
     'Disable code on the referral code of a user asks first. The question names the code, says that the people who used it keep their app access, and says that Disable is final.',
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'active', dialog: 'disable' },
   render: (props, context) => (

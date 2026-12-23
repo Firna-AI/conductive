@@ -17,7 +17,6 @@ export const changeList = defineComponent({
   title: 'Change list',
   description:
     'The files that the workspace branch changes against the default branch, under a summary of the whole change. Each row shows the folder and the name of the file, its lines, and the mark of its change. A file with a diff opens it as a tab, and the row of the open diff is marked. A right click opens the menu of a row at the pointer, and the row keeps the fill of a hover. A branch without changes shows an empty state. A list that leaves out files gives the totals of the whole change in its summary, with a notice under it. Its own page shows the changes of the branch.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

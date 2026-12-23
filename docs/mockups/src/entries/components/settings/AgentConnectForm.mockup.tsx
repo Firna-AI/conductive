@@ -14,7 +14,6 @@ export const agentConnectForm = defineComponent({
   title: 'Agent connect form',
   description:
     'The form that connects an agent, open under its row. Its switch chooses the kind of the login: a subscription token, an API key, or an own endpoint for Claude, and an API key, the ChatGPT plan, or an own endpoint for Codex. A secret has its field, with the hint that the app keeps it encrypted, and Connect. The ChatGPT plan has the steps of its sign-in. Cancel shows when the form can close. The form of an org login offers only an API key and an own endpoint, and asks for a key of the account of the org. A form that replaces a connected login says Replace, and a save that failed shows its cause in a notice over the buttons. Its own page shows the subscription token of Claude.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

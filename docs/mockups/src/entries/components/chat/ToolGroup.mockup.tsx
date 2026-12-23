@@ -84,7 +84,6 @@ export const callLine = defineComponent({
   title: 'Call line',
   description:
     'One tool call in an open list: the icon of its tool, its verb, its target, and its result. A running call shows a spinner, and a stopped or failed one says so. A call that runs a sub-agent has its progress line under it. When the runner left out output of the call, it gives its part. The row of the list spaces these parts, so its own page shows them without that space. Its own page shows an edit that finished.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -137,7 +136,6 @@ export const foldLine = defineComponent({
   title: 'Fold line',
   description:
     'The line of a fold: a chevron, the count of its tool calls and of its messages, such as "8 tool calls, 7 messages", the icons of the kinds of its tool calls, and the total output that the runner left out of them. It leaves out a zero count. Its own page shows the calls of the start of a turn.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -180,7 +178,6 @@ export const toolGroup = defineComponent({
   title: 'Tool group',
   description:
     'A run of tool calls as one line that folds them. While a turn runs, only its newest run shows its calls. Each other run shows them while one of its calls is not done. A folded run with a running call shows a spinner on its line. Its own page shows a closed run of the tests.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

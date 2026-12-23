@@ -8,7 +8,6 @@ export const operatorUserWaiting = defineScreen({
   title: 'Person who waits',
   description:
     'The page of a person on the waitlist. The notice says since when they wait, and that they see only the waitlist screen. The page has no app access, no referral code, and no orgs yet. Approve sits in the header beside Suspend user.',
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'waiting', dialog: 'none' },
   render: (props, context) => (

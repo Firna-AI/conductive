@@ -9,7 +9,6 @@ export const merge = defineScreen({
   title: 'Merge',
   description:
     'Cal pressed Squash and merge. The merge runs: the button shows a spinner and Merging until GitHub reports the result, and the bar keeps Ready to merge. The app merges with the GitHub token of Cal, so GitHub shows Cal as the merger and checks the rights of Cal and the rules of the branch. On a phone the same button stands at the top of the Checks tab.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', appAction: 'merging' },
   useCasePaths: ['user-flows/merge-and-continue'],

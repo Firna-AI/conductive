@@ -10,7 +10,6 @@ export const sheet = defineComponent({
   title: 'Sheet',
   description:
     'A sheet that rises from the bottom of a phone screen over a dimmed page, for a menu or a dialog that a phone opens in place of a desktop one: a handle, a title, and a body that scrolls. Its own page shows the sheet with an empty body.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

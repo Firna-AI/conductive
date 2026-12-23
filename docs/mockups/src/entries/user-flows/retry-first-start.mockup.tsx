@@ -4,7 +4,6 @@ export const retryFirstStart = defineUseCase({
   title: 'Try a failed first start again',
   description:
     'The first start of a new workspace fails. The workspace stays with its chat and its queue, and any member can add a message and try again.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/new-workspace/waiting',

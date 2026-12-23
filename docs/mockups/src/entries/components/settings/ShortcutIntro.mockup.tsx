@@ -9,7 +9,6 @@ export const shortcutIntro = defineComponent({
   title: 'Shortcut intro',
   description:
     'The lines above the groups of the Keyboard shortcuts tab: how to change a shortcut, the keys that the terminal keeps, and in a normal browser tab, where the dimmed keys work. Reset all follows them after a change, and the error of a failed Reset all stands under them. Its own page shows a normal Chrome tab on a Mac.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

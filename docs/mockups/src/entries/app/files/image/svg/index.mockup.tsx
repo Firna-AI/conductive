@@ -9,7 +9,6 @@ export const filesImageSvg = defineScreen({
   title: 'SVG drawing',
   description:
     'A press on checkout-flow.svg in All files opened it in the temporary tab, with its picture. The header has the switch between Preview and Source of a Markdown file, and the tab starts in Preview. The switch keeps the source, because members edit it. The drawing keeps its proportions and fits the width and the height of the tab, at its own size or smaller. The tab puts the bytes of the file in an image element, so the browser runs no script of the file and loads no other file. The zoom bar under it works as for each other picture, but the drawing stays smooth at each zoom, because it is not made of pixels. Copy gives the text of the file, because an SVG file is text. A press on a Markdown image of the file in an answer opens the same tab, as app/file-mentions/answers/svg shows. Its row in the list is marked.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

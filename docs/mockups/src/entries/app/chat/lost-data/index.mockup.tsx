@@ -9,7 +9,6 @@ export const lostData = defineScreen({
   title: 'Output left out',
   description:
     'A second turn ran the whole test suite, which printed more output than the runner keeps. The folded work of the turn says "1.2 MB of output left out", so the turn shows that it lacks output before anyone opens it. The runner writes no notice into the output, so the count is the only sign. The count names no limit, because the user cannot change it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

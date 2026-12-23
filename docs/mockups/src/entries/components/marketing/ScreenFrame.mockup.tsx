@@ -58,7 +58,6 @@ export const screenFrame = defineComponent({
   title: 'Screen frame',
   description:
     'A real screen of the app as a picture of the marketing pages: laid out at its own size, then scaled and cropped, in a large window, a quiet excerpt, or a phone. The page supplies the screen, so these pages show the frame without one.',
-  relatedDocs: ['docs/mockups/marketing-site.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -135,7 +134,6 @@ export const screenCapture = defineComponent({
   title: 'Screen capture',
   description:
     'The part of the screen of a marketing picture at its own size, without a frame, as the capture command saves it. The capture page supplies the screen, so this page shows the capture without one.',
-  relatedDocs: ['docs/mockups/marketing-site.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

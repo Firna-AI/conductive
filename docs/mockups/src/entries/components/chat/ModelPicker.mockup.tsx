@@ -24,7 +24,6 @@ export const modelPicker = defineComponent({
   title: 'Model picker',
   description:
     'One picker for the model and the effort of the next message, such as "Opus 5.5 High". The effort shows in a muted colour, and so does "Fast" after it while fast mode is on. Its menu lists the favourites of the viewer first, then All models, which opens the submenu of every model, then Effort, which shows the current effort and opens the submenu of the efforts, then Fast. With no favourite, the menu starts with All models. In a session with messages, a model or a favourite of the other agent opens a new session. A screen can supply an open menu in place of the model menu, such as nothing where the screen draws the menu above the page. A picker that follows another choice, such as the merge queue model, can show words such as "Same as default model" in place of the choice. Its own page shows the default choice.',
-  relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

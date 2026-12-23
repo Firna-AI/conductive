@@ -9,7 +9,6 @@ export const sessionChips = defineScreen({
   title: 'Session chips',
   description:
     'The second session of Checkout address autocomplete, Debounce the address lookups to 250 ms. Cal asked its agent to tell the first session and Saved carts what changed. The agent sent both messages, and its answer names both sessions. Each link to a session shows as a session chip: the list mark and the label of its workspace, the icon of a session tab, and the title of the session. The icon tells a session chip from a workspace chip, because a session can have the name of its workspace, as the one session of Saved carts does. A Markdown link to a session shows as the chip alone. A press on a chip opens the workspace of the session and shows the session. A link to a session that the chat does not find shows the chip of its workspace. The first session works on its message, so the workspace shows that it works. The variant shows pasted session links in the message box.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

@@ -21,7 +21,6 @@ export const workspaceMark = defineComponent({
   title: 'Workspace mark',
   description:
     'The list mark of a workspace in the list, the command palette, and the workspace chips: the GitHub state of its pull request in the tone of its pull request bar, a light that runs around the ring while the agent works, a message waits for the workspace to start, or the checks run, and a pulse while the agent needs input. Its own page shows a merged pull request of a stopped workspace, the mark of almost every list. A start that no message waits on shows the same still mark as a stopped workspace.',
-  relatedDocs: ['docs/mockups/design-marks.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

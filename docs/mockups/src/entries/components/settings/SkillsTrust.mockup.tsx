@@ -14,7 +14,6 @@ export const trustSwitch = defineComponent({
   title: 'Trust switch',
   description:
     'The switch "Trust this skills repository" of an admin, under the Repository field of the Skills section. Its hint says what the choice does, that running cloud computers keep their current trust until their next start or resume, and ends with How trust works, which opens the guide. It starts off for each new repository. Its own page shows it off.',
-  relatedDocs: ['docs/protocol/org-skills-trust.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -57,7 +56,6 @@ export const savedTrustHint = defineComponent({
   title: 'Saved trust hint',
   description:
     'What the saved trust choice of the skills repository does, under the read-only details that a member and everyone in a suspended org read, with the note on running cloud computers and How trust works. Its own page shows the hint of a repository that is not trusted.',
-  relatedDocs: ['docs/protocol/org-skills-trust.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

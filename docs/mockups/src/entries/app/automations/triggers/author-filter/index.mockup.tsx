@@ -9,7 +9,6 @@ export const authorFilter = defineScreen({
   title: 'Author filter',
   description:
     'The author filter of PR opened, open under its row. Cal added dependabot[bot] to an empty Author is, so the list added Members of Acme first, and the pull requests of the members still start runs. An account outside Acme, such as a bot, starts runs only when Author is names it. The app saves each account by its GitHub ID, because a login can change owner. Author is not is empty. PR pushed keeps its filter closed, under its summary. A phone opens the filter in a sheet.',
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, triggers: 'author-filter' },
   render: (props, context) => (

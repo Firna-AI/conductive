@@ -11,7 +11,6 @@ export const turnFileChip = defineComponent({
   title: 'Turn file chip',
   description:
     'A changed file of a finished turn: the icon of a file, its name, and the lines that it adds and removes. A file without line changes, such as a binary file, has no "+0". A file with a drawn diff opens it. Its own page shows the file whose diff the mockups draw.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

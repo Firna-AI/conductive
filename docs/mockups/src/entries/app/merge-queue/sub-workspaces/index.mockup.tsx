@@ -8,7 +8,6 @@ export const mergeQueueSubWorkspaces = defineScreen({
   title: 'Queued sub-workspaces',
   description:
     'Cal queued Checkout address autocomplete, the top of the deepest tree, and Places API client, a sub-workspace in the middle of that tree. Each shows once, as a flat row of the group, with no indent, and the line of the group joins the two. Address search API and Suggestion list move up a level and become top-level rows of Checkout. Rate limits and Rate limits: Load test show under Address search API, the nearest row above them that is not queued, one step less indented than before, as under an archived parent. The tree of Apple Pay button keeps its shape.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

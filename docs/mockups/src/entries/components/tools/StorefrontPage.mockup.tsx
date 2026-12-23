@@ -11,7 +11,6 @@ export const storefrontPage = defineComponent({
   title: 'Storefront page',
   description:
     'The checkout page of the shop of the user, as its dev server serves it: the address field with its suggestions, the city and the postcode, and Continue to payment. The Preview tool shows it in its frame. The compact page fits the browser window of the desktop stream. Its own page shows the page of a preview.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

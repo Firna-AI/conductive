@@ -11,7 +11,6 @@ export const sessionLoginLabel = defineComponent({
   title: 'Session login label',
   description:
     'The label in the bar of the composer, after the model picker, that names a login that a message spends when it is not the own login of the member: the login of another member, such as "Cal\'s login", or the org login, such as "Acme\'s login". It sits inside the box, so the box keeps its place and its height.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

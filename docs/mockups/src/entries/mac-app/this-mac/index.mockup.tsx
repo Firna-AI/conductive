@@ -6,7 +6,6 @@ export const thisMac = defineScreen({
   title: 'This Mac',
   description:
     'The This Mac tab of the account in the Mac app, after Stats: the name of the Mac, its state, and the commands that always run on it without asking, each with Remove, and the workspaces whose commands all run without asking, each with the time left or Until you stop, and Stop. A long command shows its first three lines, and its last line fades out, with Show all under it. Show all shows the whole command, and then Show less makes it short again. After a Remove, its result shows under the list. The Mac app keeps the sidebar of the org beside the account. Always allow covers the exact text of one command, so the list shows each command as it was allowed. The tab comes last, so the tabs that a browser also shows keep their places.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

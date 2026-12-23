@@ -4,7 +4,6 @@ export const linkAWorkspace = defineUseCase({
   title: 'Link a workspace',
   description:
     'The user points the agent of one workspace at another workspace of the org, with its link, which shows as a chip.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/workspace-links/copy-link',

@@ -41,7 +41,6 @@ export const diffView = defineComponent({
   title: 'Diff view',
   description:
     'A unified diff with the old and the new line numbers, a sign for each added and removed line, and syntax colours, under the header of each hunk. Its own page shows the two hunks of the change to AddressForm.tsx.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

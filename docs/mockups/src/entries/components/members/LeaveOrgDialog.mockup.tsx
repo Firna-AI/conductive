@@ -15,7 +15,6 @@ export const leaveOrgDialog = defineComponent({
   title: 'Leave org dialog',
   description:
     'The question before a person leaves a suspended org: they can no longer open the org or read its chats, and their workspaces stay in it. Leave org then opens Get started, because it was their last org. While the leave runs, the question stays open: a spinner leads Leave org, and Cancel is off. On a phone the dialog opens as a sheet. Its own page shows the leave of Priya.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

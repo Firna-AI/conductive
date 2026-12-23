@@ -7,7 +7,6 @@ export const serviceLog = defineScreen({
   title: 'The log of a service',
   description:
     'The scroll icon of web showed its log: a dialog on desktop and a sheet on a phone. Under the title, the state of web and its program. The end of its output shows as plain text, which wraps and scrolls. The cloud computer filters it, so the value of a secret shows as "[redacted]". The log holds more than one read gives, so a line says that earlier output is left out. One read gives at most 200 lines and 64 KiB. Every reader of the workspace can read the log. Reload reads the end again. Close shows the list.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, serviceView: 'log' },
   render: (props, context) => (

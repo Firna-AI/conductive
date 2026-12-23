@@ -10,7 +10,6 @@ export const terminalLinks = defineScreen({
   title: 'A link in the terminal',
   description:
     'The mouse pointer is on the local address of the dev server. The address shows an underline and the hint "⌘-click to open". On Windows and Linux the hint says "Ctrl+click to open". A plain click opens no link, because it starts a selection. A ⌘-click opens the Preview tool at port 3000, as a click on a detected server does. Any other web address opens in a new browser tab. A phone shows no underline and no hint, because it has no pointer. A tap on a link opens it there.',
-  relatedDocs: [],
   useCasePaths: ['user-flows/open-a-terminal-link'],
   propSchema: workspaceStateSchema,
   props: {

@@ -13,7 +13,6 @@ export const pendingCommand = defineComponent({
   title: 'Pending command',
   description:
     'The command that waits for approval, as a compact message that the chat pins just above the composer: the exact command, the Mac, the time limit, and Details, which opens the other facts. A longer time limit shows its reason without a click. A browser shows the state only, because only the Mac app can allow a command on the Mac. Its own page shows a command in a browser.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

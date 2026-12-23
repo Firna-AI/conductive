@@ -23,7 +23,6 @@ export const suspendedOrgNotice = defineComponent({
   title: 'Suspended org notice',
   description:
     'The notice at the top of a page of a suspended org, such as its list and its settings. It has the design of a refused start, and no action, because nothing that a member does ends the suspension. It gives the address for questions. Its own page shows the notice of Acme.',
-  relatedDocs: ['docs/mockups/catalogue-operator.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -40,7 +39,6 @@ export const suspendedOrgPanel = defineComponent({
   title: 'Suspended org panel',
   description:
     'The notice of a suspended org in the empty main area of a wide desktop list, in place of New workspace. Its own page shows the panel of Acme.',
-  relatedDocs: ['docs/mockups/catalogue-operator.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -60,7 +58,6 @@ export const suspendedOrgAbove = defineComponent({
   title: 'Suspended org above',
   description:
     'The notice of a suspended org above a page that has its own message, such as the page of a deleted org. The page keeps its words, and the notice adds the suspension and the address. The page supplies its message, so its own page shows the notice alone.',
-  relatedDocs: ['docs/mockups/catalogue-operator.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

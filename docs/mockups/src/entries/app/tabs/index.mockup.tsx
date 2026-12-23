@@ -9,7 +9,6 @@ export const tabs = defineScreen({
   title: 'Move tabs',
   description:
     'The user drags the useAddressAutocomplete.ts tab between the two sessions. The tab lifts under the pointer as a raised card, a faint copy stays where it was, and a line shows where it lands. The drag looks like the drag of a workspace row, so every drag in the app looks the same. The line takes no space, so no tab moves during the drag. Address autocomplete stays the shown tab. On a phone, a long press lifts Debounce lookups, and the line marks its place until the finger moves it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, tabRow: 'drag' },
   render: (props, context) => (

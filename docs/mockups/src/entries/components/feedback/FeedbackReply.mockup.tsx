@@ -13,7 +13,6 @@ export const replyLine = defineComponent({
   title: 'Reply line',
   description:
     'The line of the Feedback dialog that says where the team replies: the primary verified email of the GitHub account, or that no email can get a reply. While the read of the address runs, a spinner takes the place of its icon. A failed read has no line. Its own page shows the address of Cal.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -44,7 +43,6 @@ export const replyFailure = defineComponent({
   title: 'Reply failure',
   description:
     'The notice of a read of the reply address that failed, after the lines of the Feedback dialog and beside Send, which waits for the read: what failed, the message of the server, and Try again. It draws nothing while the read runs or after it worked.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

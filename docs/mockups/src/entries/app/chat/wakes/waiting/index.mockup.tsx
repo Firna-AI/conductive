@@ -9,10 +9,6 @@ export const chatWakesWaiting = defineScreen({
   title: 'Waiting for a watched turn',
   description:
     'Address autocomplete, the first session of Checkout address autocomplete, gave the debounce of the address lookups to a new session, and watched its turn. Its agent then ended its reply, so the session has no turn. A line of the app below the reply says that the session waits. It has a bell, "Waiting for a turn in", and the session chip of Debounce the address lookups to 250 ms. The chip shows the label and the state mark of its workspace. The tab of that session and the workspace show that it works. When the watched turn ends, the wake line takes the place of the line. The line is live state, not history, so it never folds, and a copy of the chat and the agent get no text for it. A press on the chip shows the watched session. On a phone the chip moves under the words whole.',
-  relatedDocs: [
-    'docs/protocol/session-watches.md',
-    'docs/protocol/chat-and-events.md',
-  ],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'wake-waiting', banner: 'none' },
   render: (props, context) => (

@@ -14,7 +14,7 @@
 - **Background:**
   - A rule under "Repository rules" in `AGENTS.md` says: "Prettier ignores Markdown and `plans/`, and no command checks the links in Markdown. Check each relative link of a changed Markdown file yourself."
   - Protocol pages move often. A split moves sections to new pages and leaves stub sections. A merge of `main` brings the splits of other branches.
-  - Code comments cite protocol pages by path, for example in `src/chat/components/WorkFold.tsx`, `src/shared/session-title.ts`, and `src/shell/workspace/tools/tool-address.ts`. Mockup entries name pages in `relatedDocs`.
+  - Code comments cite protocol pages by path, for example in `src/chat/components/WorkFold.tsx`, `src/shared/session-title.ts`, and `src/shell/workspace/tools/tool-address.ts`.
   - On 10 November 2026 a review found that `src/chat/components/WorkFold.tsx` cited `docs/protocol/messages-and-turns.md`. A branch had moved the citation to that page, which its own doc split made. A merge of `main` then deleted the page and kept the citation. The line merged without a conflict, so the merge did not show it. The fix restored the citation of `docs/protocol/chat-and-events.md`.
   - On the same day, the 295 Markdown files outside the top-level plan files held 2,073 relative links, and each one resolved. Five code files held a doc path, and each one resolved.
   - `docs/protocol/workspace-links.md` shows a Markdown link to a workspace inside inline code, with the target `<link>`. A simple link pattern reads it as a link to a missing file.

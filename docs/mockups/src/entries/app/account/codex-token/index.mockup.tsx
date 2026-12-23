@@ -6,7 +6,6 @@ export const accountCodexToken = defineScreen({
   title: 'Codex on a ChatGPT plan',
   description:
     'Codex is connected with a sign-in to the ChatGPT plan of the user, so its row says ChatGPT plan, and Claude keeps Subscription token. The switch under the Codex login starts off, as the switch of the Claude subscription token does. So a message of another member in a session of the user starts a new session on the login of that member. The switch starts off, because the terms of OpenAI forbid sharing an account. Its hint names images as the example of a use that the switch does not stop, as under an API key of Codex. The sign-in of app/account/connect-codex/chatgpt/code, or of app/account/codex-token/sign-in-again-code, leads here once the user enters the code. The app keeps the sign-in encrypted and renews it, so the row shows no expiry date.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountAgents, codexLogin: 'token' },
   render: (props, context) => (

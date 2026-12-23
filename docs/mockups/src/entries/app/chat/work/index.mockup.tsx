@@ -9,7 +9,6 @@ export const chatWork = defineScreen({
   title: 'Open work of a turn',
   description:
     'The user opened the folded work of the finished turn. It lists its steps in order, one line each: each tool call as in an open run of tool calls, and each message with its first words. The user opened the second message, so its line grows to the full text. A message shows one line until a click opens it, so the other steps stay close together. The tool calls show as call lines, not as folds inside the fold, so one click shows each call. The answer and the end of the turn stay under the work.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, fold: 'open-message', banner: 'checks-running' },
   render: (props, context) => (
@@ -35,10 +34,6 @@ export const chatWork = defineScreen({
       title: 'Tables in open work',
       description:
         'The work of a finished turn holds two messages with tables. The first message is closed: its line shows the cells of its table as text, with a dot between two cells, and an ellipsis cuts it. The user opened the second message, so its line shows its first words, and its table shows under the line. The table starts at the left edge of the text, because a table needs the width of the chat to read.',
-      relatedDocs: [
-        'docs/protocol/chat-markdown.md',
-        'docs/protocol/chat-tables.md',
-      ],
       props: { conversation: 'tables-in-work', fold: 'open-message' },
     },
   ],

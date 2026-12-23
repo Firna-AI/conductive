@@ -72,7 +72,6 @@ export const chatPane = defineComponent<typeof propSchema, typeof slots, Props>(
     title: 'Chat pane',
     description:
       'The chat transcript, with the composer or a sandbox bar under it. When a turn ends, the work before each of its answers folds into one line. While the sandbox starts, its steps show at the end of the transcript. Each watch of the session that waits shows its line below the last item. The commands that wait for approval on a Mac and the requests for secrets while their tool calls wait stay in view just above the composer. A request that outlived its tool call stays at its place, as a late request. An empty chat shows the content that the screen supplies. Its own page shows the finished turn of Checkout address autocomplete.',
-    relatedDocs: ['docs/mockups/design-chat.md'],
     propSchema,
     slots,
     props: { items: plainData(conversations.history), composer, viewer: 'cal' },

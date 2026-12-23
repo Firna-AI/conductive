@@ -4,7 +4,6 @@ export const explainChatText = defineUseCase({
   title: 'Explain chat text',
   description:
     'Cal explains one line of an answer. He reads the explanation in the popover by the line while the parent session stays shown, and then opens it in its tab.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/chat/explain/select',

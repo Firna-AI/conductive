@@ -11,7 +11,6 @@ export const checks = defineScreen({
   title: 'Checks and merge',
   description:
     'The pull request is open, and its checks still run. The bar offers no action of its own. Its number opens the pull request on GitHub.',
-  relatedDocs: [],
   movedFrom: 'app/banner/checks-running',
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'checks-running' },

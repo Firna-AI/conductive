@@ -10,7 +10,6 @@ export const searchField = defineComponent({
   title: 'Search field',
   description:
     'The search field at the top of a list that it narrows, such as the repositories of an org, the tabs of the operator, or the Keyboard shortcuts tab: a Firna input with a search icon, in the touch size on a phone. Its own page shows the field without a query.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

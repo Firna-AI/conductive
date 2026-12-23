@@ -13,7 +13,6 @@ export const sentFiles = defineComponent({
   title: 'Sent files',
   description:
     'The files of a sent message that its text does not show, under its bubble, at the right: the icon of the kind of each file, its name, and its size. A message from before files had a place in the text holds no mention of its files, so they all show here.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -17,7 +17,6 @@ export const signInSection = defineComponent({
   title: 'Sign-in section',
   description:
     'The person signed in with GitHub, at the top of the General tab of the account: the avatar, the GitHub login, and Sign out.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -32,7 +31,6 @@ export const gitHubSection = defineComponent({
   title: 'GitHub section',
   description:
     'The shared GitHub App on the General tab of the account: Connected with the accounts where it is installed and the count of their repositories, and Manage on GitHub. Before an install, it offers Install the GitHub App. Its own page shows the connected app.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -57,7 +55,6 @@ export const agentsSection = defineComponent({
   title: 'Agents section',
   description:
     'The agents that every org uses, Claude and Codex, on the Agents tab of the account: each connected login with its kind, Remove, and its share setting, or Connect. Under an agent, a line names each org whose org login serves the new sessions of the person. Its own page shows both agents connected.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

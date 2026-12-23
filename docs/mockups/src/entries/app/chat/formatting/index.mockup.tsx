@@ -5,13 +5,10 @@ import {
   workspaceStateSchema,
 } from '../../../../screens/workspaceState'
 
-const relatedDocs = ['docs/protocol/chat-markdown.md']
-
 export const chatFormatting = defineScreen({
   title: 'Quotes, rules, and emphasis in replies',
   description:
     'Cal asked what Priya asked for in her review of #482. The agent quotes each of her two comments, with a rule between the two parts of its answer. A quote has a thin line at its left and muted text, and the rule is a thin line across the reply, as in the Markdown preview of a file. The word "stops" shows in italics, and the option that Priya turned down shows with a line through it. The address of her test shows on two lines, where the agent wrote a line-break tag. The bold label "Next:" has weight 700, as bold text has in the file preview, and keeps the colour of the text around it. The variants show the work of a turn, the answer while the agent writes it, marks without a pair, and pictures.',
-  relatedDocs,
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'formatting' },
   render: (props, context) => (
@@ -44,7 +41,6 @@ export const chatFormatting = defineScreen({
       title: 'Pictures in replies',
       description:
         'The agent answers with three pictures. The picture of the guide of the places API is at a web address, so it shows its alt text as a link, and a press opens the picture in a new tab. No picture loads from a web address, because it would make the browser of each reader call a server that sandbox text chose. The copy of the diagram names a path that no file of the workspace has, so it shows its alt text only. The screenshot is a picture file of the workspace, so it shows as its picture, and a press opens the file, as app/file-mentions/answers shows.',
-      relatedDocs: [...relatedDocs, 'docs/protocol/chat-links.md'],
       props: { conversation: 'web-images' },
     },
   ],

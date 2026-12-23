@@ -9,7 +9,6 @@ export const waiting = defineScreen({
   title: 'Second message',
   description:
     'The sandbox of the new workspace still starts for the first time, and the workspace already has its title, Saved carts. The user sends a second message. It waits in the queue under the first one, and the start steps under both show the wait, so a queued message has no label of its own. The composer takes more messages from every member.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

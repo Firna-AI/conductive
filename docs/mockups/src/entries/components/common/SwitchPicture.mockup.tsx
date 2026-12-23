@@ -11,7 +11,6 @@ export const switchPicture = defineComponent({
   title: 'Switch picture',
   description:
     'A switch drawn as decoration, in the look of the switch of `@firna/ui`, such as at the end of Fast in the model menu. The row around it owns the `menuitemcheckbox` role. Its own page shows the switch on.',
-  relatedDocs: ['docs/mockups/README.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

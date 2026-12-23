@@ -6,7 +6,6 @@ export const macPalette = defineScreen({
   title: 'Command palette',
   description:
     'The command palette over a workspace in the Mac app. Each action and each setting with a shortcut ends with it, as small key chips: ⌘T for New session, ⌥⌘U for Go to Changes, and ⌘J for Go to Terminal. The Mac app gives the page every key, so a command with more than one shortcut shows its first. A command without a shortcut, and a workspace, show none. A workspace row shows no key, because Open workspace 1 to 9 follow the places in the list, and the palette orders the workspaces by their latest activity.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

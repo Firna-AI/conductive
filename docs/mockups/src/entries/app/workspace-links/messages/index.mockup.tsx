@@ -11,7 +11,6 @@ export const workspaceLinkMessages = defineScreen({
   title: 'Pasted link',
   description:
     'In Checkout address autocomplete, Cal pasted the link of Saved carts into the message box. The link became a chip in the text at once, between the words before and after it. The box keeps the plain link of each chip, so a draft that comes back shows the same chips. A chip is one unit of the text, so Backspace removes the whole chip. The list shows Saved carts at the top of General, where its agent works on the first message.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'workspace-link' },
   useCasePaths: flow,

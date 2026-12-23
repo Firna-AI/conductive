@@ -9,7 +9,6 @@ export const blocked = defineScreen({
   title: 'Blocked or closed',
   description:
     'The pull request has a merge conflict with main, so GitHub blocks the merge. The bar names the conflict, and Resolve conflicts asks the agent to merge main into the branch and resolve each conflict. Its number leads to the pull request on GitHub. The Checks tab keeps the checks of the last push. The bar shows each state that blocks a merge, so a member without write access on GitHub also sees it. A conflict, requested changes, and Blocked tint the bar amber, because they wait for someone to act.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'conflict' },
   render: (props, context) => (

@@ -8,7 +8,6 @@ import {
 export const operatorUserAccessEmailNotSent = defineScreen({
   title: 'Approval email not sent',
   description: `An operator approved @kenji-w, and the approval email never went. The Approval email row says “Not sent”, with the reason as a short line under it: “This GitHub account has no verified email.” The other final case reads “Not sent” with “${productName} stopped trying on 9 Nov.”, after 24 hours of tries. The row has no action, because the person keeps app access and sees it at their next visit. The question before this approval is app/operator/user/waiting/approve-no-email.`,
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'emailNotSent', dialog: 'none' },
   render: (props, context) => (

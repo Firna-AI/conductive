@@ -24,7 +24,6 @@ export const installStep = defineComponent({
   title: 'Install step',
   description:
     'The GitHub App step of Get started: Install the GitHub App while it is the next step, then Done with the account where the person installed it, and Install on another account. Its own page shows the step as the next one for Cal.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -53,7 +52,6 @@ export const orgStep = defineComponent({
   title: 'Org step',
   description:
     'The org step of Get started: Create org, which stays off until the GitHub App is installed. Once the org exists, the step shows its repositories and its first build, with Try again and the log after a failure. An org that the person joined shows in the same way, with its cloud computer. Its own page shows Create org as the next step.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -93,7 +91,6 @@ export const agentStep = defineComponent({
   title: 'Agent step',
   description:
     'The agent step of Get started: Connect Claude or Codex. A connected agent can come before the org. When the step is next, the form of Claude opens. A person without a login of their own, in an org whose org login serves an agent, needs none: the step says Ready, and a line under the agent names the org login. Its own page shows the step before the org exists.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

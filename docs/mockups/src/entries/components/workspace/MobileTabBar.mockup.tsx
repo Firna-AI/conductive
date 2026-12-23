@@ -17,7 +17,6 @@ export const mobileTabBar = defineComponent({
   title: 'Mobile tab bar',
   description:
     'The workspace tabs at the bottom of a phone: the chat, the files, and each tool that the app offers, each with its icon. The tab of the current view has a stronger icon. Its own page shows the chat.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

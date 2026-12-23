@@ -30,7 +30,6 @@ export const skillPage = defineComponent({
   title: 'Skill page',
   description:
     'A skill as a full page. The header shows the skill icon and the name of the skill in a quiet chip, then the agent of the skill, such as "Claude skill", and under them its description, muted, in at most three lines. The switch between Preview and Source ends the first line. Preview shows the Markdown body without the front matter, and Source shows the whole text with line numbers and its line count. A notice can take the place of the text. On a phone the page leads back to All files. Its own page shows the Preview of plans.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

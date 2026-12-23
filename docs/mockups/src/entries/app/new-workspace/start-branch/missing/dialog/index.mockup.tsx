@@ -9,7 +9,6 @@ export const branchMissingDialog = defineScreen({
   title: 'Missing branch in the dialog',
   description:
     'The create from the dialog was refused, because calummoore/checkout-autocomplete is no longer on GitHub. The control in the header still names the branch alone. The notice above the footer keeps the message and offers Start from main, as on the page. The dialog stays open. The phone view is the New workspace page in the same state, because a phone always opens the page.',
-  relatedDocs: [],
   propSchema: newWorkspaceDialogSchema,
   props: {
     ...emptyDialog,

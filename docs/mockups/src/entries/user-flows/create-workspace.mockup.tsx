@@ -4,7 +4,6 @@ export const createWorkspace = defineUseCase({
   title: 'Create a workspace',
   description:
     'The user starts a new task: a workspace with its own sandbox and branch, and an agent that starts on the first message.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell',

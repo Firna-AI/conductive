@@ -11,7 +11,6 @@ export const firstBuild = defineScreen({
   title: 'First build',
   description:
     'New workspace of Firna, the new org of the invite-link flow, while the first build of its cloud computer runs. Cal has typed the task of the first workspace. A notice over the composer says that the cloud computer is being prepared, with the time of the build, and that Cal can send when it is ready. Cloud computer settings leads Cal, an admin, to the build with its log, where Cal can set up the scripts and the env vars during the wait. Send is off, and the message stays in the composer. A workspace starts from the image of the org, so Send waits for the first good build, in place of a create that fails. After the first good image, a later build leaves that image in use, so the page of Acme shows no notice.',
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: { ...newWorkspaceForm, org: 'new', firstBuild: 'running' },
   useCasePaths: join,

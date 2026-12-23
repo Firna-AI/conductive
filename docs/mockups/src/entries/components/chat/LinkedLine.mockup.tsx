@@ -13,7 +13,6 @@ export const linkedLine = defineComponent({
   title: 'Linked line',
   description:
     'The first line of a linked session, which a message in another session opened because the login of its starter was not available: a link icon, the words, and the link to that session with its title, in the colour of a link. Its own page shows the line without its link.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

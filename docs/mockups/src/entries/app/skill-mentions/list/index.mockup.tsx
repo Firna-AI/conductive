@@ -9,7 +9,6 @@ export const skillMentionList = defineScreen({
   title: 'The list of skills',
   description:
     'Cal typed `/` with no query yet. The list shows every skill of the agent of the chosen model, in the order of their names, because a skill of the other agent does nothing in this message. A skill that both agents have shows once. The list scrolls, and it shows at most 100 rows. When no skill matches a query, the list closes, and Enter sends the text, because text such as `see /tmp` is common.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'skill-start' },
   render: (props, context) => (

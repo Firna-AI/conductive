@@ -9,7 +9,6 @@ export const attachmentsSent = defineScreen({
   title: 'Sent files',
   description:
     "The message went with its two files. Each file shows as a chip at its place in the text: the icon of its kind, its name, and its size in a muted colour. A press on the chip of the screenshot opens its copy in the cloud computer in the temporary tab. Nothing shows under the message, because the text shows both files. The text holds `@` and the copy path of each file at its place, so the agent reads each path where the member put the file. The turn runs, and the agent's first answer says what the screenshot shows.",
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'sent-files', composer: 'empty' },
   useCasePaths: ['user-flows/drop-a-file'],

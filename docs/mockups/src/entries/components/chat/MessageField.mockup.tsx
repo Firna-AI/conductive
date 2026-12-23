@@ -15,7 +15,6 @@ export const messageField = defineComponent({
   title: 'Message field',
   description:
     'The text field of a message box, named "Message". A draft with an attached file, a link to a workspace of the org, or a mention of a file or a folder shows it as a chip, in the field that holds chips. Any other draft shows in the plain text field. Both fields show at least their least lines, and they grow up to their most lines. Its own page shows the empty field.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

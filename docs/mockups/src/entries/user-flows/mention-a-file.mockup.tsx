@@ -4,7 +4,6 @@ export const mentionAFile = defineUseCase({
   title: 'Mention a file',
   description:
     'The user points the agent at a file and a folder of the workspace with `@`, and opens the file from the sent message.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/file-mentions',

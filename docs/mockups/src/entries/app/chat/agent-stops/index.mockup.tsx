@@ -9,10 +9,6 @@ export const chatAgentStops = defineScreen({
   title: 'Stopped by an agent',
   description:
     'In Checkout address autocomplete, the agent of the second session, Debounce the address lookups to 250 ms, stopped the turn of the first session, Address autocomplete, with a workspace tool. No member pressed Stop, so the line names no member. It says "Stopped from", then the session chip of the second session: the state mark and the label of the workspace, the icon of a session tab, and the title of the session. The words come before the chip, because the title of a session often reads as a command. The rest of the turn shows as after a Stop: the work before the last message of the agent folds into one line, and the call that the stop cut off shows as stopped. The second session still works, so the workspace and the mark of the chip show that it works. A press on the chip shows the second session. The composer is ready for the next message. On a phone the chip moves under the words whole. The variant shows a stop from a session of another workspace.',
-  relatedDocs: [
-    'docs/protocol/messages-and-attachments.md',
-    'docs/protocol/session-transcripts.md',
-  ],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'stopped-from', banner: 'none' },
   render: (props, context) => (

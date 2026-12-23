@@ -9,7 +9,6 @@ export const bannerMergeStack = defineScreen({
   title: 'Merge a GitHub stack',
   description:
     'Checkout address autocomplete is the top of a GitHub stack with two open pull requests below it. Merge stack (3) lands all three with the GitHub account and merge method of the member who clicks.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

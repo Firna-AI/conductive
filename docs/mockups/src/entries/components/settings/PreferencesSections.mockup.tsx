@@ -9,7 +9,6 @@ export const defaultsSection = defineComponent({
   title: 'Defaults section',
   description:
     'The New workspaces section of Preferences: the model, the effort, and the speed that new workspaces start with, and whether New workspace opens as the page or as a dialog on a computer. Each change saves at once. A failed save shows its error under the choice and keeps the saved choice. The open menu of the model picker lies above the page, at the picker, so the box of the page does not cut it. Its own page shows the page view.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

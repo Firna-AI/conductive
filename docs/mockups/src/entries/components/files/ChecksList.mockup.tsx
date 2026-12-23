@@ -12,7 +12,6 @@ export const checksList = defineComponent({
   title: 'Checks list',
   description:
     'The GitHub checks of the pull request, under its title and a summary with the review state: a mark, the name, and the time of each check, or a spinner while it runs. A branch without a pull request shows an empty state. Its own page shows two failed checks.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

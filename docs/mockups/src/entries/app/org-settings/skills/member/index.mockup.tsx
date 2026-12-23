@@ -9,7 +9,6 @@ export const orgSkillsMember = defineScreen({
   title: 'Seen by a member',
   description:
     'Priya, a member who is not an admin, sees the skills repository, acme/agent-skills, as text, with the rows "Rules file: global/AGENTS.md" and "Trust: Not trusted", the hint of that choice, and the 12 skills that the lookup found under it. The tab has no field, no switch, and no Save repository, because only an admin changes the skills repository.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'skills', viewer: 'member' },
   render: (props, context) => (

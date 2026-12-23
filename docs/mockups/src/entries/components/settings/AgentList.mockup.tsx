@@ -17,7 +17,6 @@ export const agentList = defineComponent({
   title: 'Agent list',
   description:
     'Claude and Codex, each with Connect, or Connected and the kind of its login. An own endpoint login shows its host and the lines of its model list under its row. Connect opens the form of the agent under its row. On the account, each login has Remove and its share setting. A login that the app can no longer use says Signed out, with its cause and Sign in again. Under an agent, a line names each org whose org login serves the new sessions of the person. Its own page shows both agents connected, as on the account.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

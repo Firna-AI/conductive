@@ -4,7 +4,6 @@ export const openASessionLink = defineUseCase({
   title: 'Open a session link',
   description:
     'The user follows the session chips of a message that an agent sent: a closed session opens the page of its workspace, and an open session shows in its workspace.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/workspace-links/sent-by/other-workspace',

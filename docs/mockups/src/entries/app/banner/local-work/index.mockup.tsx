@@ -9,7 +9,6 @@ export const localWork = defineScreen({
   title: 'Local work',
   description:
     'The pull request is ready to merge, but the sandbox has changed files that are not committed. Commit and push takes the place of Merge, so no merge leaves work behind in the sandbox. It asks the agent to commit the changes and push the branch. When the sandbox has only commits that are not pushed, the button says Push. A closed or merged pull request offers neither button.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', localWork: 'changes' },
   render: (props, context) => (

@@ -13,7 +13,6 @@ export const connectAgentNotice = defineComponent({
   title: 'Connect agent notice',
   description:
     'The notice over a composer when the agent of the chosen model is not connected, such as "Connect Claude to use Opus 5.5". Its action opens the Connect form of that agent in the account. The chat, the New workspace page, and the New workspace dialog show it. Its own page shows the notice for Claude.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

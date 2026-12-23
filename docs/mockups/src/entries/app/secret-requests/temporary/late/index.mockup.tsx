@@ -9,7 +9,6 @@ export const lateTemporary = defineScreen({
   title: 'Late temporary request',
   description:
     'Nobody answered MAPBOX_TOKEN in time, and the turn ended. The request stays at its place in the chat, and its line says that the agent stopped waiting and that Allow sends it a message. On a computer it keeps the value field and the choices, and Allow is off until a value is typed. On a phone it shows Deny and Give a value. The workspace keeps Needs input.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'secret-late-temporary' },
   render: (props, context) => (

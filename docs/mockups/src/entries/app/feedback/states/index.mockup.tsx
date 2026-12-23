@@ -9,7 +9,6 @@ export const feedbackStates = defineScreen({
   title: 'Dialog states',
   description:
     'The empty dialog, as it opens without a kept draft. The message box is empty and has the focus, and Send is off until the box has text, because the text is the only part that Cal must give. A close keeps the draft only in the memory of the tab, not in the storage of the browser.',
-  relatedDocs: [],
   propSchema: feedbackSchema,
   props: { ...feedbackDraft, draft: 'empty' },
   useCasePaths: ['user-flows/send-feedback'],

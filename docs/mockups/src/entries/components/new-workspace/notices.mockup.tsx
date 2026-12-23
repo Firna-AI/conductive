@@ -12,7 +12,6 @@ export const createFailedNotice = defineComponent({
   title: 'Create failed notice',
   description:
     'A create that failed, over the composer of the New workspace page or in the New workspace dialog. The message stays, and Try again sends it again. Its own page shows the notice of a message that can go.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -39,7 +38,6 @@ export const chooseRepositoriesButton = defineComponent({
   title: 'Choose repositories button',
   description:
     'Choose repositories, which opens the Repositories tab of the org settings, for an admin of an org that has chosen none.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -54,7 +52,6 @@ export const chooseRepositoriesNotice = defineComponent({
   title: 'Choose repositories notice',
   description:
     'The notice of the New workspace dialog in an org that has chosen no repositories yet, so no workspace can start. An admin gets Choose repositories. A member who is not an admin reads that an admin chooses them. Its own page shows the notice of an admin.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

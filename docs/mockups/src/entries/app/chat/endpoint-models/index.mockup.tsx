@@ -9,7 +9,6 @@ export const chatEndpointModels = defineScreen({
   title: 'Models on an own endpoint',
   description:
     "The pickers of Cal follow the model list of his own endpoint, as app/account/endpoint-models says. The Claude login of Cal runs on Cal's proxy, whose model list does not name Fable 5.1, as app/account/endpoint-models shows. In a session of Cal, Cal writes the next message, opens the picker, and opens All models. In All models, the Claude group shows Opus 5.5 and Sonnet 5.5, without Fable 5.1. The Codex group keeps both of its models, because the list names every Codex model of the app. The menu leaves out the favourite Fable 5.1 Low too, as app/model-favourites/endpoint shows. A phone shows All models in place of the menu. The picker keeps the models of the app, and it gets no models from the endpoint.",
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'picker-unlisted', allModels: 'open' },
   render: (props, context) => (

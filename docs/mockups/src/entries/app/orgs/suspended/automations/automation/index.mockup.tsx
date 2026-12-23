@@ -9,7 +9,6 @@ export const suspendedAutomation = defineScreen({
   title: 'Automation of a suspended org',
   description:
     "Cal's automation that reviews pull requests, after the operator suspended Acme. The notice of the org is at the top. The facts, the triggers, and the prompt show without fields, with the line of the secrets that the runs use, and the page has no Save, Run now, Delete, Turn off, or Add trigger. The notice says why, so the page does not say that only the owner can change it. No line names the logins of runs, and no hint warns about pull requests, because a suspended org starts no run. The runs show the stop of the suspension, and the run that waited in the queue shows as skipped, because Acme is suspended. A phone shows the Automation and Runs tabs, each under the notice.",
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, org: 'suspended', runs: 'suspended' },
   render: (props, context) => (

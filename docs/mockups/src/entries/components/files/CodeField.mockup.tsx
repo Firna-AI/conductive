@@ -26,7 +26,6 @@ export const codeField = defineComponent({
   title: 'Code field',
   description:
     'A field for code, such as a script of the cloud computer, with line numbers and the syntax colours of a file tab. It grows with its lines and shows at least three. Long lines wrap beside their number. Its own page shows the install script of Acme, and a variant shows the empty script of a new org.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: codeSchema,
   props: { label: 'Install software', name: 'script.sh', value: installScript },
   render: (props) => (
@@ -54,7 +53,6 @@ export const codeBlock = defineComponent({
   title: 'Code block',
   description:
     'Code to read in a tinted block, with the line numbers and the colours of a code field, such as a script that a member who is not an admin reads. Its own page shows the startup script of Acme.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: codeSchema,
   props: { label: 'Startup script', name: 'script.sh', value: startupScript },
   render: (props) => (

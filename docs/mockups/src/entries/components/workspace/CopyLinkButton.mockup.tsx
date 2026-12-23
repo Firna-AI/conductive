@@ -23,7 +23,6 @@ export const copyLinkButton = defineComponent({
   title: 'Copy link button',
   description:
     'The label of the workspace number, such as W-395, as a plain button that copies the web address of the workspace. After a press, a note under the button gives the result for a moment: Link copied, or a request to try again in the danger colour. Its own page shows the button of the desktop header.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

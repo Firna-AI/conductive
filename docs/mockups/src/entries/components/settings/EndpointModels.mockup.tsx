@@ -15,7 +15,6 @@ export const endpointModels = defineComponent({
   title: 'Endpoint models',
   description:
     'The models of the app that the model list of an own endpoint does not name, under the host of the login: the pickers of the owner hide them, or every picker on an org login, their IDs show as code to copy into the setup of the endpoint, and the time of the last read that worked. The Refresh of the login reads the list again, unless the warning of a failed read holds it. Its own page shows one model that the proxy of Cal leaves out.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

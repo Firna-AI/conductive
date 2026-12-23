@@ -8,7 +8,6 @@ export const subWorkspacesMenu = defineScreen({
   title: 'Menu of a nested row',
   description:
     'A right click on Places API client, a nested row, opens its menu at the pointer: Reassign to, Rename, Copy link, a line, then Archive. The menu has no Move to section, so the tree stays whole in one place. Each other action keeps the rules of its role. The row under the pointer keeps its hover, with Archive over its time. On a phone the menu opens as a sheet.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

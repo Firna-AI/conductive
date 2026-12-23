@@ -55,7 +55,6 @@ export const messageLine = defineComponent<typeof propSchema, [], Props>({
   title: 'Message line',
   description:
     'A message of the agent in an open fold: an icon and the first words of the message on one line, cut with an ellipsis. A click opens the line to the full text, with its paragraphs, headings, lists, and tables. The closed line shows a table and all that follows it as text. When the message opens, the table and the rest show under the line. Its own page shows the closed line of a plan with a table.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema,
   props: { message: plan, open: false },
   render: (props) => <MessageLine message={props.message} open={props.open} />,

@@ -12,7 +12,6 @@ export const screenshotRow = defineComponent({
   title: 'Screenshot row',
   description:
     'The screenshots of the feedback draft, above its text, as a row of chips with their names and their sizes. The icon of a chip turns into a × that removes it under a pointer or the keyboard focus. Where no pointer hovers, a × button of touch size ends each chip. Its own page shows the screenshot that Cal pasted.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

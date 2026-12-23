@@ -9,7 +9,6 @@ export const repositoryRemovedAutomation = defineScreen({
   title: 'Turned off when its repository was removed',
   description:
     "Cal's automation Test the refund tools, after an admin removed acme/admin-dashboard from the chosen repositories of Acme. The automation turned off, because no run can succeed in a repository that Acme no longer chooses. A notice names the repository and tells Cal to choose another one, then turn the automation on. The Repository field still shows acme/admin-dashboard until Cal picks another one, and the Runs list keeps the runs from before.",
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: {
     ...ownerAutomation,

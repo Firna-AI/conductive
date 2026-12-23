@@ -9,7 +9,6 @@ export const newWorkspaceDialogFirstBuild = defineScreen({
   title: 'First build',
   description:
     'Firna has no good image yet. The dialog keeps the written task and shows the first build above its footer, with Cloud computer settings for Cal, an admin. Create stays off until a build succeeds. The phone shows the same notice on the New workspace page.',
-  relatedDocs: [],
   propSchema: newWorkspaceDialogSchema,
   props: {
     ...emptyDialog,

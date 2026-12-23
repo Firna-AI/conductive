@@ -30,7 +30,6 @@ export const codeTokens = defineComponent({
   title: 'Code tokens',
   description:
     'One line of code in syntax colours: keywords, strings, comments, numbers, and types. The code view and the diff view draw each line with it. Its own page shows a line with each kind of token.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -55,7 +54,6 @@ export const codeView = defineComponent({
   title: 'Code view',
   description:
     'A code file with line numbers and syntax colours, as the tab of a code file shows it. With the path of the file, the colours are those of its language, such as HTML. A tab opened at a line target marks the lines of the range and shows the first of them in the middle of the view. Its own page shows the hook of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -15,7 +15,6 @@ export const imageView = defineComponent({
   title: 'Image view',
   description:
     'The picture of an image file in its tab, in the middle of the stage over the zoom bar. It keeps its proportions and fits: it shows at its own size, or smaller, so that it fits the stage. The wheel, a pinch, the zoom bar, and a double press zoom it, and a drag moves a zoomed picture. The tab supplies the drawing of the picture, so its own page shows the place of a picture without one.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

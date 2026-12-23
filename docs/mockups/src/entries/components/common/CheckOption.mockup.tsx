@@ -10,7 +10,6 @@ export const checkOption = defineComponent({
   title: 'Check option',
   description:
     'A checkbox with its label and a muted hint, for an option of a form or a question, such as an extra step of an action. The whole row takes the click, and on a phone it is 40 px high. Its own page shows a checked option with a hint.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

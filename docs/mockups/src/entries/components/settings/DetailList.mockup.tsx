@@ -45,7 +45,6 @@ export const detailList = defineComponent({
   title: 'Detail list',
   description:
     'Facts as rows of a term and its value, in a box with a full outline, such as the read-only name of an org or the details of a user for the operator. A value can show as code, or as the swatch and the name of the colour of an org. Its own page shows the name and the initials of Acme, as a member reads them.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

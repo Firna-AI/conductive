@@ -8,7 +8,6 @@ export const suspendedAutomations = defineScreen({
   title: 'Automations of a suspended org',
   description:
     'Cal, an admin of Acme, opens Automations after the operator suspended Acme. The notice of the org is at the top. A suspension takes away no access to read, so the Automations link stays in the sidebar and in the list of a phone. The automations show without New automation, and the last run of each shows the stop of the suspension.',
-  relatedDocs: [],
   propSchema: automationsSchema,
   props: { list: 'automations', org: 'suspended' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const reassign = defineScreen({
   title: 'Reassign a workspace',
   description:
     'The header names the owner of the workspace, Cal. An admin of the org opens the menu and picks another member to own it. The menu says that each session keeps its agent login. A new owner changes no login, and the cloud computer keeps running, unless a stop for a suspended owner has not finished. On a phone the owner is an avatar in the header, and the menu is a sheet.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'reassign' },
   render: (props, context) => (

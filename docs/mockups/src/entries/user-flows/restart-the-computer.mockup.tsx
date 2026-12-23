@@ -4,7 +4,6 @@ export const restartTheComputer = defineUseCase({
   title: 'Restart the cloud computer',
   description:
     'The user wants a fresh cloud computer, with no program from before. Every program ends, and the files stay.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/restart',

@@ -4,7 +4,6 @@ export const openSignUp = defineUseCase({
   title: 'Open sign-up',
   description:
     'While an operator has turned off the waitlist, a visitor of the home page signs up with GitHub and gets app access at once. Get started opens, with no waitlist.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'marketing/open-sign-up',

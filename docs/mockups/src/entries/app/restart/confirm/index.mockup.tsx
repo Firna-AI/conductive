@@ -11,7 +11,6 @@ export const restartConfirm = defineScreen({
   title: 'The question before Restart',
   description:
     'Restart in the menu of the header state always asks first, in a dialog on desktop and in a sheet on a phone, as the Stop of a service does. Restart ends the programs of every member, so it asks every time. The question "Restart the cloud computer?" says that it ends every program, service, and terminal command, and any agent turn, for everyone in this workspace, and that the files and the chat stay. Restart confirms in the danger tone and leads to the start. Cancel changes nothing. A restart is a main way out of a stuck turn, so the question does not refuse the restart while an agent works.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'restart-confirm' },
   useCasePaths: flow,

@@ -17,7 +17,6 @@ export const scriptSection = defineComponent({
   title: 'Script section',
   description:
     'A script of the org, such as the install script of its cloud computer, in a code field with Save script, which stays off until the script changes. A notice under the field can ask for a build. A member who is not an admin reads the script as text, without Save script. Its own page shows the install script of Acme.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

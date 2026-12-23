@@ -4,7 +4,6 @@ export const dropAFile = defineUseCase({
   title: 'Drop a file',
   description:
     'The user drops a screenshot into the message at the place where the text names it, sends it, and opens it again from the sent message.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/attachments/drop',

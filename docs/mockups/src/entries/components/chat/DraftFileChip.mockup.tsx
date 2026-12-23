@@ -40,7 +40,6 @@ export const draftFileChip = defineComponent({
   title: 'Draft file chip',
   description:
     'An attached file in the text of a message box: one unit of the text, with the size of a file chip. Its icon cell shows the kind of the file, the upload ring with the share that the browser measured, a spinner before the first measurement, or the failed mark. Then come the name and a muted label: the share, "Uploading", the size, or "Failed". A failed chip offers Try again. Its own page shows an uploaded screenshot.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -17,7 +17,6 @@ function capturePage(key: MarketingPictureKey) {
     path: capturePagePath(key),
     title: `${key.charAt(0).toUpperCase()}${key.slice(1)} picture`,
     description: `The part of the screen that the ${key} picture of the home page shows, at its own size and without a frame. Desktop: ${desktop.label}. Phone: ${mobile.label}. The capture command saves the part at the top left corner as the file of the picture, so it reads no markup of the screens.${shared ? ' Both layouts show the same part of the same screen, so the command saves one file from the mobile view.' : ''}`,
-    relatedDocs: [],
     tags: ['picture-capture'],
     props: {},
     render: (_props, context) => (

@@ -24,7 +24,6 @@ import {
   tabBrowsers,
 } from './shortcutRowSchemas'
 
-const docs = ['docs/mockups/design.md']
 const [shortcut = ['⌥', '⌘', '/']] = recordingKeys
 /** The start of the closed object schema of each part. */
 const closedObject = { type: 'object', additionalProperties: false } as const
@@ -35,7 +34,6 @@ export const rowMessage = defineComponent({
   title: 'Row message',
   description:
     'One line under the shortcuts of a row, with an icon: a note, a warning, or an error, such as a save that failed. A screen supplies the words, so its own page shows the icon of a note alone.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['tone'],
@@ -77,7 +75,6 @@ export const keyButton = defineComponent({
   title: 'Key button',
   description:
     'A shortcut of a row as a button that records new keys in its place when pressed. A key that a normal browser tab keeps is dimmed, and its spoken name says so. Its own page shows the shortcut of Keyboard shortcuts.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['shortcut', 'label'],
@@ -122,7 +119,6 @@ export const recorder = defineComponent({
   title: 'Recorder',
   description:
     'The field that waits for the keys of a row, or shows a shortcut that waits for Replace or Cancel. Its own page shows the field that waits.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     properties: { shortcut: shortcutSchema },
@@ -144,7 +140,6 @@ export const cancelButton = defineComponent({
   title: 'Cancel button',
   description:
     'Cancel at the end of a row that records or asks, which ends it and keeps the keys.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['to'],
@@ -160,7 +155,6 @@ export const removeButton = defineComponent({
   title: 'Remove button',
   description:
     'Remove beside Cancel while the recorder replaces a shortcut: it takes that shortcut off the command, and saves at once.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['shortcut', 'label'],
@@ -178,7 +172,6 @@ export const conflictActions = defineComponent({
   title: 'Conflict actions',
   description:
     'Replace and Cancel at the end of a row whose shortcut another command holds. Replace moves the shortcut to the row in one save, and Cancel keeps the keys of both commands.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['held', 'label'],
@@ -194,7 +187,6 @@ export const conflictLine = defineComponent({
   title: 'Conflict line',
   description:
     'The warning under a row that names the command that holds its shortcut, such as "Model picker uses ⌘/."',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['held'],
@@ -210,7 +202,6 @@ export const refusedLine = defineComponent({
   title: 'Refused line',
   description:
     'The note under a row whose recorder did not take a fixed shortcut: it names the fixed row of the shortcut, such as "Undo always uses ⌘Z.", or says that the shortcut is fixed. Its own page shows ⌘Z.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['refused'],
@@ -237,7 +228,6 @@ export const rowLayout = defineComponent({
   title: 'Row layout',
   description:
     'The line of a row of the Keyboard shortcuts tab: the label, a note or Reset, the shortcuts, and the control at the end, then a message under them. A row supplies all but the label, so its own page shows the label alone.',
-  relatedDocs: docs,
   propSchema: {
     ...closedObject,
     required: ['label'],

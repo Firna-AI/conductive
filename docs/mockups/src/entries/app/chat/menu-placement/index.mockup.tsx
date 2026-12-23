@@ -15,7 +15,6 @@ export const chatMenuPlacement = defineScreen({
   title: 'Menu placement',
   description:
     'Four commands wait in the region above the composer. The region scrolls, and it fades where it cuts a request. The model menu is open, with the favourites first, as app/model-favourites gives. It shows whole above its picker, over the region and the chat, from the start of the picker. Every menu beside its button opens on one surface above every box of the page, so no box that clips or scrolls cuts it. On a phone the menu opens in the same place.',
-  relatedDocs: [],
   propSchema: schema,
   props: { menu: 'model' },
   render: (props, context) => (

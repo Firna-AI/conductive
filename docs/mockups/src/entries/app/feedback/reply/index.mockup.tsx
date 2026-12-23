@@ -9,7 +9,6 @@ export const feedbackReply = defineScreen({
   title: 'Reply address',
   description:
     'Cal opens the dialog again, and the kept draft shows at once. The app reads the reply address at each open. While it loads, a spinner leads the reply line, "Loading the reply address". Cal can still write, add or remove screenshots, and Cancel. Send waits until the read is ready, so Cal always sees where the team replies before the send. The reply line keeps its place, so nothing moves when the address arrives.',
-  relatedDocs: [],
   propSchema: feedbackSchema,
   props: { ...feedbackDraft, reply: 'loading' },
   render: (props, context) => (

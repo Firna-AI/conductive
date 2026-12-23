@@ -14,7 +14,6 @@ export const logoTile = defineComponent({
   title: 'Logo tile',
   description:
     'The tile of the app icon, where the logo stands alone, such as at the top of the org rail. It scales the master in `docs/brand/`. Its own page shows the tile of the rail, 24 px.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -31,7 +30,6 @@ export const macAppIcon = defineComponent({
   title: 'Mac app icon',
   description:
     'The macOS app icon of the Mac app, with its canvas and shadow, as in a notification of macOS. Its own page shows the icon of a notification, 40 px.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -51,7 +49,6 @@ export const lockup = defineComponent({
   title: 'Lockup',
   description:
     'The lockup: the tile and the name of the product, with dark text in the light scheme and light text in the dark. It is the name of the product for assistive technology. Its own page shows it at the height of the lockup token.',
-  relatedDocs: ['docs/mockups/marketing-site.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

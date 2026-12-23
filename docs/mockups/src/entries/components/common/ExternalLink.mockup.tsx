@@ -10,7 +10,6 @@ export const externalLink = defineComponent({
   title: 'External link',
   description:
     'A link that opens a page outside the app in a new tab, with a small arrow out of a box after its words. In a picture of a screen it is not a link. Its own page shows Manage access, which opens the GitHub App.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -26,7 +26,6 @@ export const queueLine = defineComponent({
   title: 'Queue line',
   description:
     'The line of a queued workspace under the pull request bar, and at the top of the Checks tab of a phone: its place, then what its step does, what the queue waits for, or the pull request below it. An entry that cannot merge keeps the same line, with no tint, and a merge that GitHub refused leads to the pull request on GitHub. Remove from queue ends the line for a member with write access. Its own page shows place 3 of 3, on #479.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

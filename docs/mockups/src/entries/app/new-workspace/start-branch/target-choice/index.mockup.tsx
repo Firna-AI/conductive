@@ -9,7 +9,6 @@ export const branchTarget = defineScreen({
   title: 'Target choice',
   description:
     'Cal picked calummoore/checkout-autocomplete, the branch of Checkout address autocomplete, whose pull request #482 waits for its merge, and opened the control again. The dropdown has two parts. Start from checks calummoore/checkout-autocomplete. Target, under a hairline, has two rows: calummoore/checkout-autocomplete, which is checked, and main. A member who stacks on a branch, or works on a long-lived branch such as develop, targets the picked branch. A member who branches off a branch can still target main. The picked branch is checked first, so a member who forgets the choice gets a pull request with only the new work. The line under them says that the pull request then holds only the new work. A press on a row of Target closes the dropdown on that target. The words never say fork, because on GitHub a fork is a copy of the repository. When the dropdown runs out of room, as in the frame of the catalogue, the list of branches scrolls, and the Target part stays in view. A phone shows the same two parts in the sheet. The variants show Target main, and the closed control on each target.',
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: { ...newWorkspaceForm, branch: 'picked', branchMenu: 'open' },
   render: (props, context) => (

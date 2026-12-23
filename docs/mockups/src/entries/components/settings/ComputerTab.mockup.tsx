@@ -21,7 +21,6 @@ export const computerTab = defineComponent({
   title: 'Computer tab',
   description:
     'The Cloud computer tab of the org settings: its intro, the builds of the cloud computer, the install script and the startup script, and the env vars. A member who is not an admin, and everyone in a suspended org, reads them without edit fields and actions. While a repository change waits for a build, its notice shows under the intro. Its own page shows the tab of Acme for an admin. The skills repository has its own Skills tab.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

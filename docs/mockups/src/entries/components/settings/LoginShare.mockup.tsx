@@ -15,7 +15,6 @@ export const loginShare = defineComponent({
   title: 'Login share',
   description:
     "The share setting under the row of a connected login: whether the messages of other members in the sessions of its owner run on it. The hint under the label says what the current value does. Its second sentence says that agents in turns that the owner starts can still use the login when another member's message asks. Under an OpenAI API key or a ChatGPT sign-in of Codex, that sentence names images as the example. While a change saves, the switch is off. After a change that the app did not save, the cause shows, and the switch shows the saved value again. Its own page shows a shared Claude API key.",
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -4,7 +4,6 @@ export const openATerminalLink = defineUseCase({
   title: 'Open a terminal link',
   description:
     'The user starts the dev server in the terminal, then opens its local address from the output in the Preview tool.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/tools/terminal-links',

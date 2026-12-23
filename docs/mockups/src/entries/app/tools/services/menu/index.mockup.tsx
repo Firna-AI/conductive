@@ -9,7 +9,6 @@ export const serviceMenu = defineScreen({
   title: 'The menu of a service',
   description:
     'The menu button of web opened its menu: Restart, then Stop in the danger colour. Restart comes first, because it is the common repair of a dev server. On desktop the menu opens below its button, and the row keeps the fill of a hover. A phone shows the menu as a sheet with the name of the service. Restart runs at once. Stop asks first. Stop is off while a service does not run. Every member who can use Restart in the header can use Restart and Stop here, also on a service that another member started.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, serviceView: 'menu' },
   useCasePaths: flows,

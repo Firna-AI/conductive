@@ -9,7 +9,6 @@ export const previewExpanded = defineScreen({
   title: 'Expanded preview',
   description:
     'A press on Expand in the bar of the Preview tab of port 3000 showed its page in a large window over the whole app, the rail and the sidebar too, on the dim layer of a dialog. The header of the window names the page with the label of its tab, and holds Reload, Open, and Close. Close, Escape, and a press on the dim layer close the window, and the focus goes back to Expand. The page stays in its tab, as the member left it in the window: the app does not load it again, so its scroll, its address, and its sign-in stay. While the window shows, the keys of the app do nothing, and Tab moves only between the header and the page. Escape works while the focus is in the header. A key in the page goes to the page. A phone shows the page from edge to edge already, so it has no Expand, and its Preview page shows here.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

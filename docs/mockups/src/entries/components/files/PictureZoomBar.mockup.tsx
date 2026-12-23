@@ -11,7 +11,6 @@ export const pictureZoomBar = defineComponent({
   title: 'Picture zoom bar',
   description:
     'The bar under the picture of an image file: Zoom out, the zoom as a percentage of the own size of the picture, Zoom in, Fit, and Expand. Zoom out and Fit are off while the picture fits. Zoom in is off at the largest zoom, eight times the own size. Expand shows only in the tab on desktop. The expanded window has the bar without Expand, as app/files/image/expanded shows.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

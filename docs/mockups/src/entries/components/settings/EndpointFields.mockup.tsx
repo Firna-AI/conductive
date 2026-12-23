@@ -12,7 +12,6 @@ export const endpointFields = defineComponent({
   title: 'Endpoint fields',
   description:
     'The fields of an own endpoint login in the Connect form: what the endpoint must serve, with the models that the picker offers, its address, and its key. The hint of the address names the exact address of the requests, and a refusal of the address takes its place. Its own page shows the empty fields of Claude.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

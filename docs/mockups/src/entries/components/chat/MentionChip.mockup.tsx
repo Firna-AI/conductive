@@ -43,7 +43,6 @@ export const mentionChip = defineComponent({
   title: 'Mention chip',
   description:
     'The chip of a file or a folder of the tree in a text: a mention, or inline code of an answer whose whole text is a path. A line target adds `:42` or `:42-50` to its name and to its title, and a press opens the file at the lines. A press on a file opens its tab, when the mockups draw it. Its own page shows a mention of the hook of the branch.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -113,7 +112,6 @@ export const fileLinkText = defineComponent({
   title: 'File link text',
   description:
     'A Markdown link or image of an answer to a file of the tree: a normal link with its label, which opens the file as its chip does, when the mockups draw that page. Its title is the path. Its own page shows a link to the hook of the branch.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

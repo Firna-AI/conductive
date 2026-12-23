@@ -20,7 +20,6 @@ export const draftText = defineComponent({
   title: 'Draft text',
   description:
     'The draft of a message box as plain text, with each attached file, each link to a workspace of the org or to one of its sessions, and each mention of a file or a folder, and each skill as a chip. A chip is one unit of the text, which the caret steps over and Backspace removes whole. Each chip starts with the cell of its icon, which a pointer turns into a × that removes it. A press on the name of a skill chip opens the skill. Its own page shows a draft with two attached files.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

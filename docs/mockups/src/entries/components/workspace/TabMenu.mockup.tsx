@@ -9,7 +9,6 @@ export const tabMenuSheet = defineComponent({
   title: 'Tab menu sheet',
   description:
     'The menu of a tab on a phone: a sheet with the title of the tab, which a long press that ends without a move opens. A session tab leads with Rename session and its copy items, and a read-only workspace leaves out each item that changes the workspace. Its own page shows the menu of the first session.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

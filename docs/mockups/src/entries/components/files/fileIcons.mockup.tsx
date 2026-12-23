@@ -11,7 +11,6 @@ export const entryIcon = defineComponent({
   title: 'Entry icon',
   description:
     'The icon of an entry of the file tree, as All files, the list of `@`, and the file chips draw it: a folder, open or closed, a Markdown file, a code file, or another file. A file is code when the code view gives it syntax colours. Its own page shows a code file.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

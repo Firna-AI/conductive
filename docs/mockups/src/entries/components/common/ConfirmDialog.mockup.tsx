@@ -12,7 +12,6 @@ export const dialogText = defineComponent({
   title: 'Dialog text',
   description:
     'A paragraph of a dialog, such as what an action stops. Its page shows a paragraph with its text.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -58,7 +57,6 @@ export const confirmDialog = defineComponent({
   title: 'Confirm dialog',
   description:
     'The dialog of the app, drawn open: a question that the user confirms before an action, or a short form. Desktop shows a dialog over the dimmed app, and a phone shows a sheet. The actions come last, with the confirming action at the end. Its own page shows the dialog without text or actions.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

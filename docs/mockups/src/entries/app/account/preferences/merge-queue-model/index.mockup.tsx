@@ -9,7 +9,6 @@ export const preferencesMergeQueueModel = defineScreen({
   title: 'Merge queue model',
   description:
     'The Preferences tab after Cal picked Sonnet 5.5 Medium as his merge queue model. Model and effort in the Merge queue section, after New workspaces, shows the saved model, effort, and speed, as the picker of new workspaces does. The section line says "How the merge queue rebases the pull requests that you add." The helper line under the picker says that each rebase of the merge queue on a pull request that Cal added starts a new session with this model, and that Same as default model uses the model of new workspaces. The session spends the login of the member who queued the pull request, so that member chooses its model. The picker is the model picker of every composer, so the model, the effort, the favourites, and Fast work as they do everywhere else. Each change saves at once. Its saved states show the menu with "Same as default model" first, the menu while the picker follows the default model, and a failed save.',
-  relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: accountSchema,
   props: {
     ...accountGeneral,

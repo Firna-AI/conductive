@@ -25,7 +25,6 @@ export const workspaceChip = defineComponent({
   title: 'Workspace chip',
   description:
     'A workspace in a line of text: a small rounded pill with the list mark of the workspace, its label in a muted colour, and its current name. A narrow line cuts the name short. The name is bold while the workspace has output that the reader has not read. Screen readers also hear the GitHub state and the state of the workspace. In a sent message a press opens the workspace. In a message box the chip has the cell of its mark, which a pointer turns into a × that removes it. Its own page shows a workspace whose agent works.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

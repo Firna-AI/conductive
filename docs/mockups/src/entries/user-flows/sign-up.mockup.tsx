@@ -4,7 +4,6 @@ export const signUp = defineUseCase({
   title: 'Sign up',
   description:
     'A visitor of the home page signs up with GitHub and joins the waitlist. The account waits for app access until an operator approves it, or an invite code or an org invitation lets the person in.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'marketing',

@@ -9,7 +9,6 @@ export const bannerMergeQueueAdd = defineScreen({
   title: 'Add to merge queue',
   description:
     'Checkout address autocomplete is ready to merge, and the queue of acme/storefront holds two layers in the sidebar. The bar offers Squash and merge, then Add to merge queue in the outline tone, in the form of Archive after a merge. The right column is narrower than 540 px, so Add to merge queue shows only its icon, with its name as a tooltip, and the state keeps its words. Add puts the workspace at the top of the stack, at place 3. On a phone both buttons stand at the top of the Checks tab, with their words. The button shows only to a member with write access, and only when the pull request, or the bottom of its member stack, targets the default branch. Add on a draft first marks it ready for review as the member who adds.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', queue: 'open' },
   render: (props, context) => (

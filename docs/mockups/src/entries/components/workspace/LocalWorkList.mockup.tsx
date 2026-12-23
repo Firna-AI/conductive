@@ -8,7 +8,6 @@ export const localWorkList = defineComponent({
   title: 'Local work list',
   description:
     'The local work that the question of Continue lists: each changed file that is not committed, and the commits that no remote branch holds, on every local branch, and the rows that a caller adds after them, such as a pull request. The app and the mockups share it. Its own page shows two changed files and one commit.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

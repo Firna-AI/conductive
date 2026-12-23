@@ -15,7 +15,6 @@ export const secretSwitch = defineComponent({
   title: 'Secret switch',
   description:
     'The Secret mark of an env var as a switch with its visible label, which an admin switches in the row of the variable. Its spoken name names the variable, so the visible word is hidden from assistive technology. Its own page shows a secret variable.',
-  relatedDocs: ['docs/mockups/README.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -58,7 +57,6 @@ export const secretMark = defineComponent({
   title: 'Secret mark',
   description:
     'The Secret mark of an env var as a word with a lock, for a member who may not change it. A variable that is not secret leaves the place empty, so the values of the rows stay in line. Its own page shows a secret variable.',
-  relatedDocs: ['docs/mockups/README.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -83,7 +81,6 @@ export const valueDots = defineComponent({
   title: 'Value dots',
   description:
     'Dots in the place of the value of an env var, which no screen shows. Assistive technology hears "Value set".',
-  relatedDocs: ['docs/mockups/README.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

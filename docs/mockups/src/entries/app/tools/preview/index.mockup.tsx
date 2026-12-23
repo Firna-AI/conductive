@@ -9,7 +9,6 @@ export const portPreview = defineScreen({
   title: 'Port preview',
   description:
     'Port 3000 of the sandbox in its Preview tab of the centre row, after the sessions and the files. The page shows in a centre tab, because a frame in the tools panel is too small to use. Port 6006 has its own Preview tab beside it. Each tab shows the globe icon and the label of its port. A bar over the page holds Reload, which loads the page again, and Open, which shows the same preview in a new tab, where the previewed app can keep its cookies. The spoken name of Open is "Open in new tab". Only a Preview tab has this bar. The Preview tool in the tools panel has no bar on desktop. It lists each port, also the ports that have a tab, and the row of port 3000 is the current one. A click on a port shows its tab, or opens a new one. Nothing in the tool ends a preview, and nothing shows the time left. A preview stays open until the cloud computer stops, 24 hours pass, or an agent closes it. The app then opens a new one when its tab shows again, with no notice. A phone has no Preview tab in its row, so its Preview page keeps the page in a frame, with the tabs of the open previews, "+", Reload, and Open. Each tab there shows the port and the name of its server, cut to 10 characters, such as "storybook…". The tooltip and the spoken name of a tab give the port, the full name, and the folder. The Preview tabs behind a session, and after a Close, are at app/tools/preview-tab.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

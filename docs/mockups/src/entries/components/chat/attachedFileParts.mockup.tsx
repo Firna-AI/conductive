@@ -13,7 +13,6 @@ export const kindIcon = defineComponent({
   title: 'Kind icon',
   description:
     'The icon of the kind of an attached file: a picture for an image, which also goes to the model as an image, or a page for another file. Its own page shows the icon of an image.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -48,7 +47,6 @@ export const attachedName = defineComponent({
   title: 'Attached name',
   description:
     'The name of an attached file in its chip. The end of a long name gives way first. Screen readers hear "Attached file" before it.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

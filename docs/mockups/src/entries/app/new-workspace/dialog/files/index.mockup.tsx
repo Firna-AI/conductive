@@ -9,7 +9,6 @@ export const newWorkspaceDialogFiles = defineScreen({
   title: 'Uploading files',
   description:
     'The task is written, and the user attached a sketch and some notes, each as a chip at its place in the task. The sketch uploads, and its ring and "35%" show the share that the browser sent. The notes wait for their turn, with the spinner and "Uploading". Create is off until both are uploaded. The removal of a chip takes its file off the message.',
-  relatedDocs: [],
   propSchema: newWorkspaceDialogSchema,
   props: { ...emptyDialog, draft: 'message', files: 'uploading' },
   render: (props, context) => (

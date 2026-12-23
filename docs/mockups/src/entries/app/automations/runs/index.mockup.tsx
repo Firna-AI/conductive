@@ -11,7 +11,6 @@ export const runs = defineScreen({
   title: 'Runs',
   description:
     'The newest 50 runs of the automation that reviews pull requests: queued, starting, working, needs input, done and unread, ready, stopped, and archived, then older runs. Each run shows its trigger, its pull request, its time, and its state. A run takes the state of its workspace, with the same mark as the header of that workspace. A run with a workspace opens it from its row. Older runs exist, so Show older runs ends the list. The list holds only the newest 50 runs, so each read every 10 seconds stays small. A phone shows the runs on the Runs tab.',
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, tab: 'runs' },
   render: (props, context) => (

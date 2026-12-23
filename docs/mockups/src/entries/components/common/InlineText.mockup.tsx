@@ -9,7 +9,6 @@ export const inlineText = defineComponent({
   title: 'Inline text',
   description:
     'Text with each part in backticks as inline code, as the file preview and the dialogs show it. Its own page shows a sentence with an invite code.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

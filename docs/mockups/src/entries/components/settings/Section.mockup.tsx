@@ -17,7 +17,6 @@ export const sectionText = defineComponent({
   title: 'Section text',
   description:
     'A line of body text in a settings section, such as the message of a failed build, or a muted note under a list. A status line says what a change of the section did, so a screen reader reads it out when it shows. A screen supplies the text, so its own page shows an empty line.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -66,7 +65,6 @@ export const section = defineComponent({
   title: 'Section',
   description:
     'A titled card of settings, in the account, the org settings, Get started, and the operator section: its title with an optional state beside it and an optional action at the end of the title row, such as Edit, a description, its content, and its actions at the bottom. A screen supplies the state, the action, the content, and the actions, so its own page shows the title alone.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

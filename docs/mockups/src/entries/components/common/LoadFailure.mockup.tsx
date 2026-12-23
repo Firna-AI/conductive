@@ -13,7 +13,6 @@ export const loadFailure = defineComponent({
   title: 'Load failure',
   description:
     'Data that did not load, as the lists of the app show it: what failed, the message of the server, and Try again, which loads it again. When the server answered but a service behind it did not, such as GitHub, the message of that service takes the place of the message of the server. Its own page shows Try again without a screen to open.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

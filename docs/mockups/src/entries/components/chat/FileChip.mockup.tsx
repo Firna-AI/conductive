@@ -24,7 +24,6 @@ export const fileChip = defineComponent({
   title: 'File chip',
   description:
     'A file or a folder of the workspace in a line of text: a small rounded pill with the icon and the name of the entry, as All files draws them. Its title is the whole path. Screen readers hear "File" or "Folder" before the name. In a sent message a press opens the file. In a message box the chip has the cell of its icon, which a pointer turns into a × that removes it. A path with a line target shows the lines after the name. Its own page shows the chip of a file.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

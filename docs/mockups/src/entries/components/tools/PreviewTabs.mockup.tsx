@@ -31,7 +31,6 @@ export const previewTabs = defineComponent({
   title: 'Preview tabs',
   description:
     'The tabs of the open previews of the Preview tool. Each tab is a link to its preview, with the port and the cut name of its server, and its Close button beside its label. The tooltip gives the whole name and the folder. A row that clips its tabs fades at its end. Its own page shows two open previews.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

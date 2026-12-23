@@ -12,7 +12,6 @@ export const signedOutStatus = defineComponent({
   title: 'Signed out status',
   description:
     'Signed out, in rose, in the row of a connected login that the app can no longer use, in place of Connected.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -30,7 +29,6 @@ export const loginNotUsable = defineComponent({
   title: 'Login not usable',
   description:
     'The cause under the row of a login that the app can no longer use, such as a ChatGPT sign-in that OpenAI did not renew, then Sign in again, which opens the form of its sign-in and lines up with Remove. Its own page shows the expired ChatGPT access of Codex.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

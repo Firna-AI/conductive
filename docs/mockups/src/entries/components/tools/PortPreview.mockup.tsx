@@ -19,7 +19,6 @@ export const previewTool = defineComponent({
   title: 'Preview tool',
   description:
     'The Preview tool. On a phone it shows the tabs of the open previews with +, and a preview in its frame with Reload and a link to a new tab. On desktop each port has its own Preview tab in the centre row, so the tool lists each port, and the row of the shown tab is the current one. With no preview open, the form lists the servers that the runner detects, or says that it reports none. After a failed repair of the list, the form keeps its last list under a notice. Its own page shows open previews.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

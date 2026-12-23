@@ -15,7 +15,6 @@ export const turnEnd = defineComponent({
   title: 'Turn end',
   description:
     'The end of a finished turn: how long it ran, and the files that it changed. When the cloud computer could not read the changed files, plain text takes the place of the chips. A cause other than the end of the reply, such as the time limit of background work, has its line above the row. A fast turn at standard speed has its note beside the time, and its files under it. Its own page shows the turn of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

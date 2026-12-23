@@ -9,7 +9,6 @@ export const generalForMember = defineScreen({
   title: 'Seen by a member',
   description:
     'Priya, a member who is not an admin, opens the General tab. It shows the name, the initials, and the colour of Acme without fields, swatches, or Save, and says that only an admin can change it. Delete org is not there.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, viewer: 'member' },
   render: (props, context) => (

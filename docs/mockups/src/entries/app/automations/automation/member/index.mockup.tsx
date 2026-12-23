@@ -9,7 +9,6 @@ export const memberAutomation = defineScreen({
   title: 'Seen by a member',
   description:
     "Priya, a member who is not an admin, reads Cal's automation: its facts, its triggers, its prompt with the model, and its runs, without fields and without actions. One line says that only Cal can change it, because each run acts as Cal on GitHub and takes his agent login. Under the prompt, a read-only line says that runs can use FIGMA_TOKEN and VERCEL_TOKEN with no question, and the prompt has no Capabilities icon. The automation has pull request triggers, so the hint follows it: text in a pull request, such as a comment, can steer the agent to use these secrets.",
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, viewer: 'member' },
   render: (props, context) => (

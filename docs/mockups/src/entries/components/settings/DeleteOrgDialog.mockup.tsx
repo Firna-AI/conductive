@@ -12,7 +12,6 @@ export const deleteOrgDialog = defineComponent({
   title: 'Delete org dialog',
   description:
     'The question before Delete org: what happens at once, the date when everything is deleted, and where an admin restores the org. An admin confirms by typing the name of the org, then Delete org. On a phone the dialog opens as a sheet.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

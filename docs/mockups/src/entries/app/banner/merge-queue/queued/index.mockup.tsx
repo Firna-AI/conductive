@@ -9,7 +9,6 @@ export const bannerMergeQueueQueued = defineScreen({
   title: 'Bottom layer and a restack conflict',
   description:
     'Checkout address autocomplete is the bottom layer of the queue, place 1 of 3. It targets main, so the line says "Place 1 of 3 in the merge queue. It builds on main." Its checks run, so the bar has no main action. The variants follow a restack that meets a conflict: the one turn of the queue in its own new session, Restack #482, the wait for a member after that turn, and Resolve conflicts.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'checks-running', queue: 'bottom' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const orgSkillsTrust = defineScreen({
   title: 'Trusted repository',
   description:
     'Cal trusted acme/agent-skills and saved. The switch "Trust this skills repository" under the Repository and Rules file fields is on. Its hint says that Claude can run automatic commands from the skills of this repository, including future updates, with the access of the workspace, and that running cloud computers keep their current trust until their next start or resume. "How trust works" opens the guide in a new tab. Save repository is off. Save repository keeps its name, because the trust choice is part of the repository.',
-  relatedDocs: [],
   movedFrom: 'app/org-settings/cloud-computer/skills/trust',
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'skills', skillsTrust: 'trusted' },

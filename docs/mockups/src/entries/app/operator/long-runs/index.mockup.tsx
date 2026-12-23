@@ -8,7 +8,6 @@ export const operatorLongRuns = defineScreen({
   title: 'Long runs',
   description:
     'The Overview at a quiet moment, when 3 workspaces run, so Long runs lists all of them, longest first, because the list has no minimum time. The newest started 41 seconds ago, and its cloud computer does not exist yet. Its row shows a dash in place of the cloud computer ID, without Copy, and its run length gives seconds. The counts of the page match the list: 3 running workspaces, and 2 builds.',
-  relatedDocs: [],
   propSchema: operatorSchema,
   props: { numbers: 'ready', runs: 'few', signUps: 'open', waitlist: 'on' },
   render: (props, context) => (

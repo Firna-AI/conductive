@@ -10,7 +10,6 @@ export const githubMark = defineComponent({
   title: 'GitHub mark',
   description:
     'The GitHub mark, for actions that go to GitHub, such as sign-in. It takes the colour of the text around it. Its own page shows it at 16 px.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

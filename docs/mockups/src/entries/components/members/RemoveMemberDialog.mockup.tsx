@@ -13,7 +13,6 @@ export const removeMemberDialog = defineComponent({
   title: 'Remove member dialog',
   description:
     "The question before an admin removes a member from the org: the member can no longer open the org, and the member's workspaces move to the admin, so no workspace is left without an owner. On a phone the dialog opens as a sheet. Its own page shows the removal of Priya.",
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

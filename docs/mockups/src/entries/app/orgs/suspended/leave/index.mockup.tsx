@@ -10,7 +10,6 @@ export const suspendedOrgLeave = defineScreen({
   title: 'Leave a suspended org',
   description:
     "Priya, a member who is not an admin, opens the General tab of Acme after the operator suspended it. The notice of the org is at the top. The name and the initials are read-only, and Leave org is the one action. It says that Priya can no longer open Acme, and that Priya's workspaces stay in it. Acme is the only org of Priya, so the rail shows only Acme. A member can still leave a suspended org, but Cal is the only admin of Acme, so his General tab, in app/orgs/suspended/settings, offers no Leave org.",
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, viewer: 'member', org: 'suspended' },
   render: (props, context) => (

@@ -24,7 +24,6 @@ export const feedbackDialog = defineComponent({
   title: 'Feedback dialog',
   description:
     'The Feedback dialog, drawn open: a wide dialog on desktop, and a sheet on a phone. The message box has the focus, with the screenshots of the draft above its text and Add screenshots under it. Two lines say what the message also carries and where the team replies. A notice under the box names a file that the dialog did not add, or a send that failed. Send waits for text and for the reply address. Its own page shows a message with a screenshot.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

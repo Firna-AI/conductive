@@ -9,7 +9,6 @@ export const branchDialog = defineScreen({
   title: 'Dialog',
   description:
     'The New workspace dialog, with the branch control in the header, directly right of the repository picker, in the look and at the size of that picker. It shows main until Cal picks another branch, as on the page. The page and the dialog share the branch and the target with the rest of the draft. No line follows the header, because the target of a picked branch lives in the dropdown of the control. The phone view is the New workspace page in the same state, because a phone always opens the page. The variants show the open dropdown on main, the picked branch, the dropdown with its Target part, and the picked branch that targets main. app/new-workspace/start-branch/missing/dialog shows the refusal of a missing branch in the dialog.',
-  relatedDocs: [],
   propSchema: newWorkspaceDialogSchema,
   props: { ...emptyDialog, draft: 'message' },
   render: (props, context) => (

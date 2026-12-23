@@ -12,7 +12,6 @@ export const toolsPanel = defineComponent({
   title: 'Tools panel',
   description:
     'The desktop panel of the tools in the right column, with a tab for each tool that the app offers: Terminal and Preview. The screen supplies the tool, so its own page shows the tabs with Terminal open over an empty body.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

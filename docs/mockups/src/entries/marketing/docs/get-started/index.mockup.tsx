@@ -10,7 +10,6 @@ export const getStartedGuide = defineScreen({
   title: 'Get started guide',
   description:
     'A guide of the docs, Get started, at /docs/get-started. The menu marks it as the current page, and its contents link each heading. Get access, after Sign in, names the ways in from the waitlist: an invite code, an org invitation, and an approval. The body has ordered and unordered lists, two guide actions, a table, and two code blocks, one with lines that are wider than a phone. The foot links back to Overview and on to Agent logins. The guide shows every part of the layout of the docs, so the site can build each guide from Markdown with one layout. A long line of code scrolls inside its block, and a table wraps its words, so the page never scrolls sideways on a phone.',
-  relatedDocs: [],
   address: `${productDomain}/docs/get-started`,
   propSchema: docsSchema,
   props: docsGuide,

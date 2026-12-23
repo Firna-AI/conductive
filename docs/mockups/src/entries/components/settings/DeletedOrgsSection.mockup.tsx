@@ -11,7 +11,6 @@ export const deletedOrgsSection = defineComponent({
   title: 'Deleted orgs section',
   description:
     'The Deleted orgs section of the mockups with Acme Labs, on the Account page and in Get started: Restore, an org that the operator suspended, or a restore that failed. With no deleted org, the section hides. Restore leads to the page without the section, because the org is back in the rail. Its own page shows Acme Labs with Restore.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

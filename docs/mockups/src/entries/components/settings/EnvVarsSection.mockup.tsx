@@ -10,7 +10,6 @@ export const envVarsSection = defineComponent({
   title: 'Env vars section',
   description:
     'The environment variables of the workspaces of an org. Values are write-only: each row shows that a value is set, and an admin replaces it. An admin switches the Secret mark of each variable, and a member reads it as a word. Add variable opens a form with the mark on. Its own page shows the variables of Acme as an admin sees them.',
-  relatedDocs: ['docs/mockups/README.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

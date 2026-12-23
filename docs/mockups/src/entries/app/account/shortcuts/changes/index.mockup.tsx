@@ -10,7 +10,6 @@ export const browserShortcutsChanges = defineScreen({
   title: 'Changes',
   description:
     'After a few changes, in a normal Chrome tab on a Mac: ⇧⌘P opens the palette, Replace gave ⌘/ to Keyboard shortcuts, and Model picker has no shortcut. Replace also took ⇧⌘P from Create PR, which keeps ⌥⇧⌘P. Each changed row shows Reset, and Reset all follows the lines at the top. On a phone, Reset stays beside the label. The account holds the changes, so a change in the Mac app also shows in each browser on a Mac, and the other way round.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountShortcuts, shortcuts: 'edited' },
   render: (props, context) => (

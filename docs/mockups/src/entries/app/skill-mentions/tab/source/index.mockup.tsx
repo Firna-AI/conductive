@@ -9,7 +9,6 @@ export const skillTabSource = defineScreen({
   title: 'Source',
   description:
     'The switch shows Source. The whole SKILL.md of plans shows with line numbers: the front matter with the name and the description, then the Markdown body. Preview shows no front matter, so only Source shows settings such as the tools that the skill allows. The text has no syntax colours, as the source of a Markdown file has none. The header gives the line count before the switch. On a phone the line count hides, as on the page of a file.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

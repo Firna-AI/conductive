@@ -13,7 +13,6 @@ export const archivedToast = defineComponent({
   title: 'Archived toast',
   description:
     'The toast just after Archive, over the open workspace or over the list: it names the workspace and offers Restore, which does what Restore on the archived bar and on the row does. Its own page shows the toast of Saved carts.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

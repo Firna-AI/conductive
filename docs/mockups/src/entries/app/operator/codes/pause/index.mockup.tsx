@@ -23,7 +23,6 @@ export const operatorCodesPause = defineScreen({
   title: 'Pause sign-ups',
   description:
     'Pause sign-ups asks first. The question says that invite codes, referral codes, and org invitations let nobody in until sign-ups resume, and that each code keeps its uses. It also says that new people wait, also while the waitlist is off, and that Approve still works, because an approval is one deliberate act of an operator. The waitlist is on here, as the Sign-ups box behind the question says.',
-  relatedDocs: [],
   propSchema: pauseSchema,
   props: { tab: 'codes', dialog: 'pause', signUps: 'open', waitlist: 'on' },
   render: (props, context) => {

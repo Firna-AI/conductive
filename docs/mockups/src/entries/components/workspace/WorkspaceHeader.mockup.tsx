@@ -23,7 +23,6 @@ export const workspaceHeader = defineComponent({
   title: 'Workspace header',
   description:
     'The name, number, repository, owner, and state of the open workspace. The name is a button that opens the workspace menu of the list below it, and Rename in that menu puts the field in place of the name. The label of the number follows the name and copies the link of the workspace. The repository opens the menu that moves the workspace to another repository. For an admin of the org, the owner opens the menu that reassigns the workspace. On desktop the header ends with the toggle that hides the right column. On a phone, Back leads the header, and the label of the number leads the line under the name. A run workspace also links to its automation and its pull request. While the software of the cloud computer runs, the state opens a menu with Restart, for every member of an org that is not suspended. Its own page shows Checkout address autocomplete for an admin.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

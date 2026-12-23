@@ -9,7 +9,6 @@ export const repositories = defineScreen({
   title: 'Repositories',
   description:
     'The repositories that the org bundles into its cloud computer. The tab lists only the chosen repositories, in the order of the org, with Edit, because the whole list of a GitHub account is long and hides the chosen ones. The first one, acme/storefront, shows Default: new workspaces and automations start in it. Each row of an admin has a drag handle and a row menu. Done starts a build of the computer when the edit added a repository, not at each add, because an admin can add many repositories in one edit. An added repository goes to the end of the order. A removed one leaves at the next build. The order page shows a move, and Remove in the row menu, which asks first.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'repositories' },
   render: (props, context) => (

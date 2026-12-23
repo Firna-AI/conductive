@@ -4,7 +4,6 @@ export const openARemovedWorkspace = defineUseCase({
   title: 'Open a removed workspace',
   description:
     'The user opens a workspace that left the list after its 14 days, through the chip of its link in a chat.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/workspace-links',

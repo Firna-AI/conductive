@@ -4,7 +4,6 @@ export const sendFeedback = defineUseCase({
   title: 'Send feedback',
   description:
     'The user tells the team about a bug from the command palette, with a screenshot.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/command-palette',

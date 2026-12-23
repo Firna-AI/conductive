@@ -9,7 +9,6 @@ export const members = defineScreen({
   title: 'Members',
   description:
     'The members of Acme: an invite by email, then each member with their role and the workspaces that they own, and an open invite with its email. An admin changes a role, removes a member, and cancels an invite. A person joins with a GitHub account that has the invited email verified, because a GitHub login can be renamed and taken by another account. The app sets no member limit, because the product is free for now.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'members' },
   render: (props, context) => (

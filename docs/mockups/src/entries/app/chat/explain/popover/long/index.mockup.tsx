@@ -9,7 +9,6 @@ export const explainLong = defineScreen({
   title: 'A long answer',
   description:
     'The agent wrote a longer answer, with a list and a test file. On a computer the popover keeps its highest height, and its chat scrolls inside it. So it covers no more of the parent chat. The quote and the buttons stay at its top, and the follow-up field stays at its foot. The turn has ended, so the chat shows the top of the answer, and the member reads it from its start. On a phone the sheet keeps half the height of the screen, and its chat scrolls inside it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

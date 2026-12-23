@@ -10,7 +10,6 @@ export const fileMentionList = defineScreen({
   title: 'The list of files',
   description:
     'Cal typed `@` with no query yet. The list shows every file and folder of the branch: folders first, then files, each in the order of their names. A folder at the top of the branch shows no folder after its name. The list scrolls, and it shows at most 100 rows, so a longer query narrows a large tree. The limit keeps a large tree from slowing the message box. An entry whose name hides a secret value stays out of the list, because the message would hold its real path.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'mention-start' },
   render: (props, context) => (

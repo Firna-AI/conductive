@@ -13,7 +13,6 @@ export const mergeQueueSection = defineComponent({
   title: 'Merge queue section',
   description:
     'The Merge queue section of Preferences, after New workspaces: Model and effort, the model of each session that the merge queue starts to rebase a pull request that the member added, with a helper line under the picker. The picker reads "Same as default model" until the member picks a model. Each change saves at once. The open menu of the picker lies above the page, at the picker, so the box of the page does not cut it. Its own page shows "Same as default model".',
-  relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -9,7 +9,6 @@ export const deleteAutomation = defineScreen({
   title: 'Delete an automation',
   description:
     'Cal pressed Delete on his automation that reviews pull requests. A question asks first, because a deleted automation cannot come back. Its triggers and prompt are deleted, and its run workspaces stay, because they are normal workspaces. Cancel keeps the automation, and Delete automation deletes it and opens the Automations list. A phone asks in a sheet, after Delete automation at the end of the form.',
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, dialog: 'delete' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const maskedPaths = defineScreen({
   title: 'Secret values in file paths',
   description:
     'Two paths of the branch hold the value of an org env var that an admin marked as secret: the file name scripts/seed-[redacted].sql and the folder tests/fixtures/[redacted]. Each list, tab, and page shows "[redacted]" in place of the value. The diff of the seed script is open: its tab, its header, and its row in Changes hide the value. Only the labels hide the value. The app keeps the real path, so each file still opens, and two paths that differ only in the value stay apart.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

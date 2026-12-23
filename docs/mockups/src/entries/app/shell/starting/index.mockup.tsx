@@ -9,7 +9,6 @@ export const sandboxStarting = defineScreen({
   title: 'Sandbox starting',
   description:
     'Opening a stopped workspace resumes its sandbox. The chat history shows at once, with the steps of the resume at its end. The card shows no time limit: a start that passes its 20-minute limit names the limit in its error, as app/shell/error/time-limit shows. All files and Changes show the lists that the workspace saved, because a stopped sandbox does not change its files. The tools wait until the sandbox is ready. A file or a change that a member opens waits for the sandbox.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, sandbox: 'starting' },
   useCasePaths: [

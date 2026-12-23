@@ -23,7 +23,6 @@ export const operatorCodesWaitlistOff = defineScreen({
   title: 'Turn off the waitlist',
   description:
     'Turn off the waitlist in the Sign-ups box asks first, because each grant of open sign-up is final. The question says that each new sign-in gets app access at once. It gives the number of people who wait, 38, and says that each of them gets app access at their next visit, with no email. It also says that nobody loses app access when the waitlist turns on again. Turn on the waitlist acts at once, because it brings back the usual state.',
-  relatedDocs: [],
   propSchema: waitlistOffSchema,
   props: {
     tab: 'codes',

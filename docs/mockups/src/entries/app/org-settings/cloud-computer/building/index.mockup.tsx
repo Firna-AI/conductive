@@ -9,7 +9,6 @@ export const building = defineScreen({
   title: 'Building',
   description:
     'A build runs after the user chose Build computer. Its log streams in the card, and workspaces keep starting from the last good build until it finishes. The note under the log says that each build has a 60-minute limit.',
-  relatedDocs: [],
   movedFrom: 'app/repository-settings/updating',
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'computer', build: 'building' },

@@ -9,7 +9,6 @@ export const filesImageCannotDraw = defineScreen({
   title: 'Image that does not draw',
   description:
     'social-card.png has the name of a picture, but the browser cannot draw its bytes. The tab shows "Download this file to open it", as for each binary file, with Download.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

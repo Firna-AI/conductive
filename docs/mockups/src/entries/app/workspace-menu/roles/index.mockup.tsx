@@ -8,7 +8,6 @@ export const workspaceMenuRoles = defineScreen({
   title: 'Roles and read-only rows',
   description:
     'Priya, a member who is not an admin, right-clicks Apple Pay button, a workspace of Cal. Her menu has Move to section, Rename, and Copy link: only admins reassign, and only the owner and the admins archive. The rail shows her avatar. On a phone her sheet has the same three actions. No action is greyed out, because the menu shows only the actions that the person can use.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'workspace-member', palette: 'closed' },
   render: (props, context) => (

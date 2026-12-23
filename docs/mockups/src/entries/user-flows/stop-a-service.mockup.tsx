@@ -4,7 +4,6 @@ export const stopAService = defineUseCase({
   title: 'Stop a service',
   description:
     'The user stops web, the dev server that an agent started as a service, from the Preview tool.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/tools/services',

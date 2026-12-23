@@ -4,7 +4,6 @@ export const mergeAndContinue = defineUseCase({
   title: 'Merge and continue',
   description:
     'A member merges a pull request from the bar, then moves the workspace on to the next task, with the same sandbox and sessions.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/banner/checks/ready-to-merge',

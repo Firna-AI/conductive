@@ -9,7 +9,6 @@ export const sandboxRefused = defineScreen({
   title: 'Start refused',
   description:
     'The app refuses to start the sandbox, because Jonas, the owner of the workspace, is suspended. Cal, an active admin, views it. The chat history, the header, and the owner picker stay. The bar in place of the composer shows the words of the refusal and offers no Resume while the owner stays the same. A suspended org uses the same bar with its own words, as app/orgs/suspended/workspace shows.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, sandbox: 'refused' },
 

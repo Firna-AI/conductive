@@ -9,7 +9,6 @@ export const signInWaitlistInvited = defineScreen({
   title: 'Org invitation',
   description:
     "Acme invited the verified email of Sam's GitHub account. The invitation shows above the code field, and Accept invitation is the main action: it joins Acme, gives Sam app access in the same step, and opens the org. App access comes with the membership, so nobody joins an org that they cannot use. Org invitations have no count, so the screen names no limit. The code field stays.",
-  relatedDocs: [],
   address: appDomain,
   propSchema: waitlistSchema,
   props: {

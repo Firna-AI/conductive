@@ -9,7 +9,6 @@ export const newAutomation = defineScreen({
   title: 'New automation',
   description:
     'New automation opens an empty automation. Its name says Untitled automation, it is active, and it uses the first repository and the General section. It has no trigger yet, and the prompt asks what the automation should do. An automation can have no trigger, because Run now still starts it. Save is the only action, and it stays off until the prompt has text, because a run without a prompt has no task. The Runs list says No runs yet, and a phone shows no tabs until the first save.',
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: { ...ownerAutomation, automation: 'new', runs: 'none' },
   useCasePaths: ['user-flows/create-automation'],

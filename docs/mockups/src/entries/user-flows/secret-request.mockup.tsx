@@ -4,7 +4,6 @@ export const secretRequest = defineUseCase({
   title: 'Answer a secret request later',
   description:
     'An agent asks to use a secret of the org. Nobody answers in time, so the request stays in the chat. Another member allows it later, and a new turn for the member who asked tells the agent, which runs the command.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/secret-requests',

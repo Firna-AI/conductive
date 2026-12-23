@@ -14,7 +14,6 @@ export const stopLine = defineComponent({
   title: 'Stop line',
   description:
     'The line of a stopped turn: the stop icon, who stopped the turn, then each note of the turn after a dot, such as the files that it does not list. A stop from a session shows "Stopped from" and the chip of that session. The chat centres the line, and a narrow chat wraps it into balanced lines. Its own page shows a turn that the reader stopped.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

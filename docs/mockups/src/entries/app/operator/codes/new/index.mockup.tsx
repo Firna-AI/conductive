@@ -10,7 +10,6 @@ export const operatorCodesNew = defineScreen({
   title: 'New code',
   description:
     'New code opens a dialog with a label and a use limit. The label is only for operators, and the use limit says how many people the code lets in. Make code adds the code that the app made. The code is random, so a code check needs no limit on attempts. A code has no end date.',
-  relatedDocs: [],
   propSchema: operatorCodesSchema,
   props: { list: 'newest', dialog: 'new', signUps: 'open', waitlist: 'on' },
   render: (props, context) => (

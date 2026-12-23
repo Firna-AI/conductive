@@ -9,7 +9,6 @@ export const getStartedNoBuild = defineScreen({
   title: 'No build',
   description:
     'Every step is done, and Firna has repositories but no build and no build that runs, such as after a first build that did not start. The org step says No build yet, with Build computer. Build computer gives the person one way to recover, because the person who created the org is its admin. Open Firna stays on, and the words beside it say that the cloud computer needs a build.',
-  relatedDocs: [],
   propSchema: getStartedSchema,
   props: {
     ...getStartedFirstRun,

@@ -4,7 +4,6 @@ export const join = defineUseCase({
   title: 'Join with an invite link',
   description:
     'A person opens an invite link that someone shared, signs in with GitHub, and the code of the link lets them in. Get started then installs the GitHub App, creates the first org, and connects an agent.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/sign-in/join',

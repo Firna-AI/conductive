@@ -10,7 +10,6 @@ export const filesCode = defineScreen({
   title: 'Code preview',
   description:
     'useAddressAutocomplete.ts, a code file that the user kept open from All files. Its kept tab has an upright title, and the file shows with line numbers and syntax colours. Its row in the list is marked. A press on its chip in a message shows the same tab.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

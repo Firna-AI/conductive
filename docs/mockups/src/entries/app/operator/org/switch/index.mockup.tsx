@@ -9,7 +9,6 @@ export const operatorOrgSwitch = defineScreen({
   title: 'Switch account',
   description:
     'Switch account in the Provider account box asks first. Hexwave runs on boat, and e2b is the only other configured account, so the question names e2b. It says that the switch builds the cloud computer of Hexwave again on e2b, with the same repositories and install script, that new workspaces start on e2b when that build succeeds and on boat until then, and that existing workspaces stay on boat. The switch build copies the inputs of the current cloud computer, so a saved script that no admin built does not run. A failed build leaves Hexwave on boat, and members see the build on their Cloud computer tab. No build of Hexwave runs, so Switch account starts the switch build at once.',
-  relatedDocs: [],
   useCasePaths: ['user-flows/switch-org-account'],
   propSchema: operatorOrgSchema,
   props: { ...hexwavePage, dialog: 'switch' },

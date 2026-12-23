@@ -60,7 +60,6 @@ export const listHeader = defineComponent({
   title: 'List header',
   description:
     'The header of the list page on a phone. A phone has no rail, so the tile and the name of the org open the org switcher. The cog opens the settings of the org, and a deleted org has none. Its own page shows the header of Acme.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -97,7 +96,6 @@ export const homeList = defineComponent({
   title: 'Home list',
   description:
     'The workspace list as a page: on a phone, and in a narrow window. The header, New workspace, Automations, Search, and the sections of the org. A suspended org shows its notice first, and no New workspace and no section menus. Search shows the key of the palette only in a desktop window. A list that did not load shows its failure in place of the sections. Its own page shows the list of Acme on a phone.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -173,7 +171,6 @@ export const suspendedList = defineComponent({
   title: 'Suspended list',
   description:
     'The main area of the list of a suspended org on desktop: the notice of the org in place of New workspace. A narrow window shows the list as a page, with the notice at its top. The screen draws the rail and the sidebar around it, so its own page shows the notice.',
-  relatedDocs: ['docs/mockups/catalogue-operator.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -200,7 +197,6 @@ export const chooseWorkspace = defineComponent({
   title: 'Choose workspace',
   description:
     'The main area of a wide desktop list while no workspace is open: the user picks a workspace in the sidebar, or starts a new one.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -215,7 +211,6 @@ export const newOrgEmpty = defineComponent({
   title: 'New org empty',
   description:
     'The main area of a new org, which has no workspaces yet: where its workspaces start, and New workspace. Its own page shows Firna after the sign-up.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -234,7 +229,6 @@ export const deletedOrgPart = defineComponent({
   title: 'Deleted org',
   description:
     'The page of an org that an admin deleted: its cloud computers are stopped, and its members cannot open it. An admin restores it until the date when everything is deleted. A suspended org refuses a restore, so its page offers none, and the notice of the suspension shows above the date. Its own page shows Restore.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

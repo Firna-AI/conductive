@@ -12,7 +12,6 @@ export const skillList = defineComponent({
   title: 'Skill list',
   description:
     'The skills that the lookup found in the saved skills repository: their number as a label, then the name of each skill folder, in name order. A file tree that GitHub cut short adds a muted note that agents still get all of its skills. Its own page shows the 12 skills of acme/agent-skills.',
-  relatedDocs: ['docs/protocol/org-skills-list.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

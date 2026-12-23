@@ -13,7 +13,6 @@ export const fileTree = defineComponent({
   title: 'File tree',
   description:
     'Every file of the workspace branch, as a tree: a chevron for each folder, the icon and the name of each entry, and the mark of each change. A file opens as a tab of the centre column, and the row of the open file is marked. A right click opens the menu of a row at the pointer, and the row keeps the fill of a hover. Its own page shows the tree of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

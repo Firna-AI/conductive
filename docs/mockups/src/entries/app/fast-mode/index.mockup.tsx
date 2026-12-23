@@ -9,7 +9,6 @@ export const fastMode = defineScreen({
   title: 'Fast mode',
   description:
     'The model menu of Checkout address autocomplete with Fast on. The favourites come first, and none is marked, because none is Opus 5.5 High with Fast on. The Fast row comes after the Effort row. Its end holds ⇧⌘E, the key of Fast mode, then the switch, and the row has no other text. The trigger reads "Opus 5.5 High Fast". Fast is part of the choice of a message, so the session, the saved default, and a new workspace carry it. A click or Space changes the switch, and the menu stays open. ⇧⌘E turns fast mode on or off without the menu. A phone shows no key. The key runs only where a session tab shows, so the menus of New workspace and Preferences show no key.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'picker', modelChoice: 'fast' },
   render: (props, context) => (

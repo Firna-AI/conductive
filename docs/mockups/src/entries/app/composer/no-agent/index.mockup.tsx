@@ -9,7 +9,6 @@ export const composerNoAgent = defineScreen({
   title: 'Agent not connected',
   description:
     'Claude is not connected, for example because the user removed its login, so the message for Opus 5.5 waits and Send is off. The notice over the composer leads to the account, with the Connect form of Claude open. A model of a connected agent also lets the message go. The notice shows only when no login serves the member: no usable own login, and no usable org login, as app/composer/org-login/new-session shows. A member without a Claude login sees the same notice in a session of another member whose login is not available or not shared, because the message would start a new session on the login of that member.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'no-agent' },
   render: (props, context) => (

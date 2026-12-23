@@ -19,7 +19,6 @@ export const newTabAnchor = defineComponent({
   title: 'New tab anchor',
   description:
     'The anchor that opens a page outside the app in a new tab, with no opener and no referrer, so the page gets no address of the app. A link of chat text uses it. Its own page shows the anchor in the look of a link, without words.',
-  relatedDocs: ['docs/mockups/design-links.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -69,7 +68,6 @@ export const webLinkPart = defineComponent({
   title: 'Web link part',
   description:
     'A link of chat text that names no workspace of the org. A bare address shows as the text has it. In an answer a Markdown link shows as its label, and its title gives the address. In a message of a member a Markdown link shows as typed, and its address is the link. A link of the app opens its page in the app, and a local address opens the port preview. Its own page shows a bare address in a sent message.',
-  relatedDocs: ['docs/mockups/design-links.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -153,7 +151,6 @@ export const codeText = defineComponent({
   title: 'Code text',
   description:
     'Inline code in its code box. When its text is one web address that is a link, the address is a link inside the box. Its own page shows a command.',
-  relatedDocs: ['docs/mockups/design-links.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -9,7 +9,6 @@ export const sent = defineScreen({
   title: 'Agent actions in the chat',
   description:
     "Cal pressed Fix checks. Its fixed prompt went to the session that Cal saw last, as Cal's own message, and the agent works on it. The prompt names the pull request and the failed checks, says how to read their logs, and what to do when `gh` fails. The bar still offers Fix checks, and a second press joins the turn that runs. The action is a message, so it follows each send rule of the composer, and the chat keeps a record of each request. The prompts ask for no reply on GitHub, because a reply posts as the member.",
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

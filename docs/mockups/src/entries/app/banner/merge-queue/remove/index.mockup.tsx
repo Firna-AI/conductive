@@ -9,7 +9,6 @@ export const bannerMergeQueueRemove = defineScreen({
   title: 'Remove from queue',
   description:
     'Cal pressed Remove from queue on Checkout address autocomplete, place 3 of 3. The question says #482 loses its place and targets main. Adding it again puts it at the end of the queue. The bar asks first, because the entry loses its place. Remove confirms, and Cancel keeps the entry. On a phone the question opens as a sheet.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

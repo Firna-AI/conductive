@@ -9,7 +9,6 @@ export const previewTab = defineScreen({
   title: 'Preview tabs',
   description:
     'The first session shows, and the Preview tabs of ports 3000 and 6006 stay in the centre row after the code file. Their pages stay loaded, so a click on a tab shows it again with no new load, with Reload and Open in its bar. No row of the Preview tool is current, because no Preview tab shows. A phone has no Preview tab in its row, so its Preview page keeps the page in a frame. A shown Preview tab is at app/tools/preview.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

@@ -9,7 +9,6 @@ export const modelFavouritesAdd = defineScreen({
   title: 'Add a favourite',
   description:
     'Cal keeps four favourites, so Add a favourite is on. A press opens the list of every model, in the two groups of All models: the Claude models, then the Codex models, with no brand names. The list marks no model, and it has no efforts and no Fast switch. On a computer it opens below the button. A phone opens it in a sheet, as Add trigger of an automation does, because the list is a menu of the section, not a model picker. The pointer is on Opus 5.5. A pick adds the model at the end of the list, at the effort of the default of new workspaces, here High, or at the nearest lower effort of the model, or at its lowest effort, with Fast off. When that choice is already a favourite, the pick takes the nearest effort of the model that no favourite holds, lower efforts first. So a pick never adds an exact copy, which the save would drop with no word. The list then saves at once, as each change of the section does.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountGeneral, tab: 'preferences', favourites: 'add-open' },
   render: (props, context) => (

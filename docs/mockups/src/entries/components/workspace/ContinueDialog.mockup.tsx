@@ -14,7 +14,6 @@ export const continueDialog = defineComponent({
   title: 'Continue dialog',
   description:
     'The question of Continue after its check found local work: the changed files move to the new branch, and the commits that no remote branch holds stay where they are. Cancel keeps the workspace on its branch. Its own page shows the question of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -8,7 +8,6 @@ export const operatorUserSuspended = defineScreen({
   title: 'Suspended user',
   description:
     'The notice names the time and the operator of the suspension. The referral code shows Disabled, because the operator kept the offer of the question on. Lift suspension takes the place of Suspend user.',
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'suspended', dialog: 'none' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const restartService = defineScreen({
   title: 'Restart a service',
   description:
     'Restart in the menu of web ran at once, with no question, because a Restart ends nothing that it does not start again. Its row shows a spinner and Restarting…, and its menu is off until the result. The Preview tab of port 3000 stays.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, services: 'restarting' },
   useCasePaths: flow,
